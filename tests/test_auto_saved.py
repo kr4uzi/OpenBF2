@@ -78,6 +78,17 @@ class SavedTests(unittest.TestCase):
         self.report(previous)
         self.assertEqual(len(self.candidates()), 1)
 
+    def test_earliest_candidate_remains_available_across_a_second_and_third_retry(self):
+        earliest = self.report(self.save(b'{return 0;}', 99)[0])
+        first = self.report(self.save(b'{return 1;}', 80)[0])
+        second = self.report(self.save(b'{return 2;}', 77)[0])
+        self.state['retried'] = {'3:6': dict(report=second, previous=dict(
+            report=first, previous=dict(report=earliest)))}
+        self.state['finished'].clear()
+        self.assertEqual([x.percentage for x in self.candidates()], [99, 80, 77])
+        self.report(self.save(b'{return 3;}', 79)[0])
+        self.assertEqual([x.percentage for x in self.candidates()], [99, 80, 79, 77])
+
     def test_compile_failure_reuses_baseline_and_reports_the_missing_header(self):
         error = 'dependency scan exit 1\n/checkout/src/File.cpp:7:2: fatal error: A/F.h: No such file or directory'
         missing, _ = self.save(b'{return x;}', error=error)

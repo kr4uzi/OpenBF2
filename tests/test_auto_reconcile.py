@@ -308,6 +308,27 @@ class SharedDeclarations(unittest.TestCase):
             self.assertIn(b'Other', proposal(files, live)['changes'][path])
             self.assertEqual(proposal({PATH: b''}, {})['changes'], {})
 
+    def test_file_interface_replaces_lost_vector_include_without_shifting_lines(self):
+        stream = 'src/IO/Stream/IStream.h'
+        fs = rec._FILE_SYSTEM
+        full = header('#include <vector>\nstruct Stream {};', 'STREAM_H')
+        narrow = header('struct Stream {};', 'STREAM_H')
+        original = header('\n#include "../Stream/IStream.h"\nstruct Files { std::vector<int> items; };', 'FILES_H')
+        files = {PATH: b'', stream: full, fs: original}
+        live = {stream: narrow, fs: original}
+        with (patch.dict(rec._NARROW, {stream: (pin(full), pin(narrow))}),
+              patch.object(rec, '_FILE_SYSTEM_SHA', pin(original))):
+            result = proposal(files, live)
+            self.assertEqual(list(result['changes']), [fs])
+            fixed = result['changes'][fs]
+            self.assertEqual(fixed, original.replace(b'\n\n#include', b'\n#include <vector>\n#include'))
+            self.assertEqual(fixed.count(b'\n'), original.count(b'\n'))
+            self.assertEqual(proposal(files, live | {fs: fixed}),
+                             dict(changes={}, reused=sorted(live), conflicts={}))
+            self.assertFalse(proposal(files, live | {stream: full})['changes'])
+            self.assertIn(fs, proposal(files, live | {fs: original.replace(b'items', b'other')})['conflicts'])
+            self.assertIn(fs, proposal(files | {fs: original.replace(b'items', b'other')}, live)['conflicts'])
+
     def test_smaller_installed_interface_only_with_both_known_hashes(self):
         path = 'src/IO/Stream/IStream.h'
         broad = header('struct Stream { int read(); int readString(); };')

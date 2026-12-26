@@ -3,6 +3,7 @@ from contextlib import nullcontext
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
 import threading
 import time
 from types import SimpleNamespace
@@ -10,8 +11,8 @@ from unittest.mock import patch
 from urllib.error import URLError
 from urllib.parse import urlsplit
 
-from recon import (auto_advance, bulk, bulk_batch, bulk_context, bulk_counters, bulk_lines, bulk_work, http_batch,
-                   http_chat, remote, usage, workers)
+from recon import (auto_advance, bulk, bulk_batch, bulk_context, bulk_counters, bulk_iostream, bulk_lines, bulk_place,
+                   bulk_work, http_batch, http_chat, remote, usage, workers)
 from recon.config import ReconError
 from recon.lifetime import CommandInterrupted
 from recon.util import atomic_json
@@ -104,7 +105,7 @@ class Planner(bulk_work.Planner):
         self.path = bulk.folder(self.corpus.config)/'attempts.json'
         self.history = bulk.read(self.path, {})
 
-    def select(self, count):
+    def select(self, count, held=None):
         jobs = [dict(kind='match', target='match:u'+n, unit='u'+n, tier='small', value=10.,
                      functions=[(1., n, 1, 10, 90., 's')]) for n in self.names if self.allowed('match:'+n, 's')]
         if self.allowed('build:b.h', 's'):
@@ -137,7 +138,7 @@ class BatchCase(RootCase):
         self.service, self.on_sleep, self.edits = Service(), self.service_ends, []
         units = {'u'+n: dict(name='src/'+n) for n in Planner.names} | dict(ub=dict(name='src/b.cpp'))
         self.snapshot = SimpleNamespace(
-            corpus=SimpleNamespace(config=config), units=units, exact={},
+            corpus=SimpleNamespace(config=config, text={}.get, closure=lambda name: {name}), units=units, exact={},
             builds={k: dict(status='failed' if k == 'ub' else 'ok', errors='') for k in units},
             scores={'u'+n: [[n, 1, 10, 'different', 90]] for n in Planner.names})
         self.judge = lambda planner, job, changes, area: (True, 'better')
@@ -147,6 +148,8 @@ class BatchCase(RootCase):
                 (bulk_work, 'judge', lambda *args: self.judge(*args)), (bulk_work, 'log', self.log),
                 (bulk_batch, 'log', self.log), (bulk_lines, 'align', lambda *a: False),
                 (bulk_counters, 'align', lambda *a: False), (bulk_context, 'align', lambda *a: False),
+                (bulk_work.bulk_join, 'align', lambda *a: False), (bulk_work.bulk_shared, 'align', lambda *a: False),
+                (bulk_iostream, 'align', lambda *a: False), (bulk_place, 'align', lambda *a: False),
                 (auto_advance, '_paused', lambda config: self.paused),
                 (http_chat, 'make_opener', lambda: self.service), (time, 'sleep', self.sleep)):
             self.enterContext(patch.object(module, name, value))
@@ -259,7 +262,7 @@ class Rounds(BatchCase):
     def test_open_connections_keep_the_bound_of_a_pass_without_batches(self):
         for entry in self.config.data['models'].values():
             entry.pop('batch')
-        with patch.object(bulk_work, 'OPEN_JOBS', 2), patch.object(bulk_work, 'ask', return_value=(EDIT, None)) as ask:
+        with patch.object(bulk_work, 'OPEN_JOBS', 2), patch.object(bulk_work, 'ask', return_value=(EDIT, None, None)) as ask:
             self.assertEqual((self.advance()['jobs'], ask.call_count), (2, 2))
 
     def test_the_usage_log_needs_room_for_every_row(self):
@@ -286,7 +289,7 @@ class Rounds(BatchCase):
             self.assertEqual((self.advance()['jobs'], len(self.service.posts()[0])), (3, 3))
         for name in Planner.names:
             Planner(self.snapshot).note('match:'+name, 's', 'done', final=True)
-        with patch.object(bulk_work, 'ask', return_value=(EDIT, None)) as ask:
+        with patch.object(bulk_work, 'ask', return_value=(EDIT, None, None)) as ask:
             self.assertEqual(self.advance()['jobs'], 1)
         self.assertEqual((ask.call_args.args[1:], len(self.service.posts())), (('large', 'packet build:b.h'), 1))
 
@@ -302,7 +305,7 @@ class Rounds(BatchCase):
             tiers['small']['models'] = [first, 'direct']
             self.assertIsNone(bulk_work._route(self.config, job))
         tiers['large']['models'] = ['text', 'deep']
-        with patch.object(bulk_work, 'ask', return_value=(EDIT, None)) as ask:
+        with patch.object(bulk_work, 'ask', return_value=(EDIT, None, None)) as ask:
             self.assertEqual(self.advance()['jobs'], 4)
         self.assertEqual((ask.call_count, self.service.posts(), self.record()), (4, [], None))
 
@@ -333,14 +336,20 @@ class Rounds(BatchCase):
         self.assertEqual((result['status'], result['reason'], result['jobs']), ('waiting', bulk_work.PAUSED, 0))
         self.assertEqual((len(self.service.posts()), self.claims, self.record()), (1, ['build:b.h'], None))
 
-    def test_a_batch_tier_is_held_while_its_first_entry_is_paused(self):
+    def test_a_batch_tier_goes_on_with_its_next_entry_and_is_held_while_every_entry_is_paused(self):
         models, tiers = self.config.data['models'], self.config.data['tiers']
         models['text'] = dict(kind='chat', transport='command')
         tiers['small']['models'], tiers['large']['models'] = ['direct', 'deep'], ['text']
         workers.pause(self.config, 'direct')
-        with patch.object(bulk_work, 'ask', return_value=(EDIT, None)) as ask:
+        with patch.object(bulk_work, 'ask', return_value=(EDIT, None, None)) as ask:
+            self.assertEqual(self.advance()['jobs'], 3)
+        ask.assert_not_called()
+        # The next entry of the tier, on the same key, sends the batch.
+        self.assertEqual({r['params']['model'] for r in self.service.posts()[0]}, {'deep-model'})
+        workers.pause(self.config, 'deep')
+        with patch.object(bulk_work, 'ask', return_value=(EDIT, None, None)) as ask:
             self.assertEqual(self.advance()['jobs'], 1)
-        self.assertEqual((ask.call_args.args[1:], self.service.posts()), (('large', 'packet build:b.h'), []))
+        self.assertEqual((ask.call_args.args[1:], len(self.service.posts())), (('large', 'packet build:b.h'), 1))
 
     def test_recorded_command_requests_leave_room_for_a_batch(self):
         for number in range(2):
@@ -366,6 +375,21 @@ class Rounds(BatchCase):
         self.advance()
         self.assertEqual(self.advance()['jobs'], 1)
         self.assertEqual(self.history()['match:f0'][0]['answer'], EDIT)
+
+
+class Carried(BatchCase):
+    def test_an_answer_which_the_gate_could_not_try_alone_waits_for_the_next_pass(self):
+        with patch.object(bulk, 'accept', side_effect=lambda snapshot, proposals: (
+                [], {p['id']: bulk_work.CONFLICTS[1] for p in proposals})):
+            result = self.advance()
+        kept = json.loads((self.root/bulk_work.KEPT).read_bytes())
+        self.assertEqual((result['accepted'], result['carried'], [item['carried'] for item in kept]), (0, 4, [1]*4))
+        self.assertEqual(sorted(item['job']['target'] for item in kept),
+                         ['build:b.h', 'match:uf0', 'match:uf1', 'match:uf2'])
+        for item in kept:
+            self.assertRegex(item['request'], r'\Abulk-[0-9a-f]{32}\Z')
+        # Their rows wait with them, and the record of the batch is closed.
+        self.assertEqual((self.history(), self.record()), ({}, None))
 
 
 class Outcomes(BatchCase):
@@ -720,8 +744,14 @@ class Interruptions(BatchCase):
 
     def test_an_uncharged_answer_of_a_pending_folder_is_left_to_recovery(self):
         self.service.outcomes = lambda number, name: errored('api_error', 'overloaded')
-        with patch.object(bulk_work, 'atomic_json', side_effect=CommandInterrupted()), \
-                self.assertRaises(CommandInterrupted):
+        write = bulk_work.atomic_json
+
+        def settle(path, value):
+            # The pass stops where it settles the first answer in its folder; its other writes go on.
+            if Path(path).name == 'request.json':
+                raise CommandInterrupted()
+            write(path, value)
+        with patch.object(bulk_work, 'atomic_json', side_effect=settle), self.assertRaises(CommandInterrupted):
             self.advance()
         self.service.batches[0]['archived'] = '2030-01-01T00:00:00Z'
         self.config.data['spending']['lost_at_maximum'] = ['fixture-key']

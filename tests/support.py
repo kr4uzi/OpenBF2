@@ -7,11 +7,17 @@ import tempfile
 import time
 import unittest
 
+from recon import programs
+
+# Asked before any test replaces subprocess, so that no replacement answers for the rest of the run.
+programs.path('git')
+programs.path('objdump')
+
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 
 
 def git(root, *args):
-    return subprocess.check_output(['git', '-C', str(root), '-c', 'user.name=Fixture', '-c',
+    return subprocess.check_output([programs.path('git'), '-C', str(root), '-c', 'user.name=Fixture', '-c',
                                     'user.email=fixture@example.invalid', *args], stderr=subprocess.STDOUT).decode().strip()
 
 

@@ -305,7 +305,8 @@ def measure(config, program, manifest=None, cells=256):
             key = _key(program, original_hash, rows, source_inputs(config.root), mapping)
             result = pending.pop(key, None)
         if result is None:
-            result = judge.measure(image, rows, manifest_directory=directory)
+            from . import progress_parallel
+            result = progress_parallel.measure(config, original, image, rows, directory)
         reason = 'inputs changed during measurement'
         _require(file_hash(original) == original_hash and
                  inputs == _inputs(config.root, program, image, original_hash, manifest))

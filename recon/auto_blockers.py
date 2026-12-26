@@ -1,7 +1,7 @@
 """Schedule prerequisites from measured observations. Never award comparison credit."""
 import re
 
-from . import auto_evidence, auto_issue_notes, rea
+from . import auto_evidence, auto_issue_notes, auto_retries, rea
 from .util import digest, file_hash
 
 
@@ -86,25 +86,43 @@ def _added_callee(before, after):
 
 
 def retry(config, plan, item, row, state, doc):
-    """One further bounded job, and only on a positive change in usable inputs."""
+    """Reopen only for evidence the function's earlier jobs did not have."""
     sid = item['symbol']
     prior = state['finished'].get(sid, {})
     before = prior.get('worker_inputs')
-    if (prior.get('status') != 'parked' or sid in state.get('retried', {}) or data_only(prior.get('best') or {})
-            or row['state'] != 'different' or not before):
+    history = auto_retries.history(state, sid)
+    if (prior.get('status') != 'parked' or data_only(prior.get('best') or {})
+            or row['state'] != 'different' or not isinstance(before, dict) or not before
+            or len(history) >= auto_retries.LIMIT):
         return None
+    inputs = [before]
+    for record in history:
+        old = record.get('report', {})
+        packet = old.get('worker_inputs')
+        if (old.get('status') != 'parked' or not isinstance(packet, dict) or not packet
+                or not record.get('queue') or not record.get('reason')):
+            return None
+        inputs.append(packet)
     after = evidence(config, plan, item, row, doc)
     levels = auto_evidence.LEVELS
-    if before['headers'] != after['headers']:
+    if not history and before['headers'] != after['headers']:
         return 'changed compiler-observed headers'
-    if levels.get(after['correspondence'], 0) > levels.get(before['correspondence'], 0):
+    if all(levels.get(after['correspondence'], 0) > levels.get(p.get('correspondence'), 0) for p in inputs):
         return 'stronger cross-build identity'
-    if (after['observation'] and after['observation'] != before['observation']
+    if (after['observation'] and all(after['observation'] != p.get('observation') for p in inputs)
             and auto_evidence.strength(config, doc, item)['type_evidence']):
         return 'new verified observation input'
-    if after.get('findings') and after['findings'] != before.get('findings'):
+    if after.get('findings') and all(after['findings'] != p.get('findings') for p in inputs):
         return 'verified shared header in current compiler inputs'
     # An older report without this sample cannot prove the callee was missing.
-    if not prior.get('header_request') and _added_callee(before, after):
+    if (not prior.get('header_request') and _added_callee(before, after)
+            and set(after['callees']) - {s for p in inputs for s in p.get('callees', [])}):
         return 'new exact direct callee declaration'
+    # Generic header churn is not a reason to buy a second or third retry.
+    # Let the local compiler demonstrate a gain on this function first.
+    if (history and all(p.get('headers') and after['headers'] != p['headers'] for p in inputs)
+            and state.get('snapshot') and state.get('type_trials')):
+        from . import auto_recompile
+        if auto_recompile.improved(config, plan, state, item, row):
+            return 'improved saved body after a compiler dependency change'
     return None

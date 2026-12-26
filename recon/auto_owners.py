@@ -101,7 +101,16 @@ class Owner:
         needed = files.keys()-{path}
         require(not overlay['conflicts'], 'header conflicts '+str(overlay['conflicts'])[:1024])
         changes = overlay['changes']
+        from . import auto_stream_header
+        require(not auto_stream_header.joint_required(live, changes),
+                'header conflicts in Core/Debug.h: stream return type requires joint consumer replay')
         changes[path] = self.clean(files[path])
+        # A later partial upgrade can still start from the older private method.
+        # Re-prove the diagnostic and account for its header in the compiler scan.
+        from . import auto_camera_diagnostic
+        if prior and path == auto_camera_diagnostic.PATH:
+            changes[path], extra = auto_camera_diagnostic.upgrade(self.view, changes[path], live)
+            production = production | extra
         auto_headers._includes(path, changes[path].decode(), live.keys() | files.keys(), needed | production)
         sets = desc['option_sets'].copy()
         option = next((k for k, spec in sets.items() if spec == profile['spec']), None)
@@ -131,7 +140,11 @@ class Owner:
         require(not rejected and slots == original and all(
             auto_slots.declarations(marked, slot, '') == auto_slots.declarations(data.decode(), slot, '')
             for slot in slots.values()), 'changed body mapping')
-        return marked.encode()
+        if 'BF_ASSERT(' not in marked:
+            return marked.encode()
+        from . import auto_assert_lines, auto_diagnostic_family
+        data = auto_assert_lines.annotate(self.view, self.path, marked.encode())
+        return auto_diagnostic_family.annotate(self.view, self.path, data)
 
 
 def queues(config):
@@ -199,14 +212,21 @@ def compile_tree(config, work, files, desc, profile, keys):
     return rows
 
 
-def compare(image, rows, key, items):
+def compare(image, rows, key, items, *, measurement=None):
+    if measurement is None:
+        from . import auto_analysis
+        measurement = auto_analysis.for_image(image)
     row = rows[key]
     obj = ELF.read(row['object'])
     runtime = None
     if key in stream_stage.FILES or key in comparison._EXTRA_RUNTIME_UNITS or any(
             s.name == stream_units.HANDLE and not s.section for s in obj.symtab):
-        runtime = int(RUNTIME.split(':')[1]), ELF.read(rows[RUNTIME]['object'])
-    judge, report, code = run_unit(image, obj, int(key.split(':')[1]), runtime=runtime)
+        provider = ELF.read(rows[RUNTIME]['object'])
+        if hasattr(measurement, 'provider'):
+            provider = measurement.provider(provider)
+        runtime = int(RUNTIME.split(':')[1]), provider
+    shared = {} if measurement is None else dict(_measurement=measurement)
+    judge, report, code = run_unit(image, obj, int(key.split(':')[1]), runtime=runtime, **shared)
     require(build.record_key(judge.record) == key and report['object_sha256'] == row['sha256'],
             'wrong compared owner')
     facts = type_check.unit_facts(judge, report, None)
@@ -293,7 +313,8 @@ class DependencyMismatch(ReconError):
 
 
 def trial(config, image, owner, files, desc, profile, expected):
-    from . import auto_coverage
+    from . import auto_source_quality
+    auto_source_quality.marked(files[owner.path])
     with calibration.workspace(config) as tmp:
         rows = compile_tree(config, Path(tmp), files, desc, profile, {owner.key, RUNTIME})
         row = rows[owner.key]
@@ -309,38 +330,51 @@ def trial(config, image, owner, files, desc, profile, expected):
                 require(row['dependencies'] == repeat['dependencies'] and row['sha256'] == repeat['sha256'],
                         'unstable dependency comparison')
             raise DependencyMismatch(expected, actual, row['sha256'])
-        judge, report, results, complete = compare(image, rows, owner.key, owner.items)
-        lost, moves = check_history(config, image, owner, profile, judge, results, complete)
-        detail = dict(state=report['state'], counts=report['counts'], object_sha256=row['sha256'],
-                      exact=sum(r['state'] == 'exact' for r in results.values()), regressions=lost[:5],
-                      tasks=auto_completion.tasks(report))
-        if moves:
-            detail['relocated_literals'] = moves
-        # Keep individual gains visible even if an unrelated contribution blocks installation.
-        detail['new_matches'] = {s: owner.items[s]['size'] for s, r in results.items()
-                                 if r['state'] == 'exact' and owner.rows[s]['state'] != 'exact'}
-        if not complete:
-            partial = auto_partial.classify(judge, report, results)
-            if (not lost and partial is not None and not owner.plan.get('destructor_family')
-                    and all(s not in partial for s, r in owner.rows.items() if r['state'] == 'exact')):
-                detail.update(partial=partial, uses_runtime='runtime' in report,
-                              weak_differences=auto_partial.weak_differences(report))
-            detail['foreign_literals'] = auto_coverage.foreign_literals(judge, report)
-            runtime = (int(RUNTIME.split(':')[1]), ELF.read(rows[RUNTIME]['object'])) if 'runtime' in report else None
-            storage = auto_coverage.storage(judge, report, owner.items, results, runtime)
-            if storage:
-                detail['unresolved_storage'] = storage
-            provider = joint_request(judge, report, results, detail['foreign_literals'])
-            if provider and not lost:
-                if provider in desc['units']:
-                    detail['requires_joint_owner'] = provider
-                else:
-                    detail['missing_provider'] = provider
-        if not lost and (complete or 'requires_joint_owner' in detail):
-            if 'runtime' in report:
-                desc['units'][owner.key]['runtime'] = RUNTIME
-            return detail, report, True
-        return detail, report, False
+        evaluate = getattr(config, 'evaluate_owner', None)
+        verdict = evaluate(owner, rows, desc['units'].keys()) if evaluate else None
+        if verdict is None:
+            verdict = _assess(image, owner, rows, desc['units'], config=config, profile=profile)
+        detail, report, passed = verdict
+        if passed and 'runtime' in report:
+            desc['units'][owner.key]['runtime'] = RUNTIME
+        return verdict
+
+
+def _assess(image, owner, rows, scope, *, config=None, profile=None, measurement=None):
+    """Only plain results cross the process boundary. A literal replay needs the compiler."""
+    from . import auto_coverage
+    row = rows[owner.key]
+    options = {} if measurement is None else dict(measurement=measurement)
+    judge, report, results, complete = compare(image, rows, owner.key, owner.items, **options)
+    if config is None and complete and _lost(owner.rows, results):
+        return None
+    lost, moves = check_history(config, image, owner, profile, judge, results, complete)
+    detail = dict(state=report['state'], counts=report['counts'], object_sha256=row['sha256'],
+                  exact=sum(r['state'] == 'exact' for r in results.values()), regressions=lost[:5],
+                  tasks=auto_completion.tasks(report))
+    if moves:
+        detail['relocated_literals'] = moves
+    # Keep individual gains visible even if an unrelated contribution blocks installation.
+    detail['new_matches'] = {s: owner.items[s]['size'] for s, r in results.items()
+                             if r['state'] == 'exact' and owner.rows[s]['state'] != 'exact'}
+    if not complete:
+        partial = auto_partial.classify(judge, report, results)
+        if (not lost and partial is not None and not owner.plan.get('destructor_family')
+                and all(s not in partial for s, r in owner.rows.items() if r['state'] == 'exact')):
+            detail.update(partial=partial, uses_runtime='runtime' in report,
+                          weak_differences=auto_partial.weak_differences(report))
+        detail['foreign_literals'] = auto_coverage.foreign_literals(judge, report)
+        runtime = (int(RUNTIME.split(':')[1]), ELF.read(rows[RUNTIME]['object'])) if 'runtime' in report else None
+        storage = auto_coverage.storage(judge, report, owner.items, results, runtime)
+        if storage:
+            detail['unresolved_storage'] = storage
+        provider = joint_request(judge, report, results, detail['foreign_literals'])
+        if provider and not lost:
+            if provider in scope:
+                detail['requires_joint_owner'] = provider
+            else:
+                detail['missing_provider'] = provider
+    return detail, report, not lost and (complete or 'requires_joint_owner' in detail)
 
 
 def _retain(config, owner, files, detail):
@@ -414,11 +448,13 @@ def _alternatives(owner, image, live, changes, expected, report, parent, limit, 
                          reason='Check separate scalar temporaries at the linked stream reads.')
             options = chain((trial,), options)
     if missing:
-        # A single group trial shares the ordinary completion allowance.
+        # All group trials share the ordinary completion allowance.
         from . import auto_owner_slice
-        proposal = auto_owner_slice.propose(owner, changes, files, report, missing)
-        if proposal:
-            options = chain((proposal,), options)
+        options = chain(auto_owner_slice.alternatives(owner, image, changes, files, expected, report, missing),
+                        options)
+    if missing and owner.plan.get('console_family'):
+        from . import auto_binding_streams
+        options = chain(auto_binding_streams.proposals(owner, image, changes[owner.path], set(missing)), options)
     for proposal in islice(options, limit+1):
         edits = proposal['changes'].copy()
         additional = set(proposal.get('reused', [])) - expected
@@ -514,5 +550,8 @@ def attempt(config, image, owner, live, desc, profile, scope, limit, result, *, 
         result.update(selected_trial=index, reused=sorted(set(reused) | (dependencies - expected)))
         return edits | {owner.path: annotated.encode()}, mapping
     if retain and retained:
-        result['retained'] = _retain(config, owner, retained, best)
+        if hasattr(config, 'defer_retained_owner'):
+            config.defer_retained_owner(retained, best)
+        else:
+            result['retained'] = _retain(config, owner, retained, best)
     raise ReconError('no complete, regression-free owner')

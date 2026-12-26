@@ -2,11 +2,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import tempfile
+import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from recon import __main__ as cli, auto, auto_advance, auto_dashboard, auto_supervise as supervisor
+from recon import __main__ as cli, auto, auto_advance, auto_dashboard, auto_supervise as supervisor, bulk_work, workers
 from recon.config import ReconError
 from recon.lifetime import CommandInterrupted
 from recon.util import atomic_json
@@ -44,6 +45,21 @@ class Supervisor(unittest.TestCase):
         self.assertIsNot(seen[0], seen[1])
         self.assertFalse(hasattr(self.config, 'production_objects'))
 
+    def test_completed_specialist_decline_permits_exactly_one_more_pass(self):
+        folder = self.root/'state/auto-classes/jobs/family-specialist-test'
+        original = supervisor.frontier(self.config)
+        atomic_json(folder/'request.json', dict(chat_pending=True))
+        atomic_json(folder/'answer.json', dict(reply=dict(status='failed')))
+        self.assertEqual(original, supervisor.frontier(self.config))
+
+        def skipped(*args, **kwargs):
+            atomic_json(folder/'answer.json', dict(reply=dict(status='completed', answer='{}')))
+            return measured()
+
+        self.step.side_effect = skipped
+        result = supervisor.run(self.config)
+        self.assertEqual((result['status'], result['passes'], result['dispatched']), ('idle', 2, 0))
+
     def test_next_console_batch_is_a_finite_reason_to_continue(self):
         self.step.side_effect = [dict(measured(), console=dict(status='measured', remaining=1)),
                                  dict(measured(), console=dict(status='measured', remaining=0))]
@@ -75,6 +91,13 @@ class Supervisor(unittest.TestCase):
         path.parent.mkdir(parents=True)
         path.write_text('name\n')
         self.assertNotEqual(before, supervisor.frontier(self.config))
+
+    def test_private_module_comparisons_are_finite_and_never_consume_dispatches(self):
+        self.step.side_effect = [dict(measured(), module=dict(status='comparison_limit', remaining=1)),
+                                 dict(measured(), module=dict(status='measured', remaining=0))]
+        result = supervisor.run(self.config)
+        self.assertEqual((result['status'], result['passes'], result['dispatched']), ('idle', 2, 0))
+        self.assertEqual(result['last']['module']['remaining'], 0)
 
     def test_idle_after_one_unchanged_pass_and_no_implicit_worker_budget(self):
         self.step.return_value = measured()
@@ -238,6 +261,43 @@ class Supervisor(unittest.TestCase):
         supervisor._configure(self.config)
         self.assertEqual(self.config.parallel_jobs, 3)
 
+    def test_bounded_session_entries_of_a_tier_overlap_and_their_pause_is_waited_out(self):
+        managed = dict(kind='chat', key='direct')
+        session = dict(kind='command', environment=['PATH'], parallel=2, daily_requests=10)
+        data = self.config.data = dict(run=dict(parallel_jobs=3), spending=dict(provider_managed=['direct']),
+                                       tiers=dict(small=dict(models=['a'], sessions=['agent'])),
+                                       models=dict(a=managed, agent=session))
+        supervisor._configure(self.config)
+        self.assertEqual((self.config.parallel_jobs, self.config.automatic_models), (3, {'a', 'agent'}))
+        # An entry without a listed environment or a bound takes no part, and none does under http_only.
+        for model, run in ((dict(session, environment=None), {}),
+                           *(({k: v for k, v in session.items() if k != bound}, {}) for bound in workers.ROUTE_BOUNDS),
+                           (session, dict(http_only=True))):
+            with self.subTest(model=model, run=run):
+                data['models']['agent'], data['run'] = model, dict(parallel_jobs=3, **run)
+                supervisor._configure(self.config)
+                self.assertEqual(self.config.parallel_jobs, 1)
+                self.assertFalse(self.config.automatic_models)
+        data['models']['agent'], data['run'] = session, dict(parallel_jobs=3)
+        # An agent command which no tier names as a session entry still keeps parallel work off.
+        data['models']['worker'], data['tiers']['design'] = dict(session), dict(models=['worker'])
+        supervisor._configure(self.config)
+        self.assertEqual((self.config.parallel_jobs, self.config.automatic_models), (1, frozenset()))
+        del data['tiers']['design'], data['models']['worker']
+        # Named among the models of a tier as well, the session entry would serve text jobs in the checkout.
+        data['tiers']['small']['models'] = ['a', 'agent']
+        supervisor._configure(self.config)
+        self.assertEqual((self.config.parallel_jobs, self.config.automatic_models), (1, frozenset()))
+        data['tiers']['small']['models'] = ['a']
+        supervisor._configure(self.config)
+        supervisor._configure(self.config)
+        # A pass which waits for the paused entry is no pass without progress.
+        bulk = dict(status='waiting', jobs=0, reason=bulk_work.PAUSED)
+        self.assertFalse(supervisor._held(self.config, bulk))
+        workers.pause(self.config, 'agent', started=time.time())
+        self.assertTrue(supervisor._held(self.config, bulk))
+        self.assertFalse(supervisor._held(self.config, dict(bulk, reason='response failed')))
+
     def test_concurrent_debits_durable_and_shared_after_interruption(self):
         def wave(view, *args, **kwargs):
             self.assertEqual(view.automatic_remaining(), 3)
@@ -329,6 +389,43 @@ class Supervisor(unittest.TestCase):
         self.assertEqual(result['pilot'], state['pilot'])
         self.assertEqual(result['published'], state['published'])
         self.assertLessEqual(state['claims'].items(), supervisor._read(self.path)['claims'].items())
+
+    def test_resume_from_empty_validated_ledger_draws_then_stops_when_exhausted(self):
+        from recon import auto_explore
+        options = dict(limit=6, publish=True, windows=False, units=1, passes=None, retries=1)
+        last = supervisor._report(measured(pool=dict(ledger=dict(summary=dict(ready=0, admissions=0)))))
+        state = dict(version=1, status='idle', options=options, passes=5, last=last,
+                     dispatched=1, claims={'1': '3:1'}, published=[], retries=0,
+                     pilot=dict(status='passed', used=1, limit=25))
+        supervisor._save(self.path, state)
+        policy = SimpleNamespace(owners=None, scope={}, mapped={}, partial={}, providers={}, profile={})
+        fresh = {k: (dict(units={k: 'src/F'+k[-1]+'.cpp'}, profile={}, pilot=[],
+                          remainder=[dict(symbol='3:8', size=12, address=100)]), {})
+                 for k in ('3:2', '3:3')}
+        arms = []
+
+        def advance(view, units, limit, **kwargs):
+            order = list(fresh)
+            choices = auto_explore.select(view, policy, order, fresh, units)
+            if choices:
+                key, = choices
+                arms.append(choices[key]['arm'])
+                plan = fresh.pop(key)[0]
+                atomic_json(self.root/'state/auto-pool/units'/key/'blocked.json', dict(status='blocked'))
+                auto_explore.record(view, key, choices[key], plan, None)
+            return measured(pool=dict(selected=list(choices), file_choices=choices,
+                                      ledger=dict(summary=dict(ready=0, admissions=len(fresh)))))
+
+        self.step.side_effect = advance
+        result = supervisor.run(self.config, **options, resume=True)
+        self.assertEqual(arms, ['random', 'ranked'])
+        self.assertEqual((result['status'], result['passes'], result['dispatched']), ('idle', 8, 1))
+        self.assertEqual(supervisor._read(self.path)['claims'], state['claims'])
+        self.assertEqual(result['exploration']['random']['files'], 1)
+        self.assertEqual(result['exploration']['ranked']['files'], 1)
+        again = supervisor.run(self.config, **options, resume=True)
+        self.assertEqual((again['status'], again['passes'], again['dispatched']), ('idle', 9, 1))
+        self.assertEqual(arms, ['random', 'ranked'])
 
     def test_idle_refill_excludes_unpublished_and_exhausted_runs(self):
         options = dict(limit=2, publish=True, windows=False, units=1, passes=None, retries=1)

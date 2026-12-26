@@ -130,7 +130,27 @@ class CopyRelocationTests(unittest.TestCase):
         self.reject(candidate_duplicate=dict(kind=0, section=0, size=0))
         self.assertEqual(result(candidate_duplicate=dict(binding=0))['state'], 'exact')
 
-    def test_ordinary_bss_remains_unverified(self):
-        row = result(original=dict(name='storage'))
-        self.assertEqual(row['state'], 'unverified')
+    def test_a_copy_without_a_versioned_name_is_neither_a_copy_nor_established_by_name(self):
+        # The dynamic linker writes the copy; only the version evidence above can establish it.
+        for options in (dict(), dict(versym=0x8002), dict(candidate=dict(visibility=2)),
+                        dict(candidate_duplicate={}), dict(duplicate='copy'), dict(image=3)):
+            with self.subTest(options=options):
+                row = result(original=dict(name='storage'), **options)
+                self.assertEqual((row['state'], row['data']), ('unverified', 'unverified'))
+                self.assertNotIn('copy', row['relocation_fields'][0])
+                self.assertNotIn('by_name', row)
+        # Spelling the versioned name in the candidate reaches neither rule.
+        for options in (dict(), dict(versym=0x8002), dict(candidate=dict(name='storage@@LIB_1.0', visibility=2))):
+            with self.subTest(options=options):
+                row = result(**dict(dict(candidate=dict(name='storage@@LIB_1.0')), **options))
+                self.assertEqual((row['state'], row['data']), ('unverified', 'unverified'))
+                self.assertNotIn('by_name', row)
+
+    def test_ordinary_bss_beside_a_copy_is_established_by_name(self):
+        # The copy relocation writes another object; the storage itself is written by no relocation.
+        row = result(original=dict(name='storage'), copy_offset=0x4100)
+        self.assertEqual((row['state'], [n['name'] for n in row['by_name']]), ('exact', ['storage']))
         self.assertNotIn('copy', row['relocation_fields'][0])
+        row = result(original=dict(name='storage'), copy_offset=0x4100, addend=20)
+        self.assertEqual((row['state'], row['data']), ('unverified', 'unverified'))
+        self.assertNotIn('by_name', row)

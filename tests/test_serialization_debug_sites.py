@@ -5,7 +5,7 @@ from unittest.mock import patch
 from match.pe import PE
 from match_fixtures import u32
 from recon.retail_event import Cursor
-import serialization_debug_sites as sites
+from recon import serialization_debug_sites as sites
 from test_retail_event import windows_fixture
 
 

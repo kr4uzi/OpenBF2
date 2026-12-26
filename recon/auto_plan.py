@@ -30,7 +30,21 @@ def folder(config):
         if not re.fullmatch(r'[1-9]\d*:[1-9]\d*', unit, re.ASCII):
             raise ReconError('invalid automatic owner')
         name = 'state/auto-pool/units/'+unit
-        if getattr(config, 'iterator_retry', None):
+        if getattr(config, 'extension_retry', None):
+            from . import auto_reindex
+            name += auto_reindex.SUFFIX
+        elif stage := getattr(config, 'dependency_retry', None):
+            from . import auto_dependency_retry
+            if type(stage) is not int or not 1 <= stage <= len(auto_dependency_retry.SUFFIXES):
+                raise ReconError('invalid dependency retry stage '+unit)
+            name += auto_dependency_retry.SUFFIXES[stage-1]
+        elif getattr(config, 'source_retry', None):
+            from . import auto_source_retry
+            name += auto_source_retry.SUFFIX
+        elif getattr(config, 'declaration_retry', None):
+            from . import auto_declaration_retry
+            name += auto_declaration_retry.SUFFIX
+        elif getattr(config, 'iterator_retry', None):
             from . import auto_iterator
             name += auto_iterator.SUFFIX
         elif getattr(config, 'header_retry', None):
@@ -170,8 +184,17 @@ def freeze(config):
     return plan, search.program
 
 
-def pool_runtime(config, plan, image, key):
+def pool_runtime(config, plan, image, key, *, survey_base=None):
     """Bind the kit's startup object to one measured pool owner, without changing its frozen inputs."""
+    if survey_base is not None:
+        # The study compiles the consumer under alternate settings. Its
+        # crtbegin.o is a pinned kit input, copied verbatim in every trial.
+        # Prove the entire change before using the frozen provider mapping.
+        from . import auto_options
+        spec = plan.get('experiments', {}).get(key)
+        if spec is None or auto_options.variant(survey_base, key, spec) != plan:
+            raise ReconError('changed compiler survey runtime scope')
+        plan = survey_base
     if (getattr(config, 'pool_unit', None) != key or set(plan['units']) != {key}
             or plan.get('experiments') or plan['profile']['program'] != PROGRAM):
         raise ReconError('unexpected discovered runtime scope')
@@ -190,8 +213,21 @@ def pool_runtime(config, plan, image, key):
     return provider
 
 
+def _compiler_message(stream, *, selecting=False):
+    """Keep the first actual diagnostic through both shorter downstream excerpts."""
+    raw = stream.read(256 * 1024)
+    if selecting:
+        # Fragment selection needs the full sequence of source locations.
+        return raw.decode(errors='replace')
+    error = re.search(rb'(?m)^.*?(?<!\w)(?:fatal )?error:', raw)
+    # A long include stack can hide even the first diagnostic. Keep any
+    # continuation lines, including identifiers wrapped by older compilers.
+    start = error.start() if error else 0
+    return raw[start:start+4096].decode(errors='replace')
+
+
 def measure(config, plan, image, tree, selected, *, assisted=False, replacements=None, unit_counts=None,
-            measurement=None, cache=None):
+            measurement=None, cache=None, survey_base=None):
     """Build each owner once, retaining ordinary comparison evidence for each body."""
     profile, desc = plan['profile'], plan['description']
     runtime_id = stream_stage.RUNTIME
@@ -228,10 +264,7 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
         if row['status'] == 'failed' and row['identity'] == identity and row.get('reason', '').startswith(
                 ('compiler exit ', 'dependency scan exit ')):
             with Path(row['log']).open('rb') as stream:
-                # A partial draft can have independent errors in many methods.
-                # Only its initial local selection needs more than the worker excerpt.
-                size = 256*1024 if getattr(config, 'selecting_methods', False) else 4096
-                message = stream.read(size).decode(errors='replace')
+                message = _compiler_message(stream, selecting=getattr(config, 'selecting_methods', False))
             raise comparison.CompileError('queue build failed '+key+' '+row['reason']+'\n'+message)
         if (row['status'] not in allowed or row['kind'] != desc['units'][key]['kind']
                 or row['identity'] != identity):
@@ -242,6 +275,9 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
             name = path.removeprefix('/checkout/')
             if name not in hashes or info != dict(path=path, sha256=hashes[name]):
                 raise ReconError('changed project dependency '+path)
+    if measurement is None:
+        from . import auto_analysis
+        measurement = auto_analysis.for_image(image)
     functions = measurement.base.functions if measurement is not None else derive(image)[0]
     layout = {(r['symbol_table'], r['symbol_index']): r for r in functions}
     results = {}
@@ -260,7 +296,7 @@ def measure(config, plan, image, tree, selected, *, assisted=False, replacements
               and any(s.name == stream_units.HANDLE and not s.section for s in obj.symtab)):
             # Discovery cannot know whether an object needs this input
             # before compilation. Production resolves the same undefined symbol.
-            runtime = pool_runtime(config, plan, image, key)
+            runtime = pool_runtime(config, plan, image, key, survey_base=survey_base)
         if measurement is not None and runtime is not None:
             # Canonicalize only after the actual provider has passed all kit
             # and program checks. Consumer eligibility is still per object.

@@ -50,7 +50,7 @@ def _context(text):
     return plain, blocked
 
 
-def extract(path, raw, selected, *, failed_lines=()):
+def extract(path, raw, selected, *, failed_lines=(), preserve_lines=False):
     """Extract complete out-of-line methods only. Re-resolve every signature after isolation."""
     if not re.fullmatch(r'[\w+./-]+\.cpp',path,re.ASCII):
         raise ValueError('unsupported source path')
@@ -95,6 +95,14 @@ def extract(path, raw, selected, *, failed_lines=()):
         except ReconError:
             continue
         block = ''.join('namespace '+n+' {\n' for n in scopes)+body+'\n'+'}\n'*len(scopes)
+        if preserve_lines:
+            # Leave every retained definition on its original line, including assertions.
+            first = text.count('\n', 0, lo)+1
+            if first < line:
+                continue
+            chunks.append('\n'*(first-line))
+            line = first
+            block = ''.join('namespace '+n+' { ' for n in scopes)+body+' }'*len(scopes)+'\n'
         spans[sid] = [line,line+block.count('\n')]
         line = spans[sid][1]
         chunks.append(block)
@@ -106,6 +114,15 @@ def extract(path, raw, selected, *, failed_lines=()):
     if slots.keys() != spans.keys():
         raise ValueError('changed isolated method identity')
     return marked, slots, rejected, spans
+
+
+def place_includes(path, original, candidate, count):
+    """Use only spare preamble lines. Never displace a projected assertion."""
+    lines = candidate[path].split(b'\n')
+    start = count + 1
+    if len(lines) < start + count or any(lines[start:start+count]):
+        return original
+    return candidate | {path: b'\n'.join(lines[:start] + lines[start+count:])}
 
 
 RECEIPT = 'method-selection.json'

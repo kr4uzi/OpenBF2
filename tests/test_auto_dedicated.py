@@ -20,6 +20,58 @@ class DedicatedDiscovery(unittest.TestCase):
         files = self.files if text is None else self.files | {self.path: text}
         return auto_dedicated.project(self.profile, self.path, files, pinned)
 
+    def test_fragment_projection_keeps_assertions_and_nested_literal_scope(self):
+        from recon import auto_fragments
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        data = (b'#include "Widget.h"\n#if !DEDICATED\nnamespace client {\n'
+                b'#elif DEDICATED && !defined(_MSC_VER)\nnamespace server {\n'
+                b'#else\nnamespace other {\n#endif\n'
+                b'void Widget::run() {\n#if defined(_WIN32)\n unused();\n#else\n'
+                b' BF_ASSERT(ready); /* original line 13 */\n#endif\n}\n}\n')
+        selected = {'4:11': 'server::Widget::run()'}
+        with self.assertRaisesRegex(ValueError, 'conditional scope'):
+            auto_fragments.extract(self.path, data, selected)
+        raw = auto_dedicated.fragment_source(self.profile, data, None)
+        self.assertEqual(raw.count(b'\n'), data.count(b'\n'))
+        self.assertNotIn(b'client', raw)
+        self.assertNotIn(b'other', raw)
+        marked, slots, _, spans = auto_fragments.extract(self.path, raw, selected, preserve_lines=True)
+        self.assertEqual(set(slots), {'4:11'})
+        self.assertEqual(spans['4:11'], [9, 16])
+        self.assertEqual(marked.splitlines()[12], data.decode().splitlines()[12])
+        self.assertNotIn('unused', marked)
+        nested = b'#if !DEDICATED\n'+data+b'#else\nint server;\n#endif\n'
+        chosen = auto_dedicated.fragment_source(self.profile, nested, None)
+        self.assertEqual(chosen.strip(), b'int server;')
+
+    def test_fragment_projection_rejects_unknown_switches_and_unsafe_inactive_arms(self):
+        self.profile['spec'].update(kit='gcc336-i386', compiler='g++-3.3')
+        for guard in (b'#if UNKNOWN', b'#if defined(BF2X87_NATIVE_EXTENDED)', b'#define DEDICATED 1',
+                      b'#if !DEDICATED\n#else\n#else', b'#if !DEDICATED\n#elif UNKNOWN'):
+            with self.subTest(guard=guard), self.assertRaises(ValueError):
+                auto_dedicated.fragment_source(self.profile, guard+b'\n#endif\n', b'changed')
+        with self.assertRaises(ReconError):
+            auto_dedicated.fragment_source(self.profile, b'#if !DEDICATED\nasm("x");\n#endif\n', None)
+        for option in ('-D_WIN32', '-m64', '-UDEDICATED'):
+            with patch.dict(self.profile['spec'], options=[self.flag, option]), self.assertRaises(ValueError):
+                auto_dedicated.fragment_source(self.profile, self.text, None)
+
+    def test_fragment_header_keeps_active_size_check_and_never_strips_members(self):
+        check = b'static_assert(sizeof(Value) == 12, "Value size");\n'
+        guard = b'#if defined(__i386__) && !defined(_MSC_VER)\n'
+        self.assertEqual(auto_dedicated.fragment_header(guard+check+b'#endif\n'), check)
+        member = guard+b'int data;\n#endif\n'
+        self.assertEqual(auto_dedicated.fragment_header(member), member)
+
+    def test_projected_includes_replace_only_empty_lines(self):
+        from recon import auto_fragments
+        original = {self.path: b'#include "Widget.h"\n\nBF_ASSERT(ok);\n'}
+        candidate = {self.path: b'#include "Widget.h"\n#include "Types.h"\n\nBF_ASSERT(ok);\n'}
+        self.assertEqual(auto_fragments.place_includes(self.path, original, candidate, 1)[self.path],
+                         b'#include "Widget.h"\n#include "Types.h"\nBF_ASSERT(ok);\n')
+        candidate[self.path] = candidate[self.path].replace(b'\n\n', b'\n')
+        self.assertIs(auto_fragments.place_includes(self.path, original, candidate, 1), original)
+
     def test_existing_policy_still_rejects_guards_and_only_active_definition_maps(self):
         with self.assertRaises(ReconError):
             auto_discover.adapt(self.text.decode())

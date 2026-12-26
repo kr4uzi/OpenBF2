@@ -58,7 +58,7 @@ def read_manifest(path, program):
     return value['units']
 
 
-def measure(program, manifest, *, manifest_directory=Path('.')):
+def measure(program, manifest, *, manifest_directory=Path('.'), prepare=None):
     measurement = Measurement(program)
     layout, units = measurement.base.functions, measurement.base.units
     data_layout = measurement.base.data
@@ -81,6 +81,10 @@ def measure(program, manifest, *, manifest_directory=Path('.')):
         scoped = measurement.layout(context)
         layout = scoped.functions+tuple(r for r in layout if (r['symbol_table'], r['symbol_index']) in context)
         data_layout = scoped.data
+    if prepare is not None:
+        # Results of these units from other processes enter the measurement's tables (match.plain).
+        prepare(measurement, [(records[k]['index'], manifests[k]['kind'], obj) for k, obj in sorted(inputs.items())],
+                context, runtime)
     objects, reports, others, library_reports, other_records = {}, [], [], [], []
     measured = defaultdict(list)
     required = defaultdict(set)

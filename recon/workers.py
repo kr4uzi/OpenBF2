@@ -41,13 +41,16 @@ MAX_PATTERN_BYTES = 1024
 # Members of a JSON answer, and the two local bounds of a command text route.
 JSON_KEYS = {'answer_key', 'error_key', 'tokens_keys'}
 ROUTE_BOUNDS = dict(parallel=12, daily_requests=100000)
+# The relative cost of a million input and output tokens of an entry without prices, for the measured yield of
+# the bulk stage. Local only.
+WEIGHT_KEYS = ('weight_input', 'weight_output')
 MODEL_KEYS = {'kind', 'argv', 'time_limit', 'enabled', 'efforts', 'model', 'effort',
               'limit_pattern', 'tokens_pattern', 'transport', 'stdin', 'answer',
-              'environment', *JSON_KEYS, *ROUTE_BOUNDS} | HTTP_KEYS
+              'environment', *JSON_KEYS, *ROUTE_BOUNDS, *WEIGHT_KEYS} | HTTP_KEYS
 MEMBER = r'[A-Za-z_][A-Za-z0-9_-]{0,63}'
 MAX_MEMBERS = 16
 MAX_VARIABLES = 64
-TIER_KEYS = {'models', 'max_code_bytes', 'attempts', 'batch'}
+TIER_KEYS = {'models', 'max_code_bytes', 'attempts', 'batch', 'sessions', 'tries', 'try_seconds'}
 
 
 def plain(value, label):
@@ -90,7 +93,7 @@ def validate(models, tiers, local):
         transport = model.get('transport', 'http') if kind == 'chat' else 'command'
         if transport not in ('command', 'http'):
             raise ReconError(f'{key}.transport: expected command or http')
-        if kind == 'command' and set(model) & ({'transport', 'stdin', 'answer'} | JSON_KEYS | set(ROUTE_BOUNDS)):
+        if kind == 'command' and set(model) & ({'transport', 'stdin', 'answer'} | JSON_KEYS):
             raise ReconError(f'{key}: chat transport keys on command model')
         if transport == 'command':
             if set(model) & HTTP_KEYS:
@@ -138,6 +141,10 @@ def validate(models, tiers, local):
             if field in model and (type(model[field]) is not int or not 1 <= model[field] <= limit or
                                    type(local_model.get(field)) is not int or model[field] != local_model[field]):
                 raise ReconError(f'{key}.{field}: set an integer in 1..{limit} in the local file only')
+        for field in WEIGHT_KEYS:
+            if field in model and (type(model[field]) not in (int, float) or not 0 <= model[field] < float('inf')
+                                   or field not in local_model or model[field] != local_model[field]):
+                raise ReconError(f'{key}.{field}: set a number of at least 0 in the local file only')
     previous = 0
     unbounded = False
     for name, tier in tiers.items():
@@ -147,6 +154,17 @@ def validate(models, tiers, local):
         names = tier.get('models')
         if not isinstance(names, list) or not names or any(not isinstance(n, str) or n not in models or not models[n]['enabled'] for n in names) or len(set(names)) != len(names):
             raise ReconError(f'{key}.models: expected existing enabled models')
+        names = tier.get('sessions')
+        if 'sessions' in tier and (
+                not isinstance(names, list) or not names or len(set(map(str, names))) != len(names) or
+                any(not isinstance(n, str) or n not in models or not models[n]['enabled'] or
+                    not bounded_session(models[n]) for n in names)):
+            raise ReconError(f'{key}.sessions: expected existing enabled command models with an environment list, '
+                             'parallel and daily_requests')
+        if 'tries' in tier and (type(tier['tries']) is not int or not 1 <= tier['tries'] <= MAX_ATTEMPTS):
+            raise ReconError(f'{key}.tries: expected integer in 1..{MAX_ATTEMPTS}')
+        if 'try_seconds' in tier:
+            positive_seconds(tier['try_seconds'], key+'.try_seconds')
         for field, limit in (('attempts', MAX_ATTEMPTS), ('batch', MAX_FUNCTIONS)):
             if type(tier.get(field)) is not int or not 1 <= tier[field] <= limit:
                 raise ReconError(f'{key}.{field}: expected integer in 1..{limit}')
@@ -186,10 +204,35 @@ def validate_answer(model, key):
             raise ReconError(f'{key}: tokens_keys and tokens_pattern exclude each other')
 
 
+def session_folder(root, local):
+    """The folder of the folders of bulk sessions: `folder` of the local [sessions] table, outside the checkout, by
+    default in the system's temporary folder."""
+    section = local.get('sessions', {})
+    if not isinstance(section, dict) or set(section)-{'folder'}:
+        raise ReconError('sessions: expected the folder key only')
+    value = section.get('folder')
+    if value is None:
+        path = Path(tempfile.gettempdir())/('recon-sessions-'+digest(str(root))[:12])
+    elif not isinstance(value, str) or not os.path.isabs(value):
+        raise ReconError('sessions.folder: expected an absolute path')
+    else:
+        path = Path(value)
+    path, root = path.resolve(), Path(root).resolve()
+    if path.is_relative_to(root) or root.is_relative_to(path):
+        raise ReconError('sessions.folder: expected a folder outside the checkout')
+    return path
+
+
 def bounded_command(model):
     """A command text route that can take part in parallel work: its limit is recognised and both bounds are set."""
     return (model['kind'] == 'chat' and model.get('transport', 'http') == 'command' and
             bool(model.get('limit_pattern')) and all(field in model for field in ROUTE_BOUNDS))
+
+
+def bounded_session(model):
+    """A command which can serve bulk jobs as sessions: its environment is listed and both bounds are set."""
+    return (model['kind'] == 'command' and isinstance(model.get('environment'), list) and
+            all(field in model for field in ROUTE_BOUNDS))
 
 
 def environment(settings, tmp):
@@ -279,6 +322,25 @@ def scheduling(config):
         return json.loads(path.read_text())
     except (ValueError, OSError) as error:
         raise ReconError(f'worker scheduling state: {error}') from error
+
+
+def takes(config, name, reserve=None):
+    """Whether an entry takes a request now. Every stage reads the order of a tier's entries by this rule.
+
+    An entry takes one while it is neither paused nor at its daily bound of requests. With reserve, the bound of the
+    smallest request which the entry would send (usage.request_bound), its key must also fund that request:
+    usage.budget_reason gives no reason with it as the reserve. A reserve of 0 asks what a request without a held
+    bound asks. An entry without a guarded key funds every request below its daily bound.
+    """
+    from . import usage
+    if scheduling(config)['pauses'].get(name, {}).get('until', 0) > time.time():
+        return False
+    if reserve is None:
+        return not usage.bound_reason(config, name)
+    # For an entry without a guarded key the spending check is the check of its daily bound.
+    if usage.guarded(config, config.data['models'][name].get('key')) and usage.bound_reason(config, name):
+        return False
+    return not (usage.budget_reason(config, name, reserve=reserve) if reserve else usage.budget_reason(config, name))
 
 
 def worker_status(config):
@@ -1087,6 +1149,8 @@ def evaluate(config, folder, metadata, model, function, number, content, compare
         evidence = verdict
         verdict = (f"{evidence['percentage']:.2f}% {evidence['state']}\n"
                    + evidence['diagnostics']+'\n')
+        if guide := getattr(compare, 'instruction_guide', None):
+            verdict += guide.feedback(evidence)
     if not isinstance(verdict, str) or len(verdict.encode()) > MAX_CANDIDATE_BYTES:
         raise ReconError('compare hook: expected bounded verdict text')
     if job_read(folder, candidate, MAX_CANDIDATE_BYTES) != content:

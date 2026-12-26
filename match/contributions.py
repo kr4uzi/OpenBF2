@@ -8,9 +8,8 @@ from .padding import padding_instruction
 def gap_symbol(program, section, start, end):
     """Definitions occupy section addresses, including segment-relative TLS."""
     found = []
-    for s in program.symtab:
-        if s.section != section:
-            continue
+    # The minimum below does not depend on the order of the symbols, and equal keys keep table order.
+    for s in program.section_range(section, start, end):
         value = s.value
         if s.kind == 6:
             if not program.section(section).flags & 0x400 or program.tls_address is None:

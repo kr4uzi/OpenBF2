@@ -124,6 +124,22 @@ class WorkerConfigTests(RootCase):
         self.assertEqual(merged.data['spending']['daily_limits'][routes[0]['key']], 0)
         self.assertFalse(merged.data['models']['chat-low']['enabled'])
 
+    def test_the_session_example_of_the_local_example_loads(self):
+        from support import PACKAGE_ROOT
+        (self.root/'recon.toml').write_bytes((PACKAGE_ROOT/'recon.toml').read_bytes())
+        example = (PACKAGE_ROOT/'recon.local.example.toml').read_text()
+        block = example[example.index('# [models.agent-session]'):]
+        block = block[:block.index('\n\n')+1]
+        sessions = ''.join(line[2:]+'\n' for line in block.splitlines() if line.startswith('# '))
+        sessions = sessions.replace('/absolute/path/outside/the/checkout', str(self.root.parent/'sessions'))
+        # The example replaces the table of the medium tier.
+        local = example.replace('[tiers.medium]\nmodels = ["chat-direct-low"]\n', '')+sessions
+        (self.root/'recon.local.toml').write_text(local)
+        merged = Config(self.root)
+        self.assertEqual(merged.data['tiers']['medium']['sessions'], ['agent-session'])
+        self.assertTrue(w.bounded_session(merged.data['models']['agent-session']))
+        self.assertEqual(merged.data['models'][merged.data['tiers']['medium']['models'][0]]['kind'], 'chat')
+
     def test_removed_executor_is_refused_even_for_test_configuration(self):
         p = self.root/'recon.toml'
         p.write_text(p.read_text().replace('[run]', '[run]\nexecutor="fixture"'))

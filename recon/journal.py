@@ -7,6 +7,7 @@ import subprocess
 import sys
 import hashlib
 from pathlib import Path
+from . import programs
 from .output import status as print
 from .config import ReconError
 from .reference import git
@@ -21,11 +22,11 @@ def content(path):
 
 
 def staged_matches(root, name, expected):
-    changed = subprocess.run(['git', '-C', str(root), 'diff', '--cached', '--name-only', '-z', '--', name],
+    changed = subprocess.run([programs.path('git'), '-C', str(root), 'diff', '--cached', '--name-only', '-z', '--', name],
                              capture_output=True, check=True)
     if not changed.stdout:
         return True
-    blob = subprocess.run(['git', '-C', str(root), 'show', ':'+name], capture_output=True)
+    blob = subprocess.run([programs.path('git'), '-C', str(root), 'show', ':'+name], capture_output=True)
     sha = hashlib.sha256(blob.stdout).hexdigest() if blob.returncode == 0 else None
     return sha in expected
 
@@ -116,7 +117,7 @@ def prepare_generated(root, name, data):
     sha = hashlib.sha256(data).hexdigest()
     current = content(path)
     if current != sha:
-        proc = subprocess.run(['git', '-C', str(root), 'status', '--porcelain=v1', '--', name], capture_output=True, check=True)
+        proc = subprocess.run([programs.path('git'), '-C', str(root), 'status', '--porcelain=v1', '--', name], capture_output=True, check=True)
         if proc.stdout and current not in owned_hashes(root, name):
             raise ReconError(f'generated output has foreign content: {name}')
     if not staged_matches(root, name, [sha, current]):
@@ -171,7 +172,7 @@ def recover(root):
             raise ReconError(f'journal: staged content changed after step: {name}; refusing recovery')
     tracked = set()
     if paths:
-        proc = subprocess.run(['git', '-C', str(root), 'ls-tree', '-r', '--name-only', '-z', 'HEAD', '--', *paths], capture_output=True)
+        proc = subprocess.run([programs.path('git'), '-C', str(root), 'ls-tree', '-r', '--name-only', '-z', 'HEAD', '--', *paths], capture_output=True)
         if proc.returncode:
             raise ReconError('journal: cannot read HEAD: ' + proc.stderr.decode(errors='replace'))
         tracked = {os.fsdecode(name) for name in proc.stdout.split(b'\0') if name}
@@ -187,7 +188,7 @@ def recover(root):
 
 def staged_contents(root):
     """Hash changed index blobs with two Git calls, regardless of file count."""
-    proc = subprocess.run(['git', '-C', str(root), 'diff', '--cached', '--raw', '-z',
+    proc = subprocess.run([programs.path('git'), '-C', str(root), 'diff', '--cached', '--raw', '-z',
                            '--no-abbrev', '--no-renames', '--', *PROTECTED], capture_output=True, check=True)
     entries = iter(proc.stdout.split(b'\0'))
     objects = {}
@@ -204,7 +205,7 @@ def staged_contents(root):
     ids = sorted({v for v in objects.values() if v})
     hashes = {}
     if ids:
-        blobs = subprocess.run(['git', '-C', str(root), 'cat-file', '--batch'],
+        blobs = subprocess.run([programs.path('git'), '-C', str(root), 'cat-file', '--batch'],
                                input=('\n'.join(ids)+'\n').encode(), capture_output=True, check=True).stdout
         cursor = 0
         for oid in ids:
@@ -220,7 +221,7 @@ def staged_contents(root):
 
 def refuse_dirty(root):
     # -z avoids quoting ambiguities, including paths containing whitespace or newlines.
-    proc = subprocess.run(['git', '-C', str(root), 'status', '--porcelain=v1', '-z', '--untracked-files=all',
+    proc = subprocess.run([programs.path('git'), '-C', str(root), 'status', '--porcelain=v1', '-z', '--untracked-files=all',
                            '--', *PROTECTED], capture_output=True)
     if proc.returncode:
         raise ReconError('journal: root must be a git repository: ' + proc.stderr.decode(errors='replace'))

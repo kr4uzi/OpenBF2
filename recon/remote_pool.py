@@ -28,7 +28,7 @@ _active = {}
 
 
 def _key(config):
-    return os.getpid(), config.root, tuple(sorted(config.local['build_host'].items()))
+    return os.getpid(), config.root, tuple(tuple(sorted(host.items())) for host in remote.hosts(config))
 
 
 def current(config):
@@ -47,7 +47,12 @@ def pool(config, workers):
     with _lock:
         shared = _active.get(key)
         if shared is None:
-            shared = _active[key] = _Pool(config.local['build_host'].copy(), workers)
+            hosts = [host.copy() for host in remote.hosts(config)]
+            if len(hosts) > 1:
+                from recon import remote_hosts
+                shared = _active[key] = _Pool(hosts, workers, remote_hosts.state(config))
+            else:
+                shared = _active[key] = _Pool(hosts, workers)
         elif shared.size != workers:
             raise ReconError('build_host: conflicting active worker counts')
         shared.owners += 1
@@ -102,7 +107,8 @@ def _receive(stream, frame, limit):
     while remaining:
         data = stream.read(min(remaining, remote.MIB))
         if not data:
-            raise ReconError('build_host: truncated SSH frame')
+            # On the coordinator: the connection ended before the reply.
+            raise remote.Unreachable('build_host: truncated SSH frame')
         frame.write(data)
         remaining -= len(data)
     frame.seek(0)
@@ -146,7 +152,8 @@ def _expand(previous, delta):
 
 
 class _Channel:
-    def __init__(self, host):
+    def __init__(self, host, number=0):
+        self.number = number
         self.sent = {}
         self.serial = 0
         self.errors = tempfile.TemporaryFile()
@@ -187,7 +194,7 @@ class _Channel:
             return response, stats
         except (EOFError, OSError) as error:
             if expired.is_set():
-                raise ReconError('build_host: SSH operation timed out') from error
+                raise remote.TimedOut('build_host: SSH operation timed out') from error
             try:
                 status = self.process.wait(timeout=1)
             except subprocess.TimeoutExpired:
@@ -196,7 +203,10 @@ class _Channel:
             self.errors.seek(max(0, end-1024))
             detail = self.errors.read(1024).decode('utf-8', 'replace').strip()
             reason = f'SSH exit {status}' if status else 'SSH channel closed'
-            raise ReconError('build_host: '+reason+': '+(detail or str(error))) from error
+            # SSH still running after an error of this side (a missing input, a full disk) is no lost host.
+            lost = remote.ended(status) and (status is not None or isinstance(error, (EOFError, ConnectionError)))
+            failure = remote.Unreachable if lost else ReconError
+            raise failure('build_host: '+reason+': '+(detail or str(error))) from error
         finally:
             timer.cancel()
             timer.join()
@@ -244,45 +254,117 @@ def _shutdown(channels, *, check=True, timeout=25):
 
 
 class _Pool:
-    def __init__(self, host, size):
-        self.host, self.size = host, size
+    def __init__(self, hosts, size, health=None):
+        # size channels for each host. health: the state of several hosts (remote_hosts.Hosts), None for one.
+        self.hosts, self.size, self.health = hosts, size, health
         self.ready = threading.Condition()
         self.owners = self.busy = 0
+        self.loads = [0]*len(hosts)
         self.idle = []
         self.closed = False
         self.stats = dict(requests=0, ssh_starts=0, files_sent=0, files_reused=0, bytes_sent=0,
                           container_starts=0, warm_commands=0, identity_checks=0, identity_reuses=0)
+        # Completed requests, transport failures, and requests taken after a transport failure of another host.
+        self.host_stats = [dict(requests=0, failures=0, resends=0) for _ in hosts]
+
+    def _take(self, tried, failure, timeout):
+        """A free channel of the host with the fewest busy channels among the untried hosts which are up."""
+        deadline = time.monotonic()+timeout
+        with self.ready:
+            while True:
+                if self.closed:
+                    raise ReconError('build_host: SSH pool is closed')
+                now = time.monotonic()
+                up = [n for n in range(len(self.hosts))
+                      if n not in tried and (self.health is None or self.health.usable(n, now))]
+                forced = not up
+                if forced:
+                    if failure is not None:
+                        raise failure
+                    # No host is up: the request goes to the host which returns first, as with one host.
+                    up = [self.health.earliest(tried)]
+                free = sorted((n for n in up if self.loads[n] < self.size), key=lambda n: (self.loads[n], n))
+                if free:
+                    # None: another request took the one request of a returning host meanwhile.
+                    trial = False if self.health is None or forced else self.health.begin(free[0])
+                    if trial is not None:
+                        number = free[0]
+                        break
+                    continue
+                if now >= deadline:
+                    if failure is not None:
+                        raise failure
+                    raise ReconError('build_host: no SSH worker available before timeout')
+                wake = deadline if self.health is None else min(deadline, self.health.returns(tried, now))
+                self.ready.wait(wake-now)
+            channel = next((c for c in reversed(self.idle) if c.number == number), None)
+            if channel is not None:
+                self.idle.remove(channel)
+            self.busy += 1
+            self.loads[number] += 1
+            if failure is not None:
+                self.host_stats[number]['resends'] += 1
+        return number, trial, channel
 
     def exchange(self, request, files, work, timeout):
-        with self.ready:
-            if not self.ready.wait_for(lambda: self.closed or self.busy < self.size, timeout=timeout):
-                raise ReconError('build_host: no SSH worker available before timeout')
-            if self.closed:
-                raise ReconError('build_host: SSH pool is closed')
-            channel = self.idle.pop() if self.idle else None
-            self.busy += 1
-        clean = False
-        try:
-            if channel is None:
-                channel = _Channel(self.host)
+        tried, failure = set(), None
+        while True:
+            number, trial, channel = self._take(tried, failure, timeout)
+            tried.add(number)
+            clean = False
+
+            def call(message, inputs, output, bound=timeout):
+                nonlocal channel
+                if channel is None:
+                    channel = _Channel(self.hosts[number], number)
+                    with self.ready:
+                        self.stats['ssh_starts'] += 1
+                result, stats = channel.exchange(message, inputs, output, bound)
                 with self.ready:
-                    self.stats['ssh_starts'] += 1
-            result, stats = channel.exchange(request, files, work, timeout)
-            with self.ready:
-                for key, value in stats.items():
-                    self.stats[key] += value
-            clean = True
-            return result
-        finally:
+                    for key, value in stats.items():
+                        self.stats[key] += value
+                    self.host_stats[number]['requests'] += 1
+                return result
+
+            def probe(message):
+                # A fresh channel in place of the one which timed out.
+                nonlocal channel
+                from recon import remote_hosts
+                ended, channel = channel, None
+                if ended is not None:
+                    _shutdown([ended], check=False, timeout=5)
+                return call(message, {}, None, min(timeout, remote_hosts.PROBE_SECONDS))
+
             try:
-                if channel is not None and not clean:
-                    _shutdown([channel], check=False)
-            finally:
+                if self.health is None:
+                    result, error = call(request, files, work), None
+                else:
+                    result, error = self.health.attempt(number, trial, call, request, files, work, probe)
+                clean = error is None
+                if clean:
+                    return result
+            except remote.Unreachable:
                 with self.ready:
-                    if clean:
-                        self.idle.append(channel)
-                    self.busy -= 1
-                    self.ready.notify_all()
+                    self.host_stats[number]['failures'] += 1
+                raise
+            finally:
+                try:
+                    if channel is not None and not clean:
+                        _shutdown([channel], check=False, timeout=25 if self.health is None else 5)
+                finally:
+                    with self.ready:
+                        if clean:
+                            self.idle.append(channel)
+                        self.busy -= 1
+                        self.loads[number] -= 1
+                        self.ready.notify_all()
+            # The other channels of a host without a reply are likely broken as well.
+            with self.ready:
+                self.host_stats[number]['failures'] += 1
+                stale = [c for c in self.idle if c.number == number]
+                self.idle = [c for c in self.idle if c.number != number]
+            _shutdown(stale, check=False, timeout=5)
+            failure = failure or error
 
     def release(self):
         with self.ready:

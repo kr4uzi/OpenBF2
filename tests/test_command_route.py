@@ -118,7 +118,7 @@ class RouteCase(RootCase):
         return config
 
     def ask(self, view, **spec):
-        return bulk_work.ask(view, 'large', json.dumps(spec))
+        return bulk_work.ask(view, 'large', json.dumps(spec))[:2]
 
     def command(self, config, **spec):
         result, interrupted = chat.command(config, 'text', json.dumps(spec))
@@ -212,6 +212,12 @@ class Requests(RouteCase):
         self.assertEqual((reply['answer'], reply['status'], reply['tokens'], reply['cleanup']),
                          ('kept', 'completed', 12, name))
         self.assertEqual(self.requests(), [])
+
+    def test_the_identity_of_an_answer_names_its_record(self):
+        config = self.fixture()
+        answer = bulk_work.ask(bulk_work._views(config), 'large', json.dumps(dict(text='named')))
+        job, = self.jobs()
+        self.assertEqual(answer, ('named', None, job.name))
 
     def test_a_stored_answer_is_accounted_after_the_coordinator_was_killed(self):
         config = self.fixture()
@@ -513,9 +519,9 @@ class Pass(RouteCase):
         def __init__(self, *specs):
             self.jobs = [dict(kind='build', tier='large', target=f'build:{n}', stamp='s', value=1, units=[],
                               text=json.dumps(spec)) for n, spec in enumerate(specs)]
-            self.notes, self.snapshot = [], None
+            self.notes, self.snapshot, self.corpus = [], None, SimpleNamespace(text={}.get)
 
-        def select(self, count):
+        def select(self, count, held=None):
             return list(self.jobs)
 
         def prune(self, job):
@@ -524,7 +530,7 @@ class Pass(RouteCase):
         def prompt(self, job):
             return job['text']
 
-        def note(self, target, stamp, outcome, answer='', final=False, request=None):
+        def note(self, target, stamp, outcome, answer='', final=False, request=None, step=None):
             self.notes.append((target, outcome, answer))
 
     def advance(self, config, plan):
@@ -536,7 +542,11 @@ class Pass(RouteCase):
                 patch.object(bulk_work, 'Planner', return_value=plan), \
                 patch.object(bulk_work.bulk_lines, 'align', return_value=False), \
                 patch.object(bulk_work.bulk_counters, 'align', return_value=False), \
+                patch.object(bulk_work.bulk_iostream, 'align', return_value=False), \
                 patch.object(bulk_work.bulk_context, 'align', return_value=False), \
+                patch.object(bulk_work.bulk_join, 'align', return_value=False), \
+                patch.object(bulk_work.bulk_shared, 'align', return_value=False), \
+                patch.object(bulk_work.bulk_place, 'align', return_value=False), \
                 patch.object(auto_advance, '_paused', return_value=False), \
                 patch.object(bulk, 'scoring', return_value=nullcontext()), \
                 patch.object(bulk, 'accept', return_value=([], {})), patch.object(bulk_work, 'log'), \
@@ -585,14 +595,14 @@ class Pass(RouteCase):
         def __init__(self, *specs):
             self.jobs = [dict(kind='build', tier=name, target=f'build:{n}', stamp='s', value=1, units=[],
                               text=json.dumps(spec)) for n, (name, spec) in enumerate(specs)]
-            self.notes, self.snapshot = [], None
+            self.notes, self.snapshot, self.corpus = [], None, SimpleNamespace(text={}.get)
 
     def two(self, **run):
         """The entry of the medium tier has used up its bound of the day. The entry of the large tier is free."""
         config = self.fixture(dict(held=self.text(), free=self.text()),
                               tiers=dict(medium=dict(tier('held'), max_code_bytes=512), large=tier('free')),
                               local=dict(held=dict(BOUNDS, daily_requests=1), free=BOUNDS), run=run)
-        self.assertEqual(bulk_work.ask(bulk_work._views(config), 'medium', json.dumps(dict(text='used'))), ('used', None))
+        self.assertEqual(bulk_work.ask(bulk_work._views(config), 'medium', json.dumps(dict(text='used')))[:2], ('used', None))
         return config
 
     def test_a_held_tier_leaves_the_requests_of_the_other_tier_alone(self):
@@ -763,7 +773,7 @@ class Routes(RouteCase):
         self.assertEqual((config.parallel_jobs, config.automatic_models), (8, {'direct'}))
         sender = Opener(Response(completion('from the endpoint')))
         with patch.object(http_chat, 'make_opener', return_value=sender):
-            self.assertEqual(bulk_work.ask(bulk_work._views(config), 'large', 'text'), ('from the endpoint', None))
+            self.assertEqual(bulk_work.ask(bulk_work._views(config), 'large', 'text')[:2], ('from the endpoint', None))
         self.assertEqual(len(sender.calls), 1)
         job, = self.jobs()
         data = json.loads((job/'request.json').read_text())
@@ -804,7 +814,7 @@ class Routes(RouteCase):
             self.assertIsNone(usage.budget_reason(config, 'direct', reserve=.01))
             # The requests of a key stay records of its spending.
             for _ in range(3):
-                self.assertEqual(bulk_work.ask(view, 'medium', 'text'), ('from the endpoint', None))
+                self.assertEqual(bulk_work.ask(view, 'medium', 'text')[:2], ('from the endpoint', None))
             self.assertIsNone(usage.budget_reason(config, 'direct', reserve=.01))
         with patch.object(w, 'MAX_ENTRIES', 2), self.assertRaisesRegex(ReconError, 'worker spending: manifest cap reached'):
             usage.budget_reason(config, 'direct', reserve=.01)
@@ -911,8 +921,8 @@ class Settings(RootCase):
                  ('text', 'batch_price', .5, 'text: chat keys on command model'),
                  ('first', 'answer_key', 'result', 'first: chat transport keys on command model'),
                  ('first', 'tokens_keys', ['a'], 'chat transport keys on command model'),
-                 ('first', 'parallel', 2, 'chat transport keys on command model'),
-                 ('first', 'daily_requests', 2, 'chat transport keys on command model'),
+                 ('first', 'parallel', 2, r'first.parallel: set an integer in 1\.\.12 in the local file only'),
+                 ('first', 'daily_requests', 2, r'first.daily_requests: set an integer in 1\.\.100000 in the local'),
                  ('first', 'environment', ['TMPDIR'], 'first.environment: expected unique variable names')]
         for name, field, value, message in cases:
             data = copy.deepcopy(c.data)

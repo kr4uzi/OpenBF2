@@ -1,5 +1,6 @@
 """Scratch register places: stubs and the original order in the source, probe results, the choice of stubs,
 the bounded step, and what the scores, an installation and a worker see of a stub."""
+from contextlib import nullcontext
 from itertools import product
 from pathlib import Path
 import random
@@ -8,8 +9,11 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from recon import bulk, bulk_context, bulk_marks, bulk_work
+from recon import bulk, bulk_context, bulk_counters, bulk_lines, bulk_marks, bulk_rows, bulk_work, judge_hosts
 from recon.bulk_context import END
+
+# The measurement itself, which Step replaces by its tables.
+MEASURE = bulk_context.measure
 
 
 TEXT = """#include "a.h"
@@ -472,6 +476,18 @@ class Step(unittest.TestCase):
             self.step()
         self.assertEqual(self.measured(), [{'a', 'b'}, {'a'}, {'b'}, {'a', 'b'}])
 
+    def test_with_judge_hosts_results_are_measured_again_for_other_code_between_a_host_and_its_rows(self):
+        self.step()
+        with patch.object(judge_hosts, 'transport', return_value='other'):
+            self.step()
+        self.snapshot.corpus.config.data = dict(judge_hosts=dict(hosts=[dict(
+            host='judge@first.example', identity_file='/keys/first', root='/home/judge/recon-judge', workers=1)]))
+        self.step()
+        self.step()
+        with patch.object(judge_hosts, 'transport', return_value='other'):
+            self.step()
+        self.assertEqual(self.measured(), [{'a', 'b'}, {'a', 'b'}, {'a', 'b'}])
+
     def test_stubs_in_a_file_do_not_change_its_results(self):
         self.step()
         self.texts['a.cpp'] = bulk_context.insert(self.texts['a.cpp'], {1: bulk_context.stub(1, 2, '9:2')})
@@ -578,6 +594,85 @@ class Step(unittest.TestCase):
         self.assertEqual(bulk_context.remove(self.offered(second, 'c.cpp'))[1], {0: 2, 1: 0})
 
 
+class Boxed(unittest.TestCase):
+    """The time box of a pass which can send requests stops the measurement before a place. The units of Step."""
+    build, unit, original = Step.build, Step.unit, Step.original
+
+    def setUp(self):
+        Step.setUp(self)
+        self.now, self.places = [0.0], []
+        self.measure.side_effect = MEASURE
+
+        def trial(snapshot, probes, area, keys):
+            # Each place takes a second. The probe of b does not compile.
+            self.places.append(sorted(keys))
+            self.now[0] += 1
+            return {}, {key: dict(folder=self.root/key) for key in keys}, {key: [] for key in keys if key != 'b'}
+        self.enterContext(patch.object(bulk, 'trial', side_effect=trial))
+        self.enterContext(patch.object(bulk, 'scoring', return_value=nullcontext()))
+        self.enterContext(patch.object(bulk_context, 'read', side_effect=lambda path, scored: len(self.places)))
+        self.enterContext(patch.object(bulk_context, 'log'))
+
+    def box(self, seconds):
+        return bulk_work.Box(seconds, lambda: self.now[0])
+
+    def test_a_measurement_goes_on_at_the_place_where_the_box_stopped_it(self):
+        texts = {'a': self.texts['a.cpp'], 'b': self.texts['b.cpp']}
+        self.assertEqual(MEASURE(self.snapshot, texts, self.box(2)), dict(a=[1, 2], b=[]))
+        self.assertEqual(self.places, [['a', 'b'], ['a']])
+        # A unit whose probe did not compile is not measured again. A unit which the box stopped before its first
+        # place is left out.
+        self.assertEqual(MEASURE(self.snapshot, texts, self.box(0)), {})
+        table = MEASURE(self.snapshot, dict(a=texts['a']), partial=dict(a=[1, 2]))
+        self.assertEqual(table, dict(a=list(range(1, 3))+list(range(3, bulk_context.PLACES+1))))
+
+    def test_the_tables_of_a_stopped_measurement_are_kept_for_the_next_pass(self):
+        texts = {'a': self.texts['a.cpp'], 'b': self.texts['b.cpp']}
+        self.assertEqual(bulk_context._tables(self.snapshot, ['a', 'b'], texts, self.box(3)), {})
+        saved = bulk.read(bulk.folder(self.snapshot.corpus.config, 'context')/'a.json', {})
+        self.assertEqual((saved['done'], saved['table']), (3, [1, 2, 3]))
+        # Without a box the next pass measures the places which are left, and only those.
+        tables = bulk_context._tables(self.snapshot, ['a', 'b'], texts)
+        self.assertEqual((tables, self.places[3:]), (dict(a=list(range(1, bulk_context.PLACES+1))),
+                                                     [['a']]*(bulk_context.PLACES-3)))
+        self.assertEqual(bulk_context._tables(self.snapshot, ['a', 'b'], texts), tables)
+        self.assertEqual(len(self.places), bulk_context.PLACES)
+
+    def test_a_used_box_ends_each_local_step_at_once(self):
+        # The steps see nothing of the snapshot but the box.
+        snapshot = SimpleNamespace(corpus=SimpleNamespace(config=SimpleNamespace(local_box=self.box(0))))
+        self.assertEqual([step.align(snapshot, self.planner) for step in (bulk_lines, bulk_counters, bulk_context)],
+                         [0, 0, 0])
+        self.assertEqual(self.places, [])
+
+    def test_known_results_are_offered_before_others_are_measured(self):
+        self.snapshot.corpus.config.local_box = self.box(5)
+        calls = []
+        propose = bulk_context.propose
+
+        def proposed(snapshot, planner, box=None, measured=True):
+            found = propose(snapshot, planner, box, measured)
+            calls.append((measured, [key for _, _, key, _ in found]))
+            return found
+        with patch.object(bulk_context, 'propose', side_effect=proposed), \
+                patch.object(bulk, 'accept', side_effect=lambda snapshot, items: ([], {})):
+            bulk_context.align(self.snapshot, self.planner)
+        # Nothing was known. The measurement of a took the box, so its offer waits for the next pass.
+        self.assertEqual(calls, [(False, []), (True, [])])
+        self.assertEqual(self.places, [['a', 'b']]+[['a']]*4)
+
+
+    def test_tables_which_a_measurement_finishes_as_the_box_ends_are_offered_by_the_next_pass(self):
+        def measure(snapshot, texts, box=None, partial=None):
+            # The whole measurement takes the second of the box.
+            self.now[0] += 1
+            return {key: self.tables.get(key, []) for key in texts}
+        self.measure.side_effect = measure
+        self.assertEqual(bulk_context.propose(self.snapshot, self.planner, self.box(1)), [])
+        self.assertEqual([key for _, _, key, _ in bulk_context.propose(self.snapshot, self.planner)], ['a'])
+        self.assertEqual(self.measure.call_count, 1)
+
+
 class Candidates(unittest.TestCase):
     def test_files_of_the_compiler_with_open_functions_or_stubs_are_tried(self):
         texts = dict.fromkeys(('big', 'open', 'far', 'equal', 'other', 'console', 'done', 'elsewhere'), 'int f();\n')
@@ -599,7 +694,7 @@ class Scores(unittest.TestCase):
         symbols = [SimpleNamespace(name=n, kind=2, section=1) for n in ('f', '_Z6stub_0Pi', '_ZN4game8stub_endEPi')]
         judge = SimpleNamespace(compare=lambda name: dict(original=dict(address=1), original_size=8, state='exact',
                                                           percentage=100))
-        with patch.object(bulk, '_names', {'f': [None]}), patch('match.function.Judge', return_value=judge), \
+        with patch.object(bulk_rows, '_names', {'f': [None]}), patch('match.function.Judge', return_value=judge), \
                 patch.object(bulk.ELF, 'read', return_value=SimpleNamespace(symtab=symbols)):
             rows = bulk._score((str(root/'unit.o'), 1, 'stamp'))
         self.assertEqual(rows, [['f', 1, 8, 'exact', 100]])
@@ -613,9 +708,9 @@ class Scores(unittest.TestCase):
         judge = SimpleNamespace(compare=lambda name: dict(original=dict(address=1), original_size=8, state='unverified',
                                                           percentage=100))
         proved = {('f', 1), ('_Z6stub_0Pi', 1), ('_ZN4game8stub_endEPi', 1)}
-        with patch.object(bulk, '_names', {'f': [None]}), patch('match.function.Judge', return_value=judge), \
+        with patch.object(bulk_rows, '_names', {'f': [None]}), patch('match.function.Judge', return_value=judge), \
                 patch.object(bulk.ELF, 'read', return_value=SimpleNamespace(symtab=symbols)), \
-                patch.object(bulk, '_proved', return_value=proved):
+                patch.object(bulk_rows, 'proved', return_value=proved):
             rows = bulk._score((str(root/'unit.o'), 1, 'stamp'))
         self.assertEqual(rows, [['f', 1, 8, 'exact', 100.0]])
 
@@ -657,8 +752,11 @@ class Workers(unittest.TestCase):
     def planner(self, text):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         planner = object.__new__(bulk_work.Planner)
-        planner.corpus = SimpleNamespace(config=SimpleNamespace(root=root), text={'a.cpp': text}.get,
+        tiers = dict(small=dict(models=['m'], attempts=3, batch=8))
+        planner.corpus = SimpleNamespace(config=SimpleNamespace(root=root, data=dict(tiers=tiers)), text={'a.cpp': text}.get,
                                          closure=lambda name: {name}, printed={})
+        planner.floor, planner.locals, planner._absent, planner._sources = bulk_work.FLOOR, set(), dict(a={}), {}
+        planner._showable, planner.unshown = {}, {}
         planner.snapshot = SimpleNamespace(units=dict(a=dict(name='src/a.cpp', origin='reference')), exact={1: 8},
                                            builds=dict(a=dict(errors='a.cpp:2: error: syntax error\n')),
                                            scores=dict(a=[['zero', 1, 8, 'exact', 100], ['before', 4, 50, 'different', 90]]))
@@ -680,7 +778,7 @@ class Workers(unittest.TestCase):
                       'Never write, copy or move one', 'no longer needs it'):
             self.assertIn(words, shown)
 
-    def test_a_pass_of_the_loop_runs_the_step_after_the_other_local_steps(self):
+    def test_a_pass_of_the_loop_runs_the_step_after_those_which_free_its_functions(self):
         calls, summary = [], dict(functions_exact=1, code_bytes_exact=8)
         # No batch of an earlier pass is open.
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
@@ -689,11 +787,15 @@ class Workers(unittest.TestCase):
             return patch.object(getattr(bulk_work, name), 'align', side_effect=lambda s, p: calls.append(name) or count)
         with patch.object(bulk, 'measure', side_effect=lambda config: calls.append('measure') or (None, summary)), \
                 patch.object(bulk_work, 'Planner'), patch.object(bulk_work.auto_advance, '_paused', return_value=False), \
-                step('bulk_lines', 0), step('bulk_counters', 0), step('bulk_context', 1):
+                step('bulk_lines', 0), step('bulk_counters', 0), step('bulk_join', 0), step('bulk_shared', 0), \
+                step('bulk_iostream', 0), step('bulk_context', 1), step('bulk_place', 0):
             result = bulk_work.advance(SimpleNamespace(root=root))
         # Without a request budget a pass asks nothing.
         self.assertEqual((result['status'], result['jobs']), ('idle', 0))
-        self.assertEqual(calls, ['measure', 'bulk_lines', 'bulk_counters', 'bulk_context', 'measure'])
+        # The stream objects come after the joined sources and the shared causes, the register places after them and
+        # the claims of units last. A step which changed something is measured before the next one.
+        self.assertEqual(calls, ['measure', 'bulk_lines', 'bulk_counters', 'bulk_join', 'bulk_shared', 'bulk_iostream',
+                                 'bulk_context', 'measure', 'bulk_place'])
 
     def test_the_open_function_of_a_file_with_stubs_stays_a_task(self):
         planner = self.planner(bulk_context.insert('int before() { return 0; }\nint zero() { return 0; }\n',
@@ -701,6 +803,26 @@ class Workers(unittest.TestCase):
         planner.history = {'context:a.cpp': [dict(stamp='s', outcome='no function becomes exact', final=True)]}
         job, = planner.near()
         self.assertEqual([row[1] for row in job['functions']], ['before'])
+
+
+class Placeholders(unittest.TestCase):
+    LINE = 'namespace game { int Kit::total() const /* RECON: placeholder */ { } }\n'
+
+    def test_a_placeholder_is_no_definition_and_stays_at_the_end(self):
+        text = ORDER+self.LINE
+        self.assertEqual(bulk_context.definitions(text), bulk_context.definitions(ORDER))
+        arranged, moved = bulk_context.arrange(text, ADDRESSES)
+        self.assertEqual((arranged, moved), (ORDERED+self.LINE, {0: 1, 1: 2, 2: 0, 3: 4, 4: 3}))
+        stubbed = bulk_context.insert(text, {0: bulk_context.stub(0, 2), END: bulk_context.stub(END, 1)})
+        self.assertTrue(stubbed.split('\n')[-2].startswith('static int stub_end'))
+        self.assertEqual(stubbed.split('\n')[-3], self.LINE.rstrip('\n'))
+
+    def test_a_placeholder_gets_no_note_of_stubs(self):
+        self.assertEqual(bulk_context.note(ORDER+self.LINE), '')
+
+    def test_the_note_of_stubs_does_not_speak_of_placeholders(self):
+        # A request can show both, and the note of placeholders asks for the opposite.
+        self.assertNotIn('placeholder', bulk_context.note('/* RECON: stub */'))
 
 
 if __name__ == '__main__':

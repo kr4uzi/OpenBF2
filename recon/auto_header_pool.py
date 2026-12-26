@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -213,12 +214,28 @@ def hints(config, profile, item, dependencies):
             +'\n'.join(lines[:6])+'\n')
 
 
-def run(config, *, compile=False, limit=None, workers=2):
+def refresh(config, drafts, units):
+    """Spend a bounded probe allowance only on the exact bytes requested by current owners."""
+    demand = Counter((path, pin) for plan, _ in drafts.values()
+                     for path, pin in plan['files'].items() if path.endswith(type_inventory.SUFFIXES))
+    if not demand:
+        return
+    return run(config, compile=True, limit=min(8, units), workers=1, demand=demand)
+
+
+def run(config, *, compile=False, limit=None, workers=2, demand=None):
     if not 1 <= workers <= 2 or limit is not None and limit < 1:
         raise ReconError('expected one or two probe workers and a positive limit')
     profile, pinned = _pins(config)
     revision, files = type_inventory.headers(config)
-    drafts, closures, skipped = inventory(profile, files, pinned)
+    stamp = digest([revision, profile, {name: sha256(value).hexdigest() for name, value in pinned.items()}])
+    cached = getattr(config, '_header_candidates', None) if demand is not None else None
+    if cached and cached[0] == stamp:
+        drafts, closures, skipped = cached[1]
+    else:
+        drafts, closures, skipped = inventory(profile, files, pinned)
+        if demand is not None:
+            config._header_candidates = stamp, (drafts, closures, skipped)
     hashes = {n: sha256(data).hexdigest() for n, data in drafts.items()}
     inputs = {name: digest([1, name, {n: hashes[n] for n in members}])
               for name, members in closures.items()}
@@ -237,9 +254,21 @@ def run(config, *, compile=False, limit=None, workers=2):
         return report()['summary']
     path = auto_evidence._path(config, PATH)
     fresh = [name for name in closures if 'src/'+name not in probes]
-    fresh.sort(key=lambda n: (len(closures[n]), n))
+    if demand is None:
+        fresh.sort(key=lambda n: (len(closures[n]), n))
+    else:
+        # Probe shared declarations first. A transitive observation can
+        # supply a hash, but only a direct probe can measure class sizes.
+        fresh = [n for n in fresh if demand.get(('src/'+n, hashes[n]))]
+        fresh.sort(key=lambda n: (-demand['src/'+n, hashes[n]], len(closures[n]), n))
+        if not fresh:
+            doc = report()
+            if earlier != probes:
+                atomic_json(path, dict(doc, checksum=digest(doc)))
+            return dict(doc['summary'], refreshed=0)
     width = min(workers, max(1, config.data.get('run', {}).get('compile_workers', 1)))
-    print('Header candidates', len(closures), 'reused', len(probes), 'workers', width, flush=True)
+    if demand is None:
+        print('Header candidates', len(closures), 'reused', len(probes), 'workers', width, flush=True)
 
     def check(name):
         row = probe(config, profile, name, {n: drafts[n] for n in closures[name]})
@@ -248,9 +277,12 @@ def run(config, *, compile=False, limit=None, workers=2):
     def save():
         doc = report()
         atomic_json(path, dict(doc, checksum=digest(doc)))
-        print('Header probes', doc['summary'], flush=True)
+        if demand is None:
+            print('Header probes', doc['summary'], flush=True)
 
-    with remote.pool(config, width), ThreadPoolExecutor(max_workers=width) as pool:
+    # A supervisor owns its channels and concurrency limits for the whole run.
+    channels = remote.pool(config, width) if demand is None else nullcontext()
+    with channels, ThreadPoolExecutor(max_workers=min(workers, remote.connections(config, width))) as pool:
         if build.kit_identity(config, profile['kit']) != profile['identity']:
             raise ReconError('header probe compiler identity differs')
         selected = fresh[:limit]
@@ -260,7 +292,10 @@ def run(config, *, compile=False, limit=None, workers=2):
             save()
         if not selected:
             save()
-    return report()['summary']
+    summary = report()['summary']
+    if demand is not None:
+        summary['refreshed'] = len(selected)
+    return summary
 
 
 def main():

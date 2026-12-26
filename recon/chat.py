@@ -90,16 +90,24 @@ def fixed_prefix(config, metadata):
         rules=rules, context=bounded_text(context, config.data['chat']['context_bytes'], 'context'))
 
 
-def best_attempt(results, function):
-    """Rank judge evidence only. With no measurements, show the latest attempt."""
+def best_attempt(results, function, guide=None):
+    """Choose feedback for a retry without changing the saved comparison winner."""
     def rank(key):
         evidence = results[key].get('evidence') or {}
         measured = evidence.get('state') in ('exact', 'near', 'different')
         return measured, evidence.get('percentage', 0) if measured else 0, bool(evidence), int(key.split('/')[1])
-    return max((k for k in results if k.split('/')[0] == function), key=rank, default=None)
+    keys = [k for k in results if k.split('/')[0] == function]
+    best = max(keys, key=rank, default=None)
+    if best and guide:
+        rows = [results[k].get('evidence') for k in keys]
+        preferred = results[best].get('evidence')
+        chosen = guide.choose(preferred, rows)
+        if chosen is not preferred:
+            return next(k for k in keys if results[k].get('evidence') is chosen)
+    return best
 
 
-def compose(config, folder, metadata, functions, *, capture=None):
+def compose(config, folder, metadata, functions, *, capture=None, guide=None):
     settings = config.data['chat']
     # No job identity, paths, counters or open-function list enter this prefix.
     prefix = fixed_prefix(config, metadata)
@@ -109,7 +117,7 @@ def compose(config, folder, metadata, functions, *, capture=None):
     for function in functions:
         heading = auto_experiment.HEADING.format(label=names[function])
         budget = share-len((heading+'\n').encode())
-        key = best_attempt(metadata['results'], function)
+        key = best_attempt(metadata['results'], function, guide)
         real_packet = 'packet/'+function+'/packet.md' in metadata['protected']
         packet = ''
         if real_packet or not key:
@@ -615,7 +623,8 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                 reserve = check_capacity(config, folder, metadata, model, open_functions)
                 try:
                     capture = {}
-                    request = compose(config, folder, metadata, open_functions, capture=capture)
+                    request = compose(config, folder, metadata, open_functions, capture=capture,
+                                      guide=getattr(compare, 'instruction_guide', None))
                 except (ReconError, OSError, UnicodeError) as error:
                     metadata.update(status='failed', reason=str(error))
                     w.save_job(folder, metadata)
@@ -680,14 +689,19 @@ def _run_chat(config, tier, model, folder, compare, metadata, slot):
                 w.save_job(folder, metadata)
                 record_usage(config, folder, metadata)
                 raise
-            if result['status'] == 'budget' and result.get('sends') == 0:
+            if result['status'] == 'budget' and result.get('sends') == 0 or result.get('tier_unavailable'):
                 # A concurrent stop arrived after journalling, before the
-                # transport opened. No charge or attempt has been incurred.
+                # transport opened, or the service tier refused every send for
+                # its capacity. No charge or attempt has been incurred. A step
+                # of a task waits like a paused route; other jobs pass to the next entry.
                 metadata['runs'].pop()
                 metadata.pop('chat_pending')
-                metadata.update(status='budget', reason=result['reason'])
+                status = 'budget' if metadata.get('task') else result['status']
+                metadata.update(status=status, reason=result['reason'])
                 w.save_job(folder, metadata)
-                return result
+                if interrupted:
+                    raise interrupted
+                return dict(result, status=status)
             if result['status'] == 'completed':
                 # The already journalled id recovers a crash immediately after
                 # this rename, even before the job manifest changes again.

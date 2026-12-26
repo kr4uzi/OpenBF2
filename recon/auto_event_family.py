@@ -2,7 +2,7 @@
 from hashlib import sha256
 import re
 
-from . import (auto_returns, auto_serialization as serial, auto_slots, auto_type_events as events,
+from . import (auto_analysis, auto_returns, auto_serialization as serial, auto_slots, auto_type_events as events,
                build, source, type_evidence)
 from .config import ReconError
 
@@ -27,7 +27,7 @@ METHODS = {CLIENT: (auto_returns.METHOD, 9), **dict.fromkeys(READERS, (_READER, 
 
 def slot(image, cls, index, symbol):
     """One zero-offset GameEvent base and the named override in the primary table."""
-    table = type_evidence.TypeEvidence(image).describe(f'_ZTVN4dice3hfe{len(cls)}{cls}E')
+    table = auto_analysis.declaration_index(image).describe(f'_ZTVN4dice3hfe{len(cls)}{cls}E')
     primary, = table['groups']
     slots = primary['slots']
     base, = table['hierarchy'][table['type']]['bases']

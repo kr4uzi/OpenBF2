@@ -203,6 +203,83 @@ def _source(data, conditions, *, real=False):
         return selected.encode()
 
 
+_ORDINARY = {'#if defined(_WIN64) || defined(__LP64__)': False,
+             '#if defined(__unix__) || defined(__linux__) || defined(BF2_PLATFORM_POSIX)': True,
+             '#if defined(BF2_LINUX_CLIENT) && !DEDICATED': False,
+             '#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED': False}
+
+
+def fragment_source(profile, data, compat, *, split=False, ordinary=False):
+    """Resolve literal target guards before checking complete, isolated definitions."""
+    if not _enabled(profile) or _conditions(profile['spec']) != _LINUX_SERVER:
+        raise ValueError('conditional scope')
+    text = data.decode('utf-8-sig').replace('\r\n', '\n')
+    conditions = _LINUX_SERVER | {'#if !DEDICATED || defined(_WIN32)': False,
+                                  '#if defined(__APPLE__)': False,
+                                  '#if defined(__APPLE__) && !DEDICATED': False,
+                                  '#if !defined(_WIN32)': True, '#ifdef _WIN32': False,
+                                  '#if DEDICATED && defined(_WIN32)': False,
+                                  '#if defined(_M_IX86)': False, '#ifdef _MSC_VER': False,
+                                  '#if defined(_MSC_VER)': False, '#if !defined(_MSC_VER)': True,
+                                  '#if defined(_MSC_VER) && !defined(_M_IX86)': False}
+    if split:
+        # The verified dedicated target excludes both conjunctions regardless
+        # of optional plugin defines in another image.
+        conditions.update({'#if defined(_MSC_VER) && defined(_M_IX86)': False,
+                           '#if !DEDICATED && (defined(_MSC_VER) || defined(BF2_STATIC_PLUGINS))': False})
+    if ordinary:
+        # Only the verified 32-bit Linux profile reaches this point. The
+        # client terms cannot change the conjunction on a dedicated server.
+        conditions.update(_ORDINARY)
+    if compat and sha256(compat).hexdigest() == _X87_SHA:
+        # The pinned compatibility declarations define neither optional carrier.
+        conditions.update({'#if defined(BF2X87_NATIVE_EXTENDED)': False,
+                           '#if defined(BF2X87_SOFT_EXTENDED)': False})
+    stack, active = [], True
+    kept, reviewed = [], []
+    for raw, line in zip(text.split('\n'), source.masked(text).split('\n'), strict=True):
+        directive = line.strip()
+        if not directive.startswith('#') or re.match(r'#\s*include\b', directive):
+            reviewed.append(raw)
+            kept.append(raw if active else '')
+            continue
+        if directive != raw.strip(' \t') and not (
+                ordinary and directive == '#endif' and re.fullmatch(r'[ \t]*#endif[ \t]+//[ \w.-]+', raw)):
+            raise ValueError('conditional scope')
+        if directive in conditions:
+            take = conditions[directive]
+            stack.append((active, take, False))
+            active = active and take
+        elif directive == '#endif' and stack:
+            active, _, _ = stack.pop()
+        elif stack and not stack[-1][2] and (directive == '#else' or directive.startswith('#elif ')):
+            parent, taken, _ = stack.pop()
+            alternate = directive == '#else'
+            test = '#if '+directive[6:]
+            if not alternate and test not in conditions:
+                raise ValueError('conditional scope')
+            take = alternate or conditions[test]
+            stack.append((parent, taken or take, alternate))
+            active = parent and not taken and take
+        else:
+            raise ValueError('conditional scope')
+        reviewed.append('')
+        kept.append('')
+    if stack:
+        raise ValueError('unfinished conditional')
+    comparison.style('\n'.join(reviewed), header=True)
+    return '\n'.join(kept).encode()
+
+
+def fragment_header(data):
+    """Retain the active x86 size checks in a private sibling."""
+    from . import header_drafts
+    clean = auto_headers._clean(header_drafts.contracts(data))
+    projected = re.sub(r'^#if defined\(__i386__\) && !defined\(_MSC_VER\)\n([^#]+)#endif\n',
+                       lambda m: m[1] if header_platform._assertions(m[1]) else m[0], clean, flags=re.M)
+    return projected.encode() if projected != clean else data
+
+
 _WRAPPED = re.compile(r'(?m)(^#if !DEDICATED\n)([ \t\w:*&]+\([\w:,*&. \t\n]*\);)\n(?=^#endif$)')
 _CAMERA = 'Game/DemoRecorder/DemoSpectatorCamera.cpp'
 _CAMERA_SHA = '1590db0bc9abb974bd464fd137dadd9982f42d9f21eee7a70a8e27cf183a4382'

@@ -3,6 +3,7 @@ import ipaddress
 import json
 import math
 import os
+import random
 import re
 import socket
 import ssl
@@ -19,12 +20,16 @@ from .config import ReconError
 from .lifetime import CommandInterrupted
 
 # Wire spelling and service-specific rules live here, separate from the worker loop.
+# tier names the field of request and reply which selects a service tier. tiers maps each tier an entry may
+# ask to the error code of a limit response which refuses it for capacity. Only tiers which cost at most the
+# normal prices are listed, so that the normal prices bound every charge.
 PROTOCOLS = {
     'chat-completions': dict(path='/v1/chat/completions', auth='Authorization', prefix='Bearer ',
                              bound='max_completion_tokens', reasoning='reasoning_effort',
                              answer='choices', message='message', text='content', stop='finish_reason',
                              truncated='length', input='prompt_tokens', output='completion_tokens',
-                             details='prompt_tokens_details', cached='cached_tokens', limits=(429,)),
+                             details='prompt_tokens_details', cached='cached_tokens', limits=(429,),
+                             tier='service_tier', tiers=dict(flex='flex_unavailable')),
     'messages': dict(path='/v1/messages', auth='x-api-key', prefix='', version='anthropic-version',
                      bound='max_tokens', reasoning='output_config', effort='effort', answer='content',
                      text='text', stop='stop_reason', truncated='max_tokens', input='input_tokens',
@@ -33,13 +38,21 @@ PROTOCOLS = {
 }
 WIRE = dict(model='model', messages='messages', role='role', content='content', system='system',
             user='user', usage='usage', temperature='temperature', type='type', text='text',
-            cache='cache_control', ephemeral='ephemeral', error='error', message='message')
+            cache='cache_control', ephemeral='ephemeral', error='error', message='message', code='code')
 HTTP_KEYS = {'protocol', 'endpoint', 'key', 'key_env', 'max_output_tokens', 'temperature',
              'headers', 'cache', 'price_input', 'price_output', 'price_cached', 'interface',
-             'batch', 'batch_price'}
+             'batch', 'batch_price', 'service_tier', 'service_tier_price'}
 MAX_RESPONSE_OVERHEAD = 1024 * 1024
 MAX_ERROR_BYTES = 8192
 MAX_SENDS = 3
+# Sends of one request which the service may refuse because its tier lacks capacity. They cost nothing.
+MAX_TIER_SENDS = 5
+# Seconds before the second send to such a tier, if the refusal names no delay. Each refusal doubles it.
+TIER_BACKOFF = 1
+# The share of an entry's time limit which must remain after such a delay for a further send.
+TIER_TIME_SHARE = .5
+# Seconds between two looks at the hold of the stage which sends, while a request waits for its next send to a tier.
+HOLD_SECONDS = 1
 KEEPALIVE_SECONDS = 15
 CONNECT_SECONDS = 8
 SLOW_CONNECT_SECONDS = 2
@@ -114,6 +127,20 @@ def validate(settings, local, label):
         if (type(value) not in (int, float) or not math.isfinite(value) or not 0 < value <= 1 or
                 local.get('batch_price') != value):
             raise ReconError(label+'.batch_price: expected local fraction of the normal prices, above 0 and at most 1')
+    if 'service_tier' in settings:
+        tiers = PROTOCOLS[settings['protocol']].get('tiers', {})
+        if 'batch' in settings:
+            raise ReconError(label+'.service_tier: not together with batch')
+        if (not isinstance(settings['service_tier'], str) or settings['service_tier'] not in tiers or
+                local.get('service_tier') != settings['service_tier']):
+            raise ReconError(label+'.service_tier: expected local reduced-price tier of the protocol: '
+                             + (', '.join(sorted(tiers)) or 'none'))
+    if 'service_tier_price' in settings or 'service_tier' in settings:
+        value = settings.get('service_tier_price')
+        if (type(value) not in (int, float) or not math.isfinite(value) or not 0 < value <= 1 or
+                local.get('service_tier_price') != value):
+            raise ReconError(label+'.service_tier_price: expected local fraction of the normal prices, '
+                             'above 0 and at most 1')
 
 
 def credentials(config, settings):
@@ -180,6 +207,8 @@ def payload(settings, fixed, text):
     if 'effort' in settings:
         body[spec['reasoning']] = (settings['effort'] if settings['protocol'] == 'chat-completions'
                                     else {spec['effort']: settings['effort']})
+    if 'service_tier' in settings and 'tier' in spec:
+        body[spec['tier']] = settings['service_tier']
     return body
 
 
@@ -210,13 +239,24 @@ def decode(settings, data):
         raise ValueError('invalid answer text')
     if stop is not None and (not isinstance(stop, str) or len(stop) > 128):
         raise ValueError('invalid stop reason')
+    served = None
+    if 'service_tier' in settings:
+        # The reply names the tier which served the request. Any other value, or none, costs the normal prices.
+        served = data.get(spec['tier']) if 'tier' in spec else None
+        if not isinstance(served, str) or not re.fullmatch('[A-Za-z0-9_.-]{1,64}', served):
+            served = None
     cost = None
     if inp is not None and out is not None:
         cost = ((inp-(cached or 0))*settings['price_input'] +
                 (cached or 0)*settings['price_cached'] + out*settings['price_output'])/1_000_000
-    return dict(answer=answer, status='truncated' if stop == spec['truncated'] else 'completed',
-                stop_reason=stop, input_tokens=inp, output_tokens=out, cached_tokens=cached,
-                cache_write_tokens=written, tokens=inp+out if inp is not None and out is not None else None, cost=cost)
+        if served is not None and served == settings['service_tier']:
+            cost *= settings['service_tier_price']
+    result = dict(answer=answer, status='truncated' if stop == spec['truncated'] else 'completed',
+                  stop_reason=stop, input_tokens=inp, output_tokens=out, cached_tokens=cached,
+                  cache_write_tokens=written, tokens=inp+out if inp is not None and out is not None else None, cost=cost)
+    if 'service_tier' in settings:
+        result.update(service_tier=settings['service_tier'], service_tier_served=served)
+    return result
 
 
 class NoRedirect(request.HTTPRedirectHandler):
@@ -319,6 +359,42 @@ def retry_after(value):
     return min(86400, max(0, seconds))
 
 
+def retry_after_ms(value):
+    """The seconds of a delay given in milliseconds, or None unless it is a finite number of at least 0."""
+    try:
+        seconds = float(value)/1000
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(seconds) or seconds < 0:
+        return None
+    return min(86400, seconds)
+
+
+# The share of a backoff delay which is added at random. Replaceable, like wait_before, in tests.
+jitter = random.random
+
+
+def held(config):
+    """True if the stage which sends holds the requests of its entries with a reduced-price tier: its
+    automatic_held, such as the pause marker of the bulk stage or a stopping coordinator. Another stage has none."""
+    hold = getattr(config, 'automatic_held', None)
+    return hold is not None and bool(hold())
+
+
+def wait_before(config, seconds):
+    """Wait before the next send to a tier which lacked capacity. Cancelled parallel work and a held stage end the
+    wait."""
+    cancelled = getattr(config, 'automatic_cancelled', None)
+    wait = cancelled.wait if cancelled is not None else time.sleep
+    if getattr(config, 'automatic_held', None) is None:
+        wait(seconds)
+        return
+    end = time.monotonic()+seconds
+    while (not (cancelled is not None and cancelled.is_set()) and not held(config)
+           and (left := end-time.monotonic()) > 0):
+        wait(min(left, HOLD_SECONDS))
+
+
 def read_chunk(response, limit, deadline):
     remaining = deadline-time.monotonic()
     if remaining <= 0:
@@ -345,20 +421,27 @@ def read_response(response, bound, deadline, *, truncate=False):
 
 def error_detail(response, secrets, deadline):
     """Bounded and redacted (message, error type) of a refused request. The type is None if not reported."""
+    return refusal(response, secrets, deadline)[:2]
+
+
+def refusal(response, secrets, deadline):
+    """error_detail() and the code of the error member of a JSON body, or None. A code elsewhere is no code."""
     try:
         raw = read_response(response, MAX_ERROR_BYTES+max(map(len, secrets), default=0), deadline, truncate=True)
     except (OSError, error.URLError, HTTPException):
         raw = b'response body unavailable'
-    message, kind = raw.decode('utf-8', errors='replace'), None
+    message, kind, code = raw.decode('utf-8', errors='replace'), None, None
     try:
         parsed = json.loads(message)
         detail = parsed.get(WIRE['error'], parsed)
         message = detail.get(WIRE['message'], message) if isinstance(detail, dict) else str(detail)
         if isinstance(detail, dict) and isinstance(detail.get(WIRE['type']), str):
             kind = redact(detail[WIRE['type']], secrets)[:128]
+        if isinstance(parsed.get(WIRE['error']), dict) and isinstance(parsed[WIRE['error']].get(WIRE['code']), str):
+            code = parsed[WIRE['error']][WIRE['code']]
     except (ValueError, AttributeError):
         pass
-    return redact(str(message), secrets).encode()[:MAX_ERROR_BYTES].decode('utf-8', errors='ignore'), kind
+    return redact(str(message), secrets).encode()[:MAX_ERROR_BYTES].decode('utf-8', errors='ignore'), kind, code
 
 
 def send(config, name, fixed, text, *, opener=None, trial=False, receive=None, slot=None, output_limit=None):
@@ -394,9 +477,15 @@ def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_lim
     req = request.Request(endpoint(settings), data=json.dumps(wire).encode(), headers=headers, method='POST')
     # Record no request body: packets already belong to the job; credentials never do.
     result['request_headers'] = redact(headers, secrets)
+    if 'service_tier' in settings:
+        result.update(service_tier=settings['service_tier'], service_tier_served=None)
+    tier = spec.get('tiers', {}).get(settings.get('service_tier'))
+    # attempt counts the repetitions after server and network failures, refused the sends which the tier
+    # refused for capacity and free the sends which cost nothing: those and the ones which never opened.
+    attempt = refused = free = 0
     try:
         sender = opener if opener is not None else make_opener(*[settings[k] for k in ('interface',) if k in settings])
-        for attempt in range(MAX_SENDS):
+        while True:
             if parallel or capped:
                 # A peer may have lost a response, reached a provider limit
                 # or requested cancellation during preparation or backoff.
@@ -407,13 +496,17 @@ def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_lim
                     reason = 'worker interrupted'
             else:
                 reason = cutoff_reason(config, settings['key'])
+            if not reason and tier is not None and held(config):
+                # A held stage sends nothing more to a tier which answers when it has capacity.
+                reason = 'worker interrupted'
             if reason:
-                result.update(status='budget', sends=attempt, reason=reason)
+                result.update(status='budget', sends=attempt+refused, reason=reason)
                 if not attempt:
                     result.update(tokens=0, cost=0)
                 break
-            result['sends'] = attempt+1
+            result['sends'] = attempt+refused+1
             transient = False
+            later = None
             response = None
             try:
                 remaining = deadline-time.monotonic()
@@ -421,6 +514,7 @@ def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_lim
                     raise TimeoutError()
                 try:
                     open_request = sender.open if hasattr(sender, 'open') else sender
+                    opened = time.time()
                     response = open_request(req, timeout=remaining)
                 except error.HTTPError as exc:
                     response = exc
@@ -428,20 +522,33 @@ def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_lim
                 result.update(reached=True, http_status=status)
                 if status != 200:
                     limited = status in spec['limits']
-                    if limited:
+                    message, kind, code = refusal(response, secrets, deadline)
+                    unavailable = limited and tier is not None and code == tier
+                    if limited and not unavailable:
                         result['status'] = 'limited'
                         w.pause(config, name, retry_after(response.headers.get('Retry-After')))
-                    message, kind = error_detail(response, secrets, deadline)
                     if kind is not None:
                         result['service_error'] = kind
                     result.update(error_class='http', reason=f'HTTP {status}: '+message)
-                    if limited:
+                    if unavailable:
+                        # The tier lacks capacity. Such a send costs nothing, so the request waits and repeats
+                        # within its time limit: as long as the service says, else growing with jitter.
+                        refused += 1
+                        free += 1
+                        named = retry_after_ms(response.headers.get('retry-after-ms'))
+                        if named is None:
+                            named = retry_after(response.headers.get('Retry-After'))
+                        later = TIER_BACKOFF*2**(refused-1)*(1+jitter()) if named is None else named
+                        again = (refused < MAX_TIER_SENDS and
+                                 str(response.headers.get('x-should-retry', '')).strip().lower() != 'false')
+                    elif limited:
                         break
-                    # A local cost hold admits one send. Never reuse it for
-                    # another charge after a server error of unknown cost.
-                    transient = not capped and 500 <= status <= 599
-                    if not transient:
-                        break
+                    else:
+                        # A local cost hold admits one send. Never reuse it for
+                        # another charge after a server error of unknown cost.
+                        transient = not capped and 500 <= status <= 599
+                        if not transient:
+                            break
                 else:
                     raw = read_response(response, config.data['chat']['answer_bytes']*6+MAX_RESPONSE_OVERHEAD, deadline)
                     result.update(decode(settings, json.loads(raw)))
@@ -456,8 +563,11 @@ def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_lim
                               + (str(exc.reason) if unsent else type(exc).__name__))
                 if not unsent:
                     result['delivery_uncertain'] = True
-                elif not result.get('delivery_uncertain') and not result['reached']:
-                    result.update(tokens=0, cost=0)
+                else:
+                    free += 1
+                    if free == result['sends']:
+                        # No send of the request can have been charged.
+                        result.update(tokens=0, cost=0)
                 # A lost response might already have incurred a charge.
                 transient = unsent or not guarded(config, settings['key'])
             except (ValueError, KeyError, IndexError, TypeError, AttributeError):
@@ -466,12 +576,31 @@ def _send(config, name, fixed, text, *, opener, trial, receive, slot, output_lim
             finally:
                 if response is not None:
                     response.close()
+            if later is not None:
+                # A further send needs a share of the time limit after its delay, so that it can be answered.
+                least = settings['time_limit']*TIER_TIME_SHARE
+                if again and deadline-time.monotonic()-later >= least:
+                    wait_before(config, later)
+                    if deadline-time.monotonic() >= least:
+                        continue
+                # It ends as a limit: the entry pauses and the other entries of its tier go on. Requests which
+                # opened before the pause was set met the same refusal and do not lengthen it.
+                result['status'] = 'limited'
+                w.pause(config, name, named, started=opened)
+                break
             wait = 2**attempt
             if not transient or attempt+1 == MAX_SENDS or deadline-time.monotonic() <= wait:
                 break
             time.sleep(wait)
+            attempt += 1
+        if refused and free == result['sends'] and result['status'] in ('limited', 'budget'):
+            # The tier refused the request for its capacity, and none of its sends was charged.
+            result.update(tokens=0, cost=0, tier_unavailable=True)
     except (KeyboardInterrupt, CommandInterrupted) as exc:
-        if result['status'] != 'completed':
+        if refused and free == result.get('sends'):
+            # Between sends to a tier which lacked capacity no request is open and none was charged.
+            result.update(status='interrupted', tokens=0, cost=0, tier_unavailable=True)
+        elif result['status'] != 'completed':
             result.update(status='interrupted', delivery_uncertain=True)
         interrupted = exc
     except Exception as exc:

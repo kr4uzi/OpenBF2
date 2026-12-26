@@ -1,4 +1,5 @@
 """One compiler-only console batch per supervised pass. Receipts never authorize publication."""
+from hashlib import sha256
 from pathlib import Path
 import re
 
@@ -33,9 +34,20 @@ def _path(config, relative):
     return path
 
 
-def _key(config, profile, owner, offset, selected):
+# Previous automatic receipts used the same compiler, scorer and admission
+# checks. Reuse them only if fresh expansion reproduces all input bytes.
+_PREVIOUS = {
+    'auto_console_enroll.py': '164c9b7c13c6a7eec70a3fd776f3c586c8cf8830b249210d25d701c611eb5ec8',
+    'auto_console_dispatch.py': '97d40c6e97dcff94ff35ac99c10349d31a07d8701df3325fbb7cb33591cedba3',
+    'auto_console_queue.py': '4fe740864c00de6fe1f4204ed5d99afaa3c4b48f5e9ac17d8ce1b7d6eb0309c3',
+}
+
+
+def _key(config, profile, owner, offset, selected, *, previous=False):
     modules = Path(__file__).parent.glob('auto_console*.py')
     rules = {path.name: file_hash(path) for path in modules}
+    if previous:
+        rules.update(_PREVIOUS)
     return digest([rules, config.data['reference']['commit'], profile, owner['unit'], owner['anchor'],
                    len(owner['classes']), offset, selected])
 
@@ -102,6 +114,27 @@ def scan(config, owners, profile):
     return records, pending
 
 
+def _reuse(config, image, profile, owner, offset, selected):
+    key = _key(config, profile, owner, offset, selected, previous=True)
+    prior = _prior(config, key, owner, offset, selected)
+    if not prior or prior['status'] != 'measured':
+        return
+    receipt = prior.pop('receipt')
+    prior.pop('scheduled')
+    source = console._SOURCES[owner['anchor']]
+    revision, headers = console.type_inventory.headers(config, sources=[source, 'Core/ModuleRegistry.cpp'])
+    try:
+        data, details = console.expand(config, image, owner, selected, headers)
+    except (ValueError, KeyError):
+        return
+    properties = [{k: row[k] for k in ('number', 'name', 'result', 'hooks')} for row in selected]
+    if (prior.get('reference') == revision == config.data['reference']['commit']
+            and prior.get('program_sha256') == profile['program_sha256'] and prior.get('profile') == digest(profile)
+            and prior.get('properties') == properties and prior.get('source_sha256') == sha256(data).hexdigest()
+            and all(prior.get(k) == v for k, v in details.items()) and digest(prior) == receipt):
+        return prior
+
+
 def run(config):
     image = ELF.read(config.original(console.PROGRAM))
     profile = console.compiler_profile(config, image)
@@ -119,7 +152,8 @@ def run(config):
     unit = owner['unit']
     log('Checking console properties', unit, offset, len(selected), flush=True)
     try:
-        report = console.compile_batch(config, image, owner, profile, selected, offset)
+        previous = _reuse(config, image, profile, owner, offset, selected)
+        report = previous or console.compile_batch(config, image, owner, profile, selected, offset)
     except (comparison.CompileError, Unusable) as error:
         # A compiler rejection is stable for these inputs. SSH failures, pauses
         # and lost proofs must never consume a batch.
@@ -129,7 +163,7 @@ def run(config):
     else:
         last = dict(status='measured', receipt=digest(report))
         _save(config, key, last)
-        last.update(coverage=report['coverage'], admission=report['admission'],
+        last.update(reused=bool(previous), coverage=report['coverage'], admission=report['admission'],
                     methods=report['exact_functions'], bytes=report['exact_bytes'])
     result = dict(last, unit=unit, offset=offset, count=len(selected), **summary(records+[report], total))
     log('Console batch', unit, last['status'], result['remaining'], 'remaining', flush=True)

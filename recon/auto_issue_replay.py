@@ -8,6 +8,40 @@ from .config import ReconError
 from .util import atomic_json, digest
 
 
+def checked_owner(q):
+    """Verify one idle server queue and its common compiler inputs before a header trial."""
+    from . import auto_dedicated, auto_owners
+    plan, policy, unit = q.plan, q.policy, q.view.pool_unit
+    if (not unit or q.interrupted or q.replay or auto_schedule.INTERRUPTED.intersection(q.state)
+            or not q.state.get('snapshot') or plan['units'].keys() != {unit}
+            or plan.get('pilot') or plan.get('experiments') or plan.get('destructor_family')
+            or auto_schedule.compiler_only(plan) or plan['profile'] != policy.profile
+            or not auto_dedicated._enabled(policy.profile) or not policy.scope
+            or policy.scope.get(unit) != plan['units'][unit] or unit in policy.mapped
+            or policy.owners is not None and unit not in policy.owners):
+        return
+    items = {i['symbol']: i for i in plan['remainder']}
+    owner = auto_owners.Owner(q.view, q.state, plan, unit, items, q.rows)
+    record = plan['description']['units'][unit]
+    if (not owner.exact or record['kind'] != 'source' or record['source'] != owner.path
+            or record['bodies'].keys() != items.keys() or items.keys() != q.rows.keys()
+            or any(i['unit'] != unit for i in items.values()) or q.root != auto_plan.folder(q.view)):
+        return
+    owner.verify()
+    tree = q.root/'current'
+    current = q.state['files']
+    deps = owner.dependencies
+    paths = auto_owners.project(deps)
+    row = next(iter(q.rows.values()))
+    if (build.dependency_hashes(tree, deps) != deps or owner.path not in paths
+            or any(r['source_sha256'] != current[owner.path] or r['dependencies'] != deps
+                   or r['object_sha256'] != row['object_sha256'] for r in q.rows.values())):
+        return
+    files = {p: build.tree_path(tree, p).read_bytes() for p in paths}
+    if auto_owners.hashes(files).items() <= current.items():
+        return owner, files
+
+
 def _current(q, sid, unit, header, expected):
     """Only use checked, uninterrupted snapshots still bound to the same source files."""
     root, state, plan = q.root, q.state, q.plan

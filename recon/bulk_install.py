@@ -11,7 +11,7 @@ import re
 
 from match import ELF, Unusable
 
-from . import auto_build, build, bulk, bulk_marks, comparison
+from . import auto_build, build, bulk, bulk_join, bulk_marks, comparison
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -61,11 +61,12 @@ def selected(snapshot):
     """{file record: key of the unit which an installation takes}.
 
     A record has one translation unit. Where the corpus holds a generated module beside the reference
-    source, the one with more exact bytes is taken, and the reference if both have as many.
+    source, the one with more exact bytes is taken, and the reference if both have as many. The unit of a
+    generated main source of joined sources is not taken while bulk_join.INSTALL_GENERATED is False.
     """
-    best = {}
+    best, withheld = {}, bulk_join.withheld(snapshot.corpus)
     for key, unit in snapshot.units.items():
-        if unit['origin'] == 'landed':
+        if unit['origin'] == 'landed' or key in withheld:
             continue
         value = (sum(r[2] for r in snapshot.scores.get(key, ()) if r[3] == 'exact'), unit['origin'] == 'reference')
         if unit['record'] not in best or value > best[unit['record']][0]:

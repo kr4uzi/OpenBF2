@@ -6,11 +6,20 @@ import unittest
 from unittest.mock import patch
 
 from match import ELF
+from match.function import Judge
 from match.unit import run_unit
 from match_fixtures import Writer, u32
 from recon import assessment, auto_data, auto_plan, build
 from recon.config import ReconError
 from recon.util import atomic_bytes, atomic_json, digest, file_hash
+
+
+def without_name_rule(case):
+    """The storage workflow takes consumers which the function judge leaves unverified on undefined
+    uninitialised storage. The judge establishes every reference which these fixtures make by its name
+    (docs/match.md), so the workflow is reached only with that rule switched off. Its tests switch it off
+    to exercise the workflow's own checks."""
+    case.enterContext(patch.object(Judge, 'storage_by_name', return_value=None))
 
 
 def pair(*, alias=False, addend=0, size=4, companion=None):
@@ -55,6 +64,8 @@ def pair(*, alias=False, addend=0, size=4, companion=None):
 
 
 class Storage(unittest.TestCase):
+    setUp = without_name_rule
+
     def test_equal_read_only_operand_leaves_only_the_bss_gap(self):
         image, obj, task, row = pair(companion={})
         callers, variables = auto_data.inspect_unit(image, obj, task['unit'], [(task, row)])

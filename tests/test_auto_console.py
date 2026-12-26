@@ -132,6 +132,138 @@ class Anchors(unittest.TestCase):
             self.assertEqual(console.eligible(owner), [])
 
 
+_SOURCE = 'Game/Objects/Base/ModuleProbe.cpp'
+_USERS = ('world', ('cstdio',), ('Grip',), (
+    ('_ZN4dice3hfe5worldlsERSoNS1_4GripE', 'std::ostream& operator<<(std::ostream&, Grip)'),
+    ('_ZN4dice3hfe5worldrsERSiRNS1_4GripE', 'std::istream& operator>>(std::istream&, Grip&)')))
+_REFERENCE = """#include <cstdio>
+namespace dice {
+namespace hfe {
+namespace world {
+// The vocabulary.
+enum Grip : unsigned int
+{
+    GripNone = 1, GripRoll = 2   // "bits"
+};
+
+void other() {}
+
+// Writes a name.
+std::ostream& operator<<(std::ostream &stream, Grip value)
+{
+    return stream << (value == GripRoll ? "GripRoll" : "GripNone");   
+}
+
+std::istream & operator>>( std::istream& stream , Grip& )
+{
+    std::ostringstream text;
+    int numeric = 0;
+    std::sscanf("1", "%d", &numeric);
+    return stream;
+}
+} } }
+"""
+
+
+class StreamUsers(unittest.TestCase):
+    """A file whose own functions use the string streams gets them in its module, after the lifecycle methods."""
+
+    def setUp(self):
+        self.enterContext(patch.dict(console._STREAM_USERS, {_SOURCE: _USERS}))
+        self.owner = dict(namespace='dice::hfe::world', deterministic=True, anchor=None, source=_SOURCE,
+                          classes={})
+        self.image = SimpleNamespace(symtab=[SimpleNamespace(name=n, kind=2, size=10, section=1)
+                                             for n, _ in _USERS[3]])
+
+    def users(self, reference=_REFERENCE, owner=None, image=None):
+        return console.stream_users(image or self.image, owner or self.owner, reference.encode())
+
+    def test_the_definitions_come_from_the_reference_converted_to_cpp98(self):
+        headers, text = self.users()
+        self.assertEqual(headers, ('cstdio',))
+        self.assertTrue(text.startswith('enum Grip {\n'))
+        self.assertIn('std::ostream& operator<<(std::ostream &stream, Grip value)\n{\n', text)
+        self.assertIn('std::istream & operator>>( std::istream& stream , Grip& )\n{\n', text)
+        self.assertIn('return stream << (value == GripRoll ? "GripRoll" : "GripNone");\n}\n', text)
+        self.assertLess(text.index('operator<<'), text.index('operator>>'))
+        for absent in ('other()', 'vocabulary', 'Writes', '"bits"', 'unsigned int', '#include', 'namespace'):
+            self.assertNotIn(absent, text)
+        self.assertFalse(re.search(r'[ \t]$', text, re.M))
+        self.assertTrue(text.endswith('return stream;\n}\n'))
+        console.comparison.style(text)
+
+    def test_the_owner_must_be_the_one_of_the_entry_and_the_original_must_define_every_function(self):
+        for changes in (dict(source='Game/Other.cpp'), dict(source=None), dict(namespace='dice::hfe'),
+                        dict(namespace='dice::hfe::tool'), dict(anchor=console._CONSTANT)):
+            with self.subTest(**changes):
+                self.assertEqual(self.users(owner=dict(self.owner, **changes)), ((), ''))
+        for index in range(2):
+            for changes in (dict(size=0), dict(kind=1), dict(section=0), dict(name='other')):
+                with self.subTest(index=index, **changes):
+                    image = deepcopy(self.image)
+                    vars(image.symtab[index]).update(changes)
+                    self.assertEqual(self.users(image=image), ((), ''))
+
+    def test_the_reference_must_define_each_function_and_enumeration_once_without_directives(self):
+        for old, new in (('std::ostream& operator<<(std::ostream &stream, Grip value)',
+                          'std::ostream& operator<<(std::ostream &stream, int value)'),
+                         ('enum Grip : unsigned int', 'enum Other : unsigned int'),
+                         ('void other() {}', 'enum Grip { GripOne };'),
+                         ('void other() {}', 'std::istream& operator>>(std::istream& in, Grip& value)\n{\n}'),
+                         ('    std::ostringstream text;', '#if 1\n    std::ostringstream text;\n#endif'),
+                         # The conversion writes an opaque enumeration as a guarded definition.
+                         ('    std::ostringstream text;', '    enum Other : int;\n    std::ostringstream text;'),
+                         ('    return stream;\n}\n} } }\n', '    return stream;\n')):
+            with self.subTest(new=new):
+                self.assertIn(old, _REFERENCE)
+                self.assertEqual(self.users(_REFERENCE.replace(old, new)), ((), ''))
+        # An enumeration inside a definition would be defined twice.
+        inside = _REFERENCE.replace('enum Grip : unsigned int\n{\n    GripNone = 1, GripRoll = 2   // "bits"\n};\n', '')
+        inside = inside.replace('    return stream << (value', '    enum Grip { GripNone = 1, GripRoll = 2 };\n'
+                                '    return stream << (value')
+        self.assertEqual(inside.count('enum Grip'), 1)
+        self.assertEqual(self.users(inside), ((), ''))
+        # A commented definition does not count.
+        twice = _REFERENCE.replace('void other() {}',
+                                   '/*\nstd::istream& operator>>(std::istream& in, Grip& v)\n{\n}\n*/')
+        self.assertEqual(self.users(twice), self.users())
+
+    def test_every_entry_names_its_enumerations_in_the_original_names_and_parses_its_declarations(self):
+        for source, (inner, headers, enums, functions) in console._STREAM_USERS.items():
+            with self.subTest(source=source):
+                self.assertTrue(source.endswith('.cpp'))
+                self.assertTrue(all(re.fullmatch('[a-z]+', h) for h in headers))
+                for name, declaration in functions:
+                    self.assertTrue(name.startswith('_ZN4dice3hfe'+str(len(inner))+inner))
+                    self.assertTrue(any(str(len(e))+e in name for e in enums))
+                    self.assertEqual(console._definition(declaration+'\n{\n}\n', declaration), (0, len(declaration)+4))
+
+    def test_expansion_places_them_after_the_lifecycle_methods_and_includes_their_headers(self):
+        row = dict(number=80, result='float', arguments=['float'], kind=1, min_args=0, max_args=1,
+                   size=168, name='test', sizes=dict(console._RANGE), hooks={})
+        owner = dict(self.owner, classes={80: row})
+        lifecycle = 'bool ProbeModule::close()\n{\n    return true;\n}\n'
+        plan = dict(list_name='list', constructors={}, registration={}, unsupported={})
+        from recon import auto_console_dispatch, auto_console_module, auto_console_registration
+        for target, name, value in (
+                (auto_console_registration, 'plan', lambda *_: plan),
+                (auto_console_dispatch, 'generate', lambda *_: ('', {}, set())),
+                (auto_console_module, 'lifecycle', lambda *_: ('', lifecycle, [])),
+                (auto_console_module, 'registry', lambda image, owner, headers, decl, modules: (decl, modules, [])),
+                (console, '_base', lambda headers: 'class ConsoleObjectBaseImpl {};')):
+            self.enterContext(patch.object(target, name, value))
+        data, _ = console.expand(None, self.image, owner, [row], {_SOURCE: _REFERENCE.encode()})
+        _, users = self.users()
+        plain = console.source(owner, [row], 'class ConsoleObjectBaseImpl {};', lifecycle=('', lifecycle))
+        self.assertEqual(data, plain.replace(b'#include <vector>\n', b'#include <vector>\n#include <cstdio>\n')
+                         .replace(lifecycle.encode(), (lifecycle+users).encode()))
+        self.assertTrue(data.endswith((lifecycle+users).encode()+b'}\n} }\n'))
+        # The anonymous namespace stays the first definition, so its name still comes from the source path.
+        self.assertLess(data.index(b'namespace {\n'), data.index(b'operator<<'))
+        with self.assertRaises(ReconError):
+            console.source(owner, [row], '', includes=('cstdio>\n#include <other',))
+
+
 class CorpusModules(unittest.TestCase):
     """The generated modules of the bulk corpus are stored and generated again when an input changes."""
 
@@ -180,7 +312,8 @@ class CorpusModules(unittest.TestCase):
 
     def test_the_helpers_which_read_the_reference_and_the_listing_are_inputs(self):
         real = bulk_console.file_hash
-        for name in ('auto_console_dispatch.py', 'comparison.py', 'disasm.py', 'source.py', 'type_inventory.py'):
+        for name in ('auto_console_dispatch.py', 'bulk_convert.py', 'comparison.py', 'disasm.py', 'source.py',
+                     'type_inventory.py'):
             with self.subTest(name=name):
                 self.modules()
                 count = self.read

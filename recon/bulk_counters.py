@@ -91,6 +91,10 @@ def _classes(text):
 
 def align(snapshot, planner):
     """Propose the counter of every class whose original code shows the separate form."""
+    from .bulk_work import boxed
+    if (box := boxed(snapshot)) and box.over():
+        # The time box of the pass is used up. The next pass goes on.
+        return 0
     corpus, proposals, seen = snapshot.corpus, [], set()
     for key, scored in snapshot.scores.items():
         unit = snapshot.units[key]

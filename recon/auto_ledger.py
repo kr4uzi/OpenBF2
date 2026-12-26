@@ -47,6 +47,9 @@ def index(policy, plans, *, prepare=False):
         if not pilot and seed is not None:
             from . import auto_header_pool
             policy.observed_headers = auto_header_pool.observed(policy.config, policy.profile)
+    if getattr(policy.config, 'publication_pilot', None) is False and getattr(policy, 'owners', None) is None:
+        from . import auto_yield
+        policy.yields = auto_yield.history(policy.config, policy.profile)
     return summary
 
 
@@ -56,6 +59,10 @@ def snapshot(config, policy, queues, drafts, order, index):
     ready = sorted((item for q in queues for item in q.ready), key=auto_schedule.rank)
     priorities = {item['symbol']: (n, item) for n, item in enumerate(ready, 1)}
     admissions = [u for u in order if u in drafts and not any(u in q.plan['units'] for q in queues)]
+
+    from . import auto_predecessors, calibration
+    dependent = {}
+    probes = {id(q): auto_predecessors._positions(q) for q in queues if q.state.get('positions')}
 
     def record(key, plan, queue):
         members = [i for i in plan['pilot']+plan['remainder'] if i['unit'] == key]
@@ -67,8 +74,9 @@ def snapshot(config, policy, queues, drafts, order, index):
             if offer:
                 row['ranking'] = {k: offer[k] for k in (
                     'remaining', 'unit_gaps', 'unverified', 'unresolved', 'headers', 'calls', 'parked_siblings',
-                    'correspondence', 'type_consumers', 'issue_impact', 'refill', 'retry', 'independent',
-                    'sample', 'compiled_headers', 'near_match_attempts') if k in offer}
+                    'correspondence', 'type_consumers', 'issue_bytes', 'issue_impact', 'refill', 'retry', 'independent',
+                    'sample', 'compiled_headers', 'near_match_attempts', 'yield_estimate',
+                    'predecessor_bytes') if k in offer}
             if queue is None:
                 row['state'] = 'unmeasured' if key in admissions else 'build blocked'
             else:
@@ -76,6 +84,11 @@ def snapshot(config, policy, queues, drafts, order, index):
                 row.update(state=result['state'], percentage=result.get('percentage'),
                            blocker=queue.blockers.get(sid, {}).get('kind'), deferred=queue.deferred.get(sid),
                            covered=policy.covered.get(sid) == key)
+                if sid in probes.get(id(queue), {}):
+                    # Independent diagnostic. Never substitute this result for state, priority or coverage.
+                    row['context'] = dict(status='context-dependent exact', position=probes[id(queue)][sid],
+                                          inputs=queue.state['positions'][sid]['inputs'])
+                    dependent[sid] = item['address'], item['size']
             rows.append(row)
         unit = dict(source=plan['units'][key], mapped=key in policy.mapped, needed_by=policy.providers.get(key, []),
                     partial=key in getattr(policy, 'partial', {}), functions=rows, measured=bool(queue))
@@ -83,6 +96,12 @@ def snapshot(config, policy, queues, drafts, order, index):
             unit.update(auto_schedule.completion([queue.rows[i['symbol']] for i in members],
                                                  hint=queue.state.get('unit_counts', {}).get(key)))
             unit['checkpoint'] = queue.state.get('snapshot')
+            if skips := [v for v in queue.state.get('context_skips', {}).values()
+                         if v.get('snapshot') == unit['checkpoint'] and v.get('symbol') in {r['symbol'] for r in rows}]:
+                unit['predecessor_skips'] = [dict(symbol=sid, reason=reason) for sid, reason in
+                                             sorted({(s['symbol'], s['reason']) for s in skips})]
+            if control := getattr(getattr(queue, 'view', None), 'compiler_observation', None):
+                unit['compiler_observation'] = control
         units[key] = unit
 
     for q in queues:
@@ -95,6 +114,16 @@ def snapshot(config, policy, queues, drafts, order, index):
     counts = dict(units=len(units), functions=sum(len(u['functions']) for u in units.values()),
                   graphs=len(observed), ghidra=sum(v['ghidra'] for v in observed),
                   ready=len(ready), admissions=len(admissions))
+    if getattr(config, 'publication_pilot', None) is False:
+        from . import auto_stall
+        counts['backlog'] = auto_stall.backlog(units)
+    if dependent:
+        counts['context_dependent'] = dict(functions=len(dependent),
+                                           bytes=calibration.unique_bytes(dependent.values()))
+    if history := getattr(policy, 'yields', None):
+        measured = history.total
+        counts['yield_history'] = dict(claims=measured.claims, verified_bytes=measured.verified,
+                                       worker_seconds=round(measured.seconds, 3), cost_usd=round(measured.usd, 6))
     budget = _pilot_remaining(config)
     if getattr(policy, 'random_seed', None) is not None:
         counts['random_seed'] = policy.random_seed
@@ -104,10 +133,20 @@ def snapshot(config, policy, queues, drafts, order, index):
                pilot_remaining=budget, pilot_candidate=auto_pilot.choose(
                    ready, budget, mapped=policy.mapped, providers=policy.providers),
                ready=[r['symbol'] for r in ready], replay=[q.replay for q in queues if q.replay])
+    if hasattr(policy, 'weak_tasks'):
+        doc['weak_tasks'] = [t for t in policy.weak_tasks if t['snapshot'] and
+                             t['snapshot'] == units.get(t['consumer'], {}).get('checkpoint')]
+        counts['weak_tasks'] = len(doc['weak_tasks'])
+        if measured := getattr(policy, 'weak_bound_bytes', {}):
+            doc['weak_bound_bytes'] = {t['consumer']: measured[t['consumer']] for t in doc['weak_tasks']
+                                       if t['consumer'] in measured}
+        if any('status' in t for t in doc['weak_tasks']):
+            from collections import Counter
+            counts['weak_status'] = dict(Counter(t.get('status', 'waiting') for t in doc['weak_tasks']))
     if hasattr(policy, 'inventory_inputs'):
         from . import auto_symbols
         image, catalog = policy.inventory_inputs
-        counts['inventory'] = auto_symbols.record(config, policy.profile, image, catalog, units)
+        counts['inventory'] = auto_symbols.record(config, policy.profile, image, catalog, units, queues=queues)
     atomic_json(auto_evidence._path(config, PATH), dict(doc, checksum=digest(doc)))
     return dict(path=PATH, summary=counts, pilot_remaining=budget,
                 pilot_candidate=doc['pilot_candidate'], index={k: index[k] for k in

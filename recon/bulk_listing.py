@@ -6,38 +6,152 @@ import os
 import re
 import subprocess
 
+from . import programs
+
 _LINE = re.compile(r'^\s*([0-9a-f]+):\s+(.*?)\s*$')
 _LOCAL = re.compile(r'0x[0-9a-f]+ <[^>]*?([+-]0x[0-9a-f]+)?>')
 _HEX = re.compile(r'(?<![\w.])(-?0x[0-9a-f]+)')
+# The operator codes of the Itanium ABI and what follows the word operator in source.
+_OPERATORS = {'nw': ' new', 'na': ' new[]', 'dl': ' delete', 'da': ' delete[]', 'ps': '+', 'ng': '-', 'ad': '&',
+              'de': '*', 'co': '~', 'pl': '+', 'mi': '-', 'ml': '*', 'dv': '/', 'rm': '%', 'an': '&', 'or': '|',
+              'eo': '^', 'aS': '=', 'pL': '+=', 'mI': '-=', 'mL': '*=', 'dV': '/=', 'rM': '%=', 'aN': '&=',
+              'oR': '|=', 'eO': '^=', 'ls': '<<', 'rs': '>>', 'lS': '<<=', 'rS': '>>=', 'eq': '==', 'ne': '!=',
+              'lt': '<', 'gt': '>', 'le': '<=', 'ge': '>=', 'nt': '!', 'aa': '&&', 'oo': '||', 'pp': '++',
+              'mm': '--', 'cm': ',', 'pm': '->*', 'pt': '->', 'cl': '()', 'ix': '[]', 'qu': '?'}
+# Abbreviations of the standard library which stand for leading components.
+_STANDARD = dict(St=['std'], Sa=['std', 'allocator'], Sb=['std', 'basic_string'], Ss=['std', 'basic_string'],
+                 Si=['std', 'basic_istream'], So=['std', 'basic_ostream'], Sd=['std', 'basic_iostream'])
+_BUILTIN = dict(v='void', w='wchar_t', b='bool', c='char', a='signed char', h='unsigned char', s='short',
+                t='unsigned short', i='int', j='unsigned int', l='long', m='unsigned long', x='long long',
+                y='unsigned long long', f='float', d='double', e='long double')
+# Inside template arguments: substitutions, template parameters, standard abbreviations, array bounds and
+# literals of built-in types. Each is skipped whole, so that no part of it reads as the length of a name.
+_SKIPPED = re.compile(r'[ST][0-9A-Z]*_|S[a-z]|A\d*_|L[a-z]n?[0-9a-f]*E')
 
 
 def qualified(name):
-    """Nested name components of an Itanium symbol, without arguments."""
+    """Nested name components of an Itanium symbol, without arguments.
+
+    Template arguments belong to the name before them and are left out. An operator is the word operator
+    with its sign, such as `operator>>` or `operator new[]`, and a conversion the word with its type, such as
+    `operator bool` or `operator Matrix`. Special names such as thunks and local names stay whole.
+    """
     if not name.startswith('_Z'):
         return [name]
-    n = 2
-    parts = []
-    if name[n:n+1] == 'N':
+    nested = name[2:3] == 'N'
+    n = 3 if nested else 2
+    while nested and name[n:n+1] in ('r', 'V', 'K'):
         n += 1
-        while name[n:n+1] in ('K', 'V'):
-            n += 1
-    while n < len(name) and name[n].isdigit():
-        end = n
-        while end < len(name) and name[end].isdigit():
-            end += 1
-        size = int(name[n:end])
-        parts.append(name[end:end+size])
-        n = end+size
-    special = name[n:n+2]
-    if parts and special in ('C1', 'C2'):
-        parts.append(parts[-1])
-    elif parts and special in ('D0', 'D1', 'D2'):
-        parts.append('~'+parts[-1])
+    parts = []
+    while n < len(name):
+        code = name[n:n+2]
+        if name[n].isdigit():
+            size, n = _length(name, n)
+            parts.append(name[n:n+size])
+            n += size
+        elif code in _STANDARD:
+            parts += _STANDARD[code]
+            n += 2
+            if code == 'St':
+                # The prefix of the name which follows.
+                continue
+        elif parts and code in ('C1', 'C2', 'C3'):
+            parts.append(parts[-1])
+            n += 2
+        elif parts and code in ('D0', 'D1', 'D2'):
+            parts.append('~'+parts[-1])
+            n += 2
+        elif code in _OPERATORS:
+            parts.append('operator'+_OPERATORS[code])
+            n += 2
+        elif code == 'cv':
+            spelled, n = _conversion(name, n+2)
+            parts.append('operator '+spelled)
+        else:
+            break
+        if name[n:n+1] == 'I':
+            n = _arguments(name, n)
+        if not nested:
+            # An unscoped name has one component. The parameters follow.
+            break
     return parts or [name]
 
 
+def _length(name, n):
+    """(length, start of the name) of a source name at n."""
+    end = n
+    while end < len(name) and name[end].isdigit():
+        end += 1
+    return int(name[n:end]), end
+
+
+def _arguments(name, n):
+    """The end of the template arguments which start at n."""
+    depth = 0
+    while n < len(name):
+        if name[n].isdigit():
+            size, n = _length(name, n)
+            n += size
+            continue
+        if m := _SKIPPED.match(name, n):
+            n = m.end()
+            continue
+        if name[n] in 'INXFJL':
+            depth += 1
+        elif name[n] == 'E':
+            depth -= 1
+            if not depth:
+                return n+1
+        n += 1
+    return n
+
+
+def _conversion(name, n):
+    """(spelling, end) of the type of a conversion operator: a built-in type or the last name of a class, with
+    its qualifiers in the order of the demangler."""
+    suffix = ''
+    while name[n:n+1] in ('P', 'R', 'K'):
+        suffix = dict(P='*', R='&', K=' const')[name[n]]+suffix
+        n += 1
+    if name[n:n+1] in _BUILTIN:
+        return _BUILTIN[name[n]]+suffix, n+1
+    last = ''
+    nested = name[n:n+1] == 'N'
+    n += nested
+    while n < len(name):
+        if name[n].isdigit():
+            size, n = _length(name, n)
+            last, n = name[n:n+size], n+size
+        elif m := _SKIPPED.match(name, n):
+            n = m.end()
+        elif name[n] == 'I':
+            n = _arguments(name, n)
+        else:
+            break
+        if not nested and name[n:n+1] != 'I':
+            break
+    n += nested and name[n:n+1] == 'E'
+    return last+suffix, n
+
+
+def spelling(component):
+    """A pattern of a name component as source writes it: an operator with any spacing around its sign, a
+    conversion by the main word of its type, a destructor with or without space after the tilde."""
+    m = re.fullmatch(r'operator(?: (new|delete)(\[\])?| (.+)|([^\w\s].*))', component)
+    if not m:
+        return r'~\s*'+re.escape(component[1:]) if component.startswith('~') else re.escape(component)
+    if m[1]:
+        return r'\boperator\s+'+m[1]+(r'\s*\[\s*\]' if m[2] else r'\b(?!\s*\[)')
+    if m[4]:
+        sign = {'()': r'\(\s*\)', '[]': r'\[\s*\]'}.get(m[4], re.escape(m[4]))
+        return r'\boperator\s*'+sign
+    words = [w for w in re.findall(r'\w+', m[3]) if w not in ('const', 'volatile')]
+    return (r'\boperator\s+[\w\s:<>,*&]*?\b'+re.escape(words[-1])+r'\b[\w\s*&]*?' if words else
+            r'\boperator\s+[\w\s:<>,*&]+?')
+
+
 def _dump(path, start, stop, section=None):
-    command = ['objdump', '-d', '--no-show-raw-insn', f'--start-address={start}', f'--stop-address={stop}']
+    command = [programs.path('objdump'), '-d', '--no-show-raw-insn', f'--start-address={start}', f'--stop-address={stop}']
     if section:
         command.append('--section='+section)
     done = subprocess.run([*command, str(path)], stdin=subprocess.DEVNULL, capture_output=True, text=True,

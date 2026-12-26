@@ -267,6 +267,79 @@ class BuildLedgerTests(unittest.TestCase):
                 identity.reset_mock()
         self.assertEqual(len(self.calls), 6)
 
+    def test_installed_build_matches_serial_with_empty_records_and_shared_cache(self):
+        image = Writer(2)
+        section = image.section('.text', bytes((1, 2)), flags=6, address=0x1000)
+        for i in range(2):
+            image.symbol(f'u{i}.cpp', binding=0, kind=4, section=0xfff1)
+            image.symbol(f'f{i}', 0x1000+i, 1, binding=0, section=section)
+        for name in ('missing.cpp', 'missing.c'):
+            image.symbol(name, binding=0, kind=4, section=0xfff1)
+        self.program.write_bytes(image.build())
+        mapping = build.description_path(self.config, 'mini')
+        atomic_json(mapping, self.desc)
+        original = mapping.read_bytes()
+        self.config.compile_workers = 2
+        scans = threading.Barrier(2, timeout=5)
+
+        def compiler(c, kit, command, work):
+            if '-E' in command:
+                scans.wait()
+            return self.fake_compile(c, kit, command, work)
+
+        with (patch.object(build, 'compile_step', compiler),
+              patch.object(build, 'kit_identity', return_value=self.identity) as identity):
+            cold = auto_build.installed(self.config, 'mini', unchanged=lambda: True)
+            self.assertEqual([r['status'] for r in cold['units']], ['built', 'built', 'no source', 'no source'])
+            identity.assert_called_once()
+            warm = auto_build.installed(self.config, 'mini', unchanged=lambda: True)
+            self.assertEqual(identity.call_count, 2)
+        self.assertEqual(len(self.calls), 6)
+        self.assertEqual([r['status'] for r in warm['units']], ['cached', 'cached', 'no source', 'no source'])
+        self.assertEqual(mapping.read_bytes(), original)
+        self.assertEqual(json.loads((self.root/'cache/build/mini/manifest.json').read_text()), warm)
+        with (patch.object(build, 'compile_step', self.fake_compile),
+              patch.object(build, 'kit_identity', return_value=self.identity)):
+            self.assertEqual(build.build(self.config, 'mini'), warm)
+        self.assertEqual(len(self.calls), 8)
+
+    def test_changed_installation_does_not_replace_manifest(self):
+        mapping = build.description_path(self.config, 'mini')
+        manifest = self.root/'cache/build/mini/manifest.json'
+        atomic_json(manifest, {'previous': True})
+        self.config.compile_workers = 2
+        for change in ('source', 'mapping', 'program'):
+            self.program.write_bytes(self.p.data)
+            atomic_json(mapping, self.desc)
+            answers = iter([True, change != 'source'])
+
+            def compiler(c, kit, command, work):
+                if '-E' in command and 'u0.cpp' in ' '.join(command):
+                    if change == 'mapping':
+                        atomic_json(mapping, dict(self.desc, updated=True))
+                    if change == 'program':
+                        self.program.write_bytes(images(repeated=True)[0].data)
+                return self.fake_compile(c, kit, command, work)
+
+            with (self.subTest(change=change), patch.object(build, 'compile_step', compiler),
+                  patch.object(build, 'kit_identity', return_value=self.identity),
+                  self.assertRaises(ReconError)):
+                auto_build.installed(self.config, 'mini', unchanged=lambda: next(answers))
+            self.assertEqual(json.loads(manifest.read_text()), {'previous': True})
+
+    def test_installed_group_failure_is_reported_once_and_blocks_an_object(self):
+        atomic_json(build.description_path(self.config, 'mini'), self.desc)
+        self.config.compile_workers = 2
+        seen = []
+        self.config.automatic_build = lambda key, status: seen.append((key, status))
+        self.fail.add('u0.cpp')
+        with (patch.object(build, 'compile_step', self.fake_compile),
+              patch.object(build, 'kit_identity', return_value=self.identity)):
+            result = auto_build.installed(self.config, 'mini', unchanged=lambda: True)
+        failed, built = result['units']
+        self.assertEqual((failed['status'], failed['object'], failed['sha256']), ('failed', '', ''))
+        self.assertCountEqual(seen, [(failed['unit'], 'failed'), (built['unit'], 'built')])
+
     def test_refresh_preserves_manual_values_and_repeated_names(self):
         p, _, _ = images(repeated=True)
         desc = build.refresh(p)

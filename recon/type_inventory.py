@@ -6,6 +6,7 @@ import posixpath
 import re
 import subprocess
 
+from . import programs
 from .source import MASK
 
 
@@ -26,7 +27,7 @@ def _safe(path):
 def _git(config, *args):
     # Suppress lazy promisor fetches and prohibit every transport on older Git.
     env = dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_ALLOW_PROTOCOL='', GIT_TERMINAL_PROMPT='0')
-    cmd = ['git', '--no-replace-objects', '-C', str(config.root), *args]
+    cmd = [programs.path('git'), '--no-replace-objects', '-C', str(config.root), *args]
     with subprocess.Popen(cmd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL) as proc:
         try:

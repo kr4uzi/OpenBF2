@@ -5,13 +5,18 @@ import re
 import shutil
 import tempfile
 
-from . import (auto, auto_boundary, auto_discover, auto_extend, auto_fragments, auto_header_retry,
-               auto_include_retry, auto_iterator, auto_plan)
+from . import (auto, auto_boundary, auto_declaration_retry, auto_dependency_retry,
+               auto_discover, auto_extend, auto_fragments, auto_header_retry,
+               auto_include_retry, auto_iterator, auto_plan, auto_reindex, auto_source_retry)
 from .config import ReconError
 from .util import atomic_json, digest
 
 
-_RETRIES = {auto_iterator.SUFFIX: 'iterator_retry', auto_header_retry.SUFFIX: 'header_retry',
+_RETRIES = {auto_declaration_retry.SUFFIX: 'declaration_retry',
+            auto_source_retry.SUFFIX: 'source_retry',
+            **dict.fromkeys(auto_dependency_retry.SUFFIXES, 'dependency_retry'),
+            auto_reindex.SUFFIX: 'extension_retry',
+            auto_iterator.SUFFIX: 'iterator_retry', auto_header_retry.SUFFIX: 'header_retry',
             auto_include_retry.SUFFIX: 'include_retry', auto_boundary.SUFFIX: 'boundary_retry'}
 
 
@@ -97,7 +102,19 @@ def _selections(config, prior, staged, selections):
             if name == unit:
                 continue
             pool = scratch/'auto-pool/units'
-            shutil.copytree(staged/'auto-pool/units'/unit, pool/unit, symlinks=True)
+            parents = [unit]
+            if name.endswith(auto_dependency_retry.SUFFIXES):
+                position = auto_dependency_retry.SUFFIXES.index(name[len(unit):])
+                parents.extend(unit+suffix for suffix in auto_dependency_retry.SUFFIXES[:position])
+                parents.extend(unit+suffix for suffix in auto_dependency_retry.PARENTS if suffix)
+            if name in (unit+auto_declaration_retry.SUFFIX, unit+auto_source_retry.SUFFIX):
+                parents.append(unit+auto_include_retry.SUFFIX)
+            if name == unit+auto_source_retry.SUFFIX:
+                parents.extend((unit+auto_header_retry.SUFFIX, unit+auto_declaration_retry.SUFFIX))
+            for parent in parents:
+                source = staged/'auto-pool/units'/parent
+                if source.is_dir() and not (pool/parent).exists():
+                    shutil.copytree(source, pool/parent, symlinks=True)
             if name == unit+auto_boundary.SUFFIX:
                 receipt = auto_boundary.RECEIPT
                 atomic_json(pool/name/receipt, auto.read(staged/'auto-pool/units'/name/receipt))
@@ -124,7 +141,10 @@ def migrate(config, prior, staged):
     _require(catalog['parent'] == digest(previous), 'changed catalog parent')
     parent = digest(current)
     changes, selections = {}, {}
-    for name in sorted(names):
+    for name in sorted(names, key=lambda n: (n.endswith(auto_reindex.SUFFIX),
+                                             n.endswith(auto_dependency_retry.SUFFIXES),
+                                             n.endswith(auto_source_retry.SUFFIX),
+                                             n.endswith(auto_declaration_retry.SUFFIX), n)):
         unit, sep, suffix = name.partition('-')
         field = _RETRIES.get(sep+suffix)
         _require(re.fullmatch(r'[1-9]\d*:[1-9]\d*', unit, re.ASCII) and unit in catalog['units']
@@ -138,7 +158,27 @@ def migrate(config, prior, staged):
                  and set(old).intersection(_RETRIES.values()) == ({field} if field else set()),
                  'changed enrollment '+name)
         if field:
-            pins = _pins(source.with_name(unit), target.with_name(unit), old[field])
+            parent_name = unit
+            if field == 'declaration_retry':
+                parent_name = old[field]['parent']
+                _require(parent_name in (unit, unit+auto_include_retry.SUFFIX) and parent_name in names,
+                         'unexpected declaration retry parent')
+            elif field == 'source_retry':
+                parent_name = old[field]['parent']
+                _require(parent_name in names and parent_name in
+                         (unit, unit+auto_include_retry.SUFFIX, unit+auto_header_retry.SUFFIX,
+                          unit+auto_declaration_retry.SUFFIX), 'unexpected source retry parent')
+            elif field == 'dependency_retry':
+                parent_name = old[field]['parent']
+                stage = auto_dependency_retry.SUFFIXES.index(sep+suffix)+1
+                _require(parent_name in names and old[field]['stage'] == stage and auto_dependency_retry.predecessor(
+                    unit, stage, parent_name, auto.read(source.with_name(parent_name)/'plan.json')),
+                         'unexpected dependency retry parent')
+            elif field == 'extension_retry':
+                parent_name = old[field]['parent']
+                choices = {unit} | {unit+s for s in _RETRIES if s != auto_reindex.SUFFIX}
+                _require(parent_name in names and parent_name in choices, 'unexpected expansion parent')
+            pins = _pins(source.with_name(parent_name), target.with_name(parent_name), old[field])
             revised = dict(plan, **{field: pins})
             if field == 'boundary_retry':
                 for root in (source, target):

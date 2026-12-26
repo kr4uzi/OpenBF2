@@ -67,8 +67,8 @@ def classify(layout, catalog, scheduled, weak):
     return symbols, dict(counts)
 
 
-def record(config, profile, image, catalog, scheduled):
-    from . import auto_discover
+def record(config, profile, image, catalog, scheduled, *, queues=()):
+    from . import auto_discover, auto_predecessors
     if (profile['program'] != auto_plan.PROGRAM or image.kind != 2
             or sha256(image.data).hexdigest() != profile['program_sha256']):
         raise ReconError('wrong original for symbol inventory')
@@ -86,4 +86,5 @@ def record(config, profile, image, catalog, scheduled):
                skipped=catalog['skipped'], sources=files)
     checksum = digest(doc)
     atomic_json(auto_evidence._path(config, PATH), dict(doc, checksum=checksum))
-    return dict(path=PATH, checksum=checksum, totals=totals, dispositions=counts)
+    return dict(path=PATH, checksum=checksum, totals=totals, dispositions=counts,
+                predecessors=auto_predecessors.record(config, profile, layout, queues))

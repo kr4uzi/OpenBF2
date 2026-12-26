@@ -103,6 +103,41 @@ class Graph(unittest.TestCase):
         atomic_json(self.path, dict(self.row, checksum='0'*64))
         self.assertEqual(self.read(), {})
 
+    def test_fresh_prefix_costs_no_slots_and_missing_graphs_precede_hint_updates(self):
+        self.row.update(revision=None, headers_sha256=digest({}))
+        self.save()
+        late = dict(self.item, symbol='2:9')
+        with patch.object(rea_index, 'build', return_value=dict(indexed=1, reused=0)) as build:
+            info = graph.prepare(self.config, self.profile, [self.item, late], limit=1)
+            build.assert_called_once_with(self.config, self.profile, [late])
+            self.assertEqual(info, dict(requested=2, indexed=2, selected=1, reused=1, deferred=0))
+            build.reset_mock()
+            info = graph.prepare(self.config, self.profile, [self.item], limit=1)
+            build.assert_not_called()
+            self.assertEqual((info['reused'], info['selected'], info['deferred']), (1, 0, 0))
+            self.cache.write_bytes(b'changed')
+            info = graph.prepare(self.config, self.profile, [self.item, late], limit=1)
+            build.assert_called_once_with(self.config, self.profile, [late])
+            self.assertEqual(info['deferred'], 1)
+            build.reset_mock()
+            graph.prepare(self.config, self.profile, [self.item], limit=1)
+            build.assert_called_once_with(self.config, self.profile, [self.item])
+
+    def test_refresh_on_changed_declarations_and_reject_moving_pins(self):
+        self.row.update(revision=None, headers_sha256=digest({}))
+        self.save()
+        with patch.object(rea_index, 'build', return_value=dict(indexed=1)) as build:
+            for field in ('revision', 'headers_sha256'):
+                with patch.dict(self.row, {field: 'old'}):
+                    self.save()
+                graph.prepare(self.config, self.profile, [self.item])
+                build.assert_called_once_with(self.config, self.profile, [self.item])
+                build.reset_mock()
+            with patch.object(rea_index, '_pins', side_effect=[self.row['pins'], {}]):
+                info = graph.prepare(self.config, self.profile, [self.item])
+            self.assertEqual((info['status'], info['deferred']), ('unavailable', 1))
+            build.assert_not_called()
+
     def test_explicit_preparation_is_bounded_and_deduplicates(self):
         items = [self.item, dict(self.item, decoration=True), dict(self.item, symbol='2:7')]
         with patch.object(rea_index, 'build', return_value=dict(indexed=1, reused=1)) as build:

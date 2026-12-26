@@ -97,6 +97,24 @@ def _assisted(view, path, side, saved):
     return side == 'current' or path.name != 'auto'
 
 
+def _provider_baseline(image, plan, state, baseline, current):
+    """Reprove each accepted provider's move between evidence lists on both fresh builds."""
+    if len(plan['units']) != 1 or plan.get('pilot') or plan.get('destructor_family') or plan.get('experiments'):
+        return baseline
+    from . import auto_providers
+    for trial in state.get('type_trials', {}).values():
+        members = trial.get('header_copies')
+        if (not members or trial.get('kind') != 'reference-family' or trial.get('type') != 'provider functions'
+                or trial.get('status') != 'accepted' or trial.get('members') != members
+                or trial.get('owners') != list(plan['units']) or trial.get('symbol') not in current
+                or not isinstance(members, list) or not 1 <= len(members) <= 8):
+            continue
+        names = {build.record_key(s): s.name for s in image.symtab if s.kind == 2 and build.record_key(s) in members}
+        if sorted(names) == members:
+            baseline = auto_providers.comparison_before(image, baseline, current, names)
+    return baseline
+
+
 def _replay(view, path, plan, checked, analysis, cache):
     state, before, previous = checked
     items = plan['pilot']+plan['remainder']
@@ -114,7 +132,8 @@ def _replay(view, path, plan, checked, analysis, cache):
         changed[side] = checked_results(saved, rows, state['finished'] if side == 'current' else {})
         results[side] = dict(plan=digest(plan), results=rows)
     base, check = results['baseline'], results['current']
-    auto.preserved(base['results'], check['results'], {})
+    prior = _provider_baseline(analysis.program, plan, state, base['results'], check['results'])
+    auto.preserved(prior, check['results'], {})
     updated = dict(state, baseline=digest(base), snapshot=digest(check))
     if 'unit_counts' in updated:
         updated['unit_counts'] = counts

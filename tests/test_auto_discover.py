@@ -129,11 +129,13 @@ class Discovery(unittest.TestCase):
         deps = {'/checkout/'+self.file: dict(path='/checkout/'+self.file, sha256=sha)}
         row = dict(state='different', facts=[], source_sha256=sha, dependencies=deps, object_sha256='b'*64)
         drafts = {self.key: (self.plan, self.values)}
-        with patch.object(intake, 'discover', return_value=(self.catalog, drafts, None)), \
-                patch.object(auto_promote, '_registered', return_value={}), \
+        with patch.object(intake, 'discover', return_value=(self.catalog, drafts, None)) as discover, \
+                patch.object(auto_promote, '_registered', return_value={}) as registered, \
                 patch.object(auto_plan, 'measure', return_value={'3:9': row}), \
                 patch.object(auto, 'dispatch', return_value=dict(status='different', runs=[])) as job:
             result = intake.run(self.config, 1, 1, production=True)
+            discover.assert_called_once_with(self.config)
+            self.assertIs(registered.call_args.kwargs['scheduling_drafts'], drafts)
             self.assertEqual(result['dispatched'], 1)
             self.assertEqual(result['deferred'], {})
             self.assertEqual(job.call_args.args[3], self.item)

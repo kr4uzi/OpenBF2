@@ -67,8 +67,20 @@ class HeaderProposals(unittest.TestCase):
         self.assertIn(b'namespace a {\nnamespace detail {', changed)
         self.assertIn(b'const unsigned int Flag = 0x10u;', changed)
         self.assertIn(b'const bool Enabled = true;', changed)
+        self.assertLess(changed.index(b'Flag ='), changed.index(b'Enabled ='))
         style(changed.decode(), header=True)
         self.assertEqual(propose({PATH: changed}, {PATH: queued}, [PATH])['reused'], [PATH])
+
+    def test_reopened_namespace_preserves_the_measured_constant_order(self):
+        live = header('namespace a { const int Old = 1; }')
+        queued = header('namespace a { const int Tail = 3; }\nnamespace b { const int Middle = 8; }\n'
+                        'namespace a { const int Old = 1; const int First = 4; }')
+        result = propose({PATH: live}, {PATH: queued}, [PATH])
+        merged = result['changes'][PATH]
+        self.assertTrue(merged.startswith(live.split(b'\n#endif')[0]))
+        self.assertLess(merged.index(b'Tail'), merged.index(b'Middle'))
+        self.assertLess(merged.index(b'Middle'), merged.index(b'First'))
+        self.assertEqual(propose({PATH: merged}, {PATH: queued}, [PATH])['reused'], [PATH])
 
     def test_constant_conflicts_overflow_and_extra_code_cannot_modify_existing(self):
         live = header('namespace a { const int A = 1; }')

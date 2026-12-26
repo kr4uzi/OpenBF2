@@ -1,4 +1,5 @@
 """Run checkpointed automatic passes under the existing coordinator lock."""
+from contextlib import closing
 from copy import copy
 import re
 import threading
@@ -36,7 +37,11 @@ def _read(path):
 
 
 def summary(state):
-    return {k: v for k, v in state.items() if k not in ('before', 'claims', 'version', 'pass_start')}
+    result = {k: v for k, v in state.items() if k not in ('before', 'claims', 'version', 'pass_start')}
+    if 'exploration' in state:
+        from . import auto_explore
+        result['exploration'] = auto_explore.summary(state['exploration'])
+    return result
 
 
 def published(config, state):
@@ -76,10 +81,21 @@ def frontier(config):
                 if path.resolve() != path:
                     raise ReconError('linked supervisor queue')
                 observed[str(path.relative_to(root))] = file_hash(path)
+    # A specialist can decline a repair without changing a queue. Only a
+    # newly completed, finite offer permits another pass, never a pending
+    # request, a rewritten receipt or an ordinary advisory class review.
+    for path in (root/'state/auto-classes/jobs').glob('family-specialist-*/answer.json'):
+        if path.resolve() != path or not path.is_file():
+            raise ReconError('linked or missing specialist answer')
+        if auto.read(path)['reply'].get('status') == 'completed':
+            observed[str(path.relative_to(root))] = 'completed'
     bulk_ledger = root/'results/bulk/functions.csv'
     if bulk_ledger.is_file():
         observed['bulk'] = file_hash(bulk_ledger)
     waiting = sorted(p.name for p in (root/'state/owners/blocked').glob('*.json'))
+    # Each rejected expanded population is pinned to one prior checkpoint.
+    # The receipt consumes a finite alternative without changing that owner.
+    waiting.extend('expansion/'+p.name for p in sorted((pool.parent/'expansions').glob('*.json')))
     return digest([observed, waiting, auto_dashboard._inputs(root), auto_advance._resume(config)])
 
 
@@ -99,7 +115,14 @@ def _report(result):
     pool = result.get('pool', {})
     templates = result.get('templates', {})
     return dict(dispatched=result.get('dispatched', 0), selected=pool.get('selected', []),
-                console=result.get('console', {}), bulk=result.get('bulk', {}),
+                console=result.get('console', {}), receiver=result.get('receiver', {}), bulk=result.get('bulk', {}),
+                module=result.get('module', {}),
+                compiler_observation=pool.get('compiler_observation'),
+                header_probes=pool.get('header_probes'),
+                file_choices=pool.get('file_choices', {}),
+                extension_trials=pool.get('extension_trials', {}),
+                local_search=[{k: t[k] for k in ('kind', 'unit', 'symbol', 'type', 'members', 'status', 'percentage') if k in t}
+                              for t in pool.get('repairs', []) if t.get('kind') in ('expression', 'reference-family', 'emission', 'shared-header')],
                 local_only=pool.get('local_only', False), pilot_owner=pool.get('pilot_owner'),
                 refill=pool.get('refill', {}),
                 recompiles=pool.get('recompiles', {}),
@@ -158,7 +181,8 @@ def _windows(config, state):
 
 
 def _configure(view):
-    """Only guarded HTTP routes and bounded command text routes can overlap independent requests."""
+    """Only guarded HTTP routes, bounded command text routes and bounded session entries can overlap independent
+    requests."""
     data = getattr(view, 'data', {})
     run = data.get('run', {})
     view.build_locks = {}
@@ -168,27 +192,34 @@ def _configure(view):
         policy = data.get('spending', {})
         managed = policy.get('provider_managed', ())
         limits = policy.get('daily_limits', {})
-        selected = {name for tier in data.get('tiers', {}).values() for name in tier['models']}
-        routes = {name for name, m in data.get('models', {}).items()
+        models = data.get('models', {})
+        sessions = {name for tier in data.get('tiers', {}).values() for name in tier.get('sessions', ())}
+        texts = {name for tier in data.get('tiers', {}).values() for name in tier['models']}
+        routes = {name for name, m in models.items()
                   if m['kind'] == 'chat' and m.get('transport', 'http') == 'http' and
                   (m.get('key') in managed or
                    limits.get(m.get('key'), 0) > 0 and m.get('max_output_tokens', 0) > 0)}
+        entries = set()
         if not run.get('http_only'):
-            routes |= {name for name, m in data.get('models', {}).items() if workers.bounded_command(m)}
-        if selected and selected <= routes:
-            view.automatic_models = frozenset(selected)
+            routes |= {name for name, m in models.items() if workers.bounded_command(m)}
+            # An agent command takes part only as a session entry of a tier, whose folder the bulk stage keeps.
+            # Named among the models of a tier, other stages would run it in the checkout.
+            entries = {name for name in sessions if name in models and workers.bounded_session(models[name])}
+        if (texts or sessions) and texts <= routes and sessions <= entries:
+            view.automatic_models = frozenset(texts | sessions)
             view.parallel_jobs = run['parallel_jobs']
     return run.get('compile_workers', 0)
 
 
 def _held(view, bulk):
-    """The bulk stage sent nothing because a selected command text route is paused by its limit or has
-    reached its bound of the day."""
+    """The bulk stage sent nothing because a selected command text route or session entry is paused by its limit
+    or has reached its bound of the day."""
     from .bulk_work import PAUSED
     if bulk.get('reason') != PAUSED:
         return False
     models = getattr(view, 'data', {}).get('models', {})
-    names = [name for name in view.automatic_models if workers.bounded_command(models[name])]
+    names = [name for name in view.automatic_models
+             if workers.bounded_command(models[name]) or workers.bounded_session(models[name])]
     pauses = workers.scheduling(view)['pauses'] if names else {}
     return any(pauses.get(name, {}).get('until', 0) > time.time() or usage.bound_reason(view, name)
                for name in names)
@@ -208,10 +239,12 @@ def run(config, units=1, limit=0, *, passes=None, retries=1, publish=False, wind
         from .auto_incremental import ProductionObjects
         view.production_objects = ProductionObjects()
         view.production_replay = {}
-    from . import auto_class_work
-    with remote.pool(view, size) as channels, auto_class_work.service(view):
+    from . import auto_class_work, auto_owner_batch
+    with (remote.pool(view, size) as channels, auto_class_work.service(view),
+          closing(auto_owner_batch.Judges()) as judges):
+        view.owner_judges = judges
         if channels is not None:
-            view.compile_workers = size
+            view.compile_workers = remote.connections(view, size)
         return _supervise(view, units, limit, passes, retries, publish, windows, resume)
 
 
@@ -245,6 +278,7 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
                 state.setdefault('pass_start', state['dispatched']-used)
         state.pop('stopped', None)
         state.pop('reason', None)
+        state.pop('idle_analysis', None)
         state['status'] = 'running'
         state['published'] = published(view, state)
     else:
@@ -256,13 +290,15 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         state['pilot'] = auto_pilot.start(state.get('pilot'))
     if publish:
         # Older claims have no comparable wall-clock or production baseline.
-        from . import auto_attribution
+        from . import auto_attribution, auto_efficiency
         if 'attribution' not in state:
             state['attribution'] = dict(run=uuid.uuid4().hex, started=time.time(), first_pass=state['passes']+1,
                                         baseline=auto_attribution.baseline(view))
         tracking = state['attribution']
         tracking.pop('stopped', None)
         view.attribution_run = tracking['run']
+        production_window = []
+        auto_efficiency.observe(view, state, production_window)
 
     def pending():
         return publish and state.get('pilot', {}).get('status') == 'waiting'
@@ -328,14 +364,29 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
     def stop(status, reason):
         if publish:
             tracking['stopped'] = time.time()
+        if status == 'idle' and publish and not windows:
+            from . import auto_stall
+            state['idle_analysis'] = auto_stall.diagnosis(state.get('last', {}))
         state['status'] = status
         activity['phase'] = status
         state['stopped' if status in ('paused', 'blocked') else 'reason'] = reason
+        if publish:
+            auto_efficiency.observe(view, state, production_window)
         _save(path, state)
         return summary(state)
 
     view.reserve_automatic_job = reserve
     view.automatic_remaining = remaining
+    if publish and not windows:
+        from . import auto_explore
+        if 'exploration' not in state:
+            state['exploration'] = auto_explore.start(view, state.get('last'))
+        view.file_exploration = state['exploration']
+
+        def remember():
+            with claims_lock:
+                _save(path, state)
+        view.save_file_exploration = remember
     while True:
         if auto_advance._paused(view):
             return stop('paused', 'pause file')
@@ -421,6 +472,8 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         if windows and not auto_advance._paused(view) and not auto_advance._resume(view):
             _windows(view, state)
         state['passes'] += 1
+        if publish and not windows and not view.publication_pilot:
+            auto_explore.finish(view.file_exploration, row)
         activity['owner_trials'] += sum(row['owner_trials'].values())
         activity['repairs'] += row['repairs']
         activity['local_only_passes'] += int(row['local_only'])
@@ -428,6 +481,8 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         state.pop('attempt')
         state.pop('allowance')
         state.pop('pass_start')
+        if publish:
+            auto_efficiency.observe(view, state, production_window)
         _save(path, state)
         if limit and state['dispatched'] >= limit:
             if pending():
@@ -437,13 +492,16 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         # Do not let a missing host or an unchanged inventory cause a loop.
         more_console = (row['console'].get('status') in ('measured', 'compile_failed', 'recovered')
                         and row['console'].get('remaining', 0) > 0)
+        module = row.get('module', {})
+        more_module = (module.get('status') in ('measured', 'compile_failed', 'comparison_limit')
+                       and module.get('remaining', 0) > 0)
         # Every bulk job consumes one of its target's finite attempts. A paused
         # request route is waited for a bounded number of times. The limit or the
         # daily bound of a command text route ends by itself and is waited out.
         lane = row['bulk'].get('status')
         state['bulk_waits'] = state.get('bulk_waits', 0)+1 if lane == 'waiting' and not _held(view, row['bulk']) else 0
         more_bulk = lane in ('progress', 'measured') or lane == 'waiting' and state['bulk_waits'] <= 20
-        if not changed and not more_console and not more_bulk:
+        if not changed and not more_console and not more_module and not more_bulk:
             if pending() and limit:
                 return stop('blocked', auto_pilot.STOP)
             return stop('blocked' if result.get('status') == 'blocked' else 'idle',

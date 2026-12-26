@@ -260,12 +260,167 @@ class MatchTests(unittest.TestCase):
                 self.assertEqual((code, r[0]['state']), (2, 'unusable'))
                 self.assertIn('bound', r[0]['reason'])
 
-    def test_undefined_named_reference_to_program_bss_is_unverified(self):
+    def test_undefined_named_reference_to_program_bss_is_established_by_name(self):
         p, o = pair(bss=True, named_data=True); e = ELF(o); b = bytearray(o)
         sym = next(s for s in e.symtab if s.name == 'data'); table = e.section(sym.table)
         struct.pack_into('<H', b, table.offset+sym.index*16+14, 0)
         r, code = compare(ELF(p), ELF(bytes(b)), name='f')
-        self.assertEqual((code, r[0]['data']), (1, 'unverified'))
+        self.assertEqual((code, r[0]['state'], r[0]['data'], r[0]['data_ranges']), (0, 'exact', 'verified', []))
+        self.assertEqual([n['name'] for n in r[0]['by_name']], ['data'])
+
+    def storage_pair(self, *, binding=1, operand=0x4000, addend=0, kind=1, original=(('game', 0x4000, 8, 1),),
+                     candidate=None, image=2, bss_flags=3, written=None, extra=None):
+        """f reads an object which another file defines. The program keeps it in .bss.
+
+        original holds (name, address, size, binding[, kind, visibility, section]) of program symbols in
+        .bss unless a section index is given; candidate updates the attributes of the undefined reference;
+        written lists the places of 4-byte dynamic relocations; extra(program, object, bss) adds symbols."""
+        p, o = Writer(image), Writer(1)
+        if kind == 2:
+            p.section('.text', b'\xe8'+u32(operand-0x1001)+b'\xc3', flags=6, address=0x1000)
+            o.section('.text', b'\xe8'+u32(addend)+b'\xc3', flags=6)
+        else:
+            p.section('.text', b'\xa1'+u32(operand)+b'\xc3', flags=6, address=0x1000)
+            o.section('.text', b'\xa1'+u32(addend)+b'\xc3', flags=6)
+        p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+        bss = p.section('.bss', kind=8, size=0x20, flags=bss_flags, address=0x4000, align=4)
+        for row in original:
+            name, address, size, scope = row[:4]
+            skind, visibility, section = (tuple(row[4:])+(1, 0, bss)[len(row)-4:])
+            p.symbol(name, address, size, binding=scope, kind=skind, section=section, visibility=visibility)
+        if extra:
+            extra(p, o, bss)
+        attributes = dict(dict(name='game', binding=binding, kind=0, section=0), **(candidate or {}))
+        visibility = attributes.pop('visibility', 0)
+        target = o.symbol(**attributes, visibility=visibility)
+        o.relocation(1, [(1, target, kind)])
+        if written:
+            p.relocation(bss, [(address, 0, 1) for address in written], name='.rel.dyn')
+        rows, code = compare(ELF(p.build()), ELF(o.build()), name='f')
+        return rows[0], code
+
+    def assertNotByName(self, r):
+        self.assertEqual((r['state'], r['data']), ('unverified', 'unverified'))
+        self.assertNotIn('by_name', r)
+
+    def test_undefined_global_or_weak_name_of_program_bss_is_exact_by_name(self):
+        for binding in (1, 2):
+            with self.subTest(binding=binding):
+                r, code = self.storage_pair(binding=binding)
+                self.assertEqual((r['state'], code, r['data'], r['data_ranges'], r['percentage']),
+                                 ('exact', 0, 'verified', [], 100))
+                self.assertEqual(r['by_name'], [dict(name='game', kind='R_386_32', place=0x1001, address=0x4000,
+                                                     addend=0, size=8, section='.bss')])
+
+    def test_name_of_two_program_addresses_stays_unresolved(self):
+        r, code = self.storage_pair(original=(('game', 0x4000, 8, 1), ('game', 0x4008, 8, 2)))
+        self.assertEqual((r['state'], code, r['differing_relocations'][0]['state']), ('unverified', 1, 'unresolved'))
+        self.assertNotIn('by_name', r)
+
+    def test_operand_elsewhere_differs(self):
+        r, code = self.storage_pair(operand=0x4010)
+        self.assertEqual((r['state'], code, r['differing_relocations'][0]['state']), ('different', 1, 'different'))
+        self.assertNotIn('by_name', r)
+
+    def test_undefined_reference_is_compared_with_the_global_name_only(self):
+        original = (('game', 0x4010, 4, 0), ('game', 0x4000, 8, 1))
+        r, code = self.storage_pair(original=original)
+        self.assertEqual((r['state'], code, r['by_name'][0]['address']), ('exact', 0, 0x4000))
+        r, code = self.storage_pair(original=original, operand=0x4010)
+        self.assertEqual((r['state'], code), ('different', 1))
+        self.assertNotIn('by_name', r)
+        # A local name alone never resolves an undefined reference.
+        r, code = self.storage_pair(original=(('game', 0x4000, 8, 0),))
+        self.assertEqual((r['state'], code), ('different', 1))
+
+    def test_operand_must_lie_in_the_named_object_or_one_past_its_end(self):
+        for addend, inside in ((4, True), (8, True), (12, False), (-4, False)):
+            with self.subTest(addend=addend):
+                r, code = self.storage_pair(operand=0x4000+addend, addend=addend)
+                self.assertEqual((r['state'], code), ('exact', 0) if inside else ('unverified', 1))
+                self.assertEqual(r['data'], 'verified' if inside else 'unverified')
+                if not inside:
+                    self.assertNotIn('by_name', r)
+                    self.assertEqual(r['data_ranges'], [dict(section='undefined', offset=0, size=0, alignment=None,
+                                                             uninitialised=True)])
+        # A relative operand counts from the end of its field: the usual addend -4 is the object's start.
+        for operand, addend, inside in ((0x3ffc, -4, True), (0x4004, 4, True), (0x3ff8, -8, False), (0x4008, 8, False)):
+            with self.subTest(kind='R_386_PC32', addend=addend):
+                r, code = self.storage_pair(kind=2, operand=operand, addend=addend)
+                self.assertEqual((r['state'], code), ('exact', 0) if inside else ('unverified', 1))
+                if inside:
+                    self.assertEqual((r['by_name'][0]['kind'], r['by_name'][0]['addend']), ('R_386_PC32', addend))
+
+    def test_the_candidate_reference_must_be_a_plain_default_visible_undefined_name(self):
+        r, code = self.storage_pair(candidate=dict(size=8))
+        self.assertEqual((r['state'], r['by_name'][0]['size']), ('exact', 8))
+        for attributes in (dict(binding=0), dict(visibility=1), dict(visibility=2), dict(visibility=3),
+                           dict(kind=2), dict(kind=6), dict(value=0x10), dict(size=4), dict(size=64)):
+            with self.subTest(candidate=attributes):
+                self.assertNotByName(self.storage_pair(candidate=attributes)[0])
+        r, code = self.storage_pair(candidate=dict(name='game@@V1'), original=(('game@@V1', 0x4000, 8, 1),))
+        self.assertNotByName(r)
+
+    def test_the_reference_must_be_the_only_nonlocal_candidate_symbol_of_its_name(self):
+        def defined(binding):
+            def add(p, o, bss):
+                o.symbol('game', 0, 8, binding=binding, kind=1, section=o.section('.data', bytes(8), flags=3, align=4))
+            return add
+        for binding in (1, 2):
+            with self.subTest(binding=binding):
+                self.assertNotByName(self.storage_pair(extra=defined(binding))[0])
+        # A local undefined reference never binds by name, also beside a global definition of the name.
+        self.assertNotByName(self.storage_pair(candidate=dict(binding=0), extra=defined(1))[0])
+        # A local object of that name is other storage; the undefined global still binds by name.
+        r, code = self.storage_pair(extra=defined(0))
+        self.assertEqual((r['state'], [n['name'] for n in r['by_name']]), ('exact', ['game']))
+        # A name which the candidate defines itself is its own storage and needs the unit check.
+        def own(p, o, bss):
+            self.assertEqual(o.section('.bss', kind=8, size=8, flags=3, align=4), 2)
+        r, code = self.storage_pair(candidate=dict(kind=1, size=8, section=2), extra=own)
+        self.assertNotByName(r)
+        self.assertEqual(r['data_ranges'][0]['section'], '.bss')
+
+    def test_the_program_must_hold_one_plain_definition_in_uninitialised_storage(self):
+        r, code = self.storage_pair(original=(('game', 0x4000, 8, 1, 0),))
+        self.assertEqual(r['state'], 'exact')
+        for original in ((('game', 0x4000, 8, 2), ('game', 0x4000, 8, 1)),
+                         (('game', 0x4000, 8, 1, 2),), (('game', 0x4000, 8, 1, 6),), (('game', 0x4000, 8, 1, 1, 3),),
+                         (('game', 0x4000, 8, 0), ('game', 0x4000, 8, 1, 1, 0, 0xfff1))):
+            with self.subTest(original=original):
+                self.assertNotByName(self.storage_pair(original=original)[0])
+        # Thread-local storage is never ordinary uninitialised data.
+        self.assertNotByName(self.storage_pair(bss_flags=0x403)[0])
+        # Only an executable binds the reference to its own definition.
+        self.assertNotByName(self.storage_pair(image=3)[0])
+
+    def test_the_name_establishes_only_the_address_of_its_uninitialised_definition(self):
+        # A subclass may resolve a reference otherwise; the rule itself checks the definition's address and section.
+        from match.function import Judge
+        for section_kind, address, expected in ((8, 0x4000, True), (8, 0x4004, False), (1, 0x4000, False)):
+            with self.subTest(section_kind=section_kind, address=address):
+                p, o = Writer(2), Writer(1)
+                p.section('.text', b'\xa1'+u32(0x4000)+b'\xc3', flags=6, address=0x1000)
+                o.section('.text', b'\xa1'+u32(0)+b'\xc3', flags=6)
+                p.symbol('f', 0x1000, 6); o.symbol('f', 0, 6)
+                storage = p.section('.bss' if section_kind == 8 else '.data', bytes(8), kind=section_kind, size=8,
+                                    flags=3, address=0x4000, align=4)
+                p.symbol('game', 0x4000, 8, kind=1, section=storage)
+                o.relocation(1, [(1, o.symbol('game', kind=0, section=0), 1)])
+                judge = Judge(ELF(p.build()), candidate := ELF(o.build()))
+                rel, = candidate.relocations[1]
+                proof = judge.storage_by_name(rel, 0, address, 0x1001)
+                self.assertEqual(proof is not None, expected)
+                if expected:
+                    self.assertEqual(proof, dict(name='game', kind='R_386_32', place=0x1001, address=0x4000, addend=0,
+                                                 size=8, section='.bss'))
+
+    def test_storage_which_the_dynamic_linker_writes_is_not_established_by_name(self):
+        for written in ([0x4000], [0x4004], [0x3ffe], [0x1001]):
+            with self.subTest(written=written):
+                self.assertNotByName(self.storage_pair(written=written)[0])
+        r, code = self.storage_pair(written=[0x4008, 0x3ffc])
+        self.assertEqual((r['state'], [n['name'] for n in r['by_name']]), ('exact', ['game']))
 
     def test_invalid_mergeable_string_and_alignment_refusals(self):
         p, o = pair(text=b'abcdef'); r, code = compare(ELF(p), ELF(o), name='f')

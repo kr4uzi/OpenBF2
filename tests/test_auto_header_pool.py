@@ -155,3 +155,28 @@ class HeaderSurvey(unittest.TestCase):
         with self.assertRaisesRegex(ReconError, 'linked'):
             pool.run(self.config, compile=True)
         self.assertFalse((self.root/'target.json').exists())
+
+    def test_supervised_refresh_discards_stale_profile_and_prioritizes_shared_inputs(self):
+        files = self.files | {'A.h': b'struct First {};\n', 'Unused.h': b'struct Other {};\n'}
+        hashes = {'src/'+n: sha256(value).hexdigest() for n, value in files.items()}
+        drafts = {'a': (dict(files={'src/A.h': hashes['src/A.h'], 'src/Sample.h': hashes['src/Sample.h']}), {}),
+                  'b': (dict(files={'src/Sample.h': hashes['src/Sample.h'], 'src/Unused.h': '0'*64}), {})}
+        self.enterContext(patch.object(pool, '_pins', return_value=(self.profile, {})))
+        self.enterContext(patch.object(pool.type_inventory, 'headers', return_value=('a'*40, files)))
+        self.enterContext(patch.object(pool.build, 'kit_identity', return_value=self.profile['identity']))
+
+        def result(config, profile, name, inputs):
+            return dict(status='compiled', headers={'src/'+name: hashes['src/'+name]},
+                        object_sha256='1'*64, source_sha256='2'*64, sizes={})
+
+        compiler = self.enterContext(patch.object(pool, 'probe', side_effect=result))
+        with patch.object(pool.remote, 'pool', side_effect=AssertionError('nested pool')):
+            self.assertEqual(pool.refresh(self.config, drafts, 1)['refreshed'], 1)
+            self.assertEqual(list(pool.observed(self.config, self.profile)), ['src/Sample.h'])
+            self.assertEqual(pool.refresh(self.config, drafts, 1)['refreshed'], 1)
+            self.assertEqual(pool.refresh(self.config, drafts, 1)['refreshed'], 0)
+            self.profile['judge_sha256'] = 'f'*64
+            self.assertEqual(pool.observed(self.config, self.profile), {})
+            self.assertEqual(pool.refresh(self.config, drafts, 1)['headers'], 1)
+            self.assertEqual(list(pool.observed(self.config, self.profile)), ['src/Sample.h'])
+        self.assertEqual([call.args[2] for call in compiler.call_args_list], ['Sample.h', 'A.h', 'Sample.h'])

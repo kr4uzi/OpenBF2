@@ -230,7 +230,8 @@ def _bodies(text):
     code = re.sub(r'^[ \t]*#(?:[^\n]*\\\n)*[^\n]*', _blank, masked, flags=re.M)
     rows = code.split('\n')
     result = []
-    for first, last, header in bulk_lines.functions(code):
+    # The directives stay, so that each branch of a condition counts its own braces.
+    for first, last, header in bulk_lines.functions(masked):
         # A constructor's initialisers follow its parameters.
         header = re.sub(r'\)\s*(?:const\s*)?:(?!:)[^;{}]*$', ')', header)
         before = header[:max(0, _parameters(header))].rstrip()

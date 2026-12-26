@@ -96,6 +96,7 @@ class Associations(unittest.TestCase):
 
 
 class Replay(unittest.TestCase):
+    setUp = test_auto_data.without_name_rule
     queue = test_auto_data.Storage.queue
 
     def test_current_consumer_and_corrupted_cached_object(self):

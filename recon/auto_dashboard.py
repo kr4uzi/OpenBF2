@@ -3,7 +3,8 @@ from hashlib import sha256
 import json
 from types import SimpleNamespace
 
-from . import auto_attribution_production as attribution, auto_commit, build, comparison, headers, progress, progress_match
+from . import (auto_attribution_production as attribution, auto_build, auto_commit, build,
+               comparison, headers, progress, progress_match)
 from .auto_plan import PROGRAM
 from .config import ReconError
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -104,7 +105,10 @@ def _refresh(config, path, inputs, before, measured, batch=None):
     progress.require(not any(json.loads(p.read_bytes()).get('pending') for p in (root/'state/loops').glob('*.json')),
                      'finish pending function integration before measuring')
     progress.require(before == _snapshot(root), 'dashboard edited during production update')
-    manifest = build.build(config, PROGRAM)
+    if getattr(config, 'compile_workers', 1) > 1:
+        manifest = auto_build.installed(config, PROGRAM, unchanged=lambda: measured == _inputs(root))
+    else:
+        manifest = build.build(config, PROGRAM)
     failed = [unit['unit'] for unit in manifest['units'] if unit['status'] == 'failed']
     progress.require(not failed, 'production build failed for '+', '.join(failed))
 

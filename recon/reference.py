@@ -1,11 +1,12 @@
 """Read-only reference checkout and conservative source hints."""
 from .output import status as print
 import subprocess
+from . import programs
 from .config import ReconError
 
 
 def git(root, *args):
-    proc = subprocess.run(['git', '-C', str(root), *args], capture_output=True, text=True)
+    proc = subprocess.run([programs.path('git'), '-C', str(root), *args], capture_output=True, text=True)
     if proc.returncode:
         raise ReconError(f"git {' '.join(args)}: {proc.stderr.strip()}")
     return proc.stdout.strip()

@@ -65,7 +65,10 @@ def _target(image, obj, rel, address):
 
 def inspect_unit(image, obj, unit, items, *, runtime=None):
     """Use the unit judge, since a caller may also reference local BSS."""
-    judge, report, _ = run_unit(image, obj, int(unit.split(':')[1]), runtime=runtime)
+    from . import auto_analysis
+    measurement = auto_analysis.for_image(image)
+    extra = {} if measurement is None else dict(_measurement=measurement)
+    judge, report, _ = run_unit(image, obj, int(unit.split(':')[1]), runtime=runtime, **extra)
     _require(build.record_key(judge.record) == unit, 'unexpected caller unit')
     layout = {(r['symbol_table'], r['symbol_index']): r for r in judge.layout}
     globals_, callers = {}, {}
@@ -116,6 +119,10 @@ def inspect_unit(image, obj, unit, items, *, runtime=None):
     return callers, globals_
 
 
+class MissingReceipt(ReconError):
+    """The measured source, dependencies and object have no matching cache entry."""
+
+
 def _cached(root, unit, row):
     receipt = dict(source=row['source_sha256'], dependencies=row['dependencies'], sha256=row['object_sha256'])
     base = root/'cache/comparison'/auto_plan.PROGRAM/'objects'/unit.replace(':', '-')
@@ -125,7 +132,7 @@ def _cached(root, unit, row):
             data = obj.read_bytes()
             _require(sha256(data).hexdigest() == receipt['sha256'], 'changed cached object')
             return ELF(data)
-    raise ReconError('missing matching comparison receipt for '+unit)
+    raise MissingReceipt('missing matching comparison receipt for '+unit)
 
 
 def diagnose(config):

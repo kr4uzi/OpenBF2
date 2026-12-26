@@ -10,7 +10,7 @@ from .util import atomic_json, digest, file_hash
 def _rules():
     """The generator and the helpers through which it reads the reference and the listing."""
     folder = Path(__file__).parent
-    helpers = [folder/n for n in ('comparison.py', 'disasm.py', 'source.py', 'type_inventory.py')]
+    helpers = [folder/n for n in ('bulk_convert.py', 'comparison.py', 'disasm.py', 'source.py', 'type_inventory.py')]
     return {p.name: file_hash(p) for p in sorted([*folder.glob('auto_console*.py'), *helpers])}
 
 
@@ -27,11 +27,12 @@ def _named(owner, path, suffixes):
     return owner
 
 
-def modules(config, image, sources):
+def modules(config, image, sources, cached=False):
     """{file record: (source name, text)}. The generator reads the original, so the result is reused.
 
     The sources give the reference source of each file record. The anonymous namespace of a module without
-    other definitions takes its name from that path.
+    other definitions takes its name from that path. cached: generate nothing, and return None unless the saved
+    modules are current.
     """
     stamp = digest([_rules(), file_hash(__file__), file_hash(bulk_names.__file__), sorted(sources.items()),
                     config.data['reference']['commit'],
@@ -41,6 +42,8 @@ def modules(config, image, sources):
     stamp = _stamp(config, stamp, saved.get('stamp'))
     if saved.get('stamp') == stamp:
         return {k: tuple(v) for k, v in saved['modules'].items()}
+    if cached:
+        return None
     suffixes = bulk_names.suffixes(image)
     result = {}
     for key, owner in sorted(auto_console_inventory.inventory(config, image).items()):

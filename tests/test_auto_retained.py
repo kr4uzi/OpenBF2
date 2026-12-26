@@ -88,6 +88,16 @@ class RetainedTests(unittest.TestCase):
         with self.assertRaises(ReconError):
             auto_retained.seed(unit, q.state, previous)
 
+    def test_replacement_retains_one_offer_without_reselecting_the_withdrawn_file(self):
+        from recon import auto_emission
+        queues = [self.queue(n) for n in range(1, 4)]
+        self.policy.emission_budget = auto_emission.Budget(probes=0)
+        self.policy.refill_offers = {'3:11': '3:1'}
+        self.assertTrue(auto_refill.replace(queues, object()))
+        self.assertEqual(self.policy.refill_offers, {'3:11': '3:1', '3:12': '3:2'})
+        self.assertEqual([q.eligible() for q in queues], [False, True, False])
+        self.assertEqual(self.policy.emission_budget.probes, 1)
+
     def test_rejects_stale_untrusted_or_already_paid_work(self):
         q = self.queue()
         old = q.state['finished']['3:11']

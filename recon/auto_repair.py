@@ -10,6 +10,9 @@ from .output import status as log
 from .util import atomic_bytes, atomic_json, digest
 
 
+NO_DEPENDENT_GAIN = 'no dependent body became exact'
+
+
 def saved(config, profile, item, evidence, *, reference=False):
     """Read only an engine comparison for the named original, symbol and owner."""
     key, candidate = evidence['context'], evidence['candidate']
@@ -43,6 +46,7 @@ def _turns(config, plan, focus=None):
     """Narrow proposal generation only. All receipts remain in the comparison plan."""
     owners = getattr(config, 'issue_owners', None) or {}
     priority = getattr(config, 'issue_priority', None) or {}
+    blocked = getattr(config, 'issue_bytes', None) or {}
     if focus is not None or not (owners or priority):
         yield None, plan if focus is None else focus
         return
@@ -54,10 +58,10 @@ def _turns(config, plan, focus=None):
                 continue
             # Give assigned owners individual turns before structural proposals
             # deduplicate by class. Keep unrelated work in its original order.
-            key = (priority.get(sid, 0), owners.get(sid))
+            key = (blocked.get(sid, 0), priority.get(sid, 0), owners.get(sid))
             groups.setdefault(key, dict(pilot=[], remainder=[]))[phase].append(item)
-    for key in sorted(groups, key=lambda k: -k[0]):
-        yield key[1], plan | groups[key]
+    for key in sorted(groups, key=lambda k: (-k[0], -k[1])):
+        yield key[2], plan | groups[key]
 
 
 def proposals(config, plan, state, current, files, histories, db, *, focus=None):
@@ -238,8 +242,30 @@ def check(config, plan, image, state, current, key, item, proposal, body, *, typ
                         worker=report if typed else None, shared=shared)
 
 
+def _replay_key(plan, state, sid, trial):
+    # Both paths insert the same saved bytes with Candidate.body. Bind the
+    # entire private tree, including headers first included by the new body.
+    return digest([plan, state['snapshot'], state['files'], sid, trial['candidate'], trial['measured']])
+
+
+def replay_miss(queue, item, saved, other_kind):
+    """Skip only a measured miss that cannot pass either saved definition check."""
+    sid = item['symbol']
+    candidate = saved.evidence['candidate']
+    if not queue.state.get('snapshot') or sha256(saved.body).hexdigest() != candidate:
+        return False
+    field = 'predecessor' if other_kind == 'predecessor' else 'symbol'
+    for trial in queue.state.get('type_trials', {}).values():
+        if (trial.get('non_improving_edit') and trial.get('kind') == other_kind and trial.get('status') == 'rejected'
+                and trial.get(field) == sid and trial.get('candidate') == candidate
+                and trial.get('owners') == [item['unit']] and trial.get('measured')
+                and trial['non_improving_edit'] == _replay_key(queue.plan, queue.state, sid, trial)):
+            return True
+    return False
+
+
 def _check_edits(config, plan, image, state, current, key, item, proposal, unit, edits, *, worker=None, shared=None,
-                 analysis=None):
+                 analysis=None, providers=None):
     root = auto_plan.folder(config)
     tree = root/'current'
     sid, changes = item['symbol'], proposal['changes']
@@ -249,8 +275,17 @@ def _check_edits(config, plan, image, state, current, key, item, proposal, unit,
     prior = {i['symbol']: current[i['symbol']] for i in selected}
     trial = dict(symbol=sid, kind=proposal['kind'], type=proposal['type'], headers=sorted(changes),
                  owners=sorted({i['unit'] for i in selected}), status='rejected')
+    if 'symbols' in proposal:
+        trial['symbols'] = proposal['symbols']
+    if proposal['kind'] == 'predecessor':
+        trial.update(predecessor=proposal['predecessor'], candidate=proposal['candidate'],
+                     targets=proposal['targets'])
+    if proposal['kind'] == 'predecessor-group':
+        trial.update(predecessors=proposal['predecessors'], targets=proposal['targets'])
     if proposal['kind'] == 'saved-body':
         trial.update({k: proposal[k] for k in ('candidate', 'context', 'changed')})
+    if proposal['kind'] == 'expression':
+        trial.update(candidate=proposal['candidate'], seed=proposal['seed'])
     if proposal.get('unresolved'):
         trial['unresolved'] = proposal['unresolved']
 
@@ -268,29 +303,77 @@ def _check_edits(config, plan, image, state, current, key, item, proposal, unit,
         return trial
     if prior.keys() != after.keys():
         raise ReconError('incomplete type trial')
-    trial.update(state=after[sid]['state'], percentage=after[sid]['percentage'], measured=digest(after))
+    trial['measured'] = digest(after)
+    if proposal['kind'] in ('saved-body', 'predecessor') and state.get('snapshot'):
+        # A predecessor trial reports a dependent's percentage. Compare the
+        # edited slot itself before recording a negative scheduling hint.
+        edited = trial.get('predecessor', sid)
+        if (edits.keys() == {unit.source} and edited in prior
+                and after[edited].get('source_sha256') == sha256(edits[unit.source]).hexdigest()
+                and prior[edited]['state'] == after[edited]['state'] == 'different'
+                and after[edited]['percentage'] <= prior[edited]['percentage']):
+            trial['non_improving_edit'] = _replay_key(plan, state, edited, trial)
+    if proposal['kind'] == 'reference-family' and proposal['type'] == 'specialist provider':
+        member, = proposal['members']
+        facts = after[sid]['facts']
+        trial.update(content='checks function '+member in facts or 'header_copies function '+member in facts,
+                     binding='binding '+member in facts)
+        if not trial['content'] and member not in after:
+            from . import auto_provider_feedback
+            feedback = auto_provider_feedback.differences(
+                config, plan.get('profile', {}), image, item['unit'], member, after[sid])
+            if feedback:
+                trial['instructions'] = feedback
+    else:
+        trial.update(state=after[sid]['state'], percentage=after[sid]['percentage'])
     if proposal['kind'] == 'saved-body':
         trial['observed'] = {name: state['files'][name] for name in state['files']
                              if '/checkout/'+name in after[sid]['dependencies'] and name != unit.source}
+    if proposal['kind'] == 'expression':
+        trial['object_sha256'] = after[sid].get('object_sha256')
+    if proposal['kind'] in ('saved-body', 'expression'):
         trial['preserved'] = not any(assessment.regressions(before, after[s]) for s, before in prior.items())
     if shared:
         from . import auto_issue_tasks
         if auto_issue_tasks.observe(config, image, item, prior, after, state, trial, edits):
             unit.check_inputs()
             return trial
+    if proposal['kind'] in ('predecessor', 'predecessor-group'):
+        earlier = [trial['predecessor']] if 'predecessor' in trial else trial['predecessors']
+        targets = proposal['targets']
+        gains = [s for s in targets if prior[s]['state'] == 'different' and after[s]['state'] == 'exact']
+        if (not earlier or sid not in targets
+                or any(s in targets or s not in prior or prior[s]['state'] != 'different'
+                       or after[s]['state'] not in ('different', 'exact')
+                       or after[s]['percentage'] <= prior[s]['percentage'] for s in earlier)
+                or any(prior[s]['percentage'] > after[s]['percentage'] for s in targets)):
+            trial['reason'] = 'predecessor did not improve or a dependent body regressed'
+            return trial
+        if not gains:
+            trial['reason'] = NO_DEPENDENT_GAIN
+            return trial
+        sid = gains[0]
+        trial.update(symbol=sid, symbols=gains, state='exact', percentage=after[sid]['percentage'])
     if proposal['kind'] == 'event-registry-width':
         trial['reason'] = 'registry width diagnostic only'
         return trial
-    if proposal['kind'] == 'boolean-accessors':
-        trial['symbols'] = proposal['symbols']
-        if any(after[s]['state'] != 'exact' for s in proposal['symbols']):
+    if 'symbols' in trial:
+        if sid not in trial['symbols'] or any(s not in after or after[s]['state'] != 'exact' for s in trial['symbols']):
             trial['reason'] = 'accessor group remains unresolved'
             return trial
     if after[sid]['state'] != 'exact':
         trial['reason'] = 'target remains unresolved'
         return trial
     try:
-        auto.preserved(prior, after, state['finished'])
+        before = prior
+        if (providers and worker is None and shared is None and proposal['kind'] == 'reference-family'
+                and proposal['type'] == 'provider functions' and sorted(providers) == proposal['members']
+                and providers.keys().isdisjoint(current) and trial['owners'] == [item['unit']]):
+            from . import auto_providers
+            before = auto_providers.comparison_before(image, prior, after, providers)
+            if before is not prior:
+                trial['header_copies'] = proposal['members']
+        auto.preserved(before, after, state['finished'])
     except ReconError as error:
         trial['reason'] = str(error)
         return trial
@@ -302,6 +385,12 @@ def _check_edits(config, plan, image, state, current, key, item, proposal, unit,
         from . import auto_linkage
         if not auto_linkage.removed(config.root, item['unit'], unit.source, edits[unit.source], prior, after):
             trial['reason'] = 'could not verify removal of anonymous helpers'
+            return trial
+    if proposal['kind'] == 'reference-family':
+        from . import auto_partial
+        trial['members'] = proposal['members']
+        if not set(proposal['members']) <= set(auto_partial.bound(after[sid]['facts'], None)):
+            trial['reason'] = 'reference family lacks matching content and binding'
             return trial
     if measure() != after:
         raise ReconError('type comparison did not reproduce')

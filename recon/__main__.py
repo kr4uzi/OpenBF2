@@ -106,7 +106,7 @@ def parser():
     auto.add_argument('action', choices=['prepare', 'run', 'status', 'verify', 'continue', 'recheck',
                                          'discover', 'schedule', 'evidence', 'expand', 'repair', 'profiles', 'eligible', 'publish',
                                          'bootstrap', 'advance', 'promote', 'supervise', 'windows', 'targets',
-                                         'globals', 'templates', 'console', 'efficiency', 'attribution', 'ledger', 'blockers', 'bulk'])
+                                         'globals', 'templates', 'console', 'similarity', 'efficiency', 'attribution', 'ledger', 'blockers', 'bulk'])
     auto.add_argument('--program', help='one registered PE target, or a paired diagnostic for windows')
     auto.add_argument('--passes', type=int, help='maximum supervisor passes, default until idle or stopped')
     auto.add_argument('--retries', type=int, help='supervisor retries per pass for transient build-host failures')
@@ -115,13 +115,16 @@ def parser():
     auto.add_argument('--windows', action='store_true', help='also check shared production sources against Windows')
     auto.add_argument('--pilot', action='store_true', help='stop after the frozen pilot')
     auto.add_argument('--limit', type=int, help='function, repair or compiler experiment bound')
+    auto.add_argument('--dashboard', action='store_true', help='show and save the private console dashboard')
     auto.add_argument('--offset', type=int, help='skip this many eligible console bindings before the compiler experiment')
     auto.add_argument('--units', type=int, help='maximum number of source files to examine during expansion or promotion')
     auto.add_argument('--apply', action='store_true', help='install verified production changes')
+    auto.add_argument('--plan', action='store_true', help='print what the bulk stage would ask, from its last measurement')
     auto.add_argument('--unit', help='isolated owner to inspect, recheck, publish or promote')
     auto.add_argument('--profile', help='registered compiler study or production profile')
     auto.add_argument('--experiment', help='selected production experiment number')
     auto.add_argument('--symbol', action='append', help='show evidence or restrict publication for a symbol, repeatable')
+    auto.add_argument('--sessions', nargs=2, metavar=('TIER', 'COUNT'), help='serve the next bulk jobs of a tier by agent sessions')
     worker = commands.add_parser('worker')
     model = commands.add_parser('model')
     model_actions = model.add_subparsers(dest='model_action', required=True)
@@ -187,6 +190,7 @@ def main(argv=None):
                            auto_publish, auto_repair, ownership_profile)
             selected = args.profile or ownership_profile.PATH
             if (args.action != 'run' and args.pilot
+                    or args.dashboard and (args.action != 'console' or args.unit or args.limit)
                     or args.offset is not None and (args.action != 'console' or not args.limit or args.offset < 0)
                     or args.program is not None and (args.action not in ('targets', 'windows') or not args.program)
                     or args.compile and (args.action not in ('windows', 'targets')
@@ -199,6 +203,9 @@ def main(argv=None):
                     or args.limit is not None and args.limit < 1
                     or args.units is not None and (args.action not in ('expand', 'advance', 'promote', 'supervise', 'targets') or args.units < 1)
                     or args.apply and args.action not in ('bootstrap', 'advance', 'promote', 'supervise', 'bulk')
+                    or args.plan and (args.action != 'bulk' or args.apply or args.sessions)
+                    or args.sessions and (args.action != 'bulk' or args.apply or not args.sessions[1].isdigit()
+                                          or int(args.sessions[1]) < 1)
                     or args.action not in ('eligible', 'publish', 'evidence', 'attribution') and args.symbol
                     or args.unit is not None and (not args.unit or args.action not in (
                         'eligible', 'publish', 'recheck', 'promote', 'console'))
@@ -225,6 +232,9 @@ def main(argv=None):
                     result['pool'] = pool
                 if 'continuation' in result:
                     result['isolated_totals'] = auto_discover.totals(result['continuation'], pool)
+            elif args.action == 'similarity':
+                from . import auto_similarity_notes
+                result = auto_similarity_notes.report(config)
             elif args.action == 'efficiency':
                 from . import auto_efficiency
                 result = auto_efficiency.report(config)
@@ -232,10 +242,17 @@ def main(argv=None):
                 from . import auto_attribution
                 result = auto_attribution.report(config, symbols=args.symbol)
             elif args.action == 'console':
+                if args.dashboard:
+                    from . import experimental
+                    with command_signals():
+                        print(experimental.dashboard(config), end='')
+                    return 0
                 from . import auto_console, remote
                 with command_signals(), run_lock(config.root, required=bool(args.limit)):
                     with remote.pool(config, 1 if args.limit else 0):
                         result = auto_console.run(config, args.unit, args.limit, offset=args.offset or 0)
+                if not args.unit:
+                    result['dashboard_command'] = 'python3 -m recon auto console --dashboard'
             elif args.action in ('discover', 'schedule', 'ledger', 'blockers'):
                 with command_signals(), run_lock(config.root):
                     if args.action in ('ledger', 'blockers'):
@@ -244,6 +261,11 @@ def main(argv=None):
                     else:
                         result = (auto_discover.preview(config) if args.action == 'schedule'
                                   else auto_discover.refresh(config)[0])
+            elif args.action == 'bulk' and args.plan:
+                # A read of the last measurement, also while a supervisor holds the run lock.
+                from . import bulk_plan
+                with command_signals():
+                    result = bulk_plan.report(config)
             elif args.action in ('publish', 'eligible'):
                 publish = args.action == 'publish'
                 with command_signals(), run_lock(config.root, required=publish):
@@ -265,11 +287,14 @@ def main(argv=None):
                         from . import auto_targets
                         result = auto_targets.run(config, [args.program] if args.program else (),
                                                   units=args.units or 1, compile=args.compile)
+                    elif args.action == 'bulk' and args.sessions:
+                        from . import bulk_agent
+                        result = bulk_agent.operate(config, args.sessions[0], int(args.sessions[1]))
                     elif args.action == 'bulk':
                         from . import bulk, remote
                         size = config.data.get('run', {}).get('compile_workers', 0)
                         with remote.pool(config, size):
-                            config.compile_workers = size
+                            config.compile_workers = remote.connections(config, size)
                             snapshot, result = bulk.measure(config)
                             if args.apply:
                                 from . import bulk_install

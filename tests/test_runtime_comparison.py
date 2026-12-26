@@ -178,3 +178,26 @@ class RuntimeComparison(unittest.TestCase):
                 auto_plan.pool_runtime(self.config, dict(plan, experiments={'5:6': {}}), original, '5:6')
             with patch.object(stream_units, 'CRT_SHA', 'f'*64), self.assertRaisesRegex(ReconError, 'digest'):
                 auto_plan.pool_runtime(self.config, plan, original, '5:6')
+
+    def test_survey_consumer_uses_exact_frozen_startup_object(self):
+        from recon import auto_options, auto_plan
+        self.config.pool_unit = '5:6'
+        original = self.unit().original
+        del self.desc['units']['5:1']
+        base = dict(units={'5:6': 'src/MemStream.cpp'}, profile=self.profile, description=self.desc)
+        spec = auto_options.alternatives(self.profile)[0]
+        trial = auto_options.variant(base, '5:6', spec)
+        with patch.object(auto_plan.stream_stage, 'RUNTIME', '5:1'), patch.object(stream_units, 'TARGETS', ()):
+            def provider():
+                return auto_plan.pool_runtime(self.config, trial, original, '5:6', survey_base=base)
+            self.assertEqual(sha256(provider()[1].data).hexdigest(), self.sha)
+            with self.assertRaisesRegex(ReconError, 'scope'):
+                auto_plan.pool_runtime(self.config, trial, original, '5:6')
+            with patch.object(stream_units, 'CRT_SHA', 'f'*64), self.assertRaisesRegex(ReconError, 'digest'):
+                provider()
+            trial['description']['units']['5:6']['source'] = 'src/Other.cpp'
+            with self.assertRaisesRegex(ReconError, 'scope'):
+                provider()
+            with self.assertRaisesRegex(ReconError, 'scope'):
+                auto_options.variant(base, '5:6', dict(spec, options=['-O0']))
+            self.assertNotIn('experiments', base)

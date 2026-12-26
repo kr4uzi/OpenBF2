@@ -15,6 +15,10 @@ class Unsupported(Unusable):
     pass
 
 
+def _file_names(image):
+    return tuple(s.name for s in image.symtab if s.kind == 4)
+
+
 class Judge:
     def __init__(self, program, candidate, file_record=None, *, symbol_pairs=None):
         self.program, self.candidate = program, candidate
@@ -36,6 +40,7 @@ class Judge:
         self.candidate_files = Counter(s.name for s in candidate.symtab if s.kind == 4)
         self.copy_names = Counter(s.name for s in candidate.symbols
                                   if s.binding and s.name in program.copy_objects)
+        self.nonlocal_names = Counter(s.name for s in candidate.symtab if s.binding and s.name)
         self.scopes = {}
         for s in program.symtab:
             if s.kind == 4:
@@ -87,7 +92,7 @@ class Judge:
         return scopes[0] if scopes else None
 
     def covering(self, section, offset):
-        symbols = [s for s in self.candidate.symtab if s.section == section and
+        symbols = [s for s in self.candidate.section_symbols(section) if
                    s.kind in (0, 1, 2) and (s.name or s.size)]
         covered = [s for s in symbols if s.value <= offset < s.value+s.size or
                    s.value == offset and not s.size]
@@ -101,7 +106,7 @@ class Judge:
         s = self.candidate.section(section)
         if offset == s.size:
             return []  # Section-end targets retain the covering rule.
-        symbols = [sym for sym in self.candidate.symtab if sym.section == section and
+        symbols = [sym for sym in self.candidate.section_symbols(section) if
                    sym.kind in (0, 1, 2) and (sym.name or sym.size)]
         previous = [sym for sym in symbols if sym.name and sym.size and sym.value+sym.size <= offset]
         if not previous:
@@ -121,7 +126,7 @@ class Judge:
         self.data_bytes = self.fields = 0
         try:
             candidate = self.candidate.function(name)
-            files = [s.name for s in self.candidate.symtab if s.kind == 4]
+            files = self.candidate.lookup(_file_names)
             self.candidate_file = candidate.file or (files[0] if len(files) == 1 else '')
             if candidate.binding == 0 and self.candidate_files[self.candidate_file] != 1:
                 raise Unusable('local function requires a unique candidate file record')
@@ -201,7 +206,8 @@ class Judge:
 
     def range_relocations(self, section, start, size):
         rels = []
-        for r in self.candidate.relocations.get(section, []):
+        # The fields with r.offset < start+size and r.offset+4 > start.
+        for r in self.candidate.relocations_at(section, start-3, start+size):
             if r.kind == 0:
                 continue
             if r.offset < start+size and r.offset+4 > start:
@@ -327,6 +333,11 @@ class Judge:
                 self.program.section(s.section).kind == 8 for s in self.by_name.get(sym.name, []))
             candidate_bss = (0 < sym.section < len(self.candidate.sections) and
                              self.candidate.section(sym.section).kind == 8)
+            if original_bss and equal:
+                proof = self.storage_by_name(rel, a, address, place)
+                if proof:
+                    self.result.setdefault('by_name', []).append(proof)
+                    return row
             if (candidate_bss or original_bss or sym.section == 0xfff2) and not self.uninitialised_verified(sym, address):
                 self.result['data'] = 'unverified'
                 cs = self.candidate.section(sym.section) if 0 < sym.section < len(self.candidate.sections) else None
@@ -440,6 +451,40 @@ class Judge:
 
     def uninitialised_verified(self, sym, address):
         return False
+
+    def storage_by_name(self, rel, addend, address, place):
+        """Uninitialised program storage named by a symbol which the candidate leaves undefined.
+
+        The candidate object provides no storage for an undefined name, so no comparison of this object
+        can verify any. In an executable, a default-visible global or weak reference binds to the one
+        global or weak definition of its name; that name and the operand are then the whole proof, as
+        for initialised data and calls. This establishes the reference, not which file defines the
+        storage: whether the unit's own definitions are complete is the unit check's question.
+
+        Returns the record for the result's by_name, or None when any condition fails. Storage which the
+        dynamic linker writes, such as a copy of a library object, is never established by a name.
+        """
+        sym, p = rel.symbol, self.program
+        if (p.kind != 2 or sym.section or sym.binding not in (1, 2) or sym.visibility or sym.kind not in (0, 1)
+                or sym.value or '@' in sym.name or self.nonlocal_names[sym.name] != 1):
+            return None
+        definitions = [s for s in self.by_name.get(sym.name, []) if s.binding in (1, 2)]
+        if len(definitions) != 1:
+            return None
+        target = definitions[0]
+        if (target.value != address or target.kind not in (0, 1) or target.visibility
+                or not 0 < target.section < len(p.sections) or sym.size not in (0, target.size)):
+            return None
+        section = p.section(target.section)
+        if section.kind != 8 or section.flags & 0x400:
+            return None
+        offset = addend+(4 if rel.kind == 2 else 0)
+        if not 0 <= offset <= target.size:
+            return None
+        if p.relocated(address, max(1, target.size)) or p.relocated(place, 4):
+            return None
+        return dict(name=sym.name, kind=KINDS[rel.kind], place=place, address=address, addend=addend,
+                    size=target.size, section=section.name)
 
     def compare_range(self, section, offset, address, size, inferred, trail=(), depth=0):
         s = self.candidate.section(section)

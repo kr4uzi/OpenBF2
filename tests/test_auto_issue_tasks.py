@@ -34,6 +34,42 @@ class Escalation(unittest.TestCase):
             q.refresh()
         return self.board()
 
+    def test_unsupported_job_carries_a_reason_in_the_checkpoint(self):
+        board = self.prepare()
+        with patch.object(auto_type_shared, 'propose', return_value=None):
+            self.assertFalse(board.escalate(object(), 1))
+        self.assertTrue(board.skipped)
+        self.assertEqual(board.save()['summary']['repair_tasks'], {'waiting': len(board.skipped)})
+        self.assertTrue(any(t['status'] == 'pending' for t, *_ in tasks.tasks(board)))
+        for task, *_ in tasks.tasks(board, report_skips=True):
+            self.assertEqual((task['status'], task['reason']),
+                             ('waiting', 'no supported proposal for measured inputs'))
+
+    def test_extra_class_review_needs_a_compiler_observed_private_header(self):
+        self.prepare()
+        self.a.blockers['3:11'] = dict(kind='type')
+        self.assertEqual(tasks.declaration_inputs(self.a, '3:11'),
+                         {self.header[4:]: sha256(self.original).hexdigest()})
+        with patch.dict(self.policy.partial, {'3:1': {}}):
+            self.assertFalse(tasks.declaration_inputs(self.a, '3:11'))
+        with patch.dict(self.a.rows['3:11']['dependencies'], {}, clear=True):
+            self.assertFalse(tasks.declaration_inputs(self.a, '3:11'))
+
+    def test_parsed_class_proposal_requires_exact_header_and_is_measured_once(self):
+        board = self.prepare()
+        old = self.original.decode()
+        new = old.replace('virtual void', 'virtual int')
+        proposals = {'3:11': (self.header[4:], old, new)}
+        self.a.blockers['3:11'] = dict(kind='type')
+        with patch.object(auto_repair, 'check', return_value=dict(kind='class-declaration',
+                           status='rejected', symbol='3:11', reason='no match')) as check:
+            self.assertEqual(tasks.declarations(board, object(), {'3:11': (self.header[4:], old+' ', new)}, 1), [])
+            trial, = tasks.declarations(board, object(), proposals, 1)
+            self.assertEqual((trial['unit'], trial['status']), ('3:1', 'rejected'))
+            self.assertEqual(tasks.declarations(board, object(), proposals, 1), [])
+            self.assertEqual(check.call_count, 1)
+            self.assertEqual((self.a.root/'current'/self.header).read_bytes(), self.original)
+
     def test_limits_and_rejection_keys_do_not_use_unrelated_state(self):
         board = self.prepare()
         before = deepcopy(self.a.state)
@@ -194,6 +230,7 @@ class ExternalId(unittest.TestCase):
 
 
 class Storage(unittest.TestCase):
+    setUp = test_auto_data.without_name_rule
     queue = test_auto_data.Storage.queue
 
     def test_a_local_blocker_needs_real_operand_and_current_receipts(self):

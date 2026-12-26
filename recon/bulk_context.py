@@ -15,7 +15,7 @@ import re
 
 from match import ELF
 from match.layout import derive
-from . import build, bulk, bulk_convert, bulk_install, bulk_lines, remote
+from . import build, bulk, bulk_convert, bulk_install, bulk_lines, judge_hosts, remote
 from .output import status as log
 from .util import atomic_json, digest
 
@@ -43,7 +43,7 @@ _STUB = re.compile(r'static int stub_\w+\(int\*\) /\* RECON: stub(?: [0-9]+:[0-9
                    r'\{ int a\[40\]; ((?:a\[\d+\] = 0; )*)[^\n]*? return x\+y\+z; \}(?: |\n\Z)?')
 _PROBE = re.compile(r'(?:^|\d)(stub|left)_(\d+|end)(?:$|E?P)')
 _NOTE = '''
-Every function marked "RECON: stub" above is a placeholder and not source of the program. It stands where the
+Every function marked "RECON: stub" above is a stand-in and not source of the program. It stands where the
 original function before the next one is missing, unfinished or elsewhere in the file, or where a function which
 the original does not have stands between them. It only sets the scratch register which the compiler takes next.
 Its mark names that original function where it belongs to this file. Leave each stub as it is, also where it
@@ -85,6 +85,11 @@ def _bodies(masked):
     return result
 
 
+def _written(text, bodies):
+    """The bodies without the placeholders of the claims step, which stand apart after the last definition."""
+    return [b for b in bodies if not text.endswith('/* RECON: placeholder */ ', 0, b[2])]
+
+
 def definitions(text):
     """[(offset for a stub, end offset)] of the functions outside of classes.
 
@@ -92,7 +97,7 @@ def definitions(text):
     """
     _, masked, solid = _masks(text)
     result = []
-    for before, first, _, end in _bodies(masked):
+    for before, first, _, end in _written(text, _bodies(masked)):
         # A blank line within a comment or a directive is not free.
         blank = [b.end() for b in re.finditer(r'\n(?=[ \t]*\n)', solid[before:first])]
         result.append((before+blank[-1] if blank else first, end))
@@ -118,7 +123,7 @@ def _cores(text):
     plain, masked, solid = _masks(text)
     lines = [0]+[m.end() for m in re.finditer('\n', text)]
     result, run, last = [], 0, None
-    for _, first, brace, end in _bodies(masked):
+    for _, first, brace, end in _written(text, _bodies(masked)):
         top, bottom = bisect_right(lines, first)-1, bisect_right(lines, end-1)
         stop = lines[bottom] if bottom < len(lines) else len(text)
         free = (bottom < len(lines) and not masked[lines[top]:first].strip() and not masked[end:stop].strip()
@@ -292,20 +297,33 @@ def read(path, scored):
     return parts, sorted({known[n] for n in exact-seen})
 
 
-def measure(snapshot, texts):
-    """{unit: [result of `read` for each place]}, empty if a probe does not compile."""
-    corpus, tables = snapshot.corpus, {key: [] for key in texts}
+def measure(snapshot, texts, box=None, partial=None):
+    """{unit: [result of `read` for each place]}, empty if a probe does not compile.
+
+    partial: {unit: results of the first places}, measured by an earlier pass which stopped. Before each place
+    the box of the pass may stop the measurement. A unit which it stops has the results of the places measured
+    so far, and one which it stops before its first place is left out.
+    """
+    corpus, partial = snapshot.corpus, partial or {}
+    tables, failed = {key: list(partial.get(key, ())) for key in texts}, set()
     names = {key: snapshot.units[key]['name'].removeprefix('src/') for key in texts}
     with bulk.scoring(corpus.config):
         for place in range(PLACES):
+            todo = {key: text for key, text in texts.items() if key not in failed and len(tables[key]) == place}
+            if not todo:
+                continue
+            if box and box.over():
+                break
             probes = {names[key]: [dict(old=None, new=insert(text, {
                 n: stub(n, place) for n in [*range(len(definitions(text))), END]}, _left))]
-                for key, text in texts.items()}
-            _, builds, scores = bulk.trial(snapshot, probes, bulk.folder(corpus.config, 'context/probe'), set(texts))
-            for key in texts:
+                for key, text in todo.items()}
+            _, builds, scores = bulk.trial(snapshot, probes, bulk.folder(corpus.config, 'context/probe'), set(todo))
+            for key in todo:
                 if key in scores:
                     tables[key].append(read(builds[key]['folder']/'unit.o', scores[key]))
-    return {key: rows if len(rows) == PLACES else [] for key, rows in tables.items()}
+                else:
+                    failed.add(key)
+    return {key: [] if key in failed else rows for key, rows in tables.items() if rows or key in failed}
 
 
 # --- plan --------------------------------------------------------------------------------------
@@ -419,17 +437,22 @@ def _object(row):
     return digest(repr(bulk_install._content(ELF.read(row['folder']/'unit.o'))))
 
 
-def _tables(snapshot, keys, texts):
+def _tables(snapshot, keys, texts, box=None, measured=True):
     """Known results of these units, after measuring a bounded number of others.
 
     A result belongs to the text of a file without stubs and to the way it is compiled and scored. It stays
-    valid if a header changed and the object did not.
+    valid if a header changed and the object did not. The box of the pass may stop a measurement before a place:
+    the results of the places measured so far are kept as `done` and the next measurement goes on from there.
+    Without measured nothing is measured.
     """
     corpus, result, pending = snapshot.corpus, {}, {}
     area = bulk.folder(corpus.config, 'context')
     options = corpus.profile['sets'][_SET]
     method = [stub(END, 1), _left(END), options, remote.pins(corpus.config, options['kit']), build.judge_hash(),
-              bulk.SCORING]
+              bulk.SCORING, bulk.rows_hash()]
+    if judge_hosts.settings(corpus.config) is not None:
+        # Rows of judge hosts belong to the code which carried them.
+        method.append(judge_hosts.transport())
     for key in keys:
         path = area/(key.replace(':', '-')+'.json')
         saved = bulk.read(path, {})
@@ -441,16 +464,22 @@ def _tables(snapshot, keys, texts):
         stamp = dict(stamp=digest([how, texts[key], files]),
                      object=digest([how, texts[key], _object(snapshot.builds[key])]))
         same = [saved.get(k) == v for k, v in stamp.items()]
-        if any(same):
+        if any(same) and 'done' not in saved:
             result[key] = saved['table']
             if not all(same):
                 atomic_json(path, dict(saved, **stamp))
         elif len(pending) < FILES:
-            pending[key] = path, stamp
-    if pending:
+            pending[key] = path, stamp, saved['table'] if any(same) else []
+    if pending and measured and not (box and box.over()):
         log('Bulk register places to measure in', len(pending), 'files', flush=True)
-        for key, table in measure(snapshot, {key: texts[key] for key in pending}).items():
-            path, stamp = pending[key]
+        started = {key: rows for key, (_, _, rows) in pending.items() if rows}
+        extra = dict(**(dict(box=box) if box else {}), **(dict(partial=started) if started else {}))
+        for key, table in measure(snapshot, {key: texts[key] for key in pending}, **extra).items():
+            path, stamp, _ = pending[key]
+            if table and len(table) < PLACES:
+                # The box stopped the measurement of this file. The next pass goes on after these places.
+                atomic_json(path, dict(stamp, table=table, done=len(table)))
+                continue
             atomic_json(path, dict(stamp, table=table))
             result[key] = table
     # A probe which does not compile has no results.
@@ -463,17 +492,21 @@ def _failed(planner, target, stamp):
     return any(r.get('final') and r['stamp'] == stamp for r in planner.history.get(target, []))
 
 
-def propose(snapshot, planner):
+def propose(snapshot, planner, box=None, measured=True):
     """[(proposal, stamp, unit, fewer stubs)] for a bounded number of files whose results promise more.
 
     A file is offered in the order of the original unless its present order scores better. If the gate refuses
-    the order, the present order with its stubs is the next offer.
+    the order, the present order with its stubs is the next offer. Without measured only known results are
+    offered, see _tables.
     """
     corpus = snapshot.corpus
     keys = candidates(snapshot)
     names = {key: snapshot.units[key]['name'].removeprefix('src/') for key in keys}
     texts = {key: remove(corpus.text(names[key])) for key in keys}
-    tables = _tables(snapshot, keys, {key: text for key, (text, _) in texts.items()})
+    tables = _tables(snapshot, keys, {key: text for key, (text, _) in texts.items()}, box, measured)
+    if measured and box and box.over():
+        # The measurement took the time of the box. Its results are offered by the next pass.
+        return []
     sizes = {r[1]: r[2] for rows in snapshot.scores.values() for r in rows}
     owners = Counter(a for rows in snapshot.scores.values() for a in {r[1] for r in rows if r[3] == 'exact'})
     result, order = [], _Order(planner.image) if tables else None
@@ -520,8 +553,29 @@ def propose(snapshot, planner):
 
 
 def align(snapshot, planner):
-    """Install every order and set of stubs which keeps its promise and passes the gate. Return the number of files."""
-    proposals = propose(snapshot, planner)
+    """Install every order and set of stubs which keeps its promise and passes the gate. Return the number of files.
+
+    Within the time box of a pass which can send requests, the results which are known are offered first, and the
+    measurement of other files takes the time which is left, see _tables. An accepted offer changes the corpus,
+    so the measurement then waits for the next pass.
+    """
+    from . import bulk_work
+    box = bulk_work.boxed(snapshot)
+    if box and box.over():
+        return 0
+    if box and box.end is not None:
+        known = propose(snapshot, planner, box, measured=False)
+        done = _offer(snapshot, planner, known)
+        if done or box.over():
+            return done
+        # The measurement stops at a place when the box ends. What it finished before is offered by the next pass.
+        offered = {unit for _, _, unit, _ in known}
+        return _offer(snapshot, planner, [p for p in propose(snapshot, planner, box) if p[2] not in offered])
+    return _offer(snapshot, planner, propose(snapshot, planner))
+
+
+def _offer(snapshot, planner, proposals):
+    """Try the proposals together, then gate those which keep their promise. Return the number of files."""
     if not proposals:
         return 0
     merged = {name: rows for item, *_ in proposals for name, rows in item['changes'].items()}

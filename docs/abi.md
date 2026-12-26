@@ -55,11 +55,15 @@ ledger changes as a result of these measurements.
   instance storage are unresolved and the `__dso_handle` relocation differs.
 
 The reduced comparison has 16 differences, four unverified functions and
-two unusable comparisons. The unverified functions have identical code
-but still require unit evidence for uninitialized storage. Camera uses
-`playerManager` in `handleMessage` and reads engine state in `handleExplosion`.
-Vote uses `g_system` in `voteInProgress` and `timeRemaining`. The two
-unusable names are the mesh methods `addVertex` and `getBoundingBoxMinMax`.
+two unusable comparisons. The unverified functions have identical code;
+the judge of that comparison required unit evidence for all uninitialized
+storage. Camera uses `playerManager` in `handleMessage` and reads engine
+state in `handleExplosion`. Vote uses `g_system` in `voteInProgress` and
+`timeRemaining`. The judge now establishes undefined names of such storage
+by the name ([function matching](match.md)); this comparison has not been
+repeated with that rule, so the counts above are those of the earlier judge.
+The two unusable names are the mesh methods `addVertex` and
+`getBoundingBoxMinMax`.
 The stream destructor and four stream operations still differ. In particular,
 the original `endRead` reserves a `0x148`-byte frame whose source is unknown.
 

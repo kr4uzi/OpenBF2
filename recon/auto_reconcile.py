@@ -10,7 +10,7 @@ import posixpath
 import re
 
 from . import (auto_headers, auto_interfaces, auto_serialization as serial, auto_storage,
-               source, stream_tree, type_declarations, type_inventory)
+               auto_stream_header, source, stream_tree, type_declarations, type_inventory)
 from .config import ReconError
 from .util import file_hash
 
@@ -30,12 +30,16 @@ _NARROW = {
     'src/IO/Input/Input.h': ('eb2203b65df365d8d9d4251992291465f32963a2da84da1ec3f5ab211d1f8d27',
                             '3ccdc1b2ba8725b3d8c2cb7971fd2061e0fe683c084f5ac83cdc9fc5e036a868'),
 }
-_DEBUG = 'dce17f883c59d3ecc11569734ff43047a6d2c02fc0ea603d49c459c56e3115f7'
+_DEBUG = auto_stream_header.LONG
 _DEBUG_EDITS = (
     (b'enum DebugType { DebugTypeAssert = 3 };',
      b'enum DebugType { DebugTypeAssert = 3, DebugTypeError = 6, DEBUGTYPE_6 = DebugTypeError };'),
     (b'    ~Debug();', b'    ~Debug();\n\n    template <typename T>\n'
      b'    Debug& operator<<(const T& value) { m_stream << value; return *this; }'),
+)
+_STREAM_INSERTION = (
+    b'Debug& operator<<(const T& value) { m_stream << value; return *this; }',
+    b'std::ostream& operator<<(const T& value) { return m_stream << value; }',
 )
 _RANGE_TYPE = (b'DEBUGTYPE_6 = DebugTypeError };', b'DEBUGTYPE_6 = DebugTypeError, DEBUGTYPE_7 = 7 };')
 _ENUM = re.compile(r'^#ifndef PROBE_ENUM_([A-Za-z_]\w*)\n#define PROBE_ENUM_\1\n'
@@ -68,6 +72,11 @@ def pins(paths, live):
     if paths.isdisjoint(affected):
         return {}
     result = {'reconciliation': file_hash(__file__)}
+    if serial.DEBUG in paths:
+        result['diagnostic_header'] = file_hash(auto_stream_header.__file__)
+    if 'src/'+stream_tree.IDS in paths:
+        from . import auto_id_linkage
+        result['identifier_linkage'] = file_hash(auto_id_linkage.__file__)
     result.update(auto_interfaces.pins(paths, live))
     for path in paths & _GUARDED.keys():
         for name in _GUARDED[path]:
@@ -125,10 +134,11 @@ def _enums(files):
     return additions
 
 
-def _debug_views(live, *, ranged=False):
-    """Recognize the release header and its two additive extensions."""
+def _debug_views(live, *, ranged=False, stream=False):
+    """Always retain a stream insertion already present in accepted source."""
     current = live.get(serial.DEBUG, b'')
-    before = current.replace(_RANGE_TYPE[1], _RANGE_TYPE[0])
+    legacy = current.replace(_STREAM_INSERTION[1], _STREAM_INSERTION[0])
+    before = legacy.replace(_RANGE_TYPE[1], _RANGE_TYPE[0])
     for small, extended in _DEBUG_EDITS:
         before = before.replace(extended, small)
     if sha256(before).hexdigest() == serial._DEBUG_SHA:
@@ -136,12 +146,22 @@ def _debug_views(live, *, ranged=False):
         for small, large in _DEBUG_EDITS:
             extended = extended.replace(small, large)
         with_range = extended.replace(*_RANGE_TYPE)
-        if current in (before, extended, with_range):
-            return before, with_range if ranged or current == with_range else extended
+        if legacy in (before, extended, with_range):
+            output = with_range if ranged or legacy == with_range else extended
+            if stream or legacy != current:
+                output = output.replace(*_STREAM_INSERTION)
+            return before, output
     return None, None
 
 
-def _ids(files, live):
+@lru_cache(maxsize=1)
+def _linked_image(data):
+    from match import ELF
+    if sha256(data).hexdigest() == serial.PROGRAM_SHA:
+        return ELF(data)
+
+
+def _ids(files, live, config=None):
     """Keep only the referenced names in the full, pinned identifier registry."""
     path = 'src/'+stream_tree.IDS
     if path not in files or sha256(files[path]).hexdigest() != stream_tree.PINS.get(stream_tree.IDS):
@@ -151,6 +171,12 @@ def _ids(files, live):
         raise ReconError('expected the identifier registry')
     if path in live:
         current = auto_headers._constants(auto_headers._clean(live[path]))
+        if (current and hasattr(config, 'original')
+                and any(current[k][:2] == ('unsigned int', None) and registry[k][1] is not None
+                        for k in current.keys() & registry.keys())):
+            from . import auto_id_linkage
+            image = _linked_image(config.original('bf2-linux-ia32').read_bytes())
+            registry = auto_id_linkage.align(image, registry, current)
         if not current or any(current[key][:2] != registry[key][:2] for key in current.keys() & registry.keys()):
             raise ReconError('incompatible identifier registry')
     used = set()
@@ -161,7 +187,14 @@ def _ids(files, live):
     for (scope, name), (_, _, declaration) in registry.items():
         if name in used:
             groups[scope].append(declaration)
-    if not groups or sum(map(len, groups.values())) > 32:
+    if not groups:
+        # The include can be transitive. The checked current declarations
+        # suffice when the dependency closure names no registry entry. Never
+        # reintroduce the full private definitions after verifying linkage.
+        if path in live:
+            files[path] = live[path]
+        return
+    if sum(map(len, groups.values())) > 32:
         return
     lines = ['#ifndef CORE_IDS_H', '#define CORE_IDS_H', '']
     for scope, declarations in groups.items():
@@ -329,16 +362,40 @@ def _event_replay(view, path, inputs, live, dedicated):
         return
 
 
+_FILE_SYSTEM = 'src/IO/File/IFileSystem.h'
+_FILE_SYSTEM_SHA = 'f69a259edd5180e59ce610bd3e69f516a8eaa8868874ca95e3ef7e58c2849d40'
+
+
+def _vector_dependency(files, live, narrowed, updates):
+    """The narrower stream drops the vector declaration used by the file interface."""
+    name = _FILE_SYSTEM
+    if name not in files or name not in live:
+        return
+    original = auto_headers._clean(files[name]).encode()
+    if sha256(original).hexdigest() != _FILE_SYSTEM_SHA:
+        return
+    # Fill the blank line after the guard. No source or declaration moves.
+    with_vector = original.replace(b'\n\n#include "../Stream/IStream.h"',
+                                   b'\n#include <vector>\n#include "../Stream/IStream.h"', 1)
+    if live[name] == with_vector:
+        files[name] = with_vector
+    elif live[name] == original and 'src/IO/Stream/IStream.h' in narrowed and with_vector != original:
+        updates[name] = with_vector
+
+
 def prepare(path, inputs, live, *, dedicated, config=None):
     """Return proposed files, extra live dependencies and the normal header overlay."""
     files = auto_headers.owner_inputs(path, inputs)
     files = auto_interfaces.project(config, path, files)
     code = source.masked(files[path].decode())
-    debug, extended_debug = _debug_views(live, ranged=bool(re.search(r'\bDEBUGTYPE_7\b', code)))
+    debug_pin = sha256(files.get(serial.DEBUG, b'')).hexdigest()
+    stream_insert = debug_pin in (auto_stream_header.STREAM_LONG, auto_stream_header.STREAM_SHORT)
+    debug, extended_debug = _debug_views(live, ranged=bool(re.search(r'\bDEBUGTYPE_7\b', code)),
+                                         stream=stream_insert)
     checked = live if not debug else live | {serial.DEBUG: debug}
     files, extra = serial.inputs(path, files, checked)
     files = files.copy()
-    _ids(files, live)
+    _ids(files, live, config if dedicated else None)
     enums = _enums(files)
     narrowed = {name: live[name] for name, (full, narrow) in _NARROW.items()
                 if sha256(files.get(name, b'')).hexdigest() == full
@@ -348,6 +405,7 @@ def prepare(path, inputs, live, *, dedicated, config=None):
     # Extend the compared stream only for operations used in this source.
     stream = files.get(serial.STREAM, b'')
     updates = {}
+    _vector_dependency(files, live, narrowed, updates)
     from .auto_type_events import original_header
     original = original_header(inputs.get(serial.STREAM, b''))
     if sha256(original).hexdigest() == serial._STREAM_SHA:
@@ -375,7 +433,12 @@ def prepare(path, inputs, live, *, dedicated, config=None):
     # removed from both temporary views. Restore it verbatim on output.
     staged = live.copy()
     macro = stream_tree.ASSERT_MACRO.encode()
-    if debug and sha256(files.get(serial.DEBUG, b'')).hexdigest() == _DEBUG:
+    if debug and serial.DEBUG in files and files[serial.DEBUG] == live[serial.DEBUG]:
+        # A family replay already consumed the checked production assertion macro.
+        updates[serial.DEBUG] = live[serial.DEBUG]
+        staged[serial.DEBUG] = files[serial.DEBUG] = live[serial.DEBUG].replace(macro, b'')
+    elif debug and debug_pin in (_DEBUG, auto_stream_header.STREAM_LONG,
+                                 auto_stream_header.SHORT, auto_stream_header.STREAM_SHORT):
         updates[serial.DEBUG] = extended_debug
         staged[serial.DEBUG] = files[serial.DEBUG] = live[serial.DEBUG].replace(macro, b'')
     overlay = auto_headers.propose(staged, files, files.keys()-{path}, dedicated=dedicated)
@@ -403,4 +466,6 @@ def prepare(path, inputs, live, *, dedicated, config=None):
             overlay['changes'][name] = value
     if auto_storage.INPUT in narrowed:
         _prune_input_base(files, path, overlay)
+    from . import auto_component_base
+    auto_component_base.reconcile(config, files, live, overlay, dedicated=dedicated)
     return files, extra, overlay

@@ -216,6 +216,11 @@ def batches(root, plan, initial, state, size=3, *, ready=None):
             # unrelated workers, so later dispatches see the verified tree.
             repaired = todo[0] == auto_geometry.SYMBOL and todo[0] in plan.get('seeds', {})
             batch = state['batch'] = dict(phase=phase, symbols=todo[:1 if repaired else size])
+            # A crash can land after the supervisor claims the retry but before
+            # process() moves the earlier report. Preserve the selected input.
+            if ready is not None and (guided := next((r.get('guided') for r in ready
+                                                       if r['symbol'] == todo[0]), None)):
+                batch.update(symbols=todo[:1], guided={todo[0]: guided})
             atomic_json(root/'run.json', state)
             log('Refilled', phase, *batch['symbols'], flush=True)
         if batch['phase'] != phase or not batch['symbols'] or len(set(batch['symbols'])) != len(batch['symbols']):

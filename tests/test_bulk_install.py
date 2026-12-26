@@ -120,6 +120,33 @@ class Install(unittest.TestCase):
                                             seed='12345678'))
         self.assertEqual(keys, ['one', 'module'])
 
+    def test_the_unit_of_a_generated_main_source_is_not_installed(self):
+        key = 'reference:9:5'
+        self.snapshot.units[key] = dict(record='9:5', name='src/A/Made.cpp', path='src/A/Made.cpp', set='cpp',
+                                        origin='reference')
+        self.snapshot.builds[key] = dict(status='ok', folder=self.root/'objects/one')
+        self.snapshot.scores[key] = [['m', 5, 10, 'exact', 100]]
+        # The unit of a source which is the main source of its record is installed like a listed one.
+        self.write(self.tree/'src/A/Own.cpp', 'int own() { return 1; }\n')
+        self.write(self.root/'objects/own/unit.o', 'own')
+        self.snapshot.units['reference:9:6'] = dict(record='9:6', name='src/A/Own.cpp', path='src/A/Own.cpp', set='cpp',
+                                                    origin='reference')
+        self.snapshot.builds['reference:9:6'] = dict(status='ok', folder=self.root/'objects/own')
+        self.snapshot.scores['reference:9:6'] = [['own', 6, 10, 'exact', 100]]
+        self.snapshot.corpus.joined = {
+            '9:5': dict(kind='C', main='A/Made.cpp', sources=[dict(source='A/Open.cpp', place='after', address=5)]),
+            '9:6': dict(kind='B', sources=[dict(source='A/Own.cpp', place='main', address=6)]),
+            '9:1': dict(kind='A', sources=[dict(source='A/Big.cpp', place='after', address=1)])}
+        self.assertNotIn('9:5', bulk_install.selected(self.snapshot))
+        self.assertEqual(bulk_install.selected(self.snapshot)['9:6'], 'reference:9:6')
+        files, units, keys = bulk_install.plan(self.config, self.snapshot)
+        self.assertEqual((sorted(units), keys), (['9:1', '9:2', '9:6'], ['one', 'two', 'reference:9:6']))
+        self.assertNotIn('src/A/Made.cpp', files)
+        self.assertEqual(files['src/A/Own.cpp'], 'src/A/Own.cpp')
+        # The switch lets them in.
+        with patch.object(bulk_install.bulk_join, 'INSTALL_GENERATED', True):
+            self.assertEqual(bulk_install.selected(self.snapshot)['9:5'], key)
+
     def test_a_record_keeps_its_reference_source_when_the_module_has_no_more(self):
         self.module(10)
         self.assertEqual(bulk_install.selected(self.snapshot)['9:2'], 'two')

@@ -24,7 +24,7 @@ def main():
     results = []
 
     def ask(spec):
-        results.append(bulk_work.ask(view, 'large', json.dumps(spec)))
+        results.append(bulk_work.ask(view, 'large', json.dumps(spec))[:2])
 
     with command_signals():
         try:

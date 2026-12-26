@@ -17,6 +17,9 @@ _NUMBER = re.compile(r'^movl \$(0x[0-9a-f]+), (.+)$')
 _LINE = re.compile(r'^[ \t]*#[ \t]*line[ \t]+(\d+)')
 _ASSERTS = re.compile(r'assert|__LINE__', re.I)
 _LIMIT = 4000
+# A directive with its continued lines.
+_DIRECTIVE = r'^[ \t]*#(?:[^\n]*\\\n)*[^\n]*'
+_CONDITION = re.compile(r'[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b')
 
 
 def shift(original, current):
@@ -48,16 +51,32 @@ def numbering(text):
 
 
 def functions(text):
-    """[(first line, last line, header)] of function bodies, as zero-based line indexes."""
+    """[(first line, last line, header)] of function bodies, as zero-based line indexes.
+
+    Directives are not code. Each branch of a condition counts its own braces: at #elif and #else the count
+    returns to what it was at the #if, and after #endif it is that of the branch which leaves the most blocks
+    open, of several the last. So the bodies of every branch are listed, and a body which each branch opens and
+    which closes after #endif is listed once.
+    """
     masked = bulk_convert.MASK.sub(lambda m: re.sub(r'[^\n]', ' ', m[0]), text)
-    # Directives hide unbalanced braces of alternative branches. Their lines are not code.
-    masked = re.sub(r'^[ \t]*#(?:[^\n]*\\\n)*[^\n]*', lambda m: re.sub(r'[^\n]', ' ', m[0]), masked, flags=re.M)
+    code = re.sub(_DIRECTIVE, lambda m: re.sub(r'[^\n]', ' ', m[0]), masked, flags=re.M)
     starts = [0]+[m.end() for m in re.finditer('\n', masked)]
-    result, stack, begin = [], [], 0
-    for m in re.finditer(r'[{};]', masked):
+    result, stack, begin, branches = [], [], 0, []
+    for m in re.finditer(_DIRECTIVE+'|[{};]', masked, re.M):
         c, n = m[0], m.start()
+        if c not in ('{', '}', ';'):
+            condition = _CONDITION.match(c)
+            if condition and condition[1] in ('if', 'ifdef', 'ifndef'):
+                # The count at the #if and the counts at the ends of the branches before the present one.
+                branches.append((list(stack), []))
+            elif condition and branches and condition[1] in ('elif', 'else'):
+                branches[-1][1].append(stack)
+                stack = list(branches[-1][0])
+            elif condition and branches and condition[1] == 'endif':
+                stack = max(reversed(branches.pop()[1]+[stack]), key=len)
+            continue
         if c == '{':
-            header = masked[begin:n]
+            header = code[begin:n]
             inside = any(kind == 'body' for kind, *_ in stack)
             body = not inside and re.search(r'\)\s*(?:const\b\s*)?(?::[^;{}]*)?$|\)[^;{}()=]*$', header) is not None
             first = begin+len(header)-len(header.lstrip())
@@ -79,7 +98,7 @@ def directives(text, wanted):
     for name, (amount, places) in wanted.items():
         method = bulk_listing.qualified(name)[-1]
         for n, (first, last, header) in enumerate(found):
-            if (re.search(r'(?<![\w~])'+re.escape(method)+r'\s*\(', header)
+            if (re.search(r'(?<![\w~])'+bulk_listing.spelling(method)+r'\s*\(', header)
                     and all(any(numbers[k] == p for k in range(first, last+1)) for p in places)):
                 shifts[n] = amount
     changes, active = [], 0
@@ -138,6 +157,10 @@ def candidates(snapshot, original):
 
 def align(snapshot, planner):
     """Install every directive set which passes the gate. Return the number of changed files."""
+    from .bulk_work import boxed
+    if (box := boxed(snapshot)) and box.over():
+        # The time box of the pass is used up. The next pass goes on.
+        return 0
     proposals = []
     for name, wanted in sorted(candidates(snapshot, planner.original).items()):
         text = snapshot.corpus.text(name)

@@ -28,8 +28,19 @@ class Section:
     entry: int
 
 
+class _Tracked:
+    """Counts every field of a symbol or relocation which is assigned again after the object was made. The tables
+    of every image (ELF.lookup, ELF.relocations_at) are built again after such a change."""
+    changes = 0
+
+    def __setattr__(self, name, value):
+        if name in self.__dict__:
+            _Tracked.changes += 1
+        object.__setattr__(self, name, value)
+
+
 @dataclass
-class Symbol:
+class Symbol(_Tracked):
     name: str
     value: int
     size: int
@@ -44,7 +55,7 @@ class Symbol:
 
 
 @dataclass
-class Relocation:
+class Relocation(_Tracked):
     offset: int
     kind: int
     symbol: Symbol
@@ -351,6 +362,57 @@ class ELF:
             data = stream.read(MAX_FILE+1)
         return cls(data)
 
+    def lookup(self, build, *key):
+        """build(self, *key), computed on first use and kept with this image.
+
+        A table describes the symbol list as it was when the table was built. A copy of the image with
+        another list (linker.symbol_basis), a list of another length, another number of sections or a symbol
+        field assigned again gets tables of its own.
+        """
+        tables = self.__dict__.get('_tables')
+        if (tables is None or tables[0] is not self.symtab or tables[1] != len(self.symtab)
+                or tables[2] != len(self.sections) or tables[3] != _Tracked.changes):
+            tables = self._tables = (self.symtab, len(self.symtab), len(self.sections), _Tracked.changes, {})
+        found = tables[4]
+        if (build, *key) not in found:
+            found[(build, *key)] = build(self, *key)
+        return found[(build, *key)]
+
+    def section_symbols(self, section):
+        """The symbols of .symtab whose section index is section, in table order."""
+        return keyed(self.lookup(_section_symbols), section)
+
+    def section_range(self, section, start, end):
+        """Symbols of section_symbols(section) among which is every one that starts in start..end-1 or
+        reaches into it from before, in value order (table order among equal values). A section with a
+        thread-local symbol, whose value is an offset into its segment, comes whole in table order."""
+        symbols = self.section_symbols(section)
+        if not symbols:
+            return symbols
+        order = self.lookup(_by_value, section)
+        if order is None:
+            return symbols
+        # A symbol which reaches into the range starts less than the largest size before it.
+        ordered, values, widest = order
+        return ordered[bisect_left(values, start-widest):bisect_left(values, end)]
+
+    def relocations_at(self, section, start, end):
+        """The relocations of section whose offset lies in start..end-1, in list order.
+
+        The offsets are sorted once per relocation list; a replaced or longer list, or a list after a field was
+        assigned again, is sorted again.
+        """
+        rels = self.relocations.get(section)
+        if not rels:
+            return []
+        tables = self.__dict__.setdefault('_relocation_tables', {})
+        table = tables.get(section)
+        if table is None or table[0] is not rels or table[1] != len(rels) or table[2] != _Tracked.changes:
+            order = sorted(range(len(rels)), key=lambda n: rels[n].offset)
+            table = tables[section] = (rels, len(rels), _Tracked.changes, [rels[n].offset for n in order], order)
+        _, _, _, offsets, order = table
+        return [rels[n] for n in sorted(order[bisect_left(offsets, start):bisect_left(offsets, end)])]
+
     def section(self, index):
         if not 0 <= index < len(self.sections):
             raise Unusable('ELF: section index outside table')
@@ -370,7 +432,7 @@ class ELF:
         return found[0]
 
     def file_record(self, index):
-        records = [s for s in self.symtab if s.kind == 4 and s.index == index]
+        records = keyed(self.lookup(_file_records), index)
         if len(records) != 1:
             raise Unusable('file record index must identify one STT_FILE symbol in .symtab')
         return records[0]
@@ -404,3 +466,37 @@ class ELF:
             raise Unusable('function outside code section')
         self.bytes(f.section, f.value if self.kind == 1 else f.value-s.address, f.size)
         return f
+
+
+def keyed(table, key):
+    """table.get(key, ()). A key which cannot be hashed, such as a list read from a report, equals no
+    field of a symbol."""
+    try:
+        return table.get(key, ())
+    except TypeError:
+        return ()
+
+
+def _group(symbols, key):
+    groups = {}
+    for s in symbols:
+        groups.setdefault(key(s), []).append(s)
+    return {k: tuple(v) for k, v in groups.items()}
+
+
+def _file_records(image):
+    return _group((s for s in image.symtab if s.kind == 4), lambda s: s.index)
+
+
+def _section_symbols(image):
+    return _group(image.symtab, lambda s: s.section)
+
+
+def _by_value(image, section):
+    """The symbols of a section sorted by value, their values and the largest size; None where a
+    thread-local symbol is among them."""
+    symbols = image.section_symbols(section)
+    if any(s.kind == 6 for s in symbols):
+        return None
+    ordered = tuple(sorted(symbols, key=lambda s: s.value))
+    return ordered, [s.value for s in ordered], max((s.size for s in ordered), default=0)

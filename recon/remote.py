@@ -26,23 +26,70 @@ SOURCE_SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.h', '.hh', '.hpp', '.hxx',
                    '.tcc', '.tpp', '.ipp', '.inc', '.inl', '.def'}
 
 
+class Unreachable(ReconError):
+    """No reply of the host: SSH failed or timed out, or the connection ended. Another host can take the request."""
+
+
+class TimedOut(Unreachable):
+    """No reply within the bound of the operation, which a slow compile can exceed as well."""
+
+
+def ended(status):
+    """An SSH exit status which is no reply of the host: 255 for SSH itself or a signal there, below zero for a
+    signal here, 130 for an interrupted helper, None or 0 for a connection which ended before the reply."""
+    return status is None or status < 0 or status in (0, 130, 255)
+
+
+# Several hosts are an array of tables. Each takes compile_workers connections of SSH reuse.
+MAX_HOSTS = 8
+
+
+def _table(settings, key):
+    if (not isinstance(settings, dict) or set(settings) != {'host', 'identity_file', 'root'}
+            or not all(isinstance(v, str) for v in settings.values())):
+        raise ReconError(key+': set host, identity_file and root only in recon.local.toml')
+    if not re.fullmatch(r'[A-Za-z0-9_][\w.-]*@[A-Za-z0-9][A-Za-z0-9.-]*', settings['host'], re.ASCII):
+        raise ReconError(key+'.host: expected user@host')
+    for field in ('identity_file', 'root'):
+        name = settings[field]
+        if (not re.fullmatch(r'(?:/[a-zA-Z0-9_+.@ -]+)+', name)
+                or any(part in ('.', '..') for part in name.split('/'))):
+            raise ReconError(key+'.'+field+': expected a canonical absolute path')
+
+
 def enabled(config):
     local = getattr(config, 'local', {})
     settings = local.get('build_host')
     if 'build_host' not in local and 'build_host' not in getattr(config, 'data', {}):
         return False
-    if (not isinstance(settings, dict) or set(settings) != {'host', 'identity_file', 'root'}
-            or not all(isinstance(v, str) for v in settings.values())
-            or getattr(config, 'data', {}).get('build_host', settings) != settings):
-        raise ReconError('build_host: set host, identity_file and root only in recon.local.toml')
-    if not re.fullmatch(r'[A-Za-z0-9_][\w.-]*@[A-Za-z0-9][A-Za-z0-9.-]*', settings['host'], re.ASCII):
-        raise ReconError('build_host.host: expected user@host')
-    for field in ('identity_file', 'root'):
-        name = settings[field]
-        if (not re.fullmatch(r'(?:/[a-zA-Z0-9_+.@ -]+)+', name)
-                or any(part in ('.', '..') for part in name.split('/'))):
-            raise ReconError('build_host.'+field+': expected a canonical absolute path')
+    data = getattr(config, 'data', {}).get('build_host', settings)
+    if not isinstance(settings, list):
+        if data != settings:
+            raise ReconError('build_host: set host, identity_file and root only in recon.local.toml')
+        _table(settings, 'build_host')
+        return True
+    if not 1 <= len(settings) <= MAX_HOSTS or data != settings:
+        raise ReconError(f'build_host: expected one to {MAX_HOSTS} host tables only in recon.local.toml')
+    seen = set()
+    for number, table in enumerate(settings):
+        _table(table, f'build_host[{number}]')
+        address = table['host'].split('@', 1)[1].lower()
+        if address in seen:
+            raise ReconError(f'build_host[{number}].host: the same host twice')
+        seen.add(address)
     return True
+
+
+def hosts(config):
+    """The configured build hosts in their order: the one table, or each table of the array."""
+    settings = getattr(config, 'kit_config', config).local['build_host']
+    return settings if isinstance(settings, list) else [settings]
+
+
+def connections(config, workers):
+    """The simultaneous compiler connections of SSH reuse with this many workers for each build host."""
+    config = getattr(config, 'kit_config', config)
+    return workers*len(hosts(config)) if workers and enabled(config) else workers
 
 
 def pins(config, kit):
@@ -181,7 +228,11 @@ def serve(stream, output):
 
 
 def ssh(host, code):
-    command = 'cd '+shlex.quote(host['root'])+' && '+shlex.join(['python3', '-B', '-c', code])
+    return ssh_command(host, 'cd '+shlex.quote(host['root'])+' && '+shlex.join(['python3', '-B', '-c', code]))
+
+
+def ssh_command(host, command):
+    """One shell command on the host, in batch mode, with a known host key and without forwarding."""
     return ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
             '-o', 'IdentitiesOnly=yes', '-o', 'ConnectTimeout=10', '-o', 'ForwardAgent=no',
             '-o', 'ClearAllForwardings=yes', '-i', host['identity_file'], host['host'], command]
@@ -234,11 +285,15 @@ def exchange(config, kit, request, files, work=None):
     config = getattr(config, 'kit_config', config)
     if not enabled(config):
         raise ReconError('build_host: no local configuration')
-    host = config.local['build_host']
-    key = Path(host['identity_file'])
-    if not key.is_file():
-        raise ReconError('build_host: missing configured SSH identity file')
-    if any(path.resolve() == key.resolve() for path in files.values()):
+    configured = hosts(config)
+    keys = set()
+    for host in configured:
+        key = Path(host['identity_file'])
+        if not key.is_file():
+            raise ReconError('build_host: missing configured SSH identity file')
+        keys.add(key.resolve())
+    # Each input is resolved once, whatever the number of hosts.
+    if any(path.resolve() in keys for path in files.values()):
         raise ReconError('build_host: private input refused')
     expected = pins(config, kit)
     request.update(kit=kit, pins=expected)
@@ -247,6 +302,14 @@ def exchange(config, kit, request, files, work=None):
     active = remote_pool.current(config)
     if active is not None:
         return active.exchange(request, files, work, timeout)
+    if len(configured) > 1:
+        from recon import remote_hosts
+        return remote_hosts.state(config).once(request, files, work, timeout)
+    return once(configured[0], request, files, work, timeout)
+
+
+def once(host, request, files, work, timeout):
+    """The request over a fresh SSH connection to one host."""
     argv = ssh(host, Path(__file__).read_text(encoding='utf-8'))
     with tempfile.TemporaryFile() as source, tempfile.TemporaryFile() as output:
         pack(source, request, files)
@@ -254,21 +317,26 @@ def exchange(config, kit, request, files, work=None):
         try:
             process = subprocess.run(argv, stdin=source, stdout=output, stderr=subprocess.PIPE, timeout=timeout)
         except subprocess.TimeoutExpired:
-            raise ReconError('build_host: SSH operation timed out') from None
+            raise TimedOut('build_host: SSH operation timed out') from None
         if process.returncode:
             reason = process.stderr.decode('utf-8', 'replace').strip()[-1024:]
-            raise ReconError(f'build_host: SSH exit {process.returncode}: '+reason)
+            failure = Unreachable if ended(process.returncode) else ReconError
+            raise failure(f'build_host: SSH exit {process.returncode}: '+reason)
         output.seek(0)
-        return response(output, expected, work)
+        return response(output, request['pins'], work)
 
 
-def identity(config, kit):
-    response = exchange(config, kit, dict(action='identity'), {})
-    value = response.get('identity', {})
+def checked_identity(kit, value):
     if (not isinstance(value, dict) or value.get('kit') != kit or not value.get('image') or
             any(not re.fullmatch('[0-9a-f]{64}', value.get(k, '')) for k in ('rootfs', 'compiler_sha256'))):
         raise ReconError('build_host: invalid kit identity')
     return value
+
+
+def identity(config, kit):
+    """With several hosts, every host is checked against the identity of the first one which answered."""
+    response = exchange(config, kit, dict(action='identity'), {})
+    return checked_identity(kit, response.get('identity', {}))
 
 
 def source_files(config, folder):

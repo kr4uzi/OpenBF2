@@ -120,17 +120,21 @@ class AssessmentTests(unittest.TestCase):
         self.assertTrue(regressions(wrong, measure(*call_pair())))
 
     def test_unresolved_bss_is_not_exact_at_100_percent(self):
-        p, o = Writer(2), Writer(1)
-        for w, base in ((p, 0x1000), (o, 0)):
-            w.symbol('unit.cpp', binding=0, kind=4, section=0xfff1)
-            w.section('.text', b'\xa1'+u32(0x4000 if base else 0)+b'\xc3', flags=6, address=base)
-            w.symbol('f', base, 6, binding=0)
-        data = p.section('.bss', kind=8, flags=3, address=0x4000, size=4)
-        p.symbol('x', 0x4000, 4, kind=1, section=data)
-        o.relocation(1, [(1, o.symbol('x', kind=1, section=0), 1)])
-        result = measure(ELF(p.build()), ELF(o.build()))
-        self.assertEqual((result['percentage'], result['state']), (100, 'unverified'))
-        self.assertIn('uninitialised', result['diagnostics'])
+        # An undefined name of program BSS is established by its name only inside its object.
+        for addend, state in ((0, 'exact'), (8, 'unverified')):
+            with self.subTest(addend=addend):
+                p, o = Writer(2), Writer(1)
+                for w, base in ((p, 0x1000), (o, 0)):
+                    w.symbol('unit.cpp', binding=0, kind=4, section=0xfff1)
+                    w.section('.text', b'\xa1'+u32(0x4000+addend if base else addend)+b'\xc3', flags=6, address=base)
+                    w.symbol('f', base, 6, binding=0)
+                data = p.section('.bss', kind=8, flags=3, address=0x4000, size=12)
+                p.symbol('x', 0x4000, 4, kind=1, section=data)
+                o.relocation(1, [(1, o.symbol('x', kind=1, section=0), 1)])
+                result = measure(ELF(p.build()), ELF(o.build()))
+                self.assertEqual((result['percentage'], result['state']), (100, state))
+                if state != 'exact':
+                    self.assertIn('uninitialised', result['diagnostics'])
 
     def test_only_definitions_using_a_provisional_location_are_blocked(self):
         p, o, _ = data_pair(bss=True)

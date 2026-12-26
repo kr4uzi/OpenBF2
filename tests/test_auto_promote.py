@@ -231,6 +231,17 @@ class Promotion(BootstrapFixture):
             self.assertEqual(self.check()['status'], 'current')
             self.assertEqual(attempt.call_count, 4)
 
+    def test_stack_padding_rejection_is_local_and_never_credits_the_owner(self):
+        from recon import auto_source_quality
+        with patch.object(owners, 'attempt', side_effect=lambda *a, **k:
+                          auto_source_quality.marked(b'/* recon:s */ { char buf[320]; } /* end:s */')) as attempt:
+            failed = self.check()
+            self.assertIn('unused local array', failed['owners'][self.key]['reason'])
+            self.assertFalse(failed['accepted'])
+            self.assertTrue(auto_advance._allow_workers(failed))
+            self.assertEqual(self.check()['status'], 'current')
+            self.assertEqual(attempt.call_count, 1)
+
     def test_only_recorded_owner_rejections_allow_workers(self):
         with patch.object(owners, 'attempt', side_effect=ReconError('no complete, regression-free owner')):
             self.assertNotIn('local_rejections', self.check(False))

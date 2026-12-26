@@ -19,7 +19,7 @@ import shutil
 import threading
 
 from match import ELF, Unusable
-from . import build, bulk_convert, bulk_names, remote
+from . import build, bulk_convert, bulk_names, bulk_rows, remote
 from .config import ReconError
 from .output import status as log
 from .util import atomic_bytes, atomic_json, digest, file_hash
@@ -102,6 +102,68 @@ def apply(text, changes):
         else:
             stale.append(change)
     return text, stale
+
+
+def resolve(corpus, changes):
+    """The blocks of a reply in the form which apply() takes. Only the trial of a reply resolves its blocks.
+
+    A block applies where its search text occurs exactly once. A block of a reply consists of whole lines, so
+    two more rules find the place which it means, and nothing else does:
+    - A text which occurs several times applies where exactly one of its occurrences begins a line.
+    - A text which does not occur applies without the line break at its end, if its last line is not blank and
+      also ends the replacement, and the shorter text occurs exactly once, at the start of a line, in a line
+      which goes on with more than blanks. The rest of that line stays.
+    Such a block becomes the change of the text which occurs exactly once there, grown by whole lines, so that
+    no stored edit depends on these rules. A block which applies by none of them stays as it is.
+    """
+    result = {}
+    for name, rows in changes.items():
+        if not _editable(name):
+            # The trial refuses the file.
+            result[name] = rows
+            continue
+        text, result[name] = corpus.text(name), []
+        for change in rows:
+            if text is not None and change['old'] and text.count(change['old']) != 1:
+                found = _place(text, change['old'], change['new'])
+                if found:
+                    change = dict(change, **_exact(text, *found))
+            result[name].append(change)
+            text = apply(text, [change])[0]
+    return result
+
+
+def _starts(text, old):
+    """Offsets of every occurrence of old, also of those which overlap, and of these the ones which begin a line."""
+    starts = [m.start() for m in re.finditer('(?='+re.escape(old)+')', text)]
+    return starts, [n for n in starts if n == 0 or text[n-1] == '\n']
+
+
+def _place(text, old, new):
+    """(start, end, replacement) of a block whose text does not occur exactly once, by the rules of resolve(), or
+    None."""
+    starts, lines = _starts(text, old)
+    if starts:
+        return (lines[0], lines[0]+len(old), new) if len(lines) == 1 else None
+    last = old[:-1].rpartition('\n')[2]
+    if old.endswith('\n') and new.endswith('\n') and last.strip() and new[:-1].rpartition('\n')[2] == last:
+        starts, lines = _starts(text, old[:-1])
+        # A rest of blanks only would make the rule one which ignores white space.
+        if len(starts) == 1 and lines and text[starts[0]+len(old)-1:].partition('\n')[0].strip():
+            return starts[0], starts[0]+len(old)-1, new[:-1]
+    return None
+
+
+def _exact(text, start, end, new):
+    """{old, new} which replaces text[start:end] by new, the old text grown by the lines before it, or at the start
+    of the file by those after it, until it occurs exactly once."""
+    first, last = start, end
+    while text.count(text[first:last]) != 1:
+        if first:
+            first = text.rfind('\n', 0, first-1)+1
+        else:
+            last = text.find('\n', last)+1 or len(text)
+    return dict(old=text[first:last], new=text[first:start]+new+text[end:last])
 
 
 def save_edits(config, accepted):
@@ -221,23 +283,53 @@ class Corpus:
         self._hashes = {}
         self._lock = threading.Lock()
 
+    def _stamp(self, image, sources, changes, support):
+        """The stamp of the tree. It sets the record names which the tree and its units take and the kept
+        placements of joined sources, and adds those sources to `sources`."""
+        from . import bulk_join
+        self.records = {build.record_key(s): s.name for s in image.symtab if s.kind == 4}
+        self.suffixes = bulk_names.suffixes(image)
+        self.printed = {u['source']: self._record(k, u['source']) for k, u in self.profile['units'].items()}
+        # Sources placed into the object of their original record enter like listed ones.
+        joined = bulk_join.prepare(self)
+        sources |= bulk_join.sources(joined)
+        return digest([MODULES, sorted(self.printed.items()),
+                       bulk_convert.version(), self.config.data['reference']['commit'], sorted(sources), changes,
+                       sorted(self.modules.items()),
+                       [[k, file_hash(p)] for k, p in sorted(support.items())],
+                       [file_hash(self.config.root/'src'/n) for n in _LANDED], _SELECTION,
+                       sorted(_macros(self.profile)), *([joined] if joined else [])])
+
+    def current(self):
+        """True if the tree on disk is the one which refresh would write. Nothing is generated or written.
+
+        Generated modules which are not current leave the tree stale. The saved ones then name the units.
+        """
+        from . import bulk_console
+        image = ELF.read(self.config.original(PROGRAM))
+        self.modules = bulk_console.modules(self.config, image,
+                                            {k: u['source'] for k, u in self.profile['units'].items()}, cached=True)
+        fresh = self.modules is not None
+        if not fresh:
+            saved = read(folder(self.config)/'console.json', {})
+            self.modules = {k: tuple(v) for k, v in saved.get('modules', {}).items()}
+        stamp = self._stamp(image, {u['source'] for u in self.profile['units'].values()}, edits(self.config),
+                            _support(self.config))
+        saved = read(folder(self.config)/'tree.json', {})
+        if fresh and saved.get('stamp') == stamp and (self.root/'src').is_dir():
+            self.stale = saved['stale']
+            return True
+        return False
+
     def refresh(self):
         sources = {u['source'] for u in self.profile['units'].values()}
         changes = edits(self.config)
         support = _support(self.config)
-        from . import bulk_console, bulk_marks
+        from . import bulk_console, bulk_join, bulk_marks
         image = ELF.read(self.config.original(PROGRAM))
         self.modules = bulk_console.modules(self.config, image,
                                             {k: u['source'] for k, u in self.profile['units'].items()})
-        self.records = {build.record_key(s): s.name for s in image.symtab if s.kind == 4}
-        self.suffixes = bulk_names.suffixes(image)
-        self.printed = {u['source']: self._record(k, u['source']) for k, u in self.profile['units'].items()}
-        stamp = digest([MODULES, sorted(self.printed.items()),
-                        bulk_convert.version(), self.config.data['reference']['commit'], sorted(sources), changes,
-                        sorted(self.modules.items()),
-                        [[k, file_hash(p)] for k, p in sorted(support.items())],
-                        [file_hash(self.config.root/'src'/n) for n in _LANDED], _SELECTION,
-                        sorted(_macros(self.profile))])
+        stamp = self._stamp(image, sources, changes, support)
         record = folder(self.config)/'tree.json'
         saved = read(record, {})
         if saved.get('stamp') == stamp and (self.root/'src').is_dir():
@@ -256,9 +348,10 @@ class Corpus:
                 self.stale[name] = len(stale)
             if text[name] is None:
                 del text[name]
+        text.update(bulk_join.mains(self, text))
         # Assertions print the path of the first line, relative to the source root. A translation unit takes
         # the file name of its record, the spelling of the original build, in the folder of the reference.
-        wanted = {'src/'+k: (f'#line 1 "{self.printed.get(k, k)}"\n'+v).encode() for k, v in text.items()}
+        wanted = {'src/'+k: bulk_join.framed(self, k, v).encode() for k, v in text.items()}
         wanted.update({MODULES+k: (f'#line 1 "{k}"\n'+v).encode() for k, v in self.modules.values()})
         wanted.update({k: p.read_bytes() for k, p in support.items()})
         present = {p.relative_to(self.root).as_posix() for p in self.root.rglob('*') if p.is_file()}
@@ -278,9 +371,10 @@ class Corpus:
         return overlay[name] if overlay and name in overlay else self.root/name
 
     def text(self, name):
-        """Editable text of one source, without the added first line."""
+        """Editable text of one source, without the added first line and the lines of joined sources."""
+        from . import bulk_join
         path = self.root/'src'/name
-        return path.read_text(encoding='utf-8').partition('\n')[2] if path.is_file() else None
+        return bulk_join.editable(self, name, path.read_text(encoding='utf-8')) if path.is_file() else None
 
     def _includes(self, name, overlay):
         path = self.path(name, overlay)
@@ -293,7 +387,8 @@ class Corpus:
             for target in _INCLUDE.findall(path.read_text(encoding='utf-8', errors='replace')):
                 for base in folders:
                     other = os.path.normpath(os.path.join(base, target))
-                    if not other.startswith('..') and self._holds(other, overlay, listed):
+                    # An absolute name is a file of the machine, never one of the tree.
+                    if not other.startswith('..') and not os.path.isabs(other) and self._holds(other, overlay, listed):
                         cached.append(other)
                         break
             if not (overlay and name in overlay):
@@ -365,6 +460,8 @@ class Corpus:
             result['console:'+record] = self._unit(record, name, 'cpp', 'console')
         for record, row in self.profile['units'].items():
             result['reference:'+record] = self._unit(record, row['source'], row['set'], 'reference')
+        from . import bulk_join
+        result.update(bulk_join.units(self))
         live = json.loads(build.description_path(self.config, PROGRAM).read_bytes())['units']
         for record, row in live.items():
             # Files of the corpus itself use its option sets after installation.
@@ -392,8 +489,11 @@ class Corpus:
 
 # --- compile -----------------------------------------------------------------------------------
 
-def compile_unit(corpus, key, unit, overlay=None, area=None):
-    """Reuse an object only for identical inputs, options and kit. Failures are cached too."""
+def compile_unit(corpus, key, unit, overlay=None, area=None, cached=False):
+    """Reuse an object only for identical inputs, options and kit. Failures are cached too.
+
+    cached: compile nothing. A unit without a saved result of its current inputs is stale.
+    """
     options = corpus.profile['sets'][unit['set']]
     if unit['origin'] == 'reference' and not corpus.path(unit['name'], overlay).is_file():
         return dict(status='absent', folder=None)
@@ -408,6 +508,8 @@ def compile_unit(corpus, key, unit, overlay=None, area=None):
     saved = read(record, {})
     if saved.get('stamp') == stamp and (saved['status'] != 'ok' or (work/'unit.o').is_file()):
         return dict(saved, folder=work)
+    if cached:
+        return dict(status='stale', folder=None)
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
@@ -439,72 +541,31 @@ def compile_all(corpus, units, overlay=None, area=None):
 # --- score -------------------------------------------------------------------------------------
 
 # The number stands for the rule of _score: saved scores of another rule, and results derived from them, are not
-# reused.
+# reused. The stamp of a score also holds the hash of the code which builds the rows.
 SCORING = 4
-_original = _names = _measurement = None
+_functions = bulk_rows.functions
 
 
-def _functions(image):
-    """The sized functions which the program defines. An imported function has no code in it."""
-    return [s for s in image.symtab if s.kind == 2 and s.section and s.size]
+def rows_hash():
+    return file_hash(bulk_rows.__file__)
 
 
-def _load(path):
-    global _original, _names, _measurement
-    from match.measurement import Measurement
-    _original = ELF.read(path)
-    _measurement = Measurement(_original)
-    _names = defaultdict(list)
-    for s in _functions(_original):
-        _names[s.name].append(s)
+def _save(path, stamp, rows, host=None):
+    """host: the code between a judge host and this score (judge_hosts.transport), for rows of a host."""
+    atomic_json(Path(path).with_name('score.json'), dict(stamp=stamp, rows=rows, **({} if host is None else
+                                                                                    dict(host=host))))
 
 
-def _proved(candidate, record):
-    """{(name, original address)} of the functions which the unit judge finds exact in one object.
-
-    The function judge compares one function. It leaves a function unverified when every byte agrees and a
-    reference leads to something whose identity it cannot establish alone: an uninitialised object, writable
-    data without a name, a symbol which its name does not tell apart. The unit judge first pairs the functions
-    and the data of the whole object with the original and then compares each function by the same rules.
-    Its function rows are the ones which the measurement of installed source counts.
-    """
-    from match.unit import run_unit
-    try:
-        _, report, _ = run_unit(_original, candidate, record, _measurement=_measurement)
-    except Unusable:
-        return set()
-    rows = [r.get('function') or {} for r in report['checks']+report['header_copies']]
-    return {(r['name'], r['original']['address']) for r in rows if r.get('state') == 'exact' and 'original' in r}
+def _rows(item):
+    """The rows of an item, without saving them."""
+    path, record, _ = item
+    return bulk_rows.rows(path, record)
 
 
 def _score(item):
     path, record, stamp = item
-    from match.function import Judge
-    target = Path(path).with_name('score.json')
-    try:
-        candidate = ELF.read(path)
-        judge = Judge(_original, candidate, record)
-    except (Unusable, ValueError) as error:
-        rows = [['', 0, 0, 'unusable: '+str(error)[:120], 0]]
-    else:
-        rows = []
-        for name in sorted({s.name for s in candidate.symtab if s.kind == 2 and s.section and s.name}):
-            if name not in _names:
-                continue
-            row = judge.compare(name)
-            original = row.get('original')
-            if original:
-                rows.append([name, original['address'], row['original_size'], row['state'], row.get('percentage') or 0])
-            elif len(_names[name]) == 1:
-                rows.append([name, _names[name][0].value, _names[name][0].size, row['state'], 0])
-        # A function in which the function judge found no difference is exact if the unit judge proves it
-        # against the same original function.
-        waiting = [r for r in rows if r[3] == 'unverified']
-        proved = _proved(candidate, record) if waiting else ()
-        for row in waiting:
-            if (row[0], row[1]) in proved:
-                row[3:] = 'exact', 100.0
-    atomic_json(target, dict(stamp=stamp, rows=rows))
+    rows = bulk_rows.rows(path, record)
+    _save(path, stamp, rows)
     return rows
 
 
@@ -513,9 +574,9 @@ _shared = None
 
 @contextmanager
 def scoring(config):
-    """Keep one bounded judge pool for all trials of a pass."""
+    """Keep one bounded judge pool, and the connections to judge hosts, for all trials of a pass."""
     global _shared
-    with _processes(config.original(PROGRAM)) as pool:
+    with _judges(config, config.original(PROGRAM)) as pool:
         _shared = pool
         try:
             yield
@@ -523,36 +584,76 @@ def scoring(config):
             _shared = None
 
 
+def map_locally(function, items):
+    """[function(item) for each item] in the local judge processes which scoring() shares, never on a judge host.
+
+    For work of another kind than the rows of an object, such as the unit judge on the objects of a trial: a
+    dispatcher takes every item of its map for an object to score, may send it to a host and saves its rows,
+    so such work goes to the local pool of the dispatcher. The processes hold the original and its measurement
+    where bulk_rows.load puts them. The caller holds scoring(config).
+    """
+    from .judge_hosts import Dispatcher
+    if _shared is None:
+        raise RuntimeError('map_locally needs the judge processes of scoring(config)')
+    pool = _shared.pool if isinstance(_shared, Dispatcher) else _shared
+    return list(pool.map(function, items))
+
+
+def _count():
+    return max(1, min(5, (os.cpu_count() or 2)-2))
+
+
 @contextmanager
 def _processes(original=None):
     """Bounded to leave the computer responsive."""
-    count = max(1, min(5, (os.cpu_count() or 2)-2))
-    options = dict(initializer=_load, initargs=(str(original),)) if original else {}
-    with ProcessPoolExecutor(count, mp_context=multiprocessing.get_context('spawn'), **options) as pool:
+    options = dict(initializer=bulk_rows.load, initargs=(str(original),)) if original else {}
+    with ProcessPoolExecutor(_count(), mp_context=multiprocessing.get_context('spawn'), **options) as pool:
         yield pool
 
 
-def score(corpus, units, builds):
-    """Function results for every successful object, reusing scores of identical objects."""
+@contextmanager
+def _judges(config, original):
+    """The local judge processes. With configured judge hosts, a dispatcher which also uses the hosts."""
+    from . import judge_hosts
+    with _processes(original) as pool:
+        if judge_hosts.settings(config) is None:
+            yield pool
+            return
+        try:
+            with judge_hosts.Dispatcher(config, original, pool, _count(), _save, rows=_rows) as dispatcher:
+                yield dispatcher
+        finally:
+            # A late copy which still runs is not waited for.
+            judge_hosts.stop_pool(pool)
+
+
+def score(corpus, units, builds, cached=False):
+    """Function results for every successful object, reusing scores of identical objects.
+
+    cached: judge nothing. Only saved scores of the current rule, program and judge are returned.
+    """
+    from .judge_hosts import transport
     program = corpus.config.original(PROGRAM)
-    pins = [SCORING, file_hash(program), build.judge_hash()]
+    pins = [SCORING, file_hash(program), build.judge_hash(), rows_hash()]
+    host = transport()
     result, pending = {}, {}
     for key, row in builds.items():
         if row['status'] != 'ok' or (row['folder']/'unit.o').stat().st_size > _MAX_OBJECT:
             continue
         stamp = digest([pins, row['object_sha256'], units[key]['record']])
         saved = read(row['folder']/'score.json', {})
-        if saved.get('stamp') == stamp:
+        # Rows of a judge host count only with the code which carried them.
+        if saved.get('stamp') == stamp and saved.get('host', host) == host:
             result[key] = saved['rows']
         else:
             pending[key] = (str(row['folder']/'unit.o'), int(units[key]['record'].split(':')[1]), stamp)
-    if pending:
+    if pending and not cached:
         order = sorted(pending, key=lambda k: -Path(pending[k][0]).stat().st_size)
         items = [pending[k] for k in order]
         if _shared is not None:
             result.update(zip(order, _shared.map(_score, items)))
         else:
-            with _processes(program) as pool:
+            with _judges(corpus.config, program) as pool:
                 result.update(zip(order, pool.map(_score, items)))
     return result
 
@@ -658,23 +759,42 @@ class Snapshot:
 
 
 def overlay(corpus, changes, area):
-    """Write changed files beside the corpus. Return the map and names whose edits do not apply."""
+    """Write changed files beside the corpus. Return the map, and the names which it refuses and the files whose
+    edits do not apply, each with the reason of its first block which does not."""
+    from . import bulk_join
     result, failed = {}, []
     for name, rows in changes.items():
-        if not remote.safe_name(name) or Path(name).suffix not in SUFFIXES or name in _LANDED:
+        if not _editable(name):
             failed.append(name)
             continue
         text, stale = apply(corpus.text(name), rows)
         if stale or text is None:
-            old = stale[0]['old'].strip() if stale else ''
-            count = (corpus.text(name) or '').count(stale[0]['old']) if stale else 0
-            failed.append(f'{name}: this SEARCH text occurs {count} times: {old[:300]}')
+            failed.append(name+': '+_reason(corpus.text(name), rows, stale))
             continue
         path = area/'overlay/src'/name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(f'#line 1 "{corpus.printed.get(name, name)}"\n'+text, encoding='utf-8')
+        path.write_text(bulk_join.framed(corpus, name, text), encoding='utf-8')
         result['src/'+name] = path
     return result, failed
+
+
+def _editable(name):
+    """Names which the trial can overlay."""
+    return remote.safe_name(name) and Path(name).suffix in SUFFIXES and name not in _LANDED
+
+
+def _reason(text, rows, stale):
+    """Why the first block in stale does not apply to the text which the blocks before it leave."""
+    number = next(n for n, change in enumerate(rows) if change is stale[0]) if stale else len(rows)
+    before = apply(text, rows[:number])[0]
+    if before is None:
+        return 'the sources of the tree have no file of this name'
+    old = stale[0]['old']
+    if not old:
+        return 'an empty SEARCH text only creates a file, and this file exists'
+    count = before.count(old)
+    after = ' after the blocks before it' if text is None or count != text.count(old) else ''
+    return f'this SEARCH text occurs {count} times{after}: {old.strip()[:300]}'
 
 
 def trial(snapshot, changes, area, units=None, *, keep=False):
@@ -742,17 +862,53 @@ def _merge(snapshot, items):
     return merged, applied, conflicts
 
 
-def accept(snapshot, proposals):
+# A rise of the summed match by this many bytes or less is none, as in the judgement of a worker's reply.
+RISE = .5
+
+
+def refusal(snapshot, affected, builds, scores, base=None):
+    """Why a trial fails the strict rule, or None. base: scores to compare with, by default the snapshot's.
+
+    The trial must lose no exact function in any unit, break no file which compiled, and gain: the exact bytes
+    rise, or they stay and the summed match of the functions which the affected units emitted before rises: the
+    sum of each function's size times its equal share. A function which a unit no longer emits counts as nothing,
+    and one which it emits only now adds nothing.
+    """
+    base = snapshot.scores if base is None else base
+    missing = {}
+    for key in affected:
+        kept = {r[1] for r in scores.get(key, ()) if r[3] == 'exact'}
+        missing |= {r[1]: r[0] for r in base.get(key, ()) if r[3] == 'exact' and r[1] not in kept}
+    broken = [k for k, b in builds.items() if b['status'] != 'ok' and snapshot.builds[k]['status'] == 'ok']
+    if missing or broken:
+        first = f', the first {missing[min(missing)]},' if missing else ''
+        return f'loses {len(missing)} exact functions{first} or breaks {len(broken)} files'
+    before = exact(base)
+    after = exact({k: v for k, v in base.items() if k not in affected} | scores)
+    if sum(after.values()) > sum(before.values()):
+        return None
+    rise = 0
+    for key in affected:
+        now = {(r[0], r[1]): r[4] for r in scores.get(key, ())}
+        rise += sum(r[2]*(now.get((r[0], r[1]), 0)-r[4])/100 for r in base.get(key, ()))
+    return None if rise > RISE else 'loses nothing and gains nothing'
+
+
+def accept(snapshot, proposals, *, strict=False):
     """Install the proposals which together lose no exact function and break no file.
 
     Side effects within a file which gains more than it loses are the only exception. A failing group is
     divided until the guilty proposals are alone, within a bounded number of attempts.
 
+    With strict there is no exception, and each proposal is tried alone after those kept before it. It is kept
+    only if refusal() finds a gain over the state of the proposals kept before it. Strict trials use again the
+    objects of earlier trials in the gate's area with identical inputs.
+
     proposals: [{id, changes: {name: [change]}}]. Rejected ids come back with a reason.
     """
     area = folder(snapshot.corpus.config, 'gate')
-    rejected, kept, result = {}, [], None
-    groups, attempts = [list(proposals)] if proposals else [], 0
+    rejected, kept, result, current = {}, [], None, snapshot.scores
+    groups, attempts = ([[p] for p in proposals] if strict else [list(proposals)]) if proposals else [], 0
     while groups and attempts < GATE_ATTEMPTS:
         merged, applied, conflicts = _merge(snapshot, kept+groups.pop(0))
         for item in conflicts:
@@ -760,14 +916,17 @@ def accept(snapshot, proposals):
         fresh = [i for i in applied if i not in kept]
         if not fresh:
             continue
-        affected, builds, scores = trial(snapshot, merged, area, keep=attempts > 0)
+        affected, builds, scores = trial(snapshot, merged, area, keep=strict or attempts > 0)
         attempts += 1
         missing, after = lost(snapshot, affected, scores)
-        excused = side_effects(snapshot, affected, scores, missing)
+        excused = set() if strict else side_effects(snapshot, affected, scores, missing)
         missing = {a: s for a, s in missing.items() if a not in excused}
         broken = [k for k, b in builds.items() if b['status'] != 'ok' and snapshot.builds[k]['status'] == 'ok']
-        if not missing and not broken:
+        reason = refusal(snapshot, affected, builds, scores, current) if strict else None
+        if not missing and not broken and not reason:
             kept, result = applied, (merged, sum(after.values())-sum(snapshot.exact.values()))
+            if strict:
+                current = {k: v for k, v in snapshot.scores.items() if k not in affected} | scores
             continue
         guilty = set(broken)
         for key in affected:
@@ -784,7 +943,7 @@ def accept(snapshot, proposals):
             half = (len(blamed)+1)//2
             groups = [blamed[:half], blamed[half:]]+groups
         else:
-            rejected[blamed[0]['id']] = f'loses {len(missing)} exact functions or breaks {len(broken)} files'
+            rejected[blamed[0]['id']] = reason or f'loses {len(missing)} exact functions or breaks {len(broken)} files'
     for item in (i for group in groups for i in group):
         rejected[item['id']] = 'conflicts with other edits, not tried alone'
     if not kept:

@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 from match import ELF, Unusable
 from match.ownership import Ownership
-from . import (auto, auto_data, auto_plan, auto_published, auto_repair, auto_storage,
+from . import (auto, auto_analysis, auto_data, auto_plan, auto_published, auto_repair, auto_storage,
                build, comparison, disasm, headers, progress_match)
 from .auto_data import _require
 from .config import ReconError
@@ -31,13 +31,18 @@ def _queues(root):
         yield main
     pool = root/'auto-pool/units'
     if pool.is_dir() and pool.resolve() == pool:
-        from . import auto_boundary, auto_header_retry, auto_include_retry, auto_iterator
-        suffixes = (auto_boundary.SUFFIX, auto_header_retry.SUFFIX, auto_include_retry.SUFFIX, auto_iterator.SUFFIX)
+        from . import auto_boundary, auto_declaration_retry, auto_header_retry, auto_include_retry, auto_iterator
+        from . import auto_dependency_retry, auto_reindex, auto_source_retry
+        suffixes = (auto_boundary.SUFFIX, auto_header_retry.SUFFIX, auto_include_retry.SUFFIX,
+                    auto_iterator.SUFFIX, auto_declaration_retry.SUFFIX, auto_source_retry.SUFFIX,
+                    *auto_dependency_retry.SUFFIXES, auto_reindex.SUFFIX)
         for path in sorted(pool.iterdir()):
             key, dash, suffix = path.name.partition('-')
             if not _UNIT.fullmatch(key) or dash and dash+suffix not in suffixes:
                 continue
             if not dash and any((pool/(key+s)).exists() for s in suffixes):
+                continue
+            if dash+suffix != auto_reindex.SUFFIX and (pool/(key+auto_reindex.SUFFIX)).exists():
                 continue
             if (path/'run.json').is_file():
                 yield path
@@ -48,10 +53,15 @@ def _image(data):
     return ELF(data)
 
 
-@lru_cache(maxsize=48)
+@lru_cache(maxsize=128)
 def _replay(image, obj, unit, items):
     # Cache only a pure comparison. Recheck all files and receipts on every observation.
-    return auto_data.inspect_unit(image, ELF(obj), unit, json.loads(items))
+    try:
+        return auto_data.inspect_unit(image, ELF(obj), unit, json.loads(items))
+    except ReconError as exc:
+        # lru_cache ignores exceptions. Repeated deterministic rejections of
+        # identical bytes must not rebuild the entire unit on every poll.
+        return str(exc)
 
 
 def _operands(row):
@@ -128,7 +138,10 @@ def _consumers(config, folder, image, sha, judge):
     groups = chain.from_iterable(observations(s) for s in (local.keys()-tickets.keys(), pending.keys() | tickets.keys()))
     for (unit, _), group in groups:
         obj = auto_data._cached(config.root, unit, group[0][1])
-        callers, variables = deepcopy(_replay(image, obj.data, unit, dumps(group)))
+        outcome = _replay(image, obj.data, unit, dumps(group))
+        if isinstance(outcome, str):
+            raise ReconError(outcome)
+        callers, variables = deepcopy(outcome)
         checkpoint = dict(plan=base['plan'], snapshot=state.get('snapshot'),
                           results=digest({k: rows[k] for k, task in items.items() if task['unit'] == unit}))
         for sid, row in callers.items():
@@ -319,6 +332,7 @@ def _associate(image, variables, objects, accepted):
             variable['candidates'].sort(key=lambda r: r['unit'] != init['unit'])
 
 
+@auto_analysis.batch()
 def diagnose(config, *, stores=True):
     """Replay current and parked candidates. Missing evidence cannot create a provider."""
     folders = list(_queues(config.root))

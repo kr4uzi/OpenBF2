@@ -14,6 +14,9 @@ MAX_USAGE_BYTES = 64 * 1024 * 1024
 # Requests of an open batch, written before it is sent. They outlive the process which waits for them.
 BATCH = 'state/bulk/batch.json'
 HTTP_USAGE = ('key_name', 'input_tokens', 'output_tokens', 'cached_tokens', 'cache_write_tokens', 'cost')
+# The service tier which a request of an entry with one asked for, and the tier which served it, null if unknown.
+# Rows of other entries, and older rows, have neither.
+TIER_USAGE = ('service_tier', 'service_tier_served')
 
 
 # The command already owns the checkout run lock. Threads share this much
@@ -345,6 +348,8 @@ def record_usage(config, folder, metadata):
         if 'key_name' in run:
             row.update({key: run.get(key) for key in HTTP_USAGE})
             row['day'] = day(run['started'])
+            if 'service_tier' in run:
+                row.update({key: run.get(key) for key in TIER_USAGE})
         elif 'day' in run:
             # A counted request of a command text route: its day and outcome, no key and no cost.
             row.update(day=run['day'], status=run['status'])

@@ -191,7 +191,8 @@ are verified, redirects are refused, and environment proxy settings are not used
 The HTTP sender accepts an injectable opener for offline tests. Each job
 sends its attempts in order. The [automatic supervisor](automatic.md)
 can overlap independent jobs when every model selected by a tier is a guarded
-HTTP entry or a [bounded command text route](#text-requests-through-a-command).
+HTTP entry or a [bounded command text route](#text-requests-through-a-command),
+and every session entry of a tier is a bounded [session entry](#session-entries).
 
 Each entry names `key`, `model`, `time_limit` and local `price_input`, `price_output`
 and `price_cached` amounts per million tokens. Pilot and production tasks require
@@ -201,7 +202,9 @@ send `temperature` and `effort` only when set. The first sends effort in the
 reasoning field and the second in an output configuration. `headers` holds
 fixed extra headers. Authentication, routing and framing headers cannot be
 overridden. The second protocol requires its version header and accepts
-`cache=true` for the fixed system text. The system text carries rules, output
+`cache=true` for the fixed system text. The first protocol accepts a
+[reduced-price service tier](#reduced-price-service-tier) with its fraction of
+the prices, `service_tier` and `service_tier_price`. The system text carries rules, output
 format and shared context. The user message holds the function sections.
 
 For a file-backed credential, put the key under its configured name in the
@@ -219,7 +222,9 @@ and authentication headers before recording answers, errors or usage.
 
 A limit response pauses the entry using the same exponential pause as commands.
 `Retry-After` seconds or HTTP dates can extend it up to 86400 seconds. An overload
-response from the second protocol also counts as a limit. A request with
+response from the second protocol also counts as a limit. A limit response which
+refuses a reduced-price tier for its capacity is first repeated, see
+[below](#reduced-price-service-tier). A request with
 a local cost reservation permits a single send. Otherwise server failures
 allow at most three sends with waits of one then two seconds within `time_limit`.
 Protocol checks without a spending policy also allow those retries on network
@@ -237,7 +242,9 @@ Input counts include cache reads and writes. Cost is uncached input and cache
 writes at `price_input`, cache reads at `price_cached` and output at
 `price_output`. Unreported optional cache counts stay unknown and are omitted
 from the cache pricing adjustment. Missing input or output counts leave tokens
-and cost unknown. Status includes per-model totals and per-key spending for the current period.
+and cost unknown. A row of an entry with a service tier adds `service_tier`, the
+tier asked, and `service_tier_served`, the tier which the reply names or null.
+Status includes per-model totals and per-key spending for the current period.
 
 Connection setup has a short time limit and is repeated up to six times. No
 request is sent over a connection that took more than two seconds to open. A
@@ -293,7 +300,9 @@ before it. Local comparisons can still run.
 
 Before a request the engine replays usage, including paid answers pending
 comparison. Uncertain delivery or unknown cost blocks further requests for
-that key. Reaching a local limit also returns `budget`. Daily limits reset at
+that key. Reaching a local limit also returns `budget`, unless another entry of
+the tier takes requests, see the order of a tier under
+[text requests through a command](#text-requests-through-a-command). Daily limits reset at
 UTC midnight. A cumulative limit and any unresolved charges remain in force.
 **The ledger uses configured prices and service-reported usage.** A final
 charge can cross the local limit. Usage survives midnight.
@@ -303,10 +312,13 @@ sending. For capped keys the parallel supervisor also reserves an estimated
 cost under the accounting lock, including when a saved batch runs alone.
 It prices the full output allowance and counts one input token per
 JSON-escaped request byte plus 1,024 for message framing, using the higher
-of the input and cached rates. All models sharing the key share this limit.
+of the input and cached rates. It uses the normal prices, also for an entry
+with a reduced-price tier. All models sharing the key share this limit.
 If charges for the period plus outstanding reservations and the proposed request
 exceed the limit, the request waits for a later resume without consuming
-an attempt. The reported cost replaces the reservation on receipt.
+an attempt. The request of a job which has sent none yet goes to the next
+entry of its tier by the same order. The reported cost replaces the
+reservation on receipt.
 
 A pending request can overlap another request
 only while the same supervisor holds its matching in-memory reservation or
@@ -357,6 +369,69 @@ The service can run and charge a batch until 24 hours after it was sent. A
 batch is therefore sent only while the `stop_at` of its key lies more than 25
 hours ahead. A batch can also go slightly over a spend limit which the provider
 sets for its workspace.
+
+### Reduced-price service tier
+
+An entry of the `chat-completions` protocol can ask its service for a slower
+tier at reduced prices in the ignored `recon.local.toml`:
+
+```toml
+[models.chat-example]
+service_tier = "flex"
+service_tier_price = 0.5
+time_limit = 900
+```
+
+Every request of the entry, `model check` included, carries `service_tier` as
+a top-level field. Only `"flex"` is accepted. A tier which can cost more than
+the normal prices, or which the service chooses by itself, is refused, so that
+the normal prices bound every charge. The `messages` protocol and an entry with
+`batch` take no tier. `service_tier_price` is the fraction of the normal prices
+which the service charges in that tier, above 0 and at most 1. It is required
+with `service_tier` and changes nothing without it.
+
+The reply names the tier which served the request. Only when that is the tier
+asked is its cost, cached input included, scaled by `service_tier_price`.
+Another tier, or none, costs the normal prices. Reservations, the checks of a
+spending limit and the maximum of a request of unknown outcome use the normal
+prices, since the tier which served a request is known only from its reply.
+Requests of the tier can take longer. A `time_limit` of 900 seconds leaves room
+for them. The [bulk stage](bulk.md#what-a-request-shows), which ends its other
+requests over open connections after five minutes, keeps the `time_limit` of
+such an entry for its requests, so a pass which asks such an entry can wait as
+long as that time limit for an answer. There a request of the entry sends
+nothing once the pause file is there or the supervisor stops, also not again
+after a refusal for capacity, and it ends at no cost.
+
+A limit response whose JSON body names the code `flex_unavailable` in its
+`error` member refuses the tier for its capacity. Such a send costs nothing,
+also under a cost reservation, and is repeated within `time_limit`: after the
+milliseconds of `retry-after-ms`, else after `Retry-After`, else after one, two,
+four and eight seconds, each lengthened by a random share of up to its own
+length. At most five sends of a request are refused so. A further send is
+opened only while half of `time_limit` remains after its delay, so that it has
+time to be answered. The request stops sooner when the reply says
+`x-should-retry: false`, when less than that half would remain after the next
+delay, or when a wait ends with less left. It then ends as a limit: the entry
+pauses, at least as long as the service said, and the other entries of its tier
+take the work. Requests which opened before that pause was set do not lengthen
+it. A limit response with another code, or with that code elsewhere in its
+body, is an ordinary limit.
+
+A request which the tier refused so, and whose other sends never opened a
+connection, leaves no usage row and uses no attempt. `model check` records such
+a check at cost 0. A bulk job leaves no job folder and stays for a later pass,
+whose planner chooses among the entries which take a request then. A job of
+`worker dispatch` or a protocol trial passes to the next entry of its tier. A
+class request is asked again in a later review. In the file queue the refusal
+is one before sending, see the order of a tier under
+[text requests through a command](#text-requests-through-a-command): a job which
+has sent no request goes to the next entry of its tier which takes one in the
+same visit, a job with requests keeps its entry and its attempts and waits for
+the end of the pause, and without another entry the step ends with `budget` as
+on a paused route. An interruption between such sends costs nothing either. A request which also met another outcome, such as a server error or a
+lost response, keeps the accounting of that outcome; connections which never
+opened cost nothing, as they do alone.
 
 ## Text requests through a command
 
@@ -416,22 +491,71 @@ committed table refuses all four.
   keeps the first 1 KiB of its text.
 
 The supervisor overlaps independent requests when `run.parallel_jobs` is above
-one and every model selected by a tier, `design` included, is an approved
-route: a guarded HTTP entry, or a text command entry with a `limit_pattern`,
-`parallel` and `daily_requests`. `run.http_only = true` refuses every command
-entry, and with it the supervisor behaves as before. Agent commands keep parallel
+one, every model selected by a tier, `design` included, is an approved text
+route, and every [session entry](#session-entries) of a tier is an approved
+session entry. A text route is a guarded HTTP entry or a text command entry
+with a `limit_pattern`, `parallel` and `daily_requests`. A session entry is a
+command with an `environment` list, `parallel` and `daily_requests`, named
+under `sessions` only. `run.http_only = true` refuses every command entry, and
+with it the supervisor behaves as before. Other agent commands keep parallel
 work off. `run.class_jobs` still requires `run.http_only`.
 
-A tier lists its entries in order of preference. A request goes to the first
-entry which can take it now: not paused, below its daily bound and, for a
-guarded HTTP entry, with budget. If none can, the request ends with `model route
-paused` when one of them is only paused or at its daily bound, so that the pass
-waits. Otherwise it ends with the reason of the first entry. A full `parallel`
-bound is waited for and does not pass a request on. A tier whose first entry
-has [batch settings](#batch-requests) sends its bulk jobs only in batches of
-that entry. While it is paused, a bulk pass selects none of them, and a
-spending limit or cutoff which refuses their batch stops the supervisor as
-`blocked`.
+A tier lists its entries in order of preference. An entry takes a request now
+while it is not paused, is below its daily bound and, for a guarded HTTP entry,
+its key can still fund a request: before its cutoff, without unknown charges
+and with room under its limit for the hold of the smallest request which the
+entry sends, priced as its reservation: at the batch price where it sends
+batches, else at the normal prices, also with a reduced-price tier. Where its requests hold
+nothing, a limit not yet reached is enough. An entry which sends batches also
+needs a cutoff of its key which comes after a batch could end. Both stages read
+the order of a tier by this one rule:
+
+- The file queue records the first entry of each tier in a function's route,
+  as the near-match route, the instruction retry and the header request do.
+  Each visit of a pair whose job has sent no request gives the pair the first
+  entry of its tier, in this order, which takes a request now. A stand-in has
+  the kind of the first entry, is an HTTP chat entry for the instruction retry,
+  has complete settings and serves no other tier of the route, so that the
+  route still escalates to distinct entries. The design pair keeps the entry
+  which it holds while that one takes requests. The session keeps the choice.
+- A job is bound to its entry by its first request. If the entry refuses a
+  request before sending it while another entry of the tier takes requests, a
+  job without a request goes to the next such entry in the same visit. A job
+  with requests keeps its entry, its answers and the attempts it has left: it
+  waits as the refusal left it, nothing of it is sent elsewhere, and the visit
+  goes on with the next tier of the route, as it does for a pair whose only
+  stand-in serves another tier. A later visit of the same session resumes the
+  job when its entry takes requests again; the automatic queue counts a parked
+  function as finished, so there the attempts left stay unused. An entry which
+  refused stands back once in a visit.
+- The bulk stage gives a job the entry which its planner chose among the
+  entries which take a request now, see [entries](bulk.md#entries). A request
+  over an open connection goes to that entry, else to the next text entry of
+  its tier which takes it. If the key of a batch cannot fund its first request
+  before anything is sent, the jobs of the batch whose tiers have an entry on
+  another key which can fund them, as far as they share the route of the first
+  of them, go on in the same pass with those entries; the others wait for a
+  later pass.
+
+If no other entry of a tier takes a request now, the pair keeps the first
+entry, a job with requests its own, and the request stops as it would without
+the others: in the file queue the job ends with `budget` and the supervisor
+pauses, or the command ends with the error of a paused entry. In the bulk
+stage a request ends with `model route paused` when an entry is only paused or
+at its daily bound, so that the pass waits. Otherwise it ends with the reason
+of the first entry. A full `parallel` bound is waited for and does not pass a
+request on. A bulk job whose entry has
+[batch settings](#batch-requests) is sent only in a batch. While every entry of
+its tier is paused or at its daily bound, a bulk pass selects none of the
+tier's jobs, and a spending limit or cutoff which refuses their batch on every
+key of their tiers ends the pass `unfunded` with the reason of the first
+refusal and stops the supervisor as `blocked`.
+
+For the bulk stage an entry without prices may carry `weight_input` and
+`weight_output` in the local file: what a million input and output tokens of
+it weigh relative to the other entries, numbers of at least 0, 1 and 5 unless
+set. How the planner weighs an entry with prices is described under
+[entries](bulk.md#entries).
 
 Each request whose command starts has the job folder
 `state/auto-classes/jobs/bulk-HEX/` with `request.json` and one usage row:
@@ -461,13 +585,41 @@ Every other request that ends without an answer ends the round, and that reason
 is the reason of the pass. A bulk pass without answers reports `waiting` and
 sleeps for one minute. The file queues do not run in such a pass. The
 supervisor repeats waiting passes with the reason `model route paused` for as
-long as a selected command entry is paused or at its daily bound. Other waiting
+long as a selected command text entry or session entry is paused or at its
+daily bound. Other waiting
 passes end the supervisor after 20 repeats, as for HTTP.
 
 A cancelled round and a signal to the coordinator end the open commands at
 once: TERM and then KILL go to each process group. A request ended this way
 records `interrupted`. The guard of a command ends its group when the
 coordinator is killed.
+
+### Session entries
+
+A `kind="command"` entry serves [bulk sessions](bulk.md#sessions) when a tier
+lists it under `sessions`. It needs an `environment` list and local `parallel`
+and `daily_requests` values, which bound its sessions as they bound text
+requests. The committed table refuses both values. The `models` of a tier keep
+its text entries: a tier which names a session entry there as well keeps
+parallel work off, because other stages would run the entry in the checkout. The
+command runs in the session folder with `{prompt}` set to the instruction to
+read `TASK.md`. It receives only the listed variables and `TMPDIR` set to
+`work/tmp/`. Its output is kept in the session's record. It is read as one JSON
+event per line: the last `result` event gives the turns, the tokens, the usage
+per model, the cost figure and the permission denials. The session ends as
+`limited` on a retry event whose `error` refuses the sign-in, its billing or its
+rate, or which names a usage limit or status 429; on a rate limit event whose
+status is neither `allowed` nor `allowed_warning`; and on a failed result with
+status 401, 402, 403, 429 or 529. Free text in the output never decides it.
+`time_limit` bounds the session, and a session beyond it keeps its best try. A
+session which ends before it asks for a try consumes no attempt.
+
+The tool permissions of the client belong in its arguments in the local file:
+reading inside the folder, writing below `work/` and to `answer.md`, and
+`./try.sh` without arguments as its only command. The checks of the stage cover
+the session folder whatever the client allows. Reading and writing elsewhere
+only these permissions prevent. Before an entry serves sessions, `python3 -m
+recon.bulk_probe ENTRY` shows what the client allows.
 
 ## Protocol trial and token accounting
 

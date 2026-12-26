@@ -3,6 +3,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from contextlib import closing, contextmanager
 from copy import copy
+from hashlib import sha256
 from itertools import chain
 import json
 import threading
@@ -84,7 +85,7 @@ def packets(config, report, headers, profile, ready):
 def _record(config, folder, data, reply):
     """A saved answer settles its original debit, including after a process restart."""
     record, = data['runs']
-    record.update({k: reply[k] for k in (*usage.HTTP_USAGE, 'status', 'tokens', 'seconds',
+    record.update({k: reply[k] for k in (*usage.HTTP_USAGE, *usage.TIER_USAGE, 'status', 'tokens', 'seconds',
                                          'delivery_uncertain', 'http_status') if k in reply})
     data.pop('chat_pending', None)
     atomic_json(folder/'request.json', data)
@@ -117,7 +118,7 @@ def _recover(config):
                 usage.record_usage(config, folder, record)
 
 
-def _request(config, folder, name, text, hold, *, opener=None):
+def _request(config, folder, name, text, hold, *, opener=None, system=family.SYSTEM):
     settings = config.data['models'][name]
     workers.resolved(config, name, config.root)
     with usage.reservation(config, folder) as slot:
@@ -140,15 +141,40 @@ def _request(config, folder, name, text, hold, *, opener=None):
         def save(reply):
             atomic_json(folder/'answer.json', dict(receipt=pending['receipt'], reply=reply))
 
-        result, interrupted = http_chat.send(config, name, family.SYSTEM, text, slot=slot,
+        result, interrupted = http_chat.send(config, name, system, text, slot=slot,
                                              receive=save, opener=opener)
         with usage.accounting:
-            _record(config, folder, metadata, result)
+            if result.get('tier_unavailable'):
+                # The service tier refused every send for its capacity. Nothing was charged, and the
+                # packet is asked again later.
+                (folder/'request.json').unlink()
+            else:
+                _record(config, folder, metadata, result)
         if interrupted:
             raise interrupted
         if result.get('status') != 'completed':
             return result, 'design response '+result['status']
         return result, None
+
+
+def _allowance(base, share, account, spent):
+    # Count the class charges just once. Pending holds (including class
+    # holds) reduce the available margin and can never create more room.
+    if not share or not base or account.get('unknown_cost_requests') or 'limit' not in account:
+        return base
+    other = max(0, (account.get('cost') or 0) - spent)
+    remaining = max(0, account['limit'] - other - base - account.get('reserved_cost', 0))
+    return base + remaining * share / 100
+
+
+def _demand(doc, program):
+    if (doc.get('program_sha256') != program
+            or doc.get('checksum') != digest({k: v for k, v in doc.items() if k != 'checksum'})):
+        return set()
+    return {f['symbol'] for unit in doc.get('units', {}).values()
+            if unit.get('measured') and not unit.get('mapped') and unit.get('checkpoint')
+            for f in unit['functions'] if f.get('covered') is False and f.get('state') == 'different'
+            and f.get('blocker') in ('type', 'dispatch', 'dependency') and not f.get('context')}
 
 
 class Service:
@@ -161,11 +187,21 @@ class Service:
         self.config.automatic_cancelled = self.cancel = threading.Event()
         self.thread = None
         self.notes = {}
+        self.demand = set()
+        self.consumers = {}
+        self.offers = {}
+        self.lock = threading.Lock()
         self.counts = Counter()
         self.summary = {}
 
-    def start(self):
+    def start(self, queues):
         if self.thread is None:
+            if self.config.data['run'].get('dependency_share_percent'):
+                from .auto_issue_tasks import declaration_inputs
+                # Snapshot pins on the coordinator before workers can change
+                # queues. The compiler checks them again when consuming edits.
+                self.consumers = {sid: pins for q in queues for sid in q.rows
+                                  if (pins := declaration_inputs(q, sid))}
             self.thread = threading.Thread(name='class-review', target=self._run)
             self.thread.start()
 
@@ -208,7 +244,10 @@ class Service:
         self.summary = report['summary']
         atomic_json(_path(cfg, 'inventory.json'), report)
         ledger = cfg.root/auto_ledger.PATH
-        ready = set(auto.read(ledger)['ready']) if ledger.exists() else set()
+        report_rows = auto.read(ledger) if ledger.exists() else {}
+        if cfg.data['run'].get('dependency_share_percent'):
+            self.demand = _demand(report_rows, report['program_sha256']).intersection(self.consumers)
+        ready = set(report_rows.get('ready', ())) | self.demand
         stamp = [report['program_sha256'], revision, digest(profile), family.SYSTEM]
         work = []
         drafts = {}
@@ -237,6 +276,8 @@ class Service:
                 self.counts['previous'] += 1
                 continue
             work.append((row, packet, folder))
+        if self.demand:
+            work.sort(key=lambda job: not self._targeted(*job[:2]))
         self.counts['drafts'] = len(drafts)
         self.counts['available'] = len(work)
         atomic_json(_path(cfg, 'drafts.json'), dict(program_sha256=report['program_sha256'],
@@ -248,6 +289,33 @@ class Service:
         self._save(status)
         log('Class review', status, dict(self.counts), flush=True)
 
+    def _targeted(self, row, packet):
+        from . import emission
+        path = row.get('header')
+        draft = packet.get('headers', {}).get(path)
+        if not self.demand or not draft or emission._DIAGNOSTIC.search(draft):
+            return False
+        pin = sha256(draft.encode()).hexdigest()
+        return any(sid in self.demand and self.consumers[sid].get(path) == pin
+                   for m in row['methods'] for sid in m['symbols'])
+
+    def proposals(self):
+        with self.lock:
+            return dict(self.offers)
+
+    def wait_for_offer(self, seconds=30):
+        # If the queues are otherwise empty, allow the first in-flight
+        # declaration to reach an ordinary comparison before going idle.
+        if not self.config.data['run'].get('dependency_share_percent') or not self.thread:
+            return {}
+        until = time.monotonic() + seconds
+        while self.thread.is_alive() and not self.proposals():
+            left = until - time.monotonic()
+            if left <= 0 or self.cancel.is_set() or auto_advance._paused(self.config):
+                break
+            self.thread.join(min(left, 1))
+        return self.proposals()
+
     def _parse(self, row, packet, folder, reply):
         try:
             proposal = family.parse(packet, reply['answer'])
@@ -256,6 +324,14 @@ class Service:
             return False
         atomic_json(folder/'proposal.json', proposal)
         self._note(row, proposal)
+        if proposal['edits'] and self._targeted(row, packet):
+            path = row['header']
+            changes = [p for p, text in proposal['headers'].items() if text != packet['headers'][p]]
+            if changes == [path]:
+                with self.lock:
+                    for m in row['methods']:
+                        for sid in self.demand.intersection(m['symbols']):
+                            self.offers[sid] = (path, packet['headers'][path], proposal['headers'][path])
         self.counts['reviewed'] += 1
         self.counts['edits'] += len(proposal['edits'])
         return True
@@ -283,7 +359,11 @@ class Service:
                 row, packet, folder = item
                 text = family.prompt(packet)
                 hold = usage.request_bound(settings, http_chat.payload(settings, family.SYSTEM, text))
-                if spent+sum(v[1] for v in active.values())+hold > limit:
+                ceiling = limit
+                if self._targeted(row, packet):
+                    account = usage.spending(cfg)['keys'][settings['key']]
+                    ceiling = _allowance(limit, cfg.data['run'].get('dependency_share_percent', 0), account, spent)
+                if spent+sum(v[1] for v in active.values())+hold > ceiling:
                     if not active:
                         stop = 'class budget reserved'
                     else:

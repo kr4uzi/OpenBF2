@@ -42,6 +42,40 @@ def expect(value, kind, key):
         raise ReconError(f"{key}: expected {kind.__name__}")
 
 
+# The share of the objects judged on a host which this computer judges again, unless judge_hosts sets another.
+AUDIT_PERCENT = 3
+
+
+def judge_hosts(value):
+    """The table judge_hosts of recon.local.toml: machines which judge corpus objects beside this computer."""
+    expect(value, dict, 'judge_hosts')
+    if 'hosts' not in value or set(value) - {'hosts', 'audit_percent'}:
+        raise ReconError('judge_hosts: expected hosts and optionally audit_percent')
+    share = value.get('audit_percent', AUDIT_PERCENT)
+    if type(share) not in (int, float) or not 0 <= share <= 100:
+        raise ReconError('judge_hosts.audit_percent: expected a number from 0 to 100')
+    if type(value['hosts']) is not list or not value['hosts']:
+        raise ReconError('judge_hosts.hosts: expected a list of host tables')
+    seen = set()
+    for number, host in enumerate(value['hosts']):
+        key = f'judge_hosts.hosts[{number}]'
+        if type(host) is not dict or set(host) != {'host', 'identity_file', 'root', 'workers'}:
+            raise ReconError(key+': expected exactly host, identity_file, root and workers')
+        if type(host['host']) is not str or not re.fullmatch(r'[A-Za-z0-9_][\w.-]*@[A-Za-z0-9][A-Za-z0-9.-]*',
+                                                             host['host'], re.ASCII):
+            raise ReconError(key+'.host: expected user@host')
+        for field in ('identity_file', 'root'):
+            path = host[field]
+            if (type(path) is not str or not re.fullmatch(r'(?:/[a-zA-Z0-9_+.@-]+)+', path)
+                    or any(part in ('.', '..') for part in path.split('/'))):
+                raise ReconError(f'{key}.{field}: expected a canonical absolute path')
+        if type(host['workers']) is not int or not 1 <= host['workers'] <= 16:
+            raise ReconError(key+'.workers: expected an integer from 1 to 16')
+        if (host['host'], host['root']) in seen:
+            raise ReconError(key+': the same host and root twice')
+        seen.add((host['host'], host['root']))
+
+
 class Config:
     def __init__(self, root):
         self.root = Path(root).resolve()
@@ -51,7 +85,7 @@ class Config:
             with path.open('rb') as stream:
                 self.data = tomllib.load(stream)
             # Validate the committed table before the local overlay can hide it.
-            for key in ('build_host', 'publication'):
+            for key in ('build_host', 'publication', 'emission', 'sessions', 'judge_hosts'):
                 if key in self.data:
                     raise ReconError(f'{key}: set only in recon.local.toml')
             if isinstance(self.data.get('spending'), dict):
@@ -78,6 +112,8 @@ class Config:
         if 'build_host' in self.data:
             from .remote import enabled
             enabled(self)
+        if 'judge_hosts' in self.data:
+            judge_hosts(self.data['judge_hosts'])
         if 'publication' in self.data:
             target = self.data['publication']
             expect(target, dict, 'publication')
@@ -92,6 +128,15 @@ class Config:
                         or any(not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*', part)
                                or part.lower().endswith(('.', '.lock')) for part in parts)):
                     raise ReconError(f'publication.{key}: expected a safe short Git name')
+        if 'emission' in self.data:
+            target = self.data['emission']
+            expect(target, dict, 'emission')
+            if target != self.local.get('emission'):
+                raise ReconError('emission: set only in recon.local.toml')
+            if not target or target.keys()-{'repair', 'positions'}:
+                raise ReconError('emission: expected repair, positions or both')
+            for key, value in target.items():
+                expect(value, bool, 'emission.'+key)
 
         def check_json(value, key):
             if isinstance(value, dict):
@@ -184,22 +229,37 @@ class Config:
             raise ReconError('run.executor: removed; configure models and tiers')
         if 'http_only' in run:
             expect(run['http_only'], bool, 'run.http_only')
-        for key, lower, upper in (('compile_workers', 0, 4), ('parallel_jobs', 1, 12),
+        # run.bulk_floor_percent is still read and checked so that a local file which sets it stays valid, but the
+        # bulk stage no longer uses it: it orders by value, see run.bulk_least_value.
+        if 'bulk_least_value' in run and (type(run['bulk_least_value']) not in (int, float)
+                                          or not 0 <= run['bulk_least_value'] < float('inf')):
+            raise ReconError('run.bulk_least_value: expected a number of at least 0')
+        # run.bulk_explore_percent is the share of the places of a round which exploring jobs take while measured
+        # jobs compete for them; the places which those leave free go to exploring jobs too, see bulk_work.explorers.
+        for key, lower, upper in (('compile_workers', 0, 4), ('parallel_jobs', 1, 12), ('measure_workers', 1, 16),
                                   ('near_match_attempts', 0, 8),
+                                  ('bulk_floor_percent', 0, 100), ('bulk_explore_percent', 0, 100),
                                   ('class_jobs', 0, 3), ('class_budget', 0, 10000),
+                                  ('dependency_share_percent', 0, 50),
                                   ('random_seed', 0, 2**63-1), ('prompt_experiment_percent', 0, 50)):
             if key in run:
                 expect(run[key], int, 'run.' + key)
                 if not lower <= run[key] <= upper:
                     raise ReconError(f'run.{key}: expected {lower}..{upper}')
+        if run.get('dependency_share_percent') and (
+                not run.get('class_jobs')
+                or self.local.get('run', {}).get('dependency_share_percent') != run['dependency_share_percent']):
+            raise ReconError('run.dependency_share_percent: enable class jobs and set only in recon.local.toml')
         if 'workers_first' in run:
             expect(run['workers_first'], bool, 'run.workers_first')
         if run.get('class_jobs') and (not run.get('http_only') or not run.get('class_budget')
                                       or run['class_jobs'] >= run.get('parallel_jobs', 1)):
             raise ReconError('run.class_jobs: require HTTP, a class budget and spare worker capacity')
         if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth',
-                       'jobs_per_pass', 'near_match_attempts', 'class_jobs', 'class_budget', 'workers_first',
-                       'http_only', 'compile_workers', 'parallel_jobs', 'random_seed', 'prompt_experiment_percent'}:
+                       'bulk_floor_percent', 'bulk_least_value', 'bulk_explore_percent',
+                       'jobs_per_pass', 'near_match_attempts', 'class_jobs', 'class_budget', 'workers_first', 'dependency_share_percent',
+                       'http_only', 'compile_workers', 'parallel_jobs', 'measure_workers', 'random_seed',
+                       'prompt_experiment_percent'}:
             raise ReconError('run: unknown key')
         from .chat import DEFAULTS
         chat = self.data.setdefault('chat', {})
@@ -251,11 +311,12 @@ class Config:
                 expect(program[key], str, f'programs.{name}.{key}')
             if program['root'] == 'editor' and not editor_target(program['file']):
                 raise ReconError(f'programs.{name}: invalid editor target')
-        from .workers import validate as validate_workers, worker_interpreter, require_transport
+        from .workers import validate as validate_workers, worker_interpreter, require_transport, session_folder
         worker_interpreter(self)
         validate_workers(self.data.get('models', {}), self.data.get('tiers', {}), self.local)
+        session_folder(self.root, self.local)
         for tier in self.data.get('tiers', {}).values():
-            for name in tier['models']:
+            for name in (*tier['models'], *tier.get('sessions', ())):
                 require_transport(self, name)
         if 'jobs_per_pass' in run:
             expect(run['jobs_per_pass'], int, 'run.jobs_per_pass')
