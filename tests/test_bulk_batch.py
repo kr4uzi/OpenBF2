@@ -843,7 +843,7 @@ class Settings(BatchCase):
                             self.config.validate()
                     else:
                         self.config.validate()
-        check((96, None), (97, 96), (0, 96))
+        check((768, None), (769, 768), (0, 768))
         # A batch entry which no tier sends with does not count.
         for models in (self.config.data['models'], self.config.local['models']):
             models['spare'] = dict(models['direct'], enabled=False)
@@ -856,7 +856,7 @@ class Settings(BatchCase):
         self.config.data['tiers']['small']['models'] = ['direct', 'spare']
         check((24, None), (96, 24))
         self.config.data['tiers']['small']['models'] = ['spare', 'direct']
-        check((96, None), (97, 96))
+        check((768, None), (769, 768))
 
 
 class Interfaces(BatchCase):

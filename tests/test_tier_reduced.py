@@ -356,8 +356,8 @@ class Planned(RootCase):
         self.assertEqual(config.data['run']['jobs_per_pass'], 96)
 
     def test_wider_passes_follow_the_first_entry_of_a_tier(self):
-        with self.assertRaisesRegex(ReconError, r'run.jobs_per_pass: expected 1..96'):
-            self.configure_planned(jobs_per_pass=97)
+        with self.assertRaisesRegex(ReconError, r'run.jobs_per_pass: expected 1..768'):
+            self.configure_planned(jobs_per_pass=769)
         config = self.configure_planned()
         for tier in config.data['tiers'].values():
             tier['models'].append(tier['models'].pop(0))

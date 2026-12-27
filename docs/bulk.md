@@ -856,9 +856,9 @@ of its key refuses the batch before anything is sent, its jobs go on as the
 pass with entries on another key, else in a later pass, or the pass ends with
 the reason of the first refusal and the supervisor stops as `blocked`. Without batch
 settings the jobs go over open connections as described above. A round of a
-batch holds up to 96
+batch holds up to 768
 jobs. The jobs left to the pass and the spending limit bound it further:
-`run.jobs_per_pass` must be 96 for a full round, and values above 24 are
+`run.jobs_per_pass` must be 768 for a full round, and values above 24 are
 accepted only while the first model of a tier has batch settings. A round over
 open connections still holds at most 24 jobs. If only the first requests fit
 under the limit or under the cap of job folders, only those are sent. Jobs whose

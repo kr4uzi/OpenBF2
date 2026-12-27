@@ -321,7 +321,7 @@ class Config:
         if 'jobs_per_pass' in run:
             expect(run['jobs_per_pass'], int, 'run.jobs_per_pass')
             # Wider passes exist for the batches which a tier sends. The first entry of a tier decides about them.
-            upper = 96 if any(self.data['models'][tier['models'][0]].get('batch')
+            upper = 768 if any(self.data['models'][tier['models'][0]].get('batch')
                               for tier in self.data.get('tiers', {}).values()) else 24
             if not 1 <= run['jobs_per_pass'] <= upper:
                 raise ReconError(f'run.jobs_per_pass: expected 1..{upper}')

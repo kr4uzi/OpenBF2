@@ -302,7 +302,7 @@ replays alone before fresh work. The supervisor waits for each group to
 finish before reranking, verifying production or publishing. A pause file
 prevents new work and allows the current jobs to checkpoint.
 
-`jobs_per_pass` accepts one through 24, and up to 96 while the first model of
+`jobs_per_pass` accepts one through 24, and up to 768 while the first model of
 a tier has [batch settings](workers.md#batch-requests). The larger value also
 applies to every stage after the bulk stage. The supervisor saves each pass's
 allowance before reserving jobs. Resuming keeps the current allowance and
