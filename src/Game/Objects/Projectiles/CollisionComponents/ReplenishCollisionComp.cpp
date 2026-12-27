@@ -74,8 +74,10 @@ void ReplenishCollisionComp::addRef() { ++m_refCount; }
 
 int ReplenishCollisionComp::getRef() { return m_refCount; }
 int ReplenishCollisionComp::release()
-/* RECON: different 33:63288 */ {
-    const int remaining = --m_refCount;
+{
+    int remaining = m_refCount;
+    --remaining;
+    m_refCount = remaining;
     if (remaining == 0)
     {
         if (this)
@@ -85,12 +87,13 @@ int ReplenishCollisionComp::release()
 }
 void* ReplenishCollisionComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:19477 */ {
-    ReplenishCollisionComp* const self = const_cast<ReplenishCollisionComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
+        return static_cast<IObjectComponent*>(const_cast<ReplenishCollisionComp*>(this));
     if (iid == IID_IProjectileComp)
-        return static_cast<IProjectileCollisionComp*>(self);
-    return iid == IID_IProjectileCollisionComp ? static_cast<IProjectileCollisionComp*>(self) : 0;
+        return static_cast<IProjectileCollisionComp*>(const_cast<ReplenishCollisionComp*>(this));
+    return iid == IID_IProjectileCollisionComp
+        ? static_cast<IProjectileCollisionComp*>(const_cast<ReplenishCollisionComp*>(this))
+        : 0;
 }
 unsigned int ReplenishCollisionComp::getInterfaceID() const
 {

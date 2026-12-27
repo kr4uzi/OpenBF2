@@ -47,8 +47,11 @@ ControlMapManager::~ControlMapManager()
  
 void ControlMapManager::update(float deltaTime)
 /* RECON: different 33:31961 */ {
-    for (std::map<int, IControlMap*>::iterator it = m_byId.begin(); it != m_byId.end(); ++it)
+    std::map<int, IControlMap*>::iterator it;
+    for (it = m_byId.begin(); it != m_byId.end(); ++it)
+    {
         it->second->update(deltaTime);
+    }
 }
 
 
@@ -408,9 +411,9 @@ const int gameInputPushAndHold[] = {
 };
 
  
- 
+static int stub_18(int*) /* RECON: stub 33:37729 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
 void ControlMapManager::applyActive()
-/* RECON: different 33:45051 */ {
+{
     ControlMapSettings* active = static_cast<ControlMapSettings*>(m_active);
 
     ControlMapSettings* target = static_cast<ControlMapSettings*>(

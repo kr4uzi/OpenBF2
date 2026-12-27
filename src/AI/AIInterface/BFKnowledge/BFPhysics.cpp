@@ -17,8 +17,9 @@ namespace ai {
  
  
 IAIPhysics::IAIPhysics()
-/* RECON: different 33:27843 33:33210 */ {
-    if (!CommonSingletonServer::m_iaiPhysics)
+{
+    void* registered = CommonSingletonServer::m_iaiPhysics;
+    if (!registered)
         classManager->registerSimpleSingleton(std::string("IAIPhysics"), this);
 }
 

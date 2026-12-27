@@ -15,12 +15,12 @@ static std::string encodeString(const std::string& text)
     std::string result;
     for (unsigned int i = 0; i < text.size(); ++i)
     {
-        const signed char c = text[i];
-        if (c > 47 && (c <= 90 || c > 96) && c <= 122) result += static_cast<char>(c);
+        if ((text[i] >= '0' && text[i] <= 'Z')
+            || (text[i] >= 'a' && text[i] <= 'z')) result += text[i];
         else
         {
             result += "%";
-            result += formatString("%X", static_cast<int>(c));
+            result += formatString("%X", text[i]);
         }
     }
     return result;
@@ -47,13 +47,27 @@ IBase* SearchForPlayer::create(unsigned int iid, IBase* outer)
     if (!result) object->release();
     return result;
 }
+
+
+
+
+
+
+
+
+
+
+
 bool SearchForPlayer::search(const std::string& nick, bool exact, bool asynchronous)
 /* RECON: different 33:66093 */ {
     if (isUpdating()) cancel();
     m_parser.clear();
     std::string url = getGameSpyUrl() + "searchforplayers.aspx?nick=";
     url += encodeString(nick);
-    url += exact ? "&where=x" : "&where=a";
+    if (exact)
+        url += "&where=x";
+    else
+        url += "&where=a";
     url += "&sort=a";
     if (!get(url, asynchronous))
     {

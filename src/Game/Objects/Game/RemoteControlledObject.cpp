@@ -83,7 +83,10 @@ int RemoteControlledObject::getTeam() const
 /* RECON: different 33:22693 */ {
     IObject* root = getRootParent(this);
     IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));
-    return pco ? pco->getTeam() : 0;                                                  
+    int team = 0;
+    if (pco)
+        team = pco->getTeam();
+    return team;
 }
 
 void RemoteControlledObject::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
@@ -97,8 +100,10 @@ void RemoteControlledObject::addRef()  { ++m_refCount; }
 int  RemoteControlledObject::getRef()  { return m_refCount; }
 
 int  RemoteControlledObject::release()
-/* RECON: different 33:65259 */ {
-    const int left = --m_refCount;
+{
+    int left = m_refCount;
+    --left;
+    m_refCount = left;
     if (left == 0)
         delete this;                                                                  
     return left;
@@ -107,11 +112,14 @@ int  RemoteControlledObject::release()
  
 void* RemoteControlledObject::queryInterface(unsigned int iid) const
 /* RECON: different 33:12839 */ {
-    if (iid == IID_IBase || iid == IID_IObject)
-        return const_cast<RemoteControlledObject*>(this);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<RemoteControlledObject*>(this));    
-    return 0;
+    void* result = const_cast<RemoteControlledObject*>(this);
+    if (iid != IID_IBase && iid != IID_IObject)
+    {
+        result = 0;
+        if (iid == io::IID_IConsoleSaveable)
+            result = static_cast<io::IConsoleSaveable*>(const_cast<RemoteControlledObject*>(this));
+    }
+    return result;
 }
 
  

@@ -7,6 +7,22 @@
     {
       "new": "#include <iostream>\n#include \"PlayerActionManager.h\"\n",
       "old": " \n#include \"PlayerActionManager.h\"\n"
+    },
+    {
+      "new": "int PlayerActionManager::release()\n{\n    const int count = --m_refCount;\n    if (count == 0)\n    {\n        delete this;\n    }\n    return count;\n}\n",
+      "old": "int PlayerActionManager::release()\n{\n    if (--m_refCount == 0)\n    {\n        delete this;\n        return 0;\n    }\n    return m_refCount;\n}\n"
+    },
+    {
+      "new": "    const int index = m_sendActionCount - 1;\n    std::memmove(&m_sendActions[0], &m_sendActions[1], 2 * sizeof(PlayerAction));    \n    m_sendActions[index] = action;\n",
+      "old": "    std::memmove(&m_sendActions[0], &m_sendActions[1], 2 * sizeof(PlayerAction));    \n    m_sendActions[m_sendActionCount - 1] = action;\n"
+    },
+    {
+      "new": "    ActionBuffer* const buffer = m_player->getActionBuffer();\n    const int highWater = m_recvActionHighWater;\n\n    for (int i = 0; i < count; ++i)\n    {\n        const int inputIndex = m_recvActions[i].m_inputIndex;\n        if (inputIndex > highWater)\n",
+      "old": "    if (!m_player)\n        return false;\n\n    ActionBuffer* const buffer = m_player->getActionBuffer();\n\n    for (int i = 0; i < count; ++i)\n    {\n        const int inputIndex = m_recvActions[i].m_inputIndex;\n        if (inputIndex > m_recvActionHighWater)           \n"
+    },
+    {
+      "new": "    stream->writeBool(m_flag != 0);\n",
+      "old": "    unsigned int flag = m_flag ? 1u : 0u;\n    stream->writeBits(&flag, 1);\n"
     }
   ],
   "version": 1

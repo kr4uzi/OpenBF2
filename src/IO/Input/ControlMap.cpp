@@ -170,7 +170,7 @@ ControlMap& ControlMap::operator=(const ControlMap& other)
  
 bool ControlMap::addAxisMapping(AxisToAxisOptions options, int axisId, InputDeviceFlags device,
                                 InputDeviceAxes axis, bool invert, bool alternate)
-/* RECON: different 33:49807 */ {
+{
     AxisRemap* remap;
     std::map<int, AxisRemap*>::iterator it;
     it = m_axisMappings.find(axisId);
@@ -194,9 +194,9 @@ bool ControlMap::addAxisMapping(AxisToAxisOptions options, int axisId, InputDevi
         remap->primary.device      = device;
         remap->primary.axis        = axis;
         remap->primary.axisOptions = options;
+        remap->primary.invert      = invert;
         remap->primary.positiveKey = 0;
         remap->primary.negativeKey = 0;
-        remap->primary.invert      = invert;
     }
     else
     {
@@ -204,9 +204,9 @@ bool ControlMap::addAxisMapping(AxisToAxisOptions options, int axisId, InputDevi
         remap->alternate.device      = device;
         remap->alternate.axis        = axis;
         remap->alternate.axisOptions = options;
+        remap->alternate.invert      = invert;
         remap->alternate.positiveKey = 0;
         remap->alternate.negativeKey = 0;
-        remap->alternate.invert      = invert;
     }
     return true;
 }
@@ -499,7 +499,7 @@ bool ControlMap::addTriggerMapping(int triggerId, InputDeviceFlags device, Input
 bool ControlMap::addTriggerMapping(AxisToAxisOptions options, int triggerId,
                                    InputDeviceFlags device, InputDeviceAxes axis, bool alternate,
                                    float  )
-/* RECON: different 33:67755 */ {
+{
     TriggerRemap* remap;
     std::map<int, TriggerRemap*>::iterator it;
     it = m_triggerMappings.find(triggerId);
@@ -522,16 +522,16 @@ bool ControlMap::addTriggerMapping(AxisToAxisOptions options, int triggerId,
         remap->primary.type        = 1;
         remap->primary.device      = device;
         remap->primary.axis        = axis;
-        remap->primary.threshold   = 0.0f;
         remap->primary.axisOptions = options;
+        remap->primary.threshold   = 0.0f;
     }
     else
     {
         remap->alternate.type        = 1;
         remap->alternate.device      = device;
         remap->alternate.axis        = axis;
-        remap->alternate.threshold   = 0.0f;
         remap->alternate.axisOptions = options;
+        remap->alternate.threshold   = 0.0f;
     }
     return true;
 }
@@ -1439,19 +1439,15 @@ bool ControlMap::getInputMappedToMouseButton(bool firstButton, PlayerInputMap& o
             switch (mapping.device)
             {
             case IDFMouse:
-                if (mapping.positiveButton == mouseButton || mapping.negativeButton == mouseButton)
-                {
-                    out = static_cast<PlayerInputMap>(axisIt->first);
-                    return true;
-                }
-                break;
+                if (mapping.positiveButton != mouseButton && mapping.negativeButton != mouseButton)
+                    break;
+                out = static_cast<PlayerInputMap>(axisIt->first);
+                return true;
             case IDFFalcon:
-                if (mapping.positiveButton == falconButton || mapping.negativeButton == falconButton)
-                {
-                    out = static_cast<PlayerInputMap>(axisIt->first);
-                    return true;
-                }
-                break;
+                if (mapping.positiveButton != falconButton && mapping.negativeButton != falconButton)
+                    break;
+                out = static_cast<PlayerInputMap>(axisIt->first);
+                return true;
             }
         }
     }
@@ -1464,19 +1460,15 @@ bool ControlMap::getInputMappedToMouseButton(bool firstButton, PlayerInputMap& o
             switch (mapping.device)
             {
             case IDFMouse:
-                if (mapping.button == mouseButton)
-                {
-                    out = static_cast<PlayerInputMap>(triggerIt->first);
-                    return true;
-                }
-                break;
+                if (mapping.button != mouseButton)
+                    break;
+                out = static_cast<PlayerInputMap>(triggerIt->first);
+                return true;
             case IDFFalcon:
-                if (mapping.button == falconButton)
-                {
-                    out = static_cast<PlayerInputMap>(triggerIt->first);
-                    return true;
-                }
-                break;
+                if (mapping.button != falconButton)
+                    break;
+                out = static_cast<PlayerInputMap>(triggerIt->first);
+                return true;
             }
         }
     }

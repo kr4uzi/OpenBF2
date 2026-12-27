@@ -151,11 +151,11 @@ void StickyCollisionComp::addRef() { ++m_refCount; }
 int  StickyCollisionComp::getRef() { return m_refCount; }
 
 int StickyCollisionComp::release()
-/* RECON: different 33:45345 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -606,14 +606,12 @@ int StickyCollisionCompTemplate::release()
 
 void* StickyCollisionCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:24540 */ {
-    StickyCollisionCompTemplate* const self =
-        const_cast<StickyCollisionCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent ||
         iid == IID_IProjectileCompTemplate)
-        return self;
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+        return const_cast<StickyCollisionCompTemplate*>(this);
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<StickyCollisionCompTemplate*>(this))
+        : 0;
 }
 
 unsigned int StickyCollisionCompTemplate::getClassID() const
@@ -702,13 +700,7 @@ bool StickyCollisionCompTemplate::makeScript(io::IStream* stream)
  
 void StickyCollisionCompTemplate::setMaxStickAngle(float degrees)
 /* RECON: different 33:36968 */ {
-    float clamped;
-    if (degrees < -180.0f)
-        clamped = -180.0f;
-    else if (degrees > 180.0f)
-        clamped = 180.0f;
-    else
-        clamped = degrees;
+    const float clamped = degrees < -180.0f ? -180.0f : degrees > 180.0f ? 180.0f : degrees;
 
     m_maxStickAngle = cosf(clamped * 0.017453292f);
 }

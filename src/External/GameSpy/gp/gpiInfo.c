@@ -124,6 +124,10 @@ gpiDateToInt(
 /* RECON: unverified */ {
 	int temp;
 	
+	// The date is stored and sent to the server
+	// as a single integer value.
+	// gpiIntToDate reverses this.
+	//
 	// Pack the day/month/year into an int.
 	// 31-22: day
 	// 23-16: month
@@ -136,15 +140,11 @@ gpiDateToInt(
 	if(!gpiIsValidDate(day, month, year))
 		Error(connection, GP_PARAMETER_ERROR, "Invalid date.");
 
-	// Pack!
-	////////
 	temp = 0;
 	temp |= (day << 24);
 	temp |= (month << 16);
 	temp |= year;
 
-	// Set it.
-	//////////
 	*date = temp;
 
 	return GP_NO_ERROR;
@@ -171,7 +171,11 @@ gpiIntToDate(
 
 	// Split up the date.
 	/////////////////////
+	// Day.
+	///////
 	d = ((date >> 24) & 0xFF);
+	// Month.
+	/////////
 	m = ((date >> 16) & 0xFF);
 	y = (date & 0xFFFF);
 
@@ -346,8 +350,6 @@ gpiProcessGetInfo(
 	////////////////////////////////////////////////////////
 	gpiGetProfile(connection, (GPProfile)profileid, &profile);
 
-	// Setup the info cache.
-	////////////////////////
 	memset(&infoCache, 0, sizeof(GPIInfoCache));
 	infoCache.nick = nick;
 	infoCache.uniquenick = uniquenick;
@@ -357,8 +359,6 @@ gpiProcessGetInfo(
 	infoCache.homepage = homepage;
 	infoCache.aimname = aimname;
 
-	// Parse the info.
-	//////////////////
 	if(!gpiValueForKey(input, "\\nick\\", infoCache.nick, GP_NICK_LEN))
 		infoCache.nick[0] = '\0';
 	if(!gpiValueForKey(input, "\\uniquenick\\", infoCache.uniquenick, GP_UNIQUENICK_LEN))
@@ -459,7 +459,7 @@ gpiProcessGetInfo(
 
 	// Is there a pending peer connection looking for a sig?
 	////////////////////////////////////////////////////////
-	for(peer = iconnection->peerList ; peer != NULL ; peer = peer->pnext)
+	for(peer = *(GPIPeer **)&iconnection->profileList.numBlocked ; peer != NULL ; peer = peer->pnext) // offset 0x44c in the original
 	{
 		// Is it the same profile?
 		//////////////////////////
@@ -530,7 +530,7 @@ gpiAddLocalInfo(
   GPConnection * connection,
   GPIBuffer * buffer
 )
-/* RECON: different 33:17530 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
 	// Add updatepro info.
@@ -540,8 +540,8 @@ gpiAddLocalInfo(
 		gpiAppendStringToBuffer(connection, buffer, "\\updatepro\\\\sesskey\\");
 		gpiAppendIntToBuffer(connection, buffer, iconnection->sessKey);
 		gpiAppendStringToBuffer(connection, buffer, iconnection->updateproBuffer.buffer);
-		gpiAppendStringToBuffer(connection, buffer, "\\partnerid\\");
-		gpiAppendIntToBuffer(connection, buffer, iconnection->partnerID);
+		// Terminate the message.
+		/////////////////////////
 		gpiAppendStringToBuffer(connection, buffer, "\\final\\");
 
 		iconnection->updateproBuffer.len = 0;
@@ -1086,7 +1086,7 @@ gpiSetInfoMask(
   GPConnection * connection, 
   GPEnum mask
 )
-/* RECON: different 33:38343 */ {
+{
 	char buffer[16];
 
 	// Convert the mask to a string.

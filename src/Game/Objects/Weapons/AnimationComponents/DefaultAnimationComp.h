@@ -37,6 +37,8 @@ public:
 
     int getShiftDelayInTicks() const;
 
+    friend class DefaultAnimationComp;
+
 private:
       volatile int m_refCount;
       bool m_useShiftAnimation;

@@ -227,6 +227,50 @@
     {
       "new": "static inline world::IObject* getWeakObject(const void* weak)\n{\n    const WeakPtr<world::IObject>::Ctrl* const control =\n        static_cast<const WeakPtr<world::IObject>::Ctrl*>(weak);\n    return control ? control->target : 0;\n}\n\nvoid Player::pickup(std::string templateName)\n{\n    if (!game->queryInterface(IID_IGameServer))\n        return;\n    if (getWeakObject(m_vehicleWeak)\n        && getWeakObject(m_vehicleWeak)->getTemplate()->getClassID() == world::CID_SoldierTemplate)\n    {\n        static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak))->addItem(templateName, -1);\n    }\n}\n",
       "old": "void Player::pickup(std::string templateName)\n{\n    if (!game->queryInterface(IID_IGameServer))\n        return;\n    const WeakPtr<world::IObject>::Ctrl* vehicle =\n        static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak);\n    if (!vehicle || !vehicle->target)\n        return;\n    if (vehicle->target->getTemplate()->getClassID() != world::CID_SoldierTemplate)\n        return;\n    vehicle = static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak);\n    static_cast<world::Soldier*>(vehicle->target)->addItem(templateName, -1);\n}\n"
+    },
+    {
+      "new": "    return elapsed <= m_stopTalkingThreshold;\n",
+      "old": "    return !(m_stopTalkingThreshold < elapsed);\n"
+    },
+    {
+      "new": "    if (!talking)\n        m_lastTalkTime = 0.0;\n    else\n        m_lastTalkTime = g_system->getExactTime();\n",
+      "old": "    m_lastTalkTime = talking ? g_system->getExactTime() : 0.0;                 \n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<Player*>(this);\n    if (iid == world::IID_IPlayer)\n        return const_cast<Player*>(this);\n",
+      "old": "    if (iid == IID_IBase || iid == world::IID_IPlayer)\n        return const_cast<Player*>(this);\n"
+    },
+    {
+      "new": "    return (1 << squad) & m_squadInviteMask;\n",
+      "old": "    return (m_squadInviteMask & (1u << squad)) != 0;          \n"
+    },
+    {
+      "new": "{ return m_field160[2]; }\n",
+      "old": "{ return m_field160[2] != 0; }     \n"
+    },
+    {
+      "new": "{ return m_field160[1]; }\n",
+      "old": "{ return m_field160[1] != 0; }     \n"
+    },
+    {
+      "new": "{\n    m_field160[2] = firing;\n}\n",
+      "old": "{ m_field160[2] = firing; }    \n"
+    },
+    {
+      "new": "{\n    m_field160[3] = sprinting;\n}\n",
+      "old": "{ m_field160[3] = sprinting; } \n"
+    },
+    {
+      "new": "void Player::setCallForMedic(bool state)\n{\n    return;\n    if (!state)\n",
+      "old": "void Player::setCallForMedic(bool state)\n{\n    if (!state)\n"
+    },
+    {
+      "new": "    m_radioSpamBlockedFlagCount = 0;\n    m_radioSpamFlagCount = 0;\n",
+      "old": "    m_radioSpamFlagCount = 0;\n    m_radioSpamBlockedFlagCount = 0;\n"
+    },
+    {
+      "new": "    if (m_isManDown)\n        return static_cast<unsigned int>(m_manDownAtTick);\n    return 0;\n",
+      "old": "    if (!m_isManDown)                                      \n        return 0;\n    return static_cast<unsigned int>(m_manDownAtTick);     \n"
     }
   ],
   "version": 1

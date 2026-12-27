@@ -24,19 +24,34 @@
  
 #include "MD5String.h"
 
+#include <cstdio>
 #include <cstring>
+
+#define BF2_MD5_ASSERT(expression) \
+    do { \
+        if (false) { \
+            char message[320]; \
+            snprintf(message, sizeof(message), "%s(%d): %s", __FILE__, __LINE__, #expression); \
+        } \
+    } while (0)
 
 namespace dice { namespace hfe {
 
+static inline void MD5Init(MD5_CTX* context)
+/* RECON: unverified */ {
+    context->count[0] = context->count[1] = 0;
+    context->state[0] = 0x67452301;
+    context->state[1] = 0xefcdab89;
+    context->state[2] = 0x98badcfe;
+    context->state[3] = 0x10325476;
+}
+
  
 MD5String::MD5String(const char* text)
-/* RECON: different 33:11776 33:47880 */ {
+{
+    BF2_MD5_ASSERT(text);
     MD5_CTX context;
-    context.count[0] = context.count[1] = 0;
-    context.state[0] = 0x67452301;
-    context.state[1] = 0xefcdab89;
-    context.state[2] = 0x98badcfe;
-    context.state[3] = 0x10325476;
+    MD5Init(&context);
     MD5Update(&context, reinterpret_cast<const unsigned char*>(text),
               static_cast<unsigned int>(std::strlen(text)));
     MD5Final(m_digest, &context);
@@ -101,6 +116,8 @@ bool MD5String::operator>=(const MD5String& other)
  
 void MD5Update(MD5_CTX* context, const unsigned char* input, unsigned int length)
 /* RECON: different 33:30539 */ {
+    BF2_MD5_ASSERT(context);
+    const unsigned char* data = input;
     unsigned int index = (context->count[0] >> 3) & 0x3f;
     if ((context->count[0] += length << 3) < (length << 3))
         ++context->count[1];
@@ -110,13 +127,13 @@ void MD5Update(MD5_CTX* context, const unsigned char* input, unsigned int length
     unsigned int i = 0;
     if (length >= partLength)
     {
-        std::memcpy(context->buffer + index, input, partLength);
+        std::memcpy(context->buffer + index, data, partLength);
         MD5Transform(context->state, context->buffer);
         for (i = partLength; i + 63 < length; i += 64)
-            MD5Transform(context->state, input + i);
+            MD5Transform(context->state, data + i);
         index = 0;
     }
-    std::memcpy(context->buffer + index, input + i, length - i);
+    std::memcpy(context->buffer + index, data + i, length - i);
 }
 
  
@@ -125,7 +142,8 @@ static unsigned char PADDING[64] = {0x80};
  
  
 void MD5Final(unsigned char* digest, MD5_CTX* context)
-/* RECON: different 33:58918 */ {
+{
+    BF2_MD5_ASSERT(context);
     unsigned char bits[8];
     MD5Encode(bits, context->count, 8);
     const unsigned int index = (context->count[0] >> 3) & 0x3f;
@@ -137,7 +155,8 @@ void MD5Final(unsigned char* digest, MD5_CTX* context)
 
  
 void MD5Encode(unsigned char* output, unsigned int* input, unsigned int length)
-/* RECON: different 33:37286 */ {
+{
+    unsigned char staging[316];
     for (unsigned int i = 0, j = 0; j < length; ++i, j += 4)
     {
         output[j] = static_cast<unsigned char>(input[i]);
@@ -149,7 +168,8 @@ void MD5Encode(unsigned char* output, unsigned int* input, unsigned int length)
 
  
 void MD5Decode(unsigned int* output, const unsigned char* input, unsigned int length)
-/* RECON: different 33:67765 */ {
+{
+    unsigned char staging[316];
     for (unsigned int i = 0, j = 0; j < length; ++i, j += 4)
         output[i] = static_cast<unsigned int>(input[j]) |
                     (static_cast<unsigned int>(input[j + 1]) << 8) |

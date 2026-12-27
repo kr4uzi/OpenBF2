@@ -47,6 +47,18 @@
     {
       "new": "    return m_updates[slot].used;\n",
       "old": "    return m_updates[slot].used != 0;\n"
+    },
+    {
+      "new": "    return iid == io::IID_INetworkable ? static_cast<io::INetworkable*>(self) : 0;\n",
+      "old": "    if (iid == io::IID_INetworkable)\n        return static_cast<io::INetworkable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    if (!m_count) return (0);\n    return state_history_arithmetic::interval(m_updates[m_head].time,m_updates[m_tail].time,static_cast<unsigned>(m_count));\n#else\n"
+    },
+    {
+      "new": "    return (m_updates[m_head].time - m_updates[m_tail].time) / static_cast<float>(static_cast<unsigned int>(m_count));\n",
+      "old": "    return (m_updates[m_head].time - m_updates[m_tail].time) / static_cast<float>(m_count);\n#endif\n"
     }
   ],
   "version": 1

@@ -7,6 +7,7 @@
 #include "ObjectTemplateManager.h"
 #include <cstdio>     
 #include "../../../../Core/Ids.h"
+#include "../../../../Game/Objects/IObject.h"
 #include "../../../../Game/Objects/IObjectTemplate.h"      
 #include "../../../../Game/Objects/ObjectTemplate.h"       
 #include "../../../../Core/ClassManager.h"
@@ -67,7 +68,9 @@ ObjectTemplateManager::~ObjectTemplateManager()
  
 void ObjectTemplateManager::addRef()
 /* RECON: different 33:17921 */ {
-    ++m_refCount;
+    int count = m_refCount;
+    ++count;
+    m_refCount = count;
 }
 
 int ObjectTemplateManager::getRef()
@@ -257,11 +260,11 @@ void ObjectTemplateManager::registerTemplateClass(unsigned int classId, const st
  
 void ObjectTemplateManager::getTemplateClasses(
     std::list<std::pair<unsigned int, std::string> >& out) const
-/* RECON: different 33:66548 */ {
+{
     typedef std::map<unsigned int, std::string>::const_iterator Iter;
     Iter it;
     for (it = m_tempClasses.begin(); it != m_tempClasses.end(); ++it)
-        out.insert(out.end(), std::pair<unsigned int, std::string>(it->first, it->second));
+        out.push_back(std::pair<unsigned int, std::string>(it->first, it->second));
 }
 
 
@@ -320,10 +323,10 @@ unsigned int ObjectTemplateManager::getClassIDFromTemplateClassName(const std::s
  
 IObjectTemplate* ObjectTemplateManager::getTemplate(const std::string& name) const
 /* RECON: different 33:30856 */ {
+    const IObjectTemplate* found = 0;
     if (name.empty())
         return 0;
 
-    const IObjectTemplate* found = 0;
     m_objTemplateNameHashes.get(name, found);         
     return const_cast<IObjectTemplate*>(found);
 }
@@ -346,12 +349,10 @@ IObjectTemplate* ObjectTemplateManager::getTemplate(const std::string& name,
  
 IObjectTemplate* ObjectTemplateManager::getTemplate(const IObjectTemplate* t,
                                                     unsigned int classId) const
-/* RECON: different 33:26627 */ {
-    if (!t)
-        return 0;
-    if (asObjectTemplate(t)->getClassID() != classId)    
-        return 0;
-    return const_cast<IObjectTemplate*>(t);
+{
+    if (t && t->getClassID() == classId)
+        return const_cast<IObjectTemplate*>(t);
+    return 0;
 }
 
 
@@ -368,33 +369,59 @@ IObjectTemplate* ObjectTemplateManager::getTemplate(unsigned int templateId) con
 
  
  
-IObjectTemplate* ObjectTemplateManager::getTemplate(IObject* obj, unsigned int  ) const
+IObjectTemplate* ObjectTemplateManager::getTemplate(IObject* obj, unsigned int classId) const
 /* RECON: different 33:54657 */ {
     if (!obj)
         return 0;
-    return 0;    
-}
-
- 
- 
- 
-IObject* ObjectTemplateManager::getObjectOfCIDAndInputId(IObject* obj, unsigned int  ,
-                                                         int  ) const
-/* RECON: different 33:14170 */ {
-    if (!obj)
+    const IObjectTemplate* t = obj->getTemplate();
+    if (!t)
         return 0;
-    return 0;    
+    if (t->getClassID() == classId)
+        return const_cast<IObjectTemplate*>(obj->getTemplate());
+    return 0;
 }
 
  
  
  
-IObject* ObjectTemplateManager::getObjectOfIIDAndInputId(IObject* obj, unsigned int  ,
-                                                         int  ) const
+IObject* ObjectTemplateManager::getObjectOfCIDAndInputId(IObject* obj, unsigned int cid,
+                                                         int id) const
+/* RECON: different 33:14170 */ {
+    if (!obj || !obj->getTemplate())
+        return 0;
+
+    if (obj->getTemplate()->getClassID() == cid && obj->getInputId() == id)
+        return obj;
+
+    for (IObject* child = obj->getChild(); child; child = child->getSibling())
+    {
+        IObject* found = getObjectOfCIDAndInputId(child, cid, id);
+        if (found)
+            return found;
+    }
+    return 0;
+}
+
+ 
+ 
+ 
+IObject* ObjectTemplateManager::getObjectOfIIDAndInputId(IObject* obj, unsigned int iid,
+                                                         int id) const
 /* RECON: different 33:62506 */ {
     if (!obj)
         return 0;
-    return 0;    
+    if (!obj->queryInterface(iid))
+        return 0;
+    if (obj->getInputId() == id)
+        return obj;
+
+    for (IObject* child = obj->getChild(); child; child = child->getSibling())
+    {
+        IObject* found = getObjectOfIIDAndInputId(child, iid, id);
+        if (found)
+            return found;
+    }
+    return 0;
 }
 
  
@@ -461,9 +488,10 @@ void ObjectTemplateManager::deleteAll(bool onlyRuntimeCreated)
  
  
 void ObjectTemplateManager::deleteAllNotUsed()
-/* RECON: different 33:48717 */ {
+{
     typedef std::list<IObjectTemplate*>::iterator Iter;
-    for (Iter it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); )
+    Iter it(0);
+    for (it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); )
     {
         Iter next = it;
         ++next;                                         
@@ -552,11 +580,11 @@ void ObjectTemplateManager::getAllUsedTemplates(std::vector<const IObjectTemplat
  
  
 void ObjectTemplateManager::preCacheObjects() const
-/* RECON: different 33:34620 */ {
+{
     typedef std::list<IObjectTemplate*>::const_iterator Iter;
     for (Iter it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); ++it)
     {
-        const ObjectTemplate* t = asObjectTemplate(*it);
+        const IObjectTemplate* t = *it;
 
         const bool wantsPreCache  = (t->getFlags() & 0x40) != 0;      
         const bool alreadyPreCached = (t->getFlags() & 0x20) != 0;    

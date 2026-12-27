@@ -16,20 +16,17 @@ namespace io {
 
  
 NetworkableInfo::NetworkableInfo()
-/* RECON: different 33:40015 33:63531 */ {
-    m_basePriority   = 1.0f;     
-    m_refCount       = 1;        
-    m_isControlledBy = -1;       
-
-     
-    m_hasOrientation     = false;    
-    m_hasYaw             = false;    
-    m_hasPitch           = false;    
-    m_hasRoll            = false;    
-    m_isUnique           = false;    
-    m_forceNetworkableId = false;    
-
-    m_predictionMode = 0;        
+    : m_basePriority(1.0f),
+      m_refCount(1),
+      m_isControlledBy(-1),
+      m_hasOrientation(false),
+      m_hasYaw(false),
+      m_hasPitch(false),
+      m_hasRoll(false),
+      m_isUnique(false),
+      m_forceNetworkableId(false),
+      m_predictionMode(0)
+{
      
      
 }
@@ -402,12 +399,15 @@ std::vector<INetworkableInfo*>& NetworkableInfoManager::getAllUsedTemplates() co
 
     mUsedTemplates.clear();
 
-    for (std::map<int, INetworkableInfo*>::const_iterator i = m_infoById.begin();
-         i != m_infoById.end(); ++i)
+    std::map<int, INetworkableInfo*>::const_iterator i(0);
+    for (i = m_infoById.begin(); i != m_infoById.end(); ++i)
     {
         INetworkableInfo* info = i->second;
         if (info->m_isUsed)
+        {
             mUsedTemplates.push_back(info);
+            continue;
+        }
     }
 
     return mUsedTemplates;

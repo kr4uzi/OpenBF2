@@ -45,16 +45,13 @@ void JoinSquadEvent::executeClient()
  
  
 bool JoinSquadEvent::executeServer(int connectionId)
-/* RECON: different 33:63780 */ {
+{
     if (!game->queryInterface(IID_IGameServer))
         return false;
 
      
      
      
-    world::IPlayer* const sender = world::playerManager->getPlayerFromId(connectionId);
-    if (sender && sender->getTeam() != m_team)
-        return true;
 
     if (squadManager)
         static_cast<ISquadManager*>(squadManager)->addToSquad(

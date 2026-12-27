@@ -15,6 +15,22 @@
     {
       "new": "    g_enableProfiling = enable;\n",
       "old": "    g_profilingEnabled = enable;\n"
+    },
+    {
+      "new": "inline int scanVec3(const std::string& text, float* x, float* y, float* z)\n{\n    return sscanf(text.c_str(), \"%f/%f/%f\", x, y, z);\n}\n\nstruct ConfigValue\n{\n    ConfigType   myType;       \n",
+      "old": "struct ConfigValue\n{\n    ConfigType   myType;       \n"
+    },
+    {
+      "new": "        if ( myType == CONFIG_VEC3 )       { sprintf(s, \"%f/%f/%f\", myVec3.x, myVec3.y, myVec3.z); myValue = s; }\n        else if ( myType == CONFIG_FLOAT ) { sprintf(s, \"%f\", myFloat); myValue = s; }\n        else if ( myType == CONFIG_INT )   { sprintf(s, \"%d\", myInt);   myValue = s; }\n",
+      "old": "        if ( myType == CONFIG_VEC3 )       { sprintf(s, \"%f/%f/%f\", myVec3.x, myVec3.y, myVec3.z); myValue.assign(s, strlen(s)); }\n        else if ( myType == CONFIG_FLOAT ) { sprintf(s, \"%f\", myFloat); myValue.assign(s, strlen(s)); }\n        else if ( myType == CONFIG_INT )   { sprintf(s, \"%d\", myInt);   myValue.assign(s, strlen(s)); }\n"
+    },
+    {
+      "new": "        if ( s )\n            myValue = s;\n",
+      "old": "        if ( s )\n            myValue.assign(s, strlen(s));\n"
+    },
+    {
+      "new": "            if ( scanVec3(myValue, &myVec3.x, &myVec3.y, &myVec3.z) != 3 )\n",
+      "old": "            if ( sscanf(myValue.c_str(), \"%f/%f/%f\", &myVec3.x, &myVec3.y, &myVec3.z) != 3 )\n"
     }
   ],
   "version": 1

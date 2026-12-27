@@ -98,9 +98,10 @@ void ClassManager::registerServer(IClassServer* server)
  
 void ClassManager::initSingletons()
 /* RECON: different 33:60633 */ {
-    char buffer[256];
-    for (std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.begin();
-         it != m_normalSingletons.end(); ++it)
+    std::map<std::string, SingletonInfo>::iterator it;
+    it = m_normalSingletons.begin();
+    char buffer[320];
+    for (; it != m_normalSingletons.end(); it++)
     {
         if (it->second.flags & 1)
             createSingleton(it->first, it->second);
@@ -133,11 +134,12 @@ void ClassManager::createSingleton(const std::string& name, SingletonInfo& info)
  
  
 IBase* ClassManager::createInstance(unsigned int cid, unsigned int iid, IBase* outer)
-/* RECON: different 33:59042 */ {
+{
     ClassInfo info;
-    if (!getClassInfo(cid, info))
-        return 0;
-    return info.create(iid, outer);
+    IBase* instance = 0;
+    if (getClassInfo(cid, info))
+        instance = info.create(iid, outer);
+    return instance;
 }
 
  
@@ -290,8 +292,9 @@ bool ClassManager::findServer(IClassServer* server)
  
 void ClassManager::removeServer(IClassServer* server)
 /* RECON: different 33:35283 */ {
+    std::map<IClassServer*, std::string>::iterator it = m_classServerTree.find(server);
     char buffer[256];
-    m_classServerTree.erase(m_classServerTree.find(server));
+    m_classServerTree.erase(it);
     server->release();                   
 }
 
@@ -349,12 +352,14 @@ bool ClassManager::getClassName(unsigned int classId, std::string& name)
  
  
 bool ClassManager::getClassID(const std::string& name, unsigned int& classId)
-/* RECON: different 33:14150 */ {
+{
     ClassInfo info;
-    if (!getClassInfo(name, info))
-        return false;
-    classId = info.classId;
-    return true;
+    if (getClassInfo(name, info))
+    {
+        classId = info.classId;
+        return true;
+    }
+    return false;
 }
 
  
@@ -405,8 +410,8 @@ void ClassManager::unregisterSingleton(const std::string& name)
  
 IBase* ClassManager::getSingleton(const std::string& name)
 /* RECON: different 33:58995 */ {
-    char buffer[256];
     std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);
+    char buffer[336];
     if (it == m_normalSingletons.end())
         return 0;
     return *it->second.instance;
@@ -416,8 +421,8 @@ IBase* ClassManager::getSingleton(const std::string& name)
  
 void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)
 /* RECON: different 33:32794 */ {
-    char buffer[256];
     std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);
+    char buffer[336];
     if (it == m_normalSingletons.end())
         return 0;
 

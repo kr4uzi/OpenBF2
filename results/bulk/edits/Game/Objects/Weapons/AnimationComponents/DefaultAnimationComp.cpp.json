@@ -19,6 +19,42 @@
     {
       "new": "#include <iostream>\n#include \"DefaultAnimationComp.h\"\n",
       "old": "\n#include \"DefaultAnimationComp.h\"\n"
+    },
+    {
+      "new": "    int remaining = m_defaultRefCount;\n    --remaining;\n    m_defaultRefCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n",
+      "old": "    const int remaining = m_defaultRefCount - 1;\n    const bool last = m_defaultRefCount == 1;\n    m_defaultRefCount = remaining;\n    if (last && this)\n        delete this;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<DefaultAnimationComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponAnimationComp*>(const_cast<DefaultAnimationComp*>(this));\n    return iid == IID_IWeaponAnimationComp\n        ? static_cast<IWeaponAnimationComp*>(const_cast<DefaultAnimationComp*>(this))\n        : 0;\n",
+      "old": "    DefaultAnimationComp* const self = const_cast<DefaultAnimationComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponAnimationComp)\n        return static_cast<IWeaponAnimationComp*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    if (m_shiftPending)\n        return false;\n    return m_shiftDelayStartedAtTick == 0;\n",
+      "old": "    return !m_shiftPending && m_shiftDelayStartedAtTick == 0;\n"
+    },
+    {
+      "new": "    if (m_defaultTemplate->m_loopingFire)\n",
+      "old": "    if (m_defaultTemplate->getLoopingFire())\n"
+    },
+    {
+      "new": "    if (m_activeAnimationSystem && m_defaultTemplate->m_loopingFire && !alternate)\n",
+      "old": "    if (m_activeAnimationSystem && m_defaultTemplate->getLoopingFire() && !alternate)\n"
+    },
+    {
+      "new": "    if (m_ammoLeft > 0 && m_defaultTemplate->m_useShiftAnimation)\n",
+      "old": "    if (m_ammoLeft > 0 && m_defaultTemplate->getUseShiftAnimation())\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAnimationCompTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultAnimationCompTemplate*>(this))\n        : 0;\n",
+      "old": "    DefaultAnimationCompTemplate* const self =\n        const_cast<DefaultAnimationCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<DefaultAnimationComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponAnimationComp*>(const_cast<DefaultAnimationComp*>(this));\n    if (iid == IID_IWeaponAnimationComp)\n        return static_cast<IWeaponAnimationComp*>(const_cast<DefaultAnimationComp*>(this));\n    return 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<DefaultAnimationComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponAnimationComp*>(const_cast<DefaultAnimationComp*>(this));\n    return iid == IID_IWeaponAnimationComp\n        ? static_cast<IWeaponAnimationComp*>(const_cast<DefaultAnimationComp*>(this))\n        : 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent)\n        return const_cast<DefaultAnimationCompTemplate*>(this);\n    if (iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAnimationCompTemplate*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<DefaultAnimationCompTemplate*>(this));\n    return 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAnimationCompTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultAnimationCompTemplate*>(this))\n        : 0;\n"
     }
   ],
   "version": 1

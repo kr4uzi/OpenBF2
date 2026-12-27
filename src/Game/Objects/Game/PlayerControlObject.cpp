@@ -208,7 +208,7 @@ PlayerControlObject::PlayerControlObject(const PlayerControlObjectTemplate* obje
     _dword210 = 0;
     m_seatParentObject = 0;
     m_activeAnimationSystem = 0;                  
-    for (int i = 0; i < 9; ++i) m_vehicleMods[i] = 0;
+    for (int i = 0; i < 8; ++i) m_vehicleMods[i] = 0;
     m_driverDecalObject = 0;                      
     m_specialTogglePressed = false;
     _dword278 = -1;
@@ -493,9 +493,9 @@ void PlayerControlObject::disableCachedObject()
 }
 
  
- 
+static int stub_18(int*) /* RECON: stub 33:10815 */ { int a[40]; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
 void PlayerControlObject::enableCachedObject()
-/* RECON: different 33:45185 */ {
+{
     if (m_spawnPoints.size() > 0)
     {
         m_spawnGroupId =
@@ -591,9 +591,9 @@ inline IPlayerControlObject* findPlayerControlObjectUpwards(IObject* object)
     }
     return 0;
 }
-
+static int stub_32(int*) /* RECON: stub 33:48487 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_32(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_32(a); } return x+y+z; }
 void PlayerControlObject::nextCamera()
-/* RECON: different 33:51943 */ {
+{
     IObject* const firstOccupying = m_occupyingObject
         ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
     if (firstOccupying && m_ownCameras.empty())
@@ -764,9 +764,9 @@ void PlayerControlObject::addWeapon(IObject* weapon)
 
  
 void PlayerControlObject::addPlayerInputObject(IObject* object)
-/* RECON: different 33:18922 */ {
-    for (std::list<IObject*>::const_iterator it = m_playerInputObjects.begin();
-         it != m_playerInputObjects.end(); ++it)
+{
+    std::list<IObject*>::iterator it;
+    for (it = m_playerInputObjects.begin(); it != m_playerInputObjects.end(); ++it)
     {
         if (*it == object)
             return;
@@ -791,24 +791,28 @@ void PlayerControlObject::removePlayerInputObject(IObject* object)
 
  
 void* PlayerControlObject::getWeapons(int index)
-/* RECON: different 33:40806 */ {
-    if (!isChildSoldierActive())
-        return &m_slotWeapons[index];                     
+{
+    if (isChildSoldierActive())
+    {
 
     IObject* const occupant = m_occupyingObject
         ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
-    return static_cast<Soldier*>(occupant)->getWeapons(index);         
+    return static_cast<Soldier*>(occupant)->getWeapons(index);
+    }
+    return &m_slotWeapons[index];
 }
 
  
 IObject* PlayerControlObject::getActiveWeapon(int index) const
-/* RECON: different 33:47746 */ {
-    if (!isChildSoldierActive())                          
-        return m_activeWeapons[index];                    
+{
+    if (isChildSoldierActive())
+    {
 
     IObject* const occupant = m_occupyingObject
         ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
-    return static_cast<Soldier*>(occupant)->getActiveWeapon(index);    
+    return static_cast<Soldier*>(occupant)->getActiveWeapon(index);
+    }
+    return m_activeWeapons[index];
 }
 
  
@@ -1101,18 +1105,18 @@ int SprintState::handleUpdate(bool disable, float sprintFactor, float dt)
 namespace world {
 
  
- 
+static int stub_49(int*) /* RECON: stub 33:28681 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_49(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_49(a); } return x+y+z; }  
 int PlayerControlObject::calcAmmoStatus()
-/* RECON: different 33:19742 */ {
+{
     float running = 1.0f;
-    bool first = true;
 #if DEDICATED && !defined(_MSC_VER)
      
-    std::vector<IObject*>& weapons=*static_cast<std::vector<IObject*>*>(getWeapons());
+    const std::vector<IObject*>& weapons=*static_cast<std::vector<IObject*>*>(getWeapons());
 #else
-    std::vector<IObject*>& weapons=m_weapons;
+    const std::vector<IObject*>& weapons=m_weapons;
 #endif
-    for (std::vector<IObject*>::iterator it = weapons.begin(); it != weapons.end(); ++it)
+    bool first = true;
+    for (std::vector<IObject*>::const_iterator it = weapons.begin(); it != weapons.end(); ++it)
     {
         IWeaponObject* weapon = static_cast<IWeaponObject*>(
             (*it)->queryInterface(IID_IWeaponObject));
@@ -1130,12 +1134,10 @@ int PlayerControlObject::calcAmmoStatus()
             running = (a / b + running) * 0.5f;
         first = false;
     }
-    float v = running * 15.0f;
-    if (0.0f > v)
-        v = 0.0f;
-    else if (v > 15.0f)
-        v = 15.0f;
-    return static_cast<int>(std::floor(v));
+    const float v = running * 15.0f;
+    const float clamped = 0.0f > v ? 0.0f : (v > 15.0f ? 15.0f : v);
+    const float level = std::floor(static_cast<double>(clamped));
+    return static_cast<int>(level);
 }
 
  
@@ -1163,17 +1165,23 @@ void PlayerControlObject::toggleOnWeaponLock(IObject* object)
  
 bool PlayerControlObject::isChildSoldierActive() const
 /* RECON: different 33:24737 */ {
-    if (!m_ownCameras.empty())
-        return false;
-    IPlayer* player = m_occupyingPlayer
-        ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target : 0;
-    if (!player)
-        return false;
-    IObject* occupying = m_occupyingObject
-        ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
-    if (!occupying)
-        return false;
-    return occupying->getTemplate()->getClassID() == CID_SoldierTemplate;
+    bool result = false;
+    if (m_ownCameras.empty())
+    {
+        IPlayer* player = m_occupyingPlayer
+            ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target : 0;
+        if (player)
+        {
+            IObject* occupying = m_occupyingObject
+                ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;
+            if (occupying)
+            {
+                if (occupying->getTemplate()->getClassID() == CID_SoldierTemplate)
+                    result = true;
+            }
+        }
+    }
+    return result;
 }
 
  
@@ -1347,9 +1355,8 @@ void GroundContactSound::updateState()
  
 bool PlayerControlObject::setListenerEnvironment(bool enabled)
 /* RECON: different 33:64086 */ {
-    if (!pcoWeakTarget<IPlayer>(m_occupyingPlayer))
-        return false;
-    if (pcoWeakTarget<IPlayer>(m_occupyingPlayer) != playerManager->getLocalHumanPlayer())
+    if (!pcoWeakTarget<IPlayer>(m_occupyingPlayer)
+        || pcoWeakTarget<IPlayer>(m_occupyingPlayer) != playerManager->getLocalHumanPlayer())
         return false;
 
     void* ambientSound = 0;
@@ -1381,9 +1388,9 @@ bool PlayerControlObject::setListenerEnvironment(bool enabled)
 }
 
  
- 
+static int stub_62(int*) /* RECON: stub 33:36887 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_62(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_62(a); } return x+y+z; }  
 void PlayerControlObject::updateAmbientSound()
-/* RECON: different 33:58706 */ {
+{
     if (!pcoWeakTarget<IPlayer>(m_occupyingPlayer))
         return;
     IPlayer* const occupant = pcoWeakTarget<IPlayer>(m_occupyingPlayer);
@@ -1416,7 +1423,7 @@ void PlayerControlObject::updateAmbientSound()
 }
 
  
-static int stub_62(int*) /* RECON: stub 33:51924 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_62(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_62(a); } return x+y+z; }  
+static int stub_63(int*) /* RECON: stub 33:51924 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_63(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_63(a); } return x+y+z; }  
 void PlayerControlObject::setProperKitGeometry()
 {
     if (!pcoWeakTarget<IObject>(m_occupyingObject))
@@ -2216,14 +2223,17 @@ bool PlayerControlObject::isAllowedToExit()
 
 bool   PlayerControlObject::getAltExitPosition(Vec3& out)                                                        
 /* RECON: different 33:30910 */ {
-    out.x = m_altExitPosition[0]; out.y = m_altExitPosition[1]; out.z = m_altExitPosition[2];
+    float ay = m_altExitPosition[1];
+    float ax = m_altExitPosition[0];
+    float az = m_altExitPosition[2];
+    out.y = ay; out.x = ax; out.z = az;
     return true;
 }
 bool   PlayerControlObject::getIsSprinting() const      /* RECON: different 33:10558 */ { return m_sprintState.m_isSprinting; }                   
-void   PlayerControlObject::setIsSprinting(bool s)      /* RECON: different 33:54287 */ { m_sprintState.m_isSprinting = s; }
+void   PlayerControlObject::setIsSprinting(bool s)      { SprintState* state = &m_sprintState; state->m_isSprinting = s; }
 float  PlayerControlObject::getSprintStamina() const    /* RECON: different 33:37807 */ { return m_sprintState.m_stamina; }                       
 void   PlayerControlObject::setSprintStamina(float f)   { m_sprintState.setStamina(f); }                          
-void   PlayerControlObject::setSprintStaminaDissipationFactor(float f) /* RECON: different 33:57706 */ { m_sprintState.m_staminaDissipationFactor = f; }    
+void   PlayerControlObject::setSprintStaminaDissipationFactor(float f) { SprintState* state = &m_sprintState; state->m_staminaDissipationFactor = f; }
  
  
  
@@ -2956,6 +2966,13 @@ void PlayerControlObject::setTeam(int team)
 
  
  
+static inline bool isInputDown(const io::PlayerInput& input, int index)
+/* RECON: unverified */ {
+    if (index <= 63)
+        return ((input.mappingFlags >> index) & 1ULL) != 0 && input.inputs[index] > 0.5f;
+    return false;
+}
+
 bool PlayerControlObject::checkSpecialToggle(io::PlayerInput input)
 /* RECON: different 33:15397 */ {
     bool result = false;
@@ -2964,15 +2981,7 @@ bool PlayerControlObject::checkSpecialToggle(io::PlayerInput input)
     if (index == 64)                                                      
         return false;                                                     
 
-    bool down = false;
-    if (index <= 63)
-    {
-         
-        if (((input.mappingFlags >> index) & 1ULL) != 0)
-            down = input.inputs[index] > 0.5f;                            
-    }
-
-    if (down)
+    if (isInputDown(input, index))
     {
         result = true;
         if (m_specialTogglePressed)                                       
@@ -3165,23 +3174,59 @@ ICameraObject* PlayerControlObject::getActiveCamera()
  
 void PlayerControlObject::addVehicleMod(VehicleMod mod)
 /* RECON: different 33:28562 */ {
-    const int m = static_cast<int>(mod);
-    if (m >= 1 && m <= 8)
-        ++m_vehicleMods[m];
+    switch (static_cast<int>(mod))
+    {
+    case 0: ++m_vehicleMods[0]; break;
+    case 1: ++m_vehicleMods[1]; break;
+    case 2: ++m_vehicleMods[2]; break;
+    case 3: ++m_vehicleMods[3]; break;
+    case 4: ++m_vehicleMods[4]; break;
+    case 5: ++m_vehicleMods[5]; break;
+    case 6: ++m_vehicleMods[6]; break;
+    case 7: ++m_vehicleMods[7]; break;
+    case 8: break;
+    }
 }
 
 void PlayerControlObject::removeVehicleMod(VehicleMod mod)
 /* RECON: different 33:54609 */ {
-    const int m = static_cast<int>(mod);
-    if (m >= 1 && m <= 8)
-        --m_vehicleMods[m];
+    switch (static_cast<int>(mod))
+    {
+    case 0: --m_vehicleMods[0]; break;
+    case 1: --m_vehicleMods[1]; break;
+    case 2: --m_vehicleMods[2]; break;
+    case 3: --m_vehicleMods[3]; break;
+    case 4: --m_vehicleMods[4]; break;
+    case 5: --m_vehicleMods[5]; break;
+    case 6: --m_vehicleMods[6]; break;
+    case 7: --m_vehicleMods[7]; break;
+    case 8: break;
+    }
 }
 
 int PlayerControlObject::getVehicleMod(VehicleMod mod)
 /* RECON: different 33:20731 */ {
-    const int m = static_cast<int>(mod);
-    if (m >= 1 && m <= 8)
-        return m_vehicleMods[m];
+    switch (static_cast<int>(mod))
+    {
+    case 0:
+        return 0;
+    case 1:
+        return m_vehicleMods[1];
+    case 2:
+        return m_vehicleMods[2];
+    case 3:
+        return m_vehicleMods[3];
+    case 4:
+        return m_vehicleMods[4];
+    case 5:
+        return m_vehicleMods[5];
+    case 6:
+        return m_vehicleMods[6];
+    case 7:
+        return m_vehicleMods[7];
+    case 8:
+        return m_vehicleMods[8];
+    }
     return 0;
 }
 

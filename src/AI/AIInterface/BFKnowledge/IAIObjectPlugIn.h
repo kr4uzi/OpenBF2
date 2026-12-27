@@ -166,7 +166,7 @@ class IAIObjectMobile : public IAIObjectPlugIn
 {
 public:
     explicit IAIObjectMobile(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
-    virtual ~IAIObjectMobile() /* RECON: unverified */ {}
+    virtual ~IAIObjectMobile();
 
     virtual const Vec3& getSpeed() = 0;                                          
     virtual const Vec3& getRotationalSpeed() = 0;                                
@@ -198,8 +198,8 @@ class IAIObjectPhysical : public IAIObjectPlugIn
 {
 public:
      
-    explicit IAIObjectPhysical(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
-    virtual ~IAIObjectPhysical() /* RECON: unverified */ {}
+    explicit IAIObjectPhysical(IAIObject* object);
+    virtual ~IAIObjectPhysical();
 
     virtual float getHealth() = 0;                                               
     virtual float getMaxHealth() const = 0;                                      

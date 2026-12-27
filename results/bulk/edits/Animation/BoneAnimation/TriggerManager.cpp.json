@@ -51,6 +51,54 @@
     {
       "new": "#include <iostream>\n#include \"TriggerManager.h\"\n",
       "old": "\n#include \"TriggerManager.h\"\n"
+    },
+    {
+      "new": "        delete it->second;\n",
+      "old": "        if (it->second)\n            delete it->second;                 \n"
+    },
+    {
+      "new": "    if (trigger)\n    {\n        std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();\n        for (it = m_triggers.begin(); it != m_triggers.end(); ++it)\n        {\n            if (it->second == trigger)\n                return it->first;\n        }\n    }\n    return notFound;\n",
+      "old": "    if (!trigger)\n        return notFound;\n\n    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();\n    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)\n    {\n        if (it->second == trigger)\n            return it->first;\n    }\n    return notFound;\n"
+    },
+    {
+      "new": "    if (!trigger) return;\n    const std::vector<Trigger*>& children = trigger->m_children;\n    for (std::vector<Trigger*>::const_iterator it = children.begin(); it != children.end(); ++it)\n        saveTrigger(*it, stream);\n",
+      "old": "    if (!trigger) return;\n    for (__typeof__(trigger->m_children.begin()) it = trigger->m_children.begin(); it != trigger->m_children.end(); ++it)\n        saveTrigger(*it, stream);\n"
+    },
+    {
+      "new": "    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = 0;\n    int counter = 0;\n\n    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)\n    {\n        if (!it->second->m_isChild)\n",
+      "old": "    int counter = 0;\n\n    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();\n         it != m_triggers.end(); ++it)\n    {\n        if (it->second->isRoot())\n"
+    },
+    {
+      "new": "    trigger->setPrio(++counter);\n\n    for (std::vector<Trigger*>::const_iterator it = trigger->m_children.begin();\n         it != trigger->m_children.end(); ++it)\n        setPriosForTrigger(*it, counter);\n",
+      "old": "    trigger->setPrio(++counter);\n\n    const std::vector<Trigger*>& children = trigger->getChildren();\n    for (std::vector<Trigger*>::const_iterator it = children.begin(); it != children.end(); ++it)\n        setPriosForTrigger(*it, counter);\n"
+    },
+    {
+      "new": "void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)\n{\n    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();\n    for (; it != m_triggers.end(); ++it)\n    {\n",
+      "old": "void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)\n{\n    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();\n         it != m_triggers.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "void setPriosForTrigger(Trigger* trigger, int& counter)\n{\n    if (!trigger)\n        return;\n\n    trigger->setPrio(++counter);\n\n    const std::vector<Trigger*>& children = trigger->m_children;\n    for (std::vector<Trigger*>::const_iterator it = children.begin();\n         it != children.end(); ++it)\n        setPriosForTrigger(*it, counter);\n}\n",
+      "old": "void setPriosForTrigger(Trigger* trigger, int& counter)\n{\n    if (!trigger)\n        return;\n\n    trigger->setPrio(++counter);\n\n    for (std::vector<Trigger*>::const_iterator it = trigger->m_children.begin();\n         it != trigger->m_children.end(); ++it)\n        setPriosForTrigger(*it, counter);\n}\n"
+    },
+    {
+      "new": "    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)\n    {\n        Trigger* trigger = it->second;\n        if (!trigger->m_isChild)\n            setPriosForTrigger(trigger, counter);\n    }\n",
+      "old": "    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)\n    {\n        if (!it->second->m_isChild)\n            setPriosForTrigger(it->second, counter);\n    }\n"
+    },
+    {
+      "new": "    if (!trigger) return;\n    for (std::vector<Trigger*>::const_iterator it = trigger->m_children.begin();\n         it != trigger->m_children.end(); ++it)\n        saveTrigger(*it, stream);\n",
+      "old": "    if (!trigger) return;\n    const std::vector<Trigger*>& children = trigger->m_children;\n    for (std::vector<Trigger*>::const_iterator it = children.begin(); it != children.end(); ++it)\n        saveTrigger(*it, stream);\n"
+    },
+    {
+      "new": "    for (std::vector<Trigger*>::const_iterator it = trigger->m_children.begin();\n         it != trigger->m_children.end(); ++it)\n        setPriosForTrigger(*it, counter);\n",
+      "old": "    const std::vector<Trigger*>& children = trigger->m_children;\n    for (std::vector<Trigger*>::const_iterator it = children.begin();\n         it != children.end(); ++it)\n        setPriosForTrigger(*it, counter);\n"
+    },
+    {
+      "new": "    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();\n         it != m_triggers.end(); ++it)\n    {\n",
+      "old": "    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();\n    for (; it != m_triggers.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "    const std::vector<Trigger*>& children = trigger->m_children;\n    for (std::vector<Trigger*>::const_iterator it = children.begin();\n         it != children.end(); ++it)\n        saveTrigger(*it, stream);\n",
+      "old": "    for (std::vector<Trigger*>::const_iterator it = trigger->m_children.begin();\n         it != trigger->m_children.end(); ++it)\n        saveTrigger(*it, stream);\n"
     }
   ],
   "version": 1

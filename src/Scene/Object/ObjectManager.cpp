@@ -329,18 +329,17 @@ inline hfe::ai::IAIObject* objectAIObject(IObject* o)
 void addChildObjects(IObject* object, std::vector<IObject*>& out,
                      ObjectPredicator* predicator)
 /* RECON: different 33:63576 */ {
-    while (object)
+    for (; object; object = object_detail::LayoutAccess::sibling(object))
     {
-        if ((object->getFlags() & 1) == 0)
-        {
-            if (!predicator || predicator->predicate(object))
-                out.push_back(object);
+        if (object->isDisabled())
+            continue;
 
-            IObject* child = object->getChild();
-            if (child)
-                addChildObjects(child, out, predicator);
-        }
-        object = object_detail::LayoutAccess::sibling(object);
+        if (!predicator || predicator->predicate(object))
+            out.push_back(object);
+
+        IObject* child = object->getChild();
+        if (child)
+            addChildObjects(child, out, predicator);
     }
 }
 
@@ -569,12 +568,12 @@ void  ObjectManager::setActiveObject(IObject* o)  /* RECON: different 33:67620 *
 
  
  
-void  ObjectManager::setMinCullDistance(float v)      /* RECON: different 33:18919 */ { m_minCullDistance = v; }
-float ObjectManager::getMinCullDistance()             /* RECON: different 33:13167 */ { return m_minCullDistance; }
-void  ObjectManager::setDistanceCullConst(float v)    /* RECON: different 33:16244 */ { m_distanceCullConst = v; }
-float ObjectManager::getDistanceCullConst()           /* RECON: different 33:67299 */ { return m_distanceCullConst; }
-void  ObjectManager::setDistanceCullConstPCO(float v) /* RECON: different 33:54672 */ { m_distanceCullConstPCO = v; }
-float ObjectManager::getDistanceCullConstPCO()        /* RECON: different 33:24441 */ { return m_distanceCullConstPCO; }
+void  ObjectManager::setMinCullDistance(float v)      { m_minCullDistance = v; }
+float ObjectManager::getMinCullDistance()             { return m_minCullDistance; }
+void  ObjectManager::setDistanceCullConst(float v)    { m_distanceCullConst = v; }
+float ObjectManager::getDistanceCullConst()           { return m_distanceCullConst; }
+void  ObjectManager::setDistanceCullConstPCO(float v) { m_distanceCullConstPCO = v; }
+float ObjectManager::getDistanceCullConstPCO()        { return m_distanceCullConstPCO; }
 
 void ObjectManager::setOverrideLineTestLod(int lod) /* RECON: different 33:27128 */ { m_overrideLineTestLod = lod; }
 int  ObjectManager::getOverrideLineTestLod()        /* RECON: different 33:64876 */ { return m_overrideLineTestLod; }
@@ -854,14 +853,14 @@ void ObjectManager::getObjectsFromGridByRadiusInternal(bool collisionObjects,
  
  
 void ObjectManager::setObjectCullConsts(IObject* object, CullConsts& consts, CullConsts& subConsts)
-/* RECON: different 33:27821 */ {
+{
      
      
      
      
-    static const float subCullConstScale       = 0.5f;
-    static const float subMinCullDistanceScale = 0.25f;
-    static const float subRadiusThreshold      = 0.8f;
+    static float subCullConstScale       = 0.5f;
+    static float subMinCullDistanceScale = 0.25f;
+    static float subRadiusThreshold      = 0.8f;
 
     const unsigned int classId = object->getTemplate()->getClassID();      
 
@@ -870,14 +869,14 @@ void ObjectManager::setObjectCullConsts(IObject* object, CullConsts& consts, Cul
     const float cullConstPCO = m_distanceCullConstPCO * m_distanceCullConstPCO * consts.cullConstScale;
 
      
-    consts.distanceCullConst =
-        (classId == CID_PlayerControlObjectTemplate || classId == CID_SoldierTemplate)
-            ? cullConstPCO
-            : cullConst;
+    if (classId == CID_PlayerControlObjectTemplate || classId == CID_SoldierTemplate)
+        consts.distanceCullConst = cullConstPCO;
+    else
+        consts.distanceCullConst = cullConst;
 
     subConsts.distanceCullConst = cullConst * subCullConstScale;
     subConsts.minCullDistance   =
-        subMinCullDistanceScale * consts.minCullDistance;
+        consts.minCullDistance * subMinCullDistanceScale;
 
     const float visualRadius   = object->getVisualBoundingRadius();             
     const float cullRadiusScale = object->getTemplate()->getCullRadiusScale();  
@@ -2444,7 +2443,7 @@ IObject* ObjectManager::getObjectFromNameHash(const std::string& name)
     return object;
 }
 void ObjectManager::refreshGridObject(IObject* object)
-/* RECON: different 33:25322 */ {
+{
     if (!objectPendingGridUpdate(object))
     {
         objectPendingGridUpdate(object) = 1;
@@ -2723,12 +2722,18 @@ void ObjectManager::updateObjects(float deltaTime, UpdateFreqencyType type, unsi
  
 void ObjectManager::addObjectToDestroyList(IObject* object)
 /* RECON: different 33:28337 */ {
-    if ((object_detail::LayoutAccess::flags(object) & 0x20u) != 0
-        || object->getObjectCacheID() != 0
-        || !object->isObjectDestroyed())
+    if ((object_detail::LayoutAccess::flags(object) & 0x20u) == 0
+        && object->getObjectCacheID() == 0
+        && object->isObjectDestroyed())
+    {
+        object->setObjectInDestroyList(true);
+        m_currentDestroyList->push_back(object);
+    }
+    else
+    {
+        char message[320];
         std::abort();
-    object->setObjectInDestroyList(true);
-    m_currentDestroyList->push_back(object);
+    }
 }
 
  

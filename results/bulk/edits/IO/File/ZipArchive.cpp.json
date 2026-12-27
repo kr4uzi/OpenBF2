@@ -75,6 +75,10 @@
     {
       "new": "bool ZipArchive::FileHandle::init(const std::string& archiveName)\n{\n    char frame[0x160];\n",
       "old": "bool ZipArchive::FileHandle::init(const std::string& archiveName)\n{\n"
+    },
+    {
+      "new": "    char frame[0x150];\n",
+      "old": "    char frame[0x160];\n"
     }
   ],
   "version": 1

@@ -93,8 +93,8 @@ ZipArchive::FileHandle::~FileHandle()
  
  
 bool ZipArchive::FileHandle::init(const std::string& archiveName)
-/* RECON: different 33:63176 */ {
-    char frame[0x160];
+{
+    char frame[0x150];
 #if defined(BF2_LINUX_CLIENT) && !DEDICATED
      
      

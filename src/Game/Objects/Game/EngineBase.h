@@ -93,7 +93,7 @@ protected:
       std::auto_ptr<EngineSound> m_engineSound;
       IObject* m_lightSource;
       WeakPtr<IObject> m_driveWheel;
-      int   m_dword204;
+      float m_dword204;
       bool  m_byte208;
       float m_runningTimer;
 };

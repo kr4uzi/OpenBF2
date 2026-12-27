@@ -43,6 +43,42 @@
     {
       "new": "#include <iostream>\n#include \"Networkables.h\"\n",
       "old": "\n#include \"Networkables.h\"\n"
+    },
+    {
+      "new": "    const int r = m_refCount - 1;\n    m_refCount = r;\n    if (r == 0)\n        delete this;\n",
+      "old": "    const bool last = (m_refCount == 1);\n    int r = m_refCount; --r; m_refCount = r;\n    if (last)\n        delete this;\n"
+    },
+    {
+      "new": "    if (!node->getHasSeparatePhysicsUpdate())\n        return false;\n    return !node->getEnabled();\n",
+      "old": "    return node->getHasSeparatePhysicsUpdate() && !node->getEnabled();\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == io::IID_INetworkable)\n        return static_cast<io::INetworkable*>(self);\n    if (iid != io::IID_INetworkableObject)\n        return 0;\n    return static_cast<io::INetworkableObject*>(self);\n",
+      "old": "    if (iid == IID_IBase || iid == io::IID_INetworkable)\n        return static_cast<io::INetworkable*>(self);\n    if (iid == io::IID_INetworkableObject)\n        return static_cast<io::INetworkableObject*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    if (m_count == 0)\n        return 0.0f;\n    const float oldest = m_records[m_tail].time;\n    const float newest = m_records[m_head].time;\n    return (newest - oldest) / static_cast<float>(static_cast<unsigned int>(m_count));\n",
+      "old": "    if (!m_count) return (0);\n    return state_history_arithmetic::interval(m_records[m_head].time,m_records[m_tail].time,static_cast<unsigned>(m_count));\n"
+    },
+    {
+      "new": "    int r = m_refCount;\n    --r;\n    m_refCount = r;\n    if (r == 0)\n        delete this;\n    return r;\n",
+      "old": "    const int r = m_refCount - 1;\n    m_refCount = r;\n    if (r == 0)\n        delete this;\n    return r;\n"
+    },
+    {
+      "new": "    return iid == io::IID_INetworkableObject ? static_cast<io::INetworkableObject*>(self) : 0;\n",
+      "old": "    if (iid != io::IID_INetworkableObject)\n        return 0;\n    return static_cast<io::INetworkableObject*>(self);\n"
+    },
+    {
+      "new": "    if (node->getEnabled())\n        return false;\n    return true;\n",
+      "old": "    return !node->getEnabled();\n"
+    },
+    {
+      "new": "    return !node->getEnabled();\n}\n",
+      "old": "    if (node->getEnabled())\n        return false;\n    return true;\n}\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == io::IID_INetworkable)\n        return static_cast<io::INetworkable*>(const_cast<GenericProjectileNetworkable*>(this));\n    return iid == io::IID_INetworkableObject\n        ? static_cast<io::INetworkableObject*>(const_cast<GenericProjectileNetworkable*>(this))\n        : 0;\n",
+      "old": "    GenericProjectileNetworkable* self = const_cast<GenericProjectileNetworkable*>(this);\n    if (iid == IID_IBase || iid == io::IID_INetworkable)\n        return static_cast<io::INetworkable*>(self);\n    return iid == io::IID_INetworkableObject ? static_cast<io::INetworkableObject*>(self) : 0;\n"
     }
   ],
   "version": 1

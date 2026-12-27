@@ -101,17 +101,25 @@ void AIObjectArmament::init()
 
  
 void AIObjectArmament::update()
-/* RECON: different 33:47188 */ {
+{
     init();
 
-    std::set<unsigned int>::iterator it = m_informationHandles.begin();
+    std::set<unsigned int>::iterator it(0);
+    it = m_informationHandles.begin();
     while (it != m_informationHandles.end())
     {
         if (static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory)
                 ->updateInformationPlugin(*it, getId()))
+        {
             ++it;
+        }
         else
-            m_informationHandles.erase(it++);
+        {
+            std::set<unsigned int>::iterator next = it;
+            ++next;
+            m_informationHandles.erase(it);
+            it = next;
+        }
     }
 }
 

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    m_sessionId = static_cast<unsigned short>(sessionId);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    m_sessionId = static_cast<unsigned short>(sessionId);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
+    },
+    {
+      "new": "#include <iostream>\n#line 1\n#include \"VoipSessionEvent.h\"\n",
+      "old": "#include \"VoipSessionEvent.h\"\n"
+    }
+  ],
+  "version": 1
+}

@@ -27,6 +27,22 @@
     {
       "new": "    int left = m_refCount; --left; m_refCount = left;\n",
       "old": "    const int left = --m_refCount;\n"
+    },
+    {
+      "new": "    , m_soldierIterator()\n    , m_rope(0)\n    , m_boundsDirty(true)\n",
+      "old": "    , m_soldierIterator()\n    , m_template(objectTemplate)\n    , m_rope(0)\n    , m_networkableId(0)\n    , m_boundsDirty(true)\n"
+    },
+    {
+      "new": "    m_template = objectTemplate;\n    m_networkableId = 0;\n    updateFlags(0x1900u, 0u);\n",
+      "old": "    m_startPoint.x = m_startPoint.y = m_startPoint.z = 0.0f;\n    m_endPoint.x = m_endPoint.y = m_endPoint.z = 0.0f;\n    updateFlags(0x1900u, 0u);\n"
+    },
+    {
+      "new": "    if (object->queryInterface(IID_ISoldier))\n    {\n        ISoldier* soldier = static_cast<ISoldier*>(object->queryInterface(IID_ISoldier));\n        Soldier* concrete = soldier ? static_cast<Soldier*>(soldier) : 0;\n        if (concrete)\n            return true;\n    }\n    return SimpleObject::handleCollision(object, a, b, c, d, e, f, g);\n",
+      "old": "    if (!object->queryInterface(IID_ISoldier))\n        return SimpleObject::handleCollision(object, a, b, c, d, e, f, g);\n\n    ISoldier* soldier = static_cast<ISoldier*>(object->queryInterface(IID_ISoldier));\n    Soldier* concrete = soldier ? static_cast<Soldier*>(soldier) : 0;\n    if (!concrete)\n        return SimpleObject::handleCollision(object, a, b, c, d, e, f, g);\n    return true;\n"
+    },
+    {
+      "new": "    const LocalBoundingBox* bounds =\n        mesh && mesh->hasLod(0) ? mesh->getBoundingBox(0) : 0;\n\n    if (bounds)\n    {\n        m_ziplineHeight = bounds->m_max.y - bounds->m_min.y;\n        m_absoluteTop = getAbsolutePosition().y + bounds->m_max.y;\n        m_absoluteBottom = getAbsolutePosition().y + bounds->m_min.y;\n",
+      "old": "    const LocalBoundingBox* bounds = 0;\n    if (mesh && mesh->hasLod(0))\n        bounds = static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(0));\n\n    if (bounds)\n    {\n        m_ziplineHeight = bounds->m_max.y - bounds->m_min.y;\n        m_absoluteTop = bounds->m_max.y + getAbsolutePosition().y;\n        m_absoluteBottom = bounds->m_min.y + getAbsolutePosition().y;\n"
     }
   ],
   "version": 1

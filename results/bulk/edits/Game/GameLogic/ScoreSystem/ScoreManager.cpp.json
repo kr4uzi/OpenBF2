@@ -47,6 +47,42 @@
     {
       "new": "#include <iostream>\n#include \"ScoreManager.h\"\n",
       "old": " \n#include \"ScoreManager.h\"\n"
+    },
+    {
+      "new": "    const unsigned char* const t1 = reinterpret_cast<const unsigned char*>(&m_teamScores[0]);\n",
+      "old": "    const unsigned char* const t1 = reinterpret_cast<const unsigned char*>(&m_teamScore1);\n"
+    },
+    {
+      "new": "    const unsigned char* const t2 = reinterpret_cast<const unsigned char*>(&m_teamScores[1]);\n",
+      "old": "    const unsigned char* const t2 = reinterpret_cast<const unsigned char*>(&m_teamScore2);\n"
+    },
+    {
+      "new": "    unsigned char* const t1 = reinterpret_cast<unsigned char*>(&m_teamScores[0]);\n    unsigned char* const t2 = reinterpret_cast<unsigned char*>(&m_teamScores[1]);\n",
+      "old": "    unsigned char* const t1 = reinterpret_cast<unsigned char*>(&m_teamScore1);\n    unsigned char* const t2 = reinterpret_cast<unsigned char*>(&m_teamScore2);\n"
+    },
+    {
+      "new": "        m_teamScores[0].setTickets(scoreRecordInt(record, 0x44));\n        m_teamScores[0].setTicketBleed(record[0x50] != 0);\n        m_teamScores[0].setTicketState(scoreRecordInt(record, 0x4C));\n",
+      "old": "        m_teamScore1.setTickets(scoreRecordInt(record, 0x44));\n        m_teamScore1.setTicketBleed(record[0x50] != 0);\n        m_teamScore1.setTicketState(scoreRecordInt(record, 0x4C));\n"
+    },
+    {
+      "new": "        m_teamScores[1].setTickets(scoreRecordInt(record, 0x94));\n        m_teamScores[1].setTicketBleed(record[0xA0] != 0);\n        m_teamScores[1].setTicketState(scoreRecordInt(record, 0x9C));\n",
+      "old": "        m_teamScore2.setTickets(scoreRecordInt(record, 0x94));\n        m_teamScore2.setTicketBleed(record[0xA0] != 0);\n        m_teamScore2.setTicketState(scoreRecordInt(record, 0x9C));\n"
+    },
+    {
+      "new": "    m_teamScores[0].m_teamId = 1;\n    m_teamScores[1].m_teamId = 2;\n",
+      "old": "    m_teamScore1.m_teamId = 1;                    \n    m_teamScore2.m_teamId = 2;                    \n"
+    },
+    {
+      "new": "        reinterpret_cast<char*>(&m_teamScores[0]) - 148 + 148 * static_cast<int>(teamId));\n",
+      "old": "        reinterpret_cast<char*>(&m_teamScore1) - 148 + 148 * static_cast<int>(teamId));\n"
+    },
+    {
+      "new": "        TeamScore* teams = &m_teamScores[0];\n",
+      "old": "        TeamScore* teams = &m_teamScore1;\n"
+    },
+    {
+      "new": "    m_teamScores[0].reset();\n    m_teamScores[1].reset();\n",
+      "old": "    TeamScore* teams[2] = { &m_teamScore1, &m_teamScore2 };    \n    for (int i = 0; i < 2; ++i)\n    {\n        TeamScore& t = *teams[i];\n        t.m_block[0]  = 0;                        \n        t.m_block[1]  = 0;                        \n        t.m_block[2]  = 0;                        \n        t.m_block[5]  = 0;                        \n        t.m_block[7]  = 0;                        \n        t.m_block[8]  = 0;                        \n        t.m_block[9]  = 0;                        \n        t.m_block[10] = 0;                        \n        t.m_block[11] = 0;                        \n        t.setTickets(0);                          \n        t.m_block[12] = 0;                        \n    }\n"
     }
   ],
   "version": 1

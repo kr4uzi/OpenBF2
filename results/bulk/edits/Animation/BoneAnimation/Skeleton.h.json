@@ -3,6 +3,18 @@
     {
       "new": "    /* RECON: placeholder declaration */ public: ~BoneTemplate(); };\n\n    Skeleton();                                                 \n",
       "old": "    };\n\n    Skeleton();                                                 \n"
+    },
+    {
+      "new": "#include <cstddef>\n#include <string>\n#include <vector>\n",
+      "old": "#include <string>\n#include <vector>\n"
+    },
+    {
+      "new": "class BoneAnimation;\n\nstruct MatrixRow\n{\n    float x, y, z, w;\n\n    MatrixRow() : x(0.0f), y(0.0f), z(0.0f), w(0.0f) {}\n\n    void set(float newX, float newY, float newZ, float newW)\n    {\n        x = newX;\n        y = newY;\n        z = newZ;\n        w = newW;\n    }\n\n    static void* operator new[](std::size_t, void* place) { return place; }\n};\n\nclass Skeleton\n{\npublic:\n",
+      "old": "class BoneAnimation;\n\nclass Skeleton\n{\npublic:\n"
+    },
+    {
+      "new": "          int       m_boneIndex;\n          int       m_effectorBoneIndex;\n\n          IkHandle()\n          {\n              m_target.x = 0.0f;\n              m_target.y = 0.0f;\n              m_target.z = 0.0f;\n              new (m_transform.m) MatrixRow[4];\n              m_transform.m[0] = m_transform.m[5] = m_transform.m[10] = m_transform.m[15] = 1.0f;\n          }\n    };\n",
+      "old": "          int       m_boneIndex;\n          int       m_effectorBoneIndex;\n    };\n"
     }
   ],
   "version": 1

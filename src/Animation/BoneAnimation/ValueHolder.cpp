@@ -56,13 +56,6 @@ void ValueHolderManager::loadValueHolders()
 }
 
  
-const std::string& ValueHolderManager::getFilename()
-/* RECON: unverified */ {
-    static const std::string s_filename(kValueHoldersFile);
-    return s_filename;
-}
-
-
  
 
 void ValueHolderManager::saveValueHolders()
@@ -123,18 +116,24 @@ ValueHolder* ValueHolderManager::get(const std::string& name)
  
 const std::string& ValueHolderManager::findName(ValueHolder* holder)
 /* RECON: different 33:33644 */ {
-    static const std::string s_notFound("ValueHolder not found");
-
-    if (!holder)
-        return s_notFound;
-
-    for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =
-             m_valueHolders.begin(); it != m_valueHolders.end(); ++it)
+    if (holder)
     {
-        if (it->second == holder)
-            return it->first;
+        for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =
+                 m_valueHolders.begin(); it != m_valueHolders.end(); ++it)
+        {
+            if (it->second == holder)
+                return it->first;
+        }
     }
-    return s_notFound;
+
+    static const std::string notFound("ValueHolder not found");
+    return notFound;
+}
+
+const std::string& ValueHolderManager::getFilename()
+/* RECON: unverified */ {
+    static const std::string s_filename(kValueHoldersFile);
+    return s_filename;
 }
 
 
@@ -155,6 +154,10 @@ ValueHolder::ValueHolder()
     , normal(0.0f)
     , stopOnMessage(0)
     , passOnMessage(0)
+{
+}
+
+ValueHolder::~ValueHolder()
 {
 }
 

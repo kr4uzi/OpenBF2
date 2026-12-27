@@ -11,6 +11,38 @@
     {
       "new": "#include <iostream>\n#include \"IObject.h\"\n",
       "old": "\n#include \"IObject.h\"\n"
+    },
+    {
+      "new": "    WeakPtr<IObject>::Ctrl* ctrl = m_weakControl;\n    if (!ctrl)\n    {\n        ctrl = static_cast<WeakPtr<IObject>::Ctrl*>(\n            ::operator new(sizeof(WeakPtr<IObject>::Ctrl)));\n        ctrl->refCount = 1;\n        ctrl->target = this;\n        m_weakControl = ctrl;\n    }\n",
+      "old": "    if (!m_weakControl)\n    {\n        m_weakControl = static_cast<WeakPtr<IObject>::Ctrl*>(\n            ::operator new(sizeof(WeakPtr<IObject>::Ctrl)));\n        m_weakControl->refCount = 1;\n        m_weakControl->target = this;\n    }\n"
+    },
+    {
+      "new": "    WeakPtr<IObject> result(ctrl);\n    return result;\n",
+      "old": "    WeakPtr<IObject> result;\n    result.m_ctrl = m_weakControl;\n    ++m_weakControl->refCount;\n    return result;\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (m_collisionMesh)\n    {\n        if (static_cast<ICollisionMesh*>(m_collisionMesh)->hasLod(lod))\n            result = true;\n    }\n    return result;\n",
+      "old": "    if (!m_collisionMesh)\n        return false;\n    return static_cast<ICollisionMesh*>(m_collisionMesh)->hasLod(lod);\n"
+    },
+    {
+      "new": "std::string IObject::getArmorInfo() { return std::string(\"\"); }\n",
+      "old": "std::string IObject::getArmorInfo() { return std::string(); }\n"
+    },
+    {
+      "new": "bool IObject::hasCollisionLod(int lod) const\n{\n    int result = 0;\n    if (m_collisionMesh)\n    {\n        if (static_cast<ICollisionMesh*>(m_collisionMesh)->hasLod(lod))\n            result = 1;\n    }\n    return result;\n}\n",
+      "old": "bool IObject::hasCollisionLod(int lod) const\n{\n    bool result = false;\n    if (m_collisionMesh)\n    {\n        if (static_cast<ICollisionMesh*>(m_collisionMesh)->hasLod(lod))\n            result = true;\n    }\n    return result;\n}\n"
+    },
+    {
+      "new": "WeakPtr<IObject> IObject::getWeakPtr()\n{\n    if (!m_weakControl)\n    {\n        m_weakControl = static_cast<WeakPtr<IObject>::Ctrl*>(\n            ::operator new(sizeof(WeakPtr<IObject>::Ctrl)));\n        m_weakControl->refCount = 1;\n        m_weakControl->target = this;\n    }\n    return WeakPtr<IObject>(m_weakControl);\n}\n",
+      "old": "WeakPtr<IObject> IObject::getWeakPtr()\n{\n    WeakPtr<IObject>::Ctrl* ctrl = m_weakControl;\n    if (!ctrl)\n    {\n        ctrl = static_cast<WeakPtr<IObject>::Ctrl*>(\n            ::operator new(sizeof(WeakPtr<IObject>::Ctrl)));\n        ctrl->refCount = 1;\n        ctrl->target = this;\n        m_weakControl = ctrl;\n    }\n\n    WeakPtr<IObject> result(ctrl);\n    return result;\n}\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (m_collisionMesh)\n",
+      "old": "    int result = 0;\n    if (m_collisionMesh)\n"
+    },
+    {
+      "new": "        WeakPtr<IObject>::Ctrl* ctrl = static_cast<WeakPtr<IObject>::Ctrl*>(\n            ::operator new(sizeof(WeakPtr<IObject>::Ctrl)));\n        ctrl->refCount = 1;\n        ctrl->target = this;\n        m_weakControl = ctrl;\n",
+      "old": "        m_weakControl = static_cast<WeakPtr<IObject>::Ctrl*>(\n            ::operator new(sizeof(WeakPtr<IObject>::Ctrl)));\n        m_weakControl->refCount = 1;\n        m_weakControl->target = this;\n"
     }
   ],
   "version": 1

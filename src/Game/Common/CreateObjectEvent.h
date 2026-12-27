@@ -62,9 +62,9 @@ public:
 
     unsigned int   m_kitTemplateId;                                   
     unsigned short m_networkableId;                                   
+    Vec3           m_position;                                        
     unsigned int   m_creationIndex;                                   
     int            m_chosenUnlockLevel;                               
-    Vec3           m_position;                                        
 };
 
 }  

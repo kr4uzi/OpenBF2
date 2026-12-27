@@ -68,9 +68,18 @@ inline world::IResponsePhysics* responsePhysics(world::IObject* object)
  
  
  
+IAIObjectPhysical::IAIObjectPhysical(IAIObject* object)
+    : m_object(object)
+/* RECON: different 33:11762 33:45629 */ {
+}
+
+IAIObjectPhysical::~IAIObjectPhysical()
+{
+}
+
 AIObjectPhysical::AIObjectPhysical(IAIObject* object, AITemplatePhysical* aiTemplate)
     : IAIObjectPhysical(object), m_template(aiTemplate), m_physicsNode(0), m_mapPosId(-1)
-/* RECON: different 33:38457 33:49674 */ {
+{
 }
 
  
@@ -98,7 +107,7 @@ void AIObjectPhysical::init()
 
  
 AIObjectPhysical::~AIObjectPhysical()
-/* RECON: different 33:20153 33:44176 33:52520 */ {
+{
     if (m_template->m_affectsPathfinding)
         BFSingletonServer::m_iaiEventCourier->event_pathfindingMapIdRestoreOriginalMaterials(
             m_mapPosId, m_object);                                                   
@@ -394,11 +403,13 @@ float AIObjectPhysical::getMaxManDownTime() const
  
 bool AIObjectPhysical::getManDown() const
 /* RECON: different 33:60756 */ {
+    bool result = false;
     world::IArmorGLComp* const armor =
         static_cast<world::IArmorGLComp*>(m_object->getObject()->getArmorComponent());
     if (armor)
-        return armor->getStatus() == 1;                                              
-    return false;
+        if (armor->getStatus() == 1)
+            result = true;
+    return result;
 }
 
  

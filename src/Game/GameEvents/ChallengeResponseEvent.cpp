@@ -11,17 +11,18 @@
 namespace dice {
 namespace hfe {
 
+int GEChallengeResponse = 2;
+
 namespace {
  
-const int GEChallengeResponse = 2;
 }  
 
  
  
 ChallengeResponseEvent::ChallengeResponseEvent(char* response, unsigned int field58)
     : GameEvent()
-/* RECON: different 33:19788 33:22391 */ {
-    memset(m_response, 0, RESPONSE_SIZE);
+{
+    memset(m_response, 0, RESPONSE_SIZE + 1);
     memcpy(m_response, response, RESPONSE_SIZE);
     m_field58 = field58;                                      
      
@@ -39,7 +40,7 @@ ChallengeResponseEvent::ChallengeResponseEvent()
 }
 
 int ChallengeResponseEvent::getType() const
-/* RECON: different 33:20614 */ {
+{
     return GEChallengeResponse;
 }
 

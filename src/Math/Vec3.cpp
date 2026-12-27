@@ -504,8 +504,8 @@ void rotateXZ(const Vec3& in, Vec3& out, float radians)
     out.y = 0.0f;
     const float c = std::cos(radians);
     const float s = std::sin(radians);
-    out.x = in.x * c - in.z * s;
-    out.z = s * in.x + c * in.z;
+    out.x = in.x * c - s * in.z;
+    out.z = in.x * s + in.z * c;
 }
 
  
@@ -728,17 +728,17 @@ bool lineSegmentIntersect(const Vec3& a, const Vec3& b, const Vec3& c, const Vec
  
 bool pointWithinPolygon2d(const Vec3& point, Vec3* polygon, int count)
 /* RECON: different 33:41424 */ {
-    for (int i = 0; i < count;)
+    for (int i = 0; i < count; i++)
     {
         Vec2 a( 0.0f, 0.0f );
         vec3ToVec2XZ(polygon[i], a);
-        ++i;
         Vec2 b( 0.0f, 0.0f );
-        vec3ToVec2XZ(polygon[i % count], b);
+        vec3ToVec2XZ(polygon[(i + 1) % count], b);
 #if DEDICATED && !defined(_MSC_VER)
          
         
-        const Vec2 normal(((float)((((b.y))-((a.y))))),((float)(-(((b.x))-((a.x))))));
+        const Vec2 edge(b.x - a.x, b.y - a.y);
+        const Vec2 normal(edge.y, -edge.x);
 #else
         Vec2 edge;
         edge.x = b.x - a.x;
@@ -750,8 +750,10 @@ bool pointWithinPolygon2d(const Vec3& point, Vec3* polygon, int count)
         vec3ToVec2XZ(point, p);
 #if DEDICATED && !defined(_MSC_VER)
          
-        const float dot=(((((((p.x))-((a.x))))*((normal.x))))+((((((p.y))-((a.y))))*((normal.y)))));
-        if ((((0))>(dot))) return false;
+        const Vec2 toPoint(p.x - a.x, p.y - a.y);
+        const float dot = toPoint.x * normal.x + toPoint.y * normal.y;
+        if (0.0f > dot)
+            return false;
 #else
         const float dot = (p.x - a.x) * normal.x + (p.y - a.y) * normal.y;
         if (0.0f > dot)
@@ -768,13 +770,16 @@ bool pointWithinPolygon2d(const Vec2& point, Vec2* polygon, int count)
      
      
     
-    const float px=(point.x),py=(point.y);
-    for (int i=0;i<count;) {
-        const Vec2& a=polygon[i++];
-        const Vec2& b=polygon[i%count];
-        const float dx=(((b.x))-((a.x))),dy=(((b.y))-((a.y)));
-        const float dot=((((((px)-((a.x))))*(dy)))+(((-dx)*(((py)-((a.y)))))));
-        if ((((0))>(dot))) return false;
+    for (int i = 0; i < count; i++)
+    {
+        const Vec2& a = polygon[i];
+        const Vec2& b = polygon[(i + 1) % count];
+        const Vec2 edge(b.x - a.x, b.y - a.y);
+        const Vec2 normal(edge.y, -edge.x);
+        const Vec2 toPoint(point.x - a.x, point.y - a.y);
+        const float dot = toPoint.x * normal.x + toPoint.y * normal.y;
+        if (0.0f > dot)
+            return false;
     }
     return true;
 #else
@@ -1289,8 +1294,8 @@ void rotateXY(const Vec3& in, Vec3& out, float radians)
     out.z = 0.0f;
     const float c = std::cos(radians);
     const float s = std::sin(radians);
-    out.x = in.x * c - in.y * s;
-    out.y = s * in.x + c * in.y;
+    out.x = in.x * c - s * in.y;
+    out.y = in.x * s + in.y * c;
 }
 
  
@@ -1299,8 +1304,8 @@ void rotateYZ(const Vec3& in, Vec3& out, float radians)
     out.x = 0.0f;
     const float c = std::cos(radians);
     const float s = std::sin(radians);
-    out.y = in.y * c - in.z * s;
-    out.z = s * in.y + c * in.z;
+    out.y = in.y * c - s * in.z;
+    out.z = in.y * s + in.z * c;
 }
 
 namespace {

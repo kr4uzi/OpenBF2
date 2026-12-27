@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "IAIPhysics::IAIPhysics()\n{\n    void* registered = CommonSingletonServer::m_iaiPhysics;\n    if (!registered)\n        classManager->registerSimpleSingleton(std::string(\"IAIPhysics\"), this);\n}\n",
+      "old": "IAIPhysics::IAIPhysics()\n{\n    if (!CommonSingletonServer::m_iaiPhysics)\n        classManager->registerSimpleSingleton(std::string(\"IAIPhysics\"), this);\n}\n"
+    }
+  ],
+  "version": 1
+}

@@ -47,6 +47,10 @@
     {
       "new": "#include <iostream>\n#include \"SoldierSound.h\"\n",
       "old": "\n#include \"SoldierSound.h\"\n"
+    },
+    {
+      "new": "namespace world { extern IBase* materialManager; }\n\nnamespace world { Vec3 zeroVec; }\n",
+      "old": "namespace world { extern IBase* materialManager; }\n"
     }
   ],
   "version": 1

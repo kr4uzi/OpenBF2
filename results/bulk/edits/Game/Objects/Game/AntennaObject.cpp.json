@@ -15,6 +15,14 @@
     {
       "new": "        return const_cast<AntennaObject*>(this);\n",
       "old": "        return const_cast<void*>(static_cast<const void*>(this));\n"
+    },
+    {
+      "new": "    , m_swayVelocityZ(0.0f)\n    , m_previousPosition(0.0f, 0.0f, 0.0f)\n    , m_previousVelocity(0.0f, 0.0f, 0.0f)\n    , m_heading(0.0f)                                                                 \n",
+      "old": "    , m_swayVelocityZ(0.0f)\n    , m_heading(0.0f)                                                                 \n"
+    },
+    {
+      "new": "{\n    if (objectTemplate->m_skeleton)                                                   \n",
+      "old": "{\n    m_previousPosition.x = 0.0f;                                                      \n    m_previousPosition.y = 0.0f;\n    m_previousPosition.z = 0.0f;\n    m_previousVelocity.x = 0.0f;                                                      \n    m_previousVelocity.y = 0.0f;\n    m_previousVelocity.z = 0.0f;\n    if (objectTemplate->m_skeleton)                                                   \n"
     }
   ],
   "version": 1

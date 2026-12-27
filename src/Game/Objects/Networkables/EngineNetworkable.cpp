@@ -24,6 +24,8 @@
 #include <cstdio>                             
 #include <cstdlib>                            
 
+#include <cstring>
+
 namespace dice {
 namespace hfe {
 
@@ -250,21 +252,22 @@ EngineNetworkable::~EngineNetworkable()
 void  EngineNetworkable::addRef() { ++m_refCount; }
 int   EngineNetworkable::getRef() { return m_refCount; }
 int   EngineNetworkable::release()
-/* RECON: different 33:26005 */ {
-    const bool last = (m_refCount == 1);
-    int r = m_refCount; --r; m_refCount = r;
-    if (last)
+{
+    int r = m_refCount;
+    --r;
+    m_refCount = r;
+    if (r == 0)
         delete this;
     return r;
 }
 
 void* EngineNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:22465 */ {
-    EngineNetworkable* self = const_cast<EngineNetworkable*>(this);
+    void* result = static_cast<io::INetworkable*>(const_cast<EngineNetworkable*>(this));
     if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
+        return result;
     if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
+        return static_cast<io::INetworkableObject*>(const_cast<EngineNetworkable*>(this));
     return 0;
 }
 
@@ -279,17 +282,21 @@ bool EngineNetworkable::init(void* object)
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
 
     Record* ring = new Record[4];                                                 
-    for (int i = 0; i < 4; ++i)
+    Record* rec = ring;
+    for (int i = 3; i != -1; --i)
     {
-        ring[i].time   = 0.0f;
-        ring[i].byte04 = false;
-         
+        rec->time   = 0.0f;
+        rec->byte04 = false;
+        ++rec;
     }
-    m_records = ring;                                                             
-    if (!ring)
-        return false;
-    reset();                                          
-    return true;
+    m_records = ring;
+    bool ok = false;
+    if (ring)
+    {
+        reset();
+        ok = true;
+    }
+    return ok;
 }
 
  
@@ -298,15 +305,11 @@ bool EngineNetworkable::init(void* object)
 void EngineNetworkable::reset()
 /* RECON: different 33:54415 */ {
     io::NetworkableBase::reset();
-    if (m_records)                                    
-    {                                                 
-        char* raw = reinterpret_cast<char*>(m_records);
-        for (int i = 0; i < 4; ++i)
-        {
-            unsigned int* p = reinterpret_cast<unsigned int*>(raw + 60 * i);
-            for (int d = 0; d < 15; ++d)
-                p[d] = 0;
-        }
+    int offset = 0;
+    for (unsigned int i = 0; i < 4; ++i)
+    {
+        std::memset(reinterpret_cast<char*>(m_records) + offset, 0, 60);
+        offset += 60;
     }
 }
 

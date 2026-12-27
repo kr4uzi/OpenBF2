@@ -34,6 +34,8 @@ namespace hfe {
 
 namespace world { extern IBase* materialManager; }
 
+namespace world { Vec3 zeroVec; }
+
 
  
 SoldierSound::SoldierSound(world::Soldier* soldier)

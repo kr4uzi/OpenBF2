@@ -227,6 +227,22 @@
     {
       "new": "unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, const std::string& text)\n{\n    SWConnection* const c = findConnection(connectionId);\n    if (!c)\n        return 9;\n\n    if (false)\n    {\n        char line[80];\n        std::stringstream log;\n        log << \"closeConnection: \" << connectionId << \" \" << reason << \" \" << text;\n        log.getline(line, sizeof(line));\n    }\n",
       "old": "unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, const std::string& text)\n{\n    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);\n    SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;\n    if (!c)\n        return 9;\n"
+    },
+    {
+      "new": "    const int key = connectionId;\n    std::map<int, SWConnection*>::const_iterator it = m_connections.find(key);\n    const SWConnection* c = 0;\n    if (it == m_connections.end())\n        c = 0;\n    else\n        c = it->second;\n",
+      "old": "    std::map<int, SWConnection*>::const_iterator it = m_connections.find(connectionId);\n    const SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;\n"
+    },
+    {
+      "new": "    const SWConnection* c = 0;\n    if (it == connections.end())\n        c = 0;\n    else\n        c = it->second;\n    if (!c)\n        return false;\n    return c->m_byte30;\n",
+      "old": "    if (it == connections.end())\n        return false;\n    if (!it->second)\n        return false;\n    return it->second->m_byte30;\n"
+    },
+    {
+      "new": "namespace {\n\nstruct NetServerSendLock\n{\n    NetServerSendLock(Mutex* mutex) : m_mutex(mutex) { m_mutex->lock(); }\n    ~NetServerSendLock() { m_mutex->unlock(); }\n    Mutex* m_mutex;\n};\n\n}\n\nint NetServer::send()\n{\n    if (!m_bInit)\n        return 9;\n\n    NetServerSendLock lock(&m_mutex);\n    std::map<int, SWConnection*>::iterator it;\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n        it->second->send(m_listenSocket2);\n    }\n    return 0;\n}\n",
+      "old": "void NetServer::send()\n{\n    if (!m_bInit)\n        return;                                              \n\n    m_mutex.lock();\n    for (std::map<int, SWConnection*>::iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n    {\n        it->second->send(m_listenSocket2);                   \n    }\n    m_mutex.unlock();\n}\n"
+    },
+    {
+      "new": "unsigned int NetServer::handleDisconnect(int connectionId)\n{\n    unsigned int reason = 0;\n    m_bitStreamIn->readBits(&reason, 32);\n    if (!m_bitStreamIn->hasError())\n    {\n        storeConnectionEvent(connectionId, static_cast<PResult>(reason));\n        storeConnectionEvent(connectionId, PResult_13);\n        return 0;\n    }\n    m_bitStreamIn->clearError();\n    return 9;\n}\n",
+      "old": "void NetServer::handleDisconnect(int connectionId)\n{\n    unsigned int reason = 0;\n    m_bitStreamIn->readBits(&reason, 32);\n    if (m_bitStreamIn->hasError())\n    {\n        m_bitStreamIn->clearError();\n        return;                                           \n    }\n    storeConnectionEvent(connectionId, static_cast<PResult>(reason));    \n    storeConnectionEvent(connectionId, PResult_13);       \n}\n"
     }
   ],
   "version": 1

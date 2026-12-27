@@ -51,6 +51,34 @@
     {
       "new": "#include <iostream>\n#include \"CombatAreaManager.h\"\n",
       "old": " \n#include \"CombatAreaManager.h\"\n"
+    },
+    {
+      "new": "",
+      "old": "    world::VehicleCategory category = static_cast<world::VehicleCategory>(4);\n"
+    },
+    {
+      "new": "    world::VehicleCategory category = pcoTemplate\n        ? static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory())\n        : static_cast<world::VehicleCategory>(4);\n",
+      "old": "    if (pcoTemplate)\n        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());  \n"
+    },
+    {
+      "new": "    float sum = 0.0f;\n    if (area->m_points.empty())\n        return -1.0f;\n",
+      "old": "    if (area->m_points.empty())\n        return -1.0f;\n    float sum = 0.0f;\n"
+    },
+    {
+      "new": "    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleDamage.find(category);\n",
+      "old": "    const std::map<world::VehicleCategory, float>::const_iterator entry = m_vehicleDamage.find(category);\n"
+    },
+    {
+      "new": "    std::vector<Vec2>::iterator end = area->m_points.end();\n    std::vector<Vec2>::iterator next = area->m_points.begin() + 1;\n    for (std::vector<Vec2>::iterator point = area->m_points.begin(); next != end; ++point, ++next)\n    {\n        const float x = point->x - next->x;\n        const float z = point->y - next->y;\n",
+      "old": "    for (__typeof__(area->m_points.begin()) point = area->m_points.begin(); point + 1 != area->m_points.end(); ++point)\n    {\n        const float x = point->x - (point + 1)->x;\n        const float z = point->y - (point + 1)->y;\n"
+    },
+    {
+      "new": "    world::VehicleCategory category = static_cast<world::VehicleCategory>(4);\n    if (pcoTemplate)\n        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());\n\n    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleDamage.find(category);\n",
+      "old": "    world::VehicleCategory category = pcoTemplate\n        ? static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory())\n        : static_cast<world::VehicleCategory>(4);\n\n    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleDamage.find(category);\n"
+    },
+    {
+      "new": "        const Vec2 diff(point->x - next->x, point->y - next->y);\n        sum += diff.x * diff.x + diff.y * diff.y;\n",
+      "old": "        const float x = point->x - next->x;\n        const float z = point->y - next->y;\n        sum += x * x + z * z;\n"
     }
   ],
   "version": 1

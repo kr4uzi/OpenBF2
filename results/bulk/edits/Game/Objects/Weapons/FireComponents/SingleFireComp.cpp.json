@@ -67,6 +67,30 @@
     {
       "new": "#include <iostream>\n#include \"SingleFireComp.h\"\n",
       "old": "\n#include \"SingleFireComp.h\"\n"
+    },
+    {
+      "new": "bool SingleFireComp::launchesProjectiles(int) const\n{\n    if (static_cast<int>(getFireState()) <= 3)\n        return true;\n    if (m_fireCompleteAtTick == 0)\n        return true;\n    if (!m_singleFireTemplate->getBusyUntilButtonRelease())\n        return true;\n    return m_requestingFire;\n}\n",
+      "old": "bool SingleFireComp::launchesProjectiles(int) const\n{\n    return static_cast<int>(getFireState()) <= 3\n        || m_fireCompleteAtTick == 0\n        || !m_singleFireTemplate->getBusyUntilButtonRelease()\n        || m_requestingFire;\n}\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (static_cast<int>(getFireState()) <= 2 && !m_waitingForFireLaunchDelay\n        && m_singleFireTemplate->getFireLaunchDelayInTicks() != 0)\n    {\n        result = true;\n    }\n    return result;\n",
+      "old": "    bool result = false;\n    if (static_cast<int>(getFireState()) <= 2 && !m_waitingForFireLaunchDelay)\n    {\n        if (m_singleFireTemplate->getFireLaunchDelayInTicks() != 0)\n            result = true;\n    }\n    return result;\n"
+    },
+    {
+      "new": "int SingleFireComp::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int SingleFireComp::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = m_refCount == 1;\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "int SingleFireCompTemplate::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int SingleFireCompTemplate::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = m_refCount == 1;\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "void* SingleFireComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<SingleFireComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponComp*>(const_cast<SingleFireComp*>(this));\n    if (iid == IID_IWeaponFireComp)\n        return static_cast<IWeaponFireComp*>(const_cast<SingleFireComp*>(this));\n    return 0;\n}\n",
+      "old": "void* SingleFireComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<SingleFireComp*>(this);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)\n    {\n        return static_cast<IWeaponFireComp*>(\n            const_cast<SingleFireComp*>(this));\n    }\n    return 0;\n}\n"
+    },
+    {
+      "new": "    return (iid == io::IID_IConsoleSaveable)\n        ? static_cast<io::IConsoleSaveable*>(const_cast<SingleFireCompTemplate*>(this))\n        : 0;\n}\n",
+      "old": "    if (iid == io::IID_IConsoleSaveable)\n    {\n        return static_cast<io::IConsoleSaveable*>(\n            const_cast<SingleFireCompTemplate*>(this));\n    }\n    return 0;\n}\n"
     }
   ],
   "version": 1

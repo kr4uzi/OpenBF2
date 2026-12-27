@@ -59,9 +59,11 @@ unsigned int MaskObjectTemplate::getClassID() const
 
  
 void* MaskObjectTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:31399 */ {
+{
     void* result;
-    if (classId == CID_MaskObjectTemplate || classId == CID_AnimatedBundleTemplate)
+    if (classId == CID_MaskObjectTemplate)
+        result = this;
+    else if (classId == CID_AnimatedBundleTemplate)
         result = this;
     else
         result = BundleTemplate::queryImplementation(classId);

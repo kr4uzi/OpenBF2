@@ -263,6 +263,10 @@
     {
       "new": "            if (total - fireCount >= 0 && total <= result)\n                result = total;\n",
       "old": "            if (total < fireCount)\n                return result;\n            if (loaded >= 0 && total <= result)\n                result = total;\n"
+    },
+    {
+      "new": "IObject* GenericFireArm::getLocalPredictedProjectile()\n{\n    while (m_projectiles.size() > 0)\n",
+      "old": "IObject* GenericFireArm::getLocalPredictedProjectile()\n{\n    while (!m_projectiles.empty())\n"
     }
   ],
   "version": 1

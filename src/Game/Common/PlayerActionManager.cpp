@@ -54,12 +54,12 @@ int  PlayerActionManager::getRef()  { return m_refCount; }
 
 int PlayerActionManager::release()
 /* RECON: different 33:10670 */ {
-    if (--m_refCount == 0)
+    const int count = --m_refCount;
+    if (count == 0)
     {
         delete this;
-        return 0;
     }
-    return m_refCount;
+    return count;
 }
 
 void* PlayerActionManager::queryInterface(unsigned int iid) const
@@ -107,8 +107,9 @@ bool PlayerActionManager::add(dice::hfe::PlayerAction& action)
     if (++m_sendActionCount > 3)
         m_sendActionCount = 3;
 
+    const int index = m_sendActionCount - 1;
     std::memmove(&m_sendActions[0], &m_sendActions[1], 2 * sizeof(PlayerAction));    
-    m_sendActions[m_sendActionCount - 1] = action;
+    m_sendActions[index] = action;
     return true;
 }
 
@@ -174,15 +175,13 @@ bool PlayerActionManager::processRcvdPlayerActions(int count)
      
      
      
-    if (!m_player)
-        return false;
-
     ActionBuffer* const buffer = m_player->getActionBuffer();
+    const int highWater = m_recvActionHighWater;
 
     for (int i = 0; i < count; ++i)
     {
         const int inputIndex = m_recvActions[i].m_inputIndex;
-        if (inputIndex > m_recvActionHighWater)           
+        if (inputIndex > highWater)
         {
             m_recvActionHighWater = inputIndex;
             buffer->pushBack(m_recvActions[i]);
@@ -350,8 +349,7 @@ bool PlayerAction::writeToStream(io::BitStream* stream)
     unsigned int maskHigh = m_buttonMaskHigh;
     stream->writeBits(&maskHigh, 9);                      
 
-    unsigned int flag = m_flag ? 1u : 0u;
-    stream->writeBits(&flag, 1);
+    stream->writeBool(m_flag != 0);
 
     if (stream->hasError())
     {

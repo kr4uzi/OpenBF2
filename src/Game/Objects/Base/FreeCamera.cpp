@@ -613,13 +613,42 @@ extern IBase* heightmapCluster;
 namespace {
 
  
-float* const g_camSlow   = Vars::getFloat("cam-slow",   0.1f);
-float* const g_camNormal = Vars::getFloat("cam-normal", 1.0f);
-float* const g_camFast   = Vars::getFloat("cam-fast",  10.0f);
-float* const g_camStiffness = Vars::getFloat("cam-stiffness", 1.5f);
-float* const g_camInterpolateAttachObject =
-    Vars::getFloat("cam-interpolate-attachobject", 1.2f);
-float* const g_deathCamTerrainOffset = Vars::getFloat("deathcam-terrainoffset", 0.8f);
+}
+
+}
+}
+}
+
+namespace {
+
+float* const g_cameraSlowSpeed   = dice::hfe::Vars::getFloat("cam-slow",   0.1f);
+float* const g_cameraNormalSpeed = dice::hfe::Vars::getFloat("cam-normal", 1.0f);
+float* const g_cameraFastSpeed   = dice::hfe::Vars::getFloat("cam-fast",  10.0f);
+float* const g_freecamStiffness  = dice::hfe::Vars::getFloat("cam-stiffness", 1.5f);
+float* const g_interpolateAttachObject =
+    dice::hfe::Vars::getFloat("cam-interpolate-attachobject", 1.2f);
+float* const g_deathCamTerrainOffset =
+    dice::hfe::Vars::getFloat("deathcam-terrainoffset", 0.8f);
+
+}
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+namespace {
+
+inline IPlayerControlObject* findPlayerControlObject(IObject* object)
+/* RECON: unverified */ {
+    for (; object; object = object->getParent())
+    {
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
+            object->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
 
 inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
 /* RECON: unverified */ {
@@ -670,7 +699,8 @@ void normaliseIfNeeded(float& x, float& y, float& z)
 void FreeCamera::handlePlayerInputCVMTrace(IPlayer*  , const io::PlayerInput& input,
                                            float  , unsigned int  )
 /* RECON: different 33:11661 */ {
-    if (inputPressed(input, io::PIToggleCameraMode))             
+    if ((input.mappingFlags & (1ULL << io::PIToggleCameraMode)) &&
+        input.inputs[io::PIToggleCameraMode] > 0.5f)
     {
         if (m_viewModeToggleArmed)                               
         {
@@ -711,13 +741,13 @@ void FreeCamera::handlePlayerInputDefault(IPlayer*  , const io::PlayerInput& inp
 
      
     if (inputPressed(input, io::PISprint))
-        m_cameraSpeed = *g_camSlow;                                   
+        m_cameraSpeed = *g_cameraSlowSpeed;
     else if (inputPressed(input, io::PIAltSprint))
-        m_cameraSpeed = *g_camFast;
+        m_cameraSpeed = *g_cameraFastSpeed;
     else if (m_cameraSpeed > m_cameraSpeedThreshold && forward > 0.0f)
-        m_cameraSpeed = *g_camFast;                                   
+        m_cameraSpeed = *g_cameraFastSpeed;
     else
-        m_cameraSpeed = *g_camNormal;
+        m_cameraSpeed = *g_cameraNormalSpeed;
 
     const float step = m_cameraSpeed * 20.0f * deltaTime;
 
@@ -868,15 +898,8 @@ const Mat4& FreeCamera::getTransformation(float deltaTime)
  
  
 IObject* FreeCamera::getTraceObject()
-/* RECON: different 33:65373 */ {
-    IPlayerControlObject* pco = 0;
-    for (IObject* object = this; object; object = object->getParent())
-    {
-        pco = static_cast<IPlayerControlObject*>(
-            object->queryInterface(IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
+{
+    IPlayerControlObject* pco = findPlayerControlObject(this);
 
     IPlayer* occupant = 0;
     if (pco)
@@ -928,7 +951,7 @@ const Mat4& FreeCamera::getTransformationDeath(float deltaTime)
         normaliseIfNeeded(_dword250, _dword254, _float258);
     }
 
-    float turn = deltaTime * *g_camStiffness;
+    float turn = deltaTime * *g_freecamStiffness;
     if (turn > 1.0f)
         turn = 1.0f;
     if (turn < 0.0f)
@@ -962,7 +985,7 @@ const Mat4& FreeCamera::getTransformationDeath(float deltaTime)
         _float26C = blended.w;
     }
 
-    float attach = deltaTime * *g_camInterpolateAttachObject;
+    float attach = deltaTime * *g_interpolateAttachObject;
     if (attach > 1.0f)
         attach = 1.0f;                                                     
     _vec280[0] += (_vec270[0] - _vec280[0]) * attach;

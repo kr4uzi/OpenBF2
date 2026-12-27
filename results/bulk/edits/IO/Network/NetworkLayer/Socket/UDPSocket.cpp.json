@@ -63,6 +63,38 @@
     {
       "new": "    std::string name;\n    unsigned short port;\n    memset(addr, 0, 16);                                 \n\n    stringToNameAndPort(s, &name, &port);\n\n    if (name.length())\n        addr->sin_addr.s_addr = ::inet_addr(name.c_str());\n    else\n        addr->sin_addr.s_addr = 0;\n",
       "old": "    memset(addr, 0, 16);                                 \n\n    std::string name;\n    unsigned short port = 0;\n    stringToNameAndPort(s, &name, &port);\n\n    addr->sin_addr.s_addr = name.length() ? ::inet_addr(name.c_str())\n                                          : 0;           \n"
+    },
+    {
+      "new": "    std::memset(&m_address, 0, sizeof(m_address));\n    std::memset(&m_peerAddress, 0, sizeof(m_peerAddress));\n",
+      "old": "    for (int i = 0; i < 16; ++i)\n    {\n        m_address.sockaddr[i]     = 0;                   \n        m_peerAddress.sockaddr[i] = 0;                   \n    }\n"
+    },
+    {
+      "new": "    const int count = m_peerAddress.length;\n    for (int i = 0; i < count; ++i)\n",
+      "old": "    const unsigned int count = m_peerAddress.length;\n    for (unsigned int i = 0; i < count; ++i)\n"
+    },
+    {
+      "new": "    ratio = ratio > 1.0f ? 1.0f : ratio;\n    ratio = ratio < 0.0f ? 0.0f : ratio;\n    m_float2C = (1.0f - ratio) * 100.0f;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    m_float2C = event_arithmetic::packetAcceptance(ratio);\n#else\n    if (ratio > 1.0f)\n        ratio = 1.0f;\n    else if (ratio < 0.0f)\n        ratio = 0.0f;\n    m_float2C = (1.0f - ratio) * 100.0f;\n#endif\n"
+    },
+    {
+      "new": "    m_useOwnAddress = port != 0;\n    int option = port != 0;\n",
+      "old": "    int option = port != 0;\n    m_useOwnAddress = port != 0;\n"
+    },
+    {
+      "new": "    int end = s.length();\n    *port = 0;                                           \n\n    for (int i = s.length() - 1; i >= 0; --i)\n    {\n        if (s[i] == ':')\n        {\n            *port = (unsigned short)atoi(s.substr(i + 1).c_str());\n            end = i;\n            break;\n        }\n    }\n    *name = s.substr(0, end);\n    return true;\n",
+      "old": "    *port = 0;                                           \n\n    const std::string::size_type colon = s.rfind(':');   \n    if (colon != std::string::npos)\n    {\n        *port = (unsigned short)atoi(s.substr(colon + 1).c_str());\n        *name = s.substr(0, colon);\n    }\n    else\n    {\n        *name = s;                                       \n    }\n    return true;\n"
+    },
+    {
+      "new": "    const struct sockaddr_in sa =\n        *reinterpret_cast<const struct sockaddr_in*>(address.sockaddr);\n    const unsigned int ip = static_cast<unsigned int>(sa.sin_addr.s_addr);\n\n    std::sprintf(s, \"%d.%d.%d.%d:%d\",\n",
+      "old": "    const struct sockaddr_in* const sa =\n        reinterpret_cast<const struct sockaddr_in*>(address.sockaddr);\n    const unsigned int   ip   = static_cast<unsigned int>(sa->sin_addr.s_addr);\n    const unsigned short port = sa->sin_port;\n\n    std::sprintf(s, \"%d.%d.%d.%d:%d\",\n"
+    },
+    {
+      "new": "                 (int)ntohs(sa.sin_port));\n\n    *out = s;\n",
+      "old": "                 (int)(unsigned short)((port >> 8) | (port << 8)));    \n\n    out->assign(s, std::strlen(s));\n"
+    },
+    {
+      "new": "void UDPSocket::setPeerAddress(const Address& address)\n{\n    unsigned char* dst = m_peerAddress.sockaddr;\n    m_peerAddress.length = address.length;\n    if (m_peerAddress.length > 16u)\n        m_peerAddress.length = 16;\n\n    const int count = m_peerAddress.length;\n    for (int i = 0; i < count; ++i)\n        dst[i] = address.sockaddr[i];\n",
+      "old": "void UDPSocket::setPeerAddress(const Address& address)\n{\n    m_peerAddress.length = address.length;               \n    if (m_peerAddress.length > 16u)\n        m_peerAddress.length = 16;\n\n    const int count = m_peerAddress.length;\n    for (int i = 0; i < count; ++i)\n        m_peerAddress.sockaddr[i] = address.sockaddr[i];    \n"
     }
   ],
   "version": 1

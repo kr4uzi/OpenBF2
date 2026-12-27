@@ -22,10 +22,11 @@ const int GEChangePlayerName = 12;
 
 ChangePlayerNameEvent::ChangePlayerNameEvent(world::IPlayer* player)
     : GameEvent()
-/* RECON: different 33:42806 33:57083 */ {
-    int length = static_cast<int>(player->getName().size());
-    if (length > MAX_NAME_LENGTH)
-        length = MAX_NAME_LENGTH;
+{
+    int size = static_cast<int>(player->getName().size());
+    int length = MAX_NAME_LENGTH;
+    if (length > size)
+        length = size;
 
     int i = 0;
     for (; i < length; ++i)
@@ -37,10 +38,11 @@ ChangePlayerNameEvent::ChangePlayerNameEvent(world::IPlayer* player)
 
 ChangePlayerNameEvent::ChangePlayerNameEvent(int playerId, const std::string& name)
     : GameEvent()
-/* RECON: different 33:13261 33:39176 */ {
-    int length = static_cast<int>(name.size());
-    if (length > MAX_NAME_LENGTH)
-        length = MAX_NAME_LENGTH;
+{
+    int length = MAX_NAME_LENGTH;
+    int size = static_cast<int>(name.size());
+    if (length > size)
+        length = size;
 
     int i = 0;
     for (; i < length; ++i)
@@ -53,18 +55,17 @@ ChangePlayerNameEvent::ChangePlayerNameEvent(int playerId, const std::string& na
 void ChangePlayerNameEvent::logInfo(bool, int) {} 
 
 bool ChangePlayerNameEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:54963 */ {
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = static_cast<unsigned char>(playerId);
+{
+    m_playerId = static_cast<unsigned char>(stream->readUnsigned(8));
 
     stream->readBits(m_name, NAME_BUFFER_SIZE * 8);
-    m_name[NAME_BUFFER_SIZE - 1] = '\0';
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 } 
 /* RECON_SIMILAR 33:32407 -> 33:14850 dice::hfe::JoinSquadEvent::serialize(dice::hfe::io::BitStream*) [46/65] */
 bool ChangePlayerNameEvent::serialize(io::BitStream* stream)

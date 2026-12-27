@@ -32,14 +32,14 @@ class NetworkableObjectBase : public INetworkableObject
 public:
     NetworkableObjectBase()
     /* RECON: unverified */ {
-        m_ownerId = -1;
         m_object  = 0;
+        m_ownerId = -1;
         m_dword0C = 0;
         m_dword10 = -1;
     }
      
      
-      int m_dword0C;       
+      bool m_dword0C;
       int m_dword10;       
 };
 

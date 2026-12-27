@@ -7,12 +7,15 @@ namespace dice { namespace hfe { namespace console {
 Wrapper::~Wrapper() /* RECON: different 33:27741 33:37008 33:41925 */ { delete m_object; }
  
 void* Wrapper::getActiveObject() const
-/* RECON: different 33:35247 */ {
+{
     if (m_object->getFlags() & 1)
     {
         Object* property = manager->getObjectProperty(m_object->m_type);
-        if (property && (property->getFlags() & 1) == 0)
-            return property->getReturnObjectPtr(0);
+        if (!property)
+            return 0;
+        if (property->getFlags() & 1)
+            return 0;
+        return property->getReturnObjectPtr(0);
     }
     return 0;
 }

@@ -7,6 +7,10 @@
     {
       "new": "\tGPIProfile * profile;\n\tGPIConnection * iconnection = (GPIConnection*)*connection;\n\tint profileTemp[7];\n\n\tprofileTemp[0] = profileid;\n\tprofile = (GPIProfile *)TableLookup(iconnection->profileList.profileTable, profileTemp);\n",
       "old": "\tGPIProfile * profile;\n\tGPIConnection * iconnection = (GPIConnection*)*connection;\n\tGPIProfile profileTemp;\n\n\tprofileTemp.profileId = profileid;\n\tprofile = (GPIProfile *)TableLookup(iconnection->profileList.profileTable, &profileTemp);\n"
+    },
+    {
+      "new": "\tgpiFreeInfoCache(profile);\n",
+      "old": "\tif (profile->buddyStatusInfo)\n\t{\n\t\tfreeclear(profile->buddyStatusInfo->richStatus);\n\t\tfreeclear(profile->buddyStatusInfo->gameType);\n\t\tfreeclear(profile->buddyStatusInfo->gameVariant);\n\t\tfreeclear(profile->buddyStatusInfo->gameMapName);\n\t\tif (profile->buddyStatusInfo->extendedInfoKeys)\n\t\t{\n\t\t\tArrayFree(profile->buddyStatusInfo->extendedInfoKeys);\n\t\t\tprofile->buddyStatusInfo->extendedInfoKeys = NULL;\n\t\t}\n\t\tfreeclear(profile->buddyStatusInfo);\n\t}\n\tgpiFreeInfoCache(profile);\n"
     }
   ],
   "version": 1

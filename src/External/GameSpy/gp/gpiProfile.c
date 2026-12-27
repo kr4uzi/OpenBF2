@@ -60,19 +60,6 @@ gpiProfilesTableFree(
 		freeclear(profile->buddyStatus->locationString);
 		freeclear(profile->buddyStatus);
 	}
-	if (profile->buddyStatusInfo)
-	{
-		freeclear(profile->buddyStatusInfo->richStatus);
-		freeclear(profile->buddyStatusInfo->gameType);
-		freeclear(profile->buddyStatusInfo->gameVariant);
-		freeclear(profile->buddyStatusInfo->gameMapName);
-		if (profile->buddyStatusInfo->extendedInfoKeys)
-		{
-			ArrayFree(profile->buddyStatusInfo->extendedInfoKeys);
-			profile->buddyStatusInfo->extendedInfoKeys = NULL;
-		}
-		freeclear(profile->buddyStatusInfo);
-	}
 	gpiFreeInfoCache(profile);
 	freeclear(profile->authSig);
 	freeclear(profile->peerSig);

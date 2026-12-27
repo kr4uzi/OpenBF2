@@ -63,7 +63,7 @@ public:
      
      
     virtual int   bufferPacket(int, BitStream*, unsigned int)                     = 0;   
-    virtual void  send()                                                          = 0;   
+    virtual int   send()                                                          = 0;   
     virtual void  send(int)                                                       = 0;   
     virtual int   receive(int*, unsigned char*, unsigned int*)                    = 0;   
     virtual int   update(int*)                                                    = 0;   
@@ -129,7 +129,7 @@ public:
     virtual void  shutDown();
     virtual void  bufferPacket(int, unsigned char*, unsigned int, unsigned int);
     virtual int   bufferPacket(int, BitStream*, unsigned int);
-    virtual void  send();
+    virtual int   send();
     virtual void  send(int);
     virtual int   receive(int*, unsigned char*, unsigned int*);
     virtual int   update(int*);
@@ -191,7 +191,7 @@ public:
     unsigned int handleConnectRequest();
      
     unsigned int handleConnectAcceptAck(int);
-    void handleDisconnect(int);
+    unsigned int handleDisconnect(int);
     unsigned int sendDisconnect(unsigned int, const std::string&);
      
     void storeConnectionEvent(int connectionId, PResult reason);

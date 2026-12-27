@@ -7,6 +7,10 @@
     {
       "new": "      volatile int m_refCount;\n",
       "old": "      int m_refCount;\n"
+    },
+    {
+      "new": "    int getShiftDelayInTicks() const;\n\n    friend class DefaultAnimationComp;\n",
+      "old": "    int getShiftDelayInTicks() const;\n"
     }
   ],
   "version": 1

@@ -15,6 +15,34 @@
     {
       "new": "",
       "old": "static int stub_end(int*) /* RECON: stub 33:3292 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "ValueHolderManager::~ValueHolderManager()\n{\n    std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it;\n    for (it = m_valueHolders.begin(); it != m_valueHolders.end(); ++it)\n    {\n",
+      "old": "ValueHolderManager::~ValueHolderManager()\n{\n    for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =\n             m_valueHolders.begin(); it != m_valueHolders.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "    if (holder)\n    {\n        std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it;\n        for (it = m_valueHolders.begin(); it != m_valueHolders.end(); ++it)\n        {\n            if (it->second == holder)\n                return it->first;\n        }\n    }\n\n    static const std::string notFound(\"ValueHolder not found\");\n    return notFound;\n}\n",
+      "old": "    static const std::string s_notFound(\"ValueHolder not found\");\n\n    if (!holder)\n        return s_notFound;\n\n    for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =\n             m_valueHolders.begin(); it != m_valueHolders.end(); ++it)\n    {\n        if (it->second == holder)\n            return it->first;\n    }\n    return s_notFound;\n}\n"
+    },
+    {
+      "new": "    , passOnMessage(0)\n{\n}\n\nValueHolder::~ValueHolder()\n{\n}\n",
+      "old": "    , passOnMessage(0)\n{\n}\n"
+    },
+    {
+      "new": "    for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =\n             m_valueHolders.begin(); it != m_valueHolders.end(); ++it)\n    {\n        if (it->second)\n            delete it->second;\n    }\n",
+      "old": "    std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it;\n    for (it = m_valueHolders.begin(); it != m_valueHolders.end(); ++it)\n    {\n        if (it->second)\n            delete it->second;\n    }\n"
+    },
+    {
+      "new": "",
+      "old": "const std::string& ValueHolderManager::getFilename()\n{\n    static const std::string s_filename(kValueHoldersFile);\n    return s_filename;\n}\n\n\n"
+    },
+    {
+      "new": "        for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =\n                 m_valueHolders.begin(); it != m_valueHolders.end(); ++it)\n        {\n            if (it->second == holder)\n",
+      "old": "        std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it;\n        for (it = m_valueHolders.begin(); it != m_valueHolders.end(); ++it)\n        {\n            if (it->second == holder)\n"
+    },
+    {
+      "new": "    static const std::string notFound(\"ValueHolder not found\");\n    return notFound;\n}\n\nconst std::string& ValueHolderManager::getFilename()\n{\n    static const std::string s_filename(kValueHoldersFile);\n    return s_filename;\n}\n\n",
+      "old": "    static const std::string notFound(\"ValueHolder not found\");\n    return notFound;\n}\n\n"
     }
   ],
   "version": 1

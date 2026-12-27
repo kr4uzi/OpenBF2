@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/ControlPointNetworkable.h"
+/* RECON: partial */ #line 1 "Game/Objects/Networkables/ControlPointNetworkable.h"
  
  
 
@@ -46,6 +46,8 @@ public:
      
     struct BaseLine
     {
+        BaseLine() : time(0.0f), byte04(false) /* RECON: unverified */ {}
+
           float time;                       
           bool  byte04;                     
           int   team;

@@ -163,6 +163,30 @@
     {
       "new": "    int clamped = 10;\n    if (clamped < value)\n        clamped = value;\n    m_endDelay = clamped;\n",
       "old": "    m_endDelay = std::max(10, value);\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (m_ranked && m_internet)\n",
+      "old": "    if (m_ranked && m_internet)          \n"
+    },
+    {
+      "new": "        return m_useGlobalRank ? true : false;\n",
+      "old": "        return m_useGlobalRank;          \n"
+    },
+    {
+      "new": "    bool result = false;\n    if (!m_internet)\n",
+      "old": "    if (!m_internet)                                     \n"
+    },
+    {
+      "new": "    if (m_punkBuster)\n        result = true;\n    return result;\n",
+      "old": "    return m_punkBuster;                                 \n"
+    },
+    {
+      "new": "bool ServerSettings::getUseGlobalRank() const\n{\n    bool result = false;\n    if (m_ranked && m_internet)\n    {\n        if (m_useGlobalRank)\n            result = true;\n    }\n    return result;\n}\n",
+      "old": "bool ServerSettings::getUseGlobalRank() const\n{\n    bool result = false;\n    if (m_ranked && m_internet)\n        return m_useGlobalRank ? true : false;\n    return false;\n}\n"
+    },
+    {
+      "new": "bool ServerSettings::getSvPunkBuster() const\n{\n    bool result = false;\n    if (!m_internet)\n        return result;\n    if (m_ranked)                                        \n        return true;\n",
+      "old": "bool ServerSettings::getSvPunkBuster() const\n{\n    bool result = false;\n    if (!m_internet)\n        return false;\n    if (m_ranked)                                        \n        return true;\n"
     }
   ],
   "version": 1

@@ -1,4 +1,6 @@
 /* RECON: partial 33:559 */ #line 1 "Game/GameEvents/VoipSessionEvent.cpp"
+#include <iostream>
+#line 1
 #include "VoipSessionEvent.h"
 
 #include "../IGame.h"                             
@@ -64,15 +66,17 @@ bool VoipSessionEvent::executeServer(int connectionId)
 
  
 bool VoipSessionEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:15317 */ {
+{
     int sessionId = 0;
     stream->readBits(&sessionId, 16);
     m_sessionId = static_cast<unsigned short>(sessionId);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
 bool VoipSessionEvent::serialize(io::BitStream* stream)

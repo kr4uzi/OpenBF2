@@ -23,6 +23,26 @@
     {
       "new": "MatchMakingServer::~MatchMakingServer()\n{\n    shutdownServices();\n    if (m_server)\n    {\n        delete m_server;\n    }\n}\n",
       "old": "MatchMakingServer::~MatchMakingServer()\n{\n    if (m_server)\n    {\n        shutdownServices();    \n        delete m_server;\n    }\n}\n"
+    },
+    {
+      "new": "static inline AuthResult mapGcdResult(int authenticated, char* errmsg)\n",
+      "old": "static AuthResult mapGcdResult(int authenticated, char* errmsg)\n"
+    },
+    {
+      "new": "const char* GameSpyCDKeyAuthenticator::getChallengeString()\n{\n    static char str[9] = {};\n    if (!str[0])\n    {\n        for (unsigned int i = 0; i < 8; ++i)\n            str[i] = \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:,;!#$%&/()=+-^\"[bf2crt::rand() % (sizeof(\"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:,;!#$%&/()=+-^\") - 1)];\n        str[8] = 0;\n    }\n    return str;\n}\n",
+      "old": "const char* GameSpyCDKeyAuthenticator::getChallengeString()\n{\n    static const char alphabet[] =\n        \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:,;!#$%&/()=+-^\";\n    static char challenge[9] = {};\n    if (!challenge[0])\n    {\n        for (unsigned int i = 0; i < 8; ++i)\n            challenge[i] = alphabet[bf2crt::rand() % (sizeof(alphabet) - 1)];\n        challenge[8] = 0;\n    }\n    return challenge;\n}\n"
+    },
+    {
+      "new": "    Server* server = new Server;\n    server->gameServer = gameServer;\n",
+      "old": "    m_server = new Server;\n    m_server->gameServer            = gameServer;\n"
+    },
+    {
+      "new": "    server->updateCount = 0;\n    m_server = server;\n}\n",
+      "old": "    m_server->updateCount           = 0;\n}\n"
+    },
+    {
+      "new": "    else\n    {\n        m_statusCallback(localId, AR_AUTHORIZED, m_gameServer);\n        return 0;\n    }\n",
+      "old": "    else\n        m_statusCallback(localId, AR_AUTHORIZED, m_gameServer);    \n    return 0;    \n"
     }
   ],
   "version": 1

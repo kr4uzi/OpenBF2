@@ -265,9 +265,9 @@ void MessageTrigger::addBundle(Bundle* bundle)
 bool MessageTrigger::update(AnimationSystem& system)
 /* RECON: different 33:12298 */ {
     const int message = m_message;
-    if (message == 0)
-        return Trigger::update(system);
-    if ((system.m_triggerMessages & message) != 0)                            
+    if (message != 0 && (system.m_triggerMessages & message) == 0)
+        return true;
+    else
         return Trigger::update(system);
     return true;
 }
@@ -593,12 +593,12 @@ void SideTrigger::applyAnimations(AnimationSystem& system)
 
  
 bool SideTrigger::update(AnimationSystem& system)
-/* RECON: different 33:66604 */ {
+{
     float value;
     if (m_triggerOnAcceleration)
         value = system.m_movementRate.x;                                      
     else
-        value = system.m_movementSpeed * system.m_movement.x;                
+        value = system.m_movement.x * system.m_movementSpeed;
     if (m_useDirection)
         value = fabsf(value);
     if (isWithinRange(value))

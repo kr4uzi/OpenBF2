@@ -115,6 +115,22 @@
     {
       "new": "bool SoundObjectTemplate::writeBinary(io::IStream*) const { char buffer[332]; return false; }\nbool SoundObjectTemplate::readBinary(io::IStream*)        { char buffer[332]; return false; }\n",
       "old": "bool SoundObjectTemplate::writeBinary(io::IStream*) const { return false; }\nbool SoundObjectTemplate::readBinary(io::IStream*)        { return false; }\n"
+    },
+    {
+      "new": "std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)\n{\n    char buffer[332];\n    char separator;\n",
+      "old": "std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)\n{\n    char buffer[332];\n    char separator;\n    char scratch[32];\n"
+    },
+    {
+      "new": "bool SoundObjectTemplate::writeBinary(io::IStream*) const { char buffer[316]; return false; }\n",
+      "old": "bool SoundObjectTemplate::writeBinary(io::IStream*) const { char buffer[332]; return false; }\n"
+    },
+    {
+      "new": "bool SoundObjectTemplate::readBinary(io::IStream*)        { char buffer[316]; return false; }\n",
+      "old": "bool SoundObjectTemplate::readBinary(io::IStream*)        { char buffer[332]; return false; }\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return static_cast<world::IObjectTemplate*>(const_cast<SoundObjectTemplate*>(this));\n    if (iid == world::IID_IObjectTemplate)\n        return static_cast<world::IObjectTemplate*>(const_cast<SoundObjectTemplate*>(this));\n",
+      "old": "    if (iid == IID_IBase || iid == world::IID_IObjectTemplate)\n        return static_cast<world::IObjectTemplate*>(const_cast<SoundObjectTemplate*>(this));\n"
     }
   ],
   "version": 1

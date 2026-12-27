@@ -51,6 +51,30 @@
     {
       "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
       "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
+    },
+    {
+      "new": "}\n\n}\n}\n}\n\nnamespace {\n\nfloat* const g_cameraSlowSpeed   = dice::hfe::Vars::getFloat(\"cam-slow\",   0.1f);\nfloat* const g_cameraNormalSpeed = dice::hfe::Vars::getFloat(\"cam-normal\", 1.0f);\nfloat* const g_cameraFastSpeed   = dice::hfe::Vars::getFloat(\"cam-fast\",  10.0f);\nfloat* const g_freecamStiffness  = dice::hfe::Vars::getFloat(\"cam-stiffness\", 1.5f);\nfloat* const g_interpolateAttachObject =\n    dice::hfe::Vars::getFloat(\"cam-interpolate-attachobject\", 1.2f);\nfloat* const g_deathCamTerrainOffset =\n    dice::hfe::Vars::getFloat(\"deathcam-terrainoffset\", 0.8f);\n\n}\n\nnamespace dice {\nnamespace hfe {\nnamespace world {\n\nnamespace {\n\ninline IPlayerControlObject* findPlayerControlObject(IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n",
+      "old": "float* const g_camSlow   = Vars::getFloat(\"cam-slow\",   0.1f);\nfloat* const g_camNormal = Vars::getFloat(\"cam-normal\", 1.0f);\nfloat* const g_camFast   = Vars::getFloat(\"cam-fast\",  10.0f);\nfloat* const g_camStiffness = Vars::getFloat(\"cam-stiffness\", 1.5f);\nfloat* const g_camInterpolateAttachObject =\n    Vars::getFloat(\"cam-interpolate-attachobject\", 1.2f);\nfloat* const g_deathCamTerrainOffset = Vars::getFloat(\"deathcam-terrainoffset\", 0.8f);\n"
+    },
+    {
+      "new": "    if ((input.mappingFlags & (1ULL << io::PIToggleCameraMode)) &&\n        input.inputs[io::PIToggleCameraMode] > 0.5f)\n",
+      "old": "    if (inputPressed(input, io::PIToggleCameraMode))             \n"
+    },
+    {
+      "new": "        m_cameraSpeed = *g_cameraSlowSpeed;\n    else if (inputPressed(input, io::PIAltSprint))\n        m_cameraSpeed = *g_cameraFastSpeed;\n    else if (m_cameraSpeed > m_cameraSpeedThreshold && forward > 0.0f)\n        m_cameraSpeed = *g_cameraFastSpeed;\n    else\n        m_cameraSpeed = *g_cameraNormalSpeed;\n",
+      "old": "        m_cameraSpeed = *g_camSlow;                                   \n    else if (inputPressed(input, io::PIAltSprint))\n        m_cameraSpeed = *g_camFast;\n    else if (m_cameraSpeed > m_cameraSpeedThreshold && forward > 0.0f)\n        m_cameraSpeed = *g_camFast;                                   \n    else\n        m_cameraSpeed = *g_camNormal;\n"
+    },
+    {
+      "new": "    IPlayerControlObject* pco = findPlayerControlObject(this);\n\n    IPlayer* occupant = 0;\n",
+      "old": "    IPlayerControlObject* pco = 0;\n    for (IObject* object = this; object; object = object->getParent())\n    {\n        pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n\n    IPlayer* occupant = 0;\n"
+    },
+    {
+      "new": "    float turn = deltaTime * *g_freecamStiffness;\n",
+      "old": "    float turn = deltaTime * *g_camStiffness;\n"
+    },
+    {
+      "new": "    float attach = deltaTime * *g_interpolateAttachObject;\n",
+      "old": "    float attach = deltaTime * *g_camInterpolateAttachObject;\n"
     }
   ],
   "version": 1

@@ -163,12 +163,12 @@ int LPTargetComp::release()
 
 void* LPTargetComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:52852 */ {
-    LPTargetComp* const self = const_cast<LPTargetComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return self;
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)
-        return static_cast<IWeaponTargetComp*>(self);
-    return 0;
+        return const_cast<LPTargetComp*>(this);
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this));
+    return iid == IID_IWeaponTargetComp
+        ? static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this)) : 0;
 }
 
 unsigned int LPTargetComp::getInterfaceID() const { return IID_IWeaponTargetComp; }
@@ -239,9 +239,10 @@ void LPTargetComp::projectileWasReset(IObject* projectile)
 }
 
 void LPTargetComp::destroy()
-/* RECON: different 33:64506 */ {
-    if (m_ownedTarget)
-        game->destroyObject(m_ownedTarget);
+{
+    if (!m_ownedTarget)
+        return;
+    game->destroyObject(m_ownedTarget);
     setTargetObject(0, false, 0);
 }
 
@@ -264,19 +265,21 @@ void LPTargetComp::disableTargetObject()
 
 void LPTargetComp::fireStop(bool)
 /* RECON: different 33:13341 */ {
-    const int targetSystem = getTargetSystem();
-    IObject* const target = getTargetObject();
-    if (targetSystem != TSWireGuided && targetSystem != TSTVGuided && target)
+    const int targetSystem = m_lpTemplate->getTargetSystem();
+    if (targetSystem != TSWireGuided && targetSystem != TSTVGuided && m_targetObject.get())
     {
         objectManager->postMessage(
-            target, static_cast<TemplateMessage>(30),
-            static_cast<const TargetObjectTemplate*>(target->getTemplate())->timeToLive);
+            m_targetObject.get(), static_cast<TemplateMessage>(30),
+            static_cast<const TargetObjectTemplate*>(m_targetObject.get()->getTemplate())->timeToLive);
     }
 }
 
 void LPTargetComp::enable()
-/* RECON: different 33:40455 */ {
-    m_targetObject = m_ownedTarget ? m_ownedTarget->getWeakPtr() : WeakPtr<IObject>();
+{
+    if (m_ownedTarget)
+        m_targetObject = m_ownedTarget->getWeakPtr();
+    else
+        m_targetObject = WeakPtr<IObject>();
     TargetComp::enable();
 }
 
@@ -361,8 +364,11 @@ void LPTargetComp::postFire(WeaponFireEvent& event)
 }
 
 void LPTargetComp::setCurrentProjectile(IObject* projectile)
-/* RECON: different 33:67405 */ {
-    m_currentProjectile = projectile ? projectile->getWeakPtr() : WeakPtr<IObject>();
+{
+    if (projectile)
+        m_currentProjectile = projectile->getWeakPtr();
+    else
+        m_currentProjectile = WeakPtr<IObject>();
 }
 
 IObject* LPTargetComp::getProjectile() const
@@ -379,16 +385,13 @@ bool LPTargetComp::requestFire(bool released, bool alternate)
         return true;
     }
 
-    if (!m_lpTemplate->getDisableFireWhenActiveMissile())
-        return TargetComp::requestFire(released, alternate);
-    if (m_currentProjectile.get())
-        return false;
-    return TargetComp::requestFire(released, alternate);
+    return (!m_lpTemplate->getDisableFireWhenActiveMissile() || !m_currentProjectile.get())
+        && TargetComp::requestFire(released, alternate);
 }
 
 void LPTargetComp::setTargetObject(IObject* target, bool locked, IObject* vehicle)
 /* RECON: different 33:23209 */ {
-    (void)getWeaponState();
+    (void)getTargetObject();
     TargetComp::setTargetObject(target, locked, vehicle);
     if (locked)
         enableTargetObject();
@@ -418,8 +421,8 @@ bool LPTargetComp::getLaunched()
 }
 
 io::PlayerInputMap LPTargetComp::getTargetInput() const
-/* RECON: different 33:63041 */ {
-    return m_lpTemplate->getTargetInput();
+{
+    return io::PINone;
 }
 
 void LPTargetComp::updateTargetObject(Vec3 start, Vec3 end)
@@ -679,11 +682,10 @@ int LPTargetCompTemplate::release()
 
 void* LPTargetCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:29268 */ {
-    LPTargetCompTemplate* const self = const_cast<LPTargetCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return static_cast<IObjectTemplateComponent*>(self);
+        return const_cast<LPTargetCompTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
+        return static_cast<io::IConsoleSaveable*>(const_cast<LPTargetCompTemplate*>(this));
     return 0;
 }
 

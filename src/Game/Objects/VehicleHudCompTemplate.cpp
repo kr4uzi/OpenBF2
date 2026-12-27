@@ -80,11 +80,7 @@ class VehicleHudComp : public IVehicleHudComp
 {
  
 public:
-    explicit VehicleHudComp(VehicleHudCompTemplate* componentTemplate)
-        : m_refCount(1), m_template(componentTemplate), m_isPlayingPantingSound(false)
-    /* RECON: unverified */ {
-         
-    }
+    explicit VehicleHudComp(VehicleHudCompTemplate* componentTemplate);
 
     virtual void addRef() { ++m_refCount; }
     virtual int getRef() { return m_refCount; }
@@ -209,9 +205,9 @@ public:
     }
 
     virtual std::string getVehicleIcon(int index)
-    /* RECON: different 33:12487 */ {
+    {
         std::vector<std::string>::const_iterator icon = m_template->m_vehicleHudIcons.vehicleIcons.begin();
-        std::string result;
+        std::string result("");
         if (index < m_template->getVehicleIconNumber())
             icon += index;
         if (icon != m_template->m_vehicleHudIcons.vehicleIcons.end())
@@ -232,9 +228,9 @@ public:
     }
 
     virtual std::string getAbilityIcon(int index)
-    /* RECON: different 33:59539 */ {
+    {
         std::vector<std::string>::const_iterator icon = m_template->m_vehicleHudIcons.abilityIcons.begin();
-        std::string result;
+        std::string result("");
         if (index < m_template->getAbilityIconNumber())
             icon += index;
         if (icon != m_template->m_vehicleHudIcons.abilityIcons.end())
@@ -289,6 +285,11 @@ private:
     IObject* m_object;
     bool m_isPlayingPantingSound;
 };
+
+VehicleHudComp::VehicleHudComp(VehicleHudCompTemplate* componentTemplate)
+    : m_refCount(1), m_template(componentTemplate), m_isPlayingPantingSound(false)
+{
+}
 
  
 VehicleHudCompTemplate::VehicleHudCompTemplate()
@@ -345,10 +346,11 @@ int VehicleHudCompTemplate::release()
 }
 void* VehicleHudCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:62705 */ {
+    VehicleHudCompTemplate* self = const_cast<VehicleHudCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IVehicleHudCompTemplate)
-        return const_cast<VehicleHudCompTemplate*>(this);
+        return self;
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<VehicleHudCompTemplate*>(this));
+        return static_cast<io::IConsoleSaveable*>(self);
     return 0;
 }
  
@@ -357,7 +359,7 @@ unsigned int VehicleHudCompTemplate::getClassID() const { return CID_VehicleHudC
 unsigned int VehicleHudCompTemplate::getInterfaceID() { return IID_IVehicleHudCompTemplate; }
  
 IObjectComponent* VehicleHudCompTemplate::createComponent()
-/* RECON: different 33:37146 */ {
+{
     if (m_needsBuild)
         m_needsBuild = false;
     return new VehicleHudComp(this);
@@ -394,11 +396,10 @@ void VehicleHudCompTemplate::setVehicleIcon(const std::string& value)
 }
  
 void* VehicleHudCompTemplate::getVehicleIcon(int index)
-/* RECON: different 33:59545 */ {
-    std::vector<std::string>::iterator icon = m_vehicleHudIcons.vehicleIcons.begin();
+{
     if (index < getVehicleIconNumber())
-        icon += index;
-    return &*icon;
+        return &m_vehicleHudIcons.vehicleIcons[index];
+    return &*m_vehicleHudIcons.vehicleIcons.begin();
 }
  
 void VehicleHudCompTemplate::addVehicleIcon(const std::string& value)
@@ -423,10 +424,9 @@ void VehicleHudCompTemplate::setAbilityIcon(const std::string& value)
  
 void* VehicleHudCompTemplate::getAbilityIcon(int index)
 /* RECON: different 33:29701 */ {
-    std::vector<std::string>::iterator icon = m_vehicleHudIcons.abilityIcons.begin();
     if (index < getAbilityIconNumber())
-        icon += index;
-    return &*icon;
+        return &m_vehicleHudIcons.abilityIcons[index];
+    return &*m_vehicleHudIcons.abilityIcons.begin();
 }
  
 void VehicleHudCompTemplate::addAbilityIcon(const std::string& value)
@@ -501,10 +501,11 @@ void VehicleHudCompTemplate::addShowOnCamMode(int mode) { m_vehicleHudInfo.showO
  
 bool VehicleHudCompTemplate::getShowOnCamMode(int mode)
 /* RECON: different 33:42721 */ {
-    for (std::vector<int>::const_iterator it = m_vehicleHudInfo.showOnCamModes.begin();
-         it != m_vehicleHudInfo.showOnCamModes.end(); ++it)
+    const std::vector<int>& modes = m_vehicleHudInfo.showOnCamModes;
+    int count = static_cast<int>(modes.size());
+    for (int i = 0; i < count; ++i)
     {
-        if (*it == mode)
+        if (modes[i] == mode)
             return true;
     }
     return false;

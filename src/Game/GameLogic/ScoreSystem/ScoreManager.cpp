@@ -170,7 +170,7 @@ void ScoreManager::updateStateMask(unsigned int* mask)
     m_next = (m_head + 1) & 3;
     m_head = m_next;
 
-    const unsigned char* const t1 = reinterpret_cast<const unsigned char*>(&m_teamScore1);
+    const unsigned char* const t1 = reinterpret_cast<const unsigned char*>(&m_teamScores[0]);
 
 #define SCORE_INT(index, off)  (*reinterpret_cast<int*>(m_scoreBuffer + 164 * (index) + (off)))
 #define SCORE_BYTE(index, off) (m_scoreBuffer[164 * (index) + (off)])
@@ -204,7 +204,7 @@ void ScoreManager::updateStateMask(unsigned int* mask)
     UPDATE_INT(t1, 0x8C, 0x4C, 0x00000400u);
     UPDATE_INT(t1, 0x88, 0x48, 0x00000800u);
 
-    const unsigned char* const t2 = reinterpret_cast<const unsigned char*>(&m_teamScore2);
+    const unsigned char* const t2 = reinterpret_cast<const unsigned char*>(&m_teamScores[1]);
     UPDATE_INT(t2, 0x04, 0x54, 0x00001000u);
     UPDATE_INT(t2, 0x08, 0x58, 0x00002000u);
     UPDATE_INT(t2, 0x0C, 0x5C, 0x02000000u);
@@ -469,8 +469,8 @@ void ScoreManager::setNetUpdate(io::BitStream& stream, float  , bool ghostActive
      
      
      
-    unsigned char* const t1 = reinterpret_cast<unsigned char*>(&m_teamScore1);
-    unsigned char* const t2 = reinterpret_cast<unsigned char*>(&m_teamScore2);
+    unsigned char* const t1 = reinterpret_cast<unsigned char*>(&m_teamScores[0]);
+    unsigned char* const t2 = reinterpret_cast<unsigned char*>(&m_teamScores[1]);
 
     if (stateMask & 0x00000001u) teamInt(t1, 0x04) = scoreRecordInt(record, 0x04);
     if (stateMask & 0x00000002u) teamInt(t1, 0x08) = scoreRecordInt(record, 0x08);
@@ -499,9 +499,9 @@ void ScoreManager::setNetUpdate(io::BitStream& stream, float  , bool ghostActive
     if (stateMask & 0x00000200u) teamInt(t1, 0x34) = scoreRecordInt(record, 0x34);
     if (stateMask & 0x00000400u)
     {
-        m_teamScore1.setTickets(scoreRecordInt(record, 0x44));
-        m_teamScore1.setTicketBleed(record[0x50] != 0);
-        m_teamScore1.setTicketState(scoreRecordInt(record, 0x4C));
+        m_teamScores[0].setTickets(scoreRecordInt(record, 0x44));
+        m_teamScores[0].setTicketBleed(record[0x50] != 0);
+        m_teamScores[0].setTicketState(scoreRecordInt(record, 0x4C));
     }
     if (stateMask & 0x00000800u) teamInt(t1, 0x88) = scoreRecordInt(record, 0x48);    
 
@@ -529,9 +529,9 @@ void ScoreManager::setNetUpdate(io::BitStream& stream, float  , bool ghostActive
     if (stateMask & 0x00200000u) teamInt(t2, 0x34) = scoreRecordInt(record, 0x84);
     if (stateMask & 0x00400000u)
     {
-        m_teamScore2.setTickets(scoreRecordInt(record, 0x94));
-        m_teamScore2.setTicketBleed(record[0xA0] != 0);
-        m_teamScore2.setTicketState(scoreRecordInt(record, 0x9C));
+        m_teamScores[1].setTickets(scoreRecordInt(record, 0x94));
+        m_teamScores[1].setTicketBleed(record[0xA0] != 0);
+        m_teamScores[1].setTicketState(scoreRecordInt(record, 0x9C));
     }
     if (stateMask & 0x00800000u) teamInt(t2, 0x88) = scoreRecordInt(record, 0x98);
 
@@ -680,8 +680,8 @@ ScoreManager::ScoreManager()
     
 #endif
 #endif
-    m_teamScore1.m_teamId = 1;                    
-    m_teamScore2.m_teamId = 2;                    
+    m_teamScores[0].m_teamId = 1;
+    m_teamScores[1].m_teamId = 2;
 }
 
  
@@ -707,7 +707,7 @@ TeamScore* ScoreManager::getTeamScore(unsigned int teamId)
      
      
     return reinterpret_cast<TeamScore*>(
-        reinterpret_cast<char*>(&m_teamScore1) - 148 + 148 * static_cast<int>(teamId));
+        reinterpret_cast<char*>(&m_teamScores[0]) - 148 + 148 * static_cast<int>(teamId));
 }
 
  
@@ -721,29 +721,15 @@ void ScoreManager::setWinner(unsigned char w)
     m_winner = w;                                                           
     if (static_cast<unsigned char>(w - 1) <= 1)                             
     {
-        TeamScore* teams = &m_teamScore1;
+        TeamScore* teams = &m_teamScores[0];
         ++teams[w - 1].m_roundsWon;
     }
 }
 void ScoreManager::setVictoryType(unsigned char t) { m_victoryType = t; }
 void ScoreManager::reset()
-/* RECON: different 33:68102 */ {
-    TeamScore* teams[2] = { &m_teamScore1, &m_teamScore2 };    
-    for (int i = 0; i < 2; ++i)
-    {
-        TeamScore& t = *teams[i];
-        t.m_block[0]  = 0;                        
-        t.m_block[1]  = 0;                        
-        t.m_block[2]  = 0;                        
-        t.m_block[5]  = 0;                        
-        t.m_block[7]  = 0;                        
-        t.m_block[8]  = 0;                        
-        t.m_block[9]  = 0;                        
-        t.m_block[10] = 0;                        
-        t.m_block[11] = 0;                        
-        t.setTickets(0);                          
-        t.m_block[12] = 0;                        
-    }
+{
+    m_teamScores[0].reset();
+    m_teamScores[1].reset();
     m_victoryType = 4;                            
     m_winner      = 0;                            
 }

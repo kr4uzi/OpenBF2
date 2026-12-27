@@ -24,6 +24,17 @@ namespace world {
 namespace {
     typedef object_detail::LayoutAccess L;
 
+    inline void assignVec3(Vec3& to, const Vec3& from)
+    /* RECON: unverified */ {
+        to.x = from.x;
+        to.y = from.y;
+        to.z = from.z;
+    }
+
+    inline Vec3 addVec3(const Vec3& a, const Vec3& b)
+    /* RECON: unverified */ {
+        return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);
+    }
 }
 
 bool isEffectBundle(const IObjectTemplate* objectTemplate)
@@ -48,11 +59,9 @@ Spring::Spring(const SpringTemplate* objectTemplate)
     m_material = -1;                                                                  
     m_prevMaterial = -1;                                                              
     m_hasContact = false; m_byte13D = false; m_occupied = false;                      
-    m_contactPosition.x = m_contactPosition.y = m_contactPosition.z = 0.0f;          
-    m_contactNormal.x = m_contactNormal.y = m_contactNormal.z = 0.0f;                
     m_rotationSpeed = 0.0f;                                                           
     updateFlags(0x800u, 0u);
-    m_wheelSound.reset(new WheelSound(objectTemplate, this));
+    m_wheelSound = std::auto_ptr<WheelSound>(new WheelSound(objectTemplate, this));
 }
 
  
@@ -204,11 +213,8 @@ bool Spring::handleCollision(IObject* other, const Vec3& v1, const Vec3& v2, con
     m_material = i2;                                                                  
     if (node->getUnderWater() > 0.0f)                                                 
         m_material = 1;
-    m_contactNormal = v2;                                                             
-    const Vec3& pos = getAbsolutePosition();                                          
-    m_contactPosition.x = pos.x + v3.x;                                               
-    m_contactPosition.y = pos.y + v3.y;
-    m_contactPosition.z = pos.z + v3.z;
+    assignVec3(m_contactNormal, v2);
+    assignVec3(m_contactPosition, addVec3(getAbsolutePosition(), v3));
     return Bundle::handleCollision(other, v1, v2, v3, i1, i2, f1, f2);
 }
 

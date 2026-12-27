@@ -72,10 +72,10 @@ int  DefaultAmmoCompTemplate::getRef() { return m_refCount; }
 
 int DefaultAmmoCompTemplate::release()
 /* RECON: different 33:50134 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -87,15 +87,13 @@ void* DefaultAmmoCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:57351 */ {
     DefaultAmmoCompTemplate* const self = const_cast<DefaultAmmoCompTemplate*>(this);
 
-    if (iid == IID_IBase ||
-        iid == IID_IObjectTemplateComponent ||
-        iid == IID_IWeaponCompTemplate)
-    {
+    if (iid == IID_IBase)
         return static_cast<IWeaponCompTemplate*>(self);
-    }
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    if (iid == IID_IObjectTemplateComponent)
+        return static_cast<IWeaponCompTemplate*>(self);
+    if (iid == IID_IWeaponCompTemplate)
+        return static_cast<IWeaponCompTemplate*>(self);
+    return (iid == io::IID_IConsoleSaveable) ? static_cast<io::IConsoleSaveable*>(self) : 0;
 }
 
 unsigned int DefaultAmmoCompTemplate::getClassID() const
@@ -104,10 +102,10 @@ unsigned int DefaultAmmoCompTemplate::getClassID() const
 }
 
 void* DefaultAmmoCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:56011 */ {
-    if (classId == CID_DefaultAmmoCompTemplate || classId == CID_AmmoCompTemplate)
+{
+    if (classId == CID_DefaultAmmoCompTemplate)
         return this;
-    return 0;
+    return (classId == CID_AmmoCompTemplate) ? this : 0;
 }
 
  

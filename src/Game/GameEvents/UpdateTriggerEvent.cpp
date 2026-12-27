@@ -11,7 +11,11 @@ namespace hfe {
 
 namespace {
  
-const int GEUpdateTrigger = 59;
+}
+
+int GEUpdateTrigger = 59;
+
+namespace {
 }  
 
  
@@ -43,7 +47,7 @@ UpdateTriggerEvent::UpdateTriggerEvent()
     m_max.x = 0.0f; m_max.y = 0.0f; m_max.z = 0.0f;
 }
 
-int  UpdateTriggerEvent::getType() const /* RECON: different 33:62638 */ { return GEUpdateTrigger; }
+int  UpdateTriggerEvent::getType() const { return GEUpdateTrigger; }
 void UpdateTriggerEvent::logInfo(bool, int) {}
 
  
@@ -54,8 +58,9 @@ void UpdateTriggerEvent::executeClient()
  
  
 void UpdateTriggerEvent::eventReceivedByRemote(void* node)
-/* RECON: different 33:18816 */ {
-    game->confirmGhost(*reinterpret_cast<int*>(node), m_netId);    
+{
+    int nodeId = *reinterpret_cast<int*>(node);
+    game->confirmGhost(nodeId, m_netId);
 }
 
  

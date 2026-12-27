@@ -75,6 +75,14 @@
     {
       "new": "#include <iostream>\n#include \"ThrownFireComp.h\"\n",
       "old": "\n#include \"ThrownFireComp.h\"\n"
+    },
+    {
+      "new": "    , m_launchDelayStartedAtTick(0)\n     \n     \n    , m_requestingFire(false)\n    , m_reloading(false)\n    , m_fireCompleteAtTick(0)\n",
+      "old": "    , m_launchDelayStartedAtTick(0)\n     \n     \n    , m_reloadStartedAtTick(0)\n    , m_requestingFire(false)\n    , m_reloading(false)\n    , m_thrownProjectileOrigin(Mat4::getIdentity())\n    , m_fireCompleteAtTick(0)\n"
+    },
+    {
+      "new": "    , m_pullbackTimeTimes30(6)\n    , m_randomRotationSpeed(0.0f)\n",
+      "old": "    , m_pullbackTimeTimes30(6)\n    , m_fireLaunchDelaySoft(0.0f)\n    , m_fireLaunchDelaySoftTimes30(0)\n    , m_showWeaponAfterReloadDelay(0.0f)\n    , m_showWeaponAfterReloadDelayTimes30(0)\n    , m_randomRotationSpeed(0.0f)\n"
     }
   ],
   "version": 1

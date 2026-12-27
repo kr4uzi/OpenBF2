@@ -127,6 +127,38 @@
     {
       "new": "static int stub_20(int*) /* RECON: stub 33:52227 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }\nbool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCount)\n",
       "old": "\nbool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCount)\n"
+    },
+    {
+      "new": "int GhostManager::release()\n{\n    const int count = --m_refCount;\n    if (count == 0)\n    {\n        delete this;\n    }\n    return count;\n}\n",
+      "old": "int GhostManager::release()\n{\n    if (--m_refCount == 0)\n    {\n        delete this;\n        return 0;\n    }\n    return m_refCount;\n}\n"
+    },
+    {
+      "new": "    GhostObject* found;\n",
+      "old": "    GhostObject* found = 0;\n"
+    },
+    {
+      "new": "    const bool ok = (netId != 0 && m_ghostHash.get(netId, found));\n",
+      "old": "    if (netId != 0 && m_ghostHash.get(netId, found))      \n"
+    },
+    {
+      "new": "    return ok ? found : 0;\n",
+      "old": "        return found;\n    return 0;\n"
+    },
+    {
+      "new": "    const Vec3 copy = reference;\n    m_compressionVector = copy;\n",
+      "old": "    m_compressionVector = reference;                      \n"
+    },
+    {
+      "new": "    GhostObject* found;\n    bool ok = false;\n    if (netId != 0)\n    {\n        found = 0;\n        ok = m_ghostHash.get(netId, found);\n    }\n    return ok ? found : 0;\n",
+      "old": "    GhostObject* found;\n    const bool ok = (netId != 0 && m_ghostHash.get(netId, found));\n    return ok ? found : 0;\n"
+    },
+    {
+      "new": "    m_compressionVector = reference;\n",
+      "old": "    const Vec3 copy = reference;\n    m_compressionVector = copy;\n"
+    },
+    {
+      "new": "    int count = m_refCount;\n    --count;\n    m_refCount = count;\n",
+      "old": "    const int count = --m_refCount;\n"
     }
   ],
   "version": 1

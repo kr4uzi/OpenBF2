@@ -43,6 +43,26 @@
     {
       "new": "#include <iostream>\n#include \"WeaponBasedRecoilComp.h\"\n",
       "old": "\n#include \"WeaponBasedRecoilComp.h\"\n"
+    },
+    {
+      "new": "}\n",
+      "old": "    WeaponComp::m_refCount = 1;\n}\n"
+    },
+    {
+      "new": "void* RecoilComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<RecoilComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponRecoilComp*>(const_cast<RecoilComp*>(this));\n    return iid == IID_IWeaponRecoilComp\n        ? static_cast<IWeaponRecoilComp*>(const_cast<RecoilComp*>(this)) : 0;\n}\n",
+      "old": "void* RecoilComp::queryInterface(unsigned int iid) const\n{\n    RecoilComp* const self = const_cast<RecoilComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponRecoilComp)\n        return static_cast<IWeaponRecoilComp*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "void* WeaponBasedRecoilComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<WeaponBasedRecoilComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponRecoilComp*>(const_cast<WeaponBasedRecoilComp*>(this));\n    return iid == IID_IWeaponRecoilComp\n        ? static_cast<IWeaponRecoilComp*>(const_cast<WeaponBasedRecoilComp*>(this)) : 0;\n}\n",
+      "old": "void* WeaponBasedRecoilComp::queryInterface(unsigned int iid) const\n{\n    WeaponBasedRecoilComp* const self = const_cast<WeaponBasedRecoilComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponRecoilComp)\n        return static_cast<IWeaponRecoilComp*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "void* WeaponBasedRecoilCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<WeaponBasedRecoilCompTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<WeaponBasedRecoilCompTemplate*>(this)) : 0;\n}\n",
+      "old": "void* WeaponBasedRecoilCompTemplate::queryInterface(unsigned int iid) const\n{\n    WeaponBasedRecoilCompTemplate* const self =\n        const_cast<WeaponBasedRecoilCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "void WeaponBasedRecoilCompTemplate::setRecoilSpeed(float value)\n{\n    m_recoilSpeed = value;\n    if (value == 0.0f)\n        m_recoilSpeedPeriod = 0.0f;\n    else\n        m_recoilSpeedPeriod = 3.1400001f / value;\n}\n",
+      "old": "void WeaponBasedRecoilCompTemplate::setRecoilSpeed(float value)\n{\n    m_recoilSpeed = value;\n    m_recoilSpeedPeriod = value != 0.0f ? 3.1400001f / value : 0.0f;\n}\n"
     }
   ],
   "version": 1

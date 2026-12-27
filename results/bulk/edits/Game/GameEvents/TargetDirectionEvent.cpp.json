@@ -3,6 +3,22 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"TargetDirectionEvent.h\"\n",
       "old": "#include \"TargetDirectionEvent.h\"\n"
+    },
+    {
+      "new": "    IObject** const* weapons = static_cast<IObject** const*>(pco->getWeapons());\n    IObject* const* current = weapons[0];\n    IObject* const* end = weapons[1];\n",
+      "old": "    const std::vector<IObject*>* const weapons =\n        static_cast<const std::vector<IObject*>*>(pco->getWeapons());\n    std::vector<IObject*>::const_iterator current = weapons->begin();\n    const std::vector<IObject*>::const_iterator end = weapons->end();\n"
+    },
+    {
+      "new": "}\n\nint GETargetDirection = 47;\n\nnamespace {\n",
+      "old": "const int GETargetDirection = 47;\n"
+    },
+    {
+      "new": "    IObject* const* current = weapons[0];\n    IObject* const* end = weapons[1];\n    int index = 0;\n    while (current != end)\n    {\n        if (*current == weapon)\n            break;\n        ++current;\n        ++index;\n    }\n    if (current == end)\n        return -1;\n    return index;\n",
+      "old": "    IObject* const* current = weapons[0];\n    IObject* const* end = weapons[1];\n    int index = 0;\n    while (current != end)\n    {\n        if (*current == weapon)\n            return index;\n        ++current;\n        ++index;\n    }\n    return -1;\n"
+    },
+    {
+      "new": "    int index = 0;\n    IObject* const* current = weapons[0];\n    IObject* const* end = weapons[1];\n    while (current != end)\n    {\n        if (*current == weapon)\n            return index;\n        ++current;\n        ++index;\n    }\n    return -1;\n",
+      "old": "    IObject* const* current = weapons[0];\n    IObject* const* end = weapons[1];\n    int index = 0;\n    while (current != end)\n    {\n        if (*current == weapon)\n            break;\n        ++current;\n        ++index;\n    }\n    if (current == end)\n        return -1;\n    return index;\n"
     }
   ],
   "version": 1

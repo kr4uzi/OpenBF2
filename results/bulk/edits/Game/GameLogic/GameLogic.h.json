@@ -59,6 +59,26 @@
     {
       "new": "    virtual void addRef() { ++*reinterpret_cast<volatile int*>(reinterpret_cast<char*>(this) + 0x8); }\n",
       "old": "    virtual void addRef() { ++m_baseRefCount; }\n"
+    },
+    {
+      "new": "    virtual int getRef() { return *reinterpret_cast<volatile int*>(reinterpret_cast<char*>(this) + 0x8); }\n",
+      "old": "    virtual int getRef() { return m_baseRefCount; }\n"
+    },
+    {
+      "new": "protected:\n",
+      "old": "protected:\n    volatile int m_baseRefCount;           \n"
+    },
+    {
+      "new": "    volatile int m_baseRefCount;\n    int         m_targetObjectIdCounter;    \n",
+      "old": "    int         m_targetObjectIdCounter;    \n"
+    },
+    {
+      "new": "    std::map<unsigned int, world::IObject*> m_objectSpawnerMap;\n    std::map<unsigned int, world::IObject*> m_supplyDepotMap;\n    std::map<unsigned int, world::IObject*> m_playerControlObjectMap;\n",
+      "old": "    std::map<unsigned int, world::IObject*> m_playerControlObjectMap;\n    std::map<unsigned int, world::IObject*> m_objectSpawnerMap;\n    std::map<unsigned int, world::IObject*> m_supplyDepotMap;\n"
+    },
+    {
+      "new": "        if (iid == IID_IBase)\n            return static_cast<IGameLogic*>(const_cast<GameLogic*>(this));\n        return iid == IID_IGameLogic ? static_cast<IGameLogic*>(const_cast<GameLogic*>(this)) : 0;\n",
+      "old": "        if (iid == IID_IBase || iid == IID_IGameLogic)\n            return static_cast<IGameLogic*>(const_cast<GameLogic*>(this));\n        return 0;\n"
     }
   ],
   "version": 1

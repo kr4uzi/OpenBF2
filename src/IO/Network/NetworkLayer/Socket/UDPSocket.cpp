@@ -65,11 +65,8 @@ UDPSocket::UDPSocket()
     , m_packetsSent(0)                                   
 /* RECON: different 33:18006 33:48839 */ {
      
-    for (int i = 0; i < 16; ++i)
-    {
-        m_address.sockaddr[i]     = 0;                   
-        m_peerAddress.sockaddr[i] = 0;                   
-    }
+    std::memset(&m_address, 0, sizeof(m_address));
+    std::memset(&m_peerAddress, 0, sizeof(m_peerAddress));
     m_address.length     = 0x10;                         
     m_peerAddress.length = 0x10;                         
 }
@@ -97,8 +94,8 @@ void UDPSocket::close()
  
 bool UDPSocket::setBroadcast(unsigned short port)
 /* RECON: different 33:58815 */ {
-    int option = port != 0;
     m_useOwnAddress = port != 0;
+    int option = port != 0;
     if (::setsockopt(static_cast<NativeSocket>(m_socket), SOL_SOCKET, SO_BROADCAST,
                      reinterpret_cast<const char*>(&option), 1) != 0)
     {
@@ -214,19 +211,20 @@ bool UDPSocket::setBlockingMode(bool blocking)
 
  
 bool UDPSocket::stringToNameAndPort(const std::string& s, std::string* name, unsigned short* port)
-/* RECON: different 33:14335 */ {
+{
+    int end = s.length();
     *port = 0;                                           
 
-    const std::string::size_type colon = s.rfind(':');   
-    if (colon != std::string::npos)
+    for (int i = s.length() - 1; i >= 0; --i)
     {
-        *port = (unsigned short)atoi(s.substr(colon + 1).c_str());
-        *name = s.substr(0, colon);
+        if (s[i] == ':')
+        {
+            *port = (unsigned short)atoi(s.substr(i + 1).c_str());
+            end = i;
+            break;
+        }
     }
-    else
-    {
-        *name = s;                                       
-    }
+    *name = s.substr(0, end);
     return true;
 }
 
@@ -353,23 +351,22 @@ bool UDPSocket::equalAddress(const Address* a, const Address* b)
  
  
 bool UDPSocket::UDPaddressToString(const Address& address, std::string* out)
-/* RECON: different 33:12018 */ {
+{
     char s[32];
     std::memset(s, 0, sizeof(s));
 
-    const struct sockaddr_in* const sa =
-        reinterpret_cast<const struct sockaddr_in*>(address.sockaddr);
-    const unsigned int   ip   = static_cast<unsigned int>(sa->sin_addr.s_addr);
-    const unsigned short port = sa->sin_port;
+    const struct sockaddr_in sa =
+        *reinterpret_cast<const struct sockaddr_in*>(address.sockaddr);
+    const unsigned int ip = static_cast<unsigned int>(sa.sin_addr.s_addr);
 
     std::sprintf(s, "%d.%d.%d.%d:%d",
                  (int)( ip        & 0xFFu),
                  (int)((ip >>  8) & 0xFFu),
                  (int)((ip >> 16) & 0xFFu),
                  (int)((ip >> 24) & 0xFFu),
-                 (int)(unsigned short)((port >> 8) | (port << 8)));    
+                 (int)ntohs(sa.sin_port));
 
-    out->assign(s, std::strlen(s));
+    *out = s;
     return true;                                         
 }
 
@@ -377,13 +374,14 @@ bool UDPSocket::UDPaddressToString(const Address& address, std::string* out)
  
 void UDPSocket::setPeerAddress(const Address& address)
 /* RECON: different 33:54291 */ {
-    m_peerAddress.length = address.length;               
+    unsigned char* dst = m_peerAddress.sockaddr;
+    m_peerAddress.length = address.length;
     if (m_peerAddress.length > 16u)
         m_peerAddress.length = 16;
 
-    const unsigned int count = m_peerAddress.length;
-    for (unsigned int i = 0; i < count; ++i)
-        m_peerAddress.sockaddr[i] = address.sockaddr[i];    
+    const int count = m_peerAddress.length;
+    for (int i = 0; i < count; ++i)
+        dst[i] = address.sockaddr[i];
 
     m_useOwnAddress = false;                             
 }
@@ -546,16 +544,10 @@ float UDPSocket::getPacketDropRatio() const
  
  
 void UDPSocket::setPacketDropRatio(float ratio)
-/* RECON: different 33:16695 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    m_float2C = event_arithmetic::packetAcceptance(ratio);
-#else
-    if (ratio > 1.0f)
-        ratio = 1.0f;
-    else if (ratio < 0.0f)
-        ratio = 0.0f;
+{
+    ratio = ratio > 1.0f ? 1.0f : ratio;
+    ratio = ratio < 0.0f ? 0.0f : ratio;
     m_float2C = (1.0f - ratio) * 100.0f;
-#endif
 }
 static int stub_27(int*) /* RECON: stub 33:16695 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_27(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_27(a); } return x+y+z; }
 #if !defined(_WIN32)

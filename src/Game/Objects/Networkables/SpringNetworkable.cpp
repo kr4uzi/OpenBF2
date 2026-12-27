@@ -78,10 +78,11 @@ SpringNetworkable::~SpringNetworkable()
 void  SpringNetworkable::addRef() { ++m_refCount; }
 int   SpringNetworkable::getRef() { return m_refCount; }
 int   SpringNetworkable::release()
-/* RECON: different 33:12807 */ {
-    const bool last = (m_refCount == 1);
-    int r = m_refCount; --r; m_refCount = r;
-    if (last)
+{
+    int r = m_refCount;
+    --r;
+    m_refCount = r;
+    if (r == 0)
         delete this;                                  
     return r;
 }
@@ -89,11 +90,10 @@ int   SpringNetworkable::release()
  
 void* SpringNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:60236 */ {
-    SpringNetworkable* self = const_cast<SpringNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
+        return static_cast<io::INetworkable*>(const_cast<SpringNetworkable*>(this));
     if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
+        return static_cast<io::INetworkableObject*>(const_cast<SpringNetworkable*>(this));
     return 0;
 }
 
@@ -136,8 +136,8 @@ void SpringNetworkable::reset()
 
     world::IObject* const engine =
         static_cast<world::Spring*>(m_object)->getEngine();           
-    if (!engine)
-        return;
+    if (engine)
+    {
 
     if ((static_cast<unsigned int>(
              static_cast<world::EngineBase*>(engine)->getEngineType()) & 0x80u) == 0)    
@@ -149,6 +149,7 @@ void SpringNetworkable::reset()
         return;
     if ((grip->getPermanentGrip() & 8u) != 0)                         
         m_flag54 = true;
+    }
 }
 
  
@@ -357,6 +358,7 @@ void SpringNetworkable::printSpringInfo(world::PhysicsSpring*)
  
 void SpringNetworkable::dumpState(int)
 /* RECON: different 33:22734 */ {
+    char scratch[328];
 }
 
  

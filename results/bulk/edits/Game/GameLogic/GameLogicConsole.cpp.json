@@ -27,6 +27,10 @@
     {
       "new": "static void rendererSetFogStartEndAndBase(const Vec4& value)\n{\n    gameLogic->setFogStartEndAndBase(value);\n}\n\nBF2_CONSOLE_OBJECT(\"renderer\", 2, 0)\n \nBF2_CONSOLE_PROPERTY_FN_VALUE(fogStartEndAndBase, Vec4, gameLogic != 0,\n    gameLogic->getFogStartEndAndBase(),\n    rendererSetFogStartEndAndBase, kGameLogicConsoleTag)\n",
       "old": "BF2_CONSOLE_OBJECT(\"renderer\", 2, 0)\n \nBF2_CONSOLE_PROPERTY_FN_VALUE(fogStartEndAndBase, Vec4, gameLogic != 0,\n    gameLogic->getFogStartEndAndBase(),\n    [](const Vec4& value) { gameLogic->setFogStartEndAndBase(value); }, kGameLogicConsoleTag)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"../../Core/BuildConfig.h\"\n",
+      "old": " \n#include \"../../Core/BuildConfig.h\"\n"
     }
   ],
   "version": 1

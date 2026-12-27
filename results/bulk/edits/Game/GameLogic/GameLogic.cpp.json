@@ -351,6 +351,102 @@
     {
       "new": "    return const_cast<char*>(reinterpret_cast<const char*>(this) + 0x84);\n",
       "old": "    return const_cast<std::map<unsigned int, world::IObject*>*>(&m_supplyDepotMap);\n"
+    },
+    {
+      "new": "    std::map<unsigned int, world::IObject*> points(m_controlPointMap);\n",
+      "old": "    const std::map<unsigned int, world::IObject*> points(m_controlPointMap);\n"
+    },
+    {
+      "new": "    bool sprint = false;\n    if (pcoTemplate && !pcoTemplate->getVehicleCategory())\n    {\n        if (input.getValue(io::PIThrottle) > 0.0f && input.isPressed(io::PISprint))\n            sprint = true;\n        return sprint;\n    }\n\n    if (input.getValue(io::PIThrottle) > 0.0f &&\n        (input.isPressed(io::PISprint) || input.isPressed(io::PIAltSprint)))\n        sprint = true;\n    return sprint;\n}\n",
+      "old": "    const bool inControlObject = pcoTemplate != 0 &&\n                                 !pcoTemplate->getVehicleCategory();\n\n     \n     \n    const float throttle = (input.mappingFlags & (1ULL << io::PIThrottle))\n                               ? input.inputs[io::PIThrottle] : 0.0f;\n    if (throttle <= 0.0f)\n        return false;\n\n     \n     \n    if ((input.mappingFlags & (1ULL << io::PISprint)) && input.inputs[io::PISprint] > 0.5f)\n        return true;\n\n     \n     \n    if (inControlObject)\n        return false;\n\n    return (input.mappingFlags & (1ULL << io::PIAltSprint)) != 0 &&\n           input.inputs[io::PIAltSprint] > 0.5f;\n}\n"
+    },
+    {
+      "new": "const std::string& GameLogic::getDefaultLevel() const\n{\n    return *reinterpret_cast<const std::string*>(reinterpret_cast<const char*>(this) + 0x1e4);\n}\n",
+      "old": "const std::string& GameLogic::getDefaultLevel() const\n{\n    return m_defaultLevel;\n}\n"
+    },
+    {
+      "new": "    std::map<unsigned int, world::IObject*>::const_iterator it(0);\n    for (it = objects.begin(); it != objects.end(); ++it)\n    {\n        world::IObject* object = it->second;\n        if (!object->isObjectDestroyed()\n            && object->getTemplate()->getClassID() != world::CID_FreeCameraTemplate\n",
+      "old": "    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)\n    {\n        world::IObject* object = it->second;\n        if (!object->isObjectDestroyed()\n            && object->getTemplate()->getClassID() != world::CID_FreeCameraTemplate\n"
+    },
+    {
+      "new": "    for (std::map<unsigned int, world::IObject*>::iterator it = points.begin(),\n         end = points.end(); it != end; ++it)\n    {\n        game->destroyObject(it->second);\n",
+      "old": "    for (std::map<unsigned int, world::IObject*>::const_iterator it = points.begin(),\n         end = points.end(); it != end; ++it)\n    {\n        game->destroyObject(it->second);\n"
+    },
+    {
+      "new": "    bool sprint;\n    if (!pcoTemplate || pcoTemplate->getVehicleCategory())\n    {\n        sprint = false;\n        if (input.getValue(io::PIThrottle) > 0.0f &&\n            (input.isPressed(io::PISprint) || input.isPressed(io::PIAltSprint)))\n            sprint = true;\n    }\n    else\n    {\n        sprint = false;\n        if (input.getValue(io::PIThrottle) > 0.0f && input.isPressed(io::PISprint))\n            sprint = true;\n    }\n    return sprint;\n",
+      "old": "    bool sprint = false;\n    if (pcoTemplate && !pcoTemplate->getVehicleCategory())\n    {\n        if (input.getValue(io::PIThrottle) > 0.0f && input.isPressed(io::PISprint))\n            sprint = true;\n        return sprint;\n    }\n\n    if (input.getValue(io::PIThrottle) > 0.0f &&\n        (input.isPressed(io::PISprint) || input.isPressed(io::PIAltSprint)))\n        sprint = true;\n    return sprint;\n"
+    },
+    {
+      "new": "    if (n == m_kits.end())\n    {\n        char message[320];\n        return 0;\n    }\n\n    const world::IObjectTemplate* t = world::objectTemplateManager->getTemplate(n->second);\n",
+      "old": "    if (n == m_kits.end())\n        return 0;\n\n    const world::IObjectTemplate* t = world::objectTemplateManager->getTemplate(n->second);\n"
+    },
+    {
+      "new": "static int stub_22(int*) /* RECON: stub 33:16078 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_22(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_22(a); } return x+y+z; }\nvoid GameLogic::addPco(world::IObject* pco)\n",
+      "old": "\nvoid GameLogic::addPco(world::IObject* pco)\n"
+    },
+    {
+      "new": "static int stub_33(int*) /* RECON: stub 33:14448 */ { int a[40]; a[0] = 0; a[1] = 0; stub_33(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_33(a); } return x+y+z; }\nvoid GameLogic::removeObjectSpawner(world::IObject* spawner)\n",
+      "old": "\nvoid GameLogic::removeObjectSpawner(world::IObject* spawner)\n"
+    },
+    {
+      "new": "std::string emptyString;\n\nconst std::string& GameLogic::getTeamDropVehicle(int team) const\n",
+      "old": "const std::string& GameLogic::getTeamDropVehicle(int team) const\n"
+    },
+    {
+      "new": "",
+      "old": "    static const std::string s_noDropVehicle;     \n"
+    },
+    {
+      "new": "    return emptyString;\n",
+      "old": "    return s_noDropVehicle;\n"
+    },
+    {
+      "new": "    world::TriggerableManager* manager = world::TriggerableManager::m_instance;\n    if (!manager)\n        return;\n    manager->refresh();\n",
+      "old": "    if (world::TriggerableManager::m_instance)\n        world::TriggerableManager::m_instance->refresh();\n"
+    },
+    {
+      "new": "        if (!physicsNode)\n            return false;\n        if (!physicsNode->getIsMobile())\n            return false;\n",
+      "old": "        if (!physicsNode || !physicsNode->getIsMobile())\n            return false;\n"
+    },
+    {
+      "new": "    if (it == m_objectSpawnerMap.end())\n        return 0;\n    return it->second;\n",
+      "old": "    return it != m_objectSpawnerMap.end() ? it->second : 0;\n"
+    },
+    {
+      "new": "    std::list<world::IPlayer*>::const_iterator it;\n    for (it = players.begin(); it != players.end(); ++it)\n        killPlayer(*it, false, true);\n",
+      "old": "    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n        killPlayer(*it, false, true);\n"
+    },
+    {
+      "new": "    std::list<world::IPlayer*>::const_iterator it;\n    for (it = players.begin(); it != players.end(); ++it)\n        (*it)->reset();\n",
+      "old": "    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n        (*it)->reset();                                                           \n"
+    },
+    {
+      "new": "    GameLogic* const self = this;\n    self->m_targetObjectMap.insert(std::make_pair(id, target));\n",
+      "old": "    m_targetObjectMap.insert(std::make_pair(id, target));         \n"
+    },
+    {
+      "new": "    const char* self = reinterpret_cast<const char*>(this);\n    enabled      = *reinterpret_cast<const bool*>(self + 0x170);\n    address      = *reinterpret_cast<const unsigned int*>(self + 0x174);\n    serverPort   = *reinterpret_cast<const unsigned short*>(self + 0x178);\n    bfClientPort = *reinterpret_cast<const unsigned short*>(self + 0x17a);\n    quality      = *reinterpret_cast<const int*>(self + 0x180);\n",
+      "old": "    enabled      = m_voipEnabled;\n    address      = m_voipServerAddress;\n    serverPort   = m_voipServerPort;\n    bfClientPort = m_voipBFClientPort;\n    quality      = m_voipQuality;\n"
+    },
+    {
+      "new": "    const char* self = reinterpret_cast<const char*>(this);\n    return Vec3(*reinterpret_cast<const float*>(self + 0x198),\n                *reinterpret_cast<const float*>(self + 0x19c),\n                *reinterpret_cast<const float*>(self + 0x1a0));\n",
+      "old": "    return m_beforeSpawnCameraPosition;                 \n"
+    },
+    {
+      "new": "    const char* self = reinterpret_cast<const char*>(this);\n    return Vec3(*reinterpret_cast<const float*>(self + 0x1a4),\n                *reinterpret_cast<const float*>(self + 0x1a8),\n                *reinterpret_cast<const float*>(self + 0x1ac));\n",
+      "old": "    return m_beforeSpawnCameraDirection;                \n"
+    },
+    {
+      "new": "        reinterpret_cast<std::string*>(reinterpret_cast<char*>(this) + 0xdc)[team - 1] = language;\n",
+      "old": "        m_teamLanguage[team - 1] = language;                    \n"
+    },
+    {
+      "new": "        reinterpret_cast<std::string*>(reinterpret_cast<char*>(this) + 0xe4)[team] = flag;\n",
+      "old": "        m_teamFlag[team] = flag;\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_48(int*) /* RECON: stub 33:33254 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_48(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_48(a); } return x+y+z; }  \n"
     }
   ],
   "version": 1

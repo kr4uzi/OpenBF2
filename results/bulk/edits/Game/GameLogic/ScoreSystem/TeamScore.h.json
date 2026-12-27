@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    void setTicketBleed(bool);\n\n    void reset()\n    {\n        m_block[0]  = 0;\n        m_block[1]  = 0;\n        m_block[2]  = 0;\n        m_block[5]  = 0;\n        m_block[7]  = 0;\n        m_block[8]  = 0;\n        m_block[9]  = 0;\n        m_block[10] = 0;\n        m_block[11] = 0;\n        setTickets(0);\n        m_block[12] = 0;\n    }\n\n     \n     \n    bool writeStateToStream(io::BitStream*);\n",
+      "old": "    void setTicketBleed(bool);\n\n     \n     \n    bool writeStateToStream(io::BitStream*);\n"
+    }
+  ],
+  "version": 1
+}

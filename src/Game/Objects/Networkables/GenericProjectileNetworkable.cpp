@@ -67,7 +67,9 @@ static bool getIsAttached(world::IPhysicsNode* node, world::GenericProjectile* p
         return true;
     if (!node)
         return true;
-    return node->getHasSeparatePhysicsUpdate() && !node->getEnabled();
+    if (!node->getHasSeparatePhysicsUpdate())
+        return false;
+    return !node->getEnabled();
 }
 
 namespace {
@@ -177,10 +179,11 @@ GenericProjectileNetworkable::~GenericProjectileNetworkable()
 void  GenericProjectileNetworkable::addRef() { ++m_refCount; }
 int   GenericProjectileNetworkable::getRef() { return m_refCount; }
 int   GenericProjectileNetworkable::release()
-/* RECON: different 33:64994 */ {
-    const bool last = (m_refCount == 1);
-    int r = m_refCount; --r; m_refCount = r;
-    if (last)
+{
+    int r = m_refCount;
+    --r;
+    m_refCount = r;
+    if (r == 0)
         delete this;
     return r;
 }
@@ -188,12 +191,11 @@ int   GenericProjectileNetworkable::release()
  
 void* GenericProjectileNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:33793 */ {
-    GenericProjectileNetworkable* self = const_cast<GenericProjectileNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
-    return 0;
+        return static_cast<io::INetworkable*>(const_cast<GenericProjectileNetworkable*>(this));
+    return iid == io::IID_INetworkableObject
+        ? static_cast<io::INetworkableObject*>(const_cast<GenericProjectileNetworkable*>(this))
+        : 0;
 }
 
  
@@ -319,8 +321,11 @@ unsigned int GenericProjectileNetworkable::getMinimumBitSize() const
 io::UpdateInterval GenericProjectileNetworkable::getAverageUpdateDeltaTime() const
 /* RECON: different 33:40924 */ {
 #if DEDICATED && !defined(_MSC_VER)
-    if (!m_count) return (0);
-    return state_history_arithmetic::interval(m_records[m_head].time,m_records[m_tail].time,static_cast<unsigned>(m_count));
+    if (m_count == 0)
+        return 0.0f;
+    const float oldest = m_records[m_tail].time;
+    const float newest = m_records[m_head].time;
+    return (newest - oldest) / static_cast<float>(static_cast<unsigned int>(m_count));
 #else
     if (m_count == 0)
         return 0.0f;

@@ -36,7 +36,18 @@ namespace gamespy { const char* getSecretKey(); }
 
 const char* gamespy::getSecretKey()
 /* RECON: different 33:53112 */ {
-    return "hW6m9a";    
+    static char key[7];
+    if (key[0] == 0)
+    {
+        key[0] = 'h';
+        key[1] = 'W';
+        key[2] = '6';
+        key[3] = 'm';
+        key[4] = '9';
+        key[5] = 'a';
+        key[6] = 0;
+    }
+    return key;
 }
 
  

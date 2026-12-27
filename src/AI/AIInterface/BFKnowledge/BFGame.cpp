@@ -144,11 +144,11 @@ int BFGame::getAISettingsFromGame(int& a, bool& b, float& c) const
 
  
 bool BFGame::isServer() const
-/* RECON: different 33:14631 */ {
-    if (!game)
-        return false;
-
-    return game->queryInterface(IID_IGameServer) != 0;
+{
+    int result = 0;
+    if (game && game->queryInterface(IID_IGameServer))
+        result = 1;
+    return result != 0;
 }
 
  
@@ -258,12 +258,8 @@ int BFGame::getOwnerOfControlPoint(unsigned int index) const
 /* RECON: different 33:42706 */ {
     typedef std::map<unsigned int, world::IObject*> ControlPointMap;
 
-    ControlPointMap* const points = gameLogic->getControlPointMap();
-
-    const ControlPointMap::iterator found = points->find(index);
-    if (found == points->end())
-        return 0;
-
+    const ControlPointMap* const points = gameLogic->getControlPointMap();
+    const ControlPointMap::const_iterator found = points->find(index);
     return static_cast<world::ControlPoint*>(found->second)->getTeam();
 }
 
@@ -275,11 +271,8 @@ float BFGame::getControlPointTakeOverCounter(unsigned int index) const
 /* RECON: different 33:22152 */ {
     typedef std::map<unsigned int, world::IObject*> ControlPointMap;
 
-    ControlPointMap* const points = gameLogic->getControlPointMap();
-    const ControlPointMap::iterator found = points->find(index);
-    if (found == points->end())
-        return 0.0f;
-
+    const ControlPointMap* const points = gameLogic->getControlPointMap();
+    const ControlPointMap::const_iterator found = points->find(index);
     return static_cast<world::ControlPoint*>(found->second)->getTakeOverCounter();
 }
 

@@ -286,14 +286,14 @@ float CombatAreaManager::getDamage(world::IObject* object)
         world::object_detail::LayoutAccess::objectTemplate(object);           
 
      
-    world::VehicleCategory category = static_cast<world::VehicleCategory>(4);
     const world::IPlayerControlObjectTemplate* pcoTemplate =
         static_cast<const world::IPlayerControlObjectTemplate*>(
             objectTemplate->queryInterface(world::IID_IPlayerControlObjectTemplate));    
+    world::VehicleCategory category = static_cast<world::VehicleCategory>(4);
     if (pcoTemplate)
-        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());  
+        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());
 
-    const std::map<world::VehicleCategory, float>::const_iterator entry = m_vehicleDamage.find(category);
+    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleDamage.find(category);
     if (entry == m_vehicleDamage.end())
         return m_defaultDamage;
     return entry->second;
@@ -357,14 +357,15 @@ bool CombatAreaManager::getAiCombatAreas(std::vector<CombatArea*>& areas) const
  
 float CombatAreaManager::calculateCircumferenceSqrs(CombatArea* area) const
 /* RECON: different 33:67287 */ {
+    float sum = 0.0f;
     if (area->m_points.empty())
         return -1.0f;
-    float sum = 0.0f;
-    for (__typeof__(area->m_points.begin()) point = area->m_points.begin(); point + 1 != area->m_points.end(); ++point)
+    std::vector<Vec2>::iterator end = area->m_points.end();
+    std::vector<Vec2>::iterator next = area->m_points.begin() + 1;
+    for (std::vector<Vec2>::iterator point = area->m_points.begin(); next != end; ++point, ++next)
     {
-        const float x = point->x - (point + 1)->x;
-        const float z = point->y - (point + 1)->y;
-        sum += x * x + z * z;
+        const Vec2 diff(point->x - next->x, point->y - next->y);
+        sum += diff.x * diff.x + diff.y * diff.y;
     }
     return sum;
 }

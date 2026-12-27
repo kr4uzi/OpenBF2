@@ -11,6 +11,10 @@
     {
       "new": "#include <iostream>\n#include \"Rotor.h\"\n",
       "old": "\n#include \"Rotor.h\"\n"
+    },
+    {
+      "new": "    Bundle::enableCachedObject();\n    Vec3& rotation = m_rotation;\n    rotation.x = 0.0f;\n    rotation.y = 0.0f;\n    rotation.z = 0.0f;\n    m_geomState = -1;\n",
+      "old": "    Bundle::enableCachedObject();\n    m_rotation.x = 0.0f;\n    m_rotation.y = 0.0f;\n    m_rotation.z = 0.0f;\n    m_geomState = -1;\n"
     }
   ],
   "version": 1

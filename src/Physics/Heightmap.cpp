@@ -160,6 +160,8 @@ Heightmap::~Heightmap()
  
 bool Heightmap::loadHeightData(const std::string& name)
 /* RECON: different 33:42298 */ {
+    char message[320];
+
     if (m_heightData)
         delete[] static_cast<unsigned char*>(m_heightData);
     m_name.assign(name);
@@ -175,7 +177,7 @@ bool Heightmap::loadHeightData(const std::string& name)
     if (m_bitResolution == 16)
     {
         unsigned short* samples = static_cast<unsigned short*>(m_heightData);
-        const int count = static_cast<int>(bytes) / 2;
+        const int count = bytes / 2;
         for (int i = 0; i < count; ++i)
             if (samples[i] > 0xFF00u)
                 samples[i] = 0xFF00u;
@@ -185,11 +187,10 @@ bool Heightmap::loadHeightData(const std::string& name)
 
     if (!m_materialData)
     {
-        const unsigned int matBytes = m_materialScale * m_materialScale * m_sizeX * m_sizeZ;
+        const unsigned int matBytes = m_sizeX * m_sizeZ * m_materialScale * m_materialScale;
         m_materialData = new unsigned char[matBytes];
         memset(m_materialData, 0, matBytes);
     }
-    return true;                                  
 }
 
 bool Heightmap::saveHeightData(const std::string&) const { return false; }    
@@ -304,8 +305,9 @@ unsigned char Heightmap::getMaterialInWorldCoords(float x, float z) const
 void Heightmap::setMaterialInGrid(int x, int z, unsigned char material)
 /* RECON: different 33:32001 */ {
     if (m_materialData)
-        m_materialData[m_materialScale * (m_halfSizeZ + z) * m_sizeX * m_materialScale
-                       + m_materialScale * (m_halfSizeX + x)] = material;
+        m_materialData[(m_halfSizeX + x) * m_materialScale
+                       + (m_halfSizeZ + z) * m_materialScale
+                       * (m_sizeX * m_materialScale)] = material;
 }
 
  
@@ -2055,10 +2057,12 @@ int  Heightmap::getBitResolution() const   { return m_bitResolution; }
  
 void Heightmap::setScale(const Vec3& scale)
 /* RECON: different 33:17048 */ {
-    m_scale = scale;
-    m_invScale.x = (m_scale.x == 0.0f) ? 0.0f : 1.0f / m_scale.x;
-    m_invScale.y = (m_scale.y == 0.0f) ? 0.0f : 1.0f / m_scale.y;
-    m_invScale.z = (m_scale.z == 0.0f) ? 0.0f : 1.0f / m_scale.z;
+    m_scale.x = scale.x;
+    m_scale.y = scale.y;
+    m_scale.z = scale.z;
+    m_invScale.x = (scale.x == 0.0f) ? 0.0f : 1.0f / scale.x;
+    m_invScale.y = (scale.y == 0.0f) ? 0.0f : 1.0f / scale.y;
+    m_invScale.z = (scale.z == 0.0f) ? 0.0f : 1.0f / scale.z;
 }
 const Vec3& Heightmap::getScale() const { return m_scale; }
 
@@ -2079,16 +2083,17 @@ void Heightmap::setMaterialScale(int scale)
  
 bool Heightmap::loadMaterialData(const std::string& name)
 /* RECON: different 33:40650 */ {
+    char message[320];
+
     if (m_materialData)
         delete[] m_materialData;
 
     io::IStream* f = io::fileManager->open(name, (io::IFileSystem::FileMode)2,
                                            (io::IFileSystem::FileAccess)0, 0);
-    const unsigned int bytes = m_materialScale * m_materialScale * m_sizeX * m_sizeZ;
+    const unsigned int bytes = m_sizeX * m_sizeZ * m_materialScale * m_materialScale;
     m_materialData = new unsigned char[bytes];
     f->read(m_materialData, bytes);
     f->release();
-    return true;                                  
 }
 
 bool Heightmap::saveMaterialData(const std::string&) const { return false; }    
@@ -2234,17 +2239,22 @@ float Heightmap::getWaterLevelFromGrid(int x, int z) const
 
 float Heightmap::getWaterLevelInLocalCoords(float x, float z) const
 /* RECON: different 33:52694 */ {
-    if (!m_waterData)
-        return m_seaWaterLevel;
 #if DEDICATED && !defined(_MSC_VER)
-     
-    const int gx=((int)(m_invScale.x*x));
-    const int gz=((int)(m_invScale.z*z));
+    if (m_waterData)
+    {
+        const int gx=((int)(m_invScale.x*x));
+        const int gz=((int)(m_invScale.z*z));
+        return getWaterLevelFromGrid(gx / 2, gz / 2);
+    }
 #else
-    const int gx = static_cast<int>(m_invScale.x * x);    
-    const int gz = static_cast<int>(m_invScale.z * z);
+    if (m_waterData)
+    {
+        const int gx = static_cast<int>(m_invScale.x * x);    
+        const int gz = static_cast<int>(m_invScale.z * z);
+        return getWaterLevelFromGrid(gx / 2, gz / 2);
+    }
 #endif
-    return getWaterLevelFromGrid(gx / 2, gz / 2);
+    return m_seaWaterLevel;
 }
 float Heightmap::getWaterLevelInWorldCoords(float x, float z) const
 {

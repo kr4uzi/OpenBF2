@@ -347,13 +347,16 @@ const std::list<IPlayer*>& PlayerManager::getPlayersSortedByRank()
  
 const std::list<IPlayer*>& PlayerManager::getPlayers(int team)
 /* RECON: different 33:15260 */ {
+    {
+        char debugText[320];
+    }
     m_playersByScore.resize(0);
     std::list<IPlayer*>::iterator it;
     for (it = m_players.begin(); it != m_players.end(); ++it)
     {
         IPlayer* player = *it;
         if (player->getTeam() == team)
-            m_playersByScore.push_back(player);
+            m_playersByScore.insert(m_playersByScore.end(), player);
     }
     return m_playersByScore;
 }
@@ -639,13 +642,13 @@ bool PlayerManager::deactivatePlayer(int id)
  
 bool PlayerManager::reactivatePlayer(int id)
 /* RECON: different 33:23149 */ {
-    std::map<int, IPlayer*>::iterator inactive = m_inactivePlayers.find(id);
+    std::map<int, IPlayer*>::iterator inactive;
+    inactive = m_inactivePlayers.find(id);
     if (inactive == m_inactivePlayers.end())
         return false;
 
     m_players.insert(m_players.end(), inactive->second);
-    const int activeId = inactive->second->getId();
-    m_playersById.insert(std::make_pair(activeId, inactive->second));
+    m_playersById.insert(std::make_pair(inactive->second->getId(), (*inactive).second));
     m_inactivePlayers.erase(id);
 
      
@@ -692,7 +695,8 @@ bool isUint(const std::string& id)
  
 IPlayer* PlayerManager::getNextPlayerFromId(int id)
 /* RECON: different 33:40077 */ {
-    std::map<int, IPlayer*>::iterator it = m_playersById.find(id);
+    std::map<int, IPlayer*>::iterator it;
+    it = m_playersById.find(id);
     if (it == m_playersById.end())
         return 0;
     ++it;
@@ -893,12 +897,11 @@ void PlayerManager::registerPlayerClass(unsigned int classId, const std::string&
 
  
 void PlayerManager::getPlayerClasses(std::list<std::pair<unsigned int, std::string> >& out) const
-/* RECON: different 33:45722 */ {
-    for (std::map<unsigned int, std::string>::const_iterator it = m_playerClasses.begin();
-         it != m_playerClasses.end();
-         ++it)
+{
+    std::map<unsigned int, std::string>::const_iterator it;
+    for (it = m_playerClasses.begin(); it != m_playerClasses.end(); ++it)
     {
-        out.insert(out.end(), std::make_pair(it->first, it->second));
+        out.push_back(std::pair<unsigned int, std::string>(it->first, it->second));
     }
 }
 
@@ -925,12 +928,12 @@ const std::string& PlayerManager::getClassNameFromPlayerClassID(unsigned int cla
  
  
 int PlayerManager::getNumberOfHumanPlayers() const
-/* RECON: different 33:18604 */ {
+{
     int count = 0;
-    for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it)
+    std::list<IPlayer*>::const_iterator it;
+    for (it = m_players.begin(); it != m_players.end(); ++it)
     {
-        IPlayer* player = *it;
-        if (!player->getIsAIPlayer())                                                 
+        if (!(*it)->getIsAIPlayer())
             ++count;
     }
     return count;

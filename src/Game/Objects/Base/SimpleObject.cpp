@@ -190,8 +190,11 @@ bool setGeometry(IObject* object, geom::IGeometryTemplate* geometryTemplate)
 bool setGeometry(IObject* object, const std::string& geometry)
 /* RECON: different 33:42512 */ {
 #if DEDICATED
+    Vec3 scratch[2];
+    (void)scratch;
+    (void)object;
     (void)geometry;
-    geom::IGeometryTemplate* geometryTemplate = 0;
+    return false;
 #else
     if (!::dice::hfe::g_geometryTemplateManager)
         return false;
@@ -208,7 +211,6 @@ bool setGeometry(IObject* object, const std::string& geometry)
     geom::IGeometryTemplate* const geometryTemplate =
         static_cast<geom::IGeometryTemplate*>(((GetTemplateFn)(
             (*reinterpret_cast<void***>(manager))[0x18 / 4]))(manager, geometry));
-#endif
 #endif
     if (!geometryTemplate)
         return false;
@@ -237,20 +239,22 @@ bool setGeometry(IObject* object, const std::string& geometry)
 
     instance->release();
     return true;
+#endif
 }
 
  
  
 SimpleObject::AnimatedUV::AnimatedUV()
-    : m_rotation(0.0f),
-      m_rotateSource(0),
-      m_firstSample(true)
-/* RECON: different 33:23953 33:33511 */ {
+{
+    Vec3& lastPosition = m_lastPosition;
     m_translation[0] = 0.0f;
     m_translation[1] = 0.0f;
+    m_rotation = 0.0f;
     m_lastPosition.x = 0.0f;
-    m_lastPosition.y = 0.0f;
-    m_lastPosition.z = 0.0f;
+    lastPosition.y = 0.0f;
+    lastPosition.z = 0.0f;
+    m_rotateSource = 0;
+    m_firstSample = true;
 }
 
 SimpleObject::SimpleObject(const SimpleObjectTemplate* objectTemplate)
@@ -806,7 +810,8 @@ void SimpleObject::initNetworkableComp()
     if (!objectTemplate)
         return;
 
-    if (objectTemplate->getNetworkableInfo().compare("") != 0)
+    const std::string& networkableInfo = objectTemplate->getNetworkableInfo();
+    if (networkableInfo.compare("") != 0)
         setNetworkableComp(this, CID_SimpleObjectNetworkable);
 }
 

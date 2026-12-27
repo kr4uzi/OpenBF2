@@ -19,6 +19,10 @@
     {
       "new": "    Vec2 normal( 0.0f, 0.0f );\n    Vec2 diff( 0.0f, 0.0f );\n    Vec2 other( 0.0f, 0.0f );\n    getNormal(a, normal);\n     \n    diff = subtractVec2(*m_vertices.end(), b);\n    float previous = dotVec2(diff, normal);\n    std::list<Vec2>::const_iterator it = m_vertices.begin();\n    diff = subtractVec2(*it, b);\n    float current = dotVec2(diff, normal);\n     \n    if (previous >= 0.0f ? current <= 0.0f : current >= 0.0f)\n        return true;\n    previous = current;\n    for (++it; it != m_vertices.end(); ++it)\n    {\n        diff = subtractVec2(*it, b);\n        current = dotVec2(diff, normal);\n        if (!(previous >= 0.0f))\n        {\n             \n            if (dotVec2(other, normal) >= 0.0f)\n                return true;\n        }\n",
       "old": "    Vec2 normal( 0.0f, 0.0f );\n    getNormal(a, normal);\n     \n    const Vec2& last = *m_vertices.end();\n    float previous = (last.x - b.x) * normal.x + (last.y - b.y) * normal.y;\n    std::list<Vec2>::const_iterator it = m_vertices.begin();\n    float current = (it->x - b.x) * normal.x + (it->y - b.y) * normal.y;\n     \n    if (previous >= 0.0f ? current <= 0.0f : current >= 0.0f)\n        return true;\n    previous = current;\n    for (++it; it != m_vertices.end(); ++it)\n    {\n        current = (it->x - b.x) * normal.x + (it->y - b.y) * normal.y;\n        if (!(previous >= 0.0f))\n        {\n             \n            if (normal.x * 0.0f + normal.y * 0.0f >= 0.0f)\n                return true;\n        }\n"
+    },
+    {
+      "new": "PlanePolygon::PlanePolygon(const std::list<Vec2>& vertices)\n{\n    m_vertices.assign(vertices.begin(), vertices.end());\n}\n",
+      "old": "PlanePolygon::PlanePolygon(const std::list<Vec2>& vertices)\n    : m_vertices(vertices)\n{\n}\n"
     }
   ],
   "version": 1

@@ -133,7 +133,7 @@ public:
     void checkMovie();
     void playSound(const std::string&);
     void browseModHomepage(const std::string&);
-    void restartBF2();
+    bool restartBF2();
     bool activateMod(const std::string&);
     bool activateModAndJoinServer(const std::string&, const std::string&);
 #if !DEDICATED

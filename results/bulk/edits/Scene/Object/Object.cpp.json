@@ -151,6 +151,30 @@
     {
       "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
       "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
+    },
+    {
+      "new": "        Vec3& relative = *reinterpret_cast<Vec3*>(&m_relativeTransformation->m[12]);\n        relative.set(\n            p.x * inverse.m[0] + p.y * inverse.m[4] + p.z * inverse.m[8] + inverse.m[12],\n            p.x * inverse.m[1] + p.y * inverse.m[5] + p.z * inverse.m[9] + inverse.m[13],\n            p.x * inverse.m[2] + p.y * inverse.m[6] + p.z * inverse.m[10] + inverse.m[14]);\n",
+      "old": "        const Vec3 q = p;\n        m_relativeTransformation->m[12] =\n            q.x * inverse.m[0] + q.y * inverse.m[4] + q.z * inverse.m[8] + inverse.m[12];\n        m_relativeTransformation->m[13] =\n            q.x * inverse.m[1] + q.y * inverse.m[5] + q.z * inverse.m[9] + inverse.m[13];\n        m_relativeTransformation->m[14] =\n            q.x * inverse.m[2] + q.y * inverse.m[6] + q.z * inverse.m[10] + inverse.m[14];\n"
+    },
+    {
+      "new": "        *reinterpret_cast<Vec3*>(&m_absoluteTransformation.m[12]) = p;\n",
+      "old": "        m_absoluteTransformation.m[12] = p.x;\n        m_absoluteTransformation.m[13] = p.y;\n        m_absoluteTransformation.m[14] = p.z;\n"
+    },
+    {
+      "new": "        if (lod == static_cast<ObjectLodType>(1))\n        {\n            if (world::geometry_part::getSubgeomCount(geometry) > 1)\n                world::geometry_part::setSubgeom(\n                    geometry, world::geometry_part::getSubgeomCount(geometry) - 1);\n            else\n                updateFlags(1u, 0u);\n        }\n        else\n        {\n            if (world::geometry_part::getSubgeomCount(geometry) > 1)\n                world::geometry_part::setSubgeom(\n                    geometry, world::geometry_part::getSubgeomCount(geometry) - 2);\n            else\n                updateFlags(0u, 1u);\n        }\n",
+      "old": "        const int count = world::geometry_part::getSubgeomCount(geometry);\n        if (count <= 1)\n            updateFlags(lod == static_cast<ObjectLodType>(1) ? 1u : 0u,\n                        lod == static_cast<ObjectLodType>(1) ? 0u : 1u);\n        else\n        {\n            const int refreshedCount = world::geometry_part::getSubgeomCount(geometry);\n            world::geometry_part::setSubgeom(geometry, refreshedCount -\n                    (lod == static_cast<ObjectLodType>(1) ? 1 : 2));\n        }\n"
+    },
+    {
+      "new": "        relative.set(\n            inverse.m[0] * p.x + inverse.m[4] * p.y + inverse.m[8] * p.z + inverse.m[12],\n            inverse.m[1] * p.x + inverse.m[5] * p.y + inverse.m[9] * p.z + inverse.m[13],\n            inverse.m[2] * p.x + inverse.m[6] * p.y + inverse.m[10] * p.z + inverse.m[14]);\n",
+      "old": "        relative.set(\n            p.x * inverse.m[0] + p.y * inverse.m[4] + p.z * inverse.m[8] + inverse.m[12],\n            p.x * inverse.m[1] + p.y * inverse.m[5] + p.z * inverse.m[9] + inverse.m[13],\n            p.x * inverse.m[2] + p.y * inverse.m[6] + p.z * inverse.m[10] + inverse.m[14]);\n"
+    },
+    {
+      "new": "        const Vec3 position = p;\n        *reinterpret_cast<Vec3*>(&m_absoluteTransformation.m[12]) = position;\n",
+      "old": "        *reinterpret_cast<Vec3*>(&m_absoluteTransformation.m[12]) = p;\n"
+    },
+    {
+      "new": "            candidate = std::max(candidate,\n                                 vectorLength(child->getRelativePosition()) + childRadius);\n",
+      "old": "            const Vec3& position = child->getRelativePosition();\n            const float x = (position.x);\n            const float y = (position.y);\n            const float z = (position.z);\n            const float radius = sqrtf((x * x + y * y) + z * z)\n                + (childRadius);\n            if (radius > (candidate))\n                candidate = ((float)(radius));\n"
     }
   ],
   "version": 1

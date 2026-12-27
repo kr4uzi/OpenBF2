@@ -39,6 +39,22 @@
     {
       "new": "namespace dice {\nnamespace hfe {\nnamespace world {\n\nconst Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\n}\n}\n}\n\nnamespace dice {\nnamespace hfe {\nnamespace ai {\n",
       "old": "namespace dice {\nnamespace hfe {\nnamespace ai {\n"
+    },
+    {
+      "new": "IAIObjectPhysical::IAIObjectPhysical(IAIObject* object)\n    : m_object(object)\n{\n}\n\nIAIObjectPhysical::~IAIObjectPhysical()\n{\n}\n\nAIObjectPhysical::AIObjectPhysical(IAIObject* object, AITemplatePhysical* aiTemplate)\n",
+      "old": "AIObjectPhysical::AIObjectPhysical(IAIObject* object, AITemplatePhysical* aiTemplate)\n"
+    },
+    {
+      "new": "bool AIObjectPhysical::getManDown() const\n{\n    bool result = false;\n",
+      "old": "bool AIObjectPhysical::getManDown() const\n{\n"
+    },
+    {
+      "new": "        if (armor->getStatus() == 1)\n            result = true;\n",
+      "old": "        return armor->getStatus() == 1;                                              \n"
+    },
+    {
+      "new": "    return result;\n}\n",
+      "old": "    return false;\n}\n"
     }
   ],
   "version": 1

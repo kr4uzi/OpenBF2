@@ -51,6 +51,58 @@
     {
       "new": "#include <iostream>\n#include \"ObjectTemplateManager.h\"\n",
       "old": " \n#include \"ObjectTemplateManager.h\"\n"
+    },
+    {
+      "new": "#include \"../../../../Core/Ids.h\"\n#include \"../../../../Game/Objects/IObject.h\"\n",
+      "old": "#include \"../../../../Core/Ids.h\"\n"
+    },
+    {
+      "new": "        out.push_back(std::pair<unsigned int, std::string>(it->first, it->second));\n",
+      "old": "        out.insert(out.end(), std::pair<unsigned int, std::string>(it->first, it->second));\n"
+    },
+    {
+      "new": "IObjectTemplate* ObjectTemplateManager::getTemplate(const std::string& name) const\n{\n    const IObjectTemplate* found = 0;\n    if (name.empty())\n        return 0;\n\n    m_objTemplateNameHashes.get(name, found);         \n",
+      "old": "IObjectTemplate* ObjectTemplateManager::getTemplate(const std::string& name) const\n{\n    if (name.empty())\n        return 0;\n\n    const IObjectTemplate* found = 0;\n    m_objTemplateNameHashes.get(name, found);         \n"
+    },
+    {
+      "new": "IObject* ObjectTemplateManager::getObjectOfCIDAndInputId(IObject* obj, unsigned int cid,\n                                                         int id) const\n{\n    if (!obj || !obj->getTemplate())\n        return 0;\n\n    if (obj->getTemplate()->getClassID() == cid && obj->getInputId() == id)\n        return obj;\n\n    for (IObject* child = obj->getChild(); child; child = child->getSibling())\n    {\n        IObject* found = getObjectOfCIDAndInputId(child, cid, id);\n        if (found)\n            return found;\n    }\n    return 0;\n}\n",
+      "old": "IObject* ObjectTemplateManager::getObjectOfCIDAndInputId(IObject* obj, unsigned int  ,\n                                                         int  ) const\n{\n    if (!obj)\n        return 0;\n    return 0;    \n}\n"
+    },
+    {
+      "new": "    int count = m_refCount;\n    ++count;\n    m_refCount = count;\n",
+      "old": "    ++m_refCount;\n"
+    },
+    {
+      "new": "    Iter it(0);\n    for (it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); )\n    {\n        Iter next = it;\n",
+      "old": "    for (Iter it = m_globalTemplateList.begin(); it != m_globalTemplateList.end(); )\n    {\n        Iter next = it;\n"
+    },
+    {
+      "new": "if (t->getClassID() != classId)\n",
+      "old": "if (asObjectTemplate(t)->getClassID() != classId)    \n"
+    },
+    {
+      "new": "IObjectTemplate* ObjectTemplateManager::getTemplate(IObject* obj, unsigned int classId) const\n{\n    if (!obj)\n        return 0;\n    const IObjectTemplate* t = obj->getTemplate();\n    if (!t)\n        return 0;\n    if (t->getClassID() == classId)\n        return const_cast<IObjectTemplate*>(obj->getTemplate());\n    return 0;\n}\n",
+      "old": "IObjectTemplate* ObjectTemplateManager::getTemplate(IObject* obj, unsigned int  ) const\n{\n    if (!obj)\n        return 0;\n    return 0;    \n}\n"
+    },
+    {
+      "new": "IObject* ObjectTemplateManager::getObjectOfIIDAndInputId(IObject* obj, unsigned int iid,\n                                                         int id) const\n{\n    if (!obj)\n        return 0;\n    if (!obj->queryInterface(iid))\n        return 0;\n    if (obj->getInputId() == id)\n        return obj;\n\n    for (IObject* child = obj->getChild(); child; child = child->getSibling())\n    {\n        IObject* found = getObjectOfIIDAndInputId(child, iid, id);\n        if (found)\n            return found;\n    }\n    return 0;\n}\n",
+      "old": "IObject* ObjectTemplateManager::getObjectOfIIDAndInputId(IObject* obj, unsigned int  ,\n                                                         int  ) const\n{\n    if (!obj)\n        return 0;\n    return 0;    \n}\n"
+    },
+    {
+      "new": "IObjectTemplate* ObjectTemplateManager::getTemplate(const IObjectTemplate* t,\n                                                    unsigned int classId) const\n{\n    if (t && t->getClassID() == classId)\n        return const_cast<IObjectTemplate*>(t);\n    return 0;\n}\n",
+      "old": "IObjectTemplate* ObjectTemplateManager::getTemplate(const IObjectTemplate* t,\n                                                    unsigned int classId) const\n{\n    if (!t)\n        return 0;\n    if (t->getClassID() != classId)\n        return 0;\n    return const_cast<IObjectTemplate*>(t);\n}\n"
+    },
+    {
+      "new": "    if (!obj || !obj->queryInterface(iid))\n        return 0;\n",
+      "old": "    if (!obj)\n        return 0;\n    if (!obj->queryInterface(iid))\n        return 0;\n"
+    },
+    {
+      "new": "IObject* ObjectTemplateManager::getObjectOfIIDAndInputId(IObject* obj, unsigned int iid,\n                                                         int id) const\n{\n    if (!obj)\n        return 0;\n    if (!obj->queryInterface(iid))\n        return 0;\n    if (obj->getInputId() == id)\n        return obj;\n",
+      "old": "IObject* ObjectTemplateManager::getObjectOfIIDAndInputId(IObject* obj, unsigned int iid,\n                                                         int id) const\n{\n    if (!obj || !obj->queryInterface(iid))\n        return 0;\n    if (obj->getInputId() == id)\n        return obj;\n"
+    },
+    {
+      "new": "        const IObjectTemplate* t = *it;\n",
+      "old": "        const ObjectTemplate* t = asObjectTemplate(*it);\n"
     }
   ],
   "version": 1

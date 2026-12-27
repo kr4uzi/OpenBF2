@@ -143,9 +143,9 @@ bool CollisionMeshTemplate::isGeomValid(int geom) const
 /* RECON: different 33:29680 */ {
     if (static_cast<unsigned int>(geom) >= m_lods.size())
         return false;
-    if (m_lods[geom].lods.empty())
-        return false;
-    return true;
+    if (!m_lods[geom].lods.empty())
+        return true;
+    return false;
 }
 
  
@@ -155,9 +155,9 @@ bool CollisionMeshTemplate::isLodValid(int geom, int lod) const
     const int slot = g.colRemap[lod];
     if (static_cast<unsigned int>(slot) >= g.lods.size())
         return false;
-    if (g.lods[slot] == 0)
-        return false;
-    return true;
+    if (g.lods[slot] != 0)
+        return true;
+    return false;
 }
 
  
@@ -1007,8 +1007,9 @@ const Vec3* CollisionMeshTemplate::getVertexVector(int geom, int lod) const
 int CollisionMeshTemplate::getMaterialForVertex(int geom, int lod, int vertex) const
 /* RECON: different 33:61373 */ {
     const CollisionLod* l = getValidLod(geom, lod);
-    const unsigned short raw = l->materials[vertex];
-    return m_materialIndex ? m_materialIndex[raw] : raw;
+    if (m_materialIndex)
+        return m_materialIndex[l->materials[vertex]];
+    return l->materials[vertex];
 }
  
 int CollisionMeshTemplate::getFaceCount(int geom, int lod) const
@@ -1112,8 +1113,12 @@ bool CollisionMeshTemplate::getBoundingBoxMinMax(Vec3& outMin, Vec3& outMax) con
 bool CollisionMeshTemplate::verify() const
 /* RECON: different 33:60101 */ {
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
-        if (isGeomValid(static_cast<int>(geom)) && !isLodValid(static_cast<int>(geom), 0))
+    {
+        if (!isGeomValid(static_cast<int>(geom)))
+            continue;
+        if (!isLodValid(static_cast<int>(geom), 0))
             return false;
+    }
     return true;
 }
  

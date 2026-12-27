@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    if (list.head)\n    {\n        if (!list.tail->m_listNext)\n        {\n            list.tail->m_listNext = this;\n            m_listNext = 0;\n            m_listPrev = list.tail;\n            list.tail = this;\n        }\n        else\n        {\n            m_listNext = 0;\n            m_listPrev = 0;\n            return false;\n        }\n    }\n    else\n    {\n        list.head = this;\n        list.tail = this;\n        m_listNext = 0;\n        m_listPrev = 0;\n    }\n",
+      "old": "    if (!list.head)                         \n    {\n        list.head = this;\n        list.tail = this;\n        m_listNext = 0;\n        m_listPrev = 0;\n    }\n    else\n    {\n        if (list.tail->m_listNext)          \n        {                                   \n            m_listNext = 0;\n            m_listPrev = 0;\n            return false;\n        }\n        list.tail->m_listNext = this;       \n        m_listNext = 0;\n        m_listPrev = list.tail;\n        list.tail = this;\n    }\n"
+    }
+  ],
+  "version": 1
+}

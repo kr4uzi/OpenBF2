@@ -71,6 +71,10 @@
     {
       "new": "    switch (static_cast<int>(type)) {\n    case 0: stream << \"TTHeavyTank\"; break; case 1: stream << \"TTLightTank\"; break; case 2: stream << \"TTArtillery\"; break; case 3: stream << \"TTApc\"; break; case 4: stream << \"TTScoutCar\"; break;\n    case 5: stream << \"TTFighter\"; break; case 6: stream << \"TTDiveBomber\"; break; case 7: stream << \"TTBomber\"; break; case 8: stream << \"TTAAGun\"; break; case 9: stream << \"TTStationaryMG\"; break;\n    case 10: stream << \"TTDestroyer\"; break; case 11: stream << \"TTBattleship\"; break; case 12: stream << \"TTCarrier\"; break; case 13: stream << \"TTSubmarine\"; break; case 14: stream << \"TTLcvp\"; break;\n    case 16: stream << \"TTBF110\"; break; case 17: stream << \"TTMosquito\"; break; case 18: stream << \"TTATGun\"; break; case 19: stream << \"TTArmoredCar\"; break; case 20: stream << \"TTSturmGeschutz\"; break; case 21: stream << \"TTM3GMC\"; break;\n    default: if (false) { std::ostringstream error; error << \"Unknown ToolTipType: \" << static_cast<int>(type); } break; }\n    return stream;\n",
       "old": "    static const char* const names[] = {\"TTHeavyTank\", \"TTLightTank\", \"TTArtillery\", \"TTApc\", \"TTScoutCar\",\n        \"TTFighter\", \"TTDiveBomber\", \"TTBomber\", \"TTAAGun\", \"TTStationaryMG\", \"TTDestroyer\", \"TTBattleship\",\n        \"TTCarrier\", \"TTSubmarine\", \"TTLcvp\", \"\", \"TTBF110\", \"TTMosquito\", \"TTATGun\", \"TTArmoredCar\",\n        \"TTSturmGeschutz\", \"TTM3GMC\"};\n    const int value = static_cast<int>(type);\n    if (value >= 0 && value < 22 && value != 15) stream << names[value];\n    return stream;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"../../../Core/ConsoleObjectMacro.h\"\n",
+      "old": " \n#include \"../../../Core/ConsoleObjectMacro.h\"\n"
     }
   ],
   "version": 1

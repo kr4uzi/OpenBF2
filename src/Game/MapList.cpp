@@ -21,7 +21,15 @@ namespace dice {
 namespace hfe {
 
 extern ClassManager* classManager;      
-static int stub_0(int*) /* RECON: stub 33:35027 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_0(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_0(a); } return x+y+z; }                                         
+                                        
+MapList* MapList::instance()
+/* RECON: different 33:46860 */ {
+    static MapList obj;
+    return &obj;
+}
+
+ 
+static int stub_1(int*) /* RECON: stub 33:35027 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
 MapList::MapList()
     : m_currentMap(-1)
 {
@@ -32,14 +40,6 @@ MapList::MapList()
     m_modifiableOverride = false;    
      
      
-}
-
- 
- 
-MapList* MapList::instance()
-/* RECON: different 33:46860 */ {
-    static MapList obj;
-    return &obj;
 }
 
  
@@ -66,13 +66,8 @@ bool MapList::save() const
 }
 
  
-int  MapList::getMapCount() const  { return (int)m_entries.size(); }       
 int  MapList::getCurrentMap() const { return m_currentMap; }
-bool MapList::isDirty() const      { return m_dirty; }
-void MapList::setDirty(bool v)     { m_dirty = v; }
-void MapList::internalSetDirty()   { m_dirty = true; m_dataBlockValid = false; }
-
- 
+int  MapList::getMapCount() const  { return (int)m_entries.size(); }       
 int MapList::getIndexFromName(const std::string& name) const
 {
     int index = 0;
@@ -82,6 +77,11 @@ int MapList::getIndexFromName(const std::string& name) const
             return index;
     return -1;
 }
+bool MapList::isDirty() const      { return m_dirty; }
+void MapList::setDirty(bool v)     { m_dirty = v; }
+
+ 
+void MapList::internalSetDirty()   { m_dirty = true; m_dataBlockValid = false; }
 
  
  
@@ -214,9 +214,18 @@ const unsigned char* MapList::getDataBlock() const
 
  
  
-bool MapList::validateIndex(int idx) const
+MapList* MapList::consoleReadAccess()
 {
-    return idx >= 0 && static_cast<unsigned int>(idx) < m_entries.size();
+    return mapList;                                        
+}
+
+ 
+ 
+MapList* MapList::consoleWriteAccess()
+{
+    if (!mapList->isModifiable())
+        return 0;
+    return mapList;
 }
 
  
@@ -234,6 +243,31 @@ bool MapList::isModifiable() const
         result = true;
     }
     return result;
+}
+
+ 
+bool MapList::load(bool modifiableOverride)
+{
+    if (m_configFile.empty())                              
+        return false;
+
+    internalSetDirty();                                    
+
+    const bool saved = m_modifiableOverride;               
+    if (modifiableOverride)
+        m_modifiableOverride = modifiableOverride;
+    if (isModifiable())
+        clear(false);                                      
+
+    const bool useRelative = io::mainConsole->getUseRelativePaths();
+    io::mainConsole->setUseRelativePaths(false);
+
+    const bool ok = io::mainConsole->run(m_configFile, "", "", "", "", "", "", "", "",
+                                         io::Console::ignoredString_);    
+
+    io::mainConsole->setUseRelativePaths(useRelative);
+    m_modifiableOverride = saved;
+    return ok;
 }
 
  
@@ -265,45 +299,55 @@ const MapList::Entry* MapList::getEntry(int idx) const
 
  
  
-bool MapList::moveDown(int index)
-/* RECON: different 33:40029 */ {
-    if (!validateIndex(index))
-        return false;
-    const std::size_t count = m_entries.size();
-    if (static_cast<std::size_t>(index) > count - 2 || count <= 1)
-        return false;
-    const Entry* entry = getEntry(index);
-    m_entries.insert(m_entries.begin() + index + 2, *entry);
-    removeEntry(index, false);
-    return true;
+bool MapList::clear(bool modifiableOverride)
+{
+    const bool saved = m_modifiableOverride;               
+    if (modifiableOverride)
+        m_modifiableOverride = modifiableOverride;         
+
+    if (!isModifiable())
+    {
+        m_modifiableOverride = saved;
+        return false;                                      
+    }
+
+    m_currentMap = -1;                                     
+    m_entries.clear();
+    internalSetDirty();
+
+    m_modifiableOverride = saved;
+    return true;                                           
 }
 
  
-bool MapList::moveUp(int index)
-/* RECON: different 33:67034 */ {
-    if (!validateIndex(index) || index <= 0)
+ 
+ 
+bool MapList::removeEntry(int idx, bool modifiableOverride)
+{
+    const bool saved = m_modifiableOverride;
+    if (modifiableOverride)
+        m_modifiableOverride = modifiableOverride;
+
+    if (!validateIndex(idx))
+    {
+        m_modifiableOverride = saved;
         return false;
-    const Entry* entry = getEntry(index);
+    }
+    if (!isModifiable())
+    {
+        m_modifiableOverride = saved;
+        return false;
+    }
+
+    internalSetDirty();
     std::deque<Entry>::iterator it = m_entries.begin();
-    it += index - 1;
-    m_entries.insert(it, *entry);
-    removeEntry(index + 1, false);
-    return true;
-}
+    it += idx;
+    m_entries.erase(it);
+    if (idx <= m_currentMap)
+        --m_currentMap;
 
- 
- 
-bool MapList::isCurrentEntryPlasma() const
-/* RECON: different 33:19007 */ {
-    if (!getEntry(m_currentMap))
-        return false;
-    IModInfo* modInfo = static_cast<IModInfo*>(classManager->getSingleton("ModInfo"));
-    if (!modInfo)
-        return false;
-    char levelName[288];
-    const IModInfo::Map* map = modInfo->findMapFromCurrentMod(
-        mapList->getEntry(mapList->getCurrentMap())->name);
-    return map ? map->plasma : false;
+    m_modifiableOverride = saved;
+    return true;
 }
 
  
@@ -331,8 +375,6 @@ std::string MapList::formatListForConsole(bool bare) const
     return out.str();
 }
 
- 
- 
  
 bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& gameMode)
 /* RECON: different 33:28158 */ {
@@ -394,6 +436,7 @@ bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& g
 }
 
  
+ 
 bool MapList::appendEntry(const std::string& name, const std::string& gameMode,
                           int mapSize, bool modifiableOverride)
 /* RECON: different 33:65824 */ {
@@ -428,6 +471,7 @@ bool MapList::appendEntry(const std::string& name, const std::string& gameMode,
     return true;
 }
 
+ 
  
  
 bool MapList::insertEntry(int idx, const std::string& name, const std::string& gameMode,
@@ -475,91 +519,70 @@ bool MapList::insertEntry(int idx, const std::string& name, const std::string& g
 
  
  
- 
-bool MapList::removeEntry(int idx, bool modifiableOverride)
-/* RECON: different 33:21238 */ {
-    const bool saved = m_modifiableOverride;
-    if (modifiableOverride)
-        m_modifiableOverride = modifiableOverride;
-
-    if (!validateIndex(idx) || !isModifiable())
-    {
-        m_modifiableOverride = saved;
+bool MapList::moveDown(int index)
+/* RECON: different 33:40029 */ {
+    if (!validateIndex(index))
         return false;
-    }
-
-    internalSetDirty();
-    m_entries.erase(m_entries.begin() + idx);
-    if (idx <= m_currentMap)
-        --m_currentMap;
-
-    m_modifiableOverride = saved;
+    const std::size_t count = m_entries.size();
+    if (static_cast<std::size_t>(index) > count - 2 || count <= 1)
+        return false;
+    const Entry* entry = getEntry(index);
+    m_entries.insert(m_entries.begin() + (index + 2), *entry);
+    removeEntry(index, false);
     return true;
 }
 
- 
- 
-MapList* MapList::consoleReadAccess()
-{
-    return mapList;                                        
-}
-
-MapList* MapList::consoleWriteAccess()
-{
-    if (!mapList->isModifiable())
-        return 0;
-    return mapList;
-}
-
- 
-bool MapList::clear(bool modifiableOverride)
-{
-    const bool saved = m_modifiableOverride;               
-    if (modifiableOverride)
-        m_modifiableOverride = modifiableOverride;         
-
-    if (!isModifiable())
+bool MapList::moveUp(int index)
+/* RECON: different 33:67034 */ {
+    bool result = false;
+    if (validateIndex(index) && index > 0)
     {
-        m_modifiableOverride = saved;
-        return false;                                      
+        const Entry* entry = getEntry(index);
+        std::deque<Entry>::iterator it = m_entries.begin();
+        it += index - 1;
+        m_entries.insert(it, *entry);
+        removeEntry(index + 1, false);
+        result = true;
     }
+    return result;
+}
 
-    m_currentMap = -1;                                     
-    m_entries.clear();
-    internalSetDirty();
-
-    m_modifiableOverride = saved;
-    return true;                                           
+ 
+bool MapList::validateIndex(int idx) const
+{
+    return idx >= 0 && static_cast<unsigned int>(idx) < m_entries.size();
 }
 
  
  
  
-bool MapList::load(bool modifiableOverride)
-{
-    if (m_configFile.empty())                              
+bool MapList::isCurrentEntryPlasma() const
+/* RECON: different 33:19007 */ {
+    if (!getEntry(m_currentMap))
         return false;
 
-    internalSetDirty();                                    
+    IModInfo* modInfo = static_cast<IModInfo*>(classManager->getSingleton("ModInfo"));
+    if (!modInfo)
+        return false;
 
-    const bool saved = m_modifiableOverride;               
-    if (modifiableOverride)
-        m_modifiableOverride = modifiableOverride;
-    if (isModifiable())
-        clear(false);                                      
+    char levelName[288];
+    const IModInfo::Map* map = modInfo->findMapFromCurrentMod(
+        mapList->getEntry(mapList->getCurrentMap())->name);
+    if (!map)
+        return false;
 
-    const bool useRelative = io::mainConsole->getUseRelativePaths();
-    io::mainConsole->setUseRelativePaths(false);
-
-    const bool ok = io::mainConsole->run(m_configFile, "", "", "", "", "", "", "", "",
-                                         io::Console::ignoredString_);    
-
-    io::mainConsole->setUseRelativePaths(useRelative);
-    m_modifiableOverride = saved;
-    return ok;
+    return map->plasma;
 }
 
 }  
 }  
-namespace dice { namespace hfe { MapList::~MapList() /* RECON: placeholder */ { } } }
-static int stub_end(int*) /* RECON: stub 33:134 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
+namespace dice {
+namespace hfe {
+
+MapList::~MapList()
+{
+    delete[] m_dataBlock;
+}
+
+}
+}

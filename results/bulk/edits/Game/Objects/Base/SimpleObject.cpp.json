@@ -35,6 +35,34 @@
     {
       "new": "#include <iostream>\n#include \"SimpleObject.h\"\n",
       "old": "\n#include \"SimpleObject.h\"\n"
+    },
+    {
+      "new": "bool setGeometry(IObject* object, const std::string& geometry)\n{\n#if DEDICATED\n    (void)object;\n    (void)geometry;\n    return false;\n#else\n",
+      "old": "bool setGeometry(IObject* object, const std::string& geometry)\n{\n#if DEDICATED\n    (void)geometry;\n    geom::IGeometryTemplate* geometryTemplate = 0;\n#else\n"
+    },
+    {
+      "new": "#endif\n    if (!geometryTemplate)\n",
+      "old": "#endif\n#endif\n    if (!geometryTemplate)\n"
+    },
+    {
+      "new": "#endif\n\n    instance->release();\n    return true;\n#endif\n}\n",
+      "old": "#endif\n\n    instance->release();\n    return true;\n}\n"
+    },
+    {
+      "new": "SimpleObject::AnimatedUV::AnimatedUV()\n{\n    m_translation[0] = 0.0f;\n    m_translation[1] = 0.0f;\n    m_rotation = 0.0f;\n    m_lastPosition.x = 0.0f;\n    m_lastPosition.y = 0.0f;\n    m_lastPosition.z = 0.0f;\n    m_rotateSource = 0;\n    m_firstSample = true;\n}\n",
+      "old": "SimpleObject::AnimatedUV::AnimatedUV()\n    : m_rotation(0.0f),\n      m_rotateSource(0),\n      m_firstSample(true)\n{\n    m_translation[0] = 0.0f;\n    m_translation[1] = 0.0f;\n    m_lastPosition.x = 0.0f;\n    m_lastPosition.y = 0.0f;\n    m_lastPosition.z = 0.0f;\n}\n"
+    },
+    {
+      "new": "SimpleObject::AnimatedUV::AnimatedUV()\n{\n    Vec3& lastPosition = m_lastPosition;\n    m_translation[0] = 0.0f;\n    m_translation[1] = 0.0f;\n    m_rotation = 0.0f;\n    m_lastPosition.x = 0.0f;\n    lastPosition.y = 0.0f;\n    lastPosition.z = 0.0f;\n",
+      "old": "SimpleObject::AnimatedUV::AnimatedUV()\n{\n    m_translation[0] = 0.0f;\n    m_translation[1] = 0.0f;\n    m_rotation = 0.0f;\n    m_lastPosition.x = 0.0f;\n    m_lastPosition.y = 0.0f;\n    m_lastPosition.z = 0.0f;\n"
+    },
+    {
+      "new": "#if DEDICATED\n    Vec3 scratch[2];\n    (void)scratch;\n    (void)object;\n    (void)geometry;\n    return false;\n#else\n",
+      "old": "#if DEDICATED\n    (void)object;\n    (void)geometry;\n    return false;\n#else\n"
+    },
+    {
+      "new": "    const std::string& networkableInfo = objectTemplate->getNetworkableInfo();\n    if (networkableInfo.compare(\"\") != 0)\n        setNetworkableComp(this, CID_SimpleObjectNetworkable);\n",
+      "old": "    if (objectTemplate->getNetworkableInfo().compare(\"\") != 0)\n        setNetworkableComp(this, CID_SimpleObjectNetworkable);\n"
     }
   ],
   "version": 1

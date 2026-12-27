@@ -14,9 +14,9 @@ namespace dice { namespace hfe { namespace io {
  
 ZStream::ZStream(IStream* source, ZStreamMode mode)
     : m_refCount(1), m_mode(mode), m_source(source), m_reader(0), m_writer(0)
-/* RECON: different 33:22476 33:34686 */ {
+{
     m_source->addRef();
-    if (m_mode == 1) {
+    if (mode == ZSTREAMMODE_READ) {
         m_reader = new ZReader;
         if (m_reader && !m_reader->open(m_source)) {
             delete m_reader;

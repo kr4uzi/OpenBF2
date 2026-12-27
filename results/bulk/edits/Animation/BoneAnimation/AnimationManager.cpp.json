@@ -23,6 +23,18 @@
     {
       "new": "#include <iostream>\n#include \"AnimationManager.h\"\n",
       "old": "\n#include \"AnimationManager.h\"\n"
+    },
+    {
+      "new": "    AnimationMap::iterator it = 0;\n    for (it = m_animations.begin(); it != m_animations.end(); )\n    {\n        if (it->second.wanted)\n        {\n            ++it;\n            continue;\n        }\n        if (it->second.animation)\n            delete it->second.animation;\n        m_animations.erase(it);\n        it = m_animations.begin();\n    }\n\n     \n    for (it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n",
+      "old": "    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); )\n    {\n        if (it->second.wanted)\n        {\n            ++it;\n            continue;\n        }\n        if (it->second.animation)\n            delete it->second.animation;\n        m_animations.erase(it++);                   \n    }\n\n     \n    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "    AnimationMap::const_iterator it = 0;\n    for (it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n        if (it->second.animation == m_activeAnimation)\n            return it->first;\n    }\n    static const std::string notFound(\"no active animation\");\n    return notFound;\n",
+      "old": "    static const std::string notFound(\"no active animation\");\n\n    for (AnimationMap::const_iterator it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n        if (it->second.animation == m_activeAnimation)\n            return it->first;\n    }\n    return notFound;\n"
+    },
+    {
+      "new": "    AnimationMap::iterator it = 0;\n    for (it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n        if (it->second.animation == animation)\n            return it->first;\n    }\n    static const std::string notFound(\"no animation\");\n    return notFound;\n",
+      "old": "    static const std::string notFound(\"no animation\");\n\n    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n        if (it->second.animation == animation)\n            return it->first;\n    }\n    return notFound;\n"
     }
   ],
   "version": 1

@@ -129,7 +129,7 @@ bool ReplenishingAmmoComp::canReload() const
 /* RECON: different 33:31725 */ {
     if (getBulletInChamber())
         return false;
-    return m_replenishingTemplate->getAbilityCost() <= getAbility();
+    return getAbility() >= m_replenishingTemplate->getAbilityCost();
 }
 
 void ReplenishingAmmoComp::addRef() { ++m_refCount; }

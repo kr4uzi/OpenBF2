@@ -233,9 +233,7 @@ void* SoldierNetworkable::queryInterface(unsigned int iid) const
         return static_cast<io::INetworkable*>(self);
     if (iid == io::IID_INetworkableObject)
         return static_cast<io::INetworkableObject*>(self);
-    if (iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
-    return 0;
+    return iid == io::IID_INetworkable ? static_cast<io::INetworkable*>(self) : 0;
 }
 
  
@@ -259,14 +257,9 @@ IBase* SoldierNetworkable::create(unsigned int iid, IBase* outer)
  
 io::UpdateInterval SoldierNetworkable::getAverageUpdateDeltaTime() const
 /* RECON: different 33:62507 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    if (!m_count) return (0);
-    return state_history_arithmetic::interval(m_updates[m_head].time,m_updates[m_tail].time,static_cast<unsigned>(m_count));
-#else
     if (m_count == 0)
         return 0.0f;
-    return (m_updates[m_head].time - m_updates[m_tail].time) / static_cast<float>(m_count);
-#endif
+    return (m_updates[m_head].time - m_updates[m_tail].time) / static_cast<float>(static_cast<unsigned int>(m_count));
 }
 
  

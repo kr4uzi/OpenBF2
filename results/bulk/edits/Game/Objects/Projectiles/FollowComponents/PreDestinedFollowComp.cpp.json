@@ -23,6 +23,30 @@
     {
       "new": "#include <iostream>\n#include \"PreDestinedFollowComp.h\"\n",
       "old": "\n#include \"PreDestinedFollowComp.h\"\n"
+    },
+    {
+      "new": "    if (m_targetObject.get()\n        && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))\n        (void)followTarget(m_targetObject.get(), seconds);\n",
+      "old": "    IObject* const target = m_targetObject.get();\n    if (target && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))\n        (void)followTarget(target, seconds);\n"
+    },
+    {
+      "new": "    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n",
+      "old": "    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n"
+    },
+    {
+      "new": "    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileFollowComp*>(self);\n    return iid == IID_IProjectileFollowComp\n        ? static_cast<IProjectileFollowComp*>(self) : 0;\n",
+      "old": "    if (iid == IID_IProjectileComp || iid == IID_IProjectileFollowComp)\n        return static_cast<IProjectileFollowComp*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(self) : 0;\n",
+      "old": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<PreDestinedFollowComp*>(this));\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileFollowComp*>(const_cast<PreDestinedFollowComp*>(this));\n    return iid == IID_IProjectileFollowComp\n        ? static_cast<IProjectileFollowComp*>(const_cast<PreDestinedFollowComp*>(this)) : 0;\n",
+      "old": "    PreDestinedFollowComp* const self = const_cast<PreDestinedFollowComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileFollowComp*>(self);\n    return iid == IID_IProjectileFollowComp\n        ? static_cast<IProjectileFollowComp*>(self) : 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IProjectileCompTemplate)\n    {\n        return static_cast<IObjectTemplateComponent*>(const_cast<PreDestinedFollowCompTemplate*>(this));\n    }\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<PreDestinedFollowCompTemplate*>(this)) : 0;\n",
+      "old": "    PreDestinedFollowCompTemplate* const self =\n        const_cast<PreDestinedFollowCompTemplate*>(this);\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IProjectileCompTemplate)\n    {\n        return static_cast<IObjectTemplateComponent*>(self);\n    }\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(self) : 0;\n"
     }
   ],
   "version": 1

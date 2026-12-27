@@ -25,8 +25,8 @@ namespace io {
 static inline void touchStatsBuffer(const char*) /* RECON: unverified */ {}
 
 void SWConnection::outputStats() const
-/* RECON: different 33:24048 */ {
-    char scratch[0x158];
+{
+    char scratch[0x148];
     touchStatsBuffer(scratch);
 }
 
@@ -354,7 +354,7 @@ int SWConnection::addPacketToRecvQueue(Packet& packet)
 }
 
 int SWConnection::getPacketPtrFromRecvQueue(unsigned char** buff, unsigned int* length)
-/* RECON: different 33:58893 */ {
+{
     Packet* const front = m_recvBuffer->getFront();
     if (!front)
         return 8;                                                 
@@ -362,14 +362,14 @@ int SWConnection::getPacketPtrFromRecvQueue(unsigned char** buff, unsigned int* 
     const int ev = front->connectionEventType;                    
     if (ev == 0 && front->size != 0)
     {
-        const unsigned char* const slot =
-            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream;
 
 #if defined(_WIN32)
-        const unsigned short len = *reinterpret_cast<const unsigned short*>(slot);
+        const unsigned short len = *reinterpret_cast<const unsigned short*>(
+            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);
 #else
          
-        const unsigned short len = *reinterpret_cast<const unsigned short*>(slot);
+        const unsigned short len = *reinterpret_cast<const unsigned short*>(
+            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);
 #endif
         if (len == 0)
         {
@@ -379,7 +379,7 @@ int SWConnection::getPacketPtrFromRecvQueue(unsigned char** buff, unsigned int* 
 
          
         *length = len;
-        *buff   = const_cast<unsigned char*>(slot) + 2;            
+        *buff   = const_cast<unsigned char*>(static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream + 2);
     }
 
     m_recvBuffer->popFront();                                     

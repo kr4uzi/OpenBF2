@@ -7,6 +7,10 @@
     {
       "new": "    virtual ~IPhysicsNodeManager();\n",
       "old": "    virtual ~IPhysicsNodeManager() {}\n"
+    },
+    {
+      "new": "    IPhysicsNodeManager();\n",
+      "old": "    IPhysicsNodeManager() {}\n"
     }
   ],
   "version": 1

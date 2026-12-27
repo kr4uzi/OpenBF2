@@ -367,8 +367,8 @@ void GenericFireArm::setLocalPredictedProjectile(IObject* projectile)
 }
 
 IObject* GenericFireArm::getLocalPredictedProjectile()
-/* RECON: different 33:55463 */ {
-    while (!m_projectiles.empty())
+{
+    while (m_projectiles.size() > 0)
     {
         IObject* projectile = m_projectiles.front().get();
         m_projectiles.pop_front();

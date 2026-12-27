@@ -115,6 +115,38 @@
     {
       "new": "    directionMidpoint() = m_queryFrustum.getCenter();\n    m_queryRadius = m_queryFrustum.getBoundingRadius();\n",
       "old": "    directionMidpoint() = m_queryFrustum.m_center;\n    m_queryRadius = m_queryFrustum.m_boundingRadius;\n"
+    },
+    {
+      "new": "void BinTreeCuller::destroyObject(CullerObject* object)\n{\n    if (m_locked || !object)\n        return;\n",
+      "old": "void BinTreeCuller::destroyObject(CullerObject* object)\n{\n    if (m_locked)\n        return;\n"
+    },
+    {
+      "new": "void BinTreeCuller::appendGetObjects(const Vec3& centre, float radius,\n                                     std::vector<IObject*>& out,\n                                     ObjectPredicator* predicator)\n{\n    if (!m_root)\n        return;\n    m_queryPredicator = predicator;\n    m_queryOrigin = centre;\n    m_queryRadius = radius;\n    m_queryOut = &out;\n    getObjectsByOriginAndRadius(m_root);\n}\n",
+      "old": "void BinTreeCuller::appendGetObjects(const Vec3& centre, float radius,\n                                     std::vector<IObject*>& out,\n                                     ObjectPredicator* predicator)\n{\n    getObjects(centre, radius, out, predicator);\n}\n"
+    },
+    {
+      "new": "    Node* node = static_cast<Node*>(object);\n    Vec3& target = node->position;\n    removeNode(node);\n    target = vec3Copy(position);\n    node->radius = radius;\n    insertNode(node);\n",
+      "old": "    Node* node = static_cast<Node*>(object);\n    removeNode(node);\n    node->position = position;\n    node->radius = radius;\n    insertNode(node);\n"
+    },
+    {
+      "new": "void BinTreeCuller::getObjects(const Vec3& centre, float radius,\n                               std::vector<IObject*>& out,\n                               ObjectPredicator* predicator)\n{\n    if (!m_root)\n        return;\n    m_queryPredicator = predicator;\n    directionMidpoint() = vec3Copy(centre);\n",
+      "old": "void BinTreeCuller::getObjects(const Vec3& centre, float radius,\n                               std::vector<IObject*>& out,\n                               ObjectPredicator* predicator)\n{\n    if (!m_root)\n        return;\n    m_queryPredicator = predicator;\n    m_queryOrigin = centre;\n"
+    },
+    {
+      "new": "    m_queryPredicator = predicator;\n    boxMinimum() = minimum;\n    boxMaximum() = maximum;\n",
+      "old": "    m_queryPredicator = predicator;\n    m_directionStart = minimum;\n    m_directionEnd = maximum;\n"
+    },
+    {
+      "new": "void BinTreeCuller::appendGetObjects(const Vec3& centre, float radius,\n                                     std::vector<IObject*>& out,\n                                     ObjectPredicator* predicator)\n{\n    if (!m_root)\n        return;\n    m_queryPredicator = predicator;\n    vec3Assign(m_queryOrigin, centre);\n",
+      "old": "void BinTreeCuller::appendGetObjects(const Vec3& centre, float radius,\n                                     std::vector<IObject*>& out,\n                                     ObjectPredicator* predicator)\n{\n    if (!m_root)\n        return;\n    m_queryPredicator = predicator;\n    m_queryOrigin = centre;\n"
+    },
+    {
+      "new": "    Vec3& target = node->position;\n    removeNode(node);\n    vec3Assign(target, position);\n",
+      "old": "    Vec3& target = node->position;\n    removeNode(node);\n    target = vec3Copy(position);\n"
+    },
+    {
+      "new": "    vec3Assign(boxMinimum(), minimum);\n    vec3Assign(boxMaximum(), maximum);\n",
+      "old": "    boxMinimum() = minimum;\n    boxMaximum() = maximum;\n"
     }
   ],
   "version": 1

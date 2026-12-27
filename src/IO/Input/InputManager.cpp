@@ -142,7 +142,9 @@ InputManager::~InputManager()
 bool InputManager::init(unsigned int deviceMask)
 /* RECON: different 33:41989 */ {
     deviceManager()->initDevices(&deviceMask);       
-    return deviceMask != 0;
+    if (deviceMask != 0)
+        return true;
+    return false;
 }
 
 
@@ -158,8 +160,9 @@ bool InputManager::shutdown()
  
 bool InputManager::setHasFocus(bool hasFocus, unsigned int deviceMask)
 /* RECON: different 33:24242 */ {
-    return hasFocus ? deviceManager()->activateDevices(deviceMask)
-                    : deviceManager()->deActivateDevices(deviceMask);
+    if (hasFocus)
+        return deviceManager()->activateDevices(deviceMask);
+    return deviceManager()->deActivateDevices(deviceMask);
 }
 
  
@@ -312,26 +315,32 @@ bool InputManager::registerInputFilter(IInputFilter* filter)
  
 bool InputManager::unregisterInputFilter(IInputFilter* filter)
 /* RECON: different 33:19630 */ {
-    if (filter == 0 || m_filterHead == 0)
-        return false;
-
-    InputFilterNode* previous = m_filterHead;
-    InputFilterNode* node = m_filterHead;
-    while (node->filter != filter)
+    bool removed = false;
+    if (filter != 0)
     {
-        previous = node;
-        node = node->next;
-        if (node == 0)
-            return false;
+        InputFilterNode* node = m_filterHead;
+        if (node != 0)
+        {
+            InputFilterNode* previous = node;
+            while (node != 0 && node->filter != filter)
+            {
+                previous = node;
+                node = node->next;
+            }
+
+            if (node != 0)
+            {
+                if (node == m_filterHead)
+                    m_filterHead = node->next;
+                else
+                    previous->next = node->next;
+
+                delete node;
+                removed = true;
+            }
+        }
     }
-
-    if (node == m_filterHead)
-        m_filterHead = node->next;
-    else
-        previous->next = node->next;
-
-    delete node;
-    return true;
+    return removed;
 }
 
  
@@ -349,12 +358,12 @@ int InputManager::getRef()
 
  
 int InputManager::release()
-/* RECON: different 33:48093 */ {
-    const int count = m_refCount - 1;
-    const bool dead = (m_refCount == 1);
+{
+    int count = m_refCount;
+    --count;
     m_refCount = count;
 
-    if (dead)
+    if (count == 0)
         delete this;                     
 
     return count;

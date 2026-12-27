@@ -11,9 +11,9 @@
 namespace dice {
 namespace hfe {
 
+int GEDestroyPlayer = 8;
+
 namespace {
- 
-const int GEDestroyPlayer = 8;
 
 }  
 
@@ -25,7 +25,7 @@ DestroyPlayerEvent::DestroyPlayerEvent(int playerId)
 }
 
 int DestroyPlayerEvent::getType() const
-/* RECON: different 33:58594 */ {
+{
     return GEDestroyPlayer;
 }
 
@@ -38,15 +38,15 @@ void DestroyPlayerEvent::executeClient()
 }
 
 bool DestroyPlayerEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:55405 */ {
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = static_cast<unsigned char>(playerId);
+{
+    m_playerId = stream->readUnsigned(8);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
 bool DestroyPlayerEvent::serialize(io::BitStream* stream)

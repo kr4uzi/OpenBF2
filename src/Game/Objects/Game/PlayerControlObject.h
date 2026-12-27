@@ -306,7 +306,8 @@ protected:
       IObject* m_seatParentObject;          
                                                       
       anim::IAnimationSystem* m_activeAnimationSystem;  
-      int   m_vehicleMods[9];               
+      int   _dword21C;
+      int   m_vehicleMods[8];
       IObject* m_driverDecalObject;         
       std::vector<Mat4> m_driverDecalTransformations;   
      

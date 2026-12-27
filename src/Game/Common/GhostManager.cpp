@@ -294,10 +294,14 @@ unsigned short GhostManager::assignGhostId()
  
 GhostObject* GhostManager::findGhostObjectInHash(unsigned short netId)
 /* RECON: different 33:43671 */ {
-    GhostObject* found = 0;
-    if (netId != 0 && m_ghostHash.get(netId, found))      
-        return found;
-    return 0;
+    GhostObject* found;
+    bool ok = false;
+    if (netId != 0)
+    {
+        found = 0;
+        ok = m_ghostHash.get(netId, found);
+    }
+    return ok ? found : 0;
 }
 
  
@@ -539,7 +543,7 @@ bool GhostManager::updatePlayerControlObject(world::IPlayer* player, int frameCo
  
 void GhostManager::setCompressionVector(const Vec3& reference)
 /* RECON: different 33:52227 */ {
-    m_compressionVector = reference;                      
+    m_compressionVector = reference;
 }
 
  
@@ -2338,13 +2342,15 @@ void GhostManager::addRef() { ++m_refCount; }
 int  GhostManager::getRef() { return m_refCount; }
 
 int GhostManager::release()
-/* RECON: different 33:46307 */ {
-    if (--m_refCount == 0)
+{
+    int count = m_refCount;
+    --count;
+    m_refCount = count;
+    if (count == 0)
     {
         delete this;
-        return 0;
     }
-    return m_refCount;
+    return count;
 }
 
 void* GhostManager::queryInterface(unsigned int iid) const

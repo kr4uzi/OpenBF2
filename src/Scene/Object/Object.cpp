@@ -1161,21 +1161,18 @@ void Object::setAbsolutePosition(const Vec3& p)
 #else
          
          
-        const Vec3 q = p;
-        m_relativeTransformation->m[12] =
-            q.x * inverse.m[0] + q.y * inverse.m[4] + q.z * inverse.m[8] + inverse.m[12];
-        m_relativeTransformation->m[13] =
-            q.x * inverse.m[1] + q.y * inverse.m[5] + q.z * inverse.m[9] + inverse.m[13];
-        m_relativeTransformation->m[14] =
-            q.x * inverse.m[2] + q.y * inverse.m[6] + q.z * inverse.m[10] + inverse.m[14];
+        Vec3& relative = *reinterpret_cast<Vec3*>(&m_relativeTransformation->m[12]);
+        relative.set(
+            inverse.m[0] * p.x + inverse.m[4] * p.y + inverse.m[8] * p.z + inverse.m[12],
+            inverse.m[1] * p.x + inverse.m[5] * p.y + inverse.m[9] * p.z + inverse.m[13],
+            inverse.m[2] * p.x + inverse.m[6] * p.y + inverse.m[10] * p.z + inverse.m[14]);
 #endif
         setBoundRadiusIsDirty(this);
     }
     else
     {
-        m_absoluteTransformation.m[12] = p.x;
-        m_absoluteTransformation.m[13] = p.y;
-        m_absoluteTransformation.m[14] = p.z;
+        const Vec3 position = p;
+        *reinterpret_cast<Vec3*>(&m_absoluteTransformation.m[12]) = position;
     }
     transformationWasUpdated(this);
 }
@@ -1307,14 +1304,8 @@ float Object::getVisualBoundingRadius() const
 #else
              
              
-            const Vec3& position = child->getRelativePosition();
-            const float x = (position.x);
-            const float y = (position.y);
-            const float z = (position.z);
-            const float radius = sqrtf((x * x + y * y) + z * z)
-                + (childRadius);
-            if (radius > (candidate))
-                candidate = ((float)(radius));
+            candidate = std::max(candidate,
+                                 vectorLength(child->getRelativePosition()) + childRadius);
 #endif
         }
     }
@@ -1517,15 +1508,21 @@ void Object::SetActiveLod(ObjectLodType lod)
         }
 #else
          
-        const int count = world::geometry_part::getSubgeomCount(geometry);
-        if (count <= 1)
-            updateFlags(lod == static_cast<ObjectLodType>(1) ? 1u : 0u,
-                        lod == static_cast<ObjectLodType>(1) ? 0u : 1u);
+        if (lod == static_cast<ObjectLodType>(1))
+        {
+            if (world::geometry_part::getSubgeomCount(geometry) > 1)
+                world::geometry_part::setSubgeom(
+                    geometry, world::geometry_part::getSubgeomCount(geometry) - 1);
+            else
+                updateFlags(1u, 0u);
+        }
         else
         {
-            const int refreshedCount = world::geometry_part::getSubgeomCount(geometry);
-            world::geometry_part::setSubgeom(geometry, refreshedCount -
-                    (lod == static_cast<ObjectLodType>(1) ? 1 : 2));
+            if (world::geometry_part::getSubgeomCount(geometry) > 1)
+                world::geometry_part::setSubgeom(
+                    geometry, world::geometry_part::getSubgeomCount(geometry) - 2);
+            else
+                updateFlags(0u, 1u);
         }
 #endif
     }

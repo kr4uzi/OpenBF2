@@ -2115,16 +2115,17 @@ bool BF2Engine::initEngine()
  
 bool BF2Engine::initLocalization()
 /* RECON: different 33:53947 */ {
+    std::string language;
+    std::list<std::string> directories;
     if (!isDedicated())
     {
          
         io::ILexicon* lexicon = static_cast<io::ILexicon*>(io::lexicon);
         if (!lexicon)
             return false;
-        const std::string language = registry->getString(RegKeyLocalMachine, "Language", "English", "");
+        language = registry->getString(RegKeyLocalMachine, "Language", "English", "");
         settings->stringSet("GSLanguage", language);
         const std::string localizationPath = std::string("localization/") + language + "/";
-        std::list<std::string> directories;
         directories.push_back(std::string("localization/") + language + "/");
         if (settings->stringGet("GSModDirectory", "") != "mods/bf2")
             directories.push_back(std::string("../../mods/bf2/localization/") + language + "/");
@@ -3479,8 +3480,8 @@ void BF2Engine::browseModHomepage(const std::string& url)
 
  
  
-void BF2Engine::restartBF2()
-/* RECON: different 33:23538 */ {
+bool BF2Engine::restartBF2()
+{
 #if !DEDICATED
 #if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT))
      
@@ -3488,17 +3489,18 @@ void BF2Engine::restartBF2()
      
      
     if (!macos::relaunchExecutable(commandLine))
-        return;
+        return false;
 #else
      
      
     char fileName[MAX_PATH];
     GetModuleFileNameA(0, fileName, MAX_PATH);
     if (reinterpret_cast<INT_PTR>(ShellExecuteA(0, "open", fileName, commandLine.c_str(), 0, SW_SHOWNORMAL)) <= 32)
-        return;
+        return false;
 #endif
     quitNextFrameFlag = true;
 #endif
+    return true;
 }
 
 #if !DEDICATED

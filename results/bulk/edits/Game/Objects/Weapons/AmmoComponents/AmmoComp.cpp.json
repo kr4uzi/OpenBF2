@@ -107,6 +107,42 @@
     {
       "new": "#include <iostream>\n#include \"AmmoComp.h\"\n",
       "old": "\n#include \"AmmoComp.h\"\n"
+    },
+    {
+      "new": "// Zero-initialised world vector. Its dynamic initialisation runs after the\n// <iostream> Init object, which matches the original static-init order.\nstruct ZeroVector\n{\n    float x;\n    float y;\n    float z;\n    ZeroVector() : x(0.0f), y(0.0f), z(0.0f) {}\n};\n\nZeroVector zeroVec;\n\nAmmoComp::AmmoComp(AmmoCompTemplate* objectTemplate)\n",
+      "old": "AmmoComp::AmmoComp(AmmoCompTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "bool AmmoComp::shouldRefillBullets()\n{\n    bool result = false;\n    const int nrOfMags = m_template->getNrOfMags();\n    if (nrOfMags == 1 || nrOfMags == -1)\n        result = true;\n    return result;\n}\n",
+      "old": "bool AmmoComp::shouldRefillBullets()\n{\n    const int nrOfMags = m_template->getNrOfMags();\n    return nrOfMags == 1 || nrOfMags == -1;\n}\n"
+    },
+    {
+      "new": "bool AmmoComp::needsRefill()\n{\n    const bool bullets = shouldRefillBullets();\n    const int magSize = m_template->getMagSize();\n\n    if (magSize == -1)\n        return false;\n\n    if (bullets)\n        return m_magazines[0] < magSize;\n\n    const int nrOfMags = m_template->getNrOfMags();\n    if (nrOfMags == -1)\n        return false;\n\n    int held = static_cast<int>(m_magazines.size());\n    if (held && !m_magazines[0])\n        --held;\n    return held < nrOfMags;\n}\n",
+      "old": "bool AmmoComp::needsRefill()\n{\n    const bool bullets = shouldRefillBullets();\n\n    if (m_template->getMagSize() == -1)\n        return false;\n\n    if (!bullets)\n    {\n        if (m_template->getNrOfMags() == -1)\n            return false;\n\n        int held = static_cast<int>(m_magazines.size());\n        if (held && !m_magazines[0])\n            --held;\n        return held < m_template->getNrOfMags();\n    }\n\n    return m_magazines[0] < m_template->getMagSize();\n}\n"
+    },
+    {
+      "new": "bool AmmoComp::canReload() const\n{\n    if (m_template->getMagSize() == m_magazines[0])\n        return false;\n    if (m_magazines.size() > 1)\n        return true;\n    if (m_template->getNrOfMags() == -1)\n        return true;\n    return false;\n}\n",
+      "old": "bool AmmoComp::canReload() const\n{\n    return m_magazines[0] != m_template->getMagSize() &&\n           (m_magazines.size() > 1 || m_template->getNrOfMags() == -1);\n}\n"
+    },
+    {
+      "new": "bool AmmoComp::shouldReload() const\n{\n    if (m_reloadState != kReloadIdle)\n        return false;\n    if (!needsReload())\n        return false;\n    if (!canReload())\n        return false;\n    if (m_template->getAutoReload())\n        return false;\n    return true;\n}\n",
+      "old": "bool AmmoComp::shouldReload() const\n{\n    return m_reloadState == kReloadIdle &&\n           needsReload() &&\n           canReload() &&\n           !m_template->getAutoReload();\n}\n"
+    },
+    {
+      "new": "    if (signalled && m_acceptFireAtTick)\n    {\n        if (static_cast<unsigned int>(WorldPref::getTickCount()) >= m_acceptFireAtTick)\n            m_acceptFireAtTick = 0;\n        else\n        {\n            m_signalReload = true;\n            return false;\n        }\n    }\n",
+      "old": "    if (signalled && m_acceptFireAtTick)\n    {\n        if (static_cast<unsigned int>(WorldPref::getTickCount()) < m_acceptFireAtTick)\n        {\n            m_signalReload = true;\n            return false;\n        }\n        m_acceptFireAtTick = 0;\n    }\n"
+    },
+    {
+      "new": "    if (value > 1.0f)\n    {\n        m_changeMagAt = 1.0f;\n        return;\n    }\n    m_changeMagAt = value < 0.0f ? 0.0f : value;\n",
+      "old": "    m_changeMagAt = value > 1.0f ? 1.0f : (value < 0.0f ? 0.0f : value);\n"
+    },
+    {
+      "new": "    : m_ammoType(0)\n    , m_reloadTime(2.0f)\n",
+      "old": "    : m_ammoType(0)\n    , m_firstShotExtraTime(0.0f)\n    , m_lastShotExtraTime(0.0f)\n"
+    },
+    {
+      "new": "    m_reloadTimeTimes30 = tick_conversion::stored(m_reloadTime);\n",
+      "old": "    m_reloadTime = 2.0f;\n    m_reloadTimeTimes30 = tick_conversion::stored(m_reloadTime);\n"
     }
   ],
   "version": 1

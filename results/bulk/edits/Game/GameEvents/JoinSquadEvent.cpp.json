@@ -3,6 +3,14 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"JoinSquadEvent.h\"\n",
       "old": "#include \"JoinSquadEvent.h\"\n"
+    },
+    {
+      "new": "",
+      "old": "    world::IPlayer* const sender = world::playerManager->getPlayerFromId(connectionId);\n"
+    },
+    {
+      "new": "",
+      "old": "    if (sender && sender->getTeam() != m_team)\n        return true;\n"
     }
   ],
   "version": 1

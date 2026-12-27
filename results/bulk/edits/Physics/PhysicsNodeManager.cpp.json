@@ -11,6 +11,18 @@
     {
       "new": "#include <iostream>\n#include \"PhysicsNodeManager.h\"\n",
       "old": "\n#include \"PhysicsNodeManager.h\"\n"
+    },
+    {
+      "new": "Vec3 debugMeshMaterialColors[10] =\n{\n    Vec3(0.66f, 0.66f, 0.185f),\n    Vec3(0.185f, 0.66f, 0.185f),\n    Vec3(0.185f, 0.185f, 0.66f),\n    Vec3(0.185f, 0.66f, 0.66f),\n    Vec3(0.66f, 0.185f, 0.185f),\n    Vec3(0.66f, 0.66f, 0.66f),\n    Vec3(0.66f, 0.185f, 0.66f),\n    Vec3(0.185f, 0.185f, 0.185f),\n    Vec3(1.0f, 1.0f, 1.0f),\n    Vec3(0.0f, 0.0f, 0.0f)\n};\n\nIPhysicsNodeManager::IPhysicsNodeManager()\n{\n}\n\nIPhysicsNodeManager::~IPhysicsNodeManager()\n{\n}\n",
+      "old": "IPhysicsNodeManager::~IPhysicsNodeManager()\n{\n}\n"
+    },
+    {
+      "new": "    static_cast<IPhysicsSystem*>(basicPhysicsSystem)->update(deltaTime);    \n\n    std::list<IPhysicsNode*>::iterator it(0);\n    if (node)                                                    \n",
+      "old": "    static_cast<IPhysicsSystem*>(basicPhysicsSystem)->update(deltaTime);    \n\n    if (node)                                                    \n"
+    },
+    {
+      "new": "        if (node->getEnabled() == true)\n            node->updatePhysics(deltaTime);\n        return;\n    }\n    for (it = m_physicsNodeList.begin(); it != m_physicsNodeList.end(); ++it)\n    {\n        IPhysicsNode* n = *it;\n        if (L::flags(getRootParent(n->getObject())) & 1)\n            continue;\n        if (L::flags(n->getObject()) & 1)\n            continue;\n        if (n->getHasSeparatePhysicsUpdate())                    \n            continue;\n        if (n->getEnabled() == true)\n            n->updatePhysics(deltaTime);\n    }\n",
+      "old": "        if (!node->getEnabled())                                 \n            return;\n        node->updatePhysics(deltaTime);                          \n        return;\n    }\n    for (std::list<IPhysicsNode*>::iterator it = m_physicsNodeList.begin();\n         it != m_physicsNodeList.end(); ++it)\n    {\n        IPhysicsNode* n = *it;\n        IObject* object = n->getObject();\n        if (L::flags(getRootParent(object)) & 1)                 \n            continue;\n        if (L::flags(object) & 1)\n            continue;\n        if (n->getHasSeparatePhysicsUpdate())                    \n            continue;\n        if (!n->getEnabled())                                    \n            continue;\n        n->updatePhysics(deltaTime);                             \n    }\n"
     }
   ],
   "version": 1

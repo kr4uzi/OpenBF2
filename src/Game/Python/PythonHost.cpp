@@ -765,7 +765,7 @@ namespace python {
 
  
  
-static PythonHost g_pythonHost;
+dice::hfe::python::PythonHost dice::hfe::python::PythonHost::instance;
 
 PythonHostData* pyHostData()
 /* RECON: different 33:54518 */ {
@@ -776,8 +776,8 @@ PythonHostData* pyHostData()
 
  
 python::PythonHost* pythonHost()
-/* RECON: different 33:13652 */ {
-    return &python::g_pythonHost;
+{
+    return &python::PythonHost::instance;
 }
 
 namespace python {
@@ -902,11 +902,11 @@ void PythonHost::handleEvent(ScriptEvent eventId, PyObject* args)
 }
 
  
- 
+static int stub_49(int*) /* RECON: stub 33:58904 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_49(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_49(a); } return x+y+z; }  
 bool PythonHost::consoleSendCommand(std::string command, std::string arg1, std::string arg2,
                                     std::string arg3, std::string arg4, std::string arg5,
                                     std::string arg6, std::string arg7, std::string arg8)
-/* RECON: different 33:41568 */ {
+{
     const std::string* arguments[] = { &arg1, &arg2, &arg3, &arg4, &arg5, &arg6, &arg7, &arg8 };
     PyObjectHolder args(PyTuple_New(2));
     PyTuple_SetItem(args.get(), 0, PyString_FromString(command.c_str()));
@@ -1289,8 +1289,8 @@ PyObject* pmgr_getNumberOfPlayers(PyObject*, PyObject*)
 }
 
 PyObject* pmgr_getCommander(PyObject*, PyObject* args)
-/* RECON: different 33:44821 */ {
-    int team = 0;
+{
+    int team;
     if (py_arg<int>(args, 0, team))
         return 0;
     return PyInt_FromLong(static_cast<ISquadManager*>(squadManager)->getCommander(team));
@@ -1844,17 +1844,18 @@ PyObject* timer_getWallTime(PyObject*, PyObject*)
  
 PyObject* timer_getTimers(PyObject*, PyObject*)
 /* RECON: different 33:62668 */ {
-    PythonHostData* const data = pyHostData();
+    PythonHostData* const data = g_pyHostData;
     PyObject* const result = PyTuple_New(static_cast<int>(data->m_timers.size()));
     if (!result)
         return 0;
 
+    int index = 0;
     for (std::set<PyRef>::const_iterator it = data->m_timers.begin();
          it != data->m_timers.end(); ++it)
     {
         PyObject* const timer = it->get();
         Py_INCREF(timer);
-        PyTuple_SET_ITEM(result, 0, timer);                
+        PyTuple_SET_ITEM(result, index, timer);
     }
     return result;
 }
@@ -2101,10 +2102,10 @@ PyObject* pmgr_getPlayers(PyObject*, PyObject*)
 }
 
  
- 
+static int stub_86(int*) /* RECON: stub 33:44821 */ { int a[40]; a[0] = 0; stub_86(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_86(a); } return x+y+z; }  
 PyObject* pmgr_isIndexValid(PyObject*, PyObject* args)
-/* RECON: different 33:58874 */ {
-    int id = 0;
+{
+    int id;
     if (py_arg<int>(args, 0, id))
         return 0;
     return PyInt_FromLong(world::playerManager->getPlayerFromId(id) != 0);
@@ -2642,7 +2643,7 @@ void PythonHost::fireTriggerEvent(RadiusTrigger& trigger, TriggerMode mode, worl
 
  
  
-static int stub_99(int*) /* RECON: stub 33:12697 */ { int a[40]; stub_99(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_99(a); } return x+y+z; }  
+static int stub_100(int*) /* RECON: stub 33:12697 */ { int a[40]; stub_100(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_100(a); } return x+y+z; }  
 bool TemplatePredicator::predicate(world::IObject* object)
 {
      
@@ -2987,7 +2988,7 @@ bool PythonHost::exceptionOccured() const { return PyErr_Occurred() != 0; }
 void PythonHost::clearExceptions() { PyErr_Clear(); }
 
  
-static int stub_112(int*) /* RECON: stub 33:49297 */ { int a[40]; a[0] = 0; a[1] = 0; stub_112(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_112(a); } return x+y+z; }  
+static int stub_113(int*) /* RECON: stub 33:49297 */ { int a[40]; a[0] = 0; a[1] = 0; stub_113(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_113(a); } return x+y+z; }  
 std::string PythonHost::getExceptionText() const
 {
     std::ostringstream out;

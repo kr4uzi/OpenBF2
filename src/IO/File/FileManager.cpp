@@ -22,6 +22,16 @@
 
 #include <string>
 
+namespace dice {
+namespace hfe {
+extern const unsigned int IID_IBase;
+namespace io {
+extern const unsigned int IID_IFileSystem;
+extern const unsigned int IID_IFileManager;
+}
+}
+}
+
 namespace {
 void expandPath(std::string path, const std::string& base, std::string* out,
                 dice::hfe::io::IFileSystem* fileSys);
@@ -49,17 +59,12 @@ const wchar_t* FileManager::createMiniDumpDirectory()
 std::ostream& operator<<(std::ostream& out, FileResolveMode mode)
 /* RECON: different 33:43374 */ {
     const char* name;
-    switch (mode)
-    {
-    case FRM_ArchivesOnly:
-        name = "FRM_ArchivesOnly";
-        break;
-    case FRM_Any:
+    if (mode == FRM_Any)
         name = "FRM_Any";
-        break;
-    default:
+    else if (mode == FRM_ArchivesOnly)
+        name = "FRM_ArchivesOnly";
+    else
         return out;
-    }
     out << name;
     return out;
 }
@@ -282,11 +287,12 @@ std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
         if (compareIgnoreCase(name, it->first, it->first.size()) == 0)
         {
             found = &it->second;
-            if (found && found->empty())
-                return 0;
-            return found;
+            break;
         }
     }
+
+    if (found && found->empty())
+        return 0;
 
     return found;
 }
@@ -453,9 +459,9 @@ void FileManager::addPath(const std::string& path)
     m_pathList.push_front(fixed);
 }
 
- 
+static int stub_19(int*) /* RECON: stub 33:60550 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }  
 bool FileManager::addPathOverload(const std::string& from, const std::string& to)
-/* RECON: different 33:59768 */ {
+{
     std::string f = getFixPath(from, '/');
 
      
@@ -467,7 +473,7 @@ bool FileManager::addPathOverload(const std::string& from, const std::string& to
     return true;
 }
 
-static int stub_20(int*) /* RECON: stub 33:29764 */ { int a[40]; a[0] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  
+ 
 bool FileManager::addMergeDirectory(const std::string&, const std::string&)
 {
     Debug(DEBUGTYPE_6, "IO/File/FileManager.cpp", 873) << "Not used";
@@ -765,9 +771,9 @@ void FileManager::addArchiveHandler(IArchiveHandler* h)
     updateArchiveExts();
 }
 
- 
+static int stub_29(int*) /* RECON: stub 33:39071 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_29(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_29(a); } return x+y+z; }  
 void FileManager::updateArchiveExts()
-/* RECON: different 33:66546 */ {
+{
     std::vector<IArchiveHandler*>::const_iterator h;
     m_archiveExtensions.erase();
 
@@ -781,14 +787,14 @@ void FileManager::updateArchiveExts()
 void FileManager::removePath(const std::string& path)
 /* RECON: different 33:22435 */ {
     const std::string fixed = getFixPath(path, '/');
+    std::list<std::string>::iterator it;
 
-    for (std::list<std::string>::iterator it = m_pathList.begin();
-         it != m_pathList.end(); ++it)
+    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)
     {
         if (*it == fixed)                        
         {
             m_pathList.erase(it);
-            return;
+            break;
         }
     }
 }
@@ -1096,11 +1102,12 @@ int FileManager::getRef()
 
  
 int FileManager::release()
-/* RECON: different 33:38493 */ {
+{
     int remaining = m_refCount; --remaining; m_refCount = remaining;
 
     if (remaining == 0 && this != 0)
     {
+        delete this;
          
          
     }
@@ -1116,8 +1123,10 @@ void* FileManager::queryInterface(unsigned int iid) const
 /* RECON: different 33:66330 */ {
      
      
-    (void)iid;
-    return const_cast<FileManager*>(this);
+    FileManager* self = const_cast<FileManager*>(this);
+    if (iid == IID_IBase || iid == IID_IFileSystem)
+        return self;
+    return iid == IID_IFileManager ? self : 0;
 }
 
 
@@ -1161,9 +1170,11 @@ bool FileManager::hasMountedArchives() const
 
  
 void FileManager::update()
-/* RECON: different 33:35173 */ {
-    if (m_fileSystem != 0)
+{
+    IFileSystem* fs = m_fileSystem;
+    if (fs != 0)
     {
+        fs->update();
          
     }
 }
@@ -1189,16 +1200,18 @@ void FileManager::removeAllPaths()
  
 const std::string& FileManager::getHomeSubstitution() const
 /* RECON: different 33:41622 */ {
-    if (m_fileSystem != 0)
-        return m_fileSystem->getHomeSubstitution();       
+    if (m_fileSystem == 0)
+        return getEmptyString();
+    return m_fileSystem->getHomeSubstitution();
 
     return getEmptyString();
 }
 
 const std::string& FileManager::getRootSubstitution() const
 /* RECON: different 33:36536 */ {
-    if (m_fileSystem != 0)
-        return m_fileSystem->getRootSubstitution();       
+    if (m_fileSystem == 0)
+        return getEmptyString();
+    return m_fileSystem->getRootSubstitution();
 
     return getEmptyString();
 }

@@ -26,6 +26,8 @@ namespace world {
 
 extern IBase* heightmapCluster;
 
+Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
 namespace {
 
 float rawUnit(Random& random)
@@ -92,12 +94,16 @@ int TargetDeviationComp::release()
 
 void* TargetDeviationComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:42942 */ {
-    TargetDeviationComp* const self = const_cast<TargetDeviationComp*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return self;
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponDeviationComp)
-        return static_cast<IWeaponDeviationComp*>(self);
-    return 0;
+    void* result = const_cast<TargetDeviationComp*>(this);
+    if (iid != IID_IBase && iid != IID_IObjectComponent)
+    {
+        if (iid == IID_IWeaponComp)
+            result = static_cast<IWeaponDeviationComp*>(const_cast<TargetDeviationComp*>(this));
+        else
+            result = iid == IID_IWeaponDeviationComp
+                ? static_cast<IWeaponDeviationComp*>(const_cast<TargetDeviationComp*>(this)) : 0;
+    }
+    return result;
 }
 
 unsigned int TargetDeviationComp::getInterfaceID() const
@@ -232,14 +238,12 @@ int TargetDeviationCompTemplate::release()
 
 void* TargetDeviationCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:55600 */ {
-    TargetDeviationCompTemplate* const self =
-        const_cast<TargetDeviationCompTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
-        || iid == IID_IWeaponCompTemplate)
-        return self;
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    void* result = const_cast<TargetDeviationCompTemplate*>(this);
+    if (iid != IID_IBase && iid != IID_IObjectTemplateComponent
+        && iid != IID_IWeaponCompTemplate)
+        result = iid == io::IID_IConsoleSaveable
+            ? static_cast<io::IConsoleSaveable*>(const_cast<TargetDeviationCompTemplate*>(this)) : 0;
+    return result;
 }
 
 unsigned int TargetDeviationCompTemplate::getInterfaceID()

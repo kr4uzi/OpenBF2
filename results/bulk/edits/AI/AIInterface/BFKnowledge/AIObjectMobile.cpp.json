@@ -39,6 +39,18 @@
     {
       "new": "    if (!passing)\n        return 0;\n    world::IObject* const sector = passing->getSector();\n    if (!sector)\n        return 0;\n    return static_cast<IAIObject*>(sector->getAIComponent());\n",
       "old": "    IAIObject* result = 0;\n    if (passing)\n    {\n        world::IObject* const sector = passing->getSector();\n        if (sector)\n            result = static_cast<IAIObject*>(sector->getAIComponent());\n    }\n    return result;\n"
+    },
+    {
+      "new": "        static_cast<world::IPortalManager*>(world::portalManager)\n            ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_ENTER_SECTOR,\n                                                   m_worldObject, m_portalCallback);\n        static_cast<world::IPortalManager*>(world::portalManager)\n            ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_LEAVE_SECTOR,\n                                                   m_worldObject, m_portalCallback);\n",
+      "old": "        world::IPortalManager* const portals = static_cast<world::IPortalManager*>(world::portalManager);\n        portals->unSubscribePortalPassingObjectEvents(static_cast<world::PortalEventType>(0),\n                                                      m_worldObject, m_portalCallback);    \n        portals->unSubscribePortalPassingObjectEvents(static_cast<world::PortalEventType>(1),\n                                                      m_worldObject, m_portalCallback);\n"
+    },
+    {
+      "new": "        Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/AIObjectMobile.cpp\", 57)\n            << \"Unwanted event sent to callback\";\n}\n\nIAIObjectMobile::~IAIObjectMobile()\n{\n}\n",
+      "old": "        Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/AIObjectMobile.cpp\", 57)\n            << \"Unwanted event sent to callback\";\n}\n"
+    },
+    {
+      "new": "AIObjectMobile::~AIObjectMobile()\n{\n    if (!m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing))\n    {\n        delete m_portalCallback;\n        return;\n    }\n\n    static_cast<world::IPortalManager*>(world::portalManager)\n        ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_ENTER_SECTOR,\n                                               m_worldObject, m_portalCallback);\n    static_cast<world::IPortalManager*>(world::portalManager)\n        ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_LEAVE_SECTOR,\n                                               m_worldObject, m_portalCallback);\n    delete m_portalCallback;\n}\n",
+      "old": "AIObjectMobile::~AIObjectMobile()\n{\n    if (m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing))    \n    {\n        static_cast<world::IPortalManager*>(world::portalManager)\n            ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_ENTER_SECTOR,\n                                                   m_worldObject, m_portalCallback);\n        static_cast<world::IPortalManager*>(world::portalManager)\n            ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_LEAVE_SECTOR,\n                                                   m_worldObject, m_portalCallback);\n    }\n    delete m_portalCallback;\n}\n"
     }
   ],
   "version": 1

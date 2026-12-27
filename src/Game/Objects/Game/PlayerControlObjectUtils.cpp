@@ -15,7 +15,8 @@ IObject* findHelicopterMainEngineObject(IObject* object)
         const IObjectTemplate* t = object_detail::LayoutAccess::objectTemplate(object);
         if (t && t->getClassID() == CID_EngineTemplate)
         {
-            IEngineTemplate* engine = static_cast<IEngineTemplate*>(t->queryInterface(0x8C230));
+            IEngineTemplate* engine = static_cast<IEngineTemplate*>(
+                object_detail::LayoutAccess::objectTemplate(object)->queryInterface(0x8C230));
             if (engine->getEngineType() == 33)
                 return object;
         }

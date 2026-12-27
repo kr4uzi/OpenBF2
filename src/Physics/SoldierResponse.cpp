@@ -65,11 +65,15 @@ IPlayer* projectileOwner(void* projectile);
 
  
  
-static float* const g_feetContactNormal   = Vars::getFloat("phy-soldier-feet-contact-normal", 0.5f);    
+namespace {
+float* const g_phy_feetOnGroundNormal = Vars::getFloat("phy-soldier-feet-contact-normal", 0.5f);
+}
 static float* const g_extendRay           = Vars::getFloat("coll-soldier-extend-ray", 0.89999998f);      
 static float* const g_feetLevel           = Vars::getFloat("phy-soldier-feet-level", -0.039999999f);     
 static int*   const g_takeFallDamage      = Vars::getInt("phy-soldier-take-fall-damage", 1);            
-static float* const g_overrunImpactMod    = Vars::getFloat("coll-soldier-overrun-impact-mod", 2.5f);    
+namespace {
+float* const g_soldierOverrunImpactModifier = Vars::getFloat("coll-soldier-overrun-impact-mod", 2.5f);
+}
 static float* const g_crushDepth          = Vars::getFloat("coll-soldier-crush-depth", 0.050000001f);   
 static float* const g_testRadiusMod       = Vars::getFloat("coll-soldier-collision-test-radius-mod", 0.99899995f);    
 static float* const g_collisionAdjustMod  = Vars::getFloat("coll-soldier-collision-adjust-mod", 2.0f);  
@@ -274,8 +278,14 @@ void* SoldierResponsePhysics::queryInterface(unsigned int iid) const
  
 void SoldierResponsePhysics::reset()
 /* RECON: different 33:45089 */ {
-    zero(m_positionalAdjusts1);
-    zero(m_positionalAdjusts2);
+    Vec3& adj1 = m_positionalAdjusts1;
+    adj1.x = 0.0f;
+    adj1.y = 0.0f;
+    adj1.z = 0.0f;
+    Vec3& adj2 = m_positionalAdjusts2;
+    adj2.x = 0.0f;
+    adj2.y = 0.0f;
+    adj2.z = 0.0f;
     const bool was = m_byteFA;
     m_contactCount = 0;
     m_byteFA = false;
@@ -283,8 +293,11 @@ void SoldierResponsePhysics::reset()
     Vec3& normal = m_feetContactNormal;
     normal.x = 0.0f;
     normal.z = 0.0f;
-    normal.y = *g_feetContactNormal;
-    zero(m_positionalAdjusts3);
+    normal.y = *g_phy_feetOnGroundNormal;
+    Vec3& adj3 = m_positionalAdjusts3;
+    adj3.x = 0.0f;
+    adj3.y = 0.0f;
+    adj3.z = 0.0f;
 }
 
 unsigned int SoldierResponsePhysics::getClassID() const { return CID_SoldierResponsePhysics; }
@@ -685,9 +698,9 @@ unsigned int SoldierResponsePhysics::getCollisionChecked() const     { return m_
 
 bool SoldierResponsePhysics::getIsIntersectingTerrain(Vec3& out) const
 /* RECON: different 33:51527 */ {
-    const float px = m_intersectingTerrainPoint.x;
     const float py = m_intersectingTerrainPoint.y;
     const float pz = m_intersectingTerrainPoint.z;
+    const float px = m_intersectingTerrainPoint.x;
     out.y = py;
     out.z = pz;
     out.x = px;
@@ -701,9 +714,10 @@ void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v)
     const float x = v.x;
     const float y = v.y;
     const float z = v.z;
-    m_surfacePositionalSpeed.x = x;
-    m_surfacePositionalSpeed.y = y;
-    m_surfacePositionalSpeed.z = z;
+    Vec3& dst = m_surfacePositionalSpeed;
+    dst.x = x;
+    dst.y = y;
+    dst.z = z;
 }
 const Vec3& SoldierResponsePhysics::getSurfacePositionalSpeed() const{ return m_surfacePositionalSpeed; }
 const Vec3& SoldierResponsePhysics::getPositionalAdjusts() const     { return m_positionalAdjusts1; }
@@ -918,9 +932,9 @@ bool SoldierResponsePhysics::soldierPoseChangeCheckVsMesh(const Vec3& start, con
  
 void SoldierResponsePhysics::hitByMovingObject(const Vec3& speed)
 /* RECON: different 33:21824 */ {
-    Vec3 scaled(speed.x * *g_overrunImpactMod,
-                speed.y * *g_overrunImpactMod,
-                speed.z * *g_overrunImpactMod);
+    Vec3 scaled(speed.x * *g_soldierOverrunImpactModifier,
+                speed.y * *g_soldierOverrunImpactModifier,
+                speed.z * *g_soldierOverrunImpactModifier);
     static_cast<Soldier*>(m_object)->setHitByVehicleSpeed(scaled);
 }
 

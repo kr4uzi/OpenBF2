@@ -51,6 +51,14 @@
     {
       "new": "    if (iid == IID_IBase)\n        return const_cast<AsyncMultiStream*>(this);\n    if (iid == IID_IAsyncResult)\n        return const_cast<AsyncMultiStream*>(this);\n    return (iid == IID_IAsyncMultiStream) ? const_cast<AsyncMultiStream*>(this) : 0;\n",
       "old": "    if (iid == IID_IBase || iid == IID_IAsyncResult || iid == IID_IAsyncMultiStream)\n        return const_cast<AsyncMultiStream*>(this);\n    return 0;\n"
+    },
+    {
+      "new": "bool AsyncMultiStream::isCompleted()\n{\n    if (!m_started)\n        return false;\n    return m_current == -1;\n}\n",
+      "old": "bool AsyncMultiStream::isCompleted()\n{\n    if (m_started)\n        return m_current == -1;\n    return false;\n}\n"
+    },
+    {
+      "new": "int AsyncMultiStreamer::release()\n{\n    const int count = --m_refCount;\n\n    if (count == 0)\n        delete this;             \n",
+      "old": "int AsyncMultiStreamer::release()\n{\n    const int count = m_refCount - 1;\n    m_refCount = count;\n\n    if (count == 0)\n        delete this;             \n"
     }
   ],
   "version": 1

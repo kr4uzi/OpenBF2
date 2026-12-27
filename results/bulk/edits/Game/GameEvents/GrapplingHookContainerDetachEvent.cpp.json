@@ -19,6 +19,10 @@
     {
       "new": "    : GameEvent()\n{\n    m_playerId = playerId;\n    m_position = position;\n}\n",
       "old": "    : GameEvent()\n    , m_playerId(playerId)                                    \n    , m_position(position)                                    \n{\n}\n"
+    },
+    {
+      "new": "GrapplingHookContainerDetachEvent::GrapplingHookContainerDetachEvent(int playerId,\n                                                                    const Vec3& position)\n    : GameEvent()\n{\n    m_playerId = playerId;\n    float px = position.x;\n    float py = position.y;\n    float pz = position.z;\n    m_position.x = px;\n    m_position.y = py;\n    m_position.z = pz;\n}\n",
+      "old": "GrapplingHookContainerDetachEvent::GrapplingHookContainerDetachEvent(int playerId,\n                                                                    const Vec3& position)\n    : GameEvent()\n{\n    m_playerId = playerId;\n    m_position = position;\n}\n"
     }
   ],
   "version": 1

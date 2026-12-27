@@ -71,6 +71,34 @@
     {
       "new": "                if (group->m_hasSpawnPoints)\n                {\n                    int groupId = it->first;\n                    m_groupsForTeam.push_back(groupId);\n                }\n",
       "old": "                if (group->m_hasSpawnPoints)\n                    m_groupsForTeam.push_back(it->first);\n"
+    },
+    {
+      "new": "    while (getSpawnGroup(static_cast<int>(id)))\n    {\n        if (++id > 0xFFu)\n            return -1;\n    }\n",
+      "old": "    while (getSpawnGroup(static_cast<int>(id)))\n    {\n        ++id;\n        if (id > 0xFFu)\n            return -1;\n    }\n"
+    },
+    {
+      "new": "void SpawnManager::removeGroup(int groupId)\n{\n    char text[288];\n",
+      "old": "void SpawnManager::removeGroup(int groupId)\n{\n"
+    },
+    {
+      "new": "void SpawnManager::listSpawnGroups()\n{\n    char text[288];\n    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();\n",
+      "old": "void SpawnManager::listSpawnGroups()\n{\n    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();\n"
+    },
+    {
+      "new": "void SpawnManager::listSpawnGroups()\n{\n    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();\n    char text[288];\n    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)\n    {\n        if (it->second->getSpawnPoints().size() == 1)\n            it->second->getSpawnPoints()[0]->getOverrideEnterOnSpawn();\n    }\n}\n",
+      "old": "void SpawnManager::listSpawnGroups()\n{\n    char text[288];\n    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();\n    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)\n    {\n        std::vector<ISpawnPoint*>& points = it->second->getSpawnPoints();\n        if (points.size() == 1)\n            points[0]->getOverrideEnterOnSpawn();\n    }\n}\n"
+    },
+    {
+      "new": "        ISpawnGroup* group = it->second;\n        if (group->getSpawnPoints().size() == 1)\n            group->getSpawnPoints()[0]->getOverrideEnterOnSpawn();\n",
+      "old": "        if (it->second->getSpawnPoints().size() == 1)\n            it->second->getSpawnPoints()[0]->getOverrideEnterOnSpawn();\n"
+    },
+    {
+      "new": "void SpawnManager::listSpawnGroups()\n{\n    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();\n    char text[336];\n",
+      "old": "void SpawnManager::listSpawnGroups()\n{\n    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();\n    char text[288];\n"
+    },
+    {
+      "new": "void SpawnManager::listSpawnGroups()\n{\n    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();\n    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)\n    {\n        ISpawnGroup* group = it->second;\n        if (group->getSpawnPoints().size() == 1)\n            group->getSpawnPoints()[0]->getOverrideEnterOnSpawn();\n    }\n    char text[336];\n}\n",
+      "old": "void SpawnManager::listSpawnGroups()\n{\n    std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();\n    char text[336];\n    for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)\n    {\n        ISpawnGroup* group = it->second;\n        if (group->getSpawnPoints().size() == 1)\n            group->getSpawnPoints()[0]->getOverrideEnterOnSpawn();\n    }\n}\n"
     }
   ],
   "version": 1

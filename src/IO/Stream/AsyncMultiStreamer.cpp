@@ -52,10 +52,10 @@ AsyncMultiStream::AsyncMultiStream(IAsyncStream* stream)
 }
 AsyncMultiStream::~AsyncMultiStream() {}
 bool AsyncMultiStream::isCompleted()
-/* RECON: different 33:17174 */ {
-    if (m_started)
-        return m_current == -1;
-    return false;
+{
+    if (!m_started)
+        return false;
+    return m_current == -1;
 }
 
  
@@ -186,8 +186,7 @@ int AsyncMultiStreamer::getRef()
 
 int AsyncMultiStreamer::release()
 /* RECON: different 33:41059 */ {
-    const int count = m_refCount - 1;
-    m_refCount = count;
+    const int count = --m_refCount;
 
     if (count == 0)
         delete this;             

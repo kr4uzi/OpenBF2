@@ -1,10 +1,11 @@
-#line 1 "Animation/BoneAnimation/Skeleton.h"
+/* RECON: partial */ #line 1 "Animation/BoneAnimation/Skeleton.h"
  
 
 
 #ifndef ANIMATION_BONEANIMATION_SKELETON_H      
 #define ANIMATION_BONEANIMATION_SKELETON_H
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -19,6 +20,23 @@ namespace anim {
 
 class BoneAnimation;
 
+struct MatrixRow
+{
+    float x, y, z, w;
+
+    MatrixRow() : x(0.0f), y(0.0f), z(0.0f), w(0.0f) /* RECON: unverified */ {}
+
+    void set(float newX, float newY, float newZ, float newW)
+    /* RECON: unverified */ {
+        x = newX;
+        y = newY;
+        z = newZ;
+        w = newW;
+    }
+
+    static void* operator new[](std::size_t, void* place) /* RECON: unverified */ { return place; }
+};
+
 class Skeleton
 {
 public:
@@ -29,6 +47,15 @@ public:
           hfe::Mat4 m_transform;
           int       m_boneIndex;
           int       m_effectorBoneIndex;
+
+          IkHandle()
+          /* RECON: unverified */ {
+              m_target.x = 0.0f;
+              m_target.y = 0.0f;
+              m_target.z = 0.0f;
+              new (m_transform.m) MatrixRow[4];
+              m_transform.m[0] = m_transform.m[5] = m_transform.m[10] = m_transform.m[15] = 1.0f;
+          }
     };
 
 

@@ -73,9 +73,10 @@ void Rotor::disableCachedObject()
 void Rotor::enableCachedObject()
 /* RECON: different 33:32442 */ {
     Bundle::enableCachedObject();
-    m_rotation.x = 0.0f;
-    m_rotation.y = 0.0f;
-    m_rotation.z = 0.0f;
+    Vec3& rotation = m_rotation;
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = 0.0f;
     m_geomState = -1;
     m_spinDownTimer = 3.0f;
     m_spinDownSpeed = 0.0f;

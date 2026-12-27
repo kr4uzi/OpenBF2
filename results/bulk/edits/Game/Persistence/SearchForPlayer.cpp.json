@@ -27,6 +27,22 @@
     {
       "new": "    return iid == IID_IBase ? const_cast<SearchForPlayer*>(this) : (iid == IID_ISearchForPlayer ? const_cast<SearchForPlayer*>(this) : 0);\n",
       "old": "    return iid == IID_IBase || iid == IID_ISearchForPlayer ? const_cast<SearchForPlayer*>(this) : 0;\n"
+    },
+    {
+      "new": "        if ((text[i] >= '0' && text[i] <= 'Z')\n            || (text[i] >= 'a' && text[i] <= 'z')) result += text[i];\n",
+      "old": "        const signed char c = text[i];\n        if (c > 47 && (c <= 90 || c > 96) && c <= 122) result += static_cast<char>(c);\n"
+    },
+    {
+      "new": "            result += formatString(\"%X\", text[i]);\n",
+      "old": "            result += formatString(\"%X\", static_cast<int>(c));\n"
+    },
+    {
+      "new": "\n\n\n\n\n\n\n\n\n\n\nbool SearchForPlayer::search(const std::string& nick, bool exact, bool asynchronous)\n{\n",
+      "old": "bool SearchForPlayer::search(const std::string& nick, bool exact, bool asynchronous)\n{\n"
+    },
+    {
+      "new": "    if (exact)\n        url += \"&where=x\";\n    else\n        url += \"&where=a\";\n",
+      "old": "    url += exact ? \"&where=x\" : \"&where=a\";\n"
     }
   ],
   "version": 1

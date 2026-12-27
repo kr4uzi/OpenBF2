@@ -3,6 +3,10 @@
     {
       "new": "#include <iostream>\n#include \"PlayerControlObjectUtils.h\"\n",
       "old": " \n#include \"PlayerControlObjectUtils.h\"\n"
+    },
+    {
+      "new": "            IEngineTemplate* engine = static_cast<IEngineTemplate*>(\n                object_detail::LayoutAccess::objectTemplate(object)->queryInterface(0x8C230));\n",
+      "old": "            IEngineTemplate* engine = static_cast<IEngineTemplate*>(t->queryInterface(0x8C230));\n"
     }
   ],
   "version": 1

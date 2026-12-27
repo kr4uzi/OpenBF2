@@ -55,10 +55,12 @@ io::RegistredNetworkStats TriggerableTargetNetworkable::m_stats(
     "TriggerableTargetNetworkable",triggerableStatsColour());
  
 TriggerableTargetNetworkable::UPDATE::UPDATE()
-    : time(0),used(0),field14C(0),field154(0)
+    : time(0),used(0)
 /* RECON: different 33:33551 33:46200 */ {
     position[0]=0; position[1]=0; position[2]=0;
     rotation[0]=0; rotation[1]=0; rotation[2]=0;
+    field14C=0;
+    field154=0;
 }
 TriggerableTargetNetworkable::TriggerableTargetNetworkable() : m_refCount(1),m_records(0) /* RECON: different 33:19157 33:24769 */ {}
 TriggerableTargetNetworkable::~TriggerableTargetNetworkable()
@@ -81,7 +83,7 @@ TriggerableTargetNetworkable::getUpdateAndMarkUsed(unsigned int slot)
     record->used = 1;                                 
     return record;
 }
-bool TriggerableTargetNetworkable::getIsUpdateValid(unsigned int slot) /* RECON: different 33:24792 */ { return m_records[slot].used!=0; }
+bool TriggerableTargetNetworkable::getIsUpdateValid(unsigned int slot) /* RECON: different 33:24792 */ { return m_records[slot].used; }
 bool TriggerableTargetNetworkable::init(void* object)
 {
     m_object=static_cast<world::IObject*>(object);
@@ -101,9 +103,9 @@ int TriggerableTargetNetworkable::release()
 void* TriggerableTargetNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:29147 */ {
     TriggerableTargetNetworkable* self=const_cast<TriggerableTargetNetworkable*>(this);
-    if (iid==IID_IBase || iid==io::IID_INetworkable) return static_cast<io::INetworkable*>(self);
+    if (iid==IID_IBase) return static_cast<io::INetworkable*>(self);
     if (iid==io::IID_INetworkableObject) return static_cast<io::INetworkableObject*>(self);
-    return 0;
+    return (iid==io::IID_INetworkable) ? static_cast<io::INetworkable*>(self) : 0;
 }
 unsigned int TriggerableTargetNetworkable::getMinimumBitSize() const { return 100; }
 

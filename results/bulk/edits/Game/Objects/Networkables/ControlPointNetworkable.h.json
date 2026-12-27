@@ -3,6 +3,10 @@
     {
       "new": "      volatile int                  m_refCount;      \n",
       "old": "      int                  m_refCount;      \n"
+    },
+    {
+      "new": "    struct BaseLine\n    {\n        BaseLine() : time(0.0f), byte04(false) {}\n\n          float time;                       \n",
+      "old": "    struct BaseLine\n    {\n          float time;                       \n"
     }
   ],
   "version": 1

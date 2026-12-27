@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/GameLogic/GameLogic.h"
+#line 1 "Game/GameLogic/GameLogic.h"
  
  
  
@@ -32,19 +32,19 @@ class GameLogic : public IGameLogic, public IEventListener
 public:
      
     virtual void addRef() { ++*reinterpret_cast<volatile int*>(reinterpret_cast<char*>(this) + 0x8); }
-    virtual int getRef() /* RECON: different 33:28771 */ { return m_baseRefCount; }
+    virtual int getRef() { return *reinterpret_cast<volatile int*>(reinterpret_cast<char*>(this) + 0x8); }
     virtual int release()
-    /* RECON: different 33:19577 */ {
+    {
         int refs = m_baseRefCount; --refs; m_baseRefCount = refs;
         if (refs == 0)
             delete this;
         return refs;
     }
     virtual void* queryInterface(unsigned int iid) const
-    /* RECON: different 33:43185 */ {
-        if (iid == IID_IBase || iid == IID_IGameLogic)
+    {
+        if (iid == IID_IBase)
             return static_cast<IGameLogic*>(const_cast<GameLogic*>(this));
-        return 0;
+        return iid == IID_IGameLogic ? static_cast<IGameLogic*>(const_cast<GameLogic*>(this)) : 0;
     }
      
      
@@ -208,6 +208,7 @@ public:
 public:
      
      
+    volatile int m_baseRefCount;
     int         m_targetObjectIdCounter;    
 
      
@@ -357,7 +358,6 @@ public:
     virtual void  triggerSpecialGameEvent(SpecialGameEventType, void*);      
 
 protected:
-    volatile int m_baseRefCount;           
      
     bool        m_isLevelLoaded;       
      
@@ -383,9 +383,9 @@ protected:
     std::map<unsigned int, world::IObject*> m_controlPointMap;
     std::map<int, std::set<int> >           m_controlPointGroups;
     std::map<unsigned int, world::IObject*> m_flagMap;
-    std::map<unsigned int, world::IObject*> m_playerControlObjectMap;
     std::map<unsigned int, world::IObject*> m_objectSpawnerMap;
     std::map<unsigned int, world::IObject*> m_supplyDepotMap;
+    std::map<unsigned int, world::IObject*> m_playerControlObjectMap;
     std::map<unsigned int, world::IObject*> m_projectileMap;
     std::map<unsigned int, world::IObject*> m_targetObjectMap;
     std::map<unsigned int, world::IObject*> m_remoteControlledObjectMap;

@@ -155,6 +155,30 @@
     {
       "new": "#include <iostream>\n#include \"ControlMap.h\"\n",
       "old": "\n#include \"ControlMap.h\"\n"
+    },
+    {
+      "new": "        remap->primary.axisOptions = options;\n        remap->primary.invert      = invert;\n        remap->primary.positiveKey = 0;\n        remap->primary.negativeKey = 0;\n",
+      "old": "        remap->primary.axisOptions = options;\n        remap->primary.positiveKey = 0;\n        remap->primary.negativeKey = 0;\n        remap->primary.invert      = invert;\n"
+    },
+    {
+      "new": "        remap->alternate.axisOptions = options;\n        remap->alternate.invert      = invert;\n        remap->alternate.positiveKey = 0;\n        remap->alternate.negativeKey = 0;\n",
+      "old": "        remap->alternate.axisOptions = options;\n        remap->alternate.positiveKey = 0;\n        remap->alternate.negativeKey = 0;\n        remap->alternate.invert      = invert;\n"
+    },
+    {
+      "new": "        remap->primary.axis        = axis;\n        remap->primary.axisOptions = options;\n        remap->primary.threshold   = 0.0f;\n",
+      "old": "        remap->primary.axis        = axis;\n        remap->primary.threshold   = 0.0f;\n        remap->primary.axisOptions = options;\n"
+    },
+    {
+      "new": "        remap->alternate.axis        = axis;\n        remap->alternate.axisOptions = options;\n        remap->alternate.threshold   = 0.0f;\n",
+      "old": "        remap->alternate.axis        = axis;\n        remap->alternate.threshold   = 0.0f;\n        remap->alternate.axisOptions = options;\n"
+    },
+    {
+      "new": "            case IDFMouse:\n                if (mapping.positiveButton != mouseButton && mapping.negativeButton != mouseButton)\n                    break;\n                out = static_cast<PlayerInputMap>(axisIt->first);\n                return true;\n            case IDFFalcon:\n                if (mapping.positiveButton != falconButton && mapping.negativeButton != falconButton)\n                    break;\n                out = static_cast<PlayerInputMap>(axisIt->first);\n                return true;\n",
+      "old": "            case IDFMouse:\n                if (mapping.positiveButton == mouseButton || mapping.negativeButton == mouseButton)\n                {\n                    out = static_cast<PlayerInputMap>(axisIt->first);\n                    return true;\n                }\n                break;\n            case IDFFalcon:\n                if (mapping.positiveButton == falconButton || mapping.negativeButton == falconButton)\n                {\n                    out = static_cast<PlayerInputMap>(axisIt->first);\n                    return true;\n                }\n                break;\n"
+    },
+    {
+      "new": "            case IDFMouse:\n                if (mapping.button != mouseButton)\n                    break;\n                out = static_cast<PlayerInputMap>(triggerIt->first);\n                return true;\n            case IDFFalcon:\n                if (mapping.button != falconButton)\n                    break;\n                out = static_cast<PlayerInputMap>(triggerIt->first);\n                return true;\n",
+      "old": "            case IDFMouse:\n                if (mapping.button == mouseButton)\n                {\n                    out = static_cast<PlayerInputMap>(triggerIt->first);\n                    return true;\n                }\n                break;\n            case IDFFalcon:\n                if (mapping.button == falconButton)\n                {\n                    out = static_cast<PlayerInputMap>(triggerIt->first);\n                    return true;\n                }\n                break;\n"
     }
   ],
   "version": 1

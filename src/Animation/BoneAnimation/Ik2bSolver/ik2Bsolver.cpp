@@ -13,7 +13,7 @@
 #include "AwVector.h"
 
 namespace maya {
-
+static int stub_0(int*) /* RECON: stub 33:67321 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_0(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_0(a); } return x+y+z; }
 void solveIK(const AwPoint& startJointPosition,
              const AwPoint& midJointPosition,
              const AwPoint& effectorPosition,
@@ -22,7 +22,7 @@ void solveIK(const AwPoint& startJointPosition,
              double twist,
              AwQuaternion& startJointRotation,
              AwQuaternion& midJointRotation)
-/* RECON: different 33:66007 */ {
+{
     AwVector firstSegment = midJointPosition - startJointPosition;
     AwVector secondSegment = effectorPosition - midJointPosition;
     AwVector handleVector = handlePosition - startJointPosition;

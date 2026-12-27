@@ -38,6 +38,7 @@ namespace {
 
 namespace dice {
 namespace hfe {
+namespace io { extern const float playerInputAxes[]; }
 
 extern IGame* game;                                           
 
@@ -72,15 +73,11 @@ namespace {
  
 EngineBase::EngineBase(const EngineTemplate* objectTemplate)
     : RotationalBundle(objectTemplate)
-    , m_template(objectTemplate)                                                      
+    , m_template(objectTemplate)
+    , m_dword1E0(0)
+    , m_gear(1)
+    , m_dword1F0(0)
 /* RECON: different 33:10638 33:34837 */ {
-    m_dword1E0 = 0;                                                                   
-    m_gear = 1;                                                                       
-    m_dword1F0 = 0;                                                                   
-     
-     
-     
-    m_float1F4 = 0.0f;
     m_heat = 0.0f; m_accumulatedInput = 0.0f;
     m_soundRpm = 0.0f; m_input = 0.0f; m_float1C8 = 0.0f; m_float1CC = 0.0f;
     m_float1D0 = 0.0f; m_float1D4 = 0.0f; m_currentAngle = 0.0f;
@@ -126,10 +123,10 @@ void EngineBase::disableCachedObject()
 
  
 void EngineBase::enableCachedObject()
-/* RECON: different 33:67625 */ {
+{
     RotationalBundle::enableCachedObject();
-    if (m_windAffector)
-        windAffectorSetActive(m_windAffector, false);
+    if (IWindAffector* windAffector = static_cast<IWindAffector*>(m_windAffector))
+        windAffector->setIsActive(false);
     findDriveWheels(&m_driveWheel, 0, this);
 }
 
@@ -217,7 +214,9 @@ void EngineBase::handleFrameUpdate(float dt)
 float EngineBase::mapInputToWantedAngle(float input, float maxAngle, float defaultAngle)
 /* RECON: different 33:65223 */ {
 #if DEDICATED && !defined(_MSC_VER)
-    return ((float)(engine_arithmetic::wantedAngle(input,maxAngle,defaultAngle)));
+    const float value = clampValue(input, -1.0f, 1.0f);
+    const float mapped = (maxAngle - defaultAngle) * value + defaultAngle;
+    return ((mapped + mapped) * 3.1415927f) / 360.0f;
 #else
     if (input < -1.0f)
         input = -1.0f;
@@ -249,8 +248,10 @@ void EngineBase::accumulate(IPlayer*, Vec3& input, float dt)
 #if DEDICATED && !defined(_MSC_VER)
      
     using namespace engine_arithmetic;
-    input.z=((float)(accumulatedInput(m_accumulatedInput,input.z,dt)));
-    m_accumulatedInput=input.z;
+    static float scale = 2.5f;
+    m_accumulatedInput += input.z * scale * dt;
+    input.z = clampValue(m_accumulatedInput, -1.0f, 1.0f);
+    m_accumulatedInput = input.z;
 #else
     static const float scale = 2.5f;
     m_accumulatedInput += input.z * scale * dt;
@@ -535,11 +536,10 @@ float EngineBase::getCurrentDifferentialRPM(float relativeX) const
 int   EngineBase::getEngineType()              { return m_template->getEngineType(); }        
 float EngineBase::getGearRatio(int gear) const
 /* RECON: different 33:32201 */ {
-    const float ratios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };
     int i = 1;
     if (gear > 0)
         i = gear >= 6 ? 5 : gear;
-    return ratios[i];
+    return io::playerInputAxes[8 + i];
 }
 int   EngineBase::getGearChange() const        { return 0; }
 void  EngineBase::setGearChange(int)           {}

@@ -59,7 +59,12 @@ GrapplingHookContainerDetachEvent::GrapplingHookContainerDetachEvent(int playerI
     : GameEvent()
 /* RECON: different 33:41491 33:64182 */ {
     m_playerId = playerId;
-    m_position = position;
+    float px = position.x;
+    float py = position.y;
+    float pz = position.z;
+    m_position.x = px;
+    m_position.y = py;
+    m_position.z = pz;
 }
 
  

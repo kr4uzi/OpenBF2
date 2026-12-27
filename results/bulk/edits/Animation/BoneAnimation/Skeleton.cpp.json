@@ -55,6 +55,14 @@
     {
       "new": "    m_collisionOffset.z = 0.0f;\n    m_float18 = 1.0f;\n    m_float1C = -1.0f;\n",
       "old": "    m_collisionOffset.z = 0.0f;\n"
+    },
+    {
+      "new": "Skeleton::Bone::Bone()\n{\n    MatrixRow* rows = new (m_transform.m) MatrixRow[4];\n\n    m_override = 0;\n    m_ikHandleIndex = -1;\n    m_transformEnabled = true;\n\n    rows[0].set(1.0f, 0.0f, 0.0f, 0.0f);\n    rows[1].set(0.0f, 1.0f, 0.0f, 0.0f);\n    rows[2].set(0.0f, 0.0f, 1.0f, 0.0f);\n    rows[3].set(0.0f, 0.0f, 0.0f, 1.0f);\n}\n",
+      "old": "Skeleton::Bone::Bone()\n    : m_override(0)\n    , m_ikHandleIndex(-1)\n    , m_transformEnabled(true)\n{\n    for (int i = 0; i < 16; ++i)\n        m_transform.m[i] = 0.0f;                  \n\n    m_transform.m[0]  = 1.0f;  m_transform.m[1]  = 0.0f;  m_transform.m[2]  = 0.0f;  m_transform.m[3]  = 0.0f;\n    m_transform.m[4]  = 0.0f;  m_transform.m[5]  = 1.0f;  m_transform.m[6]  = 0.0f;  m_transform.m[7]  = 0.0f;\n    m_transform.m[8]  = 0.0f;  m_transform.m[9]  = 0.0f;  m_transform.m[10] = 1.0f;  m_transform.m[11] = 0.0f;\n    m_transform.m[12] = 0.0f;  m_transform.m[13] = 0.0f;  m_transform.m[14] = 0.0f;  m_transform.m[15] = 1.0f;\n}\n"
+    },
+    {
+      "new": "        m_bones[boneIndex].m_ikHandleIndex = -1;       \n    }\n\n    m_ikHandles.resize(0);\n",
+      "old": "        m_bones[boneIndex].m_ikHandleIndex = -1;       \n    }\n\n    m_ikHandles.clear();\n"
     }
   ],
   "version": 1

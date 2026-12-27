@@ -4,6 +4,7 @@
 #include "WheelSound.h"
 
 #include <cmath>
+#include <cstdio>
 #include <string>
 
 #include "NullSound.h"                                    
@@ -31,10 +32,15 @@ inline float clamp(float value, float low, float high)
 
  
 WheelSound::WheelSound(const world::SpringTemplate* springTemplate, world::Spring* spring)
-/* RECON: different 33:22178 33:53298 */ {
+{
     m_spring = spring;                                                                 
     m_node = new ObjectSoundNodeFixed(spring);                                         
     m_value = 0.0f;                                                                    
+    {
+        char debugName[320];
+        if (0)
+            std::sprintf(debugName, "%s(%d): %s %p", __FILE__, __LINE__, "Rotation", spring);
+    }
     m_sound = static_cast<ISound*>(springTemplate->createSoundFromTemplate(std::string("Rotation"), spring));    
     const float* value = &m_value;
     if (m_sound)

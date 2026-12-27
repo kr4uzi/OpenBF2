@@ -75,6 +75,18 @@
     {
       "new": "#include <iostream>\n#include \"BFSquad.h\"\n",
       "old": "\n#include \"BFSquad.h\"\n"
+    },
+    {
+      "new": "    if (player->getIsAIPlayer())\n    {\n        RequestEvent* const event =\n            new RequestEvent(player->getSide(), squad, static_cast<RequestEvent::RequestTypes>(1));\n        event->executeServer(player->getId());\n        event->release();\n    }\n",
+      "old": "    if (player->getIsAIPlayer())\n        return 0;\n    RequestEvent* const event =\n        new RequestEvent(player->getSide(), squad, static_cast<RequestEvent::RequestTypes>(1));\n    event->executeServer(player->getId());\n    event->release();\n    return 0;\n"
+    },
+    {
+      "new": "    ISquadInfo* const info = static_cast<ISquadManager*>(squadManager)->getSquadInfo(a, b);\n    SquadOrder* const order = info->getCommanderOrders();\n    const Vec3 point = order->points[0];\n    position = point;\n    world::IObject* const object = io::networkManager->getObject(order->targetNetId);\n    return object;\n",
+      "old": "    SquadOrder* const order = static_cast<ISquadManager*>(squadManager)->getSquadInfo(a, b)->getCommanderOrders();\n    position = order->points[0];\n    return io::networkManager->getObject(order->targetNetId);\n"
+    },
+    {
+      "new": "    ISquadInfo* const info = static_cast<ISquadManager*>(squadManager)->getSquadInfo(a, b);\n    SquadOrder* const order = info->getSquadOrders();\n    const Vec3 point = order->points[0];\n    position = point;\n    world::IObject* const object = io::networkManager->getObject(order->targetNetId);\n    return object;\n",
+      "old": "    SquadOrder* const order = static_cast<ISquadManager*>(squadManager)->getSquadInfo(a, b)->getSquadOrders();\n    position = order->points[0];\n    return io::networkManager->getObject(order->targetNetId);\n"
     }
   ],
   "version": 1

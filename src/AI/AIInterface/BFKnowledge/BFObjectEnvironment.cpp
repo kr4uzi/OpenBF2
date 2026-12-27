@@ -1015,12 +1015,12 @@ IAIObject* BFObjectEnvironment::getObjectFromName(const std::string& name)
 bool BFObjectEnvironment::getAllStaticCollisionMeshes(std::list<MeshAndBoundingBox>& meshes, std::list<WaterMesh>& water, std::map<const IAIObject*, DestroyableAddOnMesh>& addOns, std::list<MeshAndBoundingBox>& more, std::pair<Vec2, Vec2>& bounds, unsigned char team) const
 /* RECON: different 33:62113 */ {
     IAITerrain* const terrain = static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain);
-    Vec2 min;
-    min.x = static_cast<float>(terrain->getPrimaryWorldMinX());
-    min.y = static_cast<float>(terrain->getPrimaryWorldMinZ());
-    Vec2 max;
-    max.x = static_cast<float>(terrain->getPrimaryWorldMaxX());
-    max.y = static_cast<float>(terrain->getPrimaryWorldMaxZ());
+    const float minX = static_cast<float>(terrain->getPrimaryWorldMinX());
+    const float minZ = static_cast<float>(terrain->getPrimaryWorldMinZ());
+    const Vec2 min(minX, minZ);
+    const float maxX = static_cast<float>(terrain->getPrimaryWorldMaxX());
+    const float maxZ = static_cast<float>(terrain->getPrimaryWorldMaxZ());
+    const Vec2 max(maxX, maxZ);
     return getAllStaticCollisionMeshesWithinBoundary(min, max, meshes, water, addOns, more, bounds, team);
 }
 
@@ -1546,9 +1546,8 @@ bool BFObjectEnvironment::hasOnlyInfantryCollMesh(world::IObject* object) const
 /* RECON: different 33:50621 */ {
     world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
         world::object_detail::LayoutAccess::collisionMesh(object));
-    if (!collision || object->hasCollisionLod(1) || !object->hasCollisionLod(2))
-        return false;
-    return !collision->sameInstance(0, 2, 0, 3);
+    return collision && !object->hasCollisionLod(1) && object->hasCollisionLod(2)
+        && !collision->sameInstance(0, 2, 0, 3);
 }
 
  

@@ -620,13 +620,12 @@ void SoldierPhysicsNode::updateLatencyState()
 void SoldierPhysicsNode::initLatencyCompensation()
 /* RECON: different 33:16705 */ {
     LatencyEntry* ring = new LatencyEntry[16];
-    for (int i = 0; i < 16; ++i)
+    LatencyEntry* entry = ring;
+    for (int i = 15; i >= 0; --i, ++entry)
     {
-        ring[i].position.x = ring[i].position.y = ring[i].position.z = 0.0f;
-        ring[i].rotation.x = ring[i].rotation.y = ring[i].rotation.z = 0.0f;
-        ring[i].rotation.w = 1.0f;
-        ring[i].pose = 0;                                   
-        ring[i].pad[0] = ring[i].pad[1] = ring[i].pad[2] = 0;
+        entry->position.x = entry->position.y = entry->position.z = 0.0f;
+        entry->rotation.x = entry->rotation.y = entry->rotation.z = 0.0f;
+        entry->rotation.w = 1.0f;
     }
     m_latency = ring;
 }
@@ -731,7 +730,13 @@ const Mat4& SoldierPhysicsNode::getLatencyCompensatedTransformation(float latenc
 
 void SoldierPhysicsNode::setCollidingMeshTangentSpeed(const Vec3& v)
 /* RECON: different 33:33639 */ {
-    m_collidingMeshTangentSpeed = v;
+    Vec3* dst = &m_collidingMeshTangentSpeed;
+    const float vx = v.x;
+    const float vz = v.z;
+    const float vy = v.y;
+    dst->x = vx;
+    dst->z = vz;
+    dst->y = vy;
     m_tangentSpeedTtl = 20;
 }
 
@@ -741,11 +746,14 @@ void SoldierPhysicsNode::getCollidingMeshTangentSpeed(Vec3& out)
 /* RECON: different 33:16865 */ {
     if (m_tangentSpeedTtl <= 0)
     {
-        out.x = out.y = out.z = 0.0f;
+        const Vec3 zero;
+        out = zero;
         return;
     }
     --m_tangentSpeedTtl;
-    out = m_collidingMeshTangentSpeed;
+    out.y = m_collidingMeshTangentSpeed.y;
+    out.x = m_collidingMeshTangentSpeed.x;
+    out.z = m_collidingMeshTangentSpeed.z;
 }
 
 void SoldierPhysicsNode::printDebug() const /* RECON: different 33:14043 */ {}

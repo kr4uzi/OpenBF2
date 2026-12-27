@@ -5,23 +5,23 @@
       "functions": 9561
     },
     "landed": {
-      "bytes": 175,
-      "functions": 3
+      "bytes": 0,
+      "functions": 0
     },
     "reference": {
-      "bytes": 1167814,
-      "functions": 14247
+      "bytes": 1207763,
+      "functions": 14578
     }
   },
-  "code_bytes_emitted": 5908320,
-  "code_bytes_equal_unverified": 3621,
-  "code_bytes_exact": 2210606,
-  "code_bytes_near": 355884,
+  "code_bytes_emitted": 5912873,
+  "code_bytes_equal_unverified": 3567,
+  "code_bytes_exact": 2250380,
+  "code_bytes_near": 356996,
   "code_bytes_total": 8281113,
-  "functions_emitted": 32400,
-  "functions_equal_unverified": 33,
-  "functions_exact": 23811,
-  "functions_near": 1602,
+  "functions_emitted": 32439,
+  "functions_equal_unverified": 30,
+  "functions_exact": 24139,
+  "functions_near": 1595,
   "functions_total": 48726,
   "judge_sha256": "47577b459929266365f10aac0df70205bc0a921e0d29eab93e7c80595f8b890f",
   "profile_sha256": "b1ce54b3ba0bc5057df67f8998f3a4cd8a227b3e00dadea2a8ab0746704f962d",
@@ -32,9 +32,7 @@
     "console": {
       "ok": 15
     },
-    "landed": {
-      "ok": 1
-    },
+    "landed": {},
     "reference": {
       "failed": 2,
       "ok": 588

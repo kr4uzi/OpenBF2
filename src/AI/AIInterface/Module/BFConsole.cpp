@@ -765,12 +765,12 @@ ConsoleObjectList& kitTemplateConsoleObjects()
 BFConsole* BFConsole::m_instance = 0;
 
  
- 
+static int stub_60(int*) /* RECON: stub */ { int a[40]; stub_60(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_60(a); } return x+y+z; }  
 BFConsole::BFConsole()
     : m_skipBulkClear(false)
     , m_singletonsCreated(false)
     , m_aiEventListener(0)
-/* RECON: different 33:52114 33:61397 */ {
+{
      
     if (!m_instance)
         m_instance = this;
@@ -1159,9 +1159,9 @@ IBFModuleCourier::IBFModuleCourier()
     if (!CommonSingletonServer::m_iBFModuleCourier)
         classManager->registerSimpleSingleton(std::string("IBFModuleCourier"), this);
 }
-
+static int stub_80(int*) /* RECON: stub 33:30133 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_80(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_80(a); } return x+y+z; }
 IBFModuleCourier::~IBFModuleCourier()
-/* RECON: different 33:12521 */ {
+{
     if (CommonSingletonServer::m_iBFModuleCourier == this)
         classManager->unregisterSimpleSingleton("IBFModuleCourier");
 }
@@ -1178,4 +1178,3 @@ typedef char BFModuleCourier_is_one_pointer[
 
  
 BF2_CONSOLE_OBJECT("aiCheats", 1, 0)
-static int stub_end(int*) /* RECON: stub 33:10357 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

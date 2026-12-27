@@ -78,14 +78,16 @@ void DestroyableObject::enableCachedObject()
  
  
 void DestroyableObject::initNetworkableComp()
-/* RECON: different 33:63515 */ {
-    if (m_template && m_template->getNetworkableInfo().compare("") != 0)
+{
+    const IObjectTemplate* const objectTemplate = getTemplate();
+    if (objectTemplate && objectTemplate->getNetworkableInfo().compare("") != 0)
     {
+        char debugText[352];
         ISimpleObjectTemplate* simple = static_cast<ISimpleObjectTemplate*>(
-            m_template->queryInterface(IID_ISimpleObjectTemplate));
-        const unsigned int cid = (simple && simple->getHasMobilePhysics())
-                                     ? CID_SimpleObjectNetworkable
-                                     : CID_DestroyableObjectNetworkable;
+            objectTemplate->queryInterface(IID_ISimpleObjectTemplate));
+        const unsigned int cid = (!simple || !simple->getHasMobilePhysics())
+                                     ? CID_DestroyableObjectNetworkable
+                                     : CID_SimpleObjectNetworkable;
         setNetworkableComp(this, cid);
     }
     io::INetworkable* networkable = getNetworkable();

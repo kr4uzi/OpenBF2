@@ -125,30 +125,50 @@ IPhysicsNode* PhysicsNode::getParent() const
  
 void PhysicsNode::addRotationalSpeed(const Vec3& v)
 /* RECON: different 33:56286 */ {
-    m_rotationalSpeed.x += v.x; m_rotationalSpeed.y += v.y; m_rotationalSpeed.z += v.z;
-    snapSmall(m_rotationalSpeed);
+    const float x = v.x + m_rotationalSpeed.x;
+    m_rotationalSpeed.x = x;
+    m_rotationalSpeed.y = v.y + m_rotationalSpeed.y;
+    m_rotationalSpeed.z = v.z + m_rotationalSpeed.z;
+
+    if (fabsf(x) < EPS) m_rotationalSpeed.x = 0.0f;
+    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;
+    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;
 }
 
 void PhysicsNode::setRotationalSpeed(const Vec3& v)
 /* RECON: different 33:24162 */ {
-    m_rotationalSpeed = v;
-    snapSmall(m_rotationalSpeed);
+    const float x = v.x;
+    const float y = v.y;
+    const float z = v.z;
+    m_rotationalSpeed.x = x;
+    m_rotationalSpeed.y = y;
+    m_rotationalSpeed.z = z;
+
+    if (fabsf(x) < EPS) m_rotationalSpeed.x = 0.0f;
+    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;
+    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;
 }
 void PhysicsNode::setRotationalAcceleration(const Vec3& v)
-/* RECON: different 33:31179 */ {
-    m_rotationalAcceleration = v;
-    snapSmall(m_rotationalAcceleration);
+{
+    m_rotationalAcceleration.set(v.x, v.y, v.z);
+    if (fabsf(m_rotationalAcceleration.x) < EPS) m_rotationalAcceleration.x = 0.0f;
+    if (fabsf(m_rotationalAcceleration.y) < EPS) m_rotationalAcceleration.y = 0.0f;
+    if (fabsf(m_rotationalAcceleration.z) < EPS) m_rotationalAcceleration.z = 0.0f;
 }
 void PhysicsNode::setPositionalFriction(const Vec3& v)
-/* RECON: different 33:12292 */ {
-    m_positionalFriction = v;
-    snapSmall(m_positionalFriction);
+{
+    m_positionalFriction.set(v.x, v.y, v.z);
+    if (fabsf(m_positionalFriction.x) < EPS) m_positionalFriction.x = 0.0f;
+    if (fabsf(m_positionalFriction.y) < EPS) m_positionalFriction.y = 0.0f;
+    if (fabsf(m_positionalFriction.z) < EPS) m_positionalFriction.z = 0.0f;
 }
 
 void PhysicsNode::setRotationalFriction(const Vec3& v)
-/* RECON: different 33:41086 */ {
-    m_rotationalFriction = v;
-    snapSmall(m_rotationalFriction);
+{
+    m_rotationalFriction.set(v.x, v.y, v.z);
+    if (fabsf(m_rotationalFriction.x) < EPS) m_rotationalFriction.x = 0.0f;
+    if (fabsf(m_rotationalFriction.y) < EPS) m_rotationalFriction.y = 0.0f;
+    if (fabsf(m_rotationalFriction.z) < EPS) m_rotationalFriction.z = 0.0f;
 }
 
  
@@ -333,12 +353,31 @@ void PhysicsNode::addAccelerationAtRelativePosition(const Vec3& relativePosition
     if (getParent() && m_fixToParent) {
         getParent()->addAccelerationAtRelativePosition(relativePosition,acceleration); return;
     }
-    m_positionalAcceleration.x=((float)((((acceleration.x))+((m_positionalAcceleration.x)))));
-    m_positionalAcceleration.y=((float)((((acceleration.y))+((m_positionalAcceleration.y)))));
-    m_positionalAcceleration.z=((float)((((acceleration.z))+((m_positionalAcceleration.z)))));
-    snapSmall(m_positionalAcceleration);
-    const Vector radius=difference(relativePosition,m_centerOfMassOffset);
-    addMoment(m_rotationalAcceleration,cross(radius,acceleration),true);
+
+    const float positionalX = acceleration.x + m_positionalAcceleration.x;
+    m_positionalAcceleration.x = positionalX;
+    m_positionalAcceleration.y = acceleration.y + m_positionalAcceleration.y;
+    m_positionalAcceleration.z = acceleration.z + m_positionalAcceleration.z;
+
+    if (fabsf(positionalX) < EPS) m_positionalAcceleration.x = 0.0f;
+    if (fabsf(m_positionalAcceleration.y) < EPS) m_positionalAcceleration.y = 0.0f;
+    if (fabsf(m_positionalAcceleration.z) < EPS) m_positionalAcceleration.z = 0.0f;
+
+    const Vec3 radius(relativePosition.x - m_centerOfMassOffset.x,
+                      relativePosition.y - m_centerOfMassOffset.y,
+                      relativePosition.z - m_centerOfMassOffset.z);
+    const Vec3 moment(radius.y * acceleration.z - radius.z * acceleration.y,
+                      radius.z * acceleration.x - radius.x * acceleration.z,
+                      radius.x * acceleration.y - radius.y * acceleration.x);
+
+    const float rotationalX = moment.x + m_rotationalAcceleration.x;
+    m_rotationalAcceleration.x = rotationalX;
+    m_rotationalAcceleration.y = moment.y + m_rotationalAcceleration.y;
+    m_rotationalAcceleration.z = moment.z + m_rotationalAcceleration.z;
+
+    if (fabsf(rotationalX) < EPS) m_rotationalAcceleration.x = 0.0f;
+    if (fabsf(m_rotationalAcceleration.y) < EPS) m_rotationalAcceleration.y = 0.0f;
+    if (fabsf(m_rotationalAcceleration.z) < EPS) m_rotationalAcceleration.z = 0.0f;
 #else
     if (!m_enabled)                                                                   
         return;

@@ -3,6 +3,18 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"DestroyPlayerEvent.h\"\n",
       "old": "#include \"DestroyPlayerEvent.h\"\n"
+    },
+    {
+      "new": "int GEDestroyPlayer = 8;\n\nnamespace {\n",
+      "old": "namespace {\n \nconst int GEDestroyPlayer = 8;\n"
+    },
+    {
+      "new": "    m_playerId = playerId;\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    m_playerId = static_cast<unsigned char>(playerId);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
+    },
+    {
+      "new": "    m_playerId = stream->readUnsigned(8);\n",
+      "old": "    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = playerId;\n"
     }
   ],
   "version": 1

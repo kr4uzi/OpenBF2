@@ -103,6 +103,10 @@
     {
       "new": "#include <iostream>\n#include \"BanList.h\"\n",
       "old": " \n#include \"BanList.h\"\n"
+    },
+    {
+      "new": "void BanList::consoleClearBanList()\n{\n    clearBanList();\n    storeBanList();\n}\n",
+      "old": "bool BanList::consoleClearBanList()\n{\n    clearBanList();\n    return storeBanList();\n}\n"
     }
   ],
   "version": 1

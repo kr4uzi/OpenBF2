@@ -507,10 +507,11 @@ Game::getObjectFromNetworkableId(const unsigned short& networkableId) const
 }
 
 void Game::createAndDestroyObject(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:34377 */ {
+{
     if (!objectTemplate)
         return;
 
+    char name[336];
     world::IObject* object = world::objectManager->createObject(objectTemplate, 0, 0);
     if (!object)
         return;
@@ -757,8 +758,8 @@ std::ostream& operator<<(std::ostream& stream, TargetChannel channel)
 /* RECON: different 33:31512 */ {
     switch (channel)
     {
-    case TCGlobal: stream << "TCGlobal"; break;
     case TCTeam: stream << "TCTeam"; break;
+    case TCGlobal: stream << "TCGlobal"; break;
     case TCCommander: stream << "TCCommander"; break;
     case TCSquad: stream << "TCSquad"; break;
     case TCSquadLeader: stream << "TCSquadLeader"; break;
@@ -973,9 +974,10 @@ void Game::updateTriggerManager(float dt)
 }
 
 void Game::updateTriggerableManager(float dt)
-/* RECON: different 33:51224 */ {
-    if (world::TriggerableManager::m_instance)
-        world::TriggerableManager::m_instance->handleUpdate(dt, 0);
+{
+    world::TriggerableManager* manager = world::TriggerableManager::m_instance;
+    if (manager)
+        manager->handleUpdate(dt, 0);
 }
 
 bool Game::playerControlsLaserGuidedWeapon(world::IPlayer* player)

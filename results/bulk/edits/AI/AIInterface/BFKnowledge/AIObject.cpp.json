@@ -19,6 +19,22 @@
     {
       "new": "#include <iostream>\n#include \"AIObject.h\"\n",
       "old": "\n#include \"AIObject.h\"\n"
+    },
+    {
+      "new": "    int index;\n    if (pose == SPCrouching)\n        index = 1;\n    else if (pose > SPCrouching)\n    {\n        index = 0;\n        if (pose != SPLying)\n            index = 1;\n        index = 2 + index * 2;\n    }\n    else\n    {\n        index = 0;\n        if (pose != SPStanding)\n            index = 1;\n        index *= 4;\n    }\n",
+      "old": "    int index;\n    if (pose == SPCrouching)\n        index = 1;\n    else if (pose > SPCrouching)\n        index = (pose == SPLying) ? 2 : 4;\n    else\n        index = (pose == SPStanding) ? 0 : 4;\n"
+    },
+    {
+      "new": "    if (!pco)\n        return -1;\n    world::IPlayer* const player = pco->getOccupingPlayer();\n    if (!player)\n        return -1;\n    return player->getId();\n",
+      "old": "    int id = -1;\n    if (pco)\n    {\n        world::IPlayer* const player = pco->getOccupingPlayer();\n        if (player)\n            id = player->getId();\n    }\n    return id;\n"
+    },
+    {
+      "new": "    AITemplate* const wreckTemplate = m_template->m_wreckTemplate;\n    if (!wreckTemplate)\n        return 0;\n    IAIObject* const object = wreckTemplate->createObject(0, wreck);\n    object->init();\n    return object;\n",
+      "old": "    if (m_template->m_wreckTemplate)\n    {\n        IAIObject* const object = m_template->m_wreckTemplate->createObject(0, wreck);\n        object->init();                                                              \n        return object;\n    }\n    return 0;\n"
+    },
+    {
+      "new": "void* AIObject::queryInterface(unsigned int iid) const\n{\n    void* const object = const_cast<AIObject*>(this);\n    if (iid == IID_IBase)\n        return object;\n    if (iid == IID_IAIObject)\n        return object;\n    return iid == world::IID_IObjectComponent ? object : 0;\n}\n",
+      "old": "void* AIObject::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IAIObject)\n        return const_cast<AIObject*>(this);\n    if (iid == world::IID_IObjectComponent)\n        return const_cast<AIObject*>(this);\n    return 0;\n}\n"
     }
   ],
   "version": 1

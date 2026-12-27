@@ -1,4 +1,4 @@
-#line 1 "Game/GameLogic/ScoreSystem/TeamScore.h"
+/* RECON: partial */ #line 1 "Game/GameLogic/ScoreSystem/TeamScore.h"
  
  
  
@@ -39,6 +39,21 @@ public:
     void subTicket(int);                   
     void setTicketState(int);
     void setTicketBleed(bool);
+
+    void reset()
+    /* RECON: unverified */ {
+        m_block[0]  = 0;
+        m_block[1]  = 0;
+        m_block[2]  = 0;
+        m_block[5]  = 0;
+        m_block[7]  = 0;
+        m_block[8]  = 0;
+        m_block[9]  = 0;
+        m_block[10] = 0;
+        m_block[11] = 0;
+        setTickets(0);
+        m_block[12] = 0;
+    }
 
      
      

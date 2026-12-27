@@ -61,7 +61,7 @@ private:
       unsigned int m_reloadStartedAtTick;
       bool         m_requestingFire;
       bool         m_reloading;
-      mutable Mat4 m_thrownProjectileOrigin;
+      mutable FireCompTransform m_thrownProjectileOrigin;
       unsigned int m_fireCompleteAtTick;
       bool         m_pendingFireStop;
       ThrownFireCompTemplate* m_thrownTemplate;

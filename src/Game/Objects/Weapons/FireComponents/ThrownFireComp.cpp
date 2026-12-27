@@ -49,14 +49,12 @@ ThrownFireComp::ThrownFireComp(ThrownFireCompTemplate* objectTemplate)
     , m_launchDelayStartedAtTick(0)
      
      
-    , m_reloadStartedAtTick(0)
     , m_requestingFire(false)
     , m_reloading(false)
-    , m_thrownProjectileOrigin(Mat4::getIdentity())
     , m_fireCompleteAtTick(0)
     , m_pendingFireStop(false)
     , m_thrownTemplate(objectTemplate)
-/* RECON: different 33:54865 33:64854 */ {
+{
 }
 
  
@@ -577,10 +575,6 @@ ThrownFireCompTemplate::ThrownFireCompTemplate()
     , m_inverseStrengthPerTick(1.0f / 30.0f)
     , m_pullbackTime(0.2f)
     , m_pullbackTimeTimes30(6)
-    , m_fireLaunchDelaySoft(0.0f)
-    , m_fireLaunchDelaySoftTimes30(0)
-    , m_showWeaponAfterReloadDelay(0.0f)
-    , m_showWeaponAfterReloadDelayTimes30(0)
     , m_randomRotationSpeed(0.0f)
     , m_projectileStartRotation(0.0f, 0.0f, 0.0f)
 /* RECON: different 33:33729 33:56888 */ {

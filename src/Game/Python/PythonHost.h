@@ -50,6 +50,8 @@ enum TriggerMode { TriggerMode_UNRECOVERED = 0 };
 #endif
 
 
+    static PythonHost instance;
+
     PythonHost();
     ~PythonHost();
 

@@ -67,6 +67,50 @@
     {
       "new": "{ return m_template->m_detectionRadius; }\n",
       "old": "{ return m_template->getDetectionRadius(); }\n"
+    },
+    {
+      "new": "    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n",
+      "old": "    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IProjectileComp)\n        return self;\n    if (iid == IID_IProjectileDetonationComp)\n        return static_cast<IProjectileDetonationComp*>(self);\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IProjectileComp || iid == IID_IProjectileDetonationComp)\n        return static_cast<IProjectileDetonationComp*>(self);\n"
+    },
+    {
+      "new": "if (m_template->m_triggerRadius > 0.0f)\n",
+      "old": "if (m_template->getTriggerRadius() > 0.0f)\n"
+    },
+    {
+      "new": "    return m_template->m_timeUntilCanDetonate > 0.0f;\n",
+      "old": "    return m_template->getTimeUntilCanDetonate() > 0.0f;\n"
+    },
+    {
+      "new": "    return classId == CID_DefaultDetonationCompTemplate ? this : 0;\n",
+      "old": "    return classId == getClassID() ? this : 0;\n"
+    },
+    {
+      "new": "inline float clampAngleInDegrees(float degrees)\n{\n    const float upper = (degrees >= 180.0f) ? 0.0f : degrees;\n    return (0.0f > upper) ? 0.0f : upper;\n}\n\ninline float clampAuthoredAngle(float degrees)\n",
+      "old": "inline float clampAuthoredAngle(float degrees)\n"
+    },
+    {
+      "new": "m_explosionConeAngle = clampAngleInDegrees(degrees);\n",
+      "old": "m_explosionConeAngle = clampAuthoredAngle(degrees);                     \n"
+    },
+    {
+      "new": "m_triggerAngle = clampAngleInDegrees(degrees);\n",
+      "old": "m_triggerAngle = clampAuthoredAngle(degrees);                           \n"
+    },
+    {
+      "new": "    if (iid == IID_IProjectileDetonationComp)\n        return static_cast<IProjectileDetonationComp*>(const_cast<DefaultDetonationComp*>(this));\n",
+      "old": "    if (iid == IID_IProjectileDetonationComp)\n        return static_cast<IProjectileDetonationComp*>(self);\n"
+    },
+    {
+      "new": "inline float clampAngleInDegrees(float degrees)\n{\n    if (degrees < 180.0f)\n        return degrees;\n    return 0.0f;\n}\n",
+      "old": "inline float clampAngleInDegrees(float degrees)\n{\n    const float upper = (degrees >= 180.0f) ? 0.0f : degrees;\n    return (0.0f > upper) ? 0.0f : upper;\n}\n"
+    },
+    {
+      "new": "bool DefaultDetonationComp::hasUpdate() const\n{\n    const DefaultDetonationCompTemplate* t = m_template;\n    return t->m_detonateDistanceToTarget > 0.0f\n        || t->m_triggerRadius > 0.0f\n        || t->m_timeUntilCanDetonate > 0.0f;\n}\n",
+      "old": "bool DefaultDetonationComp::hasUpdate() const\n{\n    if (m_template->getDetonateDistanceToTarget() > 0.0f)\n        return true;\n    if (m_template->m_triggerRadius > 0.0f)\n        return true;\n    return m_template->m_timeUntilCanDetonate > 0.0f;\n}\n"
     }
   ],
   "version": 1

@@ -5,6 +5,8 @@
 #ifndef GAME_OBJECTS_GAME_SPRING_H      
 #define GAME_OBJECTS_GAME_SPRING_H
 
+#include <memory>
+
 #include "../Base/Bundle.h"
 #include "../../../Core/WeakPtr.h"
 
@@ -72,7 +74,7 @@ protected:
       Vec3  m_contactPosition;
       Vec3  m_contactNormal;
       float m_rotationSpeed;
-      OwnedPtr<WheelSound> m_wheelSound;
+      std::auto_ptr<WheelSound> m_wheelSound;
       mutable WeakPtr<IObject> m_engine;                           
 };
 

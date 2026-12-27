@@ -187,6 +187,22 @@
     {
       "new": "    if (static_cast<unsigned int>(slot) >= g.lods.size())\n        return false;\n    if (g.lods[slot] == 0)\n        return false;\n    return true;\n",
       "old": "    return static_cast<unsigned int>(slot) < g.lods.size() && g.lods[slot] != 0;\n"
+    },
+    {
+      "new": "bool CollisionMeshTemplate::isGeomValid(int geom) const\n{\n    if (static_cast<unsigned int>(geom) >= m_lods.size())\n        return false;\n    if (!m_lods[geom].lods.empty())\n        return true;\n    return false;\n}\n",
+      "old": "bool CollisionMeshTemplate::isGeomValid(int geom) const\n{\n    if (static_cast<unsigned int>(geom) >= m_lods.size())\n        return false;\n    if (m_lods[geom].lods.empty())\n        return false;\n    return true;\n}\n"
+    },
+    {
+      "new": "bool CollisionMeshTemplate::isLodValid(int geom, int lod) const\n{\n    const CollisionGeom& g = m_lods[geom];\n    const int slot = g.colRemap[lod];\n    if (static_cast<unsigned int>(slot) >= g.lods.size())\n        return false;\n    if (g.lods[slot] != 0)\n        return true;\n    return false;\n}\n",
+      "old": "bool CollisionMeshTemplate::isLodValid(int geom, int lod) const\n{\n    const CollisionGeom& g = m_lods[geom];\n    const int slot = g.colRemap[lod];\n    if (static_cast<unsigned int>(slot) >= g.lods.size())\n        return false;\n    if (g.lods[slot] == 0)\n        return false;\n    return true;\n}\n"
+    },
+    {
+      "new": "int CollisionMeshTemplate::getMaterialForVertex(int geom, int lod, int vertex) const\n{\n    const CollisionLod* l = getValidLod(geom, lod);\n    if (m_materialIndex)\n        return m_materialIndex[l->materials[vertex]];\n    return l->materials[vertex];\n}\n",
+      "old": "int CollisionMeshTemplate::getMaterialForVertex(int geom, int lod, int vertex) const\n{\n    const CollisionLod* l = getValidLod(geom, lod);\n    const unsigned short raw = l->materials[vertex];\n    return m_materialIndex ? m_materialIndex[raw] : raw;\n}\n"
+    },
+    {
+      "new": "bool CollisionMeshTemplate::verify() const\n{\n    for (unsigned int geom = 0; geom < m_lods.size(); ++geom)\n    {\n        if (!isGeomValid(static_cast<int>(geom)))\n            continue;\n        if (!isLodValid(static_cast<int>(geom), 0))\n            return false;\n    }\n    return true;\n}\n",
+      "old": "bool CollisionMeshTemplate::verify() const\n{\n    for (unsigned int geom = 0; geom < m_lods.size(); ++geom)\n        if (isGeomValid(static_cast<int>(geom)) && !isLodValid(static_cast<int>(geom), 0))\n            return false;\n    return true;\n}\n"
     }
   ],
   "version": 1

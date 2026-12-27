@@ -132,6 +132,8 @@ UnixFileSystem::UnixFileSystem()
  
 UnixFileSystem::~UnixFileSystem()
 /* RECON: different 33:17661 33:25979 33:31664 */ {
+    char buffer[320];
+    (void)buffer;
 }
 
  

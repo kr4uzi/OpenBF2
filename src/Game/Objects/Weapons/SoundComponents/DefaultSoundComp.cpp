@@ -56,7 +56,8 @@ SoundObjectTemplate* addSound(SimpleObjectTemplate* objectTemplate, const char* 
 }  
 
 DefaultSoundComp::DefaultSoundComp(DefaultSoundCompTemplate* objectTemplate)
-    : m_refCount(1)
+    : WeaponComp()
+    , m_refCount(1)
     , m_template(objectTemplate)
     , m_alternateParent(0)
     , m_soundNode(0)
@@ -68,10 +69,9 @@ DefaultSoundComp::DefaultSoundComp(DefaultSoundCompTemplate* objectTemplate)
     , m_hadFourSampleStart(false)
     , m_enabled(false)
     , m_lastEnableTick(0)
-/* RECON: different 33:62327 33:63672 */ {
+{
      
      
-    WeaponComp::m_refCount = 1;
 
     for (int i = 0; i < SoundCount; ++i)
         m_sounds[i] = 0;
@@ -100,12 +100,13 @@ int DefaultSoundComp::release()
 
 void* DefaultSoundComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:36858 */ {
-    DefaultSoundComp* const self = const_cast<DefaultSoundComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponSoundComp)
-        return static_cast<IWeaponSoundComp*>(self);
-    return 0;
+        return static_cast<IObjectComponent*>(const_cast<DefaultSoundComp*>(this));
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponSoundComp*>(const_cast<DefaultSoundComp*>(this));
+    return iid == IID_IWeaponSoundComp
+        ? static_cast<IWeaponSoundComp*>(const_cast<DefaultSoundComp*>(this))
+        : 0;
 }
 
 unsigned int DefaultSoundComp::getInterfaceID() const
@@ -467,16 +468,15 @@ int DefaultSoundCompTemplate::release()
 
 void* DefaultSoundCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:66858 */ {
-    DefaultSoundCompTemplate* const self = const_cast<DefaultSoundCompTemplate*>(this);
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
         || iid == IID_IWeaponCompTemplate)
     {
-        return static_cast<IWeaponCompTemplate*>(self);
+        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));
     }
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultSoundCompTemplate*>(this))
+        : 0;
 }
 
 unsigned int DefaultSoundCompTemplate::getClassID() const

@@ -63,9 +63,10 @@ DropVehicle::~DropVehicle()
  
  
 void DropVehicle::destroy(bool force)
-/* RECON: different 33:20724 */ {
-    if (CommanderToolsManager::m_instance)
-        CommanderToolsManager::m_instance->addDropVehicleToTeam(m_team);
+{
+    CommanderToolsManager* const manager = CommanderToolsManager::m_instance;
+    if (manager)
+        manager->addDropVehicleToTeam(m_team);
 #if !DEDICATED
     if (SingletonServer::m_iNametagManager)
         SingletonServer::m_iNametagManager->removeItem(2, this);

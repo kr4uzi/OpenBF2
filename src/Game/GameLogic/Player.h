@@ -583,9 +583,9 @@ protected:
       int    m_votingStatus;               
       bool   m_participateInVoting;        
       bool   m_targetOfVote;               
-      int    m_field2D0;                   
+      int    m_profileId;
       bool   m_checkVoip;                  
-      int    m_profileId;                  
+      int    m_field2D0;
       int    m_field2DC;                   
       float  m_field2E0;                   
       float  m_field2E4;                   

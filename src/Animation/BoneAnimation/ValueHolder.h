@@ -25,6 +25,7 @@ class ValueHolder
 {
 public:
     ValueHolder();
+    ~ValueHolder();
 
      
     void makeScript(hfe::io::IStream* stream);

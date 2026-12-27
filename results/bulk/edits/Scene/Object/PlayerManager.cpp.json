@@ -131,6 +131,50 @@
     {
       "new": "    std::list<IPlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it) {\n        if ((*it)->getTeam() == team)\n",
       "old": "    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it) {\n        if ((*it)->getTeam() == team)\n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::getPlayers(int team)\n{\n    {\n        char debugText[320];\n    }\n    m_playersByScore.resize(0);\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::getPlayers(int team)\n{\n    m_playersByScore.resize(0);\n"
+    },
+    {
+      "new": "    std::map<int, IPlayer*>::iterator inactive;\n    inactive = m_inactivePlayers.find(id);\n    if (inactive == m_inactivePlayers.end())\n",
+      "old": "    std::map<int, IPlayer*>::iterator inactive = m_inactivePlayers.find(id);\n    if (inactive == m_inactivePlayers.end())\n"
+    },
+    {
+      "new": "    m_playersById.insert(std::make_pair(inactive->second->getId(), inactive->second));\n",
+      "old": "    const int activeId = inactive->second->getId();\n    m_playersById.insert(std::make_pair(activeId, inactive->second));\n"
+    },
+    {
+      "new": "        out.push_back(*it);\n",
+      "old": "        out.insert(out.end(), std::make_pair(it->first, it->second));\n"
+    },
+    {
+      "new": "        if (player->getTeam() == team)\n            m_playersByScore.insert(m_playersByScore.end(), player);\n    }\n",
+      "old": "        if (player->getTeam() == team)\n            m_playersByScore.push_back(player);\n    }\n"
+    },
+    {
+      "new": "    std::map<unsigned int, std::string>::const_iterator it;\n    for (it = m_playerClasses.begin(); it != m_playerClasses.end(); ++it)\n    {\n        out.push_back(*it);\n    }\n",
+      "old": "    for (std::map<unsigned int, std::string>::const_iterator it = m_playerClasses.begin();\n         it != m_playerClasses.end();\n         ++it)\n    {\n        out.push_back(*it);\n    }\n"
+    },
+    {
+      "new": "    m_playersById.insert(std::make_pair(inactive->second->getId(), (*inactive).second));\n",
+      "old": "    m_playersById.insert(std::make_pair(inactive->second->getId(), inactive->second));\n"
+    },
+    {
+      "new": "int PlayerManager::getNumberOfHumanPlayers() const\n{\n    int count = 0;\n    std::list<IPlayer*>::const_iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it)\n    {\n",
+      "old": "int PlayerManager::getNumberOfHumanPlayers() const\n{\n    int count = 0;\n    for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        IPlayer* player = *it;\n"
+    },
+    {
+      "new": "if (!(*it)->getIsAIPlayer())\n",
+      "old": "if (!player->getIsAIPlayer())                                                 \n"
+    },
+    {
+      "new": "    std::map<int, IPlayer*>::iterator it;\n    it = m_playersById.find(id);\n    if (it == m_playersById.end())\n        return 0;\n    ++it;\n",
+      "old": "    std::map<int, IPlayer*>::iterator it = m_playersById.find(id);\n    if (it == m_playersById.end())\n        return 0;\n    ++it;\n"
+    },
+    {
+      "new": "        out.push_back(std::pair<unsigned int, std::string>(it->first, it->second));\n",
+      "old": "        out.push_back(*it);\n"
     }
   ],
   "version": 1

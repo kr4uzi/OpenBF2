@@ -23,6 +23,38 @@
     {
       "new": "\t\tCHECK_RESULT(gpiSendLocalInfo(connection, \"\\\\lastname\\\\\", buffer));\n\t\tbreak;\n\n\tcase GP_ICQUIN:\n\t\tstrzcpy(buffer, value, sizeof(buffer));\n\t\tCHECK_RESULT(gpiSendLocalInfo(connection, \"\\\\icquin\\\\\", buffer));\n\t\tbreak;\n\n\tcase GP_HOMEPAGE:\n",
       "old": "\t\tCHECK_RESULT(gpiSendLocalInfo(connection, \"\\\\lastname\\\\\", buffer));\n\t\tbreak;\n\n\tcase GP_HOMEPAGE:\n"
+    },
+    {
+      "new": "\t// Day.\n\t///////\n\td = ((date >> 24) & 0xFF);\n\t// Month.\n\t/////////\n\tm = ((date >> 16) & 0xFF);\n\ty = (date & 0xFFFF);\n",
+      "old": "\td = ((date >> 24) & 0xFF);\n\tm = ((date >> 16) & 0xFF);\n\ty = (date & 0xFFFF);\n"
+    },
+    {
+      "new": "\tmemset(&infoCache, 0, sizeof(GPIInfoCache));\n",
+      "old": "\t// Setup the info cache.\n\t////////////////////////\n\tmemset(&infoCache, 0, sizeof(GPIInfoCache));\n"
+    },
+    {
+      "new": "\tif(!gpiValueForKey(input, \"\\\\nick\\\\\", infoCache.nick, GP_NICK_LEN))\n",
+      "old": "\t// Parse the info.\n\t//////////////////\n\tif(!gpiValueForKey(input, \"\\\\nick\\\\\", infoCache.nick, GP_NICK_LEN))\n"
+    },
+    {
+      "new": "\tfor(peer = *(GPIPeer **)&iconnection->profileList.numBlocked ; peer != NULL ; peer = peer->pnext) // offset 0x44c in the original\n",
+      "old": "\tfor(peer = iconnection->peerList ; peer != NULL ; peer = peer->pnext)\n"
+    },
+    {
+      "new": "\t// The date is stored and sent to the server\n\t// as a single integer value.\n\t// gpiIntToDate reverses this.\n\t//\n\t// Pack the day/month/year into an int.\n",
+      "old": "\t// Pack the day/month/year into an int.\n"
+    },
+    {
+      "new": "\ttemp = 0;\n",
+      "old": "\t// Pack!\n\t////////\n\ttemp = 0;\n"
+    },
+    {
+      "new": "\t*date = temp;\n",
+      "old": "\t// Set it.\n\t//////////\n\t*date = temp;\n"
+    },
+    {
+      "new": "\t\t// Terminate the message.\n\t\t/////////////////////////\n\t\tgpiAppendStringToBuffer(connection, buffer, \"\\\\final\\\\\");\n\n\t\ticonnection->updateproBuffer.len = 0;\n",
+      "old": "\t\tgpiAppendStringToBuffer(connection, buffer, \"\\\\partnerid\\\\\");\n\t\tgpiAppendIntToBuffer(connection, buffer, iconnection->partnerID);\n\t\tgpiAppendStringToBuffer(connection, buffer, \"\\\\final\\\\\");\n\n\t\ticonnection->updateproBuffer.len = 0;\n"
     }
   ],
   "version": 1

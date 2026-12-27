@@ -577,7 +577,7 @@ void GenericProjectile::initNetworkableComp()
         return;
     if (!m_template)
         return;
-    if (m_template->getNetworkableInfo().length())
+    if (m_template->getNetworkableInfo().compare(""))
         setNetworkableComp(this, CID_GenericProjectileNetworkable);
 }
 
@@ -593,10 +593,9 @@ int   GenericProjectile::getRef() { return m_refCount; }
 
  
 int   GenericProjectile::release()
-/* RECON: different 33:25676 */ {
-    const bool last = (m_refCount == 1);
-    int r = m_refCount; --r; m_refCount = r;
-    if (last)
+{
+        int r = m_refCount; --r; m_refCount = r;
+    if (r == 0)
         delete this;
     return r;
 }
@@ -607,9 +606,12 @@ int   GenericProjectile::release()
  
  
 void* GenericProjectile::queryInterface(unsigned int iid) const
-/* RECON: different 33:24501 */ {
-    if (iid == IID_IBase || iid == world::IID_IObject)
-        return const_cast<IObject*>(static_cast<const IObject*>(this));
+{
+    void* result = const_cast<IObject*>(static_cast<const IObject*>(this));
+    if (iid == IID_IBase)
+        return result;
+    if (iid == world::IID_IObject)
+        return result;
     if (iid == io::IID_IConsoleSaveable)
         return const_cast<io::IConsoleSaveable*>(static_cast<const io::IConsoleSaveable*>(this));
     if (iid == world::IID_IProjectileObject)
@@ -917,7 +919,7 @@ void GenericProjectile::handleMessage(TemplateMessage message, IPlayer* player, 
             IPhysicsNode* const node = static_cast<IPhysicsNode*>(L::physicsNode(this));
             if (node)
             {
-                const Vec3& speed = node->getPositionalSpeed();
+                const Vec3 speed = node->getPositionalSpeed();
 #if DEDICATED && !defined(_MSC_VER)
                  
                  
@@ -1640,11 +1642,14 @@ void GenericProjectile::sendMissileInitEvent()
 
 void GenericProjectile::postInit()
 /* RECON: different 33:65236 */ {
-    if (getPlayer() && m_template->m_useProjectileCamera)
+    if (m_player.get() && m_template->m_useProjectileCamera)
         useProjectileCamera();
 
-    if (m_template->m_byte1FA && SingletonServer::m_iNametagManager)
-        SingletonServer::m_iNametagManager->addTouchItem(static_cast<IObject*>(this));
+    if (!m_template->m_byte1FA)
+        return;
+    if (!SingletonServer::m_iNametagManager)
+        return;
+    SingletonServer::m_iNametagManager->addTouchItem(static_cast<IObject*>(this));
 }
 
  
@@ -1861,9 +1866,56 @@ float GenericProjectile::getFlashbangBillboardMinAlpha() const
     return m_detonationComp ? m_detonationComp->getFlashbangBillboardMinAlpha() : 0.0f;
 }
 
+namespace {
+
+// Mirrors the detonation component layout as the original binary sees it:
+// the getter sits 32 slots into the vtable.
+struct DetonationCompSlotView
+{
+    virtual void slot00() = 0;
+    virtual void slot01() = 0;
+    virtual void slot02() = 0;
+    virtual void slot03() = 0;
+    virtual void slot04() = 0;
+    virtual void slot05() = 0;
+    virtual void slot06() = 0;
+    virtual void slot07() = 0;
+    virtual void slot08() = 0;
+    virtual void slot09() = 0;
+    virtual void slot10() = 0;
+    virtual void slot11() = 0;
+    virtual void slot12() = 0;
+    virtual void slot13() = 0;
+    virtual void slot14() = 0;
+    virtual void slot15() = 0;
+    virtual void slot16() = 0;
+    virtual void slot17() = 0;
+    virtual void slot18() = 0;
+    virtual void slot19() = 0;
+    virtual void slot20() = 0;
+    virtual void slot21() = 0;
+    virtual void slot22() = 0;
+    virtual void slot23() = 0;
+    virtual void slot24() = 0;
+    virtual void slot25() = 0;
+    virtual void slot26() = 0;
+    virtual void slot27() = 0;
+    virtual void slot28() = 0;
+    virtual void slot29() = 0;
+    virtual void slot30() = 0;
+    virtual void slot31() = 0;
+    virtual float getFlashbangBillboardMaxAlpha() const = 0;
+};
+
+}
+
 float GenericProjectile::getFlashbangBillboardMaxAlpha() const
-/* RECON: different 33:48008 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxAlpha() : 1.0f;
+{
+    if (!m_detonationComp)
+        return 1.0f;
+    const DetonationCompSlotView* view =
+        reinterpret_cast<const DetonationCompSlotView*>(m_detonationComp);
+    return view->getFlashbangBillboardMaxAlpha();
 }
 
 float GenericProjectile::getFlashbangBillboardMaxRampTime() const
@@ -1915,7 +1967,9 @@ float GenericProjectile::getFlashbangAdditiveGlowMinHoldTime() const
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxHoldTime() const
 /* RECON: different 33:27126 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHoldTime() : s_flashbangDefaultTime;
+    if (m_detonationComp)
+        return m_detonationComp->getFlashbangAdditiveGlowMaxHoldTime();
+    return s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangAdditiveGlowMinHealTime() const
@@ -1925,7 +1979,9 @@ float GenericProjectile::getFlashbangAdditiveGlowMinHealTime() const
 
 float GenericProjectile::getFlashbangAdditiveGlowMaxHealTime() const
 /* RECON: different 33:16587 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHealTime() : s_flashbangDefaultTime;
+    if (m_detonationComp)
+        return m_detonationComp->getFlashbangAdditiveGlowMaxHealTime();
+    return s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMinAlpha() const
@@ -1940,27 +1996,37 @@ float GenericProjectile::getFlashbangMotionBlurMaxAlpha() const
 
 float GenericProjectile::getFlashbangMotionBlurMaxRampTime() const
 /* RECON: different 33:44470 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxRampTime() : s_flashbangDefaultTime;
+    if (m_detonationComp)
+        return m_detonationComp->getFlashbangMotionBlurMaxRampTime();
+    return s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMinHoldTime() const
 /* RECON: different 33:51267 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHoldTime() : s_flashbangDefaultTime;
+    if (m_detonationComp)
+        return m_detonationComp->getFlashbangMotionBlurMinHoldTime();
+    return s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMaxHoldTime() const
 /* RECON: different 33:31085 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHoldTime() : s_flashbangDefaultTime;
+    if (m_detonationComp)
+        return m_detonationComp->getFlashbangMotionBlurMaxHoldTime();
+    return s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMinHealTime() const
 /* RECON: different 33:21186 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHealTime() : s_flashbangDefaultTime;
+    if (m_detonationComp)
+        return m_detonationComp->getFlashbangMotionBlurMinHealTime();
+    return s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getFlashbangMotionBlurMaxHealTime() const
 /* RECON: different 33:20023 */ {
-    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHealTime() : s_flashbangDefaultTime;
+    if (m_detonationComp)
+        return m_detonationComp->getFlashbangMotionBlurMaxHealTime();
+    return s_flashbangDefaultTime;
 }
 
 float GenericProjectile::getExplosionSoldierLineOfSight() const
@@ -2496,8 +2562,12 @@ bool GenericProjectile::penetrate(IObject* target, const Vec3& offset,
  
 bool GenericProjectile::isCreatedByLocalPlayer() const
 /* RECON: different 33:39692 */ {
-    IPlayer* const owner = getPlayer();
-    return owner && owner == playerManager->getLocalHumanPlayer();
+    bool result = false;
+    if (!m_player.get())
+        return result;
+    if (m_player.get() == playerManager->getLocalHumanPlayer())
+        result = true;
+    return result;
 }
 
  

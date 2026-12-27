@@ -35,6 +35,34 @@
     {
       "new": "void enableObject(world::IObject* object, bool  )\n{\n    if (object->getFlags() & 0x20u)\n        std::abort();\n    void* const pco = object->queryInterface(world::IID_IPlayerControlObject);\n    if (pco == 0 && object->getParent() == 0)\n    {\n        char scratch[0x150];\n        void* sink = scratch;\n        (void)sink;\n    }\n",
       "old": "void enableObject(world::IObject* object, bool  )\n{\n    if (object->getFlags() & 0x20u)\n        std::abort();\n    void* const pco = object->queryInterface(world::IID_IPlayerControlObject);\n"
+    },
+    {
+      "new": "    typedef std::list<std::pair<io::INetworkableObject*, io::NetworkableDescriptor*> > Group;\n    std::list<Group>::iterator group;\n    std::list<Group>::iterator end;\n    std::list<Group>& roots = io::networkManager->getScopableRootDescriptors();\n\n    end = roots.end();\n    for (group = roots.begin(); group != end; ++group)\n    {\n        Group::iterator it;\n        for (it = group->begin(); it != group->end(); ++it)\n            m_ghostManager->ghostObject(it->second, 1.0f, false);\n    }\n}\n",
+      "old": "    typedef std::list<std::pair<io::INetworkableObject*, io::NetworkableDescriptor*> > Group;\n    std::list<Group>& roots = io::networkManager->getScopableRootDescriptors();\n\n    for (std::list<Group>::iterator group = roots.begin(); group != roots.end(); ++group)\n    {\n        for (Group::iterator it = group->begin(); it != group->end(); ++it)\n            m_ghostManager->ghostObject(it->second, 1.0f, false);\n    }\n}\n"
+    },
+    {
+      "new": "void ServerConnection::clientSendPlayerDatabase()\n{\n    char buffer[320];\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n",
+      "old": "void ServerConnection::clientSendPlayerDatabase()\n{\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n"
+    },
+    {
+      "new": "bool ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)\n{\n    world::IPlayer* const player = getPlayer();\n    if (!player)\n        return false;\n",
+      "old": "void ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)\n{\n    world::IPlayer* const player = getPlayer();\n    if (!player)\n        return;\n"
+    },
+    {
+      "new": "    int enemyTeam;\n    if (player->getTeam() == 1)\n    {\n        enemyTeam = 2;\n    }\n    else\n    {\n        if (player->getTeam() != 2)                       \n            return false;\n        enemyTeam = 1;\n    }\n\n    float radiusSq = -1.0f;\n    if (radius > 0.0f)\n        radiusSq = radius * radius;\n",
+      "old": "    int enemyTeam;\n    if (player->getTeam() == 1)\n    {\n        enemyTeam = 2;\n    }\n    else\n    {\n        if (player->getTeam() != 2)                       \n            return;\n        enemyTeam = 1;\n    }\n\n    const float radiusSq = (radius > 0.0f) ? radius * radius : -1.0f;    \n"
+    },
+    {
+      "new": "        if (!networkable->m_ghostActive)                  \n            continue;\n        if (networkable->m_basePriority <= 0.0f)\n            continue;\n\n        if (radiusSq > 0.0f)\n        {\n            const Vec3& position =\n                enemy->getVehicle()->getAbsolutePosition();    \n            const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);\n            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)\n                continue;\n        }\n        m_ghostManager->ghostObject(\n            io::networkManager->getDescriptor(networkable->m_networkableId),\n            0.5f, true);                              \n    }\n    return true;\n}\n",
+      "old": "        if (!networkable->m_ghostActive)                  \n            continue;\n        if (!(networkable->m_basePriority > 0.0f))        \n            continue;\n\n        bool inRange = radiusSq <= 0.0f;                  \n        if (!inRange)\n        {\n            const Vec3& position =\n                enemy->getVehicle()->getAbsolutePosition();    \n            const float dx = position.x - centre.x;\n            const float dy = position.y - centre.y;\n            const float dz = position.z - centre.z;\n            inRange = dz * dz + dy * dy + dx * dx <= radiusSq;\n        }\n        if (inRange)\n        {\n            m_ghostManager->ghostObject(\n                io::networkManager->getDescriptor(networkable->m_networkableId),\n                0.5f, true);                              \n        }\n    }\n}\n"
+    },
+    {
+      "new": "    std::map<unsigned short, io::NetworkableDescriptor*>::iterator it;\n    for (it = statics.begin(); it != statics.end(); ++it)\n",
+      "old": "    for (std::map<unsigned short, io::NetworkableDescriptor*>::iterator it = statics.begin();\n         it != statics.end(); ++it)\n"
+    },
+    {
+      "new": "        Group& objects = *group;\n        Group::iterator it;\n        for (it = objects.begin(); it != objects.end(); ++it)\n",
+      "old": "        Group::iterator it;\n        for (it = group->begin(); it != group->end(); ++it)\n"
     }
   ],
   "version": 1

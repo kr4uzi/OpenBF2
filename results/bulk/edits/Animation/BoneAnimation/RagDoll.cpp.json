@@ -191,6 +191,22 @@
     {
       "new": "    const float impact = -vecDot3(particle.m_lastMove, normal);\n",
       "old": "    const float impact = -vecDot3(normal, particle.m_lastMove);\n"
+    },
+    {
+      "new": "RagDoll::Particle::Particle()\n    : m_bone(-1),\n      m_mass(1.0f),\n      m_size(defaultBoneSize()),\n      m_netControlled(false),\n      m_collided(false),\n      m_byte56(false),\n      m_byte57(false)\n{\n}\n",
+      "old": "RagDoll::Particle::Particle()\n{\n    setVec(m_position, 0.0f, 0.0f, 0.0f);\n    setVec(m_oldPosition, 0.0f, 0.0f, 0.0f);\n    setVec(m_acceleration, 0.0f, 0.0f, 0.0f);\n    setVec(m_lastMove, 0.0f, 0.0f, 0.0f);\n    setVec(m_netPosition, 0.0f, 0.0f, 0.0f);\n    setVec(m_force, 0.0f, 0.0f, 0.0f);\n    m_bone = -1;\n    m_mass = 1.0f;\n    m_size = defaultBoneSize();\n    m_netControlled = false;\n    m_collided = false;\n    m_byte56 = false;\n    m_byte57 = false;\n}\n"
+    },
+    {
+      "new": "RagDoll::Particle::Particle(const Vec3& position, int bone, float mass, float size)\n    : m_position(position),\n      m_oldPosition(position),\n      m_bone(bone),\n      m_mass(mass),\n      m_size(size),\n      m_netControlled(false),\n      m_collided(false),\n      m_byte56(false),\n      m_byte57(false)\n{\n}\n",
+      "old": "RagDoll::Particle::Particle(const Vec3& position, int bone, float mass, float size)\n{\n    m_position    = position;\n    m_oldPosition = position;\n    setVec(m_acceleration, 0.0f, 0.0f, 0.0f);\n    setVec(m_lastMove, 0.0f, 0.0f, 0.0f);\n    setVec(m_netPosition, 0.0f, 0.0f, 0.0f);\n    setVec(m_force, 0.0f, 0.0f, 0.0f);\n    m_bone = bone;\n    m_mass = mass;\n    m_size = size;\n    m_netControlled = false;\n    m_collided = false;\n    m_byte56 = false;\n    m_byte57 = false;\n}\n"
+    },
+    {
+      "new": "void RagDoll::restoreCollidingObjects()\n{\n    m_objects.resize(0);\n}\n",
+      "old": "void RagDoll::restoreCollidingObjects()\n{\n    m_objects.clear();\n}\n"
+    },
+    {
+      "new": "    return (object->getFlags() & m_flags) == m_flags;\n",
+      "old": "    return hfe::world::ObjectFlagPredicator::predicate(object);\n"
     }
   ],
   "version": 1

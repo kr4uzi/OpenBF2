@@ -199,6 +199,14 @@
     {
       "new": "#include <iostream>\n#include \"BFObjectEnvironment.h\"\n",
       "old": "\n#include \"BFObjectEnvironment.h\"\n"
+    },
+    {
+      "new": "    const float minX = static_cast<float>(terrain->getPrimaryWorldMinX());\n    const float minZ = static_cast<float>(terrain->getPrimaryWorldMinZ());\n    const Vec2 min(minX, minZ);\n    const float maxX = static_cast<float>(terrain->getPrimaryWorldMaxX());\n    const float maxZ = static_cast<float>(terrain->getPrimaryWorldMaxZ());\n    const Vec2 max(maxX, maxZ);\n",
+      "old": "    Vec2 min;\n    min.x = static_cast<float>(terrain->getPrimaryWorldMinX());\n    min.y = static_cast<float>(terrain->getPrimaryWorldMinZ());\n    Vec2 max;\n    max.x = static_cast<float>(terrain->getPrimaryWorldMaxX());\n    max.y = static_cast<float>(terrain->getPrimaryWorldMaxZ());\n"
+    },
+    {
+      "new": "    return collision && !object->hasCollisionLod(1) && object->hasCollisionLod(2)\n        && !collision->sameInstance(0, 2, 0, 3);\n",
+      "old": "    if (!collision || object->hasCollisionLod(1) || !object->hasCollisionLod(2))\n        return false;\n    return !collision->sameInstance(0, 2, 0, 3);\n"
     }
   ],
   "version": 1

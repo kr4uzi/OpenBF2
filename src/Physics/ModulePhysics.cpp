@@ -26,9 +26,11 @@ void heightmapCluster_create(const std::string& className)
     std::string base;
     base = std::string(className, 0, className.rfind("Editable"));
     unsigned int cid;
-    if (classManager->getClassID("dice.hfe.world." + base, cid))
+    std::string fullName = "dice.hfe.world." + base;
+    if (classManager->getClassID(fullName, cid))
     {
-        SingletonRegInfo info={"HeightmapCluster", &heightmapCluster, IID_IHeightmapCluster, cid, 2};
+        std::string singletonName("HeightmapCluster");
+        SingletonRegInfo info={singletonName, &heightmapCluster, IID_IHeightmapCluster, cid, 2};
         classManager->registerSingleton(info);
     }
 }
@@ -45,7 +47,10 @@ void collisionManager_createTemplate(const std::string& name)
 /* RECON: different 33:14931 */ {
     CollisionMeshTemplate* const value = collisionManager->getCollisionMeshTemplate(name);
     if (value)
-        value->m_directory = io::mainConsole->getWorkingPath() + std::string("Meshes/");
+    {
+        std::string directory = io::mainConsole->getWorkingPath() + std::string("Meshes/");
+        value->m_directory = directory;
+    }
     else
         collisionManager->create(name);
 }
@@ -64,7 +69,7 @@ void setPhysicsNodeManager(unsigned int classId)
 
  
 void setResponsePhysicsManager(unsigned int classId)
-/* RECON: different 33:23679 */ {
+{
     if (responsePhysicsManager)
     {
         responsePhysicsManager->release();

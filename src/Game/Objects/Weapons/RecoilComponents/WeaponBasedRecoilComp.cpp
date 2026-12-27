@@ -56,10 +56,9 @@ RecoilComp::RecoilComp(RecoilCompTemplate* objectTemplate)
     : m_recoilRefCount(1)
     , m_defaultDistribution()
     , m_recoilTemplate(objectTemplate)
-/* RECON: different 33:57115 33:64232 */ {
+{
      
      
-    WeaponComp::m_refCount = 1;
 }
 
  
@@ -80,12 +79,12 @@ int RecoilComp::release()
 
 void* RecoilComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:34576 */ {
-    RecoilComp* const self = const_cast<RecoilComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponRecoilComp)
-        return static_cast<IWeaponRecoilComp*>(self);
-    return 0;
+        return static_cast<IObjectComponent*>(const_cast<RecoilComp*>(this));
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponRecoilComp*>(const_cast<RecoilComp*>(this));
+    return iid == IID_IWeaponRecoilComp
+        ? static_cast<IWeaponRecoilComp*>(const_cast<RecoilComp*>(this)) : 0;
 }
 
 unsigned int RecoilComp::getInterfaceID() const { return IID_IWeaponRecoilComp; }
@@ -160,12 +159,12 @@ int WeaponBasedRecoilComp::release()
 
 void* WeaponBasedRecoilComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:13859 */ {
-    WeaponBasedRecoilComp* const self = const_cast<WeaponBasedRecoilComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponRecoilComp)
-        return static_cast<IWeaponRecoilComp*>(self);
-    return 0;
+        return static_cast<IObjectComponent*>(const_cast<WeaponBasedRecoilComp*>(this));
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponRecoilComp*>(const_cast<WeaponBasedRecoilComp*>(this));
+    return iid == IID_IWeaponRecoilComp
+        ? static_cast<IWeaponRecoilComp*>(const_cast<WeaponBasedRecoilComp*>(this)) : 0;
 }
 
 unsigned int WeaponBasedRecoilComp::getInterfaceID() const
@@ -418,13 +417,10 @@ int WeaponBasedRecoilCompTemplate::release()
 
 void* WeaponBasedRecoilCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:68342 */ {
-    WeaponBasedRecoilCompTemplate* const self =
-        const_cast<WeaponBasedRecoilCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+        return static_cast<IWeaponCompTemplate*>(const_cast<WeaponBasedRecoilCompTemplate*>(this));
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<WeaponBasedRecoilCompTemplate*>(this)) : 0;
 }
 
 unsigned int WeaponBasedRecoilCompTemplate::getClassID() const
@@ -445,9 +441,12 @@ void* WeaponBasedRecoilCompTemplate::queryImplementation(unsigned int classId)
 }
 
 void WeaponBasedRecoilCompTemplate::setRecoilSpeed(float value)
-/* RECON: different 33:15382 */ {
+{
     m_recoilSpeed = value;
-    m_recoilSpeedPeriod = value != 0.0f ? 3.1400001f / value : 0.0f;
+    if (value == 0.0f)
+        m_recoilSpeedPeriod = 0.0f;
+    else
+        m_recoilSpeedPeriod = 3.1400001f / value;
 }
 
 void WeaponBasedRecoilCompTemplate::setRecoilSpeedGB(float value)

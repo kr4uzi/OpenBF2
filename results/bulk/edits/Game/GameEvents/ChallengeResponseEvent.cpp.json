@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "int GEChallengeResponse = 2;\n\nnamespace {\n",
+      "old": "namespace {\n"
+    },
+    {
+      "new": "",
+      "old": "const int GEChallengeResponse = 2;\n"
+    },
+    {
+      "new": "    memset(m_response, 0, RESPONSE_SIZE + 1);\n    memcpy(m_response, response, RESPONSE_SIZE);\n",
+      "old": "    memset(m_response, 0, RESPONSE_SIZE);\n    memcpy(m_response, response, RESPONSE_SIZE);\n"
+    }
+  ],
+  "version": 1
+}

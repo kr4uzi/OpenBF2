@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    static PythonHost instance;\n\n    PythonHost();\n    ~PythonHost();\n",
+      "old": "    PythonHost();\n    ~PythonHost();\n"
+    }
+  ],
+  "version": 1
+}

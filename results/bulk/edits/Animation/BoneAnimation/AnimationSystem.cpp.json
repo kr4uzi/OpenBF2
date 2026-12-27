@@ -171,6 +171,70 @@
     {
       "new": "    hfe::io::IStream* stream = file.getStream();\n\n    if (false)\n        hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", __LINE__)\n            << \"Failed to save AnimationSystemTemplate.\";\n\n    if (m_cameraSpring)\n",
       "old": "    hfe::io::IStream* stream = file.getStream();\n\n    if (m_cameraSpring)\n"
+    },
+    {
+      "new": "        if (!m_deferLoading && !templ->loadScript(name))\n        {\n            if (false)\n            {\n                static const std::string context;\n                hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", __LINE__)\n                    << \"Failed to load AnimationSystemTemplate.\" << context;\n            }\n            delete templ;\n",
+      "old": "        if (!m_deferLoading && !templ->loadScript(name))\n        {\n            if (false)\n                hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", __LINE__)\n                    << \"Failed to load AnimationSystemTemplate.\";\n            delete templ;\n"
+    },
+    {
+      "new": "    if (templ)\n    {\n        std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator it;\n        for (it = m_templates.begin(); it != m_templates.end(); ++it)\n        {\n            if (it->second == templ)\n                return it->first;\n        }\n    }\n\n    static const std::string emptyString;\n    return emptyString;\n}\n",
+      "old": "    static const std::string s_noPath;\n\n    if (!templ)\n        return s_noPath;\n\n    for (std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator\n             it = m_templates.begin(); it != m_templates.end(); ++it)\n    {\n        if (it->second == templ)\n            return it->first;\n    }\n    return s_noPath;\n}\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AnimationSystem.h\"\n",
+      "old": "\n#include \"AnimationSystem.h\"\n"
+    },
+    {
+      "new": "AnimationSystemTemplate::AnimationSystemTemplate()\n    : IAnimationSystemTemplate()\n    , m_triggerManager(0)\n",
+      "old": "AnimationSystemTemplate::AnimationSystemTemplate()\n    : m_triggerManager(0)\n"
+    },
+    {
+      "new": "void AnimationSystemTemplateManager::setActiveSystem(const std::string& name)\n{\n    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =\n        m_templates.find(name);\n    IAnimationSystemTemplateManager* manager = this;\n    manager->setActive(it == m_templates.end() ? 0 : it->second);\n}\n",
+      "old": "void AnimationSystemTemplateManager::setActiveSystem(const std::string& name)\n{\n    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =\n        m_templates.find(name);\n    setActive(it == m_templates.end() ? 0 : it->second);\n}\n"
+    },
+    {
+      "new": "AnimationSystem::~AnimationSystem()\n{\n    std::list<BundlePlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it)\n        releaseBundlePlayer(*it);\n}\n",
+      "old": "AnimationSystem::~AnimationSystem()\n{\n    for (std::list<BundlePlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n        releaseBundlePlayer(*it);\n    m_players.clear();\n}\n"
+    },
+    {
+      "new": "void AnimationSystem::stopAllPlaying()\n{\n    std::list<BundlePlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it)\n        releaseBundlePlayer(*it);\n",
+      "old": "void AnimationSystem::stopAllPlaying()\n{\n    for (std::list<BundlePlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n        releaseBundlePlayer(*it);\n"
+    },
+    {
+      "new": "    std::list<BundlePlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        if ((*it)->m_isPostTrigger == postTrigger)\n",
+      "old": "    for (std::list<BundlePlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        if ((*it)->m_isPostTrigger == postTrigger)\n"
+    },
+    {
+      "new": "IAnimationSystemTemplate::IAnimationSystemTemplate()\n{\n}\n\nIAnimationSystemTemplate::~IAnimationSystemTemplate()\n",
+      "old": "IAnimationSystemTemplate::~IAnimationSystemTemplate()\n"
+    },
+    {
+      "new": "void AnimationSystemTemplateManager::setActiveSystem(const std::string& name)\n{\n    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it;\n    it = m_templates.find(name);\n    setActive(it == m_templates.end() ? 0 : it->second);\n}\n",
+      "old": "void AnimationSystemTemplateManager::setActiveSystem(const std::string& name)\n{\n    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =\n        m_templates.find(name);\n    IAnimationSystemTemplateManager* manager = this;\n    manager->setActive(it == m_templates.end() ? 0 : it->second);\n}\n"
+    },
+    {
+      "new": "IAnimationSystem::IAnimationSystem()\n{\n}\n\nIAnimationSystem::~IAnimationSystem()\n{\n}\n",
+      "old": "IAnimationSystem::IAnimationSystem()\n{\n}\n"
+    },
+    {
+      "new": "    std::list<BundlePlayer*>::iterator end = m_players.end();\n    std::list<BundlePlayer*>::iterator it;\n    for (it = m_players.begin(); it != end; ++it)\n    {\n        if ((*it)->m_isPostTrigger == postTrigger)\n",
+      "old": "    std::list<BundlePlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        if ((*it)->m_isPostTrigger == postTrigger)\n"
+    },
+    {
+      "new": "bool AnimationSystemTemplate::getUseCameraSpring() { return m_cameraSpring != 0; }\n",
+      "old": "bool AnimationSystemTemplate::getUseCameraSpring() const { return m_cameraSpring != 0; }\n"
+    },
+    {
+      "new": "float AnimationSystem::getIdleTime() const\n",
+      "old": "float AnimationSystem::getIdleTime()\n"
+    },
+    {
+      "new": "    setActive(it != m_templates.end() ? it->second : 0);\n",
+      "old": "    setActive(it == m_templates.end() ? 0 : it->second);\n"
+    },
+    {
+      "new": "    std::list<BundlePlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it)\n",
+      "old": "    std::list<BundlePlayer*>::iterator end = m_players.end();\n    std::list<BundlePlayer*>::iterator it;\n    for (it = m_players.begin(); it != end; ++it)\n"
     }
   ],
   "version": 1

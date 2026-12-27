@@ -156,8 +156,7 @@ int SpawnManager::createDynamicSpawnGroup()
     unsigned int id = 192;
     while (getSpawnGroup(static_cast<int>(id)))
     {
-        ++id;
-        if (id > 0xFFu)
+        if (++id > 0xFFu)
             return -1;
     }
     getCreateSpawnGroup(id, 0, false);
@@ -263,14 +262,15 @@ void SpawnManager::markGroupDirty(ISpawnGroup* group)
  
  
 void SpawnManager::listSpawnGroups()
-/* RECON: different 33:38417 */ {
+{
     std::map<int, ISpawnGroup*>::iterator it = std::map<int, ISpawnGroup*>::iterator();
     for (it = m_spawnGroups.begin(); it != m_spawnGroups.end(); ++it)
     {
-        std::vector<ISpawnPoint*>& points = it->second->getSpawnPoints();
-        if (points.size() == 1)
-            points[0]->getOverrideEnterOnSpawn();
+        ISpawnGroup* group = it->second;
+        if (group->getSpawnPoints().size() == 1)
+            group->getSpawnPoints()[0]->getOverrideEnterOnSpawn();
     }
+    char text[336];
 }
 
  
@@ -312,6 +312,7 @@ void SpawnManager::remove(const ISpawnPoint* point)
  
 void SpawnManager::removeGroup(int groupId)
 /* RECON: different 33:38845 */ {
+    char text[288];
     if (game->queryInterface(IID_IGameServer))
         _removeGroup(groupId, false);
 }

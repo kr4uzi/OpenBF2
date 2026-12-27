@@ -3,6 +3,10 @@
     {
       "new": "    void* result;\n    if (classId == CID_MaskObjectTemplate || classId == CID_AnimatedBundleTemplate)\n        result = this;\n    else\n        result = BundleTemplate::queryImplementation(classId);\n    return result;\n",
       "old": "    if (classId == CID_MaskObjectTemplate || classId == CID_AnimatedBundleTemplate)\n        return this;\n    return BundleTemplate::queryImplementation(classId);\n"
+    },
+    {
+      "new": "void* MaskObjectTemplate::queryImplementation(unsigned int classId)\n{\n    void* result;\n    if (classId == CID_MaskObjectTemplate)\n        result = this;\n    else if (classId == CID_AnimatedBundleTemplate)\n        result = this;\n    else\n        result = BundleTemplate::queryImplementation(classId);\n    return result;\n}\n",
+      "old": "void* MaskObjectTemplate::queryImplementation(unsigned int classId)\n{\n    void* result;\n    if (classId == CID_MaskObjectTemplate || classId == CID_AnimatedBundleTemplate)\n        result = this;\n    else\n        result = BundleTemplate::queryImplementation(classId);\n    return result;\n}\n"
     }
   ],
   "version": 1

@@ -283,6 +283,54 @@
     {
       "new": "    int boneIndex = 11;\n    switch (point)\n    {\n    case SkeletonRayTestPointHead:  boneIndex = 47; break;\n    case SkeletonRayTestPointTorso: boneIndex = 11; break;\n    case SkeletonRayTestPointFeet:  boneIndex = 3;  break;\n    }\n\n    Vec3 position = *reinterpret_cast<const Vec3*>(&skeleton->m_transforms[boneIndex].m[12]);\n    const Mat4& absolute = getAbsoluteTransformation();\n\n    const float x = absolute.m[0] * position.x + absolute.m[4] * position.y + absolute.m[8]  * position.z + absolute.m[12];\n    const float y = absolute.m[1] * position.x + absolute.m[5] * position.y + absolute.m[9]  * position.z + absolute.m[13];\n    const float z = absolute.m[2] * position.x + absolute.m[6] * position.y + absolute.m[10] * position.z + absolute.m[14];\n    position.x = x;\n    position.y = y;\n    position.z = z;\n    return Vec3(position.x, position.y, position.z);\n}\n",
       "old": "    int boneIndex = 11;\n    if (point == SkeletonRayTestPointHead)\n        boneIndex = 47;\n    else if (point == SkeletonRayTestPointFeet)\n        boneIndex = 3;\n\n    const Mat4& bone = skeleton->m_transforms[boneIndex];\n    const float x = bone.m[12];\n    const float y = bone.m[13];\n    const float z = bone.m[14];\n    const Mat4& absolute = getAbsoluteTransformation();\n\n#if DEDICATED && !defined(_MSC_VER)\n    return soldier_arithmetic::skeletonPoint(absolute.m,Vec3(x,y,z));\n#else\n    Vec3 result;\n    result.x = absolute.m[0] * x + absolute.m[4] * y + absolute.m[8]  * z + absolute.m[12];\n    result.y = absolute.m[1] * x + absolute.m[5] * y + absolute.m[9]  * z + absolute.m[13];\n    result.z = absolute.m[2] * x + absolute.m[6] * y + absolute.m[10] * z + absolute.m[14];\n    return result;\n#endif\n}\n"
+    },
+    {
+      "new": "    const int remaining = --m_refCount;\n    if (remaining == 0)\n        delete this;\n",
+      "old": "    const int remaining = m_refCount - 1;\n    const bool wasLast = (m_refCount == 1);\n    m_refCount = remaining;\n    if (wasLast)\n        delete this;\n"
+    },
+    {
+      "new": "    if (!(m_fireDelayAfterJump <= 0.0f))\n        return false;\n    return m_float3B4 <= 0.0f;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    if (bf2x87::greaterOrUnordered((m_fireDelayAfterJump),(0)))\n#else\n    if (m_fireDelayAfterJump > 0.0f)\n#endif\n        return false;\n    return m_float3B4 <= 0.0f;\n"
+    },
+    {
+      "new": "    m_hitByVehicleSpeed = speed;\n",
+      "old": "    m_hitByVehicleSpeed.x = speed.x;\n    m_hitByVehicleSpeed.y = speed.y;\n    m_hitByVehicleSpeed.z = speed.z;\n"
+    },
+    {
+      "new": "m_fireButtonState[1].translateMessage(static_cast<TemplateMessage>(6));\n",
+      "old": "m_fireButtonState[1].translateMessage(message);    \n"
+    },
+    {
+      "new": "    return classId == IID_IPlayerControlObject ? static_cast<IPlayerControlObject*>(self) : 0;\n",
+      "old": "    if (classId == IID_IPlayerControlObject)\n        return static_cast<IPlayerControlObject*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "void Soldier::addPlayerInputObject(IObject* object)\n{\n    std::list<IObject*>::const_iterator it;\n    it = m_playerInputs.begin();\n    for (; it != m_playerInputs.end(); ++it)\n    {\n",
+      "old": "void Soldier::addPlayerInputObject(IObject* object)\n{\n    for (std::list<IObject*>::const_iterator it = m_playerInputs.begin();\n         it != m_playerInputs.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "bool Soldier::isWalking() const\n{\n    bool result = false;\n    Soldier* self = const_cast<Soldier*>(this);\n    if (!self->getActiveWeapon(0))\n        return result;\n",
+      "old": "bool Soldier::isWalking() const\n{\n    Soldier* self = const_cast<Soldier*>(this);\n    if (!self->getActiveWeapon(0))\n        return false;\n"
+    },
+    {
+      "new": "    if (weaponIsZoomed(iw))\n        result = true;\n    return result;\n",
+      "old": "    return weaponIsZoomed(iw);                                \n"
+    },
+    {
+      "new": "    for (int i = 0; i < 2; ++i)\n    {\n        if ((&m_animSkeleton)[i * 2])\n        {\n            delete static_cast<anim::Skeleton*>((&m_animSkeleton)[i * 2]);\n            (&m_animSkeleton)[i * 2] = 0;\n        }\n        if ((&m_animationSystem1P)[i * 2])\n        {\n            delete (&m_animationSystem1P)[i * 2];\n            (&m_animationSystem1P)[i * 2] = 0;\n        }\n    }\n",
+      "old": "    if (m_animSkeleton)                                               \n    {\n        delete static_cast<anim::Skeleton*>(m_animSkeleton);\n        m_animSkeleton = 0;\n    }\n    if (m_animationSystem1P)                                          \n    {\n        delete m_animationSystem1P;\n        m_animationSystem1P = 0;\n    }\n    if (m_collisionSkeleton)                                          \n    {\n        delete m_collisionSkeleton;\n        m_collisionSkeleton = 0;\n    }\n    if (m_animationSystem3P)                                          \n    {\n        delete m_animationSystem3P;\n        m_animationSystem3P = 0;\n    }\n"
+    },
+    {
+      "new": "    Mat4 yaw;\n    float* row = yaw.m;\n    for (int i = 3; i >= 0; --i)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n        row += 4;\n    }\n    yaw.m[0] = 1.0f;  yaw.m[1] = 0.0f;  yaw.m[2] = 0.0f;  yaw.m[3] = 0.0f;\n    yaw.m[4] = 0.0f;  yaw.m[5] = 1.0f;  yaw.m[6] = 0.0f;  yaw.m[7] = 0.0f;\n    yaw.m[8] = 0.0f;  yaw.m[9] = 0.0f;  yaw.m[10] = 1.0f; yaw.m[11] = 0.0f;\n    yaw.m[12] = 0.0f; yaw.m[13] = 0.0f; yaw.m[14] = 0.0f; yaw.m[15] = 1.0f;\n    setRotateYDeg(yaw, m_facingDegrees);\n\n    const WeakPtr<IObject>::Ctrl* block =\n        static_cast<const WeakPtr<IObject>::Ctrl*>(m_usedVehicleWeak);\n    IObject* vehicle = block ? block->target : 0;\n    if (vehicle)\n",
+      "old": "    Mat4 yaw = Mat4::getIdentity();\n    setRotateYDeg(yaw, m_facingDegrees);                      \n\n    IObject* vehicle = getUsedVehicle();\n    if (vehicle)\n"
+    },
+    {
+      "new": "            const Mat4& seat = pcoTemplate->getSeatTransformation();\n            Mat4 seated;\n            float* row = seated.m;\n            for (int i = 3; i >= 0; --i)\n            {\n                row[0] = 0.0f;\n                row[1] = 0.0f;\n                row[2] = 0.0f;\n                row[3] = 0.0f;\n                row += 4;\n            }\n            seated.m[0] = seated.m[5] = seated.m[10] = seated.m[15] = 1.0f;\n            seated.mult(yaw, seat);\n            setRelativeTransformation(seated);\n",
+      "old": "            Mat4 seated = Mat4::getIdentity();\n            seated.mult(yaw, pcoTemplate->getSeatTransformation());        \n            setRelativeTransformation(seated);\n"
+    },
+    {
+      "new": "        const Vec3 here = getAbsolutePosition();\n        yaw.m[12] = here.x;\n        yaw.m[13] = here.y;\n        yaw.m[14] = here.z;\n",
+      "old": "        const Vec3& here = getAbsolutePosition();\n        yaw.m[12] = here.x;                                   \n        yaw.m[13] = here.y;\n        yaw.m[14] = here.z;\n"
     }
   ],
   "version": 1

@@ -17,7 +17,6 @@ namespace hfe {
 namespace io {
 
  
-static std::string g_consoleOutput;
 
  
 SettingsManagerBase* settingsManager = new SettingsManagerBase();
@@ -44,9 +43,10 @@ bool SettingsManagerBase::load(const std::string& file)
     mainConsole->setAccess(1);                        
 
      
+    std::string consoleOutput;
     const std::string a1, a2, a3, a4, a5, a6, a7, a8;
 
-    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, g_consoleOutput);
+    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, consoleOutput);
 
     mainConsole->setAccess(savedAccess);
     return ok;

@@ -135,6 +135,38 @@
     {
       "new": "    unsigned char scratch[0x138];\n",
       "old": "    unsigned char scratch[0x148];\n"
+    },
+    {
+      "new": "    m_scale.x = scale.x;\n    m_scale.y = scale.y;\n    m_scale.z = scale.z;\n    m_invScale.x = (scale.x == 0.0f) ? 0.0f : 1.0f / scale.x;\n    m_invScale.y = (scale.y == 0.0f) ? 0.0f : 1.0f / scale.y;\n    m_invScale.z = (scale.z == 0.0f) ? 0.0f : 1.0f / scale.z;\n",
+      "old": "    m_scale = scale;\n    m_invScale.x = (m_scale.x == 0.0f) ? 0.0f : 1.0f / m_scale.x;\n    m_invScale.y = (m_scale.y == 0.0f) ? 0.0f : 1.0f / m_scale.y;\n    m_invScale.z = (m_scale.z == 0.0f) ? 0.0f : 1.0f / m_scale.z;\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\n    if (m_waterData)\n    {\n        const int gx=((int)(m_invScale.x*x));\n        const int gz=((int)(m_invScale.z*z));\n        return getWaterLevelFromGrid(gx / 2, gz / 2);\n    }\n#else\n    if (m_waterData)\n    {\n        const int gx = static_cast<int>(m_invScale.x * x);    \n        const int gz = static_cast<int>(m_invScale.z * z);\n        return getWaterLevelFromGrid(gx / 2, gz / 2);\n    }\n#endif\n    return m_seaWaterLevel;\n",
+      "old": "    if (!m_waterData)\n        return m_seaWaterLevel;\n#if DEDICATED && !defined(_MSC_VER)\n     \n    const int gx=((int)(m_invScale.x*x));\n    const int gz=((int)(m_invScale.z*z));\n#else\n    const int gx = static_cast<int>(m_invScale.x * x);    \n    const int gz = static_cast<int>(m_invScale.z * z);\n#endif\n    return getWaterLevelFromGrid(gx / 2, gz / 2);\n"
+    },
+    {
+      "new": "    if (m_materialData)\n        m_materialData[(m_halfSizeX + x) * m_materialScale\n                       + (m_halfSizeZ + z) * m_materialScale\n                       * (m_sizeX * m_materialScale)] = material;\n",
+      "old": "    if (m_materialData)\n        m_materialData[m_materialScale * (m_halfSizeZ + z) * m_sizeX * m_materialScale\n                       + m_materialScale * (m_halfSizeX + x)] = material;\n"
+    },
+    {
+      "new": "bool Heightmap::loadHeightData(const std::string& name)\n{\n    char message[320];\n\n    if (m_heightData)\n",
+      "old": "bool Heightmap::loadHeightData(const std::string& name)\n{\n    if (m_heightData)\n"
+    },
+    {
+      "new": "        const int count = bytes / 2;\n",
+      "old": "        const int count = static_cast<int>(bytes) / 2;\n"
+    },
+    {
+      "new": "        const unsigned int matBytes = m_sizeX * m_sizeZ * m_materialScale * m_materialScale;\n        m_materialData = new unsigned char[matBytes];\n        memset(m_materialData, 0, matBytes);\n    }\n}\n",
+      "old": "        const unsigned int matBytes = m_materialScale * m_materialScale * m_sizeX * m_sizeZ;\n        m_materialData = new unsigned char[matBytes];\n        memset(m_materialData, 0, matBytes);\n    }\n    return true;                                  \n}\n"
+    },
+    {
+      "new": "bool Heightmap::loadMaterialData(const std::string& name)\n{\n    char message[320];\n\n    if (m_materialData)\n",
+      "old": "bool Heightmap::loadMaterialData(const std::string& name)\n{\n    if (m_materialData)\n"
+    },
+    {
+      "new": "    const unsigned int bytes = m_sizeX * m_sizeZ * m_materialScale * m_materialScale;\n    m_materialData = new unsigned char[bytes];\n    f->read(m_materialData, bytes);\n    f->release();\n}\n",
+      "old": "    const unsigned int bytes = m_materialScale * m_materialScale * m_sizeX * m_sizeZ;\n    m_materialData = new unsigned char[bytes];\n    f->read(m_materialData, bytes);\n    f->release();\n    return true;                                  \n}\n"
     }
   ],
   "version": 1

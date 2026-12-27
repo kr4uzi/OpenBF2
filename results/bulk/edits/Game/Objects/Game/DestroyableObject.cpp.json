@@ -19,6 +19,10 @@
     {
       "new": "#include <iostream>\n#include \"DestroyableObject.h\"\n",
       "old": "\n#include \"DestroyableObject.h\"\n"
+    },
+    {
+      "new": "    const IObjectTemplate* const objectTemplate = getTemplate();\n    if (objectTemplate && objectTemplate->getNetworkableInfo().compare(\"\") != 0)\n    {\n        char debugText[352];\n        ISimpleObjectTemplate* simple = static_cast<ISimpleObjectTemplate*>(\n            objectTemplate->queryInterface(IID_ISimpleObjectTemplate));\n        const unsigned int cid = (!simple || !simple->getHasMobilePhysics())\n                                     ? CID_DestroyableObjectNetworkable\n                                     : CID_SimpleObjectNetworkable;\n        setNetworkableComp(this, cid);\n    }\n",
+      "old": "    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0)\n    {\n        ISimpleObjectTemplate* simple = static_cast<ISimpleObjectTemplate*>(\n            m_template->queryInterface(IID_ISimpleObjectTemplate));\n        const unsigned int cid = (simple && simple->getHasMobilePhysics())\n                                     ? CID_SimpleObjectNetworkable\n                                     : CID_DestroyableObjectNetworkable;\n        setNetworkableComp(this, cid);\n    }\n"
     }
   ],
   "version": 1

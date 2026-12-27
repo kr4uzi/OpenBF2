@@ -31,8 +31,8 @@ PlanePolygon::PlanePolygon()
 
  
 PlanePolygon::PlanePolygon(const std::list<Vec2>& vertices)
-    : m_vertices(vertices)
-/* RECON: different 33:19709 33:28939 */ {
+{
+    m_vertices.assign(vertices.begin(), vertices.end());
 }
 
  
@@ -322,4 +322,3 @@ bool PlanePolygon::isInside(const Vec2& a, const Vec2& b) const
 
 }  
 }  
-/* RECON: missing 33:27086 std::list::_M_assign_dispatch */

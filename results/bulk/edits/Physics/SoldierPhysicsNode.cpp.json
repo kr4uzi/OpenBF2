@@ -135,6 +135,42 @@
     {
       "new": "    m_rotationalSpeed.y = v.y;\n    if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;\n    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;\n    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;\n}\n",
       "old": "    m_rotationalSpeed.y = v.y;\n    snapSmall(m_rotationalSpeed);\n}\n"
+    },
+    {
+      "new": "    LatencyEntry* ring = new LatencyEntry[16];\n    for (int i = 15; i >= 0; --i)\n",
+      "old": "    LatencyEntry* ring = new LatencyEntry[16];\n    for (int i = 0; i < 16; ++i)\n"
+    },
+    {
+      "new": "",
+      "old": "        ring[i].pose = 0;                                   \n"
+    },
+    {
+      "new": "    }\n    m_latency = ring;\n",
+      "old": "        ring[i].pad[0] = ring[i].pad[1] = ring[i].pad[2] = 0;\n    }\n    m_latency = ring;\n"
+    },
+    {
+      "new": "    if (m_tangentSpeedTtl <= 0)\n    {\n        const Vec3 zero;\n        out = zero;\n        return;\n    }\n",
+      "old": "    if (m_tangentSpeedTtl <= 0)\n    {\n        out.x = out.y = out.z = 0.0f;\n        return;\n    }\n"
+    },
+    {
+      "new": "    Vec3& dst = m_collidingMeshTangentSpeed;\n    dst = v;\n    m_tangentSpeedTtl = 20;\n",
+      "old": "    m_collidingMeshTangentSpeed = v;\n    m_tangentSpeedTtl = 20;\n"
+    },
+    {
+      "new": "    LatencyEntry* ring = new LatencyEntry[16];\n    LatencyEntry* entry = ring;\n    for (int i = 15; i >= 0; --i, ++entry)\n    {\n        entry->position.x = entry->position.y = entry->position.z = 0.0f;\n        entry->rotation.x = entry->rotation.y = entry->rotation.z = 0.0f;\n        entry->rotation.w = 1.0f;\n    }\n    m_latency = ring;\n",
+      "old": "    LatencyEntry* ring = new LatencyEntry[16];\n    for (int i = 15; i >= 0; --i)\n    {\n        ring[i].position.x = ring[i].position.y = ring[i].position.z = 0.0f;\n        ring[i].rotation.x = ring[i].rotation.y = ring[i].rotation.z = 0.0f;\n        ring[i].rotation.w = 1.0f;\n    }\n    m_latency = ring;\n"
+    },
+    {
+      "new": "        const Vec3 zero(0.0f, 0.0f, 0.0f);\n        out = zero;\n",
+      "old": "        const Vec3 zero;\n        out = zero;\n"
+    },
+    {
+      "new": "    Vec3* dst = &m_collidingMeshTangentSpeed;\n    const float vx = v.x;\n    const float vz = v.z;\n    const float vy = v.y;\n    dst->x = vx;\n    dst->z = vz;\n    dst->y = vy;\n    m_tangentSpeedTtl = 20;\n",
+      "old": "    Vec3& dst = m_collidingMeshTangentSpeed;\n    dst = v;\n    m_tangentSpeedTtl = 20;\n"
+    },
+    {
+      "new": "        const Vec3 zero;\n        out = zero;\n        return;\n    }\n    --m_tangentSpeedTtl;\n    out.y = m_collidingMeshTangentSpeed.y;\n    out.x = m_collidingMeshTangentSpeed.x;\n    out.z = m_collidingMeshTangentSpeed.z;\n",
+      "old": "        const Vec3 zero(0.0f, 0.0f, 0.0f);\n        out = zero;\n        return;\n    }\n    --m_tangentSpeedTtl;\n    out = m_collidingMeshTangentSpeed;\n"
     }
   ],
   "version": 1

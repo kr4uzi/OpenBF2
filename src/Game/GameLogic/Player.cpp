@@ -1721,10 +1721,10 @@ bool Player::getIsManDown()
 
  
 unsigned int Player::getManDownAtTick()
-/* RECON: different 33:21219 */ {
-    if (!m_isManDown)                                      
-        return 0;
-    return static_cast<unsigned int>(m_manDownAtTick);     
+{
+    if (m_isManDown)
+        return static_cast<unsigned int>(m_manDownAtTick);
+    return 0;
 }
 
  
@@ -1779,7 +1779,8 @@ world::IObject* Player::getVehicle() const
 
  
 void Player::setCallForMedic(bool state)
-/* RECON: different 33:57011 */ {
+{
+    return;
     if (!state)
     {
         m_field160[7] = false;
@@ -3083,8 +3084,10 @@ int Player::release()
 }
 
 void* Player::queryInterface(unsigned int iid) const
-/* RECON: different 33:54813 */ {
-    if (iid == IID_IBase || iid == world::IID_IPlayer)
+{
+    if (iid == IID_IBase)
+        return const_cast<Player*>(this);
+    if (iid == world::IID_IPlayer)
         return const_cast<Player*>(this);
 
      
@@ -4263,7 +4266,7 @@ void Player::setIsRemote(bool remote)
 
  
 void Player::setProfileId(int id)
-/* RECON: different 33:67806 */ {
+{
     m_profileId = id;
 }
 
@@ -4283,7 +4286,7 @@ const std::string& Player::getPeerAddress() const
  
  
 int Player::getProfileId()
-/* RECON: different 33:61296 */ {
+{
     return m_profileId;                                   
 }
 
@@ -5485,8 +5488,12 @@ void Player::setFiringState(bool firing)
 }
 
 void Player::setAltFiringState(bool firing)          /* RECON: different 33:67612 */ { m_field160[1] = firing; }    
-void Player::setFlareFiringState(bool firing)        /* RECON: different 33:63606 */ { m_field160[2] = firing; }    
-void Player::setSprintState(bool sprinting)          /* RECON: different 33:13252 */ { m_field160[3] = sprinting; } 
+void Player::setFlareFiringState(bool firing)        /* RECON: different 33:63606 */ {
+    m_field160[2] = firing;
+}
+void Player::setSprintState(bool sprinting)          /* RECON: different 33:13252 */ {
+    m_field160[3] = sprinting;
+}
 bool Player::getSprintState() const                  { return m_field160[3]; }
 void Player::setSprintStateLastTick(bool sprinting)  /* RECON: different 33:22165 */ { m_field160[4] = sprinting; } 
 bool Player::getSprintStateLastTick() const          { return m_field160[4]; }
@@ -5539,8 +5546,8 @@ bool Player::getFiringState() const
 {
     return m_field160[0] != 0 || m_field204 != 0;             
 }
-bool Player::getAltFiringState() const                /* RECON: different 33:19519 */ { return m_field160[1] != 0; }     
-bool Player::getFlareFiringState() const              /* RECON: different 33:12357 */ { return m_field160[2] != 0; }     
+bool Player::getAltFiringState() const                { return m_field160[1]; }
+bool Player::getFlareFiringState() const              { return m_field160[2]; }
 
  
  
@@ -5583,7 +5590,7 @@ unsigned int Player::getSquadInviteMask() const       { return m_squadInviteMask
 void Player::setSquadInviteMask(unsigned int mask)    { m_squadInviteMask = mask; }        
 bool Player::getIsInvitedToSquad(int squad) const
 /* RECON: different 33:54628 */ {
-    return (m_squadInviteMask & (1u << squad)) != 0;          
+    return (1 << squad) & m_squadInviteMask;
 }
 
  
@@ -5595,14 +5602,17 @@ double Player::getStopTalkingThreshold()              { return m_stopTalkingThre
  
 void Player::setIsTalking(bool talking)
 /* RECON: different 33:56736 */ {
-    m_lastTalkTime = talking ? g_system->getExactTime() : 0.0;                 
+    if (!talking)
+        m_lastTalkTime = 0.0;
+    else
+        m_lastTalkTime = g_system->getExactTime();
 }
 
 bool Player::getIsTalking()
 /* RECON: different 33:18985 */ {
      
     double elapsed = g_system->getExactTime() - m_lastTalkTime;
-    return !(m_stopTalkingThreshold < elapsed);
+    return elapsed <= m_stopTalkingThreshold;
 }
 
 void Player::setIsMuted(bool muted)
@@ -5646,9 +5656,9 @@ float Player::getRadioSpamFilterFlagTimer()            { return m_radioSpamFilte
  
  
 void Player::resetSpamFilter()
-/* RECON: different 33:37338 */ {
-    m_radioSpamFlagCount = 0;
+{
     m_radioSpamBlockedFlagCount = 0;
+    m_radioSpamFlagCount = 0;
     m_radioSpamFilterFlagTimer = -1.0f;
 }
 

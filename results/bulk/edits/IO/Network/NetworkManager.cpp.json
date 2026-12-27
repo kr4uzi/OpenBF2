@@ -55,6 +55,30 @@
     {
       "new": "#include <iostream>\n#include \"NetworkManager.h\"\n",
       "old": "\n#include \"NetworkManager.h\"\n"
+    },
+    {
+      "new": "static int stub_12(int*) /* RECON: stub 33:47856 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  \nunsigned short NetworkManager::addNetworkable(INetworkable* networkable)\n",
+      "old": " \nunsigned short NetworkManager::addNetworkable(INetworkable* networkable)\n"
+    },
+    {
+      "new": "static int stub_19(int*) /* RECON: stub 33:62970 */ { int a[40]; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }  \nvoid NetworkManager::deleteDescriptorForId(unsigned short netId)\n",
+      "old": " \nvoid NetworkManager::deleteDescriptorForId(unsigned short netId)\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_20(int*) /* RECON: stub 33:62278 */ { int a[40]; a[0] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "        INetworkable* const first = it->second->properties[0].networkables[0];\n        INetworkableObject* const networkableObject = first->m_networkableObject;\n        if (networkableObject)\n        {\n            world::IObject* const object = networkableObject->m_object;\n            if (object)\n            {\n                if (!(object->getFlags() & 0x20u) && static_cast<int>(it->first) >= highest)\n                    highest = it->first;\n            }\n        }\n",
+      "old": "        INetworkable* const first = it->second->properties[0].networkables[0];\n        INetworkableObject* const networkableObject = first->m_networkableObject;    \n        bool excluded = false;\n        if (networkableObject)\n        {\n            world::IObject* const object = networkableObject->m_object;              \n            if (object)\n                excluded = (object->getFlags() & 0x20u) != 0;                        \n        }\n        if (!excluded && static_cast<int>(it->first) >= highest)\n            highest = it->first;\n"
+    },
+    {
+      "new": "NetworkableDescriptor* NetworkManager::getDescriptor(unsigned short netId)\n{\n    NetworkableDescriptor* descriptor = 0;\n    bool found = m_descriptorHash.get(netId, descriptor);\n    if (!found)\n        return 0;\n    return descriptor;\n}\n",
+      "old": "NetworkableDescriptor* NetworkManager::getDescriptor(unsigned short netId)\n{\n    NetworkableDescriptor* descriptor = 0;\n    if (!m_descriptorHash.get(netId, descriptor))\n        return 0;\n    return descriptor;\n}\n"
+    },
+    {
+      "new": "                if (object->getFlags() & 0x20u)\n                    continue;\n                if (static_cast<int>(it->first) >= highest)\n                    highest = it->first;\n",
+      "old": "                if (!(object->getFlags() & 0x20u) && static_cast<int>(it->first) >= highest)\n                    highest = it->first;\n"
     }
   ],
   "version": 1

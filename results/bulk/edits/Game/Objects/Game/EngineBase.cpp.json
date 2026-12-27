@@ -91,6 +91,46 @@
     {
       "new": "    if (m_template->getEngineType() & 0x20)\n        rpm = clampValue(m_currentAngle + m_currentAngle, -0.5f, 0.5f) + 0.5f;\n    else\n        rpm = clampValue(m_input, -1.0f, 1.0f);\n    m_soundRpm = rpm;                                                                 \n    float rotational;\n    if (m_engineRunning)\n    {\n        const bool engineOn = m_rotationInput.z != 0.0f;\n        const int material = getWheelMaterials(m_driveWheel, 0);\n        m_engineSound->update(engineOn, m_soundInput, material);\n        rotational = m_soundRpm;\n    }\n    else\n    {\n        rotational = 0.0f;\n    }\n    RotationalBundle::updateRotationalSound(false, rotational);\n",
       "old": "    if (m_template->getEngineType() & 0x20)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n         \n        using namespace engine_arithmetic;\n        float a=(((m_currentAngle))+((m_currentAngle)));\n        if (((a)<((-0.5f)))) a=(-0.5f);\n        else if (((a)>((0.5f)))) a=(0.5f);\n        rpm=((float)(((a)+((0.5f)))));\n#else\n        float a = m_currentAngle + m_currentAngle;\n        if (a < -0.5f) a = -0.5f; else if (a > 0.5f) a = 0.5f;\n        rpm = a + 0.5f;\n#endif\n    }\n    else\n    {\n        rpm = m_input;\n        if (rpm < -1.0f) rpm = -1.0f; else if (rpm > 1.0f) rpm = 1.0f;\n    }\n    m_soundRpm = rpm;                                                                 \n    float rotational = 0.0f;\n    if (m_engineRunning)\n    {\n        const int material = getWheelMaterials(m_driveWheel, 0);\n        m_engineSound->update(m_rotationInput.z != 0.0f, m_soundInput, material);            \n        rotational = m_soundRpm;\n    }\n    RotationalBundle::updateRotationalSound(false, rotational);\n"
+    },
+    {
+      "new": "    const float value = clampValue(input, -1.0f, 1.0f);\n    const float mapped = (maxAngle - defaultAngle) * value + defaultAngle;\n    return ((mapped + mapped) * 3.1415927f) / 360.0f;\n",
+      "old": "    return ((float)(engine_arithmetic::wantedAngle(input,maxAngle,defaultAngle)));\n"
+    },
+    {
+      "new": "    static const float scale = 2.5f;\n    m_accumulatedInput += input.z * scale * dt;\n    input.z = clampValue(m_accumulatedInput, -1.0f, 1.0f);\n    m_accumulatedInput = input.z;\n",
+      "old": "    input.z=((float)(accumulatedInput(m_accumulatedInput,input.z,dt)));\n    m_accumulatedInput=input.z;\n"
+    },
+    {
+      "new": "void EngineBase::initNetworkableComp()\n{\n    const EngineTemplate* objectTemplate = static_cast<const EngineTemplate*>(getTemplate());\n    if (objectTemplate && objectTemplate->getNetworkableInfo().compare(\"\") != 0)\n",
+      "old": "void EngineBase::initNetworkableComp()\n{\n    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0)\n"
+    },
+    {
+      "new": "    RotationalBundle::enableCachedObject();\n    if (IWindAffector* windAffector = static_cast<IWindAffector*>(m_windAffector))\n        windAffector->setIsActive(false);\n",
+      "old": "    RotationalBundle::enableCachedObject();\n    if (m_windAffector)\n        windAffectorSetActive(m_windAffector, false);\n"
+    },
+    {
+      "new": "    static const float ratios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };\n",
+      "old": "    const float ratios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\nnamespace io { extern const float playerInputAxes[]; }\n",
+      "old": "namespace dice {\nnamespace hfe {\n"
+    },
+    {
+      "new": "    static float scale = 2.5f;\n    m_accumulatedInput += input.z * scale * dt;\n    input.z = clampValue(m_accumulatedInput, -1.0f, 1.0f);\n",
+      "old": "    static const float scale = 2.5f;\n    m_accumulatedInput += input.z * scale * dt;\n    input.z = clampValue(m_accumulatedInput, -1.0f, 1.0f);\n"
+    },
+    {
+      "new": "    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0)\n",
+      "old": "    const EngineTemplate* objectTemplate = static_cast<const EngineTemplate*>(getTemplate());\n    if (objectTemplate && objectTemplate->getNetworkableInfo().compare(\"\") != 0)\n"
+    },
+    {
+      "new": "    int i = 1;\n    if (gear > 0)\n        i = gear >= 6 ? 5 : gear;\n    return io::playerInputAxes[8 + i];\n",
+      "old": "    static const float ratios[6] = { 0.0f, 4.0f, 2.0f, 1.5f, 1.25f, 1.0f };\n    int i = 1;\n    if (gear > 0)\n        i = gear >= 6 ? 5 : gear;\n    return ratios[i];\n"
+    },
+    {
+      "new": "    , m_template(objectTemplate)\n    , m_dword1E0(0)\n    , m_gear(1)\n    , m_dword1F0(0)\n{\n",
+      "old": "    , m_template(objectTemplate)                                                      \n{\n    m_dword1E0 = 0;                                                                   \n    m_gear = 1;                                                                       \n    m_dword1F0 = 0;                                                                   \n     \n     \n     \n    m_float1F4 = 0.0f;\n"
     }
   ],
   "version": 1

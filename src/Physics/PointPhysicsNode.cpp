@@ -27,6 +27,13 @@ static const float s_maxPositionalSpeed = 1500.0f;
 static const float EPS = 0.000001f;                   
 
  
+namespace {
+// Runtime debug switches. The original reads them from memory, so they must not be constant.
+int g_forceAwake = 0;
+int g_forceSleepingValue = 0;
+int* g_forceSleeping = &g_forceSleepingValue;
+}
+
 static inline void snapSmall(Vec3& v)
 /* RECON: unverified */ {
     if (fabsf(v.x) < EPS) v.x = 0.0f;
@@ -39,26 +46,31 @@ static inline IPhysicsSystem* physicsSystem()
     return static_cast<IPhysicsSystem*>(basicPhysicsSystem);
 }
 
+static inline Vec3 vec3Minus(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
  
 PointPhysicsNode::PointPhysicsNode()
+    : m_refCount(1),
+      m_positionalSpeed(0.0f, 0.0f, 0.0f),
+      m_positionalAcceleration(0.0f, 0.0f, 0.0f),
+      m_localLinearSpeed(0.0f, 0.0f, 0.0f),
+      m_linearIntegrationVelocity(0.0f, 0.0f, 0.0f),
+      m_drag(0.0f),
+      m_mass(1.0f),
+      m_gravityModifier(1.0f),
+      m_underWater(0.0f),
+      m_hasSeparatePhysicsUpdate(false),
+      m_sleepTimeout(30),
+      m_sleepiness(0),
+      m_lastPosition(0.0f, 0.0f, 0.0f),
+      m_absolutePositionalSpeed(0.0f, 0.0f, 0.0f),
+      m_floaterMod(0.0f),
+      m_byte88(false),
+      m_otherCollisionLod(0)
 /* RECON: different 33:60071 33:65243 */ {
-    m_refCount = 1;                                   
-    m_positionalSpeed.x = m_positionalSpeed.y = m_positionalSpeed.z = 0.0f;
-    m_positionalAcceleration.x = m_positionalAcceleration.y = m_positionalAcceleration.z = 0.0f;
-    m_localLinearSpeed.x = m_localLinearSpeed.y = m_localLinearSpeed.z = 0.0f;
-    m_linearIntegrationVelocity.x = m_linearIntegrationVelocity.y = m_linearIntegrationVelocity.z = 0.0f;
-    m_mass = 1.0f;
-    m_gravityModifier = 1.0f;
-    m_drag = 0.0f;
-    m_underWater = 0.0f;
-    m_hasSeparatePhysicsUpdate = false;
-    m_sleepTimeout = 30;
-    m_sleepiness = 0;
-    m_lastPosition.x = m_lastPosition.y = m_lastPosition.z = 0.0f;
-    m_absolutePositionalSpeed.x = m_absolutePositionalSpeed.y = m_absolutePositionalSpeed.z = 0.0f;
-    m_floaterMod = 0.0f;
-    m_byte88 = false;
-    m_otherCollisionLod = 0;
 }
 
 PointPhysicsNode::~PointPhysicsNode() {}
@@ -266,16 +278,16 @@ bool PointPhysicsNode::getIsSleeping() const
 /* RECON: different 33:40288 */ {
     if (!m_enabled)
         return true;
-    if (s_neverSleep == 1)
+    if (g_forceAwake == 1)
         return false;
-    if (s_forceSleep == 1)
+    if (*g_forceSleeping == 1)
         return true;
     return m_sleepiness <= 0;
 }
 
 void PointPhysicsNode::setIsSleeping()
 /* RECON: different 33:45692 */ {
-    if (s_neverSleep == 1)
+    if (g_forceAwake == 1)
         m_sleepiness = m_sleepTimeout;
     else
         m_sleepiness = 0;
@@ -283,18 +295,18 @@ void PointPhysicsNode::setIsSleeping()
 
 void PointPhysicsNode::setSleepiness(int n)
 /* RECON: different 33:11499 */ {
-    if (s_neverSleep == 1)
+    if (g_forceAwake == 1)
         m_sleepiness = m_sleepTimeout;
     else
-        m_sleepiness = (s_forceSleep != 1) ? n : 0;
+        m_sleepiness = (*g_forceSleeping != 1) ? n : 0;
 }
 
 int PointPhysicsNode::getSleepiness() const
 /* RECON: different 33:38620 */ {
     if (m_enabled)
     {
-        if (s_neverSleep == 1) return m_sleepTimeout;
-        if (s_forceSleep == 1) return 0;
+        if (g_forceAwake == 1) return m_sleepTimeout;
+        if (*g_forceSleeping == 1) return 0;
         return m_sleepiness;
     }
     return m_sleepiness < 0 ? m_sleepiness : 0;
@@ -302,7 +314,9 @@ int PointPhysicsNode::getSleepiness() const
 
 void PointPhysicsNode::setIsSleepier()
 /* RECON: different 33:58813 */ {
-    if (s_neverSleep != 1 && m_sleepiness > 0)
+    if (g_forceAwake == 1)
+        return;
+    if (m_sleepiness > 0)
         --m_sleepiness;
 }
 
@@ -310,11 +324,11 @@ void PointPhysicsNode::setIsSleepier()
  
 void PointPhysicsNode::setIsAwake()
 /* RECON: different 33:41441 */ {
-    if (s_forceSleep == 1)
+    if (*g_forceSleeping == 1)
         return;
-    const int was = m_sleepiness;
+    const bool wasSleeping = m_sleepiness <= 0;
     m_sleepiness = m_sleepTimeout;
-    if (was > 0)
+    if (!wasSleeping)
         return;
     IObject* object = getObject();
     if (!object)
@@ -342,7 +356,15 @@ void PointPhysicsNode::addRelativeImpulse(const Vec3&, const Vec3& v)
 void  PointPhysicsNode::setFloaterMod(float v)        { m_floaterMod = v; }
 float PointPhysicsNode::getFloaterMod() const         { return m_floaterMod; }
 const Vec3& PointPhysicsNode::getLinearIntegrationVelocity() const { return m_linearIntegrationVelocity; }
-void  PointPhysicsNode::setLinearIntegrationVelocity(const Vec3& v) /* RECON: different 33:42779 */ { m_linearIntegrationVelocity = v; }
+void  PointPhysicsNode::setLinearIntegrationVelocity(const Vec3& v) {
+    Vec3& dst = m_linearIntegrationVelocity;
+    const float x = v.x;
+    const float y = v.y;
+    const float z = v.z;
+    dst.x = x;
+    dst.y = y;
+    dst.z = z;
+}
 
  
 void PointPhysicsNode::postFrameUpdate()
@@ -376,7 +398,15 @@ void PointPhysicsNode::postFrameUpdate()
     m_lastPosition.z = pz;
 }
 
-void  PointPhysicsNode::setLocalLinearSpeed(const Vec3& v)   /* RECON: different 33:35755 */ { m_localLinearSpeed = v; }
+void  PointPhysicsNode::setLocalLinearSpeed(const Vec3& v)   {
+    Vec3& dst = m_localLinearSpeed;
+    const float x = v.x;
+    const float y = v.y;
+    const float z = v.z;
+    dst.x = x;
+    dst.y = y;
+    dst.z = z;
+}
 const Vec3& PointPhysicsNode::getLocalLinearSpeed() const    { return m_localLinearSpeed; }
 void  PointPhysicsNode::setOtherCollisionLod(int v)          { m_otherCollisionLod = v; }
 int   PointPhysicsNode::getOtherCollisionLod() const         { return m_otherCollisionLod; }
@@ -390,39 +420,12 @@ void  PointPhysicsNode::setSleepTimeout(int v)               { m_sleepTimeout = 
  
 void PointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
 /* RECON: different 33:15775 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-    
-    if (!m_enabled) return;
-    const Vec3 scaled(((float)((((m_positionalSpeed.x))*((dragMod))))),
-        ((float)((((m_positionalSpeed.y))*((dragMod))))),
-        ((float)((((dragMod))*((m_positionalSpeed.z))))));
-    const Vec3 wind = physicsSystem()->getWind();
-    const float r2 = (((radius))*((radius)));
-    const float inv = (((1))/((m_mass)));
-    const float ax = (float)((((scaled.x - wind.x) * -3.1415927f) * r2) * m_drag * inv);
-    const float ay = (float)((((scaled.y - wind.y) * -3.1415927f) * r2) * m_drag * inv);
-    const float az = (float)((((scaled.z - wind.z) * -3.1415927f) * r2) * m_drag * inv);
-    const Vec3 a(ax, ay, az);
-    addAccelerationAtAbsolutePosition(Vec3::getZero(), a);
-#else
     if (!m_enabled)
         return;
-    const Vec3 scaledSpeed(m_positionalSpeed.x * dragMod,
-                              m_positionalSpeed.y * dragMod,
-                              m_positionalSpeed.z * dragMod);
-    const Vec3 wind = physicsSystem()->getWind();
-    const float rx = scaledSpeed.x - wind.x;
-    const float ry = scaledSpeed.y - wind.y;
-    const float rz = scaledSpeed.z - wind.z;
-    const float r2 = radius * radius;
-    const float invMass = 1.0f / m_mass;
-    Vec3 a;
-    a.x = (rx * -3.1415927f) * r2 * m_drag * invMass;
-    a.y = (ry * -3.1415927f) * r2 * m_drag * invMass;
-    a.z = (rz * -3.1415927f) * r2 * m_drag * invMass;
+    const Vec3 a = vec3Scaled(vec3Scaled(vec3Scaled(vec3Scaled(
+        vec3Minus(vec3Scaled(m_positionalSpeed, dragMod), physicsSystem()->getWind()),
+        -3.1415927f), radius * radius), m_drag), 1.0f / m_mass);
     addAccelerationAtAbsolutePosition(Vec3::getZero(), a);
-#endif
 }
 
  

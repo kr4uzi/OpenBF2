@@ -27,6 +27,18 @@
     {
       "new": "#include <iostream>\n#include \"WheelSound.h\"\n",
       "old": "\n#include \"WheelSound.h\"\n"
+    },
+    {
+      "new": "    m_value = 0.0f;                                                                    \n    {\n        char debugName[320];\n    }\n    m_sound = static_cast<ISound*>(springTemplate->createSoundFromTemplate(std::string(\"Rotation\"), spring));    \n",
+      "old": "    m_value = 0.0f;                                                                    \n    m_sound = static_cast<ISound*>(springTemplate->createSoundFromTemplate(std::string(\"Rotation\"), spring));    \n"
+    },
+    {
+      "new": "#include <cmath>\n#include <cstdio>\n#include <string>\n",
+      "old": "#include <cmath>\n#include <string>\n"
+    },
+    {
+      "new": "        char debugName[320];\n        if (0)\n            std::sprintf(debugName, \"%s(%d): %s %p\", __FILE__, __LINE__, \"Rotation\", spring);\n    }\n",
+      "old": "        char debugName[320];\n    }\n"
     }
   ],
   "version": 1

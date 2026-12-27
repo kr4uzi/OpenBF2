@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "        m_object  = 0;\n        m_ownerId = -1;\n        m_dword0C = 0;\n",
+      "old": "        m_ownerId = -1;\n        m_object  = 0;\n        m_dword0C = 0;\n"
+    },
+    {
+      "new": "bool m_dword0C;\n",
+      "old": "int m_dword0C;       \n"
+    }
+  ],
+  "version": 1
+}

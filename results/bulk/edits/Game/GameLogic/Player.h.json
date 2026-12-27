@@ -11,6 +11,18 @@
     {
       "new": "      int    m_profileId;                  \n      int    m_field2DC;                   \n      float  m_field2E0;                   \n",
       "old": "      int    m_profileId;                  \n      float  m_field2E0;                   \n"
+    },
+    {
+      "new": "      int    m_tmpSwap;\n",
+      "old": "      int    m_field2D0;                   \n"
+    },
+    {
+      "new": "      int    m_field2D0;\n",
+      "old": "      int    m_profileId;                  \n"
+    },
+    {
+      "new": "      int    m_profileId;\n",
+      "old": "      int    m_tmpSwap;\n"
     }
   ],
   "version": 1

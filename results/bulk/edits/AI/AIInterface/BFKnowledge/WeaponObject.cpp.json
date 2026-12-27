@@ -55,6 +55,18 @@
     {
       "new": "#include <iostream>\n#include \"WeaponObject.h\"\n",
       "old": "\n#include \"WeaponObject.h\"\n"
+    },
+    {
+      "new": "void WeaponObject::setBotSkill(float skill, double since, float scale)\n{\n    const double start = since;\n    const double now = timer()->getGameTime();\n    const float elapsed = static_cast<float>(now - start);\n    float rate = elapsed * m_template->m_deviationCorrectionRate;\n    if (rate > 1.0f)\n        rate = 1.0f;\n    float factor = 1.0f - rate;\n    float strength = 1.0f - skill;\n    factor = factor * 0.5f;\n    strength = strength * m_template->m_deviation;\n    factor = factor + 0.5f;\n    strength = strength * scale;\n    const float deviation = factor * strength;\n    m_weaponObject->setAIDeviation(deviation);\n",
+      "old": "void WeaponObject::setBotSkill(float skill, double since, float scale)\n{\n#if DEDICATED && !defined(_MSC_VER)\n    const double now=timer()->getGameTime();\n    const float deviation=adapter_event_arithmetic::botDeviation(now,since,\n        m_template->m_deviationCorrectionRate,skill,m_template->m_deviation,scale);\n#else\n    double t = (timer()->getGameTime() - since) * static_cast<double>(m_template->m_deviationCorrectionRate);\n    if (t > 1.0)\n        t = 1.0;\n    const float deviation = static_cast<float>(\n        ((((1.0 - t) + 1.0) * 0.5) * (1.0 - static_cast<double>(skill))) *\n        static_cast<double>(m_template->m_deviation) * static_cast<double>(scale));\n#endif\n    m_weaponObject->setAIDeviation(deviation);                                          \n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IWeapon)\n        return const_cast<WeaponObject*>(this);\n    return iid == world::IID_IObjectComponent ? const_cast<WeaponObject*>(this) : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IWeapon || iid == world::IID_IObjectComponent)\n        return const_cast<WeaponObject*>(this);\n    return 0;\n"
+    },
+    {
+      "new": "    case world::TSHeatSeeking: return WGSHeatSeeking;\n    case world::TSLaserGuided: return WGSLaserGuided;\n    case world::TSWireGuided:  return WGSWireGuided;\n    case world::TSTVGuided:    return WGSTVGuided;\n    default:                   return WGSNone;\n",
+      "old": "    case world::TSNone:        return WGSNone;\n    case world::TSHeatSeeking: return WGSHeatSeeking;\n    case world::TSLaserGuided: return WGSLaserGuided;\n    case world::TSWireGuided:  return WGSWireGuided;\n    case world::TSTVGuided:    return WGSTVGuided;\n    case world::TSParabellic:  return WGSNone;\n    default:                   return WGSNone;\n"
     }
   ],
   "version": 1

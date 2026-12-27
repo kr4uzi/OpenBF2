@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Physics/PhysicsNodeManager.h"
+#line 1 "Physics/PhysicsNodeManager.h"
  
  
  
@@ -27,7 +27,7 @@ class IPhysicsNodeManager : public IBase
 {
 public:
      
-    IPhysicsNodeManager() /* RECON: unverified */ {}
+    IPhysicsNodeManager();
      
      
     virtual ~IPhysicsNodeManager();

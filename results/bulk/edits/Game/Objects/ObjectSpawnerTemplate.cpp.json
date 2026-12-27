@@ -7,6 +7,10 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "    if (classId == CID_ObjectSpawnerTemplate)\n        return this;\n    if (classId == CID_SimpleObjectTemplate)\n        return this;\n    return classId == CID_ObjectTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_ObjectSpawnerTemplate ||\n        classId == CID_SimpleObjectTemplate ||\n        classId == CID_ObjectTemplate)\n        return this;\n    return 0;\n"
     }
   ],
   "version": 1

@@ -486,17 +486,17 @@ Skeleton::Skeleton(const std::string& name, bool* loaded, hfe::io::IStream* stre
  
 
 Skeleton::Bone::Bone()
-    : m_override(0)
-    , m_ikHandleIndex(-1)
-    , m_transformEnabled(true)
 /* RECON: different 33:40620 33:66649 */ {
-    for (int i = 0; i < 16; ++i)
-        m_transform.m[i] = 0.0f;                  
+    MatrixRow* rows = new (m_transform.m) MatrixRow[4];
 
-    m_transform.m[0]  = 1.0f;  m_transform.m[1]  = 0.0f;  m_transform.m[2]  = 0.0f;  m_transform.m[3]  = 0.0f;
-    m_transform.m[4]  = 0.0f;  m_transform.m[5]  = 1.0f;  m_transform.m[6]  = 0.0f;  m_transform.m[7]  = 0.0f;
-    m_transform.m[8]  = 0.0f;  m_transform.m[9]  = 0.0f;  m_transform.m[10] = 1.0f;  m_transform.m[11] = 0.0f;
-    m_transform.m[12] = 0.0f;  m_transform.m[13] = 0.0f;  m_transform.m[14] = 0.0f;  m_transform.m[15] = 1.0f;
+    m_override = 0;
+    m_ikHandleIndex = -1;
+    m_transformEnabled = true;
+
+    rows[0].set(1.0f, 0.0f, 0.0f, 0.0f);
+    rows[1].set(0.0f, 1.0f, 0.0f, 0.0f);
+    rows[2].set(0.0f, 0.0f, 1.0f, 0.0f);
+    rows[3].set(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
  
@@ -1285,7 +1285,7 @@ void Skeleton::clearAllIk()
         m_bones[boneIndex].m_ikHandleIndex = -1;       
     }
 
-    m_ikHandles.clear();
+    m_ikHandles.resize(0);
 }
 
 namespace {
@@ -1645,13 +1645,7 @@ void Skeleton::applyIk(int boneIndex, int effectorBoneIndex,
 namespace dice { namespace anim { Skeleton::BoneTemplate::~BoneTemplate() { } } }
 /* RECON: missing 33:12290 std::__uninitialized_copy_aux */
 /* RECON: missing 33:24734 std::__uninitialized_fill_n_aux */
-/* RECON: missing 33:39422 std::__uninitialized_copy_aux */
-/* RECON: missing 33:41912 std::__uninitialized_fill_n_aux */
-/* RECON: missing 33:45762 std::vector::_M_fill_insert */
 /* RECON: missing 33:48138 std::__uninitialized_fill_n_aux */
 /* RECON: missing 33:48679 std::__uninitialized_copy_aux */
 /* RECON: missing 33:51481 std::vector::_M_fill_insert */
-/* RECON: missing 33:59018 std::fill */
 /* RECON: missing 33:59519 std::fill */
-/* RECON: missing 33:60186 std::__uninitialized_fill_n_aux */
-/* RECON: missing 33:63239 std::__uninitialized_copy_aux */

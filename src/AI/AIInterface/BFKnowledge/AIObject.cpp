@@ -243,9 +243,19 @@ const Vec3& AIObject::getSoldierPoseCameraPosition(SoldierPose pose) const
     if (pose == SPCrouching)
         index = 1;
     else if (pose > SPCrouching)
-        index = (pose == SPLying) ? 2 : 4;
+    {
+        index = 0;
+        if (pose != SPLying)
+            index = 1;
+        index = 2 + index * 2;
+    }
     else
-        index = (pose == SPStanding) ? 0 : 4;
+    {
+        index = 0;
+        if (pose != SPStanding)
+            index = 1;
+        index *= 4;
+    }
     return static_cast<world::Soldier*>(object)->getPoseCameraPosition(index);       
 }
 
@@ -418,14 +428,12 @@ int AIObject::getPlayerId() const
         if (pco)
             break;
     }
-    int id = -1;
-    if (pco)
-    {
-        world::IPlayer* const player = pco->getOccupingPlayer();
-        if (player)
-            id = player->getId();
-    }
-    return id;
+    if (!pco)
+        return -1;
+    world::IPlayer* const player = pco->getOccupingPlayer();
+    if (!player)
+        return -1;
+    return player->getId();
 }
 
  
@@ -451,13 +459,12 @@ bool AIObject::isRootObject() const
  
 IAIObject* AIObject::getWreckObject(world::IObject* wreck) const
 /* RECON: different 33:45178 */ {
-    if (m_template->m_wreckTemplate)
-    {
-        IAIObject* const object = m_template->m_wreckTemplate->createObject(0, wreck);
-        object->init();                                                              
-        return object;
-    }
-    return 0;
+    AITemplate* const wreckTemplate = m_template->m_wreckTemplate;
+    if (!wreckTemplate)
+        return 0;
+    IAIObject* const object = wreckTemplate->createObject(0, wreck);
+    object->init();
+    return object;
 }
 
  
@@ -488,12 +495,13 @@ int AIObject::release()
  
  
 void* AIObject::queryInterface(unsigned int iid) const
-/* RECON: different 33:22403 */ {
-    if (iid == IID_IBase || iid == IID_IAIObject)
-        return const_cast<AIObject*>(this);
-    if (iid == world::IID_IObjectComponent)
-        return const_cast<AIObject*>(this);
-    return 0;
+{
+    void* const object = const_cast<AIObject*>(this);
+    if (iid == IID_IBase)
+        return object;
+    if (iid == IID_IAIObject)
+        return object;
+    return iid == world::IID_IObjectComponent ? object : 0;
 }
 static int stub_51(int*) /* RECON: stub 33:22403 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_51(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_51(a); } return x+y+z; }
 int AIObject::getSide() const

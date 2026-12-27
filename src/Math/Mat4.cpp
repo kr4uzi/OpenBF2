@@ -27,6 +27,35 @@ void matrixSineCosine(float radians, float& sine, float& cosine)
 }
 #endif
 
+struct MatrixRow
+{
+    float x, y, z, w;
+
+    MatrixRow(float ax, float ay, float az, float aw) : x(ax), y(ay), z(az), w(aw) /* RECON: unverified */ {}
+
+    void set(float ax, float ay, float az, float aw)
+    /* RECON: unverified */ {
+        x = ax;
+        y = ay;
+        z = az;
+        w = aw;
+    }
+
+    MatrixRow& operator=(const MatrixRow& other)
+    /* RECON: unverified */ {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        w = other.w;
+        return *this;
+    }
+};
+
+inline MatrixRow& matrixRow(Mat4& m, int index)
+/* RECON: unverified */ {
+    return reinterpret_cast<MatrixRow*>(m.m)[index];
+}
+
 inline float eyeOffset(const Vec3& eye, const Vec3& axis)
 /* RECON: unverified */ {
     const float sum = axis.x * eye.x + axis.y * eye.y + axis.z * eye.z;
@@ -163,13 +192,22 @@ void Mat4::mult(const Mat4& lhs, const Mat4& rhs)
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    for (int col=0; col<3; ++col)
-        for (int row=0; row<4; ++row) {
-            float value=(((((((rhs.m[col+4]))*((lhs.m[row*4+1]))))+((((rhs.m[col]))*((lhs.m[row*4]))))))+((((rhs.m[col+8]))*((lhs.m[row*4+2])))));
-            if (row==3) value=((value)+((rhs.m[col+12])));
-            m[row*4+col]=((float)(value));
-        }
-    m[3]=m[7]=m[11]=0; m[15]=1;
+    m[0] = lhs.m[0] * rhs.m[0] + lhs.m[1] * rhs.m[4] + lhs.m[2] * rhs.m[8];
+    m[4] = lhs.m[4] * rhs.m[0] + lhs.m[5] * rhs.m[4] + lhs.m[6] * rhs.m[8];
+    m[8] = lhs.m[8] * rhs.m[0] + lhs.m[9] * rhs.m[4] + lhs.m[10] * rhs.m[8];
+    m[12] = lhs.m[12] * rhs.m[0] + lhs.m[13] * rhs.m[4] + lhs.m[14] * rhs.m[8] + rhs.m[12];
+    m[1] = lhs.m[0] * rhs.m[1] + lhs.m[1] * rhs.m[5] + lhs.m[2] * rhs.m[9];
+    m[5] = lhs.m[4] * rhs.m[1] + lhs.m[5] * rhs.m[5] + lhs.m[6] * rhs.m[9];
+    m[9] = lhs.m[8] * rhs.m[1] + lhs.m[9] * rhs.m[5] + lhs.m[10] * rhs.m[9];
+    m[13] = lhs.m[12] * rhs.m[1] + lhs.m[13] * rhs.m[5] + lhs.m[14] * rhs.m[9] + rhs.m[13];
+    m[2] = lhs.m[0] * rhs.m[2] + lhs.m[1] * rhs.m[6] + lhs.m[2] * rhs.m[10];
+    m[6] = lhs.m[4] * rhs.m[2] + lhs.m[5] * rhs.m[6] + lhs.m[6] * rhs.m[10];
+    m[10] = lhs.m[8] * rhs.m[2] + lhs.m[9] * rhs.m[6] + lhs.m[10] * rhs.m[10];
+    m[14] = lhs.m[12] * rhs.m[2] + lhs.m[13] * rhs.m[6] + lhs.m[14] * rhs.m[10] + rhs.m[14];
+    m[3] = 0.0f;
+    m[7] = 0.0f;
+    m[11] = 0.0f;
+    m[15] = 1.0f;
 #else
     matrixarith::affine4(m, lhs.m, rhs.m, false);
 #endif
@@ -294,10 +332,28 @@ int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
     const float depth=(((farDistance))/((distance)));
     const float cotangent=((cosine)/((sine)));
     const float x=((cotangent)*((aspectScale)));
-    const float z=depth==(1) ? -(nearDistance) : ((-depth)*((nearDistance)));
-    ((float)(x)); ((float)(cotangent)); ((float)(depth)); ((float)(z));
-    const Mat4 result = {{ x, 0, 0, 0,  0, cotangent, 0, 0,  0, 0, depth, 1,  0, 0, z, 0 }};
-    m = result;
+    if (depth == 1.0f)
+    {
+        const MatrixRow row0(x, 0.0f, 0.0f, 0.0f);
+        const MatrixRow row1(0.0f, cotangent, 0.0f, 0.0f);
+        const MatrixRow row2(0.0f, 0.0f, 1.0f, 1.0f);
+        const MatrixRow row3(0.0f, 0.0f, -nearDistance, 0.0f);
+        matrixRow(m, 0) = row0;
+        matrixRow(m, 1) = row1;
+        matrixRow(m, 2) = row2;
+        matrixRow(m, 3) = row3;
+    }
+    else
+    {
+        const MatrixRow row0(x, 0.0f, 0.0f, 0.0f);
+        const MatrixRow row1(0.0f, cotangent, 0.0f, 0.0f);
+        const MatrixRow row2(0.0f, 0.0f, depth, 1.0f);
+        const MatrixRow row3(0.0f, 0.0f, -depth * nearDistance, 0.0f);
+        matrixRow(m, 0) = row0;
+        matrixRow(m, 1) = row1;
+        matrixRow(m, 2) = row2;
+        matrixRow(m, 3) = row3;
+    }
     return 0;
 #else
     const float distance = farDistance - nearDistance;
@@ -612,11 +668,18 @@ void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float&
 
  
  
-void setRotateXDeg(Mat4& m, float degrees)
-/* RECON: different 33:51970 */ {
-    m = Mat4::getIdentity();
+namespace {
+float s_rotateXDegreesToRadians = 0.0174532924f;
+}
 
-    const float radians = degrees * s_degreesToRadians;
+Mat4& setRotateXDeg(Mat4& m, float degrees)
+/* RECON: different 33:51970 */ {
+    matrixRow(m, 0).set(1.0f, 0.0f, 0.0f, 0.0f);
+    matrixRow(m, 1).set(0.0f, 1.0f, 0.0f, 0.0f);
+    matrixRow(m, 2).set(0.0f, 0.0f, 1.0f, 0.0f);
+    matrixRow(m, 3).set(0.0f, 0.0f, 0.0f, 1.0f);
+
+    const float radians = degrees * s_rotateXDegreesToRadians;
 #if DEDICATED && !defined(_MSC_VER)
     const float sine = sinf(radians);  
     const float cosine = cosf(radians);  
@@ -629,6 +692,7 @@ void setRotateXDeg(Mat4& m, float degrees)
     m.m[6] = sine;
     m.m[9] = -sine;
     m.m[10] = cosine;
+    return m;
 }
 
 
@@ -636,11 +700,14 @@ void setRotateXDeg(Mat4& m, float degrees)
 
  
  
-void setRotateYDeg(Mat4& m, float degrees)
+Mat4& setRotateYDeg(Mat4& m, float degrees)
 /* RECON: different 33:35791 */ {
-    m = Mat4::getIdentity();
+    matrixRow(m, 0).set(1.0f, 0.0f, 0.0f, 0.0f);
+    matrixRow(m, 1).set(0.0f, 1.0f, 0.0f, 0.0f);
+    matrixRow(m, 2).set(0.0f, 0.0f, 1.0f, 0.0f);
+    matrixRow(m, 3).set(0.0f, 0.0f, 0.0f, 1.0f);
 
-    const float radians = degrees * s_degreesToRadians;
+    const float radians = degrees * s_rotateXDegreesToRadians;
 #if DEDICATED && !defined(_MSC_VER)
     const float sine = sinf(radians);  
     const float cosine = cosf(radians);  
@@ -653,16 +720,20 @@ void setRotateYDeg(Mat4& m, float degrees)
     m.m[2] = -sine;
     m.m[8] = sine;
     m.m[10] = cosine;
+    return m;
 }
 
  
  
  
-void setRotateZDeg(Mat4& m, float degrees)
+Mat4& setRotateZDeg(Mat4& m, float degrees)
 /* RECON: different 33:37332 */ {
-    m = Mat4::getIdentity();
+    matrixRow(m, 0).set(1.0f, 0.0f, 0.0f, 0.0f);
+    matrixRow(m, 1).set(0.0f, 1.0f, 0.0f, 0.0f);
+    matrixRow(m, 2).set(0.0f, 0.0f, 1.0f, 0.0f);
+    matrixRow(m, 3).set(0.0f, 0.0f, 0.0f, 1.0f);
 
-    const float radians = degrees * s_degreesToRadians;
+    const float radians = degrees * s_rotateXDegreesToRadians;
 #if DEDICATED && !defined(_MSC_VER)
     const float sine = sinf(radians);  
     const float cosine = cosf(radians);  
@@ -675,6 +746,7 @@ void setRotateZDeg(Mat4& m, float degrees)
     m.m[1] = -sine;
     m.m[4] = sine;
     m.m[5] = cosine;
+    return m;
 }
 
  

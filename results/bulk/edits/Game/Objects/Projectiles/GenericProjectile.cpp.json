@@ -139,6 +139,78 @@
     {
       "new": "#include <iostream>\n#include \"GenericProjectile.h\"\n",
       "old": "\n#include \"GenericProjectile.h\"\n"
+    },
+    {
+      "new": "void* GenericProjectile::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<IObject*>(static_cast<const IObject*>(this));\n    if (iid == IID_IBase)\n        return result;\n    if (iid == world::IID_IObject)\n        return result;\n    if (iid == io::IID_IConsoleSaveable)\n        return const_cast<io::IConsoleSaveable*>(static_cast<const io::IConsoleSaveable*>(this));\n    if (iid == world::IID_IProjectileObject)\n        return const_cast<IProjectileObject*>(static_cast<const IProjectileObject*>(this));\n    return 0;\n}\n",
+      "old": "void* GenericProjectile::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == world::IID_IObject)\n        return const_cast<IObject*>(static_cast<const IObject*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return const_cast<io::IConsoleSaveable*>(static_cast<const io::IConsoleSaveable*>(this));\n    if (iid == world::IID_IProjectileObject)\n        return const_cast<IProjectileObject*>(static_cast<const IProjectileObject*>(this));\n    return 0;\n}\n"
+    },
+    {
+      "new": "float GenericProjectile::getFlashbangAdditiveGlowMaxHoldTime() const\n{\n    if (m_detonationComp)\n        return m_detonationComp->getFlashbangAdditiveGlowMaxHoldTime();\n    return s_flashbangDefaultTime;\n}\n",
+      "old": "float GenericProjectile::getFlashbangAdditiveGlowMaxHoldTime() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHoldTime() : s_flashbangDefaultTime;\n}\n"
+    },
+    {
+      "new": "float GenericProjectile::getFlashbangAdditiveGlowMaxHealTime() const\n{\n    if (m_detonationComp)\n        return m_detonationComp->getFlashbangAdditiveGlowMaxHealTime();\n    return s_flashbangDefaultTime;\n}\n",
+      "old": "float GenericProjectile::getFlashbangAdditiveGlowMaxHealTime() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangAdditiveGlowMaxHealTime() : s_flashbangDefaultTime;\n}\n"
+    },
+    {
+      "new": "float GenericProjectile::getFlashbangMotionBlurMaxRampTime() const\n{\n    if (m_detonationComp)\n        return m_detonationComp->getFlashbangMotionBlurMaxRampTime();\n    return s_flashbangDefaultTime;\n}\n",
+      "old": "float GenericProjectile::getFlashbangMotionBlurMaxRampTime() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxRampTime() : s_flashbangDefaultTime;\n}\n"
+    },
+    {
+      "new": "float GenericProjectile::getFlashbangMotionBlurMinHoldTime() const\n{\n    if (m_detonationComp)\n        return m_detonationComp->getFlashbangMotionBlurMinHoldTime();\n    return s_flashbangDefaultTime;\n}\n",
+      "old": "float GenericProjectile::getFlashbangMotionBlurMinHoldTime() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHoldTime() : s_flashbangDefaultTime;\n}\n"
+    },
+    {
+      "new": "float GenericProjectile::getFlashbangMotionBlurMaxHoldTime() const\n{\n    if (m_detonationComp)\n        return m_detonationComp->getFlashbangMotionBlurMaxHoldTime();\n    return s_flashbangDefaultTime;\n}\n",
+      "old": "float GenericProjectile::getFlashbangMotionBlurMaxHoldTime() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHoldTime() : s_flashbangDefaultTime;\n}\n"
+    },
+    {
+      "new": "float GenericProjectile::getFlashbangMotionBlurMinHealTime() const\n{\n    if (m_detonationComp)\n        return m_detonationComp->getFlashbangMotionBlurMinHealTime();\n    return s_flashbangDefaultTime;\n}\n",
+      "old": "float GenericProjectile::getFlashbangMotionBlurMinHealTime() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMinHealTime() : s_flashbangDefaultTime;\n}\n"
+    },
+    {
+      "new": "float GenericProjectile::getFlashbangMotionBlurMaxHealTime() const\n{\n    if (m_detonationComp)\n        return m_detonationComp->getFlashbangMotionBlurMaxHealTime();\n    return s_flashbangDefaultTime;\n}\n",
+      "old": "float GenericProjectile::getFlashbangMotionBlurMaxHealTime() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangMotionBlurMaxHealTime() : s_flashbangDefaultTime;\n}\n"
+    },
+    {
+      "new": "const Vec3 speed = node->getPositionalSpeed();\n",
+      "old": "const Vec3& speed = node->getPositionalSpeed();\n"
+    },
+    {
+      "new": "if (m_player.get() && m_template->m_useProjectileCamera)\n",
+      "old": "if (getPlayer() && m_template->m_useProjectileCamera)\n"
+    },
+    {
+      "new": "if (m_template->getNetworkableInfo().compare(\"\"))\n",
+      "old": "if (m_template->getNetworkableInfo().length())\n"
+    },
+    {
+      "new": "IPlayer* const owner = m_player.get();\n",
+      "old": "IPlayer* const owner = getPlayer();\n"
+    },
+    {
+      "new": "",
+      "old": "const bool last = (m_refCount == 1);\n"
+    },
+    {
+      "new": "if (r == 0)\n",
+      "old": "if (last)\n"
+    },
+    {
+      "new": "    if (!m_template->m_byte1FA)\n        return;\n    if (!SingletonServer::m_iNametagManager)\n        return;\n    SingletonServer::m_iNametagManager->addTouchItem(static_cast<IObject*>(this));\n",
+      "old": "    if (m_template->m_byte1FA && SingletonServer::m_iNametagManager)\n        SingletonServer::m_iNametagManager->addTouchItem(static_cast<IObject*>(this));\n"
+    },
+    {
+      "new": "    if (!m_player.get())\n        return false;\n    IPlayer* const owner = m_player.get();\n    return owner == playerManager->getLocalHumanPlayer();\n",
+      "old": "    IPlayer* const owner = m_player.get();\n    return owner && owner == playerManager->getLocalHumanPlayer();\n"
+    },
+    {
+      "new": "bool GenericProjectile::isCreatedByLocalPlayer() const\n{\n    bool result = false;\n    if (!m_player.get())\n        return result;\n    if (m_player.get() == playerManager->getLocalHumanPlayer())\n        result = true;\n    return result;\n}\n",
+      "old": "bool GenericProjectile::isCreatedByLocalPlayer() const\n{\n    if (!m_player.get())\n        return false;\n    IPlayer* const owner = m_player.get();\n    return owner == playerManager->getLocalHumanPlayer();\n}\n"
+    },
+    {
+      "new": "namespace {\n\n// Mirrors the detonation component layout as the original binary sees it:\n// the getter sits 32 slots into the vtable.\nstruct DetonationCompSlotView\n{\n    virtual void slot00() = 0;\n    virtual void slot01() = 0;\n    virtual void slot02() = 0;\n    virtual void slot03() = 0;\n    virtual void slot04() = 0;\n    virtual void slot05() = 0;\n    virtual void slot06() = 0;\n    virtual void slot07() = 0;\n    virtual void slot08() = 0;\n    virtual void slot09() = 0;\n    virtual void slot10() = 0;\n    virtual void slot11() = 0;\n    virtual void slot12() = 0;\n    virtual void slot13() = 0;\n    virtual void slot14() = 0;\n    virtual void slot15() = 0;\n    virtual void slot16() = 0;\n    virtual void slot17() = 0;\n    virtual void slot18() = 0;\n    virtual void slot19() = 0;\n    virtual void slot20() = 0;\n    virtual void slot21() = 0;\n    virtual void slot22() = 0;\n    virtual void slot23() = 0;\n    virtual void slot24() = 0;\n    virtual void slot25() = 0;\n    virtual void slot26() = 0;\n    virtual void slot27() = 0;\n    virtual void slot28() = 0;\n    virtual void slot29() = 0;\n    virtual void slot30() = 0;\n    virtual void slot31() = 0;\n    virtual float getFlashbangBillboardMaxAlpha() const = 0;\n};\n\n}\n\nfloat GenericProjectile::getFlashbangBillboardMaxAlpha() const\n{\n    if (!m_detonationComp)\n        return 1.0f;\n    const DetonationCompSlotView* view =\n        reinterpret_cast<const DetonationCompSlotView*>(m_detonationComp);\n    return view->getFlashbangBillboardMaxAlpha();\n}\n",
+      "old": "float GenericProjectile::getFlashbangBillboardMaxAlpha() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxAlpha() : 1.0f;\n}\n"
     }
   ],
   "version": 1

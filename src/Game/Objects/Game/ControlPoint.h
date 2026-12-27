@@ -65,7 +65,7 @@ public:
                                                       
                                                       
     virtual float getTakeOverChangePerSecond() const; 
-    virtual float getTimeUntilTakeOver();             
+    virtual float getTakeOverCounter();
                                                       
     virtual void  setPlayer(int);                     
     virtual int   getPlayer();                        
@@ -78,7 +78,7 @@ public:
     virtual int   getFlag() const;
     virtual void  setCapturingState(int);
     virtual int   getCapturingState() const;
-    virtual float getTakeOverCounter();
+    virtual float getTimeUntilTakeOver();
                                                       
                                                       
     void          updateFlagPosition();

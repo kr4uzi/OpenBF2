@@ -55,6 +55,14 @@
     {
       "new": "#include <iostream>\n#include \"Trigger.h\"\n",
       "old": "\n#include \"Trigger.h\"\n"
+    },
+    {
+      "new": "system.m_movement.x * system.m_movementSpeed;\n",
+      "old": "system.m_movementSpeed * system.m_movement.x;                \n"
+    },
+    {
+      "new": "    if (message != 0 && (system.m_triggerMessages & message) == 0)\n        return true;\n    else\n",
+      "old": "    if (message == 0)\n        return Trigger::update(system);\n    if ((system.m_triggerMessages & message) != 0)                            \n"
     }
   ],
   "version": 1

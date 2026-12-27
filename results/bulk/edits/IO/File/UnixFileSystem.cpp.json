@@ -119,6 +119,10 @@
     {
       "new": "    char resolved[4096];\n\n    if (realpath(path.c_str(), resolved) == 0)\n    {\n        logError(\"getFullFileName/realpath\", path);\n        return false;\n    }\n    else\n    {\n        path = resolved;\n        return true;\n    }\n",
       "old": "    char resolved[4096];\n\n    if (realpath(path.c_str(), resolved))\n    {\n        path = resolved;\n        return true;\n    }\n\n    logError(\"getFullFileName/realpath\", path);\n    return false;\n"
+    },
+    {
+      "new": "UnixFileSystem::~UnixFileSystem()\n{\n    char buffer[320];\n    (void)buffer;\n}\n",
+      "old": "UnixFileSystem::~UnixFileSystem()\n{\n}\n"
     }
   ],
   "version": 1

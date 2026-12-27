@@ -48,7 +48,7 @@ public:
                                   bool rawOnly);
      
     void  getRelevantObjects(Mat4& viewTransform, float range);
-    void  getRelevantEnemyObjects(const Vec3& centre, float radius);
+    bool  getRelevantEnemyObjects(const Vec3& centre, float radius);
      
     void  addScopableGhost(io::NetworkableDescriptor* descriptor, float range);
     void  clientSendPlayerDatabase();

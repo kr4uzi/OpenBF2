@@ -58,19 +58,22 @@ Trigger::Trigger(const TriggerTemplate* objectTemplate)
  
  
 Trigger::~Trigger()
-/* RECON: different 33:10572 33:46210 33:66351 */ {
-    if (TriggerManager::m_instance)
-        TriggerManager::m_instance->removeTrigger(this);
+{
+    TriggerManager* manager = TriggerManager::m_instance;
+    if (manager)
+        manager->removeTrigger(this);
      
      
      
 }
 
 void Trigger::init()
-/* RECON: different 33:65091 */ {
+{
     Bundle::init();
-    if (TriggerManager::m_instance)
-        TriggerManager::m_instance->addTrigger(this);
+    TriggerManager* manager = TriggerManager::m_instance;
+    if (!manager)
+        return;
+    manager->addTrigger(this);
 }
 
  
@@ -102,12 +105,17 @@ TriggerTemplate::TriggerTemplate()
 TriggerTemplate::~TriggerTemplate() {}
 void TriggerTemplate::setChance(float chance)
 /* RECON: different 33:43124 */ {
-    if (chance < 0.0f)
-        m_chance = 0.0f;
-    else if (chance > 1.0f)
-        m_chance = 1.0f;
+    if (chance > 0.0f)
+    {
+        if (chance > 1.0f)
+            m_chance = 1.0f;
+        else
+            m_chance = chance;
+    }
     else
-        m_chance = chance;
+    {
+        m_chance = 0.0f;
+    }
 }
 
  
@@ -165,16 +173,29 @@ int  TriggerTemplate::release()
     if (r == 0) delete this;
     return r;
 }
-void* TriggerTemplate::queryInterface(unsigned int iid) const /* RECON: different 33:15711 */ { return BundleTemplate::queryInterface(iid); }
+void* TriggerTemplate::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)
+        return const_cast<TriggerTemplate*>(this);
+    if (iid == IID_IObjectTemplate)
+        return const_cast<TriggerTemplate*>(this);
+    if (iid == IID_ISimpleObjectTemplate)
+        return static_cast<ISimpleObjectTemplate*>(const_cast<TriggerTemplate*>(this));
+    if (iid == IID_IBundleTemplate)
+        return static_cast<IBundleTemplate*>(const_cast<TriggerTemplate*>(this));
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<TriggerTemplate*>(this));
+    return 0;
+}
 
  
  
 bool Trigger::isInArea(dice::hfe::Vec3 const& point)
-/* RECON: different 33:11708 */ {
+{
     const Vec3& position = getAbsolutePosition();
 #if DEDICATED && !defined(_MSC_VER)
     const Vec3 delta(position.x - point.x, position.y - point.y, position.z - point.z);
-    const float distance = sqrtf(delta.z * delta.z + (delta.y * delta.y + delta.x * delta.x));
+    const float distance = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
     return m_template->getRadius() > distance;
 #else
     const float dx = position.x - point.x;
@@ -189,9 +210,13 @@ bool Trigger::isInArea(dice::hfe::Vec3 const& point)
  
 bool Trigger::isValid()
 /* RECON: different 33:55715 */ {
-    if (m_effectors.empty())
+    if (m_effectors.size() == 0)
         return false;
-    return gameLogic->isServer() || !_bool158;
+    if (gameLogic->isServer())
+        return true;
+    if (!_bool158)
+        return true;
+    return false;
 }
 
  
@@ -255,15 +280,19 @@ void Trigger::findEffectors()
 }
 
  
-void getAllPlayers(IObject* object, std::list<IPlayer*>& players)
-/* RECON: different 33:65100 */ {
-    IPlayerControlObject* control = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));
+inline void addOccupingPlayer(IPlayerControlObject* control, std::list<IPlayer*>& players)
+/* RECON: unverified */ {
     if (control)
     {
         IPlayer* player = control->getOccupingPlayer();
         if (player && player->getIsAlive())
             players.push_back(player);
     }
+}
+
+void getAllPlayers(IObject* object, std::list<IPlayer*>& players)
+/* RECON: different 33:65100 */ {
+    addOccupingPlayer(static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject)), players);
     for (IObject* child = object->getChild(); child; child = object_detail::LayoutAccess::sibling(child))
         getAllPlayers(child, players);
 }

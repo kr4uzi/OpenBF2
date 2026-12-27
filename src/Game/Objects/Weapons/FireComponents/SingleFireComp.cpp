@@ -144,9 +144,8 @@ int SingleFireComp::getRef()
 int SingleFireComp::release()
 /* RECON: different 33:63429 */ {
     const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -157,11 +156,10 @@ void* SingleFireComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:26466 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<SingleFireComp*>(this);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
-    {
-        return static_cast<IWeaponFireComp*>(
-            const_cast<SingleFireComp*>(this));
-    }
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponComp*>(const_cast<SingleFireComp*>(this));
+    if (iid == IID_IWeaponFireComp)
+        return static_cast<IWeaponFireComp*>(const_cast<SingleFireComp*>(this));
     return 0;
 }
 
@@ -358,10 +356,13 @@ bool SingleFireComp::requestFire(bool first, bool second)
 
 bool SingleFireComp::launchesProjectiles(int) const
 /* RECON: different 33:29905 */ {
-    return static_cast<int>(getFireState()) <= 3
-        || m_fireCompleteAtTick == 0
-        || !m_singleFireTemplate->getBusyUntilButtonRelease()
-        || m_requestingFire;
+    if (static_cast<int>(getFireState()) <= 3)
+        return true;
+    if (m_fireCompleteAtTick == 0)
+        return true;
+    if (!m_singleFireTemplate->getBusyUntilButtonRelease())
+        return true;
+    return m_requestingFire;
 }
 
 void SingleFireComp::outOfAmmo(bool value)
@@ -506,10 +507,10 @@ bool SingleFireComp::busy()
 bool SingleFireComp::isFireLaunchDelay() const
 /* RECON: different 33:18134 */ {
     bool result = false;
-    if (static_cast<int>(getFireState()) <= 2 && !m_waitingForFireLaunchDelay)
+    if (static_cast<int>(getFireState()) <= 2 && !m_waitingForFireLaunchDelay
+        && m_singleFireTemplate->getFireLaunchDelayInTicks() != 0)
     {
-        if (m_singleFireTemplate->getFireLaunchDelayInTicks() != 0)
-            result = true;
+        result = true;
     }
     return result;
 }
@@ -683,9 +684,8 @@ SingleFireCompTemplate::~SingleFireCompTemplate()
 int SingleFireCompTemplate::release()
 /* RECON: different 33:13482 */ {
     const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -698,12 +698,9 @@ void* SingleFireCompTemplate::queryInterface(unsigned int iid) const
     {
         return const_cast<SingleFireCompTemplate*>(this);
     }
-    if (iid == io::IID_IConsoleSaveable)
-    {
-        return static_cast<io::IConsoleSaveable*>(
-            const_cast<SingleFireCompTemplate*>(this));
-    }
-    return 0;
+    return (iid == io::IID_IConsoleSaveable)
+        ? static_cast<io::IConsoleSaveable*>(const_cast<SingleFireCompTemplate*>(this))
+        : 0;
 }
 
 void* SingleFireCompTemplate::queryImplementation(unsigned int classId)

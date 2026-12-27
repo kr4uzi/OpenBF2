@@ -47,6 +47,10 @@
     {
       "new": "    unsigned char scratch[312];\n",
       "old": "    unsigned char scratch[328];\n"
+    },
+    {
+      "new": "    if (mode == ZSTREAMMODE_READ) {\n",
+      "old": "    if (m_mode == 1) {\n"
     }
   ],
   "version": 1

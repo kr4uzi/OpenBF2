@@ -58,10 +58,10 @@ void PreDestinedFollowComp::activate()
     m_firstFollow = true;
 }
 void PreDestinedFollowComp::updateComponent(float seconds, unsigned int)
-/* RECON: different 33:52475 */ {
-    IObject* const target = m_targetObject.get();
-    if (target && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
-        (void)followTarget(target, seconds);
+{
+    if (m_targetObject.get()
+        && m_delayTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
+        (void)followTarget(m_targetObject.get(), seconds);
 }
 
 void PreDestinedFollowComp::setTargetObject(IObject* target)
@@ -83,11 +83,11 @@ int PreDestinedFollowComp::getRef() { return m_refCount; }
  
  
 int PreDestinedFollowComp::release()
-/* RECON: different 33:33284 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -96,12 +96,12 @@ int PreDestinedFollowComp::release()
  
 void* PreDestinedFollowComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:43688 */ {
-    PreDestinedFollowComp* const self = const_cast<PreDestinedFollowComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileFollowComp)
-        return static_cast<IProjectileFollowComp*>(self);
-    return 0;
+        return static_cast<IObjectComponent*>(const_cast<PreDestinedFollowComp*>(this));
+    if (iid == IID_IProjectileComp)
+        return static_cast<IProjectileFollowComp*>(const_cast<PreDestinedFollowComp*>(this));
+    return iid == IID_IProjectileFollowComp
+        ? static_cast<IProjectileFollowComp*>(const_cast<PreDestinedFollowComp*>(this)) : 0;
 }
 
 unsigned int PreDestinedFollowComp::getInterfaceID() const
@@ -251,17 +251,14 @@ int PreDestinedFollowCompTemplate::release()
 
 void* PreDestinedFollowCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:64662 */ {
-    PreDestinedFollowCompTemplate* const self =
-        const_cast<PreDestinedFollowCompTemplate*>(this);
     if (iid == IID_IBase
         || iid == IID_IObjectTemplateComponent
         || iid == IID_IProjectileCompTemplate)
     {
-        return static_cast<IObjectTemplateComponent*>(self);
+        return static_cast<IObjectTemplateComponent*>(const_cast<PreDestinedFollowCompTemplate*>(this));
     }
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<PreDestinedFollowCompTemplate*>(this)) : 0;
 }
 
 unsigned int PreDestinedFollowCompTemplate::getInterfaceID()

@@ -64,14 +64,14 @@ void setObjectRotation(Mat4& m, const Vec3& rotation);
 #endif
 
  
-void setRotateXDeg(Mat4& m, float degrees);
+Mat4& setRotateXDeg(Mat4& m, float degrees);
 
  
-void setRotateYDeg(Mat4& m, float degrees);
+Mat4& setRotateYDeg(Mat4& m, float degrees);
 
  
  
-void setRotateZDeg(Mat4& m, float degrees);
+Mat4& setRotateZDeg(Mat4& m, float degrees);
 
 
  

@@ -28,12 +28,11 @@ TriggerManager::TriggerManager(AnimationSystemTemplate* owner)
  
 
 TriggerManager::~TriggerManager()
-/* RECON: different 33:47407 33:56771 */ {
+{
     for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
          it != m_triggers.end(); ++it)
     {
-        if (it->second)
-            delete it->second;                 
+        delete it->second;
     }
     m_triggers.clear();
 }
@@ -44,7 +43,9 @@ TriggerManager::~TriggerManager()
 void saveTrigger(Trigger* trigger, hfe::io::IStream* stream)
 /* RECON: different 33:26192 */ {
     if (!trigger) return;
-    for (__typeof__(trigger->m_children.begin()) it = trigger->m_children.begin(); it != trigger->m_children.end(); ++it)
+    const std::vector<Trigger*>& children = trigger->m_children;
+    for (std::vector<Trigger*>::const_iterator it = children.begin();
+         it != children.end(); ++it)
         saveTrigger(*it, stream);
     if (!trigger->getAlreadySaved())
     {
@@ -134,14 +135,14 @@ const std::string& TriggerManager::getName(const Trigger* trigger) const
 /* RECON: different 33:43785 */ {
     static const std::string notFound("no trigger found");
 
-    if (!trigger)
-        return notFound;
-
-    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();
-    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)
+    if (trigger)
     {
-        if (it->second == trigger)
-            return it->first;
+        std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();
+        for (it = m_triggers.begin(); it != m_triggers.end(); ++it)
+        {
+            if (it->second == trigger)
+                return it->first;
+        }
     }
     return notFound;
 }
@@ -211,7 +212,7 @@ void TriggerManager::deleteActiveTrigger()
  
 void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)
 /* RECON: different 33:27153 */ {
-    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();
+    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
          it != m_triggers.end(); ++it)
     {
         it->second->removeBundleByPtr(bundle);      
@@ -259,21 +260,22 @@ void setPriosForTrigger(Trigger* trigger, int& counter)
 
     trigger->setPrio(++counter);
 
-    const std::vector<Trigger*>& children = trigger->getChildren();
-    for (std::vector<Trigger*>::const_iterator it = children.begin(); it != children.end(); ++it)
+    for (std::vector<Trigger*>::const_iterator it = trigger->m_children.begin();
+         it != trigger->m_children.end(); ++it)
         setPriosForTrigger(*it, counter);
 }
 
  
 void TriggerManager::setPriosForTriggers()
-/* RECON: different 33:13203 */ {
+{
+    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = 0;
     int counter = 0;
 
-    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
-         it != m_triggers.end(); ++it)
+    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)
     {
-        if (it->second->isRoot())
-            setPriosForTrigger(it->second, counter);
+        Trigger* trigger = it->second;
+        if (!trigger->m_isChild)
+            setPriosForTrigger(trigger, counter);
     }
 }
 

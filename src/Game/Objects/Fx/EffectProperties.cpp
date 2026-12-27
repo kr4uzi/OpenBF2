@@ -31,8 +31,9 @@ EffectProperties::EffectProperties()
     {
         for (unsigned int a = 0; a < 6; ++a)
         {
-            m_property[p][a].x = 0.0f;
-            m_property[p][a].y = 0.0f;
+            Vec2 (&row)[6] = m_property[p];
+            row[a].x = 0.0f;
+            row[a].y = 0.0f;
         }
         m_used[p] = 0;
     }
@@ -132,26 +133,26 @@ void EffectProperties::setPropertyRange(EffectProperty p, Vec2 v)        /* RECO
 Vec2 EffectProperties::getPropertyRange(EffectProperty p) const          { return m_range[p]; }
 void EffectProperties::setPropertyUsed(EffectProperty p, bool used)      { m_used[p] = used; }
 bool EffectProperties::getPropertyUsed(EffectProperty p) const           /* RECON: different 33:46491 */ { return m_used[p] != 0; }
-void EffectProperties::setProperty(EffectProperty p, EffectAffector a, Vec2 v) /* RECON: different 33:11869 */ { m_property[p][a] = v; }
+void EffectProperties::setProperty(EffectProperty p, EffectAffector a, Vec2 v)
+/* RECON: different 33:11869 */ {
+    Vec2& dst = m_property[p][a];
+    dst = v;
+}
 Vec2 EffectProperties::getProperty(EffectProperty p, EffectAffector a) const   /* RECON: different 33:15151 */ { return m_property[p][a]; }
 
  
 #define BF2_EP_WRAPPERS(Name, Prop)                                                               \
-    void EffectProperties::set##Name##Range(Vec2 v)  { setPropertyRange(Prop, v); }               \
     Vec2 EffectProperties::get##Name##Range() const  { return getPropertyRange(Prop); }           \
     void EffectProperties::set##Name##Used(bool v)   { setPropertyUsed(Prop, v); }                \
     bool EffectProperties::get##Name##Used() const   { return getPropertyUsed(Prop); }            \
-    void EffectProperties::set##Name##FromSpeed(Vec2 v)           { setProperty(Prop, EA_Speed, v); }            \
     Vec2 EffectProperties::get##Name##FromSpeed() const           { return getProperty(Prop, EA_Speed); }        \
-    void EffectProperties::set##Name##FromRotationalSpeed(Vec2 v) { setProperty(Prop, EA_RotationalSpeed, v); }  \
     Vec2 EffectProperties::get##Name##FromRotationalSpeed() const { return getProperty(Prop, EA_RotationalSpeed); } \
-    void EffectProperties::set##Name##FromAcceleration(Vec2 v)    { setProperty(Prop, EA_Acceleration, v); }     \
+    void EffectProperties::set##Name##FromAcceleration(Vec2 v)    { const float vx = v.x; const float vy = v.y; setProperty(Prop, EA_Acceleration, Vec2(vx, vy)); } \
     Vec2 EffectProperties::get##Name##FromAcceleration() const    { return getProperty(Prop, EA_Acceleration); } \
-    void EffectProperties::set##Name##FromAltitude(Vec2 v)        { setProperty(Prop, EA_Altitude, v); }         \
     Vec2 EffectProperties::get##Name##FromAltitude() const        { return getProperty(Prop, EA_Altitude); }     \
-    void EffectProperties::set##Name##FromEngine(Vec2 v)          { setProperty(Prop, EA_Engine, v); }           \
+    void EffectProperties::set##Name##FromEngine(Vec2 v)          { const float vx = v.x; const float vy = v.y; setProperty(Prop, EA_Engine, Vec2(vx, vy)); } \
     Vec2 EffectProperties::get##Name##FromEngine() const          { return getProperty(Prop, EA_Engine); }       \
-    void EffectProperties::set##Name##FromSpeedInDof(Vec2 v)      { setProperty(Prop, EA_SpeedInDof, v); }       \
+    void EffectProperties::set##Name##FromSpeedInDof(Vec2 v)      { const float vx = v.x; const float vy = v.y; setProperty(Prop, EA_SpeedInDof, Vec2(vx, vy)); } \
     Vec2 EffectProperties::get##Name##FromSpeedInDof() const      { return getProperty(Prop, EA_SpeedInDof); }
 
 BF2_EP_WRAPPERS(AlphaIntensity,  EP_AlphaIntensity)
@@ -161,12 +162,65 @@ BF2_EP_WRAPPERS(AgeScaleFactor,  EP_AgeScaleFactor)
 BF2_EP_WRAPPERS(StartAge,        EP_StartAge)
 BF2_EP_WRAPPERS(SoundIntensity,  EP_SoundIntensity)
 
+void EffectProperties::setAlphaIntensityFromAltitude(Vec2 v)
+{
+    const float vx = v.x;
+    const float vy = v.y;
+    setProperty(EP_AlphaIntensity, EA_Altitude, Vec2(vx, vy));
+}
+void EffectProperties::setEmitScaleFactorFromAltitude(Vec2 v) { setProperty(EP_EmitScaleFactor, EA_Altitude, Vec2(v.x, v.y)); }
+void EffectProperties::setEmitSpeedScaleFromAltitude(Vec2 v) { setProperty(EP_EmitSpeedScale, EA_Altitude, Vec2(v.x, v.y)); }
+void EffectProperties::setStartAgeFromAltitude(Vec2 v)
+{
+    const float vx = v.x;
+    const float vy = v.y;
+    setProperty(EP_StartAge, EA_Altitude, Vec2(vx, vy));
+}
+void EffectProperties::setAgeScaleFactorFromAltitude(Vec2 v) { setProperty(EP_AgeScaleFactor, EA_Altitude, Vec2(v.x, v.y)); }
+void EffectProperties::setSoundIntensityFromAltitude(Vec2 v) { setProperty(EP_SoundIntensity, EA_Altitude, Vec2(v.x, v.y)); }
+
+void EffectProperties::setAlphaIntensityRange(Vec2 v) /* RECON: different 33:12843 */ { setPropertyRange(EP_AlphaIntensity, v); }
+void EffectProperties::setEmitScaleFactorRange(Vec2 v) /* RECON: different 33:63330 */ { setPropertyRange(EP_EmitScaleFactor, Vec2(v.x, v.y)); }
+void EffectProperties::setEmitSpeedScaleRange(Vec2 v) { setPropertyRange(EP_EmitSpeedScale, Vec2(v.x, v.y)); }
+void EffectProperties::setAgeScaleFactorRange(Vec2 v) /* RECON: different 33:43777 */ { setPropertyRange(EP_AgeScaleFactor, Vec2(v.x, v.y)); }
+void EffectProperties::setStartAgeRange(Vec2 v) { setPropertyRange(EP_StartAge, Vec2(v.x, v.y)); }
+void EffectProperties::setSoundIntensityRange(Vec2 v) /* RECON: different 33:25997 */ { setPropertyRange(EP_SoundIntensity, Vec2(v.x, v.y)); }
+
+void EffectProperties::setAlphaIntensityFromSpeed(Vec2 v) /* RECON: different 33:60687 */ { setProperty(EP_AlphaIntensity, EA_Speed, Vec2(v.x, v.y)); }
+void EffectProperties::setEmitScaleFactorFromSpeed(Vec2 v) { setProperty(EP_EmitScaleFactor, EA_Speed, Vec2(v.x, v.y)); }
+void EffectProperties::setEmitSpeedScaleFromSpeed(Vec2 v) /* RECON: different 33:52098 */ { setProperty(EP_EmitSpeedScale, EA_Speed, v); }
+void EffectProperties::setAgeScaleFactorFromSpeed(Vec2 v) /* RECON: different 33:44618 */ { setProperty(EP_AgeScaleFactor, EA_Speed, v); }
+void EffectProperties::setStartAgeFromSpeed(Vec2 v) /* RECON: different 33:33892 */ { setProperty(EP_StartAge, EA_Speed, v); }
+void EffectProperties::setSoundIntensityFromSpeed(Vec2 v) /* RECON: different 33:64243 */ { setProperty(EP_SoundIntensity, EA_Speed, v); }
+
+void EffectProperties::setAlphaIntensityFromRotationalSpeed(Vec2 v)
+{
+    const float vx = v.x;
+    const float vy = v.y;
+    setProperty(EP_AlphaIntensity, EA_RotationalSpeed, Vec2(vx, vy));
+}
+void EffectProperties::setEmitScaleFactorFromRotationalSpeed(Vec2 v) { setProperty(EP_EmitScaleFactor, EA_RotationalSpeed, Vec2(v.x, v.y)); }
+void EffectProperties::setEmitSpeedScaleFromRotationalSpeed(Vec2 v)
+{
+    const float vx = v.x;
+    const float vy = v.y;
+    setProperty(EP_EmitSpeedScale, EA_RotationalSpeed, Vec2(vx, vy));
+}
+void EffectProperties::setAgeScaleFactorFromRotationalSpeed(Vec2 v)
+{
+    const float vx = v.x;
+    const float vy = v.y;
+    setProperty(EP_AgeScaleFactor, EA_RotationalSpeed, Vec2(vx, vy));
+}
+void EffectProperties::setStartAgeFromRotationalSpeed(Vec2 v) { setProperty(EP_StartAge, EA_RotationalSpeed, Vec2(v.x, v.y)); }
+void EffectProperties::setSoundIntensityFromRotationalSpeed(Vec2 v) { setProperty(EP_SoundIntensity, EA_RotationalSpeed, Vec2(v.x, v.y)); }
+
 #undef BF2_EP_WRAPPERS
 
  
  
 bool EffectProperties::makeScript(io::IStream* stream)
-/* RECON: different 33:11997 33:12843 33:14072 and 40 more */ {
+/* RECON: different 33:11997 */ {
     std::ostringstream out;
     bool enabled = effectPropertiesUsed();
     if (!enabled)

@@ -61,7 +61,7 @@ public:
     void consoleAddKeyToBanList(const std::string& key, const std::string& time);
     void consoleRemoveAddressFromBanList(const std::string& address);
     void consoleRemoveKeyFromBanList(const std::string& key);
-    bool consoleClearBanList();
+    void consoleClearBanList();
     std::string consoleListBannedAddresses();
     std::string consoleListBannedKeys();
     void alertOnBanned(int playerId, const std::string& time);

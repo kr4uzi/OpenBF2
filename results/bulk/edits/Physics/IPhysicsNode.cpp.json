@@ -3,6 +3,10 @@
     {
       "new": "IPhysicsNode::~IPhysicsNode()\n{\n    char debugBuffer[320];\n\n    if (m_listPosition != physicsNodeManager->getPhysicsNodeList().end())\n",
       "old": "IPhysicsNode::~IPhysicsNode()\n{\n    if (m_listPosition != physicsNodeManager->getPhysicsNodeList().end())\n"
+    },
+    {
+      "new": "IPhysicsNode::~IPhysicsNode()\n{\n    if (m_listPosition != physicsNodeManager->getPhysicsNodeList().end())\n    {\n        char debugBuffer[320];\n#if defined(_MSC_VER)\n",
+      "old": "IPhysicsNode::~IPhysicsNode()\n{\n    char debugBuffer[320];\n\n    if (m_listPosition != physicsNodeManager->getPhysicsNodeList().end())\n    {\n#if defined(_MSC_VER)\n"
     }
   ],
   "version": 1

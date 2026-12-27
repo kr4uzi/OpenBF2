@@ -3,6 +3,14 @@
     {
       "new": "    volatile int          m_refCount;                                    \n",
       "old": "    int          m_refCount;                                    \n"
+    },
+    {
+      "new": "    Hash<std::string, IObject*, StringHashNoCaseHashFunc> m_nameHashes;    \n    char         m_unknownAfterNameHashes[0x2c];\n",
+      "old": "    Hash<std::string, IObject*, StringHashNoCaseHashFunc> m_nameHashes;    \n"
+    },
+    {
+      "new": "    std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;     \n    char         m_unknownAfterGridUpdates[0x78];\n",
+      "old": "    std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;     \n"
     }
   ],
   "version": 1

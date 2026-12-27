@@ -173,12 +173,10 @@ WeaponGuidingSystem WeaponObject::targetSystemToWeaponGuidingSystem(world::Targe
 /* RECON: different 33:35712 */ {
     switch (system)
     {
-    case world::TSNone:        return WGSNone;
     case world::TSHeatSeeking: return WGSHeatSeeking;
     case world::TSLaserGuided: return WGSLaserGuided;
     case world::TSWireGuided:  return WGSWireGuided;
     case world::TSTVGuided:    return WGSTVGuided;
-    case world::TSParabellic:  return WGSNone;
     default:                   return WGSNone;
     }
 }
@@ -451,9 +449,9 @@ int WeaponObject::release()
  
 void* WeaponObject::queryInterface(unsigned int iid) const
 /* RECON: different 33:53893 */ {
-    if (iid == IID_IBase || iid == IID_IWeapon || iid == world::IID_IObjectComponent)
+    if (iid == IID_IBase || iid == IID_IWeapon)
         return const_cast<WeaponObject*>(this);
-    return 0;
+    return iid == world::IID_IObjectComponent ? const_cast<WeaponObject*>(this) : 0;
 }
 
  
@@ -462,19 +460,20 @@ void* WeaponObject::queryInterface(unsigned int iid) const
  
 void WeaponObject::setBotSkill(float skill, double since, float scale)
 /* RECON: different 33:60321 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    const double now=timer()->getGameTime();
-    const float deviation=adapter_event_arithmetic::botDeviation(now,since,
-        m_template->m_deviationCorrectionRate,skill,m_template->m_deviation,scale);
-#else
-    double t = (timer()->getGameTime() - since) * static_cast<double>(m_template->m_deviationCorrectionRate);
-    if (t > 1.0)
-        t = 1.0;
-    const float deviation = static_cast<float>(
-        ((((1.0 - t) + 1.0) * 0.5) * (1.0 - static_cast<double>(skill))) *
-        static_cast<double>(m_template->m_deviation) * static_cast<double>(scale));
-#endif
-    m_weaponObject->setAIDeviation(deviation);                                          
+    const double start = since;
+    const double now = timer()->getGameTime();
+    const float elapsed = static_cast<float>(now - start);
+    float rate = elapsed * m_template->m_deviationCorrectionRate;
+    if (rate > 1.0f)
+        rate = 1.0f;
+    float factor = 1.0f - rate;
+    float strength = 1.0f - skill;
+    factor = factor * 0.5f;
+    strength = strength * m_template->m_deviation;
+    factor = factor + 0.5f;
+    strength = strength * scale;
+    const float deviation = factor * strength;
+    m_weaponObject->setAIDeviation(deviation);
 }
 
  

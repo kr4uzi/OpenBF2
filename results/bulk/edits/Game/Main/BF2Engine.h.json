@@ -7,6 +7,10 @@
     {
       "new": "    bool activateModAndJoinServer(const std::string&, const std::string&);\n",
       "old": "    void activateModAndJoinServer(const std::string&, const std::string&);\n"
+    },
+    {
+      "new": "    bool restartBF2();\n",
+      "old": "    void restartBF2();\n"
     }
   ],
   "version": 1

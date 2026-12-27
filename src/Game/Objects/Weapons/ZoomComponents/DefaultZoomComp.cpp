@@ -205,10 +205,17 @@ void DefaultZoomComp::toggle(TemplateMessage message)
 
 bool DefaultZoomComp::busy()
 /* RECON: different 33:17387 */ {
+    bool result = false;
     if (m_pendingZoomLod || m_waitingForBusy)
-        return true;
-    return m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks())
-        > static_cast<unsigned int>(WorldPref::getTickCount());
+        result = true;
+    else
+    {
+        const unsigned int delay = static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks());
+        const unsigned int completesAt = delay + m_changeTick;
+        if (completesAt > static_cast<unsigned int>(WorldPref::getTickCount()))
+            result = true;
+    }
+    return result;
 }
 
 void DefaultZoomComp::changeZoom(int camera, bool immediate)
@@ -356,7 +363,9 @@ bool DefaultZoomComp::is1P() const
         return false;
     if (player != playerManager->getLocalHumanPlayer())
         return false;
-    return player->hasFirstPersonView();
+    if (player->hasFirstPersonView())
+        return true;
+    return false;
 }
 
 float DefaultZoomComp::getZoomFactor(unsigned int index) const
@@ -453,11 +462,11 @@ int DefaultZoomComp::getRef()
 }
 
 int DefaultZoomComp::release()
-/* RECON: different 33:39412 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -466,12 +475,14 @@ void* DefaultZoomComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:40966 */ {
     if (iid == IID_IBase || iid == IID_IObjectComponent)
         return const_cast<DefaultZoomComp*>(this);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponZoomComp)
+    if (iid == IID_IWeaponComp)
     {
         return static_cast<IWeaponZoomComp*>(
             const_cast<DefaultZoomComp*>(this));
     }
-    return 0;
+    return iid == IID_IWeaponZoomComp
+        ? static_cast<IWeaponZoomComp*>(const_cast<DefaultZoomComp*>(this))
+        : 0;
 }
 
 unsigned int DefaultZoomComp::getInterfaceID() const
@@ -515,11 +526,11 @@ DefaultZoomCompTemplate::~DefaultZoomCompTemplate()
 }
 
 int DefaultZoomCompTemplate::release()
-/* RECON: different 33:25267 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -527,14 +538,12 @@ int DefaultZoomCompTemplate::release()
  
 void* DefaultZoomCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:20589 */ {
+    DefaultZoomCompTemplate* const self = const_cast<DefaultZoomCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return const_cast<DefaultZoomCompTemplate*>(this);
-    if (iid == io::IID_IConsoleSaveable)
-    {
-        return static_cast<io::IConsoleSaveable*>(
-            const_cast<DefaultZoomCompTemplate*>(this));
-    }
-    return 0;
+        return self;
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(self)
+        : 0;
 }
 
  

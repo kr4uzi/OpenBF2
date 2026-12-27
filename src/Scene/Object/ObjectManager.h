@@ -389,6 +389,7 @@ private:
     ICuller*     m_latencyCompensationCuller;                   
      
     Hash<std::string, IObject*, StringHashNoCaseHashFunc> m_nameHashes;    
+    char         m_unknownAfterNameHashes[0x2c];
      
      
     bool         m_deletingAllObjects;                          
@@ -397,6 +398,7 @@ private:
     std::vector<IObject*> m_frameUpdateAddList;                 
     std::vector<IObject*> m_frameUpdateRemoveList;              
     std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;     
+    char         m_unknownAfterGridUpdates[0x78];
     int          m_drawStats;                                   
 
      

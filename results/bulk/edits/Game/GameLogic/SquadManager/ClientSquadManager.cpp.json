@@ -11,6 +11,14 @@
     {
       "new": "#include <iostream>\n#include \"ClientSquadManager.h\"\n",
       "old": "\n#include \"ClientSquadManager.h\"\n"
+    },
+    {
+      "new": "        CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(2), team,\n                                                   world::playerManager->getLocalHumanPlayer()->getId());    \n",
+      "old": "        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();    \n        CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(2), team, playerId);    \n"
+    },
+    {
+      "new": "void ClientSquadManager::resignCommander(int team)\n{\n    int reserve[84];\n    if (game)\n    {\n",
+      "old": "void ClientSquadManager::resignCommander(int team)\n{\n    if (game)\n    {\n"
     }
   ],
   "version": 1

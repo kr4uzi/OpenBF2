@@ -99,6 +99,18 @@
     {
       "new": "    return &out[prev];\n}\n\nIHeightmapCluster::~IHeightmapCluster()\n{\n}\n\n}  \n",
       "old": "    return &out[prev];\n}\n\n}  \n"
+    },
+    {
+      "new": "    const float half = 0.5f * (static_cast<float>(m_clusterSize) * m_heightmapSize);\n    if (half < std::fabs(x))\n        return false;\n    if (half < fabsf(z))\n",
+      "old": "    const float half=(((((0.5f))*((m_heightmapSize))))*((static_cast<float>(m_clusterSize))));\n    if (!(half >= std::fabs(x)))\n        return false;\n    if (!(half >= fabsf(z)))\n"
+    },
+    {
+      "new": "    if (sectorX < -half)\n        return false;\n    if (sectorX > half)\n        return false;\n    if (sectorZ < -half)\n        return false;\n    return sectorZ <= half;\n",
+      "old": "    return sectorX >= -half && sectorX <= half &&\n           sectorZ >= -half && sectorZ <= half;\n"
+    },
+    {
+      "new": "unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const\n{\n    if (isInsideHeightmapCluster(x, z) == true)\n    {\n        IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);\n        if (heightmap != 0)\n            return heightmap->getMaterialInWorldCoords(x, z);\n    }\n    return 0;\n}\n",
+      "old": "unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const\n{\n    if (isInsideHeightmapCluster(x, z) != true)\n        return 0;\n    IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);\n    if (heightmap == 0)\n        return 0;\n    return heightmap->getMaterialInWorldCoords(x, z);\n}\n"
     }
   ],
   "version": 1

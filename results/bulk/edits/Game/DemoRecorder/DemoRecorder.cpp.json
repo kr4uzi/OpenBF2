@@ -79,6 +79,34 @@
     {
       "new": "void DemoRecorder::stopCameraRecording()\n{\n    close();\n}\n",
       "old": "void DemoRecorder::stopCameraRecording()\n{\n    byte56 = true;\n}\n"
+    },
+    {
+      "new": "void DemoRecorder::writeEndOfStream(int tick)\n{\n    if (!zStreamFile)\n        return;\n\n    if (false)\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 604, \"\")\n            << \"Writing end of stream at tick \" << tick;\n",
+      "old": "void DemoRecorder::writeEndOfStream(int tick)\n{\n    if (!zStreamFile)\n        return;\n"
+    },
+    {
+      "new": "void DemoRecorder::writeSpecialPacket(DemoRecorderSpecialPacket packet)\n{\n    if (false)\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 596, \"\")\n            << \"Writing special packet \" << static_cast<int>(packet);\n\n    writeValue(zStreamFile, -2);\n",
+      "old": "void DemoRecorder::writeSpecialPacket(DemoRecorderSpecialPacket packet)\n{\n    writeValue(zStreamFile, -2);\n"
+    },
+    {
+      "new": "    zStreamFile = openCompressedDemoFile(path, true, false);\n    if (!zStreamFile)\n    {\n        if (false)\n            Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 300, \"\")\n                << \"Failed to open demo file \" << path;\n        return false;\n    }\n\n    isOpenForRecordFlag = true;\n\n    demoHeader->version    = 3153;\n    demoHeader->serverName = serverSettings->m_configFile;\n",
+      "old": "    zStreamFile = openCompressedDemoFile(path, true, false);\n    if (!zStreamFile)\n        return false;\n\n    isOpenForRecordFlag = true;\n\n    demoHeader->version    = 3153;\n    demoHeader->serverName = serverSettings->m_serverName;\n"
+    },
+    {
+      "new": "            << \"Writing demo data for tick \" << tick;\n\n    const unsigned char* const buffer = stream->getBuffer();\n    const unsigned int bits = stream->m_highWaterBits;\n    const unsigned int bytes = (bits & 7) != 0 ? (bits >> 3) + 1 : bits >> 3;\n    if (!bytes)\n",
+      "old": "            << \"Writing demo data for tick \" << tick;\n\n    const unsigned char* const buffer = stream->getBuffer();\n    const unsigned int bits = stream->m_highWaterBits;\n    unsigned int bytes = bits >> 3;\n    if ((bits & 7) != 0)\n        ++bytes;\n    if (!bytes)\n"
+    },
+    {
+      "new": "template <class T>\ninline void writeValue(dice::hfe::io::IStream* stream, T value)\n{\n    stream->write(&value, sizeof(value));\n}\n\ntemplate <class T>\ninline void readValue(dice::hfe::io::IStream* stream, T& value)\n{\n    stream->read(&value, sizeof(value));\n}\n\n}  \n",
+      "old": "template <class T>\ninline void writeValue(dice::hfe::io::IStream* stream, T value)\n{\n    stream->write(&value, sizeof(value));\n}\n\n}  \n"
+    },
+    {
+      "new": "bool DemoRecorder::readNextFrameHeader()\n{\n    BF_ASSERT(zStreamFile);\n    if (!zStreamFile->getAvailableBytes())                             \n        return false;\n    readValue(zStreamFile, frameTick);\n    readValue(zStreamFile, frameSize);\n",
+      "old": "bool DemoRecorder::readNextFrameHeader()\n{\n    if (!zStreamFile->getAvailableBytes())                             \n        return false;\n    zStreamFile->read(&frameTick, 4);\n    zStreamFile->read(&frameSize, 4);\n"
+    },
+    {
+      "new": "void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)\n{\n    BF_ASSERT(stream);\n    const unsigned char* const buffer = stream->getBuffer();\n    const unsigned int bits = stream->m_highWaterBits;\n    const unsigned int bytes = (bits & 7) != 0 ? (bits >> 3) + 1 : bits >> 3;\n\n    writeValue(zStreamFile, tick);\n    writeValue(zStreamFile, bytes);\n    zStreamFile->write(buffer, bytes);\n}\n",
+      "old": "void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)\n{\n    const unsigned char* const buffer = stream->getBuffer();\n    const unsigned int bits = stream->m_highWaterBits;\n    unsigned int bytes = bits >> 3;\n    if ((bits & 7) != 0)\n        ++bytes;\n\n    zStreamFile->write(&tick, 4);\n    zStreamFile->write(&bytes, 4);\n    zStreamFile->write(buffer, bytes);\n}\n"
     }
   ],
   "version": 1

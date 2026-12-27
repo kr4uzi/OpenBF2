@@ -7,6 +7,86 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "namespace {\n// Runtime debug switches. The original reads them from memory, so they must not be constant.\nint g_forceAwake = 0;\nint g_forceSleeping = 0;\n}\n\nstatic inline void snapSmall(Vec3& v)\n",
+      "old": "static inline void snapSmall(Vec3& v)\n"
+    },
+    {
+      "new": "    if (g_forceAwake == 1)\n        return false;\n    if (g_forceSleeping == 1)\n        return true;\n    return m_sleepiness <= 0;\n",
+      "old": "    if (s_neverSleep == 1)\n        return false;\n    if (s_forceSleep == 1)\n        return true;\n    return m_sleepiness <= 0;\n"
+    },
+    {
+      "new": "void PointPhysicsNode::setIsSleeping()\n{\n    if (g_forceAwake == 1)\n",
+      "old": "void PointPhysicsNode::setIsSleeping()\n{\n    if (s_neverSleep == 1)\n"
+    },
+    {
+      "new": "void PointPhysicsNode::setSleepiness(int n)\n{\n    if (g_forceAwake == 1)\n        m_sleepiness = m_sleepTimeout;\n    else\n        m_sleepiness = (g_forceSleeping != 1) ? n : 0;\n",
+      "old": "void PointPhysicsNode::setSleepiness(int n)\n{\n    if (s_neverSleep == 1)\n        m_sleepiness = m_sleepTimeout;\n    else\n        m_sleepiness = (s_forceSleep != 1) ? n : 0;\n"
+    },
+    {
+      "new": "        if (g_forceAwake == 1) return m_sleepTimeout;\n        if (g_forceSleeping == 1) return 0;\n",
+      "old": "        if (s_neverSleep == 1) return m_sleepTimeout;\n        if (s_forceSleep == 1) return 0;\n"
+    },
+    {
+      "new": "    if (g_forceAwake == 1)\n        return;\n    if (m_sleepiness > 0)\n        --m_sleepiness;\n",
+      "old": "    if (s_neverSleep != 1 && m_sleepiness > 0)\n        --m_sleepiness;\n"
+    },
+    {
+      "new": "{\n    const Vec3 copy = v;\n    m_localLinearSpeed = copy;\n}\n",
+      "old": "{ m_localLinearSpeed = v; }\n"
+    },
+    {
+      "new": "{\n    const Vec3 copy = v;\n    m_linearIntegrationVelocity = copy;\n}\n",
+      "old": "{ m_linearIntegrationVelocity = v; }\n"
+    },
+    {
+      "new": "void  PointPhysicsNode::setLinearIntegrationVelocity(const Vec3& v) {\n    Vec3& dst = m_linearIntegrationVelocity;\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    dst.x = x;\n    dst.y = y;\n    dst.z = z;\n}\n",
+      "old": "void  PointPhysicsNode::setLinearIntegrationVelocity(const Vec3& v) {\n    const Vec3 copy = v;\n    m_linearIntegrationVelocity = copy;\n}\n"
+    },
+    {
+      "new": "void  PointPhysicsNode::setLocalLinearSpeed(const Vec3& v)   {\n    Vec3& dst = m_localLinearSpeed;\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    dst.x = x;\n    dst.y = y;\n    dst.z = z;\n}\n",
+      "old": "void  PointPhysicsNode::setLocalLinearSpeed(const Vec3& v)   {\n    const Vec3 copy = v;\n    m_localLinearSpeed = copy;\n}\n"
+    },
+    {
+      "new": "static inline IPhysicsSystem* physicsSystem()\n{\n    return static_cast<IPhysicsSystem*>(basicPhysicsSystem);\n}\n\nstatic inline Vec3 vec3Minus(const Vec3& a, const Vec3& b)\n{\n    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n}\n",
+      "old": "static inline IPhysicsSystem* physicsSystem()\n{\n    return static_cast<IPhysicsSystem*>(basicPhysicsSystem);\n}\n"
+    },
+    {
+      "new": "PointPhysicsNode::PointPhysicsNode()\n    : m_refCount(1),\n      m_drag(0.0f),\n      m_mass(1.0f),\n      m_gravityModifier(1.0f),\n      m_underWater(0.0f),\n      m_hasSeparatePhysicsUpdate(false),\n      m_sleepTimeout(30),\n      m_sleepiness(0),\n      m_floaterMod(0.0f),\n      m_byte88(false),\n      m_otherCollisionLod(0)\n{\n}\n",
+      "old": "PointPhysicsNode::PointPhysicsNode()\n{\n    m_refCount = 1;                                   \n    m_positionalSpeed.x = m_positionalSpeed.y = m_positionalSpeed.z = 0.0f;\n    m_positionalAcceleration.x = m_positionalAcceleration.y = m_positionalAcceleration.z = 0.0f;\n    m_localLinearSpeed.x = m_localLinearSpeed.y = m_localLinearSpeed.z = 0.0f;\n    m_linearIntegrationVelocity.x = m_linearIntegrationVelocity.y = m_linearIntegrationVelocity.z = 0.0f;\n    m_mass = 1.0f;\n    m_gravityModifier = 1.0f;\n    m_drag = 0.0f;\n    m_underWater = 0.0f;\n    m_hasSeparatePhysicsUpdate = false;\n    m_sleepTimeout = 30;\n    m_sleepiness = 0;\n    m_lastPosition.x = m_lastPosition.y = m_lastPosition.z = 0.0f;\n    m_absolutePositionalSpeed.x = m_absolutePositionalSpeed.y = m_absolutePositionalSpeed.z = 0.0f;\n    m_floaterMod = 0.0f;\n    m_byte88 = false;\n    m_otherCollisionLod = 0;\n}\n"
+    },
+    {
+      "new": "void PointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)\n{\n    if (!m_enabled)\n        return;\n    const Vec3 a = vec3Scaled(vec3Scaled(vec3Scaled(vec3Scaled(\n        vec3Minus(vec3Scaled(m_positionalSpeed, dragMod), physicsSystem()->getWind()),\n        -3.1415927f), radius * radius), m_drag), 1.0f / m_mass);\n    addAccelerationAtAbsolutePosition(Vec3::getZero(), a);\n}\n",
+      "old": "void PointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)\n{\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    if (!m_enabled) return;\n    const Vec3 scaled(((float)((((m_positionalSpeed.x))*((dragMod))))),\n        ((float)((((m_positionalSpeed.y))*((dragMod))))),\n        ((float)((((dragMod))*((m_positionalSpeed.z))))));\n    const Vec3 wind = physicsSystem()->getWind();\n    const float r2 = (((radius))*((radius)));\n    const float inv = (((1))/((m_mass)));\n    const float ax = (float)((((scaled.x - wind.x) * -3.1415927f) * r2) * m_drag * inv);\n    const float ay = (float)((((scaled.y - wind.y) * -3.1415927f) * r2) * m_drag * inv);\n    const float az = (float)((((scaled.z - wind.z) * -3.1415927f) * r2) * m_drag * inv);\n    const Vec3 a(ax, ay, az);\n    addAccelerationAtAbsolutePosition(Vec3::getZero(), a);\n#else\n    if (!m_enabled)\n        return;\n    const Vec3 scaledSpeed(m_positionalSpeed.x * dragMod,\n                              m_positionalSpeed.y * dragMod,\n                              m_positionalSpeed.z * dragMod);\n    const Vec3 wind = physicsSystem()->getWind();\n    const float rx = scaledSpeed.x - wind.x;\n    const float ry = scaledSpeed.y - wind.y;\n    const float rz = scaledSpeed.z - wind.z;\n    const float r2 = radius * radius;\n    const float invMass = 1.0f / m_mass;\n    Vec3 a;\n    a.x = (rx * -3.1415927f) * r2 * m_drag * invMass;\n    a.y = (ry * -3.1415927f) * r2 * m_drag * invMass;\n    a.z = (rz * -3.1415927f) * r2 * m_drag * invMass;\n    addAccelerationAtAbsolutePosition(Vec3::getZero(), a);\n#endif\n}\n"
+    },
+    {
+      "new": "int g_forceAwake = 0;\nint g_forceSleepingValue = 0;\nint* g_forceSleeping = &g_forceSleepingValue;\n",
+      "old": "int g_forceAwake = 0;\nint g_forceSleeping = 0;\n"
+    },
+    {
+      "new": "PointPhysicsNode::PointPhysicsNode()\n    : m_refCount(1),\n      m_positionalSpeed(0.0f, 0.0f, 0.0f),\n      m_positionalAcceleration(0.0f, 0.0f, 0.0f),\n      m_localLinearSpeed(0.0f, 0.0f, 0.0f),\n      m_linearIntegrationVelocity(0.0f, 0.0f, 0.0f),\n      m_drag(0.0f),\n",
+      "old": "PointPhysicsNode::PointPhysicsNode()\n    : m_refCount(1),\n      m_drag(0.0f),\n"
+    },
+    {
+      "new": "      m_sleepTimeout(30),\n      m_sleepiness(0),\n      m_lastPosition(0.0f, 0.0f, 0.0f),\n      m_absolutePositionalSpeed(0.0f, 0.0f, 0.0f),\n      m_floaterMod(0.0f),\n",
+      "old": "      m_sleepTimeout(30),\n      m_sleepiness(0),\n      m_floaterMod(0.0f),\n"
+    },
+    {
+      "new": "    if (g_forceAwake == 1)\n        return false;\n    if (*g_forceSleeping == 1)\n        return true;\n",
+      "old": "    if (g_forceAwake == 1)\n        return false;\n    if (g_forceSleeping == 1)\n        return true;\n"
+    },
+    {
+      "new": "        m_sleepiness = (*g_forceSleeping != 1) ? n : 0;\n",
+      "old": "        m_sleepiness = (g_forceSleeping != 1) ? n : 0;\n"
+    },
+    {
+      "new": "        if (g_forceAwake == 1) return m_sleepTimeout;\n        if (*g_forceSleeping == 1) return 0;\n",
+      "old": "        if (g_forceAwake == 1) return m_sleepTimeout;\n        if (g_forceSleeping == 1) return 0;\n"
+    },
+    {
+      "new": "void PointPhysicsNode::setIsAwake()\n{\n    if (*g_forceSleeping == 1)\n        return;\n    const bool wasSleeping = m_sleepiness <= 0;\n    m_sleepiness = m_sleepTimeout;\n    if (!wasSleeping)\n        return;\n",
+      "old": "void PointPhysicsNode::setIsAwake()\n{\n    if (s_forceSleep == 1)\n        return;\n    const int was = m_sleepiness;\n    m_sleepiness = m_sleepTimeout;\n    if (was > 0)\n        return;\n"
     }
   ],
   "version": 1

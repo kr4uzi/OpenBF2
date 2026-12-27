@@ -77,7 +77,6 @@ std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)
 /* RECON: different 33:34106 */ {
     char buffer[332];
     char separator;
-    char scratch[32];
     stream >> value.time;
     stream >> separator;
     stream >> value.value;
@@ -160,8 +159,10 @@ int SoundObjectTemplate::release()
 }
 
 void* SoundObjectTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:50487 */ {
-    if (iid == IID_IBase || iid == world::IID_IObjectTemplate)
+{
+    if (iid == IID_IBase)
+        return static_cast<world::IObjectTemplate*>(const_cast<SoundObjectTemplate*>(this));
+    if (iid == world::IID_IObjectTemplate)
         return static_cast<world::IObjectTemplate*>(const_cast<SoundObjectTemplate*>(this));
     if (iid == io::IID_IConsoleSaveable)
         return static_cast<io::IConsoleSaveable*>(const_cast<SoundObjectTemplate*>(this));
@@ -208,8 +209,8 @@ void SoundObjectTemplate::templateInitialize()
 }
 
  
-bool SoundObjectTemplate::writeBinary(io::IStream*) const /* RECON: different 33:60291 */ { char buffer[332]; return false; }
-bool SoundObjectTemplate::readBinary(io::IStream*)        /* RECON: different 33:55737 */ { char buffer[332]; return false; }
+bool SoundObjectTemplate::writeBinary(io::IStream*) const { char buffer[316]; return false; }
+bool SoundObjectTemplate::readBinary(io::IStream*)        { char buffer[316]; return false; }
 
  
 void* SoundObjectTemplate::queryImplementation(unsigned int classId)

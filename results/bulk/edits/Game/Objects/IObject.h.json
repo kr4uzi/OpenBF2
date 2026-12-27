@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    unsigned int getFlags() const { return m_flags; }\n    bool isDisabled() const { return (m_flags & 1u) != 0; }\n    IObject* getParent() const { return m_parent; }\n",
+      "old": "    unsigned int getFlags() const { return m_flags; }\n    IObject* getParent() const { return m_parent; }\n"
+    }
+  ],
+  "version": 1
+}

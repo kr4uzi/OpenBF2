@@ -15,6 +15,22 @@
     {
       "new": "    if (left == 0)\n",
       "old": "    if (last)\n"
+    },
+    {
+      "new": "void* RemoteControlledObject::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<RemoteControlledObject*>(this);\n    if (iid != IID_IBase && iid != IID_IObject)\n    {\n        result = 0;\n        if (iid == io::IID_IConsoleSaveable)\n            result = static_cast<io::IConsoleSaveable*>(const_cast<RemoteControlledObject*>(this));\n    }\n    return result;\n}\n",
+      "old": "void* RemoteControlledObject::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<RemoteControlledObject*>(this);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<RemoteControlledObject*>(this));    \n    return 0;\n}\n"
+    },
+    {
+      "new": "    int team = 0;\n    if (pco)\n        team = pco->getTeam();\n    return team;\n",
+      "old": "    return pco ? pco->getTeam() : 0;                                                  \n"
+    },
+    {
+      "new": "    const int left = m_refCount - 1;\n    m_refCount = left;\n    if (left == 0)\n",
+      "old": "    const int left = --m_refCount;\n    if (left == 0)\n"
+    },
+    {
+      "new": "    int left = m_refCount;\n    --left;\n    m_refCount = left;\n",
+      "old": "    const int left = m_refCount - 1;\n    m_refCount = left;\n"
     }
   ],
   "version": 1

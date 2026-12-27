@@ -142,10 +142,10 @@ void PlayerAwards::onPostFailure(const std::string& error) { HTTPRequest::onPost
  
 static uint64_t getId(const IPlayerAwards::Award& award)
 /* RECON: different 33:2884 */ {
-    if (award.type == 1)
-        return static_cast<uint32_t>(award.id)
-            | (static_cast<uint64_t>(static_cast<uint32_t>(award.level)) << 32);
-    return static_cast<uint32_t>(award.id);
+    if (award.type != 1)
+        return static_cast<uint32_t>(award.id);
+    return (static_cast<uint64_t>(static_cast<uint32_t>(award.level)) << 32)
+        | static_cast<uint32_t>(award.id);
 }
 void PlayerAwards::getAwardInfoEx(Award& award)
 /* RECON: different 33:34190 */ {

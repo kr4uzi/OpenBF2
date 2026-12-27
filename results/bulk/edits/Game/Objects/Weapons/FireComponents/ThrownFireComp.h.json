@@ -11,6 +11,10 @@
     {
       "new": "    bool setThrowState(FireState state, bool simulate);\n    bool launchProjectile();\n    bool isRequestingFire() const { return m_requestingFire; }\n",
       "old": "    bool setThrowState(FireState state, bool simulate);\n    bool launchProjectile();\n"
+    },
+    {
+      "new": "      mutable FireCompTransform m_thrownProjectileOrigin;\n",
+      "old": "      mutable Mat4 m_thrownProjectileOrigin;\n"
     }
   ],
   "version": 1

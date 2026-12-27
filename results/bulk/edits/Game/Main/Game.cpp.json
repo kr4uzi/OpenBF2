@@ -175,6 +175,18 @@
     {
       "new": "    switch (channel)\n    {\n    case TCGlobal: stream << \"TCGlobal\"; break;\n    case TCTeam: stream << \"TCTeam\"; break;\n    case TCCommander: stream << \"TCCommander\"; break;\n    case TCSquad: stream << \"TCSquad\"; break;\n    case TCSquadLeader: stream << \"TCSquadLeader\"; break;\n    case TCSquadId: stream << \"TCSquadId\"; break;\n    case TCLocalTeamMedic: stream << \"TCLocalTeamMedic\"; break;\n    case TCLocalGroundVehicle: stream << \"TCLocalGroundVehicle\"; break;\n    case TCLocalAirVehicle: stream << \"TCLocalAirVehicle\"; break;\n    case TCLocal: stream << \"TCLocal\"; break;\n    case TCLocalTeam: stream << \"TCLocalTeam\"; break;\n    case TCVehicle: stream << \"TCVehicle\"; break;\n    case TCServerMessage: stream << \"TCServerMessage\"; break;\n    case TCServerTeamMessage: stream << \"TCServerTeamMessage\"; break;\n    case TCPlayer: stream << \"TCPlayer\"; break;\n    case TCLocalRevive: stream << \"TCLocalRevive\"; break;\n    case TCAutoLocalRevive: stream << \"TCAutoLocalRevive\"; break;\n    case TCTeamAndLocalEnemies: stream << \"TCTeamAndLocalEnemies\"; break;\n    case TCSquadAndLocalEnemies: stream << \"TCSquadAndLocalEnemies\"; break;\n    default: break;\n    }\n    return stream;\n",
       "old": "    const char* name;\n    switch (channel)\n    {\n    default: name = \"TCGlobal\"; break;\n    case TCTeam: name = \"TCTeam\"; break;\n    case TCCommander: name = \"TCCommander\"; break;\n    case TCSquad: name = \"TCSquad\"; break;\n    case TCSquadLeader: name = \"TCSquadLeader\"; break;\n    case TCSquadId: name = \"TCSquadId\"; break;\n    case TCLocalTeamMedic: name = \"TCLocalTeamMedic\"; break;\n    case TCLocalGroundVehicle: name = \"TCLocalGroundVehicle\"; break;\n    case TCLocalAirVehicle: name = \"TCLocalAirVehicle\"; break;\n    case TCLocal: name = \"TCLocal\"; break;\n    case TCLocalTeam: name = \"TCLocalTeam\"; break;\n    case TCVehicle: name = \"TCVehicle\"; break;\n    case TCServerMessage: name = \"TCServerMessage\"; break;\n    case TCServerTeamMessage: name = \"TCServerTeamMessage\"; break;\n    case TCPlayer: name = \"TCPlayer\"; break;\n    case TCLocalRevive: name = \"TCLocalRevive\"; break;\n    case TCAutoLocalRevive: name = \"TCAutoLocalRevive\"; break;\n    case TCTeamAndLocalEnemies: name = \"TCTeamAndLocalEnemies\"; break;\n    case TCSquadAndLocalEnemies: name = \"TCSquadAndLocalEnemies\"; break;\n    }\n    stream << name;\n    return stream;\n"
+    },
+    {
+      "new": "    case TCTeam: stream << \"TCTeam\"; break;\n    case TCGlobal: stream << \"TCGlobal\"; break;\n",
+      "old": "    case TCGlobal: stream << \"TCGlobal\"; break;\n    case TCTeam: stream << \"TCTeam\"; break;\n"
+    },
+    {
+      "new": "void Game::updateTriggerableManager(float dt)\n{\n    world::TriggerableManager* manager = world::TriggerableManager::m_instance;\n    if (manager)\n        manager->handleUpdate(dt, 0);\n}\n",
+      "old": "void Game::updateTriggerableManager(float dt)\n{\n    if (world::TriggerableManager::m_instance)\n        world::TriggerableManager::m_instance->handleUpdate(dt, 0);\n}\n"
+    },
+    {
+      "new": "    if (!objectTemplate)\n        return;\n\n    char name[336];\n    world::IObject* object = world::objectManager->createObject(objectTemplate, 0, 0);\n",
+      "old": "    if (!objectTemplate)\n        return;\n\n    world::IObject* object = world::objectManager->createObject(objectTemplate, 0, 0);\n"
     }
   ],
   "version": 1

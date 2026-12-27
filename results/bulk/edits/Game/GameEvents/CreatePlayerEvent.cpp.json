@@ -15,6 +15,14 @@
     {
       "new": "    stream->readBits(m_playerName, 256);         \n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
       "old": "    stream->readBits(m_playerName, 256);         \n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    },
+    {
+      "new": "#include <algorithm>\n#include <cstring>                            \n#include \"../Objects/IPlayer.h\"\n",
+      "old": "#include <cstring>                            \n#include \"../Objects/IPlayer.h\"\n"
+    },
+    {
+      "new": "    int limit = std::min(31, (int)player->getName().size());\n\n    int i = 0;\n",
+      "old": "    int limit = 31;\n    int len = (int)player->getName().size();\n    if (len < limit)\n        limit = len;\n\n    int i = 0;\n"
     }
   ],
   "version": 1

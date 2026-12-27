@@ -115,6 +115,50 @@
     {
       "new": "#include <iostream>\n#include \"PyRef.h\"\n",
       "old": "\n#include \"PyRef.h\"\n"
+    },
+    {
+      "new": "dice::hfe::python::PythonHost dice::hfe::python::PythonHost::instance;\n",
+      "old": "static PythonHost g_pythonHost;\n"
+    },
+    {
+      "new": "    return &python::PythonHost::instance;\n",
+      "old": "    return &python::g_pythonHost;\n"
+    },
+    {
+      "new": "PyObject* timer_getTimers(PyObject*, PyObject*)\n{\n    PythonHostData* const data = g_pyHostData;\n",
+      "old": "PyObject* timer_getTimers(PyObject*, PyObject*)\n{\n    PythonHostData* const data = pyHostData();\n"
+    },
+    {
+      "new": "    int index = 0;\n    for (std::set<PyRef>::const_iterator it = data->m_timers.begin();\n",
+      "old": "    for (std::set<PyRef>::const_iterator it = data->m_timers.begin();\n"
+    },
+    {
+      "new": "        PyTuple_SET_ITEM(result, index, timer);\n",
+      "old": "        PyTuple_SET_ITEM(result, 0, timer);                \n"
+    },
+    {
+      "new": "    int team;\n",
+      "old": "    int team = 0;\n"
+    },
+    {
+      "new": "    int id;\n",
+      "old": "    int id = 0;\n"
+    },
+    {
+      "new": "static int stub_49(int*) /* RECON: stub 33:58904 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_49(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_49(a); } return x+y+z; }  \nbool PythonHost::consoleSendCommand(std::string command, std::string arg1, std::string arg2,\n",
+      "old": " \nbool PythonHost::consoleSendCommand(std::string command, std::string arg1, std::string arg2,\n"
+    },
+    {
+      "new": "static int stub_86(int*) /* RECON: stub 33:44821 */ { int a[40]; a[0] = 0; stub_86(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_86(a); } return x+y+z; }  \nPyObject* pmgr_isIndexValid(PyObject*, PyObject* args)\n",
+      "old": " \nPyObject* pmgr_isIndexValid(PyObject*, PyObject* args)\n"
+    },
+    {
+      "new": "static int stub_100(int*) /* RECON: stub 33:12697 */ { int a[40]; stub_100(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_100(a); } return x+y+z; }  \n",
+      "old": "static int stub_99(int*) /* RECON: stub 33:12697 */ { int a[40]; stub_99(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_99(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "static int stub_113(int*) /* RECON: stub 33:49297 */ { int a[40]; a[0] = 0; a[1] = 0; stub_113(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_113(a); } return x+y+z; }  \n",
+      "old": "static int stub_112(int*) /* RECON: stub 33:49297 */ { int a[40]; a[0] = 0; a[1] = 0; stub_112(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_112(a); } return x+y+z; }  \n"
     }
   ],
   "version": 1

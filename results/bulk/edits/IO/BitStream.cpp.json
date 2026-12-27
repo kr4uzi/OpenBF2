@@ -35,6 +35,70 @@
     {
       "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
       "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
+    },
+    {
+      "new": "    if (m_bitPos + nbits > (m_sizeBytes << 3) || (m_bitLimit != 0 && m_bitPos + nbits > m_bitLimit))\n    {\n        m_error     = true;\n        m_errorCode = 1;\n        return false;\n    }\n\n    const unsigned char* in = static_cast<const unsigned char*>(src);\n\n    unsigned char*       firstPtr = m_buffer + (m_bitPos >> 3);\n    unsigned char* const lastPtr  = m_buffer + ((m_bitPos + nbits - 1) >> 3);\n",
+      "old": "    const unsigned int end = m_bitPos + nbits;\n\n     \n     \n    if (end > (m_sizeBytes << 3) || (m_bitLimit != 0 && end > m_bitLimit))\n    {\n        m_error     = true;\n        m_errorCode = 1;\n        return false;\n    }\n\n    const unsigned char* in = static_cast<const unsigned char*>(src);\n\n    unsigned char*       firstPtr = m_buffer + (m_bitPos >> 3);\n    unsigned char* const lastPtr  = m_buffer + ((end - 1) >> 3);\n"
+    },
+    {
+      "new": "    const unsigned char lastMask  = (unsigned char)~(0xFF >> ((8 - (m_bitPos + nbits)) & 7));\n\n     \n    *firstPtr = (unsigned char)((firstMask & *firstPtr) | (*in << startBit));\n    ++firstPtr;\n    unsigned char prev = *in++;\n",
+      "old": "    const unsigned char lastMask  = (unsigned char)~(0xFF >> ((8 - end) & 7));\n\n     \n    unsigned char prev = *in++;\n    *firstPtr = (unsigned char)((firstMask & *firstPtr) | (prev << startBit));\n    ++firstPtr;\n"
+    },
+    {
+      "new": "    while (firstPtr <= lastPtr)\n    {\n        const unsigned char cur = *in++;\n        *firstPtr",
+      "old": "    while (firstPtr <= lastPtr)\n    {\n#if defined(_WIN32)\n        const unsigned char cur = *in++;\n#else\n         \n        const unsigned char cur = in < static_cast<const unsigned char*>(src) + (nbits + 7u) / 8u\n            ? *in++ : 0;\n#endif\n        *firstPtr"
+    },
+    {
+      "new": "    m_bitPos += nbits;\n    if (m_bitPos > m_highWaterBits)\n        m_highWaterBits = m_bitPos;\n\n    return true;\n}\n\n\n \n\nbool BitStream::readBits(void* dst, unsigned int nbits)\n",
+      "old": "    m_bitPos = end;\n    if (end > m_highWaterBits)       \n        m_highWaterBits = end;\n\n    return true;\n}\n\n\n \n\nbool BitStream::readBits(void* dst, unsigned int nbits)\n"
+    },
+    {
+      "new": "    if (m_readBitPos + nbits > m_highWaterBits)\n    {\n",
+      "old": "    const unsigned int end = m_readBitPos + nbits;\n\n     \n    if (end > m_highWaterBits)\n    {\n"
+    },
+    {
+      "new": "    int           remaining = nbits;\n    unsigned char prev      = *in++;\n",
+      "old": "    unsigned int  remaining = nbits;\n    unsigned char prev      = *in++;\n"
+    },
+    {
+      "new": "    while (remaining > 7)\n    {\n        const unsigned char cur = *in++;\n        *out++",
+      "old": "    while (remaining > 7)\n    {\n#if defined(_WIN32)\n        const unsigned char cur = *in++;\n#else\n         \n        const unsigned char cur = in < m_buffer + (end + 7u) / 8u ? *in++ : 0;\n#endif\n        *out++"
+    },
+    {
+      "new": "        const unsigned char cur = *in;\n        const unsigned char v   ",
+      "old": "#if defined(_WIN32)\n        const unsigned char cur = *in;\n#else\n        const unsigned char cur = in < m_buffer + (end + 7u) / 8u ? *in : 0;\n#endif\n        const unsigned char v   "
+    },
+    {
+      "new": "    m_readBitPos += nbits;\n    return true;\n}\n",
+      "old": "    m_readBitPos = end;      \n    return true;\n}\n"
+    },
+    {
+      "new": "    if (size > (m_sizeBytes << 3))\n    {\n        Debug(DEBUGTYPE_6, \"IO/BitStream.cpp\", 346) << \"Invalid size set\";\n        return;\n    }\n",
+      "old": "    if (size > (m_sizeBytes << 3))\n    {\n         \n        return;\n    }\n"
+    },
+    {
+      "new": "    unsigned char*       firstPtr = m_buffer + (m_bitPos >> 3);\n",
+      "old": "    const unsigned char* in = static_cast<const unsigned char*>(src);\n\n    unsigned char*       firstPtr = m_buffer + (m_bitPos >> 3);\n"
+    },
+    {
+      "new": "    const unsigned char lastMask  = (unsigned char)~(0xFF >> ((8 - (m_bitPos + nbits)) & 7));\n\n    const unsigned char* in = static_cast<const unsigned char*>(src);\n     \n    *firstPtr",
+      "old": "    const unsigned char lastMask  = (unsigned char)~(0xFF >> ((8 - (m_bitPos + nbits)) & 7));\n\n     \n    *firstPtr"
+    },
+    {
+      "new": "        *firstPtr = (unsigned char)((prev >> (8 - startBit)) | (cur << startBit));\n",
+      "old": "        *firstPtr = (unsigned char)((cur << startBit) | (prev >> (8 - startBit)));\n"
+    },
+    {
+      "new": "        *out++ = (unsigned char)((prev >> bitOffset) | (cur << upShift));\n",
+      "old": "        *out++ = (unsigned char)((cur << upShift) | (prev >> bitOffset));\n"
+    },
+    {
+      "new": "        const unsigned char v   = (unsigned char)((prev >> bitOffset) | (cur << upShift));\n",
+      "old": "        const unsigned char v   = (unsigned char)((cur << upShift) | (prev >> bitOffset));\n"
+    },
+    {
+      "new": "        if (m_readBitPos + bits > m_highWaterBits)\n        {\n            m_error     = true;\n            m_errorCode = 2;                     \n            return false;\n        }\n        m_readBitPos += bits;\n        return true;\n    }\n\n    if (m_bitPos + bits > (m_sizeBytes << 3) || (m_bitLimit != 0 && m_bitPos + bits > m_bitLimit))\n    {\n        m_error     = true;\n        m_errorCode = 1;                         \n        return false;\n    }\n\n    m_bitPos += bits;\n    if (m_bitPos > m_highWaterBits)\n        m_highWaterBits = m_bitPos;\n\n    return true;\n",
+      "old": "        const unsigned int end = bits + m_readBitPos;\n        if (end > m_highWaterBits)\n        {\n            m_error     = true;\n            m_errorCode = 2;                     \n            return false;\n        }\n        m_readBitPos = end;\n        return true;\n    }\n\n    const unsigned int end = bits + m_bitPos;\n    if (end > (m_sizeBytes << 3) || (m_bitLimit != 0 && end > m_bitLimit))\n    {\n        m_error     = true;\n        m_errorCode = 1;                         \n        return false;\n    }\n\n    const bool withinHighWater = (end <= m_highWaterBits);\n    m_bitPos = end;\n    if (!withinHighWater)\n        m_highWaterBits = end;\n\n    return true;\n"
     }
   ],
   "version": 1

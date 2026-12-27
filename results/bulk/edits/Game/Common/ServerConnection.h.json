@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    bool  getRelevantEnemyObjects(const Vec3& centre, float radius);\n",
+      "old": "    void  getRelevantEnemyObjects(const Vec3& centre, float radius);\n"
+    }
+  ],
+  "version": 1
+}

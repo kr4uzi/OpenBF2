@@ -127,6 +127,46 @@
     {
       "new": "    return getSignedDiffAngleToDir(Vec2(a.x, a.z), Vec2(b.x, b.z));\n",
       "old": "    Vec2 b2;\n    b2.x = b.x;\n    b2.y = b.z;\n    Vec2 a2;\n    a2.x = a.x;\n    a2.y = a.z;\n    return getSignedDiffAngleToDir(a2, b2);\n"
+    },
+    {
+      "new": "        const Vec2 edge(b.x - a.x, b.y - a.y);\n        const Vec2 normal(edge.y, -edge.x);\n",
+      "old": "        const Vec2 normal(((float)((((b.y))-((a.y))))),((float)(-(((b.x))-((a.x))))));\n"
+    },
+    {
+      "new": "        const Vec2 toPoint(p.x - a.x, p.y - a.y);\n        const float dot = toPoint.x * normal.x + toPoint.y * normal.y;\n        if (0.0f > dot)\n            return false;\n",
+      "old": "        const float dot=(((((((p.x))-((a.x))))*((normal.x))))+((((((p.y))-((a.y))))*((normal.y)))));\n        if ((((0))>(dot))) return false;\n"
+    },
+    {
+      "new": "    for (int i = 0; i < count;)\n    {\n        const Vec2& a = polygon[i++];\n        const Vec2& b = polygon[i % count];\n        const Vec2 edge(b.x - a.x, b.y - a.y);\n        const Vec2 normal(edge.y, -edge.x);\n        const Vec2 toPoint(point.x - a.x, point.y - a.y);\n        const float dot = toPoint.x * normal.x + toPoint.y * normal.y;\n        if (0.0f > dot)\n            return false;\n    }\n",
+      "old": "    const float px=(point.x),py=(point.y);\n    for (int i=0;i<count;) {\n        const Vec2& a=polygon[i++];\n        const Vec2& b=polygon[i%count];\n        const float dx=(((b.x))-((a.x))),dy=(((b.y))-((a.y)));\n        const float dot=((((((px)-((a.x))))*(dy)))+(((-dx)*(((py)-((a.y)))))));\n        if ((((0))>(dot))) return false;\n    }\n"
+    },
+    {
+      "new": "    getNormal(a, normal);\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    const float c = clampValue(b.x * normal.x + b.y * normal.y, -1.0f, 1.0f);\n",
+      "old": "    getNormal(a, normal);\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    const float c = clampValue(normal.x * b.x + normal.y * b.y, -1.0f, 1.0f);\n"
+    },
+    {
+      "new": "    const float c = clampValue(normal.x * b.x + normal.y * b.y, -1.0f, 1.0f);\n",
+      "old": "    const float c = clampValue(b.x * normal.x + b.y * normal.y, -1.0f, 1.0f);\n"
+    },
+    {
+      "new": "    for (int i = 0; i < count; i++)\n    {\n        Vec2 a( 0.0f, 0.0f );\n        vec3ToVec2XZ(polygon[i], a);\n        Vec2 b( 0.0f, 0.0f );\n        vec3ToVec2XZ(polygon[(i + 1) % count], b);\n",
+      "old": "    for (int i = 0; i < count;)\n    {\n        Vec2 a( 0.0f, 0.0f );\n        vec3ToVec2XZ(polygon[i], a);\n        ++i;\n        Vec2 b( 0.0f, 0.0f );\n        vec3ToVec2XZ(polygon[i % count], b);\n"
+    },
+    {
+      "new": "    for (int i = 0; i < count; i++)\n    {\n        const Vec2& a = polygon[i];\n        const Vec2& b = polygon[(i + 1) % count];\n",
+      "old": "    for (int i = 0; i < count;)\n    {\n        const Vec2& a = polygon[i++];\n        const Vec2& b = polygon[i % count];\n"
+    },
+    {
+      "new": "void rotateYZ(const Vec3& in, Vec3& out, float radians)\n{\n    out.x = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.y = in.y * c - s * in.z;\n    out.z = in.y * s + in.z * c;\n}\n",
+      "old": "void rotateYZ(const Vec3& in, Vec3& out, float radians)\n{\n    out.x = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.y = in.y * c - in.z * s;\n    out.z = s * in.y + c * in.z;\n}\n"
+    },
+    {
+      "new": "void rotateXZ(const Vec3& in, Vec3& out, float radians)\n{\n    out.y = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.x = in.x * c - s * in.z;\n    out.z = in.x * s + in.z * c;\n}\n",
+      "old": "void rotateXZ(const Vec3& in, Vec3& out, float radians)\n{\n    out.y = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.x = in.x * c - in.z * s;\n    out.z = s * in.x + c * in.z;\n}\n"
+    },
+    {
+      "new": "void rotateXY(const Vec3& in, Vec3& out, float radians)\n{\n    out.z = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.x = in.x * c - s * in.y;\n    out.y = in.x * s + in.y * c;\n}\n",
+      "old": "void rotateXY(const Vec3& in, Vec3& out, float radians)\n{\n    out.z = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.x = in.x * c - in.y * s;\n    out.y = s * in.x + c * in.y;\n}\n"
     }
   ],
   "version": 1

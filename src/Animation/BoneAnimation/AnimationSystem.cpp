@@ -1,5 +1,5 @@
 /* RECON: partial 33:3154 */ #line 1 "Animation/BoneAnimation/AnimationSystem.cpp"
-
+#include <iostream>
 #include "AnimationSystem.h"
 
 #include <cmath>                           
@@ -62,6 +62,10 @@ namespace {
 
  
 
+IAnimationSystemTemplate::IAnimationSystemTemplate()
+{
+}
+
 IAnimationSystemTemplate::~IAnimationSystemTemplate()
 {
 }
@@ -75,6 +79,10 @@ IAnimationSystemTemplateManager::~IAnimationSystemTemplateManager()
 }
 
 IAnimationSystem::IAnimationSystem()
+{
+}
+
+IAnimationSystem::~IAnimationSystem()
 {
 }
 
@@ -200,8 +208,11 @@ AnimationSystemTemplate* AnimationSystemTemplateManager::load(const std::string&
         if (!m_deferLoading && !templ->loadScript(name))
         {
             if (false)
+            {
+                static const std::string context;
                 hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", __LINE__)
-                    << "Failed to load AnimationSystemTemplate.";
+                    << "Failed to load AnimationSystemTemplate." << context;
+            }
             delete templ;
             return 0;
         }
@@ -211,7 +222,7 @@ AnimationSystemTemplate* AnimationSystemTemplateManager::load(const std::string&
     templ->addRef();
     return templ;
 }
-bool AnimationSystemTemplate::getUseCameraSpring() const /* RECON: unverified */ { return m_cameraSpring != 0; }
+bool AnimationSystemTemplate::getUseCameraSpring() { return m_cameraSpring != 0; }
 
  
  
@@ -244,9 +255,9 @@ int AnimationSystemTemplateManager::release(IAnimationSystemTemplate* templ)
  
 void AnimationSystemTemplateManager::setActiveSystem(const std::string& name)
 /* RECON: different 33:41174 */ {
-    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it =
-        m_templates.find(name);
-    setActive(it == m_templates.end() ? 0 : it->second);
+    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it;
+    it = m_templates.find(name);
+    setActive(it != m_templates.end() ? it->second : 0);
 }
 
 
@@ -256,18 +267,18 @@ void AnimationSystemTemplateManager::setActiveSystem(const std::string& name)
 
 const std::string& AnimationSystemTemplateManager::getPath(const IAnimationSystemTemplate* templ) const
 /* RECON: different 33:19240 */ {
-    static const std::string s_noPath;
-
-    if (!templ)
-        return s_noPath;
-
-    for (std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator
-             it = m_templates.begin(); it != m_templates.end(); ++it)
+    if (templ)
     {
-        if (it->second == templ)
-            return it->first;
+        std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator it;
+        for (it = m_templates.begin(); it != m_templates.end(); ++it)
+        {
+            if (it->second == templ)
+                return it->first;
+        }
     }
-    return s_noPath;
+
+    static const std::string emptyString;
+    return emptyString;
 }
 
 
@@ -294,11 +305,12 @@ const std::string& AnimationSystemTemplateManager::getActiveSystem() const
  
 
 AnimationSystemTemplate::AnimationSystemTemplate()
-    : m_triggerManager(0)
+    : IAnimationSystemTemplate()
+    , m_triggerManager(0)
     , m_bundleManager(0)
     , m_cameraSpring(0)
     , m_refCount(0)                        
-/* RECON: different 33:21240 33:30182 */ {
+{
      
 }
 
@@ -323,7 +335,7 @@ void AnimationSystemTemplate::saveActive()
 
  
 void AnimationSystemTemplate::save(const std::string& path)
-/* RECON: different 33:68397 */ {
+{
     hfe::io::File file;
     file.open(path, static_cast<hfe::io::IFileSystem::FileMode>(0),
               hfe::io::IFileSystem::FILEACCESS_2, 0);
@@ -383,7 +395,7 @@ bool AnimationSystemTemplate::loadScript(const std::string& path)
  
 
 const std::string& AnimationSystemTemplate::getPath() const
-/* RECON: unverified 33:54893 */ {
+{
     return animationSystemTemplateManager->getPath(this);
 }
 
@@ -521,10 +533,10 @@ AnimationSystem::AnimationSystem(AnimationSystemTemplate& templ)
  
 
 AnimationSystem::~AnimationSystem()
-/* RECON: different 33:16250 33:32269 33:60395 */ {
-    for (std::list<BundlePlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
+{
+    std::list<BundlePlayer*>::iterator it;
+    for (it = m_players.begin(); it != m_players.end(); ++it)
         releaseBundlePlayer(*it);
-    m_players.clear();
 }
 
 AnimationSystemTemplate* AnimationSystem::getTemplate() /* RECON: unverified */ { return m_templateAgain; }
@@ -590,8 +602,9 @@ void AnimationSystem::releaseBundlePlayer(BundlePlayer* player)
  
 
 void AnimationSystem::stopAllPlaying()
-/* RECON: different 33:32755 */ {
-    for (std::list<BundlePlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
+{
+    std::list<BundlePlayer*>::iterator it;
+    for (it = m_players.begin(); it != m_players.end(); ++it)
         releaseBundlePlayer(*it);
     m_players.clear();
 }
@@ -609,8 +622,8 @@ void AnimationSystem::setFadeInTime(Trigger* trigger)
 }
 
  
-float AnimationSystem::getIdleTime()
-/* RECON: unverified */ {
+float AnimationSystem::getIdleTime() const
+{
     return m_inPostTrigger ? m_postIdleTime : m_idleTime;
 }
 
@@ -619,7 +632,8 @@ void AnimationSystem::applyOnSkeleton(Skeleton* skeleton, bool postTrigger)
 /* RECON: different 33:22739 */ {
     skeleton->m_float00 = m_weight;                   
 
-    for (std::list<BundlePlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
+    std::list<BundlePlayer*>::iterator it;
+    for (it = m_players.begin(); it != m_players.end(); ++it)
     {
         if ((*it)->m_isPostTrigger == postTrigger)
             (*it)->applyAnimations(skeleton);

@@ -39,6 +39,14 @@
     {
       "new": "#include <iostream>\n#include \"AIObjectArmament.h\"\n",
       "old": "\n#include \"AIObjectArmament.h\"\n"
+    },
+    {
+      "new": "    std::set<unsigned int>::iterator it(0);\n    it = m_informationHandles.begin();\n    while (it != m_informationHandles.end())\n    {\n",
+      "old": "    std::set<unsigned int>::iterator it = m_informationHandles.begin();\n    while (it != m_informationHandles.end())\n    {\n"
+    },
+    {
+      "new": "        {\n            ++it;\n        }\n        else\n        {\n            std::set<unsigned int>::iterator next = it;\n            ++next;\n            m_informationHandles.erase(it);\n            it = next;\n        }\n",
+      "old": "            ++it;\n        else\n            m_informationHandles.erase(it++);\n"
     }
   ],
   "version": 1

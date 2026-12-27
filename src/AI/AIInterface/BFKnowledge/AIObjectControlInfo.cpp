@@ -281,39 +281,39 @@ void AIObjectControlInfo::getCameraBaseRight(Vec3& out) const
 }
 
 void AIObjectControlInfo::getCameraBaseUp(Vec3& out) const
-/* RECON: different 33:12912 */ {
+{
     const float* const t = m_object->getTransformation().m;
-    const float* const c = m_template->m_cameraBaseTransformation.m;
-    out.x = static_cast<float>((c[8] * static_cast<double>(t[6]) + c[4] * static_cast<double>(t[5])) +
-                               t[4] * static_cast<double>(c[0]));
-    out.y = static_cast<float>((c[9] * static_cast<double>(t[6]) + c[1] * static_cast<double>(t[4])) +
-                               c[5] * static_cast<double>(t[5]));
-    out.z = static_cast<float>((c[10] * static_cast<double>(t[6]) + c[2] * static_cast<double>(t[4])) +
-                               c[6] * static_cast<double>(t[5]));
+    const AITemplateControlInfo* const info = m_template;
+    out.x = t[4] * info->m_cameraBaseTransformation.m[0] + t[5] * info->m_cameraBaseTransformation.m[4] +
+            t[6] * info->m_cameraBaseTransformation.m[8];
+    out.y = t[4] * info->m_cameraBaseTransformation.m[1] + t[5] * info->m_cameraBaseTransformation.m[5] +
+            t[6] * info->m_cameraBaseTransformation.m[9];
+    out.z = t[4] * info->m_cameraBaseTransformation.m[2] + t[5] * info->m_cameraBaseTransformation.m[6] +
+            t[6] * info->m_cameraBaseTransformation.m[10];
 }
 
 void AIObjectControlInfo::getCameraBaseDof(Vec3& out) const
-/* RECON: different 33:23499 */ {
+{
     const float* const t = m_object->getTransformation().m;
-    const float* const c = m_template->m_cameraBaseTransformation.m;
-    out.x = static_cast<float>((c[8] * static_cast<double>(t[10]) + c[4] * static_cast<double>(t[9])) +
-                               t[8] * static_cast<double>(c[0]));
-    out.y = static_cast<float>((c[9] * static_cast<double>(t[10]) + c[5] * static_cast<double>(t[9])) +
-                               c[1] * static_cast<double>(t[8]));
-    out.z = static_cast<float>((c[10] * static_cast<double>(t[10]) + c[6] * static_cast<double>(t[9])) +
-                               c[2] * static_cast<double>(t[8]));
+    const AITemplateControlInfo* const info = m_template;
+    out.x = t[8] * info->m_cameraBaseTransformation.m[0] + t[9] * info->m_cameraBaseTransformation.m[4] +
+            t[10] * info->m_cameraBaseTransformation.m[8];
+    out.y = t[8] * info->m_cameraBaseTransformation.m[1] + t[9] * info->m_cameraBaseTransformation.m[5] +
+            t[10] * info->m_cameraBaseTransformation.m[9];
+    out.z = t[8] * info->m_cameraBaseTransformation.m[2] + t[9] * info->m_cameraBaseTransformation.m[6] +
+            t[10] * info->m_cameraBaseTransformation.m[10];
 }
 
 void AIObjectControlInfo::getCameraBasePos(Vec3& out) const
-/* RECON: different 33:55382 */ {
+{
     const float* const t = m_object->getTransformation().m;
-    const float* const c = m_template->m_cameraBaseTransformation.m;
-    out.x = static_cast<float>(((c[4] * static_cast<double>(t[13]) + c[8] * static_cast<double>(t[14])) +
-                                t[12] * static_cast<double>(c[0])) + c[12]);
-    out.y = static_cast<float>(((c[5] * static_cast<double>(t[13]) + c[1] * static_cast<double>(t[12])) +
-                                c[9] * static_cast<double>(t[14])) + c[13]);
-    out.z = static_cast<float>(((c[6] * static_cast<double>(t[13]) + c[2] * static_cast<double>(t[12])) +
-                                c[10] * static_cast<double>(t[14])) + c[14]);
+    const AITemplateControlInfo* const info = m_template;
+    out.x = t[12] * info->m_cameraBaseTransformation.m[0] + t[13] * info->m_cameraBaseTransformation.m[4] +
+            t[14] * info->m_cameraBaseTransformation.m[8] + info->m_cameraBaseTransformation.m[12];
+    out.y = t[12] * info->m_cameraBaseTransformation.m[1] + t[13] * info->m_cameraBaseTransformation.m[5] +
+            t[14] * info->m_cameraBaseTransformation.m[9] + info->m_cameraBaseTransformation.m[13];
+    out.z = t[12] * info->m_cameraBaseTransformation.m[2] + t[13] * info->m_cameraBaseTransformation.m[6] +
+            t[14] * info->m_cameraBaseTransformation.m[10] + info->m_cameraBaseTransformation.m[14];
 }
 
  

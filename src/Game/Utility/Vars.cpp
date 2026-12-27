@@ -32,6 +32,11 @@ enum ConfigType
 
  
  
+inline int scanVec3(const std::string& text, float* x, float* y, float* z)
+/* RECON: unverified */ {
+    return sscanf(text.c_str(), "%f/%f/%f", x, y, z);
+}
+
 struct ConfigValue
 {
     ConfigType   myType;       
@@ -49,9 +54,9 @@ struct ConfigValue
     std::string& GetValue()
     /* RECON: different 33:60437 */ {
         char s[76];
-        if ( myType == CONFIG_VEC3 )       { sprintf(s, "%f/%f/%f", myVec3.x, myVec3.y, myVec3.z); myValue.assign(s, strlen(s)); }
-        else if ( myType == CONFIG_FLOAT ) { sprintf(s, "%f", myFloat); myValue.assign(s, strlen(s)); }
-        else if ( myType == CONFIG_INT )   { sprintf(s, "%d", myInt);   myValue.assign(s, strlen(s)); }
+        if ( myType == CONFIG_VEC3 )       { sprintf(s, "%f/%f/%f", myVec3.x, myVec3.y, myVec3.z); myValue = s; }
+        else if ( myType == CONFIG_FLOAT ) { sprintf(s, "%f", myFloat); myValue = s; }
+        else if ( myType == CONFIG_INT )   { sprintf(s, "%d", myInt);   myValue = s; }
          
         return myValue;
     }
@@ -59,12 +64,12 @@ struct ConfigValue
      
      
     bool SetValue(const char* s)
-    /* RECON: different 33:36314 */ {
+    {
         if ( s )
-            myValue.assign(s, strlen(s));
+            myValue = s;
         if ( myType == CONFIG_VEC3 )
         {
-            if ( sscanf(myValue.c_str(), "%f/%f/%f", &myVec3.x, &myVec3.y, &myVec3.z) != 3 )
+            if ( scanVec3(myValue, &myVec3.x, &myVec3.y, &myVec3.z) != 3 )
                 return false;
         }
         else if ( myType == CONFIG_FLOAT )

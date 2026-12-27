@@ -146,8 +146,7 @@ protected:
 
      
      
-    TeamScore m_teamScore1;                      
-    TeamScore m_teamScore2;                      
+    TeamScore m_teamScores[2];
 
      
       unsigned char* m_scoreBuffer;   

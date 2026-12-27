@@ -19,6 +19,10 @@
     {
       "new": "BF2_CONSOLE_OBJECT(\"Particles\", 2, 0)\n#define override\n#define noexcept\nBF2_EFFECT_ENABLE_BINDING()\nBF2_OLD_PARTICLES_ENABLE_BINDING()\n#undef noexcept\n#undef override\nnamespace {\n",
       "old": "BF2_CONSOLE_OBJECT(\"Particles\", 2, 0)\nBF2_EFFECT_ENABLE_BINDING()\nBF2_OLD_PARTICLES_ENABLE_BINDING()\nnamespace {\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"../../../Core/ConsoleObjectMacro.h\"\n#include \"../../../Core/ConsoleVectorCopy.h\"\n",
+      "old": " \n#include \"../../../Core/ConsoleObjectMacro.h\"\n#include \"../../../Core/ConsoleVectorCopy.h\"\n"
     }
   ],
   "version": 1

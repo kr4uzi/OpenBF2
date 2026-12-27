@@ -7,6 +7,14 @@
     {
       "new": "      OwnedPtr<WheelSound> m_wheelSound;\n",
       "old": "      WheelSound* m_wheelSound;\n"
+    },
+    {
+      "new": "#include <memory>\n\n#include \"../Base/Bundle.h\"\n#include \"../../../Core/WeakPtr.h\"\n",
+      "old": "#include \"../Base/Bundle.h\"\n#include \"../../../Core/WeakPtr.h\"\n"
+    },
+    {
+      "new": "      std::auto_ptr<WheelSound> m_wheelSound;\n",
+      "old": "      OwnedPtr<WheelSound> m_wheelSound;\n"
     }
   ],
   "version": 1

@@ -100,22 +100,20 @@ int LPFireComp::getRef() { return m_refCount; }
 
 int LPFireComp::release()
 /* RECON: different 33:15906 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
+    const int remaining = --m_refCount;
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 
 void* LPFireComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:45386 */ {
-    LPFireComp* const self = const_cast<LPFireComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
-        return static_cast<IWeaponFireComp*>(self);
-    return 0;
+        return static_cast<IObjectComponent*>(const_cast<LPFireComp*>(this));
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponFireComp*>(const_cast<LPFireComp*>(this));
+    return iid == IID_IWeaponFireComp
+        ? static_cast<IWeaponFireComp*>(const_cast<LPFireComp*>(this)) : 0;
 }
 
 unsigned int LPFireComp::getInterfaceID() const
@@ -178,10 +176,18 @@ std::vector<IObject*>* LPFireComp::getFiredProjectiles() { return &m_firedProjec
 
  
 
-Vec3 LPFireComp::getStartPos() const /* RECON: different 33:49601 */ { return m_startPosition; }
+Vec3 LPFireComp::getStartPos() const
+{
+    Vec3 result(m_startPosition.x, m_startPosition.y, m_startPosition.z);
+    return result;
+}
 
  
-Vec3 LPFireComp::getEndPos() const /* RECON: different 33:16727 */ { return m_endPosition; }
+Vec3 LPFireComp::getEndPos() const
+{
+    Vec3 result(m_endPosition.x, m_endPosition.y, m_endPosition.z);
+    return result;
+}
 
 bool LPFireComp::launchesProjectiles(int) const { return true; }
 void LPFireComp::postReload() {}
@@ -194,22 +200,18 @@ LPFireCompTemplate::~LPFireCompTemplate() /* RECON: different 33:33679 33:64554 
 
 int LPFireCompTemplate::release()
 /* RECON: different 33:10446 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
+    const int remaining = --m_refCount;
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 
 void* LPFireCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:24703 */ {
-    LPFireCompTemplate* const self = const_cast<LPFireCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(self);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
+        return static_cast<IWeaponCompTemplate*>(const_cast<LPFireCompTemplate*>(this));
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<LPFireCompTemplate*>(this)) : 0;
 }
 
 void* LPFireCompTemplate::queryImplementation(unsigned int classId)

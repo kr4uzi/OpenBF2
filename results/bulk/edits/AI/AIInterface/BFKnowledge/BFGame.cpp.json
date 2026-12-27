@@ -27,6 +27,22 @@
     {
       "new": "    ControlPointMap::iterator it(0);\n    ControlPointMap* const points = gameLogic->getControlPointMap();                       \n    for (it = points->begin(); it != points->end(); ++it)\n    {\n        vec3ToVec2XZ(it->second->getAbsolutePosition(), position);                         \n",
       "old": "    ControlPointMap* const points = gameLogic->getControlPointMap();                       \n    for (ControlPointMap::iterator it = points->begin(); it != points->end(); ++it)\n    {\n        vec3ToVec2XZ(it->second->getAbsolutePosition(), position);                         \n"
+    },
+    {
+      "new": "    bool result = false;\n    if (game && game->queryInterface(IID_IGameServer))\n        result = true;\n    return result;\n",
+      "old": "    if (!game)\n        return false;\n\n    return game->queryInterface(IID_IGameServer) != 0;\n"
+    },
+    {
+      "new": "    const ControlPointMap* const points = gameLogic->getControlPointMap();\n    const ControlPointMap::const_iterator found = points->find(index);\n    return static_cast<world::ControlPoint*>(found->second)->getTeam();\n",
+      "old": "    ControlPointMap* const points = gameLogic->getControlPointMap();\n\n    const ControlPointMap::iterator found = points->find(index);\n    if (found == points->end())\n        return 0;\n\n    return static_cast<world::ControlPoint*>(found->second)->getTeam();\n"
+    },
+    {
+      "new": "    const ControlPointMap* const points = gameLogic->getControlPointMap();\n    const ControlPointMap::const_iterator found = points->find(index);\n    return static_cast<world::ControlPoint*>(found->second)->getTakeOverCounter();\n",
+      "old": "    ControlPointMap* const points = gameLogic->getControlPointMap();\n    const ControlPointMap::iterator found = points->find(index);\n    if (found == points->end())\n        return 0.0f;\n\n    return static_cast<world::ControlPoint*>(found->second)->getTakeOverCounter();\n"
+    },
+    {
+      "new": "    int result = 0;\n    if (game && game->queryInterface(IID_IGameServer))\n        result = 1;\n    return result != 0;\n",
+      "old": "    bool result = false;\n    if (game && game->queryInterface(IID_IGameServer))\n        result = true;\n    return result;\n"
     }
   ],
   "version": 1

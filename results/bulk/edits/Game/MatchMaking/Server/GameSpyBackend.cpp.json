@@ -59,6 +59,10 @@
     {
       "new": "    unsigned char scratch[336];\n",
       "old": "    unsigned char scratch[352];\n"
+    },
+    {
+      "new": "static char key[7];\n    if (key[0] == 0)\n    {\n        key[0] = 'h';\n        key[1] = 'W';\n        key[2] = '6';\n        key[3] = 'm';\n        key[4] = '9';\n        key[5] = 'a';\n        key[6] = 0;\n    }\n    return key;\n",
+      "old": "return \"hW6m9a\";    \n"
     }
   ],
   "version": 1

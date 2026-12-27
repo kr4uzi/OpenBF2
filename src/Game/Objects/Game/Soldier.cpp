@@ -822,10 +822,8 @@ int Soldier::getRef()
  
 int Soldier::release()
 /* RECON: different 33:63599 */ {
-    const int remaining = m_refCount - 1;
-    const bool wasLast = (m_refCount == 1);
-    m_refCount = remaining;
-    if (wasLast)
+    const int remaining = --m_refCount;
+    if (remaining == 0)
         delete this;
     return remaining;
 }
@@ -842,9 +840,7 @@ void* Soldier::queryInterface(unsigned int classId) const
         return static_cast<io::IConsoleSaveable*>(self);
     if (classId == IID_IItemContainerObject)
         return static_cast<IItemContainerObject*>(self);
-    if (classId == IID_IPlayerControlObject)
-        return static_cast<IPlayerControlObject*>(self);
-    return 0;
+    return classId == IID_IPlayerControlObject ? static_cast<IPlayerControlObject*>(self) : 0;
 }
 
 
@@ -1050,8 +1046,9 @@ const std::string& Soldier::getSoundFilter() const /* RECON: different 33:17315 
  
 void Soldier::addPlayerInputObject(IObject* object)
 /* RECON: different 33:27044 */ {
-    for (std::list<IObject*>::const_iterator it = m_playerInputs.begin();
-         it != m_playerInputs.end(); ++it)
+    std::list<IObject*>::const_iterator it;
+    it = m_playerInputs.begin();
+    for (; it != m_playerInputs.end(); ++it)
     {
         if (*it == object)
             return;
@@ -1480,11 +1477,7 @@ float Soldier::getFireDelayAfterJump() const     { return m_fireDelayAfterJump; 
  
 bool Soldier::getCanFireWeapon() const
 /* RECON: different 33:59656 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    if (bf2x87::greaterOrUnordered((m_fireDelayAfterJump),(0)))
-#else
-    if (m_fireDelayAfterJump > 0.0f)
-#endif
+    if (!(m_fireDelayAfterJump <= 0.0f))
         return false;
     return m_float3B4 <= 0.0f;
 }
@@ -1659,9 +1652,7 @@ IObject* Soldier::getPreviousWeapon() const
  
 void Soldier::setHitByVehicleSpeed(const Vec3& speed)
 /* RECON: different 33:56693 */ {
-    m_hitByVehicleSpeed.x = speed.x;
-    m_hitByVehicleSpeed.y = speed.y;
-    m_hitByVehicleSpeed.z = speed.z;
+    m_hitByVehicleSpeed = speed;
     m_hitByVehicleSpeedTicks = WorldPref::getTickCount() + 16;
 }
 
@@ -1999,25 +1990,18 @@ void Soldier::releaseAnimation()
         m_ragDoll = 0;
     }
 
-    if (m_animSkeleton)                                               
+    for (int i = 0; i < 2; ++i)
     {
-        delete static_cast<anim::Skeleton*>(m_animSkeleton);
-        m_animSkeleton = 0;
-    }
-    if (m_animationSystem1P)                                          
-    {
-        delete m_animationSystem1P;
-        m_animationSystem1P = 0;
-    }
-    if (m_collisionSkeleton)                                          
-    {
-        delete m_collisionSkeleton;
-        m_collisionSkeleton = 0;
-    }
-    if (m_animationSystem3P)                                          
-    {
-        delete m_animationSystem3P;
-        m_animationSystem3P = 0;
+        if ((&m_animSkeleton)[i * 2])
+        {
+            delete static_cast<anim::Skeleton*>((&m_animSkeleton)[i * 2]);
+            (&m_animSkeleton)[i * 2] = 0;
+        }
+        if ((&m_animationSystem1P)[i * 2])
+        {
+            delete (&m_animationSystem1P)[i * 2];
+            (&m_animationSystem1P)[i * 2] = 0;
+        }
     }
 }
 
@@ -3412,7 +3396,7 @@ void Soldier::handleManDownActions(TemplateMessage message, IPlayer* player)
         break;
 
     case io::PIAltFire:                            
-        m_fireButtonState[1].translateMessage(message);    
+        m_fireButtonState[1].translateMessage(static_cast<TemplateMessage>(6));
         break;
     }
 }
@@ -3827,15 +3811,18 @@ float Soldier::getSoldierSpeed(int speedState) const
  
 bool Soldier::isWalking() const
 /* RECON: different 33:40391 */ {
+    bool result = false;
     Soldier* self = const_cast<Soldier*>(this);
     if (!self->getActiveWeapon(0))
-        return false;
+        return result;
 
     IObject* weapon = self->getActiveWeapon(0);               
     void* iw = 0;
     if (weapon)
         iw = weapon->queryInterface(IID_IWeaponObject);
-    return weaponIsZoomed(iw);                                
+    if (weaponIsZoomed(iw))
+        result = true;
+    return result;
 }
 
  
@@ -4098,10 +4085,25 @@ void Soldier::updateTransformation()
     if (m_ragDoll)
         return;                                               
 
-    Mat4 yaw = Mat4::getIdentity();
-    setRotateYDeg(yaw, m_facingDegrees);                      
+    Mat4 yaw;
+    float* row = yaw.m;
+    for (int i = 3; i >= 0; --i)
+    {
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+        row += 4;
+    }
+    yaw.m[0] = 1.0f;  yaw.m[1] = 0.0f;  yaw.m[2] = 0.0f;  yaw.m[3] = 0.0f;
+    yaw.m[4] = 0.0f;  yaw.m[5] = 1.0f;  yaw.m[6] = 0.0f;  yaw.m[7] = 0.0f;
+    yaw.m[8] = 0.0f;  yaw.m[9] = 0.0f;  yaw.m[10] = 1.0f; yaw.m[11] = 0.0f;
+    yaw.m[12] = 0.0f; yaw.m[13] = 0.0f; yaw.m[14] = 0.0f; yaw.m[15] = 1.0f;
+    setRotateYDeg(yaw, m_facingDegrees);
 
-    IObject* vehicle = getUsedVehicle();
+    const WeakPtr<IObject>::Ctrl* block =
+        static_cast<const WeakPtr<IObject>::Ctrl*>(m_usedVehicleWeak);
+    IObject* vehicle = block ? block->target : 0;
     if (vehicle)
     {
         IPlayerControlObjectTemplate* pcoTemplate =
@@ -4109,16 +4111,27 @@ void Soldier::updateTransformation()
                 vehicle->getTemplate()->queryInterface(IID_IPlayerControlObjectTemplate));
         if (pcoTemplate)
         {
-            Mat4 seated = Mat4::getIdentity();
-            seated.mult(yaw, pcoTemplate->getSeatTransformation());        
+            const Mat4& seat = pcoTemplate->getSeatTransformation();
+            Mat4 seated;
+            float* row = seated.m;
+            for (int i = 3; i >= 0; --i)
+            {
+                row[0] = 0.0f;
+                row[1] = 0.0f;
+                row[2] = 0.0f;
+                row[3] = 0.0f;
+                row += 4;
+            }
+            seated.m[0] = seated.m[5] = seated.m[10] = seated.m[15] = 1.0f;
+            seated.mult(yaw, seat);
             setRelativeTransformation(seated);
         }
          
     }
     else if (!getParent())
     {
-        const Vec3& here = getAbsolutePosition();
-        yaw.m[12] = here.x;                                   
+        const Vec3 here = getAbsolutePosition();
+        yaw.m[12] = here.x;
         yaw.m[13] = here.y;
         yaw.m[14] = here.z;
         setAbsoluteTransformation(yaw);

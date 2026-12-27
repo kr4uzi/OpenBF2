@@ -71,10 +71,13 @@ int Triggerable::release()
 }
 void* Triggerable::queryInterface(unsigned int iid) const
 /* RECON: different 33:64467 */ {
-    if (iid == IID_IBase || iid == IID_IObject)
-        return static_cast<IObject*>(const_cast<Triggerable*>(this));
-    return iid == io::IID_IConsoleSaveable
-        ? static_cast<io::IConsoleSaveable*>(const_cast<Triggerable*>(this)) : 0;
+    void* result = static_cast<IObject*>(const_cast<Triggerable*>(this));
+    if (iid != IID_IBase && iid != IID_IObject)
+    {
+        result = iid == io::IID_IConsoleSaveable
+            ? static_cast<io::IConsoleSaveable*>(const_cast<Triggerable*>(this)) : 0;
+    }
+    return result;
 }
 void Triggerable::init()
 {
@@ -191,7 +194,7 @@ void Triggerable::updateOnTime(float deltaTime)
     elapsedTime *= static_cast<float>(WorldPref::getTickTime());
     if (elapsedTime < m_template->m_float198) return;
     std::vector<IObject*> objects;
-    for (__typeof__(m_objectsInArea.begin()) it = m_objectsInArea.begin(); it != m_objectsInArea.end(); ++it)
+    for (IObject** it = m_objectsInArea.begin().base(); it != m_objectsInArea.end().base(); ++it)
         handleTrigger(deltaTime);
     m_unresolved150[0] = WorldPref::getTickCount();
 }
@@ -244,9 +247,10 @@ bool Triggerable::allTargetsStopped()
 void Triggerable::playActivateSound() { if (m_startupSound) m_startupSound->play(); }
 void Triggerable::playDeActivateSound() { if (m_finishedSound) m_finishedSound->play(); }
 int Triggerable::getTargetMovementType()
-/* RECON: different 33:11162 */ {
+{
      
-    TriggerableTarget* target = TriggerableManager::m_instance->getTriggerableTargetByName(
+    TriggerableManager* manager = TriggerableManager::m_instance;
+    TriggerableTarget* target = manager->getTriggerableTargetByName(
         std::string(m_template->m_targetNames.begin()->c_str()));
     return target ? target->m_template->m_movementType : -1;
 }

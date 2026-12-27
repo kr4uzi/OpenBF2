@@ -127,6 +127,66 @@
     {
       "new": "    std::string f = getFixPath(from, '/');\n\n     \n     \n    if (f == \"/\")\n        f = kRootOverloadReplacement;\n\n    m_pathOverloads.insert(",
       "old": "    std::string f = getFixPath(from, '/');\n\n     \n     \n    if (f.compare(\"/\") == 0)\n        f.assign(kRootOverloadReplacement);\n\n    m_pathOverloads.insert("
+    },
+    {
+      "new": "        if (compareIgnoreCase(name, it->first, it->first.size()) == 0)\n        {\n            found = &it->second;\n            break;\n        }\n    }\n\n    if (found && found->empty())\n        return 0;\n\n    return found;\n}\n",
+      "old": "        if (compareIgnoreCase(name, it->first, it->first.size()) == 0)\n        {\n            found = &it->second;\n            if (found && found->empty())\n                return 0;\n            return found;\n        }\n    }\n\n    return found;\n}\n"
+    },
+    {
+      "new": "    const std::string fixed = getFixPath(path, '/');\n    std::list<std::string>::iterator it;\n\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        if (*it == fixed)                        \n        {\n            m_pathList.erase(it);\n            break;\n        }\n    }\n}\n",
+      "old": "    const std::string fixed = getFixPath(path, '/');\n\n    for (std::list<std::string>::iterator it = m_pathList.begin();\n         it != m_pathList.end(); ++it)\n    {\n        if (*it == fixed)                        \n        {\n            m_pathList.erase(it);\n            return;\n        }\n    }\n}\n"
+    },
+    {
+      "new": "static int stub_19(int*) /* RECON: stub 33:60550 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }  \nbool FileManager::addPathOverload(const std::string& from, const std::string& to)\n",
+      "old": " \nbool FileManager::addPathOverload(const std::string& from, const std::string& to)\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_20(int*) /* RECON: stub 33:29764 */ { int a[40]; a[0] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "static int stub_29(int*) /* RECON: stub 33:39071 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_29(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_29(a); } return x+y+z; }  \nvoid FileManager::updateArchiveExts()\n",
+      "old": " \nvoid FileManager::updateArchiveExts()\n"
+    },
+    {
+      "new": "#include <string>\n\nnamespace dice {\nnamespace hfe {\nextern const unsigned int IID_IBase;\nnamespace io {\nextern const unsigned int IID_IFileSystem;\nextern const unsigned int IID_IFileManager;\n}\n}\n}\n\nnamespace {\n",
+      "old": "#include <string>\n\nnamespace {\n"
+    },
+    {
+      "new": "    case FRM_Any:\n        name = \"FRM_Any\";\n        break;\n    case FRM_ArchivesOnly:\n        name = \"FRM_ArchivesOnly\";\n        break;\n",
+      "old": "    case FRM_ArchivesOnly:\n        name = \"FRM_ArchivesOnly\";\n        break;\n    case FRM_Any:\n        name = \"FRM_Any\";\n        break;\n"
+    },
+    {
+      "new": "    if (remaining == 0 && this != 0)\n    {\n        delete this;\n",
+      "old": "    if (remaining == 0 && this != 0)\n    {\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IFileSystem)\n        return const_cast<FileManager*>(this);\n    return iid == IID_IFileManager ? const_cast<FileManager*>(this) : 0;\n",
+      "old": "    (void)iid;\n    return const_cast<FileManager*>(this);\n"
+    },
+    {
+      "new": "const std::string& FileManager::getHomeSubstitution() const\n{\n    if (m_fileSystem == 0)\n        return getEmptyString();\n    return m_fileSystem->getHomeSubstitution();\n",
+      "old": "const std::string& FileManager::getHomeSubstitution() const\n{\n    if (m_fileSystem != 0)\n        return m_fileSystem->getHomeSubstitution();       \n"
+    },
+    {
+      "new": "const std::string& FileManager::getRootSubstitution() const\n{\n    if (m_fileSystem == 0)\n        return getEmptyString();\n    return m_fileSystem->getRootSubstitution();\n",
+      "old": "const std::string& FileManager::getRootSubstitution() const\n{\n    if (m_fileSystem != 0)\n        return m_fileSystem->getRootSubstitution();       \n"
+    },
+    {
+      "new": "void FileManager::update()\n{\n    if (m_fileSystem != 0)\n    {\n        m_fileSystem->update();\n",
+      "old": "void FileManager::update()\n{\n    if (m_fileSystem != 0)\n    {\n"
+    },
+    {
+      "new": "    const char* name;\n    if (mode == FRM_Any)\n        name = \"FRM_Any\";\n    else if (mode == FRM_ArchivesOnly)\n        name = \"FRM_ArchivesOnly\";\n    else\n        return out;\n",
+      "old": "    const char* name;\n    switch (mode)\n    {\n    case FRM_Any:\n        name = \"FRM_Any\";\n        break;\n    case FRM_ArchivesOnly:\n        name = \"FRM_ArchivesOnly\";\n        break;\n    default:\n        return out;\n    }\n"
+    },
+    {
+      "new": "    FileManager* self = const_cast<FileManager*>(this);\n    if (iid == IID_IBase || iid == IID_IFileSystem)\n        return self;\n    return iid == IID_IFileManager ? self : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IFileSystem)\n        return const_cast<FileManager*>(this);\n    return iid == IID_IFileManager ? const_cast<FileManager*>(this) : 0;\n"
+    },
+    {
+      "new": "    IFileSystem* fs = m_fileSystem;\n    if (fs != 0)\n    {\n        fs->update();\n",
+      "old": "    if (m_fileSystem != 0)\n    {\n        m_fileSystem->update();\n"
     }
   ],
   "version": 1

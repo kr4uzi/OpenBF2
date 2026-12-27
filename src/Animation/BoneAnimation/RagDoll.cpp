@@ -65,7 +65,7 @@ bool RagDollObjectPredicator::predicate(hfe::world::IObject* object)
         return false;
     if (response->getCollisionGroups() & 0x10u)
         return false;
-    return hfe::world::ObjectFlagPredicator::predicate(object);
+    return (object->getFlags() & m_flags) == m_flags;
 }
 
 namespace anim {
@@ -148,37 +148,27 @@ std::vector<hfe::world::IObject*> RagDoll::m_objects;
  
 
 RagDoll::Particle::Particle()
+    : m_bone(-1),
+      m_mass(1.0f),
+      m_size(defaultBoneSize()),
+      m_netControlled(false),
+      m_collided(false),
+      m_byte56(false),
+      m_byte57(false)
 /* RECON: different 33:20902 33:52753 */ {
-    setVec(m_position, 0.0f, 0.0f, 0.0f);
-    setVec(m_oldPosition, 0.0f, 0.0f, 0.0f);
-    setVec(m_acceleration, 0.0f, 0.0f, 0.0f);
-    setVec(m_lastMove, 0.0f, 0.0f, 0.0f);
-    setVec(m_netPosition, 0.0f, 0.0f, 0.0f);
-    setVec(m_force, 0.0f, 0.0f, 0.0f);
-    m_bone = -1;
-    m_mass = 1.0f;
-    m_size = defaultBoneSize();
-    m_netControlled = false;
-    m_collided = false;
-    m_byte56 = false;
-    m_byte57 = false;
 }
 
 RagDoll::Particle::Particle(const Vec3& position, int bone, float mass, float size)
+    : m_position(position),
+      m_oldPosition(position),
+      m_bone(bone),
+      m_mass(mass),
+      m_size(size),
+      m_netControlled(false),
+      m_collided(false),
+      m_byte56(false),
+      m_byte57(false)
 /* RECON: different 33:31863 33:59172 */ {
-    m_position    = position;
-    m_oldPosition = position;
-    setVec(m_acceleration, 0.0f, 0.0f, 0.0f);
-    setVec(m_lastMove, 0.0f, 0.0f, 0.0f);
-    setVec(m_netPosition, 0.0f, 0.0f, 0.0f);
-    setVec(m_force, 0.0f, 0.0f, 0.0f);
-    m_bone = bone;
-    m_mass = mass;
-    m_size = size;
-    m_netControlled = false;
-    m_collided = false;
-    m_byte56 = false;
-    m_byte57 = false;
 }
 
 
@@ -475,7 +465,7 @@ void RagDoll::getCollidingObjects()
  
 void RagDoll::restoreCollidingObjects()
 /* RECON: different 33:24726 */ {
-    m_objects.clear();
+    m_objects.resize(0);
 }
 
 

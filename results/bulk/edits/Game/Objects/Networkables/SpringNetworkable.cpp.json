@@ -7,6 +7,30 @@
     {
       "new": "#include <iostream>\n#include \"Networkables.h\"\n",
       "old": "\n#include \"Networkables.h\"\n"
+    },
+    {
+      "new": "    if (engine)\n    {\n",
+      "old": "    if (!engine)\n        return;\n"
+    },
+    {
+      "new": "        m_flag54 = true;\n    }\n",
+      "old": "        m_flag54 = true;\n"
+    },
+    {
+      "new": "    int r = m_refCount;\n    --r;\n    m_refCount = r;\n",
+      "old": "    const bool last = (m_refCount == 1);\n    int r = m_refCount; --r; m_refCount = r;\n"
+    },
+    {
+      "new": "    if (r == 0)\n",
+      "old": "    if (last)\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == io::IID_INetworkable)\n        return static_cast<io::INetworkable*>(const_cast<SpringNetworkable*>(this));\n    if (iid == io::IID_INetworkableObject)\n        return static_cast<io::INetworkableObject*>(const_cast<SpringNetworkable*>(this));\n",
+      "old": "    SpringNetworkable* self = const_cast<SpringNetworkable*>(this);\n    if (iid == IID_IBase || iid == io::IID_INetworkable)\n        return static_cast<io::INetworkable*>(self);\n    if (iid == io::IID_INetworkableObject)\n        return static_cast<io::INetworkableObject*>(self);\n"
+    },
+    {
+      "new": "void SpringNetworkable::dumpState(int)\n{\n    char scratch[328];\n",
+      "old": "void SpringNetworkable::dumpState(int)\n{\n"
     }
   ],
   "version": 1

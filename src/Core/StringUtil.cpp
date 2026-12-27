@@ -42,12 +42,14 @@ String extractFileExt_internal(const String& path)
  
 template <typename String>
 String extractFileName_internal(const String& path)
-/* RECON: different 33:11242 33:22622 */ {
+/* RECON: different 33:22622 */ {
     typedef typename String::value_type Char;
     int last = static_cast<int>(path.rfind(static_cast<Char>('\\')));
     const int slash = static_cast<int>(path.rfind(static_cast<Char>('/')));
     if (slash > last) last = slash;
-    return last == -1 ? path : path.substr(last + 1);
+    if (last != -1)
+        return path.substr(last + 1);
+    return path;
 }
 
  
@@ -219,7 +221,7 @@ std::string makeNarrow(const std::wstring& source)
 std::wstring makeWide(const std::string& source)
 /* RECON: unverified 33:21728 */ {
     const std::size_t capacity = std::mbstowcs(0, source.c_str(), 0) + 1;
-    std::vector<wchar_t> buffer(capacity, L'\0');
+    std::vector<wchar_t> buffer(capacity);
     const std::size_t converted = std::mbstowcs(&buffer[0], source.c_str(), capacity);
     if (converted == 0)
         return L"";

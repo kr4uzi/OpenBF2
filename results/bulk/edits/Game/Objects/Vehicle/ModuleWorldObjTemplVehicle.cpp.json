@@ -3,6 +3,10 @@
     {
       "new": "namespace {\nvoid setRotorEngineName(const std::string& value)\n{\n    activeRotor()->m_engineName = value;\n}\n}\nBF2_CONSOLE_PROPERTY_FN_VALUE(engineName, std::string, activeRotor() != 0, activeRotor()->m_engineName,\n    setRotorEngineName, kObjTemplVehicleConsoleTag)\n",
       "old": "BF2_CONSOLE_PROPERTY_FN_VALUE(engineName, std::string, activeRotor() != 0, activeRotor()->m_engineName,\n    ([](const std::string& value) { activeRotor()->m_engineName = value; }), kObjTemplVehicleConsoleTag)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"../../../Core/ConsoleObjectMacro.h\"\n",
+      "old": " \n#include \"../../../Core/ConsoleObjectMacro.h\"\n"
     }
   ],
   "version": 1

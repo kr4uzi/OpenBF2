@@ -39,6 +39,34 @@
     {
       "new": "#include <iostream>\n#include \"TargetDeviationComp.h\"\n",
       "old": "\n#include \"TargetDeviationComp.h\"\n"
+    },
+    {
+      "new": "extern IBase* heightmapCluster;\n\nVec3 zeroVec(0.0f, 0.0f, 0.0f);\n",
+      "old": "extern IBase* heightmapCluster;\n"
+    },
+    {
+      "new": "    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponDeviationComp*>(self);\n    return iid == IID_IWeaponDeviationComp ? static_cast<IWeaponDeviationComp*>(self) : 0;\n",
+      "old": "    if (iid == IID_IWeaponComp || iid == IID_IWeaponDeviationComp)\n        return static_cast<IWeaponDeviationComp*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n",
+      "old": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<TargetDeviationComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponDeviationComp*>(const_cast<TargetDeviationComp*>(this));\n    return iid == IID_IWeaponDeviationComp\n        ? static_cast<IWeaponDeviationComp*>(const_cast<TargetDeviationComp*>(this)) : 0;\n",
+      "old": "    TargetDeviationComp* const self = const_cast<TargetDeviationComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponDeviationComp*>(self);\n    return iid == IID_IWeaponDeviationComp ? static_cast<IWeaponDeviationComp*>(self) : 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return const_cast<TargetDeviationCompTemplate*>(this);\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<TargetDeviationCompTemplate*>(this)) : 0;\n",
+      "old": "    TargetDeviationCompTemplate* const self =\n        const_cast<TargetDeviationCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return self;\n    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n"
+    },
+    {
+      "new": "void* TargetDeviationComp::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<TargetDeviationComp*>(this);\n    if (iid != IID_IBase && iid != IID_IObjectComponent)\n    {\n        if (iid == IID_IWeaponComp)\n            result = static_cast<IWeaponDeviationComp*>(const_cast<TargetDeviationComp*>(this));\n        else\n            result = iid == IID_IWeaponDeviationComp\n                ? static_cast<IWeaponDeviationComp*>(const_cast<TargetDeviationComp*>(this)) : 0;\n    }\n    return result;\n}\n",
+      "old": "void* TargetDeviationComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<TargetDeviationComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponDeviationComp*>(const_cast<TargetDeviationComp*>(this));\n    return iid == IID_IWeaponDeviationComp\n        ? static_cast<IWeaponDeviationComp*>(const_cast<TargetDeviationComp*>(this)) : 0;\n}\n"
+    },
+    {
+      "new": "void* TargetDeviationCompTemplate::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<TargetDeviationCompTemplate*>(this);\n    if (iid != IID_IBase && iid != IID_IObjectTemplateComponent\n        && iid != IID_IWeaponCompTemplate)\n        result = iid == io::IID_IConsoleSaveable\n            ? static_cast<io::IConsoleSaveable*>(const_cast<TargetDeviationCompTemplate*>(this)) : 0;\n    return result;\n}\n",
+      "old": "void* TargetDeviationCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return const_cast<TargetDeviationCompTemplate*>(this);\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<TargetDeviationCompTemplate*>(this)) : 0;\n}\n"
     }
   ],
   "version": 1

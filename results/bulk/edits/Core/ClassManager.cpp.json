@@ -47,6 +47,54 @@
     {
       "new": "void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)\n{\n    char buffer[256];\n",
       "old": "void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)\n{\n"
+    },
+    {
+      "new": "void ClassManager::initSingletons()\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.begin();\n    char buffer[256];\n    for (; it != m_normalSingletons.end(); ++it)\n    {\n",
+      "old": "void ClassManager::initSingletons()\n{\n    char buffer[256];\n    for (std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.begin();\n         it != m_normalSingletons.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "IBase* ClassManager::getSingleton(const std::string& name)\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n    char buffer[256];\n",
+      "old": "IBase* ClassManager::getSingleton(const std::string& name)\n{\n    char buffer[256];\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n"
+    },
+    {
+      "new": "void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n    char buffer[256];\n",
+      "old": "void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)\n{\n    char buffer[256];\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n"
+    },
+    {
+      "new": "void ClassManager::initSingletons()\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.begin();\n    char buffer[336];\n",
+      "old": "void ClassManager::initSingletons()\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.begin();\n    char buffer[256];\n"
+    },
+    {
+      "new": "IBase* ClassManager::getSingleton(const std::string& name)\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n    char buffer[336];\n",
+      "old": "IBase* ClassManager::getSingleton(const std::string& name)\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n    char buffer[256];\n"
+    },
+    {
+      "new": "void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n    char buffer[336];\n",
+      "old": "void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n    char buffer[256];\n"
+    },
+    {
+      "new": "    std::map<std::string, SingletonInfo>::iterator it;\n    it = m_normalSingletons.begin();\n    char buffer[336];\n    for (; it != m_normalSingletons.end(); ++it)\n",
+      "old": "    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.begin();\n    char buffer[336];\n    for (; it != m_normalSingletons.end(); ++it)\n"
+    },
+    {
+      "new": "    for (; it != m_normalSingletons.end(); it++)\n",
+      "old": "    for (; it != m_normalSingletons.end(); ++it)\n"
+    },
+    {
+      "new": "void ClassManager::initSingletons()\n{\n    std::map<std::string, SingletonInfo>::iterator it;\n    it = m_normalSingletons.begin();\n    char buffer[320];\n",
+      "old": "void ClassManager::initSingletons()\n{\n    std::map<std::string, SingletonInfo>::iterator it;\n    it = m_normalSingletons.begin();\n    char buffer[336];\n"
+    },
+    {
+      "new": "    ClassInfo info;\n    IBase* instance = 0;\n    if (getClassInfo(cid, info))\n        instance = info.create(iid, outer);\n    return instance;\n",
+      "old": "    ClassInfo info;\n    if (!getClassInfo(cid, info))\n        return 0;\n    return info.create(iid, outer);\n"
+    },
+    {
+      "new": "    std::map<IClassServer*, std::string>::iterator it = m_classServerTree.find(server);\n    char buffer[256];\n    m_classServerTree.erase(it);\n",
+      "old": "    char buffer[256];\n    m_classServerTree.erase(m_classServerTree.find(server));\n"
+    },
+    {
+      "new": "    ClassInfo info;\n    if (getClassInfo(name, info))\n    {\n        classId = info.classId;\n        return true;\n    }\n    return false;\n",
+      "old": "    ClassInfo info;\n    if (!getClassInfo(name, info))\n        return false;\n    classId = info.classId;\n    return true;\n"
     }
   ],
   "version": 1

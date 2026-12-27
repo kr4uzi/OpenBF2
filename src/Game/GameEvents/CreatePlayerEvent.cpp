@@ -3,6 +3,7 @@
 #line 1
 #include "CreatePlayerEvent.h"
 
+#include <algorithm>
 #include <cstring>                            
 #include "../Objects/IPlayer.h"
 #include "../Common/GameEvent.h"              
@@ -44,10 +45,7 @@ CreatePlayerEvent::CreatePlayerEvent(world::IPlayer* player, bool isRemote)
 /* RECON: different 33:32828 33:63464 */ {
      
      
-    int limit = 31;
-    int len = (int)player->getName().size();
-    if (len < limit)
-        limit = len;
+    int limit = std::min(31, (int)player->getName().size());
 
     int i = 0;
     for (; i < limit; ++i)

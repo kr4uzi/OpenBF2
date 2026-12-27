@@ -55,13 +55,14 @@ int AnimationManager::getNumAnimationsToLoad()
  
 
 void AnimationManager::postLoad()
-/* RECON: different 33:62547 */ {
+{
     if (!m_deferLoading)
         return;
 
 
      
-    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); )
+    AnimationMap::iterator it = 0;
+    for (it = m_animations.begin(); it != m_animations.end(); )
     {
         if (it->second.wanted)
         {
@@ -70,11 +71,12 @@ void AnimationManager::postLoad()
         }
         if (it->second.animation)
             delete it->second.animation;
-        m_animations.erase(it++);                   
+        m_animations.erase(it);
+        it = m_animations.begin();
     }
 
      
-    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)
+    for (it = m_animations.begin(); it != m_animations.end(); ++it)
     {
         it->second.animation->load(it->first);      
         it->second.wanted = false;
@@ -96,13 +98,13 @@ void AnimationManager::setActiveAnimationFile(const std::string& name)
 
 const std::string& AnimationManager::getActiveAnimationFile() const
 /* RECON: different 33:19961 */ {
-    static const std::string notFound("no active animation");
-
-    for (AnimationMap::const_iterator it = m_animations.begin(); it != m_animations.end(); ++it)
+    AnimationMap::const_iterator it = 0;
+    for (it = m_animations.begin(); it != m_animations.end(); ++it)
     {
         if (it->second.animation == m_activeAnimation)
             return it->first;
     }
+    static const std::string notFound("no active animation");
     return notFound;
 }
 
@@ -151,13 +153,13 @@ std::string AnimationManager::listAnimations() const
  
 const std::string& AnimationManager::getName(BoneAnimation* animation)
 /* RECON: different 33:12268 */ {
-    static const std::string notFound("no animation");
-
-    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)
+    AnimationMap::iterator it = 0;
+    for (it = m_animations.begin(); it != m_animations.end(); ++it)
     {
         if (it->second.animation == animation)
             return it->first;
     }
+    static const std::string notFound("no animation");
     return notFound;
 }
 

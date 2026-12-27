@@ -35,6 +35,14 @@
     {
       "new": "     \n    int           getControlerId();                   \n    std::string   getName();                          \n",
       "old": "     \n    virtual unsigned int getAreaValueTeam1();         \n                                                      \n    virtual unsigned int getAreaValueTeam2();         \n    int           getControlerId();                   \n                                                      \n                                                      \n    virtual bool  getSupplyGroupsNeeded(int team, std::vector<SupplyGroup>& out);\n                                                      \n                                                      \n                                                      \n                                                      \n                                                      \n    virtual bool  getAllowCaptureByTeam(int);         \n    virtual void  setAllowCaptureByTeam(int, bool);   \n    virtual bool  getShowOnMinimap();                 \n    std::string   getName();                          \n"
+    },
+    {
+      "new": "    virtual float getTakeOverCounter();\n",
+      "old": "    virtual float getTimeUntilTakeOver();             \n"
+    },
+    {
+      "new": "    virtual int   getCapturingState() const;\n    virtual float getTimeUntilTakeOver();\n",
+      "old": "    virtual int   getCapturingState() const;\n    virtual float getTakeOverCounter();\n"
     }
   ],
   "version": 1

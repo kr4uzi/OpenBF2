@@ -19,6 +19,22 @@
     {
       "new": "    IAnimationSystem();\n    virtual ~IAnimationSystem() {}                                             \n",
       "old": "    virtual ~IAnimationSystem() {}                                             \n"
+    },
+    {
+      "new": "    IAnimationSystemTemplate();\n    virtual ~IAnimationSystemTemplate();\n",
+      "old": "    virtual ~IAnimationSystemTemplate();\n"
+    },
+    {
+      "new": "    virtual ~IAnimationSystem();\n",
+      "old": "    virtual ~IAnimationSystem() {}                                             \n"
+    },
+    {
+      "new": "    bool getUseCameraSpring();\n",
+      "old": "    bool getUseCameraSpring() const;\n"
+    },
+    {
+      "new": "    float getIdleTime() const;\n",
+      "old": "    float getIdleTime();\n"
     }
   ],
   "version": 1

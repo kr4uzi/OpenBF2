@@ -22,6 +22,20 @@ namespace world {
 extern IBase* materialManager;
 namespace { typedef object_detail::LayoutAccess L; }
 
+static const Vec3 debugMeshMaterialColors[10] =
+{
+    Vec3(0.66f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.185f),
+    Vec3(0.66f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.185f, 0.185f),
+    Vec3(1.0f, 1.0f, 1.0f),
+    Vec3(0.0f, 0.0f, 0.0f)
+};
+
  
  
 unsigned int getCurrentFrame()
@@ -61,9 +75,10 @@ void WheelEffectBundle::enableCachedObject() { SimpleObject::enableCachedObject(
  
  
 void WheelEffectBundle::destroy(bool force)
-/* RECON: different 33:67599 */ {
+{
     m_currentEffect = 0;
-    for (std::map<int, EffectBundle*>::iterator i = m_effects.begin(); i != m_effects.end(); ++i)
+    std::map<int, EffectBundle*>::iterator i(0);
+    for (i = m_effects.begin(); i != m_effects.end(); ++i)
         i->second->destroy(true);
     SimpleObject::destroy(force);
 }

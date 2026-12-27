@@ -87,6 +87,58 @@
     {
       "new": "    if (classId == CID_LPTargetCompTemplate)\n        return this;\n    return classId == CID_TargetCompTemplate ? this : 0;\n",
       "old": "    if (classId == CID_LPTargetCompTemplate || classId == CID_TargetCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "    if (m_ownedTarget)\n        m_targetObject = m_ownedTarget->getWeakPtr();\n    else\n        m_targetObject = WeakPtr<IObject>();\n    TargetComp::enable();\n",
+      "old": "    m_targetObject = m_ownedTarget ? m_ownedTarget->getWeakPtr() : WeakPtr<IObject>();\n    TargetComp::enable();\n"
+    },
+    {
+      "new": "    if (projectile)\n        m_currentProjectile = projectile->getWeakPtr();\n    else\n        m_currentProjectile = WeakPtr<IObject>();\n",
+      "old": "    m_currentProjectile = projectile ? projectile->getWeakPtr() : WeakPtr<IObject>();\n"
+    },
+    {
+      "new": "    return (!m_lpTemplate->getDisableFireWhenActiveMissile() || !m_currentProjectile.get())\n        && TargetComp::requestFire(released, alternate);\n",
+      "old": "    if (!m_lpTemplate->getDisableFireWhenActiveMissile())\n        return TargetComp::requestFire(released, alternate);\n    if (m_currentProjectile.get())\n        return false;\n    return TargetComp::requestFire(released, alternate);\n"
+    },
+    {
+      "new": "    (void)getTargetObject();\n    TargetComp::setTargetObject(target, locked, vehicle);\n",
+      "old": "    (void)getWeaponState();\n    TargetComp::setTargetObject(target, locked, vehicle);\n"
+    },
+    {
+      "new": "void LPTargetComp::destroy()\n{\n    if (!m_ownedTarget)\n        return;\n    game->destroyObject(m_ownedTarget);\n    setTargetObject(0, false, 0);\n}\n",
+      "old": "void LPTargetComp::destroy()\n{\n    if (m_ownedTarget)\n        game->destroyObject(m_ownedTarget);\n    setTargetObject(0, false, 0);\n}\n"
+    },
+    {
+      "new": "void LPTargetComp::fireStop(bool)\n{\n    const int targetSystem = m_targetTemplate->getTargetSystem();\n    IObject* const target = m_targetObject.get();\n    if (targetSystem != TSWireGuided && targetSystem != TSTVGuided && target)\n",
+      "old": "void LPTargetComp::fireStop(bool)\n{\n    const int targetSystem = getTargetSystem();\n    IObject* const target = getTargetObject();\n    if (targetSystem != TSWireGuided && targetSystem != TSTVGuided && target)\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<LPTargetComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this));\n    if (iid == IID_IWeaponTargetComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this));\n    return 0;\n",
+      "old": "    LPTargetComp* const self = const_cast<LPTargetComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)\n        return static_cast<IWeaponTargetComp*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IObjectTemplateComponent*>(const_cast<LPTargetCompTemplate*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<LPTargetCompTemplate*>(this));\n    return 0;\n",
+      "old": "    LPTargetCompTemplate* const self = const_cast<LPTargetCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IObjectTemplateComponent*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    return io::PINone;\n",
+      "old": "    return m_lpTemplate->getTargetInput();\n"
+    },
+    {
+      "new": "void LPTargetComp::fireStop(bool)\n{\n    const int targetSystem = m_lpTemplate->getTargetSystem();\n    if (targetSystem != TSWireGuided && targetSystem != TSTVGuided && m_targetObject.get())\n    {\n        objectManager->postMessage(\n            m_targetObject.get(), static_cast<TemplateMessage>(30),\n            static_cast<const TargetObjectTemplate*>(m_targetObject.get()->getTemplate())->timeToLive);\n    }\n}\n",
+      "old": "void LPTargetComp::fireStop(bool)\n{\n    const int targetSystem = m_targetTemplate->getTargetSystem();\n    IObject* const target = m_targetObject.get();\n    if (targetSystem != TSWireGuided && targetSystem != TSTVGuided && target)\n    {\n        objectManager->postMessage(\n            target, static_cast<TemplateMessage>(30),\n            static_cast<const TargetObjectTemplate*>(target->getTemplate())->timeToLive);\n    }\n}\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<LPTargetComp*>(this);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this));\n    return 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<LPTargetComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this));\n    if (iid == IID_IWeaponTargetComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this));\n    return 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return const_cast<LPTargetCompTemplate*>(this);\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IObjectTemplateComponent*>(const_cast<LPTargetCompTemplate*>(this));\n"
+    },
+    {
+      "new": "void* LPTargetComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<LPTargetComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this));\n    return iid == IID_IWeaponTargetComp\n        ? static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this)) : 0;\n}\n",
+      "old": "void* LPTargetComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<LPTargetComp*>(this);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this));\n    return 0;\n}\n"
     }
   ],
   "version": 1

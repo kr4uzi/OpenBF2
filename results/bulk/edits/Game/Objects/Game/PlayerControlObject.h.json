@@ -7,6 +7,10 @@
     {
       "new": "      std::map<int, ICameraObject*> m_ownCameras;    \n      int   _dword16C;                      \n",
       "old": "      std::map<int, ICameraObject*> m_ownCameras;    \n      int   _dword168;                      \n      int   _dword16C;                      \n"
+    },
+    {
+      "new": "int   _dword21C;\n      int   m_vehicleMods[8];\n",
+      "old": "int   m_vehicleMods[9];               \n"
     }
   ],
   "version": 1

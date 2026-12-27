@@ -31,6 +31,18 @@
     {
       "new": "    int result = 0;\n    if (objectTemplate)\n",
       "old": "    bool result = false;\n    if (objectTemplate)\n"
+    },
+    {
+      "new": "    typedef object_detail::LayoutAccess L;\n\n    inline void assignVec3(Vec3& to, const Vec3& from)\n    {\n        to.x = from.x;\n        to.y = from.y;\n        to.z = from.z;\n    }\n\n    inline Vec3 addVec3(const Vec3& a, const Vec3& b)\n    {\n        return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);\n    }\n}\n",
+      "old": "    typedef object_detail::LayoutAccess L;\n\n}\n"
+    },
+    {
+      "new": "    m_rotationSpeed = 0.0f;                                                           \n    updateFlags(0x800u, 0u);\n    m_wheelSound = std::auto_ptr<WheelSound>(new WheelSound(objectTemplate, this));\n",
+      "old": "    m_contactPosition.x = m_contactPosition.y = m_contactPosition.z = 0.0f;          \n    m_contactNormal.x = m_contactNormal.y = m_contactNormal.z = 0.0f;                \n    m_rotationSpeed = 0.0f;                                                           \n    updateFlags(0x800u, 0u);\n    m_wheelSound.reset(new WheelSound(objectTemplate, this));\n"
+    },
+    {
+      "new": "    assignVec3(m_contactNormal, v2);\n    assignVec3(m_contactPosition, addVec3(getAbsolutePosition(), v3));\n",
+      "old": "    m_contactNormal = v2;                                                             \n    const Vec3& pos = getAbsolutePosition();                                          \n    m_contactPosition.x = pos.x + v3.x;                                               \n    m_contactPosition.y = pos.y + v3.y;\n    m_contactPosition.z = pos.z + v3.z;\n"
     }
   ],
   "version": 1

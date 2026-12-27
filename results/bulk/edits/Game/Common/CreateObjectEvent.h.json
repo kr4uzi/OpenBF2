@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    unsigned int   m_kitTemplateId;                                   \n    unsigned short m_networkableId;                                   \n    Vec3           m_position;                                        \n    unsigned int   m_creationIndex;                                   \n    int            m_chosenUnlockLevel;                               \n",
+      "old": "    unsigned int   m_kitTemplateId;                                   \n    unsigned short m_networkableId;                                   \n    unsigned int   m_creationIndex;                                   \n    int            m_chosenUnlockLevel;                               \n    Vec3           m_position;                                        \n"
+    }
+  ],
+  "version": 1
+}

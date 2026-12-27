@@ -22,6 +22,9 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+static std::vector<float> dummyVec;
+static const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
 namespace {
 
 float randomUnit(Random& random)
@@ -123,22 +126,22 @@ int SoldierBasedRecoilComp::release()
 
 void* SoldierBasedRecoilComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:54843 */ {
-    SoldierBasedRecoilComp* const self = const_cast<SoldierBasedRecoilComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
+        return static_cast<IObjectComponent*>(const_cast<SoldierBasedRecoilComp*>(this));
     if (iid == IID_IWeaponComp)
-        return static_cast<IWeaponRecoilComp*>(self);
-    return iid == IID_IWeaponRecoilComp ? static_cast<IWeaponRecoilComp*>(self) : 0;
+        return static_cast<IWeaponRecoilComp*>(const_cast<SoldierBasedRecoilComp*>(this));
+    return iid == IID_IWeaponRecoilComp
+        ? static_cast<IWeaponRecoilComp*>(const_cast<SoldierBasedRecoilComp*>(this)) : 0;
 }
 
  
  
 void SoldierBasedRecoilComp::updateComponent(float, unsigned int flags)
-/* RECON: different 33:18195 */ {
-    if ((flags & 4u) == 0 || !getHasRandomRecoilForce())
+{
+    if ((flags & 4u) == 0 || !m_soldierTemplate->getHasRecoilForce())
         return;
 
-    for (int i = 0; i != 10; ++i)
+    for (int i = 0; i < 10; ++i)
     {
         if (m_recoilTicks[i] == static_cast<unsigned int>(WorldPref::getTickCount()))
         {
@@ -264,14 +267,16 @@ float SoldierBasedRecoilComp::getRecoilValueExtended(float recoil)
 void SoldierBasedRecoilComp::postFire(WeaponFireEvent& event)
 /* RECON: different 33:43418 */ {
     IObject* soldierObject = 0;
-    for (IObject* object = m_initObject->getParent(); object && !soldierObject;
-         object = object->getParent())
+    for (IObject* object = m_initObject->getParent(); object; object = object->getParent())
     {
         if (object->queryInterface(IID_ISoldier))
+        {
             soldierObject = object;
+            break;
+        }
     }
 
-    if (getHasRandomRecoilForce() && soldierObject)
+    if (m_soldierTemplate->getHasRecoilForce() && soldierObject)
     {
         calcRecoil();
         ++m_currentRecoilIndex;
@@ -371,12 +376,12 @@ int SoldierBasedRecoilCompTemplate::release()
 
 void* SoldierBasedRecoilCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:46081 */ {
-    SoldierBasedRecoilCompTemplate* const self =
-        const_cast<SoldierBasedRecoilCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
         || iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(self);
-    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;
+        return static_cast<IWeaponCompTemplate*>(const_cast<SoldierBasedRecoilCompTemplate*>(this));
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<SoldierBasedRecoilCompTemplate*>(this))
+        : 0;
 }
 
 unsigned int SoldierBasedRecoilCompTemplate::getClassID() const

@@ -76,17 +76,20 @@ int  ControlPointNetworkable::release()
  
 void* ControlPointNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:24411 */ {
-    if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(const_cast<ControlPointNetworkable*>(this));
-    return iid == io::IID_INetworkableObject
-        ? static_cast<io::INetworkableObject*>(const_cast<ControlPointNetworkable*>(this))
-        : 0;
+    void* result = const_cast<ControlPointNetworkable*>(this);
+    if (iid != IID_IBase && iid != io::IID_INetworkable)
+    {
+        result = 0;
+        if (iid == io::IID_INetworkableObject)
+            result = static_cast<io::INetworkableObject*>(const_cast<ControlPointNetworkable*>(this));
+    }
+    return result;
 }
 
  
  
 bool ControlPointNetworkable::init(void* object)
-/* RECON: different 33:34477 */ {
+{
     world::IObject* iobject = static_cast<world::IObject*>(object);
     m_object = iobject;                                                           
     io::INetworkableObject* self =
@@ -94,59 +97,56 @@ bool ControlPointNetworkable::init(void* object)
     m_controlPoint = static_cast<world::ControlPoint*>(iobject);                  
     m_networkableObject = self;                                                   
 
-    BaseLine* ring = new BaseLine[4];                                             
-    for (int i = 0; i < 4; ++i)
+    m_baselines = new BaseLine[4];                                                
+    if (m_baselines)
     {
-        ring[i].time   = 0.0f;
-        ring[i].byte04 = false;
+        m_baselines[0].team                    = m_controlPoint->getTeam();
+        m_baselines[0].bool158                 = m_controlPoint->m_isNeutral;
+        m_baselines[0].takeOverCounter         = m_controlPoint->m_takeOverCounter;
+        m_baselines[0].takeOverChangePerSecond = m_controlPoint->m_takeOverChangePerSecond;
+        m_baselines[0].allowCaptureByTeam1     = m_controlPoint->m_allowCaptureByTeam[0];
+        m_baselines[0].allowCaptureByTeam2     = m_controlPoint->m_allowCaptureByTeam[1];
+        m_baselines[0].flagTeam                = m_controlPoint->getFlag();
+        m_baselines[0].capturingState          = m_controlPoint->getCapturingState();
+        return true;
     }
-    m_baselines = ring;                                                           
-    if (!ring)
-        return false;
-
-    world::ControlPoint* cp = m_controlPoint;
-    ring[0].team                    = cp->getTeam();                              
-    ring[0].bool158                 = cp->m_isNeutral;                               
-    ring[0].takeOverCounter         = cp->m_takeOverCounter;                      
-    ring[0].takeOverChangePerSecond = cp->m_takeOverChangePerSecond;              
-    ring[0].allowCaptureByTeam1     = cp->m_allowCaptureByTeam[0];                
-    ring[0].allowCaptureByTeam2     = cp->m_allowCaptureByTeam[1];                
-    ring[0].flagTeam                = cp->getFlag();                              
-    ring[0].capturingState          = cp->getCapturingState();                    
-    return true;
+    return false;
 }
 
  
  
 void ControlPointNetworkable::updateStateMask(unsigned int* stateMask)
 /* RECON: different 33:27380 */ {
-    world::ControlPoint* cp = m_controlPoint;
-    BaseLine* ring = m_baselines;
-
     m_prev = m_head;                                                              
     m_head = (m_head + 1) & 3;                                                    
     m_next = m_head;                                                              
-    BaseLine& next = ring[m_next];
-    BaseLine& prev = ring[m_prev];
 
-    next.team = cp->getTeam();                                                    
-    if (next.team != prev.team)                          *stateMask |= 0x01;
-    next.bool158 = cp->m_isNeutral;
-    if (prev.bool158 != next.bool158)                    *stateMask |= 0x02;
-    next.takeOverCounter = cp->m_takeOverCounter;
-    if (next.takeOverCounter != prev.takeOverCounter)    *stateMask |= 0x04;
-    next.allowCaptureByTeam1 = cp->m_allowCaptureByTeam[0];
-    if (prev.allowCaptureByTeam1 != next.allowCaptureByTeam1) *stateMask |= 0x08;
-    next.allowCaptureByTeam2 = cp->m_allowCaptureByTeam[1];
-    if (prev.allowCaptureByTeam2 != next.allowCaptureByTeam2) *stateMask |= 0x10;
-    next.flagTeam = cp->m_currentFlagTeam;                                        
-    if (next.flagTeam != prev.flagTeam)                  *stateMask |= 0x20;
-    next.capturingState = cp->m_capturingState;                                   
-    if (next.capturingState != prev.capturingState)      *stateMask |= 0x40;
+    m_baselines[m_next].team = m_controlPoint->getTeam();
+    if (m_baselines[m_next].team != m_baselines[m_prev].team)
+        *stateMask |= 0x01;
+    m_baselines[m_next].bool158 = m_controlPoint->m_isNeutral;
+    if (m_baselines[m_prev].bool158 != m_baselines[m_next].bool158)
+        *stateMask |= 0x02;
+    m_baselines[m_next].takeOverCounter = m_controlPoint->m_takeOverCounter;
+    if (m_baselines[m_next].takeOverCounter != m_baselines[m_prev].takeOverCounter)
+        *stateMask |= 0x04;
+    m_baselines[m_next].allowCaptureByTeam1 = m_controlPoint->m_allowCaptureByTeam[0];
+    if (m_baselines[m_prev].allowCaptureByTeam1 != m_baselines[m_next].allowCaptureByTeam1)
+        *stateMask |= 0x08;
+    m_baselines[m_next].allowCaptureByTeam2 = m_controlPoint->m_allowCaptureByTeam[1];
+    if (m_baselines[m_prev].allowCaptureByTeam2 != m_baselines[m_next].allowCaptureByTeam2)
+        *stateMask |= 0x10;
+    m_baselines[m_next].flagTeam = m_controlPoint->m_currentFlagTeam;
+    if (m_baselines[m_next].flagTeam != m_baselines[m_prev].flagTeam)
+        *stateMask |= 0x20;
+    m_baselines[m_next].capturingState = m_controlPoint->m_capturingState;
+    if (m_baselines[m_next].capturingState != m_baselines[m_prev].capturingState)
+        *stateMask |= 0x40;
 
-    next.takeOverCounter         = cp->m_takeOverCounter;                         
-    next.takeOverChangePerSecond = cp->m_takeOverChangePerSecond;                 
-    if (next.takeOverCounter != prev.takeOverCounter)    *stateMask |= 0x04;      
+    m_baselines[m_next].takeOverCounter         = m_controlPoint->m_takeOverCounter;
+    m_baselines[m_next].takeOverChangePerSecond = m_controlPoint->m_takeOverChangePerSecond;
+    if (m_baselines[m_next].takeOverCounter != m_baselines[m_prev].takeOverCounter)
+        *stateMask |= 0x04;
 }
 
  

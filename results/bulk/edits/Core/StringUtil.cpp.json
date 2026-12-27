@@ -111,6 +111,14 @@
     {
       "new": "    const std::string::size_type end = found + 3;\n    std::string::size_type start = path.rfind(\"/\", found - 1);\n    if (start == std::string::npos)\n        start = 0;\n\n    path.erase(start, end - start);\n",
       "old": "    std::string::size_type start = path.rfind(\"/\", found - 1);\n    if (start == std::string::npos)\n        start = 0;\n\n    path.erase(start, found + 3 - start);\n"
+    },
+    {
+      "new": "    if (slash > last) last = slash;\n    if (last != -1)\n        return path.substr(last + 1);\n    return path;\n}\n",
+      "old": "    if (slash > last) last = slash;\n    return last == -1 ? path : path.substr(last + 1);\n}\n"
+    },
+    {
+      "new": "    std::vector<wchar_t> buffer(capacity);\n",
+      "old": "    std::vector<wchar_t> buffer(capacity, L'\\0');\n"
     }
   ],
   "version": 1

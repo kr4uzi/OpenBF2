@@ -73,9 +73,9 @@ void MaskObject::handleVisualUpdate(float deltaTime, float interpolation)
  
 void MaskObject::updateGeometryPosition(Soldier* soldier)
 /* RECON: different 33:44638 */ {
-    if (m_geometry)
-    {
-        anim::Skeleton* skeleton = soldier->getCollisionSkeleton(soldier->getPose());
+    if (!m_geometry)
+        return;
+    anim::Skeleton* skeleton = soldier->getCollisionSkeleton(soldier->getPose());
          
          
 #if defined(_MSC_VER)
@@ -86,20 +86,18 @@ void MaskObject::updateGeometryPosition(Soldier* soldier)
 #else
         geometry_part::setBoneTransforms(m_geometry, skeleton->m_transforms, skeleton->m_boneCount);    
 #endif
-    }
 }
 
  
 Soldier* MaskObject::getSoldier() const
-/* RECON: different 33:47993 */ {
-    if (m_parent)
-    {
-        if (m_parent->getTemplate()->getClassID() == CID_SoldierTemplate)
-            return static_cast<Soldier*>(m_parent);
-        if (m_parent->getParent()
-            && m_parent->getParent()->getTemplate()->getClassID() == CID_SoldierTemplate)
-            return static_cast<Soldier*>(m_parent->getParent());
-    }
+{
+    if (!m_parent)
+        return 0;
+    if (m_parent->getTemplate()->getClassID() == CID_SoldierTemplate)
+        return static_cast<Soldier*>(m_parent);
+    if (m_parent->getParent()
+        && m_parent->getParent()->getTemplate()->getClassID() == CID_SoldierTemplate)
+        return static_cast<Soldier*>(m_parent->getParent());
     return 0;
 }
 

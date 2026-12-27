@@ -95,6 +95,42 @@
     {
       "new": "        latencyObject = latencyObject->updateObject(objectTranslation(object), radius);\n        object->setLatencyCullerObject(latencyObject);\n",
       "old": "        const Vec3 latencyPosition = objectPosition(object);\n        object->setLatencyCullerObject(latencyObject->updateObject(latencyPosition, radius));\n"
+    },
+    {
+      "new": "    if ((object_detail::LayoutAccess::flags(object) & 0x20u) == 0\n        && object->getObjectCacheID() == 0\n        && object->isObjectDestroyed())\n    {\n        object->setObjectInDestroyList(true);\n        m_currentDestroyList->push_back(object);\n    }\n    else\n    {\n        char message[320];\n        std::abort();\n    }\n}\n",
+      "old": "    if ((object_detail::LayoutAccess::flags(object) & 0x20u) != 0\n        || object->getObjectCacheID() != 0\n        || !object->isObjectDestroyed())\n        std::abort();\n    object->setObjectInDestroyList(true);\n    m_currentDestroyList->push_back(object);\n}\n"
+    },
+    {
+      "new": "    for (; object; object = object_detail::LayoutAccess::sibling(object))\n    {\n        if (object->isDisabled())\n            continue;\n\n        if (!predicator || predicator->predicate(object))\n            out.push_back(object);\n\n        IObject* child = object->getChild();\n        if (child)\n            addChildObjects(child, out, predicator);\n    }\n}\n",
+      "old": "    while (object)\n    {\n        if ((object->getFlags() & 1) == 0)\n        {\n            if (!predicator || predicator->predicate(object))\n                out.push_back(object);\n\n            IObject* child = object->getChild();\n            if (child)\n                addChildObjects(child, out, predicator);\n        }\n        object = object_detail::LayoutAccess::sibling(object);\n    }\n}\n"
+    },
+    {
+      "new": "    const std::map<unsigned int, IObject*>& objects = getAllObjectsFromGrid();\n    for (std::map<unsigned int, IObject*>::const_iterator it = objects.begin();\n         it != objects.end(); ++it)\n    {\n        if (predicator)\n",
+      "old": "    std::map<unsigned int, IObject*>& objects = getAllObjectsFromGrid();\n    for (std::map<unsigned int, IObject*>::iterator it = objects.begin();\n         it != objects.end(); ++it)\n    {\n        if (predicator)\n"
+    },
+    {
+      "new": "        const bool disabled = object->getFlags() & IObject::OFIsDisabled;\n        if (disabled)\n            continue;\n\n        if (!predicator || predicator->predicate(object))\n",
+      "old": "        if (object->isDisabled())\n            continue;\n\n        if (!predicator || predicator->predicate(object))\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IObject*>& objects = getAllObjectsFromGrid();\n    for (std::map<unsigned int, IObject*>::iterator it = objects.begin();\n         it != objects.end(); ++it)\n",
+      "old": "    const std::map<unsigned int, IObject*>& objects = getAllObjectsFromGrid();\n    for (std::map<unsigned int, IObject*>::const_iterator it = objects.begin();\n         it != objects.end(); ++it)\n"
+    },
+    {
+      "new": "    static float subCullConstScale       = 0.5f;\n    static float subMinCullDistanceScale = 0.25f;\n    static float subRadiusThreshold      = 0.8f;\n",
+      "old": "    static const float subCullConstScale       = 0.5f;\n    static const float subMinCullDistanceScale = 0.25f;\n    static const float subRadiusThreshold      = 0.8f;\n"
+    },
+    {
+      "new": "    if (classId == CID_PlayerControlObjectTemplate || classId == CID_SoldierTemplate)\n        consts.distanceCullConst = cullConstPCO;\n    else\n        consts.distanceCullConst = cullConst;\n",
+      "old": "    consts.distanceCullConst =\n        (classId == CID_PlayerControlObjectTemplate || classId == CID_SoldierTemplate)\n            ? cullConstPCO\n            : cullConst;\n"
+    },
+    {
+      "new": "        if (object->isDisabled())\n            continue;\n",
+      "old": "        const bool disabled = object->getFlags() & IObject::OFIsDisabled;\n        if (disabled)\n            continue;\n"
+    },
+    {
+      "new": "    subConsts.minCullDistance   =\n        consts.minCullDistance * subMinCullDistanceScale;\n",
+      "old": "    subConsts.minCullDistance   =\n        subMinCullDistanceScale * consts.minCullDistance;\n"
     }
   ],
   "version": 1

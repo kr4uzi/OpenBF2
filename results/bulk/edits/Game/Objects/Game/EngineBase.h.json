@@ -7,6 +7,10 @@
     {
       "new": "      std::auto_ptr<EngineSound> m_engineSound;\n",
       "old": "      EngineSound* m_engineSound;\n"
+    },
+    {
+      "new": "      float m_dword204;\n      bool  m_byte208;\n",
+      "old": "      int   m_dword204;\n      bool  m_byte208;\n"
     }
   ],
   "version": 1

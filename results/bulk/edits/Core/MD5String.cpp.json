@@ -1,0 +1,49 @@
+{
+  "edits": [
+    {
+      "new": "void MD5Decode(unsigned int* output, const unsigned char* input, unsigned int length)\n{\n    unsigned char staging[332];\n    for (unsigned int i = 0, j = 0; j < length; ++i, j += 4)\n",
+      "old": "void MD5Decode(unsigned int* output, const unsigned char* input, unsigned int length)\n{\n    for (unsigned int i = 0, j = 0; j < length; ++i, j += 4)\n"
+    },
+    {
+      "new": "void MD5Encode(unsigned char* output, unsigned int* input, unsigned int length)\n{\n    unsigned char staging[332];\n    for (unsigned int i = 0, j = 0; j < length; ++i, j += 4)\n",
+      "old": "void MD5Encode(unsigned char* output, unsigned int* input, unsigned int length)\n{\n    for (unsigned int i = 0, j = 0; j < length; ++i, j += 4)\n"
+    },
+    {
+      "new": "#include <cstdio>\n#include <cstring>\n\n#define BF2_MD5_ASSERT(expression) \\\n    do { \\\n        if (false) { \\\n            char message[320]; \\\n            snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, #expression); \\\n        } \\\n    } while (0)\n\nnamespace dice { namespace hfe {\n",
+      "old": "#include <cstring>\n\nnamespace dice { namespace hfe {\n"
+    },
+    {
+      "new": "MD5String::MD5String(const char* text)\n{\n    BF2_MD5_ASSERT(text);\n    MD5_CTX context;\n",
+      "old": "MD5String::MD5String(const char* text)\n{\n    MD5_CTX context;\n"
+    },
+    {
+      "new": "void MD5Update(MD5_CTX* context, const unsigned char* input, unsigned int length)\n{\n    BF2_MD5_ASSERT(context);\n    unsigned int index",
+      "old": "void MD5Update(MD5_CTX* context, const unsigned char* input, unsigned int length)\n{\n    unsigned int index"
+    },
+    {
+      "new": "void MD5Final(unsigned char* digest, MD5_CTX* context)\n{\n    BF2_MD5_ASSERT(context);\n    unsigned char bits[8];\n",
+      "old": "void MD5Final(unsigned char* digest, MD5_CTX* context)\n{\n    unsigned char bits[8];\n"
+    },
+    {
+      "new": "void MD5Encode(unsigned char* output, unsigned int* input, unsigned int length)\n{\n    unsigned char staging[316];\n",
+      "old": "void MD5Encode(unsigned char* output, unsigned int* input, unsigned int length)\n{\n    unsigned char staging[332];\n"
+    },
+    {
+      "new": "void MD5Decode(unsigned int* output, const unsigned char* input, unsigned int length)\n{\n    unsigned char staging[316];\n",
+      "old": "void MD5Decode(unsigned int* output, const unsigned char* input, unsigned int length)\n{\n    unsigned char staging[332];\n"
+    },
+    {
+      "new": "namespace dice { namespace hfe {\n\nstatic inline void MD5Init(MD5_CTX* context)\n{\n    context->count[0] = context->count[1] = 0;\n    context->state[0] = 0x67452301;\n    context->state[1] = 0xefcdab89;\n    context->state[2] = 0x98badcfe;\n    context->state[3] = 0x10325476;\n}\n\n \nMD5String::MD5String(const char* text)\n{\n    BF2_MD5_ASSERT(text);\n    MD5_CTX context;\n    MD5Init(&context);\n    MD5Update(&context, reinterpret_cast<const unsigned char*>(text),\n",
+      "old": "namespace dice { namespace hfe {\n\n \nMD5String::MD5String(const char* text)\n{\n    BF2_MD5_ASSERT(text);\n    MD5_CTX context;\n    context.count[0] = context.count[1] = 0;\n    context.state[0] = 0x67452301;\n    context.state[1] = 0xefcdab89;\n    context.state[2] = 0x98badcfe;\n    context.state[3] = 0x10325476;\n    MD5Update(&context, reinterpret_cast<const unsigned char*>(text),\n"
+    },
+    {
+      "new": "    BF2_MD5_ASSERT(context);\n    const unsigned char* data = input;\n    unsigned int index = (context->count[0] >> 3) & 0x3f;\n    if ((context->count[0] += length << 3) < (length << 3))\n",
+      "old": "    BF2_MD5_ASSERT(context);\n    unsigned int index = (context->count[0] >> 3) & 0x3f;\n    if ((context->count[0] += length << 3) < (length << 3))\n"
+    },
+    {
+      "new": "        std::memcpy(context->buffer + index, data, partLength);\n        MD5Transform(context->state, context->buffer);\n        for (i = partLength; i + 63 < length; i += 64)\n            MD5Transform(context->state, data + i);\n        index = 0;\n    }\n    std::memcpy(context->buffer + index, data + i, length - i);\n",
+      "old": "        std::memcpy(context->buffer + index, input, partLength);\n        MD5Transform(context->state, context->buffer);\n        for (i = partLength; i + 63 < length; i += 64)\n            MD5Transform(context->state, input + i);\n        index = 0;\n    }\n    std::memcpy(context->buffer + index, input + i, length - i);\n"
+    }
+  ],
+  "version": 1
+}

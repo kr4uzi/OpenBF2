@@ -173,11 +173,14 @@ bool NetServer::getStatsGatheringEnabled(int connectionId)
     const int key = connectionId;
     const std::map<int, SWConnection*>& connections = m_connections;
     std::map<int, SWConnection*>::const_iterator it = connections.find(key);
+    const SWConnection* c = 0;
     if (it == connections.end())
+        c = 0;
+    else
+        c = it->second;
+    if (!c)
         return false;
-    if (!it->second)
-        return false;
-    return it->second->m_byte30;
+    return c->m_byte30;
 }
 
  
@@ -664,18 +667,29 @@ void NetServer::send(int connectionId)
 
  
  
-void NetServer::send()
-/* RECON: different 33:57194 */ {
-    if (!m_bInit)
-        return;                                              
+namespace {
 
-    m_mutex.lock();
-    for (std::map<int, SWConnection*>::iterator it = m_connections.begin();
-         it != m_connections.end(); ++it)
+struct NetServerSendLock
+{
+    NetServerSendLock(Mutex* mutex) : m_mutex(mutex) /* RECON: unverified */ { m_mutex->lock(); }
+    ~NetServerSendLock() /* RECON: unverified */ { m_mutex->unlock(); }
+    Mutex* m_mutex;
+};
+
+}
+
+int NetServer::send()
+{
+    if (!m_bInit)
+        return 9;
+
+    NetServerSendLock lock(&m_mutex);
+    std::map<int, SWConnection*>::iterator it;
+    for (it = m_connections.begin(); it != m_connections.end(); ++it)
     {
-        it->second->send(m_listenSocket2);                   
+        it->second->send(m_listenSocket2);
     }
-    m_mutex.unlock();
+    return 0;
 }
 
  
@@ -1026,8 +1040,13 @@ unsigned int NetServer::handleConnectRequest()
  
 bool NetServer::getPing(int connectionId, int* ping) const
 /* RECON: different 33:32786 */ {
-    std::map<int, SWConnection*>::const_iterator it = m_connections.find(connectionId);
-    const SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
+    const int key = connectionId;
+    std::map<int, SWConnection*>::const_iterator it = m_connections.find(key);
+    const SWConnection* c = 0;
+    if (it == m_connections.end())
+        c = 0;
+    else
+        c = it->second;
     if (!c)
         return false;
     *ping = static_cast<int>(c->m_dword88);                  
@@ -1381,17 +1400,18 @@ unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, 
 }
 
  
-void NetServer::handleDisconnect(int connectionId)
+unsigned int NetServer::handleDisconnect(int connectionId)
 /* RECON: different 33:21826 */ {
     unsigned int reason = 0;
     m_bitStreamIn->readBits(&reason, 32);
-    if (m_bitStreamIn->hasError())
+    if (!m_bitStreamIn->hasError())
     {
-        m_bitStreamIn->clearError();
-        return;                                           
+        storeConnectionEvent(connectionId, static_cast<PResult>(reason));
+        storeConnectionEvent(connectionId, PResult_13);
+        return 0;
     }
-    storeConnectionEvent(connectionId, static_cast<PResult>(reason));    
-    storeConnectionEvent(connectionId, PResult_13);       
+    m_bitStreamIn->clearError();
+    return 9;
 }
 
  

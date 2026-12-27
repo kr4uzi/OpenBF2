@@ -164,9 +164,9 @@ world::IPlayerControlObject* pcoInterfaceOf(world::IObject* object)
 }  
 
  
- 
+static int stub_12(int*) /* RECON: stub 33:47856 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
 unsigned short NetworkManager::addNetworkable(INetworkable* networkable)
-/* RECON: different 33:44669 */ {
+{
     const unsigned short netId = networkable->m_networkableId;
     if (netId == 0 && !getObject(netId))
         return addNetworkable(networkable, 0);
@@ -333,16 +333,18 @@ int NetworkManager::getHighestUsedNetID()
          it != m_descriptors.end(); ++it)
     {
         INetworkable* const first = it->second->properties[0].networkables[0];
-        INetworkableObject* const networkableObject = first->m_networkableObject;    
-        bool excluded = false;
+        INetworkableObject* const networkableObject = first->m_networkableObject;
         if (networkableObject)
         {
-            world::IObject* const object = networkableObject->m_object;              
+            world::IObject* const object = networkableObject->m_object;
             if (object)
-                excluded = (object->getFlags() & 0x20u) != 0;                        
+            {
+                if (object->getFlags() & 0x20u)
+                    continue;
+                if (static_cast<int>(it->first) >= highest)
+                    highest = it->first;
+            }
         }
-        if (!excluded && static_cast<int>(it->first) >= highest)
-            highest = it->first;
     }
 
     return highest;
@@ -375,7 +377,7 @@ void NetworkManager::removeDescriptors(world::IObject* object)
 }
 
  
- 
+static int stub_19(int*) /* RECON: stub 33:62970 */ { int a[40]; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }  
 void NetworkManager::deleteDescriptorForId(unsigned short netId)
 {
     NetworkableDescriptor* descriptor = getDescriptor(netId);
@@ -399,7 +401,7 @@ void NetworkManager::deleteDescriptorForId(unsigned short netId)
 }
 
  
-static int stub_20(int*) /* RECON: stub 33:62278 */ { int a[40]; a[0] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  
+ 
 void NetworkManager::addActiveDescriptor(NetworkableDescriptor* descriptor)
 {
     if (!descriptor)
@@ -455,9 +457,10 @@ std::list<std::list<std::pair<INetworkableObject*, NetworkableDescriptor*> > >&
 std::map<unsigned short, NetworkableDescriptor*>& NetworkManager::getStaticDescriptors() { return m_staticDescriptors; }
 
 NetworkableDescriptor* NetworkManager::getDescriptor(unsigned short netId)
-/* RECON: different 33:18223 */ {
+{
     NetworkableDescriptor* descriptor = 0;
-    if (!m_descriptorHash.get(netId, descriptor))
+    bool found = m_descriptorHash.get(netId, descriptor);
+    if (!found)
         return 0;
     return descriptor;
 }

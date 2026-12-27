@@ -228,14 +228,14 @@ int BFSquad::declineCommanderOrder(int squad, IAIPlayer* player, SquadOrderType 
  
  
 int BFSquad::requestNewCommanderOrder(int squad, IAIPlayer* player)
-/* RECON: different 33:34962 */ {
+{
     if (player->getIsAIPlayer())
-        return 0;
-    RequestEvent* const event =
-        new RequestEvent(player->getSide(), squad, static_cast<RequestEvent::RequestTypes>(1));
-    event->executeServer(player->getId());
-    event->release();
-    return 0;
+    {
+        RequestEvent* const event =
+            new RequestEvent(player->getSide(), squad, static_cast<RequestEvent::RequestTypes>(1));
+        event->executeServer(player->getId());
+        event->release();
+    }
 }
 
  
@@ -243,16 +243,22 @@ int BFSquad::requestNewCommanderOrder(int squad, IAIPlayer* player)
  
 world::IObject* BFSquad::getCommanderOrder(int a, int b, Vec3& position, IAIObject*)
 /* RECON: different 33:47786 */ {
-    SquadOrder* const order = static_cast<ISquadManager*>(squadManager)->getSquadInfo(a, b)->getCommanderOrders();
-    position = order->points[0];
-    return io::networkManager->getObject(order->targetNetId);
+    ISquadInfo* const info = static_cast<ISquadManager*>(squadManager)->getSquadInfo(a, b);
+    SquadOrder* const order = info->getCommanderOrders();
+    const Vec3 point = order->points[0];
+    position = point;
+    world::IObject* const object = io::networkManager->getObject(order->targetNetId);
+    return object;
 }
 
 world::IObject* BFSquad::getSquadOrder(int a, int b, Vec3& position, IAIObject*)
 /* RECON: different 33:67750 */ {
-    SquadOrder* const order = static_cast<ISquadManager*>(squadManager)->getSquadInfo(a, b)->getSquadOrders();
-    position = order->points[0];
-    return io::networkManager->getObject(order->targetNetId);
+    ISquadInfo* const info = static_cast<ISquadManager*>(squadManager)->getSquadInfo(a, b);
+    SquadOrder* const order = info->getSquadOrders();
+    const Vec3 point = order->points[0];
+    position = point;
+    world::IObject* const object = io::networkManager->getObject(order->targetNetId);
+    return object;
 }
 
 }  

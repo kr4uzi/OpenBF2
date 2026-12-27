@@ -31,6 +31,26 @@
     {
       "new": "#include <iostream>\n#include \"SoldierBasedRecoilComp.h\"\n",
       "old": "\n#include \"SoldierBasedRecoilComp.h\"\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<SoldierBasedRecoilComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponRecoilComp*>(const_cast<SoldierBasedRecoilComp*>(this));\n    return iid == IID_IWeaponRecoilComp\n        ? static_cast<IWeaponRecoilComp*>(const_cast<SoldierBasedRecoilComp*>(this)) : 0;\n",
+      "old": "    SoldierBasedRecoilComp* const self = const_cast<SoldierBasedRecoilComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponRecoilComp*>(self);\n    return iid == IID_IWeaponRecoilComp ? static_cast<IWeaponRecoilComp*>(self) : 0;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<SoldierBasedRecoilCompTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<SoldierBasedRecoilCompTemplate*>(this))\n        : 0;\n",
+      "old": "    SoldierBasedRecoilCompTemplate* const self =\n        const_cast<SoldierBasedRecoilCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(self);\n    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n"
+    },
+    {
+      "new": "namespace world {\n\nstatic std::vector<float> dummyVec;\nstatic const Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\nnamespace {\n\nfloat randomUnit(Random& random)\n",
+      "old": "namespace world {\n\nnamespace {\n\nfloat randomUnit(Random& random)\n"
+    },
+    {
+      "new": "    if ((flags & 4u) == 0 || !m_soldierTemplate->getHasRecoilForce())\n        return;\n\n    for (int i = 0; i < 10; ++i)\n",
+      "old": "    if ((flags & 4u) == 0 || !getHasRandomRecoilForce())\n        return;\n\n    for (int i = 0; i != 10; ++i)\n"
+    },
+    {
+      "new": "    for (IObject* object = m_initObject->getParent(); object; object = object->getParent())\n    {\n        if (object->queryInterface(IID_ISoldier))\n        {\n            soldierObject = object;\n            break;\n        }\n    }\n\n    if (m_soldierTemplate->getHasRecoilForce() && soldierObject)\n",
+      "old": "    for (IObject* object = m_initObject->getParent(); object && !soldierObject;\n         object = object->getParent())\n    {\n        if (object->queryInterface(IID_ISoldier))\n            soldierObject = object;\n    }\n\n    if (getHasRandomRecoilForce() && soldierObject)\n"
     }
   ],
   "version": 1

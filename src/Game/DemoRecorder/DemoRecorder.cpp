@@ -52,6 +52,12 @@ inline void writeValue(dice::hfe::io::IStream* stream, T value)
     stream->write(&value, sizeof(value));
 }
 
+template <class T>
+inline void readValue(dice::hfe::io::IStream* stream, T& value)
+/* RECON: unverified */ {
+    stream->read(&value, sizeof(value));
+}
+
 }  
 
  
@@ -233,12 +239,17 @@ bool DemoRecorder::openRecordStream(const std::string& path)
 
     zStreamFile = openCompressedDemoFile(path, true, false);
     if (!zStreamFile)
+    {
+        if (false)
+            Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 300, "")
+                << "Failed to open demo file " << path;
         return false;
+    }
 
     isOpenForRecordFlag = true;
 
     demoHeader->version    = 3153;
-    demoHeader->serverName = serverSettings->m_serverName;
+    demoHeader->serverName = serverSettings->m_configFile;
     demoHeader->dateTime   = systemInfo()->getDateTimeString();         
     demoHeader->mapName    = game->getCurrentMapName();                 
 
@@ -391,11 +402,12 @@ bool DemoRecorder::internalReadData(int tick, io::BitStream* stream)
  
  
 bool DemoRecorder::readNextFrameHeader()
-/* RECON: different 33:58352 */ {
+{
+    BF_ASSERT(zStreamFile);
     if (!zStreamFile->getAvailableBytes())                             
         return false;
-    zStreamFile->read(&frameTick, 4);
-    zStreamFile->read(&frameSize, 4);
+    readValue(zStreamFile, frameTick);
+    readValue(zStreamFile, frameSize);
     if (frameSize > bufferCapacity)
     {
         frameHeaderRead = false;
@@ -440,9 +452,7 @@ void DemoRecorder::writeData(int tick, io::BitStream* stream)
 
     const unsigned char* const buffer = stream->getBuffer();
     const unsigned int bits = stream->m_highWaterBits;
-    unsigned int bytes = bits >> 3;
-    if ((bits & 7) != 0)
-        ++bytes;
+    const unsigned int bytes = (bits & 7) != 0 ? (bits >> 3) + 1 : bits >> 3;
     if (!bytes)
         return;
 
@@ -456,14 +466,13 @@ void DemoRecorder::writeData(int tick, io::BitStream* stream)
  
 void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)
 /* RECON: different 33:59350 */ {
+    BF_ASSERT(stream);
     const unsigned char* const buffer = stream->getBuffer();
     const unsigned int bits = stream->m_highWaterBits;
-    unsigned int bytes = bits >> 3;
-    if ((bits & 7) != 0)
-        ++bytes;
+    const unsigned int bytes = (bits & 7) != 0 ? (bits >> 3) + 1 : bits >> 3;
 
-    zStreamFile->write(&tick, 4);
-    zStreamFile->write(&bytes, 4);
+    writeValue(zStreamFile, tick);
+    writeValue(zStreamFile, bytes);
     zStreamFile->write(buffer, bytes);
 }
 
@@ -471,6 +480,10 @@ void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)
  
 void DemoRecorder::writeSpecialPacket(DemoRecorderSpecialPacket packet)
 /* RECON: different 33:42639 */ {
+    if (false)
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 596, "")
+            << "Writing special packet " << static_cast<int>(packet);
+
     writeValue(zStreamFile, -2);
     writeValue(zStreamFile, static_cast<int>(packet));
 }
@@ -479,9 +492,13 @@ void DemoRecorder::writeSpecialPacket(DemoRecorderSpecialPacket packet)
  
  
 void DemoRecorder::writeEndOfStream(int tick)
-/* RECON: different 33:50030 */ {
+{
     if (!zStreamFile)
         return;
+
+    if (false)
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 604, "")
+            << "Writing end of stream at tick " << tick;
 
     writeValue(zStreamFile, tick);
     writeValue(zStreamFile, 0);

@@ -3,6 +3,10 @@
     {
       "new": "    activeLightSource()->m_geometry,\n    activeLightSource()->m_geometry =, kObjTemplBaseConsoleTag)\n",
       "old": "    activeLightSource()->m_geometry,\n    ([](const std::string& value) { activeLightSource()->m_geometry = value; }), kObjTemplBaseConsoleTag)\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"../../../Core/ConsoleObjectMacro.h\"\n",
+      "old": " \n#include \"../../../Core/ConsoleObjectMacro.h\"\n"
     }
   ],
   "version": 1

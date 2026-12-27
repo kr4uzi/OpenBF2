@@ -352,9 +352,13 @@ bool ServerSettings::getUseGlobalUnlocks() const
  
 bool ServerSettings::getUseGlobalRank() const
 /* RECON: different 33:44428 */ {
-    if (m_ranked && m_internet)          
-        return m_useGlobalRank;          
-    return false;
+    bool result = false;
+    if (m_ranked && m_internet)
+    {
+        if (m_useGlobalRank)
+            result = true;
+    }
+    return result;
 }
 
 float ServerSettings::getCoopBotRatio() const
@@ -452,11 +456,14 @@ bool ServerSettings::getRanked() const
  
 bool ServerSettings::getSvPunkBuster() const
 /* RECON: different 33:26170 */ {
-    if (!m_internet)                                     
-        return false;
+    bool result = false;
+    if (!m_internet)
+        return result;
     if (m_ranked)                                        
         return true;
-    return m_punkBuster;                                 
+    if (m_punkBuster)
+        result = true;
+    return result;
 }
 
  

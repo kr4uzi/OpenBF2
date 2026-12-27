@@ -160,6 +160,7 @@ public:
     void* getAIComponent() const /* RECON: unverified */ { return m_aiObject; }
     unsigned int getObjectId() const /* RECON: unverified */ { return m_objectId; }
     unsigned int getFlags() const /* RECON: unverified */ { return m_flags; }
+    bool isDisabled() const /* RECON: unverified */ { return (m_flags & 1u) != 0; }
     IObject* getParent() const /* RECON: unverified */ { return m_parent; }
 #if !DEDICATED
     const Mat4& getTransformation() const;

@@ -53,6 +53,18 @@ const unsigned int kRefillCarryTicks = 30;
 
 }  
 
+// Zero-initialised world vector. Its dynamic initialisation runs after the
+// <iostream> Init object, which matches the original static-init order.
+struct ZeroVector
+{
+    float x;
+    float y;
+    float z;
+    ZeroVector() : x(0.0f), y(0.0f), z(0.0f) /* RECON: unverified */ {}
+};
+
+ZeroVector zeroVec;
+
 AmmoComp::AmmoComp(AmmoCompTemplate* objectTemplate)
     : m_byte20(false)
     , m_acceptFireAtTick(0)
@@ -466,30 +478,33 @@ unsigned int AmmoComp::refillInternal(unsigned int amount, bool testOnly)
  
 bool AmmoComp::shouldRefillBullets()
 /* RECON: different 33:17965 */ {
+    bool result = false;
     const int nrOfMags = m_template->getNrOfMags();
-    return nrOfMags == 1 || nrOfMags == -1;
+    if (nrOfMags == 1 || nrOfMags == -1)
+        result = true;
+    return result;
 }
 
  
 bool AmmoComp::needsRefill()
 /* RECON: different 33:27932 */ {
     const bool bullets = shouldRefillBullets();
+    const int magSize = m_template->getMagSize();
 
-    if (m_template->getMagSize() == -1)
+    if (magSize == -1)
         return false;
 
-    if (!bullets)
-    {
-        if (m_template->getNrOfMags() == -1)
-            return false;
+    if (bullets)
+        return m_magazines[0] < magSize;
 
-        int held = static_cast<int>(m_magazines.size());
-        if (held && !m_magazines[0])
-            --held;
-        return held < m_template->getNrOfMags();
-    }
+    const int nrOfMags = m_template->getNrOfMags();
+    if (nrOfMags == -1)
+        return false;
 
-    return m_magazines[0] < m_template->getMagSize();
+    int held = static_cast<int>(m_magazines.size());
+    if (held && !m_magazines[0])
+        --held;
+    return held < nrOfMags;
 }
 
  
@@ -510,18 +525,28 @@ bool AmmoComp::needsReload() const { return getMag0Size() == 0; }
  
 bool AmmoComp::canReload() const
 /* RECON: different 33:50427 */ {
-    return m_magazines[0] != m_template->getMagSize() &&
-           (m_magazines.size() > 1 || m_template->getNrOfMags() == -1);
+    if (m_template->getMagSize() == m_magazines[0])
+        return false;
+    if (m_magazines.size() > 1)
+        return true;
+    if (m_template->getNrOfMags() == -1)
+        return true;
+    return false;
 }
 
  
  
 bool AmmoComp::shouldReload() const
 /* RECON: different 33:61364 */ {
-    return m_reloadState == kReloadIdle &&
-           needsReload() &&
-           canReload() &&
-           !m_template->getAutoReload();
+    if (m_reloadState != kReloadIdle)
+        return false;
+    if (!needsReload())
+        return false;
+    if (!canReload())
+        return false;
+    if (m_template->getAutoReload())
+        return false;
+    return true;
 }
 
 void AmmoComp::reloadMag()
@@ -580,12 +605,13 @@ bool AmmoComp::getSignalReload()
 
     if (signalled && m_acceptFireAtTick)
     {
-        if (static_cast<unsigned int>(WorldPref::getTickCount()) < m_acceptFireAtTick)
+        if (static_cast<unsigned int>(WorldPref::getTickCount()) >= m_acceptFireAtTick)
+            m_acceptFireAtTick = 0;
+        else
         {
             m_signalReload = true;
             return false;
         }
-        m_acceptFireAtTick = 0;
     }
 
     return signalled;
@@ -850,8 +876,7 @@ int AmmoComp::getMagVectorSize() const { return static_cast<int>(m_magazines.siz
 int   AmmoComp::getMag0Size() const { return m_magazines[0]; }
 AmmoCompTemplate::AmmoCompTemplate()
     : m_ammoType(0)
-    , m_firstShotExtraTime(0.0f)
-    , m_lastShotExtraTime(0.0f)
+    , m_reloadTime(2.0f)
     , m_changeMagAt(0.7f)                  
     , m_autoReload(false)
     , m_instantReloadOnEnable(false)
@@ -860,9 +885,8 @@ AmmoCompTemplate::AmmoCompTemplate()
     , m_reloadAmount(0)
     , m_toggleWhenNoAmmo(false)
     , m_reloadWithoutPlayer(true)          
-/* RECON: different 33:62591 33:64203 */ {
+{
      
-    m_reloadTime = 2.0f;
     m_reloadTimeTimes30 = tick_conversion::stored(m_reloadTime);
     setMinimumTimeToReload(0.0f);
     setExtraReloadTimeFirst(0.0f);
@@ -918,7 +942,12 @@ void AmmoCompTemplate::setChangeMagAt(float value)
 /* RECON: different 33:48603 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
-    m_changeMagAt = value > 1.0f ? 1.0f : (value < 0.0f ? 0.0f : value);
+    if (value > 1.0f)
+    {
+        m_changeMagAt = 1.0f;
+        return;
+    }
+    m_changeMagAt = value < 0.0f ? 0.0f : value;
 #else
     float clamped = 1.0f;
     if (value <= 1.0f)

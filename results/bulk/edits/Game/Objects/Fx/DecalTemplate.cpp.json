@@ -19,6 +19,18 @@
     {
       "new": "bool EditableDecal::makeScript(io::IStream* stream)\n{\n    const bool result = Object::makeScript(stream) != false;\n    return result;\n}\n",
       "old": "bool EditableDecal::makeScript(io::IStream* stream)\n{\n    return Object::makeScript(stream) ? true : false;\n}\n"
+    },
+    {
+      "new": "    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n}\n",
+      "old": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "    if (classId == CID_DecalTemplate)\n        return this;\n    return classId == CID_ObjectTemplate ? this : 0;\n",
+      "old": "    if (classId == CID_DecalTemplate || classId == CID_ObjectTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "    return Vec3(0.0f, 0.0f, 0.0f);\n",
+      "old": "    const Vec3 zero( 0.0f, 0.0f, 0.0f );\n    return zero;\n"
     }
   ],
   "version": 1

@@ -849,12 +849,13 @@ float HeightmapCluster::getWaterLevelInWorldCoords(const Vec3& p) const
 
 unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const
 /* RECON: different 33:30361 */ {
-    if (isInsideHeightmapCluster(x, z) != true)
-        return 0;
-    IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);
-    if (heightmap == 0)
-        return 0;
-    return heightmap->getMaterialInWorldCoords(x, z);
+    if (isInsideHeightmapCluster(x, z) == true)
+    {
+        IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);
+        if (heightmap != 0)
+            return heightmap->getMaterialInWorldCoords(x, z);
+    }
+    return 0;
 }
 
 
@@ -865,10 +866,10 @@ bool HeightmapCluster::isInsideHeightmapCluster(float x, float z) const
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    const float half=(((((0.5f))*((m_heightmapSize))))*((static_cast<float>(m_clusterSize))));
-    if (!(half >= std::fabs(x)))
+    const float half = 0.5f * (static_cast<float>(m_clusterSize) * m_heightmapSize);
+    if (half < std::fabs(x))
         return false;
-    if (!(half >= fabsf(z)))
+    if (half < fabsf(z))
         return false;
     return true;
 #else
@@ -1009,8 +1010,13 @@ int HeightmapCluster::getGridIndex(int sectorX, int sectorZ) const
 bool HeightmapCluster::isSectorValid(int sectorX, int sectorZ) const
 /* RECON: different 33:52993 */ {
     const int half = m_clusterSize / 2;
-    return sectorX >= -half && sectorX <= half &&
-           sectorZ >= -half && sectorZ <= half;
+    if (sectorX < -half)
+        return false;
+    if (sectorX > half)
+        return false;
+    if (sectorZ < -half)
+        return false;
+    return sectorZ <= half;
 }
 
  

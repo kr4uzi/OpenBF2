@@ -3,6 +3,14 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"UpdateTriggerEvent.h\"\n",
       "old": "#include \"UpdateTriggerEvent.h\"\n"
+    },
+    {
+      "new": "}\n\nint GEUpdateTrigger = 59;\n\nnamespace {\n",
+      "old": "const int GEUpdateTrigger = 59;\n"
+    },
+    {
+      "new": "    int nodeId = *reinterpret_cast<int*>(node);\n    game->confirmGhost(nodeId, m_netId);\n",
+      "old": "    game->confirmGhost(*reinterpret_cast<int*>(node), m_netId);    \n"
     }
   ],
   "version": 1

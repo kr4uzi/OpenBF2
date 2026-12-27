@@ -19,6 +19,10 @@
     {
       "new": "namespace world {\n\nstatic const Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\nIWeaponZoomComp::~IWeaponZoomComp()\n",
       "old": "namespace world {\n\nIWeaponZoomComp::~IWeaponZoomComp()\n"
+    },
+    {
+      "new": "    IPlayer* const player = firearm()->getPlayer();\n    if (player && player == playerManager->getLocalHumanPlayer()) {\n        if (player->hasFirstPersonView())\n            return true;\n    }\n    return false;\n",
+      "old": "    IPlayer* const player = firearm()->getPlayer();\n    if (!player)\n        return false;\n    if (player != playerManager->getLocalHumanPlayer())\n        return false;\n    if (player->hasFirstPersonView())\n        return true;\n    return false;\n"
     }
   ],
   "version": 1

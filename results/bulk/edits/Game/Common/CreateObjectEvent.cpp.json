@@ -3,6 +3,26 @@
     {
       "new": "#include <iostream>\n#include \"CreateObjectEvent.h\"\n",
       "old": " \n#include \"CreateObjectEvent.h\"\n"
+    },
+    {
+      "new": "CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, int defaultTeam,\n                                     const Vec3& position, const Vec3& rotation)\n    : m_templateId(templateId)\n    , m_networkableId(networkableId)\n    , m_position(position)\n    , m_rotation(rotation)\n    , m_defaultTeam(defaultTeam)\n    , m_mode(1)\n{\n}\n",
+      "old": "CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, int defaultTeam,\n                                     const Vec3& position, const Vec3& rotation)\n{\n    m_networkableId = networkableId;                  \n    m_templateId    = templateId;                     \n    m_position      = position;                       \n    m_rotation      = rotation;                       \n    m_mode          = 1;                              \n    m_defaultTeam   = defaultTeam;                    \n}\n"
+    },
+    {
+      "new": "CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, unsigned int mode,\n                                     int defaultTeam)\n    : m_templateId(templateId)\n    , m_networkableId(networkableId)\n    , m_position(0.0f, 0.0f, 0.0f)\n    , m_rotation(0.0f, 0.0f, 0.0f)\n    , m_defaultTeam(defaultTeam)\n    , m_mode(mode)\n{\n}\n",
+      "old": "CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, unsigned int mode,\n                                     int defaultTeam)\n{\n    m_networkableId = networkableId;\n    m_templateId    = templateId;\n    m_position.x = m_position.y = m_position.z = 0.0f;\n    m_rotation.x = m_rotation.y = m_rotation.z = 0.0f;\n    m_defaultTeam   = defaultTeam;\n    m_mode          = mode;\n}\n"
+    },
+    {
+      "new": "CreateKitEvent::CreateKitEvent(unsigned int kitTemplateId, unsigned short networkableId, unsigned int creationIndex,\n                               int chosenUnlockLevel, const Vec3& position)\n    : m_kitTemplateId(kitTemplateId)\n    , m_networkableId(networkableId)\n    , m_position(position)\n    , m_creationIndex(creationIndex)\n    , m_chosenUnlockLevel(chosenUnlockLevel)\n{\n}\n",
+      "old": "CreateKitEvent::CreateKitEvent(unsigned int kitTemplateId, unsigned short networkableId, unsigned int creationIndex,\n                               int chosenUnlockLevel, const Vec3& position)\n{\n    m_networkableId     = networkableId;              \n    m_kitTemplateId     = kitTemplateId;              \n    m_position          = position;                   \n    m_creationIndex     = creationIndex;              \n    m_chosenUnlockLevel = chosenUnlockLevel;          \n}\n"
+    },
+    {
+      "new": "void CreateObjectEvent::eventReceivedByRemote(void* connectionId)\n{\n    const int connection = *static_cast<int*>(connectionId);\n    game->confirmGhost(connection, m_networkableId);\n}\n",
+      "old": "void CreateObjectEvent::eventReceivedByRemote(void* connectionId)\n{\n    game->confirmGhost(*static_cast<int*>(connectionId), m_networkableId);\n}\n"
+    },
+    {
+      "new": "void CreateKitEvent::eventReceivedByRemote(void* connectionId)\n{\n    const int connection = *static_cast<int*>(connectionId);\n    game->confirmGhost(connection, m_networkableId);\n}\n",
+      "old": "void CreateKitEvent::eventReceivedByRemote(void* connectionId)\n{\n    game->confirmGhost(*static_cast<int*>(connectionId), m_networkableId);\n}\n"
     }
   ],
   "version": 1

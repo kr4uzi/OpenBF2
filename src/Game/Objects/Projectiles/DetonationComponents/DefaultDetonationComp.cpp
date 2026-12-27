@@ -221,11 +221,11 @@ void DefaultDetonationComp::addRef() { ++m_refCount; }
 int  DefaultDetonationComp::getRef() { return m_refCount; }
 
 int DefaultDetonationComp::release()
-/* RECON: different 33:48370 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = (m_refCount == 1);
+{
+    int remaining = m_refCount;
+    --remaining;
     m_refCount = remaining;
-    if (last && this)
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -234,10 +234,10 @@ void* DefaultDetonationComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:32857 */ {
     DefaultDetonationComp* const self = const_cast<DefaultDetonationComp*>(this);
 
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileDetonationComp)
-        return static_cast<IProjectileDetonationComp*>(self);
+    if (iid == IID_IBase || iid == IID_IObjectComponent || iid == IID_IProjectileComp)
+        return self;
+    if (iid == IID_IProjectileDetonationComp)
+        return static_cast<IProjectileDetonationComp*>(const_cast<DefaultDetonationComp*>(this));
     return 0;
 }
 
@@ -357,11 +357,10 @@ void DefaultDetonationComp::playDetonationEffect(IObjectTemplate* effect, Vec3 p
  
 bool DefaultDetonationComp::hasUpdate() const
 /* RECON: different 33:66279 */ {
-    if (m_template->getDetonateDistanceToTarget() > 0.0f)
-        return true;
-    if (m_template->getTriggerRadius() > 0.0f)
-        return true;
-    return m_template->getTimeUntilCanDetonate() > 0.0f;
+    const DefaultDetonationCompTemplate* t = m_template;
+    return t->m_detonateDistanceToTarget > 0.0f
+        || t->m_triggerRadius > 0.0f
+        || t->m_timeUntilCanDetonate > 0.0f;
 }
 
  
@@ -1048,8 +1047,8 @@ void DefaultDetonationCompTemplate::setTemplate(IObjectTemplate*) {}
  
  
 void* DefaultDetonationCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:30494 */ {
-    return classId == getClassID() ? this : 0;
+{
+    return classId == CID_DefaultDetonationCompTemplate ? this : 0;
 }
 
  
@@ -1075,6 +1074,13 @@ bool  DefaultDetonationCompTemplate::getShowMineIndicationIcon() const
 namespace {
  
  
+inline float clampAngleInDegrees(float degrees)
+/* RECON: unverified */ {
+    if (degrees < 180.0f)
+        return degrees;
+    return 0.0f;
+}
+
 inline float clampAuthoredAngle(float degrees)
 /* RECON: unverified */ {
     float lower = 0.0f;
@@ -1092,12 +1098,12 @@ inline float clampAuthoredAngle(float degrees)
 
 void DefaultDetonationCompTemplate::setExplosionConeAngle(float degrees)
 /* RECON: different 33:60344 */ {
-    m_explosionConeAngle = clampAuthoredAngle(degrees);                     
+    m_explosionConeAngle = clampAngleInDegrees(degrees);
 }
 
 void DefaultDetonationCompTemplate::setTriggerAngle(float degrees)
 /* RECON: different 33:45532 */ {
-    m_triggerAngle = clampAuthoredAngle(degrees);                           
+    m_triggerAngle = clampAngleInDegrees(degrees);
 }
 
  

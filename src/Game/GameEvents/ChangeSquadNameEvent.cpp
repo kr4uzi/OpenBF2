@@ -35,17 +35,18 @@ const int GEChangeSquadName = 22;
 ChangeSquadNameEvent::ChangeSquadNameEvent(int team, int squadId, int playerId,
                                            const std::string& name)
     : GameEvent()
-/* RECON: different 33:12321 33:35136 */ {
-    unsigned int length = static_cast<unsigned int>(name.size());
-    if (length > static_cast<unsigned int>(MAX_NAME_LENGTH))
-        length = MAX_NAME_LENGTH;
+{
+    const int actual = static_cast<int>(name.size());
+    int length = MAX_NAME_LENGTH;
+    if (length > actual)
+        length = actual;
 
     m_nameLength = static_cast<unsigned char>(length);
-    strncpy(m_name, name.c_str(), length);
-    m_name[length] = '\0';
+    strncpy(m_name, name.c_str(), m_nameLength);
+    m_name[m_nameLength] = '\0';
 
-    m_team     = static_cast<unsigned char>(team);
     m_squadId  = static_cast<unsigned char>(squadId);
+    m_team     = static_cast<unsigned char>(team);
     m_playerId = static_cast<unsigned char>(playerId);
 }
 

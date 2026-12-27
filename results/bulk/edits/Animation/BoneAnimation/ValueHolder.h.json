@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    ValueHolder();\n    ~ValueHolder();\n\n     \n    void makeScript(hfe::io::IStream* stream);\n",
+      "old": "    ValueHolder();\n\n     \n    void makeScript(hfe::io::IStream* stream);\n"
+    }
+  ],
+  "version": 1
+}

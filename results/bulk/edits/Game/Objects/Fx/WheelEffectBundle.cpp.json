@@ -23,6 +23,14 @@
     {
       "new": "#include <iostream>\n#include \"WheelEffectBundle.h\"\n",
       "old": " \n#include \"WheelEffectBundle.h\"\n"
+    },
+    {
+      "new": "namespace { typedef object_detail::LayoutAccess L; }\n\nstatic const Vec3 debugMeshMaterialColors[10] =\n{\n    Vec3(0.66f, 0.66f, 0.185f),\n    Vec3(0.185f, 0.66f, 0.185f),\n    Vec3(0.185f, 0.185f, 0.66f),\n    Vec3(0.185f, 0.66f, 0.66f),\n    Vec3(0.66f, 0.185f, 0.185f),\n    Vec3(0.66f, 0.66f, 0.66f),\n    Vec3(0.66f, 0.185f, 0.66f),\n    Vec3(0.185f, 0.185f, 0.185f),\n    Vec3(1.0f, 1.0f, 1.0f),\n    Vec3(0.0f, 0.0f, 0.0f)\n};\n",
+      "old": "namespace { typedef object_detail::LayoutAccess L; }\n"
+    },
+    {
+      "new": "    m_currentEffect = 0;\n    std::map<int, EffectBundle*>::iterator i(0);\n    for (i = m_effects.begin(); i != m_effects.end(); ++i)\n        i->second->destroy(true);\n    SimpleObject::destroy(force);\n",
+      "old": "    m_currentEffect = 0;\n    for (std::map<int, EffectBundle*>::iterator i = m_effects.begin(); i != m_effects.end(); ++i)\n        i->second->destroy(true);\n    SimpleObject::destroy(force);\n"
     }
   ],
   "version": 1

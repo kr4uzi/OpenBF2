@@ -17,6 +17,24 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+Vec3 debugMeshMaterialColors[10] =
+{
+    Vec3(0.66f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.185f),
+    Vec3(0.66f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.185f, 0.185f),
+    Vec3(1.0f, 1.0f, 1.0f),
+    Vec3(0.0f, 0.0f, 0.0f)
+};
+
+IPhysicsNodeManager::IPhysicsNodeManager()
+{
+}
+
 IPhysicsNodeManager::~IPhysicsNodeManager()
 {
 }
@@ -25,7 +43,7 @@ PhysicsNodeManager::PhysicsNodeManager()
     : m_refCount(1)           
     , m_physicsNodeList()
     , m_updateCount(0)
-/* RECON: different 33:54809 33:63216 */ {
+{
 }
 
  
@@ -116,34 +134,31 @@ void PhysicsNodeManager::removePhysicsNode(IPhysicsNode* node)
  
  
 void PhysicsNodeManager::update(float deltaTime, int  , IPhysicsNode* node)
-/* RECON: different 33:52760 */ {
+{
     typedef object_detail::LayoutAccess L;
     ++m_updateCount;     
     static_cast<IPhysicsSystem*>(basicPhysicsSystem)->update(deltaTime);    
 
+    std::list<IPhysicsNode*>::iterator it(0);
     if (node)                                                    
     {
         if (L::flags(node->getObject()) & 1)                     
             return;
-        if (!node->getEnabled())                                 
-            return;
-        node->updatePhysics(deltaTime);                          
+        if (node->getEnabled() == true)
+            node->updatePhysics(deltaTime);
         return;
     }
-    for (std::list<IPhysicsNode*>::iterator it = m_physicsNodeList.begin();
-         it != m_physicsNodeList.end(); ++it)
+    for (it = m_physicsNodeList.begin(); it != m_physicsNodeList.end(); ++it)
     {
         IPhysicsNode* n = *it;
-        IObject* object = n->getObject();
-        if (L::flags(getRootParent(object)) & 1)                 
+        if (L::flags(getRootParent(n->getObject())) & 1)
             continue;
-        if (L::flags(object) & 1)
+        if (L::flags(n->getObject()) & 1)
             continue;
         if (n->getHasSeparatePhysicsUpdate())                    
             continue;
-        if (!n->getEnabled())                                    
-            continue;
-        n->updatePhysics(deltaTime);                             
+        if (n->getEnabled() == true)
+            n->updatePhysics(deltaTime);
     }
 }
 

@@ -42,25 +42,28 @@ bool IResponsePhysics::pushBackOnList(ResponsePhysicsList& list, unsigned char t
     if (m_listTag != 0)                     
         return false;
 
-    if (!list.head)                         
+    if (list.head)
+    {
+        if (!list.tail->m_listNext)
+        {
+            list.tail->m_listNext = this;
+            m_listNext = 0;
+            m_listPrev = list.tail;
+            list.tail = this;
+        }
+        else
+        {
+            m_listNext = 0;
+            m_listPrev = 0;
+            return false;
+        }
+    }
+    else
     {
         list.head = this;
         list.tail = this;
         m_listNext = 0;
         m_listPrev = 0;
-    }
-    else
-    {
-        if (list.tail->m_listNext)          
-        {                                   
-            m_listNext = 0;
-            m_listPrev = 0;
-            return false;
-        }
-        list.tail->m_listNext = this;       
-        m_listNext = 0;
-        m_listPrev = list.tail;
-        list.tail = this;
     }
 
     m_listTag = tag;                        

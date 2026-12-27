@@ -26,11 +26,10 @@ namespace world {
  
 int getWeaponIndex(IPlayerControlObject* pco, IObject* weapon)
 /* RECON: different 33:52859 */ {
-    const std::vector<IObject*>* const weapons =
-        static_cast<const std::vector<IObject*>*>(pco->getWeapons());
-    std::vector<IObject*>::const_iterator current = weapons->begin();
-    const std::vector<IObject*>::const_iterator end = weapons->end();
+    IObject** const* weapons = static_cast<IObject** const*>(pco->getWeapons());
     int index = 0;
+    IObject* const* current = weapons[0];
+    IObject* const* end = weapons[1];
     while (current != end)
     {
         if (*current == weapon)
@@ -45,7 +44,11 @@ int getWeaponIndex(IPlayerControlObject* pco, IObject* weapon)
 
 namespace {
  
-const int GETargetDirection = 47;
+}
+
+int GETargetDirection = 47;
+
+namespace {
 
  
  
@@ -80,7 +83,7 @@ TargetDirectionEvent::TargetDirectionEvent(world::IObject* object, Vec3& field0C
 }
 
 int TargetDirectionEvent::getType() const
-/* RECON: different 33:49509 */ {
+{
     return GETargetDirection;
 }
 

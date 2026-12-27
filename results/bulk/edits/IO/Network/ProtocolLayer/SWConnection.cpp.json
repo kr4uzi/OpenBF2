@@ -67,6 +67,26 @@
     {
       "new": "const int count = dst->length;\n",
       "old": "const int count = m_address.length;\n"
+    },
+    {
+      "new": "    char scratch[0x148];\n",
+      "old": "    char scratch[0x158];\n"
+    },
+    {
+      "new": "",
+      "old": "        const unsigned char* const slot =\n            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream;\n"
+    },
+    {
+      "new": "#if defined(_WIN32)\n        const unsigned short len = *reinterpret_cast<const unsigned short*>(\n            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);\n",
+      "old": "#if defined(_WIN32)\n        const unsigned short len = *reinterpret_cast<const unsigned short*>(slot);\n"
+    },
+    {
+      "new": "        const unsigned short len = *reinterpret_cast<const unsigned short*>(\n            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);\n#endif\n",
+      "old": "        const unsigned short len = *reinterpret_cast<const unsigned short*>(slot);\n#endif\n"
+    },
+    {
+      "new": "const_cast<unsigned char*>(static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream + 2);\n",
+      "old": "const_cast<unsigned char*>(slot) + 2;            \n"
     }
   ],
   "version": 1

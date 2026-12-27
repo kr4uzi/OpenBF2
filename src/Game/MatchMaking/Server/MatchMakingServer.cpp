@@ -31,7 +31,7 @@ int g_XPackGameID = 1256;
  
  
  
-static AuthResult mapGcdResult(int authenticated, char* errmsg)
+static inline AuthResult mapGcdResult(int authenticated, char* errmsg)
 /* RECON: unverified */ {
     if (authenticated)
         return AR_AUTHORIZED;
@@ -80,16 +80,14 @@ GameSpyCDKeyAuthenticator::~GameSpyCDKeyAuthenticator()
 
 const char* GameSpyCDKeyAuthenticator::getChallengeString()
 /* RECON: different 33:60924 */ {
-    static const char alphabet[] =
-        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:,;!#$%&/()=+-^";
-    static char challenge[9] = {};
-    if (!challenge[0])
+    static char str[9] = {};
+    if (!str[0])
     {
         for (unsigned int i = 0; i < 8; ++i)
-            challenge[i] = alphabet[bf2crt::rand() % (sizeof(alphabet) - 1)];
-        challenge[8] = 0;
+            str[i] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:,;!#$%&/()=+-^"[bf2crt::rand() % (sizeof("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:,;!#$%&/()=+-^") - 1)];
+        str[8] = 0;
     }
-    return challenge;
+    return str;
 }
 
  
@@ -109,8 +107,10 @@ unsigned int GameSpyCDKeyAuthenticator::connectPlayer(int gameId, int localId, u
         gcd_authenticate_user(gameId, localId, userIp, challenge, response,
                               &auth_cb_, &refresh_cb_, this);
     else
-        m_statusCallback(localId, AR_AUTHORIZED, m_gameServer);    
-    return 0;    
+    {
+        m_statusCallback(localId, AR_AUTHORIZED, m_gameServer);
+        return 0;
+    }
 }
 
 void GameSpyCDKeyAuthenticator::disconnectPlayer(int gameId, int localId)
@@ -128,13 +128,14 @@ void GameSpyCDKeyAuthenticator::update()
  
 MatchMakingServer::MatchMakingServer(GameServer* gameServer)
 /* RECON: different 33:31934 33:48756 */ {
-    m_server = new Server;
-    m_server->gameServer            = gameServer;
+    Server* server = new Server;
+    server->gameServer = gameServer;
     m_server->authenticator         = 0;
      
     m_server->internetServer        = false;
     m_server->queryCacheUpdateCount = 30;      
-    m_server->updateCount           = 0;
+    server->updateCount = 0;
+    m_server = server;
 }
 
  

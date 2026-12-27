@@ -31,6 +31,62 @@
     {
       "new": "void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)\n{\n    const Vec3 copy(v.x, v.y, v.z);\n    Vec3& offset = m_centerOfCollisionOffset;\n    offset = copy;\n}\n",
       "old": "void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)   { m_centerOfCollisionOffset = v; }\n"
+    },
+    {
+      "new": "static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }\n\nstatic inline void assign(Vec3& v, float x, float y, float z)\n{\n    v.x = x;\n    v.y = y;\n    v.z = z;\n}\n",
+      "old": "static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }\n"
+    },
+    {
+      "new": "RotationalPointPhysicsNode::RotationalPointPhysicsNode()\n    : m_refCount(1), m_dwordD0(0)\n{\n    setIsAwake();\n}\n",
+      "old": "RotationalPointPhysicsNode::RotationalPointPhysicsNode()\n{\n    m_refCount = 1;\n    zero(m_rotationalSpeed);\n    zero(m_angularIntegrationVelocity);\n    zero(m_rotationalAcceleration);\n    zero(m_positionalFriction);\n    zero(m_rotationalFriction);\n    m_dwordD0 = 0;\n    zero(m_centerOfCollisionOffset);\n    setIsAwake();\n}\n"
+    },
+    {
+      "new": "void RotationalPointPhysicsNode::setRotationalAcceleration(const Vec3& v)\n{\n    assign(m_rotationalAcceleration, v.x, v.y, v.z);\n    if (fabsf(m_rotationalAcceleration.x) < EPS) m_rotationalAcceleration.x = 0.0f;\n    if (fabsf(m_rotationalAcceleration.y) < EPS) m_rotationalAcceleration.y = 0.0f;\n    if (fabsf(m_rotationalAcceleration.z) < EPS) m_rotationalAcceleration.z = 0.0f;\n}\n",
+      "old": "void RotationalPointPhysicsNode::setRotationalAcceleration(const Vec3& v)\n{\n    m_rotationalAcceleration = v;\n    snapSmall(m_rotationalAcceleration);\n}\n"
+    },
+    {
+      "new": "void RotationalPointPhysicsNode::setRotationalFriction(const Vec3& v)\n{\n    assign(m_rotationalFriction, v.x, v.y, v.z);\n    if (fabsf(m_rotationalFriction.x) < EPS) m_rotationalFriction.x = 0.0f;\n    if (fabsf(m_rotationalFriction.y) < EPS) m_rotationalFriction.y = 0.0f;\n    if (fabsf(m_rotationalFriction.z) < EPS) m_rotationalFriction.z = 0.0f;\n}\n",
+      "old": "void RotationalPointPhysicsNode::setRotationalFriction(const Vec3& v)\n{\n    m_rotationalFriction = v;\n    snapSmall(m_rotationalFriction);\n}\n"
+    },
+    {
+      "new": "    assign(m_rotationalSpeed, v.x, v.y, v.z);\n    if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;\n    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;\n    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;\n}\n",
+      "old": "    m_rotationalSpeed = v;\n    snapSmall(m_rotationalSpeed);\n}\n"
+    },
+    {
+      "new": "void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)\n{\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    Vec3& offset = m_centerOfCollisionOffset;\n    offset.x = x;\n    offset.y = y;\n    offset.z = z;\n}\n",
+      "old": "void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)\n{\n    const Vec3 copy(v.x, v.y, v.z);\n    Vec3& offset = m_centerOfCollisionOffset;\n    offset = copy;\n}\n"
+    },
+    {
+      "new": "static inline IPhysicsSystem* physicsSystem()\n{\n    return static_cast<IPhysicsSystem*>(basicPhysicsSystem);\n}\n\nstatic inline Vec3 operator-(const Vec3& a, const Vec3& b)\n{\n    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n}\n\nstatic inline Vec3 operator*(const Vec3& v, float s)\n{\n    return Vec3(v.x * s, v.y * s, v.z * s);\n}\n\nstatic inline Vec3 operator/(const Vec3& v, float s)\n{\n    const float inv = 1.0f / s;\n    return Vec3(v.x * inv, v.y * inv, v.z * inv);\n}\n\nstatic inline void operator-=(Vec3& a, const Vec3& b)\n{\n    a.x -= b.x;\n    a.y -= b.y;\n    a.z -= b.z;\n}\n\nstatic inline float lerp(float a, float b, float t)\n{\n    return (1.0f - t) * a + t * b;\n}\n",
+      "old": "static inline IPhysicsSystem* physicsSystem()\n{\n    return static_cast<IPhysicsSystem*>(basicPhysicsSystem);\n}\n"
+    },
+    {
+      "new": "    m_positionalFriction = v;\n    if (fabsf(m_positionalFriction.x) < EPS) m_positionalFriction.x = 0.0f;\n    if (fabsf(m_positionalFriction.y) < EPS) m_positionalFriction.y = 0.0f;\n    if (fabsf(m_positionalFriction.z) < EPS) m_positionalFriction.z = 0.0f;\n",
+      "old": "    m_positionalFriction = v;\n    snapSmall(m_positionalFriction);\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_6, \"Physics/RotationalPointPhysicsNode.cpp\", 58)\n                << \"Mass 0 when calculating drag.\";\n        const float radius = getBoundingRadius();      \n        float u = m_underWater / radius;\n        if (u > 1.0f)\n            u = 1.0f;\n        updatePositionalDragSimple(radius, lerp(1.0f, 25.0f, u));\n",
+      "old": "            Debug(DEBUGTYPE_6, \"Physics/RotationalPointPhysicsNode.cpp\", 58, __FUNCTION__)\n                << \"Mass 0 when calculating drag.\";\n        const float radius = getBoundingRadius();      \n#if DEDICATED && !defined(_MSC_VER)\n         \n        \n        float u = (((m_underWater))/((radius)));\n        if (((u)>((1)))) u = (1);\n        const float dragMod = ((float)((((((1))-(u)))+(((u)*((25.0f)))))));\n#else\n        float u = m_underWater / radius;\n        if (u > 1.0f)\n            u = 1.0f;\n        const float dragMod = 1.0f - u + u * 25.0f;\n#endif\n        updatePositionalDragSimple(radius, dragMod);\n"
+    },
+    {
+      "new": "void RotationalPointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)\n{\n    if (!m_enabled)\n        return;\n    const Vec3 relative = m_positionalSpeed * dragMod - physicsSystem()->getWind();\n    m_positionalAcceleration -= relative * 3.1415927f * radius * radius * m_drag / m_mass;\n}\n",
+      "old": "void RotationalPointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)\n{\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    if (!m_enabled) return;\n    const Vec3 scaled(((float)((((m_positionalSpeed.x))*((dragMod))))),\n        ((float)((((m_positionalSpeed.y))*((dragMod))))),\n        ((float)((((dragMod))*((m_positionalSpeed.z))))));\n    const Vec3 wind=physicsSystem()->getWind();\n    const float inv=(((1))/((m_mass)));\n    const float ax = (scaled.x - wind.x) * 3.1415927f * radius * radius * m_drag * inv;\n    const float ay = (scaled.y - wind.y) * 3.1415927f * radius * radius * m_drag * inv;\n    const float az = (scaled.z - wind.z) * 3.1415927f * radius * radius * m_drag * inv;\n    m_positionalAcceleration.x = m_positionalAcceleration.x - ax;\n    m_positionalAcceleration.y = m_positionalAcceleration.y - ay;\n    m_positionalAcceleration.z = m_positionalAcceleration.z - az;\n#else\n    if (!m_enabled)\n        return;\n    const Vec3 wind = physicsSystem()->getWind();\n    const float rx = m_positionalSpeed.x * dragMod - wind.x;\n    const float ry = m_positionalSpeed.y * dragMod - wind.y;\n    const float rz = dragMod * m_positionalSpeed.z - wind.z;\n    const float ax = rx * 3.1415927f * radius * radius * m_drag;\n    const float ay = ry * 3.1415927f * radius * radius * m_drag;\n    const float az = radius * (3.1415927f * rz * radius) * m_drag;\n    const float invMass = 1.0f / m_mass;\n    m_positionalAcceleration.x = m_positionalAcceleration.x - ax * invMass;\n    m_positionalAcceleration.y = m_positionalAcceleration.y - ay * invMass;\n    m_positionalAcceleration.z = m_positionalAcceleration.z - az * invMass;\n#endif\n}\n"
+    },
+    {
+      "new": "static inline void operator+=(Vec3& a, const Vec3& b)\n{\n    a.x += b.x;\n    a.y += b.y;\n    a.z += b.z;\n}\n\nstatic inline void operator-=(Vec3& a, const Vec3& b)\n{\n",
+      "old": "static inline void operator-=(Vec3& a, const Vec3& b)\n{\n"
+    },
+    {
+      "new": "    m_rotationalSpeed += v;\n    if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;\n    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;\n    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;\n",
+      "old": "    m_rotationalSpeed.x += v.x; m_rotationalSpeed.y += v.y; m_rotationalSpeed.z += v.z;\n    snapSmall(m_rotationalSpeed);\n"
+    },
+    {
+      "new": "    assign(m_positionalFriction, v.x, v.y, v.z);\n",
+      "old": "    m_positionalFriction = v;\n"
+    },
+    {
+      "new": "void RotationalPointPhysicsNode::updateRotationalDragSimple(float radius, float dragMod)\n{\n    if (!m_enabled)\n        return;\n    m_rotationalAcceleration -= m_rotationalSpeed * (3.1415927f * radius * radius * m_drag * dragMod) / m_mass;\n}\n",
+      "old": "void RotationalPointPhysicsNode::updateRotationalDragSimple(float radius, float dragMod)\n{\n#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    if (!m_enabled) return;\n    const float k=(((((((radius))*((((radius))*((3.1415927f))))))*((m_drag))))*((dragMod)));\n    const float inv=(((1))/((m_mass)));\n    m_rotationalAcceleration.x=((float)((((m_rotationalAcceleration.x))-((((((m_rotationalSpeed.x))*(k)))*(inv))))));\n    m_rotationalAcceleration.y=((float)((((m_rotationalAcceleration.y))-((((((m_rotationalSpeed.y))*(k)))*(inv))))));\n    m_rotationalAcceleration.z=((float)((((m_rotationalAcceleration.z))-((((((m_rotationalSpeed.z))*(k)))*(inv))))));\n#else\n    if (!m_enabled)\n        return;\n    const float k = radius * (radius * 3.1415927f) * m_drag * dragMod;\n    const float invMass = 1.0f / m_mass;\n    m_rotationalAcceleration.x = m_rotationalAcceleration.x - (m_rotationalSpeed.x * k) * invMass;\n    m_rotationalAcceleration.y = m_rotationalAcceleration.y - (m_rotationalSpeed.y * k) * invMass;\n    m_rotationalAcceleration.z = m_rotationalAcceleration.z - (m_rotationalSpeed.z * k) * invMass;\n#endif\n}\n"
     }
   ],
   "version": 1

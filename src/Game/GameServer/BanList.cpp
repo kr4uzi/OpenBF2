@@ -470,10 +470,10 @@ void BanList::consoleRemoveKeyFromBanList(const std::string& key)
     storeBanList();
 }
 
-bool BanList::consoleClearBanList()
-/* RECON: different 33:40319 */ {
+void BanList::consoleClearBanList()
+{
     clearBanList();
-    return storeBanList();
+    storeBanList();
 }
 
  

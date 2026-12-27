@@ -23,6 +23,22 @@
     {
       "new": "#include <iostream>\n#include \"StickyCollisionComp.h\"\n",
       "old": "\n#include \"StickyCollisionComp.h\"\n"
+    },
+    {
+      "new": "int StickyCollisionComp::release()\n{\n    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int StickyCollisionComp::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = (m_refCount == 1);\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n",
+      "old": "    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    const float clamped = degrees < -180.0f ? -180.0f : degrees > 180.0f ? 180.0f : degrees;\n\n    m_maxStickAngle = cosf(clamped * 0.017453292f);\n",
+      "old": "    float clamped;\n    if (degrees < -180.0f)\n        clamped = -180.0f;\n    else if (degrees > 180.0f)\n        clamped = 180.0f;\n    else\n        clamped = degrees;\n\n    m_maxStickAngle = cosf(clamped * 0.017453292f);\n"
+    },
+    {
+      "new": "void* StickyCollisionCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent ||\n        iid == IID_IProjectileCompTemplate)\n        return const_cast<StickyCollisionCompTemplate*>(this);\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<StickyCollisionCompTemplate*>(this))\n        : 0;\n}\n",
+      "old": "void* StickyCollisionCompTemplate::queryInterface(unsigned int iid) const\n{\n    StickyCollisionCompTemplate* const self =\n        const_cast<StickyCollisionCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent ||\n        iid == IID_IProjectileCompTemplate)\n        return self;\n    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n}\n"
     }
   ],
   "version": 1

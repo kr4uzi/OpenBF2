@@ -3,6 +3,18 @@
     {
       "new": "#include <iostream>\n#include \"SettingsManager.h\"\n",
       "old": "\n#include \"SettingsManager.h\"\n"
+    },
+    {
+      "new": "",
+      "old": "static std::string g_consoleOutput;\n"
+    },
+    {
+      "new": "    std::string consoleOutput;\n    const std::string a1, a2, a3, a4, a5, a6, a7, a8;\n",
+      "old": "    const std::string a1, a2, a3, a4, a5, a6, a7, a8;\n"
+    },
+    {
+      "new": "    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, consoleOutput);\n",
+      "old": "    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, g_consoleOutput);\n"
     }
   ],
   "version": 1

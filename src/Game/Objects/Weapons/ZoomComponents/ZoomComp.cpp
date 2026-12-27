@@ -96,14 +96,12 @@ bool ZoomComp::canZoom()
 }
 
 bool ZoomComp::is1P() const
-/* RECON: different 33:64353 */ {
+{
     IPlayer* const player = firearm()->getPlayer();
-    if (!player)
-        return false;
-    if (player != playerManager->getLocalHumanPlayer())
-        return false;
-    if (player->hasFirstPersonView())
-        return true;
+    if (player && player == playerManager->getLocalHumanPlayer()) {
+        if (player->hasFirstPersonView())
+            return true;
+    }
     return false;
 }
 

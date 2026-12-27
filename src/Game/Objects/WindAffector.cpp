@@ -187,23 +187,14 @@ float WindAffector::getBoundingRadius() const
     return m_template->getWindFalloff();
 }
 Vec3 WindAffector::getAbsoluteWind(const Vec3& position) const
-/* RECON: different 33:49859 */ {
-    Vec3 result;
+{
     if (!m_active)
-    {
-        result.x = 0.0f;
-        result.y = 0.0f;
-        result.z = 0.0f;
-        return result;
-    }
+        return Vec3(0.0f, 0.0f, 0.0f);
 
     Vec3 direction( 0.0f, 0.0f, 0.0f );
     float speed;  
     getAbsoluteWindDirectionAndSpeed(position, direction, speed);
-    result.x = direction.x * speed;
-    result.y = direction.y * speed;
-    result.z = direction.z * speed;
-    return result;
+    return Vec3(direction.x * speed, direction.y * speed, direction.z * speed);
 }
 
 bool WindAffector::getIsActive() const { return m_active; }
@@ -339,12 +330,10 @@ WindAffectorTemplate::WindAffectorTemplate()
     : m_refCount(1)
     , m_windIsDynamic(true)
     , m_windType()
-/* RECON: different 33:10437 33:45331 */ {
+    , m_windDirection(0.0f, -1.0f, 0.0f)
+{
      
      
-    m_windDirection.x = 0.0f;
-    m_windDirection.y = -1.0f;
-    m_windDirection.z = 0.0f;
     m_windSpeed = 0.0f;
     m_windFalloff = 10.0f;
     m_windRadialFalloff = 1.0f;

@@ -58,15 +58,19 @@ void AIObjectMobile::init()
 }
 
 AIObjectMobile::~AIObjectMobile()
-/* RECON: different 33:18733 33:38324 33:43330 */ {
-    if (m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing))    
+/* RECON: different 33:18733 */ {
+    if (!m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing))
     {
-        world::IPortalManager* const portals = static_cast<world::IPortalManager*>(world::portalManager);
-        portals->unSubscribePortalPassingObjectEvents(static_cast<world::PortalEventType>(0),
-                                                      m_worldObject, m_portalCallback);    
-        portals->unSubscribePortalPassingObjectEvents(static_cast<world::PortalEventType>(1),
-                                                      m_worldObject, m_portalCallback);
+        delete m_portalCallback;
+        return;
     }
+
+    static_cast<world::IPortalManager*>(world::portalManager)
+        ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_ENTER_SECTOR,
+                                               m_worldObject, m_portalCallback);
+    static_cast<world::IPortalManager*>(world::portalManager)
+        ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_LEAVE_SECTOR,
+                                               m_worldObject, m_portalCallback);
     delete m_portalCallback;
 }
 
@@ -235,6 +239,10 @@ void AIObjectMobile::PortalEventCallback::handleEvent(world::PortalEvent* event)
     else
         Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/AIObjectMobile.cpp", 57)
             << "Unwanted event sent to callback";
+}
+
+IAIObjectMobile::~IAIObjectMobile()
+{
 }
 
 }  

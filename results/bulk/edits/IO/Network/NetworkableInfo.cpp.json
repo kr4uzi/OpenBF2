@@ -31,6 +31,22 @@
     {
       "new": "    const INetworkableInfo* info = 0;\n    if (name.empty())\n        return 0;\n",
       "old": "    const INetworkableInfo* info = 0;\n    if (name.length() == 0)\n        return 0;\n"
+    },
+    {
+      "new": "    std::map<int, INetworkableInfo*>::const_iterator i(0);\n    for (i = m_infoById.begin(); i != m_infoById.end(); ++i)\n    {\n        INetworkableInfo* info = i->second;\n        if (info->m_isUsed)\n        {\n            mUsedTemplates.push_back(info);\n            continue;\n        }\n    }\n",
+      "old": "    for (std::map<int, INetworkableInfo*>::const_iterator i = m_infoById.begin();\n         i != m_infoById.end(); ++i)\n    {\n        INetworkableInfo* info = i->second;\n        if (info->m_isUsed)\n            mUsedTemplates.push_back(info);\n    }\n"
+    },
+    {
+      "new": "NetworkableInfo::NetworkableInfo()\n    : m_refCount(1),\n      m_isControlledBy(-1),\n      m_hasOrientation(false),\n      m_hasYaw(false),\n      m_hasPitch(false),\n      m_hasRoll(false),\n      m_isUnique(false),\n      m_basePriority(1.0f),\n      m_forceNetworkableId(false),\n      m_predictionMode(0)\n{\n",
+      "old": "NetworkableInfo::NetworkableInfo()\n{\n"
+    },
+    {
+      "new": "NetworkableInfo::NetworkableInfo()\n    : m_basePriority(1.0f),\n      m_refCount(1),\n      m_isControlledBy(-1),\n      m_hasOrientation(false),\n      m_hasYaw(false),\n      m_hasPitch(false),\n      m_hasRoll(false),\n      m_isUnique(false),\n      m_forceNetworkableId(false),\n      m_predictionMode(0)\n",
+      "old": "NetworkableInfo::NetworkableInfo()\n    : m_refCount(1),\n      m_isControlledBy(-1),\n      m_hasOrientation(false),\n      m_hasYaw(false),\n      m_hasPitch(false),\n      m_hasRoll(false),\n      m_isUnique(false),\n      m_basePriority(1.0f),\n      m_forceNetworkableId(false),\n      m_predictionMode(0)\n"
+    },
+    {
+      "new": "",
+      "old": "    m_basePriority   = 1.0f;     \n    m_refCount       = 1;        \n    m_isControlledBy = -1;       \n\n     \n    m_hasOrientation     = false;    \n    m_hasYaw             = false;    \n    m_hasPitch           = false;    \n    m_hasRoll            = false;    \n    m_isUnique           = false;    \n    m_forceNetworkableId = false;    \n\n    m_predictionMode = 0;        \n"
     }
   ],
   "version": 1

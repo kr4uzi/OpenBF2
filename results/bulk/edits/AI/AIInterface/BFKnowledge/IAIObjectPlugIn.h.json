@@ -19,6 +19,14 @@
     {
       "new": "    virtual ~IAIObjectCover();\n",
       "old": "    virtual ~IAIObjectCover() {}\n"
+    },
+    {
+      "new": "    explicit IAIObjectPhysical(IAIObject* object);\n    virtual ~IAIObjectPhysical();\n",
+      "old": "    explicit IAIObjectPhysical(IAIObject* object) : m_object(object) {}\n    virtual ~IAIObjectPhysical() {}\n"
+    },
+    {
+      "new": "    virtual ~IAIObjectMobile();\n",
+      "old": "    virtual ~IAIObjectMobile() {}\n"
     }
   ],
   "version": 1

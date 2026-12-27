@@ -67,6 +67,18 @@
     {
       "new": "#include <iostream>\n#include \"WindAffector.h\"\n",
       "old": "\n#include \"WindAffector.h\"\n"
+    },
+    {
+      "new": "    if (!m_active)\n        return Vec3(0.0f, 0.0f, 0.0f);\n",
+      "old": "    Vec3 result;\n    if (!m_active)\n    {\n        result.x = 0.0f;\n        result.y = 0.0f;\n        result.z = 0.0f;\n        return result;\n    }\n"
+    },
+    {
+      "new": "    getAbsoluteWindDirectionAndSpeed(position, direction, speed);\n    return Vec3(direction.x * speed, direction.y * speed, direction.z * speed);\n",
+      "old": "    getAbsoluteWindDirectionAndSpeed(position, direction, speed);\n    result.x = direction.x * speed;\n    result.y = direction.y * speed;\n    result.z = direction.z * speed;\n    return result;\n"
+    },
+    {
+      "new": "    , m_windType()\n    , m_windDirection(0.0f, -1.0f, 0.0f)\n{\n     \n     \n    m_windSpeed = 0.0f;\n",
+      "old": "    , m_windType()\n{\n     \n     \n    m_windDirection.x = 0.0f;\n    m_windDirection.y = -1.0f;\n    m_windDirection.z = 0.0f;\n    m_windSpeed = 0.0f;\n"
     }
   ],
   "version": 1

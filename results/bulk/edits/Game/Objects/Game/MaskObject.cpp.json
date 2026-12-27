@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "Soldier* MaskObject::getSoldier() const\n{\n    Soldier* soldier = 0;\n    if (m_parent)\n    {\n        if (m_parent->getTemplate()->getClassID() == CID_SoldierTemplate)\n            soldier = static_cast<Soldier*>(m_parent);\n",
+      "old": "Soldier* MaskObject::getSoldier() const\n{\n    if (m_parent)\n    {\n        if (m_parent->getTemplate()->getClassID() == CID_SoldierTemplate)\n            return static_cast<Soldier*>(m_parent);\n"
+    },
+    {
+      "new": "        else if (m_parent->getParent()\n            && m_parent->getParent()->getTemplate()->getClassID() == CID_SoldierTemplate)\n            soldier = static_cast<Soldier*>(m_parent->getParent());\n    }\n    return soldier;\n}\n",
+      "old": "        if (m_parent->getParent()\n            && m_parent->getParent()->getTemplate()->getClassID() == CID_SoldierTemplate)\n            return static_cast<Soldier*>(m_parent->getParent());\n    }\n    return 0;\n}\n"
+    },
+    {
+      "new": "    if (!m_geometry)\n        return;\n    anim::Skeleton* skeleton = soldier->getCollisionSkeleton(soldier->getPose());\n",
+      "old": "    if (m_geometry)\n    {\n        anim::Skeleton* skeleton = soldier->getCollisionSkeleton(soldier->getPose());\n"
+    },
+    {
+      "new": "#endif\n}\n",
+      "old": "#endif\n    }\n}\n"
+    },
+    {
+      "new": "    if (!m_parent)\n        return 0;\n    if (m_parent->getTemplate()->getClassID() == CID_SoldierTemplate)\n        return static_cast<Soldier*>(m_parent);\n    if (m_parent->getParent()\n        && m_parent->getParent()->getTemplate()->getClassID() == CID_SoldierTemplate)\n        return static_cast<Soldier*>(m_parent->getParent());\n    return 0;\n",
+      "old": "    Soldier* soldier = 0;\n    if (m_parent)\n    {\n        if (m_parent->getTemplate()->getClassID() == CID_SoldierTemplate)\n            soldier = static_cast<Soldier*>(m_parent);\n        else if (m_parent->getParent()\n            && m_parent->getParent()->getTemplate()->getClassID() == CID_SoldierTemplate)\n            soldier = static_cast<Soldier*>(m_parent->getParent());\n    }\n    return soldier;\n"
+    }
+  ],
+  "version": 1
+}

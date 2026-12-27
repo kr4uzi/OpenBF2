@@ -27,25 +27,25 @@ const int GECreateKit    = 31;
 
 CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, int defaultTeam,
                                      const Vec3& position, const Vec3& rotation)
+    : m_templateId(templateId)
+    , m_networkableId(networkableId)
+    , m_position(position)
+    , m_rotation(rotation)
+    , m_defaultTeam(defaultTeam)
+    , m_mode(1)
 /* RECON: different 33:46712 33:63496 */ {
-    m_networkableId = networkableId;                  
-    m_templateId    = templateId;                     
-    m_position      = position;                       
-    m_rotation      = rotation;                       
-    m_mode          = 1;                              
-    m_defaultTeam   = defaultTeam;                    
 }
 
  
 CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, unsigned int mode,
                                      int defaultTeam)
+    : m_templateId(templateId)
+    , m_networkableId(networkableId)
+    , m_position(0.0f, 0.0f, 0.0f)
+    , m_rotation(0.0f, 0.0f, 0.0f)
+    , m_defaultTeam(defaultTeam)
+    , m_mode(mode)
 /* RECON: different 33:26086 33:47397 */ {
-    m_networkableId = networkableId;
-    m_templateId    = templateId;
-    m_position.x = m_position.y = m_position.z = 0.0f;
-    m_rotation.x = m_rotation.y = m_rotation.z = 0.0f;
-    m_defaultTeam   = defaultTeam;
-    m_mode          = mode;
 }
 
  
@@ -74,12 +74,12 @@ int CreateObjectEvent::getType() const /* RECON: different 33:51807 */ { return 
 
 CreateKitEvent::CreateKitEvent(unsigned int kitTemplateId, unsigned short networkableId, unsigned int creationIndex,
                                int chosenUnlockLevel, const Vec3& position)
+    : m_kitTemplateId(kitTemplateId)
+    , m_networkableId(networkableId)
+    , m_position(position)
+    , m_creationIndex(creationIndex)
+    , m_chosenUnlockLevel(chosenUnlockLevel)
 /* RECON: different 33:29925 33:34350 */ {
-    m_networkableId     = networkableId;              
-    m_kitTemplateId     = kitTemplateId;              
-    m_position          = position;                   
-    m_creationIndex     = creationIndex;              
-    m_chosenUnlockLevel = chosenUnlockLevel;          
 }
 
 int CreateKitEvent::getType() const /* RECON: different 33:23350 */ { return GECreateKit; }
@@ -120,13 +120,15 @@ void CreateKitEvent::logInfo(bool, int)    {}
  
  
 void CreateObjectEvent::eventReceivedByRemote(void* connectionId)
-/* RECON: different 33:22942 */ {
-    game->confirmGhost(*static_cast<int*>(connectionId), m_networkableId);
+{
+    const int connection = *static_cast<int*>(connectionId);
+    game->confirmGhost(connection, m_networkableId);
 }
 
 void CreateKitEvent::eventReceivedByRemote(void* connectionId)
-/* RECON: different 33:42144 */ {
-    game->confirmGhost(*static_cast<int*>(connectionId), m_networkableId);
+{
+    const int connection = *static_cast<int*>(connectionId);
+    game->confirmGhost(connection, m_networkableId);
 }
 
  

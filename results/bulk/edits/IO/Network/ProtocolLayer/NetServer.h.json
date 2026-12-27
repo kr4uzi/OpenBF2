@@ -47,6 +47,18 @@
     {
       "new": "    virtual int   receive(int*, unsigned char*, unsigned int*);\n",
       "old": "    virtual void  receive(int*, unsigned char*, unsigned int*);\n"
+    },
+    {
+      "new": "    virtual int   send()                                                          = 0;   \n",
+      "old": "    virtual void  send()                                                          = 0;   \n"
+    },
+    {
+      "new": "    virtual int   send();\n    virtual void  send(int);\n",
+      "old": "    virtual void  send();\n    virtual void  send(int);\n"
+    },
+    {
+      "new": "    unsigned int handleDisconnect(int);\n",
+      "old": "    void handleDisconnect(int);\n"
     }
   ],
   "version": 1

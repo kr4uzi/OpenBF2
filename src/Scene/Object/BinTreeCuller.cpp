@@ -143,8 +143,8 @@ CullerObject* BinTreeCuller::createObject(const Vec3& position, float radius, IO
 }
 
 void BinTreeCuller::destroyObject(CullerObject* object)
-/* RECON: different 33:55805 */ {
-    if (m_locked)
+{
+    if (m_locked || !object)
         return;
     Node* node = static_cast<Node*>(object);
     removeNode(node);
@@ -154,12 +154,13 @@ void BinTreeCuller::destroyObject(CullerObject* object)
 CullerObject* BinTreeCuller::updateObject(CullerObject* object,
                                            const Vec3& position,
                                            float radius)
-/* RECON: different 33:14939 */ {
+{
     if (m_locked)
         return 0;
     Node* node = static_cast<Node*>(object);
+    Vec3& target = node->position;
     removeNode(node);
-    node->position = position;
+    vec3Assign(target, position);
     node->radius = radius;
     insertNode(node);
     return node->getCullerObject();
@@ -523,7 +524,7 @@ void BinTreeCuller::getObjects(const Vec3& centre, float radius,
     if (!m_root)
         return;
     m_queryPredicator = predicator;
-    m_queryOrigin = centre;
+    directionMidpoint() = vec3Copy(centre);
     m_queryRadius = radius;
     m_queryOut = &out;
     getObjectsByOriginAndRadius(m_root);
@@ -532,8 +533,14 @@ void BinTreeCuller::getObjects(const Vec3& centre, float radius,
 void BinTreeCuller::appendGetObjects(const Vec3& centre, float radius,
                                      std::vector<IObject*>& out,
                                      ObjectPredicator* predicator)
-/* RECON: different 33:11271 */ {
-    getObjects(centre, radius, out, predicator);
+{
+    if (!m_root)
+        return;
+    m_queryPredicator = predicator;
+    vec3Assign(m_queryOrigin, centre);
+    m_queryRadius = radius;
+    m_queryOut = &out;
+    getObjectsByOriginAndRadius(m_root);
 }
 
  
@@ -620,8 +627,8 @@ void BinTreeCuller::getObjects(const Vec3& minimum, const Vec3& maximum,
                                std::vector<IObject*>& out, ObjectPredicator* predicator)
 /* RECON: different 33:17377 */ {
     m_queryPredicator = predicator;
-    m_directionStart = minimum;
-    m_directionEnd = maximum;
+    vec3Assign(boxMinimum(), minimum);
+    vec3Assign(boxMaximum(), maximum);
     m_queryOut = &out;
     getObjectsInBoxByStartAndEndPos(m_root);
 }

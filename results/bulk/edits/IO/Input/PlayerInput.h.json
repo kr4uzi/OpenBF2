@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "class PlayerInput : public Input<PlayerInputMap, 64>\n{\npublic:\n    bool isMapped(int index) const { return (mappingFlags >> index) & 1; }\n    float getValue(int index) const { return isMapped(index) ? inputs[index] : 0.0f; }\n    bool isPressed(int index) const { return isMapped(index) && inputs[index] > 0.5f; }\n};\n",
+      "old": "class PlayerInput : public Input<PlayerInputMap, 64>\n{\n};\n"
+    }
+  ],
+  "version": 1
+}

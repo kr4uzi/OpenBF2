@@ -104,9 +104,7 @@ Zipline::Zipline(const ZiplineTemplate* objectTemplate)
     , m_refCount(1)
     , m_soldiers()
     , m_soldierIterator()
-    , m_template(objectTemplate)
     , m_rope(0)
-    , m_networkableId(0)
     , m_boundsDirty(true)
     , m_ziplineHeight(2.0f)
     , m_absoluteTop(0.0f)
@@ -119,8 +117,8 @@ Zipline::Zipline(const ZiplineTemplate* objectTemplate)
     , m_riderCount(0)
     , _byte18C(false)
 /* RECON: different 33:22301 33:52829 */ {
-    m_startPoint.x = m_startPoint.y = m_startPoint.z = 0.0f;
-    m_endPoint.x = m_endPoint.y = m_endPoint.z = 0.0f;
+    m_template = objectTemplate;
+    m_networkableId = 0;
     updateFlags(0x1900u, 0u);
 }
 
@@ -944,15 +942,15 @@ void Zipline::setCurrentState(ISoldier* soldier, float state)
  
 bool Zipline::handleCollision(IObject* object, const Vec3& a, const Vec3& b, const Vec3& c,
                               int d, int e, CollisionFaceInfo* f, CollisionFaceInfo* g)
-/* RECON: different 33:43103 */ {
-    if (!object->queryInterface(IID_ISoldier))
-        return SimpleObject::handleCollision(object, a, b, c, d, e, f, g);
-
-    ISoldier* soldier = static_cast<ISoldier*>(object->queryInterface(IID_ISoldier));
-    Soldier* concrete = soldier ? static_cast<Soldier*>(soldier) : 0;
-    if (!concrete)
-        return SimpleObject::handleCollision(object, a, b, c, d, e, f, g);
-    return true;
+{
+    if (object->queryInterface(IID_ISoldier))
+    {
+        ISoldier* soldier = static_cast<ISoldier*>(object->queryInterface(IID_ISoldier));
+        Soldier* concrete = soldier ? static_cast<Soldier*>(soldier) : 0;
+        if (concrete)
+            return true;
+    }
+    return SimpleObject::handleCollision(object, a, b, c, d, e, f, g);
 }
 
  
@@ -1065,15 +1063,14 @@ float Zipline::getAbsoluteBottom()
 void Zipline::recalcBounds()
 /* RECON: different 33:33641 */ {
     ICollisionMesh* mesh = static_cast<ICollisionMesh*>(m_collisionMesh);
-    const LocalBoundingBox* bounds = 0;
-    if (mesh && mesh->hasLod(0))
-        bounds = static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(0));
+    const LocalBoundingBox* bounds =
+        mesh && mesh->hasLod(0) ? mesh->getBoundingBox(0) : 0;
 
     if (bounds)
     {
         m_ziplineHeight = bounds->m_max.y - bounds->m_min.y;
-        m_absoluteTop = bounds->m_max.y + getAbsolutePosition().y;
-        m_absoluteBottom = bounds->m_min.y + getAbsolutePosition().y;
+        m_absoluteTop = getAbsolutePosition().y + bounds->m_max.y;
+        m_absoluteBottom = getAbsolutePosition().y + bounds->m_min.y;
     }
     m_boundsDirty = false;
 }

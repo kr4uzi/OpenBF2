@@ -51,6 +51,10 @@
     {
       "new": "        m_argTypes[0] = #T;                                                       \\\n        m_argNeedsConversion[0] = (std::string(m_argTypes[0]) == \"std::string\") ? 0 : -1; \\\n        consoleBindingList(hudCompConsoleTag).push_back(this);                    \\\n    }                                                                            \\\n",
       "old": "        m_argTypes[0] = #T;                                                       \\\n    BF2_CC_TAIL(1, hudCompConsoleTag)                                             \\\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"ModuleHudComp.h\"\n",
+      "old": " \n#include \"ModuleHudComp.h\"\n"
     }
   ],
   "version": 1

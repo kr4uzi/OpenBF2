@@ -231,11 +231,12 @@ void ClientSquadManager::declineCommander(int team, int playerId)
 
  
 void ClientSquadManager::resignCommander(int team)
-/* RECON: different 33:26555 */ {
+{
+    int reserve[84];
     if (game)
     {
-        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();    
-        CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(2), team, playerId);    
+        CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(2), team,
+                                                   world::playerManager->getLocalHumanPlayer()->getId());    
         game->sendGameEvent(kBroadcastPlayerId, event);
     }
 }

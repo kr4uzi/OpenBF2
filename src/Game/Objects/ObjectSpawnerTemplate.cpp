@@ -79,12 +79,12 @@ unsigned int ObjectSpawnerTemplate::getClassID() const { return CID_ObjectSpawne
 
  
 void* ObjectSpawnerTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:64942 */ {
-    if (classId == CID_ObjectSpawnerTemplate ||
-        classId == CID_SimpleObjectTemplate ||
-        classId == CID_ObjectTemplate)
+{
+    if (classId == CID_ObjectSpawnerTemplate)
         return this;
-    return 0;
+    if (classId == CID_SimpleObjectTemplate)
+        return this;
+    return classId == CID_ObjectTemplate ? this : 0;
 }
 
  

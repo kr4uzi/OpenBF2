@@ -14,63 +14,89 @@
 namespace dice {
 namespace hfe {
 
+namespace {
+
+inline float dotProduct(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+}  
+
  
  
  
 bool findIntersection(const Plane3& plane, const Ray3& ray, Vec3& position)
 /* RECON: different 33:17510 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-    using namespace world::response_arithmetic;
-    const float denominator=dot(load(plane.normal),load(ray.direction));
-    if (std::fabs(((float)(denominator)))<FLT_EPSILON) return false;
-    const float amount=((-((dot(load(plane.normal),load(ray.origin)))+((plane.d))))/(denominator));
-    const Vector step=times(load(ray.direction),amount);
-    stored(step);  
-    position=stored(plus(load(ray.origin),step));
-    return true;
-#else
-    const float denominator = plane.normal.x * ray.direction.x
-                            + plane.normal.y * ray.direction.y
-                            + plane.normal.z * ray.direction.z;
-     
+    const float denominator = dotProduct(plane.normal, ray.direction);
     if (std::fabs(denominator) < FLT_EPSILON)
         return false;
-    const float amount = -(plane.normal.x * ray.origin.x + plane.normal.y * ray.origin.y
-                         + plane.normal.z * ray.origin.z + plane.d) / denominator;
-    Vec3 result;
-    result.x = ray.origin.x + ray.direction.x * amount;
-    result.y = ray.origin.y + ray.direction.y * amount;
-    result.z = ray.origin.z + ray.direction.z * amount;
-    position = result;
+    const float amount = -(dotProduct(plane.normal, ray.origin) + plane.d) / denominator;
+    const Vec3 step = vec3Scaled(ray.direction, amount);
+    const Vec3 point = vec3Sum(ray.origin, step);
+    position.x = point.x;
+    position.y = point.y;
+    position.z = point.z;
     return true;
-#endif
 }
 
  
 bool intersect(const Frustum& frustum, const LocalBoundingBox& box)
 /* RECON: different 33:37844 */ {
-    for (int i = 0; i < 6; ++i)
+    for (unsigned int i = 0; i < 6; ++i)
     {
         Vec3 point;
-        const unsigned int mask = static_cast<unsigned int>(frustum.m_planeOutcodes[i]);
-        if (mask <= 7)
+        switch (frustum.m_planeOutcodes[i])
         {
-            point.x = (mask & 1) ? box.m_max.x : box.m_min.x;
-            point.y = (mask & 2) ? box.m_max.y : box.m_min.y;
-            point.z = (mask & 4) ? box.m_max.z : box.m_min.z;
+        case 0:
+            point.x = box.m_min.x;
+            point.y = box.m_min.y;
+            point.z = box.m_min.z;
+            break;
+        case 1:
+            point.x = box.m_max.x;
+            point.y = box.m_min.y;
+            point.z = box.m_min.z;
+            break;
+        case 2:
+            point.x = box.m_min.x;
+            point.y = box.m_max.y;
+            point.z = box.m_min.z;
+            break;
+        case 3:
+            point.x = box.m_max.x;
+            point.y = box.m_max.y;
+            point.z = box.m_min.z;
+            break;
+        case 4:
+            point.x = box.m_min.x;
+            point.y = box.m_min.y;
+            point.z = box.m_max.z;
+            break;
+        case 5:
+            point.x = box.m_max.x;
+            point.y = box.m_min.y;
+            point.z = box.m_max.z;
+            break;
+        case 6:
+            point.x = box.m_min.x;
+            point.y = box.m_max.y;
+            point.z = box.m_max.z;
+            break;
+        case 7:
+            point.x = box.m_max.x;
+            point.y = box.m_max.y;
+            point.z = box.m_max.z;
+            break;
+        default:
+            point.x = 0.0f;
+            point.y = 0.0f;
+            point.z = 0.0f;
+            break;
         }
         const Plane3& plane = frustum.m_planes[i];
-#if DEDICATED && !defined(_MSC_VER)
-         
-        
-        const float d=(((((((((point.y))*((plane.normal.y))))+((((point.x))*((plane.normal.x))))))+((((point.z))*((plane.normal.z))))))+((plane.d)));
-        if (((d)>((0)))) return false;
-#else
-        if (point.x * plane.normal.x + point.y * plane.normal.y
-          + point.z * plane.normal.z + plane.d > 0.0f)
+        if (dotProduct(point, plane.normal) + plane.d > 0.0f)
             return false;
-#endif
     }
     return true;
 }

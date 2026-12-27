@@ -441,13 +441,13 @@ int GameServer::createAndSpawnAIPlayer(const std::string& name, int teamId, int 
 /* RECON: different 33:45454 */ {
      
      
-    SpawnManager* spawn = static_cast<SpawnManager*>(spawnManager);
-    const std::list<int>& groups = spawn->getGroupsForTeam(teamId);                  
+    const std::list<int>& groups =
+        static_cast<SpawnManager*>(spawnManager)->getGroupsForTeam(teamId);
 
     std::list<int>::const_iterator it = groups.begin();
     for (; it != groups.end(); ++it)
     {
-        ISpawnGroup* group = spawn->getSpawnGroup(*it);                             
+        ISpawnGroup* group = static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(*it);
         if (group && group->getActive(true))                                         
             break;
     }
@@ -457,7 +457,12 @@ int GameServer::createAndSpawnAIPlayer(const std::string& name, int teamId, int 
     const int id = createPlayer(name, true);
     world::IPlayer* player = world::playerManager->getPlayerFromId(id);
     if (!player)
+    {
+        if (false)
+            Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0, "")
+                << "Failed to create ai player.";
         return -1;
+    }
 
     player->setTeam(teamId, false);      
     player->setKit(kitId);               
@@ -639,6 +644,165 @@ bool GameServer::startServer(const std::string& a1, int port, int  )
 }
 
  
+void GameServer::handleDataBlock(EventNode* node, void*  )
+/* RECON: different 33:14420 */ {
+    DataBlockReadyEvent* const block = static_cast<DataBlockReadyEvent*>(node);
+    const unsigned int blockEventId = block->m_blockEventId;
+    const int          connectionId = block->m_connectionId;
+
+    if (blockEventId == 1)                                       
+    {
+        ClientInfo clientInfo;
+        clientInfo.setFromDataBlock(block->m_data, block->m_size);
+        handleClientInfo(connectionId, &clientInfo);            
+    }
+    else if (blockEventId == 6)                                  
+    {
+        const std::string text(reinterpret_cast<const char*>(block->m_data), block->m_size);
+        python::PyRef args = python::buildArgs(connectionId, text);
+        python::pythonHost()->handleEvent(static_cast<ScriptEvent>(38), args.get());
+    }
+}
+
+ 
+ 
+ 
+ 
+void GameServer::handleHudEvent(unsigned int id, EventNode* node, void* data)
+/* RECON: different 33:11445 */ {
+    (void)node;                                              
+
+    if (id == 19)
+    {
+        const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);
+        if (connectionId != 255)                             
+        {
+             
+            game->sendGameEventIfConnected(connectionId,
+                                           new PostRemoteEvent(ECHud, 19, false, 0, 0, 0.0f));
+        }
+    }
+    else if (id > 19)
+    {
+        if (id == 63)
+            m_mapInfo.setCommanderEnabled(*reinterpret_cast<int*>(data) != 0);    
+    }
+    else if (id == 18)
+    {
+        const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);
+        if (connectionId != 255)
+        {
+            game->sendGameEventIfConnected(connectionId,
+                                           new PostRemoteEvent(ECHud, 18, false, 0, 0, 0.0f));
+        }
+    }
+     
+     
+}
+
+ 
+ 
+void GameServer::handleEvent(EventCategory category, unsigned int id, EventNode* node, void* data)
+/* RECON: different 33:35035 */ {
+    switch (category)
+    {
+    case ECHud:
+        handleHudEvent(id, node, data);
+        break;
+
+    case ECNetwork:
+        handleNetworkEvent(id, node, data);
+        break;
+
+    case ECCore:
+        switch (id)
+        {
+        case 1:
+        {
+             
+             
+            if (*static_cast<const int*>(data) == 1007
+                && world::playerManager->getLocalHumanPlayer())           
+            {
+                const std::string& name =
+                    settings->stringGet(std::string("GSPlayerName"), std::string("Player"));
+                world::IPlayer* local = world::playerManager->getLocalHumanPlayer();   
+                changePlayerName(local->getId(), name);                   
+            }
+            break;
+        }
+
+        case 9:
+        {
+             
+             
+             
+            typedef std::vector<std::pair<std::string, std::string> > InfoRows;
+            InfoRows& rows = *static_cast<InfoRows*>(data);
+
+            rows.push_back(std::make_pair(std::string("- GameServer -"), std::string("")));
+            rows.push_back(std::make_pair(std::string("# Connected Clients"),
+                                          formatString("%d", getNumberOfConnectedClients())));
+            rows.push_back(std::make_pair(std::string("# Active Ghosts"),
+                                          formatString("%d", getTotalActiveGhosts())));
+            break;
+        }
+
+        case 14:
+             
+             
+             
+             
+            m_abortLoadingLevel = true;                      
+            break;
+
+        default:
+            break;                                           
+        }
+        break;
+
+    default:
+        break;                                               
+    }
+}
+
+ 
+ 
+ 
+void GameServer::waitForClients()
+/* RECON: different 33:26307 */ {
+    m_isWaitingForClients = true;                            
+    m_clientAckedEndOfRoundGuard = 0;                        
+
+    PostRemoteEvent* ev = new PostRemoteEvent(
+        static_cast<EventCategory>(6), 20, 0, 0, 0, 0.0f);   
+    sendGameEventToAll(ev);                                  
+
+    unsigned int count = (unsigned int)m_connections.size();     
+    double deadline = g_system->getWallClockTime() + 10.0;       
+    for (;;)
+    {
+        double now = g_system->getWallClockTime();
+        if (deadline <= now || m_clientAckedEndOfRoundGuard >= count)
+            break;
+        game->update(0, -1.0f);                              
+        if (bf2Engine)
+            bf2Engine->updateStatusMonitor(true);            
+        g_system->sleep(0);                                  
+    }
+    m_isWaitingForClients = false;
+}
+
+ 
+bool GameServer::handleUnloadLevel()
+{
+    unload();                                                
+    m_mapInfo.clear();
+    loadStat->unregisterLoadCallback();
+    loadStat->resetLoadStats();
+    return false;
+}
+
 bool GameServer::loadPath(const std::string& levelName)
 /* RECON: different 33:52066 */ {
     limitCoopPlayers();
@@ -746,97 +910,6 @@ bool GameServer::loadPath(const std::string& levelName)
 }
 
  
- 
- 
- 
-void GameServer::limitCoopPlayers()
-/* RECON: different 33:24706 */ {
-    const MapList::Entry* entry = mapList->getEntry(mapList->getCurrentMap());
-    if (!entry)                                              
-        return;
-    if (compareIgnoreCase(entry->gameMode, "gpm_coop") != 0)
-        return;
-
-    if (serverSettings->getMaxPlayers() > 32)
-        serverSettings->setMaxPlayers(32);                   
-
-    int maxPlayers = serverSettings->getMaxPlayers();
-    if (maxPlayers + serverSettings->getCoopBotCount() > 64)
-    {
-        serverSettings->setCoopBotCount(64 - serverSettings->getMaxPlayers());
-    }
-}
-
- 
- 
-void GameServer::waitForClients()
-/* RECON: different 33:26307 */ {
-    m_isWaitingForClients = true;                            
-    m_clientAckedEndOfRoundGuard = 0;                        
-
-    PostRemoteEvent* ev = new PostRemoteEvent(
-        static_cast<EventCategory>(6), 20, 0, 0, 0, 0.0f);   
-    sendGameEventToAll(ev);                                  
-
-    unsigned int count = (unsigned int)m_connections.size();     
-    double deadline = g_system->getWallClockTime() + 10.0;       
-    for (;;)
-    {
-        double now = g_system->getWallClockTime();
-        if (deadline <= now || m_clientAckedEndOfRoundGuard >= count)
-            break;
-        game->update(0, -1.0f);                              
-        if (bf2Engine)
-            bf2Engine->updateStatusMonitor(true);            
-        g_system->sleep(0);                                  
-    }
-    m_isWaitingForClients = false;
-}
-
- 
- 
- 
-bool GameServer::handleUnloadLevel()
-{
-    unload();                                                
-    m_mapInfo.clear();
-    loadStat->unregisterLoadCallback();
-    loadStat->resetLoadStats();
-    return false;
-}
-
- 
-bool GameServer::isPythonValid()
-{
-    bool valid = false;
-    if (m_pythonValid[0] && m_pythonValid[1])
-        valid = true;
-    return valid;
-}
-
-void GameServer::setPythonValid(int which, bool valid)
-{
-    m_pythonValid[which] = valid;
-}
-
- 
-void GameServer::findNetworkableObjects()
-/* RECON: different 33:16594 */ {
-    world::objectManager->destroyObjects();                              
-    std::map<unsigned int, world::IObject*>& all =
-        world::objectManager->getAllObjectsFromGrid();                   
-    for (std::map<unsigned int, world::IObject*>::iterator it = all.begin();
-         it != all.end(); ++it)
-    {
-        io::INetworkable* networkable = it->second->getNetworkable();   
-        if (networkable && networkable->m_networkableId == 0)            
-            io::networkManager->addNetworkable(networkable);
-    }
-}
-
- 
- 
- 
 void GameServer::clientLoadLevel(int connectionId)
 {
     sendClientMapInfo(connectionId);
@@ -844,35 +917,7 @@ void GameServer::clientLoadLevel(int connectionId)
 
  
  
-void GameServer::clientUnloadLevel(int connectionId)
-/* RECON: different 33:59969 */ {
-    MapInfo empty;
-    empty.clear();
-
-    if (connectionId == -1)
-    {
-        const int size = empty.getNetBufferSize();
-        const void* data = empty.getNetBuffer();
-        sendDataBlockToAll(2, data, static_cast<unsigned int>(size), false);
-
-        std::map<unsigned char, IClientConnection*>::iterator it;
-        for (it = m_connections.begin(); it != m_connections.end(); it++)
-        {
-            reinterpret_cast<ClientConnection*>(it->second)->m_connectionState = 1;
-            it->second->setContentValid(false);
-        }
-    }
-    else
-    {
-        const int size = empty.getNetBufferSize();
-        const void* data = empty.getNetBuffer();
-        sendDataBlock(connectionId, 2, data, static_cast<unsigned int>(size), false);
-        IClientConnection* connection = getClient(connectionId);
-        if (connection)
-            connection->setContentValid(false);
-    }
-}
-
+ 
 void GameServer::sendClientMapInfo(int connectionId)
 /* RECON: different 33:50598 */ {
     if (connectionId == -1)
@@ -902,6 +947,65 @@ void GameServer::sendClientMapInfo(int connectionId)
 
  
  
+void GameServer::clientUnloadLevel(int connectionId)
+/* RECON: different 33:59969 */ {
+    MapInfo empty;
+    empty.clear();
+
+    if (connectionId != -1)
+    {
+        const int size = empty.getNetBufferSize();
+        const void* data = empty.getNetBuffer();
+        sendDataBlock(connectionId, 2, data, static_cast<unsigned int>(size), false);
+        IClientConnection* connection = getClient(connectionId);
+        if (connection)
+            connection->setContentValid(false);
+    }
+    else
+    {
+        const int size = empty.getNetBufferSize();
+        const void* data = empty.getNetBuffer();
+        sendDataBlockToAll(2, data, static_cast<unsigned int>(size), false);
+
+        std::map<unsigned char, IClientConnection*>::iterator it;
+        for (it = m_connections.begin(); it != m_connections.end(); it++)
+        {
+            reinterpret_cast<ClientConnection*>(it->second)->m_connectionState = 1;
+            it->second->setContentValid(false);
+        }
+    }
+}
+
+void GameServer::findNetworkableObjects()
+/* RECON: different 33:16594 */ {
+    world::objectManager->destroyObjects();                              
+    std::map<unsigned int, world::IObject*>& all =
+        world::objectManager->getAllObjectsFromGrid();                   
+    for (std::map<unsigned int, world::IObject*>::iterator it = all.begin();
+         it != all.end(); ++it)
+    {
+        io::INetworkable* networkable = it->second->getNetworkable();   
+        if (networkable && networkable->m_networkableId == 0)            
+            io::networkManager->addNetworkable(networkable);
+    }
+}
+
+ 
+ 
+void GameServer::sendDataBlock(int connectionId, unsigned int blockId, const void* data,
+                               unsigned int size, bool onlyStarted)
+{
+    IClientConnection* c = getClient(connectionId);
+    if (!c)
+        return;
+    ClientConnection* conn = (ClientConnection*)c;
+    if (!onlyStarted || conn->m_connectionState > 0)
+    {
+        DataBlockManager* mgr = c->getDataBlockManager();                       
+        mgr->enqueueDataBlock(blockId, data, size);                             
+    }
+}
+
 void GameServer::sendDataBlockToAll(unsigned int blockId, const void* data, unsigned int size,
                                     bool onlyStarted)
 /* RECON: different 33:26902 */ {
@@ -917,152 +1021,53 @@ void GameServer::sendDataBlockToAll(unsigned int blockId, const void* data, unsi
     }
 }
 
-void GameServer::sendDataBlock(int connectionId, unsigned int blockId, const void* data,
-                               unsigned int size, bool onlyStarted)
+int GameServer::getNumDroppedFrames() const   { return m_numberOfDroppedFrames; }    
+
+int GameServer::getNumOvershotFrames() const  { return m_numberOvershotFrames; }     
+bool GameServer::isPythonValid()
 {
-    IClientConnection* c = getClient(connectionId);
-    if (!c)
+    bool valid = false;
+    if (m_pythonValid[0] && m_pythonValid[1])
+        valid = true;
+    return valid;
+}
+
+ 
+void GameServer::setPythonValid(int which, bool valid)
+{
+    m_pythonValid[which] = valid;
+}
+
+ 
+ 
+void GameServer::limitCoopPlayers()
+/* RECON: different 33:24706 */ {
+    const MapList::Entry* entry = mapList->getEntry(mapList->getCurrentMap());
+    if (!entry)                                              
         return;
-    ClientConnection* conn = (ClientConnection*)c;
-    if (!onlyStarted || conn->m_connectionState > 0)
+    if (compareIgnoreCase(entry->gameMode, "gpm_coop") != 0)
+        return;
+
+    if (serverSettings->getMaxPlayers() > 32)
+        serverSettings->setMaxPlayers(32);                   
+
+    int maxPlayers = serverSettings->getMaxPlayers();
+    if (maxPlayers + serverSettings->getCoopBotCount() > 64)
     {
-        DataBlockManager* mgr = c->getDataBlockManager();                       
-        mgr->enqueueDataBlock(blockId, data, size);                             
+        serverSettings->setCoopBotCount(64 - serverSettings->getMaxPlayers());
     }
 }
 
+ 
+ 
+ 
+ 
 const io::BasicNetworkStats* GameServer::getNetworkStats() const { return m_networkableStats; }  
 
-int GameServer::getNumDroppedFrames() const   { return m_numberOfDroppedFrames; }    
-int GameServer::getNumOvershotFrames() const  { return m_numberOvershotFrames; }     
-
+ 
+ 
  
 bool GameServer::getInitComplete() const      { return m_initComplete; }             
-
- 
- 
-void GameServer::handleEvent(EventCategory category, unsigned int id, EventNode* node, void* data)
-/* RECON: different 33:35035 */ {
-    switch (category)
-    {
-    case ECHud:
-        handleHudEvent(id, node, data);
-        break;
-
-    case ECNetwork:
-        handleNetworkEvent(id, node, data);
-        break;
-
-    case ECCore:
-        switch (id)
-        {
-        case 1:
-        {
-             
-             
-            if (*static_cast<const int*>(data) == 1007
-                && world::playerManager->getLocalHumanPlayer())           
-            {
-                const std::string& name =
-                    settings->stringGet(std::string("GSPlayerName"), std::string("Player"));
-                world::IPlayer* local = world::playerManager->getLocalHumanPlayer();   
-                changePlayerName(local->getId(), name);                   
-            }
-            break;
-        }
-
-        case 9:
-        {
-             
-             
-             
-            typedef std::vector<std::pair<std::string, std::string> > InfoRows;
-            InfoRows& rows = *static_cast<InfoRows*>(data);
-
-            rows.push_back(std::make_pair(std::string("- GameServer -"), std::string("")));
-            rows.push_back(std::make_pair(std::string("# Connected Clients"),
-                                          formatString("%d", getNumberOfConnectedClients())));
-            rows.push_back(std::make_pair(std::string("# Active Ghosts"),
-                                          formatString("%d", getTotalActiveGhosts())));
-            break;
-        }
-
-        case 14:
-             
-             
-             
-             
-            m_abortLoadingLevel = true;                      
-            break;
-
-        default:
-            break;                                           
-        }
-        break;
-
-    default:
-        break;                                               
-    }
-}
-
- 
- 
- 
- 
-void GameServer::handleHudEvent(unsigned int id, EventNode* node, void* data)
-/* RECON: different 33:11445 */ {
-    (void)node;                                              
-
-    if (id == 19)
-    {
-        const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);
-        if (connectionId != 255)                             
-        {
-             
-            game->sendGameEventIfConnected(connectionId,
-                                           new PostRemoteEvent(ECHud, 19, false, 0, 0, 0.0f));
-        }
-    }
-    else if (id > 19)
-    {
-        if (id == 63)
-            m_mapInfo.setCommanderEnabled(*reinterpret_cast<int*>(data) != 0);    
-    }
-    else if (id == 18)
-    {
-        const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);
-        if (connectionId != 255)
-        {
-            game->sendGameEventIfConnected(connectionId,
-                                           new PostRemoteEvent(ECHud, 18, false, 0, 0, 0.0f));
-        }
-    }
-     
-     
-}
-
- 
- 
- 
-void GameServer::handleDataBlock(EventNode* node, void*  )
-/* RECON: different 33:14420 */ {
-    DataBlockReadyEvent* const block = static_cast<DataBlockReadyEvent*>(node);
-    const unsigned int blockEventId = block->m_blockEventId;
-    const int          connectionId = block->m_connectionId;
-
-    if (blockEventId == 1)                                       
-    {
-        ClientInfo clientInfo;
-        clientInfo.setFromDataBlock(block->m_data, block->m_size);
-        handleClientInfo(connectionId, &clientInfo);            
-    }
-    else if (blockEventId == 6)                                  
-    {
-        const std::string text(reinterpret_cast<const char*>(block->m_data), block->m_size);
-        python::PyRef args = python::buildArgs(connectionId, text);
-        python::pythonHost()->handleEvent(static_cast<ScriptEvent>(38), args.get());
-    }
-}
 
  
  
@@ -1344,7 +1349,48 @@ void GameServer::clientAckedEndOfRoundGuard(int  )
 
  
  
-io::NetServer* GameServer::getNetServer()     { return m_netServer; }                
+IClientConnection* GameServer::getConnection(int connectionId) const
+/* RECON: different 33:29409 */ {
+    const unsigned char key = (unsigned char)connectionId;    
+
+    std::map<unsigned char, IClientConnection*>::const_iterator it = m_connections.find(key);
+    if (it == m_connections.end())
+        return 0;
+    return it->second;
+}
+
+ 
+IClientConnection* GameServer::getClient(int connectionId) const
+{
+    return getConnection(connectionId);                      
+}
+
+int GameServer::getConnectionState(int connectionId) const
+{
+    IClientConnection* const connection = getClient(connectionId);
+    if (!connection)
+        return 0;
+    return static_cast<ClientConnection*>(connection)->m_connectionState;
+}
+
+
+ 
+ 
+ 
+ 
+int GameServer::getNumberOfConnectingClients() const
+{
+    int count = 0;
+    std::map<unsigned char, IClientConnection*>::const_iterator it(0);
+    for (it = m_connections.begin(); it != m_connections.end(); ++it)
+    {
+        IClientConnection* connection = it->second;
+        if (reinterpret_cast<ClientConnection*>(connection)->m_connectionState != 4 &&
+            !connection->getIsRecordingConnection())
+            ++count;
+    }
+    return count;
+}
 
  
 int GameServer::getNumberOfConnectedClients() const
@@ -1361,52 +1407,11 @@ int GameServer::getNumberOfConnectedClients() const
     return count;
 }
 
-int GameServer::getNumberOfConnectingClients() const
-{
-    int count = 0;
-    std::map<unsigned char, IClientConnection*>::const_iterator it(0);
-    for (it = m_connections.begin(); it != m_connections.end(); ++it)
-    {
-        IClientConnection* connection = it->second;
-        if (reinterpret_cast<ClientConnection*>(connection)->m_connectionState != 4 &&
-            !connection->getIsRecordingConnection())
-            ++count;
-    }
-    return count;
-}
-
-
  
  
  
  
-IClientConnection* GameServer::getClient(int connectionId) const
-{
-    return getConnection(connectionId);                      
-}
-
- 
-IClientConnection* GameServer::getConnection(int connectionId) const
-/* RECON: different 33:29409 */ {
-    const unsigned char key = (unsigned char)connectionId;    
-
-    std::map<unsigned char, IClientConnection*>::const_iterator it = m_connections.find(key);
-    if (it == m_connections.end())
-        return 0;
-    return it->second;
-}
-
- 
- 
- 
- 
-int GameServer::getConnectionState(int connectionId) const
-{
-    IClientConnection* const connection = getClient(connectionId);
-    if (!connection)
-        return 0;
-    return static_cast<ClientConnection*>(connection)->m_connectionState;
-}
+io::NetServer* GameServer::getNetServer()     { return m_netServer; }                
 
  
  
@@ -1451,14 +1456,10 @@ bool GameServer::unload()
     return unloaded;
 }
 
-StatsMonitor* GameServer::getStatsMonitor() const
+bool GameServer::destroyObject(int networkId)
 {
-    return m_statsMonitor;
-}
-
-int GameServer::getCurrentInputIndex()
-{
-    return m_currentInputIndex;
+    world::IObject* object = io::networkManager->getObject(static_cast<unsigned short>(networkId));
+    return destroyObject(object);
 }
 
 bool GameServer::destroyObject(world::IObject* object)
@@ -1466,14 +1467,6 @@ bool GameServer::destroyObject(world::IObject* object)
     return Game::destroyObject(object);
 }
 
- 
-bool GameServer::destroyObject(int networkId)
-{
-    world::IObject* object = io::networkManager->getObject(static_cast<unsigned short>(networkId));
-    return destroyObject(object);
-}
-
- 
 void GameServer::authDrm(int connectionId)
 {
     if (connectionId == -1)
@@ -1487,6 +1480,7 @@ void GameServer::authDrm(int connectionId)
         getClient(connectionId);
 }
 
+ 
 void GameServer::authXPack(int connectionId)
 {
     if (connectionId == -1)
@@ -1498,6 +1492,17 @@ void GameServer::authXPack(int connectionId)
     }
     else
         getClient(connectionId);
+}
+
+ 
+StatsMonitor* GameServer::getStatsMonitor() const
+{
+    return m_statsMonitor;
+}
+
+int GameServer::getCurrentInputIndex()
+{
+    return m_currentInputIndex;
 }
 
 namespace {
@@ -1534,211 +1539,135 @@ void showRadioSpamNotice(Game* game, world::IPlayer* player)
  
  
  
-bool GameServer::radioMessage(TargetChannel channel, const std::string& message,
-                              world::IPlayer* player, unsigned int extra,
-                              bool localPlayback, bool bypassSpamCheck)
-/* RECON: different 33:11328 */ {
-    if (!player)
-        return true;
+GameServer::GameServer()
+/* RECON: different 33:17764 33:56340 */ {
+    m_refCount = 1;                                           
+    m_frameCount = 0;                                         
+    m_netServer = 0;                                          
+    m_numPlayers = 0;                                         
+    m_maxConnectionType = 5;                                            
+    m_bandwidthChoke = 0;                                     
+     
+    m_svStartTime = 0;                                        
+     
+    m_loadState = 0;                                          
+    m_bitStream = 0;                                          
+    m_messageDistanceSqA = 10000.0f;                          
+    m_messageDistanceSqB = 225.0f;                            
+    m_messageDistanceSqC = 10000.0f;                          
+    m_messageDistanceSqD = 10000.0f;                          
+    m_sampleStreamManagerReadStats = false;                   
+    m_networkableStats = 0;                                   
+    m_mapListSendInterval = 900;                              
+    m_mapListSendCounter = 0;                                 
+    m_serverInfoSendInterval = 30;                            
+    m_serverInfoSendCounter = 0;                              
+    m_demoRecorder = 0;                                       
+    m_matchMakingServer = 0;                                  
+    m_statsManager = 0;                                       
+    m_currentPersistenceObject = 0;                           
+    m_httpUpdateCounter = 0;                                  
+    m_httpUpdateInterval = 30;                                
+    m_shutdownComplete = false;                               
+    m_autoRecorder = 0;                                       
+    m_numberOfDroppedFrames = 0;                              
+    m_numberOvershotFrames = 0;                               
+    m_isInternetServer = false;                               
+    m_initComplete = false;                                   
+    m_statsMonitor = 0;                                       
+    m_useContentChecking = false;                             
+    m_levelFingerprint = 0;                                   
+    m_radioMessagesPerTick = 2;                               
+     
+    m_isWaitingForClients = false;                            
+    m_clientAckedEndOfRoundGuard = 0;                         
+    m_playerUnlockInfo = 0;                                   
 
-    if (player != world::playerManager->getLocalHumanPlayer())          
-        localPlayback = false;
+    eventManager->registerEventHandler(ECNetwork, this, 0);
+    eventManager->registerEventHandler(ECCore, this, 0);
+    eventManager->registerEventHandler(ECHud, this, 0);
+    eventManager->registerEventHandler(ECGameLogic, this, 0);
 
-    int messageId;
-    const std::string empty1;
-    const std::string empty2;
-    if (!static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(
-            &messageId, 0, 0, message, empty1, empty2))
-        return true;
-
-    if (!bypassSpamCheck && player->getIsThisASpam(true))               
-    {
-        if (!isDedicated() && localPlayback && !player->getIsAIPlayer())    
-            showRadioSpamNotice(this, player);
-        return true;
-    }
-
-    EventNode* node = createRadioMessageReceivedEvent(
-        -1,
-        static_cast<unsigned char>(messageId),
-        static_cast<unsigned char>(player->getId()),
-        static_cast<unsigned char>(player->getTeam()),
-        static_cast<unsigned char>(extra),
-        static_cast<int>(channel), 3);
-    eventManager->postEvent(ECNetwork, node, 0.0f);
-
-    if (!isDedicated() && localPlayback)                               
-    {
-        const int id   = player->getId();                              
-        const int team = player->getTeam();
-        playbackRadioMessage(channel, static_cast<ChannelMessageType>(3), team, id, messageId);
-    }
-    return true;
+    (void)new world::StickyProjectileManager;
+    m_networkableStats = new io::BasicNetworkStats;
+    if (!m_networkableStats)
+        Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 552, "")
+            << "Failed to create networkableStats";
+    m_statsMonitor = new StatsMonitor;
+    m_pythonValid[0] = false;                                 
+    m_pythonValid[1] = false;                                 
 }
 
  
  
  
-bool GameServer::radioMessageFromPlayer(TargetChannel channel, const std::string& message,
-                                        unsigned int playerId, unsigned int extra,
-                                        bool localPlayback, bool bypassSpamCheck)
-/* RECON: different 33:31739 */ {
-    world::IPlayer* player = world::playerManager->getPlayerFromId(static_cast<int>(playerId));
-    if (!player)
-        return true;
-
-    int messageId;
-    const std::string empty1;
-    const std::string empty2;
-    if (!static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(
-            &messageId, 0, 0, message, empty1, empty2))
-        return true;
-
+GameServer::~GameServer()
+/* RECON: different 33:10904 33:33943 33:54357 */ {
      
      
-    if (!bypassSpamCheck && player->getIsThisASpam(!player->getIsAIPlayer()))
+    if (m_autoRecorder)
+        delete m_autoRecorder;
+    if (m_networkableStats)
     {
-        if (!isDedicated() && localPlayback && !player->getIsAIPlayer())
-            showRadioSpamNotice(this, player);
-        return true;
+        delete m_networkableStats;
+        m_networkableStats = 0;
     }
-
-    const int connectionId = player->getIsAIPlayer()
-                               ? static_cast<unsigned char>(playerId)
-                               : 0xFF;
-    EventNode* node = createRadioMessageReceivedEvent(
-        connectionId,
-        static_cast<unsigned char>(messageId),
-        static_cast<unsigned char>(playerId),
-        static_cast<unsigned char>(player->getTeam()),
-        static_cast<unsigned char>(extra),
-        static_cast<int>(channel), 3);
-    eventManager->postEvent(ECNetwork, node, 0.0f);
-
-    if (!isDedicated() && localPlayback)                               
+    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
+         it != m_connections.end(); ++it)
     {
-         
-        const int id   = player->getId();
-        const int team = player->getTeam();
-        playbackRadioMessage(channel, static_cast<ChannelMessageType>(3), team, id, messageId);
+        if (it->second)
+            delete it->second;
     }
-    return true;
+    delete m_statsMonitor;
 }
 
  
  
  
-bool GameServer::gameInfoMessage(TargetChannel channel, const std::string& message,
-                                 unsigned int a, unsigned int b, bool localPlayback)
-/* RECON: different 33:28081 */ {
-    int messageId;
-    const std::string empty1;
-    const std::string empty2;
-    if (!static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(
-            &messageId, 0, 0, message, empty1, empty2))
-        return true;
-
-    EventNode* node = createRadioMessageReceivedEvent(
-        -1,
-        static_cast<unsigned char>(messageId),
-        static_cast<unsigned char>(a),
-        static_cast<unsigned char>(b),
-        static_cast<unsigned char>(b),
-        static_cast<int>(channel), 0);
-    eventManager->postEvent(ECNetwork, node, 0.0f);
-
-    if (!isDedicated() && localPlayback)                               
-        playbackRadioMessage(channel, static_cast<ChannelMessageType>(0),
-                             static_cast<int>(a), static_cast<int>(b), messageId);
-    return true;
-}
-
- 
- 
-void GameServer::confirmReset(int connectionId)
-/* RECON: different 33:12939 */ {
-    IClientConnection* connection = getClient(connectionId);
-    if (connection)
-        static_cast<ClientConnection*>(connection)->m_bReset = true;       
-}
-
- 
- 
- 
-void GameServer::clientLoadComplete(int connectionId)
-/* RECON: different 33:66977 */ {
-    ServerConnection* const conn = asServerConnection(getClient(connectionId));
-    if (!conn)
+void GameServer::shutdown()
+/* RECON: different 33:56149 */ {
+    if (m_shutdownComplete)
         return;
 
-    if (conn->m_loadUnload == 0)                          
-        Debug(DEBUGTYPE_6, "Game/Common/ServerConnection.h", 54) << "Mismatching load/unload";
+    unload();
+    Game::destroyAllPlayers();
+    Game::unregisterStaticNetworkables();
+    VoipServerConnection::ReleaseInstance();
 
-    conn->m_loadUnload = conn->m_loadUnload - 1;          
-    if (conn->m_loadUnload != 0)                          
-        return;
+    if (python::pythonHost()->isInitialized())
+        python::pythonHost()->shutdown();
 
-    conn->m_connectionState = 2;                          
+    io::networkManager->clear();
 
-    if (conn->getPlayer())
-        updatePlayersVoipStatusOnAllClients(conn->getPlayer()->getId(),
-                                            conn->getPlayer()->getVoipEnabled());
-}
+    delete m_bitStream;
+    m_bitStream = 0;
 
- 
- 
- 
- 
-void GameServer::updatePlayersVoipStatusOnAllClients(int playerId, bool status)
-/* RECON: different 33:68273 */ {
-    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
-    if (player)
+    if (m_netServer)
     {
-        player->setVoipEnabled(status);                  
-        sendGameEventToAllConnected(new VoipOnOffEvent(playerId, status));
+        m_netServer->shutDown();                              
+        delete m_netServer;                                   
+        m_netServer = 0;
     }
-}
 
- 
- 
-void GameServer::clientSendDatabase(int connectionId)
-/* RECON: different 33:61196 */ {
-    ServerConnection* const conn = asServerConnection(getClient(connectionId));
-    conn->clientSendDatabase();                           
-    ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);
-    squads->sendSquadManagerState(connectionId);
-    conn->m_connectionState = 3;                          
-    conn->m_bReset          = true;                       
-    if (conn->getPlayer())
-        conn->getPlayer()->setIsConnected(true);          
-}
+    if (m_matchMakingServer)
+        destroyMatchMakingServer(m_matchMakingServer);
+    if (world::stickyProjectileManager)
+        delete world::stickyProjectileManager;
 
- 
- 
- 
-void GameServer::clientSendDatabaseComplete(int connectionId)
-/* RECON: different 33:11129 */ {
-    IClientConnection* const client = getClient(connectionId);
-    if (!client)
-        return;
-
-    if (connectionId == 129
-        || !serverInfo->m_block.useContentChecking
-        || client->getContentValid())                                             
+    if (squadManager)
     {
-        asServerConnection(client)->m_connectionState = 4;                        
-
-        sendGameEvent(connectionId,
-                      new PostRemoteEvent(ECNetwork, 3, false, 0, 0, 0.0f));      
-
-        int gameStatus = gameLogic->getGameStatus();                              
-        sendGameEvent(connectionId,
-                      new PostRemoteEvent(ECGameLogic, 1, false, &gameStatus, 4, 0.0f));
+        if (squadManager->release() != 0)
+            std::abort();
+        squadManager = 0;
     }
-    else
-    {
-        m_disconnectTypes[connectionId] = DisconnectType(connectionId, 27, std::string());
-    }
+    if (m_statsManager)
+        m_statsManager->release();
+
+    m_shutdownComplete = true;
+    eventManager->unregisterEventHandler(ECGameLogic, this);
+    eventManager->unregisterEventHandler(ECNetwork, this);
+    eventManager->unregisterEventHandler(ECCore, this);
+    eventManager->unregisterEventHandler(ECHud, this);
 }
 
  
@@ -1800,66 +1729,197 @@ void GameServer::onContentCheckEvent(int connectionId, const unsigned char* misc
     }
 }
 
-void GameServer::sendGameEventIfPlaying(unsigned int connectionId, GameEvent* event)
-{
-    _sendGameEvent(connectionId, event, true, true);
-}
-
-void GameServer::sendGameEventIfConnected(unsigned int connectionId, GameEvent* event)
-{
-    _sendGameEvent(connectionId, event, true, false);
-}
-
-bool GameServer::isPlayingDemo()
-{
-    return false;
-}
-
  
  
-void GameServer::flushDemoPackets(ServerConnection* conn, int tick)
-{
-    while (conn->transmitMsgs())
+ 
+bool GameServer::radioMessageFromPlayer(TargetChannel channel, const std::string& message,
+                                        unsigned int playerId, unsigned int extra,
+                                        bool localPlayback, bool bypassSpamCheck)
+/* RECON: different 33:31739 */ {
+    world::IPlayer* player = world::playerManager->getPlayerFromId(static_cast<int>(playerId));
+    if (!player)
+        return true;
+
+    int messageId;
+    const std::string empty1;
+    const std::string empty2;
+    if (!static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(
+            &messageId, 0, 0, message, empty1, empty2))
+        return true;
+
+     
+     
+    if (!bypassSpamCheck && player->getIsThisASpam(!player->getIsAIPlayer()))
     {
-        const unsigned int bits = conn->m_bitStream->m_highWaterBits;
-        unsigned int bytes = bits >> 3;
-        if ((bits & 7) != 0)
-            ++bytes;
-        if (!bytes)                                           
-            break;
+        if (!isDedicated() && localPlayback && !player->getIsAIPlayer())
+            showRadioSpamNotice(this, player);
+        return true;
+    }
 
-        m_demoRecorder->writeFakePacketData(conn->m_bitStream, tick);
+    const int connectionId = player->getIsAIPlayer()
+                               ? static_cast<unsigned char>(playerId)
+                               : 0xFF;
+    EventNode* node = createRadioMessageReceivedEvent(
+        connectionId,
+        static_cast<unsigned char>(messageId),
+        static_cast<unsigned char>(playerId),
+        static_cast<unsigned char>(player->getTeam()),
+        static_cast<unsigned char>(extra),
+        static_cast<int>(channel), 3);
+    eventManager->postEvent(ECNetwork, node, 0.0f);
 
+    if (!isDedicated() && localPlayback)                               
+    {
          
-         
-        bool delivered = true;
-        while (conn->handlePacketStatusNotification(delivered))
-        {
-        }
+        const int id   = player->getId();
+        const int team = player->getTeam();
+        playbackRadioMessage(channel, static_cast<ChannelMessageType>(3), team, id, messageId);
+    }
+    return true;
+}
+
+ 
+ 
+ 
+ 
+bool GameServer::radioMessage(TargetChannel channel, const std::string& message,
+                              world::IPlayer* player, unsigned int extra,
+                              bool localPlayback, bool bypassSpamCheck)
+/* RECON: different 33:11328 */ {
+    if (!player)
+        return true;
+
+    if (player != world::playerManager->getLocalHumanPlayer())          
+        localPlayback = false;
+
+    int messageId;
+    const std::string empty1;
+    const std::string empty2;
+    if (!static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(
+            &messageId, 0, 0, message, empty1, empty2))
+        return true;
+
+    if (!bypassSpamCheck && player->getIsThisASpam(true))               
+    {
+        if (!isDedicated() && localPlayback && !player->getIsAIPlayer())    
+            showRadioSpamNotice(this, player);
+        return true;
+    }
+
+    EventNode* node = createRadioMessageReceivedEvent(
+        -1,
+        static_cast<unsigned char>(messageId),
+        static_cast<unsigned char>(player->getId()),
+        static_cast<unsigned char>(player->getTeam()),
+        static_cast<unsigned char>(extra),
+        static_cast<int>(channel), 3);
+    eventManager->postEvent(ECNetwork, node, 0.0f);
+
+    if (!isDedicated() && localPlayback)                               
+    {
+        const int id   = player->getId();                              
+        const int team = player->getTeam();
+        playbackRadioMessage(channel, static_cast<ChannelMessageType>(3), team, id, messageId);
+    }
+    return true;
+}
+
+ 
+ 
+bool GameServer::gameInfoMessage(TargetChannel channel, const std::string& message,
+                                 unsigned int a, unsigned int b, bool localPlayback)
+/* RECON: different 33:28081 */ {
+    int messageId;
+    const std::string empty1;
+    const std::string empty2;
+    if (!static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(
+            &messageId, 0, 0, message, empty1, empty2))
+        return true;
+
+    EventNode* node = createRadioMessageReceivedEvent(
+        -1,
+        static_cast<unsigned char>(messageId),
+        static_cast<unsigned char>(a),
+        static_cast<unsigned char>(b),
+        static_cast<unsigned char>(b),
+        static_cast<int>(channel), 0);
+    eventManager->postEvent(ECNetwork, node, 0.0f);
+
+    if (!isDedicated() && localPlayback)                               
+        playbackRadioMessage(channel, static_cast<ChannelMessageType>(0),
+                             static_cast<int>(a), static_cast<int>(b), messageId);
+    return true;
+}
+
+ 
+ 
+ 
+void GameServer::confirmReset(int connectionId)
+/* RECON: different 33:12939 */ {
+    IClientConnection* connection = getClient(connectionId);
+    if (connection)
+        static_cast<ClientConnection*>(connection)->m_bReset = true;       
+}
+
+ 
+ 
+void GameServer::clientLoadComplete(int connectionId)
+/* RECON: different 33:66977 */ {
+    ServerConnection* const conn = asServerConnection(getClient(connectionId));
+    if (!conn)
+        return;
+
+    if (conn->m_loadUnload == 0)                          
+        Debug(DEBUGTYPE_6, "Game/Common/ServerConnection.h", 54) << "Mismatching load/unload";
+
+    conn->m_loadUnload = conn->m_loadUnload - 1;          
+    if (conn->m_loadUnload != 0)                          
+        return;
+
+    conn->m_connectionState = 2;                          
+
+    if (conn->getPlayer())
+        updatePlayersVoipStatusOnAllClients(conn->getPlayer()->getId(),
+                                            conn->getPlayer()->getVoipEnabled());
+}
+
+void GameServer::clientSendDatabaseComplete(int connectionId)
+/* RECON: different 33:11129 */ {
+    IClientConnection* const client = getClient(connectionId);
+    if (!client)
+        return;
+
+    if (connectionId == 129
+        || !serverInfo->m_block.useContentChecking
+        || client->getContentValid())                                             
+    {
+        asServerConnection(client)->m_connectionState = 4;                        
+
+        sendGameEvent(connectionId,
+                      new PostRemoteEvent(ECNetwork, 3, false, 0, 0, 0.0f));      
+
+        int gameStatus = gameLogic->getGameStatus();                              
+        sendGameEvent(connectionId,
+                      new PostRemoteEvent(ECGameLogic, 1, false, &gameStatus, 4, 0.0f));
+    }
+    else
+    {
+        m_disconnectTypes[connectionId] = DisconnectType(connectionId, 27, std::string());
     }
 }
 
- 
- 
-void GameServer::onAutoRecordingAvailable(const std::string& fileName,
-                                          const std::string& mapName)
-/* RECON: different 33:61353 */ {
-    const std::string token("{file}");
-    std::string url(serverSettings->m_demoDownloadURL);
-    const std::string::size_type position = url.find(token);
-    if (position != std::string::npos)
-        url.replace(position, token.size(), fileName);
-    else
-        url.append(fileName);
-
-    DemoAvailableInfo info;
-    info.setUrl(url);
-    info.setMapName(mapName);
-    const unsigned int size = info.getNetBufferSize();
-    const void* const data = info.getNetBuffer();
-    static_cast<GameServer*>(game)->sendDataBlockToAll(9, data, size, true);
+void GameServer::clientSendDatabase(int connectionId)
+/* RECON: different 33:61196 */ {
+    ServerConnection* const conn = asServerConnection(getClient(connectionId));
+    conn->clientSendDatabase();                           
+    ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);
+    squads->sendSquadManagerState(connectionId);
+    conn->m_connectionState = 3;                          
+    conn->m_bReset          = true;                       
+    if (conn->getPlayer())
+        conn->getPlayer()->setIsConnected(true);          
 }
-static int stub_60(int*) /* RECON: stub 33:50656 */ { int a[40]; a[0] = 0; a[1] = 0; stub_60(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_60(a); } return x+y+z; }
+static int stub_57(int*) /* RECON: stub 33:50656 */ { int a[40]; a[0] = 0; a[1] = 0; stub_57(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_57(a); } return x+y+z; }
 void GameServer::recordDemo(DemoRecorder* recorder)
 {
     io::mainConsole->output(std::string("recording demo...\n"));
@@ -1885,11 +1945,20 @@ void GameServer::recordDemo(DemoRecorder* recorder)
     }
 }
 
+ 
+ 
 void GameServer::stopRecording()
 /* RECON: different 33:37588 */ {
     io::mainConsole->output(std::string("stopping recording"));
     m_disconnectTypes[129] = DisconnectType(129, 13, std::string());
     m_demoRecorder = 0;
+}
+
+ 
+ 
+bool GameServer::isPlayingDemo()
+{
+    return false;
 }
 
 void GameServer::setSimulationRate(int)
@@ -1901,149 +1970,102 @@ int GameServer::getSimulationRate()
     return g_system->getSimulationRate();
 }
 
+void GameServer::flushDemoPackets(ServerConnection* conn, int tick)
+{
+    while (conn->transmitMsgs())
+    {
+        const unsigned int bits = conn->m_bitStream->m_highWaterBits;
+        unsigned int bytes = bits >> 3;
+        if ((bits & 7) != 0)
+            ++bytes;
+        if (!bytes)                                           
+            break;
+
+        m_demoRecorder->writeFakePacketData(conn->m_bitStream, tick);
+
+         
+         
+        bool delivered = true;
+        while (conn->handlePacketStatusNotification(delivered))
+        {
+        }
+    }
+}
+
+void GameServer::onAutoRecordingAvailable(const std::string& fileName,
+                                          const std::string& mapName)
+/* RECON: different 33:61353 */ {
+    const std::string token("{file}");
+    std::string url(serverSettings->m_demoDownloadURL);
+    const std::string::size_type position = url.find(token);
+    if (position != std::string::npos)
+        url.replace(position, token.size(), fileName);
+    else
+        url.append(fileName);
+
+    DemoAvailableInfo info;
+    info.setUrl(url);
+    info.setMapName(mapName);
+    const unsigned int size = info.getNetBufferSize();
+    const void* const data = info.getNetBuffer();
+    static_cast<GameServer*>(game)->sendDataBlockToAll(9, data, size, true);
+}
+
+void GameServer::updatePlayersVoipStatusOnAllClients(int playerId, bool status)
+/* RECON: different 33:68273 */ {
+    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
+    if (player)
+    {
+        player->setVoipEnabled(status);                  
+        sendGameEventToAllConnected(new VoipOnOffEvent(playerId, status));
+    }
+}
+
 void GameServer::addTextToChatWindow(const char* text)
 {
     io::mainConsole->output(std::string(text));
 }
 
-bool GameServer::isPunkBusterEnabled() const
+ 
+ 
+ 
+void GameServer::addRef()  { ++m_refCount; }
+
+int  GameServer::getRef()  { return m_refCount; }
+
+int  GameServer::release()
 {
-    return m_isPunkBusterEnabled;
+    int r = m_refCount; --r; m_refCount = r;
+    if (r == 0) delete this;
+    return r;
 }
 
- 
- 
- 
+void* GameServer::queryInterface(unsigned int iid) const
+/* RECON: different 33:22424 */ {
+    if (iid == IID_IBase || iid == IID_IGame)
+        return static_cast<IGame*>(const_cast<GameServer*>(this));
+    if (iid == IID_IGameServer)
+        return static_cast<IGameServer*>(const_cast<GameServer*>(this));    
+    return 0;
+}
+
+void GameServer::sendGameEventIfPlaying(unsigned int connectionId, GameEvent* event)
+{
+    _sendGameEvent(connectionId, event, true, true);
+}
+
+void GameServer::sendGameEventIfConnected(unsigned int connectionId, GameEvent* event)
+{
+    _sendGameEvent(connectionId, event, true, false);
+}
 AutoRecorder* GameServer::getAutoRecorder()                   
 {
     return m_autoRecorder;                                    
 }
-
-void GameServer::shutdown()
-/* RECON: different 33:56149 */ {
-    if (m_shutdownComplete)
-        return;
-
-    unload();
-    Game::destroyAllPlayers();
-    Game::unregisterStaticNetworkables();
-    VoipServerConnection::ReleaseInstance();
-
-    if (python::pythonHost()->isInitialized())
-        python::pythonHost()->shutdown();
-
-    io::networkManager->clear();
-
-    delete m_bitStream;
-    m_bitStream = 0;
-
-    if (m_netServer)
-    {
-        m_netServer->shutDown();                              
-        delete m_netServer;                                   
-        m_netServer = 0;
-    }
-
-    if (m_matchMakingServer)
-        destroyMatchMakingServer(m_matchMakingServer);
-    if (world::stickyProjectileManager)
-        delete world::stickyProjectileManager;
-
-    if (squadManager)
-    {
-        if (squadManager->release() != 0)
-            std::abort();
-        squadManager = 0;
-    }
-    if (m_statsManager)
-        m_statsManager->release();
-
-    m_shutdownComplete = true;
-    eventManager->unregisterEventHandler(ECGameLogic, this);
-    eventManager->unregisterEventHandler(ECNetwork, this);
-    eventManager->unregisterEventHandler(ECCore, this);
-    eventManager->unregisterEventHandler(ECHud, this);
+bool GameServer::isPunkBusterEnabled() const
+{
+    return m_isPunkBusterEnabled;
 }
-
-GameServer::GameServer()
-/* RECON: different 33:17764 33:56340 */ {
-    m_refCount = 1;                                           
-    m_frameCount = 0;                                         
-    m_netServer = 0;                                          
-    m_numPlayers = 0;                                         
-    m_maxConnectionType = 5;                                            
-    m_bandwidthChoke = 0;                                     
-     
-    m_svStartTime = 0;                                        
-     
-    m_loadState = 0;                                          
-    m_bitStream = 0;                                          
-    m_messageDistanceSqA = 10000.0f;                          
-    m_messageDistanceSqB = 225.0f;                            
-    m_messageDistanceSqC = 10000.0f;                          
-    m_messageDistanceSqD = 10000.0f;                          
-    m_sampleStreamManagerReadStats = false;                   
-    m_networkableStats = 0;                                   
-    m_mapListSendInterval = 900;                              
-    m_mapListSendCounter = 0;                                 
-    m_serverInfoSendInterval = 30;                            
-    m_serverInfoSendCounter = 0;                              
-    m_demoRecorder = 0;                                       
-    m_matchMakingServer = 0;                                  
-    m_statsManager = 0;                                       
-    m_currentPersistenceObject = 0;                           
-    m_httpUpdateCounter = 0;                                  
-    m_httpUpdateInterval = 30;                                
-    m_shutdownComplete = false;                               
-    m_autoRecorder = 0;                                       
-    m_numberOfDroppedFrames = 0;                              
-    m_numberOvershotFrames = 0;                               
-    m_isInternetServer = false;                               
-    m_initComplete = false;                                   
-    m_statsMonitor = 0;                                       
-    m_useContentChecking = false;                             
-    m_levelFingerprint = 0;                                   
-    m_radioMessagesPerTick = 2;                               
-     
-    m_isWaitingForClients = false;                            
-    m_clientAckedEndOfRoundGuard = 0;                         
-    m_playerUnlockInfo = 0;                                   
-
-    eventManager->registerEventHandler(ECNetwork, this, 0);
-    eventManager->registerEventHandler(ECCore, this, 0);
-    eventManager->registerEventHandler(ECHud, this, 0);
-    eventManager->registerEventHandler(ECGameLogic, this, 0);
-
-    (void)new world::StickyProjectileManager;
-    m_networkableStats = new io::BasicNetworkStats;
-    if (!m_networkableStats)
-        Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 552, "")
-            << "Failed to create networkableStats";
-    m_statsMonitor = new StatsMonitor;
-    m_pythonValid[0] = false;                                 
-    m_pythonValid[1] = false;                                 
-}
-
-GameServer::~GameServer()
-/* RECON: different 33:10904 33:33943 33:54357 */ {
-     
-     
-    if (m_autoRecorder)
-        delete m_autoRecorder;
-    if (m_networkableStats)
-    {
-        delete m_networkableStats;
-        m_networkableStats = 0;
-    }
-    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
-         it != m_connections.end(); ++it)
-    {
-        if (it->second)
-            delete it->second;
-    }
-    delete m_statsMonitor;
-}
-static int stub_70(int*) /* RECON: stub */ { int a[40]; stub_70(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_70(a); } return x+y+z; }
 IBase* GameServer::create(unsigned int iid, IBase* outer)
 {
     if (outer)
@@ -2054,23 +2076,6 @@ IBase* GameServer::create(unsigned int iid, IBase* outer)
     if (!result)
         server->release();
     return result;
-}
-
-void GameServer::addRef()  { ++m_refCount; }
-int  GameServer::getRef()  { return m_refCount; }
-int  GameServer::release()
-{
-    int r = m_refCount; --r; m_refCount = r;
-    if (r == 0) delete this;
-    return r;
-}
-void* GameServer::queryInterface(unsigned int iid) const
-/* RECON: different 33:22424 */ {
-    if (iid == IID_IBase || iid == IID_IGame)
-        return static_cast<IGame*>(const_cast<GameServer*>(this));
-    if (iid == IID_IGameServer)
-        return static_cast<IGameServer*>(const_cast<GameServer*>(this));    
-    return 0;
 }
 
  
@@ -2266,6 +2271,73 @@ inline bool eventSuppressedAtRoundEnd(GameEvent* event)
 }
 }  
 
+bool GameServer::loadMiscFingerprints()
+{
+    io::ChecksumContext context;
+    context.runMiscChecksum();
+    m_miscHashMd5 = io::hash_to_string(context.getMiscHash());
+    return true;
+}
+
+bool GameServer::loadStdArchiveFingerprints(const std::string& name,
+                                           std::map<int, std::string>& fingerprints)
+/* RECON: different 33:62978 */ {
+    const std::string mod = settings->stringGet("GSModDirectory", "mods/bf2");
+    io::IStream* stream = io::fileManager->open(mod + '/' + name,
+        static_cast<io::IFileSystem::FileMode>(2), static_cast<io::IFileSystem::FileAccess>(0), 0);
+    if (!stream)
+        return false;
+    std::vector<char> bytes(static_cast<unsigned int>(stream->getAvailableBytes()), 0);
+    stream->read(&bytes[0], static_cast<unsigned int>(bytes.size()));
+    stream->release();
+    bytes.push_back(0);
+    std::istringstream in(&bytes[0]);
+    while (in)
+    {
+        int ordinal;
+        std::string hash;
+        in >> ordinal >> hash;
+        if (in.good())
+            fingerprints[ordinal] = hash;
+    }
+    return true;
+}
+bool GameServer::LoadLevelFingerprint()
+/* RECON: different 33:66202 */ {
+    std::string path = m_mapInfo.getLevelPath();
+    path += "\\";
+    path += m_mapInfo.getMapName();
+    path += "\\";
+    path += "archive.md5";
+
+     
+     
+    io::IStream* f = io::fileManager->open(path, (io::IFileSystem::FileMode)2,
+                                           (io::IFileSystem::FileAccess)0, 0);
+    if (!f)
+        return false;
+
+    unsigned int size = (unsigned int)f->getAvailableBytes();    
+                                                                 
+                                                                 
+    std::vector<char> buf;
+    buf.resize(size);
+    if (size)
+        f->read(&buf[0], size);                              
+    f->release();                                            
+    buf.push_back(0);
+
+    std::istringstream in(&buf[0]);
+    while (in.good())
+    {
+        std::string name, md5;
+        int id = 0;
+        in >> name >> id >> md5;                             
+        if (!in.fail())
+            m_levelFingerprintStrings[id] = md5;
+    }
+    return true;
+}
 world::IObject* GameServer::createObjectOnAllClients(const world::IObjectTemplate* objectTemplate,
                                                      Vec3 position, Vec3 rotation, bool playingOnly,
                                                      int  , int defaultTeam)
@@ -2327,12 +2399,31 @@ world::IObject* GameServer::createObjectOnAllClients(const world::IObjectTemplat
         sendGameEventToAllConnected(event);                                                
     return object;
 }
-static int stub_87(int*) /* RECON: stub 33:43738 */ { int a[40]; a[0] = 0; stub_87(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_87(a); } return x+y+z; }
-void GameServer::sendGameEventToAllPlaying(GameEvent* event)   { _sendGameEventToAll(event, true, true); }
-static int stub_88(int*) /* RECON: stub 33:54785 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_88(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_88(a); } return x+y+z; } void GameServer::sendGameEventToAll(GameEvent* event)          { _sendGameEventToAll(event, false, false); }
-void GameServer::sendGameEvent(unsigned int connectionId, GameEvent* event) { _sendGameEvent(connectionId, event, false, false); }
-void GameServer::sendGameEventToAllConnected(GameEvent* event) { _sendGameEventToAll(event, true, false); }
+void GameServer::resetGhost(io::NetworkableDescriptor* descriptor)
+/* RECON: different 33:19351 */ {
+    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
+         it != m_connections.end(); ++it)
+    {
+        if (clientConnectionState(it->second) > 2)
+        {
+            ghostManagerResetGhost(it->second, descriptor);
+            io::INetworkable* networkable = descriptor->properties[0].networkables[0];
+            if (networkable->m_basePriority >= 0.0f)
+                addScopableGhost(descriptor);                         
+            else
+                addStaticGhost(descriptor);                           
+        }
+    }
+}
 
+void GameServer::resetConnections()
+/* RECON: different 33:34516 */ {
+    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
+         it != m_connections.end(); ++it)
+        serverConnectionReset(it->second);
+}
+
+ 
 void GameServer::_sendGameEventToAll(GameEvent* event, bool connectedOnly, bool playingOnly)
 /* RECON: different 33:28788 */ {
 
@@ -2352,14 +2443,6 @@ void GameServer::_sendGameEventToAll(GameEvent* event, bool connectedOnly, bool 
     }
     if (event)
         event->release();
-}
-
- 
-void GameServer::resetConnections()
-/* RECON: different 33:34516 */ {
-    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
-         it != m_connections.end(); ++it)
-        serverConnectionReset(it->second);
 }
 
 void GameServer::_sendGameEvent(unsigned int connectionId, GameEvent* event, bool connectedOnly, bool playingOnly)
@@ -2382,99 +2465,21 @@ void GameServer::_sendGameEvent(unsigned int connectionId, GameEvent* event, boo
  
  
  
+static int stub_94(int*) /* RECON: stub 33:43738 */ { int a[40]; a[0] = 0; stub_94(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_94(a); } return x+y+z; }  
+void GameServer::sendGameEventToAllPlaying(GameEvent* event)   { _sendGameEventToAll(event, true, true); }
+
  
-void GameServer::resetGhost(io::NetworkableDescriptor* descriptor)
-/* RECON: different 33:19351 */ {
-    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
-         it != m_connections.end(); ++it)
-    {
-        if (clientConnectionState(it->second) > 2)
-        {
-            ghostManagerResetGhost(it->second, descriptor);
-            io::INetworkable* networkable = descriptor->properties[0].networkables[0];
-            if (networkable->m_basePriority >= 0.0f)
-                addScopableGhost(descriptor);                         
-            else
-                addStaticGhost(descriptor);                           
-        }
-    }
-}
+ 
+static int stub_95(int*) /* RECON: stub 33:54785 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_95(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_95(a); } return x+y+z; }  
+void GameServer::sendGameEventToAll(GameEvent* event)          { _sendGameEventToAll(event, false, false); }
+
+ 
+void GameServer::sendGameEvent(unsigned int connectionId, GameEvent* event) { _sendGameEvent(connectionId, event, false, false); }
 
  
  
  
-bool GameServer::loadStdArchiveFingerprints(const std::string& name,
-                                           std::map<int, std::string>& fingerprints)
-/* RECON: different 33:62978 */ {
-    const std::string mod = settings->stringGet("GSModDirectory", "mods/bf2");
-    io::IStream* stream = io::fileManager->open(mod + '/' + name,
-        static_cast<io::IFileSystem::FileMode>(2), static_cast<io::IFileSystem::FileAccess>(0), 0);
-    if (!stream)
-        return false;
-    std::vector<char> bytes(static_cast<unsigned int>(stream->getAvailableBytes()), 0);
-    stream->read(&bytes[0], static_cast<unsigned int>(bytes.size()));
-    stream->release();
-    bytes.push_back(0);
-    std::istringstream in(&bytes[0]);
-    while (in)
-    {
-        int ordinal;
-        std::string hash;
-        in >> ordinal >> hash;
-        if (in.good())
-            fingerprints[ordinal] = hash;
-    }
-    return true;
-}
-
- 
-bool GameServer::loadMiscFingerprints()
-{
-    io::ChecksumContext context;
-    context.runMiscChecksum();
-    m_miscHashMd5 = io::hash_to_string(context.getMiscHash());
-    return true;
-}
-
- 
- 
- 
-bool GameServer::LoadLevelFingerprint()
-/* RECON: different 33:66202 */ {
-    std::string path = m_mapInfo.getLevelPath();
-    path += "\\";
-    path += m_mapInfo.getMapName();
-    path += "\\";
-    path += "archive.md5";
-
-     
-     
-    io::IStream* f = io::fileManager->open(path, (io::IFileSystem::FileMode)2,
-                                           (io::IFileSystem::FileAccess)0, 0);
-    if (!f)
-        return false;
-
-    unsigned int size = (unsigned int)f->getAvailableBytes();    
-                                                                 
-                                                                 
-    std::vector<char> buf;
-    buf.resize(size);
-    if (size)
-        f->read(&buf[0], size);                              
-    f->release();                                            
-    buf.push_back(0);
-
-    std::istringstream in(&buf[0]);
-    while (in.good())
-    {
-        std::string name, md5;
-        int id = 0;
-        in >> name >> id >> md5;                             
-        if (!in.fail())
-            m_levelFingerprintStrings[id] = md5;
-    }
-    return true;
-}
+void GameServer::sendGameEventToAllConnected(GameEvent* event) { _sendGameEventToAll(event, true, false); }
 
 namespace world {
 extern PlayerManager*          playerManager;           
@@ -2720,216 +2725,6 @@ bool GameServer::simulateFrame(float dt)
  
  
  
-void GameServer::processLocalPlayersInputs(int steps)
-/* RECON: different 33:52646 */ {
-    if (!world::playerManager->getLocalHumanPlayer())             
-        return;
-    world::IPlayer* localPlayer = world::playerManager->getLocalHumanPlayer();    
-
-    io::PlayerInput input;
-    input.mappingFlags = 0;
-    input.dword0 = 0;
-    input.dword1 = 0;
-    input.flag     = 0;
-    for (unsigned int i = 0; i < 64; ++i)
-        input.inputs[i] = 0.0f;
-
-    std::list<io::PlayerInput>::const_iterator node = m_playerInputs.begin();
-
-    for (int pushed = 0; pushed < steps; ++pushed)
-    {
-        if (node == m_playerInputs.end())
-        {
-             
-            for (unsigned int j = 0; j < 64; ++j)
-                input.inputs[j] = 0.0f;
-        }
-        else
-        {
-            input = *node;
-            if (node == m_playerInputs.begin())
-                localPlayer->getAutoInput(input, false);          
-            node++;
-        }
-
-        PlayerAction action;
-        action.set(input);
-        action.m_inputIndex = WorldPref::getTickCount();
-        localPlayer->getActionBuffer()->pushBack(action);
-    }
-}
-
- 
- 
- 
- 
-bool GameServer::onNewConnection(int connectionId)
-/* RECON: different 33:61290 */ {
-     
-    const bool isDemo = connectionId == 129;
-    ServerConnection* const conn = new ServerConnection(
-        isDemo ? CONNECTIONDEMOMODE_1 : CONNECTIONDEMOMODE_0);
-    if (!conn)
-        return false;                                     
-
-    conn->setConnectionId(connectionId);
-    m_connections.insert(std::make_pair(connectionId, conn));
-
-    const std::string modName = getModName();             
-
-    if (!isDemo)
-    {
-        ChallengeEvent* const event =
-            new ChallengeEvent(conn->initChallengeString(0), modName);
-        conn->m_gameEventManager->addEvent(event);
-    }
-    else
-    {
-        conn->initChallengeString("DEMORECORD");
-        conn->m_lastPingMs = 0;
-        authOk(connectionId);
-    }
-
-    setConnectionType(connectionId, static_cast<ConnectionType>(0));          
-    chokeBandwidth();                                                         
-    return true;
-}
-
- 
- 
- 
-void GameServer::authOk(int connectionId)
-/* RECON: different 33:14071 */ {
-    ClientConnection* conn = static_cast<ClientConnection*>(getClient(connectionId));
-    if (conn)
-    {
-        ++conn->m_nbConnections;
-
-        if (!isExpansionPack() || conn->m_nbConnections > 1)
-        {
-            const void*  serverInfoData = 0;
-            unsigned int serverInfoSize = 0;
-            serverInfo->getDataBlock(&serverInfoData, &serverInfoSize, true);
-            sendDataBlock(connectionId, 0, serverInfoData, serverInfoSize, false);
-
-            unsigned int mapSize = mapList->getDataBlockSize();
-            sendDataBlock(connectionId, 5, mapList->getDataBlock(), mapSize, false);
-        }
-    }
-}
-
- 
- 
- 
-void GameServer::authFailed(int connectionId, unsigned int reason)
-/* RECON: unverified */ {
-    if (getClient(connectionId))
-        m_disconnectTypes[connectionId] = DisconnectType(connectionId, reason, std::string());
-}
-
- 
- 
- 
- 
-void GameServer::kickPlayer(int connectionId, io::PResult reason, const std::string& text)
-/* RECON: different 33:43697 */ {
-    BanList::_instance->alertOnKicked(connectionId);
-    if (getClient(connectionId))
-    {
-        m_disconnectTypes[connectionId] =
-            DisconnectType(connectionId, static_cast<unsigned int>(reason), text);
-    }
-}
-
- 
- 
- 
-std::string GameServer::consoleKickPlayer(const std::string& idText)
-/* RECON: different 33:35257 */ {
-    world::IPlayer* const player = world::playerManager->getPlayerFromIdString(idText);
-    if (!player)
-        return std::string("Player not found.");
-
-    kickPlayer(player->getId(), static_cast<io::PResult>(21), std::string());
-    return std::string();
-}
-
- 
- 
- 
-std::string GameServer::listPlayers() const
-/* RECON: different 33:25531 */ {
-    std::string result;
-    std::string ip;
-    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-    {
-        world::IPlayer* const player = *it;
-        result += formatString("Id:%3d - ", player->getId());
-        result += player->getName();
-
-        if (player->getIsRemote())
-        {
-            result += " is remote ";
-            if (m_netServer && m_netServer->getConnectionIp(player->getId(), ip))
-                result += formatString("ip: %s", ip.c_str());
-
-            const std::string keyHash(gcd_getkeyhash(gamespy::g_gameID, player->getId()));
-            if (!keyHash.empty())
-                result += formatString(" ->\n         CD-key hash: %s ", keyHash.c_str());
-        }
-        else
-        {
-            result += " is local.";
-        }
-
-        if (player->getIsAIPlayer())
-            result += " is an AI bot.";
-        result += "\n";
-    }
-    return result;
-}
-
- 
- 
- 
-void GameServer::challengeResponse(int connectionId, GameEvent* ev)
-/* RECON: different 33:32107 */ {
-    ChallengeResponseEvent* const event = static_cast<ChallengeResponseEvent*>(ev);
-    IClientConnection* const conn = getClient(connectionId);
-    const unsigned int netVersion = BuildNrUtil::getNetVersionNumber();
-
-    if (event->m_netVersion != netVersion)
-    {
-        const unsigned int reason = 24u - (event->m_netVersion < netVersion ? 1u : 0u);    
-        m_disconnectTypes[connectionId] = DisconnectType(connectionId, reason, std::string());
-        return;
-    }
-
-    if (conn)
-    {
-        const unsigned int challengeIp = m_netServer->getChallengeIp(connectionId);
-        if (m_matchMakingServer->getAuthenticator() && challengeIp)
-        {
-            ServerConnection* const sc = asServerConnection(conn);
-            if (event->m_gameId != gamespy::g_gameID)
-                sc->m_gameId = event->m_gameId;                                   
-            m_matchMakingServer->getAuthenticator()->connectPlayer(
-                event->m_gameId, connectionId, challengeIp,
-                static_cast<ClientConnection*>(conn)->m_challengeString,           
-                reinterpret_cast<const char*>(event->m_response));                
-        }
-        const std::string keyHash = gcd_getkeyhash(gamespy::g_gameID, connectionId);
-        if (BanList::getInstance()->isKeyBanned(keyHash))
-            m_disconnectTypes[connectionId] = DisconnectType(connectionId, 22u, std::string());
-    }
-}
-
- 
- 
- 
- 
- 
 void GameServer::processReceivedPackets()
 /* RECON: different 33:44348 */ {
     if (!m_netServer)
@@ -3033,9 +2828,52 @@ void GameServer::processReceivedPackets()
 }
 
  
-world::IPlayer* GameServer::getPlayer(int id) const
+ 
+ 
+ 
+void GameServer::updateStateMasks()
+/* RECON: different 33:34984 */ {
+    if (m_connections.empty())
+        return;
+     
+    const std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> >* updated =
+        io::networkManager->updateStateMasks();
+    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
+         it != m_connections.end(); ++it)
+        asServerConnection(it->second)->m_ghostManager->updateStateMasks(*updated);
+}
+
+ 
+ 
+ 
+void GameServer::enqueueRadioMessage(EventNode* node)
 {
-    return world::playerManager->getPlayerFromId(id);                   
+    if (!node)
+        return;
+    if (node->getType() != 13)                                     
+        return;
+    m_radioMessages.insert(m_radioMessages.end(), node);            
+}
+
+ 
+ 
+ 
+void GameServer::authFailed(int connectionId, unsigned int reason)
+/* RECON: unverified */ {
+    if (getClient(connectionId))
+        m_disconnectTypes[connectionId] = DisconnectType(connectionId, reason, std::string());
+}
+
+ 
+ 
+ 
+ 
+void GameServer::removeAllEnquedRadioMessages()
+{
+    std::list<EventNode*>::iterator it(0);
+    for (it = m_radioMessages.begin(); it != m_radioMessages.end(); ++it)
+        (*it)->release();
+    m_radioMessages.clear();
 }
 
  
@@ -3059,36 +2897,208 @@ void GameServer::processEnqueuedRadioMessages()
 }
 
  
-void GameServer::enqueueRadioMessage(EventNode* node)
-{
-    if (!node)
-        return;
-    if (node->getType() != 13)                                     
-        return;
-    m_radioMessages.insert(m_radioMessages.end(), node);            
-}
-
  
-void GameServer::removeAllEnquedRadioMessages()
+ 
+world::IPlayer* GameServer::getPlayer(int id) const
 {
-    std::list<EventNode*>::iterator it(0);
-    for (it = m_radioMessages.begin(); it != m_radioMessages.end(); ++it)
-        (*it)->release();
-    m_radioMessages.clear();
+    return world::playerManager->getPlayerFromId(id);                   
 }
 
  
  
-void GameServer::updateStateMasks()
-/* RECON: different 33:34984 */ {
-    if (m_connections.empty())
+ 
+void GameServer::authOk(int connectionId)
+/* RECON: different 33:14071 */ {
+    ClientConnection* conn = static_cast<ClientConnection*>(getClient(connectionId));
+    if (conn)
+    {
+        ++conn->m_nbConnections;
+
+        if (!isExpansionPack() || conn->m_nbConnections > 1)
+        {
+            const void*  serverInfoData = 0;
+            unsigned int serverInfoSize = 0;
+            serverInfo->getDataBlock(&serverInfoData, &serverInfoSize, true);
+            sendDataBlock(connectionId, 0, serverInfoData, serverInfoSize, false);
+
+            unsigned int mapSize = mapList->getDataBlockSize();
+            sendDataBlock(connectionId, 5, mapList->getDataBlock(), mapSize, false);
+        }
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+void GameServer::kickPlayer(int connectionId, io::PResult reason, const std::string& text)
+/* RECON: different 33:43697 */ {
+    BanList::_instance->alertOnKicked(connectionId);
+    if (getClient(connectionId))
+    {
+        m_disconnectTypes[connectionId] =
+            DisconnectType(connectionId, static_cast<unsigned int>(reason), text);
+    }
+}
+
+ 
+std::string GameServer::consoleKickPlayer(const std::string& idText)
+/* RECON: different 33:35257 */ {
+    world::IPlayer* const player = world::playerManager->getPlayerFromIdString(idText);
+    if (!player)
+        return std::string("Player not found.");
+
+    kickPlayer(player->getId(), static_cast<io::PResult>(21), std::string());
+    return std::string();
+}
+
+ 
+ 
+ 
+std::string GameServer::listPlayers() const
+/* RECON: different 33:25531 */ {
+    std::string result;
+    std::string ip;
+    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
+    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+    {
+        world::IPlayer* const player = *it;
+        result += formatString("Id:%3d - ", player->getId());
+        result += player->getName();
+
+        if (player->getIsRemote())
+        {
+            result += " is remote ";
+            if (m_netServer && m_netServer->getConnectionIp(player->getId(), ip))
+                result += formatString("ip: %s", ip.c_str());
+
+            const std::string keyHash(gcd_getkeyhash(gamespy::g_gameID, player->getId()));
+            if (!keyHash.empty())
+                result += formatString(" ->\n         CD-key hash: %s ", keyHash.c_str());
+        }
+        else
+        {
+            result += " is local.";
+        }
+
+        if (player->getIsAIPlayer())
+            result += " is an AI bot.";
+        result += "\n";
+    }
+    return result;
+}
+
+ 
+void GameServer::challengeResponse(int connectionId, GameEvent* ev)
+/* RECON: different 33:32107 */ {
+    ChallengeResponseEvent* const event = static_cast<ChallengeResponseEvent*>(ev);
+    IClientConnection* const conn = getClient(connectionId);
+    const unsigned int netVersion = BuildNrUtil::getNetVersionNumber();
+
+    if (event->m_netVersion != netVersion)
+    {
+        const unsigned int reason = 24u - (event->m_netVersion < netVersion ? 1u : 0u);    
+        m_disconnectTypes[connectionId] = DisconnectType(connectionId, reason, std::string());
         return;
+    }
+
+    if (conn)
+    {
+        const unsigned int challengeIp = m_netServer->getChallengeIp(connectionId);
+        if (m_matchMakingServer->getAuthenticator() && challengeIp)
+        {
+            ServerConnection* const sc = asServerConnection(conn);
+            if (event->m_gameId != gamespy::g_gameID)
+                sc->m_gameId = event->m_gameId;                                   
+            m_matchMakingServer->getAuthenticator()->connectPlayer(
+                event->m_gameId, connectionId, challengeIp,
+                static_cast<ClientConnection*>(conn)->m_challengeString,           
+                reinterpret_cast<const char*>(event->m_response));                
+        }
+        const std::string keyHash = gcd_getkeyhash(gamespy::g_gameID, connectionId);
+        if (BanList::getInstance()->isKeyBanned(keyHash))
+            m_disconnectTypes[connectionId] = DisconnectType(connectionId, 22u, std::string());
+    }
+}
+
+ 
+void GameServer::processLocalPlayersInputs(int steps)
+/* RECON: different 33:52646 */ {
+    if (!world::playerManager->getLocalHumanPlayer())             
+        return;
+    world::IPlayer* localPlayer = world::playerManager->getLocalHumanPlayer();    
+
+    io::PlayerInput input;
+    input.mappingFlags = 0;
+    input.dword0 = 0;
+    input.dword1 = 0;
+    input.flag     = 0;
+    for (unsigned int i = 0; i < 64; ++i)
+        input.inputs[i] = 0.0f;
+
+    std::list<io::PlayerInput>::const_iterator node = m_playerInputs.begin();
+
+    for (int pushed = 0; pushed < steps; ++pushed)
+    {
+        if (node == m_playerInputs.end())
+        {
+             
+            for (unsigned int j = 0; j < 64; ++j)
+                input.inputs[j] = 0.0f;
+        }
+        else
+        {
+            input = *node;
+            if (node == m_playerInputs.begin())
+                localPlayer->getAutoInput(input, false);          
+            node++;
+        }
+
+        PlayerAction action;
+        action.set(input);
+        action.m_inputIndex = WorldPref::getTickCount();
+        localPlayer->getActionBuffer()->pushBack(action);
+    }
+}
+
+ 
+ 
+bool GameServer::onNewConnection(int connectionId)
+/* RECON: different 33:61290 */ {
      
-    const std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> >* updated =
-        io::networkManager->updateStateMasks();
-    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
-         it != m_connections.end(); ++it)
-        asServerConnection(it->second)->m_ghostManager->updateStateMasks(*updated);
+    const bool isDemo = connectionId == 129;
+    ServerConnection* const conn = new ServerConnection(
+        isDemo ? CONNECTIONDEMOMODE_1 : CONNECTIONDEMOMODE_0);
+    if (!conn)
+    {
+        if (false)
+            Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0, "")
+                << "Failed to create server connection.";
+        return false;
+    }
+
+    conn->setConnectionId(connectionId);
+    m_connections.insert(std::make_pair(connectionId, conn));
+
+    const std::string modName = getModName();             
+
+    if (!isDemo)
+    {
+        ChallengeEvent* const event =
+            new ChallengeEvent(conn->initChallengeString(0), modName);
+        conn->m_gameEventManager->addEvent(event);
+    }
+    else
+    {
+        conn->initChallengeString("DEMORECORD");
+        conn->m_lastPingMs = 0;
+        authOk(connectionId);
+    }
+
+    setConnectionType(connectionId, static_cast<ConnectionType>(0));          
+    chokeBandwidth();                                                         
+    return true;
 }
 
  
@@ -3134,81 +3144,6 @@ void GameServer::updateConnections(float dt)
     }
 }
 
- 
- 
- 
-void GameServer::setConnectionType(int connectionId, ConnectionType type)
-/* RECON: different 33:66632 */ {
-    IClientConnection* const conn = getClient(connectionId);
-
-    if (static_cast<int>(type) == 6 || !conn)
-        return;                                       
-
-    if (static_cast<int>(type) > m_maxConnectionType)
-    {
-        setConnectionType(connectionId,
-                          static_cast<ConnectionType>(m_maxConnectionType));   
-        return;
-    }
-
-    ClientConnection* const cc = reinterpret_cast<ClientConnection*>(conn);
-    cc->setConnectionType(type);
-
-    if (connectionId != 129)                          
-    {
-        const int* const row = g_connectionTypes[static_cast<int>(type)];
-        cc->m_packetSizeOverride = row[3];            
-        cc->m_dword14            = row[1];            
-    }
-
-    chokeBandwidth();
-}
-
-void GameServer::chokeBandwidth()
-/* RECON: different 33:54172 */ {
-    typedef std::map<unsigned char, IClientConnection*>::iterator ConnIt;
-
-    ConnIt it = 0;
-     
-    if (*g_connPacketSizeOverride)
-    {
-        for (it = m_connections.begin(); it != m_connections.end(); ++it)
-            reinterpret_cast<ClientConnection*>(it->second)->m_packetSizeOverride =
-                *g_connPacketSizeOverride;
-    }
-
-     
-    m_bandwidthChoke = serverSettings->m_bandwidthChoke << 7;         
-    if (!m_bandwidthChoke)
-        return;
-
-     
-    int demand = 0;
-    for (it = m_connections.begin(); it != m_connections.end(); ++it)
-    {
-        const ClientConnection* const conn = reinterpret_cast<const ClientConnection*>(it->second);
-        demand += conn->m_dword14 * conn->m_packetSizeOverride;
-    }
-
-    if (!m_bandwidthChoke || demand <= m_bandwidthChoke)
-        return;
-
-     
-    const int share = m_bandwidthChoke / static_cast<int>(m_connections.size());
-    for (it = m_connections.begin(); it != m_connections.end(); ++it)
-    {
-        ClientConnection* const conn = reinterpret_cast<ClientConnection*>(it->second);
-        const int rate = conn->m_dword14;
-        if (conn->m_packetSizeOverride * rate > share)
-        {
-            const int size = share / rate;
-            conn->m_packetSizeOverride = size > 319 ? size : 320;     
-        }
-    }
-}
-
- 
- 
  
  
  
@@ -3326,11 +3261,93 @@ void GameServer::processGameStateAndSendPackets(float dt)
         m_networkableStats->sampleNetworkableWriteStats();
 }
 
-bool GameServer::isRecordingDemo() const
-/* RECON: different 33:67530 */ {
-    if (m_demoRecorder)
-        return m_demoRecorder->isOpenForRecord();                
-    return false;
+void GameServer::destroyPlayers()
+/* RECON: different 33:12222 */ {
+    for (std::list<world::IPlayer*>::iterator it = m_playersToDestroy.begin(); it != m_playersToDestroy.end(); )
+    {
+        if ((*it)->getIsAlive())                                 
+        {
+            ++it;
+            continue;
+        }
+        destroyPlayer(*it);
+        it = m_playersToDestroy.erase(it);
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+void GameServer::setConnectionType(int connectionId, ConnectionType type)
+/* RECON: different 33:66632 */ {
+    IClientConnection* const conn = getClient(connectionId);
+
+    if (static_cast<int>(type) == 6 || !conn)
+        return;                                       
+
+    if (static_cast<int>(type) > m_maxConnectionType)
+    {
+        setConnectionType(connectionId,
+                          static_cast<ConnectionType>(m_maxConnectionType));   
+        return;
+    }
+
+    ClientConnection* const cc = reinterpret_cast<ClientConnection*>(conn);
+    cc->setConnectionType(type);
+
+    if (connectionId != 129)                          
+    {
+        const int* const row = g_connectionTypes[static_cast<int>(type)];
+        cc->m_packetSizeOverride = row[3];            
+        cc->m_dword14            = row[1];            
+    }
+
+    chokeBandwidth();
+}
+
+void GameServer::chokeBandwidth()
+/* RECON: different 33:54172 */ {
+    typedef std::map<unsigned char, IClientConnection*>::iterator ConnIt;
+
+    ConnIt it = 0;
+     
+    if (*g_connPacketSizeOverride)
+    {
+        for (it = m_connections.begin(); it != m_connections.end(); ++it)
+            reinterpret_cast<ClientConnection*>(it->second)->m_packetSizeOverride =
+                *g_connPacketSizeOverride;
+    }
+
+     
+    m_bandwidthChoke = serverSettings->m_bandwidthChoke << 7;         
+    if (!m_bandwidthChoke)
+        return;
+
+     
+    int demand = 0;
+    for (it = m_connections.begin(); it != m_connections.end(); ++it)
+    {
+        const ClientConnection* const conn = reinterpret_cast<const ClientConnection*>(it->second);
+        demand += conn->m_dword14 * conn->m_packetSizeOverride;
+    }
+
+    if (!m_bandwidthChoke || demand <= m_bandwidthChoke)
+        return;
+
+     
+    const int share = m_bandwidthChoke / static_cast<int>(m_connections.size());
+    for (it = m_connections.begin(); it != m_connections.end(); ++it)
+    {
+        ClientConnection* const conn = reinterpret_cast<ClientConnection*>(it->second);
+        const int rate = conn->m_dword14;
+        if (conn->m_packetSizeOverride * rate > share)
+        {
+            const int size = share / rate;
+            conn->m_packetSizeOverride = size > 319 ? size : 320;     
+        }
+    }
 }
 
  
@@ -3372,18 +3389,11 @@ void GameServer::clearPlayerActions()
 
  
  
-void GameServer::destroyPlayers()
-/* RECON: different 33:12222 */ {
-    for (std::list<world::IPlayer*>::iterator it = m_playersToDestroy.begin(); it != m_playersToDestroy.end(); )
-    {
-        if ((*it)->getIsAlive())                                 
-        {
-            ++it;
-            continue;
-        }
-        destroyPlayer(*it);
-        it = m_playersToDestroy.erase(it);
-    }
+bool GameServer::isRecordingDemo() const
+/* RECON: different 33:67530 */ {
+    if (m_demoRecorder)
+        return m_demoRecorder->isOpenForRecord();                
+    return false;
 }
 
  
@@ -3668,95 +3678,31 @@ namespace {
 
 
 }  
-static int stub_133(int*) /* RECON: stub 33:28941 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_133(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_133(a); } return x+y+z; }
-bool GameServer::simulatePlayerPhysics(world::IPlayer* player, float dt)
-{
-    if (player && player->getHasSimulatedFrame())
-    {
-        if (world::IObject* vehicle = player->getVehicle())
-            performMobilePhysicsUpdate(dt, vehicle, false);
-    }
-    return true;                                     
-}
 
-void GameServer::simulatePlayerCollisions(world::IPlayer* player, float dt)
-{
-    if (!player || !player->getHasSimulatedFrame())
-        return;
-
-    player->setHasSimulatedFrame(false);             
-
-    if (world::IObject* vehicle = player->getVehicle())
-        performMobileCollisionUpdate(dt, vehicle, false);    
-}
-
- 
-bool GameServer::simulatePlayersPhysics(float dt)
-{
-    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
-    std::list<world::IPlayer*>::const_iterator it(0);
-    for (it = players.begin(); it != players.end(); ++it)
-        simulatePlayerPhysics(*it, dt);
-    return true;
-}
-
-void GameServer::simulatePlayersCollisions(float dt)
-/* RECON: different 33:35396 */ {
-    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-        simulatePlayerCollisions(*it, dt);
-}
-
- 
 void GameServer::updatePortals(float dt)
 /* RECON: different 33:65967 */ {
     if (ai::g_aiInstance && ai::aiInstance()->isBotsGame())
         reinterpret_cast<world::IPortalManager*>(world::portalManager)->update(dt);    
 }
 
- 
- 
-void GameServer::confirmGhost(int connectionId, unsigned int objectId)
-{
-    IClientConnection* connection = getClient(connectionId);
-    if (!connection)
-        return;
+void GameServer::handleRadioMessageReceivedEvent(RadioMessageReceivedEvent* event, void*)
+/* RECON: different 33:59484 */ {
+    RadioMessageEW wrapper(event);
+    const unsigned char connectionId = event->m_connectionId;
+    if (static_cast<unsigned int>(event->m_channel - 12) <= 1u)    
+        event->m_connectionId = static_cast<unsigned char>(-1);
 
-    world::IObject* object =
-        io::networkManager->getObject(static_cast<unsigned short>(objectId));
-    if (!object)
-        return;
+    playerMessageEvent(wrapper);
 
-    asServerConnection(connection)->updateGhostable(object, true);       
+    ServerRadioMessageEW serverWrapper(event);
+    serverPlayerMessageEvent(serverWrapper);
+
+    if (ai::g_aiInstance && ai::aiInstance()->isBotsGame())
+        sendRadioMessageToAI(wrapper, event->m_messageId);
+
+    event->m_connectionId = connectionId;
 }
 
- 
- 
-bool GameServer::getPlayerConnectionIp(world::IPlayer* player, std::string& out)
-/* RECON: different 33:60598 */ {
-    const int playerId = player->getId();
-    IClientConnection* const conn = getClient(playerId);
-    if (!conn || !m_netServer->getConnectionIp(asServerConnection(conn)->m_connectionId, out))
-        return false;
-
-    const std::string::size_type colon = out.find(":");
-    if (colon != 0)
-        out = out.substr(0, colon);
-    return true;
-}
-
- 
-void GameServer::clientSendPlayerDatabase(int connectionId)
-{
-    ServerConnection* const conn = asServerConnection(getClient(connectionId));
-    conn->clientSendPlayerDatabase();
-    conn->m_connectionState = 1;
-}
-
-
- 
- 
- 
  
 bool GameServer::enterVehicle(world::IPlayer* player, world::IObject* object, bool setAsDefaultVehicle)
 /* RECON: different 33:50626 */ {
@@ -3931,8 +3877,6 @@ bool GameServer::enterVehicle(world::IPlayer* player, world::IObject* object, bo
     return true;
 }
 
- 
- 
 bool GameServer::exitVehicle(world::IPlayer* player, bool sendReplication, bool fireScript)
 /* RECON: different 33:45212 */ {
     world::IObject* oldVehicle = player->getVehicle();
@@ -3987,16 +3931,6 @@ bool GameServer::exitVehicle(world::IPlayer* player, bool sendReplication, bool 
     return true;
 }
 
- 
- 
-int GameServer::IEventWrapper::getTargetId()
-{
-    return -1;
-}
-
- 
- 
- 
  
 void GameServer::destroyPlayer(world::IPlayer* player)
 /* RECON: different 33:23824 */ {
@@ -4061,6 +3995,29 @@ void GameServer::destroyPlayer(world::IPlayer* player)
 
  
  
+void GameServer::confirmGhost(int connectionId, unsigned int objectId)
+{
+    IClientConnection* connection = getClient(connectionId);
+    if (!connection)
+        return;
+
+    world::IObject* object =
+        io::networkManager->getObject(static_cast<unsigned short>(objectId));
+    if (!object)
+        return;
+
+    asServerConnection(connection)->updateGhostable(object, true);       
+}
+
+ 
+ 
+void GameServer::clientSendPlayerDatabase(int connectionId)
+{
+    ServerConnection* const conn = asServerConnection(getClient(connectionId));
+    conn->clientSendPlayerDatabase();
+    conn->m_connectionState = 1;
+}
+
  
 void GameServer::closeClientConnection(int connectionId, unsigned int reason, const std::string& text)
 /* RECON: different 33:61703 */ {
@@ -4078,27 +4035,56 @@ void GameServer::closeClientConnection(int connectionId, unsigned int reason, co
         m_matchMakingServer->getAuthenticator()->disconnectPlayer(gameId, connectionId);
 }
 
+
  
  
-void GameServer::handleRadioMessageReceivedEvent(RadioMessageReceivedEvent* event, void*)
-/* RECON: different 33:59484 */ {
-    RadioMessageEW wrapper(event);
-    const unsigned char connectionId = event->m_connectionId;
-    if (static_cast<unsigned int>(event->m_channel - 12) <= 1u)    
-        event->m_connectionId = static_cast<unsigned char>(-1);
-
-    playerMessageEvent(wrapper);
-
-    ServerRadioMessageEW serverWrapper(event);
-    serverPlayerMessageEvent(serverWrapper);
-
-    if (ai::g_aiInstance && ai::aiInstance()->isBotsGame())
-        sendRadioMessageToAI(wrapper, event->m_messageId);
-
-    event->m_connectionId = connectionId;
+ 
+ 
+bool GameServer::simulatePlayersPhysics(float dt)
+{
+    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
+    std::list<world::IPlayer*>::const_iterator it(0);
+    for (it = players.begin(); it != players.end(); ++it)
+        simulatePlayerPhysics(*it, dt);
+    return true;
 }
 
  
+ 
+void GameServer::simulatePlayersCollisions(float dt)
+/* RECON: different 33:35396 */ {
+    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
+    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+        simulatePlayerCollisions(*it, dt);
+}
+
+ 
+static int stub_143(int*) /* RECON: stub 33:28941 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_143(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_143(a); } return x+y+z; }  
+bool GameServer::simulatePlayerPhysics(world::IPlayer* player, float dt)
+{
+    if (player && player->getHasSimulatedFrame())
+    {
+        if (world::IObject* vehicle = player->getVehicle())
+            performMobilePhysicsUpdate(dt, vehicle, false);
+    }
+    return true;                                     
+}
+
+ 
+ 
+ 
+ 
+void GameServer::simulatePlayerCollisions(world::IPlayer* player, float dt)
+{
+    if (!player || !player->getHasSimulatedFrame())
+        return;
+
+    player->setHasSimulatedFrame(false);             
+
+    if (world::IObject* vehicle = player->getVehicle())
+        performMobileCollisionUpdate(dt, vehicle, false);    
+}
+
  
  
  
@@ -4124,6 +4110,30 @@ void GameServer::sendRadioMessageToAI(IEventWrapper& wrapper, int messageId)
         payload.senderId = senderId;
         eventManager->postEvent(ECAI, 10, &payload, 0.0f);                         
     }
+}
+
+ 
+ 
+bool GameServer::getPlayerConnectionIp(world::IPlayer* player, std::string& out)
+/* RECON: different 33:60598 */ {
+    const int playerId = player->getId();
+    IClientConnection* const conn = getClient(playerId);
+    if (!conn || !m_netServer->getConnectionIp(asServerConnection(conn)->m_connectionId, out))
+        return false;
+
+    const std::string::size_type colon = out.find(":");
+    if (colon != 0)
+        out = out.substr(0, colon);
+    return true;
+}
+
+ 
+ 
+ 
+ 
+int GameServer::IEventWrapper::getTargetId()
+{
+    return -1;
 }
 
  
@@ -4278,9 +4288,9 @@ void GameServer::playerMessageEvent(IEventWrapper& wrapper)
  
  
  
- 
+static int stub_154(int*) /* RECON: stub 33:41087 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_154(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_154(a); } return x+y+z; }  
 void GameServer::serverPlayerMessageEvent(IEventWrapper& wrapper)
-/* RECON: different 33:55770 */ {
+{
     world::IPlayer* const sender = wrapper.getSenderId() == -1
         ? world::playerManager->getLocalHumanPlayer()
         : world::playerManager->getPlayerFromId(wrapper.getSenderId());
@@ -4543,91 +4553,13 @@ bool GameServer::filterLocalTail(IEventWrapper& wrapper, world::IPlayer* sender,
     return false;
 }
 
- 
-bool GameServer::getConnectionStatus(int connectionId, io::ConnectionStatus& out)
-{
-    return m_netServer ? m_netServer->getConnectionStatus(connectionId, out) : false;
-}
-
- 
-bool GameServer::isClientReady(int connectionId)
-{
-    IClientConnection* const connection = getClient(connectionId);
-    if (!connection)
-        return false;
-    return static_cast<ClientConnection*>(connection)->m_connectionState > 3;
-}
-
- 
-int GameServer::getTotalActiveGhosts()
-/* RECON: different 33:19641 */ {
-    int total = 0;
-    std::map<unsigned char, IClientConnection*>::iterator it(0);
-    for (it = m_connections.begin(); it != m_connections.end(); ++it)
-    {
-        IClientConnection* const connection = it->second;
-        if (!connection)
-            continue;
-        total += connection->debugGetNumActiveGhosts();
-    }
-    return total;
-}
-
- 
-bool GameServer::getPlayerConnectionIpAndPort(world::IPlayer* player, std::string& out)
-{
-    char buffer[336];
-    return player ? getConnectionIpAndPort(player->getId(), out) : false;
-}
-
- 
- 
-bool GameServer::getConnectionIpAndPort(int playerId, std::string& out)
-/* RECON: different 33:25162 */ {
-    IClientConnection* const connection = getClient(playerId);
-    if (!connection)
-        return false;
-    if (m_netServer->getConnectionIp(static_cast<ClientConnection*>(connection)->m_connectionId, out))
-        return true;
-    return false;
-}
-
- 
- 
-std::string GameServer::getServerAddress() const
-{
-    if (!m_netServer)
-        return std::string("");
-    return m_netServer->getServerAddress();
-}
-
-std::string GameServer::getName() const
-/* RECON: different 33:21635 */ {
-    if (m_netServer)
-        return m_netServer->getName();
-    return std::string("");
-}
-
- 
-bool GameServer::getIsInternetServer() const
-{
-    return m_isInternetServer;
-}
-
- 
-void GameServer::sendUDPPacket(const char* address, unsigned short port, void* data, int size)
-{
-    if (m_netServer)
-        m_netServer->sendRawPacket(address, port, static_cast<const char*>(data), size);
-}
-
- 
+static int stub_159(int*) /* RECON: stub 33:55770 */ { int a[40]; a[0] = 0; stub_159(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_159(a); } return x+y+z; }  
 bool GameServer::say(const std::string& text)
 {
     return say(text, m_currentChannel, m_currentType, 0, m_currentFlags);
 }
 
-
+ 
 bool GameServer::sayAll(const std::string& text)
 {
     return say(text, static_cast<TargetChannel>(12), static_cast<ChannelMessageType>(1),
@@ -4642,7 +4574,6 @@ bool GameServer::sayTeam(int team, const std::string& text)
                0, m_currentFlags);
 }
 
- 
  
 bool GameServer::say(const std::string& text, TargetChannel channel, ChannelMessageType type,
                      unsigned int targetId, unsigned int flags)
@@ -4664,6 +4595,14 @@ bool GameServer::say(const std::string& text, TargetChannel channel, ChannelMess
 
  
  
+bool GameServer::isClientReady(int connectionId)
+{
+    IClientConnection* const connection = getClient(connectionId);
+    if (!connection)
+        return false;
+    return static_cast<ClientConnection*>(connection)->m_connectionState > 3;
+}
+
  
  
 bool GameServer::changePlayerName(int playerId, const std::string& name)
@@ -4685,8 +4624,10 @@ bool GameServer::changePlayerName(int playerId, const std::string& name)
     return true;
 }
 
- 
- 
+bool GameServer::getConnectionStatus(int connectionId, io::ConnectionStatus& out)
+{
+    return m_netServer ? m_netServer->getConnectionStatus(connectionId, out) : false;
+}
 
  
 void GameServer::toggleFreeCamera(world::IPlayer* player)
@@ -4726,18 +4667,74 @@ void GameServer::debugShowStreamManagerSizes()
     }
 }
 
- 
+
 void GameServer::debugShowGhostPriorities(int  )
 {
 }
 
  
-void* GameServer::getStatsManager()
-{
-    return m_statsManager;
+int GameServer::getTotalActiveGhosts()
+/* RECON: different 33:19641 */ {
+    int total = 0;
+    std::map<unsigned char, IClientConnection*>::iterator it(0);
+    for (it = m_connections.begin(); it != m_connections.end(); ++it)
+    {
+        IClientConnection* const connection = it->second;
+        if (!connection)
+            continue;
+        total += connection->debugGetNumActiveGhosts();
+    }
+    return total;
 }
 
  
+ 
+bool GameServer::getPlayerConnectionIpAndPort(world::IPlayer* player, std::string& out)
+{
+    char buffer[336];
+    return player ? getConnectionIpAndPort(player->getId(), out) : false;
+}
+
+ 
+ 
+ 
+ 
+bool GameServer::getConnectionIpAndPort(int playerId, std::string& out)
+/* RECON: different 33:25162 */ {
+    IClientConnection* const connection = getClient(playerId);
+    if (!connection)
+        return false;
+    if (m_netServer->getConnectionIp(static_cast<ClientConnection*>(connection)->m_connectionId, out))
+        return true;
+    return false;
+}
+
+ 
+ 
+
+ 
+std::string GameServer::getServerAddress() const
+{
+    if (!m_netServer)
+        return std::string("");
+    return m_netServer->getServerAddress();
+}
+
+ 
+std::string GameServer::getName() const
+{
+    if (!m_netServer)
+        return std::string("");
+    return m_netServer->getName();
+}
+
+ 
+void GameServer::sendUDPPacket(const char* address, unsigned short port, void* data, int size)
+{
+    if (m_netServer)
+        m_netServer->sendRawPacket(address, port, static_cast<const char*>(data), size);
+}
+
  
 bool GameServer::addPersistenceConnection(HTTPRequest* request)
 /* RECON: different 33:52839 */ {
@@ -4749,6 +4746,19 @@ bool GameServer::addPersistenceConnection(HTTPRequest* request)
     Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 5533, "")
         << "jlo: Too many http connections (only " << 256 << " allowed).";
     return false;
+}
+
+ 
+void* GameServer::getStatsManager()
+{
+    return m_statsManager;
+}
+
+ 
+ 
+bool GameServer::getIsInternetServer() const
+{
+    return m_isInternetServer;
 }
 
 namespace {

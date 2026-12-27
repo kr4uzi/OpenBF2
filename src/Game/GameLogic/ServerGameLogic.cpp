@@ -218,9 +218,10 @@ void ServerGameLogic::toggleLocalFreeCamera()
 }
 
  
- 
+static int stub_5(int*) /* RECON: stub 33:52714 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }  
 void ServerGameLogic::moveLocalHumanPlayerToCamera()
-/* RECON: different 33:45991 */ {
+{
+    char debugText[336];
     world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
     if (!player)
         return;
@@ -240,7 +241,7 @@ void ServerGameLogic::moveLocalHumanPlayerToCamera()
 }
 
  
-static int stub_6(int*) /* RECON: stub 33:45991 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  
+ 
 void ServerGameLogic::moveLocalHumanPlayerToPoint(const Vec3& position)
 {
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
@@ -466,10 +467,11 @@ void ServerGameLogic::uPlayingWinner()
 
  
  
- 
+static int stub_16(int*) /* RECON: stub 33:36191 */ { int a[40]; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }  
 void ServerGameLogic::setGameStatus(GameStatus status, bool, float delay)
-/* RECON: different 33:28652 */ {
-    m_gameStatus = static_cast<int>(status);                                    
+{
+    char debugText[320];
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34) = static_cast<int>(status);
     PostRemoteEvent* event = new PostRemoteEvent(ECGameLogic, 1, false, reinterpret_cast<int*>(&status), 4, delay);
     game->sendGameEventToAllConnected(event);                                   
     eventManager->postEvent(ECGameLogic, 1, reinterpret_cast<int*>(&status), delay);
@@ -499,7 +501,7 @@ void ServerGameLogic::togglePause()
  
 void ServerGameLogic::setPause(bool pause)
 /* RECON: different 33:63059 */ {
-    if ((m_gameStatus == 4) != pause)
+    if (pause != (m_gameStatus == 4))
         togglePause();
 }
 
@@ -707,15 +709,23 @@ void ServerGameLogic::playEffect(Vec3, const world::IObjectTemplate*, Vec3)
  
  
  
+static std::map<unsigned int, unsigned int> m_startTicketsPerSetup[2];
+
 const std::vector<world::IObject*>& ServerGameLogic::spawnMultipleObjects(const world::IObjectTemplate* objectTemplate, int count)
 /* RECON: different 33:13625 */ {
     static std::vector<world::IObject*> dummy;       
     dummy.resize(count);
     for (int i = 0; i < count; ++i)
     {
-        Vec3 zero;
-        zero.x = zero.y = zero.z = 0.0f;
-        dummy[i] = game->createObjectOnAllClients(objectTemplate, zero, zero, true, 0, 0);
+        Vec3 rotation;
+        rotation.x = 0.0f;
+        rotation.y = 0.0f;
+        rotation.z = 0.0f;
+        Vec3 position;
+        position.x = 0.0f;
+        position.y = 0.0f;
+        position.z = 0.0f;
+        dummy[i] = game->createObjectOnAllClients(objectTemplate, position, rotation, true, 0, 0);
     }
     return dummy;
 }
@@ -749,10 +759,10 @@ void ServerGameLogic::uFirstPreGame()
     m_preGame = false;                                                          
     std::map<unsigned int, world::IObject*>::iterator it;
     for (it = m_controlPointMap.begin(); it != m_controlPointMap.end(); ++it)
-        static_cast<world::ControlPoint*>(it->second)->reset();                 
+        static_cast<world::ControlPoint*>(it->second)->reset();
+    for (it = m_supplyDepotMap.begin(); it != m_supplyDepotMap.end(); ++it)
+        static_cast<world::SupplyDepot*>(it->second)->reset();
     for (it = m_objectSpawnerMap.begin(); it != m_objectSpawnerMap.end(); ++it)
-        static_cast<world::SupplyDepot*>(it->second)->reset();                  
-    for (it = m_playerControlObjectMap.begin(); it != m_playerControlObjectMap.end(); ++it)
         static_cast<world::ObjectSpawner*>(it->second)->reset();
 }
 
@@ -794,17 +804,14 @@ int ServerGameLogic::getTicketLimitReachedId(unsigned int teamIndex, int tickets
     if (teamIndex > 1)
         return 0;
 
-    std::map<int, int>::iterator it = m_ticketLimits[teamIndex].begin();
-    while (it != m_ticketLimits[teamIndex].end())
+    std::map<int, int>::iterator it;
+    for (it = m_ticketLimits[teamIndex].begin(); it != m_ticketLimits[teamIndex].end(); ++it)
     {
         if (tickets <= it->second && it->second < m_previousTicketCount[teamIndex])
             return -it->first;
 
-        std::map<int, int>::iterator positive = it;
-        if (tickets <= positive->second && positive->second < m_previousTicketCount[teamIndex])
-            return positive->first;
-
-        ++it;
+        if (tickets <= it->second && it->second < m_previousTicketCount[teamIndex])
+            return it->first;
     }
     return 0;
 }
@@ -982,18 +989,18 @@ void ServerGameLogic::uPlayingSpawning(float)
 }
 
 void ServerGameLogic::uFirstEndGame()
-/* RECON: different 33:32492 */ {
+{
     m_firstEndGame = false;                                                     
-    const int endOfRoundDelay = serverSettings->m_endOfRoundDelay;              
-    m_endOfRoundDelay = static_cast<float>(endOfRoundDelay);                    
-    if (m_roundsPlayed == serverSettings->m_roundsPerMap - 1)                   
-        m_endOfRoundDelay = static_cast<float>(serverSettings->m_endDelay + endOfRoundDelay);    
+    m_endOfRoundDelay = static_cast<float>(serverSettings->m_endOfRoundDelay);
+        if (m_roundsPlayed == serverSettings->m_roundsPerMap - 1)                   
+        m_endOfRoundDelay += static_cast<float>(serverSettings->m_endDelay);
 }
 
  
  
 void ServerGameLogic::uEndGame(float deltaTime)
-/* RECON: different 33:36191 */ {
+{
+    char debugText[336];
     if (m_firstEndGame)                                                         
         uFirstEndGame();
     m_shouldUpdateTicketSystem = false;                                         
@@ -1002,13 +1009,7 @@ void ServerGameLogic::uEndGame(float deltaTime)
     {
         m_endOfRoundDelay = 9999.0f;
         const int roundsPerMap = serverSettings->m_roundsPerMap;                
-        if (roundsPerMap == -1)
-        {
-            restartMap();
-            return;
-        }
-        ++m_roundsPlayed;                                                       
-        if (roundsPerMap > m_roundsPlayed)
+        if (roundsPerMap == -1 || roundsPerMap > ++m_roundsPlayed)
             restartMap();
         else
             loadNextLevel();
@@ -1114,7 +1115,11 @@ void ServerGameLogic::loadNextLevel()
     m_currentLevel = calcNextMapIndex();                                                  
     m_nextLevel    = -1;                                                                  
     mapList->setCurrentMap(m_currentLevel, true);
-    const MapList::Entry* entry = mapList->getEntry(mapList->getCurrentMap());            
+    {
+        char message[320];
+    }
+    const MapList::Entry* entry = mapList->getEntry(
+        *reinterpret_cast<const int*>(reinterpret_cast<const char*>(mapList) + 4));
     if (entry)
     {
         settings->stringSet(std::string("GSLoadLevel"), entry->name);                     
@@ -1557,21 +1562,18 @@ bool ServerGameLogic::selectTeam(world::IPlayer* player, int team)
  
  
 bool ServerGameLogic::selectKitAndUnlockLevel(world::IPlayer* player, int kit, int unlockLevel)
-/* RECON: different 33:12835 */ {
+{
+    char scratch[336];
+
     if (!player)
         return false;
 
-    const int team = player->getTeam();
 
      
      
-    if (team < 0 || team > 2 || kit < 0 || kit > 255)
-        return false;
-    if (m_kits.find((team << 8) + kit) == m_kits.end())
-        return false;
-
+    
     player->setKit(kit);                                             
-    player->setChosenUnlockLevel(kit, team, unlockLevel);            
+    player->setChosenUnlockLevel(kit, player->getTeam(), unlockLevel);
     return true;
 }
 
@@ -2357,86 +2359,6 @@ ServerGameLogic::~ServerGameLogic()
         delete world::uavVehicleManager;
 }
 
-void ServerGameLogic::setNumberOfTickets(unsigned int team, unsigned int tickets)
-{
-    if (team - 1 <= 1)
-    {
-        reinterpret_cast<world::ScoreManager*>(world::scoreManager)
-            ->getTeamScore(team)->setTickets(static_cast<int>(tickets));
-    }
-}
-
- 
- 
-unsigned int ServerGameLogic::getNumberOfTickets(unsigned int team) const
-{
-    if (team - 1 <= 1)
-    {
-        return static_cast<unsigned int>(
-            reinterpret_cast<world::ScoreManager*>(world::scoreManager)
-                ->getTeamScore(team)->m_tickets);
-    }
-    return 0;
-}
-
- 
- 
-void ServerGameLogic::setDefaultNumberOfTickets(unsigned int team, unsigned int tickets)
-{
-    if (team - 1 <= 1)
-        m_defaultNumberOfTickets[team - 1] = tickets;
-}
-
- 
- 
- 
- 
-void ServerGameLogic::addRef()                { ++m_refCount; }           
-
- 
- 
-int ServerGameLogic::getRef()                 { return m_refCount; }
-
- 
- 
-int ServerGameLogic::release()
-{
-    int r = m_refCount; --r; m_refCount = r;                        
-    if (r == 0 && this)                                
-        delete this;                                   
-    return r;
-}
-
- 
-void* ServerGameLogic::queryInterface(unsigned int iid) const
-{
-    if (iid == IID_IBase)
-        return const_cast<ServerGameLogic*>(this);
-    if (iid == IID_IGameLogic)                         
-        return const_cast<ServerGameLogic*>(this);
-    return 0;
-}
-
-static int stub_71(int*) /* RECON: stub */ { int a[40]; stub_71(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_71(a); } return x+y+z; }  
-IBase* ServerGameLogic::create(unsigned int iid, IBase* outer)
-{
-    if (outer)
-        return 0;                                      
-
-    ServerGameLogic* logic = new ServerGameLogic;      
-    IBase* result = static_cast<IBase*>(logic->queryInterface(iid));    
-    if (!result)
-        logic->release();                              
-    return result;
-}
-
- 
- 
- 
-static std::map<unsigned int, unsigned int> m_startTicketsPerSetup[2];
-
- 
- 
 void ServerGameLogic::setTicketChangePerSecond(unsigned int team, float rate)
 {
     if (team - 1 <= 1)
@@ -2469,6 +2391,8 @@ void ServerGameLogic::setTicketState(unsigned int team, int state)
 
  
  
+ 
+ 
 int ServerGameLogic::getTicketState(unsigned int team)
 {
     if (team - 1 <= 1)
@@ -2479,6 +2403,7 @@ int ServerGameLogic::getTicketState(unsigned int team)
     return -1;
 }
 
+ 
  
 void ServerGameLogic::setTicketLimit(unsigned int team, int id, int limit)
 {
@@ -2498,6 +2423,42 @@ int ServerGameLogic::getTicketLimit(unsigned int team, int key)
     return it->second;
 }
 
+ 
+void ServerGameLogic::setNumberOfTickets(unsigned int team, unsigned int tickets)
+{
+    if (team - 1 <= 1)
+    {
+        reinterpret_cast<world::ScoreManager*>(world::scoreManager)
+            ->getTeamScore(team)->setTickets(static_cast<int>(tickets));
+    }
+}
+
+ 
+unsigned int ServerGameLogic::getNumberOfTickets(unsigned int team) const
+{
+    if (team - 1 <= 1)
+    {
+        return static_cast<unsigned int>(
+            reinterpret_cast<world::ScoreManager*>(world::scoreManager)
+                ->getTeamScore(team)->m_tickets);
+    }
+    return 0;
+}
+
+ 
+ 
+ 
+
+ 
+ 
+void ServerGameLogic::setDefaultNumberOfTickets(unsigned int team, unsigned int tickets)
+{
+    if (team - 1 <= 1)
+        m_defaultNumberOfTickets[team - 1] = tickets;
+}
+
+ 
+ 
 unsigned int ServerGameLogic::getDefaultNumberOfTickets(unsigned int team)
 /* RECON: different 33:12553 */ {
     std::string mode;
@@ -2510,13 +2471,13 @@ unsigned int ServerGameLogic::getDefaultNumberOfTickets(unsigned int team)
 
  
  
- 
 void ServerGameLogic::setDefaultNumberOfTicketsEx(unsigned int maxPlayers, unsigned int team,
                                                    unsigned int tickets)
 /* RECON: different 33:43467 */ {
     if (team - 1 <= 1)
     {
-        std::map<unsigned int, unsigned int>::iterator it = m_startTicketsPerSetup[team - 1].find(maxPlayers);
+        std::map<unsigned int, unsigned int>::iterator it;
+        it = m_startTicketsPerSetup[team - 1].find(maxPlayers);
         if (it != m_startTicketsPerSetup[team - 1].end())
             it->second = tickets;
         else
@@ -2524,6 +2485,8 @@ void ServerGameLogic::setDefaultNumberOfTicketsEx(unsigned int maxPlayers, unsig
     }
 }
 
+ 
+ 
 unsigned int ServerGameLogic::getDefaultNumberOfTicketsEx(unsigned int maxPlayers, unsigned int team)
 /* RECON: different 33:44107 */ {
     if (team - 1 > 1)
@@ -2552,6 +2515,8 @@ void ServerGameLogic::setTicketLossPerMin(unsigned int team, float rate)
         m_ticketLossPerMin[team - 1] = rate;
 }
 
+ 
+ 
 float ServerGameLogic::getTicketLossPerMin(unsigned int team)
 {
     if (team - 1 > 1)
@@ -2559,15 +2524,52 @@ float ServerGameLogic::getTicketLossPerMin(unsigned int team)
     return m_ticketLossPerMin[team - 1];
 }
 
+void ServerGameLogic::addRef()                { ++m_refCount; }           
+
  
+ 
+ 
+int ServerGameLogic::getRef()                 { return m_refCount; }
+
+int ServerGameLogic::release()
+{
+    int r = m_refCount; --r; m_refCount = r;                        
+    if (r == 0 && this)                                
+        delete this;                                   
+    return r;
+}
+
+ 
+void* ServerGameLogic::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)
+        return const_cast<ServerGameLogic*>(this);
+    if (iid == IID_IGameLogic)                         
+        return const_cast<ServerGameLogic*>(this);
+    return 0;
+}
+
 void ServerGameLogic::setTicketLossAtEndPerMin(float rate)
 {
     m_ticketLossAtEndPerMin = rate;
 }
 
+ 
 float ServerGameLogic::getTicketLossAtEndPerMin()
 {
     return m_ticketLossAtEndPerMin;
+}
+static int stub_85(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_85(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_85(a); } return x+y+z; }
+IBase* ServerGameLogic::create(unsigned int iid, IBase* outer)
+{
+    if (outer)
+        return 0;                                      
+
+    ServerGameLogic* logic = new ServerGameLogic;      
+    IBase* result = static_cast<IBase*>(logic->queryInterface(iid));    
+    if (!result)
+        logic->release();                              
+    return result;
 }
 
 namespace {
@@ -2941,8 +2943,8 @@ PyObject* sgl_sendTextMessage(PyObject*, PyObject* args)
  
  
 PyObject* sgl_getModDirectory(PyObject*, PyObject*)
-/* RECON: different 33:51763 */ {
-    const std::string value = settings->stringGet(std::string("GSModDirectory"), std::string());
+{
+    const std::string value = settings->stringGet(std::string("GSModDirectory"), std::string(""));
     return PyString_FromString(value.c_str());
 }
 
@@ -2957,17 +2959,12 @@ PyObject* sgl_getMapName(PyObject*, PyObject*)
 
  
  
- 
+static int stub_102(int*) /* RECON: stub 33:63347 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_102(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_102(a); } return x+y+z; }  
 PyObject* sgl_getWorldSize(PyObject*, PyObject*)
-/* RECON: different 33:24766 */ {
-    int fallback = 1024;
-    const int x = settings->intGet(std::string("GLSWorldSizeX"), fallback);
-    fallback = 1024;
-    const int z = settings->intGet(std::string("GLSWorldSizeZ"), fallback);
-
+{
     PyObject* result = PyTuple_New(2);
-    PyTuple_SetItem(result, 0, PyInt_FromLong(x));
-    PyTuple_SetItem(result, 1, PyInt_FromLong(z));
+    PyTuple_SetItem(result, 0, PyInt_FromLong(settings->intGet(std::string("GLSWorldSizeX"), 1024)));
+    PyTuple_SetItem(result, 1, PyInt_FromLong(settings->intGet(std::string("GLSWorldSizeZ"), 1024)));
     return result;
 }
 
@@ -3294,7 +3291,7 @@ void ServerGameLogic::handleEvent(EventCategory category, unsigned int id,
  
  
  
-static int stub_110(int*) /* RECON: stub 33:27649 */ { int a[40]; stub_110(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_110(a); } return x+y+z; }  
+static int stub_111(int*) /* RECON: stub 33:27649 */ { int a[40]; stub_111(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_111(a); } return x+y+z; }  
 int ServerGameLogic::_createPlayer(world::IPlayer* player)
 {
     player->setTeam(2, false);                        

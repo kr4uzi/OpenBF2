@@ -71,6 +71,18 @@
     {
       "new": "    if (iid == IID_IBase || iid == IID_IObject)\n        return static_cast<IObject*>(const_cast<Triggerable*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<Triggerable*>(this)) : 0;\n",
       "old": "    Triggerable* self = const_cast<Triggerable*>(this);\n    if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);\n    if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "    for (IObject** it = m_objectsInArea.begin().base(); it != m_objectsInArea.end().base(); ++it)\n        handleTrigger(deltaTime);\n",
+      "old": "    for (__typeof__(m_objectsInArea.begin()) it = m_objectsInArea.begin(); it != m_objectsInArea.end(); ++it)\n        handleTrigger(deltaTime);\n"
+    },
+    {
+      "new": "    TriggerableManager* manager = TriggerableManager::m_instance;\n    TriggerableTarget* target = manager->getTriggerableTargetByName(\n        std::string(m_template->m_targetNames.begin()->c_str()));\n",
+      "old": "    TriggerableTarget* target = TriggerableManager::m_instance->getTriggerableTargetByName(\n        std::string(m_template->m_targetNames.begin()->c_str()));\n"
+    },
+    {
+      "new": "void* Triggerable::queryInterface(unsigned int iid) const\n{\n    void* result = static_cast<IObject*>(const_cast<Triggerable*>(this));\n    if (iid != IID_IBase && iid != IID_IObject)\n    {\n        result = iid == io::IID_IConsoleSaveable\n            ? static_cast<io::IConsoleSaveable*>(const_cast<Triggerable*>(this)) : 0;\n    }\n    return result;\n}\n",
+      "old": "void* Triggerable::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObject)\n        return static_cast<IObject*>(const_cast<Triggerable*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<Triggerable*>(this)) : 0;\n}\n"
     }
   ],
   "version": 1

@@ -23,6 +23,34 @@
     {
       "new": "    Vec3 scaled(speed.x * *g_overrunImpactMod,\n                speed.y * *g_overrunImpactMod,\n                speed.z * *g_overrunImpactMod);\n",
       "old": "    Vec3 scaled;\n    scaled.x = speed.x * *g_overrunImpactMod;\n    scaled.y = speed.y * *g_overrunImpactMod;\n    scaled.z = speed.z * *g_overrunImpactMod;\n"
+    },
+    {
+      "new": "namespace {\nfloat* const g_phy_feetOnGroundNormal = Vars::getFloat(\"phy-soldier-feet-contact-normal\", 0.5f);\n}\n",
+      "old": "static float* const g_feetContactNormal   = Vars::getFloat(\"phy-soldier-feet-contact-normal\", 0.5f);    \n"
+    },
+    {
+      "new": "namespace {\nfloat* const g_soldierOverrunImpactModifier = Vars::getFloat(\"coll-soldier-overrun-impact-mod\", 2.5f);\n}\n",
+      "old": "static float* const g_overrunImpactMod    = Vars::getFloat(\"coll-soldier-overrun-impact-mod\", 2.5f);    \n"
+    },
+    {
+      "new": "    Vec3& adj1 = m_positionalAdjusts1;\n    adj1.x = 0.0f;\n    adj1.y = 0.0f;\n    adj1.z = 0.0f;\n    Vec3& adj2 = m_positionalAdjusts2;\n    adj2.x = 0.0f;\n    adj2.y = 0.0f;\n    adj2.z = 0.0f;\n    const bool was = m_byteFA;\n",
+      "old": "    zero(m_positionalAdjusts1);\n    zero(m_positionalAdjusts2);\n    const bool was = m_byteFA;\n"
+    },
+    {
+      "new": "    normal.y = *g_phy_feetOnGroundNormal;\n    Vec3& adj3 = m_positionalAdjusts3;\n    adj3.x = 0.0f;\n    adj3.y = 0.0f;\n    adj3.z = 0.0f;\n",
+      "old": "    normal.y = *g_feetContactNormal;\n    zero(m_positionalAdjusts3);\n"
+    },
+    {
+      "new": "    const float py = m_intersectingTerrainPoint.y;\n    const float pz = m_intersectingTerrainPoint.z;\n    const float px = m_intersectingTerrainPoint.x;\n",
+      "old": "    const float px = m_intersectingTerrainPoint.x;\n    const float py = m_intersectingTerrainPoint.y;\n    const float pz = m_intersectingTerrainPoint.z;\n"
+    },
+    {
+      "new": "    Vec3& dst = m_surfacePositionalSpeed;\n    dst.x = x;\n    dst.y = y;\n    dst.z = z;\n",
+      "old": "    m_surfacePositionalSpeed.x = x;\n    m_surfacePositionalSpeed.y = y;\n    m_surfacePositionalSpeed.z = z;\n"
+    },
+    {
+      "new": "    Vec3 scaled(speed.x * *g_soldierOverrunImpactModifier,\n                speed.y * *g_soldierOverrunImpactModifier,\n                speed.z * *g_soldierOverrunImpactModifier);\n",
+      "old": "    Vec3 scaled(speed.x * *g_overrunImpactMod,\n                speed.y * *g_overrunImpactMod,\n                speed.z * *g_overrunImpactMod);\n"
     }
   ],
   "version": 1

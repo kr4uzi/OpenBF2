@@ -271,21 +271,15 @@ bool BitStream::writeBits(const void* src, unsigned int nbits)
     if (m_error)
         return false;
 
-    const unsigned int end = m_bitPos + nbits;
-
-     
-     
-    if (end > (m_sizeBytes << 3) || (m_bitLimit != 0 && end > m_bitLimit))
+    if (m_bitPos + nbits > (m_sizeBytes << 3) || (m_bitLimit != 0 && m_bitPos + nbits > m_bitLimit))
     {
         m_error     = true;
         m_errorCode = 1;
         return false;
     }
 
-    const unsigned char* in = static_cast<const unsigned char*>(src);
-
     unsigned char*       firstPtr = m_buffer + (m_bitPos >> 3);
-    unsigned char* const lastPtr  = m_buffer + ((end - 1) >> 3);
+    unsigned char* const lastPtr  = m_buffer + ((m_bitPos + nbits - 1) >> 3);
     const unsigned int   startBit = m_bitPos & 7;
 
      
@@ -293,25 +287,20 @@ bool BitStream::writeBits(const void* src, unsigned int nbits)
     const unsigned char origLast = *lastPtr;
 
     const unsigned char firstMask = (unsigned char)(0xFF >> (8 - startBit));
-    const unsigned char lastMask  = (unsigned char)~(0xFF >> ((8 - end) & 7));
+    const unsigned char lastMask  = (unsigned char)~(0xFF >> ((8 - (m_bitPos + nbits)) & 7));
 
+    const unsigned char* in = static_cast<const unsigned char*>(src);
      
-    unsigned char prev = *in++;
-    *firstPtr = (unsigned char)((firstMask & *firstPtr) | (prev << startBit));
+    *firstPtr = (unsigned char)((firstMask & *firstPtr) | (*in << startBit));
     ++firstPtr;
+    unsigned char prev = *in++;
 
      
      
     while (firstPtr <= lastPtr)
     {
-#if defined(_WIN32)
         const unsigned char cur = *in++;
-#else
-         
-        const unsigned char cur = in < static_cast<const unsigned char*>(src) + (nbits + 7u) / 8u
-            ? *in++ : 0;
-#endif
-        *firstPtr = (unsigned char)((cur << startBit) | (prev >> (8 - startBit)));
+        *firstPtr = (unsigned char)((prev >> (8 - startBit)) | (cur << startBit));
         ++firstPtr;
         prev = cur;
     }
@@ -321,9 +310,9 @@ bool BitStream::writeBits(const void* src, unsigned int nbits)
      
     *lastPtr = (unsigned char)((~lastMask & *lastPtr) | (lastMask & origLast));
 
-    m_bitPos = end;
-    if (end > m_highWaterBits)       
-        m_highWaterBits = end;
+    m_bitPos += nbits;
+    if (m_bitPos > m_highWaterBits)
+        m_highWaterBits = m_bitPos;
 
     return true;
 }
@@ -332,17 +321,14 @@ bool BitStream::writeBits(const void* src, unsigned int nbits)
  
 
 bool BitStream::readBits(void* dst, unsigned int nbits)
-/* RECON: different 33:60752 */ {
+{
      
     if (dst == 0)
         return false;
     if (nbits == 0)
         return false;
 
-    const unsigned int end = m_readBitPos + nbits;
-
-     
-    if (end > m_highWaterBits)
+    if (m_readBitPos + nbits > m_highWaterBits)
     {
         m_error     = true;
         m_errorCode = 2;
@@ -355,19 +341,14 @@ bool BitStream::readBits(void* dst, unsigned int nbits)
     const unsigned int bitOffset = m_readBitPos & 7;
     const unsigned int upShift   = 8 - bitOffset;
 
-    unsigned int  remaining = nbits;
+    int           remaining = nbits;
     unsigned char prev      = *in++;
 
      
     while (remaining > 7)
     {
-#if defined(_WIN32)
         const unsigned char cur = *in++;
-#else
-         
-        const unsigned char cur = in < m_buffer + (end + 7u) / 8u ? *in++ : 0;
-#endif
-        *out++ = (unsigned char)((cur << upShift) | (prev >> bitOffset));
+        *out++ = (unsigned char)((prev >> bitOffset) | (cur << upShift));
         remaining -= 8;
         prev = cur;
     }
@@ -377,16 +358,12 @@ bool BitStream::readBits(void* dst, unsigned int nbits)
      
     if (remaining > 0)
     {
-#if defined(_WIN32)
         const unsigned char cur = *in;
-#else
-        const unsigned char cur = in < m_buffer + (end + 7u) / 8u ? *in : 0;
-#endif
-        const unsigned char v   = (unsigned char)((cur << upShift) | (prev >> bitOffset));
+        const unsigned char v   = (unsigned char)((prev >> bitOffset) | (cur << upShift));
         *out = (unsigned char)(v & ((1u << remaining) - 1u));
     }
 
-    m_readBitPos = end;      
+    m_readBitPos += nbits;
     return true;
 }
 
@@ -1281,10 +1258,10 @@ unsigned int BitStream::m_compressionVectorBitTable2[7]    = { 28, 24, 20, 16, 1
 
  
 void BitStream::setBitSize(unsigned int size)
-/* RECON: different 33:44932 */ {
+{
     if (size > (m_sizeBytes << 3))
     {
-         
+        Debug(DEBUGTYPE_6, "IO/BitStream.cpp", 346) << "Invalid size set";
         return;
     }
     m_highWaterBits = size;
@@ -1294,35 +1271,32 @@ void BitStream::setBitSize(unsigned int size)
  
  
 bool BitStream::skipBits(unsigned int bits)
-/* RECON: different 33:15613 */ {
+{
     if (bits == 0)
         return false;
 
     if (m_readWriteSwitch == 1)                  
     {
-        const unsigned int end = bits + m_readBitPos;
-        if (end > m_highWaterBits)
+        if (m_readBitPos + bits > m_highWaterBits)
         {
             m_error     = true;
             m_errorCode = 2;                     
             return false;
         }
-        m_readBitPos = end;
+        m_readBitPos += bits;
         return true;
     }
 
-    const unsigned int end = bits + m_bitPos;
-    if (end > (m_sizeBytes << 3) || (m_bitLimit != 0 && end > m_bitLimit))
+    if (m_bitPos + bits > (m_sizeBytes << 3) || (m_bitLimit != 0 && m_bitPos + bits > m_bitLimit))
     {
         m_error     = true;
         m_errorCode = 1;                         
         return false;
     }
 
-    const bool withinHighWater = (end <= m_highWaterBits);
-    m_bitPos = end;
-    if (!withinHighWater)
-        m_highWaterBits = end;
+    m_bitPos += bits;
+    if (m_bitPos > m_highWaterBits)
+        m_highWaterBits = m_bitPos;
 
     return true;
 }

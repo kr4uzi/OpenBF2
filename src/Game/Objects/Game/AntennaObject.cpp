@@ -110,15 +110,11 @@ AntennaObject::AntennaObject(const AntennaObjectTemplate* objectTemplate)
     , m_swayAngleZ(0.0f)
     , m_swayVelocityX(0.0f)
     , m_swayVelocityZ(0.0f)
+    , m_previousPosition(0.0f, 0.0f, 0.0f)
+    , m_previousVelocity(0.0f, 0.0f, 0.0f)
     , m_heading(0.0f)                                                                 
     , m_wobblePhase(0.0f)                                                             
 /* RECON: different 33:40984 33:56238 */ {
-    m_previousPosition.x = 0.0f;                                                      
-    m_previousPosition.y = 0.0f;
-    m_previousPosition.z = 0.0f;
-    m_previousVelocity.x = 0.0f;                                                      
-    m_previousVelocity.y = 0.0f;
-    m_previousVelocity.z = 0.0f;
     if (objectTemplate->m_skeleton)                                                   
     {
         m_skeleton = new anim::Skeleton();                                            

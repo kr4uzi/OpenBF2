@@ -214,8 +214,8 @@ bool GameLogic::unload()
 
 void GameLogic::destroyAllControlPoints()
 /* RECON: different 33:46634 */ {
-    const std::map<unsigned int, world::IObject*> points(m_controlPointMap);
-    for (std::map<unsigned int, world::IObject*>::const_iterator it = points.begin(),
+    std::map<unsigned int, world::IObject*> points(m_controlPointMap);
+    for (std::map<unsigned int, world::IObject*>::iterator it = points.begin(),
          end = points.end(); it != end; ++it)
     {
         game->destroyObject(it->second);
@@ -704,7 +704,9 @@ bool getIsDynamicObject(world::IObject* object, const world::IObjectTemplate* ob
     {
         world::IPhysicsNode* physicsNode = static_cast<world::IPhysicsNode*>(
             world::object_detail::LayoutAccess::physicsNode(object));
-        if (!physicsNode || !physicsNode->getIsMobile())
+        if (!physicsNode)
+            return false;
+        if (!physicsNode->getIsMobile())
             return false;
     }
     return true;
@@ -914,9 +916,9 @@ void GameLogic::removeFlag(world::IObject* flag)
     if (it != m_flagMap.end())
         m_flagMap.erase(it);
 }
-
+static int stub_22(int*) /* RECON: stub 33:16078 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_22(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_22(a); } return x+y+z; }
 void GameLogic::addPco(world::IObject* pco)
-/* RECON: different 33:23396 */ {
+{
     m_playerControlObjectMap.insert(std::make_pair(pco->getObjectId(), pco));
 }
 
@@ -928,7 +930,7 @@ std::map<unsigned int, world::IObject*>* GameLogic::getPcoMap() const
 }
 
 void GameLogic::removePco(world::IObject* pco)
-/* RECON: different 33:53686 */ {
+{
     std::map<unsigned int, world::IObject*>::iterator it =
         m_playerControlObjectMap.find(pco->getObjectId());
     if (it != m_playerControlObjectMap.end())
@@ -1052,9 +1054,11 @@ float GameLogic::getTimeToNextStateChange()
 
  
 void GameLogic::refreshTriggerables()
-/* RECON: different 33:14539 */ {
-    if (world::TriggerableManager::m_instance)
-        world::TriggerableManager::m_instance->refresh();
+{
+    world::TriggerableManager* manager = world::TriggerableManager::m_instance;
+    if (!manager)
+        return;
+    manager->refresh();
 }
 
  
@@ -1073,7 +1077,7 @@ bool GameLogic::remoteCommand(int command, int arg0, int arg1, int arg2, int arg
  
  
 void GameLogic::addObjectSpawner(world::IObject* spawner)
-/* RECON: different 33:53100 */ {
+{
     m_objectSpawnerMap.insert(std::make_pair(spawner->getObjectId(), spawner));
 }
 
@@ -1082,9 +1086,9 @@ void* GameLogic::getObjectSpawnerMap() const
     return reinterpret_cast<void*>(
         reinterpret_cast<char*>(const_cast<GameLogic*>(this)) + 0x78);
 }
-
+static int stub_33(int*) /* RECON: stub 33:14448 */ { int a[40]; a[0] = 0; a[1] = 0; stub_33(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_33(a); } return x+y+z; }
 void GameLogic::removeObjectSpawner(world::IObject* spawner)
-/* RECON: different 33:57818 */ {
+{
     std::map<unsigned int, world::IObject*>::iterator it =
         m_objectSpawnerMap.find(spawner->getObjectId());
     if (it != m_objectSpawnerMap.end())
@@ -1092,9 +1096,11 @@ void GameLogic::removeObjectSpawner(world::IObject* spawner)
 }
 
 world::IObject* GameLogic::getObjectSpawner(unsigned int id) const
-/* RECON: different 33:14448 */ {
+{
     std::map<unsigned int, world::IObject*>::const_iterator it = m_objectSpawnerMap.find(id);
-    return it != m_objectSpawnerMap.end() ? it->second : 0;
+    if (it == m_objectSpawnerMap.end())
+        return 0;
+    return it->second;
 }
 
  
@@ -1139,13 +1145,14 @@ void GameLogic::setTeamDropVehicle(int team, const std::string& name)
 
  
  
+std::string emptyString;
+
 const std::string& GameLogic::getTeamDropVehicle(int team) const
 /* RECON: different 33:45037 */ {
     if (static_cast<unsigned int>(team - 1) <= 1)
         return m_teamDropVehicle[team - 1];
 
-    static const std::string s_noDropVehicle;     
-    return s_noDropVehicle;
+    return emptyString;
 }
 
  
@@ -1187,7 +1194,7 @@ float GameLogic::getExtraUAVVehicleFlightHeight() const
 
  
  
-static int stub_48(int*) /* RECON: stub 33:33254 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_48(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_48(a); } return x+y+z; }  
+ 
 float GameLogic::getMaximumLevelViewDistance() const
 {
     return static_cast<float>(settings->intGet(std::string("GSViewDistance"), 850));
@@ -1343,7 +1350,7 @@ const std::string& GameLogic::getTeamFlag(int team) const
 void GameLogic::setTeamFlag(int team, const std::string& flag)
 /* RECON: different 33:59924 */ {
     if (static_cast<unsigned int>(team) <= 2)
-        m_teamFlag[team] = flag;
+        reinterpret_cast<std::string*>(reinterpret_cast<char*>(this) + 0xe4)[team] = flag;
 }
 
  
@@ -1360,7 +1367,7 @@ const std::string& GameLogic::getTeamLanguage(int team) const
 void GameLogic::setTeamLanguage(int team, const std::string& language)
 /* RECON: different 33:42753 */ {
     if (static_cast<unsigned int>(team - 1) <= 1)
-        m_teamLanguage[team - 1] = language;                    
+        reinterpret_cast<std::string*>(reinterpret_cast<char*>(this) + 0xdc)[team - 1] = language;
 }
 
  
@@ -1570,8 +1577,8 @@ void GameLogic::clearConsole()
  
  
 const std::string& GameLogic::getDefaultLevel() const
-/* RECON: different 33:39808 */ {
-    return m_defaultLevel;
+{
+    return *reinterpret_cast<const std::string*>(reinterpret_cast<const char*>(this) + 0x1e4);
 }
 
 void GameLogic::setDefaultLevel(const std::string& level)
@@ -1585,7 +1592,8 @@ void GameLogic::addTargetObject(world::IObject* target)
 /* RECON: different 33:11778 */ {
     const unsigned int id = static_cast<unsigned int>(
         static_cast<world::TargetObject*>(target)->getTargetObjectId());
-    m_targetObjectMap.insert(std::make_pair(id, target));         
+    GameLogic* const self = this;
+    self->m_targetObjectMap.insert(std::make_pair(id, target));
 }
 
 void* GameLogic::getTargetObjectMap() const
@@ -1798,12 +1806,13 @@ void GameLogic::storeVoipServerInfo(bool enabled, unsigned long address, unsigne
 
 void GameLogic::getVoipServerInfo(bool& enabled, unsigned int& address, unsigned short& serverPort,
                                   unsigned short& bfClientPort, int& quality)
-/* RECON: different 33:60747 */ {
-    enabled      = m_voipEnabled;
-    address      = m_voipServerAddress;
-    serverPort   = m_voipServerPort;
-    bfClientPort = m_voipBFClientPort;
-    quality      = m_voipQuality;
+{
+    const char* self = reinterpret_cast<const char*>(this);
+    enabled      = *reinterpret_cast<const bool*>(self + 0x170);
+    address      = *reinterpret_cast<const unsigned int*>(self + 0x174);
+    serverPort   = *reinterpret_cast<const unsigned short*>(self + 0x178);
+    bfClientPort = *reinterpret_cast<const unsigned short*>(self + 0x17a);
+    quality      = *reinterpret_cast<const int*>(self + 0x180);
 }
 
  
@@ -1913,13 +1922,19 @@ bool GameLogic::isLevelLoadedXP()
 
  
 Vec3 GameLogic::getBeforeSpawnCameraPosition() const
-/* RECON: different 33:65732 */ {
-    return m_beforeSpawnCameraPosition;                 
+{
+    const char* self = reinterpret_cast<const char*>(this);
+    return Vec3(*reinterpret_cast<const float*>(self + 0x198),
+                *reinterpret_cast<const float*>(self + 0x19c),
+                *reinterpret_cast<const float*>(self + 0x1a0));
 }
 
 Vec3 GameLogic::getBeforeSpawnCameraDirection() const
-/* RECON: different 33:22779 */ {
-    return m_beforeSpawnCameraDirection;                
+{
+    const char* self = reinterpret_cast<const char*>(this);
+    return Vec3(*reinterpret_cast<const float*>(self + 0x1a4),
+                *reinterpret_cast<const float*>(self + 0x1a8),
+                *reinterpret_cast<const float*>(self + 0x1ac));
 }
 
  
@@ -1993,7 +2008,7 @@ world::IObject* GameLogic::getRemoteControlledObject(unsigned int id) const
 }
 
 void GameLogic::addSupplyDepot(world::IObject* depot)
-/* RECON: different 33:50906 */ {
+{
     m_supplyDepotMap.insert(std::make_pair(depot->getObjectId(), depot));
 }
 
@@ -2043,9 +2058,10 @@ void GameLogic::resetPlayerFreeCameraPosition(world::IPlayer* player)
  
  
 void GameLogic::dropAllKits()
-/* RECON: different 33:41411 */ {
+{
     const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();    
-    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)
+    std::map<unsigned int, world::IObject*>::const_iterator it(0);
+    for (it = objects.begin(); it != objects.end(); ++it)
     {
         world::IObject* object = it->second;
         if (!object->isObjectDestroyed()
@@ -2103,17 +2119,19 @@ void GameLogic::createSunTemplate()
  
  
 void GameLogic::killAllPlayers()
-/* RECON: different 33:24614 */ {
+{
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+    std::list<world::IPlayer*>::const_iterator it;
+    for (it = players.begin(); it != players.end(); ++it)
         killPlayer(*it, false, true);
 }
 
 void GameLogic::resetAllPlayers()
-/* RECON: different 33:45665 */ {
+{
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-        (*it)->reset();                                                           
+    std::list<world::IPlayer*>::const_iterator it;
+    for (it = players.begin(); it != players.end(); ++it)
+        (*it)->reset();
 }
 
  
@@ -2683,28 +2701,21 @@ bool GameLogic::getIsSprintRequested(io::PlayerInput input, world::IObject* vehi
         pcoTemplate = static_cast<world::IPlayerControlObjectTemplate*>(
             vehicle->getTemplate()->queryInterface(world::IID_IPlayerControlObjectTemplate));
 
-    const bool inControlObject = pcoTemplate != 0 &&
-                                 !pcoTemplate->getVehicleCategory();
-
-     
-     
-    const float throttle = (input.mappingFlags & (1ULL << io::PIThrottle))
-                               ? input.inputs[io::PIThrottle] : 0.0f;
-    if (throttle <= 0.0f)
-        return false;
-
-     
-     
-    if ((input.mappingFlags & (1ULL << io::PISprint)) && input.inputs[io::PISprint] > 0.5f)
-        return true;
-
-     
-     
-    if (inControlObject)
-        return false;
-
-    return (input.mappingFlags & (1ULL << io::PIAltSprint)) != 0 &&
-           input.inputs[io::PIAltSprint] > 0.5f;
+    bool sprint;
+    if (!pcoTemplate || pcoTemplate->getVehicleCategory())
+    {
+        sprint = false;
+        if (input.getValue(io::PIThrottle) > 0.0f &&
+            (input.isPressed(io::PISprint) || input.isPressed(io::PIAltSprint)))
+            sprint = true;
+    }
+    else
+    {
+        sprint = false;
+        if (input.getValue(io::PIThrottle) > 0.0f && input.isPressed(io::PISprint))
+            sprint = true;
+    }
+    return sprint;
 }
 
  
@@ -3138,7 +3149,10 @@ world::IObjectTemplate* GameLogic::getKitTemplate(int team, int kit)
 
     std::map<int, std::string>::iterator n = m_kits.find(key);
     if (n == m_kits.end())
+    {
+        char message[320];
         return 0;
+    }
 
     const world::IObjectTemplate* t = world::objectTemplateManager->getTemplate(n->second);
     m_kitTemplates.insert(std::make_pair(key, t));                       
@@ -3433,8 +3447,8 @@ float GameLogic::getTimeUntilRestartMap()                   { return 0.0f; }
 
  
  
-int  GameLogic::getDebugMissiles()                          /* RECON: unverified 33:25750 */ { return g_debugMissiles; }
-void GameLogic::setDebugMissiles(int value)                 /* RECON: unverified 33:16944 */ { g_debugMissiles = value; }
+int  GameLogic::getDebugMissiles()                          { return g_debugMissiles; }
+void GameLogic::setDebugMissiles(int value)                 { g_debugMissiles = value; }
 int  GameLogic::getDebugReplenish()                         /* RECON: different 33:32796 */ { return g_debugReplenish; }
 void GameLogic::setDebugReplenish(int value)                /* RECON: different 33:64401 */ { g_debugReplenish = value; }
 

@@ -56,19 +56,16 @@ IObject::~IObject()
 }
 
 WeakPtr<IObject> IObject::getWeakPtr()
-/* RECON: different 33:40753 */ {
+{
     if (!m_weakControl)
     {
-        m_weakControl = static_cast<WeakPtr<IObject>::Ctrl*>(
+        WeakPtr<IObject>::Ctrl* ctrl = static_cast<WeakPtr<IObject>::Ctrl*>(
             ::operator new(sizeof(WeakPtr<IObject>::Ctrl)));
-        m_weakControl->refCount = 1;
-        m_weakControl->target = this;
+        ctrl->refCount = 1;
+        ctrl->target = this;
+        m_weakControl = ctrl;
     }
-
-    WeakPtr<IObject> result;
-    result.m_ctrl = m_weakControl;
-    ++m_weakControl->refCount;
-    return result;
+    return WeakPtr<IObject>(m_weakControl);
 }
 
 void IObject::disableCachedObject() {}
@@ -94,15 +91,19 @@ int IObject::getGeometryPart() const { return 0; }
  
 bool IObject::hasCollisionLod(int lod) const
 /* RECON: different 33:66270 */ {
-    if (!m_collisionMesh)
-        return false;
-    return static_cast<ICollisionMesh*>(m_collisionMesh)->hasLod(lod);
+    bool result = false;
+    if (m_collisionMesh)
+    {
+        if (static_cast<ICollisionMesh*>(m_collisionMesh)->hasLod(lod))
+            result = 1;
+    }
+    return result;
 }
 
 void IObject::SetActiveLod(ObjectLodType) /* RECON: different 33:39950 */ {}
 io::INetworkable* IObject::getNetworkable() const { return m_networkable; }
 void* IObject::getDecalObject() const { return 0; }
-std::string IObject::getArmorInfo() /* RECON: different 33:38835 */ { return std::string(); }
+std::string IObject::getArmorInfo() { return std::string(""); }
 bool IObject::isCreatedByLocalPlayer() const { return false; }
 
 void IObject::internal_assignNewObjectID()

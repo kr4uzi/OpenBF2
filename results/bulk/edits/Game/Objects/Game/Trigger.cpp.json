@@ -107,6 +107,34 @@
     {
       "new": "            static float s_minimumSpeed = 0.1f;\n            if (!(length > s_minimumSpeed))\n                continue;\n        }\n        else if (!events)\n            continue;\n",
       "old": "            active = length > 0.1f;\n        }\n        if (!active)\n            continue;\n"
+    },
+    {
+      "new": "    const float distance = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n",
+      "old": "    const float distance = sqrtf(delta.z * delta.z + (delta.y * delta.y + delta.x * delta.x));\n"
+    },
+    {
+      "new": "void Trigger::init()\n{\n    Bundle::init();\n    TriggerManager* manager = TriggerManager::m_instance;\n    if (!manager)\n        return;\n    manager->addTrigger(this);\n}\n",
+      "old": "void Trigger::init()\n{\n    Bundle::init();\n    if (TriggerManager::m_instance)\n        TriggerManager::m_instance->addTrigger(this);\n}\n"
+    },
+    {
+      "new": "    if (m_effectors.size() == 0)\n        return false;\n    if (gameLogic->isServer())\n        return true;\n    if (!_bool158)\n        return true;\n    return false;\n",
+      "old": "    if (m_effectors.empty())\n        return false;\n    return gameLogic->isServer() || !_bool158;\n"
+    },
+    {
+      "new": "void* TriggerTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return const_cast<TriggerTemplate*>(this);\n    if (iid == IID_IObjectTemplate)\n        return const_cast<TriggerTemplate*>(this);\n    if (iid == IID_ISimpleObjectTemplate)\n        return static_cast<ISimpleObjectTemplate*>(const_cast<TriggerTemplate*>(this));\n    if (iid == IID_IBundleTemplate)\n        return static_cast<IBundleTemplate*>(const_cast<TriggerTemplate*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<TriggerTemplate*>(this));\n    return 0;\n}\n",
+      "old": "void* TriggerTemplate::queryInterface(unsigned int iid) const { return BundleTemplate::queryInterface(iid); }\n"
+    },
+    {
+      "new": "    TriggerManager* manager = TriggerManager::m_instance;\n    if (manager)\n        manager->removeTrigger(this);\n     \n     \n     \n}\n",
+      "old": "    if (TriggerManager::m_instance)\n        TriggerManager::m_instance->removeTrigger(this);\n     \n     \n     \n}\n"
+    },
+    {
+      "new": "inline void addOccupingPlayer(IPlayerControlObject* control, std::list<IPlayer*>& players)\n{\n    if (control)\n    {\n        IPlayer* player = control->getOccupingPlayer();\n        if (player && player->getIsAlive())\n            players.push_back(player);\n    }\n}\n\nvoid getAllPlayers(IObject* object, std::list<IPlayer*>& players)\n{\n    addOccupingPlayer(static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject)), players);\n    for (IObject* child",
+      "old": "void getAllPlayers(IObject* object, std::list<IPlayer*>& players)\n{\n    IPlayerControlObject* control = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));\n    if (control)\n    {\n        IPlayer* player = control->getOccupingPlayer();\n        if (player && player->getIsAlive())\n            players.push_back(player);\n    }\n    for (IObject* child"
+    },
+    {
+      "new": "void TriggerTemplate::setChance(float chance)\n{\n    if (chance > 0.0f)\n    {\n        if (chance > 1.0f)\n            m_chance = 1.0f;\n        else\n            m_chance = chance;\n    }\n    else\n    {\n        m_chance = 0.0f;\n    }\n}\n",
+      "old": "void TriggerTemplate::setChance(float chance)\n{\n    if (chance < 0.0f)\n        m_chance = 0.0f;\n    else if (chance > 1.0f)\n        m_chance = 1.0f;\n    else\n        m_chance = chance;\n}\n"
     }
   ],
   "version": 1

@@ -44,6 +44,7 @@ class Bundle;
 class IAnimationSystemTemplate
 {
 public:
+    IAnimationSystemTemplate();
     virtual ~IAnimationSystemTemplate();
     virtual void addRef() = 0;                                     
     virtual int  release() = 0;                                    
@@ -81,7 +82,7 @@ public:
     TriggerManager* getTriggerManager() const /* RECON: unverified */ { return m_triggerManager; }
 
     void setUseCameraSpring(bool use);
-    bool getUseCameraSpring() const;
+    bool getUseCameraSpring();
     void saveActive();
     void save(const std::string& path);
      
@@ -178,7 +179,7 @@ class IAnimationSystem
 {
 public:
     IAnimationSystem();
-    virtual ~IAnimationSystem() {}                                             
+    virtual ~IAnimationSystem();
     virtual AnimationSystemTemplate* getTemplate() = 0;                        
     virtual void reset() = 0;                                                  
     virtual void update(hfe::world::IObject* object, float dt) = 0;            
@@ -234,7 +235,7 @@ public:
     void releaseBundlePlayer(BundlePlayer* player);
     void stopAllPlaying();
     void setFadeInTime(Trigger* trigger);
-    float getIdleTime();
+    float getIdleTime() const;
 
      
      

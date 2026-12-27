@@ -95,6 +95,46 @@
     {
       "new": "    m[0] = source.m[0];\n    m[1] = source.m[4];\n    m[2] = source.m[8];\n    m[3] = source.m[12];\n    m[4] = source.m[1];\n    m[5] = source.m[5];\n    m[6] = source.m[9];\n    m[7] = source.m[13];\n    m[8] = source.m[2];\n    m[9] = source.m[6];\n    m[10] = source.m[10];\n    m[11] = source.m[14];\n    m[12] = source.m[3];\n    m[13] = source.m[7];\n    m[14] = source.m[11];\n    m[15] = source.m[15];\n    return *this;\n",
       "old": "    for (int row = 0; row < 4; ++row)\n        for (int column = 0; column < 4; ++column)\n            m[row * 4 + column] = source.m[column * 4 + row];\n    return *this;\n"
+    },
+    {
+      "new": "struct MatrixRow\n{\n    float x, y, z, w;\n\n    MatrixRow(float ax, float ay, float az, float aw) : x(ax), y(ay), z(az), w(aw) {}\n\n    void set(float ax, float ay, float az, float aw)\n    {\n        x = ax;\n        y = ay;\n        z = az;\n        w = aw;\n    }\n\n    MatrixRow& operator=(const MatrixRow& other)\n    {\n        x = other.x;\n        y = other.y;\n        z = other.z;\n        w = other.w;\n        return *this;\n    }\n};\n\ninline MatrixRow& matrixRow(Mat4& m, int index)\n{\n    return reinterpret_cast<MatrixRow*>(m.m)[index];\n}\n\ninline float eyeOffset(const Vec3& eye, const Vec3& axis)\n{\n",
+      "old": "inline float eyeOffset(const Vec3& eye, const Vec3& axis)\n{\n"
+    },
+    {
+      "new": "    m[0] = lhs.m[0] * rhs.m[0] + lhs.m[1] * rhs.m[4] + lhs.m[2] * rhs.m[8];\n    m[4] = lhs.m[4] * rhs.m[0] + lhs.m[5] * rhs.m[4] + lhs.m[6] * rhs.m[8];\n    m[8] = lhs.m[8] * rhs.m[0] + lhs.m[9] * rhs.m[4] + lhs.m[10] * rhs.m[8];\n    m[12] = lhs.m[12] * rhs.m[0] + lhs.m[13] * rhs.m[4] + lhs.m[14] * rhs.m[8] + rhs.m[12];\n    m[1] = lhs.m[0] * rhs.m[1] + lhs.m[1] * rhs.m[5] + lhs.m[2] * rhs.m[9];\n    m[5] = lhs.m[4] * rhs.m[1] + lhs.m[5] * rhs.m[5] + lhs.m[6] * rhs.m[9];\n    m[9] = lhs.m[8] * rhs.m[1] + lhs.m[9] * rhs.m[5] + lhs.m[10] * rhs.m[9];\n    m[13] = lhs.m[12] * rhs.m[1] + lhs.m[13] * rhs.m[5] + lhs.m[14] * rhs.m[9] + rhs.m[13];\n    m[2] = lhs.m[0] * rhs.m[2] + lhs.m[1] * rhs.m[6] + lhs.m[2] * rhs.m[10];\n    m[6] = lhs.m[4] * rhs.m[2] + lhs.m[5] * rhs.m[6] + lhs.m[6] * rhs.m[10];\n    m[10] = lhs.m[8] * rhs.m[2] + lhs.m[9] * rhs.m[6] + lhs.m[10] * rhs.m[10];\n    m[14] = lhs.m[12] * rhs.m[2] + lhs.m[13] * rhs.m[6] + lhs.m[14] * rhs.m[10] + rhs.m[14];\n    m[3] = 0.0f;\n    m[7] = 0.0f;\n    m[11] = 0.0f;\n    m[15] = 1.0f;\n",
+      "old": "    for (int col=0; col<3; ++col)\n        for (int row=0; row<4; ++row) {\n            float value=(((((((rhs.m[col+4]))*((lhs.m[row*4+1]))))+((((rhs.m[col]))*((lhs.m[row*4]))))))+((((rhs.m[col+8]))*((lhs.m[row*4+2])))));\n            if (row==3) value=((value)+((rhs.m[col+12])));\n            m[row*4+col]=((float)(value));\n        }\n    m[3]=m[7]=m[11]=0; m[15]=1;\n"
+    },
+    {
+      "new": "    if (depth == 1.0f)\n    {\n        matrixRow(m, 0) = MatrixRow(x, 0.0f, 0.0f, 0.0f);\n        matrixRow(m, 1) = MatrixRow(0.0f, cotangent, 0.0f, 0.0f);\n        matrixRow(m, 2) = MatrixRow(0.0f, 0.0f, depth, 1.0f);\n        matrixRow(m, 3) = MatrixRow(0.0f, 0.0f, -nearDistance, 0.0f);\n    }\n    else\n    {\n        matrixRow(m, 0) = MatrixRow(x, 0.0f, 0.0f, 0.0f);\n        matrixRow(m, 1) = MatrixRow(0.0f, cotangent, 0.0f, 0.0f);\n        matrixRow(m, 2) = MatrixRow(0.0f, 0.0f, depth, 1.0f);\n        matrixRow(m, 3) = MatrixRow(0.0f, 0.0f, -depth * nearDistance, 0.0f);\n    }\n    return 0;\n",
+      "old": "    const float z=depth==(1) ? -(nearDistance) : ((-depth)*((nearDistance)));\n    ((float)(x)); ((float)(cotangent)); ((float)(depth)); ((float)(z));\n    const Mat4 result = {{ x, 0, 0, 0,  0, cotangent, 0, 0,  0, 0, depth, 1,  0, 0, z, 0 }};\n    m = result;\n    return 0;\n"
+    },
+    {
+      "new": "namespace {\nfloat s_rotateXDegreesToRadians = 0.0174532924f;\n}\n\nMat4& setRotateXDeg(Mat4& m, float degrees)\n{\n    matrixRow(m, 0).set(1.0f, 0.0f, 0.0f, 0.0f);\n    matrixRow(m, 1).set(0.0f, 1.0f, 0.0f, 0.0f);\n    matrixRow(m, 2).set(0.0f, 0.0f, 1.0f, 0.0f);\n    matrixRow(m, 3).set(0.0f, 0.0f, 0.0f, 1.0f);\n\n    const float radians = degrees * s_rotateXDegreesToRadians;\n",
+      "old": "void setRotateXDeg(Mat4& m, float degrees)\n{\n    m = Mat4::getIdentity();\n\n    const float radians = degrees * s_degreesToRadians;\n"
+    },
+    {
+      "new": "    m.m[5] = cosine;\n    m.m[6] = sine;\n    m.m[9] = -sine;\n    m.m[10] = cosine;\n    return m;\n}\n",
+      "old": "    m.m[5] = cosine;\n    m.m[6] = sine;\n    m.m[9] = -sine;\n    m.m[10] = cosine;\n}\n"
+    },
+    {
+      "new": "    if (depth == 1.0f)\n    {\n        const MatrixRow row0(x, 0.0f, 0.0f, 0.0f);\n        const MatrixRow row1(0.0f, cotangent, 0.0f, 0.0f);\n        const MatrixRow row2(0.0f, 0.0f, 1.0f, 1.0f);\n        const MatrixRow row3(0.0f, 0.0f, -nearDistance, 0.0f);\n        matrixRow(m, 0) = row0;\n        matrixRow(m, 1) = row1;\n        matrixRow(m, 2) = row2;\n        matrixRow(m, 3) = row3;\n    }\n    else\n    {\n        const MatrixRow row0(x, 0.0f, 0.0f, 0.0f);\n        const MatrixRow row1(0.0f, cotangent, 0.0f, 0.0f);\n        const MatrixRow row2(0.0f, 0.0f, depth, 1.0f);\n        const MatrixRow row3(0.0f, 0.0f, -depth * nearDistance, 0.0f);\n        matrixRow(m, 0) = row0;\n        matrixRow(m, 1) = row1;\n        matrixRow(m, 2) = row2;\n        matrixRow(m, 3) = row3;\n    }\n",
+      "old": "    if (depth == 1.0f)\n    {\n        matrixRow(m, 0) = MatrixRow(x, 0.0f, 0.0f, 0.0f);\n        matrixRow(m, 1) = MatrixRow(0.0f, cotangent, 0.0f, 0.0f);\n        matrixRow(m, 2) = MatrixRow(0.0f, 0.0f, depth, 1.0f);\n        matrixRow(m, 3) = MatrixRow(0.0f, 0.0f, -nearDistance, 0.0f);\n    }\n    else\n    {\n        matrixRow(m, 0) = MatrixRow(x, 0.0f, 0.0f, 0.0f);\n        matrixRow(m, 1) = MatrixRow(0.0f, cotangent, 0.0f, 0.0f);\n        matrixRow(m, 2) = MatrixRow(0.0f, 0.0f, depth, 1.0f);\n        matrixRow(m, 3) = MatrixRow(0.0f, 0.0f, -depth * nearDistance, 0.0f);\n    }\n"
+    },
+    {
+      "new": "Mat4& setRotateYDeg(Mat4& m, float degrees)\n{\n    matrixRow(m, 0).set(1.0f, 0.0f, 0.0f, 0.0f);\n    matrixRow(m, 1).set(0.0f, 1.0f, 0.0f, 0.0f);\n    matrixRow(m, 2).set(0.0f, 0.0f, 1.0f, 0.0f);\n    matrixRow(m, 3).set(0.0f, 0.0f, 0.0f, 1.0f);\n\n    const float radians = degrees * s_rotateXDegreesToRadians;\n",
+      "old": "void setRotateYDeg(Mat4& m, float degrees)\n{\n    m = Mat4::getIdentity();\n\n    const float radians = degrees * s_degreesToRadians;\n"
+    },
+    {
+      "new": "    m.m[0] = cosine;\n    m.m[2] = -sine;\n    m.m[8] = sine;\n    m.m[10] = cosine;\n    return m;\n}\n",
+      "old": "    m.m[0] = cosine;\n    m.m[2] = -sine;\n    m.m[8] = sine;\n    m.m[10] = cosine;\n}\n"
+    },
+    {
+      "new": "Mat4& setRotateZDeg(Mat4& m, float degrees)\n{\n    matrixRow(m, 0).set(1.0f, 0.0f, 0.0f, 0.0f);\n    matrixRow(m, 1).set(0.0f, 1.0f, 0.0f, 0.0f);\n    matrixRow(m, 2).set(0.0f, 0.0f, 1.0f, 0.0f);\n    matrixRow(m, 3).set(0.0f, 0.0f, 0.0f, 1.0f);\n\n    const float radians = degrees * s_rotateXDegreesToRadians;\n",
+      "old": "void setRotateZDeg(Mat4& m, float degrees)\n{\n    m = Mat4::getIdentity();\n\n    const float radians = degrees * s_degreesToRadians;\n"
+    },
+    {
+      "new": "    m.m[0] = cosine;\n    m.m[1] = -sine;\n    m.m[4] = sine;\n    m.m[5] = cosine;\n    return m;\n}\n",
+      "old": "    m.m[0] = cosine;\n    m.m[1] = -sine;\n    m.m[4] = sine;\n    m.m[5] = cosine;\n}\n"
     }
   ],
   "version": 1
