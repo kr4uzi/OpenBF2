@@ -95,6 +95,8 @@ limit for the run. Each job can include multiple attempts and model tiers.
 Omitting `--limit` allows local measurements only. Omitting `--apply`
 previews production comparisons. With Git publication configured, supervised
 worker jobs require `--apply`. Dispatch requires a validated compiler study.
+An applying supervisor can also [update the installed bulk source](#automatic-bulk-source-updates)
+between passes. This step has its own switch and uses no worker allowance.
 
 An applying run with a positive job limit starts with a publication pilot.
 The coordinator tries local repairs and whole files first. After a batch of
@@ -145,6 +147,57 @@ publication receipts remain in effect.
 exit 255 gets one retry per pass by default. Use `--retries 0` to stop on
 the first transport failure. Model delivery and attempt recovery remain
 under the worker protocol.
+
+### Automatic bulk source updates
+
+The following defaults belong in `[run]`. To enable updates, set
+`bulk_publish = true`, configure [source delivery](#pushing-accepted-source)
+in `recon.local.toml` and run `auto supervise` with `--apply`.
+
+```toml
+[run]
+bulk_publish = false
+bulk_publish_min_exact = 500
+bulk_publish_hours = 12
+bulk_publish_max_loss = 0
+```
+
+The supervisor compares the [bulk ledger](bulk.md#results) with its committed
+version. Each newly exact original address counts once, including aliases.
+An update is due when either limit is reached. `bulk_publish_min_exact` is
+a positive integer number of new addresses. `bulk_publish_hours` is a positive
+number of hours since the last ledger commit and can be fractional. The time
+limit still requires at least one new address. The fresh corpus measurement
+must meet the same rule before installation.
+Without a committed ledger the first comparison starts at the current commit
+with an empty set of addresses.
+
+The coordinator checks after a completed pass, including the last allowed
+pass. It holds the run lock and waits for a boundary with no active requests
+or pending production integration. A submitted batch can stay open.
+The update runs no model and grants no publication pilot credit.
+
+The installation and build follow `auto bulk --apply`. The full production
+measurement of `bf2-linux-ia32` supplies the progress pages and commit totals.
+The loss limit counts previously exact **function symbols** missing from
+that measurement, even when the total has grown. A nonnegative integer
+`bulk_publish_max_loss` allows up to that many losses. The first comparison
+rebuilds the committed source to recover the symbol identities and checks
+the result against published progress. Later comparisons reuse those identities
+only while the published measurement and production inputs agree.
+
+An excessive loss restores the published files and prevents another attempt
+until the corpus changes. An installation, build, measurement, render or
+commit failure also restores the files. The supervisor continues. Its log and
+the `source_update` field in `auto status` show the outcome and reason.
+A pause or interruption
+before the branch moves allows the next applying start to repeat the update.
+After the branch moves, recovery finishes the index and delivery without
+another installation. Keep `state/auto-source-*.json` intact. These private
+files hold the checkpoint, the comparison baseline and any bulk edits saved
+across a rollback. The next bulk pass can use those edits again.
+
+### Measuring throughput
 
 Use `verified_bytes_per_hour` in `auto efficiency` to measure production
 throughput on the Linux IA-32 server. The `production_window` records the
@@ -2269,7 +2322,8 @@ staged files out of the commit. Previews, work under `state/` and passes
 without accepted source changes produce no push.
 
 The push targets the configured branch by commit ID and never forces an
-update. A conflicting edit, changed branch or failed push blocks the run.
+update. For this receipt-based delivery a conflicting edit, changed branch
+or failed push blocks the run.
 Inspect `git status` and `python3 -m recon auto status`. Resolve the cause
 and resume the same supervisor command with `--resume`. For a single
 applying command, repeat that command. Keep `state/auto-publication.json`
@@ -2277,6 +2331,16 @@ and the destination settings intact during recovery. A saved commit is
 verified and delivered before new jobs start. An already delivered commit
 is recognized by its remote ID. The supervisor's `last_push` records the
 verified commit and source paths.
+
+[Automatic bulk source updates](#automatic-bulk-source-updates) use the
+same local destination and branch checks. Their private index can include
+additions, replacements and removals in `src/`, `include/`, `results/`,
+`targets/`, `docs/progress/` and `README.md`. Keep these paths clean apart
+from the generated bulk records. Unrelated staged changes stay staged.
+A failed bulk push leaves the measured commit on the branch and records
+`source_update.status` as `pending`. The next update sends the outstanding
+commits together. Intervening passes accept only the recorded local commits
+ahead of the configured upstream.
 
 ## Windows comparison
 

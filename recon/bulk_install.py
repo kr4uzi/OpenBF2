@@ -3,6 +3,7 @@
 An installed file can be unfinished. Every function in it which is not proven exact carries a mark.
 """
 from concurrent.futures import ProcessPoolExecutor
+from hashlib import sha256
 import json
 import multiprocessing
 import os
@@ -18,6 +19,18 @@ from .util import atomic_bytes, atomic_json, digest, file_hash
 
 
 _measurement = None
+
+
+def apply(config, *, checkpoint=None):
+    """Measure, install and compile the installed corpus without dispatching work."""
+    snapshot, result = bulk.measure(config)
+    if checkpoint:
+        checkpoint('installing bulk source', snapshot)
+    installed = result['installed'] = install(config, snapshot)
+    if checkpoint:
+        checkpoint('building installed source')
+    installed.update(compile_installed(config, snapshot))
+    return result
 
 
 def _load(path):
@@ -127,6 +140,10 @@ def install(config, snapshot):
     origins, units, keys = plan(config, snapshot)
     record = root/bulk.INSTALLED
     previous = bulk.read(record, {}).get('files', {})
+    for name in previous.keys() | origins.keys():
+        path = build.tree_path(root, name)
+        if not name.startswith(('src/', 'include/')) or path.resolve() != path:
+            raise ReconError('bulk: unsafe installation path')
     target = build.description_path(config, bulk.PROGRAM)
     desc = build.validate_description(json.loads(target.read_bytes()))
     own = {row['source'] for row in desc['units'].values() if row.get('option_set') in snapshot.corpus.profile['sets']}
@@ -142,6 +159,12 @@ def install(config, snapshot):
             if k not in units and r['source'] not in own and r['source'] not in files}
     desc['option_sets'].update({name: snapshot.corpus.profile['sets'][name] for name in {u['option_set'] for u in units.values()}})
     desc['units'] = dict(kept, **{k: v for k, v in units.items() if k not in skipped})
+    desc = build.validate_description(desc)
+    hashes = {n: sha256(data).hexdigest() for n, data in files.items()}
+    installed = dict(version=1, program=bulk.PROGRAM, files=hashes, unmeasured=skipped)
+    if observe := getattr(config, 'bulk_outputs', None):
+        observe({**dict.fromkeys(previous), **hashes, target.relative_to(root).as_posix(): digest(desc),
+                 bulk.INSTALLED: digest(installed)})
     changed = 0
     for name, data in sorted(files.items()):
         path = root/name
@@ -154,9 +177,10 @@ def install(config, snapshot):
     removed = [n for n in previous if n not in files and (root/n).is_file()]
     for name in removed:
         (root/name).unlink()
-    atomic_json(target, build.validate_description(desc))
-    atomic_json(record, dict(version=1, program=bulk.PROGRAM, files={n: file_hash(root/n) for n in sorted(files)},
-                             unmeasured=skipped))
+    if any(file_hash(root/n) != h for n, h in hashes.items()):
+        raise ReconError('bulk: changed installed source')
+    atomic_json(target, desc)
+    atomic_json(record, installed)
     log('Bulk source installed', len(files), 'files', changed, 'changed', len(desc['units']), 'mapped', flush=True)
     return dict(files=len(files), changed=changed, removed=len(removed), mapped=len(desc['units']),
                 unmeasured={k: units[k]['source'] for k in skipped})

@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from contextlib import contextmanager
 import csv
+from hashlib import sha256
 import io
 import json
 import multiprocessing
@@ -735,7 +736,10 @@ def publish(corpus, units, builds, scores):
                    units={o: {s: n for (origin, s), n in sorted(status.items()) if origin == o}
                           for o in ('landed', 'reference', 'console')},
                    stale_edits=corpus.stale)
-    atomic_bytes(corpus.config.root/RESULTS/'functions.csv', stream.getvalue().encode())
+    data = stream.getvalue().encode()
+    if observe := getattr(corpus.config, 'bulk_outputs', None):
+        observe({RESULTS+'/functions.csv': sha256(data).hexdigest(), RESULTS+'/summary.json': digest(summary)})
+    atomic_bytes(corpus.config.root/RESULTS/'functions.csv', data)
     atomic_json(corpus.config.root/RESULTS/'summary.json', summary)
     return summary
 

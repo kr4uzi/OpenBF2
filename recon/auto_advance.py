@@ -185,9 +185,10 @@ def run(config, units, limit=0, *, publish=False, require_validated=False):
         # it yields far more exact code per compile and per request.
         from . import bulk
         if bulk.available(config):
-            from . import bulk_work
+            from . import auto_update, bulk_work
             _phase(config, 'bulk reconstruction')
             try:
+                auto_update.resume_corpus(config)
                 result['bulk'] = bulk_work.advance(config)
             except auto_owners.ERRORS as error:
                 if 'build_host' in str(error):

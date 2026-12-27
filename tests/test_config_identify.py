@@ -7,6 +7,31 @@ from support import RootCase, make_elf, make_pe, PACKAGE_ROOT
 
 
 class ConfigTests(RootCase):
+    def test_bulk_publication_bounds_and_destination(self):
+        run = Config(self.root).data['run']
+        self.assertIs(run['bulk_publish'], False)
+        self.assertEqual((run['bulk_publish_min_exact'], run['bulk_publish_hours'],
+                          run['bulk_publish_max_loss']), (500, 12, 0))
+        local = self.root/'recon.local.toml'
+        local.write_text('[run]\nbulk_publish=true\n')
+        with self.assertRaisesRegex(ReconError, 'run.bulk_publish: configure publication'):
+            Config(self.root)
+        table = '[publication]\nremote="origin"\nbranch="matching"\n[run]\n'
+        local.write_text(table+'bulk_publish=true\nbulk_publish_min_exact=1\n'
+                         'bulk_publish_hours=0.5\nbulk_publish_max_loss=10\n')
+        run = Config(self.root).data['run']
+        self.assertIs(run['bulk_publish'], True)
+        self.assertEqual((run['bulk_publish_min_exact'], run['bulk_publish_hours'],
+                          run['bulk_publish_max_loss']), (1, 0.5, 10))
+        for key, values in [('bulk_publish', ['1', '"true"']),
+                            ('bulk_publish_min_exact', ['0', '-1', 'true', '1.5']),
+                            ('bulk_publish_hours', ['0', '-1', 'true', 'inf', 'nan', '"12"']),
+                            ('bulk_publish_max_loss', ['-1', 'true', '1.5'])]:
+            for value in values:
+                with self.subTest(key=key, value=value), self.assertRaisesRegex(ReconError, 'run.'+key):
+                    local.write_text(table+key+'='+value)
+                    Config(self.root)
+
     def test_publication_requires_local_opt_in(self):
         self.assertNotIn('publication', Config(self.root).data)
         local = self.root/'recon.local.toml'

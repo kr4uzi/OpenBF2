@@ -333,12 +333,15 @@ def measure(config, program, manifest=None, cells=256):
         sections = [(s.address, s.address+s.size) for s in image.sections
                     if s.flags & 4 and s.kind != 8 and s.size]
         tracking = manifest is None and pending is not None and getattr(config, 'attribution_run', None)
-        intervals = [] if tracking else None
+        observe = getattr(config, 'production_measurement', None)
+        intervals = [] if tracking or observe else None
         coverage, heatmap, regions = _coverage(result['ledger'], libraries, cells, sections, exact_ranges=intervals)
         summary = dict(authority='match.all', input=source, program_sha256=original_hash,
                        functions=functions, units=units, partial_units=partial,
                        bytes=coverage, heatmap=heatmap, regions=regions,
                        joint=dict(state=joint['state'], uncovered=len(joint['uncovered'])), vtables=tables)
+        if observe:
+            observe(image, result['ledger'], intervals, summary)
         if tracking:
             from . import auto_attribution_production
             auto_attribution_production.capture(config, program, image, result['ledger'], intervals, summary)

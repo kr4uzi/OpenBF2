@@ -175,8 +175,9 @@ def accepted(root, name, proof):
 
 
 class Batch:
-    def __init__(self, root, path, record):
+    def __init__(self, root, path, record, pending=()):
         self.root, self.path, self.record = root, path, record
+        self.pending = pending
 
     def save(self):
         atomic_json(self.path, dict(self.record, checksum=digest(self.record)))
@@ -229,10 +230,13 @@ class Batch:
             self.save()
         args = self.root, record['remote'], record['branch'], record['parent']
         if 'commit' not in record:
-            record['commit'] = publish_git.create(*args, record['files'])
+            record['commit'] = publish_git.create(*args, record['files'], pending=self.pending)
             self.save()
         commit = record['commit']
-        publish_git.deliver(*args, commit, record['files'])
+        publish_git.deliver(*args, commit, record['files'], pending=self.pending)
+        if self.pending and self.pending[-1] == record['parent']:
+            from . import auto_update
+            auto_update.delivered(self.root, self.pending)
         self.path.unlink()
         sources = sorted(k for k in record['files'] if k.startswith('src/'))
         log('Published', commit, *sources, file=sys.stderr, flush=True)
@@ -247,26 +251,28 @@ def begin(config):
     if not destination:
         require(not path.exists(), 'restore local publication settings to finish pending work')
         return None, None
-    from . import publish_git
+    from . import auto_update, publish_git
+    pending = auto_update.pending(config)
     recovered = None
     if path.exists():
         record = json.loads(path.read_bytes())
         require(isinstance(record, dict) and record.pop('checksum', None) == digest(record)
                 and record.get('version') == 1 and destination.items() <= record.items(),
                 'invalid intent or changed destination')
-        batch = Batch(root, path, record)
+        batch = Batch(root, path, record, pending)
         if 'files' in record:
             recovered = batch.finish()
         else:
-            require(publish_git.base(root, **destination) == record['parent'], 'changed parent during recovery')
+            require(publish_git.base(root, **destination, pending=pending) == record['parent'],
+                    'changed parent during recovery')
             return batch, None
-    parent = publish_git.base(root, **destination)
+    parent = publish_git.base(root, **destination, pending=pending)
     # Never treat an earlier edit as part of a new proof. Unrelated paths
     # outside the production inputs and generated reports are left alone.
     scope = ['src', 'include', 'third_party', MAPPING, 'README.md', 'docs/progress',
              'results/functions', 'results/headers']
     publish_git.clean(root, scope)
     batch = Batch(root, path, dict(version=1, parent=parent, **destination, proofs=[],
-                                    before=_inputs(root), pages=_pages(root), outside=_outside(root)))
+                                    before=_inputs(root), pages=_pages(root), outside=_outside(root)), pending)
     batch.save()
     return batch, recovered

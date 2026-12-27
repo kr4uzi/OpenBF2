@@ -295,11 +295,11 @@ def main(argv=None):
                         size = config.data.get('run', {}).get('compile_workers', 0)
                         with remote.pool(config, size):
                             config.compile_workers = remote.connections(config, size)
-                            snapshot, result = bulk.measure(config)
                             if args.apply:
                                 from . import bulk_install
-                                result['installed'] = bulk_install.install(config, snapshot)
-                                result['installed'].update(bulk_install.compile_installed(config, snapshot))
+                                result = bulk_install.apply(config)
+                            else:
+                                _, result = bulk.measure(config)
                     elif args.action == 'supervise':
                         from . import auto_supervise
                         result = auto_supervise.run(config, args.units or 1, args.limit or 0, passes=args.passes,

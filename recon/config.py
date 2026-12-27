@@ -229,6 +229,16 @@ class Config:
             raise ReconError('run.executor: removed; configure models and tiers')
         if 'http_only' in run:
             expect(run['http_only'], bool, 'run.http_only')
+        expect(run.setdefault('bulk_publish', False), bool, 'run.bulk_publish')
+        if run['bulk_publish'] and not self.local.get('publication'):
+            raise ReconError('run.bulk_publish: configure publication in recon.local.toml')
+        for key, default, minimum in (('bulk_publish_min_exact', 500, 1), ('bulk_publish_max_loss', 0, 0)):
+            expect(run.setdefault(key, default), int, 'run.'+key)
+            if run[key] < minimum:
+                raise ReconError(f'run.{key}: expected at least {minimum}')
+        hours = run.setdefault('bulk_publish_hours', 12)
+        if type(hours) not in (int, float) or not 0 < hours < float('inf'):
+            raise ReconError('run.bulk_publish_hours: expected a positive number of hours')
         # run.bulk_floor_percent is still read and checked so that a local file which sets it stays valid, but the
         # bulk stage no longer uses it: it orders by value, see run.bulk_least_value.
         if 'bulk_least_value' in run and (type(run['bulk_least_value']) not in (int, float)
@@ -257,6 +267,7 @@ class Config:
             raise ReconError('run.class_jobs: require HTTP, a class budget and spare worker capacity')
         if set(run) - {'workers', 'lease_seconds', 'max_attempts', 'gates', 'tmp_entries', 'tmp_depth',
                        'bulk_floor_percent', 'bulk_least_value', 'bulk_explore_percent',
+                       'bulk_publish', 'bulk_publish_min_exact', 'bulk_publish_hours', 'bulk_publish_max_loss',
                        'jobs_per_pass', 'near_match_attempts', 'class_jobs', 'class_budget', 'workers_first', 'dependency_share_percent',
                        'http_only', 'compile_workers', 'parallel_jobs', 'measure_workers', 'random_seed',
                        'prompt_experiment_percent'}:

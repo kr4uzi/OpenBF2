@@ -1856,6 +1856,13 @@ names only in an object compiled without a seed.
   `unmeasured` in the record names these files with the reason.
 
 The command does not commit. The progress pages follow from
-`python3 -m recon progress --measure bf2-linux-ia32`. Supervised passes do not
-install. Automatic publication requires committed and pushed source, so commit
-an installation before the supervisor resumes with `--apply`.
+`python3 -m recon progress --measure bf2-linux-ia32`. Commit and deliver
+a manual installation before resuming an applying supervisor with Git
+publication enabled.
+
+An applying supervisor can [install and publish automatically](automatic.md#automatic-bulk-source-updates)
+when the corpus gains enough exact addresses or the time limit expires
+with at least one new address. This option is off by default. The supervisor
+checks losses against the last production measurement, including individual
+symbols that lost their exact match despite a net gain. If an update rolls
+back, it saves the accepted corpus edits for the next bulk pass.

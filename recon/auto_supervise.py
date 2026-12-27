@@ -288,7 +288,15 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
             state['pilot'] = auto_pilot.start(prior)
     if publish and limit and state.get('pilot', {}).get('status') != 'passed':
         state['pilot'] = auto_pilot.start(state.get('pilot'))
+    update = publish and getattr(view, 'data', {}).get('run', {}).get('bulk_publish', False)
     if publish:
+        from . import auto_update
+        if (view.root/auto_update.RECORD).exists():
+            recovered = auto_update.recover(view, update)
+            if recovered:
+                state['source_update'] = recovered
+                if recovered['status'] in ('interrupted', 'paused'):
+                    state['update_due'] = True
         # Older claims have no comparable wall-clock or production baseline.
         from . import auto_attribution, auto_efficiency
         if 'attribution' not in state:
@@ -312,6 +320,16 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
     def phase(name):
         with claims_lock:
             activity['phase'] = name
+            _save(path, state)
+
+    def source_update():
+        # Save the pass and all its debits before touching installed source.
+        # A restart can finish even when this was the last permitted pass.
+        if update and state.get('update_due'):
+            if report := auto_update.run(view):
+                state['source_update'] = report
+            if not auto_advance._paused(view):
+                state.pop('update_due')
             _save(path, state)
 
     def completed(unit, status):
@@ -391,6 +409,9 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         if auto_advance._paused(view):
             return stop('paused', 'pause file')
         if 'before' not in state:
+            source_update()
+            if auto_advance._paused(view):
+                return stop('paused', 'pause file')
             if passes is not None and state['passes'] >= passes:
                 return stop('complete', 'pass limit')
             if limit and state['dispatched'] >= limit:
@@ -477,10 +498,18 @@ def _supervise(view, units, limit, passes, retries, publish, windows, resume):
         activity['owner_trials'] += sum(row['owner_trials'].values())
         activity['repairs'] += row['repairs']
         activity['local_only_passes'] += int(row['local_only'])
-        changed = state.pop('before') != frontier(view)
+        before = state.pop('before')
         state.pop('attempt')
         state.pop('allowance')
         state.pop('pass_start')
+        if update:
+            state['update_due'] = True
+            _save(path, state)
+            source_update()
+            if auto_advance._paused(view):
+                return stop('paused', 'pause file')
+        # Restoring the same held corpus and rolling it back is no progress.
+        changed = before != frontier(view)
         if publish:
             auto_efficiency.observe(view, state, production_window)
         _save(path, state)

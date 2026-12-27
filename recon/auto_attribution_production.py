@@ -88,7 +88,7 @@ def _body(data, record, sid):
             return None
 
 
-def _symbols(image, ledger, files, desc):
+def exact_symbols(image, ledger):
     """Join the judge's public labels to symbol-table identities, never by address alone."""
     exact = defaultdict(list)
     for row in ledger:
@@ -114,9 +114,15 @@ def _symbols(image, ledger, files, desc):
         for unit, symbol in zip(units, candidates, strict=True):
             sid = build.record_key(symbol)
             _require(sid not in result)
-            record = desc['units'].get(unit, {})
-            body = _body(files.get(record.get('source')), record, sid)
-            result[sid] = dict(unit=unit, address=symbol.value, size=symbol.size, body_sha256=body)
+            result[sid] = dict(unit=unit, address=symbol.value, size=symbol.size)
+    return result
+
+
+def _symbols(image, ledger, files, desc):
+    result = exact_symbols(image, ledger)
+    for sid, details in result.items():
+        record = desc['units'].get(details['unit'], {})
+        details['body_sha256'] = _body(files.get(record.get('source')), record, sid)
     return result
 
 
