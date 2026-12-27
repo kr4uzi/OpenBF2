@@ -24,6 +24,11 @@ namespace {
     const float g_zero = 0.0f;
     const dice::hfe::Vec3 g_zeroVec(0.0f, 0.0f, 0.0f);
     float* const g_smoothTime = dice::hfe::Vars::getFloat("engine-sound-smooth-time", 0.1f);
+
+    inline float clampValue(float value, float low, float high)
+    /* RECON: unverified */ {
+        return value < low ? low : (value > high ? high : value);
+    }
 }
 
 namespace dice {
@@ -137,9 +142,7 @@ void EngineSound::setIsRunning(bool running, bool forceStop, bool notLocal)
         }
         for (int i = 0; i <= 3; ++i)
         {
-            m_velocity.x = 0.0f;
-            m_velocity.y = 0.0f;
-            m_velocity.z = 0.0f;
+            m_velocity = Vec3(0.0f, 0.0f, 0.0f);
             if (m_sounds[i])
                 m_sounds[i]->play();                                                   
         }
@@ -162,7 +165,7 @@ void EngineSound::setIsRunning(bool running, bool forceStop, bool notLocal)
     }
 }
 
-void EngineSound::setVelocity(const Vec3& velocity)      /* RECON: different 33:57164 */ { m_velocity = velocity; }
+void EngineSound::setVelocity(const Vec3& velocity)      { m_velocity.set(velocity.x, velocity.y, velocity.z); }
 
 
  
@@ -178,18 +181,12 @@ float EngineSound::update(bool engineOn, float input, int material)
     if (m_newStyleAudio)
     {
         const float target = (engineOn ? 1.0f : 0.0f) * input;
-        float delta = target - m_load;
-        if (delta < -0.2f)      delta = -0.2f;
-        else if (delta > 0.2f)  delta = 0.2f;
-        m_load += delta;
-        float rpm1 = 1.0f - m_load;
-        if (rpm1 < 0.0f) rpm1 = 0.0f; else if (rpm1 > 1.0f) rpm1 = 1.0f;
+        m_load += clampValue(target - m_load, -0.2f, 0.2f);
+        float rpm1 = clampValue(1.0f - m_load, 0.0f, 1.0f);
         m_evaluators[1].m_scale = rpm1;                                                
-        float rpm2 = m_load;
-        if (rpm2 < 0.0f) rpm2 = 0.0f; else if (rpm2 > 1.0f) rpm2 = 1.0f;
+        float rpm2 = clampValue(m_load, 0.0f, 1.0f);
         m_evaluators[2].m_scale = rpm2;                                                
-        value = updateAudioRpm(engineOn, input, material) / 1.1f;
-        if (value < 0.0f) value = 0.0f; else if (value > 1.0f) value = 1.0f;
+        value = clampValue(updateAudioRpm(engineOn, input, material) / 1.1f, 0.0f, 1.0f);
     }
     else
     {

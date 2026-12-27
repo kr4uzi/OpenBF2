@@ -207,6 +207,30 @@
     {
       "new": "    return (object->getFlags() & m_flags) == m_flags;\n",
       "old": "    return hfe::world::ObjectFlagPredicator::predicate(object);\n"
+    },
+    {
+      "new": "      m_size(defaultBoneSize()),\n      m_netControlled(false)\n",
+      "old": "      m_size(defaultBoneSize()),\n      m_netControlled(false),\n      m_collided(false),\n      m_byte56(false),\n      m_byte57(false)\n"
+    },
+    {
+      "new": "      m_size(size),\n      m_netControlled(false)\n",
+      "old": "      m_size(size),\n      m_netControlled(false),\n      m_collided(false),\n      m_byte56(false),\n      m_byte57(false)\n"
+    },
+    {
+      "new": "RagDoll::Particle::Particle()\n    : m_position(0.0f, 0.0f, 0.0f),\n      m_oldPosition(0.0f, 0.0f, 0.0f),\n      m_acceleration(0.0f, 0.0f, 0.0f),\n      m_lastMove(0.0f, 0.0f, 0.0f),\n      m_netPosition(0.0f, 0.0f, 0.0f),\n      m_force(0.0f, 0.0f, 0.0f),\n      m_bone(-1),\n      m_mass(1.0f),\n      m_size(defaultBoneSize()),\n      m_netControlled(false)\n",
+      "old": "RagDoll::Particle::Particle()\n    : m_bone(-1),\n      m_mass(1.0f),\n      m_size(defaultBoneSize()),\n      m_netControlled(false)\n"
+    },
+    {
+      "new": "RagDoll::Particle::Particle(const Vec3& position, int bone, float mass, float size)\n    : m_position(position.x, position.y, position.z),\n      m_oldPosition(position.x, position.y, position.z),\n",
+      "old": "RagDoll::Particle::Particle(const Vec3& position, int bone, float mass, float size)\n    : m_position(position),\n      m_oldPosition(position),\n"
+    },
+    {
+      "new": "RagDoll::RagDoll(RagDollTemplate& templ)\n    : m_byte00(false),\n      m_template(&templ),\n      m_forceApplied(false),\n      m_awake(true),\n      m_hasCollision(false),\n      m_collisionTimer(2.0f * templ.m_particleCollisionCriteria2),\n      m_stepAccumulator(0.0f),\n      m_gravityOverTime(*rd_gravityOverTime),\n      m_gravityTime(0.0f),\n      m_updateMode(0),\n      m_clientTimer(0.0f),\n      m_exited(false),\n      m_isClient(false),\n      m_firstNetState(true),\n      m_settled(false)\n{\n    wakeUp();\n}\n\nRagDoll::~RagDoll()\n{\n    m_template->removeInstance(this);\n}\n\n\n \n \n\nRagDoll::Particle::Particle()\n    : m_position(0.0f, 0.0f, 0.0f),\n      m_oldPosition(0.0f, 0.0f, 0.0f),\n      m_acceleration(0.0f, 0.0f, 0.0f),\n      m_lastMove(0.0f, 0.0f, 0.0f),\n      m_netPosition(0.0f, 0.0f, 0.0f),\n      m_force(0.0f, 0.0f, 0.0f),\n      m_bone(-1),\n      m_mass(1.0f),\n      m_size(defaultBoneSize()),\n      m_netControlled(false)\n{\n}\n\n \nRagDoll::Particle::Particle(const Vec3& position, int bone, float mass, float size)\n    : m_position(position.x, position.y, position.z),\n      m_oldPosition(position.x, position.y, position.z),\n      m_bone(bone),\n      m_mass(mass),\n      m_size(size),\n      m_netControlled(false)\n{\n",
+      "old": "RagDoll::Particle::Particle()\n    : m_position(0.0f, 0.0f, 0.0f),\n      m_oldPosition(0.0f, 0.0f, 0.0f),\n      m_acceleration(0.0f, 0.0f, 0.0f),\n      m_lastMove(0.0f, 0.0f, 0.0f),\n      m_netPosition(0.0f, 0.0f, 0.0f),\n      m_force(0.0f, 0.0f, 0.0f),\n      m_bone(-1),\n      m_mass(1.0f),\n      m_size(defaultBoneSize()),\n      m_netControlled(false)\n{\n}\n\nRagDoll::Particle::Particle(const Vec3& position, int bone, float mass, float size)\n    : m_position(position.x, position.y, position.z),\n      m_oldPosition(position.x, position.y, position.z),\n      m_bone(bone),\n      m_mass(mass),\n      m_size(size),\n      m_netControlled(false)\n{\n}\n\n\n \n \n\nRagDoll::RagDoll(RagDollTemplate& templ)\n    : m_byte00(false),\n      m_template(&templ),\n      m_forceApplied(false),\n      m_awake(true),\n      m_hasCollision(false),\n      m_collisionTimer(2.0f * templ.m_particleCollisionCriteria2),\n      m_stepAccumulator(0.0f),\n      m_gravityOverTime(*rd_gravityOverTime),\n      m_gravityTime(0.0f),\n      m_updateMode(0),\n      m_clientTimer(0.0f),\n      m_exited(false),\n      m_isClient(false),\n      m_firstNetState(true),\n      m_settled(false)\n{\n    wakeUp();\n}\n\n \nRagDoll::~RagDoll()\n{\n    m_template->removeInstance(this);\n"
+    },
+    {
+      "new": "static int stub_22(int*) /* RECON: stub 33:35088 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_22(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_22(a); } return x+y+z; }  \nvoid RagDoll::restoreCollidingObjects()\n",
+      "old": " \nvoid RagDoll::restoreCollidingObjects()\n"
     }
   ],
   "version": 1

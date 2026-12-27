@@ -53,42 +53,32 @@ bool InviteEvent::executeServer(int connectionId)
     const int leader = static_cast<ISquadManager*>(squadManager)->getSquadLeader(
         m_team, m_squadId);                                                            
 
-    bool invited = m_invited;
     if (leader != connectionId)
     {
          
-        if (invited)
+        if (m_invited)
             return false;
-        invited = false;
     }
 
+    bool invited = m_invited;
     static_cast<ISquadManager*>(squadManager)->inviteToSquad(
         m_team, m_squadId, m_playerId, invited, false);                                
     return true;
 }
 
 bool InviteEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:20701 */ {
-    int team = 0;
-    stream->readBits(&team, 8);
-    m_team = static_cast<unsigned char>(team);
+{
+    m_team = stream->readUnsigned(8);
+    m_playerId = stream->readUnsigned(8);
+    m_squadId = stream->readUnsigned(8);
+    m_invited = stream->readBool();
 
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = static_cast<unsigned char>(playerId);
-
-    int squadId = 0;
-    stream->readBits(&squadId, 8);
-    m_squadId = static_cast<unsigned char>(squadId);
-
-    int invited = 0;
-    stream->readBits(&invited, 1);
-    m_invited = (invited == 1);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
 bool InviteEvent::serialize(io::BitStream* stream)

@@ -11,6 +11,18 @@
     {
       "new": "#include <iostream>\n#include \"ClientConnection.h\"\n",
       "old": "\n#include \"ClientConnection.h\"\n"
+    },
+    {
+      "new": "void ClientConnection::resetStreamManagerStats()\n{\n    for (unsigned int i = 0; i < m_streamManagerStats.size(); ++i)\n    {\n        StreamManagerStats& stats = m_streamManagerStats[i];\n        stats.m_opaque[0] = 0;\n        stats.m_opaque[1] = 0;\n        stats.m_opaque[2] = 0;\n        stats.m_opaque[3] = 0;\n    }\n}\n",
+      "old": "void ClientConnection::resetStreamManagerStats()\n{\n    for (unsigned int i = 0; i < m_streamManagerStats.size(); ++i)\n    {\n        m_streamManagerStats[i].m_opaque[0] = 0;\n        m_streamManagerStats[i].m_opaque[1] = 0;\n        m_streamManagerStats[i].m_opaque[2] = 0;\n        m_streamManagerStats[i].m_opaque[3] = 0;\n    }\n}\n"
+    },
+    {
+      "new": "    if (managerId >= 0 && managerId <= static_cast<int>(m_streamManagers.size()))\n    {\n        return m_streamManagers[managerId];\n    }\n    return 0;\n",
+      "old": "    if (managerId < 0)\n        return 0;\n    if (managerId > static_cast<int>(m_streamManagers.size()))    \n        return 0;\n    return m_streamManagers[managerId];                           \n"
+    },
+    {
+      "new": "    if (managerId >= 0 && managerId > static_cast<int>(m_streamManagers.size()))\n",
+      "old": "    if (managerId >= 0 && managerId <= static_cast<int>(m_streamManagers.size()))\n"
     }
   ],
   "version": 1

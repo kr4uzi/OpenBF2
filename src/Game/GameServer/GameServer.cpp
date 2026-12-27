@@ -979,10 +979,10 @@ void GameServer::clientUnloadLevel(int connectionId)
 void GameServer::findNetworkableObjects()
 /* RECON: different 33:16594 */ {
     world::objectManager->destroyObjects();                              
+    std::map<unsigned int, world::IObject*>::iterator it;
     std::map<unsigned int, world::IObject*>& all =
         world::objectManager->getAllObjectsFromGrid();                   
-    for (std::map<unsigned int, world::IObject*>::iterator it = all.begin();
-         it != all.end(); ++it)
+    for (it = all.begin(); it != all.end(); ++it)
     {
         io::INetworkable* networkable = it->second->getNetworkable();   
         if (networkable && networkable->m_networkableId == 0)            
@@ -1008,12 +1008,11 @@ void GameServer::sendDataBlock(int connectionId, unsigned int blockId, const voi
 
 void GameServer::sendDataBlockToAll(unsigned int blockId, const void* data, unsigned int size,
                                     bool onlyStarted)
-/* RECON: different 33:26902 */ {
-    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
-         it != m_connections.end(); ++it)
+{
+    std::map<unsigned char, IClientConnection*>::iterator it;
+    for (it = m_connections.begin(); it != m_connections.end(); it++)
     {
-        ClientConnection* conn = (ClientConnection*)it->second;
-        if (!onlyStarted || conn->m_connectionState > 0)
+        if (!onlyStarted || ((ClientConnection*)it->second)->m_connectionState > 0)
         {
             DataBlockManager* mgr = it->second->getDataBlockManager();          
             mgr->enqueueDataBlock(blockId, data, size);                         
@@ -1912,8 +1911,7 @@ void GameServer::clientSendDatabase(int connectionId)
 /* RECON: different 33:61196 */ {
     ServerConnection* const conn = asServerConnection(getClient(connectionId));
     conn->clientSendDatabase();                           
-    ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);
-    squads->sendSquadManagerState(connectionId);
+    static_cast<ISquadManager*>(squadManager)->sendSquadManagerState(connectionId);
     conn->m_connectionState = 3;                          
     conn->m_bReset          = true;                       
     if (conn->getPlayer())
@@ -2017,7 +2015,7 @@ void GameServer::updatePlayersVoipStatusOnAllClients(int playerId, bool status)
     if (player)
     {
         player->setVoipEnabled(status);                  
-        sendGameEventToAllConnected(new VoipOnOffEvent(playerId, status));
+        game->sendGameEventToAllConnected(new VoipOnOffEvent(playerId, status));
     }
 }
 
@@ -2042,11 +2040,11 @@ int  GameServer::release()
 
 void* GameServer::queryInterface(unsigned int iid) const
 /* RECON: different 33:22424 */ {
+    void* result = const_cast<GameServer*>(this);
     if (iid == IID_IBase || iid == IID_IGame)
-        return static_cast<IGame*>(const_cast<GameServer*>(this));
-    if (iid == IID_IGameServer)
-        return static_cast<IGameServer*>(const_cast<GameServer*>(this));    
-    return 0;
+        return static_cast<IGame*>(result);
+    return iid == IID_IGameServer
+        ? static_cast<IGameServer*>(const_cast<GameServer*>(this)) : 0;
 }
 
 void GameServer::sendGameEventIfPlaying(unsigned int connectionId, GameEvent* event)
@@ -2838,8 +2836,8 @@ void GameServer::updateStateMasks()
      
     const std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> >* updated =
         io::networkManager->updateStateMasks();
-    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
-         it != m_connections.end(); ++it)
+    std::map<unsigned char, IClientConnection*>::iterator it;
+    for (it = m_connections.begin(); it != m_connections.end(); ++it)
         asServerConnection(it->second)->m_ghostManager->updateStateMasks(*updated);
 }
 
@@ -3390,10 +3388,8 @@ void GameServer::clearPlayerActions()
  
  
 bool GameServer::isRecordingDemo() const
-/* RECON: different 33:67530 */ {
-    if (m_demoRecorder)
-        return m_demoRecorder->isOpenForRecord();                
-    return false;
+{
+    return m_demoRecorder && m_demoRecorder->isOpenForRecord();
 }
 
  
@@ -4053,9 +4049,15 @@ bool GameServer::simulatePlayersPhysics(float dt)
  
 void GameServer::simulatePlayersCollisions(float dt)
 /* RECON: different 33:35396 */ {
+    std::list<world::IPlayer*>::const_iterator it(0);
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+
+    it = players.begin();
+    while (it != players.end())
+    {
         simulatePlayerCollisions(*it, dt);
+        ++it;
+    }
 }
 
  
@@ -4660,6 +4662,7 @@ void GameServer::debugShowStreamManagerSizes()
 /* RECON: different 33:31889 */ {
     std::map<unsigned char, IClientConnection*>::iterator it(0);
     char buffer[336];
+
     for (it = m_connections.begin(); it != m_connections.end(); ++it)
     {
         if (it->second)
@@ -4674,15 +4677,15 @@ void GameServer::debugShowGhostPriorities(int  )
 
  
 int GameServer::getTotalActiveGhosts()
-/* RECON: different 33:19641 */ {
-    int total = 0;
+{
     std::map<unsigned char, IClientConnection*>::iterator it(0);
+    int total = 0;
+
     for (it = m_connections.begin(); it != m_connections.end(); ++it)
     {
         IClientConnection* const connection = it->second;
-        if (!connection)
-            continue;
-        total += connection->debugGetNumActiveGhosts();
+        if (connection)
+            total += connection->debugGetNumActiveGhosts();
     }
     return total;
 }
@@ -4702,10 +4705,8 @@ bool GameServer::getPlayerConnectionIpAndPort(world::IPlayer* player, std::strin
 bool GameServer::getConnectionIpAndPort(int playerId, std::string& out)
 /* RECON: different 33:25162 */ {
     IClientConnection* const connection = getClient(playerId);
-    if (!connection)
-        return false;
-    if (m_netServer->getConnectionIp(static_cast<ClientConnection*>(connection)->m_connectionId, out))
-        return true;
+    if (connection)
+        return m_netServer->getConnectionIp(static_cast<ClientConnection*>(connection)->m_connectionId, out);
     return false;
 }
 

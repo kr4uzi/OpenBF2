@@ -484,9 +484,9 @@ void MovementTrigger::applyAnimations(AnimationSystem& system)
     }
 }
 
- 
+static int stub_56(int*) /* RECON: stub 33:14044 */ { int a[40]; stub_56(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_56(a); } return x+y+z; }  
 void Trigger::makeScript(hfe::io::IStream* stream)
-/* RECON: different 33:64367 */ {
+{
     m_alreadySaved = true;
     std::ostringstream output;
     TriggerManager* const triggers = animationSystemTemplateManager->getActive()->getTriggerManager();

@@ -304,10 +304,7 @@ void DefaultFollowComp::activate()
 /* RECON: different 33:60481 */ {
     m_targetObject = WeakPtr<IObject>();
     m_terminal = false;
-    Vec3& speed = m_previousSpeed;
-    speed.x = 0.0f;
-    speed.y = 0.0f;
-    speed.z = 0.0f;
+    m_previousSpeed = Vec3(0.0f, 0.0f, 0.0f);
     m_firstFollow = true;
     m_initialSpeedMagnitude = 0.0f;
 }
@@ -318,8 +315,11 @@ void DefaultFollowComp::updateComponent(float, unsigned int)
 }
 
 void DefaultFollowComp::setTargetObject(IObject* target)
-/* RECON: different 33:38420 */ {
-    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
+{
+    if (target)
+        m_targetObject = target->getWeakPtr();
+    else
+        m_targetObject = WeakPtr<IObject>();
 }
 
 void DefaultFollowComp::setDelayTick(unsigned int tick)

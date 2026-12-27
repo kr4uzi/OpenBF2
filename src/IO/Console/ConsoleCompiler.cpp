@@ -9,9 +9,11 @@ namespace dice { namespace hfe { namespace io {
 
  
 ConsoleCompiler::ConsoleCompiler(const std::string& fileName, bool writing)
-    : m_file(new File(fileName, static_cast<FileMode>(writing ? 0 : 2),
-                      static_cast<FileAccess>(writing ? 2 : 0), 0))
 /* RECON: different 33:50666 33:64747 */ {
+    if (writing)
+        m_file = new File(fileName, static_cast<FileMode>(0), FILEACCESS_2, 0);
+    else
+        m_file = new File(fileName, FILEMODE_READ, static_cast<FileAccess>(0), 0);
 }
 static int stub_1(int*) /* RECON: stub 33:64747 */ { int a[40]; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }
 ConsoleCompiler::~ConsoleCompiler()
@@ -23,7 +25,7 @@ ConsoleCompiler::~ConsoleCompiler()
  
  
 void ConsoleCompiler::setWorkingDir(const std::string& directory)
-{
+/* RECON: unverified */ {
     const unsigned int size = static_cast<unsigned int>(directory.size());
     m_file->write("W", 1);
     m_file->write(static_cast<int>(size));
@@ -62,13 +64,11 @@ void ConsoleCompiler::executeCompiled()
         buffer[size] = '\0';
         if (tag == 'W')
         {
-            std::string path(buffer);
-            mainConsole->setWorkingPath(path);
+            mainConsole->setWorkingPath(std::string(buffer));
         }
         else
         {
-            std::string line(buffer);
-            mainConsole->executeLine(line, Console::ignoredString_,
+            mainConsole->executeLine(std::string(buffer), Console::ignoredString_,
                                      false, false, false, false, false);
         }
     }

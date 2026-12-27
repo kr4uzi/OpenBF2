@@ -151,6 +151,14 @@
     {
       "new": "        directories.push_back(std::string(\"localization/\") + language + \"/\");\n",
       "old": "        std::list<std::string> directories;\n        directories.push_back(std::string(\"localization/\") + language + \"/\");\n"
+    },
+    {
+      "new": "bool BF2Engine::initLocalization()\n{\n    if (!isDedicated())\n    {\n        std::string language;\n        std::list<std::string> directories;\n         \n        io::ILexicon* lexicon = static_cast<io::ILexicon*>(io::lexicon);\n",
+      "old": "bool BF2Engine::initLocalization()\n{\n    std::string language;\n    std::list<std::string> directories;\n    if (!isDedicated())\n    {\n         \n        io::ILexicon* lexicon = static_cast<io::ILexicon*>(io::lexicon);\n"
+    },
+    {
+      "new": "    if (!isDedicated())\n    {\n        char unused[0x160];\n        unused[0] = 0;\n        std::string language;\n        std::list<std::string> directories;\n",
+      "old": "    if (!isDedicated())\n    {\n        std::string language;\n        std::list<std::string> directories;\n"
     }
   ],
   "version": 1

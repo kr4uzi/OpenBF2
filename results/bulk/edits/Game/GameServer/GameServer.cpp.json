@@ -267,6 +267,74 @@
     {
       "new": "    if (!conn)\n    {\n        if (false)\n            Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n                << \"Failed to create server connection.\";\n        return false;\n    }\n\n    conn->setConnectionId(connectionId);\n",
       "old": "    if (!conn)\n        return false;                                     \n\n    conn->setConnectionId(connectionId);\n"
+    },
+    {
+      "new": "void GameServer::sendDataBlockToAll(unsigned int blockId, const void* data, unsigned int size,\n                                    bool onlyStarted)\n{\n    std::map<unsigned char, IClientConnection*>::iterator it;\n    for (it = m_connections.begin(); it != m_connections.end(); it++)\n",
+      "old": "void GameServer::sendDataBlockToAll(unsigned int blockId, const void* data, unsigned int size,\n                                    bool onlyStarted)\n{\n    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n"
+    },
+    {
+      "new": "        if (!onlyStarted || ((ClientConnection*)it->second)->m_connectionState > 0)\n",
+      "old": "        ClientConnection* conn = (ClientConnection*)it->second;\n        if (!onlyStarted || conn->m_connectionState > 0)\n"
+    },
+    {
+      "new": "        game->sendGameEventToAllConnected(new VoipOnOffEvent(playerId, status));\n",
+      "old": "        sendGameEventToAllConnected(new VoipOnOffEvent(playerId, status));\n"
+    },
+    {
+      "new": "    const std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> >* updated =\n        io::networkManager->updateStateMasks();\n    std::map<unsigned char, IClientConnection*>::iterator it;\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n",
+      "old": "    const std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> >* updated =\n        io::networkManager->updateStateMasks();\n    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n"
+    },
+    {
+      "new": "void GameServer::clientSendDatabase(int connectionId)\n{\n    ServerConnection* const conn = asServerConnection(getClient(connectionId));\n    conn->clientSendDatabase();                           \n    static_cast<ISquadManager*>(squadManager)->sendSquadManagerState(connectionId);\n",
+      "old": "void GameServer::clientSendDatabase(int connectionId)\n{\n    ServerConnection* const conn = asServerConnection(getClient(connectionId));\n    conn->clientSendDatabase();                           \n    ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);\n    squads->sendSquadManagerState(connectionId);\n"
+    },
+    {
+      "new": "void* GameServer::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<GameServer*>(this);\n    if (iid == IID_IBase || iid == IID_IGame)\n        return static_cast<IGame*>(result);\n    result = 0;\n    if (iid == IID_IGameServer)\n        result = static_cast<IGameServer*>(const_cast<GameServer*>(this));\n    return result;\n}\n",
+      "old": "void* GameServer::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IGame)\n        return static_cast<IGame*>(const_cast<GameServer*>(this));\n    if (iid == IID_IGameServer)\n        return static_cast<IGameServer*>(const_cast<GameServer*>(this));    \n    return 0;\n}\n"
+    },
+    {
+      "new": "bool GameServer::isRecordingDemo() const\n{\n    return m_demoRecorder && m_demoRecorder->isOpenForRecord();\n}\n",
+      "old": "bool GameServer::isRecordingDemo() const\n{\n    if (m_demoRecorder)\n        return m_demoRecorder->isOpenForRecord();                \n    return false;\n}\n"
+    },
+    {
+      "new": "void GameServer::simulatePlayersCollisions(float dt)\n{\n    std::list<world::IPlayer*>::const_iterator it(0);\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    for (it = players.begin(); it != players.end(); ++it)\n        simulatePlayerCollisions(*it, dt);\n}\n",
+      "old": "void GameServer::simulatePlayersCollisions(float dt)\n{\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n        simulatePlayerCollisions(*it, dt);\n}\n"
+    },
+    {
+      "new": "bool GameServer::getConnectionIpAndPort(int playerId, std::string& out)\n{\n    IClientConnection* const connection = getClient(playerId);\n    if (connection)\n        return m_netServer->getConnectionIp(static_cast<ClientConnection*>(connection)->m_connectionId, out);\n    return false;\n}\n",
+      "old": "bool GameServer::getConnectionIpAndPort(int playerId, std::string& out)\n{\n    IClientConnection* const connection = getClient(playerId);\n    if (!connection)\n        return false;\n    if (m_netServer->getConnectionIp(static_cast<ClientConnection*>(connection)->m_connectionId, out))\n        return true;\n    return false;\n}\n"
+    },
+    {
+      "new": "void GameServer::debugShowStreamManagerSizes()\n{\n    char buffer[336];\n    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n",
+      "old": "void GameServer::debugShowStreamManagerSizes()\n{\n    std::map<unsigned char, IClientConnection*>::iterator it(0);\n    char buffer[336];\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n"
+    },
+    {
+      "new": "int GameServer::getTotalActiveGhosts()\n{\n    int total = 0;\n    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n",
+      "old": "int GameServer::getTotalActiveGhosts()\n{\n    int total = 0;\n    std::map<unsigned char, IClientConnection*>::iterator it(0);\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n"
+    },
+    {
+      "new": "    return iid == IID_IGameServer\n        ? static_cast<IGameServer*>(const_cast<GameServer*>(this)) : 0;\n",
+      "old": "    result = 0;\n    if (iid == IID_IGameServer)\n        result = static_cast<IGameServer*>(const_cast<GameServer*>(this));\n    return result;\n"
+    },
+    {
+      "new": "void GameServer::simulatePlayersCollisions(float dt)\n{\n    std::list<world::IPlayer*>::const_iterator it(0);\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n\n    it = players.begin();\n    while (it != players.end())\n    {\n        simulatePlayerCollisions(*it, dt);\n        ++it;\n    }\n}\n",
+      "old": "void GameServer::simulatePlayersCollisions(float dt)\n{\n    std::list<world::IPlayer*>::const_iterator it(0);\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    for (it = players.begin(); it != players.end(); ++it)\n        simulatePlayerCollisions(*it, dt);\n}\n"
+    },
+    {
+      "new": "void GameServer::debugShowStreamManagerSizes()\n{\n    std::map<unsigned char, IClientConnection*>::iterator it(0);\n    char buffer[336];\n\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n        if (it->second)\n            static_cast<ClientConnection*>(it->second)->outputStreamManagerStats();\n    }\n}\n",
+      "old": "void GameServer::debugShowStreamManagerSizes()\n{\n    char buffer[336];\n    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n    {\n        if (it->second)\n            static_cast<ClientConnection*>(it->second)->outputStreamManagerStats();\n    }\n}\n"
+    },
+    {
+      "new": "int GameServer::getTotalActiveGhosts()\n{\n    std::map<unsigned char, IClientConnection*>::iterator it(0);\n    int total = 0;\n\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)\n    {\n        IClientConnection* const connection = it->second;\n        if (connection)\n            total += connection->debugGetNumActiveGhosts();\n    }\n    return total;\n}\n",
+      "old": "int GameServer::getTotalActiveGhosts()\n{\n    int total = 0;\n    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n    {\n        IClientConnection* const connection = it->second;\n        if (!connection)\n            continue;\n        total += connection->debugGetNumActiveGhosts();\n    }\n    return total;\n}\n"
+    },
+    {
+      "new": "    std::map<unsigned int, world::IObject*>::iterator it;\n    std::map<unsigned int, world::IObject*>& all =\n",
+      "old": "    std::map<unsigned int, world::IObject*>& all =\n"
+    },
+    {
+      "new": "    for (it = all.begin(); it != all.end(); ++it)\n",
+      "old": "    for (std::map<unsigned int, world::IObject*>::iterator it = all.begin();\n         it != all.end(); ++it)\n"
     }
   ],
   "version": 1

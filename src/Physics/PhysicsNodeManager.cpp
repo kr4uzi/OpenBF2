@@ -106,7 +106,7 @@ void PhysicsNodeManager::addPhysicsNode(IPhysicsNode* node)
     if (!node->getIsMobile())                                
         return;
 
-    m_physicsNodeList.insert(m_physicsNodeList.begin(), node);    
+    m_physicsNodeList.push_front(node);
     node->m_listPosition = m_physicsNodeList.begin();
     node->reset(true);
 }
@@ -165,10 +165,11 @@ void PhysicsNodeManager::update(float deltaTime, int  , IPhysicsNode* node)
  
  
 void PhysicsNodeManager::postFrameUpdate()
-/* RECON: different 33:21781 */ {
+{
     typedef object_detail::LayoutAccess L;
     const bool latency = LatencyCompensation::m_isEnabled;       
-    for (std::list<IPhysicsNode*>::iterator it = m_physicsNodeList.begin();
+    std::list<IPhysicsNode*>::iterator it(0);
+    for (it = m_physicsNodeList.begin();
          it != m_physicsNodeList.end(); ++it)
     {
         IPhysicsNode* n = *it;

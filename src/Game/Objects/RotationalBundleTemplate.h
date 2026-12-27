@@ -39,9 +39,9 @@ public:
      
      
      
-    io::PlayerInputMap getInputToYaw() const   /* RECON: unverified */ { return m_inputToYaw; }
-    io::PlayerInputMap getInputToPitch() const /* RECON: unverified */ { return m_inputToPitch; }
-    io::PlayerInputMap getInputToRoll() const  /* RECON: unverified */ { return m_inputToRoll; }
+    io::PlayerInputMap getInputToYaw() const;
+    io::PlayerInputMap getInputToPitch() const;
+    io::PlayerInputMap getInputToRoll() const;
     void setInputToYaw(io::PlayerInputMap input);
     void setInputToPitch(io::PlayerInputMap input);
     void setInputToRoll(io::PlayerInputMap input);
@@ -61,7 +61,7 @@ public:
     void setRegulateRoll(const Vec2& value);
 #endif
 
-    bool getRememberExcessInput() const        /* RECON: unverified */ { return m_rememberExcessInput; }
+    bool getRememberExcessInput() const;
 
      
      

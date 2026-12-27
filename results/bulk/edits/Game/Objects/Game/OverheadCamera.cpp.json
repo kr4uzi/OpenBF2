@@ -19,6 +19,10 @@
     {
       "new": "#include \"OverheadCamera.h\"\n\n#include <iostream>\n",
       "old": "#include \"OverheadCamera.h\"\n"
+    },
+    {
+      "new": "    IObject* root = const_cast<IObject*>(getRootParent(this));\n    Vec3 position(pos);\n    root->setAbsolutePosition(position);\n    pan(0.0f, 0.0f, -1.0f);\n",
+      "old": "    IObject* root = const_cast<IObject*>(getRootParent(this));\n    root->setAbsolutePosition(pos);\n    pan(0.0f, 0.0f, -1.0f);\n"
     }
   ],
   "version": 1

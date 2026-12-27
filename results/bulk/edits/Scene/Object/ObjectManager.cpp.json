@@ -131,6 +131,14 @@
     {
       "new": "    subConsts.minCullDistance   =\n        consts.minCullDistance * subMinCullDistanceScale;\n",
       "old": "    subConsts.minCullDistance   =\n        subMinCullDistanceScale * consts.minCullDistance;\n"
+    },
+    {
+      "new": "        if ((flags & 0x400) != 0 && !object->isDisabled() && (flags & 0x1000000) != 0)\n",
+      "old": "        if ((flags & 0x400) != 0 && (flags & 0x1) == 0 && (flags & 0x1000000) != 0)\n"
+    },
+    {
+      "new": "std::vector<IObject*>& ObjectManager::getObjectTempVector()\n{\n    m_objectTempVector.resize(0);\n    return m_objectTempVector;\n}\n",
+      "old": "std::vector<IObject*>& ObjectManager::getObjectTempVector() { return m_objectTempVector; }\n"
     }
   ],
   "version": 1

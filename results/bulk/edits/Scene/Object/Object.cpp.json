@@ -175,6 +175,30 @@
     {
       "new": "            candidate = std::max(candidate,\n                                 vectorLength(child->getRelativePosition()) + childRadius);\n",
       "old": "            const Vec3& position = child->getRelativePosition();\n            const float x = (position.x);\n            const float y = (position.y);\n            const float z = (position.z);\n            const float radius = sqrtf((x * x + y * y) + z * z)\n                + (childRadius);\n            if (radius > (candidate))\n                candidate = ((float)(radius));\n"
+    },
+    {
+      "new": "void setResponseCacheToDirty(IObject* object)\n{\n    if (object_detail::LayoutAccess::responsePhysics(object))\n    {\n        IObject* root = getRootParent(object);\n        IResponsePhysics* response = static_cast<IResponsePhysics*>(\n            object_detail::LayoutAccess::responsePhysics(root));\n        if (response)\n            response->setDirtyNextToCheck();\n    }\n}\n",
+      "old": "void setResponseCacheToDirty(IObject* object)\n{\n    if (!object_detail::LayoutAccess::responsePhysics(object))\n        return;\n\n    IObject* root = getRootParent(object);\n    IResponsePhysics* response = static_cast<IResponsePhysics*>(\n        object_detail::LayoutAccess::responsePhysics(root));\n    if (!response)\n        return;\n\n    response->setDirtyNextToCheck();\n}\n"
+    },
+    {
+      "new": "void* Object::queryInterface(unsigned int iid) const\n{\n    Object* self = const_cast<Object*>(this);\n    void* result = self;\n    if (iid == IID_IBase)\n        return result;\n    if (iid == IID_IObject)\n        return result;\n    if (iid != io::IID_IConsoleSaveable)\n        result = 0;\n    else\n        result = static_cast<io::IConsoleSaveable*>(self);\n    return result;\n}\n",
+      "old": "void* Object::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<Object*>(this);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<Object*>(this));\n    return 0;\n}\n"
+    },
+    {
+      "new": "const Vec3& Object::getAbsolutePosition() const\n{\n    Object* self = const_cast<Object*>(this);\n    unsigned int flags = self->m_flags;\n    if ((flags & 0x00088000u) == 0x00080000u)\n    {\n        self->m_absoluteTransformation.mult(\n            *self->m_relativeTransformation,\n            self->m_parent->getAbsoluteTransformation());\n        flags = self->m_flags;\n    }\n    self->m_flags = flags & ~0x00080000u;\n    return *reinterpret_cast<const Vec3*>(&self->m_absoluteTransformation.m[12]);\n}\n",
+      "old": "const Vec3& Object::getAbsolutePosition() const\n{\n    const Mat4& transform = Object::getAbsoluteTransformation();\n    return *reinterpret_cast<const Vec3*>(&transform.m[12]);\n}\n"
+    },
+    {
+      "new": "void Object::setRotationSecondary(const Vec3& p)\n{\n    m_rotationSecondary.set(p.x, p.y, p.z);\n}\nvoid Object::setAbsolutePositionSecondary(const Vec3& p)\n{\n    m_absolutePositionSecondary.set(p.x, p.y, p.z);\n}\n",
+      "old": "void Object::setRotationSecondary(const Vec3& p) { m_rotationSecondary = p; }\nvoid Object::setAbsolutePositionSecondary(const Vec3& p) { m_absolutePositionSecondary = p; }\n"
+    },
+    {
+      "new": "void setBoundRadiusIsDirty(IObject* object)\n{\n    object_detail::LayoutAccess::flags(object) |= 0x20140000u;\n\n    IObject* target = object_detail::LayoutAccess::parent(object);\n    if (!target)\n        target = object;\n\n    objectManager->refreshGridObject(target);\n}\n",
+      "old": "void setBoundRadiusIsDirty(IObject* object)\n{\n    IObject* last = object;\n    for (IObject* current = object; current;\n         current = object_detail::LayoutAccess::parent(current))\n    {\n        object_detail::LayoutAccess::flags(current) |= 0x20140000u;\n        last = current;\n    }\n    if (objectManager && last) objectManager->refreshGridObject(last);\n}\n"
+    },
+    {
+      "new": "\n",
+      "old": "static int stub_76(int*) /* RECON: stub 33:50653 */ { int a[40]; a[0] = 0; a[1] = 0; stub_76(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_76(a); } return x+y+z; }\n"
     }
   ],
   "version": 1

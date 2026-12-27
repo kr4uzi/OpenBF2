@@ -23,6 +23,22 @@
     {
       "new": "        || !CommanderToolsManager::m_instance->getUAVArmor(m_team))",
       "old": "        || !commanderToolsManager->getUAVArmor(m_team))"
+    },
+    {
+      "new": "#include \"../Projectiles/IProjectileObject.h\"\n",
+      "old": "#include \"../Projectiles/GenericProjectile.h\"\n"
+    },
+    {
+      "new": "        return Bundle::handleCollision(object, a, b, c, d, e, 0, 0);\n\n    IProjectileObject* const projectile =\n        static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject));\n",
+      "old": "        return Bundle::handleCollision(object, a, b, c, d, e, f1, f2);\n\n    GenericProjectile* const projectile = static_cast<GenericProjectile*>(object);\n"
+    },
+    {
+      "new": "    Vec3 speed(0.0f, m_turnRate, 0.0f);\n\n    IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(\n",
+      "old": "    Vec3 speed;\n    speed.x = 0.0f;\n    speed.y = m_turnRate;\n    speed.z = 0.0f;\n\n    IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(\n"
+    },
+    {
+      "new": "    speed.set(transform.m[8], transform.m[9], transform.m[10]);\n",
+      "old": "    speed.x = transform.m[8];\n    speed.y = transform.m[9];\n    speed.z = transform.m[10];\n"
     }
   ],
   "version": 1

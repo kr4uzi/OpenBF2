@@ -203,6 +203,14 @@
     {
       "new": "bool CollisionMeshTemplate::verify() const\n{\n    for (unsigned int geom = 0; geom < m_lods.size(); ++geom)\n    {\n        if (!isGeomValid(static_cast<int>(geom)))\n            continue;\n        if (!isLodValid(static_cast<int>(geom), 0))\n            return false;\n    }\n    return true;\n}\n",
       "old": "bool CollisionMeshTemplate::verify() const\n{\n    for (unsigned int geom = 0; geom < m_lods.size(); ++geom)\n        if (isGeomValid(static_cast<int>(geom)) && !isLodValid(static_cast<int>(geom), 0))\n            return false;\n    return true;\n}\n"
+    },
+    {
+      "new": "    l->vertices.push_back(Vec3(v.x, v.y, v.z));\n",
+      "old": "    l->vertices.push_back(v);\n"
+    },
+    {
+      "new": "    bb.expand(v);\n",
+      "old": "    if (v.x < bb.m_min.x) bb.m_min.x = v.x;  if (v.x > bb.m_max.x) bb.m_max.x = v.x;\n    if (v.y < bb.m_min.y) bb.m_min.y = v.y;  if (v.y > bb.m_max.y) bb.m_max.y = v.y;\n    if (v.z < bb.m_min.z) bb.m_min.z = v.z;  if (v.z > bb.m_max.z) bb.m_max.z = v.z;\n    bb.m_derivedDataDirty = true;\n"
     }
   ],
   "version": 1

@@ -11,6 +11,22 @@
     {
       "new": "int UTF8ToUCS2String(const UTF8String theUTF8String, UCS2String theUCS2String)\n{\n\tint aNumCharsWritten = 0;\n\tconst UTF8String aReadPos = theUTF8String;\n\tUCS2String aWritePos = theUCS2String;\n\tint aNumBytesRead = 0;\n\n\t// Allow for NULL or empty input\n\tif (theUTF8String == NULL || *theUTF8String == '\\0')\n\t{\n\t\t*theUCS2String = 0x0000;\n\t\treturn 1;\n\t}\n\n\t// Convert one character at a time until the NULL terminator\n\twhile (*aReadPos != '\\0')\n\t{\n\t\taNumBytesRead = _ReadUCS2CharFromUTF8String(aReadPos, aWritePos, 2);\n\t\taReadPos += aNumBytesRead;\n\t\taWritePos++;\n\t\taNumCharsWritten++;\n\t}\n\n\t// NULL terminate the UCS2String and count the terminator\n\t*aWritePos = 0x0000;\n\treturn aNumCharsWritten + 1;\n}\n",
       "old": "int UTF8ToUCS2String(const UTF8String theUTF8String, UCS2String theUCS2String)\n{\n\treturn UTF8ToUCS2StringLen(theUTF8String, theUCS2String, (gsi_i32)strlen(theUTF8String));\n}\n"
+    },
+    {
+      "new": " // See RFC2279 for reference\n///////////////////////////////////////////////////////////////////////////////\n",
+      "old": "// See RFC2279 for reference\n//\n//\n///////////////////////////////////////////////////////////////////////////////\n"
+    },
+    {
+      "new": "\t// Check for normal ascii range (includes NULL terminator)\n",
+      "old": "\tif (theMaxLength == 0)\n\t{\n\t\t// assert?\n\t\t*theUnicodeChar = (UCS2Char)REPLACE_INVALID_CHAR;\n\t\treturn 0; // not enough data\n\t}\n\n\t// Check for normal ascii range (includes NULL terminator)\n"
+    },
+    {
+      "new": "\telse if (UTF8_IS_TWO_BYTE(theUTF8String[0]))\n\t{\n\t\t// Make sure the second byte is valid \n",
+      "old": "\telse if (UTF8_IS_TWO_BYTE(theUTF8String[0]))\n\t{\n\t\tif (theMaxLength < 2)\n\t\t{\n\t\t\t*theUnicodeChar = (UCS2Char)REPLACE_INVALID_CHAR;\n\t\t\treturn 0; // not enough data\n\t\t}\n\n\t\t// Make sure the second byte is valid \n"
+    },
+    {
+      "new": "\telse if (UTF8_IS_THREE_BYTE(theUTF8String[0]))\n\t{\n\t\t// Make sure the second and third bytes are valid\n",
+      "old": "\telse if (UTF8_IS_THREE_BYTE(theUTF8String[0]))\n\t{\n\t\tif (theMaxLength < 3)\n\t\t{\n\t\t\t*theUnicodeChar = (UCS2Char)REPLACE_INVALID_CHAR;\n\t\t\treturn 0; // not enough data\n\t\t}\n\n\t\t// Make sure the second and third bytes are valid\n"
     }
   ],
   "version": 1

@@ -15,6 +15,10 @@
     {
       "new": "          int       m_boneIndex;\n          int       m_effectorBoneIndex;\n\n          IkHandle()\n          {\n              m_target.x = 0.0f;\n              m_target.y = 0.0f;\n              m_target.z = 0.0f;\n              new (m_transform.m) MatrixRow[4];\n              m_transform.m[0] = m_transform.m[5] = m_transform.m[10] = m_transform.m[15] = 1.0f;\n          }\n    };\n",
       "old": "          int       m_boneIndex;\n          int       m_effectorBoneIndex;\n    };\n"
+    },
+    {
+      "new": "              MatrixRow* rows = new (m_transform.m) MatrixRow[4];\n              rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f;\n",
+      "old": "              new (m_transform.m) MatrixRow[4];\n              m_transform.m[0] = m_transform.m[5] = m_transform.m[10] = m_transform.m[15] = 1.0f;\n"
     }
   ],
   "version": 1

@@ -55,6 +55,10 @@
     {
       "new": "    rotation.w = 1.0f;\n    mode       = DemoSpectatorCamera::Mode_FreeFlying;\n    tick       = 0;\n    playerId   = -1;\n    rotation.x = 0.0f;\n    rotation.y = 0.0f;\n    rotation.z = 0.0f;\n    position.x = 0.0f;\n",
       "old": "    mode       = DemoSpectatorCamera::Mode_FreeFlying;\n    tick       = 0;\n    playerId   = -1;\n    rotation.x = 0.0f;\n    rotation.y = 0.0f;\n    rotation.z = 0.0f;\n    rotation.w = 1.0f;\n    position.x = 0.0f;\n"
+    },
+    {
+      "new": "    float* matrix = m_matrix.m;\n    float* row = matrix;\n    for (int i = 3; i != -1; --i, row += 4)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n    }\n    matrix[15] = 1.0f;\n    matrix[10] = 1.0f;\n    matrix[5]  = 1.0f;\n    matrix[0]  = 1.0f;\n",
+      "old": "    for (int i = 0; i < 4; ++i)\n    {\n        float* row = &m_matrix.m[i * 4];\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n    }\n    m_matrix.m[15] = 1.0f;\n    m_matrix.m[10] = 1.0f;\n    m_matrix.m[5]  = 1.0f;\n    m_matrix.m[0]  = 1.0f;\n"
     }
   ],
   "version": 1

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "int NullCacheManager::release()\n{\n    int count = m_refCount;\n    --count;\n    m_refCount = count;\n\n    if (count == 0)\n        delete this;\n\n    return count;\n}\n",
+      "old": "int NullCacheManager::release()\n{\n    const int count = m_refCount - 1;\n    const bool dead = (m_refCount == 1);\n    m_refCount = count;\n\n    if (dead)\n        delete this;             \n\n    return count;\n}\n"
+    }
+  ],
+  "version": 1
+}

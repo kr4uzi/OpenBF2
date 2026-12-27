@@ -147,34 +147,6 @@ std::vector<hfe::world::IObject*> RagDoll::m_objects;
  
  
 
-RagDoll::Particle::Particle()
-    : m_bone(-1),
-      m_mass(1.0f),
-      m_size(defaultBoneSize()),
-      m_netControlled(false),
-      m_collided(false),
-      m_byte56(false),
-      m_byte57(false)
-/* RECON: different 33:20902 33:52753 */ {
-}
-
-RagDoll::Particle::Particle(const Vec3& position, int bone, float mass, float size)
-    : m_position(position),
-      m_oldPosition(position),
-      m_bone(bone),
-      m_mass(mass),
-      m_size(size),
-      m_netControlled(false),
-      m_collided(false),
-      m_byte56(false),
-      m_byte57(false)
-/* RECON: different 33:31863 33:59172 */ {
-}
-
-
- 
- 
-
 RagDoll::RagDoll(RagDollTemplate& templ)
     : m_byte00(false),
       m_template(&templ),
@@ -195,10 +167,38 @@ RagDoll::RagDoll(RagDollTemplate& templ)
     wakeUp();
 }
 
- 
 RagDoll::~RagDoll()
 {
     m_template->removeInstance(this);
+}
+
+
+ 
+ 
+
+RagDoll::Particle::Particle()
+    : m_position(0.0f, 0.0f, 0.0f),
+      m_oldPosition(0.0f, 0.0f, 0.0f),
+      m_acceleration(0.0f, 0.0f, 0.0f),
+      m_lastMove(0.0f, 0.0f, 0.0f),
+      m_netPosition(0.0f, 0.0f, 0.0f),
+      m_force(0.0f, 0.0f, 0.0f),
+      m_bone(-1),
+      m_mass(1.0f),
+      m_size(defaultBoneSize()),
+      m_netControlled(false)
+/* RECON: different 33:20902 33:52753 */ {
+}
+
+ 
+RagDoll::Particle::Particle(const Vec3& position, int bone, float mass, float size)
+    : m_position(position.x, position.y, position.z),
+      m_oldPosition(position.x, position.y, position.z),
+      m_bone(bone),
+      m_mass(mass),
+      m_size(size),
+      m_netControlled(false)
+/* RECON: different 33:31863 33:59172 */ {
 }
 
 void RagDoll::wakeUp()
@@ -462,9 +462,9 @@ void RagDoll::getCollidingObjects()
     }
 }
 
- 
+static int stub_22(int*) /* RECON: stub 33:35088 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_22(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_22(a); } return x+y+z; }  
 void RagDoll::restoreCollidingObjects()
-/* RECON: different 33:24726 */ {
+{
     m_objects.resize(0);
 }
 

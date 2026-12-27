@@ -62,15 +62,12 @@ TurnableRemoteControlledObject::TurnableRemoteControlledObject(const TurnableRem
     : RemoteControlledObject(objectTemplate)
     , m_refCount(1)                                                                   
     , m_template(objectTemplate)                                                      
-    , m_targetDirection(Vec3::getZero())                                              
-    , m_initialHostForward(Vec3::getZero())                                           
+    , m_targetDirection()
+    , m_initialHostForward()
      
      
-    , m_projectionAxis(0)
-    , m_rotationAxis(0)
-    , m_fixedAxis(0)
     , m_previousAngle(-1.0f)                                                          
-    , m_lastRotation(Vec3::getZero())                                                 
+    , m_lastRotation()
     , m_status(0)                                                                     
 /* RECON: different 33:28731 33:52505 */ {
 }

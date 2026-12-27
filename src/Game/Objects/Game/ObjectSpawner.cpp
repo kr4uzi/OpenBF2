@@ -948,5 +948,6 @@ bool ObjectSpawner::makeScript(io::IStream* stream)
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:1403 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 
 /* RECON: second source of this file record */ #include "Game/Objects/ObjectSpawnerTemplate.cpp"

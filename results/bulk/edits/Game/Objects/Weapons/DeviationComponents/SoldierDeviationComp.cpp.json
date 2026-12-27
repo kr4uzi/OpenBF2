@@ -79,6 +79,18 @@
     {
       "new": "#include <iostream>\n#include \"SoldierDeviationComp.h\"\n",
       "old": "\n#include \"SoldierDeviationComp.h\"\n"
+    },
+    {
+      "new": "const Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\nSoldierDeviationComp::SoldierDeviationComp(SoldierDeviationCompTemplate* objectTemplate)\n",
+      "old": "SoldierDeviationComp::SoldierDeviationComp(SoldierDeviationCompTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "void* SoldierDeviationComp::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<SoldierDeviationComp*>(this);\n    if (iid != IID_IBase && iid != IID_IObjectComponent)\n    {\n        if (iid == IID_IWeaponComp)\n            result = static_cast<IWeaponDeviationComp*>(const_cast<SoldierDeviationComp*>(this));\n        else\n            result = (iid == IID_IWeaponDeviationComp)\n                ? static_cast<IWeaponDeviationComp*>(const_cast<SoldierDeviationComp*>(this)) : 0;\n    }\n    return result;\n}\n",
+      "old": "void* SoldierDeviationComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<SoldierDeviationComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponDeviationComp*>(const_cast<SoldierDeviationComp*>(this));\n    return (iid == IID_IWeaponDeviationComp)\n        ? static_cast<IWeaponDeviationComp*>(const_cast<SoldierDeviationComp*>(this)) : 0;\n}\n"
+    },
+    {
+      "new": "void* SoldierDeviationCompTemplate::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<SoldierDeviationCompTemplate*>(this);\n    if (iid != IID_IBase && iid != IID_IObjectTemplateComponent\n        && iid != IID_IWeaponCompTemplate)\n        result = (iid == io::IID_IConsoleSaveable)\n            ? static_cast<io::IConsoleSaveable*>(const_cast<SoldierDeviationCompTemplate*>(this)) : 0;\n    return result;\n}\n",
+      "old": "void* SoldierDeviationCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<SoldierDeviationCompTemplate*>(this));\n    return (iid == io::IID_IConsoleSaveable)\n        ? static_cast<io::IConsoleSaveable*>(const_cast<SoldierDeviationCompTemplate*>(this)) : 0;\n}\n"
     }
   ],
   "version": 1

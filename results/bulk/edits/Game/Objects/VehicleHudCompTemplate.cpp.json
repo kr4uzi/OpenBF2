@@ -79,6 +79,18 @@
     {
       "new": "bool VehicleHudCompTemplate::getShowOnCamMode(int mode)\n{\n    const std::vector<int>& modes = m_vehicleHudInfo.showOnCamModes;\n    int count = static_cast<int>(modes.size());\n    for (int i = 0; i < count; ++i)\n    {\n        if (modes[i] == mode)\n            return true;\n    }\n    return false;\n}\n",
       "old": "bool VehicleHudCompTemplate::getShowOnCamMode(int mode)\n{\n    for (std::vector<int>::const_iterator it = m_vehicleHudInfo.showOnCamModes.begin();\n         it != m_vehicleHudInfo.showOnCamModes.end(); ++it)\n    {\n        if (*it == mode)\n            return true;\n    }\n    return false;\n}\n"
+    },
+    {
+      "new": "#include <cstddef>\n#include <cstdint>\n#include <cstring>\n#include <sstream>\n",
+      "old": "#include <cstddef>\n#include <cstdint>\n#include <sstream>\n"
+    },
+    {
+      "new": "void VehicleHudCompTemplate::setShowOnCamMode(int mode)\n{\n    m_vehicleHudInfo.showOnCamModes.resize(0);\n    m_vehicleHudInfo.showOnCamModes.push_back(mode);\n}\n",
+      "old": "void VehicleHudCompTemplate::setShowOnCamMode(int mode)\n{\n    m_vehicleHudInfo.showOnCamModes.clear();\n    m_vehicleHudInfo.showOnCamModes.push_back(mode);\n}\n"
+    },
+    {
+      "new": "    if (std::strcmp(getLowerCase(value).c_str(), \"small\") == 0)\n        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 0;\n    else if (std::strcmp(getLowerCase(value).c_str(), \"medium\") == 0)\n        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 1;\n    else if (std::strcmp(getLowerCase(value).c_str(), \"large\") == 0)\n        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 2;\n",
+      "old": "    if (getLowerCase(value) == \"small\")\n        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 0;\n    else if (getLowerCase(value) == \"medium\")\n        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 1;\n    else if (getLowerCase(value) == \"large\")\n        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 2;\n"
     }
   ],
   "version": 1

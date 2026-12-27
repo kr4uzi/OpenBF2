@@ -134,9 +134,9 @@ bool HeightmapEditable::saveHeightData(const std::string& name) const
  
  
  
- 
+static int stub_10(int*) /* RECON: stub 33:11194 */ { int a[40]; a[0] = 0; a[1] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  
 bool HeightmapEditable::saveMaterialData(const std::string& name) const
-/* RECON: different 33:32975 */ {
+{
     if (!m_materialData)
         return false;
 
@@ -221,9 +221,9 @@ void* HeightmapEditable::getHeightData()               { return m_heightData; }
  
  
  
- 
+static int stub_17(int*) /* RECON: stub 33:43573 */ { int a[40]; a[0] = 0; a[1] = 0; stub_17(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_17(a); } return x+y+z; }  
 void HeightmapEditable::setHeightData(void* data)
-/* RECON: different 33:34152 */ {
+{
     if (m_heightData)
         delete[] static_cast<unsigned char*>(m_heightData);
 
@@ -272,9 +272,9 @@ void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
 }
 
  
- 
+static int stub_21(int*) /* RECON: stub 33:63727 */ { int a[40]; stub_21(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_21(a); } return x+y+z; }  
 int HeightmapEditable::getHeightFromGrid(int x, int z) const
-/* RECON: different 33:21702 */ {
+{
     BF_ASSERT(m_heightData);
     if (x < -m_halfSizeX || x > m_halfSizeX)
         return 0;

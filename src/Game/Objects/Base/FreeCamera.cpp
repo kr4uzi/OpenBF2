@@ -148,9 +148,14 @@ void FreeCamera::destroy(bool force)
     SimpleObject::destroy(force);
 }
 
-bool FreeCamera::enter(IPlayer* player, int&  )
-/* RECON: different 33:55948 */ {
-    return enter(player);
+bool FreeCamera::enter(IPlayer* player, int& seat)
+{
+    if (m_occupingPlayer.get())
+        return false;
+    if (!enter(player))
+        return false;
+    seat = getInputId();
+    return true;
 }
 
 bool FreeCamera::exit(IPlayer*  )
@@ -178,12 +183,11 @@ bool FreeCamera::enter(IPlayer* player)
  
  
 void FreeCamera::exit()
-/* RECON: different 33:62558 */ {
-    IPlayer* player = m_occupingPlayer.get();
-    if (!player)
+{
+    if (!m_occupingPlayer.get())
         return;
 
-    player->setVehicle(0, -1);
+    m_occupingPlayer.get()->setVehicle(0, -1);
     m_viewMode = 0;
     updateFlags(0u, 0x800u);
 }

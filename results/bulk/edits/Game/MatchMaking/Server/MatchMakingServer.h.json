@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    struct Server\n    {\n        explicit Server(GameServer* server)\n            : gameServer(server)\n            , authenticator(0)\n            , internetServer(false)\n            , queryCacheUpdateCount(30)\n            , updateCount(0)\n        {\n        }\n\n",
+      "old": "    struct Server\n    {\n"
+    }
+  ],
+  "version": 1
+}

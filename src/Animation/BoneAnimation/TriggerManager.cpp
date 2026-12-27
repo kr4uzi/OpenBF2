@@ -211,9 +211,11 @@ void TriggerManager::deleteActiveTrigger()
  
  
 void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)
-/* RECON: different 33:27153 */ {
-    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
-         it != m_triggers.end(); ++it)
+{
+    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();
+    it = m_triggers.begin();
+
+    for (; it != m_triggers.end(); ++it)
     {
         it->second->removeBundleByPtr(bundle);      
     }
@@ -221,8 +223,9 @@ void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)
 
  
 void TriggerManager::getTriggers(std::vector<std::string> names) const
-/* RECON: different 33:19693 */ {
-    for (__typeof__(m_triggers.begin()) it = m_triggers.begin(); it != m_triggers.end(); ++it)
+{
+    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();
+    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)
         names.push_back(it->first);
 }
 

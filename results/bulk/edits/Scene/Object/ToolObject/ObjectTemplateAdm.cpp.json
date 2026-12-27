@@ -159,6 +159,26 @@
     {
       "new": "bool isObjectSpawnerTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    if (!objectTemplate)\n        return false;\n    return objectTemplate->getClassID() == world::CID_ObjectSpawnerTemplate;\n}\n",
       "old": "bool isObjectSpawnerTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    bool result = false;\n    if (objectTemplate)\n        result = objectTemplate->getClassID() == world::CID_ObjectSpawnerTemplate;\n    return result;\n}\n"
+    },
+    {
+      "new": "static int stub_3(int*) /* RECON: stub 33:53498 */ { int a[40]; a[0] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }\nObjectTemplateAdm::ObjectTemplateAdm()\n",
+      "old": "\nObjectTemplateAdm::ObjectTemplateAdm()\n"
+    },
+    {
+      "new": "static int stub_42(int*) /* RECON: stub 33:46029 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_42(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_42(a); } return x+y+z; }  \nstd::string ObjectTemplateAdm::listAllVehicles()\n",
+      "old": " \nstd::string ObjectTemplateAdm::listAllVehicles()\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_46(int*) /* RECON: stub 33:21552 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_46(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_46(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "    if (!stream->getSize())\n        return std::string(\"\");\n    std::string str(static_cast<const char*>(stream->getPtr()));\n    str[stream->getSize()] = 0;\n    return str;\n",
+      "old": "    const unsigned int size = static_cast<unsigned int>(stream->getSize());\n    if (!size)\n        return std::string();\n    return std::string(static_cast<const char*>(stream->getPtr()), size);\n"
+    },
+    {
+      "new": "    std::list<io::FileInfo> files;\n    std::list<io::FileInfo>::iterator it;\n    io::fileManager->findFiles(\"texture/\", true, files);\n    for (it = files.begin(); it != files.end(); it++)\n",
+      "old": "    std::list<io::FileInfo> files;\n    io::fileManager->findFiles(\"texture/\", true, files);\n    for (__typeof__(files.begin()) it = files.begin(); it != files.end(); ++it)\n"
     }
   ],
   "version": 1

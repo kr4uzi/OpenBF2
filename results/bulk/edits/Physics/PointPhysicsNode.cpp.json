@@ -87,6 +87,14 @@
     {
       "new": "void PointPhysicsNode::setIsAwake()\n{\n    if (*g_forceSleeping == 1)\n        return;\n    const bool wasSleeping = m_sleepiness <= 0;\n    m_sleepiness = m_sleepTimeout;\n    if (!wasSleeping)\n        return;\n",
       "old": "void PointPhysicsNode::setIsAwake()\n{\n    if (s_forceSleep == 1)\n        return;\n    const int was = m_sleepiness;\n    m_sleepiness = m_sleepTimeout;\n    if (was > 0)\n        return;\n"
+    },
+    {
+      "new": "int* g_forceSleeping = &g_forceSleepingValue;\nfloat g_maxSpeedValue = 1500.0f;\nfloat* g_maxSpeed = &g_maxSpeedValue;\n}\n",
+      "old": "int* g_forceSleeping = &g_forceSleepingValue;\n}\n"
+    },
+    {
+      "new": "    m_positionalSpeed.x += v.x;\n    m_positionalSpeed.y += v.y;\n    m_positionalSpeed.z += v.z;\n    const float sq = m_positionalSpeed.x * m_positionalSpeed.x\n                   + m_positionalSpeed.y * m_positionalSpeed.y\n                   + m_positionalSpeed.z * m_positionalSpeed.z;\n    const float max = *g_maxSpeed;\n    if (sq > max * max)\n    {\n        const float k = max / sqrtf(sq);\n        m_positionalSpeed.x *= k;\n        m_positionalSpeed.y *= k;\n        m_positionalSpeed.z *= k;\n    }\n    snapSmall(m_positionalSpeed);\n",
+      "old": "    const float x = (((v.x))+((m_positionalSpeed.x)));\n    m_positionalSpeed.x = ((float)(x));\n    const float y = (((v.y))+((m_positionalSpeed.y)));\n    m_positionalSpeed.y = ((float)(y));\n    const float z = (((v.z))+((m_positionalSpeed.z)));\n    m_positionalSpeed.z = ((float)(z));\n    const float sq = ((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));\n    const float max = (s_maxPositionalSpeed);\n    if (((sq)>(((max)*(max))))) {\n        const float k = ((max)/(sqrtf(sq)));\n        m_positionalSpeed.x = ((float)((((m_positionalSpeed.x))*(k))));\n        m_positionalSpeed.y = ((float)((((m_positionalSpeed.y))*(k))));\n        m_positionalSpeed.z = ((float)(((k)*((m_positionalSpeed.z)))));\n    }\n    snapSmall(m_positionalSpeed);\n"
     }
   ],
   "version": 1

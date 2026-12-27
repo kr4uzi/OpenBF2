@@ -398,7 +398,11 @@ private:
     std::vector<IObject*> m_frameUpdateAddList;                 
     std::vector<IObject*> m_frameUpdateRemoveList;              
     std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;     
-    char         m_unknownAfterGridUpdates[0x78];
+    char         m_unknownBeforeCurrentDestroyList[0x1c];
+    std::vector<IObject*>* m_currentDestroyList;
+    char         m_unknownBeforeObjectTempVector[0x1c];
+    std::vector<IObject*> m_objectTempVector;
+    char         m_unknownAfterObjectTempVector[0x30];
     int          m_drawStats;                                   
 
      
@@ -424,7 +428,7 @@ private:
      
      
     std::vector<IObject*> m_destroyLists[2];                    
-    std::vector<IObject*>* m_currentDestroyList;                
+    char                  m_unknownCurrentDestroyListSlot[4];
     int                   m_destroyListIndex;                   
      
      
@@ -439,7 +443,7 @@ private:
     std::list<Message>    m_messages;                           
     unsigned int          m_clientUpdateTick;                   
     ObjectCache*          m_objectCache;                        
-    std::vector<IObject*> m_objectTempVector;                   
+    char                  m_unknownObjectTempVectorSlot[12];
      
      
      

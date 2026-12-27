@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "class BoundingBox\n{\npublic:\n    BoundingBox() {}\n\n    BoundingBox(const Mat4& matrix, const LocalBoundingBox& box)\n    {\n        initWithLocalBoundingBox(box);\n        transform(matrix);\n    }\n     \n    void initWithLocalBoundingBox(const LocalBoundingBox& box);\n",
+      "old": "class BoundingBox\n{\npublic:\n     \n    void initWithLocalBoundingBox(const LocalBoundingBox& box);\n"
+    }
+  ],
+  "version": 1
+}

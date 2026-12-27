@@ -39,6 +39,14 @@
     {
       "new": "#include <iostream>\n#include \"Manager.h\"\n",
       "old": " \n#include \"Manager.h\"\n"
+    },
+    {
+      "new": "    m_namesForTypes[type] = displayName;\n",
+      "old": "    std::string key(type);\n    m_namesForTypes[key] = displayName;\n"
+    },
+    {
+      "new": "    const char* type = object->m_type;\n    std::map<const char*, std::vector<Object*>, NoCaseCharPtrCompare>::iterator entry = m_objectsByType.find(type);\n    if (entry != m_objectsByType.end())\n        entry->second.push_back(object);\n    else\n        m_objectsByType[type].push_back(object);\n",
+      "old": "    m_objectsByType[object->m_type].push_back(object);\n"
     }
   ],
   "version": 1

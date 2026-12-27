@@ -138,8 +138,10 @@ int AIObjectSecondaryReal::release()
 }
 
 void* AIObjectSecondaryReal::queryInterface(unsigned int iid) const
-/* RECON: different 33:10438 */ {
-    if (iid == IID_IBase || iid == IID_IAIObject)
+{
+    if (iid == IID_IBase)
+        return const_cast<AIObjectSecondaryReal*>(this);
+    if (iid == IID_IAIObject)
         return const_cast<AIObjectSecondaryReal*>(this);
     if (iid == world::IID_IObjectComponent)
         return const_cast<AIObjectSecondaryReal*>(this);

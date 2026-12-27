@@ -293,7 +293,8 @@ bool OverheadCamera::forceSetPosition(const Vec3& pos)
     if (gameLogic && !gameLogic->isServer())
         return false;
     IObject* root = const_cast<IObject*>(getRootParent(this));
-    root->setAbsolutePosition(pos);
+    Vec3 position(pos);
+    root->setAbsolutePosition(position);
     pan(0.0f, 0.0f, -1.0f);
     return true;
 }

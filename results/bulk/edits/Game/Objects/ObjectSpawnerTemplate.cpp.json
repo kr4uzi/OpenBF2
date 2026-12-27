@@ -11,6 +11,14 @@
     {
       "new": "    if (classId == CID_ObjectSpawnerTemplate)\n        return this;\n    if (classId == CID_SimpleObjectTemplate)\n        return this;\n    return classId == CID_ObjectTemplate ? this : 0;\n",
       "old": "    if (classId == CID_ObjectSpawnerTemplate ||\n        classId == CID_SimpleObjectTemplate ||\n        classId == CID_ObjectTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "ObjectSpawnerTemplate::ObjectSpawnerTemplate()\n    : m_refCount(1),\n      m_minSpawnDelay(30.0f),\n      m_maxSpawnDelay(60.0f),\n      m_timeToLive(60.0f),\n      m_distance(50.0f),\n      m_team(0),\n      m_nrOfObjectToSpawn(-1),\n      m_maxNrOfObjectSpawned(1),\n      m_radius(5.0f),\n      m_useButtonRadius(0.0f),\n      m_damageWhenLost(50.0f),\n      m_controlPointId(-1),\n      m_holdObject(false),\n      m_teamOnVehicle(false),\n      m_byte1C2(false),\n      m_spawnDelayAtStart(false),\n      m_activeOnStart(true)\n{\n",
+      "old": "ObjectSpawnerTemplate::ObjectSpawnerTemplate()\n{\n    m_refCount = 1;                               \n     \n     \n     \n    for (int i = 0; i < 3; ++i)\n        m_objectTemplates[i].resolved = 0;\n\n    m_minSpawnDelay = 30.0f;                      \n    m_maxSpawnDelay = 60.0f;                      \n    m_timeToLive = 60.0f;                         \n    m_distance = 50.0f;                           \n    m_team = 0;                                   \n    m_nrOfObjectToSpawn = -1;                     \n    m_maxNrOfObjectSpawned = 1;                   \n    m_radius = 5.0f;                              \n    m_useButtonRadius = 0.0f;                     \n    m_spawnOffset.x = 0.0f;                       \n    m_spawnOffset.y = 0.0f;\n    m_spawnOffset.z = 0.0f;\n    m_damageWhenLost = 50.0f;                     \n    m_controlPointId = -1;                        \n    m_holdObject = false;                         \n    m_teamOnVehicle = false;                      \n    m_byte1C2 = false;                            \n    m_spawnDelayAtStart = false;                  \n    m_activeOnStart = true;                       \n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i <= 2; ++i)\n    {\n        IObjectTemplate* t = m_objectTemplates[i].resolved;\n",
+      "old": "    for (int i = 0; i <= 2; ++i)\n    {\n        IObjectTemplate* t = m_objectTemplates[i].resolved;\n"
     }
   ],
   "version": 1

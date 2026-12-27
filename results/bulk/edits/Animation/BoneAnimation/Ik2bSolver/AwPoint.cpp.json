@@ -7,6 +7,10 @@
     {
       "new": "#include <iostream>\n#include \"AwPoint.h\"\n",
       "old": "\n#include \"AwPoint.h\"\n"
+    },
+    {
+      "new": "namespace maya {\n\nconst AwPoint AwPoint::origin;\n\nAwVector AwPoint::cartesianSub(const AwPoint& rhs) const\n{\n    const AwPoint lhsCartesian = AwPoint(*this).cartesianize();\n    const AwPoint rhsCartesian = AwPoint(rhs).cartesianize();\n",
+      "old": "namespace maya {\n\nAwVector AwPoint::cartesianSub(const AwPoint& rhs) const\n{\n    const AwPoint lhsCartesian = cartesian();\n    const AwPoint rhsCartesian = rhs.cartesian();\n"
     }
   ],
   "version": 1

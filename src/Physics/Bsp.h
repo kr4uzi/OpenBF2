@@ -68,6 +68,8 @@ struct BspNode
     BspNode* childNode1;                          
     BspNode* childNode2;                          
 
+    static const Vec3 axis[3];
+
     BspNode();                                    
     void destroy();                               
     void addFace(Face* face);                     

@@ -424,15 +424,26 @@ void GhostManager::ghostObject(io::NetworkableDescriptor* descriptor, float prio
  
  
 void GhostManager::resetGhost(io::NetworkableDescriptor* descriptor)
-/* RECON: different 33:60205 */ {
+{
     const unsigned short netId =
         descriptor->properties[0].networkables[0]->m_networkableId;    
 
     GhostObject* const ghost = findGhostObjectInHash(netId);
     if (ghost)
     {
-        for (int i = 0; i < 12; ++i)                      
-            ghost->m_stateMask[i] = -1;
+        int* const mask = ghost->m_stateMask;
+        mask[0] = -1;
+        mask[1] = -1;
+        mask[2] = -1;
+        mask[3] = -1;
+        mask[4] = -1;
+        mask[5] = -1;
+        mask[6] = -1;
+        mask[7] = -1;
+        mask[8] = -1;
+        mask[9] = -1;
+        mask[10] = -1;
+        mask[11] = -1;
     }
 }
 
@@ -1163,7 +1174,7 @@ void GhostManager::debugShowActiveGhosts()
 /* RECON: different 33:64052 */ {
     std::vector<PrioInfo>* const prio = getGhostPrioVec();
 
-    for (std::vector<PrioInfo>::iterator it = prio->begin(); it != prio->end(); it++)
+    for (std::vector<PrioInfo>::iterator it = prio->begin(); it != prio->end(); ++it)
     {
         world::IObjectTemplate* const templ =
             world::objectTemplateManager->getTemplate(
@@ -2123,12 +2134,8 @@ bool io::NetworkManager::getBaseLine(io::BaseLineData& baseLine,
         baseLine.m_cursor = 0;
 
     typedef std::vector<UniqueNetProperty>::iterator PropIter;
-    const PropIter end = descriptor->properties.end();
-    PropIter it = descriptor->properties.begin();
-    if (it == end)
-        return true;
-
-    for (;;)
+    for (PropIter it = descriptor->properties.begin();
+         it != descriptor->properties.end(); ++it)
     {
         UniqueNetProperty& property = *it;
         if (property.networkables.empty())
@@ -2136,10 +2143,8 @@ bool io::NetworkManager::getBaseLine(io::BaseLineData& baseLine,
         INetworkable* const networkable = property.networkables[0];
         if (networkable && !networkable->getBaseLine(baseLine))    
             return false;
-        ++it;
-        if (it == end)
-            return true;
     }
+    return true;
 }
 
  

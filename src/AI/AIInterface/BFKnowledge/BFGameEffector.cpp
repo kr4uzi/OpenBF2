@@ -26,6 +26,52 @@ namespace world { extern IBase* materialManager; }
 
 namespace ai {
 
+namespace {
+
+class IGameServerDestroyResult : public IBase
+{
+public:
+    virtual void slot0() = 0;
+    virtual void slot1() = 0;
+    virtual void slot2() = 0;
+    virtual void slot3() = 0;
+    virtual void slot4() = 0;
+    virtual void slot5() = 0;
+    virtual bool destroyPlayer(world::IPlayer* player) = 0;
+};
+
+class IGameLogicRespawnResult : public IBase
+{
+public:
+    virtual void slot04() = 0;
+    virtual void slot05() = 0;
+    virtual void slot06() = 0;
+    virtual void slot07() = 0;
+    virtual void slot08() = 0;
+    virtual void slot09() = 0;
+    virtual void slot10() = 0;
+    virtual void slot11() = 0;
+    virtual void slot12() = 0;
+    virtual void slot13() = 0;
+    virtual void slot14() = 0;
+    virtual void slot15() = 0;
+    virtual void slot16() = 0;
+    virtual void slot17() = 0;
+    virtual void slot18() = 0;
+    virtual void slot19() = 0;
+    virtual void slot20() = 0;
+    virtual void slot21() = 0;
+    virtual void slot22() = 0;
+    virtual void slot23() = 0;
+    virtual void slot24() = 0;
+    virtual void slot25() = 0;
+    virtual void slot26() = 0;
+    virtual void slot27() = 0;
+    virtual int reSpawnPlayer(world::IPlayer* player) = 0;
+};
+
+}
+
  
  
 IAIGameEffector::IAIGameEffector()
@@ -74,23 +120,21 @@ int BFGameEffector::exitVehicle(IAIPlayer* player)
  
  
 int BFGameEffector::terminatePlayer(int playerId)
-/* RECON: different 33:17719 */ {
+{
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
     IGameServer* const server =
         game ? static_cast<IGameServer*>(game->queryInterface(IID_IGameServer)) : 0;
-    server->destroyPlayer(player);
-    return 0;
+    return reinterpret_cast<IGameServerDestroyResult*>(server)->destroyPlayer(player);
 }
 
  
  
 int BFGameEffector::terminatePlayer(IAIPlayer* player)
-/* RECON: different 33:64755 */ {
+{
     world::IPlayer* const target = player->getPlayer();
     IGameServer* const server =
         game ? static_cast<IGameServer*>(game->queryInterface(IID_IGameServer)) : 0;
-    server->destroyPlayer(target);
-    return 0;
+    return reinterpret_cast<IGameServerDestroyResult*>(server)->destroyPlayer(target);
 }
 
  
@@ -127,8 +171,9 @@ int BFGameEffector::addBot(int& a, int& b, std::string& name)
  
  
 int BFGameEffector::respawnBot(IAIPlayer* player)
-/* RECON: different 33:59629 */ {
-    return gameLogic->reSpawnPlayer(player->getPlayer());
+{
+    return reinterpret_cast<IGameLogicRespawnResult*>(gameLogic)
+        ->reSpawnPlayer(player->getPlayer());
 }
 
  

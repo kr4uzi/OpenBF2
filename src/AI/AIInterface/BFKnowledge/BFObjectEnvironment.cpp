@@ -422,7 +422,7 @@ void appendBoxTopology(IAIObjectEnvironment::Mesh& mesh)
 
 }  
 
- 
+static int stub_11(int*) /* RECON: stub 33:46919 */ { int a[40]; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  
 BFObjectEnvironment::BFObjectEnvironment()
 {
     m_byte28 = 0;                                 
@@ -436,7 +436,7 @@ BFObjectEnvironment::~BFObjectEnvironment()
  
  
 void BFObjectEnvironment::getWorldFrustumObjects(std::vector<IAIObject*>& out, const Frustum& frustum, AIObjectPredicate* filter) const
-/* RECON: different 33:36775 */ {
+{
     m_senseObjects.resize(0);
     AIPredWrapper wrapper(filter, false);
     world::objectManager->getObjectsFromGrid(frustum, m_senseObjects, &wrapper, true, 0.0f, 0.0f);    
@@ -554,7 +554,7 @@ void BFObjectEnvironment::getWorldPlayerOccupiedObjects(std::vector<IAIObject*>&
 
  
 void BFObjectEnvironment::getWorldPlayerOccupiedObjectsWithIds(std::vector<std::pair<int, IAIObject*> >& out, AIObjectPredicate* filter) const
-/* RECON: different 33:61334 */ {
+{
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
 
     for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
@@ -734,11 +734,10 @@ bool BFObjectEnvironment::hasIndirectLineOfFire(IWeapon* weapon, const Vec3& fro
     bool hit;
     const bool blocked = collideLineWithWorld(from, apex, ignore, false, 0.0f, false, hit);
     bool result = false;
-    if (blocked != true)
-    {
-        if (!collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit))
-            result = true;
-    }
+    if (blocked == true)
+        return result;
+    if (!collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit))
+        result = true;
     return result;
 }
 
@@ -1020,8 +1019,7 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshes(std::list<MeshAndBoundingB
     const Vec2 min(minX, minZ);
     const float maxX = static_cast<float>(terrain->getPrimaryWorldMaxX());
     const float maxZ = static_cast<float>(terrain->getPrimaryWorldMaxZ());
-    const Vec2 max(maxX, maxZ);
-    return getAllStaticCollisionMeshesWithinBoundary(min, max, meshes, water, addOns, more, bounds, team);
+    return getAllStaticCollisionMeshesWithinBoundary(min, Vec2(maxX, maxZ), meshes, water, addOns, more, bounds, team);
 }
 
  
@@ -1541,13 +1539,18 @@ bool BFObjectEnvironment::objectOverlapsCombatAreas(const world::IObject* object
     return false;
 }
 
- 
+static int stub_55(int*) /* RECON: stub 33:16183 */ { int a[40]; stub_55(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_55(a); } return x+y+z; }  
 bool BFObjectEnvironment::hasOnlyInfantryCollMesh(world::IObject* object) const
-/* RECON: different 33:50621 */ {
+{
     world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
         world::object_detail::LayoutAccess::collisionMesh(object));
-    return collision && !object->hasCollisionLod(1) && object->hasCollisionLod(2)
-        && !collision->sameInstance(0, 2, 0, 3);
+    if (!collision)
+        return false;
+    if (object->hasCollisionLod(1) == true)
+        return false;
+    if (!object->hasCollisionLod(2))
+        return false;
+    return !collision->sameInstance(0, 2, 0, 3);
 }
 
  

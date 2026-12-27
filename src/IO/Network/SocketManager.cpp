@@ -87,14 +87,18 @@ ISocket* SocketManager::connect(const std::string& address, bool blocking)
 /* RECON: different 33:39802 */ {
     UDPSocket* socket = new UDPSocket();
     ISocket::Address peer;
-    std::memset(peer.sockaddr, 0, sizeof(peer.sockaddr));
+    std::memset(&peer, 0, sizeof(peer));
     peer.length = 16;
-    if (!address.empty() && UDPSocket::nameToAddress(address, &peer, 0) == 0
-        && socket->connect(peer, blocking))
-        return socket;
+    bool connected = false;
+    if (!address.empty() && UDPSocket::nameToAddress(address, &peer, 0) == 0)
+        connected = socket->connect(peer, blocking);
 
-    delete socket;
-    return 0;
+    if (!connected)
+    {
+        delete socket;
+        return 0;
+    }
+    return socket;
 }
 
  
@@ -160,7 +164,7 @@ void SocketManager::sleep(std::vector<ISocket*>& sockets, float seconds)
     struct timeval timeout;
     timeout.tv_sec  = (long)seconds;
      
-    timeout.tv_usec = (long)((seconds - seconds) * 1000.0f);
+    timeout.tv_usec = (long)((seconds - (unsigned int)seconds) * 1000.0f);
 
     fd_set readfds;
     FD_ZERO(&readfds);                                   

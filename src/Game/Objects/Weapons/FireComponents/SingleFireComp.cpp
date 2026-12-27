@@ -97,9 +97,8 @@ SingleFireComp::SingleFireComp(SingleFireCompTemplate* objectTemplate)
     , m_dropWeaponFxAtTick(0)
     , m_singleFireTemplate(objectTemplate)
 /* RECON: different 33:23248 33:37875 */ {
-    m_enabledTimeEventActions[0] = false;
-    m_enabledTimeEventActions[1] = false;
-    m_enabledTimeEventActions[2] = false;
+    for (int i = 0; i <= 2; ++i)
+        m_enabledTimeEventActions[i] = false;
 }
 
  
@@ -143,8 +142,8 @@ int SingleFireComp::getRef()
  
 int SingleFireComp::release()
 /* RECON: different 33:63429 */ {
-    const int remaining = m_refCount - 1;
-    m_refCount = remaining;
+    --m_refCount;
+    const int remaining = m_refCount;
     if (remaining == 0 && this)
         delete this;
     return remaining;
@@ -153,9 +152,12 @@ int SingleFireComp::release()
  
  
 void* SingleFireComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:26466 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return const_cast<SingleFireComp*>(this);
+{
+    SingleFireComp* self = const_cast<SingleFireComp*>(this);
+    if (iid == IID_IBase)
+        return self;
+    if (iid == IID_IObjectComponent)
+        return self;
     if (iid == IID_IWeaponComp)
         return static_cast<IWeaponComp*>(const_cast<SingleFireComp*>(this));
     if (iid == IID_IWeaponFireComp)
@@ -355,14 +357,15 @@ bool SingleFireComp::requestFire(bool first, bool second)
 }
 
 bool SingleFireComp::launchesProjectiles(int) const
-/* RECON: different 33:29905 */ {
-    if (static_cast<int>(getFireState()) <= 3)
-        return true;
-    if (m_fireCompleteAtTick == 0)
-        return true;
-    if (!m_singleFireTemplate->getBusyUntilButtonRelease())
-        return true;
-    return m_requestingFire;
+{
+    if (static_cast<int>(getFireState()) > 3
+        && m_fireCompleteAtTick != 0
+        && m_singleFireTemplate->getBusyUntilButtonRelease()
+        && !m_requestingFire)
+    {
+        return false;
+    }
+    return true;
 }
 
 void SingleFireComp::outOfAmmo(bool value)
@@ -535,12 +538,11 @@ void SingleFireCompTemplate::addWeaponTimeEvent(WeaponTrigger trigger,
                                                  float value)
 /* RECON: different 33:44642 */ {
      
-    WEventStruct event = {
-        action,
-        trigger,
-        value,
-        tick_conversion::unspilled(value)
-    };
+    WEventStruct event;
+    event.action = action;
+    event.trigger = trigger;
+    event.seconds = value;
+    event.ticks = tick_conversion::unspilled(value);
 
      
      
@@ -683,8 +685,8 @@ SingleFireCompTemplate::~SingleFireCompTemplate()
 
 int SingleFireCompTemplate::release()
 /* RECON: different 33:13482 */ {
-    const int remaining = m_refCount - 1;
-    m_refCount = remaining;
+    --m_refCount;
+    const int remaining = m_refCount;
     if (remaining == 0 && this)
         delete this;
     return remaining;

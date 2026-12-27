@@ -81,7 +81,8 @@ bool StatsManager::sendSnapshot(const std::string& snapshot)
      
     if (compareIgnoreCase(mode, std::string("gpm_coop"))) return false;
     if (!isConnected() && InitStatsConnection(serverSettings->m_gameSpyPort)) return false;
-    return SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_UPDATE) == 0;
+    if (SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_UPDATE) != 0) return false;
+    return true;
 }
 bool StatsManager::sendFinal(const std::string& snapshot)
 {

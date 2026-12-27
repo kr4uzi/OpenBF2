@@ -149,14 +149,18 @@ static uint64_t getId(const IPlayerAwards::Award& award)
 }
 void PlayerAwards::getAwardInfoEx(Award& award)
 /* RECON: different 33:34190 */ {
-    award.type = award.id > 3000000 ? 2 : (award.id < 2000001 ? 1 : 0);
-    const __typeof__(m_awards.find(getId(award))) found = m_awards.find(getId(award));
-    if (found != m_awards.end())
-    {
-        award.priority = found->second.priority;
-        award.name = found->second.name;
-        award.description = found->second.description;
-    }
+    if (award.id > 3000000)
+        award.type = 2;
+    else
+        award.type = award.id < 2000001 ? 1 : 0;
+
+    std::map<uint64_t, Award>::iterator found = m_awards.find(getId(award));
+    if (found == m_awards.end())
+        return;
+
+    award.priority = found->second.priority;
+    award.name = found->second.name;
+    award.description = found->second.description;
 }
 IPlayerAwards::AwardList PlayerAwards::sortList(const AwardList& source)
 {
@@ -182,7 +186,8 @@ IPlayerAwards::AwardList PlayerAwards::sortListDate(const AwardList& source, boo
 void PlayerAwards::getAllAwards(AwardList& result)
 /* RECON: different 33:37615 */ {
     result.awards.clear();
-    for (__typeof__(m_awards.begin()) it = m_awards.begin(); it != m_awards.end(); ++it)
+    std::map<uint64_t, Award>::iterator it;
+    for (it = m_awards.begin(); it != m_awards.end(); ++it)
         result.awards.push_back(it->second);
 }
  

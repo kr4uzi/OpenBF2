@@ -177,12 +177,9 @@ void CollisionMeshTemplate::setUseCollisionAsFirstPerson()
 void CollisionMeshTemplate::addVertex(int geom, int lod, const Vec3& v)
 /* RECON: different 33:34275 */ {
     CollisionLod* l = getValidLod(geom, lod);
-    l->vertices.push_back(v);
+    l->vertices.push_back(Vec3(v.x, v.y, v.z));
     LocalBoundingBox& bb = l->boundingBox;                     
-    if (v.x < bb.m_min.x) bb.m_min.x = v.x;  if (v.x > bb.m_max.x) bb.m_max.x = v.x;
-    if (v.y < bb.m_min.y) bb.m_min.y = v.y;  if (v.y > bb.m_max.y) bb.m_max.y = v.y;
-    if (v.z < bb.m_min.z) bb.m_min.z = v.z;  if (v.z > bb.m_max.z) bb.m_max.z = v.z;
-    bb.m_derivedDataDirty = true;
+    bb.expand(v);
 }
 
  

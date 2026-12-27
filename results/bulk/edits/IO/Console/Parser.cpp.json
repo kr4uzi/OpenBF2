@@ -27,6 +27,14 @@
     {
       "new": "namespace dice { namespace hfe { namespace console {\n\nstd::string g_ignoredString = std::string();\n",
       "old": "namespace dice { namespace hfe { namespace console {\n"
+    },
+    {
+      "new": "bool Parser::exchangeConstant(const std::string& name, std::string& out)\n{\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;\n    for (int i = m_depth; i >= 0; --i)\n    {\n        entry = m_levels[i].m_constants.find(name);\n",
+      "old": "bool Parser::exchangeConstant(const std::string& name, std::string& out)\n{\n    for (int i = m_depth; i >= 0; --i)\n    {\n        __typeof__(m_levels[i].m_constants.find(name)) entry = m_levels[i].m_constants.find(name);\n"
+    },
+    {
+      "new": "bool Parser::setVariable(const std::string& name, const std::string& value)\n{\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;\n    for (int i = m_depth; i >= 0; --i)\n    {\n        entry = m_levels[i].m_variables.find(name);\n",
+      "old": "bool Parser::setVariable(const std::string& name, const std::string& value)\n{\n    for (int i = m_depth; i >= 0; --i)\n    {\n        __typeof__(m_levels[i].m_variables.find(name)) entry = m_levels[i].m_variables.find(name);\n"
     }
   ],
   "version": 1

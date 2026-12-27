@@ -31,6 +31,18 @@
     {
       "new": "    int left = m_refCount;\n    --left;\n    m_refCount = left;\n",
       "old": "    const int left = m_refCount - 1;\n    m_refCount = left;\n"
+    },
+    {
+      "new": "    if (weapons.begin() != weapons.end())\n",
+      "old": "    if (!weapons.empty())\n"
+    },
+    {
+      "new": "    while (work.size())\n",
+      "old": "    while (!work.empty())\n"
+    },
+    {
+      "new": "static int stub_18(int*) /* RECON: stub 33:18510 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; } void findWeapons(IObject* root, std::list<IObject*>& out)\n",
+      "old": "void findWeapons(IObject* root, std::list<IObject*>& out)\n"
     }
   ],
   "version": 1

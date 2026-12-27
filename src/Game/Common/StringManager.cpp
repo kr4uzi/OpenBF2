@@ -64,31 +64,27 @@ StringManager::~StringManager()
 bool StringManager::enqueueString(TargetChannel channel, ChannelMessageType type, int senderId,
                                   const std::string& text,
                                   int unknown9, int flags)
-/* RECON: different 33:17072 */ {
-    const unsigned int length = static_cast<unsigned int>(text.length());
-    if (!length)
+{
+    if (!text.length())
         return false;                            
 
-    StringDataBlock* const block = new StringDataBlock;
-    block->m_size     = 0;
-    block->m_position = 0;
-    block->m_data     = 0;
-    block->m_header   = 0;
+    StringDataBlock* const block = new StringDataBlock();
 
-    block->m_size     = static_cast<unsigned char>(
-                            static_cast<unsigned char>(length) + 12);    
+    block->m_size     = static_cast<unsigned char>(text.length() + 12);
     block->m_data     = new unsigned char[block->m_size];
     block->m_position = 0;
-    block->m_header   = block->m_data + length;                          
+    block->m_header   = block->m_data + text.length();
 
-    StringDataHeader* const header = reinterpret_cast<StringDataHeader*>(block->m_header);
-    header->m_channel  = static_cast<int>(channel);
-    header->m_type     = static_cast<int>(type);
-    header->m_senderId = (senderId == -1) ? 0 : static_cast<unsigned char>(senderId);   
-    header->m_unknown9 = static_cast<unsigned char>(unknown9);
-    header->m_flags    = static_cast<unsigned char>(flags);
+    reinterpret_cast<StringDataHeader*>(block->m_header)->m_channel = static_cast<int>(channel);
+    reinterpret_cast<StringDataHeader*>(block->m_header)->m_type = static_cast<int>(type);
+    if (senderId != -1)
+        reinterpret_cast<StringDataHeader*>(block->m_header)->m_senderId = static_cast<unsigned char>(senderId);
+    else
+        reinterpret_cast<StringDataHeader*>(block->m_header)->m_senderId = 0;
+    reinterpret_cast<StringDataHeader*>(block->m_header)->m_unknown9 = static_cast<unsigned char>(unknown9);
+    reinterpret_cast<StringDataHeader*>(block->m_header)->m_flags = static_cast<unsigned char>(flags);
 
-    std::memcpy(block->m_data, text.c_str(), length);    
+    std::memcpy(block->m_data, text.c_str(), text.length());
 
     m_pending.push_back(block);
     return true;
@@ -149,14 +145,10 @@ bool StringManager::newStringDataBlock(unsigned int size)
     if (m_receiving)
         return false;                            
 
-    StringDataBlock* const block = new StringDataBlock;
-    block->m_size     = 0;
-    block->m_position = 0;
-    block->m_data     = 0;
-    block->m_header   = 0;
+    StringDataBlock* const block = new StringDataBlock();
 
     block->m_size     = static_cast<unsigned char>(size);
-    block->m_data     = new unsigned char[block->m_size];
+    block->m_data     = new unsigned char[size];
     block->m_position = 0;
     block->m_header   = block->m_data + size - 12;
 

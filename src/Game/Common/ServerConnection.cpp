@@ -97,30 +97,6 @@ unsigned short networkableNetId(io::INetworkable* networkable)
 
  
  
-ServerConnection::ServerConnection(ConnectionDemoMode demoMode)
-    : ClientConnection(demoMode)
-{
-    m_executeServer = true;
-    m_loadUnload = 0;
-    m_dword17C = 0;
-    m_gameId = -1;
-}
-
- 
- 
-ServerConnection::~ServerConnection()
-{
-}
-
- 
-bool ServerConnection::getIsRecordingConnection() const
-{
-    return getDemoMode() == 1;
-}
-
- 
- 
- 
 void enableObject(world::IObject* object, bool  )
 /* RECON: different 33:27974 */ {
     if (object->getFlags() & 0x20u)
@@ -140,10 +116,34 @@ void enableObject(world::IObject* object, bool  )
     }
 }
 
+ 
+ 
 void disableObject(world::IObject* object, bool  )
 {
     if (!object->getParent() || object->queryInterface(world::IID_IPlayerControlObject))
         object->updateFlags(1, 0);
+}
+
+static int stub_7(int*) /* RECON: stub */ { int a[40]; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; }  
+ServerConnection::ServerConnection(ConnectionDemoMode demoMode)
+    : ClientConnection(demoMode)
+{
+    m_executeServer = true;
+    m_loadUnload = 0;
+    m_dword17C = 0;
+    m_gameId = -1;
+}
+
+ 
+ 
+ 
+ServerConnection::~ServerConnection()
+{
+}
+
+bool ServerConnection::getIsRecordingConnection() const
+{
+    return getDemoMode() == 1;
 }
 
  
@@ -188,21 +188,46 @@ void ServerConnection::addStaticGhosts()
 
  
  
-void ServerConnection::getAllObjects()
-/* RECON: different 33:57524 */ {
-    typedef std::list<std::pair<io::INetworkableObject*, io::NetworkableDescriptor*> > Group;
-    std::list<Group>::iterator group;
-    std::list<Group>::iterator end;
-    std::list<Group>& roots = io::networkManager->getScopableRootDescriptors();
+bool ServerConnection::updatePlayerControlObject(int frameCount)
+{
+    world::IPlayer* const player = getPlayer();
+    if (!player || !player->getVehicle() || frameCount <= 0)
+        return false;
 
-    end = roots.end();
-    for (group = roots.begin(); group != end; ++group)
+    world::IObject* const vehicle = player->getVehicle();    
+    io::NetworkableDescriptor* const descriptor =
+        io::networkManager->getDescriptor(vehicle->getNetworkable()->m_networkableId);
+    if (!descriptor)
     {
-        Group& objects = *group;
-        Group::iterator it;
-        for (it = objects.begin(); it != objects.end(); ++it)
-            m_ghostManager->ghostObject(it->second, 1.0f, false);
+        Debug(DEBUGTYPE_6, "Game/Common/ServerConnection.cpp", 98)
+            << "Control object not found";
+         
     }
+
+    io::INetworkableObject* const objEntry =
+        descriptor->properties[0].networkables[0]->m_networkableObject;
+    if (objEntry)
+    {
+        world::IObject* const root = world::getRootParent(objEntry->m_object);
+        m_ghostManager->setCompressionVector(root->getAbsolutePosition());    
+    }
+
+    if (player->getOverheadCameraTopDownView())
+    {
+        world::IObject* const cam = static_cast<world::IObject*>(
+            static_cast<ISquadManager*>(squadManager)->getCommanderCam(player->getTeam()));
+        if (cam)
+        {
+            world::ICameraObject* const cameraObject = static_cast<world::ICameraObject*>(
+                cam->queryInterface(world::IID_ICameraObject));
+            const Mat4& camTransform = cameraObject->getTransformation(0.0f);    
+             
+            m_ghostManager->setCompressionVector(
+                reinterpret_cast<const Vec3&>(camTransform.m[12]));
+        }
+    }
+
+    return m_ghostManager->updatePlayerControlObject(player, frameCount);
 }
 
  
@@ -240,6 +265,80 @@ void ServerConnection::getSpecialCommanderObjects(int team)
 
  
  
+void ServerConnection::getAllObjects()
+/* RECON: different 33:57524 */ {
+    typedef std::list<std::pair<io::INetworkableObject*, io::NetworkableDescriptor*> > Group;
+    std::list<Group>::iterator group;
+    std::list<Group>::iterator end;
+    std::list<Group>& roots = io::networkManager->getScopableRootDescriptors();
+
+    end = roots.end();
+    for (group = roots.begin(); group != end; ++group)
+    {
+        Group& objects = *group;
+        Group::iterator it;
+        for (it = objects.begin(); it != objects.end(); ++it)
+            m_ghostManager->ghostObject(it->second, 1.0f, false);
+    }
+}
+
+ 
+ 
+void ServerConnection::updateGhostManager(float dt)
+/* RECON: different 33:51395 */ {
+    world::IPlayer* const player = getPlayer();
+    m_ghostManager->resetGhostStates(false);                              
+
+    if (getIsRecordingConnection())                                       
+    {
+        getAllObjects();
+        return;
+    }
+    if (!player || !player->getCamera())
+        return;
+
+    Mat4 view;
+    cameraTransform(player->getCamera(), view);                           
+
+    if (player->getOverheadCameraTopDownView())                           
+    {
+        ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);
+        world::IObject* const cam = static_cast<world::IObject*>(
+            squads->getCommanderCam(player->getTeam()));                  
+        if (cam)
+        {
+            world::ICameraObject* const cameraObject = static_cast<world::ICameraObject*>(
+                cam->queryInterface(world::IID_ICameraObject));
+            cameraTransform(cameraObject, view);                          
+        }
+    }
+
+    getRelevantObjects(view, dt);
+
+     
+    if (world::CommanderToolsManager::m_instance)
+    {
+        Vec3 centre;
+        centre.x = centre.y = centre.z = 0.0f;
+
+        if (player->getIsCommander() &&
+            commanderToolsSatelliteScanActive(player->getTeam()))
+        {
+            getRelevantEnemyObjects(centre, -1.0f);                       
+        }
+        else if (commanderToolsUAVActive(player->getTeam(), &centre))
+        {
+            getRelevantEnemyObjects(centre, gameLogic->getUAVRadius());
+        }
+
+        if (player->getIsCommander())                                     
+            getSpecialCommanderObjects(player->getTeam());
+    }
+}
+
+ 
+ 
+ 
 void ServerConnection::updateGhostable(world::IObject* object, bool add)
 {
     if (object->getNetworkable())                                         
@@ -258,6 +357,8 @@ void ServerConnection::updateGhostable(world::IObject* object, bool add)
         updateGhostable(child, add);                                      
 }
 
+ 
+ 
  
  
 void ServerConnection::clientSendPlayerDatabase()
@@ -513,107 +614,6 @@ void ServerConnection::clientSendDatabase()
  
  
  
- 
-void ServerConnection::updateGhostManager(float dt)
-/* RECON: different 33:51395 */ {
-    world::IPlayer* const player = getPlayer();
-    m_ghostManager->resetGhostStates(false);                              
-
-    if (getIsRecordingConnection())                                       
-    {
-        getAllObjects();
-        return;
-    }
-    if (!player || !player->getCamera())
-        return;
-
-    Mat4 view;
-    cameraTransform(player->getCamera(), view);                           
-
-    if (player->getOverheadCameraTopDownView())                           
-    {
-        ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);
-        world::IObject* const cam = static_cast<world::IObject*>(
-            squads->getCommanderCam(player->getTeam()));                  
-        if (cam)
-        {
-            world::ICameraObject* const cameraObject = static_cast<world::ICameraObject*>(
-                cam->queryInterface(world::IID_ICameraObject));
-            cameraTransform(cameraObject, view);                          
-        }
-    }
-
-    getRelevantObjects(view, dt);
-
-     
-    if (world::CommanderToolsManager::m_instance)
-    {
-        Vec3 centre;
-        centre.x = centre.y = centre.z = 0.0f;
-
-        if (player->getIsCommander() &&
-            commanderToolsSatelliteScanActive(player->getTeam()))
-        {
-            getRelevantEnemyObjects(centre, -1.0f);                       
-        }
-        else if (commanderToolsUAVActive(player->getTeam(), &centre))
-        {
-            getRelevantEnemyObjects(centre, gameLogic->getUAVRadius());
-        }
-
-        if (player->getIsCommander())                                     
-            getSpecialCommanderObjects(player->getTeam());
-    }
-}
-
- 
- 
- 
-bool ServerConnection::updatePlayerControlObject(int frameCount)
-/* RECON: different 33:54620 */ {
-    world::IPlayer* const player = getPlayer();
-    if (!player || !player->getVehicle() || frameCount <= 0)
-        return false;
-
-    world::IObject* const vehicle = player->getVehicle();    
-    io::NetworkableDescriptor* const descriptor =
-        io::networkManager->getDescriptor(vehicle->getNetworkable()->m_networkableId);
-    if (!descriptor)
-    {
-        Debug(DEBUGTYPE_6, "Game/Common/ServerConnection.cpp", 98)
-            << "Control object not found";
-         
-    }
-
-    io::INetworkableObject* const objEntry =
-        descriptor->properties[0].networkables[0]->m_networkableObject;
-    if (objEntry)
-    {
-        world::IObject* const root = world::getRootParent(objEntry->m_object);
-        m_ghostManager->setCompressionVector(root->getAbsolutePosition());    
-    }
-
-    if (player->getOverheadCameraTopDownView())
-    {
-        world::IObject* const cam = static_cast<world::IObject*>(
-            static_cast<ISquadManager*>(squadManager)->getCommanderCam(player->getTeam()));
-        if (cam)
-        {
-            world::ICameraObject* const cameraObject = static_cast<world::ICameraObject*>(
-                cam->queryInterface(world::IID_ICameraObject));
-            const Mat4& camTransform = cameraObject->getTransformation(0.0f);    
-             
-            m_ghostManager->setCompressionVector(
-                reinterpret_cast<const Vec3&>(camTransform.m[12]));
-        }
-    }
-
-    return m_ghostManager->updatePlayerControlObject(player, frameCount);
-}
-
- 
- 
- 
 float ServerConnection::calculateObjectPriority(io::NetworkableDescriptor* descriptor,
                                                 float fovThreshold, world::IPlayer* player,
                                                 Mat4& viewTransform, const Vec3&  ,
@@ -686,6 +686,64 @@ float ServerConnection::calculateObjectPriority(io::NetworkableDescriptor* descr
     }
     return (priority + bonus) * networkable->m_basePriority;                 
 #endif
+}
+
+ 
+ 
+ 
+bool ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
+/* RECON: different 33:25111 */ {
+    world::IPlayer* const player = getPlayer();
+    if (!player)
+        return false;
+
+    int enemyTeam;
+    if (player->getTeam() == 1)
+    {
+        enemyTeam = 2;
+    }
+    else
+    {
+        if (player->getTeam() != 2)                       
+            return false;
+        enemyTeam = 1;
+    }
+
+    float radiusSq = -1.0f;
+    if (radius > 0.0f)
+        radiusSq = radius * radius;
+
+    const std::list<world::IPlayer*>& enemies =
+        world::playerManager->getPlayers(enemyTeam);      
+    for (std::list<world::IPlayer*>::const_iterator it = enemies.begin();
+         it != enemies.end(); ++it)
+    {
+        world::IPlayer* const enemy = *it;
+        if (!enemy->getIsAlive())
+            continue;
+        if (enemy == player)                              
+            continue;
+
+        io::INetworkable* const networkable =
+            enemy->getVehicle()->getNetworkable();        
+        if (!networkable->m_ghostActive)                  
+            continue;
+        if (networkable->m_basePriority <= 0.0f)
+            continue;
+
+        if (radiusSq > 0.0f)
+        {
+            const Vec3& position =
+                enemy->getVehicle()->getAbsolutePosition();    
+            const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);
+            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)
+                continue;
+        }
+        m_ghostManager->ghostObject(
+            io::networkManager->getDescriptor(networkable->m_networkableId),
+            0.5f, true);                              
+    }
+    return true;
 }
 
  
@@ -784,64 +842,6 @@ void ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
             io::networkManager->getDescriptor(networkable->m_networkableId),
             0.03f, true);                                 
     }
-}
-
- 
- 
- 
-bool ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
-/* RECON: different 33:25111 */ {
-    world::IPlayer* const player = getPlayer();
-    if (!player)
-        return false;
-
-    int enemyTeam;
-    if (player->getTeam() == 1)
-    {
-        enemyTeam = 2;
-    }
-    else
-    {
-        if (player->getTeam() != 2)                       
-            return false;
-        enemyTeam = 1;
-    }
-
-    float radiusSq = -1.0f;
-    if (radius > 0.0f)
-        radiusSq = radius * radius;
-
-    const std::list<world::IPlayer*>& enemies =
-        world::playerManager->getPlayers(enemyTeam);      
-    for (std::list<world::IPlayer*>::const_iterator it = enemies.begin();
-         it != enemies.end(); ++it)
-    {
-        world::IPlayer* const enemy = *it;
-        if (!enemy->getIsAlive())
-            continue;
-        if (enemy == player)                              
-            continue;
-
-        io::INetworkable* const networkable =
-            enemy->getVehicle()->getNetworkable();        
-        if (!networkable->m_ghostActive)                  
-            continue;
-        if (networkable->m_basePriority <= 0.0f)
-            continue;
-
-        if (radiusSq > 0.0f)
-        {
-            const Vec3& position =
-                enemy->getVehicle()->getAbsolutePosition();    
-            const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);
-            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)
-                continue;
-        }
-        m_ghostManager->ghostObject(
-            io::networkManager->getDescriptor(networkable->m_networkableId),
-            0.5f, true);                              
-    }
-    return true;
 }
 
  

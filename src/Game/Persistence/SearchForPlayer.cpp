@@ -78,7 +78,7 @@ bool SearchForPlayer::search(const std::string& nick, bool exact, bool asynchron
     }
     return true;
 }
-static int stub_9(int*) /* RECON: stub 33:21691 */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; } void SearchForPlayer::onGetComplete(const std::string& response)
+void SearchForPlayer::onGetComplete(const std::string& response)
 {
     HTTPRequest::onGetComplete(response);
     m_parser.parse(response, KeyParser::Stats, NULL);

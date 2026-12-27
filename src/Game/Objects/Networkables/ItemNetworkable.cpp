@@ -82,12 +82,11 @@ int ItemNetworkable::release()
 }
 void* ItemNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:34203 */ {
-    ItemNetworkable& self = const_cast<ItemNetworkable&>(*this);
+    void* result = const_cast<ItemNetworkable*>(this);
     if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(&self);
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(&self);
-    return 0;
+        return result;
+    result = static_cast<void*>(static_cast<char*>(result) + 0x3c);
+    return iid == io::IID_INetworkableObject ? result : 0;
 }
 
  

@@ -90,11 +90,14 @@ int   SpringNetworkable::release()
  
 void* SpringNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:60236 */ {
-    if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(const_cast<SpringNetworkable*>(this));
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(const_cast<SpringNetworkable*>(this));
-    return 0;
+    void* result = const_cast<SpringNetworkable*>(this);
+    if (iid != IID_IBase && iid != io::IID_INetworkable)
+    {
+        result = 0;
+        if (iid == io::IID_INetworkableObject)
+            result = static_cast<io::INetworkableObject*>(const_cast<SpringNetworkable*>(this));
+    }
+    return result;
 }
 
  
@@ -105,26 +108,18 @@ void* SpringNetworkable::queryInterface(unsigned int iid) const
  
  
 bool SpringNetworkable::init(void* object)
-/* RECON: different 33:18258 */ {
+{
     m_object = static_cast<world::IObject*>(object);                              
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
 
     BaseLine* ring = new BaseLine[4];                                             
-    for (int i = 0; i < 4; ++i)
-    {
-        ring[i].time   = 0.0f;
-        ring[i].byte04 = false;
-        ring[i].position.x = 0.0f; ring[i].position.y = 0.0f; ring[i].position.z = 0.0f;
-        ring[i].springVector.x = 0.0f; ring[i].springVector.y = 0.0f; ring[i].springVector.z = 0.0f;
-         
-    }
     m_baselines = ring;                                                           
     if (!ring)
         return false;
 
     reset();                                          
-    unsigned int scratch = 0;
+    unsigned int scratch;
     updateStateMask(&scratch);                        
     return true;
 }
@@ -166,38 +161,33 @@ void SpringNetworkable::updateStateMask(unsigned int* stateMask)
     if (!spring)
         return;                                      
 
-    BaseLine* const ring = m_baselines;
-
+    Vec3& position = m_baselines[m_next].position;
     const Mat4& transform = m_object->getParent() ? m_object->getRelativeTransformation()
                                                   : m_object->getAbsoluteTransformation();
-    ring[m_next].position.x = transform.m[12];
-    ring[m_next].position.y = transform.m[13];
-    ring[m_next].position.z = transform.m[14];
+    position.set(transform.m[12], transform.m[13], transform.m[14]);
 
-    const Vec3& next = ring[m_next].position;
-    const Vec3& prev = ring[m_prev].position;
+    const Vec3& next = m_baselines[m_next].position;
+    const Vec3& prev = m_baselines[m_prev].position;
     const float eps  = 1.1920929e-7f;
 #if DEDICATED && !defined(_MSC_VER)
-    const bool same=spring_state_arithmetic::unchanged(next,prev);
+    const bool changed = !spring_state_arithmetic::unchanged(next,prev);
 #else
-    const bool same  = std::fabs(next.x - prev.x) <= eps
-                    && std::fabs(next.y - prev.y) <= eps
-                    && std::fabs(next.z - prev.z) <= eps;
+    const bool changed = !(std::fabs(next.x - prev.x) <= eps
+                        && std::fabs(next.y - prev.y) <= eps
+                        && std::fabs(next.z - prev.z) <= eps);
 #endif
-    if (!same)
+    if (changed)
         *stateMask |= 0x01;                          
 
      
-    ring[m_next].springVector.x = spring->m_deflection.x;
-    ring[m_next].springVector.y = spring->m_deflection.y;
-    ring[m_next].springVector.z = spring->m_deflection.z;
+    m_baselines[m_next].springVector = spring->m_deflection;
 
-    float trailing = 0.0f;
     world::IResponsePhysics* const grip = static_cast<world::IResponsePhysics*>(
         world::object_detail::LayoutAccess::responsePhysics(m_object));
     if (m_flag54 && grip && (grip->getPermanentGrip() & 8u) != 0)
-        trailing = spring->m_wheelSpin;
-    ring[m_next].trailing = trailing;
+        m_baselines[m_next].trailing = spring->m_wheelSpin;
+    else
+        m_baselines[m_next].trailing = 0.0f;
 }
 
  
@@ -357,8 +347,8 @@ void SpringNetworkable::printSpringInfo(world::PhysicsSpring*)
  
  
 void SpringNetworkable::dumpState(int)
-/* RECON: different 33:22734 */ {
-    char scratch[328];
+{
+    char scratch[312];
 }
 
  

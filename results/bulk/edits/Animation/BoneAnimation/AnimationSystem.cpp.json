@@ -235,6 +235,18 @@
     {
       "new": "    std::list<BundlePlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it)\n",
       "old": "    std::list<BundlePlayer*>::iterator end = m_players.end();\n    std::list<BundlePlayer*>::iterator it;\n    for (it = m_players.begin(); it != end; ++it)\n"
+    },
+    {
+      "new": "static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }\nIAnimationSystemTemplate::IAnimationSystemTemplate()\n",
+      "old": "\nIAnimationSystemTemplate::IAnimationSystemTemplate()\n"
+    },
+    {
+      "new": "static int stub_57(int*) /* RECON: stub 33:47740 */ { int a[40]; stub_57(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_57(a); } return x+y+z; }\nBundlePlayer* AnimationSystem::playBundle(Trigger* trigger, Bundle* bundle, int prio,\n",
+      "old": "\nBundlePlayer* AnimationSystem::playBundle(Trigger* trigger, Bundle* bundle, int prio,\n"
+    },
+    {
+      "new": "        std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator it =\n            m_templates.begin();\n        for (; it != m_templates.end(); ++it)\n        {\n            if (it->second == templ)\n",
+      "old": "        std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator it;\n        for (it = m_templates.begin(); it != m_templates.end(); ++it)\n        {\n            if (it->second == templ)\n"
     }
   ],
   "version": 1

@@ -7,6 +7,10 @@
     {
       "new": "     \n    volatile int m_refCount;\n",
       "old": "     \n    int m_refCount;\n"
+    },
+    {
+      "new": "      int m_unknown174;  \n      MultiFireCompTemplate* m_multiTemplate;\n      mutable FireCompTransform m_mediumProjectileOrigin;\n",
+      "old": "      int m_unknown174;  \n      MultiFireCompTemplate* m_multiTemplate;\n      mutable Mat4 m_mediumProjectileOrigin;\n"
     }
   ],
   "version": 1

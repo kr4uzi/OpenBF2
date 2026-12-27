@@ -75,6 +75,14 @@
     {
       "new": "    return iid == IID_IProjectileFollowComp\n        ? static_cast<IProjectileFollowComp*>(const_cast<DefaultFollowComp*>(this)) : 0;\n",
       "old": "    return iid == IID_IProjectileFollowComp ? const_cast<DefaultFollowComp*>(this) : 0;\n"
+    },
+    {
+      "new": "    m_previousSpeed = Vec3(0.0f, 0.0f, 0.0f);\n",
+      "old": "    Vec3& speed = m_previousSpeed;\n    speed.x = 0.0f;\n    speed.y = 0.0f;\n    speed.z = 0.0f;\n"
+    },
+    {
+      "new": "void DefaultFollowComp::setTargetObject(IObject* target)\n{\n    if (target)\n        m_targetObject = target->getWeakPtr();\n    else\n        m_targetObject = WeakPtr<IObject>();\n}\n",
+      "old": "void DefaultFollowComp::setTargetObject(IObject* target)\n{\n    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();\n}\n"
     }
   ],
   "version": 1

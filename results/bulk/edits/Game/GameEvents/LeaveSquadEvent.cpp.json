@@ -3,6 +3,18 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"LeaveSquadEvent.h\"\n",
       "old": "#include \"LeaveSquadEvent.h\"\n"
+    },
+    {
+      "new": "    if (m_playerId != connectionId)\n    {\n        world::IPlayer* sender = world::playerManager->getPlayerFromId(connectionId);\n        if (sender && !static_cast<Player*>(sender)->getIsSquadLeader())\n            return false;\n    }\n",
+      "old": "    world::IPlayer* sender = world::playerManager->getPlayerFromId(connectionId);    \n\n    const bool allowed = (m_playerId == connectionId)                                \n                      || (sender == 0)                                               \n                      || static_cast<Player*>(sender)->getIsSquadLeader();           \n\n    if (!allowed)\n        return false;\n"
+    },
+    {
+      "new": "    m_team = stream->readUnsigned(8);\n    m_playerId = stream->readUnsigned(8);\n    m_squadId = stream->readUnsigned(8);\n",
+      "old": "    int team = 0;\n    stream->readBits(&team, 8);\n    m_team = static_cast<unsigned char>(team);\n\n    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = static_cast<unsigned char>(playerId);\n\n    int squadId = 0;\n    stream->readBits(&squadId, 8);\n    m_squadId = static_cast<unsigned char>(squadId);\n"
+    },
+    {
+      "new": "    m_clearInvite = (clearInvite == 1);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    m_clearInvite = (clearInvite == 1);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
     }
   ],
   "version": 1

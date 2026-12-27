@@ -192,12 +192,13 @@ unsigned int getStatsSize()
  
 bool getNetworkableColors(unsigned int* colors)
 /* RECON: different 33:37800 */ {
-    std::map<std::string, RegistredNetworkStats*>* stats = RegistredNetworkStats::getNetworkStatsMap();
     unsigned int index = 0;
-    for (std::map<std::string, RegistredNetworkStats*>::iterator it = stats->begin(); it != stats->end(); ++it) {
-        const Vec3& color = it->second->m_colour;
-        colors[index++] = 0xff000000u | ((static_cast<int>(color.x) & 0xffu) << 16) |
-            ((static_cast<int>(color.y) & 0xffu) << 8) | (static_cast<int>(color.z) & 0xffu);
+    std::map<std::string, RegistredNetworkStats*>::iterator it(0);
+    std::map<std::string, RegistredNetworkStats*>* stats = RegistredNetworkStats::getNetworkStatsMap();
+    for (it = stats->begin(); it != stats->end(); ++it) {
+        colors[index++] = 0xff000000u | ((static_cast<int>(it->second->m_colour.x) & 0xffu) << 16) |
+            ((static_cast<int>(it->second->m_colour.y) & 0xffu) << 8) |
+            (static_cast<int>(it->second->m_colour.z) & 0xffu);
     }
     return true;
 }
@@ -317,8 +318,8 @@ void GraphicalNetworkStats::initGraphs()
 
  
 void GraphicalNetworkStats::updateGraphs()
-/* RECON: different 33:23052 */ {
-    if (!m_networkableReadBits.empty()) {
+{
+    if (m_networkableReadBits.size()) {
         if (!m_receivedGraph)
             initGraphs();
 #if !DEDICATED || defined(_WIN32)
@@ -338,7 +339,7 @@ void GraphicalNetworkStats::updateGraphs()
 
  
 RegistredNetworkStats::RegistredNetworkStats(const std::string& name, const Vec3& colour)
-    : m_name(name), m_writeBits(0), m_readBits(0), m_colour(colour)
+    : m_name(name), m_writeBits(0), m_readBits(0), m_colour(colour.x, colour.y, colour.z)
 /* RECON: different 33:37522 33:64456 */ {
     internal_getNetworkStatsMap()->insert(std::make_pair(std::string(name), this));
 }

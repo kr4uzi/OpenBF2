@@ -39,6 +39,83 @@ int compareIgnoreCase(const std::string&, const std::string&);
  
  
  
+ServerSettings* ServerSettings::instance()
+/* RECON: different 33:45835 */ {
+    static ServerSettings obj;
+    return &obj;
+}
+
+ 
+ 
+ 
+ServerSettings::ServerSettings()
+    : m_voipSharedPassword("")            
+/* RECON: different 33:37673 33:58152 */ {
+     
+     
+    m_internet                     = false;     
+    m_bandwidthChoke               = 0;         
+    m_maxConnectionType            = 5;         
+    m_serverPort                   = 16567;     
+    m_votingEnabled                = true;      
+    m_voteTime                     = 60;        
+    m_minPlayersForVoting          = 2;         
+    m_teamVoteOnly                 = true;      
+    m_voipEnabled                  = true;      
+    m_voipQuality                  = 3;         
+    m_voipServerRemote             = false;     
+    m_voipServerPort               = 55125;     
+    m_voipBFClientPort             = 55123;     
+    m_voipBFServerPort             = 55124;     
+    m_allowFreeCam                 = true;      
+    m_notEnoughPlayersRestartDelay = 5.0f;      
+    m_spawnTime                    = 5.0f;      
+    m_manDownTime                  = 10.0f;     
+    m_soldierFriendlyFire          = 100;       
+    m_vehicleFriendlyFire          = 100;       
+    m_allowExternalViews           = true;      
+    m_allowNoseCam                 = true;      
+    m_hitIndicator                 = true;      
+    m_maxPlayers                   = 0;         
+    m_playersNeededToStart         = 2;         
+    m_startDelay                   = 2;         
+    m_endDelay                     = 10;        
+    m_ticketRatio                  = 100;       
+    m_roundsPerMap                 = 3;         
+    m_timeLimit                    = 0;         
+    m_scoreLimit                   = 0;         
+    m_soldierSplashFriendlyFire    = 100;       
+    m_vehicleSplashFriendlyFire    = 100;       
+    m_tkPunishEnabled              = false;     
+    m_tkNumPunishToKick            = 3;         
+    m_tkPunishDefault              = true;      
+    m_allowNATNegotiation          = false;     
+    m_gameSpyPort                  = 29900;     
+    m_autoRecord                   = false;     
+    m_demoQuality                  = 1;         
+    m_autoBalanceTeam              = false;     
+    m_timeBeforeRestartMap         = 30.0f;     
+    m_teamRatioPercent             = 100.0f;    
+    m_coopBotRatio                 = 50.0f;     
+    m_coopBotCount                 = 16;        
+    m_coopBotDifficulty            = 50.0f;     
+    m_radioSpamInterval            = 6;         
+    m_radioMaxSpamFlagCount        = 6;         
+    m_radioBlockedDuration         = 30;        
+    m_endOfRoundDelay              = 15;        
+    m_numReservedSlots             = 0;         
+    m_punkBuster                   = false;     
+    m_ranked                       = false;     
+    m_useGlobalRank                = true;      
+    m_useGlobalUnlocks             = true;      
+    m_friendlyFireWithMines        = false;     
+    m_noVehicles                   = false;     
+
+    setMaxPlayers(16);                          
+}
+
+ 
+ 
 bool ServerSettings::load()
 /* RECON: different 33:28913 */ {
     if (m_configFile.empty()
@@ -55,6 +132,24 @@ bool ServerSettings::load()
     return true;
 }
 
+ 
+ 
+bool ServerSettings::save()
+/* RECON: different 33:13919 */ {
+    if (m_configFile.empty())
+        return false;
+    io::IStream* stream = io::fileManager->open(m_configFile, io::FileMode(0), io::FileAccess(2), 0);
+    if (!stream)
+        return false;
+    std::ostringstream text;
+    save(text);
+    const std::string script = text.str();
+    const unsigned int written = stream->write(script.data(), static_cast<unsigned int>(script.size()));
+    stream->release();
+    return written == script.size();
+}
+
+ 
  
  
  
@@ -135,129 +230,59 @@ void ServerSettings::save(std::ostream& out)
 
  
  
-bool ServerSettings::save()
-/* RECON: different 33:13919 */ {
-    if (m_configFile.empty())
-        return false;
-    io::IStream* stream = io::fileManager->open(m_configFile, io::FileMode(0), io::FileAccess(2), 0);
-    if (!stream)
-        return false;
-    std::ostringstream text;
-    save(text);
-    const std::string script = text.str();
-    const unsigned int written = stream->write(script.data(), static_cast<unsigned int>(script.size()));
-    stream->release();
-    return written == script.size();
-}
-
- 
- 
-ServerSettings::ServerSettings()
-    : m_voipSharedPassword("")            
-/* RECON: different 33:37673 33:58152 */ {
-     
-     
-    m_internet                     = false;     
-    m_bandwidthChoke               = 0;         
-    m_maxConnectionType            = 5;         
-    m_serverPort                   = 16567;     
-    m_votingEnabled                = true;      
-    m_voteTime                     = 60;        
-    m_minPlayersForVoting          = 2;         
-    m_teamVoteOnly                 = true;      
-    m_voipEnabled                  = true;      
-    m_voipQuality                  = 3;         
-    m_voipServerRemote             = false;     
-    m_voipServerPort               = 55125;     
-    m_voipBFClientPort             = 55123;     
-    m_voipBFServerPort             = 55124;     
-    m_allowFreeCam                 = true;      
-    m_notEnoughPlayersRestartDelay = 5.0f;      
-    m_spawnTime                    = 5.0f;      
-    m_manDownTime                  = 10.0f;     
-    m_soldierFriendlyFire          = 100;       
-    m_vehicleFriendlyFire          = 100;       
-    m_allowExternalViews           = true;      
-    m_allowNoseCam                 = true;      
-    m_hitIndicator                 = true;      
-    m_maxPlayers                   = 0;         
-    m_playersNeededToStart         = 2;         
-    m_startDelay                   = 2;         
-    m_endDelay                     = 10;        
-    m_ticketRatio                  = 100;       
-    m_roundsPerMap                 = 3;         
-    m_timeLimit                    = 0;         
-    m_scoreLimit                   = 0;         
-    m_soldierSplashFriendlyFire    = 100;       
-    m_vehicleSplashFriendlyFire    = 100;       
-    m_tkPunishEnabled              = false;     
-    m_tkNumPunishToKick            = 3;         
-    m_tkPunishDefault              = true;      
-    m_allowNATNegotiation          = false;     
-    m_gameSpyPort                  = 29900;     
-    m_autoRecord                   = false;     
-    m_demoQuality                  = 1;         
-    m_autoBalanceTeam              = false;     
-    m_timeBeforeRestartMap         = 30.0f;     
-    m_teamRatioPercent             = 100.0f;    
-    m_coopBotRatio                 = 50.0f;     
-    m_coopBotCount                 = 16;        
-    m_coopBotDifficulty            = 50.0f;     
-    m_radioSpamInterval            = 6;         
-    m_radioMaxSpamFlagCount        = 6;         
-    m_radioBlockedDuration         = 30;        
-    m_endOfRoundDelay              = 15;        
-    m_numReservedSlots             = 0;         
-    m_punkBuster                   = false;     
-    m_ranked                       = false;     
-    m_useGlobalRank                = true;      
-    m_useGlobalUnlocks             = true;      
-    m_friendlyFireWithMines        = false;     
-    m_noVehicles                   = false;     
-
-    setMaxPlayers(16);                          
-}
-
- 
- 
- 
- 
-ServerSettings* ServerSettings::instance()
-/* RECON: different 33:45835 */ {
-    static ServerSettings obj;
-    return &obj;
-}
-
- 
- 
 ServerSettings* serverSettings = ServerSettings::instance();    
 
  
-float ServerSettings::getSpawnTime()
+void ServerSettings::setTimeLimit(int value)
 {
-    if (m_ranked)                        
-        return RANKED_FIXED_SPAWN_TIME;  
-    return m_spawnTime;                  
+    char message[320];
+    const int requested = (value < 0) ? 0 : value;
+    const int previous  = m_timeLimit;                   
+    m_timeLimit = requested;
+
+    if (gameLogic == 0)
+        return;
+    if (!gameLogic->isServer())                                      
+        return;
+    if (gameLogic->getGameStatus() != GameStatus_Playing)            
+        return;
+
+    gameLogic->setNextStateChangeAtTick(                             
+        gameLogic->getNextStateChangeAtTick() + 30 * (m_timeLimit - previous));    
+
+    BeginRoundEvent* event = new BeginRoundEvent(
+        gameLogic->getBeginRoundState(),                             
+        gameLogic->getNextStateChangeAtTick(),                       
+        serverSettings->getNoVehicles(),                             
+        false);
+    game->sendGameEventToAllConnected(event);                        
 }
 
  
  
-std::string ServerSettings::setInternet(bool value)
-/* RECON: different 33:63112 */ {
-    IGameServer* server = 0;
-    if (game != 0)
-        server = (IGameServer*)game->queryInterface(IID_IGameServer);    
-
-    if (value != m_internet)
+void ServerSettings::setEndOfRoundDelay(int value)
+{
+    int clamped = 15;
+    if (value > 14)
     {
-        if (server != 0 && server->getInitComplete())
-            return std::string("Cannot change sv.internet while running.");
-        m_internet = value;
+        clamped = value;
+        if (value >= 31)
+            clamped = 30;
     }
-    return getEmptyString();
+    m_endOfRoundDelay = clamped;                         
 }
 
  
+ 
+ 
+void ServerSettings::setEndDelay(int value)
+{
+    int clamped = 10;
+    if (clamped < value)
+        clamped = value;
+    m_endDelay = clamped;
+}
+
  
  
 std::string ServerSettings::setMaxPlayers(int value)
@@ -287,140 +312,6 @@ std::string ServerSettings::setMaxPlayers(int value)
 
  
  
-int ServerSettings::getMaxPlayers() const
-{
-    if (m_ranked)                        
-    {
-        const int current = m_maxPlayers;
-        int result = 16;
-        if (result < current)
-            result = current;
-        return result;
-    }
-    return m_maxPlayers;                 
-}
-
- 
- 
-bool ServerSettings::getNoVehicles()
-/* RECON: different 33:38534 */ {
-    std::string mode = settings->stringGet("GSGameMode", "gpm_cq");
-
-    if (compareIgnoreCase(mode, "gpm_coop") == 0)
-        m_noVehicles = false;            
-
-    return m_noVehicles;
-}
-
- 
- 
-int ServerSettings::getNumReservedSlots() const
-{
-    return m_numReservedSlots;           
-}
-
- 
-int ServerSettings::getTicketRatio() const
-{
-    return m_ranked ? 100 : m_ticketRatio;
-}
-
- 
-float ServerSettings::getManDownTime() const
-{
-    return m_ranked ? 15.0f : m_manDownTime;
-}
-
- 
- 
- 
- 
-int ServerSettings::getNumPlayersNeededToStart() const
-{
-    if (m_ranked)                        
-        return (getMaxPlayers() >= 33 ? 1 : 0) * 2 + 6;
-    return m_playersNeededToStart;       
-}
-
-bool ServerSettings::getUseGlobalUnlocks() const
-{
-    if (m_ranked)                        
-        return true;
-    return m_internet && m_useGlobalUnlocks;    
-}
-
- 
-bool ServerSettings::getUseGlobalRank() const
-/* RECON: different 33:44428 */ {
-    bool result = false;
-    if (m_ranked && m_internet)
-    {
-        if (m_useGlobalRank)
-            result = true;
-    }
-    return result;
-}
-
-float ServerSettings::getCoopBotRatio() const
-{
-    return m_ranked ? 50.0f : m_coopBotRatio;
-}
-
-int ServerSettings::getCoopBotCount() const
-{
-    return m_ranked ? 16 : m_coopBotCount;
-}
-
-float ServerSettings::getCoopBotDifficulty() const
-{
-    return m_ranked ? 50.0f : m_coopBotDifficulty;
-}
-
-float ServerSettings::getTeamRatioPercent() const
-{
-    return m_ranked ? 100.0f : m_teamRatioPercent;
-}
-
- 
-void ServerSettings::setEndDelay(int value)
-{
-    int clamped = 10;
-    if (clamped < value)
-        clamped = value;
-    m_endDelay = clamped;
-}
-
- 
-void ServerSettings::setAllowFreeCam(bool value)
-{
-    m_allowFreeCam = value;
-    ServerInfo* info = serverInfo;
-    info->m_block.allowFreeCam = value;
-    info->internalSetDirty();
-}
-
-void ServerSettings::setAllowExternalViews(bool value)
-{
-    m_allowExternalViews = value;
-    ServerInfo* info = serverInfo;
-    info->m_block.allowExternalViews = value;
-    info->internalSetDirty();
-}
-
- 
- 
- 
-void ServerSettings::setFriendlyFireWithMines(bool value)
-{
-    m_friendlyFireWithMines = value;              
-    serverInfo->m_block.friendlyFireWithMines = value;    
-     
-}
-
-
- 
- 
- 
 void ServerSettings::setRanked(bool value)
 /* RECON: different 33:20294 */ {
     if ((value && ai::g_aiInstance != 0)
@@ -437,7 +328,6 @@ void ServerSettings::setRanked(bool value)
         m_ranked = value;
 }
 
-
  
  
 bool ServerSettings::getRanked() const
@@ -453,29 +343,26 @@ bool ServerSettings::getRanked() const
 }
 
  
+void ServerSettings::setAllowFreeCam(bool value)
+{
+    m_allowFreeCam = value;
+    ServerInfo* info = serverInfo;
+    info->m_block.allowFreeCam = value;
+    info->internalSetDirty();
+}
+
  
-bool ServerSettings::getSvPunkBuster() const
-/* RECON: different 33:26170 */ {
-    bool result = false;
-    if (!m_internet)
-        return result;
-    if (m_ranked)                                        
-        return true;
-    if (m_punkBuster)
-        result = true;
-    return result;
+void ServerSettings::setAllowExternalViews(bool value)
+{
+    m_allowExternalViews = value;
+    ServerInfo* info = serverInfo;
+    info->m_block.allowExternalViews = value;
+    info->internalSetDirty();
 }
 
  
  
-const std::string& ServerSettings::getPassword() const
-/* RECON: different 33:22375 */ {
-    const std::string* result = &m_password;
-    if (m_ranked)                                        
-        return getEmptyString();
-    return m_password;                                   
-}
-
+ 
  
 void ServerSettings::setAllowNoseCam(bool value)
 {
@@ -485,7 +372,6 @@ void ServerSettings::setAllowNoseCam(bool value)
     info->internalSetDirty();
 }
 
- 
 void ServerSettings::setHitIndicator(bool value)
 {
     m_hitIndicator = value;                              
@@ -495,8 +381,6 @@ void ServerSettings::setHitIndicator(bool value)
 }
 
  
- 
- 
 void ServerSettings::setTKPunishByDefault(bool value)
 {
     m_tkPunishDefault = value;                           
@@ -505,9 +389,6 @@ void ServerSettings::setTKPunishByDefault(bool value)
     info->internalSetDirty();
 }
 
- 
- 
- 
 void ServerSettings::setVotingEnabled(bool value)
 {
     m_votingEnabled = value;                             
@@ -516,17 +397,6 @@ void ServerSettings::setVotingEnabled(bool value)
     info->internalSetDirty();
 }
 
- 
-void ServerSettings::setTeamVoteOnly(bool value)
-{
-    m_teamVoteOnly = value;                              
-    ServerInfo* info = serverInfo;
-    info->m_block.teamVoteOnly = value;
-    info->internalSetDirty();
-}
-
- 
- 
 void ServerSettings::setRadioSpamInterval(int value)
 {
     m_radioSpamInterval = value;                         
@@ -552,44 +422,176 @@ void ServerSettings::setRadioBlockedDurationTime(int value)
 }
 
  
-void ServerSettings::setEndOfRoundDelay(int value)
-{
-    int clamped = 15;
-    if (value > 14)
+std::string ServerSettings::setInternet(bool value)
+/* RECON: different 33:63112 */ {
+    IGameServer* server = 0;
+    if (game != 0)
+        server = (IGameServer*)game->queryInterface(IID_IGameServer);    
+
+    if (value != m_internet)
     {
-        clamped = value;
-        if (value >= 31)
-            clamped = 30;
+        if (server != 0 && server->getInitComplete())
+            return std::string("Cannot change sv.internet while running.");
+        m_internet = value;
     }
-    m_endOfRoundDelay = clamped;                         
+    return getEmptyString();
+}
+
+ 
+int ServerSettings::getNumReservedSlots() const
+{
+    return m_numReservedSlots;           
+}
+
+void ServerSettings::setFriendlyFireWithMines(bool value)
+{
+    m_friendlyFireWithMines = value;              
+    serverInfo->m_block.friendlyFireWithMines = value;    
+     
 }
 
  
  
  
-void ServerSettings::setTimeLimit(int value)
-/* RECON: different 33:13099 */ {
-    char message[320];
-    const int requested = (value < 0) ? 0 : value;
-    const int previous  = m_timeLimit;                   
-    m_timeLimit = requested;
+void ServerSettings::setTeamVoteOnly(bool value)
+{
+    m_teamVoteOnly = value;                              
+    ServerInfo* info = serverInfo;
+    info->m_block.teamVoteOnly = value;
+    info->internalSetDirty();
+}
 
-    if (gameLogic == 0)
-        return;
-    if (!gameLogic->isServer())                                      
-        return;
-    if (gameLogic->getGameStatus() != GameStatus_Playing)            
-        return;
 
-    gameLogic->setNextStateChangeAtTick(                             
-        gameLogic->getNextStateChangeAtTick() + 30 * (m_timeLimit - previous));    
+ 
+ 
+ 
+const std::string& ServerSettings::getPassword() const
+/* RECON: different 33:22375 */ {
+    const std::string* result = &m_password;
+    if (m_ranked)                                        
+        return getEmptyString();
+    return m_password;                                   
+}
 
-    BeginRoundEvent* event = new BeginRoundEvent(
-        gameLogic->getBeginRoundState(),                             
-        gameLogic->getNextStateChangeAtTick(),                       
-        serverSettings->getNoVehicles(),                             
-        false);
-    game->sendGameEventToAllConnected(event);                        
+
+ 
+ 
+int ServerSettings::getMaxPlayers() const
+{
+    if (m_ranked)                        
+    {
+        const int current = m_maxPlayers;
+        int result = 16;
+        if (result < current)
+            result = current;
+        return result;
+    }
+    return m_maxPlayers;                 
+}
+
+ 
+ 
+int ServerSettings::getNumPlayersNeededToStart() const
+{
+    if (m_ranked)                        
+        return (getMaxPlayers() >= 33 ? 1 : 0) * 2 + 6;
+    return m_playersNeededToStart;       
+}
+
+ 
+ 
+float ServerSettings::getManDownTime() const
+{
+    return m_ranked ? 15.0f : m_manDownTime;
+}
+
+ 
+int ServerSettings::getTicketRatio() const
+{
+    return m_ranked ? 100 : m_ticketRatio;
+}
+
+ 
+float ServerSettings::getTeamRatioPercent() const
+{
+    return m_ranked ? 100.0f : m_teamRatioPercent;
+}
+
+ 
+ 
+ 
+float ServerSettings::getCoopBotRatio() const
+{
+    return m_ranked ? 50.0f : m_coopBotRatio;
+}
+
+ 
+ 
+ 
+int ServerSettings::getCoopBotCount() const
+{
+    return m_ranked ? 16 : m_coopBotCount;
+}
+
+ 
+float ServerSettings::getCoopBotDifficulty() const
+{
+    return m_ranked ? 50.0f : m_coopBotDifficulty;
+}
+
+ 
+ 
+bool ServerSettings::getUseGlobalUnlocks() const
+{
+    if (m_ranked)                        
+        return true;
+    return m_internet && m_useGlobalUnlocks;    
+}
+
+bool ServerSettings::getUseGlobalRank() const
+/* RECON: different 33:44428 */ {
+    int result = 0;
+    if (m_ranked && m_internet)
+    {
+        if (m_useGlobalRank)
+            result = 1;
+    }
+    return result != 0;
+}
+
+bool ServerSettings::getSvPunkBuster() const
+/* RECON: different 33:26170 */ {
+    bool result = false;
+    if (!m_internet)
+        return result;
+    if (m_ranked)                                        
+        return true;
+    if (m_punkBuster)
+        result = true;
+    return result;
+}
+
+static int stub_36(int*) /* RECON: stub 33:26170 */ { int a[40]; a[0] = 0; a[1] = 0; stub_36(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_36(a); } return x+y+z; }  
+bool ServerSettings::getNoVehicles()
+{
+    const char* defaultMode = "gpm_cq";
+    const char* modeSetting = "GSGameMode";
+    std::string mode(settings->stringGet(modeSetting, defaultMode));
+
+    if (compareIgnoreCase(mode, "gpm_coop") == 0)
+        m_noVehicles = false;            
+
+    return m_noVehicles;
+}
+
+ 
+ 
+ 
+float ServerSettings::getSpawnTime()
+{
+    if (m_ranked)                        
+        return RANKED_FIXED_SPAWN_TIME;  
+    return m_spawnTime;                  
 }
 
  
@@ -637,11 +639,13 @@ std::string ServerSettings::setPassword(const std::string& value)
     if (game != 0)
         server = (IGameServer*)game->queryInterface(IID_IGameServer);    
 
-    if (server != 0 && server->getInitComplete())                        
-        return std::string("Cannot change sv.setPassword while running.");
+    if (server == 0 || !server->getInitComplete())
+    {
+        m_password = value;
+        return getEmptyString();
+    }
 
-    m_password = value;                                  
-    return getEmptyString();
+    return std::string("Cannot change sv.setPassword while running.");
 }
 
  
@@ -669,11 +673,13 @@ std::string ServerSettings::setNoVehicles(bool value)
     if (game != 0)
         server = (IGameServer*)game->queryInterface(IID_IGameServer);    
 
-    if (server != 0 && server->getInitComplete())                        
-        return std::string("Cannot change sv.noVehicles while running.");
+    if (server == 0 || !server->getInitComplete())
+    {
+        m_noVehicles = value;
+        return getEmptyString();
+    }
 
-    m_noVehicles = value;                                
-    return getEmptyString();
+    return std::string("Cannot change sv.noVehicles while running.");
 }
 
  

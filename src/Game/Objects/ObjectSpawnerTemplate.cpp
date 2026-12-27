@@ -17,33 +17,24 @@ namespace world {
 
  
 ObjectSpawnerTemplate::ObjectSpawnerTemplate()
-/* RECON: different 33:21077 33:59201 */ {
-    m_refCount = 1;                               
-     
-     
-     
-    for (int i = 0; i < 3; ++i)
-        m_objectTemplates[i].resolved = 0;
-
-    m_minSpawnDelay = 30.0f;                      
-    m_maxSpawnDelay = 60.0f;                      
-    m_timeToLive = 60.0f;                         
-    m_distance = 50.0f;                           
-    m_team = 0;                                   
-    m_nrOfObjectToSpawn = -1;                     
-    m_maxNrOfObjectSpawned = 1;                   
-    m_radius = 5.0f;                              
-    m_useButtonRadius = 0.0f;                     
-    m_spawnOffset.x = 0.0f;                       
-    m_spawnOffset.y = 0.0f;
-    m_spawnOffset.z = 0.0f;
-    m_damageWhenLost = 50.0f;                     
-    m_controlPointId = -1;                        
-    m_holdObject = false;                         
-    m_teamOnVehicle = false;                      
-    m_byte1C2 = false;                            
-    m_spawnDelayAtStart = false;                  
-    m_activeOnStart = true;                       
+    : m_refCount(1),
+      m_minSpawnDelay(30.0f),
+      m_maxSpawnDelay(60.0f),
+      m_timeToLive(60.0f),
+      m_distance(50.0f),
+      m_team(0),
+      m_nrOfObjectToSpawn(-1),
+      m_maxNrOfObjectSpawned(1),
+      m_radius(5.0f),
+      m_useButtonRadius(0.0f),
+      m_damageWhenLost(50.0f),
+      m_controlPointId(-1),
+      m_holdObject(false),
+      m_teamOnVehicle(false),
+      m_byte1C2(false),
+      m_spawnDelayAtStart(false),
+      m_activeOnStart(true)
+/* RECON: different 33:21077 */ {
 
     updateFlags(0x50, 0);                         
 }
@@ -202,10 +193,10 @@ bool  ObjectSpawnerTemplate::getTeamOnVehicle()          { return m_teamOnVehicl
  
  
 void ObjectSpawnerTemplate::preCache() const
-/* RECON: different 33:50309 */ {
+{
     const_cast<ObjectSpawnerTemplate*>(this)->updateFlags(0x20, 0);
 
-    for (int i = 0; i <= 2; ++i)
+    for (unsigned int i = 0; i <= 2; ++i)
     {
         IObjectTemplate* t = m_objectTemplates[i].resolved;
         if (t)

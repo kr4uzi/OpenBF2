@@ -20,19 +20,20 @@ Console::ResultType LocalConsole::executeLine(const std::string& line, std::stri
     return static_cast<ResultType>(parser->handleCommand(line, result, static_cast<AccessType>(2)));
 }
 Console::ResultType LocalConsole::executeLine(const std::string& line)
-/* RECON: different 33:46346 */ {
+{
     std::string result;
-    return static_cast<ResultType>(m_parser.handleCommand(line, result, static_cast<AccessType>(2)));
+    Parser* parser = &m_parser;
+    return static_cast<ResultType>(parser->handleCommand(line, result, static_cast<AccessType>(2)));
 }
  
 bool LocalConsole::executeLines(const std::list<std::string>& lines,
                               std::list<std::pair<ResultType, std::string> >& results)
-/* RECON: different 33:34449 */ {
-    for (__typeof__(lines.begin()) it = lines.begin(); it != lines.end(); ++it)
+{
+    for (std::list<std::string>::const_iterator it = lines.begin(); it != lines.end(); ++it)
     {
         std::string result;
-        const __typeof__(static_cast<ResultType>(m_parser.handleCommand(*it, result, static_cast<AccessType>(2)))) status = static_cast<ResultType>(m_parser.handleCommand(*it, result, static_cast<AccessType>(2)));
-        results.push_back(std::make_pair(status, result));
+        ResultType status = static_cast<ResultType>(m_parser.handleCommand(*it, result, static_cast<AccessType>(2)));
+        results.push_back(std::pair<ResultType, std::string>(status, result));
     }
     return true;
 }
@@ -48,19 +49,25 @@ static int stub_7(int*) /* RECON: stub 33:34449 */ { int a[40]; a[0] = 0; a[1] =
  
 int LocalConsole::autoComplete(const char* prefix, const char* type, std::list<std::string>& results)
 /* RECON: different 33:27984 */ {
-    __typeof__(manager->getObjects(type)) objects = manager->getObjects(type);
-    if (!objects) return -1;
-    const int length = static_cast<int>(std::strlen(prefix));
-    for (__typeof__(objects->begin()) it = objects->begin(); it != objects->end(); ++it)
-        if (compareIgnoreCase(prefix, (*it)->m_name, length) == 0)
-            results.push_back(std::string((*it)->m_name));
-    if (results.empty()) return -1;
-    const char* first = results.front().c_str();
-    const int limit = static_cast<int>(results.front().size());
-    int common = length;
-    for (; common < limit; ++common)
-        for (__typeof__(results.begin()) it = results.begin(); it != results.end(); ++it)
-            if (compareIgnoreCase(first, it->c_str(), common + 1) != 0) return common;
+    int common = -1;
+    const std::vector<Object*>* objects = manager->getObjects(type);
+    if (objects)
+    {
+        std::vector<Object*>::const_iterator it = objects->begin();
+        const int length = static_cast<int>(std::strlen(prefix));
+        for (; it != objects->end(); ++it)
+            if (compareIgnoreCase(prefix, (*it)->m_name, length) == 0)
+                results.push_back(std::string((*it)->m_name));
+
+        if (!results.empty())
+        {
+            const char* first = results.front().c_str();
+            const int limit = static_cast<int>(results.front().size());
+            for (common = length; common < limit; ++common)
+                for (std::list<std::string>::iterator match = results.begin(); match != results.end(); ++match)
+                    if (compareIgnoreCase(first, match->c_str(), common + 1) != 0) return common;
+        }
+    }
     return common;
 }
  

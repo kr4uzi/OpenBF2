@@ -43,18 +43,16 @@ void LeaveSquadEvent::executeClient()
  
  
 bool LeaveSquadEvent::executeServer(int connectionId)
-/* RECON: different 33:35853 */ {
+{
     if (!game->queryInterface(IID_IGameServer))
         return false;
 
-    world::IPlayer* sender = world::playerManager->getPlayerFromId(connectionId);    
-
-    const bool allowed = (m_playerId == connectionId)                                
-                      || (sender == 0)                                               
-                      || static_cast<Player*>(sender)->getIsSquadLeader();           
-
-    if (!allowed)
-        return false;
+    if (m_playerId != connectionId)
+    {
+        world::IPlayer* sender = world::playerManager->getPlayerFromId(connectionId);
+        if (sender && !static_cast<Player*>(sender)->getIsSquadLeader())
+            return false;
+    }
 
     if (squadManager)
         static_cast<ISquadManager*>(squadManager)->removeFromSquad(
@@ -67,27 +65,21 @@ bool LeaveSquadEvent::executeServer(int connectionId)
  
  
 bool LeaveSquadEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:36498 */ {
-    int team = 0;
-    stream->readBits(&team, 8);
-    m_team = static_cast<unsigned char>(team);
-
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = static_cast<unsigned char>(playerId);
-
-    int squadId = 0;
-    stream->readBits(&squadId, 8);
-    m_squadId = static_cast<unsigned char>(squadId);
+{
+    m_team = stream->readUnsigned(8);
+    m_playerId = stream->readUnsigned(8);
+    m_squadId = stream->readUnsigned(8);
 
     int clearInvite = 0;
     stream->readBits(&clearInvite, 1);
     m_clearInvite = (clearInvite == 1);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
 bool LeaveSquadEvent::serialize(io::BitStream* stream)

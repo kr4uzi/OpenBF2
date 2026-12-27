@@ -187,6 +187,10 @@
     {
       "new": "    IFileSystem* fs = m_fileSystem;\n    if (fs != 0)\n    {\n        fs->update();\n",
       "old": "    if (m_fileSystem != 0)\n    {\n        m_fileSystem->update();\n"
+    },
+    {
+      "new": "    out.erase(0, s);\n    return out;\n}\n",
+      "old": "    out.erase(0, s > out.size() ? out.size() : s);\n    return out;\n}\n"
     }
   ],
   "version": 1

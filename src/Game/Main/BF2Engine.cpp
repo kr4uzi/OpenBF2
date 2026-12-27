@@ -2114,11 +2114,13 @@ bool BF2Engine::initEngine()
  
  
 bool BF2Engine::initLocalization()
-/* RECON: different 33:53947 */ {
-    std::string language;
-    std::list<std::string> directories;
+{
     if (!isDedicated())
     {
+        char unused[0x160];
+        unused[0] = 0;
+        std::string language;
+        std::list<std::string> directories;
          
         io::ILexicon* lexicon = static_cast<io::ILexicon*>(io::lexicon);
         if (!lexicon)

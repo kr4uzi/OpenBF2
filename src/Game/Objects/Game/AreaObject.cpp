@@ -17,15 +17,41 @@ static inline bool ge(float a, float b)
 }
 
 AreaObject::AreaObject(const AreaObjectTemplate* objectTemplate)
-    : Bundle(objectTemplate), m_areaTransformation(Mat4::getIdentity())
+    : Bundle(objectTemplate)
 /* RECON: different 33:10480 33:27639 */ {
+    float* row = m_areaTransformation.m;
+    for (int i = 3; i >= 0; --i, row += 4)
+    {
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+    }
+    m_areaTransformation.m[0] = m_areaTransformation.m[5] =
+        m_areaTransformation.m[10] = m_areaTransformation.m[15] = 1.0f;
+
     updateFlags(0x2000, 0);
     updateFlags(0x800, 0);
     updateFlags(0x20000, 0);
     updateFlags(0x400, 0);
     updateFlags(2, 0);
     m_areaTemplate = objectTemplate;
-    m_areaTransformation = Mat4::getIdentity();
+    m_areaTransformation.m[0] = 1.0f;
+    m_areaTransformation.m[1] = 0.0f;
+    m_areaTransformation.m[2] = 0.0f;
+    m_areaTransformation.m[3] = 0.0f;
+    m_areaTransformation.m[4] = 0.0f;
+    m_areaTransformation.m[5] = 1.0f;
+    m_areaTransformation.m[6] = 0.0f;
+    m_areaTransformation.m[7] = 0.0f;
+    m_areaTransformation.m[8] = 0.0f;
+    m_areaTransformation.m[9] = 0.0f;
+    m_areaTransformation.m[10] = 1.0f;
+    m_areaTransformation.m[11] = 0.0f;
+    m_areaTransformation.m[12] = 0.0f;
+    m_areaTransformation.m[13] = 0.0f;
+    m_areaTransformation.m[14] = 0.0f;
+    m_areaTransformation.m[15] = 1.0f;
 }
 AreaObject::~AreaObject() {}
 void AreaObject::init() { Bundle::init(); }
@@ -148,33 +174,23 @@ void AreaObject::handleFrameUpdate(float)
  
 void AreaObject::addAbsolutePoint()
 /* RECON: different 33:50668 */ {
+    const Vec3 origin;
     const Vec3& position = getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const Vec2 point(((float)((((0.0f))-((position.x))))),
-                        ((float)((((0.0f))-((position.z))))));
-    (void)((float)((((0.0f))-((position.y)))));
-#else
-    const Vec2 point(((float)(-(position.x))),
-                        ((float)(-(position.z))));
-#endif
+    const Vec3 relative(origin.x - position.x,
+                        origin.y - position.y,
+                        origin.z - position.z);
+    const Vec2 point(relative.x, relative.z);
     const_cast<AreaObjectTemplate*>(m_areaTemplate)->addLinePoint(point);
     IObjectTemplate* arrowTemplate = objectTemplateManager->getTemplate("DirectionArrow");
     if (arrowTemplate)
     {
-        IObject* arrow = arrowTemplate->createObject();  
+        IObject* arrow = arrowTemplate->createObject();
         arrow->init();
         const Vec3& updatedPosition = getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-        const Vec3 arrowPosition(
-            ((float)((((point.x))+((updatedPosition.x))))),
-            ((float)((((0.0f))+((updatedPosition.y))))),
-            ((float)((((point.y))+((updatedPosition.z))))));
-#else
-        const Vec3 arrowPosition(point.x + updatedPosition.x,
-                                    ((float)((updatedPosition.y))),
-                                    point.y + updatedPosition.z);
-#endif
+        const Vec3 offset(relative.x, 0.0f, relative.z);
+        const Vec3 arrowPosition(offset.x + updatedPosition.x,
+                                 offset.y + updatedPosition.y,
+                                 offset.z + updatedPosition.z);
         arrow->setAbsolutePosition(arrowPosition);
     }
 }

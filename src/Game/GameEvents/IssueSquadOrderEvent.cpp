@@ -42,12 +42,10 @@ IssueSquadOrderEvent::IssueSquadOrderEvent()
 IssueSquadOrderEvent::IssueSquadOrderEvent(int teamId, int squadId, SquadOrder* order,
                                            OrderType type)
     : GameEvent()
-    , m_teamId(static_cast<unsigned char>(teamId))            
-    , m_squadId(static_cast<unsigned char>(squadId))          
-    , m_orderType(static_cast<unsigned char>(static_cast<int>(type)))    
 /* RECON: different 33:34670 33:47513 */ {
-    for (int i = 0; i < 3; ++i)
-        m_points[i].x = m_points[i].y = m_points[i].z = 0.0f;
+    m_squadId = static_cast<unsigned char>(squadId);
+    m_teamId = static_cast<unsigned char>(teamId);
+    m_orderType = static_cast<unsigned char>(static_cast<int>(type));
 
     if (!order)
         return;                                   
@@ -56,7 +54,11 @@ IssueSquadOrderEvent::IssueSquadOrderEvent(int teamId, int squadId, SquadOrder* 
     m_targetNetId = order->targetNetId;                               
     m_flag37      = order->flag2C;                                    
     for (int i = 0; i < 3; ++i)
-        m_points[i] = order->points[i];                               
+    {
+        m_points[i].x = order->points[i].x;
+        m_points[i].y = order->points[i].y;
+        m_points[i].z = order->points[i].z;
+    }
 }
 
 int IssueSquadOrderEvent::getType() const

@@ -914,10 +914,10 @@ void ServerGameLogic::uPlayingInsideGameArea(float deltaTime)
              
             const float again =
                 CombatAreaManager::getInstance()->getTimeAllowedOutside(player->getVehicle());
-            const float mult  = std::floor(outside / again);
+            const float mult = std::floor(static_cast<double>(outside / again));
 
-            Vec3 position; position.x = 0.0f; position.y = 0.0f; position.z = 0.0f;
             Vec3 direction; direction.x = 0.0f; direction.y = 1.0f; direction.z = 0.0f;
+            Vec3 position; position.x = 0.0f; position.y = 0.0f; position.z = 0.0f;
 
             const float damage =
                 CombatAreaManager::getInstance()->getDamage(player->getVehicle()) * deltaTime
@@ -3305,26 +3305,25 @@ int ServerGameLogic::_createPlayer(world::IPlayer* player)
  
  
 int ServerGameLogic::_destroyPlayer(world::IPlayer* player)
-/* RECON: different 33:57626 */ {
+{
     if (squadManager)                                     
     {
-        ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);
 
         if (player->getIsCommander())                     
-            squads->resignCommander(player->getTeam());   
+            static_cast<ISquadManager*>(squadManager)->resignCommander(player->getTeam());
 
         if (player->getSquadId())                         
         {
             const int playerId = player->getId();         
             const int squadId  = player->getSquadId();    
             const int team     = player->getTeam();       
-            squads->removeFromSquad(team, squadId, playerId, false);    
+            static_cast<ISquadManager*>(squadManager)->removeFromSquad(team, squadId, playerId, false);
         }
 
         {
             const int playerId = player->getId();
             const int team     = player->getTeam();
-            squads->removeCommanderApplicant(team, playerId);           
+            static_cast<ISquadManager*>(squadManager)->removeCommanderApplicant(team, playerId);
         }
     }
     return 1;
@@ -3418,13 +3417,13 @@ bool ServerGameLogic::handleCollisionForProjectile(world::IObject* projectile, w
 }
 
  
- 
+static int stub_117(int*) /* RECON: stub 33:46672 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_117(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_117(a); } return x+y+z; }  
 bool ServerGameLogic::handleCollisionForReplenisher(bool isHeal, world::IObject* projectile,
                                                      world::IObject* hitObject,
                                                      const Vec3& velocity, const Vec3& normal,
                                                      const Vec3& collisionOffset, int materialA,
                                                      int materialB)
-/* RECON: different 33:19585 */ {
+{
     if (!world::GameLogicCollision::serverHandleCollisionForReplenisher(
             isHeal, projectile, hitObject, velocity, normal, collisionOffset, materialA, materialB))
     {
@@ -3438,13 +3437,12 @@ bool ServerGameLogic::handleCollisionForReplenisher(bool isHeal, world::IObject*
             root->queryInterface(world::IID_IProjectileObject));
         if (proj)
         {
-            world::GenericProjectile* const gp = static_cast<world::GenericProjectile*>(proj);
-            triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), gp->getPlayer());
+            triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), proj->getPlayer());
 
-            world::IObject* const weapon = gp->getLauncherWeapon();
-            if (gp->getPlayer() && weapon)
+            world::IObject* const weapon = proj->getLauncherWeapon();
+            if (proj->getPlayer() && weapon)
             {
-                world::PlayerScoreData* const score = gp->getPlayer()->getScoreData();
+                world::PlayerScoreData* const score = proj->getPlayer()->getScoreData();
                 if (score)
                 {
                     score->addBulletsGivingDamage(weapon->getTemplate()->getId(), 1,

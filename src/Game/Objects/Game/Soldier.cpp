@@ -1074,7 +1074,7 @@ bool  Soldier::getIsSprinting() const            /* RECON: different 33:15437 */
  
 void  Soldier::setIsSprinting(bool sprinting)    /* RECON: different 33:21500 */ { m_sprintState.m_isSprinting = sprinting; }
 
-static int stub_64(int*) /* RECON: stub 33:40391 */ { int a[40]; a[0] = 0; a[1] = 0; stub_64(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_64(a); } return x+y+z; }  
+ 
 void Soldier::stopTinnitus()
 {
     if (getOccupingPlayer() == playerManager->getLocalHumanPlayer())          
@@ -1476,10 +1476,8 @@ float Soldier::getFireDelayAfterJump() const     { return m_fireDelayAfterJump; 
  
  
 bool Soldier::getCanFireWeapon() const
-/* RECON: different 33:59656 */ {
-    if (!(m_fireDelayAfterJump <= 0.0f))
-        return false;
-    return m_float3B4 <= 0.0f;
+{
+    return 0.0f >= m_fireDelayAfterJump && 0.0f >= m_float3B4;
 }
 
  
@@ -1583,12 +1581,11 @@ void Soldier::playDamageAnimations()
  
  
 void Soldier::setIsSkyDiving(bool skyDiving)
-/* RECON: different 33:40104 */ {
-    if (m_isSkyDiving == skyDiving)
+{
+    if (skyDiving == m_isSkyDiving)
         return;
-    const bool hadNoItem = (m_activeItemIndex == -1);
     m_isSkyDiving = skyDiving;
-    if (!hadNoItem)
+    if (m_activeItemIndex != -1)
     {
         m_requestedPose = 0;
         executePoseChange();                                  
@@ -1627,9 +1624,9 @@ static inline IItemObject* queryWeaponItem(IObject* weapon)
         return 0;
     return static_cast<IItemObject*>(weapon->queryInterface(IID_IItemObject));
 }
-
+static int stub_155(int*) /* RECON: stub 33:26142 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_155(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_155(a); } return x+y+z; }
 IObject* Soldier::getWeaponFromIndex(int index) const
-/* RECON: different 33:51083 */ {
+{
     for (unsigned int i = 0; i < m_weapons[0].size(); ++i)
     {
         IItemObject* item = queryWeaponItem(m_weapons[0][i]);
@@ -1981,9 +1978,9 @@ void SoldierTemplate::releaseAnimation()
 }
 
  
- 
+static int stub_167(int*) /* RECON: stub 33:29362 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_167(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_167(a); } return x+y+z; }  
 void Soldier::releaseAnimation()
-/* RECON: different 33:26367 */ {
+{
     if (m_ragDoll)
     {
         delete m_ragDoll;                                    
@@ -2601,8 +2598,9 @@ bool Soldier::hasRagdollLanded() const
 #if DEDICATED && !defined(_MSC_VER)
     
      
-    const float landedTick=soldier_arithmetic::landedThreshold(static_cast<unsigned int>(m_dword224),objectTemplate->m_ragdollLandedDelay);
-    return (((static_cast<unsigned int>(WorldPref::getTickCount())))>((landedTick)));
+    const float landedTick = static_cast<float>(static_cast<unsigned int>(m_dword224))
+                           + 30.0f * m_soldierTemplate->m_ragdollLandedDelay;
+    return static_cast<float>(static_cast<unsigned int>(WorldPref::getTickCount())) > landedTick;
 #else
     const float landedTick = 30.0f * objectTemplate->m_ragdollLandedDelay    
                            + static_cast<float>(m_dword224);
@@ -3402,9 +3400,9 @@ void Soldier::handleManDownActions(TemplateMessage message, IPlayer* player)
 }
 
  
- 
+static int stub_196(int*) /* RECON: stub 33:47076 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_196(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_196(a); } return x+y+z; }  
 void Soldier::say(ISound* sound, int sample)
-/* RECON: different 33:13885 */ {
+{
     if (m_voiceSound)
     {
         m_voiceSound->stop();
@@ -4087,7 +4085,7 @@ void Soldier::updateTransformation()
 
     Mat4 yaw;
     float* row = yaw.m;
-    for (int i = 3; i >= 0; --i)
+    for (int i = 3; i != -1; --i)
     {
         row[0] = 0.0f;
         row[1] = 0.0f;
@@ -4114,7 +4112,7 @@ void Soldier::updateTransformation()
             const Mat4& seat = pcoTemplate->getSeatTransformation();
             Mat4 seated;
             float* row = seated.m;
-            for (int i = 3; i >= 0; --i)
+            for (int i = 3; i != -1; --i)
             {
                 row[0] = 0.0f;
                 row[1] = 0.0f;
@@ -4130,7 +4128,7 @@ void Soldier::updateTransformation()
     }
     else if (!getParent())
     {
-        const Vec3 here = getAbsolutePosition();
+        const Vec3& here = getAbsolutePosition();
         yaw.m[12] = here.x;
         yaw.m[13] = here.y;
         yaw.m[14] = here.z;

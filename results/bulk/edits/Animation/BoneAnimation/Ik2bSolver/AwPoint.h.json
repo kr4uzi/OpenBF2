@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    AwPoint(double xx, double yy, double zz, double ww = 1.0)\n        : x(xx), y(yy), z(zz), w(ww) {}\n    AwPoint(const AwPoint& other)\n        : x(other.x), y(other.y), z(other.z), w(other.w) {}\n    ~AwPoint() {}\n\n    static const AwPoint origin;\n\n    AwVector operator-(const AwPoint& rhs) const\n",
+      "old": "    AwPoint(double xx, double yy, double zz, double ww = 1.0)\n        : x(xx), y(yy), z(zz), w(ww) {}\n\n    AwVector operator-(const AwPoint& rhs) const\n"
+    }
+  ],
+  "version": 1
+}

@@ -75,6 +75,26 @@
     {
       "new": "    float attach = deltaTime * *g_interpolateAttachObject;\n",
       "old": "    float attach = deltaTime * *g_camInterpolateAttachObject;\n"
+    },
+    {
+      "new": "void FreeCamera::exit()\n{\n    if (!m_occupingPlayer.get())\n        return;\n\n    m_occupingPlayer.get()->setVehicle(0, -1);\n",
+      "old": "void FreeCamera::exit()\n{\n    IPlayer* player = m_occupingPlayer.get();\n    if (!player)\n        return;\n\n    player->setVehicle(0, -1);\n"
+    },
+    {
+      "new": "bool FreeCamera::enter(IPlayer* player, int& seat)\n{\n    if (!enter(player))\n        return false;\n    seat = getInputId();\n    return true;\n}\n",
+      "old": "bool FreeCamera::enter(IPlayer* player, int&  )\n{\n    return enter(player);\n}\n"
+    },
+    {
+      "new": "    void* result = 0;\n    if (iid == IID_IBase || iid == IID_IObject)\n        result = static_cast<IObject*>(self);\n    else if (iid == IID_ICameraObject)\n        result = static_cast<ICameraObject*>(self);\n    else if (iid == IID_IEntryPointObject)\n        result = static_cast<IEntryPointObject*>(self);\n    else if (iid == IID_IPlayerControlObject)\n        result = static_cast<IPlayerControlObject*>(self);\n    else\n        result = (iid == io::IID_IConsoleSaveable) ? static_cast<io::IConsoleSaveable*>(self) : 0;\n    return result;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObject)\n        return static_cast<IObject*>(self);\n    if (iid == IID_ICameraObject)\n        return static_cast<ICameraObject*>(self);\n    if (iid == IID_IEntryPointObject)\n        return static_cast<IEntryPointObject*>(self);\n    if (iid == IID_IPlayerControlObject)\n        return static_cast<IPlayerControlObject*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "void* FreeCamera::queryInterface(unsigned int iid) const\n{\n    FreeCamera* self = const_cast<FreeCamera*>(this);\n\n    if (iid == IID_IBase || iid == IID_IObject)\n        return static_cast<IObject*>(self);\n    if (iid == IID_ICameraObject)\n        return static_cast<ICameraObject*>(self);\n    if (iid == IID_IEntryPointObject)\n        return static_cast<IEntryPointObject*>(self);\n    if (iid == IID_IPlayerControlObject)\n        return static_cast<IPlayerControlObject*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n",
+      "old": "void* FreeCamera::queryInterface(unsigned int iid) const\n{\n    FreeCamera* self = const_cast<FreeCamera*>(this);\n\n    void* result = 0;\n    if (iid == IID_IBase || iid == IID_IObject)\n        result = static_cast<IObject*>(self);\n    else if (iid == IID_ICameraObject)\n        result = static_cast<ICameraObject*>(self);\n    else if (iid == IID_IEntryPointObject)\n        result = static_cast<IEntryPointObject*>(self);\n    else if (iid == IID_IPlayerControlObject)\n        result = static_cast<IPlayerControlObject*>(self);\n    else\n        result = (iid == io::IID_IConsoleSaveable) ? static_cast<io::IConsoleSaveable*>(self) : 0;\n    return result;\n}\n"
+    },
+    {
+      "new": "bool FreeCamera::enter(IPlayer* player, int& seat)\n{\n    if (m_occupingPlayer.get())\n        return false;\n    if (!enter(player))\n        return false;\n    seat = getInputId();\n    return true;\n}\n",
+      "old": "bool FreeCamera::enter(IPlayer* player, int& seat)\n{\n    if (!enter(player))\n        return false;\n    seat = getInputId();\n    return true;\n}\n"
     }
   ],
   "version": 1

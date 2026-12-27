@@ -283,17 +283,19 @@ void SoldierResponsePhysics::reset()
     adj1.y = 0.0f;
     adj1.z = 0.0f;
     Vec3& adj2 = m_positionalAdjusts2;
-    adj2.x = 0.0f;
     adj2.y = 0.0f;
     adj2.z = 0.0f;
     const bool was = m_byteFA;
     m_contactCount = 0;
     m_byteFA = false;
     m_byteF9 = was;
+    const float* feetNormal = g_phy_feetOnGroundNormal;
+    adj2.x = 0.0f;
+    const float feetY = *feetNormal;
     Vec3& normal = m_feetContactNormal;
-    normal.x = 0.0f;
     normal.z = 0.0f;
-    normal.y = *g_phy_feetOnGroundNormal;
+    normal.x = 0.0f;
+    normal.y = feetY;
     Vec3& adj3 = m_positionalAdjusts3;
     adj3.x = 0.0f;
     adj3.y = 0.0f;
@@ -697,13 +699,13 @@ void SoldierResponsePhysics::setCollisionChecked(unsigned int v)     { m_collisi
 unsigned int SoldierResponsePhysics::getCollisionChecked() const     { return m_collisionChecked2; }
 
 bool SoldierResponsePhysics::getIsIntersectingTerrain(Vec3& out) const
-/* RECON: different 33:51527 */ {
+{
+    const float px = m_intersectingTerrainPoint.x;
     const float py = m_intersectingTerrainPoint.y;
     const float pz = m_intersectingTerrainPoint.z;
-    const float px = m_intersectingTerrainPoint.x;
+    out.x = px;
     out.y = py;
     out.z = pz;
-    out.x = px;
     return m_isIntersectingTerrain;
 }
 
@@ -711,13 +713,8 @@ unsigned char SoldierResponsePhysics::getPermanentGrip() const       { return m_
 void SoldierResponsePhysics::setPermanentGrip(unsigned char v)       { m_permanentGrip = v; }
 void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v)
 /* RECON: different 33:41965 */ {
-    const float x = v.x;
-    const float y = v.y;
-    const float z = v.z;
-    Vec3& dst = m_surfacePositionalSpeed;
-    dst.x = x;
-    dst.y = y;
-    dst.z = z;
+    const Vec3 speed(v);
+    m_surfacePositionalSpeed = speed;
 }
 const Vec3& SoldierResponsePhysics::getSurfacePositionalSpeed() const{ return m_surfacePositionalSpeed; }
 const Vec3& SoldierResponsePhysics::getPositionalAdjusts() const     { return m_positionalAdjusts1; }

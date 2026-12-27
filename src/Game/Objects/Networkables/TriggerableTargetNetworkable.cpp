@@ -56,9 +56,11 @@ io::RegistredNetworkStats TriggerableTargetNetworkable::m_stats(
  
 TriggerableTargetNetworkable::UPDATE::UPDATE()
     : time(0),used(0)
-/* RECON: different 33:33551 33:46200 */ {
-    position[0]=0; position[1]=0; position[2]=0;
-    rotation[0]=0; rotation[1]=0; rotation[2]=0;
+{
+    float* p=position;
+    p[0]=0; p[1]=0; p[2]=0;
+    float* r=rotation;
+    r[0]=0; r[1]=0; r[2]=0;
     field14C=0;
     field154=0;
 }

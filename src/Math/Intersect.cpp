@@ -32,17 +32,16 @@ bool findIntersection(const Plane3& plane, const Ray3& ray, Vec3& position)
     if (std::fabs(denominator) < FLT_EPSILON)
         return false;
     const float amount = -(dotProduct(plane.normal, ray.origin) + plane.d) / denominator;
-    const Vec3 step = vec3Scaled(ray.direction, amount);
-    const Vec3 point = vec3Sum(ray.origin, step);
-    position.x = point.x;
-    position.y = point.y;
-    position.z = point.z;
+    position = vec3Sum(Vec3(ray.direction.x * amount,
+                            ray.direction.y * amount,
+                            ray.direction.z * amount),
+                       ray.origin);
     return true;
 }
 
  
 bool intersect(const Frustum& frustum, const LocalBoundingBox& box)
-/* RECON: different 33:37844 */ {
+{
     for (unsigned int i = 0; i < 6; ++i)
     {
         Vec3 point;
@@ -95,7 +94,7 @@ bool intersect(const Frustum& frustum, const LocalBoundingBox& box)
             break;
         }
         const Plane3& plane = frustum.m_planes[i];
-        if (dotProduct(point, plane.normal) + plane.d > 0.0f)
+        if (dotProduct(plane.normal, point) + plane.d > 0.0f)
             return false;
     }
     return true;

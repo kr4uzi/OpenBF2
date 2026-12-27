@@ -53,7 +53,7 @@ static NatMappingScheme natMappingScheme = unrecognized;
 
 
 static NATNegotiator FindNegotiatorForCookie(int cookie)
-/* RECON: different 33:5151 */ {
+{
 	int i;
 	if (negotiateList == NULL)
 		return NULL;
@@ -99,7 +99,7 @@ static void RemoveNegotiator(NATNegotiator neg)
 }
 
 void NNFreeNegotiateList()
-/* RECON: different 33:57130 */ {
+{
 	if (negotiateList != NULL)
 	{
 		ArrayFree(negotiateList);
@@ -273,7 +273,17 @@ static void SendInitPackets(NATNegotiator neg)
 
 static void SendPingPacket(NATNegotiator neg)
 /* RECON: different 33:5150 */ {
-	NatNegPacket p;
+	struct
+	{
+		unsigned char magic[NATNEG_MAGIC_LEN];
+		unsigned char version;
+		unsigned char packettype;
+		int cookie;
+		struct
+		{
+			ConnectPacket Connect;
+		} Packet;
+	} p;
 
 	memcpy(p.magic, NNMagicData, NATNEG_MAGIC_LEN);
 	p.version = NN_PROTVER;
@@ -437,10 +447,15 @@ NegotiateError NNBeginNegotiationWithSocket(SOCKET gamesocket, int cookie, int c
 	// check if the backend is available
 	if(__GSIACResult != GSIACAvailable)
 		return ne_socketerror;
-	if (!ResolveServers())
-		return ne_dnserror;
-	
+
 	neg = AddNegotiator();
+	if (matchup1ip == 0)
+		matchup1ip = ResolveServer(Matchup1Hostname, MATCHUP1_HOSTNAME);
+	if (matchup2ip == 0)
+		matchup2ip = ResolveServer(Matchup2Hostname, MATCHUP2_HOSTNAME);
+	if (matchup1ip == 0 || matchup2ip == 0)
+		return ne_dnserror;
+
 	if (neg == NULL)
 		return ne_allocerror;
 	neg->gameSock = gamesocket;
@@ -456,7 +471,6 @@ NegotiateError NNBeginNegotiationWithSocket(SOCKET gamesocket, int cookie, int c
 	neg->guessedIP = 0;
 	neg->guessedPort = 0;
 	neg->maxRetryCount = 0;
-	neg->result = nr_noresult;
 	if (neg->negotiateSock == INVALID_SOCKET)
 	{
 		RemoveNegotiator(neg);

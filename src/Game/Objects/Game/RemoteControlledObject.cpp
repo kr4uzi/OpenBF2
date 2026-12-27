@@ -34,13 +34,13 @@ RemoteControlledObject::~RemoteControlledObject() {}
 
  
 void RemoteControlledObject::init()
-/* RECON: different 33:42003 */ {
+{
     Bundle::init();
     m_objectId = static_cast<int>(getObjectId());                                     
     m_owner = m_parent;                                                               
     std::list<IObject*> weapons;
     findWeapons(m_owner, weapons);
-    if (!weapons.empty())
+    if (weapons.begin() != weapons.end())
         m_weapon = static_cast<IWeaponObject*>(weapons.front()->queryInterface(IID_IWeaponObject));  
     addToGameLogic();
 }
@@ -128,8 +128,8 @@ void RemoteControlledObject::initMission(Vec3&)      {}
  
 int  RemoteControlledObject::updateMission(float)    { return 0; }
 int  RemoteControlledObject::getStatus() const       { return 0; }
-void findWeapons(IObject* root, std::list<IObject*>& out)
-/* RECON: different 33:53799 */ {
+static int stub_18(int*) /* RECON: stub 33:18510 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; } void findWeapons(IObject* root, std::list<IObject*>& out)
+{
     if (!root)
         return;
     if (object_detail::LayoutAccess::objectTemplate(root) && root->queryInterface(IID_IWeaponObject))
@@ -139,7 +139,7 @@ void findWeapons(IObject* root, std::list<IObject*>& out)
     }
     std::list<IObject*> work;
     work.push_back(root);
-    while (!work.empty())
+    while (work.size())
     {
         IObject* node = work.front();
         IObject* child = node->getChild();                                            

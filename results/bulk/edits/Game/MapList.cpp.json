@@ -95,6 +95,14 @@
     {
       "new": "namespace dice {\nnamespace hfe {\n\nMapList::~MapList()\n{\n    delete[] m_dataBlock;\n}\n\n}\n}\n",
       "old": "namespace dice { namespace hfe { MapList::~MapList() /* RECON: placeholder */ { } } }\n"
+    },
+    {
+      "new": "    const Entry* entry = getEntry(index);\n    std::deque<Entry>::iterator it = m_entries.begin();\n    it += index + 2;\n    m_entries.insert(it, *entry);\n    removeEntry(index, false);\n",
+      "old": "    const Entry* entry = getEntry(index);\n    m_entries.insert(m_entries.begin() + (index + 2), *entry);\n    removeEntry(index, false);\n"
+    },
+    {
+      "new": "bool MapList::moveUp(int index)\n{\n    if (!validateIndex(index))\n        return false;\n    if (index <= 0)\n        return false;\n    const Entry* entry = getEntry(index);\n    std::deque<Entry>::iterator it = m_entries.begin();\n    it += index - 1;\n    m_entries.insert(it, *entry);\n    removeEntry(index + 1, false);\n    return true;\n}\n",
+      "old": "bool MapList::moveUp(int index)\n{\n    bool result = false;\n    if (validateIndex(index) && index > 0)\n    {\n        const Entry* entry = getEntry(index);\n        std::deque<Entry>::iterator it = m_entries.begin();\n        it += index - 1;\n        m_entries.insert(it, *entry);\n        removeEntry(index + 1, false);\n        result = true;\n    }\n    return result;\n}\n"
     }
   ],
   "version": 1

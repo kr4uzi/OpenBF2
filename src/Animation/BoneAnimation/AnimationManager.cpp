@@ -134,8 +134,9 @@ BoneAnimation* AnimationManager::getAnimation(const std::string& name)
  
 
 void AnimationManager::getAnimations(std::vector<std::string> names) const
-/* RECON: different 33:41736 */ {
-    for (AnimationMap::const_iterator it = m_animations.begin(); it != m_animations.end(); ++it)
+{
+    AnimationMap::const_iterator it = 0;
+    for (it = m_animations.begin(); it != m_animations.end(); ++it)
         names.push_back(it->first);
 }
 
@@ -153,7 +154,7 @@ std::string AnimationManager::listAnimations() const
  
 const std::string& AnimationManager::getName(BoneAnimation* animation)
 /* RECON: different 33:12268 */ {
-    AnimationMap::iterator it = 0;
+    AnimationMap::const_iterator it = 0;
     for (it = m_animations.begin(); it != m_animations.end(); ++it)
     {
         if (it->second.animation == animation)

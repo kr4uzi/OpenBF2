@@ -3,6 +3,38 @@
     {
       "new": "#include <iostream>\n#include \"SupplyObject.h\"\n",
       "old": "\n#include \"SupplyObject.h\"\n"
+    },
+    {
+      "new": "    if (!getTemplate() || getTemplate()->getNetworkableInfo().empty())\n        return;\n\n    if (!setNetworkableComp(this, CID_SimpleObjectNetworkable))\n    {\n        const std::string message =\n            formatString(\"Failed to create SimpleObjectNetworkable for SupplyObject\");\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/SupplyObject.cpp\", 72) << message;\n    }\n",
+      "old": "    if (m_template && !m_template->getNetworkableInfo().empty()\n        && !setNetworkableComp(this, CID_SimpleObjectNetworkable))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/SupplyObject.cpp\", 72, __FUNCTION__)\n            << formatString(\"Failed to create SimpleObjectNetworkable for SupplyObject\");\n    }\n"
+    },
+    {
+      "new": "            bool exhausted = true;\n            if (hasHealAbility())\n                exhausted = hasEmptyHealStorage();\n\n            if (hasAmmoAbility())\n                exhausted &= hasEmptyAmmoStorage();\n\n            if (exhausted)\n",
+      "old": "            bool healExhausted = true;\n            if (hasHealAbility())\n                healExhausted = hasEmptyHealStorage();\n\n            const bool ammoExhausted = hasAmmoAbility() ? hasEmptyAmmoStorage() : true;\n\n            if (ammoExhausted && healExhausted)\n"
+    },
+    {
+      "new": "    if (m_template->workOnSoldiers == 1)\n        workOnSoldiers();\n    if (m_template->workOnVehicles == 1)\n        workOnVehicles();\n",
+      "old": "    if (m_template->workOnSoldiers)                            \n        workOnSoldiers();\n    if (m_template->workOnVehicles)                            \n        workOnVehicles();\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IObject*>::iterator it;\n    for (it = points->begin(); it != points->end(); ++it)\n    {\n        IControlPoint* const controlPoint = static_cast<IControlPoint*>(\n            it->second->queryInterface(IID_IControlPoint));\n",
+      "old": "    for (std::map<unsigned int, IObject*>::iterator it = points->begin();\n         it != points->end(); ++it)\n    {\n        IObject* const object = it->second;\n        IControlPoint* const controlPoint = static_cast<IControlPoint*>(\n            object->queryInterface(IID_IControlPoint));\n"
+    },
+    {
+      "new": "        const Vec3& supplyPosition = getAbsolutePosition();\n        const Vec3& controlPointPosition = it->second->getAbsolutePosition();\n        Vec3 delta;\n        const Vec3 supply = supplyPosition;\n        const Vec3 point = controlPointPosition;\n        delta.x = point.x - supply.x;\n        delta.y = point.y - supply.y;\n        delta.z = point.z - supply.z;\n        const float distance = std::sqrt(delta.x * delta.x\n                                       + delta.y * delta.y\n                                       + delta.z * delta.z);\n\n        if (closestDistance > distance)\n        {\n            closestDistance = distance;\n            team = controlPoint->getTeam();\n        }\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n         \n        const Vec3& supplyPosition = getAbsolutePosition();\n        const Vec3& controlPointPosition = object->getAbsolutePosition();\n         \n         \n        const __typeof__(area_distance_arithmetic::distance(supplyPosition,controlPointPosition)) distance = area_distance_arithmetic::distance(supplyPosition,controlPointPosition);\n        if ((((closestDistance))>(distance)))\n        {\n            closestDistance = ((float)(distance));\n            team = controlPoint->getTeam();\n        }\n#else\n        const Vec3& controlPointPosition = object->getAbsolutePosition();\n        const Vec3& supplyPosition = getAbsolutePosition();\n        const float dx = controlPointPosition.x - supplyPosition.x;\n        const float dy = controlPointPosition.y - supplyPosition.y;\n        const float dz = controlPointPosition.z - supplyPosition.z;\n        const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);\n\n        if (closestDistance > distance)\n        {\n            closestDistance = distance;\n            team = controlPoint->getTeam();\n        }\n#endif\n"
+    },
+    {
+      "new": "    std::map<int, IPlayerControlObject*>* const pcos = playerControlObject->getPcos();\n    std::map<int, IPlayerControlObject*>::iterator pco;\n    for (pco = pcos->begin(); pco != pcos->end(); ++pco)\n",
+      "old": "    std::map<int, IPlayerControlObject*>* const pcos = playerControlObject->getPcos();\n    for (std::map<int, IPlayerControlObject*>::iterator pco = pcos->begin();\n         pco != pcos->end(); ++pco)\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IObject*>* const objects = gameLogic->getPcoMap();\n\n    std::map<unsigned int, IObject*>::iterator it;\n    for (it = objects->begin(); it != objects->end(); ++it)\n",
+      "old": "    std::map<unsigned int, IObject*>* const objects = gameLogic->getPcoMap();\n\n    for (std::map<unsigned int, IObject*>::iterator it = objects->begin();\n         it != objects->end(); ++it)\n"
+    },
+    {
+      "new": "    const Vec3& supplyPosition = getAbsolutePosition();\n    const Vec3& targetPosition = object->getAbsolutePosition();\n    Vec3 difference;\n    const Vec3 supply = supplyPosition;\n    const Vec3 target = targetPosition;\n    difference.x = target.x - supply.x;\n    difference.y = target.y - supply.y;\n    difference.z = target.z - supply.z;\n    const float distance = std::sqrt(difference.x * difference.x\n                                   + difference.y * difference.y\n                                   + difference.z * difference.z);\n\n    const SupplyObjectTemplate* const objectTemplate = m_template;\n    const float objectRadius = object->getPhysicBoundingRadius();\n    if (distance > objectRadius + objectTemplate->radius)\n        return;\n\n    reloadAmmo(object);\n    heal(object);\n",
+      "old": "    const Vec3& targetPosition = object->getAbsolutePosition();\n    const Vec3& supplyPosition = getAbsolutePosition();\n    const float dx = targetPosition.x - supplyPosition.x;\n    const float dy = targetPosition.y - supplyPosition.y;\n    const float dz = targetPosition.z - supplyPosition.z;\n    const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);\n\n    const SupplyObjectTemplate* const objectTemplate = m_template;\n    const float objectRadius = object->getPhysicBoundingRadius();\n    if (distance <= objectRadius + objectTemplate->radius)\n    {\n        reloadAmmo(object);\n        heal(object);\n    }\n"
     }
   ],
   "version": 1

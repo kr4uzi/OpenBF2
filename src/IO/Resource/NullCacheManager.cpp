@@ -32,13 +32,13 @@ int NullCacheManager::getRef()
  
  
 int NullCacheManager::release()
-/* RECON: different 33:66549 */ {
-    const int count = m_refCount - 1;
-    const bool dead = (m_refCount == 1);
+{
+    int count = m_refCount;
+    --count;
     m_refCount = count;
 
-    if (dead)
-        delete this;             
+    if (count == 0)
+        delete this;
 
     return count;
 }

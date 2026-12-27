@@ -3,6 +3,18 @@
     {
       "new": "#include <iostream>\n#include \"AITemplateControlInfo.h\"\n",
       "old": "\n#include \"AITemplateControlInfo.h\"\n"
+    },
+    {
+      "new": "inline float clampXY(float radians) { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }\ninline float clampZ(float radians)  { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }\n",
+      "old": "float clampXY(float radians) { return radians < -kPi ? -kPi : (radians <= kPi ? radians : kPi); }\nfloat clampZ(float radians)  { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }\n"
+    },
+    {
+      "new": "    m_cameraRelativeMinRotation.x = clampXY(degrees.x * kDegToRad);\n    m_cameraRelativeMinRotation.y = clampXY(degrees.y * kDegToRad);\n    m_cameraRelativeMinRotation.z = clampZ(kDegToRad * degrees.z);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    m_cameraRelativeMinRotation.x=adapter_event_arithmetic::rotationDegrees(degrees.x);\n    m_cameraRelativeMinRotation.y=adapter_event_arithmetic::rotationDegrees(degrees.y);\n    m_cameraRelativeMinRotation.z=adapter_event_arithmetic::rotationDegrees(degrees.z);\n#else\n    m_cameraRelativeMinRotation.x = clampXY(degrees.x * kDegToRad);\n    m_cameraRelativeMinRotation.y = clampXY(degrees.y * kDegToRad);\n    m_cameraRelativeMinRotation.z = clampZ(kDegToRad * degrees.z);\n#endif\n"
+    },
+    {
+      "new": "    m_cameraRelativeMaxRotation.x = clampXY(degrees.x * kDegToRad);\n    m_cameraRelativeMaxRotation.y = clampXY(degrees.y * kDegToRad);\n    m_cameraRelativeMaxRotation.z = clampZ(kDegToRad * degrees.z);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    m_cameraRelativeMaxRotation.x=adapter_event_arithmetic::rotationDegrees(degrees.x);\n    m_cameraRelativeMaxRotation.y=adapter_event_arithmetic::rotationDegrees(degrees.y);\n    m_cameraRelativeMaxRotation.z=adapter_event_arithmetic::rotationDegrees(degrees.z);\n#else\n    m_cameraRelativeMaxRotation.x = clampXY(degrees.x * kDegToRad);\n    m_cameraRelativeMaxRotation.y = clampXY(degrees.y * kDegToRad);\n    m_cameraRelativeMaxRotation.z = clampZ(kDegToRad * degrees.z);\n#endif\n"
     }
   ],
   "version": 1

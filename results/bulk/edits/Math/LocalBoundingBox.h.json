@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    LocalBoundingBox()\n        : m_min(),\n          m_max(),\n          m_radiusFromOrigin(0.0f),\n          m_radiusFromCentre(0.0f),\n          m_derivedDataDirty(true),\n          m_size(),\n          m_centre()\n    {\n    }\n",
+      "old": "    LocalBoundingBox()\n    {\n        m_min.x = m_min.y = m_min.z = 0.0f;\n        m_max.x = m_max.y = m_max.z = 0.0f;\n        m_radiusFromOrigin = 0.0f;\n        m_radiusFromCentre = 0.0f;\n        m_derivedDataDirty = true;\n        m_size.x = m_size.y = m_size.z = 0.0f;\n        m_centre.x = m_centre.y = m_centre.z = 0.0f;\n    }\n"
+    }
+  ],
+  "version": 1
+}

@@ -141,10 +141,9 @@ PlayerControlObjectNetworkable::~PlayerControlObjectNetworkable()
 void  PlayerControlObjectNetworkable::addRef() { ++m_refCount; }
 int   PlayerControlObjectNetworkable::getRef() { return m_refCount; }
 int   PlayerControlObjectNetworkable::release()
-/* RECON: different 33:48350 */ {
-    const bool last = (m_refCount == 1);
+{
     int r = m_refCount; --r; m_refCount = r;
-    if (last)
+    if (r == 0)
         delete this;
     return r;
 }
@@ -152,12 +151,14 @@ int   PlayerControlObjectNetworkable::release()
  
 void* PlayerControlObjectNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:54663 */ {
-    PlayerControlObjectNetworkable* self = const_cast<PlayerControlObjectNetworkable*>(this);
-    if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(self);
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
-    return 0;
+    void* result = static_cast<io::INetworkable*>(const_cast<PlayerControlObjectNetworkable*>(this));
+    if (iid != IID_IBase && iid != io::IID_INetworkable)
+    {
+        result = 0;
+        if (iid == io::IID_INetworkableObject)
+            result = static_cast<io::INetworkableObject*>(const_cast<PlayerControlObjectNetworkable*>(this));
+    }
+    return result;
 }
 
  

@@ -47,6 +47,14 @@
     {
       "new": "#include <iostream>\n#include \"SimpleTargetComp.h\"\n",
       "old": "\n#include \"SimpleTargetComp.h\"\n"
+    },
+    {
+      "new": "    if (!(value > maximum))\n    {\n        const float minimum = m_simpleTemplate->getMinVelocity();\n        return minimum > value ? minimum : value;\n    }\n    return maximum;\n",
+      "old": "    if (value > maximum)\n        return maximum;\n\n    const float minimum = m_simpleTemplate->getMinVelocity();\n    return minimum > value ? minimum : value;\n"
+    },
+    {
+      "new": "int SimpleTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
+      "old": "int SimpleTargetCompTemplate::release()\n{\n    const int remaining = m_leafRefCount - 1;\n    m_leafRefCount = remaining;\n"
     }
   ],
   "version": 1

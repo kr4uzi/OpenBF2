@@ -56,18 +56,15 @@ bool BeginRoundEvent::serialize(io::BitStream* stream)
  
 bool BeginRoundEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:24038 */ {
-    int state = 0;
-    stream->readBits(&state, 32);
-    m_beginRoundState = state;
+    m_beginRoundState = static_cast<int>(stream->readUnsigned(32));
+    m_nextStateChangeAtTick = stream->readUnsigned(32);
 
-    int tick = 0;
-    stream->readBits(&tick, 32);
-    m_nextStateChangeAtTick = static_cast<unsigned int>(tick);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

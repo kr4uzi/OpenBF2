@@ -99,6 +99,14 @@
     {
       "new": "    const std::vector<Trigger*>& children = trigger->m_children;\n    for (std::vector<Trigger*>::const_iterator it = children.begin();\n         it != children.end(); ++it)\n        saveTrigger(*it, stream);\n",
       "old": "    for (std::vector<Trigger*>::const_iterator it = trigger->m_children.begin();\n         it != trigger->m_children.end(); ++it)\n        saveTrigger(*it, stream);\n"
+    },
+    {
+      "new": "void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)\n{\n    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();\n    it = m_triggers.begin();\n\n    for (; it != m_triggers.end(); ++it)\n",
+      "old": "void TriggerManager::removeBundleFromAllTriggers(Bundle* bundle)\n{\n    for (std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::iterator it = m_triggers.begin();\n         it != m_triggers.end(); ++it)\n"
+    },
+    {
+      "new": "    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();\n    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)\n        names.push_back(it->first);\n",
+      "old": "    for (__typeof__(m_triggers.begin()) it = m_triggers.begin(); it != m_triggers.end(); ++it)\n        names.push_back(it->first);\n"
     }
   ],
   "version": 1

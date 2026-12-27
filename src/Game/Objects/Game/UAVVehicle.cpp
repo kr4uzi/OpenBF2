@@ -19,7 +19,7 @@
 #include "../../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
 #include "../../../Physics/IPhysicsNode.h"
 #include "../RemoteControlledObjectTemplate.h"
-#include "../Projectiles/GenericProjectile.h"
+#include "../Projectiles/IProjectileObject.h"
 
 #if !DEDICATED
 #include "../../SingletonServer.h"
@@ -101,9 +101,10 @@ bool UAVVehicle::handleCollision(IObject* object, const Vec3& a, const Vec3& b, 
     typedef object_detail::LayoutAccess L;
     if (!object || static_cast<const ObjectTemplate*>(L::objectTemplate(object))->getClassID()
                        != CID_GenericProjectileTemplate)
-        return Bundle::handleCollision(object, a, b, c, d, e, f1, f2);
+        return Bundle::handleCollision(object, a, b, c, d, e, 0, 0);
 
-    GenericProjectile* const projectile = static_cast<GenericProjectile*>(object);
+    IProjectileObject* const projectile =
+        static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject));
     if (projectile->isCreatedByLocalPlayer())
         projectile->getPlayer()->setHitIndicator(true);
     return false;
@@ -145,19 +146,14 @@ void UAVVehicle::update(float)
     const RemoteControlledObjectTemplate* const controlTemplate =
         static_cast<const RemoteControlledObjectTemplate*>(
             objectTemplateManager->getTemplate(std::string("UAVControlObject")));
-    Vec3 speed;
-    speed.x = 0.0f;
-    speed.y = m_turnRate;
-    speed.z = 0.0f;
+    Vec3 speed(0.0f, m_turnRate, 0.0f);
 
     IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(
         object_detail::LayoutAccess::physicsNode(this));
     physicsNode->setRotationalSpeed(speed);
 
     const Mat4& transform = physicsNode->getAbsoluteTransformation();
-    speed.x = transform.m[8];
-    speed.y = transform.m[9];
-    speed.z = transform.m[10];
+    speed.set(transform.m[8], transform.m[9], transform.m[10]);
     const float s = controlTemplate->uavVehicleSpeed;
     speed.x *= s;
     speed.y *= s;

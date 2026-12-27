@@ -19,6 +19,14 @@
     {
       "new": "#include <iostream>\n#include \"TriangleToAABBIntersection.h\"\n",
       "old": " \n#include \"TriangleToAABBIntersection.h\"\n"
+    },
+    {
+      "new": "    float triangle[3][3];\n    triangle[0][0] = v0.x;\n    triangle[0][1] = v0.y;\n    triangle[0][2] = v0.z;\n    triangle[1][0] = v1.x;\n    triangle[1][1] = v1.y;\n    triangle[1][2] = v1.z;\n    triangle[2][0] = v2.x;\n    triangle[2][1] = v2.y;\n    triangle[2][2] = v2.z;\n",
+      "old": "    float triangle[3][3] = {{v0.x, v0.y, v0.z}, {v1.x, v1.y, v1.z}, {v2.x, v2.y, v2.z}};\n"
+    },
+    {
+      "new": "    Vec3 centerPoint((boxMax.x + boxMin.x) * 0.5f,\n                     (boxMax.y + boxMin.y) * 0.5f,\n                     (boxMax.z + boxMin.z) * 0.5f);\n    Vec3 halfExtents((boxMax.x - boxMin.x) * 0.5f,\n                     (boxMax.y - boxMin.y) * 0.5f,\n                     (boxMax.z - boxMin.z) * 0.5f);\n    float center[3] = {centerPoint.x, centerPoint.y, centerPoint.z};\n    float halfSize[3] = {halfExtents.x, halfExtents.y, halfExtents.z};\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    float center[3],halfSize[3];\n    for (int axis=0;axis<3;++axis) {\n        center[axis]=((float)(((((((&boxMax.x)[axis]))+(((&boxMin.x)[axis]))))*((.5f)))));\n        halfSize[axis]=((float)(((((((&boxMax.x)[axis]))-(((&boxMin.x)[axis]))))*((.5f)))));\n    }\n#else\n    float center[3] = {(boxMax.x + boxMin.x)*0.5f, (boxMax.y + boxMin.y)*0.5f,\n                       (boxMax.z + boxMin.z)*0.5f};\n    float halfSize[3] = {(boxMax.x - boxMin.x)*0.5f, (boxMax.y - boxMin.y)*0.5f,\n                         (boxMax.z - boxMin.z)*0.5f};\n#endif\n"
     }
   ],
   "version": 1

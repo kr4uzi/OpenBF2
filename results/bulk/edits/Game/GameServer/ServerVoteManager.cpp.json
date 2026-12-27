@@ -59,6 +59,38 @@
     {
       "new": "float ServerVoteManager::getVoteKickPlayerMajority(int team) const\n{\n    char debugText[336];\n\n    int index = team;\n",
       "old": "float ServerVoteManager::getVoteKickPlayerMajority(int team) const\n{\n    int index = team;\n"
+    },
+    {
+      "new": "    std::list<int>::iterator it;\n    for (it = m_playersToKick.begin(); it != m_playersToKick.end(); ++it)\n    {\n        std::string reason(\"KICKED\");\n        if (world::playerManager->getPlayerFromId(*it))\n",
+      "old": "    for (std::list<int>::iterator it = m_playersToKick.begin(); it != m_playersToKick.end(); ++it)\n    {\n        if (world::playerManager->getPlayerFromId(*it))\n"
+    },
+    {
+      "new": "bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type, int team)\n{\n    char debugText[336];\n\n    if (type == Vote::VTMutiny)\n",
+      "old": "bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type, int team)\n{\n    if (type == Vote::VTMutiny)\n"
+    },
+    {
+      "new": "        if (!getTeamVoteOnly() && m_kickVotes[1].voteInProgress())\n            return true;\n        return false;\n    }\n    if (m_kickVotes[1].voteInProgress()\n        || m_kickVotes[2].voteInProgress()\n        || m_mapVote.voteInProgress()\n        || m_mutinyVotes[1].voteInProgress()\n        || m_mutinyVotes[2].voteInProgress())\n        return true;\n    return false;\n",
+      "old": "        if (getTeamVoteOnly())\n            return false;\n        return m_kickVotes[1].voteInProgress();\n    }\n    return m_kickVotes[1].voteInProgress()\n        || m_kickVotes[2].voteInProgress()\n        || m_mapVote.voteInProgress()\n        || m_mutinyVotes[1].voteInProgress()\n        || m_mutinyVotes[2].voteInProgress();\n"
+    },
+    {
+      "new": "        for (it = players.begin(); it != players.end(); ++it)\n        {\n            if (!(*it)->getIsAIPlayer() && (*it)->getParticipateInVoting() && (*it)->getId() != item\n                && (!getTeamVoteOnly() || (*it)->getTeam() == team))\n                ++count;\n        }\n",
+      "old": "        for (it = players.begin(); it != players.end(); ++it)\n        {\n            world::IPlayer* p = *it;\n            if (!p->getIsAIPlayer() && p->getParticipateInVoting() && p->getId() != item\n                && (!getTeamVoteOnly() || p->getTeam() == team))\n                ++count;\n        }\n"
+    },
+    {
+      "new": "        for (it = players.begin(); it != players.end(); ++it)\n        {\n            if (!(*it)->getIsAIPlayer() && (*it)->getParticipateInVoting() && (*it)->getId() != item\n                && (*it)->getTeam() == team)\n                ++count;\n        }\n",
+      "old": "        for (it = players.begin(); it != players.end(); ++it)\n        {\n            world::IPlayer* p = *it;\n            if (!p->getIsAIPlayer() && p->getParticipateInVoting() && p->getId() != item\n                && p->getTeam() == team)\n                ++count;\n        }\n"
+    },
+    {
+      "new": "        for (it = players.begin(); it != players.end(); ++it)\n        {\n            if (!(*it)->getIsAIPlayer() && (*it)->getParticipateInVoting())\n                ++count;\n        }\n",
+      "old": "        for (it = players.begin(); it != players.end(); ++it)\n        {\n            world::IPlayer* p = *it;\n            if (!p->getIsAIPlayer() && p->getParticipateInVoting())\n                ++count;\n        }\n"
+    },
+    {
+      "new": "    IGameServer* server = (IGameServer*)game->queryInterface(IID_IGameServer);\n    if (!server || server->getConnectionState(event.m_voteItem) == 4)\n    {\n        int option = event.m_voteStatus ? event.m_voteOption : 0;\n        int item = event.m_voteItem;\n        getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,\n                                playerId, item, (Vote::VoteOption)option, 0);\n    }\n    else\n    {\n        discardVote(playerId, (Vote::VoteType)event.m_voteType, event.m_voteItem, Vote::VSDiscardTarget);\n    }\n",
+      "old": "    IGameServer* server = (IGameServer*)game->queryInterface(IID_IGameServer);\n    if (server && server->getConnectionState(event.m_voteItem) != 4)        \n    {\n        discardVote(playerId, (Vote::VoteType)event.m_voteType, event.m_voteItem, Vote::VSDiscardTarget);\n        return;\n    }\n    int option = 0;\n    if (event.m_voteStatus)\n        option = event.m_voteOption;\n    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,\n                            playerId, event.m_voteItem, (Vote::VoteOption)option, 0);\n"
+    },
+    {
+      "new": "static int stub_3(int*) /* RECON: stub 33:25200 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  \nServerVoteManager::ServerVoteManager()\n",
+      "old": " \nServerVoteManager::ServerVoteManager()\n"
     }
   ],
   "version": 1

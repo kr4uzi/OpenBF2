@@ -27,6 +27,10 @@
     {
       "new": "bool StatsManager::authenticatePlayer(world::IPlayer*)\n{\n    char buffer[336];\n    return isConnected() != 0;\n}\n",
       "old": "bool StatsManager::authenticatePlayer(world::IPlayer*) { return isConnected() != 0; }\n"
+    },
+    {
+      "new": "    if (SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_UPDATE) != 0) return false;\n    return true;\n",
+      "old": "    return SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_UPDATE) == 0;\n"
     }
   ],
   "version": 1

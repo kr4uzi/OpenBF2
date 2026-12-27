@@ -23,6 +23,34 @@
     {
       "new": "    stream->writeBool(m_flag != 0);\n",
       "old": "    unsigned int flag = m_flag ? 1u : 0u;\n    stream->writeBits(&flag, 1);\n"
+    },
+    {
+      "new": "        if (stream->readUnsigned(1) == 1)\n            m_axis[i] = static_cast<short>(-static_cast<int>(stream->readUnsigned(15)));\n        else\n            m_axis[i] = static_cast<short>(stream->readUnsigned(15));\n",
+      "old": "        unsigned int sign = 0;\n        stream->readBits(&sign, 1);\n        unsigned int magnitude = 0;\n        stream->readBits(&magnitude, 15);\n        m_axis[i] = (sign == 1)\n            ? static_cast<short>(-static_cast<int>(magnitude))    \n            : static_cast<short>(magnitude);\n"
+    },
+    {
+      "new": "    unsigned int maskLow = stream->readUnsigned(32);\n",
+      "old": "    unsigned int maskLow = 0;\n    stream->readBits(&maskLow, 32);\n"
+    },
+    {
+      "new": "    unsigned int maskHigh = stream->readUnsigned(9);\n",
+      "old": "    unsigned int maskHigh = 0;\n    stream->readBits(&maskHigh, 9);                       \n"
+    },
+    {
+      "new": "    unsigned int flag = stream->readUnsigned(1);\n",
+      "old": "    unsigned int flag = 0;\n    stream->readBits(&flag, 1);\n"
+    },
+    {
+      "new": "        if (axis < 0)\n        {\n            stream->writeUnsigned(1, 1);\n            stream->writeUnsigned(-axis, 15);\n        }\n        else\n        {\n            stream->writeUnsigned(0, 1);\n            stream->writeUnsigned(axis, 15);\n        }\n",
+      "old": "        if (axis < 0)\n        {\n            unsigned int sign = 1;\n            stream->writeBits(&sign, 1);\n            unsigned int magnitude = static_cast<unsigned int>(-axis);\n            stream->writeBits(&magnitude, 15);\n        }\n        else\n        {\n            unsigned int sign = 0;\n            stream->writeBits(&sign, 1);\n            unsigned int magnitude = static_cast<unsigned int>(axis);\n            stream->writeBits(&magnitude, 15);\n        }\n"
+    },
+    {
+      "new": "    stream->writeUnsigned(m_buttonMaskLow, 32);\n",
+      "old": "    unsigned int maskLow = m_buttonMaskLow;\n    stream->writeBits(&maskLow, 32);\n"
+    },
+    {
+      "new": "    stream->writeUnsigned(m_buttonMaskHigh, 9);\n",
+      "old": "    unsigned int maskHigh = m_buttonMaskHigh;\n    stream->writeBits(&maskHigh, 9);                      \n"
     }
   ],
   "version": 1

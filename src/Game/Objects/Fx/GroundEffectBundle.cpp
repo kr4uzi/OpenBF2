@@ -31,7 +31,16 @@ GroundEffectBundle::GroundEffectBundle(const GroundEffectBundleTemplate* objectT
 GroundEffectBundle::~GroundEffectBundle() {}
 
  
-void GroundEffectBundle::init() /* RECON: different 33:65884 */ { SimpleObject::init(); }
+void GroundEffectBundle::init()
+/* RECON: different 33:65884 */ {
+    struct InitCallGuard
+    {
+        ~InitCallGuard() {}
+    };
+
+    InitCallGuard guard;
+    SimpleObject::init();
+}
 
  
  

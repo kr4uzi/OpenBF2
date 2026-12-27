@@ -262,7 +262,7 @@ std::string FileManager::stripModPath(const std::string& path)
     if (s == 0 || s == std::string::npos)            
         return out;
 
-    out.erase(0, s > out.size() ? out.size() : s);
+    out.erase(0, s);
     return out;
 }
 

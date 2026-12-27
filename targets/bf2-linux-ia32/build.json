@@ -2910,6 +2910,12 @@
       "option_set": "c",
       "source": "src/External/GameSpy/gp/gpiCallback.c"
     },
+    "33:5306": {
+      "kind": "source",
+      "name": "gpiConnect.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/gp/gpiConnect.c"
+    },
     "33:5311": {
       "kind": "source",
       "name": "gpiInfo.c",

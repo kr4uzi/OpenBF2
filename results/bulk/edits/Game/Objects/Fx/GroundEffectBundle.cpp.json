@@ -3,6 +3,10 @@
     {
       "new": "#include <iostream>\n#include \"GroundEffectBundle.h\"\n",
       "old": " \n#include \"GroundEffectBundle.h\"\n"
+    },
+    {
+      "new": "void GroundEffectBundle::init()\n{\n    struct InitCallGuard\n    {\n        ~InitCallGuard() {}\n    };\n\n    InitCallGuard guard;\n    SimpleObject::init();\n}\n",
+      "old": "void GroundEffectBundle::init() { SimpleObject::init(); }\n"
     }
   ],
   "version": 1

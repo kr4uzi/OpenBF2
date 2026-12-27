@@ -221,15 +221,6 @@ bool RotationalBundleNetworkable::init(void* object)
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
 
     Record* ring = new Record[4];                                                 
-    for (int i = 0; i < 4; ++i)
-    {
-        ring[i].time   = 0.0f;
-        ring[i].byte04 = false;
-        ring[i].speed[0] = 0.0f; ring[i].speed[1] = 0.0f; ring[i].speed[2] = 0.0f;
-        ring[i].rotation[0] = 0.0f; ring[i].rotation[1] = 0.0f; ring[i].rotation[2] = 0.0f;
-        ring[i].tail24[0] = 0.0f; ring[i].tail24[1] = 0.0f; ring[i].tail24[2] = 0.0f;
-         
-    }
     m_records = ring;                                                             
     if (!ring)
         return false;
@@ -757,6 +748,26 @@ bool RotationalBundleNetworkable::getBaseLine(io::BaseLineData& baseline)
 unsigned int RotationalBundleNetworkable::getMinimumBitSize() const
 {
     return 24;
+}
+
+io::PlayerInputMap world::RotationalBundleTemplate::getInputToYaw() const
+{
+    return m_inputToYaw;
+}
+
+io::PlayerInputMap world::RotationalBundleTemplate::getInputToPitch() const
+{
+    return m_inputToPitch;
+}
+
+io::PlayerInputMap world::RotationalBundleTemplate::getInputToRoll() const
+{
+    return m_inputToRoll;
+}
+
+bool world::RotationalBundleTemplate::getRememberExcessInput() const
+{
+    return m_rememberExcessInput;
 }
 
  

@@ -33,7 +33,7 @@ public:
      
      
      
-    void handleInGameWinMessages();
+    int handleInGameWinMessages();
 
 private:
     BF2Engine* m_engine;             

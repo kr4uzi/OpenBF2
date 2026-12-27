@@ -79,6 +79,18 @@
     {
       "new": "                if (object->getFlags() & 0x20u)\n                    continue;\n                if (static_cast<int>(it->first) >= highest)\n                    highest = it->first;\n",
       "old": "                if (!(object->getFlags() & 0x20u) && static_cast<int>(it->first) >= highest)\n                    highest = it->first;\n"
+    },
+    {
+      "new": "        newId = m_idCounter++;\n",
+      "old": "        newId = m_idCounter;\n        m_idCounter = static_cast<unsigned short>(m_idCounter + 1);\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_7, \"IO/Network/NetworkManager.cpp\", 121)\n            << \"Duplicate descriptor detected error:\" << newId;\n",
+      "old": "        Debug(DEBUGTYPE_7, \"IO/Network/NetworkManager.cpp\", 121, __FUNCTION__)\n            << \"Duplicate descriptor detected error:\" << newId;\n"
+    },
+    {
+      "new": "    unsigned int next = highest + 1;\n    if (next < 642u)\n        next = 642u;\n    m_idCounter = static_cast<unsigned short>(next);\n    return m_idCounter;\n",
+      "old": "    unsigned short next = 642;\n    if (highest + 1 > 0x281)\n        next = static_cast<unsigned short>(highest + 1);\n    m_idCounter = next;\n    return next;\n"
     }
   ],
   "version": 1

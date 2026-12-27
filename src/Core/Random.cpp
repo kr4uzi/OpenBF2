@@ -50,20 +50,24 @@ std::ostream& operator<<(std::ostream& stream, ContRandDist distribution)
  
 std::ostream& operator<<(std::ostream& stream, const RandomDistribution& distribution)
 /* RECON: different 33:65814 */ {
-    stream << distribution.distribution << '/'
+    ContRandDist type = distribution.distribution;
+    bool relative = distribution.relative;
+    stream << type << '/'
            << distribution.value << '/'
            << distribution.variation << '/'
-           << distribution.relative;
+           << relative;
     return stream;
 }
 
  
 std::ostream& operator<<(std::ostream& stream, RandomDistribution& distribution)
 /* RECON: different 33:61270 */ {
-    stream << distribution.distribution << '/'
+    ContRandDist type = distribution.distribution;
+    bool relative = distribution.relative;
+    stream << type << '/'
            << distribution.value << '/'
            << distribution.variation << '/'
-           << distribution.relative;
+           << relative;
     return stream;
 }
 

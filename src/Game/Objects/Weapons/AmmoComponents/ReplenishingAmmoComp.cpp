@@ -90,7 +90,7 @@ ReplenishingAmmoComp::~ReplenishingAmmoComp() {}
 void ReplenishingAmmoComp::enable()
 /* RECON: different 33:21009 */ {
     AmmoComp::enable();
-    firearm()->updateFlags(2, 0);
+    firearm()->updateFlags(2, false);
     if (m_replenishingTemplate->getOnlyActiveWhileFiring())
         m_abilityStopped = true;
 }
@@ -129,7 +129,7 @@ bool ReplenishingAmmoComp::canReload() const
 /* RECON: different 33:31725 */ {
     if (getBulletInChamber())
         return false;
-    return getAbility() >= m_replenishingTemplate->getAbilityCost();
+    return m_replenishingTemplate->getAbilityCost() <= getAbility();
 }
 
 void ReplenishingAmmoComp::addRef() { ++m_refCount; }
@@ -140,10 +140,9 @@ int ReplenishingAmmoComp::getRef() { return m_refCount; }
  
 int ReplenishingAmmoComp::release()
 /* RECON: different 33:55317 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
+    --m_refCount;
+    const int remaining = m_refCount;
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -153,8 +152,10 @@ void* ReplenishingAmmoComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:14026 */ {
     ReplenishingAmmoComp* const self = const_cast<ReplenishingAmmoComp*>(this);
     if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponAmmoComp)
+        return self;
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponComp*>(self);
+    if (iid == IID_IWeaponAmmoComp)
         return static_cast<IWeaponAmmoComp*>(self);
     return 0;
 }
@@ -505,10 +506,11 @@ int ReplenishingAmmoComp::getMaxNrOfMags() const
 
 #if DEDICATED && !defined(_MSC_VER)
      
-    const int fromAbility = ((int)((((1))/((m_replenishingTemplate->getAbilityCost()))))) + 1;
+    const int fromAbility = static_cast<int>(static_cast<long double>(
+        1.0f / m_replenishingTemplate->getAbilityCost())) + 1;
 #else
-    const int fromAbility = static_cast<int>(
-        1.0f / m_replenishingTemplate->getAbilityCost()) + 1;
+    const int fromAbility = static_cast<int>(static_cast<long double>(
+        1.0f / m_replenishingTemplate->getAbilityCost())) + 1;
 #endif
     return m_replenishingTemplate->getNrOfMags() <= fromAbility
         ? m_replenishingTemplate->getNrOfMags()
@@ -677,10 +679,9 @@ int ReplenishingAmmoCompTemplate::getRef() { return m_refCount; }
 
 int ReplenishingAmmoCompTemplate::release()
 /* RECON: different 33:25128 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
+    --m_refCount;
+    const int remaining = m_refCount;
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
@@ -689,16 +690,19 @@ void* ReplenishingAmmoCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:23626 */ {
     ReplenishingAmmoCompTemplate* const self =
         const_cast<ReplenishingAmmoCompTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(self);
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
+        || iid == IID_IWeaponCompTemplate)
+        return self;
     if (iid == io::IID_IConsoleSaveable)
         return static_cast<io::IConsoleSaveable*>(self);
     return 0;
 }
 
 void* ReplenishingAmmoCompTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:66072 */ {
-    if (classId == CID_ReplenishingAmmoCompTemplate || classId == CID_AmmoCompTemplate)
+{
+    if (classId == CID_ReplenishingAmmoCompTemplate)
+        return this;
+    if (classId == CID_AmmoCompTemplate)
         return this;
     return 0;
 }

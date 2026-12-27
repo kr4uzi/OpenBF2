@@ -15,6 +15,18 @@
     {
       "new": "    int left = m_refCount;\n    --left;\n    m_refCount = left;\n",
       "old": "    const int left = m_refCount - 1;\n    m_refCount = left;\n"
+    },
+    {
+      "new": "    , m_targetDirection()\n    , m_initialHostForward()\n",
+      "old": "    , m_targetDirection(Vec3::getZero())                                              \n    , m_initialHostForward(Vec3::getZero())                                           \n"
+    },
+    {
+      "new": "",
+      "old": "    , m_projectionAxis(0)\n    , m_rotationAxis(0)\n    , m_fixedAxis(0)\n"
+    },
+    {
+      "new": "    , m_lastRotation()\n",
+      "old": "    , m_lastRotation(Vec3::getZero())                                                 \n"
     }
   ],
   "version": 1

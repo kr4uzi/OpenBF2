@@ -15,6 +15,14 @@
     {
       "new": "#include <iostream>\n#include \"ConsoleCompiler.h\"\n",
       "old": " \n#include \"ConsoleCompiler.h\"\n"
+    },
+    {
+      "new": "ConsoleCompiler::ConsoleCompiler(const std::string& fileName, bool writing)\n{\n    if (writing)\n        m_file = new File(fileName, static_cast<FileMode>(0), FILEACCESS_2, 0);\n    else\n        m_file = new File(fileName, FILEMODE_READ, static_cast<FileAccess>(0), 0);\n}\n",
+      "old": "ConsoleCompiler::ConsoleCompiler(const std::string& fileName, bool writing)\n    : m_file(new File(fileName, static_cast<FileMode>(writing ? 0 : 2),\n                      static_cast<FileAccess>(writing ? 2 : 0), 0))\n{\n}\n"
+    },
+    {
+      "new": "        if (tag == 'W')\n        {\n            mainConsole->setWorkingPath(std::string(buffer));\n        }\n        else\n        {\n            mainConsole->executeLine(std::string(buffer), Console::ignoredString_,\n                                     false, false, false, false, false);\n        }\n",
+      "old": "        if (tag == 'W')\n        {\n            std::string path(buffer);\n            mainConsole->setWorkingPath(path);\n        }\n        else\n        {\n            std::string line(buffer);\n            mainConsole->executeLine(line, Console::ignoredString_,\n                                     false, false, false, false, false);\n        }\n"
     }
   ],
   "version": 1

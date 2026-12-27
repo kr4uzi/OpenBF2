@@ -23,6 +23,18 @@
     {
       "new": "Console::ResultType LocalConsole::executeLine(const std::string& line)\n{\n    std::string result;\n    return static_cast<ResultType>(m_parser.handleCommand(line, result, static_cast<AccessType>(2)));\n}\n",
       "old": "Console::ResultType LocalConsole::executeLine(const std::string& line)\n{\n    Parser* parser = &m_parser;\n    std::string result;\n    return static_cast<ResultType>(parser->handleCommand(line, result, static_cast<AccessType>(2)));\n}\n"
+    },
+    {
+      "new": "Console::ResultType LocalConsole::executeLine(const std::string& line)\n{\n    std::string result;\n    Parser* parser = &m_parser;\n    return static_cast<ResultType>(parser->handleCommand(line, result, static_cast<AccessType>(2)));\n}\n",
+      "old": "Console::ResultType LocalConsole::executeLine(const std::string& line)\n{\n    std::string result;\n    return static_cast<ResultType>(m_parser.handleCommand(line, result, static_cast<AccessType>(2)));\n}\n"
+    },
+    {
+      "new": "    for (std::list<std::string>::const_iterator it = lines.begin(); it != lines.end(); ++it)\n    {\n        std::string result;\n        ResultType status = static_cast<ResultType>(m_parser.handleCommand(*it, result, static_cast<AccessType>(2)));\n        results.push_back(std::pair<ResultType, std::string>(status, result));\n    }\n    return true;\n}\n",
+      "old": "    for (__typeof__(lines.begin()) it = lines.begin(); it != lines.end(); ++it)\n    {\n        std::string result;\n        const __typeof__(static_cast<ResultType>(m_parser.handleCommand(*it, result, static_cast<AccessType>(2)))) status = static_cast<ResultType>(m_parser.handleCommand(*it, result, static_cast<AccessType>(2)));\n        results.push_back(std::make_pair(status, result));\n    }\n    return true;\n}\n"
+    },
+    {
+      "new": "    int common = -1;\n    const std::vector<Object*>* objects = manager->getObjects(type);\n    if (objects)\n    {\n        std::vector<Object*>::const_iterator it = objects->begin();\n        const int length = static_cast<int>(std::strlen(prefix));\n        for (; it != objects->end(); ++it)\n            if (compareIgnoreCase(prefix, (*it)->m_name, length) == 0)\n                results.push_back(std::string((*it)->m_name));\n\n        if (!results.empty())\n        {\n            const char* first = results.front().c_str();\n            const int limit = static_cast<int>(results.front().size());\n            for (common = length; common < limit; ++common)\n                for (std::list<std::string>::iterator match = results.begin(); match != results.end(); ++match)\n                    if (compareIgnoreCase(first, match->c_str(), common + 1) != 0) return common;\n        }\n    }\n    return common;\n",
+      "old": "    __typeof__(manager->getObjects(type)) objects = manager->getObjects(type);\n    if (!objects) return -1;\n    const int length = static_cast<int>(std::strlen(prefix));\n    for (__typeof__(objects->begin()) it = objects->begin(); it != objects->end(); ++it)\n        if (compareIgnoreCase(prefix, (*it)->m_name, length) == 0)\n            results.push_back(std::string((*it)->m_name));\n    if (results.empty()) return -1;\n    const char* first = results.front().c_str();\n    const int limit = static_cast<int>(results.front().size());\n    int common = length;\n    for (; common < limit; ++common)\n        for (__typeof__(results.begin()) it = results.begin(); it != results.end(); ++it)\n            if (compareIgnoreCase(first, it->c_str(), common + 1) != 0) return common;\n    return common;\n"
     }
   ],
   "version": 1

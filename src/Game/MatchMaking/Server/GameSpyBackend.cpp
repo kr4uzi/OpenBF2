@@ -116,7 +116,7 @@ void qr2_player_team_key_callback(int keyid, int index, qr2_buffer_t outbuf, voi
             qr2_buffer_addA(outbuf, "0");
         return;
     }
-    const char* value = 0;
+    const char* value = "";
     ServerQueryCache* cache = serverQueryCache;
     switch (keyid)
     {
@@ -129,7 +129,10 @@ void qr2_player_team_key_callback(int keyid, int index, qr2_buffer_t outbuf, voi
     case 27: value = cache->getPlayerKey(index, PQK_profileId); break;
     case 30: value = cache->getPlayerKey(index, PQK_isAIPlayer); break;
     }
-    qr2_buffer_addA(outbuf, value ? value : "");
+    if (value)
+        qr2_buffer_addA(outbuf, value);
+    else
+        qr2_buffer_addA(outbuf, "");
 }
 
 void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void*  )

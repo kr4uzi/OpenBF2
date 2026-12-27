@@ -374,7 +374,7 @@ GPResult gpConnectPreAuthenticatedA
   GPCallback callback,
   void * param
 )
-/* RECON: different 33:26157 */ {
+{
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -431,9 +431,8 @@ GPResult gpConnectPreAuthenticatedW
 void gpDisconnect(
   GPConnection * connection
 )
-/* RECON: different 33:33294 */ {
+{
 	GPIConnection * iconnection;
-    int oldState;
 
 	// Error check.
 	///////////////
@@ -446,20 +445,8 @@ void gpDisconnect(
 	if(iconnection->simulation)
 		return;
 
-    // Make a note of connection state prior to reset
-    /////////////////////////////////////////////////
-    oldState = iconnection->connectState;
-
 	gpiDisconnect(connection, GPITrue);
-	//Added by Saad Nader
-	//08-28-2004; fix for memory leaks after being disconnected abruptly
-	////////////////////////////////////////////////
-    gpiReset(connection);
-
-    // If we were connected prior, set to disconnected to save off info cache
-    //////////////////////////////////////////////////////////////////////////
-    if (oldState == GPI_CONNECTED)
-        iconnection->connectState = GPI_DISCONNECTED;
+	gpiReset(connection);
 
 }
 
@@ -1864,7 +1851,7 @@ GPResult gpGetBuddyIndex(
   GPProfile profile, 
   int * index
 )
-/* RECON: different 33:51525 */ {
+{
 	GPIProfile * pProfile;
 	GPIConnection * iconnection;
 
@@ -1889,8 +1876,6 @@ GPResult gpGetBuddyIndex(
 	/////////////////
 	if(gpiGetProfile(connection, profile, &pProfile) && pProfile->buddyStatus)
 		*index = pProfile->buddyStatus->buddyIndex;
-	else if (gpiGetProfile(connection, profile, &pProfile) && pProfile->buddyStatusInfo)
-		*index = pProfile->buddyStatusInfo->buddyIndex;
 	else
 		*index = -1;
 
@@ -1921,10 +1906,8 @@ int gpIsBuddy(
 
 	// Get the index.
 	/////////////////
-	if(gpiGetProfile(connection, profile, &pProfile) && pProfile->buddyStatus)
-		return 1;
-	else if (gpiGetProfile(connection, profile, &pProfile) &&pProfile->buddyStatusInfo)
-		return 1;
+	if(gpiGetProfile(connection, profile, &pProfile))
+		return (pProfile->buddyStatus != NULL);
 
 	return 0;
 }

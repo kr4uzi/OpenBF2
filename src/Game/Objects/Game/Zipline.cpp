@@ -141,10 +141,10 @@ int Zipline::release()
 
  
 void* Zipline::queryInterface(unsigned int iid) const
-/* RECON: different 33:68213 */ {
-    if (iid == IID_IBase || iid == IID_IObject)
+{
+    if (iid == IID_IBase)
         return const_cast<Zipline*>(this);
-    return 0;
+    return iid == IID_IObject ? const_cast<Zipline*>(this) : 0;
 }
 
  
@@ -963,22 +963,17 @@ void Zipline::handleVisualUpdate(float deltaTime, float interpolation)
  
 void Zipline::updateTimeOut(float deltaTime)
 /* RECON: different 33:15672 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-    if (!(((m_timeout))>=((m_template->_float17C))))
-#else
-    if (m_timeout < m_template->_float17C)
-#endif
+    if (m_timeout >= m_template->_float17C)
     {
-        if (m_riderCount)
-            m_timeout = 0.0f;
-        else
-            m_timeout += deltaTime;
-    }
-    else if (m_riderCount <= 0)
-    {
+        if (m_riderCount > 0)
+            return;
+
         destroyZipline();
         m_timeout = 0.0f;
+    }
+    else if (m_riderCount == 0)
+    {
+        m_timeout += deltaTime;
     }
 }
 

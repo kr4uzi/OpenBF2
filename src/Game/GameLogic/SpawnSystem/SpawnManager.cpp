@@ -24,13 +24,13 @@
 namespace dice {
 namespace hfe {
 
- 
+static int stub_0(int*) /* RECON: stub 33:26393 */ { int a[40]; a[0] = 0; a[1] = 0; stub_0(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_0(a); } return x+y+z; }  
 SpawnManager::SpawnManager()
     : m_refCount(1)                   
     , m_nextGroupId(1)
     , m_soldierSpawn("soldier_spawn")
     , m_vehicleSpawn("vehicle_spawn")
-/* RECON: different 33:51563 33:57198 */ {
+{
      
      
 }

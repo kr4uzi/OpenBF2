@@ -123,6 +123,18 @@
     {
       "new": "UnixFileSystem::~UnixFileSystem()\n{\n    char buffer[320];\n    (void)buffer;\n}\n",
       "old": "UnixFileSystem::~UnixFileSystem()\n{\n}\n"
+    },
+    {
+      "new": "static int stub_10(int*) /* RECON: stub 33:26267 */ { int a[40]; a[0] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  \nIStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess access, unsigned int flags)\n",
+      "old": " \nIStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess access, unsigned int flags)\n"
+    },
+    {
+      "new": "static int stub_12(int*) /* RECON: stub 33:66516 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  \nbool UnixFileSystem::getFileInfo(const std::string& name, FileInfo& out)\n",
+      "old": " \nbool UnixFileSystem::getFileInfo(const std::string& name, FileInfo& out)\n"
+    },
+    {
+      "new": "static int stub_20(int*) /* RECON: stub 33:51742 */ { int a[40]; a[0] = 0; a[1] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  \nbool UnixFileSystem::createDirectory(const std::string& path)\n",
+      "old": " \nbool UnixFileSystem::createDirectory(const std::string& path)\n"
     }
   ],
   "version": 1

@@ -18,16 +18,20 @@ void TrueRandom::init()
 
  
 bool TrueRandom::random(unsigned char* bytes, int count)
-/* RECON: different 33:10937 */ {
-    for (int i = 0; i < count; ++i)
-        bytes[i] = static_cast<unsigned char>(between(0, 255));
+{
+    if (count > 0) {
+        int remaining = count;
+        do {
+            *bytes++ = static_cast<unsigned char>(between(0, 255));
+        } while (--remaining);
+    }
     return true;
 }
 
  
 float TrueRandom::random()
 /* RECON: different 33:25248 */ {
-    if (!trueRandom_initialized)
+    if (trueRandom_initialized == false)
         init();
     return static_cast<float>(std::rand()) * (1.0f / static_cast<float>(RAND_MAX));
 }

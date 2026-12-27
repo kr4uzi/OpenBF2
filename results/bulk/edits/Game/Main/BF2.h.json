@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    int handleInGameWinMessages();\n",
+      "old": "    void handleInGameWinMessages();\n"
+    }
+  ],
+  "version": 1
+}

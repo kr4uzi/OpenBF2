@@ -220,11 +220,11 @@ void ClientConnection::addStreamManager(IStreamManager* manager)
  
 IStreamManager* ClientConnection::getStreamManager(int managerId)
 /* RECON: different 33:14665 */ {
-    if (managerId < 0)
-        return 0;
-    if (managerId > static_cast<int>(m_streamManagers.size()))    
-        return 0;
-    return m_streamManagers[managerId];                           
+    if (managerId >= 0 && managerId > static_cast<int>(m_streamManagers.size()))
+    {
+        return m_streamManagers[managerId];
+    }
+    return 0;
 }
 
  
@@ -381,13 +381,14 @@ bool ClientConnection::transmitMsgs()
 
  
 void ClientConnection::resetStreamManagerStats()
-/* RECON: different 33:41258 */ {
+{
     for (unsigned int i = 0; i < m_streamManagerStats.size(); ++i)
     {
-        m_streamManagerStats[i].m_opaque[0] = 0;
-        m_streamManagerStats[i].m_opaque[1] = 0;
-        m_streamManagerStats[i].m_opaque[2] = 0;
-        m_streamManagerStats[i].m_opaque[3] = 0;
+        StreamManagerStats& stats = m_streamManagerStats[i];
+        stats.m_opaque[0] = 0;
+        stats.m_opaque[1] = 0;
+        stats.m_opaque[2] = 0;
+        stats.m_opaque[3] = 0;
     }
 }
 

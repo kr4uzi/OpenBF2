@@ -172,11 +172,12 @@ void InteractiveConsole::executeLine(const std::string& text, std::string& resul
  
 void InteractiveConsole::executeLines(const std::list<std::string>& lines,
                                      std::list<std::string>& results, bool echo, bool errors, bool history)
-/* RECON: different 33:21017 */ {
-    for (__typeof__((lines).begin()) ir2_5734=(lines).begin(), er2_5734=(lines).end(); ir2_5734!=er2_5734; ++ir2_5734) if (bool fr2_5734=false) {} else for (const __typeof__(*ir2_5734)& line=*ir2_5734; !fr2_5734; fr2_5734=true)
+{
+    std::list<std::string>::const_iterator it;
+    for (it = lines.begin(); it != lines.end(); ++it)
     {
         std::string result;
-        executeLine(line + "\n", result, echo, errors, history, false, false);
+        executeLine(*it + "\n", result, echo, errors, history, false, false);
         results.insert(results.end(), result);
     }
 }
@@ -272,8 +273,8 @@ void InteractiveConsole::getLines(int requested, std::vector<std::string>& out) 
 
  
 void InteractiveConsole::setPrompt(const std::string& prompt)
-/* RECON: different 33:56903 */ {
-    m_prompt.assign(prompt + " ");
+{
+    m_prompt = prompt + " ";
 }
 
  
@@ -304,9 +305,7 @@ void InteractiveConsole::update(char key, std::string& current, std::vector<std:
         updateAsciiKey(key);
         current.assign(m_currentLineBuffer);
         int start = static_cast<int>(m_lines.size()) - m_linesWritten;
-        if (start < 0)
-            start = 0;
-        for (unsigned int i = static_cast<unsigned int>(start); i < m_lines.size(); ++i)
+        for (unsigned int i = start > 0 ? start : 0; i < m_lines.size(); ++i)
             out.push_back(m_lines[i]);
         m_linesWritten = 0;
     }

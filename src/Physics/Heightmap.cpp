@@ -98,6 +98,12 @@ int clampHeightmapQueryIndex(int value, int low, int high)
 }  
 
  
+IHeightmap::~IHeightmap()
+{
+}
+
+ 
+ 
 Heightmap::Heightmap()
 /* RECON: different 33:26929 33:29359 */ {
     m_refCount = 1;                               
@@ -132,12 +138,6 @@ Heightmap::Heightmap()
     m_rayHitKind = -1;
 }
 
- 
- 
-IHeightmap::~IHeightmap()
-{
-}
-
 Heightmap::~Heightmap()
 {
     delete[] static_cast<unsigned char*>(m_heightData);
@@ -168,8 +168,7 @@ bool Heightmap::loadHeightData(const std::string& name)
 
     io::IStream* f = io::fileManager->open(name, (io::IFileSystem::FileMode)2,
                                            (io::IFileSystem::FileAccess)0, 0);
-    const unsigned int bytes =
-        static_cast<unsigned int>(m_bitResolution * m_sizeX * m_sizeZ) >> 3;
+    const int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;
     m_heightData = new unsigned char[bytes];
     f->read(m_heightData, bytes);                 
     f->release();                                 
@@ -200,8 +199,7 @@ bool Heightmap::createEmpty(const std::string& name)
         delete[] static_cast<unsigned char*>(m_heightData);
     m_name.assign(name);
 
-    const unsigned int bytes =
-        static_cast<unsigned int>(m_bitResolution * m_sizeX * m_sizeZ) >> 3;
+    const int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;
     m_heightData = new unsigned char[bytes];
     memset(m_heightData, 0, bytes);
 
@@ -210,7 +208,6 @@ bool Heightmap::createEmpty(const std::string& name)
         delete[] m_materialData;
         m_materialData = 0;
     }
-    return true;                                  
 }
 void Heightmap::setUsePhongNormalInterpolation(bool on) { m_usePhongNormalInterpolation = on; }
 
@@ -274,7 +271,7 @@ bool Heightmap::getModified() const   { return false; }
 void Heightmap::setModified(bool  ) {}
 
  
-static int stub_18(int*) /* RECON: stub */ { int a[40]; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
+ 
 IBase* Heightmap::create(unsigned int iid, IBase* outer)
 {
     if (outer)
@@ -305,13 +302,15 @@ unsigned char Heightmap::getMaterialInWorldCoords(float x, float z) const
 void Heightmap::setMaterialInGrid(int x, int z, unsigned char material)
 /* RECON: different 33:32001 */ {
     if (m_materialData)
-        m_materialData[(m_halfSizeX + x) * m_materialScale
-                       + (m_halfSizeZ + z) * m_materialScale
-                       * (m_sizeX * m_materialScale)] = material;
+    {
+        int offset = (m_halfSizeX + x) * m_materialScale;
+        offset += (m_halfSizeZ + z) * m_materialScale * m_sizeX * m_materialScale;
+        m_materialData[offset] = material;
+    }
 }
 
  
- 
+static int stub_22(int*) /* RECON: stub 33:58677 */ { int a[40]; stub_22(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_22(a); } return x+y+z; }  
 bool Heightmap::getUsingValidMaterials() const
 {
     const int count = m_sizeX * m_sizeZ;
@@ -324,7 +323,7 @@ bool Heightmap::getUsingValidMaterials() const
  
  
 void Heightmap::replaceNonMappedMaterials(int material)
-/* RECON: different 33:52461 */ {
+{
     int mapped[256];
     memset(mapped, 0xff, sizeof(mapped));
     const int count = m_sizeX * m_sizeZ;
@@ -478,8 +477,10 @@ void Heightmap::getNormalInLocalCoords(const Vec3& p, Vec3& normal) const
     getNormalInLocalCoords(p.x, p.z, normal);
 }
 void Heightmap::getNormalInWorldCoords(const Vec3& p, Vec3& normal) const
-/* RECON: different 33:37592 */ {
-    getNormalInLocalCoords(p.x - static_cast<float>(m_posX), p.z - static_cast<float>(m_posZ), normal);
+{
+    const float z = p.z - static_cast<float>(m_posZ);
+    const float x = p.x - static_cast<float>(m_posX);
+    getNormalInLocalCoords(x, z, normal);
 }
 
  
@@ -1079,7 +1080,7 @@ bool Heightmap::splitVerticalRay(float fromX, float fromY, float fromZ, float sp
     if (!m_rayZeroDeltaX) x=((x)+((((m_rayDxOverDz))*(delta))));
     const float tested=((float)(((delta)-((0)))));
     outX=((float)(x));
-    return !(((FLT_EPSILON))>=((std::fabs(tested))));
+    return !(fabsf(tested) <= FLT_EPSILON);
 #else
     const float delta = splitZ - fromZ;
     outY = m_rayDyOverDz * delta + fromY;
@@ -1104,7 +1105,7 @@ bool Heightmap::splitHorizontalRay(float fromX, float fromY, float fromZ, float 
     if (!m_rayZeroDeltaZ) z=((z)+((((m_rayDzOverDx))*(delta))));
     const float tested=((float)(((delta)-((0)))));
     outZ=((float)(z));
-    return !(((FLT_EPSILON))>=((std::fabs(tested))));
+    return !(fabsf(tested) <= FLT_EPSILON);
 #else
     const float delta = splitX - fromX;
     outY = m_rayDyOverDx * delta + fromY;
@@ -2057,12 +2058,10 @@ int  Heightmap::getBitResolution() const   { return m_bitResolution; }
  
 void Heightmap::setScale(const Vec3& scale)
 /* RECON: different 33:17048 */ {
-    m_scale.x = scale.x;
-    m_scale.y = scale.y;
-    m_scale.z = scale.z;
-    m_invScale.x = (scale.x == 0.0f) ? 0.0f : 1.0f / scale.x;
-    m_invScale.y = (scale.y == 0.0f) ? 0.0f : 1.0f / scale.y;
-    m_invScale.z = (scale.z == 0.0f) ? 0.0f : 1.0f / scale.z;
+    m_scale = scale;
+    m_invScale.x = (m_scale.x == 0.0f) ? 0.0f : 1.0f / m_scale.x;
+    m_invScale.y = (m_scale.y == 0.0f) ? 0.0f : 1.0f / m_scale.y;
+    m_invScale.z = (m_scale.z == 0.0f) ? 0.0f : 1.0f / m_scale.z;
 }
 const Vec3& Heightmap::getScale() const { return m_scale; }
 
@@ -2071,7 +2070,7 @@ float Heightmap::getSeaWaterLevel() { return m_seaWaterLevel; }
 
 int  Heightmap::getMaterialScale() const  { return m_materialScale; }
 static inline void touchScratchBuffer(const void*) /* RECON: unverified */ {}
-
+static int stub_64(int*) /* RECON: stub 33:65316 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_64(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_64(a); } return x+y+z; }
 void Heightmap::setMaterialScale(int scale)
 {
     unsigned char scratch[0x138];
@@ -2082,7 +2081,7 @@ void Heightmap::setMaterialScale(int scale)
  
  
 bool Heightmap::loadMaterialData(const std::string& name)
-/* RECON: different 33:40650 */ {
+{
     char message[320];
 
     if (m_materialData)
@@ -2232,20 +2231,23 @@ TerrainContactHeight Heightmap::getHeightInWorldCoords(const Vec3& p) const
  
  
 float Heightmap::getWaterLevelFromGrid(int x, int z) const
-/* RECON: different 33:53953 */ {
-    const int width = (m_sizeX - 1) / 2;
-    return m_waterData[width * (z + m_halfSizeZ / 2) + x + m_halfSizeX / 2];
+{
+    int index = m_halfSizeX / 2 + x;
+    int row = m_halfSizeZ / 2 + z;
+    int width = (m_sizeX - 1) / 2;
+    index += row * width;
+    return m_waterData[index];
 }
 
 float Heightmap::getWaterLevelInLocalCoords(float x, float z) const
 /* RECON: different 33:52694 */ {
 #if DEDICATED && !defined(_MSC_VER)
-    if (m_waterData)
-    {
-        const int gx=((int)(m_invScale.x*x));
-        const int gz=((int)(m_invScale.z*z));
-        return getWaterLevelFromGrid(gx / 2, gz / 2);
-    }
+    if (!m_waterData)
+        return m_seaWaterLevel;
+
+    const int gx=((int)(m_invScale.x*x));
+    const int gz=((int)(m_invScale.z*z));
+    return getWaterLevelFromGrid(gx / 2, gz / 2);
 #else
     if (m_waterData)
     {

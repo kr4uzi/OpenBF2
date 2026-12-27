@@ -84,16 +84,15 @@ int DefaultAmmoCompTemplate::release()
  
  
 void* DefaultAmmoCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:57351 */ {
-    DefaultAmmoCompTemplate* const self = const_cast<DefaultAmmoCompTemplate*>(this);
-
+{
     if (iid == IID_IBase)
-        return static_cast<IWeaponCompTemplate*>(self);
+        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAmmoCompTemplate*>(this));
     if (iid == IID_IObjectTemplateComponent)
-        return static_cast<IWeaponCompTemplate*>(self);
+        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAmmoCompTemplate*>(this));
     if (iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(self);
-    return (iid == io::IID_IConsoleSaveable) ? static_cast<io::IConsoleSaveable*>(self) : 0;
+        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAmmoCompTemplate*>(this));
+    return (iid == io::IID_IConsoleSaveable) ?
+        static_cast<io::IConsoleSaveable*>(const_cast<DefaultAmmoCompTemplate*>(this)) : 0;
 }
 
 unsigned int DefaultAmmoCompTemplate::getClassID() const

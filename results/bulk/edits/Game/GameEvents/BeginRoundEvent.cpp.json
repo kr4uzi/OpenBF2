@@ -3,6 +3,10 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"BeginRoundEvent.h\"\n",
       "old": "#include \"BeginRoundEvent.h\"\n"
+    },
+    {
+      "new": "    m_beginRoundState = static_cast<int>(stream->readUnsigned(32));\n    m_nextStateChangeAtTick = stream->readUnsigned(32);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    int state = 0;\n    stream->readBits(&state, 32);\n    m_beginRoundState = state;\n\n    int tick = 0;\n    stream->readBits(&tick, 32);\n    m_nextStateChangeAtTick = static_cast<unsigned int>(tick);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
     }
   ],
   "version": 1

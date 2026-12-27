@@ -3,6 +3,10 @@
     {
       "new": "      volatile int     m_refCount;                  \n",
       "old": "      int     m_refCount;                  \n"
+    },
+    {
+      "new": "#include <cstring>\n#include \"PointPhysicsNode.h\"\n#include \"../Math/Quat.h\"\n",
+      "old": "#include \"PointPhysicsNode.h\"\n#include \"../Math/Quat.h\"\n"
     }
   ],
   "version": 1

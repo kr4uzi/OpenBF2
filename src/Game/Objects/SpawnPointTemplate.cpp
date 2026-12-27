@@ -20,13 +20,9 @@ namespace hfe {
  
  
 SpawnPointTemplate::SpawnPointTemplate()
+    : m_refCount(1),
+      m_spawnPositionOffset(0.0f, 1.02f, 0.0f)
 /* RECON: different 33:14936 33:53366 */ {
-    m_refCount = 1;                               
-
-    m_spawnPositionOffset.x = 0.0f;
-    m_spawnPositionOffset.y = 1.02f;
-    m_spawnPositionOffset.z = 0.0f;
-
     m_spawnPreventionDelay = 0.0f;
     m_group = 0;
     m_controlPointId = 0xFFFFFFFFu;               

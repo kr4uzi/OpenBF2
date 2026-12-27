@@ -53,37 +53,21 @@ ChangeSquadNameEvent::ChangeSquadNameEvent(int team, int squadId, int playerId,
 void ChangeSquadNameEvent::logInfo(bool, int) {} 
 
 bool ChangeSquadNameEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:45725 */ {
-    int squadId = 0;
-    stream->readBits(&squadId, 8);
-    m_squadId = static_cast<unsigned char>(squadId);
+{
+    m_squadId = stream->readUnsigned(8);
+    m_team = stream->readUnsigned(8);
+    m_playerId = stream->readUnsigned(8);
 
-    int team = 0;
-    stream->readBits(&team, 8);
-    m_team = static_cast<unsigned char>(team);
+    m_nameLength = stream->readUnsigned(8);
+    stream->readBits(m_name, m_nameLength * 8);
+    m_name[m_nameLength] = '\0';
 
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = static_cast<unsigned char>(playerId);
-
-    int length = 0;
-    stream->readBits(&length, 8);
-
-    unsigned int onTheWire = static_cast<unsigned int>(length) & 0xFFu;
-    unsigned int stored    = onTheWire;
-    if (stored > static_cast<unsigned int>(MAX_NAME_LENGTH))
-        stored = MAX_NAME_LENGTH;
-
-    m_nameLength = static_cast<unsigned char>(stored);
-    stream->readBits(m_name, stored * 8);
-    if (onTheWire > stored)
-        stream->skipBits((onTheWire - stored) * 8);
-    m_name[stored] = '\0';
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 } 
 /* RECON_SIMILAR 33:13869 -> 33:45667 dice::hfe::SetAcceptOrderEvent::serialize(dice::hfe::io::BitStream*) [60/81] */
 bool ChangeSquadNameEvent::serialize(io::BitStream* stream)

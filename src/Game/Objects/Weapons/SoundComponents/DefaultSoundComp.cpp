@@ -99,8 +99,10 @@ int DefaultSoundComp::release()
 }
 
 void* DefaultSoundComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:36858 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
+{
+    if (iid == IID_IBase)
+        return static_cast<IObjectComponent*>(const_cast<DefaultSoundComp*>(this));
+    if (iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(const_cast<DefaultSoundComp*>(this));
     if (iid == IID_IWeaponComp)
         return static_cast<IWeaponSoundComp*>(const_cast<DefaultSoundComp*>(this));
@@ -312,13 +314,13 @@ void DefaultSoundComp::postReload()
     if (m_reloadSampleState != 2)
         return;
 
-    ISound* const sound = m_sounds[is1P() ? Reload1P : Reload3P];
-    if (sound)
+    int soundIndex = is1P() ? Reload1P : Reload3P;
+    if (m_sounds[soundIndex])
     {
         int sampleCount = 0;
-        sound->getTemplate()->getFilenames(&sampleCount);
+        m_sounds[soundIndex]->getTemplate()->getFilenames(&sampleCount);
         if (sampleCount == 3)
-            sound->playSample(2, 1);
+            m_sounds[soundIndex]->playSample(2, 1);
     }
     m_reloadSampleState = 0;
 }
@@ -377,12 +379,12 @@ void DefaultSoundComp::enable()
 }
 
 void DefaultSoundComp::disable()
-/* RECON: different 33:67102 */ {
+{
     if (!m_enabled)
         return;
 
     m_enabled = false;
-    stop();
+    fireStop(false);
 
     if (m_sounds[Reload1P])
         m_sounds[Reload1P]->forceStop();
@@ -467,13 +469,13 @@ int DefaultSoundCompTemplate::release()
 }
 
 void* DefaultSoundCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:66858 */ {
-    if (iid == IID_IBase
-        || iid == IID_IObjectTemplateComponent
-        || iid == IID_IWeaponCompTemplate)
-    {
+{
+    if (iid == IID_IBase)
         return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));
-    }
+    if (iid == IID_IObjectTemplateComponent)
+        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));
+    if (iid == IID_IWeaponCompTemplate)
+        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));
     return iid == io::IID_IConsoleSaveable
         ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultSoundCompTemplate*>(this))
         : 0;

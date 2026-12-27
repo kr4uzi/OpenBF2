@@ -75,7 +75,7 @@ GHTTPBool cbGetFileCallback(GHTTPRequest, GHTTPResult result, char*, GHTTPByteCo
     }
     return GHTTPTrue;
 }
-static int stub_5(int*) /* RECON: stub 33:2871 */ { int a[40]; a[0] = 0; a[1] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; } HTTPRequest::HTTPRequest()
+HTTPRequest::HTTPRequest()
     : m_getPending(false), m_postPending(false), m_ghttpHandleA(-1), m_postData(0),
       m_ghttpHandleB(-1), m_revision(1)
 { ghttpStartup(); }

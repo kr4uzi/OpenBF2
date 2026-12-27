@@ -66,7 +66,7 @@ private:
       int m_currentBarrel;
       int m_unknown174;  
       MultiFireCompTemplate* m_multiTemplate;
-      mutable Mat4 m_mediumProjectileOrigin;
+      mutable FireCompTransform m_mediumProjectileOrigin;
 };
 
 class MultiFireCompTemplate : public FireCompTemplate

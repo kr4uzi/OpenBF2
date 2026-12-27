@@ -174,7 +174,9 @@ void ArtilleryManager::init()
 }
 
 void ArtilleryManager::removeAll()
-/* RECON: different 33:26845 */ {
+{
+    char stackSpace[0x150];
+
     if (m_handlers[0])
         delete m_handlers[0];
     if (m_handlers[1])
@@ -575,8 +577,8 @@ void ArtilleryHandler::requestFire()
 }
 
 void ArtilleryHandler::failedFire()
-/* RECON: different 33:59999 */ {
-    const Vec3 zero = Vec3::getZero();
+{
+    const Vec3 zero(0.0f, 0.0f, 0.0f);
     reportFire(zero, false);
 }
 

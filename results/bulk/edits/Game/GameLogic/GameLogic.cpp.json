@@ -447,6 +447,30 @@
     {
       "new": " \n",
       "old": "static int stub_48(int*) /* RECON: stub 33:33254 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_48(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_48(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "bool getIsDynamicObject(world::IObject* object, const world::IObjectTemplate* objectTemplate)\n{\n    if (objectTemplate->getClassID() == world::CID_DestroyableObjectTemplate\n        || objectTemplate->getClassID() == world::CID_DestroyableWindowsBundleTemplate)\n        return true;\n\n    world::IPhysicsNode* physicsNode = static_cast<world::IPhysicsNode*>(\n        world::object_detail::LayoutAccess::physicsNode(object));\n    return physicsNode && physicsNode->getIsMobile();\n}\n",
+      "old": "bool getIsDynamicObject(world::IObject* object, const world::IObjectTemplate* objectTemplate)\n{\n    if (objectTemplate->getClassID() != world::CID_DestroyableObjectTemplate\n        && objectTemplate->getClassID() != world::CID_DestroyableWindowsBundleTemplate)\n    {\n        world::IPhysicsNode* physicsNode = static_cast<world::IPhysicsNode*>(\n            world::object_detail::LayoutAccess::physicsNode(object));\n        if (!physicsNode)\n            return false;\n        if (!physicsNode->getIsMobile())\n            return false;\n    }\n    return true;\n}\n"
+    },
+    {
+      "new": "void GameLogic::ClearDropVehicles()\n{\n    std::string* vehicles = reinterpret_cast<std::string*>(\n        reinterpret_cast<char*>(this) + 0xf0);\n    vehicles[0].clear();\n    vehicles[1].erase();\n}\n",
+      "old": "void GameLogic::ClearDropVehicles()\n{\n    m_teamDropVehicle[0].clear();                     \n    m_teamDropVehicle[1].clear();                     \n}\n"
+    },
+    {
+      "new": "const std::string& GameLogic::getTeamDropVehicle(int team) const\n{\n    if (static_cast<unsigned int>(team - 1) <= 1)\n    {\n        const std::string* vehicles = reinterpret_cast<const std::string*>(\n            reinterpret_cast<const char*>(this) + 0xec);\n        return vehicles[team];\n    }\n\n    return emptyString;\n}\n",
+      "old": "const std::string& GameLogic::getTeamDropVehicle(int team) const\n{\n    if (static_cast<unsigned int>(team - 1) <= 1)\n        return m_teamDropVehicle[team - 1];\n\n    return emptyString;\n}\n"
+    },
+    {
+      "new": "void GameLogic::setTeamLanguage(int team, const std::string& language)\n{\n    if (static_cast<unsigned int>(team - 1) <= 1)\n    {\n        std::string* languages = reinterpret_cast<std::string*>(\n            reinterpret_cast<char*>(this) + 0xd8);\n        languages[team] = language;\n    }\n}\n",
+      "old": "void GameLogic::setTeamLanguage(int team, const std::string& language)\n{\n    if (static_cast<unsigned int>(team - 1) <= 1)\n        reinterpret_cast<std::string*>(reinterpret_cast<char*>(this) + 0xdc)[team - 1] = language;\n}\n"
+    },
+    {
+      "new": "bool GameLogic::loadUpdateComponents()\n{\n    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();\n    std::map<unsigned int, world::IObject*>::const_iterator it;\n    it = objects.begin();\n    for (; it != objects.end(); ++it)\n    {\n        if (*(reinterpret_cast<const unsigned char*>(this) + 0x1b0))\n            return false;\n        it->second->updateGeometry();\n    }\n    return true;\n}\n",
+      "old": "bool GameLogic::loadUpdateComponents()\n{\n    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();    \n    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)\n    {\n        if (m_byte1B0)\n            return false;\n        it->second->updateGeometry();                                           \n    }\n    return true;\n}\n"
+    },
+    {
+      "new": "world::IObject* GameLogic::spawnObject(const world::IObjectTemplate* objectTemplate,\n                                       Vec3 position, Vec3 direction)\n{\n    Vec3 localPosition = position;\n    Vec3 localDirection = direction;\n    return game->createObjectOnAllClients(objectTemplate, localPosition, localDirection,\n                                          true, 0, 0);\n}\n",
+      "old": "world::IObject* GameLogic::spawnObject(const world::IObjectTemplate* objectTemplate,\n                                       Vec3 position, Vec3 direction)\n{\n    return game->createObjectOnAllClients(objectTemplate, position, direction, true, 0, 0);\n}\n"
     }
   ],
   "version": 1

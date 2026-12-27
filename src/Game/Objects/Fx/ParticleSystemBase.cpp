@@ -35,9 +35,12 @@ void ParticleSystemBase::destroy(bool force)
              
             static_cast<EffectBundle*>(m_parent)->removeParticleSystemInstance(m_instance);
         }
-        geom::IParticleSystemManager* manager = static_cast<geom::IParticleSystemManager*>(
-            classManager->getSingleton(std::string("ParticleSystemManager")));
-        if (manager) manager->removeInstance(m_instance);
+        else
+        {
+            geom::IParticleSystemManager* manager = static_cast<geom::IParticleSystemManager*>(
+                classManager->getSingleton(std::string("ParticleSystemManager")));
+            if (manager) manager->removeInstance(m_instance);
+        }
     }
     Object::destroy(force);
 }
@@ -60,15 +63,16 @@ void ParticleSystemBase::handleMessage(TemplateMessage message, IPlayer*, bool)
 /* RECON: different 33:27132 */ {
     if (m_instance && !m_parent)
     {
-        if (message == static_cast<TemplateMessage>(64))
+        switch (message)
         {
+        case 64:
             updateFlags(0, 1);
             m_instance->reserved03(false);
-        }
-        if (message == static_cast<TemplateMessage>(65))
-        {
+            break;
+        case 65:
             updateFlags(1, 0);
             m_instance->reserved04();
+            break;
         }
     }
 }
@@ -90,7 +94,7 @@ float ParticleSystemBase::getVisualBoundingRadius() const
         return 0.0f;
     if (!m_instance)
         return 0.0f;
-    if (!m_instance->reserved05())
+    if (m_instance->reserved05())
         return 0.0f;
     return m_instance->reserved38();
 }

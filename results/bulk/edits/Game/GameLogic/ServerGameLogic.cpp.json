@@ -299,6 +299,34 @@
     {
       "new": "    const std::string value = settings->stringGet(std::string(\"GSModDirectory\"), std::string(\"\"));\n",
       "old": "    const std::string value = settings->stringGet(std::string(\"GSModDirectory\"), std::string());\n"
+    },
+    {
+      "new": "",
+      "old": "        ISquadManager* const squads = static_cast<ISquadManager*>(squadManager);\n"
+    },
+    {
+      "new": "            static_cast<ISquadManager*>(squadManager)->resignCommander(player->getTeam());\n",
+      "old": "            squads->resignCommander(player->getTeam());   \n"
+    },
+    {
+      "new": "            static_cast<ISquadManager*>(squadManager)->removeFromSquad(team, squadId, playerId, false);\n",
+      "old": "            squads->removeFromSquad(team, squadId, playerId, false);    \n"
+    },
+    {
+      "new": "            static_cast<ISquadManager*>(squadManager)->removeCommanderApplicant(team, playerId);\n",
+      "old": "            squads->removeCommanderApplicant(team, playerId);           \n"
+    },
+    {
+      "new": "            const float mult = std::floor(static_cast<double>(outside / again));\n\n            Vec3 direction; direction.x = 0.0f; direction.y = 1.0f; direction.z = 0.0f;\n            Vec3 position; position.x = 0.0f; position.y = 0.0f; position.z = 0.0f;\n",
+      "old": "            const float mult  = std::floor(outside / again);\n\n            Vec3 position; position.x = 0.0f; position.y = 0.0f; position.z = 0.0f;\n            Vec3 direction; direction.x = 0.0f; direction.y = 1.0f; direction.z = 0.0f;\n"
+    },
+    {
+      "new": "            triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), proj->getPlayer());\n\n            world::IObject* const weapon = proj->getLauncherWeapon();\n            if (proj->getPlayer() && weapon)\n            {\n                world::PlayerScoreData* const score = proj->getPlayer()->getScoreData();\n",
+      "old": "            world::GenericProjectile* const gp = static_cast<world::GenericProjectile*>(proj);\n            triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), gp->getPlayer());\n\n            world::IObject* const weapon = gp->getLauncherWeapon();\n            if (gp->getPlayer() && weapon)\n            {\n                world::PlayerScoreData* const score = gp->getPlayer()->getScoreData();\n"
+    },
+    {
+      "new": "static int stub_117(int*) /* RECON: stub 33:46672 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_117(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_117(a); } return x+y+z; }  \nbool ServerGameLogic::handleCollisionForReplenisher(bool isHeal, world::IObject* projectile,\n",
+      "old": " \nbool ServerGameLogic::handleCollisionForReplenisher(bool isHeal, world::IObject* projectile,\n"
     }
   ],
   "version": 1

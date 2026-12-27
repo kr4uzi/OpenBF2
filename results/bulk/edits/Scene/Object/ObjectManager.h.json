@@ -11,6 +11,18 @@
     {
       "new": "    std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;     \n    char         m_unknownAfterGridUpdates[0x78];\n",
       "old": "    std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;     \n"
+    },
+    {
+      "new": "    char         m_unknownBeforeCurrentDestroyList[0x1c];\n    std::vector<IObject*>* m_currentDestroyList;\n    char         m_unknownBeforeObjectTempVector[0x1c];\n    std::vector<IObject*> m_objectTempVector;\n    char         m_unknownAfterObjectTempVector[0x30];\n",
+      "old": "    char         m_unknownAfterGridUpdates[0x78];\n"
+    },
+    {
+      "new": "    char                  m_unknownCurrentDestroyListSlot[4];\n",
+      "old": "    std::vector<IObject*>* m_currentDestroyList;                \n"
+    },
+    {
+      "new": "    char                  m_unknownObjectTempVectorSlot[12];\n",
+      "old": "    std::vector<IObject*> m_objectTempVector;                   \n"
     }
   ],
   "version": 1

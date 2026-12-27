@@ -43,6 +43,30 @@
     {
       "new": "    else\n    {\n        m_statusCallback(localId, AR_AUTHORIZED, m_gameServer);\n        return 0;\n    }\n",
       "old": "    else\n        m_statusCallback(localId, AR_AUTHORIZED, m_gameServer);    \n    return 0;    \n"
+    },
+    {
+      "new": "    if (!m_internetServer)\n    {\n        m_statusCallback(localId, AR_AUTHORIZED, m_gameServer);\n        return 0;\n    }\n    gcd_authenticate_user(gameId, localId, userIp, challenge, response,\n                          &auth_cb_, &refresh_cb_, this);\n",
+      "old": "    if (m_internetServer)\n        gcd_authenticate_user(gameId, localId, userIp, challenge, response,\n                              &auth_cb_, &refresh_cb_, this);\n    else\n    {\n        m_statusCallback(localId, AR_AUTHORIZED, m_gameServer);\n        return 0;\n    }\n"
+    },
+    {
+      "new": "    server->authenticator = 0;\n    server->gameServer = gameServer;\n",
+      "old": "    server->gameServer = gameServer;\n    m_server->authenticator         = 0;\n"
+    },
+    {
+      "new": "    server->internetServer = false;\n",
+      "old": "    m_server->internetServer        = false;\n"
+    },
+    {
+      "new": "    server->queryCacheUpdateCount = 30;\n",
+      "old": "    m_server->queryCacheUpdateCount = 30;      \n"
+    },
+    {
+      "new": "    Server* server = new Server(gameServer);\n",
+      "old": "    Server* server = new Server;\n    server->authenticator = 0;\n    server->gameServer = gameServer;\n"
+    },
+    {
+      "new": "    m_server = server;\n",
+      "old": "    server->internetServer = false;\n    server->queryCacheUpdateCount = 30;\n    server->updateCount = 0;\n    m_server = server;\n"
     }
   ],
   "version": 1

@@ -119,6 +119,34 @@
     {
       "new": "bool DefaultZoomComp::busy()\n{\n    bool result = false;\n    if (m_pendingZoomLod || m_waitingForBusy)\n        result = true;\n    else\n    {\n        const unsigned int delay = static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks());\n        const unsigned int completesAt = delay + m_changeTick;\n        if (completesAt > static_cast<unsigned int>(WorldPref::getTickCount()))\n            result = true;\n    }\n    return result;\n}\n",
       "old": "bool DefaultZoomComp::busy()\n{\n    if (m_pendingZoomLod || m_waitingForBusy)\n        return true;\n    unsigned int completesAt = m_defaultTemplate->getZoomDelayInTicks();\n    completesAt += m_changeTick;\n    if (completesAt > static_cast<unsigned int>(WorldPref::getTickCount()))\n        return true;\n    return false;\n}\n"
+    },
+    {
+      "new": "bool DefaultZoomComp::busy()\n{\n    int result = 0;\n",
+      "old": "bool DefaultZoomComp::busy()\n{\n    bool result = false;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return const_cast<DefaultZoomCompTemplate*>(this);\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultZoomCompTemplate*>(this))\n        : 0;\n",
+      "old": "    DefaultZoomCompTemplate* const self = const_cast<DefaultZoomCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return self;\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(self)\n        : 0;\n"
+    },
+    {
+      "new": "        unsigned int completesAt =\n            static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks());\n        completesAt += m_changeTick;\n",
+      "old": "        const unsigned int completesAt =\n            m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks());\n"
+    },
+    {
+      "new": "        unsigned int completesAt =\n            static_cast<unsigned int>(m_defaultTemplate->getChangeFovDelayInTicks());\n        completesAt += m_changeTick;\n",
+      "old": "        const unsigned int completesAt =\n            m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getChangeFovDelayInTicks());\n"
+    },
+    {
+      "new": "    if (m_defaultTemplate->getZoomFactors().size() <= 1)\n        return;\n\n    for (unsigned int i = 0; i < m_defaultTemplate->getZoomFactors().size(); ++i)\n    {\n        if (static_cast<int>(i) == m_currentZoom)\n        {\n            ++i;\n            if (i >= m_defaultTemplate->getZoomFactors().size())\n                changeZoom(0, false);\n            else\n                changeZoom(static_cast<int>(i), false);\n        }\n    }\n",
+      "old": "    const std::vector<float>& factors = m_defaultTemplate->getZoomFactors();\n    if (factors.size() <= 1)\n        return;\n\n     \n    for (unsigned int i = 0; i < factors.size(); ++i)\n    {\n        if (static_cast<int>(i) == m_currentZoom)\n        {\n            ++i;\n            if (i < factors.size())\n                changeZoom(static_cast<int>(i), false);\n            else\n                changeZoom(0, false);\n        }\n    }\n"
+    },
+    {
+      "new": "    if (!is1P() || !weaponHud)\n        return;\n    if (weaponHud->getHudInfo()->altGuiIndex == -1)\n        return;\n    eventManager->postEvent(ECHud, 31, this, 0.0f);\n",
+      "old": "    if (is1P() && weaponHud && weaponHud->getHudInfo()->altGuiIndex != -1)\n        eventManager->postEvent(ECHud, 31, this, 0.0f);\n"
+    },
+    {
+      "new": "\n",
+      "old": "static int stub_34(int*) /* RECON: stub 33:67727 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_34(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_34(a); } return x+y+z; }\n"
     }
   ],
   "version": 1

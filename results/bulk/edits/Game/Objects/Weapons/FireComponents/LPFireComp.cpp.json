@@ -47,6 +47,30 @@
     {
       "new": "void* LPFireCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<LPFireCompTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<LPFireCompTemplate*>(this)) : 0;\n}\n",
       "old": "void* LPFireCompTemplate::queryInterface(unsigned int iid) const\n{\n    LPFireCompTemplate* const self = const_cast<LPFireCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "int LPFireComp::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n",
+      "old": "int LPFireComp::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "int LPFireCompTemplate::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n",
+      "old": "int LPFireCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "int LPFireCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n",
+      "old": "int LPFireCompTemplate::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n"
+    },
+    {
+      "new": "void* LPFireComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return const_cast<LPFireComp*>(this);\n    if (iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<LPFireComp*>(this));\n    if (iid == IID_IWeaponComp)\n",
+      "old": "void* LPFireComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<LPFireComp*>(this));\n    if (iid == IID_IWeaponComp)\n"
+    },
+    {
+      "new": "void* LPFireCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return const_cast<LPFireCompTemplate*>(this);\n    if (iid == IID_IObjectTemplateComponent)\n        return static_cast<IWeaponCompTemplate*>(const_cast<LPFireCompTemplate*>(this));\n    if (iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<LPFireCompTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable\n",
+      "old": "void* LPFireCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<LPFireCompTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable\n"
+    },
+    {
+      "new": "int LPFireComp::release()\n{\n    int remaining = m_refCount;\n    --remaining;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int LPFireComp::release()\n{\n    const int remaining = m_refCount - 1;\n    m_refCount = remaining;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n"
     }
   ],
   "version": 1

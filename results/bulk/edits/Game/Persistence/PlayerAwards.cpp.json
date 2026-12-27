@@ -43,6 +43,14 @@
     {
       "new": "static uint64_t getId(const IPlayerAwards::Award& award)\n{\n    if (award.type != 1)\n        return static_cast<uint32_t>(award.id);\n    return (static_cast<uint64_t>(static_cast<uint32_t>(award.level)) << 32)\n        | static_cast<uint32_t>(award.id);\n}\n",
       "old": "static uint64_t getId(const IPlayerAwards::Award& award)\n{\n    if (award.type == 1)\n        return static_cast<uint32_t>(award.id)\n            | (static_cast<uint64_t>(static_cast<uint32_t>(award.level)) << 32);\n    return static_cast<uint32_t>(award.id);\n}\n"
+    },
+    {
+      "new": "    if (award.id > 3000000)\n        award.type = 2;\n    else\n        award.type = award.id < 2000001 ? 1 : 0;\n\n    std::map<uint64_t, Award>::iterator found = m_awards.find(getId(award));\n    if (found == m_awards.end())\n        return;\n\n    award.priority = found->second.priority;\n    award.name = found->second.name;\n    award.description = found->second.description;\n",
+      "old": "    award.type = award.id > 3000000 ? 2 : (award.id < 2000001 ? 1 : 0);\n    const __typeof__(m_awards.find(getId(award))) found = m_awards.find(getId(award));\n    if (found != m_awards.end())\n    {\n        award.priority = found->second.priority;\n        award.name = found->second.name;\n        award.description = found->second.description;\n    }\n"
+    },
+    {
+      "new": "    result.awards.clear();\n    std::map<uint64_t, Award>::iterator it;\n    for (it = m_awards.begin(); it != m_awards.end(); ++it)\n        result.awards.push_back(it->second);\n",
+      "old": "    result.awards.clear();\n    for (__typeof__(m_awards.begin()) it = m_awards.begin(); it != m_awards.end(); ++it)\n        result.awards.push_back(it->second);\n"
     }
   ],
   "version": 1

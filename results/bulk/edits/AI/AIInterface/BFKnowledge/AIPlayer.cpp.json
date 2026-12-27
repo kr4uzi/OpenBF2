@@ -79,6 +79,46 @@
     {
       "new": "    char text[336];\n",
       "old": "    char text[352];\n"
+    },
+    {
+      "new": "static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  \nAIPlayer::AIPlayer(world::IPlayer* player)\n    : m_player(player)\n    , m_i8(0)\n    , m_viewDistance(0.0f)\n{\n    m_viewDistance = m_player->getViewDistance();\n    traceNewPlayer();\n\n    if (!identityMatrix)\n    {\n        RowMatrix* const matrix = checkPointer(new RowMatrix);\n        identityMatrix = reinterpret_cast<Mat4*>(matrix);\n        matrix->setIdentity();\n    }\n}\n\n \n \nAIPlayer::AIPlayer()\n    : m_player(0)\n    , m_i8(0)\n    , m_viewDistance(0.0f)\n{\n    if (!identityMatrix)\n    {\n        RowMatrix* const matrix = checkPointer(new RowMatrix);\n        identityMatrix = reinterpret_cast<Mat4*>(matrix);\n        matrix->setIdentity();\n    }\n}\n\n \nAIPlayer::~AIPlayer()\n{\n    if (g_aiInstance && !aiInstance()->isShuttingDown() && m_player && getIsAIPlayer())\n        static_cast<IAISettingsModifier*>(CommonSingletonServer::m_iaiSettingsModifier)\n            ->setBotNameUnused(m_player->getName());\n}\n\n \n \n \nvoid AIPlayer::reset()\n{\n    m_i8 = 0;\n}\n\n \n\n \n \n \nvoid AIPlayer::setPlayer(int playerId)\n{\n    setPlayer(world::playerManager->getPlayerFromId(playerId));\n}\n\n \nworld::IPlayer* AIPlayer::getPlayer() const\n{\n    return m_player;\n}\n\n \n \n \nIAIPlayer::~IAIPlayer()\n{\n",
+      "old": " \nIAIPlayer::~IAIPlayer()\n{\n}\n\n \n \nAIPlayer::AIPlayer(world::IPlayer* player)\n    : m_player(player)\n    , m_i8(0)\n    , m_viewDistance(0.0f)\n{\n    m_viewDistance = m_player->getViewDistance();\n    traceNewPlayer();\n\n    if (!identityMatrix)\n    {\n        RowMatrix* const matrix = checkPointer(new RowMatrix);\n        identityMatrix = reinterpret_cast<Mat4*>(matrix);\n        matrix->setIdentity();\n    }\n}\n\n \nAIPlayer::AIPlayer()\n    : m_player(0)\n    , m_i8(0)\n    , m_viewDistance(0.0f)\n{\n    if (!identityMatrix)\n    {\n        RowMatrix* const matrix = checkPointer(new RowMatrix);\n        identityMatrix = reinterpret_cast<Mat4*>(matrix);\n        matrix->setIdentity();\n    }\n}\n\n \n \n \nAIPlayer::~AIPlayer()\n{\n    if (g_aiInstance && !aiInstance()->isShuttingDown() && m_player && getIsAIPlayer())\n        static_cast<IAISettingsModifier*>(CommonSingletonServer::m_iaiSettingsModifier)\n            ->setBotNameUnused(m_player->getName());\n}\n\n \n\n \n \n \nvoid AIPlayer::reset()\n{\n    m_i8 = 0;\n}\n\n \nworld::IPlayer* AIPlayer::getPlayer() const\n{\n    return m_player;\n}\n\n \n \n \nvoid AIPlayer::setPlayer(int playerId)\n{\n    setPlayer(world::playerManager->getPlayerFromId(playerId));\n"
+    },
+    {
+      "new": "const void* AIPlayer::getPlayerInput() const\n{\n    return m_player->getAIPlayerInput();\n",
+      "old": "void AIPlayer::setSpawnGroup(int group)\n{\n    m_player->setSpawnGroup(group);\n"
+    },
+    {
+      "new": "void AIPlayer::setSpawnGroup(int group)\n{\n    m_player->setSpawnGroup(group);\n",
+      "old": "void AIPlayer::setSpawnKit(int kit)\n{\n    m_player->setKit(kit);\n"
+    },
+    {
+      "new": "void AIPlayer::setSpawnKit(int kit)\n{\n    m_player->setKit(kit);\n",
+      "old": "float AIPlayer::getFieldOfView()\n{\n    return m_player->getFov();\n"
+    },
+    {
+      "new": "int AIPlayer::getSpawnGroup() const\n{\n     \n    return m_player->getSpawnGroup();\n}\n\n \nint AIPlayer::getSpawnKit() const\n{\n     \n    return m_player->getKit();\n}\n\n \nfloat AIPlayer::getFieldOfView()\n{\n    return m_player->getFov();\n",
+      "old": "const void* AIPlayer::getPlayerInput() const\n{\n    return m_player->getAIPlayerInput();\n}\n\n \nint AIPlayer::getSpawnGroup() const\n{\n     \n    return m_player->getSpawnGroup();\n}\n\n \nint AIPlayer::getSpawnKit() const\n{\n     \n    return m_player->getKit();\n"
+    },
+    {
+      "new": "IAIObject* AIPlayer::getDefaultVehicle()\n{\n    return static_cast<IAIObject*>(m_player->getDefaultVehicle()->getAIComponent());\n}\n\n \n \nIAIObject* AIPlayer::getSoldier()\n{\n    char text[368];\n    if (!m_player->getDefaultVehicle())\n        std::abort();\n",
+      "old": "IAIObject* AIPlayer::getSoldier()\n{\n    char text[368];\n    if (!m_player->getDefaultVehicle())\n        std::abort();\n    return static_cast<IAIObject*>(m_player->getDefaultVehicle()->getAIComponent());\n}\n\n \n \nIAIObject* AIPlayer::getDefaultVehicle()\n{\n"
+    },
+    {
+      "new": "void AIPlayer::removePlayerFromGame()\n{\n    if (aiInstance()->isShuttingDown())\n        return;\n    if (m_player && m_player->getIsAlive())\n        gameLogic->killPlayer(m_player, true, false);\n}\n\n \n \n \nconst void* AIPlayer::getCameraTransformation() const\n{\n    char text[336];\n    world::ICameraObject* const camera = m_player->getCamera();\n    if (!camera)\n        return identityMatrix;\n    const world::IObject* const object =\n        static_cast<const world::IObject*>(camera->queryInterface(world::IID_IObject));\n    return &object->getAbsoluteTransformation();\n",
+      "old": "float AIPlayer::getStandardFieldOfView()\n{\n    return 1.2f;\n}\n\n \n \n \nfloat AIPlayer::getViewDistance()\n{\n    if (getPlayer()->isPlayerInNightMap())\n        return 0.2f * m_viewDistance;\n    return m_viewDistance;\n}\n\n \n \nvoid AIPlayer::setViewDistance(float distance)\n{\n    m_viewDistance = distance;\n"
+    },
+    {
+      "new": " \nfloat AIPlayer::getStandardFieldOfView()\n{\n    return 1.2f;\n",
+      "old": "int AIPlayer::getSide()\n{\n     \n    return m_player->getTeam();\n"
+    },
+    {
+      "new": "float AIPlayer::getViewDistance()\n{\n    if (getPlayer()->isPlayerInNightMap())\n        return 0.2f * m_viewDistance;\n    return m_viewDistance;\n",
+      "old": " \n \nvoid AIPlayer::setSide(int side)\n{\n    m_player->setTeam(side, false);\n"
+    },
+    {
+      "new": " \nvoid AIPlayer::setViewDistance(float distance)\n{\n    m_viewDistance = distance;\n}\n\n \n \nint AIPlayer::getSide()\n{\n     \n    return m_player->getTeam();\n}\n\n \n \n \n \n \n \nvoid AIPlayer::setSide(int side)\n{\n    m_player->setTeam(side, false);\n}\n\n \n \nint AIPlayer::getNumShotsFired(IWeapon*)\n{\n    return 0;\n}\n\n \n \n \nvoid AIPlayer::setName(const std::string& name)\n{\n    m_player->setName(name);\n}\n\n \n \nint AIPlayer::getScore()\n{\n    world::PlayerScoreData* const data = m_player->getScoreData();\n    return data ? *reinterpret_cast<const int*>(data) : 0;\n}\n\n \n \n \nvoid AIPlayer::setIsAIPlayer(bool isAI)\n{\n    m_player->setIsAIPlayer(isAI);\n}\n\n \n \n \n \nbool AIPlayer::getIsAIPlayer()\n{\n    return m_player->getIsAIPlayer();\n",
+      "old": "int AIPlayer::getNumShotsFired(IWeapon*)\n{\n    return 0;\n}\n\n \n \n \n \n \n \nvoid AIPlayer::removePlayerFromGame()\n{\n    if (aiInstance()->isShuttingDown())\n        return;\n    if (m_player && m_player->getIsAlive())\n        gameLogic->killPlayer(m_player, true, false);\n}\n\n \n \nvoid AIPlayer::setName(const std::string& name)\n{\n    m_player->setName(name);\n}\n\n \n \n \nint AIPlayer::getScore()\n{\n    world::PlayerScoreData* const data = m_player->getScoreData();\n    return data ? *reinterpret_cast<const int*>(data) : 0;\n}\n\n \n \nvoid AIPlayer::setIsAIPlayer(bool isAI)\n{\n    m_player->setIsAIPlayer(isAI);\n}\n\n \n \n \nbool AIPlayer::getIsAIPlayer()\n{\n    return m_player->getIsAIPlayer();\n}\n\n \n \n \n \nconst void* AIPlayer::getCameraTransformation() const\n{\n    char text[336];\n    world::ICameraObject* const camera = m_player->getCamera();\n    if (!camera)\n        return identityMatrix;\n    const world::IObject* const object =\n        static_cast<const world::IObject*>(camera->queryInterface(world::IID_IObject));\n    return &object->getAbsoluteTransformation();\n"
     }
   ],
   "version": 1

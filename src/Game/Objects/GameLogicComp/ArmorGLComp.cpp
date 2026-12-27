@@ -432,7 +432,7 @@ void ArmorGLComp::setLastHitMaterialIndex(int index)
 }
 
  
-static int stub_19(int*) /* RECON: stub 33:33143 */ { int a[40]; a[0] = 0; a[1] = 0; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }  
+static int stub_18(int*) /* RECON: stub 33:33143 */ { int a[40]; a[0] = 0; a[1] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
 void ArmorGLComp::addColObject(IObject* object)
 {
     float remaining = (1.0f);
@@ -771,6 +771,26 @@ bool ArmorGLComp::isCloseToGround(Vec3& normal)
  
  
  
+ArmorGLComp::~ArmorGLComp()
+{
+    StopAllEffects();
+    std::map<int, std::vector<HandledCollision*>*>::iterator it;
+    for (it = m_handledCollisions.begin(); it != m_handledCollisions.end(); ++it)
+    {
+        std::vector<HandledCollision*>* list = it->second;
+        std::vector<HandledCollision*>::iterator vi;
+        for (vi = list->begin(); vi != list->end(); ++vi)
+            delete *vi;
+        delete list;
+    }
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
 void ArmorGLComp::setUseDestroyedLodRecursive(IObject* object, bool useDestroyed)
 /* RECON: different 33:33148 */ {
     typedef void (*DecalClearFn)(void*);
@@ -816,8 +836,6 @@ void ArmorGLComp::setUseDestroyedLodRecursive(IObject* object, bool useDestroyed
         setUseDestroyedLodRecursive(child, useDestroyed);
 }
 
- 
- 
  
  
  
@@ -893,8 +911,6 @@ void ArmorGLComp::setUseDestroyedCollision(IObject* object, bool useDestroyed)
 
  
  
- 
- 
 void ArmorGLComp::destroyOrResetObject()
 {
     if (m_object->getTemplate()->getClassID() != CID_SoldierTemplate)
@@ -908,8 +924,6 @@ void ArmorGLComp::destroyOrResetObject()
         game->destroyObject(m_object);
 }
 
- 
- 
 void ArmorGLComp::StopAllEffects()
 /* RECON: different 33:19712 */ {
     for (int i = 0; i < m_effectCount; ++i)
@@ -926,20 +940,6 @@ void ArmorGLComp::StopAllEffects()
         }
         if (found)
             found->destroy(true);                                         
-    }
-}
-
-ArmorGLComp::~ArmorGLComp()
-/* RECON: different 33:49063 */ {
-    StopAllEffects();
-    std::map<int, std::vector<HandledCollision*>*>::iterator it;
-    for (it = m_handledCollisions.begin(); it != m_handledCollisions.end(); ++it)
-    {
-        std::vector<HandledCollision*>* list = it->second;
-        std::vector<HandledCollision*>::iterator vi;
-        for (vi = list->begin(); vi != list->end(); ++vi)
-            delete *vi;
-        delete list;
     }
 }
 
@@ -1003,7 +1003,7 @@ void ArmorGLComp::ResetStrategicObject()
         it->second->setNrDestroyedObjects(0);           
 }
 
- 
+static int stub_77(int*) /* RECON: stub 33:2031 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_77(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_77(a); } return x+y+z; }  
 void ArmorGLComp::setUseDestroyedLod(bool useDestroyed, bool fromInit)
 {
     if (m_object->getTemplate()->getClassID() == CID_SoldierTemplate)

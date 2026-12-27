@@ -87,7 +87,7 @@ void VoipPlayerMuteEvent::executeClient()
         return;
 
     VoipPlayerMuteNotification notification;
-    notification.muted         = static_cast<unsigned char>(m_muted ? 1 : 0);
+    notification.muted         = m_muted;
     notification.mutedPlayerId = m_mutedPlayerId;
     eventManager->postEvent(ECHud, NOTIFY_VOIP_PLAYER_MUTE, &notification, 0.0f);
 
@@ -100,6 +100,10 @@ bool VoipPlayerMuteEvent::executeServer(int  )
 /* RECON: different 33:33926 */ {
     world::IPlayer* local = world::playerManager->getLocalHumanPlayer();
 
+    VoipPlayerMuteNotification notification;
+    notification.muted         = m_muted;
+    notification.mutedPlayerId = m_mutedPlayerId;
+
     if (local && local->getId() == m_targetPlayerId)
     {
         return false;
@@ -108,10 +112,6 @@ bool VoipPlayerMuteEvent::executeServer(int  )
     game->sendGameEvent(m_targetPlayerId,
                         new VoipPlayerMuteEvent(m_muted, m_mutedPlayerId,
                                                 m_targetPlayerId));
-
-    VoipPlayerMuteNotification notification;
-    notification.muted         = static_cast<unsigned char>(m_muted ? 1 : 0);
-    notification.mutedPlayerId = m_mutedPlayerId;
 
     game->sendGameEventIfConnected(
         m_targetPlayerId,

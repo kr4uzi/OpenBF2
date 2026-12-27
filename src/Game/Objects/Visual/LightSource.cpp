@@ -106,6 +106,16 @@ void reportLightCap(const LightSource& light, int line, const char* text)
 #endif
     message << "Light source '" << name << "'" << text;
 }
+
+inline void copyLightVector(Vec3& dst, const Vec3& src)
+/* RECON: unverified */ {
+    const float x = src.x;
+    const float y = src.y;
+    const float z = src.z;
+    dst.x = x;
+    dst.y = y;
+    dst.z = z;
+}
 }  
 
  
@@ -150,13 +160,6 @@ LightSource::~LightSource()
 {
 }
 
-unsigned int LightSource::getClassID() const { return CID_LightSource; }
-
- 
- 
- 
- 
- 
 void LightSource::init()
 {
     Object::init();
@@ -173,6 +176,9 @@ void LightSource::init()
 
  
  
+ 
+ 
+ 
 void LightSource::destroy(bool force)
 {
     if (!isObjectDestroyed())
@@ -187,6 +193,8 @@ void LightSource::destroy(bool force)
     Object::destroy(force);
 }
 
+ 
+ 
 bool LightSource::makeScript(io::IStream* stream)
 {
     if (!Object::makeScript(stream))
@@ -194,10 +202,6 @@ bool LightSource::makeScript(io::IStream* stream)
     return true;
 }
 
- 
- 
- 
- 
 void LightSource::handleMessage(TemplateMessage message, IPlayer*, bool)
 /* RECON: different 33:43197 */ {
     const int m = static_cast<int>(message);
@@ -213,6 +217,11 @@ void LightSource::handleMessage(TemplateMessage message, IPlayer*, bool)
             setEnabled(false);
         break;
     case 2:
+        if (m == 4)
+            setEnabled(true);
+        else if (m == 5)
+            setEnabled(false);
+        break;
     case 4:
         if (m == 4)
             setEnabled(true);
@@ -225,6 +234,12 @@ void LightSource::handleMessage(TemplateMessage message, IPlayer*, bool)
         break;
     }
 }
+
+ 
+ 
+ 
+ 
+unsigned int LightSource::getClassID() const { return CID_LightSource; }
 
  
  
@@ -352,7 +367,7 @@ const Vec3& LightSource::getAbsoluteDirection() const
     {
         LightSource* self = const_cast<LightSource*>(this);
         Vec3& dir = self->m_absoluteDirection;
-        dir = m_direction;
+        copyLightVector(dir, m_direction);
         const Mat4& m = getAbsoluteTransformation();
         const float x = m_absoluteDirection.x, y = m_absoluteDirection.y, z = m_absoluteDirection.z;
         const float nx = m.m[0] * x + m.m[4] * y + m.m[8] * z;
@@ -395,6 +410,8 @@ void LightSource::setAttenuationRange1(float range)
     m_attenuationRange1 = range;                                  
 }
 
+float LightSource::getAttenuationRange1() const { return m_attenuationRange1; }
+
 void LightSource::setAttenuationRange2(float range)
 /* RECON: different 33:57734 */ {
     if (range > 100.0f)
@@ -406,8 +423,6 @@ void LightSource::setAttenuationRange2(float range)
      
     m_lightDirty = true;
 }
-
-float LightSource::getAttenuationRange1() const { return m_attenuationRange1; }
 float LightSource::getAttenuationRange2() const { return m_attenuationRange2; }
 
 void LightSource::setColor(const Vec3& color)         {
@@ -480,15 +495,44 @@ void LightSource::setConeAngle2(float degrees)
     m_coneAngleRads2 = degrees * 0.01745329238474369f;
 #endif
 }
-float LightSource::getConeAngle2() const     { return m_coneAngle2; }
-float LightSource::getConeAngleRads2() const { return m_coneAngleRads2; }     
+void LightSource::setScale(const Vec3& scale)
+/* RECON: different 33:52747 */ {
+    m_scale = scale;                                              
+    m_lightDirty = true;                                          
+}
+const Vec3& LightSource::getScale() const { return m_scale; }
 
  
  
  
  
+void LightSource::setAttenuationIntensity(float intensity)
+/* RECON: different 33:31922 */ {
+    if (0.0f > intensity)      intensity = 0.0f;
+    else if (1.0f < intensity) intensity = 1.0f;
+    m_attenuationIntensity = intensity;                           
+    m_lightDirty = true;                                          
+}
+
+float LightSource::getAttenuationIntensity() const { return m_attenuationIntensity; }
+
+float LightSource::getConeAngle2() const     { return m_coneAngle2; }
+float LightSource::getConeAngleRads2() const { return m_coneAngleRads2; }     
+
+void LightSource::setFov(float degrees)
+/* RECON: different 33:54741 */ {
+    if (degrees > 180.0f)
+    {
+        reportLightCap(*this, 387, " field of view exceeds its limit of 180 degrees.");
+        degrees = 180.0f;
+    }
+    m_fov = degrees;                                              
+}
+float LightSource::getFov() const { return m_fov; }
+
+ 
 void LightSource::setEnabled(bool enabled)
-/* RECON: different 33:61871 */ {
+{
     if (enabled == m_enabled)
         return;
     if (enabled)
@@ -510,54 +554,25 @@ void LightSource::setEnabled(bool enabled)
     m_enabled = enabled;                                          
 }
 
+
 bool LightSource::getEnabled() const { return m_enabled; }
-
-void LightSource::setFov(float degrees)
-/* RECON: different 33:54741 */ {
-    if (degrees > 180.0f)
-    {
-        reportLightCap(*this, 387, " field of view exceeds its limit of 180 degrees.");
-        degrees = 180.0f;
-    }
-    m_fov = degrees;                                              
-}
-float LightSource::getFov() const { return m_fov; }
-
-const Vec3& LightSource::getScale() const { return m_scale; }
-void LightSource::setScale(const Vec3& scale)
-/* RECON: different 33:52747 */ {
-    m_scale = scale;                                              
-    m_lightDirty = true;                                          
-}
-
- 
 void LightSource::setAsSkyLight()
-/* RECON: different 33:33206 */ {
+{
     geom::LightManager* manager =
         geom::asLightManager(classManager->getSingleton(std::string("LightManager")));
     if (manager)
         manager->setSkyLight(this);
 }
 
-
-void LightSource::setAttenuationIntensity(float intensity)
-/* RECON: different 33:31922 */ {
-    if (0.0f > intensity)      intensity = 0.0f;
-    else if (1.0f < intensity) intensity = 1.0f;
-    m_attenuationIntensity = intensity;                           
-    m_lightDirty = true;                                          
-}
-float LightSource::getAttenuationIntensity() const { return m_attenuationIntensity; }
-
  
 void LightSource::copySettings(const LightSource& other)
 /* RECON: different 33:58479 */ {
-    m_direction            = other.m_direction;               
-    m_absoluteDirection    = other.m_absoluteDirection;       
+    copyLightVector(m_direction, other.m_direction);
+    copyLightVector(m_absoluteDirection, other.m_absoluteDirection);
     m_attenuationRange1    = other.m_attenuationRange1;       
     m_attenuationRange2    = other.m_attenuationRange2;       
-    m_color                = other.m_color;                   
-    m_specColor            = other.m_specColor;               
+    copyLightVector(m_color, other.m_color);
+    copyLightVector(m_specColor, other.m_specColor);
     m_hdrIntensity         = other.m_hdrIntensity;            
     m_coneAngle1           = other.m_coneAngle1;              
     m_coneAngleRads1       = other.m_coneAngleRads1;          
@@ -566,7 +581,7 @@ void LightSource::copySettings(const LightSource& other)
     m_enabled              = other.m_enabled;                 
     m_frameCounter         = other.m_frameCounter;            
     m_fov                  = other.m_fov;                     
-    m_scale                = other.m_scale;                   
+    copyLightVector(m_scale, other.m_scale);
     m_attenuationIntensity = other.m_attenuationIntensity;    
     m_frustum              = other.m_frustum;                 
 }

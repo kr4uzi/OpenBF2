@@ -205,8 +205,8 @@ void BF2::startDemo(const std::string& demoName)
 }
 
  
-void BF2::handleInGameWinMessages()
-/* RECON: different 33:51816 */ {
+int BF2::handleInGameWinMessages()
+{
 #if defined(_WIN32)
     MSG msg;
     while (PeekMessageA(&msg, 0, 0, 0, PM_REMOVE | PM_NOYIELD))             
@@ -297,6 +297,7 @@ void BF2::handleInGameWinMessages()
         }
     }
 #endif
+    return 0;
 }
 
 }  

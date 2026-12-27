@@ -7,6 +7,22 @@
     {
       "new": "    const float difference = static_cast<float>(maximum - minimum);\n    return minimum + static_cast<int>(random() * difference);\n",
       "old": "    const float difference = static_cast<float>(maximum - minimum);\n    return static_cast<int>(random() * difference) + minimum;\n"
+    },
+    {
+      "new": "bool TrueRandom::random(unsigned char* bytes, int count)\n{\n    while (count > 0) {\n        *bytes++ = static_cast<unsigned char>(between(0, 255));\n        --count;\n    }\n    return true;\n}\n",
+      "old": "bool TrueRandom::random(unsigned char* bytes, int count)\n{\n    for (int i = 0; i < count; ++i)\n        bytes[i] = static_cast<unsigned char>(between(0, 255));\n    return true;\n}\n"
+    },
+    {
+      "new": "float TrueRandom::random()\n{\n    if (trueRandom_initialized == false)\n        init();\n    return static_cast<float>(std::rand()) * (1.0f / static_cast<float>(RAND_MAX));\n}\n",
+      "old": "float TrueRandom::random()\n{\n    if (!trueRandom_initialized)\n        init();\n    return static_cast<float>(std::rand()) * (1.0f / static_cast<float>(RAND_MAX));\n}\n"
+    },
+    {
+      "new": "    if (count > 0) {\n        do {\n            *bytes++ = static_cast<unsigned char>(between(0, 255));\n        } while (--count);\n    }\n",
+      "old": "    while (count > 0) {\n        *bytes++ = static_cast<unsigned char>(between(0, 255));\n        --count;\n    }\n"
+    },
+    {
+      "new": "bool TrueRandom::random(unsigned char* bytes, int count)\n{\n    if (count > 0) {\n        int remaining = count;\n        do {\n            *bytes++ = static_cast<unsigned char>(between(0, 255));\n        } while (--remaining);\n    }\n    return true;\n}\n",
+      "old": "bool TrueRandom::random(unsigned char* bytes, int count)\n{\n    if (count > 0) {\n        do {\n            *bytes++ = static_cast<unsigned char>(between(0, 255));\n        } while (--count);\n    }\n    return true;\n}\n"
     }
   ],
   "version": 1

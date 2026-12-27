@@ -45,9 +45,9 @@ int PlayerUnlocks::release()
     return remaining;
 }
 void* PlayerUnlocks::queryInterface(unsigned int iid) const
-/* RECON: different 33:24431 */ {
-    return iid == IID_IBase || iid == IID_IPlayerUnlocks
-        ? const_cast<PlayerUnlocks*>(this) : 0;
+{
+    return iid == IID_IBase ? (void*)this :
+        iid == IID_IPlayerUnlocks ? (void*)this : 0;
 }
 static int stub_7(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_7(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_7(a); } return x+y+z; } IBase* PlayerUnlocks::create(unsigned int iid, IBase* outer)
 {

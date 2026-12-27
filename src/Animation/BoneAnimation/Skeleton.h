@@ -53,8 +53,8 @@ public:
               m_target.x = 0.0f;
               m_target.y = 0.0f;
               m_target.z = 0.0f;
-              new (m_transform.m) MatrixRow[4];
-              m_transform.m[0] = m_transform.m[5] = m_transform.m[10] = m_transform.m[15] = 1.0f;
+              MatrixRow* rows = new (m_transform.m) MatrixRow[4];
+              rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f;
           }
     };
 

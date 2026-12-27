@@ -167,6 +167,94 @@
     {
       "new": "    const unsigned int bytes = m_sizeX * m_sizeZ * m_materialScale * m_materialScale;\n    m_materialData = new unsigned char[bytes];\n    f->read(m_materialData, bytes);\n    f->release();\n}\n",
       "old": "    const unsigned int bytes = m_materialScale * m_materialScale * m_sizeX * m_sizeZ;\n    m_materialData = new unsigned char[bytes];\n    f->read(m_materialData, bytes);\n    f->release();\n    return true;                                  \n}\n"
+    },
+    {
+      "new": "        m_materialData = 0;\n    }\n}\nvoid Heightmap::setUsePhongNormalInterpolation(bool on) { m_usePhongNormalInterpolation = on; }\n",
+      "old": "        m_materialData = 0;\n    }\n    return true;                                  \n}\nvoid Heightmap::setUsePhongNormalInterpolation(bool on) { m_usePhongNormalInterpolation = on; }\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < 4; ++i, ++corners)\n    {\n        corners->x += static_cast<float>(m_posX);\n        corners->z += static_cast<float>(m_posZ);\n    }\n",
+      "old": "    for (unsigned int i = 0; i < 4; ++i)\n    {\n        corners[i].x += static_cast<float>(m_posX);\n        corners[i].z += static_cast<float>(m_posZ);\n    }\n"
+    },
+    {
+      "new": "    const float tested=((float)(((delta)-((0)))));\n    outZ=((float)(z));\n    return fabsf(tested) > FLT_EPSILON;\n",
+      "old": "    const float tested=((float)(((delta)-((0)))));\n    outZ=((float)(z));\n    return !(((FLT_EPSILON))>=((std::fabs(tested))));\n"
+    },
+    {
+      "new": "    const float tested=((float)(((delta)-((0)))));\n    outX=((float)(x));\n    return fabsf(tested) > FLT_EPSILON;\n",
+      "old": "    const float tested=((float)(((delta)-((0)))));\n    outX=((float)(x));\n    return !(((FLT_EPSILON))>=((std::fabs(tested))));\n"
+    },
+    {
+      "new": "void Heightmap::setMaterialInGrid(int x, int z, unsigned char material)\n{\n    if (m_materialData)\n        m_materialData[(m_halfSizeX + x) * m_materialScale\n                       + ((m_halfSizeZ + z) * m_materialScale)\n                       * (m_sizeX * m_materialScale)] = material;\n}\n",
+      "old": "void Heightmap::setMaterialInGrid(int x, int z, unsigned char material)\n{\n    if (m_materialData)\n        m_materialData[(m_halfSizeX + x) * m_materialScale\n                       + (m_halfSizeZ + z) * m_materialScale\n                       * (m_sizeX * m_materialScale)] = material;\n}\n"
+    },
+    {
+      "new": "void Heightmap::getNormalInWorldCoords(const Vec3& p, Vec3& normal) const\n{\n    const float z = p.z - static_cast<float>(m_posZ);\n    const float x = p.x - static_cast<float>(m_posX);\n    getNormalInLocalCoords(x, z, normal);\n}\n",
+      "old": "void Heightmap::getNormalInWorldCoords(const Vec3& p, Vec3& normal) const\n{\n    getNormalInLocalCoords(p.x - static_cast<float>(m_posX), p.z - static_cast<float>(m_posZ), normal);\n}\n"
+    },
+    {
+      "new": "void Heightmap::setScale(const Vec3& scale)\n{\n    m_scale = scale;\n    if (m_scale.x == 0.0f)\n        m_invScale.x = 0.0f;\n    else\n        m_invScale.x = 1.0f / m_scale.x;\n    if (m_scale.y == 0.0f)\n        m_invScale.y = 0.0f;\n    else\n        m_invScale.y = 1.0f / m_scale.y;\n    if (m_scale.z == 0.0f)\n        m_invScale.z = 0.0f;\n    else\n        m_invScale.z = 1.0f / m_scale.z;\n}\n",
+      "old": "void Heightmap::setScale(const Vec3& scale)\n{\n    m_scale.x = scale.x;\n    m_scale.y = scale.y;\n    m_scale.z = scale.z;\n    m_invScale.x = (scale.x == 0.0f) ? 0.0f : 1.0f / scale.x;\n    m_invScale.y = (scale.y == 0.0f) ? 0.0f : 1.0f / scale.y;\n    m_invScale.z = (scale.z == 0.0f) ? 0.0f : 1.0f / scale.z;\n}\n"
+    },
+    {
+      "new": "float Heightmap::getWaterLevelFromGrid(int x, int z) const\n{\n    return m_waterData[x + m_halfSizeX / 2\n                       + (z + m_halfSizeZ / 2) * ((m_sizeX - 1) / 2)];\n}\n",
+      "old": "float Heightmap::getWaterLevelFromGrid(int x, int z) const\n{\n    const int width = (m_sizeX - 1) / 2;\n    return m_waterData[width * (z + m_halfSizeZ / 2) + x + m_halfSizeX / 2];\n}\n"
+    },
+    {
+      "new": "    const float tested=((float)(((delta)-((0)))));\n    outX=((float)(x));\n    return !(fabsf(tested) <= FLT_EPSILON);\n",
+      "old": "    const float tested=((float)(((delta)-((0)))));\n    outX=((float)(x));\n    return fabsf(tested) > FLT_EPSILON;\n"
+    },
+    {
+      "new": "    const float tested=((float)(((delta)-((0)))));\n    outZ=((float)(z));\n    return !(fabsf(tested) <= FLT_EPSILON);\n",
+      "old": "    const float tested=((float)(((delta)-((0)))));\n    outZ=((float)(z));\n    return fabsf(tested) > FLT_EPSILON;\n"
+    },
+    {
+      "new": "void Heightmap::setScale(const Vec3& scale)\n{\n    m_scale = scale;\n    m_invScale.x = (m_scale.x == 0.0f) ? 0.0f : 1.0f / m_scale.x;\n    m_invScale.y = (m_scale.y == 0.0f) ? 0.0f : 1.0f / m_scale.y;\n    m_invScale.z = (m_scale.z == 0.0f) ? 0.0f : 1.0f / m_scale.z;\n}\n",
+      "old": "void Heightmap::setScale(const Vec3& scale)\n{\n    m_scale = scale;\n    if (m_scale.x == 0.0f)\n        m_invScale.x = 0.0f;\n    else\n        m_invScale.x = 1.0f / m_scale.x;\n    if (m_scale.y == 0.0f)\n        m_invScale.y = 0.0f;\n    else\n        m_invScale.y = 1.0f / m_scale.y;\n    if (m_scale.z == 0.0f)\n        m_invScale.z = 0.0f;\n    else\n        m_invScale.z = 1.0f / m_scale.z;\n}\n"
+    },
+    {
+      "new": "float Heightmap::getWaterLevelFromGrid(int x, int z) const\n{\n    int index = m_halfSizeX / 2 + x;\n    int row = m_halfSizeZ / 2 + z;\n    int width = (m_sizeX - 1) / 2;\n    index += row * width;\n    return m_waterData[index];\n}\n",
+      "old": "float Heightmap::getWaterLevelFromGrid(int x, int z) const\n{\n    return m_waterData[x + m_halfSizeX / 2\n                       + (z + m_halfSizeZ / 2) * ((m_sizeX - 1) / 2)];\n}\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\n    if (!m_waterData)\n        return m_seaWaterLevel;\n\n    const int gx=((int)(m_invScale.x*x));\n    const int gz=((int)(m_invScale.z*z));\n    return getWaterLevelFromGrid(gx / 2, gz / 2);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    if (m_waterData)\n    {\n        const int gx=((int)(m_invScale.x*x));\n        const int gz=((int)(m_invScale.z*z));\n        return getWaterLevelFromGrid(gx / 2, gz / 2);\n    }\n"
+    },
+    {
+      "new": "void Heightmap::setMaterialInGrid(int x, int z, unsigned char material)\n{\n    if (m_materialData)\n    {\n        int xOffset = (m_halfSizeX + x) * m_materialScale;\n        int zOffset = (m_halfSizeZ + z) * m_materialScale;\n        zOffset *= m_sizeX * m_materialScale;\n        m_materialData[xOffset + zOffset] = material;\n    }\n}\n",
+      "old": "void Heightmap::setMaterialInGrid(int x, int z, unsigned char material)\n{\n    if (m_materialData)\n        m_materialData[(m_halfSizeX + x) * m_materialScale\n                       + ((m_halfSizeZ + z) * m_materialScale)\n                       * (m_sizeX * m_materialScale)] = material;\n}\n"
+    },
+    {
+      "new": "void Heightmap::setMaterialInGrid(int x, int z, unsigned char material)\n{\n    if (m_materialData)\n    {\n        int offset = (m_halfSizeX + x) * m_materialScale;\n        offset += (m_halfSizeZ + z) * m_materialScale * m_sizeX * m_materialScale;\n        m_materialData[offset] = material;\n    }\n}\n",
+      "old": "void Heightmap::setMaterialInGrid(int x, int z, unsigned char material)\n{\n    if (m_materialData)\n    {\n        int xOffset = (m_halfSizeX + x) * m_materialScale;\n        int zOffset = (m_halfSizeZ + z) * m_materialScale;\n        zOffset *= m_sizeX * m_materialScale;\n        m_materialData[xOffset + zOffset] = material;\n    }\n}\n"
+    },
+    {
+      "new": "    io::IStream* f = io::fileManager->open(name, (io::IFileSystem::FileMode)2,\n                                           (io::IFileSystem::FileAccess)0, 0);\n    const int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;\n    m_heightData = new unsigned char[bytes];\n",
+      "old": "    io::IStream* f = io::fileManager->open(name, (io::IFileSystem::FileMode)2,\n                                           (io::IFileSystem::FileAccess)0, 0);\n    const unsigned int bytes =\n        static_cast<unsigned int>(m_bitResolution * m_sizeX * m_sizeZ) >> 3;\n    m_heightData = new unsigned char[bytes];\n"
+    },
+    {
+      "new": "    const int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;\n    m_heightData = new unsigned char[bytes];\n    memset(m_heightData, 0, bytes);\n",
+      "old": "    const unsigned int bytes =\n        static_cast<unsigned int>(m_bitResolution * m_sizeX * m_sizeZ) >> 3;\n    m_heightData = new unsigned char[bytes];\n    memset(m_heightData, 0, bytes);\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < 4; ++i)\n    {\n        corners[i].x += static_cast<float>(m_posX);\n        corners[i].z += static_cast<float>(m_posZ);\n    }\n",
+      "old": "    for (unsigned int i = 0; i < 4; ++i, ++corners)\n    {\n        corners->x += static_cast<float>(m_posX);\n        corners->z += static_cast<float>(m_posZ);\n    }\n"
+    },
+    {
+      "new": "IHeightmap::~IHeightmap()\n{\n}\n\n \n \nHeightmap::Heightmap()\n{\n    m_refCount = 1;                               \n    m_heightData = 0;                             \n    m_posX = 0; m_posZ = 0;                       \n    m_sizeX = 0; m_sizeZ = 0;                     \n    m_bitResolution = 0;                          \n    m_halfSizeX = 0; m_halfSizeZ = 0;             \n    m_scale = Vec3::getZero();                    \n    m_invScale = Vec3::getZero();                 \n    m_usePhongNormalInterpolation = false;        \n    m_seaWaterLevel = -10000.0f;                  \n    m_quadTreeLevels = 0;                         \n    m_quadTree = 0;                               \n    for (int i = 0; i < 7; ++i) _unresolved54[i] = 0;\n    m_rayHitPoint = Vec3::getZero();\n    m_rayHitNormal = Vec3::getZero();\n    m_rayWaterHitPoint = Vec3::getZero();\n    m_rayWaterHitNormal = Vec3::getZero();\n    m_rayHitFraction = 0.0f;\n    m_rayDzOverDx = 0.0f;\n    m_rayDxOverDz = 0.0f;\n    m_rayDyOverDx = 0.0f;\n    m_rayDyOverDz = 0.0f;\n    m_rayZeroDeltaX = false;\n    m_rayZeroDeltaZ = false;\n    m_materialScale = 1;                          \n    m_materialData = 0;                           \n    m_waterQuadTree = 0;                          \n    m_waterData = 0;                              \n     \n    m_rayHitKind = -1;\n",
+      "old": "Heightmap::Heightmap()\n{\n    m_refCount = 1;                               \n    m_heightData = 0;                             \n    m_posX = 0; m_posZ = 0;                       \n    m_sizeX = 0; m_sizeZ = 0;                     \n    m_bitResolution = 0;                          \n    m_halfSizeX = 0; m_halfSizeZ = 0;             \n    m_scale = Vec3::getZero();                    \n    m_invScale = Vec3::getZero();                 \n    m_usePhongNormalInterpolation = false;        \n    m_seaWaterLevel = -10000.0f;                  \n    m_quadTreeLevels = 0;                         \n    m_quadTree = 0;                               \n    for (int i = 0; i < 7; ++i) _unresolved54[i] = 0;\n    m_rayHitPoint = Vec3::getZero();\n    m_rayHitNormal = Vec3::getZero();\n    m_rayWaterHitPoint = Vec3::getZero();\n    m_rayWaterHitNormal = Vec3::getZero();\n    m_rayHitFraction = 0.0f;\n    m_rayDzOverDx = 0.0f;\n    m_rayDxOverDz = 0.0f;\n    m_rayDyOverDx = 0.0f;\n    m_rayDyOverDz = 0.0f;\n    m_rayZeroDeltaX = false;\n    m_rayZeroDeltaZ = false;\n    m_materialScale = 1;                          \n    m_materialData = 0;                           \n    m_waterQuadTree = 0;                          \n    m_waterData = 0;                              \n     \n    m_rayHitKind = -1;\n}\n\n \n \nIHeightmap::~IHeightmap()\n{\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_18(int*) /* RECON: stub */ { int a[40]; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "static int stub_22(int*) /* RECON: stub 33:58677 */ { int a[40]; stub_22(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_22(a); } return x+y+z; }  \nbool Heightmap::getUsingValidMaterials() const\n",
+      "old": " \nbool Heightmap::getUsingValidMaterials() const\n"
+    },
+    {
+      "new": "static int stub_64(int*) /* RECON: stub 33:65316 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_64(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_64(a); } return x+y+z; }\nvoid Heightmap::setMaterialScale(int scale)\n",
+      "old": "\nvoid Heightmap::setMaterialScale(int scale)\n"
     }
   ],
   "version": 1

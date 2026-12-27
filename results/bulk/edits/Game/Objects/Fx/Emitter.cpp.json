@@ -83,6 +83,10 @@
     {
       "new": "    value = static_cast<float>(::fabs(static_cast<double>(value)));\n",
       "old": "    value = std::fabs(value);\n"
+    },
+    {
+      "new": "void EmitterTemplate::setIntensityOverTime(int index, float value)\n{\n    value = static_cast<float>(::fabs(static_cast<double>(value)));\n    if (static_cast<unsigned int>(index) < 102)\n    {\n        OverTimeDistribution* distribution = &m_intensityOverTime;\n        distribution->m_samples[index] = value;\n        distribution->m_authored[index >> 5] |= 1u << (index & 31);\n        distribution->generateDistribution();\n    }\n}\n",
+      "old": "void EmitterTemplate::setIntensityOverTime(int index, float value)\n{\n    value = static_cast<float>(::fabs(static_cast<double>(value)));\n    if (static_cast<unsigned int>(index) < 102)\n    {\n        m_intensityOverTime.m_samples[index] = value;\n        m_intensityOverTime.m_authored[index >> 5] |= 1u << (index & 31);\n        m_intensityOverTime.generateDistribution();\n    }\n}\n"
     }
   ],
   "version": 1

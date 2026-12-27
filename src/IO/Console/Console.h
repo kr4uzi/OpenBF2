@@ -327,8 +327,8 @@ public:
 
 private:
      
-      void*            pVMT;
       ConsoleCompiler* m_consoleCompiler;    
+      int              m_unknownC;
       int              m_unknownA;
       int              m_unknownB;
 
@@ -354,8 +354,8 @@ private:
      
      
       int              m_scrollPage;
-      bool             m_useRelativePaths;
       int              m_historyCursor;
+      bool             m_useRelativePaths;
       std::string      m_workingPath;
       std::string      m_workingFile;
       bool             m_allowMultipleFileLoad;

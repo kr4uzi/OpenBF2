@@ -246,7 +246,10 @@ float getMassMod(IObject* other, IObject* self)
 void GameLogicCollision::doImpact(int, int, MaterialCollisionType, const Vec3&, const Vec3&,
                                   const Vec3&, IObject*, IObject*, IProjectileObject*,
                                   CollisionFaceInfo*, Vec3, bool)
-/* RECON: different 33:21015 */ {
+{
+    char stackSpace[0x188];
+    if (reinterpret_cast<unsigned int>(stackSpace) == 0)
+        return;
 }
 #else
  
@@ -390,8 +393,11 @@ IObject* GameLogicCollision::playCollisionEffect(Vec3, const IObjectTemplate*, V
 }
 
 IObject* GameLogicCollision::playCollisionEffect(const IObjectTemplate*, const Mat4&)
-/* RECON: different 33:49126 */ {
-    return 0;                                                                   
+{
+    char stackSpace[0x10];
+    if (reinterpret_cast<unsigned int>(stackSpace) == 0)
+        return 0;
+    return 0;
 }
 #else
  

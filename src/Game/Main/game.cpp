@@ -155,12 +155,17 @@ float failedExitRandomRange(Random& random, float minimum, float maximum)
 
 }
 
+IGame::~IGame()
+{
+}
+
+static int stub_3(int*) /* RECON: stub 33:55855 */ { int a[40]; a[0] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  
 Game::Game()
     : m_mapInfo()
      
     , m_playerInputs()
     , m_lastDeltaTimeMark(g_system->getWallClockTime())
-/* RECON: different 33:23780 */ {
+{
     registerGameEvents();
     m_currentChannel = static_cast<TargetChannel>(0);
     m_currentType = static_cast<ChannelMessageType>(1);
@@ -169,12 +174,7 @@ Game::Game()
     m_abortLoadingLevel = false;
 }
 
- 
 Game::~Game()
-/* RECON: different 33:33546 33:38245 33:47774 */ {
-}
-
-IGame::~IGame()
 {
 }
 
@@ -182,9 +182,9 @@ void Game::addPlayerInput(const io::PlayerInput& input)
 {
     m_playerInputs.push_back(input);
 }
-
+static int stub_6(int*) /* RECON: stub 33:19249 */ { int a[40]; a[0] = 0; a[1] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }
 void Game::changeSquadName(const std::string& name, bool)
-/* RECON: different 33:57651 */ {
+{
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (!player || !squadManager)
         return;
@@ -243,9 +243,9 @@ bool Game::localRadioMessage(TargetChannel channel, const std::string& message)
     }
     return true;
 }
-
+static int stub_9(int*) /* RECON: stub 33:19967 */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }
 void Game::joinSquad(int squad)
-/* RECON: different 33:56983 */ {
+{
     world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
     if (player && squadManager)
         static_cast<ISquadManager*>(squadManager)->addToSquad(

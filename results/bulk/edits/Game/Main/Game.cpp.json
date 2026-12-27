@@ -187,6 +187,18 @@
     {
       "new": "    if (!objectTemplate)\n        return;\n\n    char name[336];\n    world::IObject* object = world::objectManager->createObject(objectTemplate, 0, 0);\n",
       "old": "    if (!objectTemplate)\n        return;\n\n    world::IObject* object = world::objectManager->createObject(objectTemplate, 0, 0);\n"
+    },
+    {
+      "new": "IGame::~IGame()\n{\n}\n\nstatic int stub_3(int*) /* RECON: stub 33:55855 */ { int a[40]; a[0] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  \nGame::Game()\n    : m_mapInfo()\n     \n    , m_playerInputs()\n    , m_lastDeltaTimeMark(g_system->getWallClockTime())\n{\n    registerGameEvents();\n    m_currentChannel = static_cast<TargetChannel>(0);\n    m_currentType = static_cast<ChannelMessageType>(1);\n    m_currentFlags = 0;\n    m_failedExitVehicleSoundId = 0;  \n    m_abortLoadingLevel = false;\n}\n\nGame::~Game()\n",
+      "old": "Game::Game()\n    : m_mapInfo()\n     \n    , m_playerInputs()\n    , m_lastDeltaTimeMark(g_system->getWallClockTime())\n{\n    registerGameEvents();\n    m_currentChannel = static_cast<TargetChannel>(0);\n    m_currentType = static_cast<ChannelMessageType>(1);\n    m_currentFlags = 0;\n    m_failedExitVehicleSoundId = 0;  \n    m_abortLoadingLevel = false;\n}\n\n \nGame::~Game()\n{\n}\n\nIGame::~IGame()\n"
+    },
+    {
+      "new": "static int stub_6(int*) /* RECON: stub 33:19249 */ { int a[40]; a[0] = 0; a[1] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }\nvoid Game::changeSquadName(const std::string& name, bool)\n",
+      "old": "\nvoid Game::changeSquadName(const std::string& name, bool)\n"
+    },
+    {
+      "new": "static int stub_9(int*) /* RECON: stub 33:19967 */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }\nvoid Game::joinSquad(int squad)\n",
+      "old": "\nvoid Game::joinSquad(int squad)\n"
     }
   ],
   "version": 1

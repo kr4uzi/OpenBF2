@@ -43,6 +43,26 @@
     {
       "new": "    const LocalBoundingBox* bounds =\n        mesh && mesh->hasLod(0) ? mesh->getBoundingBox(0) : 0;\n\n    if (bounds)\n    {\n        m_ziplineHeight = bounds->m_max.y - bounds->m_min.y;\n        m_absoluteTop = getAbsolutePosition().y + bounds->m_max.y;\n        m_absoluteBottom = getAbsolutePosition().y + bounds->m_min.y;\n",
       "old": "    const LocalBoundingBox* bounds = 0;\n    if (mesh && mesh->hasLod(0))\n        bounds = static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(0));\n\n    if (bounds)\n    {\n        m_ziplineHeight = bounds->m_max.y - bounds->m_min.y;\n        m_absoluteTop = bounds->m_max.y + getAbsolutePosition().y;\n        m_absoluteBottom = bounds->m_min.y + getAbsolutePosition().y;\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<Zipline*>(this);\n    return iid == IID_IObject ? const_cast<Zipline*>(this) : 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<Zipline*>(this);\n    return 0;\n"
+    },
+    {
+      "new": "    if (m_timeout < m_template->_float17C)\n",
+      "old": "    if (!(((m_timeout))>=((m_template->_float17C))))\n"
+    },
+    {
+      "new": "void Zipline::updateTimeOut(float deltaTime)\n{\n    if (m_timeout >= m_template->_float17C)\n    {\n        if (m_riderCount <= 0)\n        {\n            destroyZipline();\n            m_timeout = 0.0f;\n        }\n    }\n    else\n    {\n        if (m_riderCount)\n            m_timeout = 0.0f;\n        else\n            m_timeout += deltaTime;\n    }\n}\n",
+      "old": "void Zipline::updateTimeOut(float deltaTime)\n{\n#if DEDICATED && !defined(_MSC_VER)\n     \n    if (m_timeout < m_template->_float17C)\n#else\n    if (m_timeout < m_template->_float17C)\n#endif\n    {\n        if (m_riderCount)\n            m_timeout = 0.0f;\n        else\n            m_timeout += deltaTime;\n    }\n    else if (m_riderCount <= 0)\n    {\n        destroyZipline();\n        m_timeout = 0.0f;\n    }\n}\n"
+    },
+    {
+      "new": "void Zipline::updateTimeOut(float deltaTime)\n{\n    if (m_timeout >= m_template->_float17C)\n    {\n        if (m_riderCount > 0)\n            return;\n\n        destroyZipline();\n    }\n    else if (m_riderCount == 0)\n    {\n        m_timeout += deltaTime;\n        return;\n    }\n\n    m_timeout = 0.0f;\n}\n",
+      "old": "void Zipline::updateTimeOut(float deltaTime)\n{\n    if (m_timeout >= m_template->_float17C)\n    {\n        if (m_riderCount <= 0)\n        {\n            destroyZipline();\n            m_timeout = 0.0f;\n        }\n    }\n    else\n    {\n        if (m_riderCount)\n            m_timeout = 0.0f;\n        else\n            m_timeout += deltaTime;\n    }\n}\n"
+    },
+    {
+      "new": "void Zipline::updateTimeOut(float deltaTime)\n{\n    if (m_timeout >= m_template->_float17C)\n    {\n        if (m_riderCount > 0)\n            return;\n\n        destroyZipline();\n        m_timeout = 0.0f;\n    }\n    else if (m_riderCount == 0)\n    {\n        m_timeout += deltaTime;\n    }\n}\n",
+      "old": "void Zipline::updateTimeOut(float deltaTime)\n{\n    if (m_timeout >= m_template->_float17C)\n    {\n        if (m_riderCount > 0)\n            return;\n\n        destroyZipline();\n    }\n    else if (m_riderCount == 0)\n    {\n        m_timeout += deltaTime;\n        return;\n    }\n\n    m_timeout = 0.0f;\n}\n"
     }
   ],
   "version": 1

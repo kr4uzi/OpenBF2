@@ -39,6 +39,14 @@
     {
       "new": "#include <iostream>\n#include \"WeaponHudCompTemplate.h\"\n",
       "old": " \n#include \"WeaponHudCompTemplate.h\"\n"
+    },
+    {
+      "new": "        if (m_object)\n        {\n            IWeaponObject* weapon = static_cast<IWeaponObject*>(\n                m_object->queryInterface(IID_IWeaponObject));\n            if (weapon && weapon->isFiring() &&\n                !m_template->getAltCrosshairIcon().empty())\n                return m_template->getAltCrosshairIcon();\n        }\n",
+      "old": "        IWeaponObject* weapon = m_object\n            ? static_cast<IWeaponObject*>(m_object->queryInterface(IID_IWeaponObject)) : 0;\n        if (weapon && weapon->isFiring())\n        {\n             \n             \n            bool hasAlternate;\n            {\n                const std::string alternate = m_template->getAltCrosshairIcon();\n                hasAlternate = !alternate.empty();\n            }\n            if (hasAlternate)\n                return m_template->getAltCrosshairIcon();\n        }\n"
+    },
+    {
+      "new": "    m_hudInfo.showOnCamModes.resize(0);\n    m_hudInfo.showOnCamModes.push_back(mode);\n",
+      "old": "    m_hudInfo.showOnCamModes.clear();\n    m_hudInfo.showOnCamModes.push_back(mode);\n"
     }
   ],
   "version": 1

@@ -80,7 +80,8 @@ PlayerManager::~PlayerManager()
 const std::list<IPlayer*>& PlayerManager::getPlayersInSquad(int team, int squad)
 /* RECON: different 33:21725 */ {
     m_playersByScore.resize(0);
-    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
+    std::list<IPlayer*>::iterator it;
+    for (it = m_players.begin(); it != m_players.end(); ++it)
     {
         IPlayer* player = *it;
         if (player->getTeam() == team
@@ -700,11 +701,13 @@ IPlayer* PlayerManager::getNextPlayerFromId(int id)
     if (it == m_playersById.end())
         return 0;
     ++it;
-    if (it != m_playersById.end())
-        return it->second;
-    if (!m_playersById.empty())
+    if (it == m_playersById.end())
+    {
+        if (m_playersById.empty())
+            return 0;
         return m_playersById.begin()->second;
-    return 0;
+    }
+    return it->second;
 }
 
  

@@ -1560,10 +1560,8 @@ bool Player::getFreeCameraEnabled() const
  
  
 bool Player::getOverheadCameraTopDownView() const
-/* RECON: different 33:28635 */ {
-    if (m_isCommander && m_overheadCameraEnabled)                     
-        return m_overheadCameraTopDownView != 0;                      
-    return false;
+{
+    return m_isCommander && m_overheadCameraEnabled && m_overheadCameraTopDownView;
 }
 
  
@@ -1755,24 +1753,21 @@ world::IObject* Player::getVehicle() const
     if (!target)
         return 0;
 
-     
-    if (!(world::object_detail::LayoutAccess::flags(target) & 0x20))
-        return target;                                   
+    if (world::object_detail::LayoutAccess::flags(target) & 0x20)
+        return 0;
 
-     
     Player* self = const_cast<Player*>(this);
 
     if (block)
     {
         int* refcount = reinterpret_cast<int*>(block);
         if (--(*refcount) == 0)
+        {
             ::operator delete(block);
+            return 0;
+        }
     }
     self->m_vehicleWeak = 0;
-
-     
-     
-     
 
     return 0;
 }
@@ -3044,9 +3039,8 @@ void Player::setFlags(const Flag32Bits<IPlayer>& flags)
 bool Player::testFlags(const Flag32Bits<IPlayer>& flags) const
 /* RECON: different 33:23464 */ {
     const unsigned int word = static_cast<unsigned int>(m_flags);
-    if ((word & flags.set) != flags.set)
-        return false;
-    return (~word & flags.clear) == flags.clear;
+    return ((word & flags.set) == flags.set) &&
+           ((~word & flags.clear) == flags.clear);
 }
 
  
@@ -4152,14 +4146,15 @@ bool Player::getIsSquadLeader() const
  
 static void voipKeepAliveOnRoleChange(int value, bool localOnly, const world::IPlayer* self)
 /* RECON: unverified */ {
-#if !DEDICATED
     if (isDedicated() || value == 0)
         return;
     if (localOnly && self != world::playerManager->getLocalHumanPlayer())
         return;
-    bf2VoipClient->sendKeepAlive();                      
+#if !DEDICATED
+    bf2VoipClient->sendKeepAlive();
 #else
-    (void)value; (void)localOnly; (void)self;
+    (void)self;
+    (void)localOnly;
 #endif
 }
 
@@ -4598,17 +4593,13 @@ void Player::setSatelliteIsReady(bool ready)
  
  
 bool Player::getUAVIsReady() const
-/* RECON: different 33:57183 */ {
-    if (getIsCommander())                                  
-        return m_uavIsReady;                               
-    return false;
+{
+    return getIsCommander() && m_uavIsReady;
 }
 
 bool Player::getSatelliteIsReady() const
-/* RECON: different 33:25082 */ {
-    if (getIsCommander())                                  
-        return m_satelliteIsReady;                         
-    return false;
+{
+    return getIsCommander() && m_satelliteIsReady;
 }
 
  
@@ -5590,7 +5581,8 @@ unsigned int Player::getSquadInviteMask() const       { return m_squadInviteMask
 void Player::setSquadInviteMask(unsigned int mask)    { m_squadInviteMask = mask; }        
 bool Player::getIsInvitedToSquad(int squad) const
 /* RECON: different 33:54628 */ {
-    return (1 << squad) & m_squadInviteMask;
+    unsigned int mask = m_squadInviteMask;
+    return ((1 << squad) & mask) != 0;
 }
 
  
@@ -5602,10 +5594,7 @@ double Player::getStopTalkingThreshold()              { return m_stopTalkingThre
  
 void Player::setIsTalking(bool talking)
 /* RECON: different 33:56736 */ {
-    if (!talking)
-        m_lastTalkTime = 0.0;
-    else
-        m_lastTalkTime = g_system->getExactTime();
+    m_lastTalkTime = talking ? g_system->getExactTime() : 0.0;
 }
 
 bool Player::getIsTalking()

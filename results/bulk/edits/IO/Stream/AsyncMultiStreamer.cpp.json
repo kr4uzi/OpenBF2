@@ -59,6 +59,18 @@
     {
       "new": "int AsyncMultiStreamer::release()\n{\n    const int count = --m_refCount;\n\n    if (count == 0)\n        delete this;             \n",
       "old": "int AsyncMultiStreamer::release()\n{\n    const int count = m_refCount - 1;\n    m_refCount = count;\n\n    if (count == 0)\n        delete this;             \n"
+    },
+    {
+      "new": "#include <algorithm>\n#include \"AsyncMultiStreamer.h\"\n",
+      "old": "#include \"AsyncMultiStreamer.h\"\n"
+    },
+    {
+      "new": "    {\n        std::list<AsyncMultiStream*>::iterator it =\n            std::find(m_streams.begin(), m_streams.end(), stream);\n        if (it != m_streams.end())\n",
+      "old": "    for (std::list<AsyncMultiStream*>::iterator it = m_streams.begin(); it != m_streams.end(); ++it)\n    {\n        if (*it == stream)\n"
+    },
+    {
+      "new": "        }\n    }\n\n    return false;                        \n",
+      "old": "            break;\n        }\n    }\n\n    return false;                        \n"
     }
   ],
   "version": 1

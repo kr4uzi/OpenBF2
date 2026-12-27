@@ -342,13 +342,8 @@ float AIObjectPhysical::getSmallestRadius() const
  
 BoundingBox* AIObjectPhysical::getCurrentBoundingBox()
 /* RECON: different 33:56446 */ {
-    BoundingBox* const box = new BoundingBox;
-    const LocalBoundingBox* const local = getLocalBoundingBox();
-    const Mat4& transformation = m_object->getObject()->getAbsoluteTransformation();
-    for (int i = 0; i < 8; ++i)
-        box->m_corners[i] = Vec3( 0.0f, 0.0f, 0.0f );
-    box->initWithLocalBoundingBox(*local);
-    box->transform(transformation);
+    BoundingBox* const box = new BoundingBox(
+        m_object->getObject()->getAbsoluteTransformation(), *getLocalBoundingBox());
     return checkPointer(box);
 }
 
@@ -357,12 +352,7 @@ BoundingBox* AIObjectPhysical::getCurrentBoundingBox()
  
 BoundingBox* AIObjectPhysical::getBoundingBox(const Mat4& transformation)
 /* RECON: different 33:47693 */ {
-    BoundingBox* const box = new BoundingBox;
-    const LocalBoundingBox* const local = getLocalBoundingBox();
-    for (int i = 0; i < 8; ++i)
-        box->m_corners[i] = Vec3( 0.0f, 0.0f, 0.0f );
-    box->initWithLocalBoundingBox(*local);
-    box->transform(transformation);
+    BoundingBox* const box = new BoundingBox(transformation, *getLocalBoundingBox());
     return checkPointer(box);
 }
 

@@ -8,6 +8,7 @@
 #ifndef PHYSICS_PHYSICSNODE_H      
 #define PHYSICS_PHYSICSNODE_H
 
+#include <cstring>
 #include "PointPhysicsNode.h"
 #include "../Math/Quat.h"
 #include "../Platform/X87Compat.h"

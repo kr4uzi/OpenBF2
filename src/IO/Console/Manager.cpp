@@ -58,9 +58,8 @@ Object* Manager::getObjectOfId(unsigned int id) const
 
  
 void Manager::registerNameForType(const char* type, const char* displayName)
-/* RECON: different 33:50364 */ {
-    std::string key(type);
-    m_namesForTypes[key] = displayName;
+{
+    m_namesForTypes[type] = displayName;
 }
 
  
@@ -86,8 +85,13 @@ Object* Manager::getObjectProperty(const char* name) const
 
  
 void Manager::addObjectToObjectVecMap(Object* object)
-/* RECON: different 33:33338 */ {
-    m_objectsByType[object->m_type].push_back(object);
+{
+    const char* type = object->m_type;
+    std::map<const char*, std::vector<Object*>, NoCaseCharPtrCompare>::iterator entry = m_objectsByType.find(type);
+    if (entry != m_objectsByType.end())
+        entry->second.push_back(object);
+    else
+        m_objectsByType[type].push_back(object);
 }
 
  

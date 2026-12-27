@@ -67,29 +67,20 @@ inline void readValue(dice::hfe::io::IStream* stream, T& value)
 namespace dice {
 namespace hfe {
 
-DemoRecorder::DemoRecorder(const DemoConfig& config)
-/* RECON: different 33:19098 */ {
-    init(config);
-}
-
- 
- 
 DemoRecorder::DemoRecorder(const std::string& configFile)
-/* RECON: different 33:12618 */ {
+{
     DemoConfig config;
     loadConfig(&config, configFile);
     init(config);
 }
 
  
-void DemoRecorder::loadConfig(DemoConfig* out, const std::string& file)
+ 
+DemoRecorder::DemoRecorder(const DemoConfig& config)
 {
-    loadDemoConfig(out, file);
+    init(config);
 }
 
- 
- 
- 
  
 void DemoRecorder::init(const DemoConfig& config)
 /* RECON: different 33:56299 */ {
@@ -141,6 +132,15 @@ void DemoRecorder::init(const DemoConfig& config)
         return;
     }
     renderMode = inited;
+}
+
+ 
+ 
+ 
+ 
+void DemoRecorder::loadConfig(DemoConfig* out, const std::string& file)
+{
+    loadDemoConfig(out, file);
 }
 
 namespace {
@@ -231,9 +231,9 @@ bool DemoRecorder::initRenderSound()
 
  
  
- 
+static int stub_12(int*) /* RECON: stub 33:58661 */ { int a[40]; a[0] = 0; a[1] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
 bool DemoRecorder::openRecordStream(const std::string& path)
-/* RECON: different 33:49917 */ {
+{
     if (zStreamFile)
         return false;
 
@@ -262,7 +262,7 @@ bool DemoRecorder::openRecordStream(const std::string& path)
  
  
 bool DemoRecorder::openPlaybackStream(const std::string& path)
-/* RECON: different 33:19203 */ {
+{
     if (zStreamFile)
         return false;
     if (!bufferData)
@@ -293,7 +293,7 @@ bool DemoRecorder::openPlaybackStream(const std::string& path)
 
  
  
-static int stub_12(int*) /* RECON: stub 33:19203 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
+ 
 bool DemoRecorder::recordCameraToStream(const std::string& path)
 {
     cameraStreamFile = openCompressedDemoFile(path, true, false);
@@ -325,7 +325,7 @@ bool DemoRecorder::playCameraFromStream(const std::string& path)
 
  
  
-static int stub_14(int*) /* RECON: stub 33:25001 */ { int a[40]; a[0] = 0; a[1] = 0; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }  
+static int stub_16(int*) /* RECON: stub 33:25001 */ { int a[40]; a[0] = 0; a[1] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }  
 bool DemoRecorder::readData(int tick, io::BitStream* stream)
 {
     BF_ASSERT(stream);
@@ -419,31 +419,6 @@ bool DemoRecorder::readNextFrameHeader()
 
  
  
-void DemoRecorder::handleSpecialPacket(DemoRecorderSpecialPacket packet)
-/* RECON: different 33:13229 */ {
-    if (packet != DemoRecorderSpecialPacket_InitialState)
-    {
-        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 563, "")
-            << "Invalid special packet " << static_cast<int>(packet);
-        return;
-    }
-    if (renderType == 1)
-        renderType = 2;
-}
-
- 
- 
- 
-void DemoRecorder::restartPlayback()
-{
-    if (!isOpenForPlayback())
-        return;
-    close();
-    init(demoConfig);
-    playbackPlaying = true;
-}
-
- 
 void DemoRecorder::writeData(int tick, io::BitStream* stream)
 /* RECON: different 33:23395 */ {
     if (false)
@@ -464,12 +439,37 @@ void DemoRecorder::writeData(int tick, io::BitStream* stream)
  
  
  
+void DemoRecorder::handleSpecialPacket(DemoRecorderSpecialPacket packet)
+/* RECON: different 33:13229 */ {
+    if (packet != DemoRecorderSpecialPacket_InitialState)
+    {
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 563, "")
+            << "Invalid special packet " << static_cast<int>(packet);
+        return;
+    }
+    if (renderType == 1)
+        renderType = 2;
+}
+
+ 
+void DemoRecorder::restartPlayback()
+{
+    if (!isOpenForPlayback())
+        return;
+    close();
+    init(demoConfig);
+    playbackPlaying = true;
+}
+
+ 
+ 
+ 
 void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)
 /* RECON: different 33:59350 */ {
     BF_ASSERT(stream);
     const unsigned char* const buffer = stream->getBuffer();
     const unsigned int bits = stream->m_highWaterBits;
-    const unsigned int bytes = (bits & 7) != 0 ? (bits >> 3) + 1 : bits >> 3;
+    const unsigned int bytes = (bits & 7) == 0 ? bits >> 3 : (bits >> 3) + 1;
 
     writeValue(zStreamFile, tick);
     writeValue(zStreamFile, bytes);
@@ -478,30 +478,20 @@ void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)
 
  
  
-void DemoRecorder::writeSpecialPacket(DemoRecorderSpecialPacket packet)
-/* RECON: different 33:42639 */ {
-    if (false)
-        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 596, "")
-            << "Writing special packet " << static_cast<int>(packet);
-
-    writeValue(zStreamFile, -2);
-    writeValue(zStreamFile, static_cast<int>(packet));
+DemoRecorder::~DemoRecorder()
+{
+    close();
+    delete demoSpectatorCamera;
+    delete[] bufferData;
+    delete demoHeader;
 }
 
  
  
  
-void DemoRecorder::writeEndOfStream(int tick)
+void DemoRecorder::stopCameraRecording()
 {
-    if (!zStreamFile)
-        return;
-
-    if (false)
-        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 604, "")
-            << "Writing end of stream at tick " << tick;
-
-    writeValue(zStreamFile, tick);
-    writeValue(zStreamFile, 0);
+    close();
 }
 
  
@@ -539,26 +529,13 @@ void DemoRecorder::setHeader(const DemoHeader& header)
     *demoHeader = header;
 }
 
-void DemoRecorder::stopCameraRecording()
-{
-    close();
-}
-
-
-static int stub_27(int*) /* RECON: stub 33:43994 */ { int a[40]; stub_27(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_27(a); } return x+y+z; }  
-DemoRecorder::~DemoRecorder()
-{
-    close();
-    delete demoSpectatorCamera;
-    delete[] bufferData;
-    delete demoHeader;
-}
-
 bool DemoRecorder::isOpenForRecord() const
 {
     return zStreamFile != 0 && isOpenForRecordFlag;
 }
 
+
+ 
 bool DemoRecorder::isOpenForPlayback() const
 {
     return zStreamFile != 0 && !isOpenForRecordFlag;
@@ -569,11 +546,6 @@ bool DemoRecorder::isRenderingSound() const
     return demoConfig.demoMode == 3;
 }
 
-bool DemoRecorder::isRenderingToFile() const
-{
-    return renderType == 3;
-}
-
 bool DemoRecorder::startRenderMovie()
 {
     if (renderType != 2)
@@ -582,14 +554,37 @@ bool DemoRecorder::startRenderMovie()
     return true;
 }
 
- 
- 
- 
-
-bool DemoRecorder::quit() const
+bool DemoRecorder::isRenderingToFile() const
 {
-    return demoSpectatorCamera ? demoSpectatorCamera->getEOF() : false;
+    return renderType == 3;
 }
+static int stub_33(int*) /* RECON: stub 33:23395 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_33(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_33(a); } return x+y+z; }
+void DemoRecorder::writeEndOfStream(int tick)
+{
+    if (!zStreamFile)
+        return;
+
+    if (false)
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 604, "")
+            << "Writing end of stream at tick " << tick;
+
+    writeValue(zStreamFile, tick);
+    writeValue(zStreamFile, 0);
+}
+
+void DemoRecorder::writeSpecialPacket(DemoRecorderSpecialPacket packet)
+{
+    if (false)
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 596, "")
+            << "Writing special packet " << static_cast<int>(packet);
+
+    writeValue(zStreamFile, -2);
+    writeValue(zStreamFile, static_cast<int>(packet));
+}
+
+ 
+ 
+ 
 
 void DemoRecorder::updateTicks(int ticks)
 {
@@ -597,20 +592,11 @@ void DemoRecorder::updateTicks(int ticks)
         demoSpectatorCamera->updateTicks(ticks);
 }
 
- 
-void DemoRecorder::handlePlayerInput(float deltaTime)
-/* RECON: different 33:41809 */ {
-    while (!playerInputs.empty())
-    {
-        internalHandlePlayerInput(playerInputs.front(), deltaTime);
-        playerInputs.pop_front();
-    }
-}
-
-void DemoRecorder::internalHandlePlayerInput(const io::PlayerInput& input, float deltaTime)
+void DemoRecorder::demoVisualUpdate(float a, float b)
 {
-    if (demoSpectatorCamera && !byte54)
-        demoSpectatorCamera->handlePlayerInput(input, deltaTime);
+    if (!cameraSuppressed)
+        demoSpectatorCamera->demoVisualUpdate(a);
+    visualUpdateB = b;
 }
 
  
@@ -620,12 +606,20 @@ void DemoRecorder::addPlayerInput(const io::PlayerInput& input)
         playerInputs.push_back(input);
 }
 
- 
-void DemoRecorder::demoVisualUpdate(float a, float b)
+void DemoRecorder::handlePlayerInput(float deltaTime)
 {
-    if (!cameraSuppressed)
-        demoSpectatorCamera->demoVisualUpdate(a);
-    visualUpdateB = b;
+    while (playerInputs.size() != 0)
+    {
+        internalHandlePlayerInput(playerInputs.front(), deltaTime);
+        playerInputs.pop_front();
+    }
+}
+
+ 
+void DemoRecorder::internalHandlePlayerInput(const io::PlayerInput& input, float deltaTime)
+{
+    if (demoSpectatorCamera && !byte54)
+        demoSpectatorCamera->handlePlayerInput(input, deltaTime);
 }
 
  
@@ -633,6 +627,12 @@ void DemoRecorder::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov)
 {
     if (demoSpectatorCamera)
         demoSpectatorCamera->getPlaybackMatrixAndFOV(matrix, fov, visualUpdateB);
+}
+
+ 
+bool DemoRecorder::quit() const
+{
+    return demoSpectatorCamera ? demoSpectatorCamera->getEOF() : false;
 }
 
 bool DemoRecorder::nextCamera()                
@@ -662,3 +662,4 @@ bool DemoRecorder::getIsFreeFlying()
 
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:1136 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

@@ -293,25 +293,19 @@ bool PlayerAction::readFromStream(io::BitStream* stream)
 /* RECON: different 33:67094 */ {
     for (int i = 0; i < 6; ++i)                           
     {
-        unsigned int sign = 0;
-        stream->readBits(&sign, 1);
-        unsigned int magnitude = 0;
-        stream->readBits(&magnitude, 15);
-        m_axis[i] = (sign == 1)
-            ? static_cast<short>(-static_cast<int>(magnitude))    
-            : static_cast<short>(magnitude);
+        if (stream->readUnsigned(1) == 1)
+            m_axis[i] = static_cast<short>(-static_cast<int>(stream->readUnsigned(15)));
+        else
+            m_axis[i] = static_cast<short>(stream->readUnsigned(15));
     }
 
-    unsigned int maskLow = 0;
-    stream->readBits(&maskLow, 32);
+    unsigned int maskLow = stream->readUnsigned(32);
     m_buttonMaskLow = maskLow;                            
 
-    unsigned int maskHigh = 0;
-    stream->readBits(&maskHigh, 9);                       
+    unsigned int maskHigh = stream->readUnsigned(9);
     m_buttonMaskHigh = maskHigh;                          
 
-    unsigned int flag = 0;
-    stream->readBits(&flag, 1);
+    unsigned int flag = stream->readUnsigned(1);
     m_flag = (flag == 1);                                 
 
     if (stream->hasError())                               
@@ -329,25 +323,19 @@ bool PlayerAction::writeToStream(io::BitStream* stream)
         const int axis = m_axis[i];                       
         if (axis < 0)
         {
-            unsigned int sign = 1;
-            stream->writeBits(&sign, 1);
-            unsigned int magnitude = static_cast<unsigned int>(-axis);
-            stream->writeBits(&magnitude, 15);
+            stream->writeUnsigned(1, 1);
+            stream->writeUnsigned(-axis, 15);
         }
         else
         {
-            unsigned int sign = 0;
-            stream->writeBits(&sign, 1);
-            unsigned int magnitude = static_cast<unsigned int>(axis);
-            stream->writeBits(&magnitude, 15);
+            stream->writeUnsigned(0, 1);
+            stream->writeUnsigned(axis, 15);
         }
     }
 
-    unsigned int maskLow = m_buttonMaskLow;
-    stream->writeBits(&maskLow, 32);
+    stream->writeUnsigned(m_buttonMaskLow, 32);
 
-    unsigned int maskHigh = m_buttonMaskHigh;
-    stream->writeBits(&maskHigh, 9);                      
+    stream->writeUnsigned(m_buttonMaskHigh, 9);
 
     stream->writeBool(m_flag != 0);
 

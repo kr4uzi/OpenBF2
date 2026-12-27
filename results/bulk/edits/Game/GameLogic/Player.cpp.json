@@ -271,6 +271,34 @@
     {
       "new": "    if (m_isManDown)\n        return static_cast<unsigned int>(m_manDownAtTick);\n    return 0;\n",
       "old": "    if (!m_isManDown)                                      \n        return 0;\n    return static_cast<unsigned int>(m_manDownAtTick);     \n"
+    },
+    {
+      "new": "bool Player::getOverheadCameraTopDownView() const\n{\n    return m_isCommander && m_overheadCameraEnabled && m_overheadCameraTopDownView;\n}\n",
+      "old": "bool Player::getOverheadCameraTopDownView() const\n{\n    if (m_isCommander && m_overheadCameraEnabled)                     \n        return m_overheadCameraTopDownView != 0;                      \n    return false;\n}\n"
+    },
+    {
+      "new": "world::IObject* Player::getVehicle() const\n{\n    unsigned char* block = static_cast<unsigned char*>(m_vehicleWeak);\n\n    world::IObject* target = 0;\n    if (block)\n        target = reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(block)->target;\n    if (!target)\n        return 0;\n\n    if (world::object_detail::LayoutAccess::flags(target) & 0x20)\n        return 0;\n\n    Player* self = const_cast<Player*>(this);\n\n    if (block)\n    {\n        int* refcount = reinterpret_cast<int*>(block);\n        if (--(*refcount) == 0)\n        {\n            ::operator delete(block);\n            return 0;\n        }\n    }\n    self->m_vehicleWeak = 0;\n\n    return 0;\n}\n",
+      "old": "world::IObject* Player::getVehicle() const\n{\n    unsigned char* block = static_cast<unsigned char*>(m_vehicleWeak);\n\n    world::IObject* target = 0;\n    if (block)\n        target = reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(block)->target;\n    if (!target)\n        return 0;\n\n     \n    if (!(world::object_detail::LayoutAccess::flags(target) & 0x20))\n        return target;                                   \n\n     \n    Player* self = const_cast<Player*>(this);\n\n    if (block)\n    {\n        int* refcount = reinterpret_cast<int*>(block);\n        if (--(*refcount) == 0)\n            ::operator delete(block);\n    }\n    self->m_vehicleWeak = 0;\n\n     \n     \n     \n\n    return 0;\n}\n"
+    },
+    {
+      "new": "bool Player::testFlags(const Flag32Bits<IPlayer>& flags) const\n{\n    const unsigned int word = static_cast<unsigned int>(m_flags);\n    return ((word & flags.set) == flags.set) &&\n           ((~word & flags.clear) == flags.clear);\n}\n",
+      "old": "bool Player::testFlags(const Flag32Bits<IPlayer>& flags) const\n{\n    const unsigned int word = static_cast<unsigned int>(m_flags);\n    if ((word & flags.set) != flags.set)\n        return false;\n    return (~word & flags.clear) == flags.clear;\n}\n"
+    },
+    {
+      "new": "static void voipKeepAliveOnRoleChange(int value, bool localOnly, const world::IPlayer* self)\n{\n    if (isDedicated() || value == 0)\n        return;\n    if (localOnly && self != world::playerManager->getLocalHumanPlayer())\n        return;\n#if !DEDICATED\n    bf2VoipClient->sendKeepAlive();\n#else\n    (void)self;\n    (void)localOnly;\n#endif\n}\n",
+      "old": "static void voipKeepAliveOnRoleChange(int value, bool localOnly, const world::IPlayer* self)\n{\n#if !DEDICATED\n    if (isDedicated() || value == 0)\n        return;\n    if (localOnly && self != world::playerManager->getLocalHumanPlayer())\n        return;\n    bf2VoipClient->sendKeepAlive();                      \n#else\n    (void)value; (void)localOnly; (void)self;\n#endif\n}\n"
+    },
+    {
+      "new": "bool Player::getUAVIsReady() const\n{\n    return getIsCommander() && m_uavIsReady;\n}\n\nbool Player::getSatelliteIsReady() const\n{\n    return getIsCommander() && m_satelliteIsReady;\n}\n",
+      "old": "bool Player::getUAVIsReady() const\n{\n    if (getIsCommander())                                  \n        return m_uavIsReady;                               \n    return false;\n}\n\nbool Player::getSatelliteIsReady() const\n{\n    if (getIsCommander())                                  \n        return m_satelliteIsReady;                         \n    return false;\n}\n"
+    },
+    {
+      "new": "bool Player::getIsInvitedToSquad(int squad) const\n{\n    unsigned int mask = m_squadInviteMask;\n    return ((1 << squad) & mask) != 0;\n}\n",
+      "old": "bool Player::getIsInvitedToSquad(int squad) const\n{\n    return (1 << squad) & m_squadInviteMask;\n}\n"
+    },
+    {
+      "new": "void Player::setIsTalking(bool talking)\n{\n    m_lastTalkTime = talking ? g_system->getExactTime() : 0.0;\n}\n",
+      "old": "void Player::setIsTalking(bool talking)\n{\n    if (!talking)\n        m_lastTalkTime = 0.0;\n    else\n        m_lastTalkTime = g_system->getExactTime();\n}\n"
     }
   ],
   "version": 1

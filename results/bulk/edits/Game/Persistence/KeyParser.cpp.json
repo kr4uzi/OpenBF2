@@ -47,6 +47,22 @@
     {
       "new": "KeyMap::Key* KeyMap::getKey(unsigned int index)\n{\n    char buffer[320];\n    return index < m_keys.size() ? &m_keys[index] : 0;\n}\n",
       "old": "KeyMap::Key* KeyMap::getKey(unsigned int index)\n{\n    return index < m_keys.size() ? &m_keys[index] : 0;\n}\n"
+    },
+    {
+      "new": "#include \"../../Core/StringUtil.h\"\n#include <cstdlib>\n",
+      "old": "#include \"../../Core/StringUtil.h\"\n#include <cstdint>\n#include <cstdlib>\n"
+    },
+    {
+      "new": "        const unsigned char c = static_cast<unsigned char>(delimiters[i]);\n        m_delimiters.set(c);\n",
+      "old": "        const unsigned char c = static_cast<unsigned char>(delimiters[i]);\n        m_delimiters[c >> 5] |= uint32_t(1) << (c & 31);\n"
+    },
+    {
+      "new": "    while (m_position < m_text.size() && m_delimiters[static_cast<unsigned char>(m_text[m_position])])\n        ++m_position;\n    const unsigned int start = m_position;\n    if (start >= m_text.size())\n        return false;\n    while (m_position < m_text.size() && !m_delimiters[static_cast<unsigned char>(m_text[m_position])])\n        ++m_position;\n",
+      "old": "    while (m_position < m_text.size() && isDelimiter(m_text[m_position]))\n        ++m_position;\n    const unsigned int start = m_position;\n    if (start >= m_text.size())\n        return false;\n    while (m_position < m_text.size() && !isDelimiter(m_text[m_position]))\n        ++m_position;\n"
+    },
+    {
+      "new": "    token = mid(m_text, start, m_position - start);\n    return true;\n}\n\nstd::string SimpleTokenizer::mid(const std::string& text, unsigned long start, unsigned long count) const\n{\n    return text.substr(start, count);\n}\n\nKeyMap::KeyMap() {}\n",
+      "old": "    token = mid(m_text, start, m_position - start);\n    return true;\n}\n\nKeyMap::KeyMap() {}\n"
     }
   ],
   "version": 1

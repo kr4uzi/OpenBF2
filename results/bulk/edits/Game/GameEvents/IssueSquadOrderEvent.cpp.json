@@ -3,6 +3,14 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"IssueSquadOrderEvent.h\"\n",
       "old": "#include \"IssueSquadOrderEvent.h\"\n"
+    },
+    {
+      "new": "    : GameEvent()\n{\n    m_squadId = static_cast<unsigned char>(squadId);\n    m_teamId = static_cast<unsigned char>(teamId);\n    m_orderType = static_cast<unsigned char>(static_cast<int>(type));\n",
+      "old": "    : GameEvent()\n    , m_teamId(static_cast<unsigned char>(teamId))            \n    , m_squadId(static_cast<unsigned char>(squadId))          \n    , m_orderType(static_cast<unsigned char>(static_cast<int>(type)))    \n{\n    for (int i = 0; i < 3; ++i)\n        m_points[i].x = m_points[i].y = m_points[i].z = 0.0f;\n"
+    },
+    {
+      "new": "    for (int i = 0; i < 3; ++i)\n    {\n        m_points[i].x = order->points[i].x;\n        m_points[i].y = order->points[i].y;\n        m_points[i].z = order->points[i].z;\n    }\n",
+      "old": "    for (int i = 0; i < 3; ++i)\n        m_points[i] = order->points[i];                               \n"
     }
   ],
   "version": 1

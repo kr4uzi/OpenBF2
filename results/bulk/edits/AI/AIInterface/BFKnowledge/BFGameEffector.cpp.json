@@ -11,6 +11,22 @@
     {
       "new": "#include <iostream>\n#include \"BFGameEffector.h\"\n",
       "old": "\n#include \"BFGameEffector.h\"\n"
+    },
+    {
+      "new": "namespace ai {\n\nnamespace {\n\nclass IGameServerDestroyResult : public IBase\n{\npublic:\n    virtual void slot0() = 0;\n    virtual void slot1() = 0;\n    virtual void slot2() = 0;\n    virtual void slot3() = 0;\n    virtual void slot4() = 0;\n    virtual void slot5() = 0;\n    virtual bool destroyPlayer(world::IPlayer* player) = 0;\n};\n\nclass IGameLogicRespawnResult : public IBase\n{\npublic:\n    virtual void slot04() = 0;\n    virtual void slot05() = 0;\n    virtual void slot06() = 0;\n    virtual void slot07() = 0;\n    virtual void slot08() = 0;\n    virtual void slot09() = 0;\n    virtual void slot10() = 0;\n    virtual void slot11() = 0;\n    virtual void slot12() = 0;\n    virtual void slot13() = 0;\n    virtual void slot14() = 0;\n    virtual void slot15() = 0;\n    virtual void slot16() = 0;\n    virtual void slot17() = 0;\n    virtual void slot18() = 0;\n    virtual void slot19() = 0;\n    virtual void slot20() = 0;\n    virtual void slot21() = 0;\n    virtual void slot22() = 0;\n    virtual void slot23() = 0;\n    virtual void slot24() = 0;\n    virtual void slot25() = 0;\n    virtual void slot26() = 0;\n    virtual void slot27() = 0;\n    virtual int reSpawnPlayer(world::IPlayer* player) = 0;\n};\n\n}\n\n \n \nIAIGameEffector::IAIGameEffector()\n",
+      "old": "namespace ai {\n\n \n \nIAIGameEffector::IAIGameEffector()\n"
+    },
+    {
+      "new": "    return reinterpret_cast<IGameServerDestroyResult*>(server)->destroyPlayer(player);\n",
+      "old": "    server->destroyPlayer(player);\n    return 0;\n"
+    },
+    {
+      "new": "    return reinterpret_cast<IGameServerDestroyResult*>(server)->destroyPlayer(target);\n",
+      "old": "    server->destroyPlayer(target);\n    return 0;\n"
+    },
+    {
+      "new": "int BFGameEffector::respawnBot(IAIPlayer* player)\n{\n    return reinterpret_cast<IGameLogicRespawnResult*>(gameLogic)\n        ->reSpawnPlayer(player->getPlayer());\n}\n",
+      "old": "int BFGameEffector::respawnBot(IAIPlayer* player)\n{\n    return gameLogic->reSpawnPlayer(player->getPlayer());\n}\n"
     }
   ],
   "version": 1

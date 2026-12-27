@@ -61,7 +61,7 @@ namespace {
 
 
  
-
+static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }
 IAnimationSystemTemplate::IAnimationSystemTemplate()
 {
 }
@@ -93,7 +93,7 @@ AnimationSystemTemplateManager::AnimationSystemTemplateManager()
     : m_deferLoading(true)                     
     , m_active(0)                              
     , m_playbackModifier(1.0f)                 
-/* RECON: different 33:59708 33:63063 */ {
+/* RECON: different 33:63063 */ {
     if (m_deferLoading
         && !hfe::eventManager->registerEventHandler(hfe::ECCore, this, 0))
     {
@@ -103,7 +103,7 @@ AnimationSystemTemplateManager::AnimationSystemTemplateManager()
 }
 
 AnimationSystemTemplateManager::~AnimationSystemTemplateManager()
-/* RECON: different 33:19246 */ {
+{
     if (m_deferLoading
         && !hfe::eventManager->unregisterEventHandler(hfe::ECCore, this))
     {
@@ -269,8 +269,9 @@ const std::string& AnimationSystemTemplateManager::getPath(const IAnimationSyste
 /* RECON: different 33:19240 */ {
     if (templ)
     {
-        std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator it;
-        for (it = m_templates.begin(); it != m_templates.end(); ++it)
+        std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator it =
+            m_templates.begin();
+        for (; it != m_templates.end(); ++it)
         {
             if (it->second == templ)
                 return it->first;
@@ -1024,10 +1025,10 @@ void AnimationSystem::setTriggerMovement(float dt, const hfe::Vec3& direction, f
 
  
  
-
+static int stub_57(int*) /* RECON: stub 33:47740 */ { int a[40]; stub_57(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_57(a); } return x+y+z; }
 BundlePlayer* AnimationSystem::playBundle(Trigger* trigger, Bundle* bundle, int prio,
                                           float parameter, float speed)
-/* RECON: different 33:45990 */ {
+{
     if (prio > 9000)
         stopAllPlaying();
 

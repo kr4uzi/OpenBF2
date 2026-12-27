@@ -59,11 +59,7 @@ std::string getModName()
     const std::string::size_type slash = modName.find('/', 0);
     if (slash != std::string::npos)
     {
-        std::string::size_type n = slash + 1;
-        if (n >= modName.length())                   
-            n = modName.length();
-
-        modName.replace(0, n, modName.c_str(), 0);   
+        modName.erase(0, slash + 1);
         setLowerCase(modName);                       
     }
     return modName;
@@ -95,8 +91,11 @@ std::string getOS()
  
  
 bool isExpansionPack()
-/* RECON: different 33:26247 */ {
-    return compareIgnoreCase(getModName(), std::string("xpack")) == 0;
+{
+    std::string modName = getModName();
+    if (compareIgnoreCase(modName, std::string("xpack")) == 0)
+        return true;
+    return false;
 }
 
 #if DEDICATED && !defined(_WIN32)

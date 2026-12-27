@@ -7,6 +7,14 @@
     {
       "new": "    case CRD_NORMAL:\n        stream << \"CRD_NORMAL\";\n        break;\n    case CRD_EXPONENTIAL:\n        stream << \"CRD_EXPONENTIAL\";\n        break;\n    case CRD_UNIFORM:\n        stream << \"CRD_UNIFORM\";\n        break;\n",
       "old": "    case CRD_UNIFORM:\n        stream << \"CRD_UNIFORM\";\n        break;\n    case CRD_EXPONENTIAL:\n        stream << \"CRD_EXPONENTIAL\";\n        break;\n    case CRD_NORMAL:\n        stream << \"CRD_NORMAL\";\n        break;\n"
+    },
+    {
+      "new": "std::ostream& operator<<(std::ostream& stream, const RandomDistribution& distribution)\n{\n    ContRandDist type = distribution.distribution;\n    bool relative = distribution.relative;\n    stream << type << '/'\n           << distribution.value << '/'\n           << distribution.variation << '/'\n           << relative;\n    return stream;\n}\n",
+      "old": "std::ostream& operator<<(std::ostream& stream, const RandomDistribution& distribution)\n{\n    stream << distribution.distribution << '/'\n           << distribution.value << '/'\n           << distribution.variation << '/'\n           << distribution.relative;\n    return stream;\n}\n"
+    },
+    {
+      "new": "std::ostream& operator<<(std::ostream& stream, RandomDistribution& distribution)\n{\n    ContRandDist type = distribution.distribution;\n    bool relative = distribution.relative;\n    stream << type << '/'\n           << distribution.value << '/'\n           << distribution.variation << '/'\n           << relative;\n    return stream;\n}\n",
+      "old": "std::ostream& operator<<(std::ostream& stream, RandomDistribution& distribution)\n{\n    stream << distribution.distribution << '/'\n           << distribution.value << '/'\n           << distribution.variation << '/'\n           << distribution.relative;\n    return stream;\n}\n"
     }
   ],
   "version": 1

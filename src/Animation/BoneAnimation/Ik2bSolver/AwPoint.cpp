@@ -8,10 +8,12 @@
 
 namespace maya {
 
+const AwPoint AwPoint::origin;
+
 AwVector AwPoint::cartesianSub(const AwPoint& rhs) const
-/* RECON: different 33:45568 */ {
-    const AwPoint lhsCartesian = cartesian();
-    const AwPoint rhsCartesian = rhs.cartesian();
+{
+    const AwPoint lhsCartesian = AwPoint(*this).cartesianize();
+    const AwPoint rhsCartesian = AwPoint(rhs).cartesianize();
     return AwVector(lhsCartesian.x - rhsCartesian.x,
                     lhsCartesian.y - rhsCartesian.y,
                     lhsCartesian.z - rhsCartesian.z);

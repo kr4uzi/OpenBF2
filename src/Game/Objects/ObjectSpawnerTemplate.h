@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/ObjectSpawnerTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/ObjectSpawnerTemplate.h"
  
  
 
@@ -90,6 +90,8 @@ protected:
      
     struct SpawnSlot
     {
+        SpawnSlot() : resolved(0) /* RECON: unverified */ {}
+
         IObjectTemplate* resolved;                    
         std::string      name;                        
     };

@@ -105,8 +105,7 @@ unsigned short NetworkManager::assignId(unsigned short requested)
     unsigned short newId = requested;
     if (requested == 0)
     {
-        newId = m_idCounter;
-        m_idCounter = static_cast<unsigned short>(m_idCounter + 1);
+        newId = m_idCounter++;
     }
     else if (m_idCounter <= requested)
     {
@@ -114,7 +113,7 @@ unsigned short NetworkManager::assignId(unsigned short requested)
     }
     if (m_descriptorHash.exists(newId, newId % 4096u))
     {
-        Debug(DEBUGTYPE_7, "IO/Network/NetworkManager.cpp", 121, __FUNCTION__)
+        Debug(DEBUGTYPE_7, "IO/Network/NetworkManager.cpp", 121)
             << "Duplicate descriptor detected error:" << newId;
         return 0;
     }
@@ -318,11 +317,11 @@ unsigned short NetworkManager::regressNetworkableIds()
         if (static_cast<int>(it->first) >= highest)
             highest = it->first;
     }
-    unsigned short next = 642;
-    if (highest + 1 > 0x281)
-        next = static_cast<unsigned short>(highest + 1);
-    m_idCounter = next;
-    return next;
+    unsigned int next = highest + 1;
+    if (next < 642u)
+        next = 642u;
+    m_idCounter = static_cast<unsigned short>(next);
+    return m_idCounter;
 }
 
  

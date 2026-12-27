@@ -191,21 +191,24 @@ bool triangleToAABBIntersection(float* center, float* halfSize, float (*triangle
 bool triangleToAABBIntersection(const Vec3& boxMin, const Vec3& boxMax,
                                 const Vec3& v0, const Vec3& v1, const Vec3& v2)
 /* RECON: different 33:46416 */ {
-    float triangle[3][3] = {{v0.x, v0.y, v0.z}, {v1.x, v1.y, v1.z}, {v2.x, v2.y, v2.z}};
-#if DEDICATED && !defined(_MSC_VER)
-     
-    
-    float center[3],halfSize[3];
-    for (int axis=0;axis<3;++axis) {
-        center[axis]=((float)(((((((&boxMax.x)[axis]))+(((&boxMin.x)[axis]))))*((.5f)))));
-        halfSize[axis]=((float)(((((((&boxMax.x)[axis]))-(((&boxMin.x)[axis]))))*((.5f)))));
-    }
-#else
-    float center[3] = {(boxMax.x + boxMin.x)*0.5f, (boxMax.y + boxMin.y)*0.5f,
-                       (boxMax.z + boxMin.z)*0.5f};
-    float halfSize[3] = {(boxMax.x - boxMin.x)*0.5f, (boxMax.y - boxMin.y)*0.5f,
-                         (boxMax.z - boxMin.z)*0.5f};
-#endif
+    float triangle[3][3];
+    triangle[0][0] = v0.x;
+    triangle[0][1] = v0.y;
+    triangle[0][2] = v0.z;
+    triangle[1][0] = v1.x;
+    triangle[1][1] = v1.y;
+    triangle[1][2] = v1.z;
+    triangle[2][0] = v2.x;
+    triangle[2][1] = v2.y;
+    triangle[2][2] = v2.z;
+    Vec3 centerPoint((boxMax.x + boxMin.x) * 0.5f,
+                     (boxMax.y + boxMin.y) * 0.5f,
+                     (boxMax.z + boxMin.z) * 0.5f);
+    Vec3 halfExtents((boxMax.x - boxMin.x) * 0.5f,
+                     (boxMax.y - boxMin.y) * 0.5f,
+                     (boxMax.z - boxMin.z) * 0.5f);
+    float center[3] = {centerPoint.x, centerPoint.y, centerPoint.z};
+    float halfSize[3] = {halfExtents.x, halfExtents.y, halfExtents.z};
     return triangleToAABBIntersection(center, halfSize, triangle);
 }
 

@@ -31,6 +31,9 @@ inline ISquadManager* squadManagerIface()
  
 struct DropVehicleNotification
 {
+    DropVehicleNotification(Vec3 pos, unsigned char teamId)
+        : position(pos), team(teamId) /* RECON: unverified */ {}
+
     Vec3 position;
     int  team;
 };
@@ -77,11 +80,11 @@ bool DropVehicleEvent::executeServer(int connectionId)
             != static_cast<unsigned char>(connectionId))                      
         return false;
 
-    DropVehicleNotification notification;
-    notification.position.x = m_positionX;
-    notification.position.y = 0.0f;                                           
-    notification.position.z = m_positionZ;
-    notification.team       = m_team;
+    Vec3 position;
+    position.x = m_positionX;
+    position.y = 0.0f;
+    position.z = m_positionZ;
+    DropVehicleNotification notification(position, m_team);
 
     eventManager->postEvent(ECGameLogic, NOTIFY_DROP_VEHICLE, &notification, 0.0f);    
     return true;
@@ -93,18 +96,18 @@ bool DropVehicleEvent::deSerialize(io::BitStream* stream)
     stream->readBits(&m_positionX, 32);
     stream->readBits(&m_positionZ, 32);
 
-    int team = 0;
-    stream->readBits(&team, 8);
-    m_team = static_cast<unsigned char>(team);
+    stream->readBits(&m_team, 8);
 
     int field15 = 0;
     stream->readBits(&field15, 1);
     m_field15 = (field15 == 1);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
 bool DropVehicleEvent::serialize(io::BitStream* stream)

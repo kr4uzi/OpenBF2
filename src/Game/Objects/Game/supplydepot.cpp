@@ -44,6 +44,46 @@ IArmorGLComp* depotArmor(IObject* object)
 }
 }
 
+SupplyDepot::SupplyDepot(const SupplyDepotTemplate* objectTemplate)
+    : SimpleObject(objectTemplate), m_depotTemplate(objectTemplate), m_team(objectTemplate->m_team)
+{
+    m_ammo = m_depotTemplate->m_initialAmmo;
+    m_ammoToGive.resize(m_ammo.size());
+    m_ammoTime.resize(m_ammo.size());
+    for (std::size_t i = 0; i < m_ammo.size(); ++i) m_ammoTime[i] = 0.0f;
+    m_health = m_depotTemplate->m_initialHealth;
+    m_repair = m_depotTemplate->m_initialRepair;
+    for (std::size_t i = 0; i < m_repair.size(); ++i)
+    {
+        IObjectTemplate* vehicle = objectTemplateManager->getTemplate(m_depotTemplate->m_vehicleNames[i]);
+        if (vehicle)
+            m_vehicleIds.push_back(vehicle->getId());
+        else
+            m_vehicleIds.push_back(static_cast<unsigned int>(-1));
+    }
+    m_hasHeal = objectTemplate->m_healRate != 0.0f;
+    m_hasRepair = m_repair.size() != 0;
+    if (game->queryInterface(IID_IGameServer))
+    {
+        m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) / 30.0f;
+        Object::updateFlags(0x800, 2);
+    }
+}
+SupplyDepot::~SupplyDepot() {}
+void SupplyDepot::destroy(bool force)
+{
+    objectManager->removeAllMessagesTo(this);
+    gameLogic->removeSupplyDepot(this);
+    SimpleObject::destroy(force);
+}
+void SupplyDepot::init()
+{
+    SimpleObject::init();
+    m_createdOnLoad = true;
+    gameLogic->addSupplyDepot(this);
+}
+void SupplyDepot::healSoldier(IObject*) {}
+void SupplyDepot::handleMessage(TemplateMessage, IPlayer*, bool) {}
 SupplyDepotTemplate::SupplyDepotTemplate()
     : m_radius(2.0f), m_team(0), m_workOnVehicles(false), m_workOnSoldiers(true),
       m_healRate(0.5f), m_initialHealth(-1.0f),
@@ -54,16 +94,6 @@ SupplyDepotTemplate::SupplyDepotTemplate()
 {
     m_inverseHealRate = 2.0f;
 }
-SupplyDepotTemplate::~SupplyDepotTemplate() /* RECON: different 33:27614 33:33863 */ {}
-unsigned int SupplyDepotTemplate::getClassID() const { return CID_SupplyDepotTemplate; }
-void* SupplyDepotTemplate::queryImplementation(unsigned int cid)
-{
-    if (cid == CID_SupplyDepotTemplate) return this;
-    if (cid == CID_SimpleObjectTemplate) return this;
-    if (cid == CID_ObjectTemplate) return this;
-    return 0;
-}
-IObject* SupplyDepotTemplate::createObject() const { return new SupplyDepot(this); }
 void SupplyDepotTemplate::addAmmoType(int type, int amount, float rate, float regeneration)
 {
     m_ammoTypes.push_back(type);
@@ -90,6 +120,7 @@ void SupplyDepotTemplate::setHealth(int amount, float rate, float regeneration)
     m_maxHealth = static_cast<float>(amount);
     m_healthRegeneration = regeneration;
 }
+
 bool SupplyDepotTemplate::hasAmmoType(int type)
 {
     for (std::size_t i = 0; i < m_ammoTypes.size(); ++i)
@@ -115,48 +146,17 @@ bool SupplyDepotTemplate::makeScript(io::IStream* stream)
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
-
-SupplyDepot::SupplyDepot(const SupplyDepotTemplate* objectTemplate)
-    : SimpleObject(objectTemplate), m_depotTemplate(objectTemplate), m_team(objectTemplate->m_team)
-/* RECON: different 33:18809 */ {
-    m_ammo = m_depotTemplate->m_initialAmmo;
-    m_ammoToGive.resize(m_ammo.size());
-    m_ammoTime.resize(m_ammo.size());
-    for (std::size_t i = 0; i < m_ammo.size(); ++i) m_ammoTime[i] = 0.0f;
-    m_health = m_depotTemplate->m_initialHealth;
-    m_repair = m_depotTemplate->m_initialRepair;
-    for (std::size_t i = 0; i < m_repair.size(); ++i)
-    {
-        IObjectTemplate* vehicle = objectTemplateManager->getTemplate(m_depotTemplate->m_vehicleNames[i]);
-        if (vehicle)
-            m_vehicleIds.push_back(vehicle->getId());
-        else
-            m_vehicleIds.push_back(static_cast<unsigned int>(-1));
-    }
-    m_hasHeal = objectTemplate->m_healRate != 0.0f;
-    m_hasRepair = m_repair.size() != 0;
-    if (game->queryInterface(IID_IGameServer))
-    {
-        m_lastUpdate = static_cast<float>(bf2crt::rand() % 30) / 30.0f;
-        Object::updateFlags(0x800, 2);
-    }
-}
-SupplyDepot::~SupplyDepot() {}
-void SupplyDepot::init()
-{
-    SimpleObject::init();
-    m_createdOnLoad = true;
-    gameLogic->addSupplyDepot(this);
-}
-void SupplyDepot::destroy(bool force)
-{
-    objectManager->removeAllMessagesTo(this);
-    gameLogic->removeSupplyDepot(this);
-    SimpleObject::destroy(force);
-}
+SupplyDepotTemplate::~SupplyDepotTemplate() /* RECON: different 33:27614 33:33863 */ {}
+unsigned int SupplyDepotTemplate::getClassID() const { return CID_SupplyDepotTemplate; }
  
-void SupplyDepot::handleMessage(TemplateMessage, IPlayer*, bool) {}
-void SupplyDepot::healSoldier(IObject*) {}
+IObject* SupplyDepotTemplate::createObject() const { return new SupplyDepot(this); }
+void* SupplyDepotTemplate::queryImplementation(unsigned int cid)
+{
+    if (cid == CID_SupplyDepotTemplate) return this;
+    if (cid == CID_SimpleObjectTemplate) return this;
+    if (cid == CID_ObjectTemplate) return this;
+    return 0;
+}
 void SupplyDepot::handleUpdate(float, unsigned int)
 {
 #if defined(_MSC_VER)
@@ -460,8 +460,8 @@ void SupplyDepot::workOnVehicles()
         }
     }
 }
-void SupplyDepot::reset()
-/* RECON: different 33:39267 */ {
+static int stub_24(int*) /* RECON: stub 33:48250 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_24(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_24(a); } return x+y+z; } void SupplyDepot::reset()
+{
     m_ammo = m_depotTemplate->m_initialAmmo;
     for (std::size_t i = 0; i < m_ammo.size(); ++i) m_ammoTime[i] = 0.0f;
     m_health = m_depotTemplate->m_initialHealth;
@@ -620,6 +620,7 @@ void SupplyDepot::debugInfo()
 }
 
 } } }
+static int stub_end(int*) /* RECON: stub 33:1636 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:16782 _ZThn8_N4dice3hfe5world20SimpleObjectTemplate6getRefEv */
 /* RECON: missing 33:23447 dice::hfe::world::SimpleObjectTemplate::release */
 /* RECON: missing 33:23588 _ZThn8_N4dice3hfe5world20SimpleObjectTemplate7releaseEv */

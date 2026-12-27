@@ -167,6 +167,34 @@
     {
       "new": "void rotateXY(const Vec3& in, Vec3& out, float radians)\n{\n    out.z = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.x = in.x * c - s * in.y;\n    out.y = in.x * s + in.y * c;\n}\n",
       "old": "void rotateXY(const Vec3& in, Vec3& out, float radians)\n{\n    out.z = 0.0f;\n    const float c = std::cos(radians);\n    const float s = std::sin(radians);\n    out.x = in.x * c - in.y * s;\n    out.y = s * in.x + c * in.y;\n}\n"
+    },
+    {
+      "new": "        const Vec2 toPoint(point.x - a.x, point.y - a.y);\n        const float dot = normal.x * toPoint.x + toPoint.y * normal.y;\n",
+      "old": "        const Vec2 toPoint(point.x - a.x, point.y - a.y);\n        const float dot = toPoint.x * normal.x + toPoint.y * normal.y;\n"
+    },
+    {
+      "new": "void vec3ToVec2XY(const Vec3& in, Vec2& out)\n{\n    out.x = in.x;\n    out.y = in.y;\n",
+      "old": "void vec3ToVec2XZ(const Vec3& in, Vec2& out)\n{\n    out.x = in.x;\n    out.y = in.z;\n"
+    },
+    {
+      "new": "void vec2ToVec3XY(const Vec2& in, Vec3& out)\n{\n    out.x = in.x;\n    out.y = in.y;\n    out.z = 0.0f;\n",
+      "old": "void vec2ToVec3XZ(const Vec2& in, Vec3& out)\n{\n    out.x = in.x;\n    out.y = 0.0f;\n    out.z = in.y;\n"
+    },
+    {
+      "new": "void vec3ToVec2XZ(const Vec3& in, Vec2& out)\n{\n    out.x = in.x;\n    out.y = in.z;\n}\n\n \nvoid vec2ToVec3XZ(const Vec2& in, Vec3& out)\n{\n    out.x = in.x;\n    out.y = 0.0f;\n    out.z = in.y;\n",
+      "old": "void vec3ToVec2XY(const Vec3& in, Vec2& out)\n{\n    out.x = in.x;\n    out.y = in.y;\n}\n\n \nvoid vec2ToVec3XY(const Vec2& in, Vec3& out)\n{\n    out.x = in.x;\n    out.y = in.y;\n    out.z = 0.0f;\n"
+    },
+    {
+      "new": "static int stub_50(int*) /* RECON: stub 33:53422 */ { int a[40]; stub_50(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_50(a); } return x+y+z; }  \nbool lineIntersect(const Vec2& a, const Vec2& b, const Vec2& c, const Vec2& d, float& t, float& s)\n",
+      "old": " \nbool lineIntersect(const Vec2& a, const Vec2& b, const Vec2& c, const Vec2& d, float& t, float& s)\n"
+    },
+    {
+      "new": "bool lineSegmentIntersect(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d)\n{\n    Vec3 output;\n    return lineSegmentIntersect(a, b, c, d, output);\n}\n\n \nbool lineSegmentIntersect(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d, Vec3& output)\n{\n     \n    lineIntersect(a, b, c, d, output);\n    return linePointOnSegment(output, a, b) && linePointOnSegment(output, c, d);\n",
+      "old": "bool lineSegmentIntersect(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d, Vec3& output)\n{\n     \n    lineIntersect(a, b, c, d, output);\n    return linePointOnSegment(output, a, b) && linePointOnSegment(output, c, d);\n}\n\n \nbool lineSegmentIntersect(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d)\n{\n    Vec3 output;\n    return lineSegmentIntersect(a, b, c, d, output);\n"
+    },
+    {
+      "new": "void addVec2ToPos3XZ(const Vec2& in, Vec3& out)\n{\n    out.x += in.x;\n    out.z += in.y;\n}\n\n \nvoid subVec2ToPos3XZ(const Vec2& in, Vec3& out)\n{\n    out.x = out.x - in.x;\n    out.z = out.z - in.y;\n}\n\n \nvoid getVectorToXZ(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.x - from.x;\n    out.y = to.z - from.z;\n}\n\n \nvoid getVectorToXY(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.x - from.x;\n    out.y = to.y - from.y;\n}\n\n \nvoid getVectorToYZ(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.y - from.y;\n    out.y = to.z - from.z;\n}\n\n \nvoid flipVec3XZ(Vec3& value)\n{\n    const float x = value.x;\n    const float z = value.z;\n    value.z = x;\n    value.x = z;\n}\n\n \nCoordinateScalar getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)\n{\n    return getSignedDiffAngleToDir(Vec2(a.x, a.z), Vec2(b.x, b.z));\n}\n\n \nCoordinateScalar getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)\n{\n    return getSignedDiffAngleToDir(Vec2(a.y, a.z), Vec2(b.y, b.z));\n",
+      "old": "CoordinateScalar getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)\n{\n    return getSignedDiffAngleToDir(Vec2(a.x, a.z), Vec2(b.x, b.z));\n}\n\n \nCoordinateScalar getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)\n{\n    return getSignedDiffAngleToDir(Vec2(a.y, a.z), Vec2(b.y, b.z));\n}\n\n \nvoid addVec2ToPos3XZ(const Vec2& in, Vec3& out)\n{\n    out.x += in.x;\n    out.z += in.y;\n}\n\n \nvoid subVec2ToPos3XZ(const Vec2& in, Vec3& out)\n{\n    out.x = out.x - in.x;\n    out.z = out.z - in.y;\n}\n\n \nvoid getVectorToXZ(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.x - from.x;\n    out.y = to.z - from.z;\n}\n\n \nvoid getVectorToXY(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.x - from.x;\n    out.y = to.y - from.y;\n}\n\n \nvoid getVectorToYZ(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.y - from.y;\n    out.y = to.z - from.z;\n}\n\n \nvoid flipVec3XZ(Vec3& value)\n{\n    const float x = value.x;\n    const float z = value.z;\n    value.z = x;\n    value.x = z;\n"
     }
   ],
   "version": 1

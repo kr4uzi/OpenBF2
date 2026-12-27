@@ -3,6 +3,14 @@
     {
       "new": "BF2::BF2()\n{\n}\n",
       "old": "BF2::BF2()\n    : m_engine(0)\n{\n}\n"
+    },
+    {
+      "new": "int BF2::handleInGameWinMessages()\n{\n#if defined(_WIN32)\n",
+      "old": "void BF2::handleInGameWinMessages()\n{\n#if defined(_WIN32)\n"
+    },
+    {
+      "new": "    }\n#endif\n    return 0;\n}\n\n}  \n}  \n",
+      "old": "    }\n#endif\n}\n\n}  \n}  \n"
     }
   ],
   "version": 1

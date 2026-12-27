@@ -147,85 +147,14 @@ StickyCollisionComp::~StickyCollisionComp()
             static_cast<GenericProjectile*>(m_initObject));
 }
 
-void StickyCollisionComp::addRef() { ++m_refCount; }
-int  StickyCollisionComp::getRef() { return m_refCount; }
-
-int StickyCollisionComp::release()
-{
-    int remaining = m_refCount;
-    --remaining;
-    m_refCount = remaining;
-    if (remaining == 0 && this)
-        delete this;
-    return remaining;
-}
-
-void* StickyCollisionComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:67254 */ {
-    StickyCollisionComp* const self = const_cast<StickyCollisionComp*>(this);
-
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(self);
-    if (iid == IID_IProjectileComp || iid == IID_IProjectileCollisionComp)
-        return static_cast<IProjectileCollisionComp*>(self);
-    return 0;
-}
-
-unsigned int StickyCollisionComp::getInterfaceID() const
-{
-    return IID_IProjectileCollisionComp;
-}
-
- 
-bool StickyCollisionComp::hasUpdate() const { return true; }
-
-float StickyCollisionComp::getHealEffect(Vec3&) const { return 0.0f; }
-
- 
-bool StickyCollisionComp::hasCollisionEffect() const
-{
-    return m_template->getHasCollisionEffect();
-}
-
- 
-bool StickyCollisionComp::getIsBouncing() const
-{
-    return m_template->getIsBouncing();
-}
-
- 
- 
-int StickyCollisionComp::getDefaultCollisionType(int collisionType) const
-{
-    if (!m_template->getIsBouncing())
-        return 0;
-
-    Material* const material =
-        materials()->getMaterialPtr(static_cast<unsigned int>(collisionType));
-    return material->getHasWaterPhysics() ? 0 : 1;
-}
-
- 
-IObject* StickyCollisionComp::getHostObject() const
-{
-    return m_hostHandle.get();
-}
-
-const Mat4& StickyCollisionComp::getStickTransformation() const { return m_stickTransform; }
-
- 
- 
 void StickyCollisionComp::activate()
 /* RECON: different 33:62688 */ {
     if (stickyProjectileManager)
         stickyProjectileManager->addStickyProjectile(
             static_cast<GenericProjectile*>(m_initObject));
 }
-
- 
- 
-void StickyCollisionComp::updateComponent(float, unsigned int)
-/* RECON: different 33:37687 */ {
+static int stub_9(int*) /* RECON: stub 33:62688 */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; } void StickyCollisionComp::updateComponent(float, unsigned int)
+{
     if (!m_pendingStick)
         return;
     if (!gameLogic->isServer() &&
@@ -250,14 +179,8 @@ void StickyCollisionComp::updateComponent(float, unsigned int)
     }
 }
 
- 
- 
- 
- 
- 
- 
 void StickyCollisionComp::stick(IObject* host, const Mat4& transform)
-/* RECON: different 33:36768 */ {
+{
     if (!host)
         return;
 
@@ -279,10 +202,6 @@ void StickyCollisionComp::stick(IObject* host, const Mat4& transform)
     }
 }
 
- 
- 
- 
- 
 void StickyCollisionComp::stickAbsolute(const Mat4& transform)
 {
     if (!static_cast<GenericProjectile*>(m_initObject)->getLocalPredict())
@@ -304,28 +223,6 @@ void StickyCollisionComp::stickAbsolute(const Mat4& transform)
     }
 }
 
- 
- 
- 
-void StickyCollisionComp::restoreProjectileState(bool keepParent)
-{
-    if (!m_object)
-        return;
-
-    IObject* const parent = m_object->getParent();
-    if (parent && !keepParent)
-        parent->removeChild(m_object);
-}
-
-void StickyCollisionComp::preResetProjectile(bool keepParent)
-/* RECON: different 33:36568 */ {
-    if (m_initObject && stickyProjectileManager)
-        stickyProjectileManager->removeStickyProjectile(
-            static_cast<GenericProjectile*>(m_initObject));
-    restoreProjectileState(keepParent);
-}
-
- 
 void StickyCollisionComp::resetProjectile(bool keepParent)
 /* RECON: different 33:46463 */ {
     if (m_initObject && stickyProjectileManager)
@@ -344,6 +241,109 @@ void StickyCollisionComp::resetProjectile(bool keepParent)
         node->setEnabled(true);
     }
 }
+
+ 
+void StickyCollisionComp::preResetProjectile(bool keepParent)
+/* RECON: different 33:36568 */ {
+    if (m_initObject && stickyProjectileManager)
+        stickyProjectileManager->removeStickyProjectile(
+            static_cast<GenericProjectile*>(m_initObject));
+    restoreProjectileState(keepParent);
+}
+
+void StickyCollisionComp::restoreProjectileState(bool keepParent)
+{
+    if (!m_object)
+        return;
+
+    IObject* const parent = m_object->getParent();
+    if (parent && !keepParent)
+        parent->removeChild(m_object);
+}
+
+ 
+bool StickyCollisionComp::hasCollisionEffect() const
+{
+    return m_template->getHasCollisionEffect();
+}
+
+ 
+int StickyCollisionComp::getDefaultCollisionType(int collisionType) const
+{
+    if (!m_template->getIsBouncing())
+        return 0;
+
+    Material* const material =
+        materials()->getMaterialPtr(static_cast<unsigned int>(collisionType));
+    return material->getHasWaterPhysics() ? 0 : 1;
+}
+
+ 
+ 
+bool StickyCollisionComp::getIsBouncing() const
+{
+    return m_template->getIsBouncing();
+}
+
+ 
+void StickyCollisionComp::addRef() { ++m_refCount; }
+
+int  StickyCollisionComp::getRef() { return m_refCount; }
+
+ 
+ 
+int StickyCollisionComp::release()
+{
+    int remaining = m_refCount;
+    --remaining;
+    m_refCount = remaining;
+    if (remaining == 0 && this)
+        delete this;
+    return remaining;
+}
+
+ 
+ 
+void* StickyCollisionComp::queryInterface(unsigned int iid) const
+/* RECON: different 33:67254 */ {
+    StickyCollisionComp* const self = const_cast<StickyCollisionComp*>(this);
+
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(self);
+    if (iid == IID_IProjectileComp || iid == IID_IProjectileCollisionComp)
+        return static_cast<IProjectileCollisionComp*>(self);
+    return 0;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
+unsigned int StickyCollisionComp::getInterfaceID() const
+{
+    return IID_IProjectileCollisionComp;
+}
+
+ 
+ 
+ 
+ 
+bool StickyCollisionComp::hasUpdate() const { return true; }
+
+ 
+ 
+ 
+float StickyCollisionComp::getHealEffect(Vec3&) const { return 0.0f; }
+
+IObject* StickyCollisionComp::getHostObject() const
+{
+    return m_hostHandle.get();
+}
+
+ 
+const Mat4& StickyCollisionComp::getStickTransformation() const { return m_stickTransform; }
 
  
 bool StickyCollisionComp::handleCollision(IObject* target, const Vec3& velocity, const Vec3& normal,
@@ -593,7 +593,12 @@ StickyCollisionCompTemplate::StickyCollisionCompTemplate()
 {
 }
 
+IObjectComponent* StickyCollisionCompTemplate::createComponent()
+{
+    return new StickyCollisionComp(this);
+}
 void StickyCollisionCompTemplate::addRef() { ++m_refCount; }
+
 int StickyCollisionCompTemplate::getRef() { return m_refCount; }
 
 int StickyCollisionCompTemplate::release()
@@ -614,24 +619,19 @@ void* StickyCollisionCompTemplate::queryInterface(unsigned int iid) const
         : 0;
 }
 
-unsigned int StickyCollisionCompTemplate::getClassID() const
-{
-    return CID_StickyCollisionCompTemplate;
-}
-
 unsigned int StickyCollisionCompTemplate::getInterfaceID()
 {
     return IID_IProjectileCollisionCompTemplate;
 }
 
-IObjectComponent* StickyCollisionCompTemplate::createComponent()
-{
-    return new StickyCollisionComp(this);
-}
-
 void StickyCollisionCompTemplate::objectCreated(IObject*) {}
+
 void StickyCollisionCompTemplate::objectDestroyed(IObject*) {}
 void StickyCollisionCompTemplate::setTemplate(IObjectTemplate*) {}
+unsigned int StickyCollisionCompTemplate::getClassID() const
+{
+    return CID_StickyCollisionCompTemplate;
+}
 
 void* StickyCollisionCompTemplate::queryImplementation(unsigned int classId)
 {

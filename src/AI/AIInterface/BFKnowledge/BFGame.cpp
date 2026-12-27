@@ -283,31 +283,17 @@ bool BFGame::getControlPointInfo(unsigned int index, Vec3& position, float& radi
 /* RECON: different 33:16385 */ {
     typedef std::map<unsigned int, world::IObject*> ControlPointMap;
 
-    ControlPointMap* const points = gameLogic->getControlPointMap();
-
-    const ControlPointMap::iterator found = points->find(index);
-    if (found == points->end())
-    {
-        position.x = 0.0f;
-        position.y = 0.0f;
-        position.z = 0.0f;
-        radius = 0.0f;
-        active = false;
-        return false;
-    }
-
+    const ControlPointMap* const points = gameLogic->getControlPointMap();
+    const ControlPointMap::const_iterator found = points->find(index);
     world::IObject* const object = found->second;
 
-    position = object->getAbsolutePosition();
+    position = Vec3(object->getAbsolutePosition());
+    radius = static_cast<const world::ControlPointTemplate*>(
+        object->getTemplate())->getRadius();
+    active = !static_cast<const world::ControlPointTemplate*>(
+        object->getTemplate())->getUnableToChangeTeam();
 
-    const world::ControlPointTemplate* const controlPointTemplate =
-        static_cast<const world::ControlPointTemplate*>(object->getTemplate());
-
-    radius = controlPointTemplate->getRadius();
-
-    active = !controlPointTemplate->getUnableToChangeTeam();
-
-    return true;
+    return active;
 }
 
  
@@ -379,7 +365,7 @@ int BFGame::getSpawnPointPositions(std::vector<Vec3>& out, unsigned char) const
             out.push_back(position);
         }
     }
-    return 0;
+    // The original falls through without returning a value.
 }
 
  
@@ -407,11 +393,10 @@ bool BFGame::isEligibleSpawnpoint(int team, int groupId) const
 
     const int groupTeam = group->getTeam();
     const bool active = group->getActive(true);
-    if (groupTeam != team)
-        return false;
-    if (group->getOnlyForHuman())
-        return false;
-    return active;
+    bool eligible = false;
+    if (groupTeam == team && !group->getOnlyForHuman() && active)
+        eligible = true;
+    return eligible;
 }
 
  

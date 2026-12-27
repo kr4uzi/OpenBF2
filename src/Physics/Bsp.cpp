@@ -6,6 +6,7 @@
 #include "Bsp.h"
 
 #include <string>
+#include <iostream>
 #include <cmath>
 #include <cstdio>
 #include <cfloat>
@@ -36,6 +37,11 @@ int Bsp::m_totalCheckedFaces = 0;
 std::vector<const BspNode::Face*>* Bsp::m_argFaces = 0;
 const Vec3* Bsp::m_argPosition = 0;
 Vec3 Bsp::m_argDirection(0.0f, 0.0f, 0.0f);
+const Vec3 BspNode::axis[3] = {
+    Vec3(1.0f, 0.0f, 0.0f),
+    Vec3(0.0f, 1.0f, 0.0f),
+    Vec3(0.0f, 0.0f, 1.0f)
+};
 const Vec3* Bsp::m_argPositionAndDirection = 0;
 float Bsp::m_argRadius = 0.0f;
 int globalCheckCounter = 0;
@@ -697,18 +703,19 @@ const BspNode::Face* Bsp::getClosestFace(Vec3* outPoint, float* outT, float* out
                                      noFacingFilter, backFaces, firstHit);
     BspNode::Context context;
     context.origin = p0;
-    context.end = Vec3(p0.x + dir.x, p0.y + dir.y, p0.z + dir.z);
+    context.end = vec3Sum(p0, dir);
     float* inverse = &context.inverseDirection.x;
     const float* direction = &dir.x;
-    for (int axis = 0; axis < 3; ++axis)
-        inverse[axis] = 1.0f / direction[axis];
+    int count = 3;
+    while (count--)
+        *inverse++ = 1.0f / *direction++;
     const BspNode::Face* face = 0;
-    const float length = sqrtf(dir.z * dir.z + dir.x * dir.x + dir.y * dir.y);
+    const float length = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
     if (length > FLT_EPSILON)
     {
         context.vertices = &verts;
-        context.backFaces = backFaces;
         context.noFacingFilter = noFacingFilter;
+        context.backFaces = backFaces;
         context.firstHit = firstHit;
         face = bspNode.getClosestFace(context, box);
         if (face)

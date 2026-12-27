@@ -310,6 +310,13 @@ class RotationalBundleNetworkable : public io::NetworkableBase, public io::Netwo
      
     struct Record
     {
+          Record() : time(0.0f), byte04(false)
+          /* RECON: unverified */ {
+              speed[0] = 0.0f; speed[1] = 0.0f; speed[2] = 0.0f;
+              rotation[0] = 0.0f; rotation[1] = 0.0f; rotation[2] = 0.0f;
+              tail24[0] = 0.0f; tail24[1] = 0.0f; tail24[2] = 0.0f;
+          }
+
           float time;                      
           bool  byte04;
           float speed[3];                  
@@ -478,6 +485,7 @@ class SpringNetworkable : public io::NetworkableBase, public io::NetworkableObje
      
     struct BaseLine
     {
+          BaseLine() : time(0.0f), byte04(false) /* RECON: unverified */ {}
           float time;                      
           bool  byte04;
           int   pad08;                     

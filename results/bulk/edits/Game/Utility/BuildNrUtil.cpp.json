@@ -11,6 +11,14 @@
     {
       "new": "    return \"linux\";\n",
       "old": "    return \"linux-64\";\n"
+    },
+    {
+      "new": "        modName.erase(0, slash + 1);\n",
+      "old": "        std::string::size_type n = slash + 1;\n        if (n >= modName.length())                   \n            n = modName.length();\n\n        modName.replace(0, n, modName.c_str(), 0);   \n"
+    },
+    {
+      "new": "    std::string modName = getModName();\n    if (compareIgnoreCase(modName, std::string(\"xpack\")) == 0)\n        return true;\n    return false;\n",
+      "old": "    return compareIgnoreCase(getModName(), std::string(\"xpack\")) == 0;\n"
     }
   ],
   "version": 1

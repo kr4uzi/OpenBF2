@@ -55,6 +55,42 @@
     {
       "new": "void* BundleTemplate::queryImplementation(unsigned int classId)\n",
       "old": "bool BundleTemplate::readBinary(io::IStream* stream)\n{\n    if (!SimpleObjectTemplate::readBinary(stream))\n        return false;\n\n     \n     \n    char buffer[304];\n    if (false)\n        printf(\"%s %d %d %d\\n\", \"readBinary\", 0, 0, 0);\n    stream->read(&m_explodePartAtDestroy, 1);\n\n    int count;\n    stream->read(&count, 4);\n    for (int i = 0; i < count; ++i)\n    {\n        std::string name;\n        io::read(stream, name);\n        addTemplate(name);\n\n        TemplateInfo* info = m_templateInfos[mActiveMemberId];\n        stream->read(&info->m_inputId, 4);\n        stream->read(&info->m_transformation, 64);\n    }\n    return true;\n}\n\nvoid* BundleTemplate::queryImplementation(unsigned int classId)\n"
+    },
+    {
+      "new": "void* BundleTemplate::queryInterface(unsigned int iid) const\n{\n    char* self = reinterpret_cast<char*>(const_cast<BundleTemplate*>(this));\n    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return self;\n    if (iid == IID_ISimpleObjectTemplate)\n        return self + 0x30;\n    if (iid == IID_IBundleTemplate)\n        return self + 0x164;\n    if (iid == io::IID_IConsoleSaveable)\n        return self + 8;\n    return 0;\n}\n",
+      "old": "void* BundleTemplate::queryInterface(unsigned int iid) const\n{\n    BundleTemplate* self = const_cast<BundleTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return static_cast<IObjectTemplate*>(self);\n    if (iid == IID_ISimpleObjectTemplate)\n        return static_cast<ISimpleObjectTemplate*>(self);\n    if (iid == IID_IBundleTemplate)\n        return static_cast<IBundleTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "void BundleTemplate::removeTemplate(int index)\n{\n    std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();\n    std::vector<TemplateInfo*>::iterator end = m_templateInfos.end();\n    int i = 0;\n\n    while (it != end && i != index)\n    {\n        ++it;\n        ++i;\n    }\n\n    if (it == end)\n        return;\n    if (*it)\n        delete *it;\n    m_templateInfos.erase(it);\n}\n",
+      "old": "void BundleTemplate::removeTemplate(int index)\n{\n    if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))\n        return;\n\n    std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin() + index;\n    delete *it;\n    m_templateInfos.erase(it);\n}\n"
+    },
+    {
+      "new": "void BundleTemplate::setPosition(const Vec3& position, int index)\n{\n    if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))\n        return;\n\n    TemplateInfo* info = m_templateInfos[index];\n    info->m_transformation.m[12] = position.x;\n    info->m_transformation.m[13] = position.y;\n    info->m_transformation.m[14] = position.z;\n}\n",
+      "old": "void BundleTemplate::setPosition(const Vec3& position, int index)\n{\n    if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))\n        return;\n\n    Mat4& transform = m_templateInfos[index]->m_transformation;\n    transform.m[12] = position.x;\n    transform.m[13] = position.y;\n    transform.m[14] = position.z;\n}\n"
+    },
+    {
+      "new": "void* BundleTemplate::queryImplementation(unsigned int classId)\n{\n    if (classId == CID_BundleTemplate ||\n        classId == CID_SimpleObjectTemplate)\n        return this;\n    return classId == CID_ObjectTemplate ? this : 0;\n}\n",
+      "old": "void* BundleTemplate::queryImplementation(unsigned int classId)\n{\n    if (classId == CID_BundleTemplate ||\n        classId == CID_SimpleObjectTemplate ||\n        classId == CID_ObjectTemplate)\n    {\n        return this;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "new": "void* BundleTemplate::queryInterface(unsigned int iid) const\n{\n    char* self = reinterpret_cast<char*>(const_cast<BundleTemplate*>(this));\n    if (iid == IID_IBase)\n        return self;\n    if (iid == IID_IObjectTemplate)\n        return self;\n    if (iid == IID_ISimpleObjectTemplate)\n",
+      "old": "void* BundleTemplate::queryInterface(unsigned int iid) const\n{\n    char* self = reinterpret_cast<char*>(const_cast<BundleTemplate*>(this));\n    if (iid == IID_IBase || iid == IID_IObjectTemplate)\n        return self;\n    if (iid == IID_ISimpleObjectTemplate)\n"
+    },
+    {
+      "new": "void* BundleTemplate::queryImplementation(unsigned int classId)\n{\n    void* self = this;\n    if (classId == CID_BundleTemplate)\n        return self;\n    if (classId == CID_SimpleObjectTemplate)\n        return self;\n    return classId == CID_ObjectTemplate ? self : 0;\n}\n",
+      "old": "void* BundleTemplate::queryImplementation(unsigned int classId)\n{\n    if (classId == CID_BundleTemplate ||\n        classId == CID_SimpleObjectTemplate)\n        return this;\n    return classId == CID_ObjectTemplate ? this : 0;\n}\n"
+    },
+    {
+      "new": "void BundleTemplate::removeTemplate(int index)\n{\n    std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();\n    std::vector<TemplateInfo*>::iterator end = m_templateInfos.end();\n    if (it == end)\n        return;\n\n    int i = 0;\n    while (i != index)\n    {\n        ++it;\n        ++i;\n    }\n\n    if (it == end)\n        return;\n    if (*it)\n        delete *it;\n    m_templateInfos.erase(it);\n}\n",
+      "old": "void BundleTemplate::removeTemplate(int index)\n{\n    std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();\n    std::vector<TemplateInfo*>::iterator end = m_templateInfos.end();\n    int i = 0;\n\n    while (it != end && i != index)\n    {\n        ++it;\n        ++i;\n    }\n\n    if (it == end)\n        return;\n    if (*it)\n        delete *it;\n    m_templateInfos.erase(it);\n}\n"
+    },
+    {
+      "new": "    int i = 0;\n    do\n    {\n        if (i == index)\n            break;\n        ++it;\n        ++i;\n    } while (it != end);\n\n    if (it == end)\n        return;\n",
+      "old": "    int i = 0;\n    while (i != index)\n    {\n        ++it;\n        ++i;\n    }\n\n    if (it == end)\n        return;\n"
+    },
+    {
+      "new": "void BundleTemplate::removeTemplate(int index)\n{\n    std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();\n    std::vector<TemplateInfo*>::iterator end = m_templateInfos.end();\n    int i = 0;\n\n    while (it != end && i != index)\n    {\n        ++it;\n        ++i;\n    }\n\n    if (it == end)\n        return;\n    if (*it)\n        delete *it;\n    m_templateInfos.erase(it);\n}\n",
+      "old": "void BundleTemplate::removeTemplate(int index)\n{\n    std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();\n    std::vector<TemplateInfo*>::iterator end = m_templateInfos.end();\n    if (it == end)\n        return;\n\n    int i = 0;\n    do\n    {\n        if (i == index)\n            break;\n        ++it;\n        ++i;\n    } while (it != end);\n\n    if (it == end)\n        return;\n    if (*it)\n        delete *it;\n    m_templateInfos.erase(it);\n}\n"
     }
   ],
   "version": 1

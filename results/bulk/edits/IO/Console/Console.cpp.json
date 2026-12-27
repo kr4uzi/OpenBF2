@@ -127,6 +127,18 @@
     {
       "new": "    return isInputMapped(input, index) && input.inputs[index] > 0.5f;\n",
       "old": "    bool pressed = false;\n    if (isInputMapped(input, index))\n        pressed = input.inputs[index] > 0.5f;\n    return pressed;\n"
+    },
+    {
+      "new": "bool OldConsole::setVariable(const std::string& name, const std::string& value)\n{\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator it(0);\n",
+      "old": "bool OldConsole::setVariable(const std::string& name, const std::string& value)\n{\n"
+    },
+    {
+      "new": "        it = m_levels[i].m_variables.find(name);\n",
+      "old": "        std::map<std::string, std::string, NoCaseStringCompare>::iterator it =\n            m_levels[i].m_variables.find(name);\n"
+    },
+    {
+      "new": "void OldConsole::setPrompt(const std::string& prompt)\n{\n    m_prompt = prompt + \" \";\n}\n",
+      "old": "void OldConsole::setPrompt(const std::string& prompt)\n{\n    m_prompt.assign(prompt + \" \");\n}\n"
     }
   ],
   "version": 1

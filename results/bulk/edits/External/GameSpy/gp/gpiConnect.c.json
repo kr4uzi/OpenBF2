@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "\tif(state == GPI_NOT_CONNECTED)\n\t\treturn GP_NO_ERROR;\n",
+      "old": "\tif(state == GPI_NOT_CONNECTED)\n\t{\n\t\t// [CHOSEN, not recovered] OpenBF2 local change (LOCAL_CHANGES.md): give up after\n\t\t// GPI_CONNECT_TIMEOUT, reported like a refused connection.\n\t\tif((current_time() - iconnection->connectStartTime) > GPI_CONNECT_TIMEOUT)\n\t\t\tCallbackFatalError(connection, GP_SERVER_ERROR, GP_LOGIN_CONNECTION_FAILED, \"The server has not answered the connection.\");\n\t\treturn GP_NO_ERROR;\n\t}\n"
+    },
+    {
+      "new": "\tif(profile->buddyStatus && !iconnection->infoCachingBuddyAndBlockOnly)\n\t{\n        freeclear(profile->buddyStatus->statusString);\n",
+      "old": "\tif(profile->buddyStatus)\n\t{\n        profile->buddyOrBlockCache = gsi_true;\n        freeclear(profile->buddyStatus->statusString);\n"
+    },
+    {
+      "new": "\tfreeclear(profile->authSig);\n",
+      "old": "\tif (profile->buddyStatusInfo)\n\t{\n        profile->buddyOrBlockCache = gsi_true;\n        freeclear(profile->buddyStatusInfo->richStatus);\n        freeclear(profile->buddyStatusInfo->gameType);\n        freeclear(profile->buddyStatusInfo->gameVariant);\n        freeclear(profile->buddyStatusInfo->gameMapName);\n        if (profile->buddyStatusInfo->extendedInfoKeys)\n        {\n            ArrayFree(profile->buddyStatusInfo->extendedInfoKeys);\n            profile->buddyStatusInfo->extendedInfoKeys = NULL;\n        }\n        freeclear(profile->buddyStatusInfo);\n\t}\n    if (profile->blocked)\n        profile->buddyOrBlockCache = gsi_true;\n\n\tfreeclear(profile->authSig);\n"
+    },
+    {
+      "new": "\tif ((!profile->cache) ||\n\t\t(iconnection->infoCachingBuddyAndBlockOnly==GPITrue && !profile->buddyStatus))\n",
+      "old": "\tif ((!profile->cache) ||\n\t\t(iconnection->infoCachingBuddyAndBlockOnly==GPITrue && !profile->buddyOrBlockCache))\n"
+    },
+    {
+      "new": "#line 721\nGPResult\ngpiCheckConnect(\n",
+      "old": "GPResult\ngpiCheckConnect(\n"
+    }
+  ],
+  "version": 1
+}

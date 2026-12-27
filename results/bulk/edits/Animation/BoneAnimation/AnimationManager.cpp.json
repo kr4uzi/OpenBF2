@@ -35,6 +35,14 @@
     {
       "new": "    AnimationMap::iterator it = 0;\n    for (it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n        if (it->second.animation == animation)\n            return it->first;\n    }\n    static const std::string notFound(\"no animation\");\n    return notFound;\n",
       "old": "    static const std::string notFound(\"no animation\");\n\n    for (AnimationMap::iterator it = m_animations.begin(); it != m_animations.end(); ++it)\n    {\n        if (it->second.animation == animation)\n            return it->first;\n    }\n    return notFound;\n"
+    },
+    {
+      "new": "void AnimationManager::getAnimations(std::vector<std::string> names) const\n{\n    AnimationMap::const_iterator it = 0;\n    for (it = m_animations.begin(); it != m_animations.end(); ++it)\n        names.push_back(it->first);\n}\n",
+      "old": "void AnimationManager::getAnimations(std::vector<std::string> names) const\n{\n    for (AnimationMap::const_iterator it = m_animations.begin(); it != m_animations.end(); ++it)\n        names.push_back(it->first);\n}\n"
+    },
+    {
+      "new": "const std::string& AnimationManager::getName(BoneAnimation* animation)\n{\n    AnimationMap::const_iterator it = 0;\n",
+      "old": "const std::string& AnimationManager::getName(BoneAnimation* animation)\n{\n    AnimationMap::iterator it = 0;\n"
     }
   ],
   "version": 1

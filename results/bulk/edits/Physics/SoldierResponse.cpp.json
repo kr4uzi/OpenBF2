@@ -51,6 +51,26 @@
     {
       "new": "    Vec3 scaled(speed.x * *g_soldierOverrunImpactModifier,\n                speed.y * *g_soldierOverrunImpactModifier,\n                speed.z * *g_soldierOverrunImpactModifier);\n",
       "old": "    Vec3 scaled(speed.x * *g_overrunImpactMod,\n                speed.y * *g_overrunImpactMod,\n                speed.z * *g_overrunImpactMod);\n"
+    },
+    {
+      "new": "    m_surfacePositionalSpeed = v;\n",
+      "old": "    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    Vec3& dst = m_surfacePositionalSpeed;\n    dst.x = x;\n    dst.y = y;\n    dst.z = z;\n"
+    },
+    {
+      "new": "    const float px = m_intersectingTerrainPoint.x;\n    const float py = m_intersectingTerrainPoint.y;\n    const float pz = m_intersectingTerrainPoint.z;\n    out.x = px;\n    out.y = py;\n    out.z = pz;\n",
+      "old": "    const float py = m_intersectingTerrainPoint.y;\n    const float pz = m_intersectingTerrainPoint.z;\n    const float px = m_intersectingTerrainPoint.x;\n    out.y = py;\n    out.z = pz;\n    out.x = px;\n"
+    },
+    {
+      "new": "    const float feetY = *g_phy_feetOnGroundNormal;\n    normal.x = 0.0f;\n    normal.z = 0.0f;\n    normal.y = feetY;\n",
+      "old": "    normal.x = 0.0f;\n    normal.z = 0.0f;\n    normal.y = *g_phy_feetOnGroundNormal;\n"
+    },
+    {
+      "new": "    Vec3& adj2 = m_positionalAdjusts2;\n    adj2.y = 0.0f;\n    adj2.z = 0.0f;\n    const bool was = m_byteFA;\n    m_contactCount = 0;\n    m_byteFA = false;\n    m_byteF9 = was;\n    const float* feetNormal = g_phy_feetOnGroundNormal;\n    adj2.x = 0.0f;\n    const float feetY = *feetNormal;\n    Vec3& normal = m_feetContactNormal;\n    normal.z = 0.0f;\n    normal.x = 0.0f;\n    normal.y = feetY;\n    Vec3& adj3 = m_positionalAdjusts3;\n",
+      "old": "    Vec3& adj2 = m_positionalAdjusts2;\n    adj2.x = 0.0f;\n    adj2.y = 0.0f;\n    adj2.z = 0.0f;\n    const bool was = m_byteFA;\n    m_contactCount = 0;\n    m_byteFA = false;\n    m_byteF9 = was;\n    Vec3& normal = m_feetContactNormal;\n    const float feetY = *g_phy_feetOnGroundNormal;\n    normal.x = 0.0f;\n    normal.z = 0.0f;\n    normal.y = feetY;\n    Vec3& adj3 = m_positionalAdjusts3;\n"
+    },
+    {
+      "new": "void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v)\n{\n    const Vec3 speed(v);\n    m_surfacePositionalSpeed = speed;\n}\n",
+      "old": "void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v)\n{\n    m_surfacePositionalSpeed = v;\n}\n"
     }
   ],
   "version": 1

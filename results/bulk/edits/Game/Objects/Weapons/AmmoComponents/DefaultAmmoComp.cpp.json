@@ -35,6 +35,10 @@
     {
       "new": "    if (classId == CID_DefaultAmmoCompTemplate)\n        return this;\n    return (classId == CID_AmmoCompTemplate) ? this : 0;\n",
       "old": "    if (classId == CID_DefaultAmmoCompTemplate || classId == CID_AmmoCompTemplate)\n        return this;\n    return 0;\n"
+    },
+    {
+      "new": "void* DefaultAmmoCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAmmoCompTemplate*>(this));\n    if (iid == IID_IObjectTemplateComponent)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAmmoCompTemplate*>(this));\n    if (iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAmmoCompTemplate*>(this));\n    return (iid == io::IID_IConsoleSaveable) ?\n        static_cast<io::IConsoleSaveable*>(const_cast<DefaultAmmoCompTemplate*>(this)) : 0;\n}\n",
+      "old": "void* DefaultAmmoCompTemplate::queryInterface(unsigned int iid) const\n{\n    DefaultAmmoCompTemplate* const self = const_cast<DefaultAmmoCompTemplate*>(this);\n\n    if (iid == IID_IBase)\n        return static_cast<IWeaponCompTemplate*>(self);\n    if (iid == IID_IObjectTemplateComponent)\n        return static_cast<IWeaponCompTemplate*>(self);\n    if (iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(self);\n    return (iid == io::IID_IConsoleSaveable) ? static_cast<io::IConsoleSaveable*>(self) : 0;\n}\n"
     }
   ],
   "version": 1

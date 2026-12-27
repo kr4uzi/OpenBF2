@@ -99,16 +99,20 @@ void LPFireComp::addRef() { ++m_refCount; }
 int LPFireComp::getRef() { return m_refCount; }
 
 int LPFireComp::release()
-/* RECON: different 33:15906 */ {
-    const int remaining = --m_refCount;
+{
+    int remaining = m_refCount;
+    --remaining;
+    m_refCount = remaining;
     if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 
 void* LPFireComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:45386 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
+{
+    if (iid == IID_IBase)
+        return const_cast<LPFireComp*>(this);
+    if (iid == IID_IObjectComponent)
         return static_cast<IObjectComponent*>(const_cast<LPFireComp*>(this));
     if (iid == IID_IWeaponComp)
         return static_cast<IWeaponFireComp*>(const_cast<LPFireComp*>(this));
@@ -207,8 +211,12 @@ int LPFireCompTemplate::release()
 }
 
 void* LPFireCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:24703 */ {
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
+{
+    if (iid == IID_IBase)
+        return const_cast<LPFireCompTemplate*>(this);
+    if (iid == IID_IObjectTemplateComponent)
+        return static_cast<IWeaponCompTemplate*>(const_cast<LPFireCompTemplate*>(this));
+    if (iid == IID_IWeaponCompTemplate)
         return static_cast<IWeaponCompTemplate*>(const_cast<LPFireCompTemplate*>(this));
     return iid == io::IID_IConsoleSaveable
         ? static_cast<io::IConsoleSaveable*>(const_cast<LPFireCompTemplate*>(this)) : 0;

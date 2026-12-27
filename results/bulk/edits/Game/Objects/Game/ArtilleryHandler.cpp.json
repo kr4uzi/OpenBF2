@@ -67,6 +67,18 @@
     {
       "new": "    ArtilleryHudPayload(const Vec3& p, bool a) : position(p.x, p.y, p.z), accepted(a) {}\n",
       "old": "    ArtilleryHudPayload(const Vec3& p, bool a) : position(p), accepted(a) {}\n"
+    },
+    {
+      "new": "void ArtilleryHandler::failedFire()\n{\n    const Vec3 zero(0.0f, 0.0f, 0.0f);\n    reportFire(zero, false);\n}\n",
+      "old": "void ArtilleryHandler::failedFire()\n{\n    const Vec3 zero = Vec3::getZero();\n    reportFire(zero, false);\n}\n"
+    },
+    {
+      "new": "void ArtilleryManager::removeAll()\n{\n    char stackSpace[0x160];\n\n    if (m_handlers[0])\n",
+      "old": "void ArtilleryManager::removeAll()\n{\n    if (m_handlers[0])\n"
+    },
+    {
+      "new": "void ArtilleryManager::removeAll()\n{\n    char stackSpace[0x150];\n",
+      "old": "void ArtilleryManager::removeAll()\n{\n    char stackSpace[0x160];\n"
     }
   ],
   "version": 1

@@ -386,43 +386,6 @@ int SWConnection::getPacketPtrFromRecvQueue(unsigned char** buff, unsigned int* 
     return ev;
 }
 
-int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* length)
-/* RECON: different 33:32327 */ {
-    Packet* const front = m_recvBuffer->getFront();
-    if (!front)
-        return 8;
-
-    const int ev = front->connectionEventType;
-    if (ev == 0 && front->size != 0)
-    {
-        unsigned short len = *reinterpret_cast<const unsigned short*>(
-            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);
-
-        if (len + front->currBytePositionBitStream > front->size)
-            len = front->size - front->currBytePositionBitStream;
-
-        if (len == 0)
-        {
-             
-            Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/SWConnection.cpp", 574)
-                << "how did we end up here?";
-            m_recvBuffer->popFront();
-            return 9;
-        }
-
-        *length = len;
-        std::memcpy(dest, static_cast<const unsigned char*>(front->pvoid14)
-                              + front->currBytePositionBitStream + 2, len);
-    }
-
-    m_recvBuffer->popFront();
-    return ev;
-}
-
- 
-
- 
- 
 void SWConnection::updateStats()
 /* RECON: different 33:42612 */ {
     if (!m_byte30)                                   
@@ -475,24 +438,33 @@ void SWConnection::updateStats()
 }
 
  
+
+ 
  
 bool SWConnection::getConnectionStats(CONNSTATSENTRY* stats)
 /* RECON: different 33:32193 */ {
     if (!m_byte30 || !m_dword4)
         return false;
 
-    std::memset(stats, 0, sizeof(*stats));
+    stats->ping = 0;
+    stats->bytesSentPerSecond = 0.0f;
+    stats->bytesReceivedPerSecond = 0.0f;
+    stats->packetsSentPerSecond = 0.0f;
+    stats->packetsReceivedPerSecond = 0.0f;
+    stats->packetsLostReceivePerSecond = 0.0f;
+    stats->packetsLostSendPerSecond = 0.0f;
+    stats->unknown18 = 0;
+    stats->unknown1C = 0;
+
     for (int i = 0; i < static_cast<int>(m_state); ++i)
     {
-        CONNSTATSENTRY sample;
-        std::memcpy(&sample, m_dword4 + sizeof(sample) * i, sizeof(sample));
-        stats->bytesSentPerSecond += sample.bytesSentPerSecond;
-        stats->bytesReceivedPerSecond += sample.bytesReceivedPerSecond;
-        stats->packetsSentPerSecond += sample.packetsSentPerSecond;
-        stats->packetsReceivedPerSecond += sample.packetsReceivedPerSecond;
-        stats->packetsLostReceivePerSecond += sample.packetsLostReceivePerSecond;
-        stats->packetsLostSendPerSecond += sample.packetsLostSendPerSecond;
-        stats->ping += sample.ping;
+        stats->bytesSentPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].bytesSentPerSecond;
+        stats->bytesReceivedPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].bytesReceivedPerSecond;
+        stats->packetsSentPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsSentPerSecond;
+        stats->packetsReceivedPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsReceivedPerSecond;
+        stats->packetsLostReceivePerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsLostReceivePerSecond;
+        stats->packetsLostSendPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsLostSendPerSecond;
+        stats->ping += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].ping;
     }
     stats->bytesSentPerSecond /= static_cast<float>(static_cast<int>(m_state));
     stats->bytesReceivedPerSecond /= static_cast<float>(static_cast<int>(m_state));
@@ -504,6 +476,7 @@ bool SWConnection::getConnectionStats(CONNSTATSENTRY* stats)
     return true;
 }
 
+ 
  
 int SWConnection::addPacketToSendBuffer(unsigned char* src, unsigned int n, unsigned int  )
 /* RECON: different 33:25205 */ {
@@ -564,7 +537,6 @@ int SWConnection::addPacketToSendBuffer(unsigned char* src, unsigned int n, unsi
 }
 
  
- 
 unsigned int SWConnection::send(ISocket* socket)
 /* RECON: different 33:42858 */ {
     if (!socket)
@@ -584,19 +556,18 @@ unsigned int SWConnection::send(ISocket* socket)
                 return 15;
             }
 
-            unsigned char* const slot =
-                static_cast<unsigned char*>(const_cast<void*>(front->pvoid14));
-
-             
-            m_sendStream->setBuffer(slot, 0x5C1u);
+            m_sendStream->setBuffer(
+                static_cast<unsigned char*>(const_cast<void*>(front->pvoid14)), 0x5C1u);
             writeBasicHeader(m_sendStream, static_cast<unsigned char>(m_connectionId), 15);
             writeExtendedHeader(m_sendStream, front->dword8, m_remotePacketCounter, m_delayScaleFactor);
 
-            if (!socket->send(slot, static_cast<int>(front->size)))
-                return 6;                            
+            if (!static_cast<unsigned char>(socket->send(
+                    static_cast<const unsigned char*>(front->pvoid14),
+                    static_cast<int>(front->size))))
+                return 6;
 
-            ++m_dword58;                             
             m_localPacketCounter = static_cast<int>(front->dword8);
+            ++m_dword58;
             m_dword68 += front->size;                
             m_sendBuffer->popFront();
         }
@@ -606,7 +577,41 @@ unsigned int SWConnection::send(ISocket* socket)
     return 0;
 }
 
+ 
+ 
+int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* length)
+/* RECON: different 33:32327 */ {
+    Packet* const front = m_recvBuffer->getFront();
+    if (!front)
+        return 8;
+
+    const int ev = front->connectionEventType;
+    if (ev == 0 && front->size != 0)
+    {
+        unsigned short len = *reinterpret_cast<const unsigned short*>(
+            static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);
+
+        if (len + front->currBytePositionBitStream > front->size)
+            len = front->size - front->currBytePositionBitStream;
+
+        if (len == 0)
+        {
+             
+            Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/SWConnection.cpp", 574)
+                << "how did we end up here?";
+            m_recvBuffer->popFront();
+            return 9;
+        }
+
+        *length = len;
+        std::memcpy(dest, static_cast<const unsigned char*>(front->pvoid14)
+                              + front->currBytePositionBitStream + 2, len);
+    }
+
+    m_recvBuffer->popFront();
+    return ev;
+}
+
 }  
 }  
 }  
-static int stub_end(int*) /* RECON: stub 33:4653 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

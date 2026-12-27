@@ -218,11 +218,12 @@ void ThrownFireComp::fireUpdateStrength()
         strength = 1.0f;
     m_fireStrength = strength;
 
+    GenericFireArm* const weapon = firearm();
     float heat = strength;
     if (heat > 0.99000001f)
         heat = 0.99000001f;
-    firearm()->setHeat(heat);
-    firearm()->m_showHudIcon = true;
+    weapon->setHeat(heat);
+    weapon->m_showHudIcon = true;
 }
 
 bool ThrownFireComp::setThrowState(FireState state, bool simulate)
@@ -284,9 +285,10 @@ void ThrownFireComp::fireComplete(unsigned int tick)
 
 void ThrownFireComp::reset()
 /* RECON: different 33:43765 */ {
+    GenericFireArm* const weapon = firearm();
     m_fireStrength = 1.0f;
-    firearm()->setHeat(0.0f);
-    firearm()->m_showHudIcon = false;
+    weapon->setHeat(0.0f);
+    weapon->m_showHudIcon = false;
     m_fireCompleteAtTick = 0;
     m_pendingFireStop = false;
 }
@@ -303,23 +305,23 @@ int ThrownFireComp::getRef()
 
 int ThrownFireComp::release()
 /* RECON: different 33:54975 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
+    m_refCount = m_refCount - 1;
+    const int remaining = m_refCount;
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 
 void* ThrownFireComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:53367 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
+{
+    if (iid == IID_IBase)
         return const_cast<ThrownFireComp*>(this);
-    if (iid == IID_IWeaponComp || iid == IID_IWeaponFireComp)
-    {
-        return static_cast<IWeaponFireComp*>(
-            const_cast<ThrownFireComp*>(this));
-    }
+    if (iid == IID_IObjectComponent)
+        return const_cast<ThrownFireComp*>(this);
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponComp*>(const_cast<ThrownFireComp*>(this));
+    if (iid == IID_IWeaponFireComp)
+        return static_cast<IWeaponFireComp*>(const_cast<ThrownFireComp*>(this));
     return 0;
 }
 
@@ -626,28 +628,25 @@ ThrownFireCompTemplate::~ThrownFireCompTemplate()
 
 int ThrownFireCompTemplate::release()
 /* RECON: different 33:12796 */ {
-    const int remaining = m_refCount - 1;
-    const bool last = m_refCount == 1;
-    m_refCount = remaining;
-    if (last && this)
+    m_refCount = m_refCount - 1;
+    const int remaining = m_refCount;
+    if (remaining == 0 && this)
         delete this;
     return remaining;
 }
 
  
 void* ThrownFireCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:43292 */ {
-    if (iid == IID_IBase
-        || iid == IID_IObjectTemplateComponent
-        || iid == IID_IWeaponCompTemplate)
-    {
+{
+    if (iid == IID_IBase)
         return const_cast<ThrownFireCompTemplate*>(this);
-    }
+    if (iid == IID_IObjectTemplateComponent)
+        return const_cast<ThrownFireCompTemplate*>(this);
+    if (iid == IID_IWeaponCompTemplate)
+        return const_cast<ThrownFireCompTemplate*>(this);
     if (iid == io::IID_IConsoleSaveable)
-    {
         return static_cast<io::IConsoleSaveable*>(
             const_cast<ThrownFireCompTemplate*>(this));
-    }
     return 0;
 }
 

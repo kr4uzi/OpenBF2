@@ -77,16 +77,14 @@ Fn objectRawSlot(void* object, unsigned int byteOffset)
 
 void setResponseCacheToDirty(IObject* object)
 /* RECON: different 33:60261 */ {
-    if (!object_detail::LayoutAccess::responsePhysics(object))
-        return;
-
-    IObject* root = getRootParent(object);
-    IResponsePhysics* response = static_cast<IResponsePhysics*>(
-        object_detail::LayoutAccess::responsePhysics(root));
-    if (!response)
-        return;
-
-    response->setDirtyNextToCheck();
+    if (object_detail::LayoutAccess::responsePhysics(object))
+    {
+        IObject* root = getRootParent(object);
+        IResponsePhysics* response = static_cast<IResponsePhysics*>(
+            object_detail::LayoutAccess::responsePhysics(root));
+        if (response)
+            response->setDirtyNextToCheck();
+    }
 }
 
 void setTransformationIsDirty(IObject* object)
@@ -454,11 +452,17 @@ int Object::release()
 
 void* Object::queryInterface(unsigned int iid) const
 /* RECON: different 33:56356 */ {
-    if (iid == IID_IBase || iid == IID_IObject)
-        return const_cast<Object*>(this);
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<Object*>(this));
-    return 0;
+    Object* self = const_cast<Object*>(this);
+    void* result = self;
+    if (iid == IID_IBase)
+        return result;
+    if (iid == IID_IObject)
+        return result;
+    if (iid != io::IID_IConsoleSaveable)
+        result = 0;
+    else
+        result = static_cast<io::IConsoleSaveable*>(self);
+    return result;
 }
 
  
@@ -1140,9 +1144,18 @@ void Object::setName(const std::string& name)
 }
 
 const Vec3& Object::getAbsolutePosition() const
-/* RECON: different 33:37292 */ {
-    const Mat4& transform = Object::getAbsoluteTransformation();
-    return *reinterpret_cast<const Vec3*>(&transform.m[12]);
+{
+    Object* self = const_cast<Object*>(this);
+    unsigned int flags = self->m_flags;
+    if ((flags & 0x00088000u) == 0x00080000u)
+    {
+        self->m_absoluteTransformation.mult(
+            *self->m_relativeTransformation,
+            self->m_parent->getAbsoluteTransformation());
+        flags = self->m_flags;
+    }
+    self->m_flags = flags & ~0x00080000u;
+    return *reinterpret_cast<const Vec3*>(&self->m_absoluteTransformation.m[12]);
 }
 void Object::setAbsolutePosition(const Vec3& p)
 /* RECON: different 33:39601 */ {
@@ -1177,8 +1190,14 @@ void Object::setAbsolutePosition(const Vec3& p)
     transformationWasUpdated(this);
 }
 const Vec3& Object::getRotationSecondary() { return m_rotationSecondary; }
-void Object::setRotationSecondary(const Vec3& p) /* RECON: different 33:14985 */ { m_rotationSecondary = p; }
-void Object::setAbsolutePositionSecondary(const Vec3& p) /* RECON: different 33:21945 */ { m_absolutePositionSecondary = p; }
+void Object::setRotationSecondary(const Vec3& p)
+{
+    m_rotationSecondary.set(p.x, p.y, p.z);
+}
+void Object::setAbsolutePositionSecondary(const Vec3& p)
+{
+    m_absolutePositionSecondary.set(p.x, p.y, p.z);
+}
 void Object::setAbsoluteTransformation(const Mat4& transform)
 /* RECON: different 33:41888 */ {
     if (m_parent)
@@ -1528,7 +1547,7 @@ void Object::SetActiveLod(ObjectLodType lod)
     }
     setBoundRadiusIsDirty(this);
 }
-static int stub_76(int*) /* RECON: stub 33:50653 */ { int a[40]; a[0] = 0; a[1] = 0; stub_76(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_76(a); } return x+y+z; }
+
 void Object::updateGeometry()
 {
     if (!m_geometry || (m_flags & 0x40000000u) == 0)
@@ -1905,14 +1924,13 @@ void Object::setDisableChildren(bool disable)
 }
 void setBoundRadiusIsDirty(IObject* object)
 /* RECON: different 33:56844 */ {
-    IObject* last = object;
-    for (IObject* current = object; current;
-         current = object_detail::LayoutAccess::parent(current))
-    {
-        object_detail::LayoutAccess::flags(current) |= 0x20140000u;
-        last = current;
-    }
-    if (objectManager && last) objectManager->refreshGridObject(last);
+    object_detail::LayoutAccess::flags(object) |= 0x20140000u;
+
+    IObject* target = object_detail::LayoutAccess::parent(object);
+    if (!target)
+        target = object;
+
+    objectManager->refreshGridObject(target);
 }
 
 }  

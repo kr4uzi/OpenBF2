@@ -211,6 +211,38 @@
     {
       "new": "namespace {\n\n// Mirrors the detonation component layout as the original binary sees it:\n// the getter sits 32 slots into the vtable.\nstruct DetonationCompSlotView\n{\n    virtual void slot00() = 0;\n    virtual void slot01() = 0;\n    virtual void slot02() = 0;\n    virtual void slot03() = 0;\n    virtual void slot04() = 0;\n    virtual void slot05() = 0;\n    virtual void slot06() = 0;\n    virtual void slot07() = 0;\n    virtual void slot08() = 0;\n    virtual void slot09() = 0;\n    virtual void slot10() = 0;\n    virtual void slot11() = 0;\n    virtual void slot12() = 0;\n    virtual void slot13() = 0;\n    virtual void slot14() = 0;\n    virtual void slot15() = 0;\n    virtual void slot16() = 0;\n    virtual void slot17() = 0;\n    virtual void slot18() = 0;\n    virtual void slot19() = 0;\n    virtual void slot20() = 0;\n    virtual void slot21() = 0;\n    virtual void slot22() = 0;\n    virtual void slot23() = 0;\n    virtual void slot24() = 0;\n    virtual void slot25() = 0;\n    virtual void slot26() = 0;\n    virtual void slot27() = 0;\n    virtual void slot28() = 0;\n    virtual void slot29() = 0;\n    virtual void slot30() = 0;\n    virtual void slot31() = 0;\n    virtual float getFlashbangBillboardMaxAlpha() const = 0;\n};\n\n}\n\nfloat GenericProjectile::getFlashbangBillboardMaxAlpha() const\n{\n    if (!m_detonationComp)\n        return 1.0f;\n    const DetonationCompSlotView* view =\n        reinterpret_cast<const DetonationCompSlotView*>(m_detonationComp);\n    return view->getFlashbangBillboardMaxAlpha();\n}\n",
       "old": "float GenericProjectile::getFlashbangBillboardMaxAlpha() const\n{\n    return m_detonationComp ? m_detonationComp->getFlashbangBillboardMaxAlpha() : 1.0f;\n}\n"
+    },
+    {
+      "new": "    if (!object_detail::LayoutAccess::physicsNode(this))\n        return;\n",
+      "old": "    IPhysicsNode* const node = static_cast<IPhysicsNode*>(\n        object_detail::LayoutAccess::physicsNode(this));\n    if (!node)\n        return;\n"
+    },
+    {
+      "new": "const Vec3 speed = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this))->getPositionalSpeed();\n",
+      "old": "const Vec3& speed = node->getPositionalSpeed();                   \n"
+    },
+    {
+      "new": "static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this))->setPositionalSpeed(reduced);\n",
+      "old": "node->setPositionalSpeed(reduced);                                \n"
+    },
+    {
+      "new": "    if (m_template->m_byte1FA && SingletonServer::m_iNametagManager)\n        SingletonServer::m_iNametagManager->addTouchItem(static_cast<IObject*>(this));\n",
+      "old": "    if (!m_template->m_byte1FA)\n        return;\n    if (!SingletonServer::m_iNametagManager)\n        return;\n    SingletonServer::m_iNametagManager->addTouchItem(static_cast<IObject*>(this));\n"
+    },
+    {
+      "new": "    const Vec3& speed = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this))->getPositionalSpeed();\n",
+      "old": "    const Vec3 speed = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this))->getPositionalSpeed();\n"
+    },
+    {
+      "new": "bool GenericProjectile::isCreatedByLocalPlayer() const\n{\n    int result = 0;\n    if (!m_player.get())\n        return result;\n    if (m_player.get() == playerManager->getLocalHumanPlayer())\n        result = 1;\n    return result;\n}\n",
+      "old": "bool GenericProjectile::isCreatedByLocalPlayer() const\n{\n    bool result = false;\n    if (!m_player.get())\n        return result;\n    if (m_player.get() == playerManager->getLocalHumanPlayer())\n        result = true;\n    return result;\n}\n"
+    },
+    {
+      "new": "    Vec3 speed = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this))->getPositionalSpeed();\n",
+      "old": "    const Vec3& speed = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this))->getPositionalSpeed();\n"
+    },
+    {
+      "new": "    return result != 0;\n}\n",
+      "old": "    return result;\n}\n"
     }
   ],
   "version": 1

@@ -32,6 +32,8 @@ namespace {
 int g_forceAwake = 0;
 int g_forceSleepingValue = 0;
 int* g_forceSleeping = &g_forceSleepingValue;
+float g_maxSpeedValue = 1500.0f;
+float* g_maxSpeed = &g_maxSpeedValue;
 }
 
 static inline void snapSmall(Vec3& v)
@@ -134,19 +136,19 @@ void PointPhysicsNode::addPositionalSpeed(const Vec3& v)
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    const float x = (((v.x))+((m_positionalSpeed.x)));
-    m_positionalSpeed.x = ((float)(x));
-    const float y = (((v.y))+((m_positionalSpeed.y)));
-    m_positionalSpeed.y = ((float)(y));
-    const float z = (((v.z))+((m_positionalSpeed.z)));
-    m_positionalSpeed.z = ((float)(z));
-    const float sq = ((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));
-    const float max = (s_maxPositionalSpeed);
-    if (((sq)>(((max)*(max))))) {
-        const float k = ((max)/(sqrtf(sq)));
-        m_positionalSpeed.x = ((float)((((m_positionalSpeed.x))*(k))));
-        m_positionalSpeed.y = ((float)((((m_positionalSpeed.y))*(k))));
-        m_positionalSpeed.z = ((float)(((k)*((m_positionalSpeed.z)))));
+    m_positionalSpeed.x += v.x;
+    m_positionalSpeed.y += v.y;
+    m_positionalSpeed.z += v.z;
+    const float sq = m_positionalSpeed.x * m_positionalSpeed.x
+                   + m_positionalSpeed.y * m_positionalSpeed.y
+                   + m_positionalSpeed.z * m_positionalSpeed.z;
+    const float max = *g_maxSpeed;
+    if (sq > max * max)
+    {
+        const float k = max / sqrtf(sq);
+        m_positionalSpeed.x *= k;
+        m_positionalSpeed.y *= k;
+        m_positionalSpeed.z *= k;
     }
     snapSmall(m_positionalSpeed);
 #else

@@ -122,7 +122,7 @@ public:
 }  
 
  
- 
+static int stub_2(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_2(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_2(a); } return x+y+z; }  
 DebugCounterManager::DebugCounterManager()
   : m_refCount(1),
     m_enabled(false),
@@ -142,7 +142,7 @@ DebugCounterManager::DebugCounterManager()
     m_graphMin(-100),
     m_graphMax(100),
     m_textBuffer(0)               
-/* RECON: different 33:14436 33:67214 */ {
+/* RECON: different 33:67214 */ {
      
     eventManager->registerEvent(ECCore, 5, "ECCoreCEDrawDebugCounters");
 
@@ -223,9 +223,9 @@ IDebugCounter* DebugCounterManager::add(IDebugCounter* counter)
 }
 
  
- 
+static int stub_5(int*) /* RECON: stub 33:40857 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }  
 bool DebugCounterManager::remove(const char* name)
-/* RECON: different 33:40460 */ {
+{
     const int n = static_cast<int>(m_counterVec.size());
 
     for (int i = 0; i < n; ++i)

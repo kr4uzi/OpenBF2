@@ -19,6 +19,14 @@
     {
       "new": "    LeaderBoard* object = new LeaderBoard();\n    IBase* result = static_cast<IBase*>(object->queryInterface(iid));\n    if (!result) object->release();\n    return result;\n",
       "old": "    LeaderBoard* object = new LeaderBoard();\n    outer = static_cast<IBase*>(object->queryInterface(iid));\n    if (!outer) object->release();\n    return outer;\n"
+    },
+    {
+      "new": "    std::string url = getGameSpyUrl() + \"getleaderboard.aspx?\";\n    url += query;\n    if (!get(url, asynchronous)) return false;\n    return true;\n",
+      "old": "    std::string url = getGameSpyUrl() + \"getleaderboard.aspx?\";\n    url += query;\n    return get(url, asynchronous);\n"
+    },
+    {
+      "new": "    url += formatString(\"pid=%d&\", profileId);\n    url += query;\n    if (!get(url, asynchronous)) return false;\n    return true;\n",
+      "old": "    url += formatString(\"pid=%d&\", profileId);\n    url += query;\n    return get(url, asynchronous);\n"
     }
   ],
   "version": 1

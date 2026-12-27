@@ -364,7 +364,7 @@ void ObjectManager::updateObjectsInGrid()
 
         const unsigned int flags = object->getFlags();   
 
-        if ((flags & 0x400) != 0 && (flags & 0x1) == 0 && (flags & 0x1000000) != 0)
+        if ((flags & 0x400) != 0 && !object->isDisabled() && (flags & 0x1000000) != 0)
         {
             CullerObject* cullerObject = object->getGridCullerObject();  
 
@@ -2373,7 +2373,11 @@ bool ObjectManager::raycast(const Vec3& from, const Vec3& direction, ObjectPredi
     return false;
 }
 
-std::vector<IObject*>& ObjectManager::getObjectTempVector() /* RECON: different 33:22819 */ { return m_objectTempVector; }
+std::vector<IObject*>& ObjectManager::getObjectTempVector()
+{
+    m_objectTempVector.resize(0);
+    return m_objectTempVector;
+}
 
  
  

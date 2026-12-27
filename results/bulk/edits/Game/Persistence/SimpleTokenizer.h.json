@@ -11,6 +11,18 @@
     {
       "new": "    void init(const std::string& text, const std::string& delimiters);\n",
       "old": "    void init(const std::string& text, const std::string& delimiters)\n    {\n        m_position = 0;\n        m_text = text;\n        for (unsigned int i = 0; i < delimiters.size(); ++i)\n        {\n            const unsigned char c = static_cast<unsigned char>(delimiters[i]);\n            m_delimiters[c >> 5] |= uint32_t(1) << (c & 31);\n        }\n    }\n"
+    },
+    {
+      "new": "#include <string>\n#include <bitset>\n",
+      "old": "#include <string>\n#include <cstdint>\n"
+    },
+    {
+      "new": "    std::string mid(const std::string& text, unsigned long start, unsigned long count) const;\n",
+      "old": "    std::string mid(const std::string& text, unsigned long start, unsigned long count) const\n    {\n        return text.substr(start, count);\n    }\n"
+    },
+    {
+      "new": "    bool isDelimiter(unsigned char c) const\n    {\n        return m_delimiters[c];\n    }\n    std::string m_text;\n    std::bitset<256> m_delimiters;\n",
+      "old": "    bool isDelimiter(unsigned char c) const\n    {\n        return (m_delimiters[c >> 5] & (uint32_t(1) << (c & 31))) != 0;\n    }\n    std::string m_text;\n    uint32_t m_delimiters[8];\n"
     }
   ],
   "version": 1

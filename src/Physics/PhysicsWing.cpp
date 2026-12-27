@@ -50,37 +50,12 @@ PhysicsWing::PhysicsWing(const WingTemplate* wingTemplate, const IObject* object
     m_matrix.m[0] = m_matrix.m[5] = m_matrix.m[10] = m_matrix.m[15] = 1.0f;
 }
 
-PhysicsWing::~PhysicsWing() /* RECON: unverified */ {}                                                        
-
- 
-void PhysicsWing::addRef()  { ++m_refCount; }
-int  PhysicsWing::getRef()  { return m_refCount; }
-int  PhysicsWing::release()
-{
-    int left = m_refCount;
-    --left;
-    m_refCount = left;
-    if (left == 0)
-        delete this;
-    return left;
-}
-
-void* PhysicsWing::queryInterface(unsigned int iid) const
-{
-    if (iid == IID_IBase)
-        return const_cast<PhysicsWing*>(this);
-    return iid == IID_IPhysicsNode ? const_cast<PhysicsWing*>(this) : 0;
-}
-
-
 void PhysicsWing::reset(bool full)
 {
     PhysicsNode::reset(full);
     m_startTick = -1;
 }
 
- 
- 
  
 void PhysicsWing::setIsSleeping()
 /* RECON: different 33:48453 */ {
@@ -93,7 +68,6 @@ void PhysicsWing::setIsSleeping()
     m_sleepiness = 0;
     m_object->updateFlags(0u, 0x800u);
 }
-
 void PhysicsWing::setSleepiness(int sleepiness)
 /* RECON: different 33:60399 */ {
     if (*g_forceAwake == 1)
@@ -120,7 +94,6 @@ void PhysicsWing::setSleepiness(int sleepiness)
     }
     m_sleepiness = sleepiness;
 }
-
 void PhysicsWing::setIsSleepier()
 /* RECON: different 33:35098 */ {
     if (*g_forceAwake == 1)
@@ -143,6 +116,33 @@ void PhysicsWing::setIsAwake()
     if (m_sleepiness <= 0)
         m_object->updateFlags(0x800u, 0u);
     m_sleepiness = m_sleepTimeout;
+}
+
+
+PhysicsWing::~PhysicsWing() /* RECON: unverified */ {}                                                        
+
+ 
+ 
+ 
+void PhysicsWing::addRef()  { ++m_refCount; }
+
+int  PhysicsWing::getRef()  { return m_refCount; }
+
+int  PhysicsWing::release()
+{
+    int left = m_refCount;
+    --left;
+    m_refCount = left;
+    if (left == 0)
+        delete this;
+    return left;
+}
+
+void* PhysicsWing::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)
+        return const_cast<PhysicsWing*>(this);
+    return iid == IID_IPhysicsNode ? const_cast<PhysicsWing*>(this) : 0;
 }
 
 
@@ -332,3 +332,4 @@ void PhysicsWing::updatePhysics(float)
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:2754 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

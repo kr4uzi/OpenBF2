@@ -191,11 +191,12 @@ int   GenericProjectileNetworkable::release()
  
 void* GenericProjectileNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:33793 */ {
-    if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(const_cast<GenericProjectileNetworkable*>(this));
-    return iid == io::IID_INetworkableObject
-        ? static_cast<io::INetworkableObject*>(const_cast<GenericProjectileNetworkable*>(this))
-        : 0;
+    void* result = static_cast<io::INetworkable*>(const_cast<GenericProjectileNetworkable*>(this));
+    if (iid != IID_IBase && iid != io::IID_INetworkable)
+        result = iid == io::IID_INetworkableObject
+            ? static_cast<io::INetworkableObject*>(const_cast<GenericProjectileNetworkable*>(this))
+            : 0;
+    return result;
 }
 
  

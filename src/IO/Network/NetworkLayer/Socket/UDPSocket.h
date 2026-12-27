@@ -8,7 +8,7 @@
 #include <string>
 #include <list>
 #include <vector>
-#include <cstdint>
+#include <stdint.h>
 
 #include "ISocket.h"
 

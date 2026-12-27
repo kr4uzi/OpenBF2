@@ -14,6 +14,11 @@ public:
     AwPoint() : x(0.0), y(0.0), z(0.0), w(1.0) /* RECON: unverified */ {}
     AwPoint(double xx, double yy, double zz, double ww = 1.0)
         : x(xx), y(yy), z(zz), w(ww) /* RECON: unverified */ {}
+    AwPoint(const AwPoint& other)
+        : x(other.x), y(other.y), z(other.z), w(other.w) /* RECON: unverified */ {}
+    ~AwPoint() /* RECON: unverified */ {}
+
+    static const AwPoint origin;
 
     AwVector operator-(const AwPoint& rhs) const
     /* RECON: unverified */ {

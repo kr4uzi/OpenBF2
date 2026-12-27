@@ -199,6 +199,70 @@
     {
       "new": "    if (getParent() && m_fixToParent) {\n        getParent()->addAccelerationAtRelativePosition(relativePosition,acceleration); return;\n    }\n\n    const float positionalX = acceleration.x + m_positionalAcceleration.x;\n    m_positionalAcceleration.x = positionalX;\n    m_positionalAcceleration.y = acceleration.y + m_positionalAcceleration.y;\n    m_positionalAcceleration.z = acceleration.z + m_positionalAcceleration.z;\n\n    if (fabsf(positionalX) < EPS) m_positionalAcceleration.x = 0.0f;\n    if (fabsf(m_positionalAcceleration.y) < EPS) m_positionalAcceleration.y = 0.0f;\n    if (fabsf(m_positionalAcceleration.z) < EPS) m_positionalAcceleration.z = 0.0f;\n\n    const Vec3 radius(relativePosition.x - m_centerOfMassOffset.x,\n                      relativePosition.y - m_centerOfMassOffset.y,\n                      relativePosition.z - m_centerOfMassOffset.z);\n    const Vec3 moment(radius.y * acceleration.z - radius.z * acceleration.y,\n                      radius.z * acceleration.x - radius.x * acceleration.z,\n                      radius.x * acceleration.y - radius.y * acceleration.x);\n\n    const float rotationalX = moment.x + m_rotationalAcceleration.x;\n    m_rotationalAcceleration.x = rotationalX;\n    m_rotationalAcceleration.y = moment.y + m_rotationalAcceleration.y;\n    m_rotationalAcceleration.z = moment.z + m_rotationalAcceleration.z;\n\n    if (fabsf(rotationalX) < EPS) m_rotationalAcceleration.x = 0.0f;\n    if (fabsf(m_rotationalAcceleration.y) < EPS) m_rotationalAcceleration.y = 0.0f;\n    if (fabsf(m_rotationalAcceleration.z) < EPS) m_rotationalAcceleration.z = 0.0f;\n",
       "old": "    if (getParent() && m_fixToParent) {\n        getParent()->addAccelerationAtRelativePosition(relativePosition,acceleration); return;\n    }\n    m_positionalAcceleration.x=((float)((((acceleration.x))+((m_positionalAcceleration.x)))));\n    m_positionalAcceleration.y=((float)((((acceleration.y))+((m_positionalAcceleration.y)))));\n    m_positionalAcceleration.z=((float)((((acceleration.z))+((m_positionalAcceleration.z)))));\n    snapSmall(m_positionalAcceleration);\n    const Vector radius=difference(relativePosition,m_centerOfMassOffset);\n    addMoment(m_rotationalAcceleration,cross(radius,acceleration),true);\n"
+    },
+    {
+      "new": "static inline void snapSmall(Vec3& v)\n{\n    if (fabsf(v.x) < EPS) v.x = 0.0f;\n    if (fabsf(v.y) < EPS) v.y = 0.0f;\n    if (fabsf(v.z) < EPS) v.z = 0.0f;\n}\n\nstatic inline void addVec3(Vec3& dst, const Vec3& src)\n{\n    dst.x = src.x + dst.x;\n    dst.y = src.y + dst.y;\n    dst.z = src.z + dst.z;\n}\n",
+      "old": "static inline void snapSmall(Vec3& v)\n{\n    if (fabsf(v.x) < EPS) v.x = 0.0f;\n    if (fabsf(v.y) < EPS) v.y = 0.0f;\n    if (fabsf(v.z) < EPS) v.z = 0.0f;\n}\n"
+    },
+    {
+      "new": "void PhysicsNode::addRotationalSpeed(const Vec3& v)\n{\n    addVec3(m_rotationalSpeed, v);\n    snapSmall(m_rotationalSpeed);\n}\n\nvoid PhysicsNode::setRotationalSpeed(const Vec3& v)\n{\n    m_rotationalSpeed = v;\n    snapSmall(m_rotationalSpeed);\n}\n",
+      "old": "void PhysicsNode::addRotationalSpeed(const Vec3& v)\n{\n    const float x = v.x + m_rotationalSpeed.x;\n    m_rotationalSpeed.x = x;\n    m_rotationalSpeed.y = v.y + m_rotationalSpeed.y;\n    m_rotationalSpeed.z = v.z + m_rotationalSpeed.z;\n\n    if (fabsf(x) < EPS) m_rotationalSpeed.x = 0.0f;\n    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;\n    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;\n}\n\nvoid PhysicsNode::setRotationalSpeed(const Vec3& v)\n{\n    const float x = v.x;\n    const float y = v.y;\n    const float z = v.z;\n    m_rotationalSpeed.x = x;\n    m_rotationalSpeed.y = y;\n    m_rotationalSpeed.z = z;\n\n    if (fabsf(x) < EPS) m_rotationalSpeed.x = 0.0f;\n    if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;\n    if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;\n}\n"
+    },
+    {
+      "new": "void PhysicsNode::setOldPosition(const Vec3& p) { m_oldPosition.set(p.x, p.y, p.z); }\n",
+      "old": "void PhysicsNode::setOldPosition(const Vec3& p) { Vec3 tmp = p; m_oldPosition = tmp; }\n"
+    },
+    {
+      "new": "void PhysicsNode::setCenterOfMassOffset(const Vec3& v)     { m_centerOfMassOffset.set(v.x, v.y, v.z); }\n",
+      "old": "void PhysicsNode::setCenterOfMassOffset(const Vec3& v)     { Vec3 tmp = v; m_centerOfMassOffset = tmp; }\n"
+    },
+    {
+      "new": "void PhysicsNode::setCenterOfCollisionOffset(const Vec3& v){ m_centerOfCollisionOffset.set(v.x, v.y, v.z); }\n",
+      "old": "void PhysicsNode::setCenterOfCollisionOffset(const Vec3& v){ Vec3 tmp = v; m_centerOfCollisionOffset = tmp; }\n"
+    },
+    {
+      "new": "void PhysicsNode::setInertiaModifier(const Vec3& v)        { m_inertiaModifier.set(v.x, v.y, v.z); }\n",
+      "old": "void PhysicsNode::setInertiaModifier(const Vec3& v)        { Vec3 tmp = v; m_inertiaModifier = tmp; }\n"
+    },
+    {
+      "new": "void PhysicsNode::setDragModifier(const Vec3& v)           { m_dragModifier.set(v.x, v.y, v.z); }\n",
+      "old": "void PhysicsNode::setDragModifier(const Vec3& v)           { Vec3 tmp = v; m_dragModifier = tmp; }\n"
+    },
+    {
+      "new": "p->x = 0.0f;\n        p->y = 0.0f;\n        p->z = 0.0f;\n",
+      "old": "p->x = p->y = p->z = 0.0f;\n"
+    },
+    {
+      "new": "r->x = 0.0f;\n        r->y = 0.0f;\n        r->z = 0.0f;\n",
+      "old": "r->x = r->y = r->z = 0.0f;\n"
+    },
+    {
+      "new": "void PhysicsNode::setAngularIntegrationVelocity(const Vec3& v) { m_angularIntegrationVelocity.set(v.x, v.y, v.z); }\n",
+      "old": "void PhysicsNode::setAngularIntegrationVelocity(const Vec3& v) { Vec3 tmp = v; m_angularIntegrationVelocity = tmp; }\n"
+    },
+    {
+      "new": "void PhysicsNode::setLocalAngularSpeed(const Vec3& v)          { m_localAngularSpeed.set(v.x, v.y, v.z); }\n",
+      "old": "void PhysicsNode::setLocalAngularSpeed(const Vec3& v)          { Vec3 tmp = v; m_localAngularSpeed = tmp; }\n"
+    },
+    {
+      "new": "    m_rotationalSpeed.set(0.0f, 0.0f, 0.0f);\n    m_angularIntegrationVelocity.set(0.0f, 0.0f, 0.0f);\n    m_rotationalAcceleration.set(0.0f, 0.0f, 0.0f);\n    m_positionalFriction.set(0.0f, 0.0f, 0.0f);\n    m_rotationalFriction.set(0.0f, 0.0f, 0.0f);\n    m_dwordF4 = 0;\n    m_localAngularSpeed.set(0.0f, 0.0f, 0.0f);\n    m_hasContact = false;\n",
+      "old": "    zero(m_rotationalSpeed);\n    zero(m_angularIntegrationVelocity);\n    zero(m_rotationalAcceleration);\n    zero(m_positionalFriction);\n    zero(m_rotationalFriction);\n    m_dwordF4 = 0;\n    zero(m_localAngularSpeed);\n    m_hasContact = false;\n"
+    },
+    {
+      "new": "                Vec3& position = m_latencyPositions[i];\n                position = Vec3::getZero();\n                Quat& rotation = m_latencyRotations[i];\n                rotation.w = 1.0f;\n                rotation.x = 0.0f;\n                rotation.y = 0.0f;\n                rotation.z = 0.0f;\n",
+      "old": "                m_latencyPositions[i] = Vec3::getZero();\n                m_latencyRotations[i].w = 1.0f;\n                m_latencyRotations[i].x = 0.0f;\n                m_latencyRotations[i].y = 0.0f;\n                m_latencyRotations[i].z = 0.0f;\n"
+    },
+    {
+      "new": "static inline void copyMatrixRow(float* dst, const float* src)\n{\n    std::memcpy(dst, src, 3 * sizeof(float));\n    dst[3] = src[3];\n}\n\nvoid PhysicsNode::setPrevTransformation(const Mat4& m)\n{\n    m_prevTransformationIsObjects = false;\n    copyMatrixRow(&m_prevTransformation.m[0], &m.m[0]);\n    copyMatrixRow(&m_prevTransformation.m[4], &m.m[4]);\n    copyMatrixRow(&m_prevTransformation.m[8], &m.m[8]);\n    copyMatrixRow(&m_prevTransformation.m[12], &m.m[12]);\n}\n",
+      "old": "void PhysicsNode::setPrevTransformation(const Mat4& m)\n{\n    m_prevTransformationIsObjects = false;\n    m_prevTransformation = m;\n}\n"
+    },
+    {
+      "new": "    Vec3 position = copyOf(getAbsolutePosition());\n    Vec3 radius;\n    radius.x = absolutePosition.x - position.x - m_centerOfMassOffset.x;\n    radius.y = absolutePosition.y - position.y - m_centerOfMassOffset.y;\n    radius.z = absolutePosition.z - position.z - m_centerOfMassOffset.z;\n",
+      "old": "    Vec3 radius;\n    Vec3 position = copyOf(getAbsolutePosition());\n    radius.x = absolutePosition.x - position.x - m_centerOfMassOffset.x;\n    radius.y = absolutePosition.y - position.y - m_centerOfMassOffset.y;\n    radius.z = absolutePosition.z - position.z - m_centerOfMassOffset.z;\n"
+    },
+    {
+      "new": "    IPhysicsNode* root = getRootNode();\n    if (!root)\n        return Vec3::getZero();\n\n    const Vec3& rootPosition = root->getAbsolutePosition();\n    Vec3 radius;\n    Vec3 position = copyOf(rootPosition);\n    Vec3 point = copyOf(absolutePosition);\n    radius.x = point.x - position.x;\n    radius.y = point.y - position.y;\n    radius.z = point.z - position.z;\n\n    const Vec3& w = root->getRotationalSpeed();\n    m_vec12C.x = w.y * radius.z - w.z * radius.y;\n    m_vec12C.y = w.z * radius.x - radius.z * w.x;\n    m_vec12C.z = radius.y * w.x - radius.x * w.y;\n    snapSmall(m_vec12C);\n\n    const Vec3& v = root->getPositionalSpeed();\n    m_vec12C.x = v.x + m_vec12C.x;\n    m_vec12C.y = v.y + m_vec12C.y;\n    m_vec12C.z = v.z + m_vec12C.z;\n    return m_vec12C;\n",
+      "old": "    using namespace moment_arithmetic;\n    IPhysicsNode* root=getRootNode();\n    if (!root) return Vec3::getZero();\n    const Vec3 radius=stored(difference(absolutePosition,root->getAbsolutePosition()));\n    const Vec3& w=root->getRotationalSpeed();\n    const float rz=(radius.z),ry=(radius.y);\n    m_vec12C.x=((float)((((((w.y))*(rz)))-((((w.z))*(ry))))));\n    const float wz=(w.z),rx=(radius.x),wx=(w.x);\n    m_vec12C.y=((float)(((((wz)*(rx)))-(((rz)*(wx))))));\n    m_vec12C.z=((float)(((((ry)*(wx)))-(((rx)*((w.y)))))));\n    snapSmall(m_vec12C);\n    const Vec3& v=root->getPositionalSpeed();\n    m_vec12C.x=((float)((((v.x))+((m_vec12C.x)))));\n    m_vec12C.y=((float)((((v.y))+((m_vec12C.y)))));\n    m_vec12C.z=((float)((((v.z))+((m_vec12C.z)))));\n    return m_vec12C;\n"
     }
   ],
   "version": 1

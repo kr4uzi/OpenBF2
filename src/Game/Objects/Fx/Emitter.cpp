@@ -196,13 +196,14 @@ void EmitterTemplate::setRotationalSpeedInRight(ContRandDist distribution, float
 
  
 void EmitterTemplate::setIntensityOverTime(int index, float value)
-/* RECON: different 33:14323 */ {
+{
     value = static_cast<float>(::fabs(static_cast<double>(value)));
     if (static_cast<unsigned int>(index) < 102)
     {
-        m_intensityOverTime.m_samples[index] = value;
-        m_intensityOverTime.m_authored[index >> 5] |= 1u << (index & 31);
-        m_intensityOverTime.generateDistribution();
+        OverTimeDistribution* distribution = &m_intensityOverTime;
+        distribution->m_samples[index] = value;
+        distribution->m_authored[index >> 5] |= 1u << (index & 31);
+        distribution->generateDistribution();
     }
 }
 

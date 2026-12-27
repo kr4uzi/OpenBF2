@@ -19,6 +19,10 @@
     {
       "new": "\tsquareLen = (l_word)len*2;\n\totherLen = (l_word)len*2;\n",
       "old": "\tsquareLen = (l_word)(2*len);\n\totherLen = (l_word)(2*len); \n"
+    },
+    {
+      "new": "gsi_bool gsLargeIntAdd(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLargeInt_t *dest)\n{\n\tgsi_bool result = gsiLargeIntAdd(src1->mData, src1->mLength, src2->mData, src2->mLength, dest->mData, &dest->mLength, GS_LARGEINT_MAX_DIGITS);\n\tif (gsi_is_false(result))\n\t{\n\t\tgsi_u32 size = sizeof(gsLargeInt_t);\n\t\tmemset(dest, 0, size); // overflow\n\t}\n\treturn result;\n}\n",
+      "old": "gsi_bool gsLargeIntAdd(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLargeInt_t *dest)\n{\n\tgsi_bool result = gsiLargeIntAdd(src1->mData, src1->mLength, src2->mData, src2->mLength, dest->mData, &dest->mLength, GS_LARGEINT_MAX_DIGITS);\n\tif (gsi_is_false(result))\n\t\tmemset(dest, 0, sizeof(gsLargeInt_t)); // overflow\n\treturn result;\n}\n"
     }
   ],
   "version": 1

@@ -107,6 +107,14 @@
     {
       "new": "        float rect[4];\n        rect[0] = static_cast<float>(m_graphPosX);\n        rect[1] = static_cast<float>(m_graphPosY);\n        rect[2] = static_cast<float>(width);\n        rect[3] = static_cast<float>(height);\n",
       "old": "        const float rect[4] = { static_cast<float>(m_graphPosX),\n                                static_cast<float>(m_graphPosY),\n                                static_cast<float>(width), static_cast<float>(height) };\n"
+    },
+    {
+      "new": "static int stub_2(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_2(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_2(a); } return x+y+z; }  \nDebugCounterManager::DebugCounterManager()\n",
+      "old": " \nDebugCounterManager::DebugCounterManager()\n"
+    },
+    {
+      "new": "static int stub_5(int*) /* RECON: stub 33:40857 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }  \nbool DebugCounterManager::remove(const char* name)\n",
+      "old": " \nbool DebugCounterManager::remove(const char* name)\n"
     }
   ],
   "version": 1

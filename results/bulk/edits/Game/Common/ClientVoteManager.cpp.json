@@ -43,6 +43,22 @@
     {
       "new": "    std::list<world::IPlayer*>::const_iterator it = players.begin();\n    while (it != players.end()) {\n        count = (static_cast<int>(getPlayer(*it)->getVotingStatus()) == 3) ? count + 1 : count;\n        ++it;\n    }\n",
       "old": "    std::list<world::IPlayer*>::const_iterator it;\n    for (it = players.begin(); it != players.end(); ++it) {\n        if (static_cast<int>(getPlayer(*it)->getVotingStatus()) == 3) ++count;\n    }\n"
+    },
+    {
+      "new": "ClientVoteManager* ClientVoteManager::_instance = 0;      \n\n// Helper taking a player list entry and returning the player to query.\nworld::IPlayer* getPlayer(world::IPlayer* player);\n \nint ClientVoteManager::getNumYesVotesCasted()\n",
+      "old": "ClientVoteManager* ClientVoteManager::_instance = 0;      \n \nint ClientVoteManager::getNumYesVotesCasted()\n"
+    },
+    {
+      "new": "    int count = 0;\n    if (world::playerManager) {\n        const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n        std::list<world::IPlayer*>::const_iterator it = players.begin();\n        while (it != players.end()) {\n            if (static_cast<int>(getPlayer(*it)->getVotingStatus()) == 2\n                || static_cast<int>(getPlayer(*it)->getVotingStatus()) == 1) ++count;\n            ++it;\n        }\n    }\n    return count;\n}\n",
+      "old": "    int count = 0;\n    if (!world::playerManager) return count;\n    const __typeof__(world::playerManager->getPlayers()) &players = world::playerManager->getPlayers();\n    for (__typeof__(players.begin()) it = players.begin(); it != players.end(); ++it) {\n        if (static_cast<int>((*it)->getVotingStatus()) == 2\n            || static_cast<int>((*it)->getVotingStatus()) == 1) ++count;\n    }\n    return count;\n}\n// Helper taking a player list entry and returning the player to query.\nworld::IPlayer* getPlayer(world::IPlayer* player);\n"
+    },
+    {
+      "new": "bool ClientVoteManager::sendMapIssue(int mapIndex)\n{\n    bool result = false;\n    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        result = false;\n        return result;\n    }\n",
+      "old": "bool ClientVoteManager::sendMapIssue(int mapIndex)\n{\n    if (!participatesInVoting() || !world::playerManager || m_dword04) return false;\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        return false;\n    }\n"
+    },
+    {
+      "new": "    event->setVoteItem(mapIndex);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (!gameLogic->isServer()) {\n        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(playerId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n    result = true;\n    return result;\n",
+      "old": "    event->setVoteItem(mapIndex);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (gameLogic->isServer()) {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    } else {\n        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(playerId, event);\n    }\n    return true;\n"
     }
   ],
   "version": 1

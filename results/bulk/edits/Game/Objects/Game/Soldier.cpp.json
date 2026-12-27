@@ -331,6 +331,62 @@
     {
       "new": "        const Vec3 here = getAbsolutePosition();\n        yaw.m[12] = here.x;\n        yaw.m[13] = here.y;\n        yaw.m[14] = here.z;\n",
       "old": "        const Vec3& here = getAbsolutePosition();\n        yaw.m[12] = here.x;                                   \n        yaw.m[13] = here.y;\n        yaw.m[14] = here.z;\n"
+    },
+    {
+      "new": "    Mat4 yaw;\n    float* row = yaw.m;\n    for (int i = 3; i != -1; --i)\n",
+      "old": "    Mat4 yaw;\n    float* row = yaw.m;\n    for (int i = 3; i >= 0; --i)\n"
+    },
+    {
+      "new": "            Mat4 seated;\n            float* row = seated.m;\n            for (int i = 3; i != -1; --i)\n",
+      "old": "            Mat4 seated;\n            float* row = seated.m;\n            for (int i = 3; i >= 0; --i)\n"
+    },
+    {
+      "new": "        const Vec3& here = getAbsolutePosition();\n        yaw.m[12] = here.x;\n        yaw.m[13] = here.y;\n        yaw.m[14] = here.z;\n",
+      "old": "        const Vec3 here = getAbsolutePosition();\n        yaw.m[12] = here.x;\n        yaw.m[13] = here.y;\n        yaw.m[14] = here.z;\n"
+    },
+    {
+      "new": "    const float landedTick = 30.0f * m_soldierTemplate->m_ragdollLandedDelay\n                           + static_cast<float>(m_dword224);\n    return static_cast<float>(WorldPref::getTickCount()) > landedTick;\n",
+      "old": "    const float landedTick=soldier_arithmetic::landedThreshold(static_cast<unsigned int>(m_dword224),objectTemplate->m_ragdollLandedDelay);\n    return (((static_cast<unsigned int>(WorldPref::getTickCount())))>((landedTick)));\n"
+    },
+    {
+      "new": "    m_isSkyDiving = skyDiving;\n    if (m_activeItemIndex != -1)\n",
+      "old": "    const bool hadNoItem = (m_activeItemIndex == -1);\n    m_isSkyDiving = skyDiving;\n    if (!hadNoItem)\n"
+    },
+    {
+      "new": "    if (skyDiving == m_isSkyDiving)\n",
+      "old": "    if (m_isSkyDiving == skyDiving)\n"
+    },
+    {
+      "new": "    if (0.0f < m_fireDelayAfterJump)\n        return false;\n    return 0.0f >= m_float3B4;\n",
+      "old": "    if (!(m_fireDelayAfterJump <= 0.0f))\n        return false;\n    return m_float3B4 <= 0.0f;\n"
+    },
+    {
+      "new": "    const float landedTick = 30.0f * m_soldierTemplate->m_ragdollLandedDelay\n                           + static_cast<float>(static_cast<unsigned int>(m_dword224));\n    return static_cast<float>(static_cast<unsigned int>(WorldPref::getTickCount())) > landedTick;\n#else\n",
+      "old": "    const float landedTick = 30.0f * m_soldierTemplate->m_ragdollLandedDelay\n                           + static_cast<float>(m_dword224);\n    return static_cast<float>(WorldPref::getTickCount()) > landedTick;\n#else\n"
+    },
+    {
+      "new": "    return 0.0f >= m_fireDelayAfterJump && 0.0f >= m_float3B4;\n",
+      "old": "    if (0.0f < m_fireDelayAfterJump)\n        return false;\n    return 0.0f >= m_float3B4;\n"
+    },
+    {
+      "new": "    const float landedTick = static_cast<float>(static_cast<unsigned int>(m_dword224))\n                           + 30.0f * m_soldierTemplate->m_ragdollLandedDelay;\n",
+      "old": "    const float landedTick = 30.0f * m_soldierTemplate->m_ragdollLandedDelay\n                           + static_cast<float>(static_cast<unsigned int>(m_dword224));\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_64(int*) /* RECON: stub 33:40391 */ { int a[40]; a[0] = 0; a[1] = 0; stub_64(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_64(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "static int stub_155(int*) /* RECON: stub 33:26142 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_155(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_155(a); } return x+y+z; }\nIObject* Soldier::getWeaponFromIndex(int index) const\n",
+      "old": "\nIObject* Soldier::getWeaponFromIndex(int index) const\n"
+    },
+    {
+      "new": "static int stub_167(int*) /* RECON: stub 33:29362 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_167(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_167(a); } return x+y+z; }  \nvoid Soldier::releaseAnimation()\n",
+      "old": " \nvoid Soldier::releaseAnimation()\n"
+    },
+    {
+      "new": "static int stub_196(int*) /* RECON: stub 33:47076 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_196(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_196(a); } return x+y+z; }  \nvoid Soldier::say(ISound* sound, int sample)\n",
+      "old": " \nvoid Soldier::say(ISound* sound, int sample)\n"
     }
   ],
   "version": 1

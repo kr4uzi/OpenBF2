@@ -1645,11 +1645,8 @@ void GenericProjectile::postInit()
     if (m_player.get() && m_template->m_useProjectileCamera)
         useProjectileCamera();
 
-    if (!m_template->m_byte1FA)
-        return;
-    if (!SingletonServer::m_iNametagManager)
-        return;
-    SingletonServer::m_iNametagManager->addTouchItem(static_cast<IObject*>(this));
+    if (m_template->m_byte1FA && SingletonServer::m_iNametagManager)
+        SingletonServer::m_iNametagManager->addTouchItem(static_cast<IObject*>(this));
 }
 
  
@@ -2444,15 +2441,13 @@ bool GenericProjectile::ricochet(const Vec3& impactOffset, const Vec3& incomingV
  
 void GenericProjectile::reduceVelocityUnderwater()
 /* RECON: different 33:65172 */ {
-    IPhysicsNode* const node = static_cast<IPhysicsNode*>(
-        object_detail::LayoutAccess::physicsNode(this));
-    if (!node)
+    if (!object_detail::LayoutAccess::physicsNode(this))
         return;
 
-    const Vec3& speed = node->getPositionalSpeed();                   
+    Vec3 speed = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this))->getPositionalSpeed();
     const float mod = m_template->m_field204;                         
     const Vec3 reduced( speed.x * mod, speed.y * mod, speed.z * mod );
-    node->setPositionalSpeed(reduced);                                
+    static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this))->setPositionalSpeed(reduced);
 }
 
  
@@ -2562,12 +2557,12 @@ bool GenericProjectile::penetrate(IObject* target, const Vec3& offset,
  
 bool GenericProjectile::isCreatedByLocalPlayer() const
 /* RECON: different 33:39692 */ {
-    bool result = false;
+    int result = 0;
     if (!m_player.get())
         return result;
     if (m_player.get() == playerManager->getLocalHumanPlayer())
-        result = true;
-    return result;
+        result = 1;
+    return result != 0;
 }
 
  

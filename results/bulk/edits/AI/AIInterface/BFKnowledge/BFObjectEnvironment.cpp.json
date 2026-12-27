@@ -207,6 +207,26 @@
     {
       "new": "    return collision && !object->hasCollisionLod(1) && object->hasCollisionLod(2)\n        && !collision->sameInstance(0, 2, 0, 3);\n",
       "old": "    if (!collision || object->hasCollisionLod(1) || !object->hasCollisionLod(2))\n        return false;\n    return !collision->sameInstance(0, 2, 0, 3);\n"
+    },
+    {
+      "new": "    const float maxX = static_cast<float>(terrain->getPrimaryWorldMaxX());\n    const float maxZ = static_cast<float>(terrain->getPrimaryWorldMaxZ());\n    return getAllStaticCollisionMeshesWithinBoundary(min, Vec2(maxX, maxZ), meshes, water, addOns, more, bounds, team);\n",
+      "old": "    const float maxX = static_cast<float>(terrain->getPrimaryWorldMaxX());\n    const float maxZ = static_cast<float>(terrain->getPrimaryWorldMaxZ());\n    const Vec2 max(maxX, maxZ);\n    return getAllStaticCollisionMeshesWithinBoundary(min, max, meshes, water, addOns, more, bounds, team);\n"
+    },
+    {
+      "new": "    if (!collision)\n        return false;\n    if (object->hasCollisionLod(1) == true)\n        return false;\n    if (!object->hasCollisionLod(2))\n        return false;\n    return !collision->sameInstance(0, 2, 0, 3);\n",
+      "old": "    return collision && !object->hasCollisionLod(1) && object->hasCollisionLod(2)\n        && !collision->sameInstance(0, 2, 0, 3);\n"
+    },
+    {
+      "new": "    bool result = false;\n    if (blocked == true)\n        return result;\n    if (!collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit))\n        result = true;\n    return result;\n",
+      "old": "    bool result = false;\n    if (blocked != true)\n    {\n        if (!collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit))\n            result = true;\n    }\n    return result;\n"
+    },
+    {
+      "new": "static int stub_11(int*) /* RECON: stub 33:46919 */ { int a[40]; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  \nBFObjectEnvironment::BFObjectEnvironment()\n",
+      "old": " \nBFObjectEnvironment::BFObjectEnvironment()\n"
+    },
+    {
+      "new": "static int stub_55(int*) /* RECON: stub 33:16183 */ { int a[40]; stub_55(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_55(a); } return x+y+z; }  \nbool BFObjectEnvironment::hasOnlyInfantryCollMesh(world::IObject* object) const\n",
+      "old": " \nbool BFObjectEnvironment::hasOnlyInfantryCollMesh(world::IObject* object) const\n"
     }
   ],
   "version": 1

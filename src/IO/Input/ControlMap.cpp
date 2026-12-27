@@ -379,7 +379,8 @@ bool ControlMap::addAxisMapping(int axisId, InputDeviceFlags device,
                                 InputDeviceKeys positive, InputDeviceKeys negative, bool alternate)
 /* RECON: different 33:68221 */ {
     AxisRemap* remap;
-    std::map<int, AxisRemap*>::iterator it = m_axisMappings.find(axisId);
+    std::map<int, AxisRemap*>::iterator it;
+    it = m_axisMappings.find(axisId);
     if (it != m_axisMappings.end())
     {
         remap = it->second;
@@ -394,7 +395,19 @@ bool ControlMap::addAxisMapping(int axisId, InputDeviceFlags device,
         m_axisMappings[axisId] = remap;
     }
 
-    AxisMapping& mapping = alternate ? remap->alternate : remap->primary;
+    if (!alternate)
+    {
+        remap->primary.type = 3;
+        remap->primary.device = device;
+        if (positive)
+            remap->primary.positiveKey = positive;
+        if (negative)
+            remap->primary.negativeKey = negative;
+        remap->primary.invert = 0;
+        return true;
+    }
+
+    AxisMapping& mapping = remap->alternate;
     mapping.type   = 3;                          
     mapping.device = device;
     if (positive)

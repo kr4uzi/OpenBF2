@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    io::PlayerInputMap getInputToYaw() const;\n    io::PlayerInputMap getInputToPitch() const;\n    io::PlayerInputMap getInputToRoll() const;\n",
+      "old": "    io::PlayerInputMap getInputToYaw() const   { return m_inputToYaw; }\n    io::PlayerInputMap getInputToPitch() const { return m_inputToPitch; }\n    io::PlayerInputMap getInputToRoll() const  { return m_inputToRoll; }\n"
+    },
+    {
+      "new": "    bool getRememberExcessInput() const;\n",
+      "old": "    bool getRememberExcessInput() const        { return m_rememberExcessInput; }\n"
+    }
+  ],
+  "version": 1
+}

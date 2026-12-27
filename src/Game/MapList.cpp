@@ -527,24 +527,25 @@ bool MapList::moveDown(int index)
     if (static_cast<std::size_t>(index) > count - 2 || count <= 1)
         return false;
     const Entry* entry = getEntry(index);
-    m_entries.insert(m_entries.begin() + (index + 2), *entry);
+    std::deque<Entry>::iterator it = m_entries.begin();
+    it += index + 2;
+    m_entries.insert(it, *entry);
     removeEntry(index, false);
     return true;
 }
 
 bool MapList::moveUp(int index)
-/* RECON: different 33:67034 */ {
-    bool result = false;
-    if (validateIndex(index) && index > 0)
-    {
-        const Entry* entry = getEntry(index);
-        std::deque<Entry>::iterator it = m_entries.begin();
-        it += index - 1;
-        m_entries.insert(it, *entry);
-        removeEntry(index + 1, false);
-        result = true;
-    }
-    return result;
+{
+    if (!validateIndex(index))
+        return false;
+    if (index <= 0)
+        return false;
+    const Entry* entry = getEntry(index);
+    std::deque<Entry>::iterator it = m_entries.begin();
+    it += index - 1;
+    m_entries.insert(it, *entry);
+    removeEntry(index + 1, false);
+    return true;
 }
 
  

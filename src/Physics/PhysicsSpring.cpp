@@ -55,6 +55,8 @@ PhysicsSpring::PhysicsSpring(const SpringTemplate* springTemplate, const IObject
     , m_relationToParentPosition(0.0f, 0.0f, 0.0f)
     , m_deflection(0.0f, 0.0f, 0.0f)
 /* RECON: different 33:45226 33:66180 */ {
+    m_relationToParentPosition.x = 0.0f;
+    m_deflection.x = 0.0f;
     m_float24C = 0.0f;
     m_wheelSpin = 0.0f;
     m_wheelAngle = 0.0f;
@@ -62,43 +64,12 @@ PhysicsSpring::PhysicsSpring(const SpringTemplate* springTemplate, const IObject
     m_template = springTemplate;                                                      
 }
 
-PhysicsSpring::~PhysicsSpring() /* RECON: unverified */ {}                                                    
-
- 
-void PhysicsSpring::addRef()  { ++m_refCount; }
-int  PhysicsSpring::getRef()  { return m_refCount; }
-int  PhysicsSpring::release()
-/* RECON: different 33:21629 */ {
-    const int left = m_refCount - 1;
-    const bool last = (m_refCount == 1);
-    m_refCount = left;
-    if (last)
-        delete this;                                                                  
-    return left;
-}
-
-void* PhysicsSpring::queryInterface(unsigned int iid) const
-/* RECON: different 33:20442 */ {
-    if (iid == IID_IBase || iid == IID_IPhysicsNode)
-        return const_cast<PhysicsSpring*>(this);
-    return 0;
-}
-
-
- 
 void PhysicsSpring::setRelationToParentPosition(const Vec3& position)
-/* RECON: different 33:21823 */ {
-    m_relationToParentPosition = position;
+{
+    m_relationToParentPosition.set(position.x, position.y, position.z);
 }
 
  
-static inline void setVec3(Vec3& v, float x, float y, float z)
-/* RECON: unverified */ {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-
 void PhysicsSpring::reset()
 /* RECON: different 33:29855 */ {
     PhysicsNode::reset(true);
@@ -109,12 +80,6 @@ void PhysicsSpring::reset()
     m_wheelSpin = 0.0f;
     m_wheelAngle = 0.0f;
 }
-
- 
- 
- 
- 
- 
 void PhysicsSpring::setIsSleeping()
 /* RECON: different 33:50076 */ {
     if (*g_forceAwake == 1)
@@ -127,7 +92,6 @@ void PhysicsSpring::setIsSleeping()
     m_object->updateFlags(0u, 0x800u);
     m_wheelAngle = 0.0f;
 }
-
 void PhysicsSpring::setSleepiness(int sleepiness)
 /* RECON: different 33:29227 */ {
     if (*g_forceAwake == 1)
@@ -184,6 +148,8 @@ void PhysicsSpring::setIsSleepier()
     }
 }
 
+
+ 
 void PhysicsSpring::setIsAwake()
 /* RECON: different 33:10870 */ {
     if (*g_forceSleeping == 1)
@@ -195,6 +161,45 @@ void PhysicsSpring::setIsAwake()
     }
     m_object->updateFlags(0x800u, 0u);
     m_sleepiness = m_sleepTimeout;
+}
+
+ 
+static inline void setVec3(Vec3& v, float x, float y, float z)
+/* RECON: unverified */ {
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+PhysicsSpring::~PhysicsSpring() /* RECON: unverified */ {}                                                    
+
+ 
+ 
+ 
+ 
+ 
+void PhysicsSpring::addRef()  { ++m_refCount; }
+
+int  PhysicsSpring::getRef()  { return m_refCount; }
+
+int  PhysicsSpring::release()
+{
+    int left = m_refCount;
+    --left;
+    m_refCount = left;
+    if (left == 0)
+        delete this;                                                                  
+    return left;
+}
+
+void* PhysicsSpring::queryInterface(unsigned int iid) const
+{
+    PhysicsSpring* self = const_cast<PhysicsSpring*>(this);
+    if (iid == IID_IBase)
+        return self;
+    if (iid != IID_IPhysicsNode)
+        return 0;
+    return self;
 }
 
  
@@ -519,3 +524,4 @@ void PhysicsSpring::rotateWheel(float angularStep, float dt)
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:2745 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

@@ -7,6 +7,10 @@
     {
       "new": "    const std::vector<BspNode::Face>& getFaces() const { return m_faces; }\n    const BspNode::Face* getFaceVector() const;\n",
       "old": "    const std::vector<BspNode::Face>& getFaceVector() const { return m_faces; }\n"
+    },
+    {
+      "new": "    BspNode* childNode1;                          \n    BspNode* childNode2;                          \n\n    static const Vec3 axis[3];\n\n    BspNode();                                    \n",
+      "old": "    BspNode* childNode1;                          \n    BspNode* childNode2;                          \n\n    BspNode();                                    \n"
     }
   ],
   "version": 1

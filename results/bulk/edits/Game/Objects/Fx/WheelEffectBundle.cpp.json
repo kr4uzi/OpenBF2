@@ -31,6 +31,10 @@
     {
       "new": "    m_currentEffect = 0;\n    std::map<int, EffectBundle*>::iterator i(0);\n    for (i = m_effects.begin(); i != m_effects.end(); ++i)\n        i->second->destroy(true);\n    SimpleObject::destroy(force);\n",
       "old": "    m_currentEffect = 0;\n    for (std::map<int, EffectBundle*>::iterator i = m_effects.begin(); i != m_effects.end(); ++i)\n        i->second->destroy(true);\n    SimpleObject::destroy(force);\n"
+    },
+    {
+      "new": "",
+      "old": "static int stub_end(int*) /* RECON: stub 33:2006 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n"
     }
   ],
   "version": 1

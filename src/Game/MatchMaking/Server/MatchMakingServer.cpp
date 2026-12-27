@@ -103,14 +103,13 @@ void GameSpyCDKeyAuthenticator::setStatusCallback(AuthStatusCallback callback, v
 unsigned int GameSpyCDKeyAuthenticator::connectPlayer(int gameId, int localId, unsigned int userIp,
                                                       const char* challenge, const char* response)
 /* RECON: different 33:60959 */ {
-    if (m_internetServer)
-        gcd_authenticate_user(gameId, localId, userIp, challenge, response,
-                              &auth_cb_, &refresh_cb_, this);
-    else
+    if (!m_internetServer)
     {
         m_statusCallback(localId, AR_AUTHORIZED, m_gameServer);
         return 0;
     }
+    gcd_authenticate_user(gameId, localId, userIp, challenge, response,
+                          &auth_cb_, &refresh_cb_, this);
 }
 
 void GameSpyCDKeyAuthenticator::disconnectPlayer(int gameId, int localId)
@@ -127,14 +126,9 @@ void GameSpyCDKeyAuthenticator::update()
 
  
 MatchMakingServer::MatchMakingServer(GameServer* gameServer)
-/* RECON: different 33:31934 33:48756 */ {
-    Server* server = new Server;
-    server->gameServer = gameServer;
-    m_server->authenticator         = 0;
+/* RECON: different 33:48756 */ {
+    Server* server = new Server(gameServer);
      
-    m_server->internetServer        = false;
-    m_server->queryCacheUpdateCount = 30;      
-    server->updateCount = 0;
     m_server = server;
 }
 

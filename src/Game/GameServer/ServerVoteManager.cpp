@@ -66,9 +66,9 @@ void ServerVoteManager::release()
 
  
  
- 
+static int stub_3(int*) /* RECON: stub 33:25200 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  
 ServerVoteManager::ServerVoteManager()
-/* RECON: different 33:26318 33:50459 */ {
+{
     m_mapVote.m_type        = Vote::VTMap;          
     m_kickVotes[1].m_type   = Vote::VTKickPlayer;   
     m_kickVotes[2].m_type   = Vote::VTKickPlayer;   
@@ -103,26 +103,23 @@ int ServerVoteManager::getNumberOfPotentialVoters(Vote::VoteType type, int team,
     case Vote::VTKickPlayer:
         for (it = players.begin(); it != players.end(); ++it)
         {
-            world::IPlayer* p = *it;
-            if (!p->getIsAIPlayer() && p->getParticipateInVoting() && p->getId() != item
-                && (!getTeamVoteOnly() || p->getTeam() == team))
+            if (!(*it)->getIsAIPlayer() && (*it)->getParticipateInVoting() && (*it)->getId() != item
+                && (!getTeamVoteOnly() || (*it)->getTeam() == team))
                 ++count;
         }
         break;
     case Vote::VTMutiny:
         for (it = players.begin(); it != players.end(); ++it)
         {
-            world::IPlayer* p = *it;
-            if (!p->getIsAIPlayer() && p->getParticipateInVoting() && p->getId() != item
-                && p->getTeam() == team)
+            if (!(*it)->getIsAIPlayer() && (*it)->getParticipateInVoting() && (*it)->getId() != item
+                && (*it)->getTeam() == team)
                 ++count;
         }
         break;
     case Vote::VTMap:
         for (it = players.begin(); it != players.end(); ++it)
         {
-            world::IPlayer* p = *it;
-            if (!p->getIsAIPlayer() && p->getParticipateInVoting())
+            if (!(*it)->getIsAIPlayer() && (*it)->getParticipateInVoting())
                 ++count;
         }
         break;
@@ -238,8 +235,10 @@ bool ServerVoteManager::getTeamVoteOnly() const
  
 void ServerVoteManager::updateKickPlayers()
 /* RECON: different 33:44830 */ {
-    for (std::list<int>::iterator it = m_playersToKick.begin(); it != m_playersToKick.end(); ++it)
+    std::list<int>::iterator it;
+    for (it = m_playersToKick.begin(); it != m_playersToKick.end(); ++it)
     {
+        std::string reason("KICKED");
         if (world::playerManager->getPlayerFromId(*it))
         {
             IGameServer* server = (IGameServer*)game->queryInterface(IID_IGameServer);
@@ -271,6 +270,8 @@ void ServerVoteManager::changeMap(int mapIndex)
  
 bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type, int team)
 /* RECON: different 33:47503 */ {
+    char debugText[336];
+
     if (type == Vote::VTMutiny)
     {
         if ((unsigned int)(team - 1) > 1u)
@@ -289,15 +290,17 @@ bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type,
             if (m_kickVotes[team].voteInProgress())
                 return true;
         }
-        if (getTeamVoteOnly())
-            return false;
-        return m_kickVotes[1].voteInProgress();
+        if (!getTeamVoteOnly() && m_kickVotes[1].voteInProgress())
+            return true;
+        return false;
     }
-    return m_kickVotes[1].voteInProgress()
+    if (m_kickVotes[1].voteInProgress()
         || m_kickVotes[2].voteInProgress()
         || m_mapVote.voteInProgress()
         || m_mutinyVotes[1].voteInProgress()
-        || m_mutinyVotes[2].voteInProgress();
+        || m_mutinyVotes[2].voteInProgress())
+        return true;
+    return false;
 }
 
  
@@ -531,16 +534,17 @@ void ServerVoteManager::receiveKickVote(int playerId, const VoteEvent& event)
             return;
     }
     IGameServer* server = (IGameServer*)game->queryInterface(IID_IGameServer);
-    if (server && server->getConnectionState(event.m_voteItem) != 4)        
+    if (!server || server->getConnectionState(event.m_voteItem) == 4)
+    {
+        int option = event.m_voteStatus ? event.m_voteOption : 0;
+        int item = event.m_voteItem;
+        getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,
+                                playerId, item, (Vote::VoteOption)option, 0);
+    }
+    else
     {
         discardVote(playerId, (Vote::VoteType)event.m_voteType, event.m_voteItem, Vote::VSDiscardTarget);
-        return;
     }
-    int option = 0;
-    if (event.m_voteStatus)
-        option = event.m_voteOption;
-    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,
-                            playerId, event.m_voteItem, (Vote::VoteOption)option, 0);
 }
 
  

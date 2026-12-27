@@ -47,6 +47,22 @@
     {
       "new": "void* DefaultSoundCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n    {\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));\n    }\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultSoundCompTemplate*>(this))\n        : 0;\n}\n",
       "old": "void* DefaultSoundCompTemplate::queryInterface(unsigned int iid) const\n{\n    DefaultSoundCompTemplate* const self = const_cast<DefaultSoundCompTemplate*>(this);\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n    {\n        return static_cast<IWeaponCompTemplate*>(self);\n    }\n    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n}\n"
+    },
+    {
+      "new": "void* DefaultSoundComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return static_cast<IObjectComponent*>(const_cast<DefaultSoundComp*>(this));\n    if (iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<DefaultSoundComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponSoundComp*>(const_cast<DefaultSoundComp*>(this));\n",
+      "old": "void* DefaultSoundComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(const_cast<DefaultSoundComp*>(this));\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponSoundComp*>(const_cast<DefaultSoundComp*>(this));\n"
+    },
+    {
+      "new": "void* DefaultSoundCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));\n    if (iid == IID_IObjectTemplateComponent)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));\n    if (iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));\n",
+      "old": "void* DefaultSoundCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n    {\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));\n    }\n"
+    },
+    {
+      "new": "    int soundIndex = is1P() ? Reload1P : Reload3P;\n    if (m_sounds[soundIndex])\n    {\n        int sampleCount = 0;\n        m_sounds[soundIndex]->getTemplate()->getFilenames(&sampleCount);\n        if (sampleCount == 3)\n            m_sounds[soundIndex]->playSample(2, 1);\n    }\n    m_reloadSampleState = 0;\n",
+      "old": "    ISound* const sound = m_sounds[is1P() ? Reload1P : Reload3P];\n    if (sound)\n    {\n        int sampleCount = 0;\n        sound->getTemplate()->getFilenames(&sampleCount);\n        if (sampleCount == 3)\n            sound->playSample(2, 1);\n    }\n    m_reloadSampleState = 0;\n"
+    },
+    {
+      "new": "    m_enabled = false;\n    fireStop(false);\n\n    if (m_sounds[Reload1P])\n",
+      "old": "    m_enabled = false;\n    stop();\n\n    if (m_sounds[Reload1P])\n"
     }
   ],
   "version": 1

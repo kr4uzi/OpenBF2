@@ -55,6 +55,14 @@
     {
       "new": "    return result;\n}\n",
       "old": "    return false;\n}\n"
+    },
+    {
+      "new": "BoundingBox* AIObjectPhysical::getCurrentBoundingBox()\n{\n    BoundingBox* const box = new BoundingBox(\n        m_object->getObject()->getAbsoluteTransformation(), *getLocalBoundingBox());\n    return checkPointer(box);\n}\n",
+      "old": "BoundingBox* AIObjectPhysical::getCurrentBoundingBox()\n{\n    BoundingBox* const box = new BoundingBox;\n    const LocalBoundingBox* const local = getLocalBoundingBox();\n    const Mat4& transformation = m_object->getObject()->getAbsoluteTransformation();\n    for (int i = 0; i < 8; ++i)\n        box->m_corners[i] = Vec3( 0.0f, 0.0f, 0.0f );\n    box->initWithLocalBoundingBox(*local);\n    box->transform(transformation);\n    return checkPointer(box);\n}\n"
+    },
+    {
+      "new": "BoundingBox* AIObjectPhysical::getBoundingBox(const Mat4& transformation)\n{\n    BoundingBox* const box = new BoundingBox(transformation, *getLocalBoundingBox());\n    return checkPointer(box);\n}\n",
+      "old": "BoundingBox* AIObjectPhysical::getBoundingBox(const Mat4& transformation)\n{\n    BoundingBox* const box = new BoundingBox;\n    const LocalBoundingBox* const local = getLocalBoundingBox();\n    for (int i = 0; i < 8; ++i)\n        box->m_corners[i] = Vec3( 0.0f, 0.0f, 0.0f );\n    box->initWithLocalBoundingBox(*local);\n    box->transform(transformation);\n    return checkPointer(box);\n}\n"
     }
   ],
   "version": 1

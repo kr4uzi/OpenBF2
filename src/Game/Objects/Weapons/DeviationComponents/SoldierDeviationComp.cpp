@@ -91,6 +91,8 @@ void updateDecayingAccumulator(float& value, float addition, float decrement, fl
 
 }  
 
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
 SoldierDeviationComp::SoldierDeviationComp(SoldierDeviationCompTemplate* objectTemplate)
     : DeviationComp(objectTemplate)
     , m_soldierRefCount(1)
@@ -125,12 +127,16 @@ int SoldierDeviationComp::release()
 
 void* SoldierDeviationComp::queryInterface(unsigned int iid) const
 /* RECON: different 33:62044 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(const_cast<SoldierDeviationComp*>(this));
-    if (iid == IID_IWeaponComp)
-        return static_cast<IWeaponDeviationComp*>(const_cast<SoldierDeviationComp*>(this));
-    return (iid == IID_IWeaponDeviationComp)
-        ? static_cast<IWeaponDeviationComp*>(const_cast<SoldierDeviationComp*>(this)) : 0;
+    void* result = const_cast<SoldierDeviationComp*>(this);
+    if (iid != IID_IBase && iid != IID_IObjectComponent)
+    {
+        if (iid == IID_IWeaponComp)
+            result = static_cast<IWeaponDeviationComp*>(const_cast<SoldierDeviationComp*>(this));
+        else
+            result = (iid == IID_IWeaponDeviationComp)
+                ? static_cast<IWeaponDeviationComp*>(const_cast<SoldierDeviationComp*>(this)) : 0;
+    }
+    return result;
 }
 
 unsigned int SoldierDeviationComp::getInterfaceID() const
@@ -421,11 +427,12 @@ int SoldierDeviationCompTemplate::release()
 
 void* SoldierDeviationCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:39371 */ {
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent
-        || iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(const_cast<SoldierDeviationCompTemplate*>(this));
-    return (iid == io::IID_IConsoleSaveable)
-        ? static_cast<io::IConsoleSaveable*>(const_cast<SoldierDeviationCompTemplate*>(this)) : 0;
+    void* result = const_cast<SoldierDeviationCompTemplate*>(this);
+    if (iid != IID_IBase && iid != IID_IObjectTemplateComponent
+        && iid != IID_IWeaponCompTemplate)
+        result = (iid == io::IID_IConsoleSaveable)
+            ? static_cast<io::IConsoleSaveable*>(const_cast<SoldierDeviationCompTemplate*>(this)) : 0;
+    return result;
 }
 
 unsigned int SoldierDeviationCompTemplate::getInterfaceID()

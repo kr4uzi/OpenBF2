@@ -217,7 +217,10 @@ gsi_bool gsLargeIntAdd(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLar
 /* RECON: different 33:32741 */ {
 	gsi_bool result = gsiLargeIntAdd(src1->mData, src1->mLength, src2->mData, src2->mLength, dest->mData, &dest->mLength, GS_LARGEINT_MAX_DIGITS);
 	if (gsi_is_false(result))
-		memset(dest, 0, sizeof(gsLargeInt_t)); // overflow
+	{
+		gsi_u32 size = sizeof(gsLargeInt_t);
+		memset(dest, 0, size); // overflow
+	}
 	return result;
 }
 
@@ -1686,7 +1689,7 @@ static gsi_bool gsiLargeIntSquareM(const gsLargeInt_t *src, const gsLargeInt_t *
 // Calculate multiplicative inverse of mod, (-mod^-1 mod 2^R)
 //    ala. Dusse and Kaliski, extended Euclidean algorithm
 gsi_bool gsiLargeIntInverseMod(const gsLargeInt_t *mod, l_word *dest)
-/* RECON: different 33:49991 */ {
+{
 	l_dword x=2;
 	l_dword y=1;
 	l_dword check = 0;

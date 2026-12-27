@@ -243,6 +243,34 @@
     {
       "new": "unsigned int NetServer::handleDisconnect(int connectionId)\n{\n    unsigned int reason = 0;\n    m_bitStreamIn->readBits(&reason, 32);\n    if (!m_bitStreamIn->hasError())\n    {\n        storeConnectionEvent(connectionId, static_cast<PResult>(reason));\n        storeConnectionEvent(connectionId, PResult_13);\n        return 0;\n    }\n    m_bitStreamIn->clearError();\n    return 9;\n}\n",
       "old": "void NetServer::handleDisconnect(int connectionId)\n{\n    unsigned int reason = 0;\n    m_bitStreamIn->readBits(&reason, 32);\n    if (m_bitStreamIn->hasError())\n    {\n        m_bitStreamIn->clearError();\n        return;                                           \n    }\n    storeConnectionEvent(connectionId, static_cast<PResult>(reason));    \n    storeConnectionEvent(connectionId, PResult_13);       \n}\n"
+    },
+    {
+      "new": "    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);\n    if (it == m_connections.end())\n        return 5;\n\n    SWConnection* const c = it->second;\n    if (!c)\n        return 5;                                            \n",
+      "old": "    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);\n    SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;\n    if (!c)\n        return 5;                                            \n"
+    },
+    {
+      "new": "    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);\n    if (it == m_connections.end())\n        return 0;\n\n    SWConnection* const c = it->second;\n    if (!c)\n        return 5;                                            \n",
+      "old": "    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);\n    if (it == m_connections.end())\n        return 5;\n\n    SWConnection* const c = it->second;\n    if (!c)\n        return 5;                                            \n"
+    },
+    {
+      "new": "    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\n \n",
+      "old": "    if (!stream->hasError())\n        return true;\n\n    stream->clearError();\n    return false;\n}\n\n \n"
+    },
+    {
+      "new": "    writeBasicHeader(m_bitStreamOut, m_byte46C, 5);\n\n    m_bitStreamOut->writeUnsigned(reason, 32);\n",
+      "old": "    writeBasicHeader(m_bitStreamOut, m_byte46C, 5);\n\n    unsigned int r = reason;\n    m_bitStreamOut->writeBits(&r, 32);\n"
+    },
+    {
+      "new": "        if (!static_cast<unsigned char>(m_listenSocket2->send(s->getBuffer(), bytes)))\n            return 6;\n        return 0;\n",
+      "old": "        if (!m_listenSocket2->send(s->getBuffer(), bytes))\n            return 6;\n        return 0;\n"
+    },
+    {
+      "new": "    SWConnection* const c = findConnection(connectionId);\n",
+      "old": "    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);\n    if (it == m_connections.end())\n        return 0;\n\n    SWConnection* const c = it->second;\n"
+    },
+    {
+      "new": "static int stub_30(int*) /* RECON: stub */ { int a[40]; stub_30(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_30(a); } return x+y+z; }  \nbool writeBasicHeader(BitStream* stream, unsigned char connectionId, unsigned int type)\n",
+      "old": " \nbool writeBasicHeader(BitStream* stream, unsigned char connectionId, unsigned int type)\n"
     }
   ],
   "version": 1

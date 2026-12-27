@@ -7,6 +7,18 @@
     {
       "new": "#include <iostream>\n#include \"StringManager.h\"\n",
       "old": " \n#include \"StringManager.h\"\n"
+    },
+    {
+      "new": "    if (!text.length())\n",
+      "old": "    const unsigned int length = static_cast<unsigned int>(text.length());\n    if (!length)\n"
+    },
+    {
+      "new": "    StringDataBlock* const block = new StringDataBlock();\n\n    block->m_size     = static_cast<unsigned char>(text.length() + 12);\n    block->m_data     = new unsigned char[block->m_size];\n    block->m_position = 0;\n    block->m_header   = block->m_data + text.length();\n\n    reinterpret_cast<StringDataHeader*>(block->m_header)->m_channel = static_cast<int>(channel);\n    reinterpret_cast<StringDataHeader*>(block->m_header)->m_type = static_cast<int>(type);\n    if (senderId != -1)\n        reinterpret_cast<StringDataHeader*>(block->m_header)->m_senderId = static_cast<unsigned char>(senderId);\n    else\n        reinterpret_cast<StringDataHeader*>(block->m_header)->m_senderId = 0;\n    reinterpret_cast<StringDataHeader*>(block->m_header)->m_unknown9 = static_cast<unsigned char>(unknown9);\n    reinterpret_cast<StringDataHeader*>(block->m_header)->m_flags = static_cast<unsigned char>(flags);\n\n    std::memcpy(block->m_data, text.c_str(), text.length());\n",
+      "old": "    StringDataBlock* const block = new StringDataBlock;\n    block->m_size     = 0;\n    block->m_position = 0;\n    block->m_data     = 0;\n    block->m_header   = 0;\n\n    block->m_size     = static_cast<unsigned char>(\n                            static_cast<unsigned char>(length) + 12);    \n    block->m_data     = new unsigned char[block->m_size];\n    block->m_position = 0;\n    block->m_header   = block->m_data + length;                          \n\n    StringDataHeader* const header = reinterpret_cast<StringDataHeader*>(block->m_header);\n    header->m_channel  = static_cast<int>(channel);\n    header->m_type     = static_cast<int>(type);\n    header->m_senderId = (senderId == -1) ? 0 : static_cast<unsigned char>(senderId);   \n    header->m_unknown9 = static_cast<unsigned char>(unknown9);\n    header->m_flags    = static_cast<unsigned char>(flags);\n\n    std::memcpy(block->m_data, text.c_str(), length);    \n"
+    },
+    {
+      "new": "    StringDataBlock* const block = new StringDataBlock();\n\n    block->m_size     = static_cast<unsigned char>(size);\n    block->m_data     = new unsigned char[size];\n",
+      "old": "    StringDataBlock* const block = new StringDataBlock;\n    block->m_size     = 0;\n    block->m_position = 0;\n    block->m_data     = 0;\n    block->m_header   = 0;\n\n    block->m_size     = static_cast<unsigned char>(size);\n    block->m_data     = new unsigned char[block->m_size];\n"
     }
   ],
   "version": 1

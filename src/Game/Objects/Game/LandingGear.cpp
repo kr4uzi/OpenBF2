@@ -55,9 +55,9 @@ LandingGear::LandingGear(const LandingGearTemplate* objectTemplate)
     , m_gearUpDelayRemaining(0.0f)
     , m_gearDownDelayRemaining(0.0f)
     , m_gearUp(false)
-    , m_savedRotation(m_currentRotation)
     , m_lastFullUpdateTick(0u)
 /* RECON: different 33:52949 33:67906 */ {
+    m_savedRotation = m_currentRotation;
     m_rotatesContinuously = true;
     updateFlags(0u, 0x800u);
 }

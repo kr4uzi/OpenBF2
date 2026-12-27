@@ -112,18 +112,19 @@ DemoSpectatorCamera::DemoSpectatorCamera(DemoRecorder* owner)
       m_playbackMode(false),
       m_eof(false)
 /* RECON: different 33:14561 33:45215 */ {
-    for (int i = 0; i < 4; ++i)
+    float* matrix = m_matrix.m;
+    float* row = matrix;
+    for (int i = 3; i != -1; --i, row += 4)
     {
-        float* row = &m_matrix.m[i * 4];
         row[0] = 0.0f;
         row[1] = 0.0f;
         row[2] = 0.0f;
         row[3] = 0.0f;
     }
-    m_matrix.m[15] = 1.0f;
-    m_matrix.m[10] = 1.0f;
-    m_matrix.m[5]  = 1.0f;
-    m_matrix.m[0]  = 1.0f;
+    matrix[15] = 1.0f;
+    matrix[10] = 1.0f;
+    matrix[5]  = 1.0f;
+    matrix[0]  = 1.0f;
     m_yaw             = 0.0f;
     m_pitch           = 0.0f;
     m_numUpdates      = 0;

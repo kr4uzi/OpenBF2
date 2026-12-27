@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "#include <stdint.h>\n",
+      "old": "#include <cstdint>\n"
+    }
+  ],
+  "version": 1
+}

@@ -107,16 +107,18 @@ int BundleTemplate::release()
 }
 
 void* BundleTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:37485 */ {
-    BundleTemplate* self = const_cast<BundleTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplate)
-        return static_cast<IObjectTemplate*>(self);
+{
+    char* self = reinterpret_cast<char*>(const_cast<BundleTemplate*>(this));
+    if (iid == IID_IBase)
+        return self;
+    if (iid == IID_IObjectTemplate)
+        return self;
     if (iid == IID_ISimpleObjectTemplate)
-        return static_cast<ISimpleObjectTemplate*>(self);
+        return self + 0x30;
     if (iid == IID_IBundleTemplate)
-        return static_cast<IBundleTemplate*>(self);
+        return self + 0x164;
     if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
+        return self + 8;
     return 0;
 }
 
@@ -350,14 +352,13 @@ bool BundleTemplate::writeBinary(io::IStream* stream) const
 }
 
 void* BundleTemplate::queryImplementation(unsigned int classId)
-/* RECON: different 33:50075 */ {
-    if (classId == CID_BundleTemplate ||
-        classId == CID_SimpleObjectTemplate ||
-        classId == CID_ObjectTemplate)
-    {
-        return this;
-    }
-    return 0;
+{
+    void* self = this;
+    if (classId == CID_BundleTemplate)
+        return self;
+    if (classId == CID_SimpleObjectTemplate)
+        return self;
+    return classId == CID_ObjectTemplate ? self : 0;
 }
 
 BundleTemplate::TemplateInfo*
@@ -390,11 +391,20 @@ void BundleTemplate::addTemplate(const std::string& templateName)
 
 void BundleTemplate::removeTemplate(int index)
 /* RECON: different 33:45576 */ {
-    if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))
-        return;
+    std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();
+    std::vector<TemplateInfo*>::iterator end = m_templateInfos.end();
+    int i = 0;
 
-    std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin() + index;
-    delete *it;
+    while (it != end && i != index)
+    {
+        ++it;
+        ++i;
+    }
+
+    if (it == end)
+        return;
+    if (*it)
+        delete *it;
     m_templateInfos.erase(it);
 }
 
@@ -451,10 +461,10 @@ void BundleTemplate::setPosition(const Vec3& position, int index)
     if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))
         return;
 
-    Mat4& transform = m_templateInfos[index]->m_transformation;
-    transform.m[12] = position.x;
-    transform.m[13] = position.y;
-    transform.m[14] = position.z;
+    TemplateInfo* info = m_templateInfos[index];
+    info->m_transformation.m[12] = position.x;
+    info->m_transformation.m[13] = position.y;
+    info->m_transformation.m[14] = position.z;
 }
 
 void BundleTemplate::setRotation(const Vec3& rotation, int index)

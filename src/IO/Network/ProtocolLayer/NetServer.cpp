@@ -560,9 +560,9 @@ int NetServer::_update(int* outConnectionId)
 }
 
  
- 
+static int stub_30(int*) /* RECON: stub */ { int a[40]; stub_30(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_30(a); } return x+y+z; }  
 bool writeBasicHeader(BitStream* stream, unsigned char connectionId, unsigned int type)
-/* RECON: different 33:17093 */ {
+{
     stream->writeUnsigned(type, 4);
     stream->writeUnsigned(connectionId, 8);
 
@@ -576,7 +576,7 @@ bool writeBasicHeader(BitStream* stream, unsigned char connectionId, unsigned in
 
 bool writeExtendedHeader(BitStream* stream, unsigned int localCounter,
                          unsigned int remoteCounter, unsigned int delayScaleFactor)
-/* RECON: different 33:53824 */ {
+{
     unsigned int local = localCounter & 0x3F;                
     stream->writeBits(&local, 6);
 
@@ -597,7 +597,7 @@ bool writeExtendedHeader(BitStream* stream, unsigned int localCounter,
  
  
 bool readBasicHeader(BitStream* stream, unsigned char& connectionId, unsigned int& type)
-/* RECON: different 33:14986 */ {
+{
     type = stream->readUnsigned(4);
     connectionId = stream->readUnsigned(8);
 
@@ -613,7 +613,7 @@ bool readBasicHeader(BitStream* stream, unsigned char& connectionId, unsigned in
  
 bool readExtendedHeader(BitStream* stream, unsigned int& localCounter,
                         unsigned int& remoteCounter, unsigned int& delayScaleFactor)
-/* RECON: different 33:21571 */ {
+{
     unsigned int local = 0;
     stream->readBits(&local, 6);
     localCounter = local;
@@ -626,11 +626,12 @@ bool readExtendedHeader(BitStream* stream, unsigned int& localCounter,
     stream->readBits(&delay, 32);
     delayScaleFactor = delay;
 
-    if (!stream->hasError())
-        return true;
-
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  
@@ -795,8 +796,7 @@ unsigned int NetServer::sendDisconnect(unsigned int reason, const std::string& t
     m_bitStreamOut->setBitSize(0);
     writeBasicHeader(m_bitStreamOut, m_byte46C, 5);
 
-    unsigned int r = reason;
-    m_bitStreamOut->writeBits(&r, 32);
+    m_bitStreamOut->writeUnsigned(reason, 32);
 
     const std::string message(text, 0, 200);             
     m_bitStreamOut->writeString(message);
@@ -815,7 +815,7 @@ unsigned int NetServer::sendDisconnect(unsigned int reason, const std::string& t
         unsigned int bytes = s->m_highWaterBits >> 3;
         if ((s->m_highWaterBits & 7) != 0)
             ++bytes;
-        if (!m_listenSocket2->send(s->getBuffer(), bytes))
+        if (!static_cast<unsigned char>(m_listenSocket2->send(s->getBuffer(), bytes)))
             return 6;
         return 0;
     }
@@ -1066,8 +1066,7 @@ void NetServer::bufferPacket(int connectionId, unsigned char* src, unsigned int 
  
 int NetServer::bufferPacket(int connectionId, BitStream* stream, unsigned int bytes)
 /* RECON: different 33:63329 */ {
-    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
-    SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
+    SWConnection* const c = findConnection(connectionId);
     if (!c)
         return 5;                                            
 

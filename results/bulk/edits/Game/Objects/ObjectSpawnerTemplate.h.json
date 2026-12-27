@@ -3,6 +3,10 @@
     {
       "new": "      volatile int   m_refCount;                    \n",
       "old": "      int   m_refCount;                    \n"
+    },
+    {
+      "new": "    struct SpawnSlot\n    {\n        SpawnSlot() : resolved(0) {}\n\n",
+      "old": "    struct SpawnSlot\n    {\n"
     }
   ],
   "version": 1

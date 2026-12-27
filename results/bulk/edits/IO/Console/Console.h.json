@@ -47,6 +47,14 @@
     {
       "new": "      int              m_unknown44C[4];\n      bool           (*m_handleCommandHook)(const char*, int);\n",
       "old": "      bool           (*m_handleCommandHook)(const char*, int);\n"
+    },
+    {
+      "new": "      ConsoleCompiler* m_consoleCompiler;    \n      int              m_unknownC;\n      int              m_unknownA;\n",
+      "old": "      void*            pVMT;\n      ConsoleCompiler* m_consoleCompiler;    \n      int              m_unknownA;\n"
+    },
+    {
+      "new": "      int              m_scrollPage;\n      int              m_historyCursor;\n      bool             m_useRelativePaths;\n      std::string      m_workingPath;\n",
+      "old": "      int              m_scrollPage;\n      bool             m_useRelativePaths;\n      int              m_historyCursor;\n      std::string      m_workingPath;\n"
     }
   ],
   "version": 1

@@ -112,18 +112,12 @@ public:
 
     virtual std::string getCrossHairIcon()
     /* RECON: different 33:36325 */ {
-        IWeaponObject* weapon = m_object
-            ? static_cast<IWeaponObject*>(m_object->queryInterface(IID_IWeaponObject)) : 0;
-        if (weapon && weapon->isFiring())
+        if (m_object)
         {
-             
-             
-            bool hasAlternate;
-            {
-                const std::string alternate = m_template->getAltCrosshairIcon();
-                hasAlternate = !alternate.empty();
-            }
-            if (hasAlternate)
+            IWeaponObject* weapon = static_cast<IWeaponObject*>(
+                m_object->queryInterface(IID_IWeaponObject));
+            if (weapon && weapon->isFiring() &&
+                !m_template->getAltCrosshairIcon().empty())
                 return m_template->getAltCrosshairIcon();
         }
         return m_template->getCrosshairIcon();
@@ -361,8 +355,8 @@ void WeaponHudCompTemplate::setSwitchGuiOnCamera(bool value) { m_hudInfo.switchG
 bool WeaponHudCompTemplate::getSwitchGuiOnCamera() { return m_hudInfo.switchGuiOnCamera; }
  
 /* RECON_SIMILAR 33:16980 -> 33:52919 dice::hfe::world::VehicleHudCompTemplate::setShowOnCamMode(int) [53/53] */ void WeaponHudCompTemplate::setShowOnCamMode(int mode)
-/* RECON: different 33:16980 */ {
-    m_hudInfo.showOnCamModes.clear();
+{
+    m_hudInfo.showOnCamModes.resize(0);
     m_hudInfo.showOnCamModes.push_back(mode);
 } 
  

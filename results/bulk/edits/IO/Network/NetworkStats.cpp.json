@@ -35,6 +35,18 @@
     {
       "new": "    std::map<std::string, RegistredNetworkStats*>::iterator it = internal_getNetworkStatsMap()->find(name);\n    return it != internal_getNetworkStatsMap()->end() ? it->second : 0;\n",
       "old": "    std::map<std::string, RegistredNetworkStats*>* map = internal_getNetworkStatsMap();\n    std::map<std::string, RegistredNetworkStats*>::iterator it = map->find(name);\n    return it != map->end() ? it->second : 0;\n"
+    },
+    {
+      "new": "    unsigned int index = 0;\n    std::map<std::string, RegistredNetworkStats*>::iterator it(0);\n    std::map<std::string, RegistredNetworkStats*>* stats = RegistredNetworkStats::getNetworkStatsMap();\n    for (it = stats->begin(); it != stats->end(); ++it) {\n        colors[index++] = 0xff000000u | ((static_cast<int>(it->second->m_colour.x) & 0xffu) << 16) |\n            ((static_cast<int>(it->second->m_colour.y) & 0xffu) << 8) |\n            (static_cast<int>(it->second->m_colour.z) & 0xffu);\n    }\n    return true;\n",
+      "old": "    std::map<std::string, RegistredNetworkStats*>* stats = RegistredNetworkStats::getNetworkStatsMap();\n    unsigned int index = 0;\n    for (std::map<std::string, RegistredNetworkStats*>::iterator it = stats->begin(); it != stats->end(); ++it) {\n        const Vec3& color = it->second->m_colour;\n        colors[index++] = 0xff000000u | ((static_cast<int>(color.x) & 0xffu) << 16) |\n            ((static_cast<int>(color.y) & 0xffu) << 8) | (static_cast<int>(color.z) & 0xffu);\n    }\n    return true;\n"
+    },
+    {
+      "new": "void GraphicalNetworkStats::updateGraphs()\n{\n    if (m_networkableReadBits.size()) {\n",
+      "old": "void GraphicalNetworkStats::updateGraphs()\n{\n    if (!m_networkableReadBits.empty()) {\n"
+    },
+    {
+      "new": "RegistredNetworkStats::RegistredNetworkStats(const std::string& name, const Vec3& colour)\n    : m_name(name), m_writeBits(0), m_readBits(0), m_colour(colour.x, colour.y, colour.z)\n",
+      "old": "RegistredNetworkStats::RegistredNetworkStats(const std::string& name, const Vec3& colour)\n    : m_name(name), m_writeBits(0), m_readBits(0), m_colour(colour)\n"
     }
   ],
   "version": 1

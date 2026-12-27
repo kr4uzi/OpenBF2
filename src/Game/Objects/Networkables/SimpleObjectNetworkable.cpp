@@ -98,31 +98,8 @@ io::RegistredNetworkStats SimpleObjectNetworkable::m_stats("SimpleObjectNetworka
  
  
 SimpleObjectNetworkable::UPDATE::UPDATE()
+    : time(0.0f), byte04(false)
 /* RECON: different 33:36959 */ {
-    time   = 0.0f;
-    byte04 = false;
-    position.x = 0.0f; position.y = 0.0f; position.z = 0.0f;
-    rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f; rotation.w = 1.0f;
-    quat28.x = 0.0f; quat28.y = 0.0f; quat28.z = 0.0f; quat28.w = 1.0f;
-    vec38.x = 0.0f; vec38.y = 0.0f; vec38.z = 0.0f;
-    vec44.x = 0.0f; vec44.y = 0.0f; vec44.z = 0.0f;
-    vec50.x = 0.0f; vec50.y = 0.0f; vec50.z = 0.0f;
-    vec5C.x = 0.0f; vec5C.y = 0.0f; vec5C.z = 0.0f;
-    vec68.x = 0.0f; vec68.y = 0.0f; vec68.z = 0.0f;
-    vec74.x = 0.0f; vec74.y = 0.0f; vec74.z = 0.0f;
-    vec80.x = 0.0f; vec80.y = 0.0f; vec80.z = 0.0f;
-    vec8C.x = 0.0f; vec8C.y = 0.0f; vec8C.z = 0.0f;
-     
-     
-    exactTime = 0.0f;
-    hitPoints = 0;
-    byte9C = false;
-    replicationState = 0;
-    weaponIndex[0] = weaponIndex[1] = weaponIndex[2] = 0;
-    parachuteAC = 0;
-    supplyB0 = 0;
-    pcoB4 = 0;
-    isDucking = 0;
 }
 
  
@@ -1306,15 +1283,15 @@ bool SimpleObjectNetworkable::getBaseLine(io::BaseLineData& baseline)
     unsigned char* const base = reinterpret_cast<unsigned char*>(&baseline);
     unsigned short& cursor = *reinterpret_cast<unsigned short*>(base + 0x400);
 
+    Vec3* const out = reinterpret_cast<Vec3*>(base + cursor * 2);
+
     if (cursor + 0x24u > 0x200u)
         return false;
 
-    Vec3* const out = reinterpret_cast<Vec3*>(base + cursor * 2);
-    m_next = m_head;                                                              
-    const UPDATE& rec = m_records[m_next];
-    out[0] = rec.position;
-    out[1] = rec.vec38;
-    out[2] = rec.vec5C;
+    m_next = m_head;
+    out[0] = Vec3(m_records[m_next].position);
+    out[1] = Vec3(m_records[m_next].vec38);
+    out[2] = Vec3(m_records[m_next].vec5C);
 
     cursor = static_cast<unsigned short>(cursor + 0x24);
     return true;

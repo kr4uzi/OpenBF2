@@ -1,4 +1,4 @@
-#line 1 "Game/MatchMaking/Server/MatchMakingServer.h"
+/* RECON: partial */ #line 1 "Game/MatchMaking/Server/MatchMakingServer.h"
  
  
 
@@ -95,6 +95,15 @@ public:
      
     struct Server
     {
+        explicit Server(GameServer* server)
+            : gameServer(server)
+            , authenticator(0)
+            , internetServer(false)
+            , queryCacheUpdateCount(30)
+            , updateCount(0)
+        /* RECON: unverified */ {
+        }
+
           GameServer*                gameServer;
           GameSpyCDKeyAuthenticator* authenticator;    
         std::list<MMBackend*>      backends;         

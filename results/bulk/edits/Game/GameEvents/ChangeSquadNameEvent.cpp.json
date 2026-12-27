@@ -19,6 +19,14 @@
     {
       "new": "    int length = MAX_NAME_LENGTH;\n    if (length > actual)\n        length = actual;\n",
       "old": "    int length = MAX_NAME_LENGTH;\n    if (MAX_NAME_LENGTH > actual)\n        length = actual;\n"
+    },
+    {
+      "new": "    m_squadId = stream->readUnsigned(8);\n    m_team = stream->readUnsigned(8);\n    m_playerId = stream->readUnsigned(8);\n",
+      "old": "    int squadId = 0;\n    stream->readBits(&squadId, 8);\n    m_squadId = static_cast<unsigned char>(squadId);\n\n    int team = 0;\n    stream->readBits(&team, 8);\n    m_team = static_cast<unsigned char>(team);\n\n    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = static_cast<unsigned char>(playerId);\n"
+    },
+    {
+      "new": "    m_nameLength = stream->readUnsigned(8);\n    stream->readBits(m_name, m_nameLength * 8);\n    m_name[m_nameLength] = '\\0';\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    int length = 0;\n    stream->readBits(&length, 8);\n\n    unsigned int onTheWire = static_cast<unsigned int>(length) & 0xFFu;\n    unsigned int stored    = onTheWire;\n    if (stored > static_cast<unsigned int>(MAX_NAME_LENGTH))\n        stored = MAX_NAME_LENGTH;\n\n    m_nameLength = static_cast<unsigned char>(stored);\n    stream->readBits(m_name, stored * 8);\n    if (onTheWire > stored)\n        stream->skipBits((onTheWire - stored) * 8);\n    m_name[stored] = '\\0';\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
     }
   ],
   "version": 1

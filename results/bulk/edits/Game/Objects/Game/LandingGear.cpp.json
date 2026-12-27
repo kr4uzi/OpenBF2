@@ -7,6 +7,10 @@
     {
       "new": "#include <iostream>\n#include \"LandingGear.h\"\n",
       "old": "\n#include \"LandingGear.h\"\n"
+    },
+    {
+      "new": "    , m_gearDownDelayRemaining(0.0f)\n    , m_gearUp(false)\n    , m_lastFullUpdateTick(0u)\n{\n    m_savedRotation = m_currentRotation;\n    m_rotatesContinuously = true;\n",
+      "old": "    , m_gearDownDelayRemaining(0.0f)\n    , m_gearUp(false)\n    , m_savedRotation(m_currentRotation)\n    , m_lastFullUpdateTick(0u)\n{\n    m_rotatesContinuously = true;\n"
     }
   ],
   "version": 1

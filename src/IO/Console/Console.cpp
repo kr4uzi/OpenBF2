@@ -345,11 +345,11 @@ bool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& ou
  
  
 bool OldConsole::setVariable(const std::string& name, const std::string& value)
-/* RECON: different 33:24313 */ {
+{
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator it(0);
     for (int i = m_depth; i >= 0; --i)                
     {
-        std::map<std::string, std::string, NoCaseStringCompare>::iterator it =
-            m_levels[i].m_variables.find(name);
+        it = m_levels[i].m_variables.find(name);
         if (it != m_levels[i].m_variables.end())
         {
             it->second.assign(value);
@@ -993,8 +993,8 @@ void OldConsole::executeLine(const std::string& command, std::string& out,
 }
 
 void OldConsole::setPrompt(const std::string& prompt)
-/* RECON: different 33:59403 */ {
-    m_prompt.assign(prompt + " ");
+{
+    m_prompt = prompt + " ";
 }
 
  
@@ -1281,7 +1281,7 @@ bool addConstantToAllConsoles(const std::string& name, const std::string& value)
  
  
 void OldConsole::setConsoleCompiler(ConsoleCompiler* compiler)
-/* RECON: different 33:53881 */ {
+{
     m_consoleCompiler = compiler;
 }
 
@@ -2160,8 +2160,8 @@ int  OldConsole::getMaxHistorySize() const        { return m_maxHistorySize; }
  
  
 int  OldConsole::getMaxCommandHistorySize() const { return m_maxCommandHistorySize; }  
-void OldConsole::setUseRelativePaths(bool v)      /* RECON: different 33:43580 */ { m_useRelativePaths = v; }        
-bool OldConsole::getUseRelativePaths() const      /* RECON: different 33:47368 */ { return m_useRelativePaths; }
+void OldConsole::setUseRelativePaths(bool v)      { m_useRelativePaths = v; }        
+bool OldConsole::getUseRelativePaths() const      { return m_useRelativePaths; }
 void OldConsole::setAllowMultipleFileLoad(bool v) { m_allowMultipleFileLoad = v; }   
 
  

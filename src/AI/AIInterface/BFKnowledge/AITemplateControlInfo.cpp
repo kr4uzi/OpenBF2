@@ -63,8 +63,8 @@ const float kDegToRad = 0.017453292f;
 const float kPi       = 3.1415927f;
 
  
-float clampXY(float radians) /* RECON: unverified */ { return radians < -kPi ? -kPi : (radians <= kPi ? radians : kPi); }
-float clampZ(float radians)  /* RECON: unverified */ { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }
+inline float clampXY(float radians) /* RECON: unverified */ { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }
+inline float clampZ(float radians)  /* RECON: unverified */ { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }
 }  
 
  
@@ -185,29 +185,17 @@ unsigned long long AITemplateControlInfo::getLookControls()  { return m_lookCont
 void AITemplateControlInfo::setCameraRelativeMinRotationDeg(const Vec3& degrees)
 /* RECON: different 33:42489 */ {
     m_hasCameraRelativeRotationLimits = true;
-#if DEDICATED && !defined(_MSC_VER)
-    m_cameraRelativeMinRotation.x=adapter_event_arithmetic::rotationDegrees(degrees.x);
-    m_cameraRelativeMinRotation.y=adapter_event_arithmetic::rotationDegrees(degrees.y);
-    m_cameraRelativeMinRotation.z=adapter_event_arithmetic::rotationDegrees(degrees.z);
-#else
     m_cameraRelativeMinRotation.x = clampXY(degrees.x * kDegToRad);
     m_cameraRelativeMinRotation.y = clampXY(degrees.y * kDegToRad);
     m_cameraRelativeMinRotation.z = clampZ(kDegToRad * degrees.z);
-#endif
 }
 
 void AITemplateControlInfo::setCameraRelativeMaxRotationDeg(const Vec3& degrees)
 /* RECON: different 33:48991 */ {
     m_hasCameraRelativeRotationLimits = true;
-#if DEDICATED && !defined(_MSC_VER)
-    m_cameraRelativeMaxRotation.x=adapter_event_arithmetic::rotationDegrees(degrees.x);
-    m_cameraRelativeMaxRotation.y=adapter_event_arithmetic::rotationDegrees(degrees.y);
-    m_cameraRelativeMaxRotation.z=adapter_event_arithmetic::rotationDegrees(degrees.z);
-#else
     m_cameraRelativeMaxRotation.x = clampXY(degrees.x * kDegToRad);
     m_cameraRelativeMaxRotation.y = clampXY(degrees.y * kDegToRad);
     m_cameraRelativeMaxRotation.z = clampZ(kDegToRad * degrees.z);
-#endif
 }
 
 }  

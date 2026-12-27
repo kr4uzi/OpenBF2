@@ -31,6 +31,10 @@
     {
       "new": "    if (iid == IID_IBase || iid == world::IID_IObjectTemplate)\n        return static_cast<world::IObjectTemplate*>(const_cast<SpawnPointTemplate*>(this));\n    if (iid == IID_ISpawnPointTemplate)\n        return static_cast<ISpawnPointTemplate*>(const_cast<SpawnPointTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(const_cast<SpawnPointTemplate*>(this)) : 0;\n",
       "old": "    SpawnPointTemplate* self = const_cast<SpawnPointTemplate*>(this);\n    if (iid == IID_IBase || iid == world::IID_IObjectTemplate)\n        return static_cast<world::IObjectTemplate*>(self);\n    if (iid == IID_ISpawnPointTemplate)           \n        return static_cast<ISpawnPointTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "SpawnPointTemplate::SpawnPointTemplate()\n    : m_refCount(1),\n      m_spawnPositionOffset(0.0f, 1.02f, 0.0f)\n{\n    m_spawnPreventionDelay = 0.0f;\n",
+      "old": "SpawnPointTemplate::SpawnPointTemplate()\n{\n    m_refCount = 1;                               \n\n    m_spawnPositionOffset.x = 0.0f;\n    m_spawnPositionOffset.y = 1.02f;\n    m_spawnPositionOffset.z = 0.0f;\n\n    m_spawnPreventionDelay = 0.0f;\n"
     }
   ],
   "version": 1

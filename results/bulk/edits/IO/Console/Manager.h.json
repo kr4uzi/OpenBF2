@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "        if (!a || !b) return a < b;\n",
+      "old": "        if (!a || !b) return !a && b;\n"
+    }
+  ],
+  "version": 1
+}

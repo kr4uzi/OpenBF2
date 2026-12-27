@@ -75,11 +75,13 @@ void TargetObject::init()
  
 void TargetObject::initNetworkableComp()
 /* RECON: different 33:57533 */ {
-    if (m_template && m_template->getNetworkableInfo().compare("") != 0
-        && !setNetworkableComp(this, CID_TargetObjectNetworkable))
+    if (getTemplate() && getTemplate()->getNetworkableInfo().compare("") == 0)
+        return;
+
+    if (!setNetworkableComp(this, CID_TargetObjectNetworkable))
     {
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/TargetObject.cpp", 80, __FUNCTION__)
-            << formatString("Failed to create TargetObjectNetworkable");
+        std::string message = formatString("Failed to create TargetObjectNetworkable");
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/TargetObject.cpp", 80) << message;
     }
 }
 
@@ -103,9 +105,10 @@ bool TargetObject::initTargetId()
     if (m_targetObjectId != -1)
         return true;
 
-    const int c = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++;
-    m_targetObjectId = c - 10000;
-    return c != 9999;
+    m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;
+    if (m_targetObjectId != -1)
+        return true;
+    return false;
 }
 
  

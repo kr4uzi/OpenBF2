@@ -3,7 +3,7 @@
 #ifndef GAME_PERSISTENCE_SIMPLETOKENIZER_H
 #define GAME_PERSISTENCE_SIMPLETOKENIZER_H
 #include <string>
-#include <cstdint>
+#include <bitset>
 namespace dice { namespace hfe {
  
 
@@ -21,17 +21,14 @@ public:
     void init(const std::string& text, const std::string& delimiters);
     bool next(std::string& token);
      
-    std::string mid(const std::string& text, unsigned long start, unsigned long count) const
-    /* RECON: unverified */ {
-        return text.substr(start, count);
-    }
+    std::string mid(const std::string& text, unsigned long start, unsigned long count) const;
 private:
     bool isDelimiter(unsigned char c) const
     /* RECON: unverified */ {
-        return (m_delimiters[c >> 5] & (uint32_t(1) << (c & 31))) != 0;
+        return m_delimiters[c];
     }
     std::string m_text;
-    uint32_t m_delimiters[8];
+    std::bitset<256> m_delimiters;
     unsigned int m_position;
 };
 } }

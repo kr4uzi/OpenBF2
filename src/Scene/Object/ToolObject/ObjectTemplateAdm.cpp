@@ -90,17 +90,18 @@ ObjectTemplateAdm::~ObjectTemplateAdm()
  
  
 std::string getAsString(io::IMemStream* stream)
-/* RECON: different 33:53498 */ {
-    const unsigned int size = static_cast<unsigned int>(stream->getSize());
-    if (!size)
-        return std::string();
-    return std::string(static_cast<const char*>(stream->getPtr()), size);
+{
+    if (!stream->getSize())
+        return std::string("");
+    std::string str(static_cast<const char*>(stream->getPtr()));
+    str[stream->getSize()] = 0;
+    return str;
 }
 
-
+static int stub_3(int*) /* RECON: stub 33:53498 */ { int a[40]; a[0] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }
 ObjectTemplateAdm::ObjectTemplateAdm()
     : m_flag0(0), m_flag1(0)
-/* RECON: different 33:34488 33:65265 */ {
+{
     const char* const& layerName = DefaultLayer;
     m_layers[0] = Layer(layerName);
 }
@@ -412,11 +413,12 @@ std::string ObjectTemplateAdm::listMeshes()
 
  
 std::string ObjectTemplateAdm::listTextures()
-/* RECON: different 33:23016 */ {
+{
     std::string result;
     std::list<io::FileInfo> files;
+    std::list<io::FileInfo>::iterator it;
     io::fileManager->findFiles("texture/", true, files);
-    for (__typeof__(files.begin()) it = files.begin(); it != files.end(); ++it)
+    for (it = files.begin(); it != files.end(); it++)
     {
         result += it->name;
         result += "\n";
@@ -751,9 +753,9 @@ bool ObjectTemplateAdm::saveTemplateToFile(const std::string& templateName, cons
     return true;
 }
 
- 
+static int stub_42(int*) /* RECON: stub 33:46029 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_42(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_42(a); } return x+y+z; }  
 std::string ObjectTemplateAdm::listAllVehicles()
-/* RECON: different 33:37514 */ {
+{
     std::string result;
     world::ObjectTemplateManager* manager = world::objectTemplateManager;
     std::list<world::IObjectTemplate*>::iterator it;
@@ -800,7 +802,7 @@ bool ObjectTemplateAdm::saveAllTemplatesAndObjects(const std::string& objects, c
     return result;
 }
 
-static int stub_46(int*) /* RECON: stub 33:21552 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_46(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_46(a); } return x+y+z; }  
+ 
 bool ObjectTemplateAdm::loadAllObjects(const std::string& file, const std::string& path)
 {
     deleteAllObjects();

@@ -23,6 +23,18 @@
     {
       "new": "\t\t\tif (neg->initAckRecv[NN_PT_NN1] != 0 && neg->initAckRecv[NN_PT_NN2] != 0 &&\n",
       "old": "\t\t\tif (neg->initAckRecv[NN_PT_NN1] != 0 && neg->initAckRecv[NN_PT_NN2] != 0 && neg->initAckRecv[NN_PT_NN3] != 0 &&\n"
+    },
+    {
+      "new": "static void SendPingPacket(NATNegotiator neg)\n{\n\tstruct\n\t{\n\t\tunsigned char magic[NATNEG_MAGIC_LEN];\n\t\tunsigned char version;\n\t\tunsigned char packettype;\n\t\tint cookie;\n\t\tstruct\n\t\t{\n\t\t\tConnectPacket Connect;\n\t\t} Packet;\n\t} p;\n\n\tmemcpy(p.magic, NNMagicData, NATNEG_MAGIC_LEN);\n",
+      "old": "static void SendPingPacket(NATNegotiator neg)\n{\n\tNatNegPacket p;\n\n\tmemcpy(p.magic, NNMagicData, NATNEG_MAGIC_LEN);\n"
+    },
+    {
+      "new": "\tif(__GSIACResult != GSIACAvailable)\n\t\treturn ne_socketerror;\n\n\tneg = AddNegotiator();\n\tif (matchup1ip == 0)\n\t\tmatchup1ip = ResolveServer(Matchup1Hostname, MATCHUP1_HOSTNAME);\n\tif (matchup2ip == 0)\n\t\tmatchup2ip = ResolveServer(Matchup2Hostname, MATCHUP2_HOSTNAME);\n\tif (matchup1ip == 0 || matchup2ip == 0)\n\t\treturn ne_dnserror;\n\n\tif (neg == NULL)\n",
+      "old": "\tif(__GSIACResult != GSIACAvailable)\n\t\treturn ne_socketerror;\n\tif (!ResolveServers())\n\t\treturn ne_dnserror;\n\t\n\tneg = AddNegotiator();\n\tif (neg == NULL)\n"
+    },
+    {
+      "new": "\tneg->guessedIP = 0;\n\tneg->guessedPort = 0;\n\tneg->maxRetryCount = 0;\n\tif (neg->negotiateSock == INVALID_SOCKET)\n",
+      "old": "\tneg->guessedIP = 0;\n\tneg->guessedPort = 0;\n\tneg->maxRetryCount = 0;\n\tneg->result = nr_noresult;\n\tif (neg->negotiateSock == INVALID_SOCKET)\n"
     }
   ],
   "version": 1

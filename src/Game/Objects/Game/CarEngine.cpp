@@ -601,14 +601,15 @@ int CarEngine::getGearChange() const   { return m_gearChange; }
  
  
 void CarEngine::setGearChange(int change)
-/* RECON: different 33:37153 */ {
+{
     m_gearChange = change;
      
 #if !DEDICATED || defined(_WIN32)
     const float current = ((float)((getGearRatio(m_gear))));
     m_gearChangeRatio = ((float)((((getGearRatio(m_gear + change)))/(current))));
 #else
-    const float target = ((float)((getGearRatio(m_gear + change))));
+    const int targetGear = m_gear + change;
+    const float target = ((float)((getGearRatio(targetGear))));
     m_gearChangeRatio = ((float)(((target)/((getGearRatio(m_gear))))));
 #endif
 }

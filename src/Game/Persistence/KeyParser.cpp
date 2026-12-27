@@ -3,7 +3,6 @@
 #include "KeyParser.h"
 #include "SimpleTokenizer.h"
 #include "../../Core/StringUtil.h"
-#include <cstdint>
 #include <cstdlib>
 
 namespace dice { namespace hfe {
@@ -14,28 +13,33 @@ SimpleTokenizer::SimpleTokenizer(const std::string& text, const std::string& del
     init(text, delimiters);
 }
 void SimpleTokenizer::init(const std::string& text, const std::string& delimiters)
-/* RECON: different 33:57703 */ {
+{
     m_position = 0;
     m_text = text;
     for (unsigned int i = 0; i < delimiters.size(); ++i)
     {
         const unsigned char c = static_cast<unsigned char>(delimiters[i]);
-        m_delimiters[c >> 5] |= uint32_t(1) << (c & 31);
+        m_delimiters.set(c);
     }
 }
 SimpleTokenizer::~SimpleTokenizer() {}
 bool SimpleTokenizer::next(std::string& token)
-/* RECON: different 33:60280 */ {
+{
     token.clear();
-    while (m_position < m_text.size() && isDelimiter(m_text[m_position]))
+    while (m_position < m_text.size() && m_delimiters[static_cast<unsigned char>(m_text[m_position])])
         ++m_position;
     const unsigned int start = m_position;
     if (start >= m_text.size())
         return false;
-    while (m_position < m_text.size() && !isDelimiter(m_text[m_position]))
+    while (m_position < m_text.size() && !m_delimiters[static_cast<unsigned char>(m_text[m_position])])
         ++m_position;
     token = mid(m_text, start, m_position - start);
     return true;
+}
+
+std::string SimpleTokenizer::mid(const std::string& text, unsigned long start, unsigned long count) const
+{
+    return text.substr(start, count);
 }
 
 KeyMap::KeyMap() {}

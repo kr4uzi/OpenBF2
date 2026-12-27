@@ -35,6 +35,30 @@
     {
       "new": "                                  *g_smoothTime, 0.033333335f));\n",
       "old": "                                  *g_engineSoundSmoothTime, 0.033333335f));\n"
+    },
+    {
+      "new": "void EngineSound::setVelocity(const Vec3& velocity)      { m_velocity.set(velocity.x, velocity.y, velocity.z); }\n",
+      "old": "void EngineSound::setVelocity(const Vec3& velocity)      { m_velocity = velocity; }\n"
+    },
+    {
+      "new": "    float* const g_smoothTime = dice::hfe::Vars::getFloat(\"engine-sound-smooth-time\", 0.1f);\n\n    inline float clampValue(float value, float low, float high)\n    {\n        return value < low ? low : (value > high ? high : value);\n    }\n}\n",
+      "old": "    float* const g_smoothTime = dice::hfe::Vars::getFloat(\"engine-sound-smooth-time\", 0.1f);\n}\n"
+    },
+    {
+      "new": "            m_velocity = Vec3(0.0f, 0.0f, 0.0f);\n            if (m_sounds[i])\n",
+      "old": "            m_velocity.x = 0.0f;\n            m_velocity.y = 0.0f;\n            m_velocity.z = 0.0f;\n            if (m_sounds[i])\n"
+    },
+    {
+      "new": "        m_load += clampValue(target - m_load, -0.2f, 0.2f);\n        float rpm1 = clampValue(1.0f - m_load, 0.0f, 1.0f);\n",
+      "old": "        float delta = target - m_load;\n        if (delta < -0.2f)      delta = -0.2f;\n        else if (delta > 0.2f)  delta = 0.2f;\n        m_load += delta;\n        float rpm1 = 1.0f - m_load;\n        if (rpm1 < 0.0f) rpm1 = 0.0f; else if (rpm1 > 1.0f) rpm1 = 1.0f;\n"
+    },
+    {
+      "new": "        float rpm2 = clampValue(m_load, 0.0f, 1.0f);\n",
+      "old": "        float rpm2 = m_load;\n        if (rpm2 < 0.0f) rpm2 = 0.0f; else if (rpm2 > 1.0f) rpm2 = 1.0f;\n"
+    },
+    {
+      "new": "        value = clampValue(updateAudioRpm(engineOn, input, material) / 1.1f, 0.0f, 1.0f);\n",
+      "old": "        value = updateAudioRpm(engineOn, input, material) / 1.1f;\n        if (value < 0.0f) value = 0.0f; else if (value > 1.0f) value = 1.0f;\n"
     }
   ],
   "version": 1

@@ -148,178 +148,109 @@ hfe::Mat4 skeletonDebugBasis(const hfe::Vec3& direction, const hfe::Vec3& positi
 }
 
  
-void Skeleton::debugDraw(const hfe::Mat4& transformation) const
-/* RECON: different 33:28107 */ {
-    hfe::geom::IDebugRenderer* renderer = static_cast<hfe::geom::IDebugRenderer*>(
-        hfe::classManager->getSingleton(std::string("DebugRenderer")));
-    for (int i = 0; i < m_boneCount; ++i)
-    {
-        const int parent = m_boneTemplates[i].m_parentIndex;
-        hfe::Vec3 start(0.0f, 0.0f, 0.0f);
-        if (parent == -1)
-            start = hfe::Vec3(transformation.m[12], transformation.m[13], transformation.m[14]);
-        else
-        {
-            const hfe::Mat4& transform = parent < 0 ? hfe::Mat4::getIdentity() : m_transforms[parent];
-            start = skeletonDebugRotate(transformation, transform.m + 12);
-            start.x += transformation.m[12];
-            start.y += transformation.m[13];
-            start.z += transformation.m[14];
-        }
-        const hfe::Mat4& transform = i < 0 ? hfe::Mat4::getIdentity() : m_transforms[i];
-        hfe::Vec3 end = skeletonDebugRotate(transformation, transform.m + 12);
-        end.x += transformation.m[12]; end.y += transformation.m[13]; end.z += transformation.m[14];
-        const hfe::Vec3 delta(end.x - start.x, end.y - start.y, end.z - start.z);
-        hfe::Mat4 cylinder = {{1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}};
-        cylinder.scale(hfe::Vec3(0.005f, 0.005f,
-            sqrtf(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x)));
-        const hfe::Vec3 midpoint(delta.x * 0.5f + start.x, delta.y * 0.5f + start.y, delta.z * 0.5f + start.z);
-        const hfe::Mat4 basis = skeletonDebugBasis(delta, midpoint);
-        const hfe::Mat4 scaled = cylinder;
-        cylinder.mult(scaled, basis);
-        renderer->queueGeometry(81016u, cylinder, std::string(""));
-        hfe::IBase* geometry = static_cast<hfe::IBase*>(renderer->acquireGeometry(81016u));
-        void* colour = geometry->queryInterface(80007u);
-        if (colour) skeletonDebugGeometryColour(colour, hfe::Vec4(0.0f, 0.0f, 1.0f, 1.0f));
-        if (parent != -1)
-        {
-            const int axes[3] = {2, 1, 0};
-            const float lengths[3] = {0.1f, 2.0f, 0.2f};
-            for (int axis = 0; axis < 3; ++axis)
-            {
-                if (axis == 1) continue;
-                const hfe::Mat4& parentTransform = parent < 0 ? hfe::Mat4::getIdentity() : m_transforms[parent];
-                const hfe::Vec3 direction = skeletonDebugRotate(transformation, parentTransform.m + axes[axis] * 4);
-                hfe::Mat4 axisCylinder = {{1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}};
-                axisCylinder.scale(hfe::Vec3(0.002f, 0.002f, lengths[axis]));
-                const hfe::Vec3 position(direction.x * lengths[axis] * 0.5f + start.x,
-                    direction.y * lengths[axis] * 0.5f + start.y, direction.z * lengths[axis] * 0.5f + start.z);
-                const hfe::Mat4 axisBasis = skeletonDebugBasis(direction, position);
-                const hfe::Mat4 axisScaled = axisCylinder;
-                axisCylinder.mult(axisScaled, axisBasis);
-                renderer->queueGeometry(81016u, axisCylinder, std::string(""));
-                geometry = static_cast<hfe::IBase*>(renderer->acquireGeometry(81016u));
-                colour = geometry->queryInterface(80007u);
-                if (colour) skeletonDebugGeometryColour(colour, hfe::Vec4(1.0f, 1.0f, 1.0f, 1.0f));
-            }
-        }
-    }
-}
+Skeleton& Skeleton::operator=(Skeleton& other)
+/* RECON: different 33:28655 */ {
+    if (this == &other)
+        return *this;
 
- 
-void Skeleton::debugDrawCollisionBones(const hfe::Mat4& transformation) const
-/* RECON: different 33:15536 */ {
-    hfe::geom::IDebugRenderer* renderer = static_cast<hfe::geom::IDebugRenderer*>(
-        hfe::classManager->getSingleton(std::string("DebugRenderer")));
-    skeletonDebugGeometryName(renderer->acquireGeometry(81010u), std::string(""));
-    skeletonDebugGeometryName(renderer->acquireGeometry(81016u), std::string(""));
-    hfe::Vars::getFloat("cskel-len", 0.0f);
-    hfe::Vars::getFloat("cskel-rad", -1.0f);
-    hfe::Vars::getFloat("cskel-ofsx", 0.0f);
-    hfe::Vars::getFloat("cskel-ofsy", 0.0f);
-    hfe::Vars::getFloat("cskel-ofsz", 0.0f);
-    const int requested = *hfe::Vars::getInt("cskel-bone", -1);
-    const int selected = requested < static_cast<int>(m_vector24.size()) ? requested : -1;
-    for (unsigned int i = selected >= 0 ? static_cast<unsigned int>(selected) : 0; i < m_vector24.size(); ++i)
-    {
-        hfe::Mat4 boneTransform = {{1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}};
-        const int bone = m_vector24[i];
-        const BoneTemplate& metadata = m_boneTemplates[bone];
-        getCollisionBoneTransform(&boneTransform, transformation, bone, m_bones[bone]);
-        const float radius = metadata.m_float1C;
-        const float length = std::fabs(metadata.m_float18);
-        hfe::Mat4 cylinder = hfe::Mat4::getIdentity();
-        cylinder.m[14] = 0.5f;
-        cylinder.scale(hfe::Vec3(radius, radius, length));
-        const hfe::Mat4 scaled = cylinder;
-        cylinder.mult(scaled, boneTransform);
-        renderer->queueGeometry(81016u, cylinder, std::string(""));
-        hfe::Vec3 direction(cylinder.m[8], cylinder.m[9], cylinder.m[10]);
-        const float squared = direction.z * direction.z + direction.x * direction.x + direction.y * direction.y;
-        if (FLT_EPSILON <= std::fabs(squared - 1.0f))
-        {
-            if (FLT_EPSILON <= std::fabs(squared))
-            {
-                const float inverse = 1.0f / sqrtf(squared);
-                direction.x *= inverse; direction.y *= inverse; direction.z *= inverse;
-            }
-            else direction = hfe::Vec3(0.0f, 0.0f, 0.0f);
-        }
-        hfe::Mat4 sphere = {{1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}};
-        sphere.scale(hfe::Vec3(radius, radius, radius));
-        const hfe::Vec3 half(length * direction.x * 0.5f, length * direction.y * 0.5f,
-                                length * direction.z * 0.5f);
-        const hfe::Vec3 start(cylinder.m[12] - half.x, cylinder.m[13] - half.y, cylinder.m[14] - half.z);
-        sphere.m[12] += start.x; sphere.m[13] += start.y; sphere.m[14] += start.z;
-        renderer->queueGeometry(81010u, sphere, std::string(""));
-        sphere.m[12] += length * direction.x;
-        sphere.m[13] += length * direction.y;
-        sphere.m[14] += length * direction.z;
-        renderer->queueGeometry(81010u, sphere, std::string(""));
-        if (selected >= 0) break;
-    }
-}
+    m_boneCount = other.m_boneCount;
 
+     
+    if (m_bones)
+    {
+        deleteSkeletonArray(m_bones);
+    }
+    m_bones = 0;
+
+    if (m_transforms)
+        operator delete[](m_transforms);
+    m_transforms = 0;
+
+     
+    const int count = other.m_boneCount;
+    m_bones = newSkeletonArray<Bone>(count);
+
+     
+    m_boneTemplates = other.m_boneTemplates;
+
+     
+    m_transforms = static_cast<hfe::Mat4*>(operator new[](count * 64));
+    for (int i = 0; i < count; ++i)
+    {
+        hfe::Mat4& t = m_transforms[i];
+        for (int k = 0; k < 16; ++k)
+            t.m[k] = 0.0f;
+        t.m[0] = 1.0f; t.m[5] = 1.0f; t.m[10] = 1.0f; t.m[15] = 1.0f;
+    }
+     
+    for (int i = 0; i < count; ++i)
+    {
+        hfe::Mat4& t = m_transforms[i];
+        t.m[0]  = 1.0f; t.m[1]  = 0.0f; t.m[2]  = 0.0f; t.m[3]  = 0.0f;
+        t.m[4]  = 0.0f; t.m[5]  = 1.0f; t.m[6]  = 0.0f; t.m[7]  = 0.0f;
+        t.m[8]  = 0.0f; t.m[9]  = 0.0f; t.m[10] = 1.0f; t.m[11] = 0.0f;
+        t.m[12] = 0.0f; t.m[13] = 0.0f; t.m[14] = 0.0f; t.m[15] = 1.0f;
+    }
+
+     
+    for (int i = 0; i < count; ++i)
+    {
+        Bone& dst = m_bones[i];
+        const Bone& src = other.m_bones[i];
+        for (int k = 0; k < 16; ++k)
+            dst.m_transform.m[k] = src.m_transform.m[k];
+        dst.m_override = src.m_override;          
+        dst.m_ikHandleIndex  = src.m_ikHandleIndex;
+        dst.m_transformEnabled = src.m_transformEnabled;
+    }
+
+    m_vector24 = other.m_vector24;
+    return *this;
+}
 
  
 void Skeleton::setRelativeBoneTransform(int boneIndex, const hfe::Quat& rotation,
                                         const hfe::Vec3* position, float weight)
 /* RECON: different 33:13846 */ {
     hfe::Mat4& transform = m_bones[boneIndex].m_transform;
-    const hfe::Vec3 previous(transform.m[12], transform.m[13], transform.m[14]);
-     
-    if (!(weight >= 1.0f))
+    hfe::Vec3& translation = *reinterpret_cast<hfe::Vec3*>(&transform.m[12]);
+    const hfe::Vec3 previous = translation;
+
+    if (weight >= 1.0f)
     {
-        hfe::Quat current = {0.0f, 0.0f, 0.0f, 1.0f};
-        current.fromMat(transform);
-        hfe::Quat blended = {0.0f, 0.0f, 0.0f, 1.0f};
-        blended.slerp(current, rotation, weight);
-        blended.toMat(transform);
-        transform.m[12] = previous.x;
-        transform.m[13] = previous.y;
-        transform.m[14] = previous.z;
+        rotation.toMat(transform);
         if (position)
-        {
-#if !defined(_MSC_VER)
-            const __typeof__((((position->x))-((previous.x)))) dx = (((position->x))-((previous.x)));
-            const __typeof__((((position->y))-((previous.y)))) dy = (((position->y))-((previous.y)));
-            const __typeof__((((position->z))-((previous.z)))) dz = (((position->z))-((previous.z)));
-             
-            ((float)(dx));
-            ((float)(dy));
-            ((float)(dz));
-            const __typeof__(((dx)*((weight)))) x = ((dx)*((weight)));
-            ((float)(x));
-            const float y = ((float)(((dy)*((weight)))));
-            const float z = ((float)(((dz)*((weight)))));
-            transform.m[12] = ((float)(((x)+((transform.m[12])))));
-            transform.m[13] = ((float)((((y))+((transform.m[13])))));
-            transform.m[14] = ((float)((((z))+((transform.m[14])))));
-#else
-             
-             
-            const float dx = position->x - previous.x;
-            const float dy = position->y - previous.y;
-            const float dz = position->z - previous.z;
-            const float y = dy * weight, z = dz * weight;
-            transform.m[12] += dx * weight;
-            transform.m[13] += y;
-            transform.m[14] += z;
-#endif
-        }
+            translation = *position;
+        else
+            translation = previous;
     }
     else
     {
-        rotation.toMat(transform);
-        const hfe::Vec3 next = position ? *position : previous;
-        transform.m[12] = next.x;
-        transform.m[13] = next.y;
-        transform.m[14] = next.z;
+        hfe::Quat current;
+        current.x = current.y = current.z = 0.0f;
+        current.fromMat(transform);
+        hfe::Quat blended;
+        blended.x = blended.y = blended.z = 0.0f;
+        blended.w = 1.0f;
+        blended.slerp(current, rotation, weight);
+        blended.toMat(transform);
+        translation = previous;
+        if (position)
+        {
+            const hfe::Vec3 delta(position->x - translation.x,
+                                  position->y - translation.y,
+                                  position->z - translation.z);
+            const hfe::Vec3 scaled(delta.x * weight, delta.y * weight,
+                                   delta.z * weight);
+            translation.x += scaled.x;
+            translation.y += scaled.y;
+            translation.z += scaled.z;
+        }
     }
 }
 
- 
 
+ 
 Skeleton::Skeleton()
     : m_float00(1.0f)
     , m_bones(0)
@@ -330,26 +261,8 @@ Skeleton::Skeleton()
 {
 }
 
-
  
 
-Skeleton::BoneTemplate::BoneTemplate()
-    : m_index(-1)
-    , m_nameId(-1)
-    , m_parentIndex(-1)
-/* RECON: different 33:45225 33:49539 */ {
-    m_collisionOffset.x = 0.0f;        
-    m_collisionOffset.y = 0.0f;
-    m_collisionOffset.z = 0.0f;
-    m_float18 = 1.0f;
-    m_float1C = -1.0f;
-     
-}
-
- 
- 
- 
- 
 Skeleton::Skeleton(const std::string& name, bool* loaded, hfe::io::IStream* stream)
     : m_float00(1.0f)
     , m_bones(0)
@@ -485,29 +398,6 @@ Skeleton::Skeleton(const std::string& name, bool* loaded, hfe::io::IStream* stre
 
  
 
-Skeleton::Bone::Bone()
-/* RECON: different 33:40620 33:66649 */ {
-    MatrixRow* rows = new (m_transform.m) MatrixRow[4];
-
-    m_override = 0;
-    m_ikHandleIndex = -1;
-    m_transformEnabled = true;
-
-    rows[0].set(1.0f, 0.0f, 0.0f, 0.0f);
-    rows[1].set(0.0f, 1.0f, 0.0f, 0.0f);
-    rows[2].set(0.0f, 0.0f, 1.0f, 0.0f);
-    rows[3].set(0.0f, 0.0f, 0.0f, 1.0f);
-}
-
- 
-Skeleton::Bone::~Bone()
-{
-    operator delete(m_override);
-}
-
-
- 
-
 Skeleton::~Skeleton()
 /* RECON: different 33:19936 33:58600 */ {
     if (m_hasLoadedArrays)
@@ -527,77 +417,10 @@ Skeleton::~Skeleton()
     }
 }
 
-
- 
- 
- 
-
-Skeleton& Skeleton::operator=(Skeleton& other)
-/* RECON: different 33:28655 */ {
-    if (this == &other)
-        return *this;
-
-    m_boneCount = other.m_boneCount;
-
-     
-    if (m_bones)
-    {
-        deleteSkeletonArray(m_bones);
-    }
-    m_bones = 0;
-
-    if (m_transforms)
-        operator delete[](m_transforms);
-    m_transforms = 0;
-
-     
-    const int count = other.m_boneCount;
-    m_bones = newSkeletonArray<Bone>(count);
-
-     
-    m_boneTemplates = other.m_boneTemplates;
-
-     
-    m_transforms = static_cast<hfe::Mat4*>(operator new[](count * 64));
-    for (int i = 0; i < count; ++i)
-    {
-        hfe::Mat4& t = m_transforms[i];
-        for (int k = 0; k < 16; ++k)
-            t.m[k] = 0.0f;
-        t.m[0] = 1.0f; t.m[5] = 1.0f; t.m[10] = 1.0f; t.m[15] = 1.0f;
-    }
-     
-    for (int i = 0; i < count; ++i)
-    {
-        hfe::Mat4& t = m_transforms[i];
-        t.m[0]  = 1.0f; t.m[1]  = 0.0f; t.m[2]  = 0.0f; t.m[3]  = 0.0f;
-        t.m[4]  = 0.0f; t.m[5]  = 1.0f; t.m[6]  = 0.0f; t.m[7]  = 0.0f;
-        t.m[8]  = 0.0f; t.m[9]  = 0.0f; t.m[10] = 1.0f; t.m[11] = 0.0f;
-        t.m[12] = 0.0f; t.m[13] = 0.0f; t.m[14] = 0.0f; t.m[15] = 1.0f;
-    }
-
-     
-    for (int i = 0; i < count; ++i)
-    {
-        Bone& dst = m_bones[i];
-        const Bone& src = other.m_bones[i];
-        for (int k = 0; k < 16; ++k)
-            dst.m_transform.m[k] = src.m_transform.m[k];
-        dst.m_override = src.m_override;          
-        dst.m_ikHandleIndex  = src.m_ikHandleIndex;
-        dst.m_transformEnabled = src.m_transformEnabled;
-    }
-
-    m_vector24 = other.m_vector24;
-    return *this;
-}
-
-
  
  
  
  
-
 short Skeleton::getBoneIndex(short nameId) const
 /* RECON: different 33:43972 */ {
     short index = 0;
@@ -608,6 +431,9 @@ short Skeleton::getBoneIndex(short nameId) const
     }
     return -1;
 }
+
+
+ 
 
 void Skeleton::setSkeletonCollisionBone(short nameId, int material, const hfe::Vec3& offset,
                                          float radius, float length)
@@ -621,19 +447,177 @@ void Skeleton::setSkeletonCollisionBone(short nameId, int material, const hfe::V
     }
 
     BoneTemplate& bone = m_boneTemplates[boneIndex];
-    bone.m_collisionOffset = offset;
+    bone.m_collisionOffset.set(offset.x, offset.y, offset.z);
     bone.m_float18 = length;
     bone.m_float1C = radius;
     bone.m_dword20 = material;
     m_vector24.push_back(boneIndex);
 }
 
+ 
 void Skeleton::setSkeletonCollisionBone(const std::string& name, int material,
                                          const hfe::Vec3& offset, float radius, float length)
 /* RECON: different 33:22531 */ {
     const short nameId = static_cast<short>(
         BoneManager::getInstance().getBoneNameIndex(name));
     setSkeletonCollisionBone(nameId, material, offset, radius, length);
+}
+
+
+ 
+
+Skeleton::BoneTemplate::BoneTemplate()
+    : m_index(-1)
+    , m_nameId(-1)
+    , m_parentIndex(-1)
+/* RECON: different 33:45225 33:49539 */ {
+    m_collisionOffset.x = 0.0f;        
+    m_collisionOffset.y = 0.0f;
+    m_collisionOffset.z = 0.0f;
+    m_float18 = 1.0f;
+    m_float1C = -1.0f;
+     
+}
+
+
+ 
+ 
+ 
+
+Skeleton::Bone::Bone()
+/* RECON: different 33:40620 33:66649 */ {
+    new (m_transform.m) MatrixRow[4];
+
+    m_override = 0;
+    m_ikHandleIndex = -1;
+    m_transformEnabled = true;
+
+    m_transform.m[0]  = 1.0f; m_transform.m[1]  = 0.0f; m_transform.m[2]  = 0.0f; m_transform.m[3]  = 0.0f;
+    m_transform.m[4]  = 0.0f; m_transform.m[5]  = 1.0f; m_transform.m[6]  = 0.0f; m_transform.m[7]  = 0.0f;
+    m_transform.m[8]  = 0.0f; m_transform.m[9]  = 0.0f; m_transform.m[10] = 1.0f; m_transform.m[11] = 0.0f;
+    m_transform.m[12] = 0.0f; m_transform.m[13] = 0.0f; m_transform.m[14] = 0.0f; m_transform.m[15] = 1.0f;
+}
+
+
+ 
+ 
+ 
+ 
+
+Skeleton::Bone::~Bone()
+{
+    operator delete(m_override);
+}
+
+void Skeleton::debugDraw(const hfe::Mat4& transformation) const
+/* RECON: different 33:28107 */ {
+    hfe::geom::IDebugRenderer* renderer = static_cast<hfe::geom::IDebugRenderer*>(
+        hfe::classManager->getSingleton(std::string("DebugRenderer")));
+    for (int i = 0; i < m_boneCount; ++i)
+    {
+        const int parent = m_boneTemplates[i].m_parentIndex;
+        hfe::Vec3 start(0.0f, 0.0f, 0.0f);
+        if (parent == -1)
+            start = hfe::Vec3(transformation.m[12], transformation.m[13], transformation.m[14]);
+        else
+        {
+            const hfe::Mat4& transform = parent < 0 ? hfe::Mat4::getIdentity() : m_transforms[parent];
+            start = skeletonDebugRotate(transformation, transform.m + 12);
+            start.x += transformation.m[12];
+            start.y += transformation.m[13];
+            start.z += transformation.m[14];
+        }
+        const hfe::Mat4& transform = i < 0 ? hfe::Mat4::getIdentity() : m_transforms[i];
+        hfe::Vec3 end = skeletonDebugRotate(transformation, transform.m + 12);
+        end.x += transformation.m[12]; end.y += transformation.m[13]; end.z += transformation.m[14];
+        const hfe::Vec3 delta(end.x - start.x, end.y - start.y, end.z - start.z);
+        hfe::Mat4 cylinder = {{1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}};
+        cylinder.scale(hfe::Vec3(0.005f, 0.005f,
+            sqrtf(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x)));
+        const hfe::Vec3 midpoint(delta.x * 0.5f + start.x, delta.y * 0.5f + start.y, delta.z * 0.5f + start.z);
+        const hfe::Mat4 basis = skeletonDebugBasis(delta, midpoint);
+        const hfe::Mat4 scaled = cylinder;
+        cylinder.mult(scaled, basis);
+        renderer->queueGeometry(81016u, cylinder, std::string(""));
+        hfe::IBase* geometry = static_cast<hfe::IBase*>(renderer->acquireGeometry(81016u));
+        void* colour = geometry->queryInterface(80007u);
+        if (colour) skeletonDebugGeometryColour(colour, hfe::Vec4(0.0f, 0.0f, 1.0f, 1.0f));
+        if (parent != -1)
+        {
+            const int axes[3] = {2, 1, 0};
+            const float lengths[3] = {0.1f, 2.0f, 0.2f};
+            for (int axis = 0; axis < 3; ++axis)
+            {
+                if (axis == 1) continue;
+                const hfe::Mat4& parentTransform = parent < 0 ? hfe::Mat4::getIdentity() : m_transforms[parent];
+                const hfe::Vec3 direction = skeletonDebugRotate(transformation, parentTransform.m + axes[axis] * 4);
+                hfe::Mat4 axisCylinder = {{1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}};
+                axisCylinder.scale(hfe::Vec3(0.002f, 0.002f, lengths[axis]));
+                const hfe::Vec3 position(direction.x * lengths[axis] * 0.5f + start.x,
+                    direction.y * lengths[axis] * 0.5f + start.y, direction.z * lengths[axis] * 0.5f + start.z);
+                const hfe::Mat4 axisBasis = skeletonDebugBasis(direction, position);
+                const hfe::Mat4 axisScaled = axisCylinder;
+                axisCylinder.mult(axisScaled, axisBasis);
+                renderer->queueGeometry(81016u, axisCylinder, std::string(""));
+                geometry = static_cast<hfe::IBase*>(renderer->acquireGeometry(81016u));
+                colour = geometry->queryInterface(80007u);
+                if (colour) skeletonDebugGeometryColour(colour, hfe::Vec4(1.0f, 1.0f, 1.0f, 1.0f));
+            }
+        }
+    }
+}
+
+void Skeleton::debugDrawCollisionBones(const hfe::Mat4& transformation) const
+/* RECON: different 33:15536 */ {
+    hfe::geom::IDebugRenderer* renderer = static_cast<hfe::geom::IDebugRenderer*>(
+        hfe::classManager->getSingleton(std::string("DebugRenderer")));
+    skeletonDebugGeometryName(renderer->acquireGeometry(81010u), std::string(""));
+    skeletonDebugGeometryName(renderer->acquireGeometry(81016u), std::string(""));
+    hfe::Vars::getFloat("cskel-len", 0.0f);
+    hfe::Vars::getFloat("cskel-rad", -1.0f);
+    hfe::Vars::getFloat("cskel-ofsx", 0.0f);
+    hfe::Vars::getFloat("cskel-ofsy", 0.0f);
+    hfe::Vars::getFloat("cskel-ofsz", 0.0f);
+    const int requested = *hfe::Vars::getInt("cskel-bone", -1);
+    const int selected = requested < static_cast<int>(m_vector24.size()) ? requested : -1;
+    for (unsigned int i = selected >= 0 ? static_cast<unsigned int>(selected) : 0; i < m_vector24.size(); ++i)
+    {
+        hfe::Mat4 boneTransform = {{1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}};
+        const int bone = m_vector24[i];
+        const BoneTemplate& metadata = m_boneTemplates[bone];
+        getCollisionBoneTransform(&boneTransform, transformation, bone, m_bones[bone]);
+        const float radius = metadata.m_float1C;
+        const float length = std::fabs(metadata.m_float18);
+        hfe::Mat4 cylinder = hfe::Mat4::getIdentity();
+        cylinder.m[14] = 0.5f;
+        cylinder.scale(hfe::Vec3(radius, radius, length));
+        const hfe::Mat4 scaled = cylinder;
+        cylinder.mult(scaled, boneTransform);
+        renderer->queueGeometry(81016u, cylinder, std::string(""));
+        hfe::Vec3 direction(cylinder.m[8], cylinder.m[9], cylinder.m[10]);
+        const float squared = direction.z * direction.z + direction.x * direction.x + direction.y * direction.y;
+        if (FLT_EPSILON <= std::fabs(squared - 1.0f))
+        {
+            if (FLT_EPSILON <= std::fabs(squared))
+            {
+                const float inverse = 1.0f / sqrtf(squared);
+                direction.x *= inverse; direction.y *= inverse; direction.z *= inverse;
+            }
+            else direction = hfe::Vec3(0.0f, 0.0f, 0.0f);
+        }
+        hfe::Mat4 sphere = {{1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}};
+        sphere.scale(hfe::Vec3(radius, radius, radius));
+        const hfe::Vec3 half(length * direction.x * 0.5f, length * direction.y * 0.5f,
+                                length * direction.z * 0.5f);
+        const hfe::Vec3 start(cylinder.m[12] - half.x, cylinder.m[13] - half.y, cylinder.m[14] - half.z);
+        sphere.m[12] += start.x; sphere.m[13] += start.y; sphere.m[14] += start.z;
+        renderer->queueGeometry(81010u, sphere, std::string(""));
+        sphere.m[12] += length * direction.x;
+        sphere.m[13] += length * direction.y;
+        sphere.m[14] += length * direction.z;
+        renderer->queueGeometry(81010u, sphere, std::string(""));
+        if (selected >= 0) break;
+    }
 }
 
 
@@ -790,11 +774,12 @@ bool Skeleton::checkRayVsSkeleton(hfe::Vec3* hitPosition, hfe::Vec3* hitNormal,
 
  
  
- 
+static int stub_25(int*) /* RECON: stub 33:54542 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_25(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_25(a); } return x+y+z; }  
 void Skeleton::transformUsedBones(const hfe::Mat4* parent, const std::vector<int>& usedBones)
-/* RECON: different 33:31827 */ {
-    for (int i = 0; i < m_boneCount; ++i)
-        m_bones[i].m_transformEnabled = false;
+{
+    Bone* bone = m_bones;
+    for (int i = 0; i < m_boneCount; ++i, ++bone)
+        bone->m_transformEnabled = false;
 
     for (std::vector<int>::const_iterator it = usedBones.begin(); it != usedBones.end(); ++it)
         m_bones[*it].m_transformEnabled = true;
@@ -802,18 +787,19 @@ void Skeleton::transformUsedBones(const hfe::Mat4* parent, const std::vector<int
      
     for (int i = m_boneCount - 1; i >= 0; --i)
     {
-        if (m_bones[i].m_transformEnabled)
-        {
-            const int parentIndex = m_boneTemplates[i].m_parentIndex;    
-            if (parentIndex >= 0)
-                m_bones[parentIndex].m_transformEnabled = true;
-        }
+        if (!m_bones[i].m_transformEnabled)
+            continue;
+
+        const int parentIndex = m_boneTemplates[i].m_parentIndex;
+        if (parentIndex >= 0)
+            m_bones[parentIndex].m_transformEnabled = true;
     }
 
     transform(parent, -1);
 
-    for (int i = 0; i < m_boneCount; ++i)
-        m_bones[i].m_transformEnabled = true;
+    bone = m_bones;
+    for (int i = 0; i < m_boneCount; ++i, ++bone)
+        bone->m_transformEnabled = true;
 }
 
  
@@ -1018,38 +1004,6 @@ int stagingSlotFor(BoneStaging& staging, float weight)
 
  
 
-void Skeleton::applySimpleAnimationStage(const ApplyStage& stage)
-/* RECON: different 33:60929 */ {
-    const int boneCount = stage.m_animA->m_boneCount;
-    const unsigned short* indices = stage.m_animA->m_boneIds;
-
-    for (int i = 0; i < boneCount; ++i)
-    {
-        const unsigned short boneIndex = indices[i];       
-
-        const int baseBone = stage.m_animA->m_baseBone;
-        if (baseBone && boneIndex < baseBone)
-            continue;
-
-
-         
-        if (boneIndex >= static_cast<unsigned>(kStagingTableBones))
-            failStagingIndex("dice::anim::Skeleton::applySimpleAnimationStage", boneIndex);
-        BoneStaging& staging = g_boneStaging[boneIndex];
-        const int slot = stagingSlotFor(staging, stage.m_weight);
-
-        ApplyStage& out = staging.m_stages[slot];
-        out.m_weight       = stage.m_weight;
-        out.m_animA        = stage.m_animA;
-        out.m_timeA        = stage.m_timeA;
-        out.m_weightFactor = stage.m_weightFactor;
-        out.m_animB        = 0;                             
-    }
-}
-
-
- 
-
 void Skeleton::applyBlendedAnimationStage(const ApplyStage& stage)
 /* RECON: different 33:61573 */ {
     const int boneCount = stage.m_animA->m_boneCount;
@@ -1080,6 +1034,38 @@ void Skeleton::applyBlendedAnimationStage(const ApplyStage& stage)
         out.m_weightFactor = stage.m_weightFactor;
         out.m_animB        = stage.m_animB;
         out.m_timeB        = stage.m_timeB;
+    }
+}
+
+
+ 
+
+void Skeleton::applySimpleAnimationStage(const ApplyStage& stage)
+/* RECON: different 33:60929 */ {
+    const int boneCount = stage.m_animA->m_boneCount;
+    const unsigned short* indices = stage.m_animA->m_boneIds;
+
+    for (int i = 0; i < boneCount; ++i)
+    {
+        const unsigned short boneIndex = indices[i];       
+
+        const int baseBone = stage.m_animA->m_baseBone;
+        if (baseBone && boneIndex < baseBone)
+            continue;
+
+
+         
+        if (boneIndex >= static_cast<unsigned>(kStagingTableBones))
+            failStagingIndex("dice::anim::Skeleton::applySimpleAnimationStage", boneIndex);
+        BoneStaging& staging = g_boneStaging[boneIndex];
+        const int slot = stagingSlotFor(staging, stage.m_weight);
+
+        ApplyStage& out = staging.m_stages[slot];
+        out.m_weight       = stage.m_weight;
+        out.m_animA        = stage.m_animA;
+        out.m_timeA        = stage.m_timeA;
+        out.m_weightFactor = stage.m_weightFactor;
+        out.m_animB        = 0;                             
     }
 }
 
@@ -1275,7 +1261,7 @@ void Skeleton::executeAnimations()
  
 
 void Skeleton::clearAllIk()
-/* RECON: different 33:21848 */ {
+{
     if (m_ikHandles.empty())
         return;
 
@@ -1445,20 +1431,36 @@ void Skeleton::removeAllPostAbsoluteBoneTransforms()
 
  
 
-void Skeleton::applyAnimation(BoneAnimation* animation, float time, float weight, float weightFactor)
-/* RECON: different 33:58917 */ {
-    if (weight > 0.0f)
+void Skeleton::applyIk(int boneIndex, int effectorBoneIndex,
+                       const hfe::Vec3& target, const hfe::Mat4& transform)
+/* RECON: different 33:65256 */ {
+    const char existing = m_bones[boneIndex].m_ikHandleIndex;                  
+    int handleIndex;
+    if (existing == -1)
     {
-        ApplyStage stage;
-        stage.m_animA        = animation;
-        stage.m_animB        = 0;
-        stage.m_weight       = (weight >= 1.0f) ? 1.0f : weight;
-        stage.m_timeA        = time;
-        stage.m_weightFactor = weightFactor;
-        stage.m_blend        = 0.0f;                      
-        stage.m_timeB        = 0.0f;
-        m_pendingStages.push_back(stage);
+        handleIndex = static_cast<int>(m_ikHandles.size());
+        IkHandle blank;
+        blank.m_target.x = 0.0f;
+        blank.m_target.y = 0.0f;
+        blank.m_target.z = 0.0f;
+        blank.m_transform = hfe::Mat4::getIdentity();
+        blank.m_boneIndex = 0;
+        blank.m_effectorBoneIndex = 0;
+        m_ikHandles.push_back(blank);                     
+        m_ikHandles[handleIndex].m_boneIndex = boneIndex;                      
+        m_bones[boneIndex].m_ikHandleIndex = static_cast<char>(handleIndex);  
     }
+    else
+    {
+        handleIndex = existing;
+    }
+
+    IkHandle& handle = m_ikHandles[handleIndex];
+    handle.m_target.x = target.x;
+    handle.m_target.y = target.y;
+    handle.m_target.z = target.z;
+    handle.m_effectorBoneIndex = effectorBoneIndex;                            
+    handle.m_transform = transform;                                            
 }
 
 void Skeleton::applyAnimations(BoneAnimation* animationA, BoneAnimation* animationB,
@@ -1475,6 +1477,25 @@ void Skeleton::applyAnimations(BoneAnimation* animationA, BoneAnimation* animati
         stage.m_weight       = (weight >= 1.0f) ? 1.0f : weight;
         stage.m_blend        = blend;
         stage.m_weightFactor = weightFactor;
+        m_pendingStages.push_back(stage);
+    }
+}
+
+
+ 
+
+void Skeleton::applyAnimation(BoneAnimation* animation, float time, float weight, float weightFactor)
+/* RECON: different 33:58917 */ {
+    if (weight > 0.0f)
+    {
+        ApplyStage stage;
+        stage.m_animA        = animation;
+        stage.m_animB        = 0;
+        stage.m_weight       = (weight >= 1.0f) ? 1.0f : weight;
+        stage.m_timeA        = time;
+        stage.m_weightFactor = weightFactor;
+        stage.m_blend        = 0.0f;                      
+        stage.m_timeB        = 0.0f;
         m_pendingStages.push_back(stage);
     }
 }
@@ -1603,41 +1624,6 @@ void Skeleton::getCollisionBoneTransform(hfe::Mat4* out, const hfe::Mat4& transf
         hfe::Mat4 copy = *out;
         out->mult(copy, transformation);
     }
-}
-
-
- 
-
-void Skeleton::applyIk(int boneIndex, int effectorBoneIndex,
-                       const hfe::Vec3& target, const hfe::Mat4& transform)
-/* RECON: different 33:65256 */ {
-    const char existing = m_bones[boneIndex].m_ikHandleIndex;                  
-    int handleIndex;
-    if (existing == -1)
-    {
-        handleIndex = static_cast<int>(m_ikHandles.size());
-        IkHandle blank;
-        blank.m_target.x = 0.0f;
-        blank.m_target.y = 0.0f;
-        blank.m_target.z = 0.0f;
-        blank.m_transform = hfe::Mat4::getIdentity();
-        blank.m_boneIndex = 0;
-        blank.m_effectorBoneIndex = 0;
-        m_ikHandles.push_back(blank);                     
-        m_ikHandles[handleIndex].m_boneIndex = boneIndex;                      
-        m_bones[boneIndex].m_ikHandleIndex = static_cast<char>(handleIndex);  
-    }
-    else
-    {
-        handleIndex = existing;
-    }
-
-    IkHandle& handle = m_ikHandles[handleIndex];
-    handle.m_target.x = target.x;
-    handle.m_target.y = target.y;
-    handle.m_target.z = target.z;
-    handle.m_effectorBoneIndex = effectorBoneIndex;                            
-    handle.m_transform = transform;                                            
 }
 
 }  

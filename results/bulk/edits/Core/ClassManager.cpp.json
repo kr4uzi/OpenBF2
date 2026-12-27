@@ -95,6 +95,14 @@
     {
       "new": "    ClassInfo info;\n    if (getClassInfo(name, info))\n    {\n        classId = info.classId;\n        return true;\n    }\n    return false;\n",
       "old": "    ClassInfo info;\n    if (!getClassInfo(name, info))\n        return false;\n    classId = info.classId;\n    return true;\n"
+    },
+    {
+      "new": "IBase* ClassManager::createInstance(std::string name, unsigned int iid, IBase* outer)\n{\n    ClassInfo info;\n    IBase* instance = 0;\n    if (getClassInfo(name, info))\n        instance = info.create(iid, outer);\n    return instance;\n}\n",
+      "old": "IBase* ClassManager::createInstance(std::string name, unsigned int iid, IBase* outer)\n{\n    ClassInfo info;\n    if (!getClassInfo(name, info))\n        return 0;\n    return info.create(iid, outer);\n}\n"
+    },
+    {
+      "new": "void ClassManager::unregisterSingleton(const std::string& name)\n{\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n    char buffer[256];\n",
+      "old": "void ClassManager::unregisterSingleton(const std::string& name)\n{\n    char buffer[256];\n    std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);\n"
     }
   ],
   "version": 1

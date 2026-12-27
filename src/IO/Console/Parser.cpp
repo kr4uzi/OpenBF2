@@ -76,10 +76,11 @@ bool Parser::decDepth()
 
  
 bool Parser::exchangeConstant(const std::string& name, std::string& out)
-/* RECON: different 33:12138 */ {
+{
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;
     for (int i = m_depth; i >= 0; --i)
     {
-        __typeof__(m_levels[i].m_constants.find(name)) entry = m_levels[i].m_constants.find(name);
+        entry = m_levels[i].m_constants.find(name);
         if (entry != m_levels[i].m_constants.end())
         {
             out.assign(entry->second);
@@ -179,10 +180,11 @@ bool Parser::exchangeVarsAndConsts(const std::string& token, std::string& out, s
 
  
 bool Parser::setVariable(const std::string& name, const std::string& value)
-/* RECON: different 33:23177 */ {
+{
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;
     for (int i = m_depth; i >= 0; --i)
     {
-        __typeof__(m_levels[i].m_variables.find(name)) entry = m_levels[i].m_variables.find(name);
+        entry = m_levels[i].m_variables.find(name);
         if (entry != m_levels[i].m_variables.end())
         {
             entry->second.assign(value);

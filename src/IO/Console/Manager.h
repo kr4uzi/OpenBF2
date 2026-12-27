@@ -16,7 +16,7 @@ struct NoCaseCharPtrCompare
 {
     bool operator()(const char* a, const char* b) const
     /* RECON: unverified */ {
-        if (!a || !b) return !a && b;
+        if (!a || !b) return a < b;
 #if defined(_MSC_VER)
         return _stricmp(a, b) < 0;
 #else

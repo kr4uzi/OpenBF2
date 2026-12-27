@@ -100,18 +100,18 @@ bool UAVEvent::deSerialize(io::BitStream* stream)
     stream->readBits(&m_positionX, 32);
     stream->readBits(&m_positionZ, 32);
 
-    int team = 0;
-    stream->readBits(&team, 8);
-    m_team = static_cast<unsigned char>(team);
+    stream->readBits(&m_team, 8);
 
     int isScan = 0;
     stream->readBits(&isScan, 1);
     m_isScan = (isScan == 1);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
 bool UAVEvent::serialize(io::BitStream* stream)

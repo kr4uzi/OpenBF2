@@ -227,6 +227,22 @@
     {
       "new": "    return &m_faces[0];\n",
       "old": "    return m_faces.empty() ? 0 : &m_faces[0];\n"
+    },
+    {
+      "new": "#include <string>\n#include <iostream>\n#include <cmath>\n",
+      "old": "#include <string>\n#include <cmath>\n"
+    },
+    {
+      "new": "Vec3 Bsp::m_argDirection(0.0f, 0.0f, 0.0f);\nconst Vec3 BspNode::axis[3] = {\n    Vec3(1.0f, 0.0f, 0.0f),\n    Vec3(0.0f, 1.0f, 0.0f),\n    Vec3(0.0f, 0.0f, 1.0f)\n};\nconst Vec3* Bsp::m_argPositionAndDirection = 0;\n",
+      "old": "Vec3 Bsp::m_argDirection(0.0f, 0.0f, 0.0f);\nconst Vec3* Bsp::m_argPositionAndDirection = 0;\n"
+    },
+    {
+      "new": "    context.origin = p0;\n    context.end = vec3Sum(p0, dir);\n    float* inverse = &context.inverseDirection.x;\n    const float* direction = &dir.x;\n    int count = 3;\n    while (count--)\n        *inverse++ = 1.0f / *direction++;\n    const BspNode::Face* face = 0;\n    const float length = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);\n",
+      "old": "    context.origin = p0;\n    context.end = Vec3(p0.x + dir.x, p0.y + dir.y, p0.z + dir.z);\n    float* inverse = &context.inverseDirection.x;\n    const float* direction = &dir.x;\n    for (int axis = 0; axis < 3; ++axis)\n        inverse[axis] = 1.0f / direction[axis];\n    const BspNode::Face* face = 0;\n    const float length = sqrtf(dir.z * dir.z + dir.x * dir.x + dir.y * dir.y);\n"
+    },
+    {
+      "new": "        context.vertices = &verts;\n        context.noFacingFilter = noFacingFilter;\n        context.backFaces = backFaces;\n        context.firstHit = firstHit;\n",
+      "old": "        context.vertices = &verts;\n        context.backFaces = backFaces;\n        context.noFacingFilter = noFacingFilter;\n        context.firstHit = firstHit;\n"
     }
   ],
   "version": 1

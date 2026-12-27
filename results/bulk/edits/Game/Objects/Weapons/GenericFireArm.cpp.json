@@ -267,6 +267,26 @@
     {
       "new": "IObject* GenericFireArm::getLocalPredictedProjectile()\n{\n    while (m_projectiles.size() > 0)\n",
       "old": "IObject* GenericFireArm::getLocalPredictedProjectile()\n{\n    while (!m_projectiles.empty())\n"
+    },
+    {
+      "new": "static int stub_62(int*) /* RECON: stub 33:55010 */ { int a[40]; a[0] = 0; a[1] = 0; stub_62(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_62(a); } return x+y+z; }  \nvoid GenericFireArm::enableWeapon()\n",
+      "old": " \nvoid GenericFireArm::enableWeapon()\n"
+    },
+    {
+      "new": "static int stub_92(int*) /* RECON: stub 33:15704 */ { int a[40]; a[0] = 0; stub_92(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_92(a); } return x+y+z; }\nbool GenericFireArm::isReloading() const\n",
+      "old": "\nbool GenericFireArm::isReloading() const\n"
+    },
+    {
+      "new": "\n",
+      "old": "static int stub_94(int*) /* RECON: stub 33:28297 */ { int a[40]; a[0] = 0; stub_94(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_94(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:2285 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
+      "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "",
+      "old": "static int stub_end(int*) /* RECON: stub 33:2285 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n"
     }
   ],
   "version": 1

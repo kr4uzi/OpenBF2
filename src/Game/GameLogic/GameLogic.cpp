@@ -699,17 +699,13 @@ bool GameLogic::load(const std::string& levelPath)
  
 bool getIsDynamicObject(world::IObject* object, const world::IObjectTemplate* objectTemplate)
 /* RECON: different 33:38318 */ {
-    if (objectTemplate->getClassID() != world::CID_DestroyableObjectTemplate
-        && objectTemplate->getClassID() != world::CID_DestroyableWindowsBundleTemplate)
-    {
-        world::IPhysicsNode* physicsNode = static_cast<world::IPhysicsNode*>(
-            world::object_detail::LayoutAccess::physicsNode(object));
-        if (!physicsNode)
-            return false;
-        if (!physicsNode->getIsMobile())
-            return false;
-    }
-    return true;
+    if (objectTemplate->getClassID() == world::CID_DestroyableObjectTemplate
+        || objectTemplate->getClassID() == world::CID_DestroyableWindowsBundleTemplate)
+        return true;
+
+    world::IPhysicsNode* physicsNode = static_cast<world::IPhysicsNode*>(
+        world::object_detail::LayoutAccess::physicsNode(object));
+    return physicsNode && physicsNode->getIsMobile();
 }
 
  
@@ -1127,8 +1123,10 @@ bool GameLogic::getEnableVoHelp()
  
 void GameLogic::ClearDropVehicles()
 /* RECON: different 33:23634 */ {
-    m_teamDropVehicle[0].clear();                     
-    m_teamDropVehicle[1].clear();                     
+    std::string* vehicles = reinterpret_cast<std::string*>(
+        reinterpret_cast<char*>(this) + 0xf0);
+    vehicles[0].clear();
+    vehicles[1].erase();
 }
 
  
@@ -1150,7 +1148,11 @@ std::string emptyString;
 const std::string& GameLogic::getTeamDropVehicle(int team) const
 /* RECON: different 33:45037 */ {
     if (static_cast<unsigned int>(team - 1) <= 1)
-        return m_teamDropVehicle[team - 1];
+    {
+        const std::string* vehicles = reinterpret_cast<const std::string*>(
+            reinterpret_cast<const char*>(this) + 0xec);
+        return vehicles[team];
+    }
 
     return emptyString;
 }
@@ -1367,7 +1369,11 @@ const std::string& GameLogic::getTeamLanguage(int team) const
 void GameLogic::setTeamLanguage(int team, const std::string& language)
 /* RECON: different 33:42753 */ {
     if (static_cast<unsigned int>(team - 1) <= 1)
-        reinterpret_cast<std::string*>(reinterpret_cast<char*>(this) + 0xdc)[team - 1] = language;
+    {
+        std::string* languages = reinterpret_cast<std::string*>(
+            reinterpret_cast<char*>(this) + 0xd8);
+        languages[team] = language;
+    }
 }
 
  
@@ -2094,13 +2100,15 @@ bool GameLogic::setCreatedOnLoadFlag()
 }
 
 bool GameLogic::loadUpdateComponents()
-/* RECON: different 33:63579 */ {
-    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();    
-    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)
+{
+    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();
+    std::map<unsigned int, world::IObject*>::const_iterator it;
+    it = objects.begin();
+    for (; it != objects.end(); ++it)
     {
-        if (m_byte1B0)
+        if (*(reinterpret_cast<const unsigned char*>(this) + 0x1b0))
             return false;
-        it->second->updateGeometry();                                           
+        it->second->updateGeometry();
     }
     return true;
 }
@@ -3214,7 +3222,10 @@ void GameLogic::checkPlayerTriggers(world::IPlayer*, world::IObject*, io::Player
 world::IObject* GameLogic::spawnObject(const world::IObjectTemplate* objectTemplate,
                                        Vec3 position, Vec3 direction)
 /* RECON: different 33:47998 */ {
-    return game->createObjectOnAllClients(objectTemplate, position, direction, true, 0, 0);
+    Vec3 localPosition = position;
+    Vec3 localDirection = direction;
+    return game->createObjectOnAllClients(objectTemplate, localPosition, localDirection,
+                                          true, 0, 0);
 }
 
 void GameLogic::handleDrop(world::IObject*, world::IPlayer*, world::IObject*, bool) {}

@@ -26,14 +26,14 @@ struct LocalBoundingBox
      
      
     LocalBoundingBox()
+        : m_min(),
+          m_max(),
+          m_radiusFromOrigin(0.0f),
+          m_radiusFromCentre(0.0f),
+          m_derivedDataDirty(true),
+          m_size(),
+          m_centre()
     /* RECON: unverified */ {
-        m_min.x = m_min.y = m_min.z = 0.0f;
-        m_max.x = m_max.y = m_max.z = 0.0f;
-        m_radiusFromOrigin = 0.0f;
-        m_radiusFromCentre = 0.0f;
-        m_derivedDataDirty = true;
-        m_size.x = m_size.y = m_size.z = 0.0f;
-        m_centre.x = m_centre.y = m_centre.z = 0.0f;
     }
 
      

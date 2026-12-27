@@ -81,18 +81,12 @@ inline void traceNewPlayer()
 }
 
  
- 
-IAIPlayer::~IAIPlayer()
-/* RECON: unverified */ {
-}
-
- 
- 
+static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
 AIPlayer::AIPlayer(world::IPlayer* player)
     : m_player(player)
     , m_i8(0)
     , m_viewDistance(0.0f)
-/* RECON: different 33:37547 33:49360 */ {
+/* RECON: different 33:37547 */ {
     m_viewDistance = m_player->getViewDistance();
     traceNewPlayer();
 
@@ -104,6 +98,7 @@ AIPlayer::AIPlayer(world::IPlayer* player)
     }
 }
 
+ 
  
 AIPlayer::AIPlayer()
     : m_player(0)
@@ -119,8 +114,6 @@ AIPlayer::AIPlayer()
 }
 
  
- 
- 
 AIPlayer::~AIPlayer()
 /* RECON: different 33:23838 33:52049 33:57235 */ {
     if (g_aiInstance && !aiInstance()->isShuttingDown() && m_player && getIsAIPlayer())
@@ -129,13 +122,21 @@ AIPlayer::~AIPlayer()
 }
 
  
-
- 
  
  
 void AIPlayer::reset()
 {
     m_i8 = 0;
+}
+
+ 
+
+ 
+ 
+ 
+void AIPlayer::setPlayer(int playerId)
+{
+    setPlayer(world::playerManager->getPlayerFromId(playerId));
 }
 
  
@@ -147,9 +148,8 @@ world::IPlayer* AIPlayer::getPlayer() const
  
  
  
-void AIPlayer::setPlayer(int playerId)
-{
-    setPlayer(world::playerManager->getPlayerFromId(playerId));
+IAIPlayer::~IAIPlayer()
+/* RECON: unverified */ {
 }
 
  
@@ -242,6 +242,14 @@ bool AIPlayer::isParachuting() const
 
  
  
+const void* AIPlayer::getPlayerInput() const
+{
+    return m_player->getAIPlayerInput();
+}
+
+ 
+ 
+ 
 void AIPlayer::setSpawnGroup(int group)
 {
     m_player->setSpawnGroup(group);
@@ -258,20 +266,6 @@ void AIPlayer::setSpawnKit(int kit)
  
  
  
-float AIPlayer::getFieldOfView()
-{
-    return m_player->getFov();
-}
-
- 
- 
- 
-const void* AIPlayer::getPlayerInput() const
-{
-    return m_player->getAIPlayerInput();
-}
-
- 
 int AIPlayer::getSpawnGroup() const
 {
      
@@ -283,6 +277,12 @@ int AIPlayer::getSpawnKit() const
 {
      
     return m_player->getKit();
+}
+
+ 
+float AIPlayer::getFieldOfView()
+{
+    return m_player->getFov();
 }
 
  
@@ -327,18 +327,18 @@ unsigned int AIPlayer::getPlayerControlObjectId()
  
  
  
-IAIObject* AIPlayer::getSoldier()
+IAIObject* AIPlayer::getDefaultVehicle()
 {
-    char text[368];
-    if (!m_player->getDefaultVehicle())
-        std::abort();
     return static_cast<IAIObject*>(m_player->getDefaultVehicle()->getAIComponent());
 }
 
  
  
-IAIObject* AIPlayer::getDefaultVehicle()
+IAIObject* AIPlayer::getSoldier()
 {
+    char text[368];
+    if (!m_player->getDefaultVehicle())
+        std::abort();
     return static_cast<IAIObject*>(m_player->getDefaultVehicle()->getAIComponent());
 }
 
@@ -400,13 +400,35 @@ bf2x87::AIExtendedReturn AIPlayer::getFieldOfViewModifier()
 
  
  
+void AIPlayer::removePlayerFromGame()
+/* RECON: different 33:50993 */ {
+    if (aiInstance()->isShuttingDown())
+        return;
+    if (m_player && m_player->getIsAlive())
+        gameLogic->killPlayer(m_player, true, false);
+}
+
+ 
+ 
+ 
+const void* AIPlayer::getCameraTransformation() const
+{
+    char text[336];
+    world::ICameraObject* const camera = m_player->getCamera();
+    if (!camera)
+        return identityMatrix;
+    const world::IObject* const object =
+        static_cast<const world::IObject*>(camera->queryInterface(world::IID_IObject));
+    return &object->getAbsoluteTransformation();
+}
+
+ 
+ 
 float AIPlayer::getStandardFieldOfView()
 {
     return 1.2f;
 }
 
- 
- 
  
 float AIPlayer::getViewDistance()
 {
@@ -417,11 +439,13 @@ float AIPlayer::getViewDistance()
 
  
  
+ 
 void AIPlayer::setViewDistance(float distance)
 {
     m_viewDistance = distance;
 }
 
+ 
  
 int AIPlayer::getSide()
 {
@@ -429,6 +453,9 @@ int AIPlayer::getSide()
     return m_player->getTeam();
 }
 
+ 
+ 
+ 
  
  
  
@@ -447,25 +474,11 @@ int AIPlayer::getNumShotsFired(IWeapon*)
  
  
  
- 
- 
- 
-void AIPlayer::removePlayerFromGame()
-/* RECON: different 33:50993 */ {
-    if (aiInstance()->isShuttingDown())
-        return;
-    if (m_player && m_player->getIsAlive())
-        gameLogic->killPlayer(m_player, true, false);
-}
-
- 
- 
 void AIPlayer::setName(const std::string& name)
 {
     m_player->setName(name);
 }
 
- 
  
  
 int AIPlayer::getScore()
@@ -476,6 +489,7 @@ int AIPlayer::getScore()
 
  
  
+ 
 void AIPlayer::setIsAIPlayer(bool isAI)
 {
     m_player->setIsAIPlayer(isAI);
@@ -484,24 +498,10 @@ void AIPlayer::setIsAIPlayer(bool isAI)
  
  
  
+ 
 bool AIPlayer::getIsAIPlayer()
 {
     return m_player->getIsAIPlayer();
-}
-
- 
- 
- 
- 
-const void* AIPlayer::getCameraTransformation() const
-{
-    char text[336];
-    world::ICameraObject* const camera = m_player->getCamera();
-    if (!camera)
-        return identityMatrix;
-    const world::IObject* const object =
-        static_cast<const world::IObject*>(camera->queryInterface(world::IID_IObject));
-    return &object->getAbsoluteTransformation();
 }
 
 }  

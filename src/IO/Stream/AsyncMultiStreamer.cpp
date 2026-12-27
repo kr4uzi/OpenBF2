@@ -2,6 +2,7 @@
  
  
 
+#include <algorithm>
 #include "AsyncMultiStreamer.h"
 #include "../../Core/Ids.h"                 
 
@@ -27,13 +28,13 @@ IAsyncMultiStream* AsyncMultiStreamer::beginMultiStream(IAsyncStream* stream)
 
  
 bool AsyncMultiStreamer::endMultiStream(IAsyncMultiStream* stream)
-/* RECON: different 33:49445 */ {
-    for (std::list<AsyncMultiStream*>::iterator it = m_streams.begin(); it != m_streams.end(); ++it)
+{
     {
-        if (*it == stream)
+        std::list<AsyncMultiStream*>::iterator it =
+            std::find(m_streams.begin(), m_streams.end(), stream);
+        if (it != m_streams.end())
         {
             m_streams.erase(it);         
-            break;
         }
     }
 

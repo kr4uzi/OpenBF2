@@ -3,9 +3,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Conversion Utility for ASCII, UTF8 and USC2 (Unicode) character sets
 //
-// See RFC2279 for reference
-//
-//
+ // See RFC2279 for reference
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 #include "gsCommon.h"
@@ -41,13 +39,6 @@ int _ReadUCS2CharFromUTF8String(const UTF8String theUTF8String,  UCS2Char* theUn
 	assert(theUnicodeChar != NULL);
 #endif
 
-	if (theMaxLength == 0)
-	{
-		// assert?
-		*theUnicodeChar = (UCS2Char)REPLACE_INVALID_CHAR;
-		return 0; // not enough data
-	}
-
 	// Check for normal ascii range (includes NULL terminator)
 	if (UTF8_IS_SINGLE_BYTE(theUTF8String[0]))
 	{
@@ -59,12 +50,6 @@ int _ReadUCS2CharFromUTF8String(const UTF8String theUTF8String,  UCS2Char* theUn
 	// Check for 2 byte UTF8
 	else if (UTF8_IS_TWO_BYTE(theUTF8String[0]))
 	{
-		if (theMaxLength < 2)
-		{
-			*theUnicodeChar = (UCS2Char)REPLACE_INVALID_CHAR;
-			return 0; // not enough data
-		}
-
 		// Make sure the second byte is valid 
 		if (UTF8_IS_FOLLOW_BYTE(theUTF8String[1]))
 		{
@@ -81,12 +66,6 @@ int _ReadUCS2CharFromUTF8String(const UTF8String theUTF8String,  UCS2Char* theUn
 	// Check for 3 byte UTF8
 	else if (UTF8_IS_THREE_BYTE(theUTF8String[0]))
 	{
-		if (theMaxLength < 3)
-		{
-			*theUnicodeChar = (UCS2Char)REPLACE_INVALID_CHAR;
-			return 0; // not enough data
-		}
-
 		// Make sure the second and third bytes are valid
 		if (UTF8_IS_FOLLOW_BYTE(theUTF8String[1]) &&
 			UTF8_IS_FOLLOW_BYTE(theUTF8String[2]))

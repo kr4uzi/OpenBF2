@@ -157,11 +157,12 @@ IBase* ClassManager::createInstance(unsigned int iid, IBase* outer)
  
  
 IBase* ClassManager::createInstance(std::string name, unsigned int iid, IBase* outer)
-/* RECON: different 33:54707 */ {
+{
     ClassInfo info;
-    if (!getClassInfo(name, info))
-        return 0;
-    return info.create(iid, outer);
+    IBase* instance = 0;
+    if (getClassInfo(name, info))
+        instance = info.create(iid, outer);
+    return instance;
 }
 
  
@@ -391,8 +392,8 @@ bool ClassManager::getSingletonClass(const std::string& name, unsigned int& clas
  
 void ClassManager::unregisterSingleton(const std::string& name)
 /* RECON: different 33:58004 */ {
-    char buffer[256];
     std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);
+    char buffer[256];
     if (it != m_normalSingletons.end() && (it->second.flags & 3))
     {
         IBase* obj = *it->second.instance;

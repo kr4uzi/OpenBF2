@@ -133,8 +133,9 @@ void DefaultZoomComp::updateComponent(float, unsigned int)
 
     if (m_pendingZoomLod)
     {
-        const unsigned int completesAt =
-            m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks());
+        unsigned int completesAt =
+            static_cast<unsigned int>(m_defaultTemplate->getZoomDelayInTicks());
+        completesAt += m_changeTick;
         if (completesAt <= static_cast<unsigned int>(WorldPref::getTickCount()))
         {
             setZoomLod(m_defaultTemplate->getZoomLod());
@@ -144,8 +145,9 @@ void DefaultZoomComp::updateComponent(float, unsigned int)
 
     if (m_pendingFov)
     {
-        const unsigned int completesAt =
-            m_changeTick + static_cast<unsigned int>(m_defaultTemplate->getChangeFovDelayInTicks());
+        unsigned int completesAt =
+            static_cast<unsigned int>(m_defaultTemplate->getChangeFovDelayInTicks());
+        completesAt += m_changeTick;
         if (completesAt <= static_cast<unsigned int>(WorldPref::getTickCount()))
         {
             if (player)
@@ -185,27 +187,25 @@ void DefaultZoomComp::toggle(TemplateMessage message)
     if (message != static_cast<TemplateMessage>(7))
         return;
 
-    const std::vector<float>& factors = m_defaultTemplate->getZoomFactors();
-    if (factors.size() <= 1)
+    if (m_defaultTemplate->getZoomFactors().size() <= 1)
         return;
 
-     
-    for (unsigned int i = 0; i < factors.size(); ++i)
+    for (unsigned int i = 0; i < m_defaultTemplate->getZoomFactors().size(); ++i)
     {
         if (static_cast<int>(i) == m_currentZoom)
         {
             ++i;
-            if (i < factors.size())
-                changeZoom(static_cast<int>(i), false);
-            else
+            if (i >= m_defaultTemplate->getZoomFactors().size())
                 changeZoom(0, false);
+            else
+                changeZoom(static_cast<int>(i), false);
         }
     }
 }
 
 bool DefaultZoomComp::busy()
 /* RECON: different 33:17387 */ {
-    bool result = false;
+    int result = 0;
     if (m_pendingZoomLod || m_waitingForBusy)
         result = true;
     else
@@ -266,8 +266,11 @@ void DefaultZoomComp::changeZoom(int camera, bool immediate)
      
     IWeaponHudComp* const weaponHud = static_cast<IWeaponHudComp*>(
         object_detail::LayoutAccess::weaponHudComponent(firearm()));
-    if (is1P() && weaponHud && weaponHud->getHudInfo()->altGuiIndex != -1)
-        eventManager->postEvent(ECHud, 31, this, 0.0f);
+    if (!is1P() || !weaponHud)
+        return;
+    if (weaponHud->getHudInfo()->altGuiIndex == -1)
+        return;
+    eventManager->postEvent(ECHud, 31, this, 0.0f);
 }
 
 void DefaultZoomComp::reset()
@@ -396,7 +399,7 @@ DefaultZoomCompTemplate::DefaultZoomCompTemplate()
     setZoomDelay(0.5f);
     setChangeFovDelay(-1.0f);
 }
-static int stub_34(int*) /* RECON: stub 33:67727 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_34(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_34(a); } return x+y+z; }
+
 IObjectComponent* DefaultZoomCompTemplate::createComponent()
 {
     return new DefaultZoomComp(this);
@@ -538,11 +541,10 @@ int DefaultZoomCompTemplate::release()
  
 void* DefaultZoomCompTemplate::queryInterface(unsigned int iid) const
 /* RECON: different 33:20589 */ {
-    DefaultZoomCompTemplate* const self = const_cast<DefaultZoomCompTemplate*>(this);
     if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)
-        return self;
+        return const_cast<DefaultZoomCompTemplate*>(this);
     return iid == io::IID_IConsoleSaveable
-        ? static_cast<io::IConsoleSaveable*>(self)
+        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultZoomCompTemplate*>(this))
         : 0;
 }
 

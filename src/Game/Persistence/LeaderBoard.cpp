@@ -35,7 +35,8 @@ bool LeaderBoard::getLeaderBoard(const std::string& query, bool asynchronous)
     m_numPlayers = 0;
     std::string url = getGameSpyUrl() + "getleaderboard.aspx?";
     url += query;
-    return get(url, asynchronous);
+    if (!get(url, asynchronous)) return false;
+    return true;
 }
 bool LeaderBoard::getLeaderBoardPlayer(int profileId, const std::string& query, bool asynchronous)
 /* RECON: different 33:43121 */ {
@@ -46,7 +47,8 @@ bool LeaderBoard::getLeaderBoardPlayer(int profileId, const std::string& query, 
     std::string url = getGameSpyUrl() + "getleaderboard.aspx?";
     url += formatString("pid=%d&", profileId);
     url += query;
-    return get(url, asynchronous);
+    if (!get(url, asynchronous)) return false;
+    return true;
 }
 int LeaderBoard::getUpdated() { return m_updated; }
 int LeaderBoard::getNumPlayers() { return m_numPlayers; }

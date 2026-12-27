@@ -424,35 +424,35 @@ std::ostream& operator<<(std::ostream& out, const Vec4& v)
 
  
 
-void vec3ToVec2XZ(const Vec3& in, Vec2& out)
-/* RECON: different 33:43327 */ {
-    out.x = in.x;
-    out.y = in.z;
-}
-
-
- 
-
-void vec2ToVec3XZ(const Vec2& in, Vec3& out)
-/* RECON: different 33:37891 */ {
-    out.x = in.x;
-    out.y = 0.0f;
-    out.z = in.y;
-}
-
- 
 void vec3ToVec2XY(const Vec3& in, Vec2& out)
 /* RECON: different 33:20424 */ {
     out.x = in.x;
     out.y = in.y;
 }
 
+
  
+
 void vec2ToVec3XY(const Vec2& in, Vec3& out)
 /* RECON: different 33:47411 */ {
     out.x = in.x;
     out.y = in.y;
     out.z = 0.0f;
+}
+
+ 
+void vec3ToVec2XZ(const Vec3& in, Vec2& out)
+/* RECON: different 33:43327 */ {
+    out.x = in.x;
+    out.y = in.z;
+}
+
+ 
+void vec2ToVec3XZ(const Vec2& in, Vec3& out)
+/* RECON: different 33:37891 */ {
+    out.x = in.x;
+    out.y = 0.0f;
+    out.z = in.y;
 }
 
  
@@ -537,9 +537,9 @@ void getVec2NormalFromVec3XZ(const Vec3& in, Vec2& out)
     out.y = -in.x;
 }
 
- 
+static int stub_50(int*) /* RECON: stub 33:53422 */ { int a[40]; stub_50(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_50(a); } return x+y+z; }  
 bool lineIntersect(const Vec2& a, const Vec2& b, const Vec2& c, const Vec2& d, float& t, float& s)
-/* RECON: different 33:39538 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -709,18 +709,18 @@ bool linePointOnSegment(const Vec3& point, const Vec3& a, const Vec3& b)
 }
 
  
+bool lineSegmentIntersect(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d)
+{
+    Vec3 output;
+    return lineSegmentIntersect(a, b, c, d, output);
+}
+
+ 
 bool lineSegmentIntersect(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d, Vec3& output)
 {
      
     lineIntersect(a, b, c, d, output);
     return linePointOnSegment(output, a, b) && linePointOnSegment(output, c, d);
-}
-
- 
-bool lineSegmentIntersect(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d)
-{
-    Vec3 output;
-    return lineSegmentIntersect(a, b, c, d, output);
 }
 
  
@@ -765,7 +765,7 @@ bool pointWithinPolygon2d(const Vec3& point, Vec3* polygon, int count)
 
  
 bool pointWithinPolygon2d(const Vec2& point, Vec2* polygon, int count)
-/* RECON: different 33:41237 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -777,7 +777,7 @@ bool pointWithinPolygon2d(const Vec2& point, Vec2* polygon, int count)
         const Vec2 edge(b.x - a.x, b.y - a.y);
         const Vec2 normal(edge.y, -edge.x);
         const Vec2 toPoint(point.x - a.x, point.y - a.y);
-        const float dot = toPoint.x * normal.x + toPoint.y * normal.y;
+        const float dot = normal.x * toPoint.x + toPoint.y * normal.y;
         if (0.0f > dot)
             return false;
     }
@@ -1119,18 +1119,6 @@ CoordinateScalar getSignedDiffAngleToDirWithNormal(const Vec2& a, const Vec2& no
 }
 
  
-CoordinateScalar getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)
-{
-    return getSignedDiffAngleToDir(Vec2(a.x, a.z), Vec2(b.x, b.z));
-}
-
- 
-CoordinateScalar getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)
-{
-    return getSignedDiffAngleToDir(Vec2(a.y, a.z), Vec2(b.y, b.z));
-}
-
- 
 void addVec2ToPos3XZ(const Vec2& in, Vec3& out)
 {
     out.x += in.x;
@@ -1172,6 +1160,18 @@ void flipVec3XZ(Vec3& value)
     const float z = value.z;
     value.z = x;
     value.x = z;
+}
+
+ 
+CoordinateScalar getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)
+{
+    return getSignedDiffAngleToDir(Vec2(a.x, a.z), Vec2(b.x, b.z));
+}
+
+ 
+CoordinateScalar getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)
+{
+    return getSignedDiffAngleToDir(Vec2(a.y, a.z), Vec2(b.y, b.z));
 }
 
  

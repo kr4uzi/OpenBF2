@@ -63,6 +63,14 @@
     {
       "new": "    struct BaseLine\n    {\n          BaseLine() : time(0.0f), byte04(false) {}\n          float         time;              \n          bool          byte04;\n          Vec3          position;          \n",
       "old": "    struct BaseLine\n    {\n          float         time;              \n          bool          byte04;\n          Vec3          position;          \n"
+    },
+    {
+      "new": "          BaseLine() : time(0.0f), byte04(false) {}\n          float time;                      \n          bool  byte04;\n          int   pad08;                     \n",
+      "old": "          float time;                      \n          bool  byte04;\n          int   pad08;                     \n"
+    },
+    {
+      "new": "    struct Record\n    {\n          Record() : time(0.0f), byte04(false)\n          {\n              speed[0] = 0.0f; speed[1] = 0.0f; speed[2] = 0.0f;\n              rotation[0] = 0.0f; rotation[1] = 0.0f; rotation[2] = 0.0f;\n              tail24[0] = 0.0f; tail24[1] = 0.0f; tail24[2] = 0.0f;\n          }\n\n          float time;                      \n          bool  byte04;\n          float speed[3];                  \n",
+      "old": "    struct Record\n    {\n          float time;                      \n          bool  byte04;\n          float speed[3];                  \n"
     }
   ],
   "version": 1

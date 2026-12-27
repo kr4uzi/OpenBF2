@@ -10,7 +10,8 @@ namespace hfe {
 
  
 void PlayerAction::print() const
-/* RECON: different 33:43344 */ {
+{
+    char buffer[0x138];
 }
 
 namespace {

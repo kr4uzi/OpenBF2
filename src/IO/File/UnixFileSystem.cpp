@@ -237,7 +237,7 @@ void UnixFileSystem::fixUnixPath(std::string& path)
 
  
 
- 
+static int stub_10(int*) /* RECON: stub 33:26267 */ { int a[40]; a[0] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  
 IStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess access, unsigned int flags)
 {
     UnixFileStream* stream = new UnixFileStream(*this);      
@@ -258,7 +258,7 @@ IStream* UnixFileSystem::open(const std::string& name, FileMode mode, FileAccess
  
  
 bool UnixFileSystem::fileExists(const std::string& name)
-/* RECON: different 33:40360 */ {
+{
     std::string path(name);
     fixUnixPath(path);
 
@@ -271,7 +271,7 @@ bool UnixFileSystem::fileExists(const std::string& name)
 }
 
 
- 
+static int stub_12(int*) /* RECON: stub 33:66516 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
 bool UnixFileSystem::getFileInfo(const std::string& name, FileInfo& out)
 {
     std::string path(name);
@@ -421,9 +421,9 @@ bool UnixFileSystem::writeFile(const std::string& name, const void* buffer, unsi
 }
 
  
- 
+static int stub_20(int*) /* RECON: stub 33:51742 */ { int a[40]; a[0] = 0; a[1] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  
 bool UnixFileSystem::createDirectory(const std::string& path)
-/* RECON: different 33:66239 */ {
+{
     for (std::string::size_type i = 0; i < path.size(); ++i)
     {
         if (path[i] != '/')

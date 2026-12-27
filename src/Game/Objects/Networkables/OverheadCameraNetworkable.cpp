@@ -99,11 +99,15 @@ int OverheadCameraNetworkable::release()
  
 void* OverheadCameraNetworkable::queryInterface(unsigned int iid) const
 /* RECON: different 33:11458 */ {
-    if (iid == IID_IBase || iid == io::IID_INetworkable)
-        return static_cast<io::INetworkable*>(const_cast<OverheadCameraNetworkable*>(this));
-    return (iid == io::IID_INetworkableObject)
-        ? static_cast<io::INetworkableObject*>(const_cast<OverheadCameraNetworkable*>(this))
-        : 0;
+    void* result = const_cast<OverheadCameraNetworkable*>(this);
+    if (iid != IID_IBase && iid != io::IID_INetworkable)
+    {
+        result = 0;
+        if (iid == io::IID_INetworkableObject)
+            result = static_cast<io::INetworkableObject*>(
+                const_cast<OverheadCameraNetworkable*>(this));
+    }
+    return result;
 }
 
  

@@ -39,6 +39,18 @@
     {
       "new": "    if (static_cast<unsigned int>(key) - 1 < 12)\n    {\n        std::string* binding = &m_keyBindings[key - 1];\n        binding->assign(script);\n        return true;\n    }\n",
       "old": "    if (static_cast<unsigned int>(key) - 1 < 12)\n    {\n        m_keyBindings[key - 1].assign(script);\n        return true;\n    }\n"
+    },
+    {
+      "new": "    std::list<std::string>::const_iterator it;\n    for (it = lines.begin(); it != lines.end(); ++it)\n    {\n        std::string result;\n        executeLine(*it + \"\\n\", result, echo, errors, history, false, false);\n        results.insert(results.end(), result);\n    }\n",
+      "old": "    for (__typeof__((lines).begin()) ir2_5734=(lines).begin(), er2_5734=(lines).end(); ir2_5734!=er2_5734; ++ir2_5734) if (bool fr2_5734=false) {} else for (const __typeof__(*ir2_5734)& line=*ir2_5734; !fr2_5734; fr2_5734=true)\n    {\n        std::string result;\n        executeLine(line + \"\\n\", result, echo, errors, history, false, false);\n        results.insert(results.end(), result);\n    }\n"
+    },
+    {
+      "new": "void InteractiveConsole::setPrompt(const std::string& prompt)\n{\n    m_prompt = prompt + \" \";\n}\n",
+      "old": "void InteractiveConsole::setPrompt(const std::string& prompt)\n{\n    m_prompt.assign(prompt + \" \");\n}\n"
+    },
+    {
+      "new": "        int start = static_cast<int>(m_lines.size()) - m_linesWritten;\n        for (unsigned int i = start > 0 ? start : 0; i < m_lines.size(); ++i)\n            out.push_back(m_lines[i]);\n",
+      "old": "        int start = static_cast<int>(m_lines.size()) - m_linesWritten;\n        if (start < 0)\n            start = 0;\n        for (unsigned int i = static_cast<unsigned int>(start); i < m_lines.size(); ++i)\n            out.push_back(m_lines[i]);\n"
     }
   ],
   "version": 1

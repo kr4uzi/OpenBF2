@@ -96,18 +96,6 @@ MultiFireComp::MultiFireComp(MultiFireCompTemplate* objectTemplate)
     , m_currentBarrel(0)
     , m_multiTemplate(objectTemplate)
 /* RECON: different 33:52432 33:57272 */ {
-    float* m = m_mediumProjectileOrigin.m;
-    for (int row = 0; row < 4; ++row)
-    {
-        m[row * 4 + 0] = 0.0f;
-        m[row * 4 + 1] = 0.0f;
-        m[row * 4 + 2] = 0.0f;
-        m[row * 4 + 3] = 0.0f;
-    }
-    m_mediumProjectileOrigin.m[15] = 1.0f;
-    m_mediumProjectileOrigin.m[10] = 1.0f;
-    m_mediumProjectileOrigin.m[5] = 1.0f;
-    m_mediumProjectileOrigin.m[0] = 1.0f;
 }
 
 MultiFireComp::~MultiFireComp() /* RECON: different 33:24880 33:63101 33:68141 */ {}
@@ -121,12 +109,13 @@ void MultiFireComp::initComponent(WeaponInitEvent& event)
 }
 void MultiFireComp::createAllBarrels()
 /* RECON: different 33:30212 */ {
+    std::list<std::string>::const_iterator it(0);
     for (IObject* child = firearm()->getChild(); child; child = child->getSibling())
     {
-        for (std::list<std::string>::const_iterator it = m_multiTemplate->getBarrelNames().begin();
+        for (it = m_multiTemplate->getBarrelNames().begin();
              it != m_multiTemplate->getBarrelNames().end(); ++it)
         {
-            if (!compareIgnoreCase(child->getTemplate()->getName(), *it))
+            if (!compareIgnoreCase(child->getTemplate()->getName().c_str(), it->c_str()))
                 m_barrels.push_back(child);
         }
     }

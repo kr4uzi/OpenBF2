@@ -23,6 +23,46 @@
     {
       "new": "void CreateKitEvent::eventReceivedByRemote(void* connectionId)\n{\n    const int connection = *static_cast<int*>(connectionId);\n    game->confirmGhost(connection, m_networkableId);\n}\n",
       "old": "void CreateKitEvent::eventReceivedByRemote(void* connectionId)\n{\n    game->confirmGhost(*static_cast<int*>(connectionId), m_networkableId);\n}\n"
+    },
+    {
+      "new": "}\nint GECreateObject = 6;\n",
+      "old": "const int GECreateObject = 6;       \n"
+    },
+    {
+      "new": "int GECreateKit = 31;\nnamespace {\n",
+      "old": "const int GECreateKit    = 31;      \n"
+    },
+    {
+      "new": "    , m_defaultTeam(defaultTeam)\n    , m_mode(mode)\n{\n    m_position.x = 0.0f;\n    m_position.y = 0.0f;\n    m_position.z = 0.0f;\n    m_rotation.x = 0.0f;\n    m_rotation.y = 0.0f;\n    m_rotation.z = 0.0f;\n}\n",
+      "old": "    , m_position(0.0f, 0.0f, 0.0f)\n    , m_rotation(0.0f, 0.0f, 0.0f)\n    , m_defaultTeam(defaultTeam)\n    , m_mode(mode)\n{\n}\n"
+    },
+    {
+      "new": "    , m_mode(mode)\n{\n}\n",
+      "old": "    , m_mode(mode)\n{\n    m_position.x = 0.0f;\n    m_position.y = 0.0f;\n    m_position.z = 0.0f;\n    m_rotation.x = 0.0f;\n    m_rotation.y = 0.0f;\n    m_rotation.z = 0.0f;\n}\n"
+    },
+    {
+      "new": "    , m_networkableId(networkableId)\n    , m_position(position.x, position.y, position.z)\n    , m_rotation(rotation.x, rotation.y, rotation.z)\n    , m_defaultTeam(defaultTeam)\n",
+      "old": "    , m_networkableId(networkableId)\n    , m_position(position)\n    , m_rotation(rotation)\n    , m_defaultTeam(defaultTeam)\n"
+    },
+    {
+      "new": "    : m_templateId(templateId)\n    , m_networkableId(networkableId)\n    , m_position(0.0f, 0.0f, 0.0f)\n    , m_rotation(0.0f, 0.0f, 0.0f)\n    , m_defaultTeam(defaultTeam)\n    , m_mode(mode)\n",
+      "old": "    : m_templateId(templateId)\n    , m_networkableId(networkableId)\n    , m_defaultTeam(defaultTeam)\n    , m_mode(mode)\n"
+    },
+    {
+      "new": "    , m_networkableId(networkableId)\n    , m_position(position.x, position.y, position.z)\n    , m_creationIndex(creationIndex)\n",
+      "old": "    , m_networkableId(networkableId)\n    , m_position(position)\n    , m_creationIndex(creationIndex)\n"
+    },
+    {
+      "new": "    Vec3 position;\n    stream->readBits(&position.x, 32);\n    stream->readBits(&position.y, 32);\n    stream->readBits(&position.z, 32);\n    m_position = position;\n\n    int creationIndex = 0;\n",
+      "old": "    float x = 0.0f, y = 0.0f, z = 0.0f;\n    stream->readBits(&x, 32);\n    stream->readBits(&y, 32);\n    stream->readBits(&z, 32);\n    m_position.x = x; m_position.y = y; m_position.z = z;\n\n    int creationIndex = 0;\n"
+    },
+    {
+      "new": "    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\nbool CreateKitEvent::serialize(io::BitStream* stream)\n",
+      "old": "    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n\nbool CreateKitEvent::serialize(io::BitStream* stream)\n"
+    },
+    {
+      "new": "            << \"Failed to create requested kit templ id\" << static_cast<unsigned long>(m_kitTemplateId)\n            << \" obj id \" << static_cast<unsigned long>(m_networkableId)\n            << \" kid id \" << static_cast<unsigned long>(m_creationIndex);\n",
+      "old": "            << \"Failed to create requested kit templ id\" << static_cast<int>(m_kitTemplateId)\n            << \" obj id \" << static_cast<int>(m_networkableId)\n            << \" kid id \" << static_cast<int>(m_creationIndex);\n"
     }
   ],
   "version": 1

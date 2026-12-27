@@ -3,6 +3,22 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"DropVehicleEvent.h\"\n",
       "old": "#include \"DropVehicleEvent.h\"\n"
+    },
+    {
+      "new": "struct DropVehicleNotification\n{\n    DropVehicleNotification(Vec3 pos, unsigned char teamId)\n        : position(pos), team(teamId) {}\n\n    Vec3 position;\n    int  team;\n};\n",
+      "old": "struct DropVehicleNotification\n{\n    Vec3 position;\n    int  team;\n};\n"
+    },
+    {
+      "new": "    Vec3 position;\n    position.x = m_positionX;\n    position.y = 0.0f;\n    position.z = m_positionZ;\n    DropVehicleNotification notification(position, m_team);\n",
+      "old": "    DropVehicleNotification notification;\n    notification.position.x = m_positionX;\n    notification.position.y = 0.0f;                                           \n    notification.position.z = m_positionZ;\n    notification.team       = m_team;\n"
+    },
+    {
+      "new": "    stream->readBits(&m_team, 8);\n",
+      "old": "    int team = 0;\n    stream->readBits(&team, 8);\n    m_team = static_cast<unsigned char>(team);\n"
+    },
+    {
+      "new": "    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\nbool DropVehicleEvent::serialize(io::BitStream* stream)\n",
+      "old": "    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n\nbool DropVehicleEvent::serialize(io::BitStream* stream)\n"
     }
   ],
   "version": 1

@@ -159,6 +159,22 @@
     {
       "new": "    int count = m_refCount;\n    --count;\n    m_refCount = count;\n",
       "old": "    const int count = --m_refCount;\n"
+    },
+    {
+      "new": "        int* const mask = ghost->m_stateMask;\n        mask[0] = -1;\n        mask[1] = -1;\n        mask[2] = -1;\n        mask[3] = -1;\n        mask[4] = -1;\n        mask[5] = -1;\n        mask[6] = -1;\n        mask[7] = -1;\n        mask[8] = -1;\n        mask[9] = -1;\n        mask[10] = -1;\n        mask[11] = -1;\n",
+      "old": "        for (int i = 0; i < 12; ++i)                      \n            ghost->m_stateMask[i] = -1;\n"
+    },
+    {
+      "new": "    for (std::vector<PrioInfo>::iterator it = prio->begin(); it != prio->end(); ++it)\n",
+      "old": "    for (std::vector<PrioInfo>::iterator it = prio->begin(); it != prio->end(); it++)\n"
+    },
+    {
+      "new": "    typedef std::vector<UniqueNetProperty>::iterator PropIter;\n    for (PropIter it = descriptor->properties.begin();\n         it != descriptor->properties.end(); ++it)\n",
+      "old": "    typedef std::vector<UniqueNetProperty>::iterator PropIter;\n    const PropIter end = descriptor->properties.end();\n    PropIter it = descriptor->properties.begin();\n    if (it == end)\n        return true;\n\n    for (;;)\n"
+    },
+    {
+      "new": "    }\n    return true;\n}\n\n \n",
+      "old": "        ++it;\n        if (it == end)\n            return true;\n    }\n}\n\n \n"
     }
   ],
   "version": 1

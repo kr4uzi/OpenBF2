@@ -15,6 +15,14 @@
     {
       "new": "bool SocketManager::isLinkActive()  { return true; }    \n\n \n \nSocketManager* setSocketManager()\n{\n    SocketManager* manager = new SocketManager();\n    socketManager = manager;                         \n    return manager;\n}\n\n \n \n \nvoid shutdownSocketManager()\n{\n    if (socketManager)                               \n    {\n        socketManager->close();                      \n        ::operator delete(socketManager);\n        socketManager = 0;\n    }\n",
       "old": "void shutdownSocketManager()\n{\n    if (socketManager)                               \n    {\n        socketManager->close();                      \n        ::operator delete(socketManager);\n        socketManager = 0;\n    }\n}\n\n \n \n \nISocket* SocketManager::listen(const std::string& addressAndPort, bool b)\n{\n    UDPSocket* socket = new UDPSocket();                     \n\n    if (socket->listen(addressAndPort, b))\n        return socket;\n\n    delete socket;\n    return 0;\n"
+    },
+    {
+      "new": "    std::memset(&peer, 0, sizeof(peer));\n    peer.length = 16;\n    bool connected = false;\n    if (!address.empty() && UDPSocket::nameToAddress(address, &peer, 0) == 0)\n        connected = socket->connect(peer, blocking);\n\n    if (!connected)\n    {\n        delete socket;\n        return 0;\n    }\n    return socket;\n",
+      "old": "    std::memset(peer.sockaddr, 0, sizeof(peer.sockaddr));\n    peer.length = 16;\n    if (!address.empty() && UDPSocket::nameToAddress(address, &peer, 0) == 0\n        && socket->connect(peer, blocking))\n        return socket;\n\n    delete socket;\n    return 0;\n"
+    },
+    {
+      "new": "    timeout.tv_usec = (long)((seconds - (unsigned int)seconds) * 1000.0f);\n",
+      "old": "    timeout.tv_usec = (long)((seconds - seconds) * 1000.0f);\n"
     }
   ],
   "version": 1

@@ -7,6 +7,10 @@
     {
       "new": "#include <iostream>\n#include \"AIObjectSecondaryReal.h\"\n",
       "old": "\n#include \"AIObjectSecondaryReal.h\"\n"
+    },
+    {
+      "new": "    if (iid == IID_IBase)\n        return const_cast<AIObjectSecondaryReal*>(this);\n    if (iid == IID_IAIObject)\n        return const_cast<AIObjectSecondaryReal*>(this);\n    if (iid == world::IID_IObjectComponent)\n        return const_cast<AIObjectSecondaryReal*>(this);\n    return 0;\n",
+      "old": "    if (iid == IID_IBase || iid == IID_IAIObject)\n        return const_cast<AIObjectSecondaryReal*>(this);\n    if (iid == world::IID_IObjectComponent)\n        return const_cast<AIObjectSecondaryReal*>(this);\n    return 0;\n"
     }
   ],
   "version": 1

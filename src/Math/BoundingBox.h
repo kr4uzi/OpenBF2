@@ -1,4 +1,4 @@
-#line 1 "Math/BoundingBox.h"
+/* RECON: partial */ #line 1 "Math/BoundingBox.h"
  
 #ifndef MATH_BOUNDINGBOX_H
 #define MATH_BOUNDINGBOX_H
@@ -15,6 +15,13 @@ class Frustum;
 class BoundingBox
 {
 public:
+    BoundingBox() /* RECON: unverified */ {}
+
+    BoundingBox(const Mat4& matrix, const LocalBoundingBox& box)
+    /* RECON: unverified */ {
+        initWithLocalBoundingBox(box);
+        transform(matrix);
+    }
      
     void initWithLocalBoundingBox(const LocalBoundingBox& box);
     void transform(const Mat4& matrix);

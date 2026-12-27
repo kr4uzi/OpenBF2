@@ -15,6 +15,10 @@
     {
       "new": "void DropVehicle::destroy(bool force)\n{\n    CommanderToolsManager* const manager = CommanderToolsManager::m_instance;\n    if (manager)\n        manager->addDropVehicleToTeam(m_team);\n",
       "old": "void DropVehicle::destroy(bool force)\n{\n    if (CommanderToolsManager::m_instance)\n        CommanderToolsManager::m_instance->addDropVehicleToTeam(m_team);\n"
+    },
+    {
+      "new": "DropVehicle::DropVehicle(const DropVehicleTemplate* objectTemplate)\n    : SimpleObject(objectTemplate),\n      m_parachute(0),\n      m_onGroundCount(0),\n      m_vehicleExpired(false),\n      m_unusedVehicleCount(0),\n      m_team(1),\n      m_unusedVehicleExpired(false),\n      m_landed(false),\n      m_previousPosition(0.0f, 0.0f, 0.0f)\n{\n    Object::updateFlags(0x800u, 0u);\n",
+      "old": "DropVehicle::DropVehicle(const DropVehicleTemplate* objectTemplate)\n    : SimpleObject(objectTemplate)\n{\n     \n     \n     \n    m_vehicle = 0;\n    m_stationaryTime = 0.0f;\n    m_parachute = 0;\n    m_onGroundCount = 0;\n    m_vehicleExpired = false;\n    m_unusedVehicleCount = 0;\n    m_team = 1;\n    m_unusedVehicleExpired = false;\n    m_landed = false;\n    m_previousPosition.x = 0.0f;\n    m_previousPosition.y = 0.0f;\n    m_previousPosition.z = 0.0f;\n    Object::updateFlags(0x800u, 0u);\n"
     }
   ],
   "version": 1

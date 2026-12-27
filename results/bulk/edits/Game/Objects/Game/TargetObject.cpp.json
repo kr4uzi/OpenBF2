@@ -35,6 +35,14 @@
     {
       "new": "        if (((flags ^ 1u) & 1u) != 0)\n            result = true;\n",
       "old": "        result = ((flags ^ 1u) & 1u) != 0;\n"
+    },
+    {
+      "new": "    if (getTemplate() && getTemplate()->getNetworkableInfo().compare(\"\") == 0)\n        return;\n\n    if (!setNetworkableComp(this, CID_TargetObjectNetworkable))\n    {\n        std::string message = formatString(\"Failed to create TargetObjectNetworkable\");\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/TargetObject.cpp\", 80) << message;\n    }\n",
+      "old": "    if (m_template && m_template->getNetworkableInfo().compare(\"\") != 0\n        && !setNetworkableComp(this, CID_TargetObjectNetworkable))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/TargetObject.cpp\", 80, __FUNCTION__)\n            << formatString(\"Failed to create TargetObjectNetworkable\");\n    }\n"
+    },
+    {
+      "new": "    m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;\n    if (m_targetObjectId != -1)\n        return true;\n    return false;\n",
+      "old": "    const int c = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++;\n    m_targetObjectId = c - 10000;\n    return c != 9999;\n"
     }
   ],
   "version": 1

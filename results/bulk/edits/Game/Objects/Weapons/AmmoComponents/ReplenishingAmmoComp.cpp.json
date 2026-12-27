@@ -27,6 +27,50 @@
     {
       "new": "bool ReplenishingAmmoComp::canReload() const\n{\n    if (getBulletInChamber())\n        return false;\n    return getAbility() >= m_replenishingTemplate->getAbilityCost();\n}\n",
       "old": "bool ReplenishingAmmoComp::canReload() const\n{\n    if (getBulletInChamber())\n        return false;\n    return m_replenishingTemplate->getAbilityCost() <= getAbility();\n}\n"
+    },
+    {
+      "new": "bool ReplenishingAmmoComp::canReload() const\n{\n    if (static_cast<const IWeaponAmmoComp*>(this)->getBulletInChamber())\n        return false;\n    return getAbility() >= m_replenishingTemplate->getAbilityCost();\n}\n",
+      "old": "bool ReplenishingAmmoComp::canReload() const\n{\n    if (getBulletInChamber())\n        return false;\n    return getAbility() >= m_replenishingTemplate->getAbilityCost();\n}\n"
+    },
+    {
+      "new": "int ReplenishingAmmoComp::release()\n{\n    const int remaining = --m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int ReplenishingAmmoComp::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = m_refCount == 1;\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "void* ReplenishingAmmoComp::queryInterface(unsigned int iid) const\n{\n    ReplenishingAmmoComp* const self = const_cast<ReplenishingAmmoComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return self;\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponComp*>(self);\n    if (iid == IID_IWeaponAmmoComp)\n        return static_cast<IWeaponAmmoComp*>(self);\n    return 0;\n}\n",
+      "old": "void* ReplenishingAmmoComp::queryInterface(unsigned int iid) const\n{\n    ReplenishingAmmoComp* const self = const_cast<ReplenishingAmmoComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return static_cast<IObjectComponent*>(self);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponAmmoComp)\n        return static_cast<IWeaponAmmoComp*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\n     \n    const int fromAbility = static_cast<int>(static_cast<long double>(\n        1.0f / m_replenishingTemplate->getAbilityCost())) + 1;\n#else\n    const int fromAbility = static_cast<int>(static_cast<long double>(\n        1.0f / m_replenishingTemplate->getAbilityCost())) + 1;\n#endif\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n    const int fromAbility = ((int)((((1))/((m_replenishingTemplate->getAbilityCost()))))) + 1;\n#else\n    const int fromAbility = static_cast<int>(\n        1.0f / m_replenishingTemplate->getAbilityCost()) + 1;\n#endif\n"
+    },
+    {
+      "new": "int ReplenishingAmmoCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int ReplenishingAmmoCompTemplate::release()\n{\n    const int remaining = m_refCount - 1;\n    const bool last = m_refCount == 1;\n    m_refCount = remaining;\n    if (last && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "void* ReplenishingAmmoCompTemplate::queryInterface(unsigned int iid) const\n{\n    ReplenishingAmmoCompTemplate* const self =\n        const_cast<ReplenishingAmmoCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n        return self;\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n",
+      "old": "void* ReplenishingAmmoCompTemplate::queryInterface(unsigned int iid) const\n{\n    ReplenishingAmmoCompTemplate* const self =\n        const_cast<ReplenishingAmmoCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "void* ReplenishingAmmoCompTemplate::queryImplementation(unsigned int classId)\n{\n    if (classId == CID_ReplenishingAmmoCompTemplate)\n        return this;\n    if (classId == CID_AmmoCompTemplate)\n        return this;\n    return 0;\n}\n",
+      "old": "void* ReplenishingAmmoCompTemplate::queryImplementation(unsigned int classId)\n{\n    if (classId == CID_ReplenishingAmmoCompTemplate || classId == CID_AmmoCompTemplate)\n        return this;\n    return 0;\n}\n"
+    },
+    {
+      "new": "void ReplenishingAmmoComp::enable()\n{\n    AmmoComp::enable();\n    firearm()->updateFlags(2, false);\n",
+      "old": "void ReplenishingAmmoComp::enable()\n{\n    AmmoComp::enable();\n    firearm()->updateFlags(2, 0);\n"
+    },
+    {
+      "new": "bool ReplenishingAmmoComp::canReload() const\n{\n    if (getBulletInChamber())\n        return false;\n    return m_replenishingTemplate->getAbilityCost() <= getAbility();\n}\n",
+      "old": "bool ReplenishingAmmoComp::canReload() const\n{\n    if (static_cast<const IWeaponAmmoComp*>(this)->getBulletInChamber())\n        return false;\n    return getAbility() >= m_replenishingTemplate->getAbilityCost();\n}\n"
+    },
+    {
+      "new": "int ReplenishingAmmoComp::release()\n{\n    --m_refCount;\n    const int remaining = m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int ReplenishingAmmoComp::release()\n{\n    const int remaining = --m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "int ReplenishingAmmoCompTemplate::release()\n{\n    --m_refCount;\n    const int remaining = m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
+      "old": "int ReplenishingAmmoCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n"
     }
   ],
   "version": 1

@@ -23,6 +23,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <sstream>
 
 #if !DEDICATED
@@ -492,8 +493,8 @@ bool VehicleHudCompTemplate::getIsCoDriver() { return m_vehicleHudInfo.isCoDrive
 
  
 void VehicleHudCompTemplate::setShowOnCamMode(int mode)
-/* RECON: different 33:52919 */ {
-    m_vehicleHudInfo.showOnCamModes.clear();
+{
+    m_vehicleHudInfo.showOnCamModes.resize(0);
     m_vehicleHudInfo.showOnCamModes.push_back(mode);
 }
  
@@ -532,11 +533,11 @@ int VehicleHudCompTemplate::getMiniMapIconSize() { return m_vehicleHudInfo.miniM
 void VehicleHudCompTemplate::setMiniMapIconLeaderSize(std::string value)
 /* RECON: different 33:56226 */ {
     m_vehicleHudInfo.miniMapIconLeaderSize = value;
-    if (getLowerCase(value) == "small")
+    if (std::strcmp(getLowerCase(value).c_str(), "small") == 0)
         m_vehicleHudInfo.miniMapIconLeaderSizeValue = 0;
-    else if (getLowerCase(value) == "medium")
+    else if (std::strcmp(getLowerCase(value).c_str(), "medium") == 0)
         m_vehicleHudInfo.miniMapIconLeaderSizeValue = 1;
-    else if (getLowerCase(value) == "large")
+    else if (std::strcmp(getLowerCase(value).c_str(), "large") == 0)
         m_vehicleHudInfo.miniMapIconLeaderSizeValue = 2;
 }
  

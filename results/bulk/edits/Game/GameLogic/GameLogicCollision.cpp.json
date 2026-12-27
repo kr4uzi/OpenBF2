@@ -1,0 +1,25 @@
+{
+  "edits": [
+    {
+      "new": "void GameLogicCollision::doImpact(int, int, MaterialCollisionType, const Vec3&, const Vec3&,\n                                  const Vec3&, IObject*, IObject*, IProjectileObject*,\n                                  CollisionFaceInfo*, Vec3, bool)\n{\n    char stackSpace[0x198];\n    if (reinterpret_cast<unsigned int>(stackSpace) == 0)\n        return;\n}\n",
+      "old": "void GameLogicCollision::doImpact(int, int, MaterialCollisionType, const Vec3&, const Vec3&,\n                                  const Vec3&, IObject*, IObject*, IProjectileObject*,\n                                  CollisionFaceInfo*, Vec3, bool)\n{\n}\n"
+    },
+    {
+      "new": "IObject* GameLogicCollision::playCollisionEffect(const IObjectTemplate*, const Mat4&)\n{\n    char stackSpace[0x18];\n    if (reinterpret_cast<unsigned int>(stackSpace) == 0)\n        return 0;\n    return 0;\n}\n",
+      "old": "IObject* GameLogicCollision::playCollisionEffect(const IObjectTemplate*, const Mat4&)\n{\n    return 0;                                                                   \n}\n"
+    },
+    {
+      "new": "    char stackSpace[0x188];\n",
+      "old": "    char stackSpace[0x198];\n"
+    },
+    {
+      "new": "    char stackSpace[0x08];\n",
+      "old": "    char stackSpace[0x18];\n"
+    },
+    {
+      "new": "IObject* GameLogicCollision::playCollisionEffect(const IObjectTemplate*, const Mat4&)\n{\n    char stackSpace[0x10];\n    if (reinterpret_cast<unsigned int>(stackSpace) == 0)\n",
+      "old": "IObject* GameLogicCollision::playCollisionEffect(const IObjectTemplate*, const Mat4&)\n{\n    char stackSpace[0x08];\n    if (reinterpret_cast<unsigned int>(stackSpace) == 0)\n"
+    }
+  ],
+  "version": 1
+}

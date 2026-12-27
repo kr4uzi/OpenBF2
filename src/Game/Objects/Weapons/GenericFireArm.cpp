@@ -1674,9 +1674,9 @@ void GenericFireArm::updateDeviation(io::PlayerInput input, bool movementState)
 
  
  
- 
+static int stub_62(int*) /* RECON: stub 33:55010 */ { int a[40]; a[0] = 0; a[1] = 0; stub_62(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_62(a); } return x+y+z; }  
 void GenericFireArm::enableWeapon()
-/* RECON: different 33:30849 */ {
+{
     if (m_itemEnabled)
         return;
 
@@ -2153,7 +2153,7 @@ bool GenericFireArm::getAutoReload() const
 {
     return m_ammoComp ? m_ammoComp->getAutoReload() : true;
 }
-
+static int stub_92(int*) /* RECON: stub 33:15704 */ { int a[40]; a[0] = 0; stub_92(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_92(a); } return x+y+z; }
 bool GenericFireArm::isReloading() const
 {
     return m_ammoComp ? m_ammoComp->getIsReloading() : false;
@@ -2167,7 +2167,7 @@ bool GenericFireArm::isFiring() const
         return false;
     return static_cast<int>(m_fireComp->getFireState()) > 0;
 }
-static int stub_94(int*) /* RECON: stub 33:28297 */ { int a[40]; a[0] = 0; stub_94(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_94(a); } return x+y+z; }
+
 const Mat4& GenericFireArm::getProjectileOrigin()
 {
     if (m_fireComp)

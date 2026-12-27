@@ -31,6 +31,10 @@
     {
       "new": "        if (static_cast<float>(m_template->m_newCar2UseClutchedTorque) != 0.0f)\n            throttle *= m_soundInput;\n        return m_template->getTorque(m_input) * throttle;\n#endif\n    }\n    return m_template->m_torque;\n}\n",
       "old": "     \n    float factor = throttle;\n    if (static_cast<float>(m_template->m_newCar2UseClutchedTorque) != 0.0f)                            \n        factor = ((float)(((throttle)*(m_soundInput))));                    \n    return (((m_template->getTorque(m_input)))*(factor));\n#endif\n}\n"
+    },
+    {
+      "new": "#else\n    const int targetGear = m_gear + change;\n    const float target = ((float)((getGearRatio(targetGear))));\n    m_gearChangeRatio = ((float)(((target)/((getGearRatio(m_gear))))));\n#endif\n",
+      "old": "#else\n    const float target = ((float)((getGearRatio(m_gear + change))));\n    m_gearChangeRatio = ((float)(((target)/((getGearRatio(m_gear))))));\n#endif\n"
     }
   ],
   "version": 1

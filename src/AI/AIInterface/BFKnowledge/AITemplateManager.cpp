@@ -36,24 +36,6 @@ AITemplateManager::~AITemplateManager()
 
  
  
-int AITemplateManager::reset()
-{
-    m_active = 0;
-    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it(0);
-    for (it = m_byName.begin(); it != m_byName.end(); ++it)
-    {
-        if (it->second)
-        {
-            delete it->second->m_template;
-            delete it->second;
-        }
-    }
-    return 1;
-}
-
- 
- 
- 
 std::string AITemplateManager::create(std::string name)
 /* RECON: different 33:23074 */ {
     if (m_byName.find(name) != m_byName.end())
@@ -79,6 +61,7 @@ std::string AITemplateManager::create(std::string name)
 
  
  
+ 
 std::string AITemplateManager::addPlugIn(std::string name)
 /* RECON: different 33:14155 */ {
     char buffer[300];
@@ -95,26 +78,27 @@ std::string AITemplateManager::addPlugIn(std::string name)
 }
 
  
- 
+static int stub_4(int*) /* RECON: stub 33:14155 */ { int a[40]; a[0] = 0; stub_4(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_4(a); } return x+y+z; }  
 void AITemplateManager::setActive(std::string name)
-/* RECON: different 33:11233 */ {
+{
     std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.find(name);
-    char buffer[332];
     if (it == m_byName.end())
         m_active = 0;
     else
         m_active = it->second;
+    char buffer[332];
 }
 
  
  
 std::string AITemplateManager::getActive() const
-/* RECON: different 33:13607 */ {
+{
     if (!m_active)
         return "";
     return m_active->m_name;
 }
 
+ 
  
 AITemplate* AITemplateManager::getActiveTemplate() const
 {
@@ -123,18 +107,6 @@ AITemplate* AITemplateManager::getActiveTemplate() const
     return 0;
 }
 
- 
-void AITemplateManager::createWreckTemplates()
-{
-    for (std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.begin();
-         it != m_byName.end(); ++it)
-    {
-        if (it->second)
-            it->second->m_template->createWreckTemplate();
-    }
-}
-
- 
  
 AITemplate* AITemplateManager::getTemplate(std::string name)
 {
@@ -154,6 +126,7 @@ void AITemplateManager::getAllUsedTemplates(std::list<AITemplate*>& out) const
 }
 
  
+ 
 std::string AITemplateManager::getWorkingFileAndPath(AITemplate* object) const
 {
     std::map<AITemplate*, std::string>::const_iterator it = m_workingFiles.find(object);
@@ -170,6 +143,33 @@ void AITemplateManager::getAllUsedTemplateFiles(std::list<std::string>& out) con
         files.insert(it->second);
     for (std::set<std::string>::const_iterator it = files.begin(); it != files.end(); ++it)
         out.insert(out.end(), *it);
+}
+
+ 
+int AITemplateManager::reset()
+{
+    m_active = 0;
+    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it(0);
+    for (it = m_byName.begin(); it != m_byName.end(); ++it)
+    {
+        if (it->second)
+        {
+            delete it->second->m_template;
+            delete it->second;
+        }
+    }
+    return 1;
+}
+
+ 
+void AITemplateManager::createWreckTemplates()
+{
+    for (std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.begin();
+         it != m_byName.end(); ++it)
+    {
+        if (it->second)
+            it->second->m_template->createWreckTemplate();
+    }
 }
 
 }  

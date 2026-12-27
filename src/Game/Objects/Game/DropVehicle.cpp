@@ -29,23 +29,16 @@ namespace hfe {
 namespace world {
 
 DropVehicle::DropVehicle(const DropVehicleTemplate* objectTemplate)
-    : SimpleObject(objectTemplate)
+    : SimpleObject(objectTemplate),
+      m_parachute(0),
+      m_onGroundCount(0),
+      m_vehicleExpired(false),
+      m_unusedVehicleCount(0),
+      m_team(1),
+      m_unusedVehicleExpired(false),
+      m_landed(false),
+      m_previousPosition(0.0f, 0.0f, 0.0f)
 /* RECON: different 33:14362 33:56925 */ {
-     
-     
-     
-    m_vehicle = 0;
-    m_stationaryTime = 0.0f;
-    m_parachute = 0;
-    m_onGroundCount = 0;
-    m_vehicleExpired = false;
-    m_unusedVehicleCount = 0;
-    m_team = 1;
-    m_unusedVehicleExpired = false;
-    m_landed = false;
-    m_previousPosition.x = 0.0f;
-    m_previousPosition.y = 0.0f;
-    m_previousPosition.z = 0.0f;
     Object::updateFlags(0x800u, 0u);
     m_dropVehicleTemplate = objectTemplate;
 #if !DEDICATED

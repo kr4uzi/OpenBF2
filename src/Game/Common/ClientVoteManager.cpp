@@ -35,20 +35,24 @@ extern ClassManager* classManager;
 #endif
 
 ClientVoteManager* ClientVoteManager::_instance = 0;      
+
+// Helper taking a player list entry and returning the player to query.
+world::IPlayer* getPlayer(world::IPlayer* player);
  
 int ClientVoteManager::getNumYesVotesCasted()
-/* RECON: different 33:45934 */ {
+{
     int count = 0;
-    if (!world::playerManager) return count;
-    const __typeof__(world::playerManager->getPlayers()) &players = world::playerManager->getPlayers();
-    for (__typeof__(players.begin()) it = players.begin(); it != players.end(); ++it) {
-        if (static_cast<int>((*it)->getVotingStatus()) == 2
-            || static_cast<int>((*it)->getVotingStatus()) == 1) ++count;
+    if (world::playerManager) {
+        const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
+        std::list<world::IPlayer*>::const_iterator it = players.begin();
+        while (it != players.end()) {
+            if (static_cast<int>(getPlayer(*it)->getVotingStatus()) == 2
+                || static_cast<int>(getPlayer(*it)->getVotingStatus()) == 1) ++count;
+            ++it;
+        }
     }
     return count;
 }
-// Helper taking a player list entry and returning the player to query.
-world::IPlayer* getPlayer(world::IPlayer* player);
 
 int ClientVoteManager::getNumNoVotesCasted()
 /* RECON: different 33:61051 */ {
@@ -737,10 +741,12 @@ bool ClientVoteManager::sendKickIssue(int playerId)
  
 bool ClientVoteManager::sendMapIssue(int mapIndex)
 /* RECON: different 33:19625 */ {
-    if (!participatesInVoting() || !world::playerManager || m_dword04) return false;
+    bool result = false;
+    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;
     if (getDisallowedForTimePeriod()) {
         displayMessage(static_cast<ClientVoteMessage>(0), false);
-        return false;
+        result = false;
+        return result;
     }
     VoteEvent* event = new VoteEvent;
     event->m_voteType = 1;
@@ -748,13 +754,14 @@ bool ClientVoteManager::sendMapIssue(int mapIndex)
     event->m_voteCaster = 254;
     event->setVoteItem(mapIndex);
     event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());
-    if (gameLogic->isServer()) {
-        eventManager->postEventNextUpdate(ECGameLogic, 15, event);
-    } else {
+    if (!gameLogic->isServer()) {
         const int playerId = world::playerManager->getLocalHumanPlayer()->getId();
         game->sendGameEvent(playerId, event);
+    } else {
+        eventManager->postEventNextUpdate(ECGameLogic, 15, event);
     }
-    return true;
+    result = true;
+    return result;
 }
 
  

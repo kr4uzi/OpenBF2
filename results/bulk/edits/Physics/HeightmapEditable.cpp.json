@@ -111,6 +111,18 @@
     {
       "new": "static inline int maxValue(int a, int b)\n{\n    return a > b ? a : b;\n}\n\nstatic inline int minValue(int a, int b)\n{\n    return a > b ? b : a;\n}\n\nvoid HeightmapEditable::addHeight(int x, int z, int delta, int flags)\n{\n    BF_ASSERT(m_heightData);\n    int value = getHeightFromGrid(x, z) + delta;\n    int ceiling = 0;\n    if (m_bitResolution == 8)\n        ceiling = 255;\n    else if (m_bitResolution == 16)\n        ceiling = 0xFF00;\n    else\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 135)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n\n    value = maxValue(value, 0);\n    value = minValue(value, ceiling);\n    setHeight(x, z, static_cast<unsigned short>(value), flags);\n    m_modified = true;\n}\n\n \n \nint HeightmapEditable::getHeightFromGrid(int x, int z) const\n{\n    BF_ASSERT(m_heightData);\n",
       "old": "int HeightmapEditable::getHeightFromGrid(int x, int z) const\n{\n    BF_ASSERT(m_heightData);\n"
+    },
+    {
+      "new": "static int stub_10(int*) /* RECON: stub 33:11194 */ { int a[40]; a[0] = 0; a[1] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  \nbool HeightmapEditable::saveMaterialData(const std::string& name) const\n",
+      "old": " \nbool HeightmapEditable::saveMaterialData(const std::string& name) const\n"
+    },
+    {
+      "new": "static int stub_17(int*) /* RECON: stub 33:43573 */ { int a[40]; a[0] = 0; a[1] = 0; stub_17(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_17(a); } return x+y+z; }  \nvoid HeightmapEditable::setHeightData(void* data)\n",
+      "old": " \nvoid HeightmapEditable::setHeightData(void* data)\n"
+    },
+    {
+      "new": "static int stub_21(int*) /* RECON: stub 33:63727 */ { int a[40]; stub_21(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_21(a); } return x+y+z; }  \nint HeightmapEditable::getHeightFromGrid(int x, int z) const\n",
+      "old": " \nint HeightmapEditable::getHeightFromGrid(int x, int z) const\n"
     }
   ],
   "version": 1

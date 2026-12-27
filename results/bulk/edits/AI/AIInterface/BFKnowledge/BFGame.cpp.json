@@ -43,6 +43,18 @@
     {
       "new": "    int result = 0;\n    if (game && game->queryInterface(IID_IGameServer))\n        result = 1;\n    return result != 0;\n",
       "old": "    bool result = false;\n    if (game && game->queryInterface(IID_IGameServer))\n        result = true;\n    return result;\n"
+    },
+    {
+      "new": "    const ControlPointMap* const points = gameLogic->getControlPointMap();\n    const ControlPointMap::const_iterator found = points->find(index);\n    world::IObject* const object = found->second;\n\n    position = Vec3(object->getAbsolutePosition());\n    radius = static_cast<const world::ControlPointTemplate*>(\n        object->getTemplate())->getRadius();\n    active = !static_cast<const world::ControlPointTemplate*>(\n        object->getTemplate())->getUnableToChangeTeam();\n\n    return active;\n",
+      "old": "    ControlPointMap* const points = gameLogic->getControlPointMap();\n\n    const ControlPointMap::iterator found = points->find(index);\n    if (found == points->end())\n    {\n        position.x = 0.0f;\n        position.y = 0.0f;\n        position.z = 0.0f;\n        radius = 0.0f;\n        active = false;\n        return false;\n    }\n\n    world::IObject* const object = found->second;\n\n    position = object->getAbsolutePosition();\n\n    const world::ControlPointTemplate* const controlPointTemplate =\n        static_cast<const world::ControlPointTemplate*>(object->getTemplate());\n\n    radius = controlPointTemplate->getRadius();\n\n    active = !controlPointTemplate->getUnableToChangeTeam();\n\n    return true;\n"
+    },
+    {
+      "new": "            out.push_back(position);\n        }\n    }\n    // The original falls through without returning a value.\n}\n",
+      "old": "            out.push_back(position);\n        }\n    }\n    return 0;\n}\n"
+    },
+    {
+      "new": "    const int groupTeam = group->getTeam();\n    const bool active = group->getActive(true);\n    bool eligible = false;\n    if (groupTeam == team && !group->getOnlyForHuman() && active)\n        eligible = true;\n    return eligible;\n",
+      "old": "    const int groupTeam = group->getTeam();\n    const bool active = group->getActive(true);\n    if (groupTeam != team)\n        return false;\n    if (group->getOnlyForHuman())\n        return false;\n    return active;\n"
     }
   ],
   "version": 1
