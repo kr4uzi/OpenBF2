@@ -713,5 +713,20 @@ class Plan(unittest.TestCase):
         self.assertEqual(report['percentages'], dict(recorded=200, tries=200))
 
 
+# The expectations of this file are written for a round of 24 jobs over six open connections.
+def setUpModule():
+    from unittest import mock
+    from recon import bulk_work as work
+    global _ROUND
+    _ROUND = [mock.patch.object(work, 'OPEN_JOBS', 24), mock.patch.object(work, 'OPEN_REQUESTS', 6)]
+    for one in _ROUND:
+        one.start()
+
+
+def tearDownModule():
+    for one in _ROUND:
+        one.stop()
+
+
 if __name__ == '__main__':
     unittest.main()

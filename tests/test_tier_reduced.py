@@ -391,3 +391,18 @@ class Planned(RootCase):
         del view.data['spending']['daily_limits']['key-two']
         auto_supervise._configure(view)
         self.assertEqual((view.parallel_jobs, view.automatic_models), (1, frozenset()))
+
+
+# The expectations of this file are written for a round of 24 jobs over six open connections.
+def setUpModule():
+    from unittest import mock
+    from recon import bulk_work as work
+    global _ROUND
+    _ROUND = [mock.patch.object(work, 'OPEN_JOBS', 24), mock.patch.object(work, 'OPEN_REQUESTS', 6)]
+    for one in _ROUND:
+        one.start()
+
+
+def tearDownModule():
+    for one in _ROUND:
+        one.stop()

@@ -860,7 +860,7 @@ batch holds up to 768
 jobs. The jobs left to the pass and the spending limit bound it further:
 `run.jobs_per_pass` must be 768 for a full round, and values above 24 are
 accepted only while the first model of a tier has batch settings. A round over
-open connections still holds at most 24 jobs. If only the first requests fit
+open connections still holds at most 192 jobs. If only the first requests fit
 under the limit or under the cap of job folders, only those are sent. Jobs whose
 models use another endpoint, key, network interface or open connections, or
 another model of a service with uploaded files, follow in rounds of their own.
@@ -1527,7 +1527,7 @@ job whose file and functions are free. A session job which no entry of its tier
 takes now leaves its file and its functions to the other jobs, and its state
 waits: it is neither closed nor charged an attempt. If only such jobs have work,
 the pass reports `waiting` as for a paused tier. A session round holds at most
-24 jobs, and the jobs of both rounds together at most the jobs left to the pass.
+192 jobs, and the jobs of both rounds together at most the jobs left to the pass.
 
 `recon/bulk_agent.py` gives each session a folder outside the checkout. By
 default it lies in the system's temporary folder; `folder` in the `[sessions]`

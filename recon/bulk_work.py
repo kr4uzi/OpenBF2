@@ -79,11 +79,11 @@ REPLY_SECONDS = 300
 PAUSED = 'model route paused'
 STOPPED = 'worker interrupted'
 # A cut connection loses its answer but can still be charged, so only a few wait at the same time.
-OPEN_REQUESTS = 6
+OPEN_REQUESTS = 12
 # A batch needs no open connection, so its round can be larger. All its answers are tried before the next one.
 BATCH_JOBS = 768
-# A round over open connections keeps the size of a pass without batches.
-OPEN_JOBS = 24
+# A round over open connections is smaller, since each of its requests waits for its answer on a connection.
+OPEN_JOBS = 192
 # The verdicts of the gate on a proposal which it did not judge on its merits: another edit came first, or the
 # gate could not try it alone.
 CONFLICTS = ('conflicts with another accepted edit', 'conflicts with other edits, not tried alone')
