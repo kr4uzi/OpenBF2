@@ -9,19 +9,19 @@
       "functions": 0
     },
     "reference": {
-      "bytes": 1315511,
-      "functions": 15006
+      "bytes": 1316389,
+      "functions": 15018
     }
   },
-  "code_bytes_emitted": 5916343,
+  "code_bytes_emitted": 5916383,
   "code_bytes_equal_unverified": 3724,
-  "code_bytes_exact": 2358128,
-  "code_bytes_near": 413192,
+  "code_bytes_exact": 2359006,
+  "code_bytes_near": 416142,
   "code_bytes_total": 8281113,
-  "functions_emitted": 32484,
+  "functions_emitted": 32486,
   "functions_equal_unverified": 31,
-  "functions_exact": 24567,
-  "functions_near": 1650,
+  "functions_exact": 24579,
+  "functions_near": 1653,
   "functions_total": 48726,
   "judge_sha256": "47577b459929266365f10aac0df70205bc0a921e0d29eab93e7c80595f8b890f",
   "profile_sha256": "b1ce54b3ba0bc5057df67f8998f3a4cd8a227b3e00dadea2a8ab0746704f962d",

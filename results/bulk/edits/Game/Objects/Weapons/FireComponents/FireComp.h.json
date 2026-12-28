@@ -19,6 +19,14 @@
     {
       "new": "    mutable FireCompTransform m_projectileOrigin;\n    FireCompTransform m_lockedCameraTransform;\n",
       "old": "    mutable Mat4 m_projectileOrigin;\n    Mat4 m_lockedCameraTransform;\n"
+    },
+    {
+      "new": "    virtual void fireStop(bool);\n    virtual bool requestFire(bool, bool);\n    virtual bool requestReload(bool);\n",
+      "old": "    virtual void fireStop(bool);\n    virtual bool requestFire(bool, bool);\n    virtual void fireComplete(unsigned int);\n    virtual bool requestReload(bool);\n"
+    },
+    {
+      "new": "    virtual int getBurstSize() const;\n    virtual std::vector<IObject*>* getFiredProjectiles();\n    virtual void fireComplete(unsigned int);\n    virtual int getDummyShotsFired() const;\n",
+      "old": "    virtual int getBurstSize() const;\n    virtual std::vector<IObject*>* getFiredProjectiles();\n    virtual int getDummyShotsFired() const;\n"
     }
   ],
   "version": 1

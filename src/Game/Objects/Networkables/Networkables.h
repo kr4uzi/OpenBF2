@@ -55,6 +55,7 @@ class DestroyableObjectNetworkable : public io::NetworkableBase, public io::Netw
      
     struct BaseLine
     {
+          BaseLine() : time(0.0f), byte04(false) /* RECON: unverified */ {}
           float time;                          
           bool  byte04;                        
           int   hitPoints;                     
@@ -100,7 +101,7 @@ class EngineNetworkable : public io::NetworkableBase, public io::NetworkableObje
           float         time;              
           bool          byte04;
           unsigned char pad05;             
-          unsigned char byte06;            
+          bool          byte06;            
                                                      
           unsigned char pad07;             
           int           currentGear;       

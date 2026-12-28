@@ -765,25 +765,23 @@ void EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bo
  
 void EngineNetworkable::predict(float)
 /* RECON: different 33:34982 */ {
-    if (m_forceFullUpdate)                                
+    Vec3 zero;
+    if (m_forceFullUpdate)
         return;
-    world::EngineBase* const eng = engineOf(m_engine);
-    if (!eng->m_engineRunning)                                       
+    if (!engineOf(m_engine)->m_engineRunning)
         return;
 
-    const Record& rec = m_records[m_next];
-    eng->m_wrecked = (rec.byte06 != 0);                              
-    eng->m_gear = rec.currentGear;                                   
+    engineOf(m_engine)->m_wrecked = m_records[m_next].byte06;
+    engineOf(m_engine)->m_gear = m_records[m_next].currentGear;
 
-    Vec3 v; v.x = rec.lateralSpeed; v.y = 0.0f; v.z = rec.forwardSpeed;
-    engineSetCurrentRotation(m_engine, v);
+    engineSetCurrentRotation(m_engine,
+        Vec3(m_records[m_next].lateralSpeed, zero.y, m_records[m_next].forwardSpeed));
+    engineSetCurrentRotationalSpeed(m_engine,
+        Vec3(zero.x, zero.y, m_records[m_next].angularRate));
 
-    Vec3 w; w.x = 0.0f; w.y = 0.0f; w.z = rec.angularRate;
-    engineSetCurrentRotationalSpeed(m_engine, w);
-
-    eng->m_input = rec.field1C4;                                     
-    eng->m_float1D4 = rec.field1D4;                                  
-    eng->m_currentAngle = rec.field1D8;                              
+    engineOf(m_engine)->m_input = m_records[m_next].field1C4;
+    engineOf(m_engine)->m_float1D4 = m_records[m_next].field1D4;
+    engineOf(m_engine)->m_currentAngle = m_records[m_next].field1D8;
 }
 
  
@@ -793,16 +791,15 @@ bool EngineNetworkable::getBaseLine(io::BaseLineData& baseline)
     unsigned char* const base = reinterpret_cast<unsigned char*>(&baseline);
     unsigned short& cursor = *reinterpret_cast<unsigned short*>(base + 0x400);
 
+    float* const out = reinterpret_cast<float*>(base + cursor * 2);
     if (cursor + 0x10u > 0x200u)
         return false;
 
-    float* const out = reinterpret_cast<float*>(base + cursor * 2);
-    m_next = m_head;                                                              
-    const Record& rec = m_records[m_next];
-    out[0] = rec.angularRate;
-    out[1] = rec.forwardSpeed;
-    out[2] = rec.field1C4;
-    out[3] = rec.field1D4;
+    m_next = m_head;
+    out[0] = m_records[m_next].angularRate;
+    out[1] = m_records[m_next].forwardSpeed;
+    out[2] = m_records[m_next].field1C4;
+    out[3] = m_records[m_next].field1D4;
 
     cursor = static_cast<unsigned short>(cursor + 0x10);
     return true;

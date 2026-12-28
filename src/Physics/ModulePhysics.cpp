@@ -29,8 +29,7 @@ void heightmapCluster_create(const std::string& className)
     std::string fullName = "dice.hfe.world." + base;
     if (classManager->getClassID(fullName, cid))
     {
-        std::string singletonName("HeightmapCluster");
-        SingletonRegInfo info={singletonName, &heightmapCluster, IID_IHeightmapCluster, cid, 2};
+        SingletonRegInfo info={"HeightmapCluster", &heightmapCluster, IID_IHeightmapCluster, cid, 2};
         classManager->registerSingleton(info);
     }
 }

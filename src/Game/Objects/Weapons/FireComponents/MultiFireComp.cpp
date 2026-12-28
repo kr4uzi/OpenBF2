@@ -143,7 +143,7 @@ bool MultiFireComp::preUpdate()
 }
 
 void MultiFireComp::updateComponent(float, unsigned int)
-/* RECON: different 33:33610 */ {
+{
     if (static_cast<int>(getFireState()) == 4
         && m_fireCompleteAtTick <= static_cast<unsigned int>(WorldPref::getTickCount()))
     {

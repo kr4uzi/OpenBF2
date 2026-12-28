@@ -189,12 +189,8 @@ void CollisionMeshTemplate::addFace(int geom, int lod, unsigned int a, unsigned 
                                     unsigned int c, unsigned short material)
 /* RECON: different 33:26213 */ {
     CollisionLod* l = getValidLod(geom, lod);
-    CollisionFace f;
-    f.v0 = static_cast<short>(a);
-    f.v1 = static_cast<short>(b);
-    f.v2 = static_cast<short>(c);
-    f.material = material;
-    l->faces.push_back(f);
+    l->faces.push_back(CollisionFace(static_cast<short>(a), static_cast<short>(b),
+                                     static_cast<short>(c), material));
 }
 
  
@@ -1084,7 +1080,13 @@ bool CollisionMeshTemplate::getBoundingBoxMinMax(Vec3& outMin, Vec3& outMax) con
             if (!isLodValid(static_cast<int>(geom), static_cast<int>(lod)))
                 continue;
             const LocalBoundingBox& bb = getValidLod(static_cast<int>(geom), static_cast<int>(lod))->boundingBox;
-            if (!first)
+            if (first)
+            {
+                outMin = Vec3(bb.m_min.x, bb.m_min.y, bb.m_min.z);
+                outMax = bb.m_max;
+                first = false;
+            }
+            else
             {
                 const Vec3& bmin = bb.m_min;
                 const Vec3& bmax = bb.m_max;
@@ -1094,12 +1096,6 @@ bool CollisionMeshTemplate::getBoundingBoxMinMax(Vec3& outMin, Vec3& outMax) con
                 outMax.x = (outMax.x > bmax.x) ? outMax.x : bmax.x;
                 outMax.y = (outMax.y > bmax.y) ? outMax.y : bmax.y;
                 outMax.z = (outMax.z > bmax.z) ? outMax.z : bmax.z;
-            }
-            else
-            {
-                outMin = bb.m_min;
-                outMax = bb.m_max;
-                first = false;
             }
         }
     }

@@ -123,6 +123,22 @@
     {
       "new": "    rows[0].set(1.0f, 0.0f, 0.0f, 0.0f);\n    rows[1].set(0.0f, 1.0f, 0.0f, 0.0f);\n    rows[2].set(0.0f, 0.0f, 1.0f, 0.0f);\n    rows[3].set(0.0f, 0.0f, 0.0f, 1.0f);\n",
       "old": "    m_transform.m[0]  = 1.0f; m_transform.m[1]  = 0.0f; m_transform.m[2]  = 0.0f; m_transform.m[3]  = 0.0f;\n    m_transform.m[4]  = 0.0f; m_transform.m[5]  = 1.0f; m_transform.m[6]  = 0.0f; m_transform.m[7]  = 0.0f;\n    m_transform.m[8]  = 0.0f; m_transform.m[9]  = 0.0f; m_transform.m[10] = 1.0f; m_transform.m[11] = 0.0f;\n    m_transform.m[12] = 0.0f; m_transform.m[13] = 0.0f; m_transform.m[14] = 0.0f; m_transform.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "    const hfe::Vec3 previous(translation.x, translation.y, translation.z);\n\n    if (weight >= 1.0f)\n    {\n        rotation.toMat(transform);\n        if (position)\n            translation.set(position->x, position->y, position->z);\n        else\n            translation.set(previous.x, previous.y, previous.z);\n",
+      "old": "    const hfe::Vec3 previous = translation;\n\n    if (weight >= 1.0f)\n    {\n        rotation.toMat(transform);\n        if (position)\n            translation = *position;\n        else\n            translation = previous;\n"
+    },
+    {
+      "new": "        hfe::Quat current;\n        current.x = 0.0f;\n        current.y = 0.0f;\n        current.z = 0.0f;\n        current.fromMat(transform);\n        hfe::Quat blended;\n        blended.x = 0.0f;\n        blended.y = 0.0f;\n        blended.z = 0.0f;\n        blended.w = 1.0f;\n",
+      "old": "        hfe::Quat current;\n        current.x = current.y = current.z = 0.0f;\n        current.fromMat(transform);\n        hfe::Quat blended;\n        blended.x = blended.y = blended.z = 0.0f;\n        blended.w = 1.0f;\n"
+    },
+    {
+      "new": "        blended.toMat(transform);\n        if (position)\n        {\n            translation.set(previous.x, previous.y, previous.z);\n            hfe::Vec3 scaled;\n            const hfe::Vec3 delta(position->x - translation.x,\n                                  position->y - translation.y,\n                                  position->z - translation.z);\n            scaled.set(delta.x * weight, delta.y * weight, delta.z * weight);\n            translation.x += scaled.x;\n            translation.y += scaled.y;\n            translation.z += scaled.z;\n        }\n        else\n            translation.set(previous.x, previous.y, previous.z);\n",
+      "old": "        blended.toMat(transform);\n        translation = previous;\n        if (position)\n        {\n            const hfe::Vec3 delta(position->x - translation.x,\n                                  position->y - translation.y,\n                                  position->z - translation.z);\n            const hfe::Vec3 scaled(delta.x * weight, delta.y * weight,\n                                   delta.z * weight);\n            translation.x += scaled.x;\n            translation.y += scaled.y;\n            translation.z += scaled.z;\n        }\n"
+    },
+    {
+      "new": "            const hfe::Vec3 delta(position->x - translation.x,\n                                  position->y - translation.y,\n                                  position->z - translation.z);\n            const hfe::Vec3 scaled(delta.x * weight, delta.y * weight,\n                                   delta.z * weight);\n",
+      "old": "            hfe::Vec3 scaled;\n            const hfe::Vec3 delta(position->x - translation.x,\n                                  position->y - translation.y,\n                                  position->z - translation.z);\n            scaled.set(delta.x * weight, delta.y * weight, delta.z * weight);\n"
     }
   ],
   "version": 1

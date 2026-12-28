@@ -135,6 +135,18 @@
     {
       "new": "        const int cellX = (x + m_halfSizeX) / (1 << (m_quadTreeLevels - level));\n        const int cellZ = (z + m_halfSizeZ) / (1 << (m_quadTreeLevels - level));\n        unsigned char& node = m_quadTree[level][cellX + cellZ * (1 << level)];\n        if (node < value)\n",
       "old": "        const int span = 1 << (m_quadTreeLevels - level);\n        int cellX = x + m_halfSizeX;\n        cellX /= span;\n        int cellZ = z + m_halfSizeZ;\n        cellZ /= span;\n        unsigned char& node = m_quadTree[level][cellX + (1 << level) * cellZ];\n        if (value > node)\n"
+    },
+    {
+      "new": "    int value = getHeightFromGrid(x, z);\n    value += delta;\n",
+      "old": "    int value = getHeightFromGrid(x, z) + delta;\n"
+    },
+    {
+      "new": "    const unsigned short rounded = static_cast<unsigned short>((1 << shift) + height - 1);\n",
+      "old": "    const unsigned short rounded = static_cast<unsigned short>(height + (1 << shift) - 1);\n"
+    },
+    {
+      "new": "        const int index = cellX + (1 << level) * cellZ;\n        if (value > m_quadTree[level][index])\n            m_quadTree[level][index] = value;\n",
+      "old": "        unsigned char& node = m_quadTree[level][cellX + cellZ * (1 << level)];\n        if (node < value)\n            node = value;\n"
     }
   ],
   "version": 1

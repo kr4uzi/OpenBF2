@@ -29,6 +29,12 @@ struct CollisionFace
 {
     short v0, v1, v2;
     unsigned short material;
+
+    CollisionFace() : v0(0), v1(0), v2(0), material(0) /* RECON: unverified */ {}
+    CollisionFace(short a, short b, short c, unsigned short m)
+        : v0(a), v1(b), v2(c), material(m) /* RECON: unverified */ {}
+    CollisionFace(const CollisionFace& other)
+        : v0(other.v0), v1(other.v1), v2(other.v2), material(other.material) /* RECON: unverified */ {}
 };
 
  

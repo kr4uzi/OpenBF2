@@ -1006,7 +1006,7 @@ void OldConsole::setPrompt(const std::string& prompt)
  
 int OldConsole::addAlias(std::string& name, std::string& command, std::string& result)
 /* RECON: different 33:62605 */ {
-    Debug(DebugTypeError, "IO/Console/Console.cpp", 0x811, "")
+    Debug(DebugTypeError, "IO/Console/Console.cpp", 0x811, "").getStream()
         << "alias not supported any longed in console";
     setLowerCase(name);
     if (compareIgnoreCase(name, std::string("exit")) == 0)
@@ -1041,7 +1041,7 @@ int OldConsole::addAlias(std::string& name, std::string& command, std::string& r
     }
     if (compareIgnoreCase(name, std::string("listalias")) == 0)
     {
-        result = "Wrong syntax!: \"listalias\" not allowed as alias.";
+        result = "Wrong syntax!: \"unalias\" not allowed as alias.";
         return 2;
     }
     for (std::string::size_type i = 0; i < name.size(); ++i)

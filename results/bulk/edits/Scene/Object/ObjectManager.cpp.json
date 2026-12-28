@@ -315,6 +315,10 @@
     {
       "new": "    const Vec3& absolutePosition = object->getAbsolutePosition();\n    Vec3 difference;\n    const Vec3 position(absolutePosition.x, absolutePosition.y, absolutePosition.z);\n\n    const Vec3 camera(consts.cameraX, consts.cameraY, consts.cameraZ);\n",
       "old": "    const Vec3 position = object->getAbsolutePosition();\n    Vec3 difference;\n\n    const Vec3 camera(consts.cameraX, consts.cameraY, consts.cameraZ);\n"
+    },
+    {
+      "new": "void ObjectManager::removeObjectFromUpdate(IObject* object)\n{\n    if (*(bool*)((char*)this + 0x30))\n    {\n        (*(std::vector<IObject*>*)((char*)this + 0x34)).push_back(object);\n        return;\n    }\n    (*(std::map<unsigned int, IObject*>*)((char*)this + 0x44)).erase(\n        *(unsigned int*)((char*)object + 0x10));\n}\n",
+      "old": "void ObjectManager::removeObjectFromUpdate(IObject* object)\n{\n    if (m_isUpdatingObjects)\n    {\n        m_removeFromUpdateList.push_back(object);\n        return;\n    }\n    m_updateObjects.erase(object->getObjectId());\n}\n"
     }
   ],
   "version": 1

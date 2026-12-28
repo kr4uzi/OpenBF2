@@ -75,6 +75,18 @@
     {
       "new": "    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();\n}\n\nObjectIgnorePredicator::ObjectIgnorePredicator(unsigned int flags, IObject* ignored)\n    : ObjectFlagPredicator(flags), m_ignored(ignored)\n{\n}\n\n}  \n",
       "old": "    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();\n}\n\n}  \n"
+    },
+    {
+      "new": "#define OBJECT_FLAG_PREDICATOR_OUT_OF_LINE\n#include <iostream>\n",
+      "old": "#include <iostream>\n"
+    },
+    {
+      "new": "#include \"../../../../Scene/Object/ObjectPredicator.h\"\n#undef OBJECT_FLAG_PREDICATOR_OUT_OF_LINE\n\nnamespace dice {\n",
+      "old": "#include \"../../../../Scene/Object/ObjectPredicator.h\"\n\nnamespace dice {\n"
+    },
+    {
+      "new": "ObjectIgnorePredicator::ObjectIgnorePredicator(unsigned int flags, IObject* ignored)\n    : ObjectFlagPredicator(flags), m_ignored(ignored)\n{\n}\n\nObjectFlagPredicator::ObjectFlagPredicator(unsigned int flags)\n    : m_flags(flags)\n{\n}\n\n}  \n",
+      "old": "ObjectIgnorePredicator::ObjectIgnorePredicator(unsigned int flags, IObject* ignored)\n    : ObjectFlagPredicator(flags), m_ignored(ignored)\n{\n}\n\n}  \n"
     }
   ],
   "version": 1

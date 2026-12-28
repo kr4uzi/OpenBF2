@@ -672,29 +672,27 @@ void GameServer::handleHudEvent(unsigned int id, EventNode* node, void* data)
 /* RECON: different 33:11445 */ {
     (void)node;                                              
 
-    if (id == 19)
+    switch (id)
     {
-        const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);
-        if (connectionId != 255)                             
+    case 18:
         {
-             
-            game->sendGameEventIfConnected(connectionId,
-                                           new PostRemoteEvent(ECHud, 19, false, 0, 0, 0.0f));
+            const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);
+            if (connectionId != 255)
+                game->sendGameEventIfConnected(connectionId,
+                                               new PostRemoteEvent(ECHud, 18, false, 0, 0, 0.0f));
         }
-    }
-    else if (id > 19)
-    {
-        if (id == 63)
-            m_mapInfo.setCommanderEnabled(*reinterpret_cast<int*>(data) != 0);    
-    }
-    else if (id == 18)
-    {
-        const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);
-        if (connectionId != 255)
+        break;
+    case 19:
         {
-            game->sendGameEventIfConnected(connectionId,
-                                           new PostRemoteEvent(ECHud, 18, false, 0, 0, 0.0f));
+            const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);
+            if (connectionId != 255)
+                game->sendGameEventIfConnected(connectionId,
+                                               new PostRemoteEvent(ECHud, 19, false, 0, 0, 0.0f));
         }
+        break;
+    case 63:
+        m_mapInfo.setCommanderEnabled(*reinterpret_cast<int*>(data) != 0);
+        break;
     }
      
      

@@ -255,7 +255,8 @@ static inline int minValue(int a, int b)
 void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
 /* RECON: different 33:63727 */ {
     BF_ASSERT(m_heightData);
-    int value = getHeightFromGrid(x, z) + delta;
+    int value = getHeightFromGrid(x, z);
+    value += delta;
     int ceiling = 0;
     switch (m_bitResolution)
     {
@@ -364,15 +365,15 @@ void HeightmapEditable::updateQuadtreeAt(int x, int z, unsigned short height)
 /* RECON: different 33:57456 */ {
     BF_ASSERT(m_quadTree);
     const int shift = m_bitResolution - 8;
-    const unsigned short rounded = static_cast<unsigned short>(height + (1 << shift) - 1);
+    const unsigned short rounded = static_cast<unsigned short>((1 << shift) + height - 1);
     const unsigned char value = static_cast<unsigned char>(rounded >> shift);
     for (int level = 0; level < m_quadTreeLevels; ++level)
     {
         const int cellX = (x + m_halfSizeX) / (1 << (m_quadTreeLevels - level));
         const int cellZ = (z + m_halfSizeZ) / (1 << (m_quadTreeLevels - level));
-        unsigned char& node = m_quadTree[level][cellX + cellZ * (1 << level)];
-        if (node < value)
-            node = value;
+        const int index = cellX + (1 << level) * cellZ;
+        if (value > m_quadTree[level][index])
+            m_quadTree[level][index] = value;
     }
 }
 

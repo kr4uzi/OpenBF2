@@ -11,6 +11,10 @@
     {
       "new": "    ObjectIgnorePredicator(unsigned int flags, IObject* ignored);\n",
       "old": "    ObjectIgnorePredicator(unsigned int flags, IObject* ignored)\n        : ObjectFlagPredicator(flags), m_ignored(ignored) {}\n"
+    },
+    {
+      "new": "#ifdef OBJECT_FLAG_PREDICATOR_OUT_OF_LINE\n    explicit ObjectFlagPredicator(unsigned int flags);\n#else\n    explicit ObjectFlagPredicator(unsigned int flags) : m_flags(flags) {}\n#endif\n",
+      "old": "    explicit ObjectFlagPredicator(unsigned int flags) : m_flags(flags) {}\n"
     }
   ],
   "version": 1

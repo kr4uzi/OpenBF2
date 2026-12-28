@@ -283,6 +283,34 @@
     {
       "new": "namespace dice {\nnamespace hfe {\n\ntemplate <>\nbool Hash<std::string, world::IPlayer*, StringHashNoCaseHashFunc>::exists(\n    const std::string& name, unsigned int bucket) const;\n\nnamespace world {\n",
       "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::getTeamSquadLeaders(int team)\n{\n    m_playersByScore.resize(0);\n    std::list<IPlayer*>::iterator it;\n    for (it = m_players.begin(); it != m_players.end(); ++it)\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::getTeamSquadLeaders(int team)\n{\n    m_playersByScore.resize(0);\n    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n"
+    },
+    {
+      "new": "    ++it;\n    if (it == m_playersById.end())\n    {\n        if (m_playersById.empty())\n            return 0;\n        it = m_playersById.begin();\n    }\n    return it->second;\n}\n",
+      "old": "    ++it;\n    if (it == m_playersById.end())\n    {\n        if (m_playersById.empty())\n            return 0;\n        return m_playersById.begin()->second;\n    }\n    return it->second;\n}\n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::getTeamSquadLeaders(int team)\n{\n    {\n        char debugText[256];\n    }\n    m_playersByScore.resize(0);\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::getTeamSquadLeaders(int team)\n{\n    m_playersByScore.resize(0);\n"
+    },
+    {
+      "new": "    if (it == m_playersById.end())\n    {\n        if (m_playersById.empty())\n            return 0;\n        return m_playersById.begin()->second;\n    }\n    return it->second;\n}\n",
+      "old": "    if (it == m_playersById.end())\n    {\n        if (m_playersById.empty())\n            return 0;\n        it = m_playersById.begin();\n    }\n    return it->second;\n}\n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::getTeamSquadLeaders(int team)\n{\n    {\n        char debugText[320];\n    }\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::getTeamSquadLeaders(int team)\n{\n    {\n        char debugText[256];\n    }\n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::getInvitedPlayers(int team, int squad)\n{\n    {\n        char debugText[256];\n    }\n    m_playersByScore.resize(0);\n    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        IPlayer* player = *it;\n        if (player->getTeam() == team\n            && player->getSquadId() != squad\n            && player->getIsInvitedToSquad(squad))\n        {\n            m_playersByScore.push_back(player);\n        }\n    }\n    return m_playersByScore;\n}\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::getInvitedPlayers(int team, int squad)\n{\n    m_playersByScore.resize(0);\n    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n    {\n        IPlayer* player = *it;\n        if (player->getTeam() == team\n            && player->getSquadId() != squad\n            && player->getIsInvitedToSquad(squad))\n        {\n            m_playersByScore.insert(m_playersByScore.end(), player);\n        }\n    }\n    return m_playersByScore;\n}\n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::getInvitedPlayers(int team, int squad)\n{\n    {\n        char debugText[320];\n    }\n    m_playersByScore.resize(0);\n    for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it)\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::getInvitedPlayers(int team, int squad)\n{\n    {\n        char debugText[256];\n    }\n    m_playersByScore.resize(0);\n    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n"
     }
   ],
   "version": 1

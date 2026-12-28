@@ -289,9 +289,7 @@ bool SwitchMessageTrigger::update(AnimationSystem& system)
         const int now = m_message & system.m_triggerMessages;
         if (now != (m_message & system.m_lastTriggerMessages))
         {
-            float speed = -1.0f;
-            if (now)
-                speed = 1.0f;
+            float speed = now ? 1.0 : -1.0;
             system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);
         }
     }
@@ -573,10 +571,14 @@ void ForwardTrigger::applyAnimations(AnimationSystem& system)
  
 bool ForwardTrigger::update(AnimationSystem& system)
 /* RECON: different 33:11061 */ {
-    float value = system.m_movementSpeed * system.m_movement.z;               
+    const float speed = system.m_movementSpeed;
+    hfe::Vec3 value = system.m_movement;
+    value.x *= speed;
+    value.y *= speed;
+    value.z *= speed;
     if (m_triggerOnAcceleration)
-        value = system.m_movementRate.z;                                      
-    if (isWithinRange(value))
+        value = system.m_movementRate;
+    if (isWithinRange(value.z))
         return Trigger::update(system);
     return true;
 }
@@ -688,21 +690,16 @@ void LookAroundTrigger::applyAnimations(AnimationSystem& system)
 /* RECON: different 33:21874 */ {
     if (m_bundles.empty())
         return;
-    float yaw = system.m_look.x;                                              
-    if (yaw < -1.0f)
-        yaw = -1.0f;
-    else if (yaw > 1.0f)
-        yaw = 1.0f;
-    float pitch = system.m_look.y;                                            
-    if (pitch < -1.0f)
-        pitch = -1.0f;
-    else if (pitch > 1.0f)
-        pitch = 1.0f;
+    const float yaw = system.m_look.x < -1.0f ? -1.0f :
+                      system.m_look.x > 1.0f ? 1.0f : system.m_look.x;
+    const float pitch = system.m_look.y < -1.0f ? -1.0f :
+                        system.m_look.y > 1.0f ? 1.0f : system.m_look.y;
     const float speed = pitch * 0.5f + 0.5f;
     const float blend = yaw * 0.5f + 0.5f;
     for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)
     {
-        BundlePlayer* const player = system.playBundle(this, *it, m_prio, -1.0f, speed);
+        Bundle* bundle = *it;
+        BundlePlayer* const player = system.playBundle(this, bundle, m_prio, -1.0f, speed);
         player->setBlendAnimations(blend, 0, 1);
     }
 }

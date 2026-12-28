@@ -95,6 +95,14 @@
     {
       "new": "          int   parachuteAC;               \n          bool  supplyB0;\n          int   pcoB4;                     \n",
       "old": "          int   parachuteAC;               \n          int   supplyB0;                  \n          int   pcoB4;                     \n"
+    },
+    {
+      "new": "    struct BaseLine\n    {\n          BaseLine() : time(0.0f), byte04(false) {}\n          float time;                          \n          bool  byte04;                        \n          int   hitPoints;                     \n",
+      "old": "    struct BaseLine\n    {\n          float time;                          \n          bool  byte04;                        \n          int   hitPoints;                     \n"
+    },
+    {
+      "new": "          bool          byte06;            \n",
+      "old": "          unsigned char byte06;            \n"
     }
   ],
   "version": 1

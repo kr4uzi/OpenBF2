@@ -47,6 +47,10 @@
     {
       "new": "        if (!isAI)\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n        else\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                            team, 0, false, false, true);\n",
       "old": "        if (isAI)\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                            team, 0, false, false, true);\n        else\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n"
+    },
+    {
+      "new": "        if (isAI)\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                            team, 0, false, false, true);\n        else\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n",
+      "old": "        if (!isAI)\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n        else\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                            team, 0, false, false, true);\n"
     }
   ],
   "version": 1

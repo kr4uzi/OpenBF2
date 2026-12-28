@@ -2623,12 +2623,13 @@ void ObjectManager::addObjectToUpdate(IObject* object)
 
 void ObjectManager::removeObjectFromUpdate(IObject* object)
 /* RECON: different 33:57864 */ {
-    if (m_isUpdatingObjects)
+    if (*(bool*)((char*)this + 0x30))
     {
-        m_removeFromUpdateList.push_back(object);
+        (*(std::vector<IObject*>*)((char*)this + 0x34)).push_back(object);
         return;
     }
-    m_updateObjects.erase(object->getObjectId());
+    (*(std::map<unsigned int, IObject*>*)((char*)this + 0x44)).erase(
+        *(unsigned int*)((char*)object + 0x10));
 }
 
 void ObjectManager::updateObjects(float deltaTime, UpdateFreqencyType type, unsigned int flags)

@@ -26,7 +26,11 @@ protected:
 class ObjectFlagPredicator : public ObjectPredicator
 {
 public:
+#ifdef OBJECT_FLAG_PREDICATOR_OUT_OF_LINE
+    explicit ObjectFlagPredicator(unsigned int flags);
+#else
     explicit ObjectFlagPredicator(unsigned int flags) : m_flags(flags) /* RECON: unverified */ {}
+#endif
     virtual bool         predicate(IObject* object);                 
     virtual unsigned int getFlags() const { return m_flags; }
     virtual bool         performCulling(IObject*) { return true; }

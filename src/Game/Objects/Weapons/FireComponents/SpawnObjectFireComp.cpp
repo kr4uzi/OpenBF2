@@ -1,5 +1,6 @@
 /* RECON: partial 33:2387 */ #line 1 "Game/Objects/Weapons/FireComponents/SpawnObjectFireComp.cpp"
  
+#define OBJECT_FLAG_PREDICATOR_OUT_OF_LINE
 #include <iostream>
 #include "SpawnObjectFireComp.h"
 #include "../../Projectiles/ProjectileFrame.h"
@@ -24,6 +25,7 @@
 #include "../../../../Physics/IPhysicsNode.h"
 #include "../../../../Scene/Object/ObjectManager.h"
 #include "../../../../Scene/Object/ObjectPredicator.h"
+#undef OBJECT_FLAG_PREDICATOR_OUT_OF_LINE
 
 namespace dice {
 namespace hfe {
@@ -421,7 +423,12 @@ bool SpawnObjectFireCompTemplate::makeScript(io::IStream* stream)
 
 ObjectIgnorePredicator::ObjectIgnorePredicator(unsigned int flags, IObject* ignored)
     : ObjectFlagPredicator(flags), m_ignored(ignored)
-/* RECON: different 33:11630 33:32914 */ {
+{
+}
+
+ObjectFlagPredicator::ObjectFlagPredicator(unsigned int flags)
+    : m_flags(flags)
+{
 }
 
 }  

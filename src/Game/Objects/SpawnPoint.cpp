@@ -643,11 +643,11 @@ world::IObject* SpawnPoint::getObjectToEnter(bool isAI, int team)
     world::IPlayerControlObject* entry = 0;
     if (getEnterOnSpawn() || (objectTemplate->m_aiEnterOnSpawn && isAI))
     {
-        if (!isAI)
-            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,
+        if (isAI)
+            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,
                                             team, 0, false, false, true);
         else
-            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,
+            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,
                                             team, 0, false, false, true);
         if (!entry)
             return 0;

@@ -298,7 +298,6 @@ public:
     virtual bool isSelectable() const;
     virtual void fireStop(bool);
     virtual bool requestFire(bool, bool);
-    virtual void fireComplete(unsigned int);
     virtual bool requestReload(bool);
     virtual void reload(ReloadState);
     virtual void postReload();
@@ -344,6 +343,7 @@ public:
     virtual bool releaseProjectile(IObject*);
     virtual int getBurstSize() const;
     virtual std::vector<IObject*>* getFiredProjectiles();
+    virtual void fireComplete(unsigned int);
     virtual int getDummyShotsFired() const;
     virtual int getLastFiredProjectileId() const;
     virtual unsigned int getSequenceNr();

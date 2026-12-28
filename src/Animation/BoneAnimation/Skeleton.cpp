@@ -214,29 +214,33 @@ void Skeleton::setRelativeBoneTransform(int boneIndex, const hfe::Quat& rotation
 /* RECON: different 33:13846 */ {
     hfe::Mat4& transform = m_bones[boneIndex].m_transform;
     hfe::Vec3& translation = *reinterpret_cast<hfe::Vec3*>(&transform.m[12]);
-    const hfe::Vec3 previous = translation;
+    const hfe::Vec3 previous(translation.x, translation.y, translation.z);
 
     if (weight >= 1.0f)
     {
         rotation.toMat(transform);
         if (position)
-            translation = *position;
+            translation.set(position->x, position->y, position->z);
         else
-            translation = previous;
+            translation.set(previous.x, previous.y, previous.z);
     }
     else
     {
         hfe::Quat current;
-        current.x = current.y = current.z = 0.0f;
+        current.x = 0.0f;
+        current.y = 0.0f;
+        current.z = 0.0f;
         current.fromMat(transform);
         hfe::Quat blended;
-        blended.x = blended.y = blended.z = 0.0f;
+        blended.x = 0.0f;
+        blended.y = 0.0f;
+        blended.z = 0.0f;
         blended.w = 1.0f;
         blended.slerp(current, rotation, weight);
         blended.toMat(transform);
-        translation = previous;
         if (position)
         {
+            translation.set(previous.x, previous.y, previous.z);
             const hfe::Vec3 delta(position->x - translation.x,
                                   position->y - translation.y,
                                   position->z - translation.z);
@@ -246,6 +250,8 @@ void Skeleton::setRelativeBoneTransform(int boneIndex, const hfe::Quat& rotation
             translation.y += scaled.y;
             translation.z += scaled.z;
         }
+        else
+            translation.set(previous.x, previous.y, previous.z);
     }
 }
 

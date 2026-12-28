@@ -32,6 +32,14 @@ Vec3 destroyableStatsColour()
     Vec3 c; c.x = 10.0f; c.y = 140.0f; c.z = 10.0f;
     return c;
 }
+
+inline bool sameDirection(const Vec3& next, const Vec3& prev)
+/* RECON: unverified */ {
+    const float eps = 1.1920929e-7f;
+    return std::fabs(next.x - prev.x) <= eps
+        && std::fabs(next.y - prev.y) <= eps
+        && std::fabs(next.z - prev.z) <= eps;
+}
 }  
 io::RegistredNetworkStats DestroyableObjectNetworkable::m_stats("DestroyableObjectNetworkable",
                                                                 destroyableStatsColour());
@@ -49,21 +57,15 @@ void DestroyableObjectNetworkable::updateStateMask(unsigned int* stateMask)
         return;                                          
 
     world::ArmorGLComp* const armorComp = static_cast<world::ArmorGLComp*>(armor);
-    BaseLine* const ring = m_baselines;
-
-    ring[m_next].hitPoints = ((int)((armorComp->getHitPoints())));                    
-    if (ring[m_next].hitPoints != ring[m_prev].hitPoints)
+    m_baselines[m_next].hitPoints = static_cast<int>(armorComp->getHitPoints());
+    if (m_baselines[m_next].hitPoints != m_baselines[m_prev].hitPoints)
         *stateMask |= 0x01;
 
-    ring[m_next].lastHitDirection = armorComp->getLastHitDirection();    
+    m_baselines[m_next].lastHitDirection = armorComp->getLastHitDirection();
 
-    const Vec3& next = ring[m_next].lastHitDirection;
-    const Vec3& prev = ring[m_prev].lastHitDirection;
-    const float eps  = 1.1920929e-7f;
-    const bool same  = std::fabs(next.x - prev.x) <= eps
-                    && std::fabs(next.y - prev.y) <= eps
-                    && std::fabs(next.z - prev.z) <= eps;
-    if (!same)
+    const Vec3& next = m_baselines[m_next].lastHitDirection;
+    const Vec3& prev = m_baselines[m_prev].lastHitDirection;
+    if (!sameDirection(next, prev))
         *stateMask |= 0x02;
 }
 
@@ -126,21 +128,12 @@ void* DestroyableObjectNetworkable::queryInterface(unsigned int iid) const
  
  
 bool DestroyableObjectNetworkable::init(void* object)
-/* RECON: different 33:12925 */ {
+{
     m_object = static_cast<world::IObject*>(object);                              
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
 
     BaseLine* ring = new BaseLine[4];                                             
-    for (int i = 0; i < 4; ++i)
-    {
-        ring[i].time   = 0.0f;
-        ring[i].byte04 = false;
-        ring[i].lastHitDirection.x = 0.0f;
-        ring[i].lastHitDirection.y = 0.0f;
-        ring[i].lastHitDirection.z = 0.0f;
-         
-    }
     m_baselines = ring;                                                           
     m_next = 0;                                                                   
 

@@ -227,6 +227,14 @@
     {
       "new": "            const unsigned int vertexCount = static_cast<unsigned int>(data->vertices.size());\n            io::write(stream, data->vertices);\n",
       "old": "            const unsigned int vertexCount = static_cast<unsigned int>(data->vertices.size());\n            stream->write(&vertexCount, 4);\n            stream->write(&data->vertices[0], vertexCount * 12);\n"
+    },
+    {
+      "new": "    CollisionLod* l = getValidLod(geom, lod);\n    l->faces.push_back(CollisionFace(static_cast<short>(a), static_cast<short>(b),\n                                     static_cast<short>(c), material));\n",
+      "old": "    CollisionLod* l = getValidLod(geom, lod);\n    CollisionFace f;\n    f.v0 = static_cast<short>(a);\n    f.v1 = static_cast<short>(b);\n    f.v2 = static_cast<short>(c);\n    f.material = material;\n    l->faces.push_back(f);\n"
+    },
+    {
+      "new": "            if (first)\n            {\n                outMin = Vec3(bb.m_min.x, bb.m_min.y, bb.m_min.z);\n                outMax = bb.m_max;\n                first = false;\n            }\n            else\n            {\n                const Vec3& bmin = bb.m_min;\n                const Vec3& bmax = bb.m_max;\n                outMin.x = (outMin.x > bmin.x) ? bmin.x : outMin.x;\n                outMin.y = (outMin.y > bmin.y) ? bmin.y : outMin.y;\n                outMin.z = (outMin.z > bmin.z) ? bmin.z : outMin.z;\n                outMax.x = (outMax.x > bmax.x) ? outMax.x : bmax.x;\n                outMax.y = (outMax.y > bmax.y) ? outMax.y : bmax.y;\n                outMax.z = (outMax.z > bmax.z) ? outMax.z : bmax.z;\n            }\n",
+      "old": "            if (!first)\n            {\n                const Vec3& bmin = bb.m_min;\n                const Vec3& bmax = bb.m_max;\n                outMin.x = (outMin.x > bmin.x) ? bmin.x : outMin.x;\n                outMin.y = (outMin.y > bmin.y) ? bmin.y : outMin.y;\n                outMin.z = (outMin.z > bmin.z) ? bmin.z : outMin.z;\n                outMax.x = (outMax.x > bmax.x) ? outMax.x : bmax.x;\n                outMax.y = (outMax.y > bmax.y) ? outMax.y : bmax.y;\n                outMax.z = (outMax.z > bmax.z) ? outMax.z : bmax.z;\n            }\n            else\n            {\n                outMin = bb.m_min;\n                outMax = bb.m_max;\n                first = false;\n            }\n"
     }
   ],
   "version": 1

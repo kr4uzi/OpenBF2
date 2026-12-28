@@ -83,6 +83,22 @@
     {
       "new": "std::string Trigger::listBundles() const\n{\n    std::stringstream output;\n    for (std::vector<Bundle*>::const_iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n    {\n        Bundle* bundle = *it;\n        output << animationSystemTemplateManager->getActive()->getBundleManager()->getBundleName(bundle) << \"\\n\";\n    }\n    return output.str();\n}\n",
       "old": "std::string Trigger::listBundles() const\n{\n    std::stringstream output;\n    for (__typeof__(m_bundles.begin()) it = m_bundles.begin(); it != m_bundles.end(); ++it)\n        output << animationSystemTemplateManager->getActive()->getBundleManager()->getBundleName(*it) << \"\\n\";\n    return output.str();\n}\n"
+    },
+    {
+      "new": "        if (now != (m_message & system.m_lastTriggerMessages))\n        {\n            float speed = now ? 1.0 : -1.0;\n            system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);\n        }\n",
+      "old": "        if (now != (m_message & system.m_lastTriggerMessages))\n        {\n            float speed = -1.0f;\n            if (now)\n                speed = 1.0f;\n            system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);\n        }\n"
+    },
+    {
+      "new": "bool ForwardTrigger::update(AnimationSystem& system)\n{\n    const float speed = system.m_movementSpeed;\n    hfe::Vec3 value = system.m_movement;\n    value.x *= speed;\n    value.y *= speed;\n    value.z *= speed;\n    if (m_triggerOnAcceleration)\n        value = system.m_movementRate;\n    if (isWithinRange(value.z))\n",
+      "old": "bool ForwardTrigger::update(AnimationSystem& system)\n{\n    float value = system.m_movementSpeed * system.m_movement.z;               \n    if (m_triggerOnAcceleration)\n        value = system.m_movementRate.z;                                      \n    if (isWithinRange(value))\n"
+    },
+    {
+      "new": "    const float yaw = system.m_look.x < -1.0f ? -1.0f :\n                      system.m_look.x > 1.0f ? 1.0f : system.m_look.x;\n    const float pitch = system.m_look.y < -1.0f ? -1.0f :\n                        system.m_look.y > 1.0f ? 1.0f : system.m_look.y;\n",
+      "old": "    float yaw = system.m_look.x;                                              \n    if (yaw < -1.0f)\n        yaw = -1.0f;\n    else if (yaw > 1.0f)\n        yaw = 1.0f;\n    float pitch = system.m_look.y;                                            \n    if (pitch < -1.0f)\n        pitch = -1.0f;\n    else if (pitch > 1.0f)\n        pitch = 1.0f;\n"
+    },
+    {
+      "new": "    const float blend = yaw * 0.5f + 0.5f;\n    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n    {\n        Bundle* bundle = *it;\n        BundlePlayer* const player = system.playBundle(this, bundle, m_prio, -1.0f, speed);\n        player->setBlendAnimations(blend, 0, 1);\n",
+      "old": "    const float blend = yaw * 0.5f + 0.5f;\n    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n    {\n        BundlePlayer* const player = system.playBundle(this, *it, m_prio, -1.0f, speed);\n        player->setBlendAnimations(blend, 0, 1);\n"
     }
   ],
   "version": 1

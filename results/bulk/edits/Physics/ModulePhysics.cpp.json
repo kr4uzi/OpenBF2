@@ -7,6 +7,10 @@
     {
       "new": "    if (value)\n    {\n        std::string directory = io::mainConsole->getWorkingPath() + std::string(\"Meshes/\");\n        value->m_directory = directory;\n    }\n    else\n        collisionManager->create(name);\n",
       "old": "    if (value)\n        value->m_directory = io::mainConsole->getWorkingPath() + std::string(\"Meshes/\");\n    else\n        collisionManager->create(name);\n"
+    },
+    {
+      "new": "        SingletonRegInfo info={\"HeightmapCluster\", &heightmapCluster, IID_IHeightmapCluster, cid, 2};\n",
+      "old": "        std::string singletonName(\"HeightmapCluster\");\n        SingletonRegInfo info={singletonName, &heightmapCluster, IID_IHeightmapCluster, cid, 2};\n"
     }
   ],
   "version": 1

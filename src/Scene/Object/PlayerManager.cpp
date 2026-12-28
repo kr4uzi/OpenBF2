@@ -105,8 +105,12 @@ const std::list<IPlayer*>& PlayerManager::getPlayersInSquad(int team, int squad)
  
 const std::list<IPlayer*>& PlayerManager::getTeamSquadLeaders(int team)
 /* RECON: different 33:12128 */ {
+    {
+        char debugText[320];
+    }
     m_playersByScore.resize(0);
-    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
+    std::list<IPlayer*>::iterator it;
+    for (it = m_players.begin(); it != m_players.end(); ++it)
     {
         IPlayer* player = *it;
         if (player->getIsSquadLeader() && player->getTeam() == team)
@@ -135,15 +139,18 @@ int PlayerManager::getNrOfPlayersInSquad(int team, int squad)
  
 const std::list<IPlayer*>& PlayerManager::getInvitedPlayers(int team, int squad)
 /* RECON: different 33:61980 */ {
+    {
+        char debugText[320];
+    }
     m_playersByScore.resize(0);
-    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)
+    for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
         IPlayer* player = *it;
         if (player->getTeam() == team
             && player->getSquadId() != squad
             && player->getIsInvitedToSquad(squad))
         {
-            m_playersByScore.insert(m_playersByScore.end(), player);
+            m_playersByScore.push_back(player);
         }
     }
     return m_playersByScore;

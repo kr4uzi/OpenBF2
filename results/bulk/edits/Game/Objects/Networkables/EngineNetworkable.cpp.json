@@ -139,6 +139,14 @@
     {
       "new": "        float value = m_records[m_next].aboveThreshold ? 1.0f : 0.0f;\n        if (m_records[m_next].isNegative)\n",
       "old": "        float value = 0.0f;\n        if (m_records[m_next].aboveThreshold)\n            value = 1.0f;\n        if (m_records[m_next].isNegative)\n"
+    },
+    {
+      "new": "void EngineNetworkable::predict(float)\n{\n    Vec3 zero;\n    if (m_forceFullUpdate)\n        return;\n    if (!engineOf(m_engine)->m_engineRunning)\n        return;\n\n    engineOf(m_engine)->m_wrecked = m_records[m_next].byte06;\n    engineOf(m_engine)->m_gear = m_records[m_next].currentGear;\n\n    engineSetCurrentRotation(m_engine,\n        Vec3(m_records[m_next].lateralSpeed, zero.y, m_records[m_next].forwardSpeed));\n    engineSetCurrentRotationalSpeed(m_engine,\n        Vec3(zero.x, zero.y, m_records[m_next].angularRate));\n\n    engineOf(m_engine)->m_input = m_records[m_next].field1C4;\n    engineOf(m_engine)->m_float1D4 = m_records[m_next].field1D4;\n    engineOf(m_engine)->m_currentAngle = m_records[m_next].field1D8;\n}\n",
+      "old": "void EngineNetworkable::predict(float)\n{\n    if (m_forceFullUpdate)                                \n        return;\n    world::EngineBase* const eng = engineOf(m_engine);\n    if (!eng->m_engineRunning)                                       \n        return;\n\n    const Record& rec = m_records[m_next];\n    eng->m_wrecked = (rec.byte06 != 0);                              \n    eng->m_gear = rec.currentGear;                                   \n\n    Vec3 v; v.x = rec.lateralSpeed; v.y = 0.0f; v.z = rec.forwardSpeed;\n    engineSetCurrentRotation(m_engine, v);\n\n    Vec3 w; w.x = 0.0f; w.y = 0.0f; w.z = rec.angularRate;\n    engineSetCurrentRotationalSpeed(m_engine, w);\n\n    eng->m_input = rec.field1C4;                                     \n    eng->m_float1D4 = rec.field1D4;                                  \n    eng->m_currentAngle = rec.field1D8;                              \n}\n"
+    },
+    {
+      "new": "    float* const out = reinterpret_cast<float*>(base + cursor * 2);\n    if (cursor + 0x10u > 0x200u)\n        return false;\n\n    m_next = m_head;\n    out[0] = m_records[m_next].angularRate;\n    out[1] = m_records[m_next].forwardSpeed;\n    out[2] = m_records[m_next].field1C4;\n    out[3] = m_records[m_next].field1D4;\n",
+      "old": "    if (cursor + 0x10u > 0x200u)\n        return false;\n\n    float* const out = reinterpret_cast<float*>(base + cursor * 2);\n    m_next = m_head;                                                              \n    const Record& rec = m_records[m_next];\n    out[0] = rec.angularRate;\n    out[1] = rec.forwardSpeed;\n    out[2] = rec.field1C4;\n    out[3] = rec.field1D4;\n"
     }
   ],
   "version": 1
