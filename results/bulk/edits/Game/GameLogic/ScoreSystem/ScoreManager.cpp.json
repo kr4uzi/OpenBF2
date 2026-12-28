@@ -83,6 +83,10 @@
     {
       "new": "    m_teamScores[0].reset();\n    m_teamScores[1].reset();\n",
       "old": "    TeamScore* teams[2] = { &m_teamScore1, &m_teamScore2 };    \n    for (int i = 0; i < 2; ++i)\n    {\n        TeamScore& t = *teams[i];\n        t.m_block[0]  = 0;                        \n        t.m_block[1]  = 0;                        \n        t.m_block[2]  = 0;                        \n        t.m_block[5]  = 0;                        \n        t.m_block[7]  = 0;                        \n        t.m_block[8]  = 0;                        \n        t.m_block[9]  = 0;                        \n        t.m_block[10] = 0;                        \n        t.m_block[11] = 0;                        \n        t.setTickets(0);                          \n        t.m_block[12] = 0;                        \n    }\n"
+    },
+    {
+      "new": "static int stub_42(int*) /* RECON: stub */ { int a[40]; stub_42(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_42(a); } return x+y+z; }  \nScoreManager::ScoreManager()\n",
+      "old": " \nScoreManager::ScoreManager()\n"
     }
   ],
   "version": 1

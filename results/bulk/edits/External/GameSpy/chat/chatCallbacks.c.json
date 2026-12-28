@@ -23,6 +23,18 @@
     {
       "new": "\tcase CALLBACK_GET_CHANNEL_PASSWORD:\n\t{\n\t\tciCallbackGetChannelPasswordParams * callbackParams = (ciCallbackGetChannelPasswordParams *)data->callbackParams;\n\t\tchatGetChannelPasswordCallback callback = (chatGetChannelPasswordCallback)data->callback;\n#ifndef GSI_UNICODE\n\t\tcallback(chat, SUCCESS, CHANNEL, ENABLED, PASSWORD, param);\n",
       "old": "\tcase CALLBACK_GET_UDPRELAY:\n\t{\n\t\tciCallbackGetUdpRelayParams * callbackParams = (ciCallbackGetUdpRelayParams *)data->callbackParams;\n\t\tchatGetUdpRelayCallback callback = (chatGetUdpRelayCallback)data->callback;\n#ifndef GSI_UNICODE\n\t\tcallback(chat, CHANNEL, callbackParams->udpIp, callbackParams->udpPort, callbackParams->udpKey, param);\n\t\tbreak;\n#else\n\t\t// Copy all the params, call the callback, free the params\n\t\tunsigned short* channel_W = UTF8ToUCS2StringAlloc(CHANNEL);\n\t\tunsigned short* udpIp_W = UTF8ToUCS2StringAlloc(callbackParams->udpIp);\n\t\tcallback(chat, channel_W, udpIp_W, callbackParams->udpPort, callbackParams->udpKey, param);\n\t\tgsifree(channel_W);\n\t\tgsifree(udpIp_W);\n\t\tbreak;\n#endif\n\t}\n\n\tcase CALLBACK_GET_CHANNEL_PASSWORD:\n\t{\n\t\tciCallbackGetChannelPasswordParams * callbackParams = (ciCallbackGetChannelPasswordParams *)data->callbackParams;\n\t\tchatGetChannelPasswordCallback callback = (chatGetChannelPasswordCallback)data->callback;\n#ifndef GSI_UNICODE\n\t\tcallback(chat, SUCCESS, CHANNEL, ENABLED, PASSWORD, param);\n"
+    },
+    {
+      "new": "\t\t\t\t\t\t\t}\n",
+      "old": "\t\t\t\t\t\t\t} else { destParams->param = srcParams->param; } // remove dangling \"if\" danger\n"
+    },
+    {
+      "new": "CHATBool ciAddCallback_(CHAT chat, int type, void * callback, void * callbackParams, void * param, int ID, const char * channel, size_t callbackParamsSize)\n",
+      "old": "\n\n\n\nCHATBool ciAddCallback_(CHAT chat, int type, void * callback, void * callbackParams, void * param, int ID, const char * channel, size_t callbackParamsSize)\n"
+    },
+    {
+      "new": "\tcase CALLBACK_GET_CHANNEL_PASSWORD:\n",
+      "old": "\tcase CALLBACK_GET_UDPRELAY:\n\t{\n\t\tciCallbackGetUdpRelayParams * destParams = (ciCallbackGetUdpRelayParams *)data.callbackParams;\n\t\tciCallbackGetUdpRelayParams * srcParams = (ciCallbackGetUdpRelayParams *)callbackParams;\n\t\tCOPY(channel);\n\t\tCOPY(udpIp);\n\t\tbreak;\n\t}\n\n\tcase CALLBACK_GET_CHANNEL_PASSWORD:\n"
     }
   ],
   "version": 1

@@ -51,8 +51,19 @@ int getNetVersionNumber()
  
  
  
+std::string getServerName()
+/* RECON: different 33:67777 */ {
+    std::string name = serverSettings->m_serverName;
+    if (name.empty()) {
+        name = "BF2 server on ";
+        name += systemInfo()->getComputerName();
+    }
+    return name;
+}
+
+static int stub_3(int*) /* RECON: stub 33:67777 */ { int a[40]; a[0] = 0; a[1] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  
 std::string getModName()
-/* RECON: different 33:22018 */ {
+{
     std::string modName = settings->stringGet(std::string("GSModDirectory"),
                                               std::string("(unknown)"));
 
@@ -63,17 +74,6 @@ std::string getModName()
         setLowerCase(modName);                       
     }
     return modName;
-}
-
- 
-std::string getServerName()
-/* RECON: different 33:67777 */ {
-    std::string name = serverSettings->m_serverName;
-    if (name.empty()) {
-        name = "BF2 server on ";
-        name += systemInfo()->getComputerName();
-    }
-    return name;
 }
 
 std::string getOS()

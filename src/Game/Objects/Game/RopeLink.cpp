@@ -40,20 +40,14 @@ RopeLink::~RopeLink()
 
  
 Vec3 RopeLink::getMidpoint()
-/* RECON: different 33:66518 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-    return moment_arithmetic::ropeMidpoint(m_startParticle->m_position,m_endParticle->m_position);
-#else
-    Vec3 midpoint;
-    midpoint.x = (m_endParticle->m_position.x - m_startParticle->m_position.x) * 0.5f
-               + m_startParticle->m_position.x;
-    midpoint.y = (m_endParticle->m_position.y - m_startParticle->m_position.y) * 0.5f
-               + m_startParticle->m_position.y;
-    midpoint.z = (m_endParticle->m_position.z - m_startParticle->m_position.z) * 0.5f
-               + m_startParticle->m_position.z;
-    return midpoint;
-#endif
+{
+    const Vec3 difference(
+        m_endParticle->m_position.x - m_startParticle->m_position.x,
+        m_endParticle->m_position.y - m_startParticle->m_position.y,
+        m_endParticle->m_position.z - m_startParticle->m_position.z);
+    const Vec3& start = m_startParticle->m_position;
+    const Vec3 half = vec3Scaled(difference, 0.5f);
+    return vec3Sum(start, half);
 }
 
  

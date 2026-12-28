@@ -26,8 +26,8 @@ struct CONNSTATSENTRY
     float packetsReceivedPerSecond;        
     float packetsLostReceivePerSecond;     
     float packetsLostSendPerSecond;        
-    unsigned int unknown18;                
-    unsigned int unknown1C;                
+    float unknown18;
+    float unknown1C;
     unsigned int ping;                     
 };
 

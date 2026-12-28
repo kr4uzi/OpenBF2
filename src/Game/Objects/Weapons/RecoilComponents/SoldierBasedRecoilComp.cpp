@@ -113,29 +113,6 @@ SoldierBasedRecoilComp::~SoldierBasedRecoilComp()
 {
 }
 
-void SoldierBasedRecoilComp::addRef() { ++m_soldierRefCount; }
-int SoldierBasedRecoilComp::getRef() { return m_soldierRefCount; }
-
-int SoldierBasedRecoilComp::release()
-{
-    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;
-    if (remaining == 0)
-        delete this;
-    return remaining;
-}
-
-void* SoldierBasedRecoilComp::queryInterface(unsigned int iid) const
-/* RECON: different 33:54843 */ {
-    if (iid == IID_IBase || iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(const_cast<SoldierBasedRecoilComp*>(this));
-    if (iid == IID_IWeaponComp)
-        return static_cast<IWeaponRecoilComp*>(const_cast<SoldierBasedRecoilComp*>(this));
-    return iid == IID_IWeaponRecoilComp
-        ? static_cast<IWeaponRecoilComp*>(const_cast<SoldierBasedRecoilComp*>(this)) : 0;
-}
-
- 
- 
 void SoldierBasedRecoilComp::updateComponent(float, unsigned int flags)
 {
     if ((flags & 4u) == 0 || !m_soldierTemplate->getHasRecoilForce())
@@ -152,10 +129,6 @@ void SoldierBasedRecoilComp::updateComponent(float, unsigned int flags)
         }
     }
 }
-
- 
- 
- 
 void SoldierBasedRecoilComp::calcRecoil()
 /* RECON: different 33:47887 */ {
     if (!getHasRandomRecoilForce())
@@ -175,8 +148,6 @@ void SoldierBasedRecoilComp::calcRecoil()
                 * getRecoilForceModifier();
 }
 
- 
- 
 float SoldierBasedRecoilComp::getPitchRecoil()
 {
     return getRecoil(m_pitchRecoil);
@@ -185,6 +156,35 @@ float SoldierBasedRecoilComp::getPitchRecoil()
 float SoldierBasedRecoilComp::getYawRecoil()
 {
     return getRecoil(m_yawRecoil);
+}
+
+ 
+ 
+void SoldierBasedRecoilComp::addRef() { ++m_soldierRefCount; }
+
+ 
+ 
+ 
+int SoldierBasedRecoilComp::getRef() { return m_soldierRefCount; }
+
+ 
+ 
+int SoldierBasedRecoilComp::release()
+{
+    int remaining = m_soldierRefCount; --remaining; m_soldierRefCount = remaining;
+    if (remaining == 0)
+        delete this;
+    return remaining;
+}
+
+void* SoldierBasedRecoilComp::queryInterface(unsigned int iid) const
+/* RECON: different 33:54843 */ {
+    if (iid == IID_IBase || iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(const_cast<SoldierBasedRecoilComp*>(this));
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponRecoilComp*>(const_cast<SoldierBasedRecoilComp*>(this));
+    return iid == IID_IWeaponRecoilComp
+        ? static_cast<IWeaponRecoilComp*>(const_cast<SoldierBasedRecoilComp*>(this)) : 0;
 }
 
 unsigned int SoldierBasedRecoilComp::tickAtRetailIndex(int index) const
@@ -263,9 +263,9 @@ float SoldierBasedRecoilComp::getRecoilValueExtended(float recoil)
 
  
  
- 
+static int stub_16(int*) /* RECON: stub 33:57400 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }  
 void SoldierBasedRecoilComp::postFire(WeaponFireEvent& event)
-/* RECON: different 33:43418 */ {
+{
     IObject* soldierObject = 0;
     for (IObject* object = m_initObject->getParent(); object; object = object->getParent())
     {
@@ -359,11 +359,41 @@ SoldierBasedRecoilCompTemplate::SoldierBasedRecoilCompTemplate()
 }
 
  
+void SoldierBasedRecoilCompTemplate::setRecoilGraphNumFrames(int value)
+{
+    m_recoilGraphFrameCount = value;
+}
+
+void SoldierBasedRecoilCompTemplate::setRecoilGraphExponent(float value)
+{
+    m_recoilGraphExponent = value;
+}
+void SoldierBasedRecoilCompTemplate::setRecoilGraphTotalMove(float value)
+{
+    m_recoilGraphTotalMovement = value;
+}
+
+void SoldierBasedRecoilCompTemplate::setGoBackOnRecoil(bool value)
+{
+    m_goBackOnRecoil = value;
+}
+
+void SoldierBasedRecoilCompTemplate::setTemplate(IObjectTemplate*)
+{
+    calcRecoilVectors();
+}
+
+IObjectComponent* SoldierBasedRecoilCompTemplate::createComponent()
+{
+    return new SoldierBasedRecoilComp(this);
+}
+
 SoldierBasedRecoilCompTemplate::~SoldierBasedRecoilCompTemplate()
 /* RECON: different 33:44188 33:49876 */ {
 }
 
 void SoldierBasedRecoilCompTemplate::addRef() { ++m_soldierRefCount; }
+
 int SoldierBasedRecoilCompTemplate::getRef() { return m_soldierRefCount; }
 
 int SoldierBasedRecoilCompTemplate::release()
@@ -384,16 +414,6 @@ void* SoldierBasedRecoilCompTemplate::queryInterface(unsigned int iid) const
         : 0;
 }
 
-unsigned int SoldierBasedRecoilCompTemplate::getClassID() const
-{
-    return CID_SoldierBasedRecoilCompTemplate;
-}
-
-IObjectComponent* SoldierBasedRecoilCompTemplate::createComponent()
-{
-    return new SoldierBasedRecoilComp(this);
-}
-
 void* SoldierBasedRecoilCompTemplate::queryImplementation(unsigned int classId)
 {
     if (classId == CID_SoldierBasedRecoilCompTemplate)
@@ -401,29 +421,9 @@ void* SoldierBasedRecoilCompTemplate::queryImplementation(unsigned int classId)
     return classId == CID_RecoilCompTemplate ? this : 0;
 }
 
-void SoldierBasedRecoilCompTemplate::setRecoilGraphNumFrames(int value)
+unsigned int SoldierBasedRecoilCompTemplate::getClassID() const
 {
-    m_recoilGraphFrameCount = value;
-}
-
-void SoldierBasedRecoilCompTemplate::setRecoilGraphExponent(float value)
-{
-    m_recoilGraphExponent = value;
-}
-
-void SoldierBasedRecoilCompTemplate::setRecoilGraphTotalMove(float value)
-{
-    m_recoilGraphTotalMovement = value;
-}
-
-void SoldierBasedRecoilCompTemplate::setGoBackOnRecoil(bool value)
-{
-    m_goBackOnRecoil = value;
-}
-
-void SoldierBasedRecoilCompTemplate::setTemplate(IObjectTemplate*)
-{
-    calcRecoilVectors();
+    return CID_SoldierBasedRecoilCompTemplate;
 }
 
  
@@ -438,43 +438,52 @@ void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
     float total = 0.0f;
     for (int i = 0; i < m_recoilGraphFrameCount; ++i)
     {
-        const float argument = ((float)((((static_cast<float>(i)))+((1)))));
-        total = ((float)((((powf(argument,m_recoilGraphExponent)))+((total)))));  
+        total += powf(static_cast<float>(i) + 1.0f, m_recoilGraphExponent);
     }
-    const float divisor = ((float)((((total))/((m_recoilGraphTotalMovement)))));
+    const float divisor = total / m_recoilGraphTotalMovement;
     for (int i = 0; i < m_recoilGraphFrameCount; ++i)
     {
-        const float argument = ((float)((((static_cast<float>(i)))+((1)))));
-        m_recoilGraph[static_cast<std::size_t>(i)] = ((float)(((-(powf(argument,m_recoilGraphExponent)))/((divisor)))));  
+        m_recoilGraph[static_cast<std::size_t>(i)] =
+            -powf(static_cast<float>(i) + 1.0f, m_recoilGraphExponent) / divisor;
     }
      
      
     if (m_goBackOnRecoil)
     {
-        const float halfLast = ((float)((((-0.5f))*((m_recoilGraph[static_cast<std::size_t>(m_recoilGraphFrameCount - 1)])))));
-        const int extraFrames = ((int)((((float)((((static_cast<float>(m_recoilGraphFrameCount)))*((0.25f))))))));
-        const int graphSize = ((int)(static_cast<unsigned int>(m_recoilGraphFrameCount)
-                                   + static_cast<unsigned int>(extraFrames)));
-        m_recoilGraphGoBack.resize(static_cast<std::size_t>(graphSize), 0.0f);
-        float positiveTotal = (0), nonPositiveTotal = (0);
-        for (int i = 0; i < graphSize; ++i)
+        float goBackFactor = 0.5f;
+        const float halfLast = -goBackFactor
+            * m_recoilGraph[static_cast<std::size_t>(m_recoilGraphFrameCount - 1)];
+        const int extraFrames = static_cast<int>(
+            static_cast<float>(m_recoilGraphFrameCount) * 0.25f);
+        m_recoilGraphGoBack.resize(
+            static_cast<std::size_t>(m_recoilGraphFrameCount + extraFrames), 0.0f);
+        float positiveTotal = 0.0f;
+        float nonPositiveTotal = 0.0f;
+        for (int i = 0; i < m_recoilGraphFrameCount + extraFrames; ++i)
         {
-            const float scaled = (((((0.5f))+((1))))*((m_recoilGraph[
-                static_cast<std::size_t>(i >= extraFrames ? i - extraFrames : extraFrames - i)])));
-            const float value = ((float)(i >= extraFrames
-                ? ((scaled)+((halfLast))) : (((halfLast))-(scaled))));
-            m_recoilGraphGoBack[static_cast<std::size_t>(i)] = value;
-            if ((((value))>((0))))
-                positiveTotal = (((value))+(positiveTotal));
+            if (i < extraFrames)
+            {
+                m_recoilGraphGoBack[static_cast<std::size_t>(i)] = halfLast
+                    - (goBackFactor + 1.0f)
+                    * m_recoilGraph[static_cast<std::size_t>(extraFrames - i)];
+            }
             else
-                nonPositiveTotal = (((value))+(nonPositiveTotal));
+            {
+                m_recoilGraphGoBack[static_cast<std::size_t>(i)] = halfLast
+                    + (goBackFactor + 1.0f)
+                    * m_recoilGraph[static_cast<std::size_t>(i - extraFrames)];
+            }
+            if (m_recoilGraphGoBack[static_cast<std::size_t>(i)] > 0.0f)
+                positiveTotal += m_recoilGraphGoBack[static_cast<std::size_t>(i)];
+            else
+                nonPositiveTotal += m_recoilGraphGoBack[static_cast<std::size_t>(i)];
         }
-        const float positiveScale = ((positiveTotal)/(-nonPositiveTotal));
-        for (int i = 0; i < graphSize; ++i)
+        const float positiveScale = positiveTotal / -nonPositiveTotal;
+        for (int i = 0; i < m_recoilGraphFrameCount + extraFrames; ++i)
         {
             float& value = m_recoilGraphGoBack[static_cast<std::size_t>(i)];
-            if ((((value))>((0))))
-                value = ((float)((((value))/(positiveScale))));
+            if (value > 0.0f)
+                value /= positiveScale;
         }
     }
 #else

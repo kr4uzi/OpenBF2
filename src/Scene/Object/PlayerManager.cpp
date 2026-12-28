@@ -181,10 +181,10 @@ const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players
 
     while (players.size() != m_playersByRank.size())
     {
-        unsigned int bestRank = 0;
         int bestScore = -999999;
         int bestField08 = -999999;
         int bestField10 = 999999;
+        unsigned int bestRank = 0;
         double bestTimeConnected = 999999.0;
         IPlayer* bestPlayer = 0;
 
@@ -192,7 +192,8 @@ const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players
         {
             IPlayer* player = *it;
             bool alreadySorted = false;
-            for (std::list<IPlayer*>::iterator sorted = m_playersByRank.begin();
+            std::list<IPlayer*>::iterator sorted;
+            for (sorted = m_playersByRank.begin();
                  sorted != m_playersByRank.end();
                  ++sorted)
             {
@@ -203,39 +204,7 @@ const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players
             if (alreadySorted)
                 continue;
 
-            bool choose = false;
             if (static_cast<unsigned int>(player->getScoreData()->m_rank) > bestRank)
-            {
-                choose = true;
-            }
-            else if (static_cast<unsigned int>(player->getScoreData()->m_rank) == bestRank)
-            {
-                if (player->getScoreData()->m_score > bestScore)
-                {
-                    choose = true;
-                }
-                else if (player->getScoreData()->m_score == bestScore)
-                {
-                    if (player->getScoreData()->m_field08 < bestField08)
-                    {
-                        choose = true;
-                    }
-                    else if (player->getScoreData()->m_field08 == bestField08)
-                    {
-                        if (player->getScoreData()->m_field10 < bestField10)
-                        {
-                            choose = true;
-                        }
-                        else if (player->getScoreData()->m_field10 == bestField10
-                                 && player->getTimeConnected() > bestTimeConnected)
-                        {
-                            choose = true;
-                        }
-                    }
-                }
-            }
-
-            if (choose)
             {
                 bestRank = static_cast<unsigned int>(player->getScoreData()->m_rank);
                 bestScore = player->getScoreData()->m_score;
@@ -243,6 +212,52 @@ const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players
                 bestField10 = player->getScoreData()->m_field10;
                 bestTimeConnected = player->getTimeConnected();
                 bestPlayer = player;
+            }
+            else if (static_cast<unsigned int>(player->getScoreData()->m_rank) == bestRank)
+            {
+                if (player->getScoreData()->m_score > bestScore)
+                {
+                    bestRank = static_cast<unsigned int>(player->getScoreData()->m_rank);
+                    bestScore = player->getScoreData()->m_score;
+                    bestField08 = player->getScoreData()->m_field08;
+                    bestField10 = player->getScoreData()->m_field10;
+                    bestTimeConnected = player->getTimeConnected();
+                    bestPlayer = player;
+                }
+                else if (player->getScoreData()->m_score == bestScore)
+                {
+                    if (player->getScoreData()->m_field08 < bestField08)
+                    {
+                        bestRank = static_cast<unsigned int>(player->getScoreData()->m_rank);
+                        bestScore = player->getScoreData()->m_score;
+                        bestField08 = player->getScoreData()->m_field08;
+                        bestField10 = player->getScoreData()->m_field10;
+                        bestTimeConnected = player->getTimeConnected();
+                        bestPlayer = player;
+                    }
+                    else if (player->getScoreData()->m_field08 == bestField08)
+                    {
+                        if (player->getScoreData()->m_field10 < bestField10)
+                        {
+                            bestRank = static_cast<unsigned int>(player->getScoreData()->m_rank);
+                            bestScore = player->getScoreData()->m_score;
+                            bestField08 = player->getScoreData()->m_field08;
+                            bestField10 = player->getScoreData()->m_field10;
+                            bestTimeConnected = player->getTimeConnected();
+                            bestPlayer = player;
+                        }
+                        else if (player->getScoreData()->m_field10 == bestField10
+                                 && player->getTimeConnected() > bestTimeConnected)
+                        {
+                            bestRank = static_cast<unsigned int>(player->getScoreData()->m_rank);
+                            bestScore = player->getScoreData()->m_score;
+                            bestField08 = player->getScoreData()->m_field08;
+                            bestField10 = player->getScoreData()->m_field10;
+                            bestTimeConnected = player->getTimeConnected();
+                            bestPlayer = player;
+                        }
+                    }
+                }
             }
         }
 
@@ -252,6 +267,9 @@ const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players
         m_playersByRank.insert(m_playersByRank.end(), bestPlayer);
     }
 
+    {
+        char debugText[256];
+    }
     return m_playersByRank;
 }
 
@@ -272,7 +290,8 @@ const std::list<IPlayer*>& PlayerManager::sortByScore(std::list<IPlayer*> player
         {
             IPlayer* player = *it;
             bool alreadySorted = false;
-            for (std::list<IPlayer*>::iterator sorted = m_playersByRank.begin();
+            std::list<IPlayer*>::iterator sorted;
+            for (sorted = m_playersByRank.begin();
                  sorted != m_playersByRank.end();
                  ++sorted)
             {
@@ -283,38 +302,44 @@ const std::list<IPlayer*>& PlayerManager::sortByScore(std::list<IPlayer*> player
             if (alreadySorted)
                 continue;
 
-            bool choose = false;
             if (player->getScoreData()->m_score > bestScore)
-            {
-                choose = true;
-            }
-            else if (player->getScoreData()->m_score == bestScore)
-            {
-                if (player->getScoreData()->m_field08 > bestField08)
-                {
-                    choose = true;
-                }
-                else if (player->getScoreData()->m_field08 == bestField08)
-                {
-                    if (player->getScoreData()->m_field10 < bestField10)
-                    {
-                        choose = true;
-                    }
-                    else if (player->getScoreData()->m_field10 == bestField10
-                             && player->getTimeConnected() > bestTimeConnected)
-                    {
-                        choose = true;
-                    }
-                }
-            }
-
-            if (choose)
             {
                 bestScore = player->getScoreData()->m_score;
                 bestField08 = player->getScoreData()->m_field08;
                 bestField10 = player->getScoreData()->m_field10;
                 bestTimeConnected = player->getTimeConnected();
                 bestPlayer = player;
+            }
+            else if (player->getScoreData()->m_score == bestScore)
+            {
+                if (player->getScoreData()->m_field08 > bestField08)
+                {
+                    bestScore = player->getScoreData()->m_score;
+                    bestField08 = player->getScoreData()->m_field08;
+                    bestField10 = player->getScoreData()->m_field10;
+                    bestTimeConnected = player->getTimeConnected();
+                    bestPlayer = player;
+                }
+                else if (player->getScoreData()->m_field08 == bestField08)
+                {
+                    if (player->getScoreData()->m_field10 < bestField10)
+                    {
+                        bestScore = player->getScoreData()->m_score;
+                        bestField08 = player->getScoreData()->m_field08;
+                        bestField10 = player->getScoreData()->m_field10;
+                        bestTimeConnected = player->getTimeConnected();
+                        bestPlayer = player;
+                    }
+                    else if (player->getScoreData()->m_field10 == bestField10
+                             && player->getTimeConnected() > bestTimeConnected)
+                    {
+                        bestScore = player->getScoreData()->m_score;
+                        bestField08 = player->getScoreData()->m_field08;
+                        bestField10 = player->getScoreData()->m_field10;
+                        bestTimeConnected = player->getTimeConnected();
+                        bestPlayer = player;
+                    }
+                }
             }
         }
 
@@ -324,6 +349,9 @@ const std::list<IPlayer*>& PlayerManager::sortByScore(std::list<IPlayer*> player
         m_playersByRank.insert(m_playersByRank.end(), bestPlayer);
     }
 
+    {
+        char debugText[256];
+    }
     return m_playersByRank;
 }
 
@@ -741,7 +769,8 @@ int PlayerManager::getTeamToAddPlayer(float team1Weight, float team2Weight)
     int team1Count = 0;
     int team2Count = 0;
     int team1BotCount = 0;
-    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it) {
+    std::list<IPlayer*>::iterator it;
+    for (it = m_players.begin(); it != m_players.end(); ++it) {
         IPlayer* player = *it;
         if (player->getTeam() == 1) {
             ++team1Count;
@@ -753,114 +782,47 @@ int PlayerManager::getTeamToAddPlayer(float team1Weight, float team2Weight)
         }
     }
 
-#if defined(_WIN32)
-    const int total = team1Count + team2Count;
-    const TeamBalanceReal reciprocalWeightSum = TeamBalanceReal(1.0f) /
-        (static_cast<TeamBalanceReal>(team1Weight) + team2Weight);
-    const float target1 = static_cast<float>(team1Weight * reciprocalWeightSum);
-    const float error1 = static_cast<float>(static_cast<TeamBalanceReal>(team1Count) / total - target1);
-    const float team2AsFloat = static_cast<float>(team2Count);
-    const float target2 = static_cast<float>(team2Weight * reciprocalWeightSum);
-    const float error2 = static_cast<float>(static_cast<TeamBalanceReal>(team2AsFloat) / total - target2);
-#else
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-     
-    const float team1AsFloat = static_cast<float>(team1Count);
-    const float totalAsFloat = static_cast<float>(team1Count + team2Count);
-    const float team2AsFloat = static_cast<float>(team2Count);
-    const float fraction1 = static_cast<float>(team1AsFloat) / totalAsFloat;
-    const float fraction2 = ((float)(static_cast<float>(team2AsFloat) / totalAsFloat));  
-    const float extendedWeightSum = static_cast<float>(team1Weight) + team2Weight;
-    const float extendedError1 = fraction1 - team1Weight / extendedWeightSum;
-    const float extendedError2 = fraction2 - team2Weight / extendedWeightSum;
-    const float weightSum = ((float)(extendedWeightSum));  
-    const float error1 = ((float)(extendedError1));  
-    const float error2 = ((float)(extendedError2));  
-#else
-    const float team1AsFloat = static_cast<float>(team1Count);
-    const float totalAsFloat = static_cast<float>(team1Count + team2Count);
-    const float team2AsFloat = static_cast<float>(team2Count);
-    const long double fraction1 = static_cast<long double>(team1AsFloat) / totalAsFloat;
-    const float fraction2 = static_cast<float>(static_cast<long double>(team2AsFloat) / totalAsFloat);
-    const long double extendedWeightSum = static_cast<long double>(team1Weight) + team2Weight;
-    const long double extendedError1 = fraction1 - team1Weight / extendedWeightSum;
-    const long double extendedError2 = fraction2 - team2Weight / extendedWeightSum;
-    const float weightSum = static_cast<float>(extendedWeightSum);
-    const float error1 = static_cast<float>(extendedError1);
-    const float error2 = static_cast<float>(extendedError2);
-#endif
-#endif
+    float fraction1 = static_cast<float>(team1Count) / (team1Count + team2Count);
+    float fraction2 = static_cast<float>(team2Count) / (team1Count + team2Count);
+    float weightSum = team1Weight + team2Weight;
+    fraction1 -= team1Weight / weightSum;
+    fraction2 -= team2Weight / weightSum;
 
     std::string gameMode;
     if (game)
         gameMode = game->getCurrentMapGameMode();
-    if (compareIgnoreCase(gameMode, std::string("gpm_coop")) == 0 && serverSettings) {
-        const float desiredBotRatio = serverSettings->getCoopBotRatio();
-#if defined(_WIN32)
-        const float team1BotsAsFloat = static_cast<float>(team1BotCount);
-        const int configuredBotCount = serverSettings->getCoopBotCount();
-        const TeamBalanceReal actualBotRatio = static_cast<TeamBalanceReal>(team1BotsAsFloat) /
-            configuredBotCount * TeamBalanceReal(100.0f);
-#else
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-     
-        const int configuredBotCount = serverSettings->getCoopBotCount();
-        const float team1BotsAsFloat = static_cast<float>(team1BotCount);
-        const float configuredBotsAsFloat = static_cast<float>(configuredBotCount);
-        const float actualBotRatio = static_cast<float>(team1BotsAsFloat) /
-            configuredBotsAsFloat * float(100.0f);
-#else
-        const int configuredBotCount = serverSettings->getCoopBotCount();
-        const float team1BotsAsFloat = static_cast<float>(team1BotCount);
-        const float configuredBotsAsFloat = static_cast<float>(configuredBotCount);
-        const long double actualBotRatio = static_cast<long double>(team1BotsAsFloat) /
-            configuredBotsAsFloat * 100.0L;
-#endif
-#endif
-         
-        if (!(actualBotRatio >= desiredBotRatio))
-            return 1;
-        return 2;
+    if (compareIgnoreCase(gameMode, std::string("gpm_coop")) == 0) {
+        if (serverSettings) {
+            const float desiredBotRatio = serverSettings->getCoopBotRatio();
+            const int configuredBotCount = serverSettings->getCoopBotCount();
+            const float actualBotRatio = static_cast<float>(team1BotCount) /
+                configuredBotCount * 100.0f;
+
+            if (!(actualBotRatio >= desiredBotRatio))
+                return 1;
+            return 2;
+        }
     }
 
-    if (error1 > error2)
+    if (fraction1 > fraction2)
         return 2;
-    if (error2 > error1)
+    if (fraction2 > fraction1)
         return 1;
 
-#if defined(_WIN32)
-    const int firstTotal = team2Count + (team1Count + 1);
-    const int secondTotal = (team2Count + 1) + team1Count;
-    const TeamBalanceReal placement1 = std::fabs(
-        (static_cast<TeamBalanceReal>(team1Count + 1) / firstTotal - target1) -
-        (static_cast<TeamBalanceReal>(team2AsFloat) / firstTotal - target2));
-    const TeamBalanceReal placement2 = std::fabs(
-        (static_cast<TeamBalanceReal>(team1Count) / secondTotal - target1) -
-        (static_cast<TeamBalanceReal>(team2Count + 1) / secondTotal - target2));
-#else
-#if (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-     
-    const float target1 = static_cast<float>(team1Weight) / weightSum;
-    const float target2 = static_cast<float>(team2Weight) / weightSum;
-    const float firstTotal = static_cast<float>(team2Count + (team1Count + 1));
-    const float secondTotal = static_cast<float>((team2Count + 1) + team1Count);
-    const float placement1 = ((float)(fabsf((static_cast<float>(static_cast<float>(team1Count + 1)) / firstTotal - target1) -
-        (static_cast<float>(team2AsFloat) / firstTotal - target2))));
-    const float placement2 = ((float)(fabsf((static_cast<float>(team1AsFloat) / secondTotal - target1) -
-        (static_cast<float>(static_cast<float>(team2Count + 1)) / secondTotal - target2))));
-#else
-    const long double target1 = static_cast<long double>(team1Weight) / weightSum;
-    const long double target2 = static_cast<long double>(team2Weight) / weightSum;
-    const float firstTotal = static_cast<float>(team2Count + (team1Count + 1));
-    const float secondTotal = static_cast<float>((team2Count + 1) + team1Count);
-    const float placement1 = static_cast<float>(std::fabs(
-        (static_cast<long double>(static_cast<float>(team1Count + 1)) / firstTotal - target1) -
-        (static_cast<long double>(team2AsFloat) / firstTotal - target2)));
-    const float placement2 = static_cast<float>(std::fabs(
-        (static_cast<long double>(team1AsFloat) / secondTotal - target1) -
-        (static_cast<long double>(static_cast<float>(team2Count + 1)) / secondTotal - target2)));
-#endif
-#endif
+    ++team1Count;
+    fraction1 = static_cast<float>(team1Count) / (team1Count + team2Count);
+    fraction2 = static_cast<float>(team2Count) / (team1Count + team2Count);
+    const float placement1 = ::fabs(
+        (fraction1 - team1Weight / weightSum) -
+        (fraction2 - team2Weight / weightSum));
+
+    --team1Count;
+    ++team2Count;
+    fraction1 = static_cast<float>(team1Count) / (team1Count + team2Count);
+    fraction2 = static_cast<float>(team2Count) / (team1Count + team2Count);
+    const float placement2 = ::fabs(
+        (fraction1 - team1Weight / weightSum) -
+        (fraction2 - team2Weight / weightSum));
     if (placement1 > placement2)
         return 2;
     if (placement2 > placement1)

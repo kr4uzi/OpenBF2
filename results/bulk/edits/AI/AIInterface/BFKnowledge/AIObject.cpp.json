@@ -35,6 +35,18 @@
     {
       "new": "void* AIObject::queryInterface(unsigned int iid) const\n{\n    void* const object = const_cast<AIObject*>(this);\n    if (iid == IID_IBase)\n        return object;\n    if (iid == IID_IAIObject)\n        return object;\n    return iid == world::IID_IObjectComponent ? object : 0;\n}\n",
       "old": "void* AIObject::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IAIObject)\n        return const_cast<AIObject*>(this);\n    if (iid == world::IID_IObjectComponent)\n        return const_cast<AIObject*>(this);\n    return 0;\n}\n"
+    },
+    {
+      "new": "static int stub_44(int*) /* RECON: stub 33:57882 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_44(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_44(a); } return x+y+z; }  \nbool AIObject::isRootObject() const\n",
+      "old": " \nbool AIObject::isRootObject() const\n"
+    },
+    {
+      "new": "static int stub_47(int*) /* RECON: stub 33:66475 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_47(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_47(a); } return x+y+z; }  \nvoid AIObject::addRef()\n",
+      "old": " \nvoid AIObject::addRef()\n"
+    },
+    {
+      "new": "\n",
+      "old": "static int stub_51(int*) /* RECON: stub 33:22403 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_51(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_51(a); } return x+y+z; }\n"
     }
   ],
   "version": 1

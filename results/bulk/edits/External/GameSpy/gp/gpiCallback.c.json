@@ -7,6 +7,18 @@
     {
       "new": "#line 98\nstatic void\n",
       "old": "static void\n"
+    },
+    {
+      "new": "\t\tgpiDeleteBuddy(connection, arg->profile, GPIFalse);\n\t}\n",
+      "old": "\t\tgpiDeleteBuddy(connection, arg->profile, GPIFalse);\n\t}\n\telse if (data->type == GPI_ADD_REVERSE_BUDDIES_LIST)\n\t{\n\t\tGPGetReverseBuddiesListResponseArg * arg = (GPGetReverseBuddiesListResponseArg *)data->arg;\n\n\t\tif(arg->matches)\n\t\t\tfreeclear(arg->matches);\n\t}\n"
+    },
+    {
+      "new": "\tfreeclear(data->arg);\n",
+      "old": "\telse if (data->type == GPI_ADD_BUDDYKEYS)\n\t{\n\t\tGPGetBuddyStatusInfoKeysArg *arg = (GPGetBuddyStatusInfoKeysArg *)data->arg;\n\t\tif (arg->numKeys != 0)\n\t\t{\n\t\t\tint i;\n\t\t\tfor (i=0; i < arg->numKeys; i++)\n\t\t\t{\n\t\t\t\tfreeclear(arg->keys[i]);\n\t\t\t\tfreeclear(arg->values[i]);\n\t\t\t}\n\t\t\tfreeclear(arg->keys);\n\t\t\tfreeclear(arg->values);\n\t\t}\n\t}\n\tfreeclear(data->arg);\n"
+    },
+    {
+      "new": "#line 102\nstatic void\n",
+      "old": "static void\n"
     }
   ],
   "version": 1

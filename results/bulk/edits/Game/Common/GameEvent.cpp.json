@@ -51,6 +51,14 @@
     {
       "new": "#include <iostream>\n#include \"GameEvent.h\"\n",
       "old": "\n#include \"GameEvent.h\"\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IGameEventMaker*>::iterator it;\n    it = m_eventMakers.find(id);\n    if (it != m_eventMakers.end())\n",
+      "old": "    if (m_eventMakers.find(id) != m_eventMakers.end())\n"
+    },
+    {
+      "new": "            << \"attempting to register an already registred type\" << (int)id;    \n",
+      "old": "            << \"attempting to register an already registred type\" << id;    \n"
     }
   ],
   "version": 1

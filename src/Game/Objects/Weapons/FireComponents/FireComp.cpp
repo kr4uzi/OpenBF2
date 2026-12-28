@@ -78,9 +78,28 @@ void FireCompTemplate::setProjectileStartPosition(Vec3 position)
  
  
  
+unsigned int FireCompTemplate::getInterfaceID()
+{
+    return IID_IWeaponFireCompTemplate;
+}
+
+ 
+ 
+ 
+ 
+void FireCompTemplate::objectCreated(IObject*)       {}
+
+ 
+ 
+void FireCompTemplate::objectDestroyed(IObject*)     {}
+
+ 
+ 
+void FireCompTemplate::setTemplate(IObjectTemplate*) {}
+
 FireCompTemplate::FireCompTemplate()
     : m_fireStartDelay()
-    , m_fireLaunchDelay(0.0f)
+    , m_fireLaunchDelay(m_fireStartDelay.value = 0.0f)
     , m_fireLaunchDelayTimes30(0)
     , m_fireRates()
     , m_roundsPerMinute(600)
@@ -95,7 +114,6 @@ FireCompTemplate::FireCompTemplate()
     , m_projectileStartRotation(0.0f, 0.0f, 0.0f)
     , m_maxProjectilesInWorld(0)
 /* RECON: different 33:64100 33:65601 */ {
-    m_fireStartDelay.value = 0.0f;
 
      
      
@@ -103,16 +121,6 @@ FireCompTemplate::FireCompTemplate()
     m_timePerRound = 1800 / m_roundsPerMinute;
 }
 
- 
- 
- 
- 
-FireCompTemplate::~FireCompTemplate()
-/* RECON: unverified */ {
-}
-
- 
- 
 void FireCompTemplate::setRoundsPerMinute(int roundsPerMinute)
 /* RECON: different 33:18472 */ {
     m_roundsPerMinute = roundsPerMinute;
@@ -128,43 +136,6 @@ void FireCompTemplate::setFireLaunchDelay(float delay)
     m_fireLaunchDelayTimes30 = tick_conversion::stored(delay);
 }
 
-unsigned int FireCompTemplate::getClassID() const
-{
-    return CID_FireCompTemplate;
-}
-
-unsigned int FireCompTemplate::getInterfaceID()
-{
-    return IID_IWeaponFireCompTemplate;
-}
-
- 
- 
-void* FireCompTemplate::queryImplementation(unsigned int classId)
-{
-    if (classId == CID_FireCompTemplate)
-        return this;
-    return 0;
-}
-
- 
-void FireCompTemplate::objectCreated(IObject*)       {}
-void FireCompTemplate::objectDestroyed(IObject*)     {}
-void FireCompTemplate::setTemplate(IObjectTemplate*) {}
-
- 
- 
-static int stub_12(int*) /* RECON: stub 33:25926 */ { int a[40]; a[0] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
-IObjectComponent* FireCompTemplate::createComponent()
-{
-    Debug(DEBUGTYPE_6, "Game/Objects/Weapons/FireComponents/FireComp.h", 210, "")
-        << "Virtual type";
-    return 0;
-}
-
- 
- 
- 
  
 bool FireCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:35982 */ {
@@ -238,6 +209,34 @@ bool FireCompTemplate::makeScript(io::IStream* stream)
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
+static int stub_10(int*) /* RECON: stub 33:50926 */ { int a[40]; a[0] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; } FireCompTemplate::~FireCompTemplate()
+/* RECON: unverified */ {
+}
+IObjectComponent* FireCompTemplate::createComponent()
+{
+    Debug(DEBUGTYPE_6, "Game/Objects/Weapons/FireComponents/FireComp.h", 210, "")
+        << "Virtual type";
+    return 0;
+}
+
+ 
+ 
+ 
+void* FireCompTemplate::queryImplementation(unsigned int classId)
+{
+    if (classId == CID_FireCompTemplate)
+        return this;
+    return 0;
+}
+
+ 
+ 
+ 
+ 
+unsigned int FireCompTemplate::getClassID() const
+{
+    return CID_FireCompTemplate;
+}
 
  
 
@@ -305,21 +304,60 @@ extern IBase* heightmapCluster;
  
  
 inline IWeaponFireComp::~IWeaponFireComp() {}
+IWeaponDeviationComp::~IWeaponDeviationComp() /* RECON: unverified */ {}
 void IWeaponFireComp::postFire(WeaponFireEvent&) {}
 void IWeaponFireComp::fireComplete(unsigned int) {}
+
+ 
+ 
+ 
 void IWeaponFireComp::postSwitchFireRate(FireRate) {}
+unsigned int FireComp::getInterfaceID() const { return IID_IWeaponFireComp; }
+bool FireComp::isSelectable() const { return true; }
+void FireComp::stoppedTracking() {}
+void FireComp::postChangeTarget(IObject*) {}
+
+ 
+void FireComp::stop() {}
 
  
  
  
-IWeaponSoundComp::~IWeaponSoundComp() /* RECON: unverified */ {}
-IWeaponTargetComp::~IWeaponTargetComp() /* RECON: unverified */ {}
-void IWeaponTargetComp::stoppedTracking() {}
-void IWeaponTargetComp::postChangeTarget(IObject*) {}
-IWeaponDeviationComp::~IWeaponDeviationComp() /* RECON: unverified */ {}
+void FireComp::exit() {}
 
- 
-FireComp::FireComp(FireCompTemplate* objectTemplate)
+void FireComp::setAllowEffects(bool allow) { m_allowEffects = allow; }
+std::vector<IObject*>* FireComp::getFiredProjectiles() { return &m_firedProjectiles; }
+Vec3 FireComp::getStartPos() const { return Vec3(0.0f, 0.0f, 0.0f); }
+Vec3 FireComp::getEndPos() const { return Vec3(0.0f, 0.0f, 0.0f); }
+bool FireComp::getSignalFire()
+{
+    const bool result = m_signalFire;
+    m_signalFire = false;
+    return result;
+}
+bool FireComp::getSignalComplete()
+{
+    const bool result = m_signalComplete;
+    m_signalComplete = false;
+    return result;
+}
+unsigned int FireComp::getSignalCompleteAtTick() { return m_signalCompleteAtTick; }
+FireRate FireComp::getFireRate() const { return m_fireRate; }
+void FireComp::setFireRate(FireRate rate) { m_fireRate = rate; }
+void FireComp::setMaxShots(int maximum, int magazineCount)
+{
+    m_maxShots = maximum;
+    m_cachedMagazineCount = magazineCount;
+}
+bool FireComp::getFireStartDelay() const { return m_fireStartDelay; }
+void FireComp::setFireStartDelay(bool delay) { m_fireStartDelay = delay; }
+unsigned int FireComp::getFireAtTick() const { return m_fireAtTick; }
+void FireComp::setFireAtTick(unsigned int tick) { m_fireAtTick = tick; }
+int FireComp::getLastFiredProjectileId() const { return -1; }
+int FireComp::getDummyShotsFired() const { return m_dummyShotsFired; }
+bool FireComp::isFireLaunchDelay() const { return false; }
+FireState FireComp::getFireState() const { return m_fireState; }
+static int stub_46(int*) /* RECON: stub */ { int a[40]; stub_46(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_46(a); } return x+y+z; } FireComp::FireComp(FireCompTemplate* objectTemplate)
     : m_projectiles()
     , m_lastMagazineIndex(-1)
     , m_fireAtTick(0)
@@ -344,7 +382,7 @@ FireComp::FireComp(FireCompTemplate* objectTemplate)
     , m_allowEffects(true)
     , m_currentProjectile(0)
     , m_fireState(static_cast<FireState>(0))
-/* RECON: different 33:18448 33:24524 */ {
+{
      
      
     const std::vector<FireRate>& rates = objectTemplate->getFireRates();
@@ -356,20 +394,42 @@ FireComp::FireComp(FireCompTemplate* objectTemplate)
      
     m_weaponState = 0;
 }
+void FireComp::updateComponent(float, unsigned int) {}
 
- 
- 
- 
+unsigned int FireComp::getSequenceNr() { return m_sequenceNumber; }
+void FireComp::setCurrentProjectile(IObject*)
+{
+     
+    m_currentProjectile = 0;
+}
+void FireComp::enable()
+{
+    m_currentProjectile = 0;
+    m_fireStartDelay = false;
+}
+io::PlayerInputMap FireComp::getFireInput() const { return m_template->getFireInput(); }
+
+io::PlayerInputMap FireComp::getAltFireInput() const { return m_template->getAltFireInput(); }
+
+void FireComp::setFireState(FireState state) { m_fireState = state; }
+
+int FireComp::getRoundsPerMinute() const { return m_template->getRoundsPerMinute(); }
+int FireComp::getBurstSize() const { return m_template->getBurstSize(); }
 FireComp::~FireComp() /* RECON: different 33:20090 33:39970 */ {}
 
-unsigned int FireComp::getInterfaceID() const { return IID_IWeaponFireComp; }
-bool FireComp::isSelectable() const { return true; }
-void FireComp::stoppedTracking() {}
-void FireComp::postChangeTarget(IObject*) {}
-void FireComp::stop() {}
-void FireComp::exit() {}
+ 
+void FireComp::setWeaponState(unsigned int) {}
+
+unsigned int FireComp::getWeaponState() const { return 0; }
+static int stub_59(int*) /* RECON: stub 33:17848 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_59(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_59(a); } return x+y+z; } bool FireComp::requestReload(bool)
+{
+    return m_fireState == static_cast<FireState>(0);
+}
 void FireComp::projectileWasReset(IObject*) {}
 void FireComp::disable() {}
+
+ 
+ 
 bool FireComp::busy() { return false; }
 void FireComp::pickup() {}
 void FireComp::reset() {}
@@ -379,98 +439,38 @@ bool FireComp::ownsProjectile(IObject*) const { return false; }
 bool FireComp::releaseProjectile(IObject*) { return false; }
 bool FireComp::launchesProjectiles(int) const { return true; }
 void FireComp::addProjectileReference(IObject*) {}
-void FireComp::updateComponent(float, unsigned int) {}
-void FireComp::setWeaponState(unsigned int) {}
-unsigned int FireComp::getWeaponState() const { return 0; }
 
-void FireComp::setAllowEffects(bool allow) { m_allowEffects = allow; }
-std::vector<IObject*>* FireComp::getFiredProjectiles() { return &m_firedProjectiles; }
-Vec3 FireComp::getStartPos() const { return Vec3(0.0f, 0.0f, 0.0f); }
-Vec3 FireComp::getEndPos() const { return Vec3(0.0f, 0.0f, 0.0f); }
+IWeaponSoundComp::~IWeaponSoundComp() /* RECON: unverified */ {}
 
-bool FireComp::getSignalFire()
-{
-    const bool result = m_signalFire;
-    m_signalFire = false;
-    return result;
-}
+IWeaponTargetComp::~IWeaponTargetComp() /* RECON: unverified */ {}
 
-bool FireComp::getSignalComplete()
-{
-    const bool result = m_signalComplete;
-    m_signalComplete = false;
-    return result;
-}
+void IWeaponTargetComp::stoppedTracking() {}
 
-unsigned int FireComp::getSignalCompleteAtTick() { return m_signalCompleteAtTick; }
-FireRate FireComp::getFireRate() const { return m_fireRate; }
-void FireComp::setFireRate(FireRate rate) { m_fireRate = rate; }
-
- 
-void FireComp::setMaxShots(int maximum, int magazineCount)
-{
-    m_maxShots = maximum;
-    m_cachedMagazineCount = magazineCount;
-}
-
-bool FireComp::getFireStartDelay() const { return m_fireStartDelay; }
-void FireComp::setFireStartDelay(bool delay) { m_fireStartDelay = delay; }
-unsigned int FireComp::getFireAtTick() const { return m_fireAtTick; }
-void FireComp::setFireAtTick(unsigned int tick) { m_fireAtTick = tick; }
-
- 
- 
-int FireComp::getLastFiredProjectileId() const { return -1; }
-int FireComp::getDummyShotsFired() const { return m_dummyShotsFired; }
-bool FireComp::isFireLaunchDelay() const { return false; }
-FireState FireComp::getFireState() const { return m_fireState; }
-unsigned int FireComp::getSequenceNr() { return m_sequenceNumber; }
-io::PlayerInputMap FireComp::getFireInput() const { return m_template->getFireInput(); }
-io::PlayerInputMap FireComp::getAltFireInput() const { return m_template->getAltFireInput(); }
-int FireComp::getRoundsPerMinute() const { return m_template->getRoundsPerMinute(); }
-int FireComp::getBurstSize() const { return m_template->getBurstSize(); }
-
-void FireComp::setFireState(FireState state) { m_fireState = state; }
-
-bool FireComp::requestReload(bool)
-{
-    return m_fireState == static_cast<FireState>(0);
-}
-
-void FireComp::setCurrentProjectile(IObject*)
-{
-     
-    m_currentProjectile = 0;
-}
-
-void FireComp::enable()
-{
-    m_currentProjectile = 0;
-    m_fireStartDelay = false;
-}
+void IWeaponTargetComp::postChangeTarget(IObject*) {}
 
 extern int* g_localPredictionConfirmationTime;
 
-bool FireComp::isWaitingForMissileConfirm() const
-{
-    const unsigned int deadline = m_currentProjectile
-        + static_cast<unsigned int>(*g_localPredictionConfirmationTime);
-    return deadline > static_cast<unsigned int>(WorldPref::getTickCount());
+void FireComp::initComponent(WeaponInitEvent&)
+/* RECON: different 33:61256 */ {
+    if (!m_template->getFireInCameraDof() || !m_template->getFireInCameraDofLocked())
+        return;
+
+    IPlayerControlObject* const pco = findPlayerControlObject(firearm());
+    if (!pco)
+        return;
+
+    IObject* const pcoObject = static_cast<IObject*>(pco->queryInterface(IID_IObject));
+    for (IObject* child = pcoObject->getChild(); child; child = child->getSibling())
+    {
+        if (child->queryInterface(IID_ICameraObject))
+        {
+            Mat4 inverse;
+            inverse.setInverse(firearm()->getAbsoluteTransformation());
+            m_lockedCameraTransform.mult(child->getAbsoluteTransformation(), inverse);
+        }
+    }
 }
 
-void FireComp::setFirebuttonLastHeldAtTick(io::PlayerInputMap input, unsigned int tick)
-{
-    if (input == m_template->getFireInput())
-        m_fireButtonLastHeldAtTick = tick;
-    else if (input == m_template->getAltFireInput())
-        m_altFireButtonLastHeldAtTick = tick;
-}
-
- 
- 
- 
- 
- 
 bool FireComp::requestFire(bool released, bool)
 /* RECON: different 33:14375 */ {
     IPlayer* const player = firearm()->getPlayer();
@@ -491,6 +491,11 @@ bool FireComp::requestFire(bool released, bool)
     return true;
 }
 
+ 
+ 
+ 
+ 
+ 
 void FireComp::fireComplete(unsigned int)
 /* RECON: different 33:23245 */ {
      
@@ -544,11 +549,35 @@ void FireComp::fireComplete(unsigned int)
     m_signalCompleteAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
 }
 
-void FireComp::fireStop(bool)
+void FireComp::setFirebuttonLastHeldAtTick(io::PlayerInputMap input, unsigned int tick)
 {
-    m_fireStartDelay = false;
-    if (m_fireState == static_cast<FireState>(1))
-        m_fireState = static_cast<FireState>(0);
+    if (input == m_template->getFireInput())
+        m_fireButtonLastHeldAtTick = tick;
+    else if (input == m_template->getAltFireInput())
+        m_altFireButtonLastHeldAtTick = tick;
+}
+
+bool FireComp::isWaitingForMissileConfirm() const
+{
+    const unsigned int deadline = m_currentProjectile
+        + static_cast<unsigned int>(*g_localPredictionConfirmationTime);
+    return deadline > static_cast<unsigned int>(WorldPref::getTickCount());
+}
+
+void FireComp::destroy()
+/* RECON: different 33:57505 */ {
+    for (std::list<WeakPtr<IObject> >::iterator it = m_projectiles.begin();
+         it != m_projectiles.end(); ++it)
+    {
+        IObject* const projectile = it->get();
+        if (projectile)
+        {
+            objectManager->postMessage(
+                projectile,
+                static_cast<TemplateMessage>(32),
+                firearm()->m_template->m_keepProjectiles);
+        }
+    }
 }
 
 bool FireComp::preUpdate()
@@ -568,121 +597,6 @@ bool FireComp::preUpdate()
     return true;
 }
 
-void FireComp::outOfAmmo(bool)
-{
-    m_sequenceNumber = static_cast<unsigned int>(m_template->getBurstSize() - 1);
-}
-
-void FireComp::reload(ReloadState state)
-{
-    if (state != static_cast<ReloadState>(2))
-        m_reloadAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
-}
-
-void FireComp::postReload()
-{
-    m_sequenceNumber = 0;
-}
-
-bool FireComp::isFireRateValid(FireRate rate)
-/* RECON: different 33:57170 */ {
-    if (rate == m_fireRate)
-        return true;
-
-    const unsigned int count = m_template->getFireRates().size();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        if (m_template->getFireRates()[i] == rate)
-            return true;
-    }
-    return false;
-}
-
-void FireComp::switchFireRate()
-/* RECON: different 33:51600 */ {
-    const std::vector<FireRate>& rates = m_template->getFireRates();
-
-    if (fireRateTraceArmed())
-    {
-        std::fprintf(stderr, "[FRTRACE] switchFireRate tick=%d cur=%d rates=%u [",
-                     WorldPref::getTickCount(), static_cast<int>(m_fireRate),
-                     static_cast<unsigned int>(rates.size()));
-        for (unsigned int t = 0; t < rates.size(); ++t)
-            std::fprintf(stderr, "%s%d", t ? "," : "", static_cast<int>(rates[t]));
-        std::fprintf(stderr, "]");
-    }
-
-    if (rates.size() <= 1)
-    {
-        if (fireRateTraceArmed())
-        {
-            std::fprintf(stderr, " -> EARLY RETURN (size<=1)\n");
-            std::fflush(stderr);
-        }
-        return;
-    }
-
-     
-     
-    for (unsigned int i = 0; i < rates.size(); ++i)
-    {
-        if (rates[i] == m_fireRate)
-        {
-            ++i;
-            if (i >= rates.size())
-                i = 0;
-            m_fireRate = rates[i];
-        }
-    }
-
-    if (fireRateTraceArmed())
-    {
-        std::fprintf(stderr, " -> %d\n", static_cast<int>(m_fireRate));
-        std::fflush(stderr);
-    }
-}
-
- 
-void FireComp::initComponent(WeaponInitEvent&)
-/* RECON: different 33:61256 */ {
-    if (!m_template->getFireInCameraDof() || !m_template->getFireInCameraDofLocked())
-        return;
-
-    IPlayerControlObject* const pco = findPlayerControlObject(firearm());
-    if (!pco)
-        return;
-
-    IObject* const pcoObject = static_cast<IObject*>(pco->queryInterface(IID_IObject));
-    for (IObject* child = pcoObject->getChild(); child; child = child->getSibling())
-    {
-        if (child->queryInterface(IID_ICameraObject))
-        {
-            Mat4 inverse;
-            inverse.setInverse(firearm()->getAbsoluteTransformation());
-            m_lockedCameraTransform.mult(child->getAbsoluteTransformation(), inverse);
-        }
-    }
-}
-
- 
- 
-void FireComp::destroy()
-/* RECON: different 33:57505 */ {
-    for (std::list<WeakPtr<IObject> >::iterator it = m_projectiles.begin();
-         it != m_projectiles.end(); ++it)
-    {
-        IObject* const projectile = it->get();
-        if (projectile)
-        {
-            objectManager->postMessage(
-                projectile,
-                static_cast<TemplateMessage>(32),
-                firearm()->m_template->m_keepProjectiles);
-        }
-    }
-}
-
- 
 bool FireComp::getUseLocalPrediction(dice::hfe::world::IObjectTemplate const* objectTemplate)
 {
     extern int* g_localPrediction;
@@ -700,7 +614,6 @@ bool FireComp::getUseLocalPrediction(dice::hfe::world::IObjectTemplate const* ob
             || *g_localPrediction == 1);
 }
 
-
 bool FireComp::ignoreNetworkedProjectileOnClient(dice::hfe::world::IObjectTemplate const* objectTemplate)
 /* RECON: different 33:52093 */ {
     if (!objectTemplate)
@@ -714,8 +627,6 @@ bool FireComp::ignoreNetworkedProjectileOnClient(dice::hfe::world::IObjectTempla
     return true;
 }
 
- 
- 
 IObject* FireComp::createProjectile(const IObjectTemplate* objectTemplate, const Mat4& transform)
 /* RECON: different 33:51211 */ {
     if (!objectTemplate)
@@ -786,8 +697,6 @@ IObject* FireComp::createProjectile(const IObjectTemplate* objectTemplate, const
     return object;
 }
 
- 
- 
 void FireComp::setProjectileParameters(IProjectileObject* projectileFace,
                                        IPlayerControlObject* pco)
 /* RECON: different 33:56309 */ {
@@ -807,6 +716,96 @@ void FireComp::setProjectileParameters(IProjectileObject* projectileFace,
         projectileFace->setLauncherVehicle(
             static_cast<IObject*>(pco->queryInterface(IID_IObject)));
     }
+}
+
+ 
+bool FireComp::isFireRateValid(FireRate rate)
+/* RECON: different 33:57170 */ {
+    if (rate == m_fireRate)
+        return true;
+
+    const unsigned int count = m_template->getFireRates().size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        if (m_template->getFireRates()[i] == rate)
+            return true;
+    }
+    return false;
+}
+
+ 
+ 
+void FireComp::switchFireRate()
+/* RECON: different 33:51600 */ {
+    const std::vector<FireRate>& rates = m_template->getFireRates();
+
+    if (fireRateTraceArmed())
+    {
+        std::fprintf(stderr, "[FRTRACE] switchFireRate tick=%d cur=%d rates=%u [",
+                     WorldPref::getTickCount(), static_cast<int>(m_fireRate),
+                     static_cast<unsigned int>(rates.size()));
+        for (unsigned int t = 0; t < rates.size(); ++t)
+            std::fprintf(stderr, "%s%d", t ? "," : "", static_cast<int>(rates[t]));
+        std::fprintf(stderr, "]");
+    }
+
+    if (rates.size() <= 1)
+    {
+        if (fireRateTraceArmed())
+        {
+            std::fprintf(stderr, " -> EARLY RETURN (size<=1)\n");
+            std::fflush(stderr);
+        }
+        return;
+    }
+
+     
+     
+    for (unsigned int i = 0; i < rates.size(); ++i)
+    {
+        if (rates[i] == m_fireRate)
+        {
+            ++i;
+            if (i >= rates.size())
+                i = 0;
+            m_fireRate = rates[i];
+        }
+    }
+
+    if (fireRateTraceArmed())
+    {
+        std::fprintf(stderr, " -> %d\n", static_cast<int>(m_fireRate));
+        std::fflush(stderr);
+    }
+}
+
+ 
+void FireComp::outOfAmmo(bool)
+{
+    m_sequenceNumber = static_cast<unsigned int>(m_template->getBurstSize() - 1);
+}
+
+
+void FireComp::reload(ReloadState state)
+{
+    if (state != static_cast<ReloadState>(2))
+        m_reloadAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
+}
+
+ 
+ 
+void FireComp::postReload()
+{
+    m_sequenceNumber = 0;
+}
+
+ 
+ 
+void FireComp::fireStop(bool)
+{
+    m_fireStartDelay = false;
+    if (m_fireState == static_cast<FireState>(1))
+        m_fireState = static_cast<FireState>(0);
 }
 
  

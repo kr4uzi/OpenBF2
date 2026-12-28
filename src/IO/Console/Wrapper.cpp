@@ -61,9 +61,7 @@ bool Wrapper::hasRange() const { return false; }
 std::pair<const void*, const void*> Wrapper::getRange() const { return std::pair<const void*, const void*>(0, 0); }
 std::pair<std::string, std::string> Wrapper::getRangeAsString() const
 /* RECON: different 33:55051 */ {
-    std::string first("");
-    std::string second("");
-    return std::pair<std::string, std::string>(first, second);
+    return std::pair<std::string, std::string>(std::string(""), std::string(""));
 }
 static int stub_17(int*) /* RECON: stub 33:55051 */ { int a[40]; a[0] = 0; a[1] = 0; stub_17(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_17(a); } return x+y+z; } std::string Wrapper::getDeltaAsString() const { return std::string(); }
 bool Wrapper::hasReturnValue() const { return !(m_object->getFlags() & 0x20); }

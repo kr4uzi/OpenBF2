@@ -95,6 +95,10 @@
     {
       "new": "bool FreeCamera::enter(IPlayer* player, int& seat)\n{\n    if (m_occupingPlayer.get())\n        return false;\n    if (!enter(player))\n        return false;\n    seat = getInputId();\n    return true;\n}\n",
       "old": "bool FreeCamera::enter(IPlayer* player, int& seat)\n{\n    if (!enter(player))\n        return false;\n    seat = getInputId();\n    return true;\n}\n"
+    },
+    {
+      "new": "    bool pressed = false;\n    if ((input.mappingFlags >> io::PIToggleCameraMode) & 1ULL)\n        pressed = input.inputs[io::PIToggleCameraMode] > 0.5f;\n\n    if (pressed)\n",
+      "old": "    if ((input.mappingFlags & (1ULL << io::PIToggleCameraMode)) &&\n        input.inputs[io::PIToggleCameraMode] > 0.5f)\n"
     }
   ],
   "version": 1

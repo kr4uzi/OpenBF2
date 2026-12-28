@@ -280,13 +280,14 @@ bool BitStream::writeBits(const void* src, unsigned int nbits)
 
     unsigned char*       firstPtr = m_buffer + (m_bitPos >> 3);
     unsigned char* const lastPtr  = m_buffer + ((m_bitPos + nbits - 1) >> 3);
-    const unsigned int   startBit = m_bitPos & 7;
 
      
      
     const unsigned char origLast = *lastPtr;
+    const unsigned int startBit = m_bitPos & 7;
+    const unsigned int rightShift = 8 - startBit;
 
-    const unsigned char firstMask = (unsigned char)(0xFF >> (8 - startBit));
+    const unsigned char firstMask = (unsigned char)(0xFF >> rightShift);
     const unsigned char lastMask  = (unsigned char)~(0xFF >> ((8 - (m_bitPos + nbits)) & 7));
 
     const unsigned char* in = static_cast<const unsigned char*>(src);
@@ -300,7 +301,7 @@ bool BitStream::writeBits(const void* src, unsigned int nbits)
     while (firstPtr <= lastPtr)
     {
         const unsigned char cur = *in++;
-        *firstPtr = (unsigned char)((prev >> (8 - startBit)) | (cur << startBit));
+        *firstPtr = (unsigned char)((prev >> rightShift) | (cur << startBit));
         ++firstPtr;
         prev = cur;
     }
@@ -308,7 +309,7 @@ bool BitStream::writeBits(const void* src, unsigned int nbits)
      
      
      
-    *lastPtr = (unsigned char)((~lastMask & *lastPtr) | (lastMask & origLast));
+    *lastPtr = (unsigned char)((~lastMask & *lastPtr) | (origLast & lastMask));
 
     m_bitPos += nbits;
     if (m_bitPos > m_highWaterBits)

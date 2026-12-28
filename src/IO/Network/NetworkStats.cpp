@@ -237,8 +237,10 @@ void GraphicalNetworkStats::initGraphs()
         Debug(DebugTypeError, "IO/Network/NetworkStats.cpp", 259, "") << "Failed to create sentgraph";
     m_sentGraph->setHistorySize(200);
     m_sentGraph->setName(std::string("BandWidth [Kb/s]"));
-    const float bandwidthRect[] = { 10.0f, 400.0f, 200.0f, 80.0f };
-    m_sentGraph->setRect(bandwidthRect);
+    {
+        const float bandwidthRect[] = { 10.0f, 400.0f, 200.0f, 80.0f };
+        m_sentGraph->setRect(bandwidthRect);
+    }
     m_sentGraph->setColors(0xffffc8c8u, 0xffffc8c8u, 0xffffc8c8u);
     m_sentGraph->addLegend(std::string("Sent"), 0xffffc8c8u);
     m_sentGraph->addLegend(std::string("Rcvd"), 0xffc8ffc8u);
@@ -252,24 +254,6 @@ void GraphicalNetworkStats::initGraphs()
     if (renderer)
         renderer->addGraph(m_sentGraph);
 
-    m_receivedGraph = static_cast<NetworkLineGraph*>(
-        classManager->createInstance(geom::CID_DebugLineGraphD3D, geom::IID_IDebugGraph, 0));
-    if (!m_receivedGraph)
-        Debug(DebugTypeError, "IO/Network/NetworkStats.cpp", 287, "") << "Failed to create sentgraph";
-    m_receivedGraph->setHistorySize(200);
-    const float receivedRect[] = { 10.0f, 400.0f, 200.0f, 80.0f };
-    m_receivedGraph->setRect(receivedRect);
-    m_receivedGraph->setColors(0xffc8ffc8u, 0xffc8ffc8u, 0xffc8ffc8u);
-    m_receivedGraph->setRange(0.0f, 12.0f);
-    m_receivedGraph->setEnabled(1);
-    m_receivedGraph->setBounds(0.0f, 12.0f);
-    m_receivedGraph->addSample(1.0f);
-    m_receivedGraph->setDrawValue(1);
-    m_receivedGraph->setValueSuffix(std::string("kB/s"));
-    m_receivedGraph->setValuePosition(100, 80);
-    if (renderer)
-        renderer->addGraph(m_receivedGraph);
-
     m_streamGraph = static_cast<NetworkBlockGraph*>(
         classManager->createInstance(geom::CID_DebugBlockGraphD3D, geom::IID_IDebugGraph, 0));
     if (!m_streamGraph)
@@ -282,8 +266,10 @@ void GraphicalNetworkStats::initGraphs()
     m_streamGraph->addLegend(std::string("Player"), streamColors[0]);
     m_streamGraph->addLegend(std::string("Event"), streamColors[1]);
     m_streamGraph->addLegend(std::string("Ghost"), streamColors[2]);
-    const float streamRect[] = { 10.0f, 250.0f, 200.0f, 80.0f };
-    m_streamGraph->setRect(streamRect);
+    {
+        const float streamRect[] = { 10.0f, 250.0f, 200.0f, 80.0f };
+        m_streamGraph->setRect(streamRect);
+    }
     m_streamGraph->setRange(0.0f, 5120.0f);
     if (renderer)
         renderer->addGraph(m_streamGraph);
@@ -295,8 +281,10 @@ void GraphicalNetworkStats::initGraphs()
     m_ghostGraph->initialize(200, getStatsSize());
     m_ghostGraph->setName(std::string("GhostGraph"));
     m_ghostGraph->setColor(0xffffffffu);
-    const float ghostRect[] = { 10.0f, 10.0f, 200.0f, 80.0f };
-    m_ghostGraph->setRect(ghostRect);
+    {
+        const float ghostRect[] = { 10.0f, 10.0f, 200.0f, 80.0f };
+        m_ghostGraph->setRect(ghostRect);
+    }
     unsigned int* colors = new unsigned int[getStatsSize()];
     if (getNetworkableColors(colors)) {
         colors[getStatsSize() - 1] = 0xffffffffu;

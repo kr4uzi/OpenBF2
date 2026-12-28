@@ -379,6 +379,18 @@
     {
       "new": "static int stub_63(int*) /* RECON: stub 33:51924 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_63(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_63(a); } return x+y+z; }  \n",
       "old": "static int stub_62(int*) /* RECON: stub 33:51924 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_62(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_62(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "    GroundContactSound* sound = m_groundContactSound;\n    if (sound)\n    {\n        sound->m_sound->stop();\n        sound->m_sound->release();\n        delete sound;\n    }\n",
+      "old": "    if (m_groundContactSound)\n    {\n        m_groundContactSound->m_sound->stop();\n        m_groundContactSound->m_sound->release();\n        delete m_groundContactSound;\n    }\n"
+    },
+    {
+      "new": "        for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();\n             !(it == rootPco->getPcos()->end()); ++it)\n        {\n            IPlayer* occupant = it->second->getOccupingPlayer();\n            if (!occupant)\n                continue;\n            team = occupant->getTeam();\n            break;\n        }\n",
+      "old": "        for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();\n             it != rootPco->getPcos()->end(); ++it)\n        {\n            if (IPlayer* occupant = it->second->getOccupingPlayer())\n            {\n                team = occupant->getTeam();\n                break;\n            }\n        }\n"
+    },
+    {
+      "new": "    bool inputDown = false;\n    if (index <= 63 && ((input.mappingFlags >> index) & 1ULL) != 0)\n        inputDown = input.inputs[index] > 0.5f;\n\n    if (inputDown)\n    {\n        result = true;\n",
+      "old": "    if (isInputDown(input, index))\n    {\n        result = true;\n"
     }
   ],
   "version": 1

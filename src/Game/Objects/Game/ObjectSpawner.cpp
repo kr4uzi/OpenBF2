@@ -49,6 +49,16 @@ namespace world {
 
  
  
+namespace {
+inline Vec3 V3(float x, float y, float z) /* RECON: unverified */ { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }
+
+inline void copySpawnerRow(float* dest, const float* source)
+/* RECON: unverified */ {
+    *reinterpret_cast<Vec3*>(dest) = *reinterpret_cast<const Vec3*>(source);
+    dest[3] = source[3];
+}
+}
+
 ObjectSpawner::ObjectSpawner(const ObjectSpawnerTemplate* objectTemplate)
     : SimpleObject(objectTemplate),
       m_refCount(1),
@@ -60,7 +70,9 @@ ObjectSpawner::ObjectSpawner(const ObjectSpawnerTemplate* objectTemplate)
       m_teamOnStart(static_cast<int>(objectTemplate->m_team)),
       m_nrOfObjectToSpawn(objectTemplate->m_nrOfObjectToSpawn),
       m_useButtonPressed(false),
-      m_spawnOffset(objectTemplate->m_spawnOffset),
+      m_spawnOffset(V3(objectTemplate->m_spawnOffset.x,
+                       objectTemplate->m_spawnOffset.y,
+                       objectTemplate->m_spawnOffset.z)),
       m_holdObject(objectTemplate->m_holdObject),
       _bool1B1(false),
       m_visibleTeam(1),
@@ -253,11 +265,8 @@ Vec3 ObjectSpawner::getSpawnOffset()    /* RECON: different 33:39564 */ { return
 void ObjectSpawner::calcSpawnDelay()
 /* RECON: different 33:66318 */ {
     playerManager->getNumberOfPlayers();              
-    {
-        std::string key("GSMaxNrOfPlayers");
-        int maxPlayers = 16;
-        settings->intGet(key, maxPlayers);    
-    }
+    int maxPlayers = 16;
+    settings->intGet(std::string("GSMaxNrOfPlayers"), maxPlayers);
 #if DEDICATED && !defined(_MSC_VER)
     m_spawnDelay = tick_arithmetic::spawnDelay(m_template->m_minSpawnDelay, m_template->m_maxSpawnDelay);
 #else
@@ -326,8 +335,6 @@ inline IArmorGLComp* armorOf(IObject* object)
 }
 
  
-
-inline Vec3 V3(float x, float y, float z) /* RECON: unverified */ { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }    
 
 inline float distanceBetween(const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
@@ -752,68 +759,65 @@ bool ObjectSpawner::getSnappedPosition(Vec3& out)
  
  
  
-void ObjectSpawner::snapSpawnedObject(IObject* object)
+bool ObjectSpawner::snapSpawnedObject(IObject* object)
 /* RECON: different 33:62449 */ {
     if (!object)
-        return;
-    if (!object_detail::LayoutAccess::collisionMesh(object))      
-        return;
-#if DEDICATED && !defined(_MSC_VER)
-    const Mat4 transform = object->getAbsoluteTransformation();
-#else
-    const Mat4& transform = object->getAbsoluteTransformation();
-#endif
-    const LocalBoundingBox* box = object->getFullBoundingBox();   
-    const Vec3 up = V3(transform.m[4], transform.m[5], transform.m[6]);
-#if DEDICATED && !defined(_MSC_VER)
-    const Vec3 top=active_object_arithmetic::scale(up,box->m_max.y);
-    box=object->getFullBoundingBox();
-    const Vec3 bottom=active_object_arithmetic::scale(up,box->m_min.y);
-#else
-    const Vec3 top = V3(up.x * box->m_max.y, up.y * box->m_max.y, up.z * box->m_max.y);
-    const Vec3 bottom = V3(up.x * box->m_min.y, up.y * box->m_min.y, up.z * box->m_min.y);
-#endif
+        return false;
+    if (!object_detail::LayoutAccess::collisionMesh(object))
+        return false;
+
+    Mat4 transform;
+    const Mat4& absolute = object->getAbsoluteTransformation();
+    for (int i = 0; i < 4; ++i)
+    {
+        transform.m[i * 4] = 0.0f;
+        transform.m[i * 4 + 1] = 0.0f;
+        transform.m[i * 4 + 2] = 0.0f;
+        transform.m[i * 4 + 3] = 0.0f;
+    }
+    copySpawnerRow(transform.m, absolute.m);
+    copySpawnerRow(transform.m + 4, absolute.m + 4);
+    copySpawnerRow(transform.m + 8, absolute.m + 8);
+    copySpawnerRow(transform.m + 12, absolute.m + 12);
+
+    const LocalBoundingBox* box = object->getFullBoundingBox();
+    const Vec3 top(transform.m[4] * box->m_max.y,
+                   transform.m[5] * box->m_max.y,
+                   transform.m[6] * box->m_max.y);
+    box = object->getFullBoundingBox();
+    const Vec3 bottom(transform.m[4] * box->m_min.y,
+                      transform.m[5] * box->m_min.y,
+                      transform.m[6] * box->m_min.y);
 
     ObjectIgnorePredicator predicator(0x100u, object);
     IObject* hitObject = 0;
-    Vec3 hitPoint = V3(0.0f, 0.0f, 0.0f);
-    Vec3 hitNormal = V3(0.0f, 0.0f, 0.0f);
-    int hitPart = 0;
-#if DEDICATED && !defined(_MSC_VER)
-    const Vec3 start=active_object_arithmetic::offset(top,V3(transform.m[12],transform.m[13],transform.m[14]));
-    const Vec3 direction=active_object_arithmetic::difference(bottom,top);
-#else
-    const Vec3 start = V3(top.x + transform.m[12], top.y + transform.m[13], top.z + transform.m[14]);
-    const Vec3 direction = V3(bottom.x - top.x, bottom.y - top.y, bottom.z - top.z);
-#endif
-    objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart, start, direction,
-                                 &predicator, true, false, false, true, 0);    
+    Vec3 hitPoint;
+    Vec3 hitNormal;
+    int hitPart;
+    objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
+                                 Vec3(top.x + transform.m[12],
+                                      top.y + transform.m[13],
+                                      top.z + transform.m[14]),
+                                 Vec3(bottom.x - top.x,
+                                      bottom.y - top.y,
+                                      bottom.z - top.z),
+                                 &predicator, true, false, false, true, 0);
     if (hitObject)
     {
-#if DEDICATED && !defined(_MSC_VER)
-        object->setAbsolutePosition(active_object_arithmetic::difference(hitPoint,bottom));
-#else
-        object->setAbsolutePosition(V3(hitPoint.x - bottom.x, hitPoint.y - bottom.y, hitPoint.z - bottom.z));
-#endif
-        return;
+        object->setAbsolutePosition(Vec3(hitPoint.x - bottom.x,
+                                         hitPoint.y - bottom.y,
+                                         hitPoint.z - bottom.z));
+        return true;
     }
-#if DEDICATED && !defined(_MSC_VER)
-     
+
     const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
                              ->getHeightInWorldCoords(transform.m[12], transform.m[14]);
-    if (!(((-bottom.y))>((((transform.m[13]))-(height)))))
-#else
-    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
-                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);
-    if (-bottom.y <= transform.m[13] - height)
-#endif
-        return;
-#if DEDICATED && !defined(_MSC_VER)
-    object->setAbsolutePosition(V3(transform.m[12],
-        ((float)(((height)-((bottom.y))))), transform.m[14]));
-#else
-    object->setAbsolutePosition(V3(transform.m[12], height - bottom.y, transform.m[14]));
-#endif
+    if (!(-bottom.y > transform.m[13] - height))
+        return false;
+
+    transform.m[13] = height - bottom.y;
+    object->setAbsolutePosition(*reinterpret_cast<const Vec3*>(&transform.m[12]));
+    return true;
 }
 
  

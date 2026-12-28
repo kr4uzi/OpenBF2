@@ -35,6 +35,58 @@
     {
       "new": "",
       "old": "static int stub_end(int*) /* RECON: stub 33:2006 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "void WheelEffectBundle::updateEffectProperties()\n{\n    Vec3 speed;\n",
+      "old": "void WheelEffectBundle::updateEffectProperties()\n{\n    Vec3 speed(0, 0, 0);\n"
+    },
+    {
+      "new": "        const Vec3& tangentSpeed =\n            static_cast<IPhysicsNode*>(L::physicsNode(root))->getTangentSpeed(getAbsolutePosition());\n        speed.set(tangentSpeed.x, tangentSpeed.y, tangentSpeed.z);\n        const Mat4& transform = root->getAbsoluteTransformation();\n        const Vec3& dof = *reinterpret_cast<const Vec3*>(&transform.m[8]);\n        forward = dof.x * speed.x;\n        forward = dof.y * speed.y + forward;\n        forward = dof.z * speed.z + forward;\n",
+      "old": "        speed = static_cast<IPhysicsNode*>(L::physicsNode(root))->getTangentSpeed(getAbsolutePosition());\n        const Mat4& transform = root->getAbsoluteTransformation();\n#if defined(_WIN32)\n        forward = speed.z * transform.m[10] + speed.y * transform.m[9] + speed.x * transform.m[8];\n#else\n        forward = speed.x * transform.m[8];\n        forward = speed.y * transform.m[9] + forward;\n        forward = speed.z * transform.m[10] + forward;\n#endif\n"
+    },
+    {
+      "new": "    const float magnitude = std::sqrt(speed.x*speed.x + speed.y*speed.y + speed.z*speed.z);\n    m_currentEffect->setEmitDirectionScaleFactorForAllEffects(Vec3(1, 1, direction));\n    EffectBundle* effect = m_currentEffect;\n    effect->m_hasSpeed = true;\n    effect->m_speed = speed;\n",
+      "old": "    const float magnitude = std::sqrt(speed.z*speed.z + speed.y*speed.y + speed.x*speed.x);\n    m_currentEffect->setEmitDirectionScaleFactorForAllEffects(Vec3(1, 1, direction));\n    m_currentEffect->m_hasSpeed = true;\n    m_currentEffect->m_speed = speed;\n"
+    },
+    {
+      "new": "    WheelEffectBundleTemplate* t = const_cast<WheelEffectBundleTemplate*>(\n        static_cast<const WheelEffectBundleTemplate*>(L::objectTemplate(this)));\n    EffectProperties& properties = *t;\n    for (unsigned int i = 0; i < 6; ++i)\n",
+      "old": "    WheelEffectBundleTemplate* t = const_cast<WheelEffectBundleTemplate*>(\n        static_cast<const WheelEffectBundleTemplate*>(L::objectTemplate(this)));\n    for (unsigned int i = 0; i < 6; ++i)\n"
+    },
+    {
+      "new": "        if (properties.m_property[i][EA_Speed].x != 0 || properties.m_property[i][EA_Speed].y != 0)\n        {\n            speedFactor = t->updateVar(magnitude,\n                t->getProperty(static_cast<EffectProperty>(i), EA_Speed));\n            used = true;\n        }\n",
+      "old": "        if (t->m_property[i][EA_Speed].x != 0 || t->m_property[i][EA_Speed].y != 0)\n        {\n            speedFactor =\n#if DEDICATED && !defined(_MSC_VER)\n                ((float)(t->updateVar(magnitude, t->getProperty(static_cast<EffectProperty>(i), EA_Speed))));  \n#else\n                t->updateVar(magnitude, t->getProperty(static_cast<EffectProperty>(i), EA_Speed));\n#endif\n            used = true;\n        }\n"
+    },
+    {
+      "new": "        if (properties.m_property[i][EA_SpeedInDof].x != 0 || properties.m_property[i][EA_SpeedInDof].y != 0)\n        {\n            if (forward < 0) forward = 0;\n            forwardFactor = t->updateVar(forward,\n                t->getProperty(static_cast<EffectProperty>(i), EA_SpeedInDof));\n            used = true;\n        }\n",
+      "old": "        if (t->m_property[i][EA_SpeedInDof].x != 0 || t->m_property[i][EA_SpeedInDof].y != 0)\n        {\n            if (forward < 0) forward = 0;\n            forwardFactor =\n#if DEDICATED && !defined(_MSC_VER)\n                ((float)(t->updateVar(forward, t->getProperty(static_cast<EffectProperty>(i), EA_SpeedInDof))));  \n#else\n                t->updateVar(forward, t->getProperty(static_cast<EffectProperty>(i), EA_SpeedInDof));\n#endif\n            used = true;\n        }\n"
+    },
+    {
+      "new": "        const float value = (t->m_range[i].y - t->m_range[i].x) * speedFactor * forwardFactor + t->m_range[i].x;\n",
+      "old": "#if defined(_WIN32)\n        const float value = (t->m_range[i].y - t->m_range[i].x) * forwardFactor * speedFactor + t->m_range[i].x;\n#else\n        const float value = t->m_range[i].x + forwardFactor * ((t->m_range[i].y - t->m_range[i].x) * speedFactor);\n#endif\n"
+    },
+    {
+      "new": "    if (root && root != this)\n    {\n        if (L::physicsNode(root))\n        {\n            const Vec3& tangentSpeed =\n                static_cast<IPhysicsNode*>(L::physicsNode(root))->getTangentSpeed(getAbsolutePosition());\n            speed.set(tangentSpeed.x, tangentSpeed.y, tangentSpeed.z);\n            const Mat4& transform = root->getAbsoluteTransformation();\n            const Vec3& dof = *reinterpret_cast<const Vec3*>(&transform.m[8]);\n            forward = dof.x * speed.x;\n            forward = dof.y * speed.y + forward;\n            forward = dof.z * speed.z + forward;\n",
+      "old": "    if (root && root != this && L::physicsNode(root))\n    {\n        const Vec3& tangentSpeed =\n            static_cast<IPhysicsNode*>(L::physicsNode(root))->getTangentSpeed(getAbsolutePosition());\n        speed.set(tangentSpeed.x, tangentSpeed.y, tangentSpeed.z);\n        const Mat4& transform = root->getAbsoluteTransformation();\n        const Vec3& dof = *reinterpret_cast<const Vec3*>(&transform.m[8]);\n        forward = dof.x * speed.x;\n        forward = dof.y * speed.y + forward;\n        forward = dof.z * speed.z + forward;\n"
+    },
+    {
+      "new": "            if (!(forward >= 0)) direction = -1;\n        }\n    }\n    const float magnitude = std::sqrt(speed.x*speed.x + speed.y*speed.y + speed.z*speed.z);\n",
+      "old": "        if (!(forward >= 0)) direction = -1;\n    }\n    const float magnitude = std::sqrt(speed.x*speed.x + speed.y*speed.y + speed.z*speed.z);\n"
+    },
+    {
+      "new": "    WheelEffectBundleTemplate& t = *const_cast<WheelEffectBundleTemplate*>(\n        static_cast<const WheelEffectBundleTemplate*>(L::objectTemplate(this)));\n    EffectProperties& properties = t;\n",
+      "old": "    WheelEffectBundleTemplate* t = const_cast<WheelEffectBundleTemplate*>(\n        static_cast<const WheelEffectBundleTemplate*>(L::objectTemplate(this)));\n    EffectProperties& properties = *t;\n"
+    },
+    {
+      "new": "            speedFactor = t.updateVar(magnitude,\n                t.getProperty(static_cast<EffectProperty>(i), EA_Speed));\n",
+      "old": "            speedFactor = t->updateVar(magnitude,\n                t->getProperty(static_cast<EffectProperty>(i), EA_Speed));\n"
+    },
+    {
+      "new": "            forwardFactor = t.updateVar(forward,\n                t.getProperty(static_cast<EffectProperty>(i), EA_SpeedInDof));\n",
+      "old": "            forwardFactor = t->updateVar(forward,\n                t->getProperty(static_cast<EffectProperty>(i), EA_SpeedInDof));\n"
+    },
+    {
+      "new": "        const float value = (t.m_range[i].y - t.m_range[i].x) * speedFactor * forwardFactor + t.m_range[i].x;\n",
+      "old": "        const float value = (t->m_range[i].y - t->m_range[i].x) * speedFactor * forwardFactor + t->m_range[i].x;\n"
     }
   ],
   "version": 1

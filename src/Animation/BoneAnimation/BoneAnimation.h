@@ -47,8 +47,8 @@ public:
     void applyOnSkeleton(Skeleton& skeleton, float a, float b, int c);
      
      
-    void applyOnSkeletonBone(Skeleton& skeleton, int bone,
-                             float time, float weight, int c);
+    int applyOnSkeletonBone(Skeleton& skeleton, int bone,
+                            float time, float weight, int c);
      
      
      
@@ -96,8 +96,7 @@ public:
      
       unsigned short* m_boneIdToIndex;
      
-      unsigned short m_maxBoneId;     
-      unsigned short m_hole36;        
+      int m_maxBoneId;
      
      
       unsigned short m_minBoneId;     

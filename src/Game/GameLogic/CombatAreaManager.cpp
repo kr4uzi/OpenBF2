@@ -164,15 +164,15 @@ bool CombatAreaManager::isPlayerInside(world::IPlayer* player)
     if (!player)
         return false;
 
-    world::IObject* vehicle = player->getVehicle();                       
-    if (!vehicle)
+    if (!player->getVehicle())
         return false;
-    if (!vehicle->queryInterface(world::IID_IPlayerControlObject))        
+    if (!player->getVehicle()->queryInterface(world::IID_IPlayerControlObject))
         return false;
 
     const Vec3 position = player->getVehicle()->getAbsolutePosition();    
 
      
+    bool inside = false;
     bool anyApplies = false;
     for (size_t i = 0; i < m_areas.size(); ++i)
     {
@@ -181,50 +181,45 @@ bool CombatAreaManager::isPlayerInside(world::IPlayer* player)
             anyApplies = true;
     }
 
-    if (m_useCombatAreas && anyApplies)
+    if (!m_useCombatAreas || !anyApplies)
     {
-        bool inside = false;
+        world::IHeightmap* heightmap =
+            static_cast<world::IHeightmapCluster*>(world::heightmapCluster)->getPrimaryHeightmap();
+        int dimX, dimZ;
+        heightmap->getSize(dimX, dimZ);
 
-         
-        for (size_t i = 0; i < m_areas.size(); ++i)
-        {
-            CombatArea* area = m_areas[i];
-            if (area->m_isExclusion || !area->checkIfActiveToPlayer(player))
-                continue;
-            const bool hit = area->m_isPolygon ? area->checkPositionPolygon(position)
-                                               : area->checkPositionRect(position);
-            if (hit)
-                inside = true;
-        }
-
-         
-        for (size_t i = 0; i < m_areas.size(); ++i)
-        {
-            CombatArea* area = m_areas[i];
-            if (!area->m_isExclusion || !area->checkIfActiveToPlayer(player))
-                continue;
-            const bool hit = area->m_isPolygon ? area->checkPositionPolygon(position)
-                                               : area->checkPositionRect(position);
-            if (hit)
-                inside = false;
-        }
-        return inside;
+        if (position.x < -dimX || position.z < -dimZ ||
+            position.x > dimX || position.z > dimZ)
+            return false;
+        return true;
     }
 
-     
-    world::IHeightmapCluster* cluster =
-        reinterpret_cast<world::IHeightmapCluster*>(world::heightmapCluster);
-    world::IHeightmap* heightmap = cluster->getPrimaryHeightmap();        
-    int dimX = 0, dimZ = 0;
-    heightmap->getSize(dimX, dimZ);                                       
+         
+    for (unsigned int i = 0; i < m_areas.size(); ++i)
+    {
+        CombatArea* area = m_areas[i];
+        if (area->m_isExclusion || !area->checkIfActiveToPlayer(player))
+            continue;
+        const int hit = static_cast<unsigned char>(area->m_isPolygon)
+            ? area->checkPositionPolygon(position) : area->checkPositionRect(position);
+        if (static_cast<unsigned char>(hit))
+            inside = true;
+    }
 
-    const float limX = static_cast<float>(dimX);
-    const float limZ = static_cast<float>(dimZ);
-    if (-limX > position.x) return false;
-    if (-limZ > position.z) return false;
-    if (position.x > limX)  return false;
-    if (position.z > limZ)  return false;
-    return true;
+         
+    for (unsigned int i = 0; i < m_areas.size(); ++i)
+    {
+        CombatArea* area = m_areas[i];
+        if (!area->m_isExclusion || !area->checkIfActiveToPlayer(player))
+            continue;
+        const int hit = static_cast<unsigned char>(area->m_isPolygon)
+            ? area->checkPositionPolygon(position) : area->checkPositionRect(position);
+        if (static_cast<unsigned char>(hit))
+            inside = false;
+    }
+    return inside;
+
+     
 }
 
  
@@ -260,9 +255,9 @@ float CombatAreaManager::getTimeAllowedOutside(world::IObject* object)
         static_cast<const world::IPlayerControlObjectTemplate*>(
             world::object_detail::LayoutAccess::objectTemplate(object)->queryInterface(
                 world::IID_IPlayerControlObjectTemplate));
-    world::VehicleCategory category = pcoTemplate
-        ? static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory())
-        : static_cast<world::VehicleCategory>(4);
+    world::VehicleCategory category = static_cast<world::VehicleCategory>(4);
+    if (pcoTemplate)
+        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());
 
     std::map<world::VehicleCategory, float>::iterator entry = m_vehicleTimers.find(category);
 
@@ -303,7 +298,7 @@ float CombatAreaManager::getDamage(world::IObject* object)
  
 bool CombatAreaManager::isAiPositionInside(const Vec3& position,
                                          const std::vector<CombatArea*>& areas) const
-/* RECON: different 33:62885 */ {
+{
     bool inside = false;
     bool anyInclusion = false;
     for (unsigned int i = 0; i < areas.size(); ++i)
@@ -327,7 +322,7 @@ bool CombatAreaManager::isAiPositionInside(const Vec3& position,
         {
             const int hit = static_cast<unsigned char>(area->m_isPolygon)
                 ? area->checkPositionPolygon(position) : area->checkPositionRect(position);
-            if (hit)
+            if (static_cast<unsigned char>(hit))
                 inside = true;
         }
     }
@@ -338,7 +333,7 @@ bool CombatAreaManager::isAiPositionInside(const Vec3& position,
         {
             const int hit = static_cast<unsigned char>(area->m_isPolygon)
                 ? area->checkPositionPolygon(position) : area->checkPositionRect(position);
-            if (hit)
+            if (static_cast<unsigned char>(hit))
                 inside = false;
         }
     }
@@ -349,8 +344,13 @@ bool CombatAreaManager::isAiPositionInside(const Vec3& position,
 bool CombatAreaManager::getAiCombatAreas(std::vector<CombatArea*>& areas) const
 /* RECON: different 33:60671 */ {
     for (unsigned int i = 0; i < m_areas.size(); ++i)
-        if (m_areas[i]->m_usedByPathFinding)
-            areas.push_back(m_areas[i]);
+    {
+        CombatArea* area = m_areas[i];
+        if (area->m_usedByPathFinding)
+            areas.push_back(area);
+    }
+    if (areas.empty())
+        return false;
     return areas.size() == 1;
 }
 

@@ -633,11 +633,11 @@ bool BFObjectEnvironment::getMaxHeight(const Vec3& from, const Vec3& to, AIObjec
     Vec3 hitPoint;
     Vec3 normal;
     AIPredWrapper wrapper(filter, true);
-    const Vec3 direction(to.x - from.x, to.y - from.y, to.z - from.z);
     world::IObject* hitObject;
     int hitPart;
     float distance;
-    if (world::objectManager->intersectLine(hitObject, hitPoint, normal, hitPart, from, direction,
+    if (world::objectManager->intersectLine(hitObject, hitPoint, normal, hitPart, from,
+                                            Vec3(to.x - from.x, to.y - from.y, to.z - from.z),
                                             filter ? &wrapper : 0, true, false, false, true, 0)
         || static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain)
                ->intersectTerrain(from, to, hitPoint, distance, normal))
@@ -852,21 +852,23 @@ bool BFObjectEnvironment::pickSoldierRandomSensePosition(Vec3& position, Vec3& l
  
 bool BFObjectEnvironment::getSoldierSensePosition(Vec3& position, Vec3& localPosition, IAIObject* object, unsigned int part)
 /* RECON: different 33:29960 */ {
-    if (!object->getObject() || !object || !object->isOfType(ITSoldier))                  
-        return false;
-    world::IObject* const soldier = object->getObject();
-    if (!const_cast<world::IObjectTemplate*>(soldier->getTemplate())
-             ->queryImplementation(world::CID_SoldierTemplate))                           
-        return false;
-
-    world::ICameraObject* const camera =
-        static_cast<world::Soldier*>(soldier)->getCameras()->begin()->second;             
-    world::IObject* cameraObject = 0;
-    if (camera)
-        cameraObject = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));
-    position = cameraObject->getAbsolutePosition();                                       
-    localPosition = cameraObject->getRelativePosition();                                  
-    return true;
+    if (object->getObject() && object && object->isOfType(ITSoldier))
+    {
+        world::IObject* const soldier = object->getObject();
+        if (const_cast<world::IObjectTemplate*>(soldier->getTemplate())
+                ->queryImplementation(world::CID_SoldierTemplate))
+        {
+            world::ICameraObject* const camera =
+                static_cast<world::Soldier*>(soldier)->getCameras()->begin()->second;
+            world::IObject* cameraObject = 0;
+            if (camera)
+                cameraObject = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));
+            position = Vec3(cameraObject->getAbsolutePosition());
+            localPosition = Vec3(cameraObject->getRelativePosition());
+            return true;
+        }
+    }
+    return false;
 }
 
  
@@ -960,14 +962,13 @@ int BFObjectEnvironment::getLocalPlayerId() const
  
  
 const std::vector<int>& BFObjectEnvironment::getActivePlayerIds() const
-/* RECON: different 33:28474 */ {
+{
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();       
-    std::vector<int>& ids = const_cast<std::vector<int>&>(m_activePlayerIds);
-    ids.resize(0);
+    m_activePlayerIds.resize(0);
     for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
     {
         if (!(*it)->getIsAIPlayer() && (*it)->getIsConnected())                           
-            ids.push_back((*it)->getId());
+            m_activePlayerIds.push_back((*it)->getId());
     }
     return m_activePlayerIds;
 }
@@ -1062,16 +1063,14 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
      
     (void)team;
     std::vector<world::IObject*> objects;
-    Vec3 boxMin(0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f);
     NoMobilePredicate noMobile;
     ObjectSpawnerPredicate spawners;
+    Vec3 boxMin(0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f);
     vec2ToVec3XZ(min, boxMin);
     vec2ToVec3XZ(max, boxMax);
     world::objectManager->getObjectsInBoxFromGrid(boxMin, boxMax, objects, &noMobile);
     world::objectManager->getObjectsInBoxFromGrid(boxMin, boxMax, objects, &spawners);
     std::pair<Vec2, Vec2> combatBounds;
-    combatBounds.first = Vec2(0.0f, 0.0f);
-    combatBounds.second = Vec2(0.0f, 0.0f);
     createBoundingBoxFromCombatAreas(combatBounds);
     bounds = combatBounds;
 
@@ -1091,7 +1090,7 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
             if (hasOnlyInfantryCollMesh(object) || !objectOverlapsCombatAreas(object, bounds))
                 continue;
             const Mat4& transform = object->getAbsoluteTransformation();
-            if (object->hasCollisionLod(3))
+            if (object->hasCollisionLod(3) == true)
             {
                 world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
                     world::object_detail::LayoutAccess::collisionMesh(object));
@@ -1138,13 +1137,13 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
                 {
                     world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)
                         ->getMaterialPtr((*materials)[i].second);
-                    if (material->getHasWaterPhysics())
+                    if (material->getHasWaterPhysics() == true)
                     {
                         hasWater = true;
                         break;
                     }
                 }
-                if (hasWater)
+                if (hasWater == true)
                 {
                     WaterMesh entry;  
                     createMeshFromObject(collision, 0, transform, entry.mesh);
@@ -1458,7 +1457,7 @@ void BFObjectEnvironment::pushAIObjects(std::vector<IAIObject*>& out, std::vecto
 
  
 void BFObjectEnvironment::createBoundingBoxFromCombatAreas(std::pair<Vec2, Vec2>& bounds) const
-/* RECON: different 33:30502 */ {
+{
     Vec2 low(100000.0f, 100000.0f);
     Vec2 high(-100000.0f, -100000.0f);
     for (unsigned int i = 0; i < m_combatAreas.size(); ++i)
@@ -1472,8 +1471,10 @@ void BFObjectEnvironment::createBoundingBoxFromCombatAreas(std::pair<Vec2, Vec2>
             if (points[j].y > high.y) high.y = points[j].y;
         }
     }
-    bounds.first = low;
-    bounds.second = high;
+    bounds.first.x = low.x;
+    bounds.first.y = low.y;
+    bounds.second.x = high.x;
+    bounds.second.y = high.y;
 }
 
  

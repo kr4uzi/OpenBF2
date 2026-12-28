@@ -46,6 +46,9 @@ namespace {
 
 struct DropVehicleHudPayload
 {
+    DropVehicleHudPayload(int id, float fraction, const Vec3& pos)
+        : objectId(id), remainingFraction(fraction), position(pos) /* RECON: unverified */ {}
+
     int objectId;
     float remainingFraction;
     Vec3 position;
@@ -111,12 +114,7 @@ bool CommanderToolState::launchUAV(const Vec3& position)
     m_uavActiveTime = gameLogic->getUAVActiveTime();
     const float activeTime = gameLogic->getUAVActiveTime();
     m_uavReloadTime = gameLogic->getUAVReloadTime() + activeTime;
-    float x = position.x;
-    float y = position.y;
-    float z = position.z;
-    m_uavPosition.x = x;
-    m_uavPosition.y = y;
-    m_uavPosition.z = z;
+    m_uavPosition = position;
     return true;
 }
 
@@ -179,10 +177,11 @@ bool CommanderToolState::CheckForCollisionWithStrategicObjects(const Vec3& posit
     IObject* hitObject = 0;
     Vec3 hitPoint( 0.0f, 0.0f, 0.0f );
     Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
-    int hitPart = 0;
+    int hitPart;
     ObjectFlagPredicator predicator(0x100u);
     const Vec3 from( position.x, 2000.0f, position.z );
-    const Vec3 direction( 0.0f, -4500.0f, 0.0f );
+    const Vec3 to( position.x, -2500.0f, position.z );
+    const Vec3 direction( to.x - from.x, to.y - from.y, to.z - from.z );
 
     if (!objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
                                       from, direction, &predicator,
@@ -196,7 +195,9 @@ bool CommanderToolState::CheckForCollisionWithStrategicObjects(const Vec3& posit
         return true;
     if (root->queryInterface(IID_IPlayer))
         return true;
-    return object_detail::LayoutAccess::strategicObjectComponent(root) != 0;
+    if (root->getStrategicObjectComponent())
+        return true;
+    return false;
 }
 
  
@@ -542,7 +543,7 @@ void CommanderToolsManager::handleSatelliteEvent(int playerId)
 void CommanderToolsManager::handleDropVehicleEvent(const Vec3& position, int team)
 /* RECON: different 33:29208 */ {
     const double now = g_system->getExactTime();
-    if (now - m_lastDropVehicleTimes[team] < 59.900002)
+    if (now - m_lastDropVehicleTimes[team] < 59.9f)
         return;
 
     m_lastDropVehicleTimes[team] = now;
@@ -556,10 +557,7 @@ void CommanderToolsManager::handleDropVehicleEvent(const Vec3& position, int tea
 #endif
     const std::list<IPlayer*>& players = playerManager->getPlayers(team);
 
-    DropVehicleHudPayload payload;
-    payload.objectId = objectId;
-    payload.remainingFraction = getPercentOfDropVehicles(team);
-    payload.position = position;
+    DropVehicleHudPayload payload(objectId, getPercentOfDropVehicles(team), position);
 
     for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
     {

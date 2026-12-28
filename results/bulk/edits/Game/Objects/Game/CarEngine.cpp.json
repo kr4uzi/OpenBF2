@@ -35,6 +35,14 @@
     {
       "new": "#else\n    const int targetGear = m_gear + change;\n    const float target = ((float)((getGearRatio(targetGear))));\n    m_gearChangeRatio = ((float)(((target)/((getGearRatio(m_gear))))));\n#endif\n",
       "old": "#else\n    const float target = ((float)((getGearRatio(m_gear + change))));\n    m_gearChangeRatio = ((float)(((target)/((getGearRatio(m_gear))))));\n#endif\n"
+    },
+    {
+      "new": "void CarEngine::applyBrakes(float throttle, float threshold)\n{\n    int requested = 0;\n    if (throttle < -threshold)\n        requested = -1;\n    else if (throttle > threshold)\n        requested = 1;\n\n    int current = 0;\n    if (m_input < -threshold)\n        current = -1;\n    else if (m_input > threshold)\n        current = 1;\n\n    m_byte1DC = requested + current == 0;\n}\n",
+      "old": "void CarEngine::applyBrakes(float throttle, float threshold)\n{\n    const int requested = throttle < -threshold ? -1 : (throttle > threshold ? 1 : 0);\n    const int current = m_input < -threshold ? -1 : (m_input > threshold ? 1 : 0);\n    m_byte1DC = requested + current == 0;\n}\n"
+    },
+    {
+      "new": "        float throttle = m_rotationInput.z;\n        if (m_gear <= 0)\n        {\n            throttle = throttle > 0.0f ? 0.0f : throttle;\n        }\n        else\n        {\n            throttle = throttle > 0.0f ? throttle : 0.0f;\n        }\n",
+      "old": "        float throttle = m_rotationInput.z;\n        if (m_gear <= 0)\n        {\n            if (throttle > 0.0f) throttle = 0.0f;\n        }\n        else\n        {\n            if (!(throttle > 0.0f)) throttle = 0.0f;\n        }\n"
     }
   ],
   "version": 1

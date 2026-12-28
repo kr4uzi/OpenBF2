@@ -23,6 +23,46 @@
     {
       "new": "PlanePolygon::PlanePolygon(const std::list<Vec2>& vertices)\n{\n    m_vertices.assign(vertices.begin(), vertices.end());\n}\n",
       "old": "PlanePolygon::PlanePolygon(const std::list<Vec2>& vertices)\n    : m_vertices(vertices)\n{\n}\n"
+    },
+    {
+      "new": "PlanePolygon::PlanePolygon(const Vec3& direction, BoundingBox* box)\n{\n    Vec3 candidate;\n    Vec3 displaced;\n    Vec2 normal;\n    int i;\n    int j;\n    int minIndex = 0;\n    int maxIndex = 0;\n    Vec3* highest = new Vec3[4]();\n    Vec2* outline = new Vec2[4]();\n    candidate = box->m_corners[0];\n    highest[0] = candidate;\n    float lowest = highest[0].y;\n    for (i = 1; i < 4; ++i)\n    {\n        if (lowest > box->m_corners[i].y)\n            lowest = box->m_corners[i].y;\n        candidate = box->m_corners[i];\n        for (j = 0; j < 4; ++j)\n",
+      "old": "PlanePolygon::PlanePolygon(const Vec3& direction, BoundingBox* box)\n{\n    Vec3* highest = new Vec3[4]();\n    Vec2* outline = new Vec2[4]();\n    highest[0] = box->m_corners[0];\n    float lowest = highest[0].y;\n    for (int i = 1; i < 8; ++i)\n    {\n        Vec3 candidate = box->m_corners[i];\n        if (i < 4 && lowest > candidate.y)\n            lowest = candidate.y;\n        for (int j = 0; j < 4; ++j)\n"
+    },
+    {
+      "new": "                displaced = box->m_corners[j];\n                highest[j] = candidate;\n                candidate = displaced;\n",
+      "old": "                const Vec3 displaced = box->m_corners[j];\n                highest[j] = candidate;\n                candidate = displaced;\n"
+    },
+    {
+      "new": "    for (i = 4; i < 8; ++i)\n    {\n        candidate = box->m_corners[i];\n        for (j = 0; j < 4; ++j)\n        {\n            if (highest[j].y < candidate.y)\n            {\n                displaced = box->m_corners[j];\n                highest[j] = candidate;\n                candidate = displaced;\n            }\n        }\n    }\n    (void)lowest;\n",
+      "old": "    (void)lowest;\n"
+    },
+    {
+      "new": "    for (i = 0; i < 4; ++i)\n    {\n        outline[i].x = highest[i].x;\n        outline[i].y = highest[i].z;\n    }\n    normal.x = -direction.z;\n    normal.y = direction.x;\n",
+      "old": "    for (int i = 0; i < 4; ++i)\n        vec3ToVec2XZ(highest[i], outline[i]);\n    const Vec2 normal( -direction.z, direction.x );\n    int minIndex = 0;\n    int maxIndex = 0;\n"
+    },
+    {
+      "new": "        if (!(lowest > box->m_corners[i].y))\n            continue;\n        lowest = box->m_corners[i].y;\n        candidate = box->m_corners[i];\n",
+      "old": "        if (lowest > box->m_corners[i].y)\n            lowest = box->m_corners[i].y;\n        candidate = box->m_corners[i];\n"
+    },
+    {
+      "new": "    Vec3* highestVertex = highest;\n    Vec2* outlineVertex = outline;\n    for (i = 3; i >= 0; --i)\n    {\n        outlineVertex->x = highestVertex->x;\n        outlineVertex->y = highestVertex->z;\n        ++highestVertex;\n        ++outlineVertex;\n    }\n",
+      "old": "    (void)lowest;\n    for (i = 0; i < 4; ++i)\n    {\n        outline[i].x = highest[i].x;\n        outline[i].y = highest[i].z;\n    }\n"
+    },
+    {
+      "new": "    float maximum = minimum;\n    Vec2* vertex = outline + 1;\n    for (i = 1; i < 4; ++i, ++vertex)\n    {\n        const float projection = normal.x * vertex->x + normal.y * vertex->y;\n",
+      "old": "    float maximum = minimum;\n    for (int i = 1; i < 4; ++i)\n    {\n        const float projection = normal.x * outline[i].x + normal.y * outline[i].y;\n"
+    },
+    {
+      "new": "    candidate.x = box->m_corners[0].x;\n    candidate.y = box->m_corners[0].y;\n    candidate.z = box->m_corners[0].z;\n    highest[0].x = candidate.x;\n    highest[0].y = candidate.y;\n    highest[0].z = candidate.z;\n    float lowest = highest[0].y;\n",
+      "old": "    candidate = box->m_corners[0];\n    highest[0] = candidate;\n    float lowest = highest[0].y;\n"
+    },
+    {
+      "new": "    for (i = 1; i < 4; ++i)\n    {\n        if (lowest > box->m_corners[i].y)\n        {\n            lowest = box->m_corners[i].y;\n            candidate.x = box->m_corners[i].x;\n            candidate.y = box->m_corners[i].y;\n            candidate.z = box->m_corners[i].z;\n            for (j = 0; j < 4; ++j)\n            {\n                if (i == j)\n                {\n                    highest[i].x = candidate.x;\n                    highest[i].y = candidate.y;\n                    highest[i].z = candidate.z;\n                    break;\n                }\n                if (highest[j].y < candidate.y)\n                {\n                    displaced.x = box->m_corners[j].x;\n                    displaced.y = box->m_corners[j].y;\n                    displaced.z = box->m_corners[j].z;\n                    highest[j].x = candidate.x;\n                    highest[j].y = candidate.y;\n                    highest[j].z = candidate.z;\n                    candidate.x = displaced.x;\n                    candidate.y = displaced.y;\n                    candidate.z = displaced.z;\n                }\n            }\n        }\n    }\n",
+      "old": "    for (i = 1; i < 4; ++i)\n    {\n        if (!(lowest > box->m_corners[i].y))\n            continue;\n        lowest = box->m_corners[i].y;\n        candidate = box->m_corners[i];\n        for (j = 0; j < 4; ++j)\n        {\n            if (i == j)\n            {\n                highest[i] = candidate;\n                break;\n            }\n            if (highest[j].y < candidate.y)\n            {\n                 \n                displaced = box->m_corners[j];\n                highest[j] = candidate;\n                candidate = displaced;\n            }\n        }\n    }\n"
+    },
+    {
+      "new": "    for (i = 4; i < 8; ++i)\n    {\n        candidate.x = box->m_corners[i].x;\n        candidate.y = box->m_corners[i].y;\n        candidate.z = box->m_corners[i].z;\n        for (j = 0; j < 4; ++j)\n        {\n            if (highest[j].y < candidate.y)\n            {\n                displaced.x = box->m_corners[j].x;\n                displaced.y = box->m_corners[j].y;\n                displaced.z = box->m_corners[j].z;\n                highest[j].x = candidate.x;\n                highest[j].y = candidate.y;\n                highest[j].z = candidate.z;\n                candidate.x = displaced.x;\n                candidate.y = displaced.y;\n                candidate.z = displaced.z;\n            }\n        }\n    }\n",
+      "old": "    for (i = 4; i < 8; ++i)\n    {\n        candidate = box->m_corners[i];\n        for (j = 0; j < 4; ++j)\n        {\n            if (highest[j].y < candidate.y)\n            {\n                displaced = box->m_corners[j];\n                highest[j] = candidate;\n                candidate = displaced;\n            }\n        }\n    }\n"
     }
   ],
   "version": 1

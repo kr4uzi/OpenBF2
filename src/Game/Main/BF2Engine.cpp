@@ -1013,15 +1013,36 @@ void shutdownGeometryTemplates(IBase* manager)
 
  
  
+namespace
+{
+class ScopedMutexLock
+{
+public:
+    explicit ScopedMutexLock(Mutex& mutex) : m_mutex(mutex)
+    /* RECON: unverified */ {
+        m_mutex.lock();
+    }
+
+    ~ScopedMutexLock()
+    /* RECON: unverified */ {
+        m_mutex.unlock();
+    }
+
+private:
+    Mutex& m_mutex;
+};
+}
+
 bool BF2Engine::shutdown()
 /* RECON: different 33:27716 */ {
      
      
     if (checkServerAliveThread)
     {
-        mutex1.lock();                   
-        byteC4 = true;                   
-        mutex1.unlock();                 
+        {
+            ScopedMutexLock lock(mutex1);
+            byteC4 = true;
+        }
                                          
 
         checkServerAliveThread->stop();              
@@ -1647,6 +1668,15 @@ void BF2Engine::shutdownGame(bool activateMenuAfter)
          
          
         byte78 = false;
+        double7C = -1.0;
+        dword84 = 0;
+        dword88 = 0;
+        dword8C = 0;
+        dword90 = 0;
+        dword94 = 0;
+        dword98 = 0;
+        dword9C = 0;
+        dwordA0 = 0;
     }
 
     g_system->setSimulationRate(100);            

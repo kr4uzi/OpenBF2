@@ -1,5 +1,6 @@
 /* RECON: partial 33:193 */ #line 1 "Game/GameEvents/CommanderEvent.cpp"
 #include <iostream>
+#include <string>
 #line 1
 #include "CommanderEvent.h"
 
@@ -13,7 +14,38 @@
 namespace dice {
 namespace hfe {
 
-extern IBase* squadManager;                       
+std::string defaultSquadNames[] =
+{
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
+extern IBase* squadManager;
 
 namespace {
  

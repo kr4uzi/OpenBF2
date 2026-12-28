@@ -195,13 +195,14 @@ std::string getType(const std::string& name)
 
  
 std::string SettingsManagerBase::listKeys()
-/* RECON: different 33:37398 */ {
-    std::string out;
+{
+    std::set<std::string>::iterator i;
     std::string type;
+    std::string out;
 
     out += formatString("Registered SettingsManagerVariables\n");
 
-    for (std::set<std::string>::iterator i = m_registeredVars.begin();
+    for (i = m_registeredVars.begin();
          i != m_registeredVars.end();
          ++i)
     {

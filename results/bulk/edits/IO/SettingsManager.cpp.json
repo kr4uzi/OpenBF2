@@ -15,6 +15,10 @@
     {
       "new": "    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, consoleOutput);\n",
       "old": "    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, g_consoleOutput);\n"
+    },
+    {
+      "new": "    std::set<std::string>::iterator i;\n    std::string type;\n    std::string out;\n\n    out += formatString(\"Registered SettingsManagerVariables\\n\");\n\n    for (i = m_registeredVars.begin();\n",
+      "old": "    std::string out;\n    std::string type;\n\n    out += formatString(\"Registered SettingsManagerVariables\\n\");\n\n    for (std::set<std::string>::iterator i = m_registeredVars.begin();\n"
     }
   ],
   "version": 1

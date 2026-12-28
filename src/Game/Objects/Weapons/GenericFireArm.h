@@ -219,10 +219,10 @@ public:
     virtual IObjectTemplate* getProjectileTemplate() const;
     virtual bool  releaseProjectile(IObject*);
     virtual int   getNetworkSafeItemIndex() const;
+    virtual float getVelocity() const;
     virtual void  setNetworkSafeItemIndex(int);
     virtual void  enableWeapon();
     virtual bool  getDisableOnFire();
-    virtual float getVelocity() const;
     virtual void  addNetworkableParts();
     virtual void  removeNetworkableParts();
 

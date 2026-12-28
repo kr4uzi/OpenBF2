@@ -71,6 +71,38 @@
     {
       "new": "unsigned int RotationalBundleNetworkable::getMinimumBitSize() const\n{\n    return 24;\n}\n\nio::PlayerInputMap world::RotationalBundleTemplate::getInputToYaw() const\n{\n    return m_inputToYaw;\n}\n\nio::PlayerInputMap world::RotationalBundleTemplate::getInputToPitch() const\n{\n    return m_inputToPitch;\n}\n\nio::PlayerInputMap world::RotationalBundleTemplate::getInputToRoll() const\n{\n    return m_inputToRoll;\n}\n\nbool world::RotationalBundleTemplate::getRememberExcessInput() const\n{\n    return m_rememberExcessInput;\n}\n",
       "old": "unsigned int RotationalBundleNetworkable::getMinimumBitSize() const\n{\n    return 24;\n}\n"
+    },
+    {
+      "new": "inline float foldRotation(float v)\n{\n    if (v > 180.0f)\n        return v - 180.0f * static_cast<float>(static_cast<int>(v / 180.0f));\n    if (v < -180.0f)\n        return v + 180.0f * static_cast<float>(static_cast<int>(-v / 180.0f));\n    return v;\n}\n",
+      "old": "inline float foldRotation(float v)\n{\n#if DEDICATED && !defined(_MSC_VER)\n    return rotation_network_arithmetic::fold(v);\n#else\n    if (v > 180.0f)\n        return v - 180.0f * static_cast<float>(static_cast<int>(v / 180.0f));\n    if (v < -180.0f)\n        return v + 180.0f * static_cast<float>(static_cast<int>(-v / 180.0f));\n    return v;\n#endif\n}\n"
+    },
+    {
+      "new": "    m_prev = m_head;\n    m_next = (m_head + 1) & 3;\n    m_head = m_next;\n\n    {\n        const world::RotationalBundle* const bundle =\n            static_cast<const world::RotationalBundle*>(m_object);\n        float* const rot = m_records[m_next].rotation;\n        const float rx = bundle->m_currentRotation.x;\n        const float ry = bundle->m_currentRotation.y;\n        const float rz = bundle->m_currentRotation.z;\n        rot[0] = rx;\n        rot[1] = ry;\n        rot[2] = rz;\n    }\n",
+      "old": "    m_prev = m_head;\n    m_head = (m_head + 1) & 3;\n    m_next = m_head;\n\n    Record& next = m_records[m_next];\n    Record& prev = m_records[m_prev];\n\n    const world::RotationalBundle* const bundle =\n        static_cast<const world::RotationalBundle*>(m_object);\n    const float* const rotationSrc = &bundle->m_currentRotation.x;\n    const float* const speedSrc    = &bundle->m_currentRotationalSpeed.x;\n\n    next.rotation[0] = rotationSrc[0];\n    next.rotation[1] = rotationSrc[1];\n    next.rotation[2] = rotationSrc[2];\n"
+    },
+    {
+      "new": "    if (m_records[m_next].rotation[0] != m_records[m_prev].rotation[0])\n    {\n        *stateMask |= 0x01;\n        m_records[m_next].rotation[0] = foldRotation(m_records[m_next].rotation[0]);\n    }\n    if (m_records[m_next].rotation[1] != m_records[m_prev].rotation[1])\n    {\n        *stateMask |= 0x02;\n        m_records[m_next].rotation[1] = foldRotation(m_records[m_next].rotation[1]);\n    }\n    if (m_records[m_next].rotation[2] != m_records[m_prev].rotation[2])\n    {\n        *stateMask |= 0x04;\n        m_records[m_next].rotation[2] = foldRotation(m_records[m_next].rotation[2]);\n    }\n",
+      "old": "    for (int axis = 0; axis < 3; ++axis)\n    {\n        if (next.rotation[axis] != prev.rotation[axis])\n        {\n            *stateMask |= (1u << axis);\n            next.rotation[axis] = foldRotation(next.rotation[axis]);    \n        }\n    }\n"
+    },
+    {
+      "new": "    {\n        const world::RotationalBundle* const bundle =\n            static_cast<const world::RotationalBundle*>(m_object);\n        float* const spd = m_records[m_next].speed;\n        const float sx = bundle->m_currentRotationalSpeed.x;\n        const float sy = bundle->m_currentRotationalSpeed.y;\n        const float sz = bundle->m_currentRotationalSpeed.z;\n        spd[0] = sx;\n        spd[1] = sy;\n        spd[2] = sz;\n    }\n\n    if (m_records[m_next].speed[0] != m_records[m_prev].speed[0])\n        *stateMask |= 0x08;\n    if (m_records[m_next].speed[1] != m_records[m_prev].speed[1])\n        *stateMask |= 0x10;\n    if (m_records[m_next].speed[2] != m_records[m_prev].speed[2])\n        *stateMask |= 0x20;\n\n    m_records[m_next].excessInput =\n        static_cast<const world::RotationalBundle*>(m_object)->m_excessInput.y;\n    if (m_records[m_next].excessInput != m_records[m_prev].excessInput)\n        *stateMask |= 0x40;\n",
+      "old": "    next.speed[0] = speedSrc[0];\n    next.speed[1] = speedSrc[1];\n    next.speed[2] = speedSrc[2];\n\n    for (int axis = 0; axis < 3; ++axis)\n    {\n        if (next.speed[axis] != prev.speed[axis])\n            *stateMask |= (1u << (axis + 3));\n    }\n\n    next.excessInput = bundle->m_excessInput.z;\n    if (next.excessInput != prev.excessInput)\n        *stateMask |= 0x40;\n"
+    },
+    {
+      "new": "inline void foldRotation(float& v)\n{\n    if (v > 180.0f)\n        v -= 180.0f * static_cast<float>(static_cast<int>(v / 180.0f));\n    else if (v < -180.0f)\n        v += 180.0f * static_cast<float>(static_cast<int>(-v / 180.0f));\n}\n",
+      "old": "inline float foldRotation(float v)\n{\n    if (v > 180.0f)\n        return v - 180.0f * static_cast<float>(static_cast<int>(v / 180.0f));\n    if (v < -180.0f)\n        return v + 180.0f * static_cast<float>(static_cast<int>(-v / 180.0f));\n    return v;\n}\n"
+    },
+    {
+      "new": "        foldRotation(m_records[m_next].rotation[0]);\n",
+      "old": "        m_records[m_next].rotation[0] = foldRotation(m_records[m_next].rotation[0]);\n"
+    },
+    {
+      "new": "        foldRotation(m_records[m_next].rotation[1]);\n",
+      "old": "        m_records[m_next].rotation[1] = foldRotation(m_records[m_next].rotation[1]);\n"
+    },
+    {
+      "new": "        foldRotation(m_records[m_next].rotation[2]);\n",
+      "old": "        m_records[m_next].rotation[2] = foldRotation(m_records[m_next].rotation[2]);\n"
     }
   ],
   "version": 1

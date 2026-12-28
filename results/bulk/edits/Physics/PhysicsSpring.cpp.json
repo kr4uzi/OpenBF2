@@ -119,6 +119,34 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:2745 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "void PhysicsSpring::updatePhysics(float dt)\n{\n    IResponsePhysics* response =\n",
+      "old": "void PhysicsSpring::updatePhysics(float dt)\n{\n    const Spring* spring = static_cast<const Spring*>(m_object);\n\n    IResponsePhysics* response =\n"
+    },
+    {
+      "new": "        if (static_cast<const Spring*>(m_object)->m_occupied)\n",
+      "old": "        if (spring->m_occupied)                                                       \n"
+    },
+    {
+      "new": "    const int follow = root->getSleepiness() - 1;\n",
+      "old": "    const int follow=((int)(static_cast<int64_t>(root->getSleepiness())-1));\n"
+    },
+    {
+      "new": "    if (getIsSleeping() == true)\n",
+      "old": "    if (getIsSleeping())                                                              \n"
+    },
+    {
+      "new": "    offset.set(pm[0] * relation.x + pm[4] * relation.y + pm[8] * relation.z,\n               pm[1] * relation.x + pm[5] * relation.y + pm[9] * relation.z,\n               pm[2] * relation.x + pm[6] * relation.y + pm[10] * relation.z);\n",
+      "old": "    offset.x = ((float)(((((((pm[0])*(relation.x)))+(((pm[4])*(relation.y)))))+(((pm[8])*(relation.z))))));\n    offset.y = ((float)(((((((pm[1])*(relation.x)))+(((pm[5])*(relation.y)))))+(((pm[9])*(relation.z))))));\n    offset.z = ((float)(((((((pm[2])*(relation.x)))+(((pm[6])*(relation.y)))))+(((pm[10])*(relation.z))))));\n"
+    },
+    {
+      "new": "    const Vec3& deflection = m_deflection;\n",
+      "old": "    const Vec3 deflection=m_deflection;\n"
+    },
+    {
+      "new": "    EngineBase* engine =\n        static_cast<EngineBase*>(static_cast<const Spring*>(m_object)->getEngine());\n",
+      "old": "    EngineBase* engine = static_cast<EngineBase*>(spring->getEngine());               \n"
     }
   ],
   "version": 1

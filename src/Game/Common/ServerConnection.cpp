@@ -1,6 +1,7 @@
 /* RECON: partial 33:608 */ #line 1 "Game/Common/ServerConnection.cpp"
  
 #include <iostream>
+#include <string>
 #include "ServerConnection.h"
 
 #include "../../IO/Network/NetworkManager.h"      
@@ -51,7 +52,42 @@
 namespace dice {
 namespace hfe {
 
-extern IBase* squadManager;                       
+namespace world {
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+}
+
+const std::string defaultSquadNames[] =
+{
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
+extern IBase* squadManager;
 extern IBase* spawnManager;                       
 
 namespace {
@@ -749,38 +785,44 @@ bool ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
  
  
  
-void ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
+bool ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
 /* RECON: different 33:18998 */ {
     world::IPlayer* const player = getPlayer();
+    Vec3 rootVelocity;
     if (!player)
-        return;
+        return false;
 
     m_dword17C = 0;                                       
 
-    Vec3 rootVelocity;
-    rootVelocity.x = rootVelocity.y = rootVelocity.z = 0.0f;
     if (player->getVehicle())
     {
         world::IObject* const vehicle = player->getVehicle();    
         world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
             world::object_detail::LayoutAccess::physicsNode(world::getRootParent(vehicle)));
         if (node)
-            rootVelocity = node->getPositionalSpeed();    
+            rootVelocity = node->getPositionalSpeed();
     }
 
     const float fovThreshold = player->getFov() * 0.5f * 1.3333334f;
+    const float rangeSq = range * range;
 
     typedef std::list<std::pair<io::INetworkableObject*, io::NetworkableDescriptor*> > Group;
+    std::list<Group>::iterator group;
+    std::list<Group>::iterator end;
     std::list<Group>& roots = io::networkManager->getScopableRootDescriptors();
 
-    for (std::list<Group>::iterator group = roots.begin(); group != roots.end(); ++group)
+    end = roots.end();
+    for (group = roots.begin(); group != end; ++group)
     {
         float priority = -1.0f;                           
 
          
-        for (Group::iterator it = group->begin(); it != group->end(); ++it)
+        Group& objects = *group;
+        Group::const_iterator it;
+        for (it = objects.begin(); it != objects.end(); ++it)
         {
-            if (it->first->m_ownerId == player->getId())
+            const int ownerId = it->first->m_ownerId;
+            if (ownerId == player->getId())
             {
                 priority = 9999.0f;                       
                 break;
@@ -788,10 +830,11 @@ void ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
         }
 
          
-        for (Group::iterator it = group->begin(); it != group->end(); ++it)
+        for (it = objects.begin(); it != objects.end(); ++it)
         {
             io::INetworkableObject* const objEntry = it->first;
-            if (objEntry->m_ownerId == player->getId())
+            const int ownerId = objEntry->m_ownerId;
+            if (ownerId == player->getId())
                 continue;                                 
 
             io::NetworkableDescriptor* const descriptor = it->second;
@@ -800,15 +843,16 @@ void ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
                  
                 priority = calculateObjectPriority(descriptor, fovThreshold, player,
                                                    viewTransform, rootVelocity,
-                                                   range, range * range, true);
+                                                   range, rangeSq, true);
             }
             if (priority <= 0.0f)
                 break;                                    
 
             float bonus = 0.0f;
-            if (objEntry->m_object)
+            world::IObject* const object = objEntry->m_object;
+            if (object)
             {
-                bonus = objEntry->m_object->queryInterface(world::IID_IProjectileObject) != 0
+                bonus = object->queryInterface(world::IID_IProjectileObject) != 0
                             ? 0.30000001f : 0.0f;
             }
             m_ghostManager->ghostObject(
@@ -832,16 +876,17 @@ void ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
             continue;
 
         io::INetworkable* const networkable =
-            teammate->getVehicle()->getNetworkable();     
-        if (!networkable->m_ghostActive)                  
+            teammate->getVehicle()->getNetworkable();
+        if (networkable->m_ghostActive)
             continue;
-        if (!(networkable->m_basePriority > 0.0f))        
+        if (networkable->m_basePriority <= 0.0f)
             continue;
 
         m_ghostManager->ghostObject(
             io::networkManager->getDescriptor(networkable->m_networkableId),
-            0.03f, true);                                 
+            0.03f, true);
     }
+    return true;
 }
 
  

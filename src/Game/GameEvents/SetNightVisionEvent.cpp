@@ -22,17 +22,43 @@ SetNightVisionEvent::SetNightVisionEvent(int playerId, bool nightVision)
 {
 }
 
-int SetNightVisionEvent::getType() const
+bool SetNightVisionEvent::deSerialize(io::BitStream* stream)
 {
-    return GESetNightVisionEvent;
+    m_playerId = stream->readUnsigned(8);
+    m_nightVision = stream->readBool();
+
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
+ 
+bool SetNightVisionEvent::serialize(io::BitStream* stream)
+/* RECON: different 33:66246 */ {
+    int type = getType();
+    stream->writeBits(&type, gameEventTypeIdBitCount());
+
+    int playerId = m_playerId;
+    stream->writeBits(&playerId, 8);
+
+    int nightVision = m_nightVision ? 1 : 0;
+    stream->writeBits(&nightVision, 1);
+
+    if (!stream->hasError())
+        return true;
+    stream->clearError();
+    return false;
+}
+
+ 
  
 void SetNightVisionEvent::executeClient()
 /* RECON: different 33:41962 */ {
 }
 
- 
  
 bool SetNightVisionEvent::executeServer(int connectionId)
 {
@@ -50,35 +76,9 @@ bool SetNightVisionEvent::executeServer(int connectionId)
     return true;
 }
 
- 
-bool SetNightVisionEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:33426 */ {
-    m_playerId = stream->readUnsigned(8);
-    m_nightVision = stream->readBool();
-
-    if (stream->hasError())
-    {
-        stream->clearError();
-        return false;
-    }
-    return true;
-}
-
-bool SetNightVisionEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:66246 */ {
-    int type = getType();
-    stream->writeBits(&type, gameEventTypeIdBitCount());
-
-    int playerId = m_playerId;
-    stream->writeBits(&playerId, 8);
-
-    int nightVision = m_nightVision ? 1 : 0;
-    stream->writeBits(&nightVision, 1);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+int SetNightVisionEvent::getType() const
+{
+    return GESetNightVisionEvent;
 }
 
 }  

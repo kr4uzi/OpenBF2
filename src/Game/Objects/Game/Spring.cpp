@@ -53,13 +53,15 @@ bool isEffectBundle(const IObjectTemplate* objectTemplate)
  
  
 Spring::Spring(const SpringTemplate* objectTemplate)
-    : Bundle(objectTemplate)
+    : Bundle(objectTemplate),
+      m_hasContact(false),
+      m_byte13D(false),
+      m_occupied(false),
+      m_dword140(0),
+      m_material(-1),
+      m_prevMaterial(-1),
+      m_rotationSpeed(0.0f)
 /* RECON: different 33:53333 33:54496 */ {
-    m_dword140 = 0;                                                                   
-    m_material = -1;                                                                  
-    m_prevMaterial = -1;                                                              
-    m_hasContact = false; m_byte13D = false; m_occupied = false;                      
-    m_rotationSpeed = 0.0f;                                                           
     updateFlags(0x800u, 0u);
     m_wheelSound = std::auto_ptr<WheelSound>(new WheelSound(objectTemplate, this));
 }
@@ -221,3 +223,4 @@ bool Spring::handleCollision(IObject* other, const Vec3& v1, const Vec3& v2, con
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:2772 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

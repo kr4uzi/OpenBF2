@@ -479,18 +479,20 @@ int UnixFileSystem::findFiles_recursionHelper(const std::string& path, bool recu
         info.name = filename.substr(baseLen + 1);    
 
         struct stat st;
-        if (stat(filename.c_str(), &st) == -1)
+        if (stat(filename.c_str(), &st) != -1)
+        {
+
+            buildFileInfo(&info, &st);
+            out.push_back(info);
+            ++count;
+
+            if (recursive && info.isDirectory)
+                count += findFiles_recursionHelper(filename, recursive, out, baseLen);
+        }
+        else
         {
             logError("findFiles/stat", filename);
-            continue;                                
         }
-
-        buildFileInfo(&info, &st);
-        out.push_back(info);
-        ++count;
-
-        if (recursive && info.isDirectory)
-            count += findFiles_recursionHelper(filename, recursive, out, baseLen);
     }
 
     if (closedir(dir) == -1)

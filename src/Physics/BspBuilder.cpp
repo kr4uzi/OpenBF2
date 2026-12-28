@@ -471,7 +471,9 @@ void BspBuilder::build2(BspBuilderNode& node, unsigned int depth)
     float bestCost = std::numeric_limits<float>::infinity();
     float bestSplit = 0.0f;
     AABB bestLeft, bestRight;
-    const float targetCost = (1.0f - m_minImprovement) * computeCost(node.bounds, count);
+    float targetCost = computeCost(node.bounds, count);
+    targetCost *= 1.0f - m_minImprovement;
+    unsigned int bestLeftCount = count, bestRightCount = count;
     for (unsigned int i = 0; i < node.faces.size(); ++i)
     {
         BspBuilderFace& face = *node.faces[i];
@@ -480,7 +482,6 @@ void BspBuilder::build2(BspBuilderNode& node, unsigned int depth)
             m_vertices[static_cast<unsigned short>(face.face->v2)]};
         face.clippedAway = !getMinimalTriAABBInAABB(&face.clippedBounds, triangle, node.bounds);
     }
-    unsigned int bestLeftCount = count, bestRightCount = count;
     for (int axis = 0; axis < 3; ++axis)
         for (unsigned int i = 0; i < node.faces.size(); ++i)
         {
@@ -497,8 +498,10 @@ void BspBuilder::build2(BspBuilderNode& node, unsigned int depth)
                     leftCount += sides & 1;
                     if (sides & 2) ++rightCount;
                 }
-                AABB left = node.bounds, right = node.bounds;
+                AABB left, right;
+                left = node.bounds;
                 (&left.maxs.x)[axis] = planes[plane];
+                right = node.bounds;
                 (&right.mins.x)[axis] = planes[plane];
                 const float leftCost = computeCost(left, leftCount);
                 const float cost = leftCost + computeCost(right, rightCount);

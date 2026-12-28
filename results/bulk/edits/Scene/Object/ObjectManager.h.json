@@ -23,6 +23,30 @@
     {
       "new": "    char                  m_unknownObjectTempVectorSlot[12];\n",
       "old": "    std::vector<IObject*> m_objectTempVector;                   \n"
+    },
+    {
+      "new": "    char         m_unknownBeforeCurrentDestroyList[4];\n    std::map<unsigned int, IObject*> m_allRegisteredObjects;\n    char         m_unknownBeforeCurrentDestroyListEnd[\n        0x18 - sizeof(std::map<unsigned int, IObject*>)];\n",
+      "old": "    char         m_unknownBeforeCurrentDestroyList[0x1c];\n"
+    },
+    {
+      "new": "    char         m_unknownRegisteredObjectsSlot[\n        sizeof(std::map<unsigned int, IObject*>)];\n",
+      "old": "    std::map<unsigned int, IObject*> m_allRegisteredObjects;    \n"
+    },
+    {
+      "new": "    char         m_unknownAfterNameHashes[0x20];\n",
+      "old": "    char         m_unknownAfterNameHashes[0x2c];\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IObject*> m_frameUpdateObjects;\n    char         m_unknownAfterFrameUpdateObjects[0xc];\n    bool         m_inFrameUpdate;\n",
+      "old": "    std::map<unsigned int, IObject*> m_frameUpdateObjects;      \n    bool         m_inFrameUpdate;                               \n"
+    },
+    {
+      "new": "    std::map<unsigned int, IObject*> m_objectsFromGrid;\n    char         m_unknownAfterObjectTempVector[\n        0x30 - sizeof(std::map<unsigned int, IObject*>)];\n",
+      "old": "    char         m_unknownAfterObjectTempVector[0x30];\n"
+    },
+    {
+      "new": "    char         m_unknownObjectsFromGridSlot[\n        sizeof(std::map<unsigned int, IObject*>)];\n",
+      "old": "    std::map<unsigned int, IObject*> m_objectsFromGrid;         \n"
     }
   ],
   "version": 1

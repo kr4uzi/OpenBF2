@@ -35,17 +35,12 @@ io::RegistredNetworkStats RotationalBundleNetworkable::m_stats("RotationalBundle
 namespace {
 
  
-inline float foldRotation(float v)
+inline void foldRotation(float& v)
 /* RECON: unverified */ {
-#if DEDICATED && !defined(_MSC_VER)
-    return rotation_network_arithmetic::fold(v);
-#else
     if (v > 180.0f)
-        return v - 180.0f * static_cast<float>(static_cast<int>(v / 180.0f));
-    if (v < -180.0f)
-        return v + 180.0f * static_cast<float>(static_cast<int>(-v / 180.0f));
-    return v;
-#endif
+        v -= 180.0f * static_cast<float>(static_cast<int>(v / 180.0f));
+    else if (v < -180.0f)
+        v += 180.0f * static_cast<float>(static_cast<int>(-v / 180.0f));
 }
 
 }  
@@ -58,42 +53,59 @@ void RotationalBundleNetworkable::updateStateMask(unsigned int* stateMask)
         return;                                       
 
     m_prev = m_head;
-    m_head = (m_head + 1) & 3;
-    m_next = m_head;
+    m_next = (m_head + 1) & 3;
+    m_head = m_next;
 
-    Record& next = m_records[m_next];
-    Record& prev = m_records[m_prev];
-
-    const world::RotationalBundle* const bundle =
-        static_cast<const world::RotationalBundle*>(m_object);
-    const float* const rotationSrc = &bundle->m_currentRotation.x;
-    const float* const speedSrc    = &bundle->m_currentRotationalSpeed.x;
-
-    next.rotation[0] = rotationSrc[0];
-    next.rotation[1] = rotationSrc[1];
-    next.rotation[2] = rotationSrc[2];
-
-    for (int axis = 0; axis < 3; ++axis)
     {
-        if (next.rotation[axis] != prev.rotation[axis])
-        {
-            *stateMask |= (1u << axis);
-            next.rotation[axis] = foldRotation(next.rotation[axis]);    
-        }
+        const world::RotationalBundle* const bundle =
+            static_cast<const world::RotationalBundle*>(m_object);
+        float* const rot = m_records[m_next].rotation;
+        const float rx = bundle->m_currentRotation.x;
+        const float ry = bundle->m_currentRotation.y;
+        const float rz = bundle->m_currentRotation.z;
+        rot[0] = rx;
+        rot[1] = ry;
+        rot[2] = rz;
     }
 
-    next.speed[0] = speedSrc[0];
-    next.speed[1] = speedSrc[1];
-    next.speed[2] = speedSrc[2];
-
-    for (int axis = 0; axis < 3; ++axis)
+    if (m_records[m_next].rotation[0] != m_records[m_prev].rotation[0])
     {
-        if (next.speed[axis] != prev.speed[axis])
-            *stateMask |= (1u << (axis + 3));
+        *stateMask |= 0x01;
+        foldRotation(m_records[m_next].rotation[0]);
+    }
+    if (m_records[m_next].rotation[1] != m_records[m_prev].rotation[1])
+    {
+        *stateMask |= 0x02;
+        foldRotation(m_records[m_next].rotation[1]);
+    }
+    if (m_records[m_next].rotation[2] != m_records[m_prev].rotation[2])
+    {
+        *stateMask |= 0x04;
+        foldRotation(m_records[m_next].rotation[2]);
     }
 
-    next.excessInput = bundle->m_excessInput.z;
-    if (next.excessInput != prev.excessInput)
+    {
+        const world::RotationalBundle* const bundle =
+            static_cast<const world::RotationalBundle*>(m_object);
+        float* const spd = m_records[m_next].speed;
+        const float sx = bundle->m_currentRotationalSpeed.x;
+        const float sy = bundle->m_currentRotationalSpeed.y;
+        const float sz = bundle->m_currentRotationalSpeed.z;
+        spd[0] = sx;
+        spd[1] = sy;
+        spd[2] = sz;
+    }
+
+    if (m_records[m_next].speed[0] != m_records[m_prev].speed[0])
+        *stateMask |= 0x08;
+    if (m_records[m_next].speed[1] != m_records[m_prev].speed[1])
+        *stateMask |= 0x10;
+    if (m_records[m_next].speed[2] != m_records[m_prev].speed[2])
+        *stateMask |= 0x20;
+
+    m_records[m_next].excessInput =
+        static_cast<const world::RotationalBundle*>(m_object)->m_excessInput.y;
+    if (m_records[m_next].excessInput != m_records[m_prev].excessInput)
         *stateMask |= 0x40;
 }
 
@@ -215,7 +227,7 @@ void* RotationalBundleNetworkable::queryInterface(unsigned int iid) const
  
  
 bool RotationalBundleNetworkable::init(void* object)
-/* RECON: different 33:13453 */ {
+{
     m_object = static_cast<world::IObject*>(object);                              
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    

@@ -14,13 +14,14 @@ namespace hfe {
  
 void BoundingBox::initWithLocalBoundingBox(const LocalBoundingBox& box)
 /* RECON: different 33:39106 */ {
-    for (int i = 0; i < 8; ++i)
-    {
-        const Vec3 point((i & 4) ? box.m_max.x : box.m_min.x,
-                            (i & 2) ? box.m_max.y : box.m_min.y,
-                            (i & 1) ? box.m_max.z : box.m_min.z);
-        m_corners[i] = point;
-    }
+    m_corners[0].set(box.m_min.x, box.m_min.y, box.m_min.z);
+    m_corners[1].set(box.m_min.x, box.m_min.y, box.m_max.z);
+    m_corners[2].set(box.m_min.x, box.m_max.y, box.m_min.z);
+    m_corners[3].set(box.m_min.x, box.m_max.y, box.m_max.z);
+    m_corners[4].set(box.m_max.x, box.m_min.y, box.m_min.z);
+    m_corners[5].set(box.m_max.x, box.m_min.y, box.m_max.z);
+    m_corners[6].set(box.m_max.x, box.m_max.y, box.m_min.z);
+    m_corners[7].set(box.m_max.x, box.m_max.y, box.m_max.z);
 }
 
  
@@ -111,37 +112,44 @@ Vec3 BoundingBox::getCentre() const
  
 bool BoundingBox::intersect(const BoundingBox& other) const
 /* RECON: different 33:26445 */ {
-    Vec3 a[3], b[3];
-    const int cornerIndices[3] = {4, 2, 1};
-    for (int i = 0; i < 3; ++i)
-    {
-        const Vec3& corner = m_corners[cornerIndices[i]];
-        a[i] = Vec3((corner.x - m_corners[0].x) * 0.5f,
-                    (corner.y - m_corners[0].y) * 0.5f,
-                    (corner.z - m_corners[0].z) * 0.5f);
-    }
-    float ah[3], bh[3];
-    for (int i = 0; i < 3; ++i)
-        ah[i] = std::sqrt(a[i].x * a[i].x + a[i].y * a[i].y + a[i].z * a[i].z);
-    for (int i = 0; i < 3; ++i)
-    {
-        const float inverse = 1.0f / ah[i];
-        a[i].x *= inverse; a[i].y *= inverse; a[i].z *= inverse;
-    }
-    for (int i = 0; i < 3; ++i)
-    {
-        const Vec3& corner = other.m_corners[cornerIndices[i]];
-        b[i] = Vec3((corner.x - other.m_corners[0].x) * 0.5f,
-                    (corner.y - other.m_corners[0].y) * 0.5f,
-                    (corner.z - other.m_corners[0].z) * 0.5f);
-    }
-    for (int i = 0; i < 3; ++i)
-        bh[i] = std::sqrt(b[i].x * b[i].x + b[i].y * b[i].y + b[i].z * b[i].z);
-    for (int i = 0; i < 3; ++i)
-    {
-        const float inverse = 1.0f / bh[i];
-        b[i].x *= inverse; b[i].y *= inverse; b[i].z *= inverse;
-    }
+    Vec3 a[3] = {
+        vec3Scaled(Vec3(m_corners[4].x - m_corners[0].x,
+                        m_corners[4].y - m_corners[0].y,
+                        m_corners[4].z - m_corners[0].z), 0.5f),
+        vec3Scaled(Vec3(m_corners[2].x - m_corners[0].x,
+                        m_corners[2].y - m_corners[0].y,
+                        m_corners[2].z - m_corners[0].z), 0.5f),
+        vec3Scaled(Vec3(m_corners[1].x - m_corners[0].x,
+                        m_corners[1].y - m_corners[0].y,
+                        m_corners[1].z - m_corners[0].z), 0.5f)
+    };
+    float ah[3] = {
+        std::sqrt(a[0].x * a[0].x + a[0].y * a[0].y + a[0].z * a[0].z),
+        std::sqrt(a[1].x * a[1].x + a[1].y * a[1].y + a[1].z * a[1].z),
+        std::sqrt(a[2].x * a[2].x + a[2].y * a[2].y + a[2].z * a[2].z)
+    };
+    a[0] = vec3Scaled(a[0], 1.0f / ah[0]);
+    a[1] = vec3Scaled(a[1], 1.0f / ah[1]);
+    a[2] = vec3Scaled(a[2], 1.0f / ah[2]);
+    Vec3 b[3] = {
+        vec3Scaled(Vec3(other.m_corners[4].x - other.m_corners[0].x,
+                        other.m_corners[4].y - other.m_corners[0].y,
+                        other.m_corners[4].z - other.m_corners[0].z), 0.5f),
+        vec3Scaled(Vec3(other.m_corners[2].x - other.m_corners[0].x,
+                        other.m_corners[2].y - other.m_corners[0].y,
+                        other.m_corners[2].z - other.m_corners[0].z), 0.5f),
+        vec3Scaled(Vec3(other.m_corners[1].x - other.m_corners[0].x,
+                        other.m_corners[1].y - other.m_corners[0].y,
+                        other.m_corners[1].z - other.m_corners[0].z), 0.5f)
+    };
+    float bh[3] = {
+        std::sqrt(b[0].x * b[0].x + b[0].y * b[0].y + b[0].z * b[0].z),
+        std::sqrt(b[1].x * b[1].x + b[1].y * b[1].y + b[1].z * b[1].z),
+        std::sqrt(b[2].x * b[2].x + b[2].y * b[2].y + b[2].z * b[2].z)
+    };
+    b[0] = vec3Scaled(b[0], 1.0f / bh[0]);
+    b[1] = vec3Scaled(b[1], 1.0f / bh[1]);
+    b[2] = vec3Scaled(b[2], 1.0f / bh[2]);
     const Vec3 otherCentre = other.getCentre();
     const Vec3 centre = getCentre();
     const Vec3 delta(otherCentre.x - centre.x, otherCentre.y - centre.y,

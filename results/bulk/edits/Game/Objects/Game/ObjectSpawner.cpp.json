@@ -71,6 +71,38 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:1403 */ { int a[40]; a[0] = 0; a[1] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "    int maxPlayers = 16;\n    settings->intGet(std::string(\"GSMaxNrOfPlayers\"), maxPlayers);\n",
+      "old": "    {\n        std::string key(\"GSMaxNrOfPlayers\");\n        int maxPlayers = 16;\n        settings->intGet(key, maxPlayers);    \n    }\n"
+    },
+    {
+      "new": "namespace {\ninline Vec3 V3(float x, float y, float z) { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }\n}\n\nObjectSpawner::ObjectSpawner(const ObjectSpawnerTemplate* objectTemplate)\n    : SimpleObject(objectTemplate),\n",
+      "old": "ObjectSpawner::ObjectSpawner(const ObjectSpawnerTemplate* objectTemplate)\n    : SimpleObject(objectTemplate),\n"
+    },
+    {
+      "new": "      m_useButtonPressed(false),\n      m_spawnOffset(V3(objectTemplate->m_spawnOffset.x,\n                       objectTemplate->m_spawnOffset.y,\n                       objectTemplate->m_spawnOffset.z)),\n      m_holdObject(objectTemplate->m_holdObject),\n",
+      "old": "      m_useButtonPressed(false),\n      m_spawnOffset(objectTemplate->m_spawnOffset),\n      m_holdObject(objectTemplate->m_holdObject),\n"
+    },
+    {
+      "new": "inline float distanceBetween(const Vec3& a, const Vec3& b)\n",
+      "old": "inline Vec3 V3(float x, float y, float z) { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }    \n\ninline float distanceBetween(const Vec3& a, const Vec3& b)\n"
+    },
+    {
+      "new": "namespace {\ninline Vec3 V3(float x, float y, float z) { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }\n\ninline void copySpawnerRow(float* dest, const float* source)\n{\n    *reinterpret_cast<Vec3*>(dest) = *reinterpret_cast<const Vec3*>(source);\n    dest[3] = source[3];\n}\n}\n",
+      "old": "namespace {\ninline Vec3 V3(float x, float y, float z) { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }\n}\n"
+    },
+    {
+      "new": "bool ObjectSpawner::snapSpawnedObject(IObject* object)\n{\n    if (!object)\n        return false;\n    if (!object_detail::LayoutAccess::collisionMesh(object))\n        return false;\n\n    Mat4 transform;\n    const Mat4& absolute = object->getAbsoluteTransformation();\n    for (int i = 0; i < 4; ++i)\n    {\n        transform.m[i * 4] = 0.0f;\n        transform.m[i * 4 + 1] = 0.0f;\n        transform.m[i * 4 + 2] = 0.0f;\n        transform.m[i * 4 + 3] = 0.0f;\n    }\n    copySpawnerRow(transform.m, absolute.m);\n    copySpawnerRow(transform.m + 4, absolute.m + 4);\n    copySpawnerRow(transform.m + 8, absolute.m + 8);\n    copySpawnerRow(transform.m + 12, absolute.m + 12);\n\n    const LocalBoundingBox* box = object->getFullBoundingBox();\n    const Vec3 top(transform.m[4] * box->m_max.y,\n                   transform.m[5] * box->m_max.y,\n                   transform.m[6] * box->m_max.y);\n    box = object->getFullBoundingBox();\n    const Vec3 bottom(transform.m[4] * box->m_min.y,\n                      transform.m[5] * box->m_min.y,\n                      transform.m[6] * box->m_min.y);\n",
+      "old": "void ObjectSpawner::snapSpawnedObject(IObject* object)\n{\n    if (!object)\n        return;\n    if (!object_detail::LayoutAccess::collisionMesh(object))      \n        return;\n#if DEDICATED && !defined(_MSC_VER)\n    const Mat4 transform = object->getAbsoluteTransformation();\n#else\n    const Mat4& transform = object->getAbsoluteTransformation();\n#endif\n    const LocalBoundingBox* box = object->getFullBoundingBox();   \n    const Vec3 up = V3(transform.m[4], transform.m[5], transform.m[6]);\n#if DEDICATED && !defined(_MSC_VER)\n    const Vec3 top=active_object_arithmetic::scale(up,box->m_max.y);\n    box=object->getFullBoundingBox();\n    const Vec3 bottom=active_object_arithmetic::scale(up,box->m_min.y);\n#else\n    const Vec3 top = V3(up.x * box->m_max.y, up.y * box->m_max.y, up.z * box->m_max.y);\n    const Vec3 bottom = V3(up.x * box->m_min.y, up.y * box->m_min.y, up.z * box->m_min.y);\n#endif\n"
+    },
+    {
+      "new": "    ObjectIgnorePredicator predicator(0x100u, object);\n    IObject* hitObject = 0;\n    Vec3 hitPoint;\n    Vec3 hitNormal;\n    int hitPart;\n    objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,\n                                 Vec3(top.x + transform.m[12],\n                                      top.y + transform.m[13],\n                                      top.z + transform.m[14]),\n                                 Vec3(bottom.x - top.x,\n                                      bottom.y - top.y,\n                                      bottom.z - top.z),\n                                 &predicator, true, false, false, true, 0);\n",
+      "old": "    ObjectIgnorePredicator predicator(0x100u, object);\n    IObject* hitObject = 0;\n    Vec3 hitPoint = V3(0.0f, 0.0f, 0.0f);\n    Vec3 hitNormal = V3(0.0f, 0.0f, 0.0f);\n    int hitPart = 0;\n#if DEDICATED && !defined(_MSC_VER)\n    const Vec3 start=active_object_arithmetic::offset(top,V3(transform.m[12],transform.m[13],transform.m[14]));\n    const Vec3 direction=active_object_arithmetic::difference(bottom,top);\n#else\n    const Vec3 start = V3(top.x + transform.m[12], top.y + transform.m[13], top.z + transform.m[14]);\n    const Vec3 direction = V3(bottom.x - top.x, bottom.y - top.y, bottom.z - top.z);\n#endif\n    objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart, start, direction,\n                                 &predicator, true, false, false, true, 0);    \n"
+    },
+    {
+      "new": "    if (hitObject)\n    {\n        object->setAbsolutePosition(Vec3(hitPoint.x - bottom.x,\n                                         hitPoint.y - bottom.y,\n                                         hitPoint.z - bottom.z));\n        return true;\n    }\n\n    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);\n    if (!(-bottom.y > transform.m[13] - height))\n        return false;\n\n    transform.m[13] = height - bottom.y;\n    object->setAbsolutePosition(*reinterpret_cast<const Vec3*>(&transform.m[12]));\n    return true;\n}\n",
+      "old": "    if (hitObject)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        object->setAbsolutePosition(active_object_arithmetic::difference(hitPoint,bottom));\n#else\n        object->setAbsolutePosition(V3(hitPoint.x - bottom.x, hitPoint.y - bottom.y, hitPoint.z - bottom.z));\n#endif\n        return;\n    }\n#if DEDICATED && !defined(_MSC_VER)\n     \n    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);\n    if (!(((-bottom.y))>((((transform.m[13]))-(height)))))\n#else\n    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);\n    if (-bottom.y <= transform.m[13] - height)\n#endif\n        return;\n#if DEDICATED && !defined(_MSC_VER)\n    object->setAbsolutePosition(V3(transform.m[12],\n        ((float)(((height)-((bottom.y))))), transform.m[14]));\n#else\n    object->setAbsolutePosition(V3(transform.m[12], height - bottom.y, transform.m[14]));\n#endif\n}\n"
     }
   ],
   "version": 1

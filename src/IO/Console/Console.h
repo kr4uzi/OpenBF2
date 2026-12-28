@@ -326,11 +326,30 @@ public:
     };
 
 private:
-     
-      ConsoleCompiler* m_consoleCompiler;    
-      int              m_unknownC;
-      int              m_unknownA;
-      int              m_unknownB;
+    struct BucketTable
+    {
+        BucketTable(unsigned int count = 3011,
+                    const std::allocator<void*>& allocator = std::allocator<void*>())
+            : m_bucketCount(count)
+            , m_allocator(allocator)
+        /* RECON: unverified */ {
+            m_buckets = new void*[m_bucketCount];
+            for (unsigned int i = 0; i < m_bucketCount; ++i)
+                m_buckets[i] = 0;
+        }
+
+        ~BucketTable()
+        /* RECON: unverified */ {
+            delete[] m_buckets;
+        }
+
+        void** m_buckets;
+        unsigned int m_bucketCount;
+        const std::allocator<void*>& m_allocator;
+    };
+
+      ConsoleCompiler* m_consoleCompiler;
+      BucketTable      m_commandBuckets;
 
      
       std::deque<std::string> m_lines;
@@ -371,17 +390,16 @@ private:
       void           (*m_exitCallBack)(void*);
       void*            m_exitCallBackData;
       int              m_autoComplLength;
-      int              m_unknown15C;
+      bool             m_autoComplNoDot;
       int              m_autoComplPresses;
      
      
      
      
      
-      bool             m_autoComplNoDot;
+      bool             m_pendingExtendedKey;
       bool             m_echoErrors;
       bool             m_echo;
-      bool             m_pendingExtendedKey;
 
       std::string      m_currentScript;             
       int              m_currentScriptLine;         
@@ -396,14 +414,15 @@ private:
       bool             m_fromArchive;  
      
     std::map<std::string, std::string, NoCaseStringCompare> m_aliases;
-     
+
+      int              m_unknown438;
+      BucketTable      m_aliasBuckets;
       std::map<std::string, bool> m_autoComplArguments;
 
       std::string      m_outputRedirectFile;  
       bool             m_outputRedirectAppend;      
                                                              
                                                              
-      int              m_unknown44C[4];
       bool           (*m_handleCommandHook)(const char*, int);
      
 };

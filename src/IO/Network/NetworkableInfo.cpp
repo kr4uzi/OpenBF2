@@ -246,13 +246,13 @@ void* NetworkableInfoManager::queryInterface(unsigned int iid) const
 INetworkableInfo* NetworkableInfoManager::getInfo(const std::string& name) const
 /* RECON: different 33:49713 */ {
     const INetworkableInfo* info = 0;
-    if (name.empty())
-        return 0;
+    if (!name.empty())
+    {
+        m_infoByName.get(name, info);
 
-    m_infoByName.get(name, info);
-
-    if (info != 0)
-        const_cast<INetworkableInfo*>(info)->m_isUsed = true;
+        if (info != 0)
+            const_cast<INetworkableInfo*>(info)->m_isUsed = true;
+    }
 
     return const_cast<INetworkableInfo*>(info);
 }
@@ -329,9 +329,7 @@ INetworkableInfo* NetworkableInfoManager::createNewInfo(const std::string& name)
      
      
      
-    const unsigned int bucket = m_infoByName.bucketOf(name);
-
-    if (m_infoByName.exists(name, bucket))               
+    if (m_infoByName.exists(name))
     {
         setActiveNetworkableInfo(0);
         return 0;
@@ -346,8 +344,7 @@ INetworkableInfo* NetworkableInfoManager::createNewInfo(const std::string& name)
 
     info->setName(name);                                 
 
-    if (!m_infoByName.exists(name, bucket))              
-        m_infoByName.insert(name, info, bucket);
+    m_infoByName.insert(name, info);
 
     info->setID(m_networkInfoIdCounter++);               
     info->m_isUsed = false;                              
@@ -403,11 +400,9 @@ std::vector<INetworkableInfo*>& NetworkableInfoManager::getAllUsedTemplates() co
     for (i = m_infoById.begin(); i != m_infoById.end(); ++i)
     {
         INetworkableInfo* info = i->second;
-        if (info->m_isUsed)
-        {
-            mUsedTemplates.push_back(info);
+        if (!info->m_isUsed)
             continue;
-        }
+        mUsedTemplates.push_back(info);
     }
 
     return mUsedTemplates;

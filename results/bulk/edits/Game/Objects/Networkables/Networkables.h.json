@@ -71,6 +71,30 @@
     {
       "new": "    struct Record\n    {\n          Record() : time(0.0f), byte04(false)\n          {\n              speed[0] = 0.0f; speed[1] = 0.0f; speed[2] = 0.0f;\n              rotation[0] = 0.0f; rotation[1] = 0.0f; rotation[2] = 0.0f;\n              tail24[0] = 0.0f; tail24[1] = 0.0f; tail24[2] = 0.0f;\n          }\n\n          float time;                      \n          bool  byte04;\n          float speed[3];                  \n",
       "old": "    struct Record\n    {\n          float time;                      \n          bool  byte04;\n          float speed[3];                  \n"
+    },
+    {
+      "new": "    struct Record\n    {\n          Record() : time(0.0f), byte04(false) {}\n\n          float time;                      \n          bool  byte04;                    \n          int   pad08;                     \n",
+      "old": "    struct Record\n    {\n          float time;                      \n          bool  byte04;                    \n          int   pad08;                     \n"
+    },
+    {
+      "new": "          bool  isDucking;\n",
+      "old": "          int   isDucking;                 \n"
+    },
+    {
+      "new": "    struct Record\n    {\n          Record() : time(0.0f), byte04(false)\n          {\n              rotation.w = 1.0f;\n              rotation.x = rotation.y = rotation.z = 0.0f;\n          }\n\n          float time;                      \n          bool  byte04;\n          Vec3  position;                  \n          Quat  rotation;                 \n",
+      "old": "    struct Record\n    {\n          float time;                      \n          bool  byte04;\n          Vec3  position;                  \n          Quat  rotation;                 \n"
+    },
+    {
+      "new": "          Record() : time(0.0f), byte04(false)\n          {\n              rotation.y = 0.0f;\n              rotation.z = 0.0f;\n              rotation.w = 1.0f;\n              rotation.x = 0.0f;\n          }\n",
+      "old": "          Record() : time(0.0f), byte04(false)\n          {\n              rotation.w = 1.0f;\n              rotation.x = rotation.y = rotation.z = 0.0f;\n          }\n"
+    },
+    {
+      "new": "          static void clearVector(float* v)\n          {\n              v[0] = 0.0f;\n              v[1] = 0.0f;\n              v[2] = 0.0f;\n          }\n\n          Record() : time(0.0f), byte04(false)\n          {\n              clearVector(speed);\n              clearVector(rotation);\n              clearVector(tail24);\n          }\n",
+      "old": "          Record() : time(0.0f), byte04(false)\n          {\n              speed[0] = 0.0f; speed[1] = 0.0f; speed[2] = 0.0f;\n              rotation[0] = 0.0f; rotation[1] = 0.0f; rotation[2] = 0.0f;\n              tail24[0] = 0.0f; tail24[1] = 0.0f; tail24[2] = 0.0f;\n          }\n"
+    },
+    {
+      "new": "          int   parachuteAC;               \n          bool  supplyB0;\n          int   pcoB4;                     \n",
+      "old": "          int   parachuteAC;               \n          int   supplyB0;                  \n          int   pcoB4;                     \n"
     }
   ],
   "version": 1

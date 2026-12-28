@@ -11,6 +11,10 @@
     {
       "new": "      int m_unknown174;  \n      MultiFireCompTemplate* m_multiTemplate;\n      mutable FireCompTransform m_mediumProjectileOrigin;\n",
       "old": "      int m_unknown174;  \n      MultiFireCompTemplate* m_multiTemplate;\n      mutable Mat4 m_mediumProjectileOrigin;\n"
+    },
+    {
+      "new": "    bool getUseDummyProjectiles() const { return m_useDummyProjectiles; }\n    std::list<std::string>& getBarrelNames() { return m_barrelNames; }\n    const std::list<std::string>& getBarrelNames() const { return m_barrelNames; }\n",
+      "old": "    bool getUseDummyProjectiles() const { return m_useDummyProjectiles; }\n    const std::list<std::string>& getBarrelNames() const { return m_barrelNames; }\n"
     }
   ],
   "version": 1

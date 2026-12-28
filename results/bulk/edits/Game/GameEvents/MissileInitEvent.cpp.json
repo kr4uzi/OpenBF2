@@ -11,6 +11,14 @@
     {
       "new": "#include <iostream>\n#include \"MissileInitEvent.h\"\n",
       "old": "\n#include \"MissileInitEvent.h\"\n"
+    },
+    {
+      "new": "    m_projectileNetId = stream->readUnsigned(16);\n    m_playerId = stream->readUnsigned(8);\n    m_weaponSlot = stream->readUnsigned(4);\n",
+      "old": "    int projectileNetId = 0;\n    stream->readBits(&projectileNetId, 16);\n    m_projectileNetId = static_cast<unsigned short>(projectileNetId);\n\n    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = static_cast<unsigned char>(playerId);\n\n    int weaponSlot = 0;\n    stream->readBits(&weaponSlot, 4);             \n    m_weaponSlot = static_cast<unsigned char>(weaponSlot);\n"
+    },
+    {
+      "new": "    m_useDefaultVehicle = stream->readBool();\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    int useDefaultVehicle = 0;\n    stream->readBits(&useDefaultVehicle, 1);\n    m_useDefaultVehicle = (useDefaultVehicle == 1);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
     }
   ],
   "version": 1

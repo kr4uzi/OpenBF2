@@ -15,7 +15,7 @@ ConsoleCompiler::ConsoleCompiler(const std::string& fileName, bool writing)
     else
         m_file = new File(fileName, FILEMODE_READ, static_cast<FileAccess>(0), 0);
 }
-static int stub_1(int*) /* RECON: stub 33:64747 */ { int a[40]; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }
+
 ConsoleCompiler::~ConsoleCompiler()
 {
     m_file->close();

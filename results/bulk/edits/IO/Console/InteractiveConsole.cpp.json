@@ -51,6 +51,14 @@
     {
       "new": "        int start = static_cast<int>(m_lines.size()) - m_linesWritten;\n        for (unsigned int i = start > 0 ? start : 0; i < m_lines.size(); ++i)\n            out.push_back(m_lines[i]);\n",
       "old": "        int start = static_cast<int>(m_lines.size()) - m_linesWritten;\n        if (start < 0)\n            start = 0;\n        for (unsigned int i = static_cast<unsigned int>(start); i < m_lines.size(); ++i)\n            out.push_back(m_lines[i]);\n"
+    },
+    {
+      "new": "    char buffer[128];\n    std::string line;\n    std::istringstream input(text);\n    while (!input.getline(buffer, 128).eof())\n    {\n",
+      "old": "    std::string line;\n    std::istringstream input(text);\n    char buffer[140];\n    for (;;)\n    {\n        input.getline(buffer, 128);\n        if (input.eof()) return;\n"
+    },
+    {
+      "new": "        if (history && !line.empty() &&\n            (m_commandHistory.size() == 0 ||\n             m_commandHistory[m_commandHistory.size() - 1] != line))\n",
+      "old": "        if (history && !line.empty() && (m_commandHistory.empty() || m_commandHistory.back() != line))\n"
     }
   ],
   "version": 1

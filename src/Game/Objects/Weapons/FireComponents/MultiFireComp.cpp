@@ -109,7 +109,7 @@ void MultiFireComp::initComponent(WeaponInitEvent& event)
 }
 void MultiFireComp::createAllBarrels()
 /* RECON: different 33:30212 */ {
-    std::list<std::string>::const_iterator it(0);
+    std::list<std::string>::iterator it(0);
     for (IObject* child = firearm()->getChild(); child; child = child->getSibling())
     {
         for (it = m_multiTemplate->getBarrelNames().begin();

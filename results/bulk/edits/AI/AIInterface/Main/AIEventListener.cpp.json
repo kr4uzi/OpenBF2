@@ -11,6 +11,14 @@
     {
       "new": "#include <iostream>\n#include \"AIEventListener.h\"\n",
       "old": "\n#include \"AIEventListener.h\"\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nconst std::string defaultSquadNames[] =\n{\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\nextern EventManager* eventManager;\n",
+      "old": "namespace dice {\nnamespace hfe {\n\nextern EventManager* eventManager;\n"
+    },
+    {
+      "new": "extern EventManager* eventManager;\n\nnamespace world {\nconst Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n}\n\nnamespace ai {\n",
+      "old": "extern EventManager* eventManager;\n\nnamespace ai {\n"
     }
   ],
   "version": 1

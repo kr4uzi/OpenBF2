@@ -3,6 +3,10 @@
     {
       "new": "//#define NN_PROTVER 3\n#define NN_PROTVER 2\n",
       "old": "#define NN_PROTVER 3\n//#define NN_PROTVER 2\n"
+    },
+    {
+      "new": "#define BASEPACKET_SIZE 12\n#define BASEPACKET_TYPE_OFFSET 7\n\ntypedef struct _NatNegConnectPacket {\n\tunsigned char magic[NATNEG_MAGIC_LEN];\n\tunsigned char version;\n\tunsigned char packettype;\n\tint cookie;\n\tstruct\n\t{\n\t\tConnectPacket Connect;\n\t} Packet;\n} NatNegConnectPacket;\n\ntypedef struct _NatNegInitPacket {\n\tunsigned char magic[NATNEG_MAGIC_LEN];\n\tunsigned char version;\n\tunsigned char packettype;\n\tint cookie;\n\tstruct\n\t{\n\t\tInitPacket Init;\n\t} Packet;\n} NatNegInitPacket;\n\ntypedef struct _NatNegPacket {\n",
+      "old": "#define BASEPACKET_SIZE 12\n#define BASEPACKET_TYPE_OFFSET 7\ntypedef struct _NatNegPacket {\n"
     }
   ],
   "version": 1

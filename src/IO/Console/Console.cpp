@@ -133,8 +133,10 @@ void OldConsole::Level::reset()
 OldConsole::OldConsole()
     : m_consoleCompiler(0)
     , m_maxHistorySize(1024)
+    , m_linesWritten(0)
     , m_maxCommandHistorySize(30)
     , m_maxLineSize(128)
+    , m_currentLineLength(0)
     , m_fullAccess(false)
     , m_prompt("> ")
     , m_scrollPageSize(8)           
@@ -147,12 +149,14 @@ OldConsole::OldConsole()
     , m_autoComplPresses(0)         
     , m_exitCallBack(0)
     , m_exitCallBackData(0)
+    , m_pendingExtendedKey(false)
     , m_echoErrors(true)
     , m_echo(true)
+    , m_currentScriptLine(0)
     , m_currentLevel(m_levels)
     , m_depth(0)
     , m_fromArchive(false)
-    , m_outputRedirectAppend(false)
+    , m_unknown438(0)
     , m_handleCommandHook(0)
 /* RECON: different 33:15801 33:36123 */ {
      
@@ -1786,7 +1790,7 @@ bool OldConsole::run(const std::string& filePath,
      
      
     if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),
-                   static_cast<IFileSystem::FileAccess>(0), 2))
+                   static_cast<IFileSystem::FileAccess>(2), 2))
     {
         result = "Script could not be opened: " + fileName;
         return false;
@@ -1813,9 +1817,8 @@ bool OldConsole::run(const std::string& filePath,
         const unsigned int bytesRead = file.read(text, fileSize);
         if (bytesRead != static_cast<unsigned int>(fileSize))
         {
-            result = "Script could not be read: " + fileName;
+            result = "Could not read file: " + fileName + "!";
             mainConsole->setAccess(savedAccess);
-            delete[] text;                      
             return false;
         }
 
@@ -2068,14 +2071,14 @@ void OldConsole::update(char key, std::string& currentLine, std::vector<std::str
 
     updateAsciiKey(translated);                      
 
-    currentLine.assign(m_currentLineBuffer, std::strlen(m_currentLineBuffer));
+    currentLine = m_currentLineBuffer;
 
      
     int first = static_cast<int>(m_lines.size()) - m_linesWritten;
     if (first < 0)
         first = 0;
 
-    for (; first < static_cast<int>(m_lines.size()); ++first)
+    for (; first < m_lines.size(); ++first)
         newLines.push_back(m_lines[first]);
 
     m_linesWritten = 0;
@@ -2101,9 +2104,9 @@ void OldConsole::setMaxCommandHistorySize(int size)
         m_commandHistory.pop_front();
 }
  
- 
+static int stub_48(int*) /* RECON: stub 33:62605 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_48(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_48(a); } return x+y+z; }  
 std::string OldConsole::getWorkingFileAndLine() const
-/* RECON: different 33:34388 */ {
+{
     return formatString("%s(%d)", getWorkingFile().c_str(), m_currentScriptLine);
 }
  

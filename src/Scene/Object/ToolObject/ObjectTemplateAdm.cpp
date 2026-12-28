@@ -98,7 +98,7 @@ std::string getAsString(io::IMemStream* stream)
     return str;
 }
 
-static int stub_3(int*) /* RECON: stub 33:53498 */ { int a[40]; a[0] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }
+
 ObjectTemplateAdm::ObjectTemplateAdm()
     : m_flag0(0), m_flag1(0)
 {
@@ -223,13 +223,13 @@ world::IObjectTemplate* ObjectTemplateAdm::setActiveObjectTemplate(const world::
 
 void ObjectTemplateAdm::setActiveObjectTemplate(const std::string& className,
                                                 const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:61563 */ {
+{
     world::objectTemplateManager->getClassIDFromTemplateClassName(className);     
     if (objectTemplate)
     {
         std::string resolvedName =                                                
             world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
-        (void)resolvedName;
+        BF_ASSERT(className == resolvedName);
     }
     world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);        
 }
@@ -241,8 +241,8 @@ void ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTempl
         return;
     const std::map<unsigned int, world::IObject*>& objects =
         world::objectManager->getAllObjectsFromGrid();
-    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin();
-         it != objects.end(); ++it)
+    std::map<unsigned int, world::IObject*>::const_iterator it(0);
+    for (it = objects.begin(); it != objects.end(); ++it)
     {
         if (it->second->getTemplate() == objectTemplate && game)
             game->destroyObject(it->second);                                 
@@ -471,7 +471,8 @@ void ObjectTemplateAdm::deleteAllObjects()
 /* RECON: different 33:22916 */ {
     setActiveObject(0);
     const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();
-    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); )
+    __typeof__(objects.begin()) it;
+    for (it = objects.begin(); it != objects.end(); )
     {
         world::IObject* object = it->second;
         ++it;
@@ -650,15 +651,15 @@ void ObjectTemplateAdm::saveTemplateHierarchy(io::IStream* stream,
 
  
 int ObjectTemplateAdm::getTemplateCategory(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:28381 */ {
-    if (objectTemplate->getClassID() == 0x9481) return 1;
-    if (objectTemplate->getClassID() == 0x9478) return 1;
-    if (objectTemplate->getClassID() == 0x9476) return 1;
-    if (objectTemplate->getClassID() == 0x9474) return 0;
-    if (objectTemplate->getClassID() == 0x9484) return 0;
-    if (objectTemplate->getClassID() == 0x9485) return 0;
-    if (objectTemplate->getClassID() == 0x9486) return 0;
-    if (objectTemplate->getClassID() == 0x9483) return 1;
+{
+    if (objectTemplate->getClassID() == world::CID_SpringTemplate) return 1;
+    if (objectTemplate->getClassID() == world::CID_FloatingBundleTemplate) return 1;
+    if (objectTemplate->getClassID() == world::CID_EngineTemplate) return 1;
+    if (objectTemplate->getClassID() == world::CID_EffectBundleTemplate) return 0;
+    if (objectTemplate->getClassID() == world::CID_WheelEffectBundleTemplate) return 0;
+    if (objectTemplate->getClassID() == world::CID_AirDraftEffectBundleTemplate) return 0;
+    if (objectTemplate->getClassID() == world::CID_GroundEffectBundleTemplate) return 0;
+    if (objectTemplate->getClassID() == world::CID_WingTemplate) return 1;
     objectTemplate->getClassID();
     return 0;
 }
@@ -848,10 +849,14 @@ void ObjectTemplateAdm::updateTemplate(const world::IObjectTemplate* objectTempl
 
  
 void ObjectTemplateAdm::updateAllTemplates()
-/* RECON: different 33:59739 */ {
-    Vec3 unused[4] = {};
+{
+    Vec3 position;
+    Vec3 rotation;
+    Vec3 scale;
+    Vec3 offset;
     const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();
-    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)
+    __typeof__(objects.begin()) it;
+    for (it = objects.begin(); it != objects.end(); ++it)
         if (it->second->getTemplate() && it->second->getParent())
         {
             makeConsoleScript(it->second, m_memStream);
@@ -909,9 +914,9 @@ void ObjectTemplateAdm::setActiveLayerId(int id)
 
  
 std::string ObjectTemplateAdm::listLayers()
-/* RECON: different 33:21719 */ {
+{
     std::string result;
-    for (unsigned int i = 0; i < 128; ++i)
+    for (int i = 0; i < 128; ++i)
     {
         std::ostringstream out;
         if (!m_layers[i].name.empty())

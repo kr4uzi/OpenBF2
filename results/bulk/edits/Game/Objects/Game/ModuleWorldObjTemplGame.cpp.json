@@ -75,6 +75,26 @@
     {
       "new": "#include <iostream>\n#include \"../../../Core/ConsoleObjectMacro.h\"\n",
       "old": " \n#include \"../../../Core/ConsoleObjectMacro.h\"\n"
+    },
+    {
+      "new": "std::istream& operator>>(std::istream& stream, WeaponTrigger& trigger)\n{\n    std::string token;\n    stream >> token;\n    std::ostringstream normalized;\n    if (token.length() == 1)\n    {\n        normalized << static_cast<WeaponTrigger>(std::atoi(token.c_str()));\n",
+      "old": "std::istream& operator>>(std::istream& stream, WeaponTrigger& trigger)\n{\n    std::string token;\n    stream >> token;\n    if (token.length() == 1)\n    {\n        std::ostringstream normalized;\n        normalized << static_cast<WeaponTrigger>(std::atoi(token.c_str()));\n"
+    },
+    {
+      "new": "std::istream& operator>>(std::istream& stream, WeaponAction& action)\n{\n    std::string token;\n    stream >> token;\n    std::ostringstream normalized;\n    if (token.length() == 1)\n    {\n        normalized << static_cast<WeaponAction>(std::atoi(token.c_str()));\n",
+      "old": "std::istream& operator>>(std::istream& stream, WeaponAction& action)\n{\n    std::string token;\n    stream >> token;\n    if (token.length() == 1)\n    {\n        std::ostringstream normalized;\n        normalized << static_cast<WeaponAction>(std::atoi(token.c_str()));\n"
+    },
+    {
+      "new": "    case WADrop: stream << \"WADrop\"; break;\n    default: if (false) { std::ostringstream error; error << \"Unknown WeaponAction: \" << static_cast<int>(action); } break;\n    }\n    return stream;\n}\n\nstd::istream& operator>>(std::istream& stream, WeaponAction& action)\n",
+      "old": "    case WADrop: stream << \"WADrop\"; break;\n    default:                         break;\n    }\n    return stream;\n}\n\nstd::istream& operator>>(std::istream& stream, WeaponAction& action)\n"
+    },
+    {
+      "new": "    case RTAmmo: stream << \"RTAmmo\"; break;\n    default: if (false) { std::ostringstream error; error << \"Unknown ReplenishingType: \" << static_cast<int>(type); } break;\n    }\n    return stream;\n}\n\nstd::istream& operator>>(std::istream& stream, ReplenishingType& type)\n",
+      "old": "    case RTAmmo: stream << \"RTAmmo\"; break;\n    default:                         break;\n    }\n    return stream;\n}\n\nstd::istream& operator>>(std::istream& stream, ReplenishingType& type)\n"
+    },
+    {
+      "new": "{\n    std::stringstream text;\n",
+      "old": "{\n    std::ostringstream text;\n"
     }
   ],
   "version": 1

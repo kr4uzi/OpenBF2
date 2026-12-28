@@ -76,10 +76,9 @@ void GrapplingHookUpdateEvent::executeClient()
     if (owner == world::playerManager->getLocalHumanPlayer())                              
         return;
 
-    world::RopeParticle& segment = rope->m_particles[m_segmentIndex];           
-    segment.m_previousPosition = m_end;                                         
-    segment.m_position = m_start;                                               
-    segment.m_eventFlag = m_flag28;                                             
+    rope->m_particles[m_segmentIndex].m_previousPosition = m_end;
+    rope->m_particles[m_segmentIndex].m_position = m_start;
+    rope->m_particles[m_segmentIndex].m_eventFlag = m_flag28;
 }
 
  
@@ -131,10 +130,12 @@ bool GrapplingHookUpdateEvent::deSerialize(io::BitStream* stream)
     stream->readBits(&flag, 1);
     m_flag28 = (flag == 1);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

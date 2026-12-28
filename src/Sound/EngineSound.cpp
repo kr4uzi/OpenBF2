@@ -142,7 +142,7 @@ void EngineSound::setIsRunning(bool running, bool forceStop, bool notLocal)
         }
         for (int i = 0; i <= 3; ++i)
         {
-            m_velocity = Vec3(0.0f, 0.0f, 0.0f);
+            m_velocity.set(0.0f, 0.0f, 0.0f);
             if (m_sounds[i])
                 m_sounds[i]->play();                                                   
         }

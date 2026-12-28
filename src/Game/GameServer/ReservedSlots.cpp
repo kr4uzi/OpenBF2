@@ -131,14 +131,15 @@ void ReservedSlots::removeNick(const std::string& nick)
  
 bool ReservedSlots::isNickReserved(const std::string& nick) const
 /* RECON: different 33:61297 */ {
-    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); ++it)
+    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); )
     {
         std::string name = nick;
         const std::string::size_type space = name.find(" ");
         if (space != std::string::npos)
-            name = name.substr(space + 1);                
-        if (name == *it)
+            name = name.substr(space + 1, name.length());
+        if (*it == name)
             return true;
+        ++it;
     }
     return false;
 }

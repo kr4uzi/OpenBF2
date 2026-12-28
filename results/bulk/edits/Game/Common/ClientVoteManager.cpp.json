@@ -59,6 +59,18 @@
     {
       "new": "    event->setVoteItem(mapIndex);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (!gameLogic->isServer()) {\n        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(playerId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n    result = true;\n    return result;\n",
       "old": "    event->setVoteItem(mapIndex);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (gameLogic->isServer()) {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    } else {\n        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(playerId, event);\n    }\n    return true;\n"
+    },
+    {
+      "new": "bool ClientVoteManager::sendMapIssue(int mapIndex)\n{\n    if (!participatesInVoting()) return false;\n    if (!world::playerManager) return false;\n    if (m_dword04) return false;\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        return false;\n    }\n",
+      "old": "bool ClientVoteManager::sendMapIssue(int mapIndex)\n{\n    bool result = false;\n    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        result = false;\n        return result;\n    }\n"
+    },
+    {
+      "new": "    event->setVoteItem(mapIndex);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (!gameLogic->isServer()) {\n        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(playerId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n    return true;\n}\n",
+      "old": "    event->setVoteItem(mapIndex);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (!gameLogic->isServer()) {\n        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(playerId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n    result = true;\n    return result;\n}\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nstatic const std::string defaultSquadNames[] = {\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\nextern IBase* squadManager;\n",
+      "old": "namespace dice {\nnamespace hfe {\nextern IBase* squadManager;\n"
     }
   ],
   "version": 1

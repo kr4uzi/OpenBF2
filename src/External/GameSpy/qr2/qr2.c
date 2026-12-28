@@ -138,7 +138,7 @@ qr2_error_t qr2_init_socketA(/*[out]*/qr2_t *qrec, SOCKET s, int boundport, cons
 					 qr2_countcallback_t playerteam_count_callback,
 					 qr2_adderrorcallback_t adderror_callback,
 					 void *userdata)
-/* RECON: different 33:39117 */ {
+{
 	char hostname[64];
 	int ret;
 	int i;
@@ -153,7 +153,7 @@ qr2_error_t qr2_init_socketA(/*[out]*/qr2_t *qrec, SOCKET s, int boundport, cons
 	}
 	else
 	{
-		*qrec = (qr2_t)gsimalloc(sizeof(struct qr2_implementation_s));
+		*qrec = (qr2_t)gsimalloc(0x4dc);
 		cr = *qrec;
 	}
 	srand((unsigned int)current_time());
@@ -180,16 +180,6 @@ qr2_error_t qr2_init_socketA(/*[out]*/qr2_t *qrec, SOCKET s, int boundport, cons
 	cr->publicip = 0;
 	cr->publicport = 0;
 	cr->pa_callback = NULL;
-	cr->cc_callback = NULL;
-	// BF2Rebuilt local fix (2026-09-29), NOT upstream: this drop compiles the IP-filter hook in
-	// unconditionally (its `#if defined(QR2_IP_FILTER)` guards are commented out in qr2.h and in
-	// qr2_parse_queryA) but never initialised it, and qr2_parse_queryA calls it whenever it is non-NULL
-	// for a query from outside the master's /16. A heap record (qr2_initA with a qrec, which
-	// GameSpyBackend uses) therefore carried whatever gsimalloc returned: the owner's first listen server
-	// executed a stale string ("Mous", 0x73756F4D) on the first LAN query. Retail BF2's embedded qr2
-	// (ELF qr2_init_socketA 0x84CB6B0, a 0x4DC-byte record) predates the filter - no field, no
-	// register function, no check - so NULL, with nothing registering it, reproduces retail.
-	cr->denyresp2_ip_callback = NULL;
 	cr->userstatechangerequested = 0;
 	cr->backendoptions = 0;
 
@@ -199,10 +189,10 @@ qr2_error_t qr2_init_socketA(/*[out]*/qr2_t *qrec, SOCKET s, int boundport, cons
 		cr->client_message_keys[i] = -1;
 	cr->cur_message_key = 0;
 
-	memset(cr->ipverify, 0, sizeof(cr->ipverify));
+	memset(cr->ipverify, 0, 0x3c0);
 	
-	//if (num_local_ips == 0) - caching IPs can result in problems if DHCP has allocated a new one
-	enum_local_ips();
+	if (num_local_ips == 0)
+		enum_local_ips();
 
 	if (ispublic)
 	{
@@ -342,7 +332,7 @@ qr2_error_t qr2_initA(/*[out]*/qr2_t *qrec, const char *ip, int baseport, const 
 					 qr2_countcallback_t playerteam_count_callback,
 					 qr2_adderrorcallback_t adderror_callback,
 					 void *userdata)
-/* RECON: different 33:45435 */ {
+{
 	SOCKET hbsock;
 	qr2_error_t ret;
 
@@ -1264,30 +1254,11 @@ static void qr_process_client_message(qr2_t qrec, char *buf, int len)
 	{
 		int cookie;
 		memcpy(&cookie, buf + NATNEG_MAGIC_LEN, 4);
-		cookie = (int)ntohl((unsigned int)cookie);
 
 		// check if we should do natneg
-		if(qrec->cc_callback)
+		if (qrec->nn_callback)
 		{
-			NegotiateError error;
-
-			if(__GSIACResult != GSIACAvailable)
-			{
-				// fake that we passed the availability check
-				__GSIACResult = GSIACAvailable;
-				strcpy(__GSIACGamename, qrec->gamename);
-			}
-
-			// do the negotiation
-			error = NNBeginNegotiationWithSocket(qrec->hbsock, cookie, 1, NatNegProgressCallback, NatNegCompletedCallback, qrec);
-			if(error != ne_noerror)
-			{
-				// we can ignore errors
-			}
-		}
-		else if (qrec->nn_callback)
-		{
-			qrec->nn_callback(cookie, qrec->udata); 
+			qrec->nn_callback((int)ntohl((unsigned int)cookie), qrec->udata);
 		}
 	} else
 		if (qrec->cm_callback)
@@ -1441,14 +1412,6 @@ void qr2_parse_queryA(qr2_t qrec, char *query, int len, struct sockaddr *sender)
 
 		return;
 	}*/
-	if((len >= 6) && (memcmp(query, NNMagicData, NATNEG_MAGIC_LEN) == 0)) /* a natneg query */
-	{
-		gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_Notice,
-			"Forwarding natneg query onto natneg sdk\r\n");
-		NNProcessData(query, len, (struct sockaddr_in*)sender);
-		return;
-	}
-
 	if (len < 7)
 		return; //too small to be valid
 	//check the magic...
@@ -1477,25 +1440,6 @@ void qr2_parse_queryA(qr2_t qrec, char *query, int len, struct sockaddr *sender)
 		}
 	}
 #endif
-//#if defined(QR2_IP_FILTER)
-		if (qrec->denyresp2_ip_callback)
-		{
-			unsigned int aMasterAddr = (qrec->hbaddr.sin_addr.s_addr);
-			unsigned int senderAddr = ((SOCKADDR_IN*)sender)->sin_addr.s_addr;	//in hbo
-			if ((aMasterAddr & 0xffff) != (senderAddr & 0xffff))				//if sender ip is not in gamespy subnet /16 (fake)
-			{
-				int deny_result = 0;
-				qrec->denyresp2_ip_callback(qrec->udata, senderAddr, &deny_result);
-				if (deny_result)
-				{
-					gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_Warning,
-						"QR2_IP_FILTER defined, ignoring QR2 packet from denied ip\r\n");
-					return;
-				}
-			}
-		}
-//#endif //#if defined(QR2_IP_FILTER)
-
 	if (qrec->listed_state > 0)
 		qrec->listed_state = 0;
 
@@ -1520,12 +1464,12 @@ void qr2_parse_queryA(qr2_t qrec, char *query, int len, struct sockaddr *sender)
 		gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_Notice,
 			"Processing query packet\r\n");
 
+		if (len < 4)
+			return; // too small for an ip-verify query
+
 		// When using query challenge option, verify that the client sent a PREQUERY_IP_VERIFY
 		if ((qrec->backendoptions & QR2_OPTION_USE_QUERY_CHALLENGE) == QR2_OPTION_USE_QUERY_CHALLENGE)
 		{
-			if (len < 4)
-				return; // too small for an ip-verify query
-
 			ipverify = ntohl(*(gsi_u32*)pos);
 			pos += 4;
 			len -= 4;

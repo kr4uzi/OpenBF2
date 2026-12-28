@@ -247,6 +247,18 @@
     {
       "new": "        std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator it =\n            m_templates.begin();\n        for (; it != m_templates.end(); ++it)\n        {\n            if (it->second == templ)\n",
       "old": "        std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::const_iterator it;\n        for (it = m_templates.begin(); it != m_templates.end(); ++it)\n        {\n            if (it->second == templ)\n"
+    },
+    {
+      "new": "    bool wasUnregistered = false;\n    if (getPath().empty())\n    {\n        wasUnregistered = true;\n        animationSystemTemplateManager->setActive(this);\n    }\n",
+      "old": "    const bool wasUnregistered = getPath().empty();\n\n    animationSystemTemplateManager->setActive(this);    \n"
+    },
+    {
+      "new": "    const bool ok = hfe::io::mainConsole->run(path, \"\", \"\", \"\", \"\", \"\", \"\", \"\",\n                                              \"\", hfe::io::Console::ignoredString_);\n",
+      "old": "    const std::string empty;\n    const bool ok = hfe::io::mainConsole->run(path, empty, empty, empty, empty, empty, empty, empty,\n                                              empty, hfe::io::Console::ignoredString_);\n"
+    },
+    {
+      "new": "    std::stringstream output;\n    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it;\n    for (it = m_templates.begin(); it != m_templates.end(); ++it)\n",
+      "old": "    std::stringstream output;\n    for (__typeof__(m_templates.begin()) it = m_templates.begin(); it != m_templates.end(); ++it)\n"
     }
   ],
   "version": 1

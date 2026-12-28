@@ -239,10 +239,10 @@ void ServerVoteManager::updateKickPlayers()
     for (it = m_playersToKick.begin(); it != m_playersToKick.end(); ++it)
     {
         std::string reason("KICKED");
-        if (world::playerManager->getPlayerFromId(*it))
         {
-            IGameServer* server = (IGameServer*)game->queryInterface(IID_IGameServer);
-            if (server)
+            IGameServer* server;
+            if (world::playerManager->getPlayerFromId(*it) &&
+                (server = (IGameServer*)game->queryInterface(IID_IGameServer)))
                 server->kickPlayer(*it, (io::PResult)21, std::string(""));    
         }
     }
@@ -276,9 +276,10 @@ bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type,
     {
         if ((unsigned int)(team - 1) > 1u)
             return true;
-        return m_mutinyVotes[team].voteInProgress();
+        if (m_mutinyVotes[team].voteInProgress())
+            return true;
     }
-    if (type == Vote::VTKickPlayer)
+    else if (type == Vote::VTKickPlayer)
     {
         if (getTeamVoteOnly())
         {
@@ -290,11 +291,10 @@ bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type,
             if (m_kickVotes[team].voteInProgress())
                 return true;
         }
-        if (!getTeamVoteOnly() && m_kickVotes[1].voteInProgress())
+        else if (!getTeamVoteOnly() && m_kickVotes[1].voteInProgress())
             return true;
-        return false;
     }
-    if (m_kickVotes[1].voteInProgress()
+    else if (m_kickVotes[1].voteInProgress()
         || m_kickVotes[2].voteInProgress()
         || m_mapVote.voteInProgress()
         || m_mutinyVotes[1].voteInProgress()
@@ -309,7 +309,7 @@ bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type,
  
  
 Vote* ServerVoteManager::getVoteObjectFromType(Vote::VoteType type, int team)
-/* RECON: different 33:64671 */ {
+{
     char debugText[336];
 
     if (type == Vote::VTMap)
@@ -318,9 +318,9 @@ Vote* ServerVoteManager::getVoteObjectFromType(Vote::VoteType type, int team)
     {
         if (getTeamVoteOnly() && (unsigned int)(team - 1) > 1u)
             return &m_kickVotes[1];                 
-        if (!getTeamVoteOnly())
-            return &m_kickVotes[1];
-        return &m_kickVotes[team];                  
+        if (getTeamVoteOnly())
+            return &m_kickVotes[team];
+        return &m_kickVotes[1];
     }
     if (type == Vote::VTMutiny)
     {
@@ -486,13 +486,17 @@ void ServerVoteManager::receiveMapVote(int playerId, const VoteEvent& event)
 /* RECON: different 33:35984 */ {
     if (!mapList->getEntry(event.m_voteItem))
         return;
-    if (mapList->getCurrentMap() == event.m_voteItem)
+
+    int currentMap = mapList->getCurrentMap();
+    int item = event.m_voteItem;
+    if (currentMap == item)
         return;
+
     int option = 0;
     if (event.m_voteStatus)
         option = event.m_voteOption;
     getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,
-                            playerId, event.m_voteItem, (Vote::VoteOption)option, 0);
+                            playerId, item, (Vote::VoteOption)option, 0);
 }
 
  
@@ -534,33 +538,40 @@ void ServerVoteManager::receiveKickVote(int playerId, const VoteEvent& event)
             return;
     }
     IGameServer* server = (IGameServer*)game->queryInterface(IID_IGameServer);
-    if (!server || server->getConnectionState(event.m_voteItem) == 4)
-    {
-        int option = event.m_voteStatus ? event.m_voteOption : 0;
-        int item = event.m_voteItem;
-        getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,
-                                playerId, item, (Vote::VoteOption)option, 0);
-    }
-    else
+    if (server && server->getConnectionState(event.m_voteItem) != 4)
     {
         discardVote(playerId, (Vote::VoteType)event.m_voteType, event.m_voteItem, Vote::VSDiscardTarget);
+        return;
     }
+    int option = 0;
+    if (event.m_voteStatus)
+        option = event.m_voteOption;
+    int item = event.m_voteItem;
+    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,
+                            playerId, item, (Vote::VoteOption)option, 0);
 }
 
  
 bool ServerVoteManager::castVote(Vote::VoteType type, Vote::VoteStatus status, int playerId, int item,
                                  Vote::VoteOption option, int team)
 /* RECON: different 33:15541 */ {
+    char debugText[272];
+
     world::IPlayer* player = world::playerManager->getPlayerFromId(playerId);
     if (!player)
         return false;
     if (!team)
         team = player->getTeam();                                           
-    bool newIssue = false;
     Vote* vote = getVoteObjectFromType(type, team);
+    bool newIssue = false;
     if (!vote->m_enabled)
         return false;
-    if (m_mapChangePending || (status == 0 && voteInProgressConflictsWithNewIssue(type, team)))
+    if (m_mapChangePending)
+    {
+        discardVote(playerId, type, item, Vote::VSDiscardConflict);
+        return false;
+    }
+    if (status == 0 && voteInProgressConflictsWithNewIssue(type, team))
     {
         discardVote(playerId, type, item, Vote::VSDiscardConflict);
         return false;
@@ -583,8 +594,8 @@ bool ServerVoteManager::castVote(Vote::VoteType type, Vote::VoteStatus status, i
             if (server && target)
                 server->getPlayerConnectionIp(target, itemName);            
         }
-        const int votesNeeded = calcVotesNeeded(type, *vote, team, item);
-        vote->issueVote(getVotingTime(), item, itemName, playerId, 0, 2, votesNeeded,
+        vote->issueVote(getVotingTime(), item, std::string(itemName), playerId, 0, 2,
+                        calcVotesNeeded(type, *vote, team, item),
                         (unsigned int)potentialVoters);
     }
     const bool laid = vote->layVote(playerId, option);
@@ -594,7 +605,7 @@ bool ServerVoteManager::castVote(Vote::VoteType type, Vote::VoteStatus status, i
         VoteEvent* event = new VoteEvent();
         event->m_voteType = type;
         event->setVoteItem(item);
-        event->m_votesNeeded  = (unsigned char)vote->m_votesNeeded;
+        event->m_votesNeeded  = (unsigned char)vote->getVotesNeeded();
         event->m_votesFor     = (unsigned char)counts[0];
         event->m_votesAgainst = (unsigned char)counts[1];
         event->setVoteCaster(playerId);
@@ -646,41 +657,36 @@ void ServerVoteManager::updateVotingParticipationStatus(int playerId, Vote::Vote
  
  
 void ServerVoteManager::updateClientState(int playerId)
-/* RECON: different 33:53018 */ {
+{
     if (!world::playerManager)
         return;
+    Vote* vote = 0;
     world::IPlayer* player = world::playerManager->getPlayerFromId(playerId);
     if (!player)
         return;
     if (player->getIsAIPlayer() || (player->getTeam() != 1 && player->getTeam() != 2))
         return;
     const int team = player->getTeam();
-    Vote* vote;
     if (m_mapVote.m_inProgress)
         vote = &m_mapVote;
-    else
-        vote = m_mutinyVotes[team].m_inProgress ? &m_mutinyVotes[team] : 0;
-    if (getTeamVoteOnly() && m_kickVotes[team].m_inProgress)
-        vote = &m_kickVotes[team];
+    else if (m_mutinyVotes[team].m_inProgress)
+        vote = &m_mutinyVotes[team];
+    Vote* kickVote;
+    if (getTeamVoteOnly() && (kickVote = &m_kickVotes[team])->m_inProgress)
+        vote = kickVote;
     else if (!getTeamVoteOnly())
-    {
-        if (m_kickVotes[1].m_inProgress)
-            vote = &m_kickVotes[1];
-    }
+        vote = m_kickVotes[1].m_inProgress ? &m_kickVotes[1] : vote;
     if (!vote)
         return;
 
     if (vote->getPlayerVote(playerId) < 0)
         vote->layVote(playerId, Vote::VONotVoted);
     std::vector<int>& counts = vote->getVoteCount();
-#if DEDICATED
-    world::IPlayer* localHuman = world::playerManager->getLocalHumanPlayer();    
-#endif
 
     VoteEvent* issue = new VoteEvent();
     issue->m_voteType = vote->m_type;
     issue->setVoteItem(vote->m_voteItem);
-    issue->m_votesNeeded  = (unsigned char)vote->m_votesNeeded;
+    issue->m_votesNeeded  = vote->getVotesNeeded();
     issue->m_votesFor     = (unsigned char)counts[0];
     issue->m_votesAgainst = (unsigned char)counts[1];
     issue->setVoteCaster(vote->m_issuer);
@@ -700,28 +706,27 @@ void ServerVoteManager::updateClientState(int playerId)
     }
     else
 #else
-    if (!localHuman || localHuman->getId() != playerId)
+    if (!world::playerManager->getLocalHumanPlayer() ||
+        world::playerManager->getLocalHumanPlayer()->getId() != playerId)
 #endif
         game->sendGameEvent((unsigned int)playerId, issue);                 
 
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
     for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
     {
-        world::IPlayer* p = *it;
-        if (p->getIsAIPlayer() || !p->getParticipateInVoting())
+        if ((*it)->getIsAIPlayer() || !(*it)->getParticipateInVoting())
             continue;
-        const int votingStatus = (int)p->getVotingStatus();                 
-        if (votingStatus != 2 && votingStatus != 3)
+        if ((int)(*it)->getVotingStatus() != 2 && (int)(*it)->getVotingStatus() != 3)
             continue;
         VoteEvent* update = new VoteEvent();
         update->m_voteType = vote->m_type;
         update->setVoteItem(vote->m_voteItem);
-        update->m_votesNeeded  = (unsigned char)vote->m_votesNeeded;
+        update->m_votesNeeded  = vote->getVotesNeeded();
         update->m_votesFor     = (unsigned char)counts[0];
         update->m_votesAgainst = (unsigned char)counts[1];
         update->setVoteCaster(vote->m_issuer);
+        update->m_voteOption = ((int)(*it)->getVotingStatus() != 2) ? 1 : 0;
         update->m_voteStatus = Vote::VSUpdate;
-        update->m_voteOption = ((int)p->getVotingStatus() != 2) ? 1 : 0;
         update->m_time = vote->timeRemaining();
 #if !DEDICATED
          
@@ -736,8 +741,8 @@ void ServerVoteManager::updateClientState(int playerId)
         }
         else
 #else
-        localHuman = world::playerManager->getLocalHumanPlayer();
-        if (!localHuman || localHuman->getId() != playerId)
+        if (!world::playerManager->getLocalHumanPlayer() ||
+            world::playerManager->getLocalHumanPlayer()->getId() != playerId)
 #endif
             game->sendGameEvent((unsigned int)playerId, update);
     }

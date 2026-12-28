@@ -1,6 +1,7 @@
 /* RECON: partial 33:1685 */ #line 1 "Game/Objects/Game/TurnableRemoteControlledObject.cpp"
  
 #include <iostream>
+#include <string>
 #include "TurnableRemoteControlledObject.h"
 #include "../../../Platform/X87Compat.h"
 #include "TraversalArithmetic.h"
@@ -18,6 +19,37 @@
 
 namespace dice {
 namespace hfe {
+
+const std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
 namespace world {
 
 namespace {

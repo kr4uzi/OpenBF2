@@ -1,0 +1,17 @@
+{
+  "edits": [
+    {
+      "new": "    std::string::size_type pos = 0;\n    while ((pos = work.find(myOptionPrefix, pos)) != std::string::npos)\n    {\n        ++pos;\n",
+      "old": "    std::string::size_type pos = 0;\n    for (;;)\n    {\n        std::string::size_type hit = work.find(myOptionPrefix, pos);    \n        if (hit == std::string::npos)\n            break;\n        pos = hit + 1;    \n"
+    },
+    {
+      "new": "            keyList.push_back(std::make_pair(keyId, value));\n",
+      "old": "            keyList.insert(keyList.end(), std::make_pair(keyId, value));   \n"
+    },
+    {
+      "new": "    if (numFound != 0)\n        return true;\n    return false;\n",
+      "old": "    return numFound != 0;\n"
+    }
+  ],
+  "version": 1
+}

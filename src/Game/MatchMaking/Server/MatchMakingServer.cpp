@@ -124,9 +124,9 @@ void GameSpyCDKeyAuthenticator::update()
         gcd_think();    
 }
 
- 
+static int stub_11(int*) /* RECON: stub */ { int a[40]; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  
 MatchMakingServer::MatchMakingServer(GameServer* gameServer)
-/* RECON: different 33:48756 */ {
+{
     Server* server = new Server(gameServer);
      
     m_server = server;

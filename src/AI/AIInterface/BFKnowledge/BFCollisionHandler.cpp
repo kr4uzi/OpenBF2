@@ -36,27 +36,6 @@ extern ClassManager* classManager;
 namespace ai {
 
  
-IBFCollisionHandler::IBFCollisionHandler()
-/* RECON: different 33:44083 33:50678 */ {
-    if (!CommonSingletonServer::m_iBFCollisionHandler)
-    {
-         
-        classManager->registerSimpleSingleton(std::string("IBFCollisionHandler"), this);
-        BFSingletonServer::updateStaticMethods();
-    }
-}
-
-IBFCollisionHandler::~IBFCollisionHandler()
-{
-    if (CommonSingletonServer::m_iBFCollisionHandler == this)
-    {
-         
-        classManager->unregisterSimpleSingleton(std::string("IBFCollisionHandler"));
-        BFSingletonServer::updateStaticMethods();
-    }
-}
-
- 
 BFCollisionHandler::BFCollisionHandler()
 /* RECON: different 33:27329 33:31325 */ {
      
@@ -76,6 +55,27 @@ BFCollisionHandler::BFCollisionHandler()
 
         for (int i = 0; i < m_count; ++i)
             m_projectiles[i] = checkPointer(new BotProjectile());
+    }
+}
+
+IBFCollisionHandler::IBFCollisionHandler()
+/* RECON: different 33:44083 33:50678 */ {
+    if (!CommonSingletonServer::m_iBFCollisionHandler)
+    {
+         
+        classManager->registerSimpleSingleton(std::string("IBFCollisionHandler"), this);
+        BFSingletonServer::updateStaticMethods();
+    }
+}
+
+ 
+IBFCollisionHandler::~IBFCollisionHandler()
+{
+    if (CommonSingletonServer::m_iBFCollisionHandler == this)
+    {
+         
+        classManager->unregisterSimpleSingleton(std::string("IBFCollisionHandler"));
+        BFSingletonServer::updateStaticMethods();
     }
 }
 
@@ -284,6 +284,19 @@ int BFCollisionHandler::handleProjectileTimeout(world::IProjectileObject* projec
  
  
  
+void BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projectile, world::IObject* object)
+{
+    if (!projectile)
+        return;
+    world::IPlayer* const player = projectile->getPlayer();
+    if (!player)
+        return;
+    const Vec3 from = projectile->getStartPos();
+    handleProjectileFire(from, projectile, object, player);
+}
+
+ 
+ 
 int BFCollisionHandler::handleProjectileFire(const Vec3& from, world::IProjectileObject*  ,
                                              world::IObject* object, world::IPlayer* player)
 {
@@ -303,19 +316,6 @@ int BFCollisionHandler::handleProjectileFire(const Vec3& from, world::IProjectil
         if (IAIObjectArmament* const armament = shooter->getArmament())
             armament->setLastFiredWeapon();
     }
-}
-
- 
- 
-void BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projectile, world::IObject* object)
-{
-    if (!projectile)
-        return;
-    world::IPlayer* const player = projectile->getPlayer();
-    if (!player)
-        return;
-    const Vec3 from = projectile->getStartPos();
-    handleProjectileFire(from, projectile, object, player);
 }
 
 #if 0
@@ -341,6 +341,44 @@ void BFCollisionHandler::handleProjectileFire(world::IProjectileObject* projecti
  
 #endif
 
+int BFCollisionHandler::handleIndirectProjectileHit(world::IPlayer* player, IAIObject* object,
+                                                    world::IProjectileObject*  ,
+                                                    world::IObject* weapon, int a)
+{
+    const Vec3& position = weapon->getAbsolutePosition();                                       
+    return handleIndirectProjectileHit(player, object, static_cast<int>(weapon->getObjectId()),
+                                       position, a);                                            
+}
+
+
+ 
+ 
+ 
+int BFCollisionHandler::handleIndirectProjectileHit(world::IPlayer* player, IAIObject* object, const Vec3& at, int a)
+/* RECON: different 33:54571 */ {
+    const int team = player->getTeam();                                                         
+    return static_cast<IAICollisionHandler*>(checkPointer(CommonSingletonServer::m_iAICollisionHandler))
+        ->handleIndirectProjectileHit(team, object, at, a);                                     
+}
+
+ 
+static int stub_18(int*) /* RECON: stub 33:54571 */ { int a[40]; a[0] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
+int BFCollisionHandler::handleIndirectProjectileHit(world::IPlayer* player, IAIObject* object, int a, const Vec3& at, int b)
+{
+    const int team = player->getTeam();                                                         
+    return static_cast<IAICollisionHandler*>(checkPointer(CommonSingletonServer::m_iAICollisionHandler))
+        ->handleIndirectProjectileHit(team, object, a, at, b);                                  
+}
+
+ 
+void BFCollisionHandler::handleExplosionDamage(world::IObject* target, float amount, int type,
+                                               unsigned int id, Vec3 at)
+/* RECON: different 33:41500 */ {
+    BFCollisionHandler::handleProjectileDamage(target, amount, type, id, at);
+}
+
+ 
+ 
 void BFCollisionHandler::handleProjectileDamage(world::IObject* target, float  , int type,
                                                 unsigned int id, Vec3  )
 /* RECON: different 33:29585 */ {
@@ -388,44 +426,6 @@ void BFCollisionHandler::handleProjectileDamage(world::IObject* target, float  ,
     const int strength = weapon->m_strengths[physical->getStrType()];                           
     checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))
         ->handleProjectileDamage(shooter, victim, strength, weaponIndex);                        
-}
-
-
- 
- 
- 
-void BFCollisionHandler::handleExplosionDamage(world::IObject* target, float amount, int type,
-                                               unsigned int id, Vec3 at)
-/* RECON: different 33:41500 */ {
-    BFCollisionHandler::handleProjectileDamage(target, amount, type, id, at);
-}
-
- 
- 
-int BFCollisionHandler::handleIndirectProjectileHit(world::IPlayer* player, IAIObject* object, const Vec3& at, int a)
-/* RECON: different 33:54571 */ {
-    const int team = player->getTeam();                                                         
-    return static_cast<IAICollisionHandler*>(checkPointer(CommonSingletonServer::m_iAICollisionHandler))
-        ->handleIndirectProjectileHit(team, object, at, a);                                     
-}
-
- 
-int BFCollisionHandler::handleIndirectProjectileHit(world::IPlayer* player, IAIObject* object, int a, const Vec3& at, int b)
-/* RECON: different 33:32702 */ {
-    const int team = player->getTeam();                                                         
-    return static_cast<IAICollisionHandler*>(checkPointer(CommonSingletonServer::m_iAICollisionHandler))
-        ->handleIndirectProjectileHit(team, object, a, at, b);                                  
-}
-
- 
- 
-int BFCollisionHandler::handleIndirectProjectileHit(world::IPlayer* player, IAIObject* object,
-                                                    world::IProjectileObject*  ,
-                                                    world::IObject* weapon, int a)
-{
-    const Vec3& position = weapon->getAbsolutePosition();                                       
-    return handleIndirectProjectileHit(player, object, static_cast<int>(weapon->getObjectId()),
-                                       position, a);                                            
 }
 
  
@@ -564,3 +564,4 @@ float BFCollisionHandler::botProjectileMaxHeight(int id)
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:4175 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

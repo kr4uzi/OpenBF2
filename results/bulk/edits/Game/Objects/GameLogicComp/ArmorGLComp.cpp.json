@@ -179,6 +179,50 @@
     {
       "new": "static int stub_77(int*) /* RECON: stub 33:2031 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_77(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_77(a); } return x+y+z; }  \nvoid ArmorGLComp::setUseDestroyedLod(bool useDestroyed, bool fromInit)\n",
       "old": " \nvoid ArmorGLComp::setUseDestroyedLod(bool useDestroyed, bool fromInit)\n"
+    },
+    {
+      "new": "            if (t->m_criticalDamage >= m_hitPoints && t->m_hpLostWhileCriticalDamage != 0.0f)\n            {\n                Vec3 direction = m_lastHitDirection;\n                Vec3 position; position.x = position.y = position.z = 0.0f;\n",
+      "old": "            if (!(t->m_criticalDamage < m_hitPoints) && t->m_hpLostWhileCriticalDamage != 0.0f)\n            {\n                Vec3 position; position.x = position.y = position.z = 0.0f;\n                Vec3 direction = m_lastHitDirection;\n"
+    },
+    {
+      "new": "    float remaining = deltaTime;\n    if (m_colHead != m_colTail)\n    {\n        for (;;)\n",
+      "old": "    if (m_colHead != m_colTail)\n    {\n        float remaining = deltaTime;\n        for (;;)\n"
+    },
+    {
+      "new": "            m_colValues[m_colHead] = value;\n            if (!(0.0f > value))\n                break;\n",
+      "old": "            m_colValues[m_colHead] = value;\n            if (0.0f <= value)\n                break;\n"
+    },
+    {
+      "new": "    std::map<int, std::vector<HandledCollision*>*>::iterator it;\n    for (it = m_handledCollisions.begin();\n         it != m_handledCollisions.end(); ++it)\n    {\n        std::vector<HandledCollision*>::iterator collision = it->second->begin();\n        while (collision != it->second->end())\n        {\n            HandledCollision* hc = *collision;\n            hc->timer -= deltaTime;\n            if (hc->timer < 0.0f)\n            {\n                it->second->erase(collision);\n                delete hc;\n            }\n            else\n                ++collision;\n        }\n    }\n",
+      "old": "    for (std::map<int, std::vector<HandledCollision*>*>::iterator it = m_handledCollisions.begin();\n         it != m_handledCollisions.end(); ++it)\n    {\n        std::vector<HandledCollision*>* list = it->second;\n        for (unsigned int i = 0; i < list->size(); )\n        {\n            HandledCollision* hc = (*list)[i];\n            hc->timer -= deltaTime;\n            if (hc->timer < 0.0f)\n            {\n                list->erase(list->begin() + i);\n                delete hc;\n            }\n            else\n                ++i;\n        }\n    }\n"
+    },
+    {
+      "new": "        if (equalsIgnoreCase(m_template->m_queuedEffectNames[i], name))\n        {\n            if (!m_template->m_queuedEffectFlags[i])\n                return false;\n            return true;\n        }\n",
+      "old": "        if (equalsIgnoreCase(m_template->m_queuedEffectNames[i], name))\n            return m_template->m_queuedEffectFlags[i];\n"
+    },
+    {
+      "new": "    m_lastHitPlayer = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n",
+      "old": "    if (player)\n        m_lastHitPlayer = player->getWeakPtr();                                 \n    else\n        m_lastHitPlayer = WeakPtr<IPlayer>();\n"
+    },
+    {
+      "new": "    for (int i = 0; i < static_cast<int>(m_template->m_repairPoints.size()); ++i)\n",
+      "old": "    for (std::size_t i = 0; i < m_template->m_repairPoints.size(); ++i)\n"
+    },
+    {
+      "new": "        Vec3 delta;\n        const Vec3 repairPosition = point.position;\n        const Vec3 queryPosition = position;\n        delta.x = repairPosition.x - queryPosition.x;\n        delta.y = repairPosition.y - queryPosition.y;\n        delta.z = repairPosition.z - queryPosition.z;\n        const float distance = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n        if (m_template->m_repairPoints[i].radius >= distance)\n",
+      "old": "        const float x=(((position.x))-((point.position.x)));\n        const float y=(((position.y))-((point.position.y)));\n        const float z=(((position.z))-((point.position.z)));\n        const float distance=sqrtf(((((((y)*(y)))+(((x)*(x)))))+(((z)*(z)))));  \n        if ((((point.radius))>=(distance)))\n"
+    },
+    {
+      "new": "            if (m_template->m_queuedEffectFlags[i])\n                return true;\n            return false;\n",
+      "old": "            if (!m_template->m_queuedEffectFlags[i])\n                return false;\n            return true;\n"
+    },
+    {
+      "new": "    if (player)\n        m_lastHitPlayer = player->getWeakPtr();\n    else\n        m_lastHitPlayer = WeakPtr<IPlayer>();\n    m_lastHitTimeout = 2.0f;\n",
+      "old": "    m_lastHitPlayer = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n    m_lastHitTimeout = 2.0f;\n"
+    },
+    {
+      "new": "        const Vec3 repairPosition(point.position.x, point.position.y, point.position.z);\n        const Vec3 queryPosition(position.x, position.y, position.z);\n",
+      "old": "        const Vec3 repairPosition = point.position;\n        const Vec3 queryPosition = position;\n"
     }
   ],
   "version": 1

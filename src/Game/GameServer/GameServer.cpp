@@ -2942,24 +2942,25 @@ void GameServer::kickPlayer(int connectionId, io::PResult reason, const std::str
 
  
 std::string GameServer::consoleKickPlayer(const std::string& idText)
-/* RECON: different 33:35257 */ {
+{
     world::IPlayer* const player = world::playerManager->getPlayerFromIdString(idText);
     if (!player)
         return std::string("Player not found.");
 
-    kickPlayer(player->getId(), static_cast<io::PResult>(21), std::string());
-    return std::string();
+    kickPlayer(player->getId(), static_cast<io::PResult>(21), std::string(""));
+    return std::string("");
 }
 
  
  
  
 std::string GameServer::listPlayers() const
-/* RECON: different 33:25531 */ {
+{
     std::string result;
     std::string ip;
+    std::list<world::IPlayer*>::const_iterator it;
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+    for (it = players.begin(); it != players.end(); ++it)
     {
         world::IPlayer* const player = *it;
         result += formatString("Id:%3d - ", player->getId());

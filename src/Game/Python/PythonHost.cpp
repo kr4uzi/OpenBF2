@@ -194,7 +194,7 @@ PyObject* pyHostObjectClass()
 
  
 PyRef::~PyRef()
-/* RECON: unverified */ {
+{
     Py_XDECREF(m_obj);
 }
 
@@ -2328,6 +2328,17 @@ bool PythonHost::isInitialized() const
  
  
  
+static inline void releasePythonObject(PyObject*& object)
+/* RECON: unverified */ {
+    Py_XDECREF(object);
+}
+
+static inline void clearPythonObject(PyObject*& object)
+/* RECON: unverified */ {
+    releasePythonObject(object);
+    object = 0;
+}
+
 bool PythonHost::shutdown()
 /* RECON: different 33:60223 */ {
     if (m_data->m_dword44)                                    
@@ -2335,36 +2346,27 @@ bool PythonHost::shutdown()
         PyObject* result = PyObject_CallFunction(m_data->m_dword44, 0);
         if (!result)
         {
+            std::string exceptionText = getExceptionText();
             Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 491)
-                << "failed to shut down admin module: " << getExceptionText();
+                << "failed to shut down admin module: " << exceptionText;
         }
         Py_XDECREF(result);
     }
 
     m_data->m_timers.clear();                                 
-    m_data->m_vector28.erase(m_data->m_vector28.begin(), m_data->m_vector28.end());    
+    m_data->m_vector28.clear();
 
-    PyObject* old = m_data->m_bf2Module;                      
-    m_data->m_bf2Module = 0;
-    Py_XDECREF(old);
-    old = m_data->m_hostModule;                               
-    m_data->m_hostModule = 0;
-    Py_XDECREF(old);
-    old = m_data->m_playerConvFunc;                           
-    m_data->m_playerConvFunc = 0;
-    Py_XDECREF(old);
+    clearPythonObject(m_data->m_bf2Module);
+    clearPythonObject(m_data->m_hostModule);
+    clearPythonObject(m_data->m_playerConvFunc);
 
     m_data->m_list14.resize(0, PyRef());                      
     m_data->m_triggers.clear();                               
     m_data->m_triggerCursor = m_data->m_triggers.begin();     
     m_data->m_initialized = false;                            
 
-    old = m_data->m_adminScriptUpdate;                        
-    m_data->m_adminScriptUpdate = 0;
-    Py_XDECREF(old);
-    old = m_data->m_dword44;                                  
-    m_data->m_dword44 = 0;
-    Py_XDECREF(old);
+    clearPythonObject(m_data->m_adminScriptUpdate);
+    clearPythonObject(m_data->m_dword44);
 
     eventManager->unregisterEventHandler(static_cast<EventCategory>(0), this);    
     if (Py_IsInitialized())
@@ -2587,12 +2589,12 @@ void PythonHost::updateTimers()
  
  
 void PythonHost::insertTimer(PyObject* timer)
-/* RECON: different 33:29407 */ {
+{
     m_data->m_timers.insert(PyRef(timer));
 }
 
 void PythonHost::removeTimer(PyObject* timer)
-/* RECON: different 33:20741 */ {
+{
     m_data->m_timersToRemove.push_back(PyRef(timer));
 }
 

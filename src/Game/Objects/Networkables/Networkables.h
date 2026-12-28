@@ -189,6 +189,14 @@ class ItemNetworkable : public io::NetworkableBase, public io::NetworkableObject
      
     struct Record
     {
+          Record() : time(0.0f), byte04(false)
+          /* RECON: unverified */ {
+              rotation.y = 0.0f;
+              rotation.z = 0.0f;
+              rotation.w = 1.0f;
+              rotation.x = 0.0f;
+          }
+
           float time;                      
           bool  byte04;
           Vec3  position;                  
@@ -238,6 +246,8 @@ class OverheadCameraNetworkable : public io::NetworkableBase, public io::Network
      
     struct Record
     {
+          Record() : time(0.0f), byte04(false) /* RECON: unverified */ {}
+
           float time;                      
           bool  byte04;                    
           int   pad08;                     
@@ -310,11 +320,18 @@ class RotationalBundleNetworkable : public io::NetworkableBase, public io::Netwo
      
     struct Record
     {
+          static void clearVector(float* v)
+          /* RECON: unverified */ {
+              v[0] = 0.0f;
+              v[1] = 0.0f;
+              v[2] = 0.0f;
+          }
+
           Record() : time(0.0f), byte04(false)
           /* RECON: unverified */ {
-              speed[0] = 0.0f; speed[1] = 0.0f; speed[2] = 0.0f;
-              rotation[0] = 0.0f; rotation[1] = 0.0f; rotation[2] = 0.0f;
-              tail24[0] = 0.0f; tail24[1] = 0.0f; tail24[2] = 0.0f;
+              clearVector(speed);
+              clearVector(rotation);
+              clearVector(tail24);
           }
 
           float time;                      
@@ -374,9 +391,9 @@ class SimpleObjectNetworkable : public io::NetworkableBase, public io::Networkab
           unsigned char replicationState;  
           int   weaponIndex[3];            
           int   parachuteAC;               
-          int   supplyB0;                  
+          bool  supplyB0;
           int   pcoB4;                     
-          int   isDucking;                 
+          bool  isDucking;
     };
 
       volatile int     m_refCount;

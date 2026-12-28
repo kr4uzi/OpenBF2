@@ -15,6 +15,18 @@
     {
       "new": "        if (dotProduct(plane.normal, point) + plane.d > 0.0f)\n",
       "old": "        if (dotProduct(point, plane.normal) + plane.d > 0.0f)\n"
+    },
+    {
+      "new": "    position = vec3Sum(ray.origin, vec3Scaled(ray.direction, amount));\n",
+      "old": "    position = vec3Sum(Vec3(ray.direction.x * amount,\n                            ray.direction.y * amount,\n                            ray.direction.z * amount),\n                       ray.origin);\n"
+    },
+    {
+      "new": "inline float dotProduct(const Vec3& a, const Vec3& b)\n{\n    return a.x * b.x + a.y * b.y + a.z * b.z;\n}\n\ninline void assignVec3(Vec3& destination, const Vec3& source)\n{\n    destination.x = source.x;\n    destination.y = source.y;\n    destination.z = source.z;\n}\n",
+      "old": "inline float dotProduct(const Vec3& a, const Vec3& b)\n{\n    return a.x * b.x + a.y * b.y + a.z * b.z;\n}\n"
+    },
+    {
+      "new": "    assignVec3(position, vec3Sum(ray.origin, vec3Scaled(ray.direction, amount)));\n",
+      "old": "    position = vec3Sum(ray.origin, vec3Scaled(ray.direction, amount));\n"
     }
   ],
   "version": 1

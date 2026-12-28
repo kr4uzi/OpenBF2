@@ -245,7 +245,10 @@ PlayerInput* InputManager::getNewPlayerInputSample()
         node = node->next;
 
     if (m_playerInputDelay > 0)
-        std::memset(sample->inputs, 0, sizeof(sample->inputs));
+    {
+        for (unsigned int i = 0; i < 64; ++i)
+            sample->inputs[i] = 0.0f;
+    }
 
     return sample;
 }

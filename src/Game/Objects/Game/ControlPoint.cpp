@@ -27,6 +27,37 @@
 
 namespace dice {
 namespace hfe {
+
+std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
 namespace world {
 
 }  
@@ -344,39 +375,14 @@ void ControlPoint::setTeam(unsigned int team)
         IPlayer* localHuman = playerManager->getLocalHumanPlayer();           
         int payload[2];
         payload[0] = getControlerId();
-        payload[1] = m_player;                                                
-        bool notifyEveryone = false;
-        bool notifyOldTeam  = false;
-        if (team != 0)
-            notifyEveryone = (m_team == 0);
-        else if (m_team == 0)
-            notifyEveryone = true;
-        else
-            notifyOldTeam = true;
-
-        if (notifyEveryone)
+        payload[1] = m_player;
+        if (team == 0 && m_team != 0)
         {
-            const std::list<IPlayer*>& players = playerManager->getPlayers();           
-            if (!players.empty())
+            const std::list<IPlayer*>& players = playerManager->getPlayers(m_team);
+            if (players.size() > 0)
             {
-                for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-                {
-                    IPlayer* player = *it;
-                    if (!player)
-                        continue;
-                    const unsigned int id = (static_cast<unsigned int>(player->getTeam()) == team)
-                                          ? kHudControlPointCaptured : kHudControlPointLost;
-                    PostRemoteEvent* event = new PostRemoteEvent(ECHud, id, localHuman == player, payload, 8, 0.0f);
-                    game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);    
-                }
-            }
-        }
-        else if (notifyOldTeam)
-        {
-            const std::list<IPlayer*>& players = playerManager->getPlayers(m_team);    
-            if (!players.empty())
-            {
-                for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+                std::list<IPlayer*>::const_iterator it;
+                for (it = players.begin(); it != players.end(); ++it)
                 {
                     IPlayer* player = *it;
                     if (!player)
@@ -386,11 +392,31 @@ void ControlPoint::setTeam(unsigned int team)
                 }
             }
         }
+        else if (m_team == 0)
+        {
+            const std::list<IPlayer*>& players = playerManager->getPlayers();
+            if (players.size() > 0)
+            {
+                for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+                {
+                    IPlayer* player = *it;
+                    if (!player)
+                        continue;
+                    PostRemoteEvent* event;
+                    if (static_cast<unsigned int>(player->getTeam()) == team)
+                        event = new PostRemoteEvent(ECHud, kHudControlPointCaptured, localHuman == player, payload, 8, 0.0f);
+                    else
+                        event = new PostRemoteEvent(ECHud, kHudControlPointLost, localHuman == player, payload, 8, 0.0f);
+                    game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);
+                }
+            }
+        }
     }
 
     m_team = static_cast<int>(team);                                          
-    if (SingletonServer::m_iNametagManager)
-        SingletonServer::m_iNametagManager->addTouchItem(this);               
+    INametagManager* nametagManager = SingletonServer::m_iNametagManager;
+    if (nametagManager)
+        nametagManager->addTouchItem(this);
     if (!gameLogic->isServer())
         return;
     m_takeOverChangePerSecond = 0.0f;                                         

@@ -116,7 +116,7 @@ bool ControlPointNetworkable::init(void* object)
  
  
 void ControlPointNetworkable::updateStateMask(unsigned int* stateMask)
-/* RECON: different 33:27380 */ {
+{
     m_prev = m_head;                                                              
     m_head = (m_head + 1) & 3;                                                    
     m_next = m_head;                                                              
@@ -125,16 +125,16 @@ void ControlPointNetworkable::updateStateMask(unsigned int* stateMask)
     if (m_baselines[m_next].team != m_baselines[m_prev].team)
         *stateMask |= 0x01;
     m_baselines[m_next].bool158 = m_controlPoint->m_isNeutral;
-    if (m_baselines[m_prev].bool158 != m_baselines[m_next].bool158)
+    if (m_baselines[m_next].bool158 != m_baselines[m_prev].bool158)
         *stateMask |= 0x02;
     m_baselines[m_next].takeOverCounter = m_controlPoint->m_takeOverCounter;
     if (m_baselines[m_next].takeOverCounter != m_baselines[m_prev].takeOverCounter)
         *stateMask |= 0x04;
     m_baselines[m_next].allowCaptureByTeam1 = m_controlPoint->m_allowCaptureByTeam[0];
-    if (m_baselines[m_prev].allowCaptureByTeam1 != m_baselines[m_next].allowCaptureByTeam1)
+    if (m_baselines[m_next].allowCaptureByTeam1 != m_baselines[m_prev].allowCaptureByTeam1)
         *stateMask |= 0x08;
     m_baselines[m_next].allowCaptureByTeam2 = m_controlPoint->m_allowCaptureByTeam[1];
-    if (m_baselines[m_prev].allowCaptureByTeam2 != m_baselines[m_next].allowCaptureByTeam2)
+    if (m_baselines[m_next].allowCaptureByTeam2 != m_baselines[m_prev].allowCaptureByTeam2)
         *stateMask |= 0x10;
     m_baselines[m_next].flagTeam = m_controlPoint->m_currentFlagTeam;
     if (m_baselines[m_next].flagTeam != m_baselines[m_prev].flagTeam)

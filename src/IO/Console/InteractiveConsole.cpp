@@ -125,16 +125,16 @@ void InteractiveConsole::executeLine(const std::string& text, std::string& resul
                                      bool echo, bool showResult, bool history,
                                      bool interactive, bool countLines)
 /* RECON: different 33:35150 */ {
+    char buffer[128];
     std::string line;
     std::istringstream input(text);
-    char buffer[140];
-    for (;;)
+    while (!input.getline(buffer, 128).eof())
     {
-        input.getline(buffer, 128);
-        if (input.eof()) return;
         line.assign(buffer);
         if (echo) output(m_prompt + line);
-        if (history && !line.empty() && (m_commandHistory.empty() || m_commandHistory.back() != line))
+        if (history && !line.empty() &&
+            (m_commandHistory.size() == 0 ||
+             m_commandHistory[m_commandHistory.size() - 1] != line))
         {
             if (m_commandHistory.size() >= static_cast<unsigned int>(m_maxCommandHistorySize))
                 m_commandHistory.pop_front();

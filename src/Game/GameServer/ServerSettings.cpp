@@ -49,67 +49,65 @@ ServerSettings* ServerSettings::instance()
  
  
 ServerSettings::ServerSettings()
-    : m_voipSharedPassword("")            
-/* RECON: different 33:37673 33:58152 */ {
-     
-     
-    m_internet                     = false;     
-    m_bandwidthChoke               = 0;         
-    m_maxConnectionType            = 5;         
-    m_serverPort                   = 16567;     
-    m_votingEnabled                = true;      
-    m_voteTime                     = 60;        
-    m_minPlayersForVoting          = 2;         
-    m_teamVoteOnly                 = true;      
-    m_voipEnabled                  = true;      
-    m_voipQuality                  = 3;         
-    m_voipServerRemote             = false;     
-    m_voipServerPort               = 55125;     
-    m_voipBFClientPort             = 55123;     
-    m_voipBFServerPort             = 55124;     
-    m_allowFreeCam                 = true;      
-    m_notEnoughPlayersRestartDelay = 5.0f;      
-    m_spawnTime                    = 5.0f;      
-    m_manDownTime                  = 10.0f;     
-    m_soldierFriendlyFire          = 100;       
-    m_vehicleFriendlyFire          = 100;       
-    m_allowExternalViews           = true;      
-    m_allowNoseCam                 = true;      
-    m_hitIndicator                 = true;      
-    m_maxPlayers                   = 0;         
-    m_playersNeededToStart         = 2;         
-    m_startDelay                   = 2;         
-    m_endDelay                     = 10;        
-    m_ticketRatio                  = 100;       
-    m_roundsPerMap                 = 3;         
-    m_timeLimit                    = 0;         
-    m_scoreLimit                   = 0;         
-    m_soldierSplashFriendlyFire    = 100;       
-    m_vehicleSplashFriendlyFire    = 100;       
-    m_tkPunishEnabled              = false;     
-    m_tkNumPunishToKick            = 3;         
-    m_tkPunishDefault              = true;      
-    m_allowNATNegotiation          = false;     
-    m_gameSpyPort                  = 29900;     
-    m_autoRecord                   = false;     
-    m_demoQuality                  = 1;         
-    m_autoBalanceTeam              = false;     
-    m_timeBeforeRestartMap         = 30.0f;     
-    m_teamRatioPercent             = 100.0f;    
-    m_coopBotRatio                 = 50.0f;     
-    m_coopBotCount                 = 16;        
-    m_coopBotDifficulty            = 50.0f;     
-    m_radioSpamInterval            = 6;         
-    m_radioMaxSpamFlagCount        = 6;         
-    m_radioBlockedDuration         = 30;        
-    m_endOfRoundDelay              = 15;        
-    m_numReservedSlots             = 0;         
-    m_punkBuster                   = false;     
-    m_ranked                       = false;     
-    m_useGlobalRank                = true;      
-    m_useGlobalUnlocks             = true;      
-    m_friendlyFireWithMines        = false;     
-    m_noVehicles                   = false;     
+    : m_internet(false),
+      m_bandwidthChoke(0),
+      m_maxConnectionType(5),
+      m_serverPort(16567),
+      m_votingEnabled(true),
+      m_voteTime(60),
+      m_minPlayersForVoting(2),
+      m_teamVoteOnly(true),
+      m_voipEnabled(true),
+      m_voipQuality(3),
+      m_voipServerRemote(false),
+      m_voipServerPort(55125),
+      m_voipBFClientPort(55123),
+      m_voipBFServerPort(55124),
+      m_voipSharedPassword(""),
+      m_allowFreeCam(true),
+      m_allowExternalViews(true),
+      m_allowNoseCam(true),
+      m_hitIndicator(true),
+      m_maxPlayers(0),
+      m_playersNeededToStart(2),
+      m_notEnoughPlayersRestartDelay(5.0f),
+      m_startDelay(2),
+      m_endDelay(10),
+      m_spawnTime(5.0f),
+      m_manDownTime(10.0f),
+      m_ticketRatio(100),
+      m_roundsPerMap(3),
+      m_timeLimit(0),
+      m_scoreLimit(0),
+      m_soldierFriendlyFire(100),
+      m_vehicleFriendlyFire(100),
+      m_soldierSplashFriendlyFire(100),
+      m_vehicleSplashFriendlyFire(100),
+      m_tkPunishEnabled(false),
+      m_tkNumPunishToKick(3),
+      m_tkPunishDefault(true),
+      m_gameSpyPort(29900),
+      m_allowNATNegotiation(false),
+      m_autoRecord(false),
+      m_demoQuality(1),
+      m_timeBeforeRestartMap(30.0f),
+      m_autoBalanceTeam(false),
+      m_teamRatioPercent(100.0f),
+      m_coopBotRatio(50.0f),
+      m_coopBotCount(16),
+      m_coopBotDifficulty(50.0f),
+      m_radioSpamInterval(6),
+      m_radioMaxSpamFlagCount(6),
+      m_radioBlockedDuration(30),
+      m_punkBuster(false),
+      m_ranked(false),
+      m_useGlobalRank(true),
+      m_useGlobalUnlocks(true),
+      m_endOfRoundDelay(15),
+      m_numReservedSlots(0),
+      m_friendlyFireWithMines(false),
+      m_noVehicles(false)
+{
 
     setMaxPlayers(16);                          
 }

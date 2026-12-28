@@ -83,6 +83,114 @@
     {
       "new": "    IObject* const root=getRootParent(this);\n    float stabilization=0.0f;\n    IObject* const parent=object_detail::LayoutAccess::parent(this);\n    Vec3 rotation(m_currentRotation.x,m_currentRotation.y,m_currentRotation.z);\n    if (t->m_automaticYawStabilization) {\n        if (root && parent!=root) {\n            const float* const parentZ=parent->getAbsoluteTransformation().m+8;\n            const float* const rootZ=root->getAbsoluteTransformation().m+8;\n            float zDot=rootZ[0];\n            zDot*=parentZ[0];\n            zDot+=rootZ[1]*parentZ[1];\n            zDot+=rootZ[2]*parentZ[2];\n            const float* const parentZ2=parent->getAbsoluteTransformation().m+8;\n            const float* const rootX=root->getAbsoluteTransformation().m;\n            const float xDot=clampUnit(rotation_arithmetic::dot(rootX,parentZ2));\n            stabilization=asinf(clampUnit(xDot))*57.295776f;\n            if (0.0f>zDot) stabilization=180.0f-stabilization;\n        }\n        rotation.x-=stabilization;\n    }\n",
       "old": "    IObject* const root=getRootParent(this);\n    IObject* const parent=object_detail::LayoutAccess::parent(this);\n    Vec3 rotation=m_currentRotation;\n    if (t->m_automaticYawStabilization) {\n        float stabilization=(0);\n        if (root && parent!=root) {\n            const Mat4& parentAbs=parent->getAbsoluteTransformation();\n            const Mat4& rootAbs=root->getAbsoluteTransformation();\n            const float zDot=rotation_arithmetic::storedDot(rootAbs.m+8,parentAbs.m+8);\n            const Mat4& parentAbs2=parent->getAbsoluteTransformation();\n            const Mat4& rootAbs2=root->getAbsoluteTransformation();\n            float xDot=rotation_arithmetic::dot(rootAbs2.m,parentAbs2.m+8);\n            if ((((-1))>(xDot))) xDot=(-1);\n            if (((xDot)>((1)))) xDot=(1);\n             \n            stabilization=(((asinf(((float)(xDot)))))*((57.295776f)));  \n            if ((((0))>((zDot)))) stabilization=(((180))-(stabilization));\n        }\n        rotation.x=((float)((((rotation.x))-(stabilization))));\n    }\n"
+    },
+    {
+      "new": "static int stub_3(int*) /* RECON: stub 33:38829 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  \n",
+      "old": "static int stub_1(int*) /* RECON: stub 33:38829 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "}  \n\nstatic int stub_end(int*) /* RECON: stub 33:1825 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
+      "old": "}  \n\n"
+    },
+    {
+      "new": "namespace {\n    inline IPlayerControlObject* findPlayerControlObject(IObject* node)\n    {\n        while (node)\n        {\n            IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(\n                node->queryInterface(IID_IPlayerControlObject));\n            if (pco)\n                return pco;\n            node = object_detail::LayoutAccess::parent(node);\n        }\n        return 0;\n    }\n\n    inline void setMappedInput(io::PlayerInput& input, io::PlayerInputMap index, float value)\n    {\n        if (static_cast<unsigned int>(index) >= 64u)\n        {\n            Debug(DEBUGTYPE_6, \"IO/Input/Input.h\", 191)\n                << \"1 setInput out of range: \" << index << \". Max is: \" << 64UL;\n            return;\n        }\n\n        const int i = static_cast<int>(index);\n        if (i > 63)\n            return;\n        if ((input.mappingFlags >> i) & 1)\n            input.inputs[i] = value;\n    }\n}\n\nvoid RotationalBundle::preHandlePlayerInput(io::PlayerInput& input, float dt) const\n",
+      "old": "void RotationalBundle::preHandlePlayerInput(io::PlayerInput& input, float dt) const\n"
+    },
+    {
+      "new": "    IPlayerControlObject* const pco =\n        findPlayerControlObject(const_cast<RotationalBundle*>(this));\n",
+      "old": "    IPlayerControlObject* pco = 0;\n    for (IObject* node = const_cast<RotationalBundle*>(this); node; node = object_detail::LayoutAccess::parent(node))\n    {\n        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n"
+    },
+    {
+      "new": "    static Vec3 regulateYPR;\n    updateRegulate(regulateYPR, dt);\n    if (0.0f >= regulateYPR.x * regulateYPR.x\n              + regulateYPR.y * regulateYPR.y\n              + regulateYPR.z * regulateYPR.z)\n        return;\n",
+      "old": "    static Vec3 regulate;\n    updateRegulate(regulate, dt);\n    if (\n#if DEDICATED && !defined(_MSC_VER)\n        (((0))>=(rotation_arithmetic::squared(regulate))))\n#else\n        !(regulate.z * regulate.z + regulate.y * regulate.y + regulate.x * regulate.x > 0.0f))\n#endif\n        return;\n"
+    },
+    {
+      "new": "    const float* const values = &regulateYPR.x;\n    for (unsigned int i = 0; i < 3; ++i)\n    {\n        if (axes[i] == io::PINone || values[i] == 0.0f)\n            continue;\n        const float current = readMappedInput(input, axes[i]);\n        if (current == 0.0f\n            || ((current > 0.0f ? 1.0f : (current < 0.0f ? -1.0f : 0.0f))\n                == (values[i] > 0.0f ? 1.0f : (values[i] < 0.0f ? -1.0f : 0.0f))\n                && fabsf(values[i]) > fabsf(current)))\n            setMappedInput(input, axes[i], values[i]);\n    }\n",
+      "old": "    const float* const values = &regulate.x;\n    for (int i = 0; i < 3; ++i)\n    {\n        if (axes[i] == io::PINone || values[i] == 0.0f)\n            continue;\n        const float current = readMappedInput(input, axes[i]);\n        const float inputSign = current > 0.0f ? 1.0f : (current < 0.0f ? -1.0f : 0.0f);\n        const float regulateSign = values[i] > 0.0f ? 1.0f : (values[i] < 0.0f ? -1.0f : 0.0f);\n        if (current == 0.0f || (inputSign == regulateSign && fabsf(values[i]) > fabsf(current)))\n            input.setInput(axes[i], values[i]);\n    }\n"
+    },
+    {
+      "new": "inline IPlayerControlObject* findRotationalInputController(IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\ninline float readMappedInput(const io::PlayerInput& in, io::PlayerInputMap index)\n{\n    const int i = static_cast<int>(index);\n    if (i > 63)\n        return 0.0f;\n    return in.getValue(i);\n}\n",
+      "old": "inline float readMappedInput(const io::PlayerInput& in, io::PlayerInputMap index)\n{\n    const int i = static_cast<int>(index);\n    if (i > 63)\n        return 0.0f;\n    return ((in.mappingFlags >> i) & 1ull) ? in.inputs[i] : 0.0f;\n}\n"
+    },
+    {
+      "new": "        io::PlayerInput& victim = const_cast<io::PlayerInput&>(input);\n        for (unsigned int i = 0; i <= 63; ++i)\n",
+      "old": "        io::PlayerInput& victim = const_cast<io::PlayerInput&>(input);\n        for (int i = 0; i <= 63; ++i)\n"
+    },
+    {
+      "new": "        m_rotationInput = Vec3(0.0f, 0.0f, 0.0f);\n        return;\n",
+      "old": "        m_rotationInput.x = 0.0f;\n        m_rotationInput.y = 0.0f;\n        m_rotationInput.z = 0.0f;\n        return;\n"
+    },
+    {
+      "new": "    IPlayerControlObject* pco = findRotationalInputController(this);\n",
+      "old": "    IPlayerControlObject* pco = 0;\n    for (IObject* node = this; node; node = node->getParent())\n    {\n        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n"
+    },
+    {
+      "new": "        m_regulate = Vec3(0.0f, 0.0f, 0.0f);\n",
+      "old": "        m_regulate.x = 0.0f;\n        m_regulate.y = 0.0f;\n        m_regulate.z = 0.0f;\n"
+    },
+    {
+      "new": "    const float yaw = readMappedInput(input, t->getInputToYaw());\n    const float pitch = readMappedInput(input, t->getInputToPitch());\n    const float roll = readMappedInput(input, t->getInputToRoll());\n    m_rotationInput = Vec3(yaw, pitch, roll);\n",
+      "old": "    m_rotationInput.x = readMappedInput(input, t->getInputToYaw());\n    m_rotationInput.y = readMappedInput(input, t->getInputToPitch());\n    m_rotationInput.z = readMappedInput(input, t->getInputToRoll());\n"
+    },
+    {
+      "new": "            if (in[k] == 0.0f ||\n                (((in[k] > 0.0f) ? 1.0f : ((in[k] < 0.0f) ? -1.0f : 0.0f)) ==\n                 ((reg[k] > 0.0f) ? 1.0f : ((reg[k] < 0.0f) ? -1.0f : 0.0f)) &&\n                 fabsf(reg[k]) > fabsf(in[k])))\n            {\n",
+      "old": "            if (in[k] == 0.0f)\n            {\n"
+    },
+    {
+      "new": "            }\n",
+      "old": "                continue;\n            }\n            const float signIn  = (in[k]  > 0.0f) ? 1.0f : ((in[k]  < 0.0f) ? -1.0f : 0.0f);\n            const float signReg = (reg[k] > 0.0f) ? 1.0f : ((reg[k] < 0.0f) ? -1.0f : 0.0f);\n"
+    },
+    {
+      "new": "",
+      "old": "            if (signIn == signReg && fabsf(reg[k]) > fabsf(in[k]))\n                in[k] = reg[k];\n"
+    },
+    {
+      "new": "    const float* values = &regulateYPR.x;\n    for (unsigned int i = 0; i < 3; ++i, ++values)\n",
+      "old": "    const float* const values = &regulateYPR.x;\n    for (unsigned int i = 0; i < 3; ++i)\n"
+    },
+    {
+      "new": "        if (axes[i] != io::PINone && *values != 0.0f)\n        {\n            const float current = readMappedInput(input, axes[i]);\n            if ((current == 0.0f\n                 || (current > 0.0f ? 1.0f : (current < 0.0f ? -1.0f : 0.0f))\n                    == (*values > 0.0f ? 1.0f : (*values < 0.0f ? -1.0f : 0.0f)))\n                && fabsf(*values) > fabsf(current))\n                setMappedInput(input, axes[i], *values);\n        }\n",
+      "old": "        if (axes[i] == io::PINone || values[i] == 0.0f)\n            continue;\n        const float current = readMappedInput(input, axes[i]);\n        if (current == 0.0f\n            || ((current > 0.0f ? 1.0f : (current < 0.0f ? -1.0f : 0.0f))\n                == (values[i] > 0.0f ? 1.0f : (values[i] < 0.0f ? -1.0f : 0.0f))\n                && fabsf(values[i]) > fabsf(current)))\n            setMappedInput(input, axes[i], values[i]);\n"
+    },
+    {
+      "new": "        for (unsigned int i = 0; i <= 63; ++i)\n            victim.inputs[i] = 0.0f;                          \n        m_rotationInput.set(0.0f, 0.0f, 0.0f);\n",
+      "old": "        for (unsigned int i = 0; i <= 63; ++i)\n            victim.inputs[i] = 0.0f;                          \n        m_rotationInput = Vec3(0.0f, 0.0f, 0.0f);\n"
+    },
+    {
+      "new": "    else\n    {\n        m_regulate.set(0.0f, 0.0f, 0.0f);\n    }\n",
+      "old": "    else\n    {\n        m_regulate = Vec3(0.0f, 0.0f, 0.0f);\n    }\n"
+    },
+    {
+      "new": "    const float yaw = readMappedInput(input, t->getInputToYaw());\n    const float pitch = readMappedInput(input, t->getInputToPitch());\n    const float roll = readMappedInput(input, t->getInputToRoll());\n    m_rotationInput.set(yaw, pitch, roll);\n",
+      "old": "    const float yaw = readMappedInput(input, t->getInputToYaw());\n    const float pitch = readMappedInput(input, t->getInputToPitch());\n    const float roll = readMappedInput(input, t->getInputToRoll());\n    m_rotationInput = Vec3(yaw, pitch, roll);\n"
+    },
+    {
+      "new": "inline float readMappedInput(const io::PlayerInput& in, io::PlayerInputMap index)\n{\n    const int i = static_cast<int>(index);\n    if (i <= 63)\n        return in.getValue(i);\n    return 0.0f;\n}\n\ninline float rotationalInputSign(float value)\n{\n    return value > 0.0f ? 1.0f : (value < 0.0f ? -1.0f : 0.0f);\n}\n",
+      "old": "inline float readMappedInput(const io::PlayerInput& in, io::PlayerInputMap index)\n{\n    const int i = static_cast<int>(index);\n    if (i > 63)\n        return 0.0f;\n    return in.getValue(i);\n}\n"
+    },
+    {
+      "new": "            if (in[k] == 0.0f ||\n                (rotationalInputSign(in[k]) == rotationalInputSign(reg[k]) &&\n                 fabsf(reg[k]) > fabsf(in[k])))\n",
+      "old": "            if (in[k] == 0.0f ||\n                (((in[k] > 0.0f) ? 1.0f : ((in[k] < 0.0f) ? -1.0f : 0.0f)) ==\n                 ((reg[k] > 0.0f) ? 1.0f : ((reg[k] < 0.0f) ? -1.0f : 0.0f)) &&\n                 fabsf(reg[k]) > fabsf(in[k])))\n"
+    },
+    {
+      "new": "    const float yaw = t->m_regulateYaw.x;\n    const float pitch = t->m_regulatePitch.x;\n    const float roll = t->m_regulateRoll.x;\n    if (yaw == 0.0f && pitch == 0.0f && roll == 0.0f)\n        return;\n\n    const float scale[3] = { yaw, pitch, roll };\n    const float yawPerSecond = t->m_regulateYaw.y;\n    const float pitchPerSecond = t->m_regulatePitch.y;\n    const float rollPerSecond = t->m_regulateRoll.y;\n    const float perSecond[3] = { yawPerSecond, pitchPerSecond, rollPerSecond };\n",
+      "old": "    if (t->m_regulateYaw.x == 0.0f && t->m_regulatePitch.x == 0.0f && t->m_regulateRoll.x == 0.0f)\n        return;\n\n    const float scale[3]     = { t->m_regulateYaw.x, t->m_regulatePitch.x, t->m_regulateRoll.x };\n    const float perSecond[3] = { t->m_regulateYaw.y, t->m_regulatePitch.y, t->m_regulateRoll.y };\n"
+    },
+    {
+      "new": "    Mat4 relative;\n    for (int i = 0; i < 4; ++i)\n    {\n        relative.m[i * 4] = 0.0f;\n        relative.m[i * 4 + 1] = 0.0f;\n        relative.m[i * 4 + 2] = 0.0f;\n        relative.m[i * 4 + 3] = 0.0f;\n    }\n    relative.m[0] = relative.m[5] = relative.m[10] = relative.m[15] = 1.0f;\n\n    const Mat4& rootInverse = getRootParent(this)->getInvAbsoluteTransformation();\n    const Mat4& absolute = getAbsoluteTransformation();\n    relative.mult(absolute, rootInverse);\n",
+      "old": "    Mat4 relative = Mat4::getIdentity();      \n#if DEDICATED && !defined(_MSC_VER)\n     \n    const Mat4& rootInverse=getRootParent(this)->getInvAbsoluteTransformation();\n    const Mat4& absolute=getAbsoluteTransformation();\n    relative.mult(absolute,rootInverse);\n#else\n    relative.mult(getAbsoluteTransformation(),\n                  getRootParent(this)->getInvAbsoluteTransformation());\n#endif\n"
+    },
+    {
+      "new": "    const float lx = relative.m[0] * sx + relative.m[4] * sy + relative.m[8]  * sz;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    \n     \n    const float lx=(((((((relative.m[4]))*((sy))))+((((relative.m[0]))*((sx))))))+((((relative.m[8]))*((sz)))));\n    const float ly=(((((relative.m[9]))*((sz))))+((((((relative.m[5]))*((sy))))+((((relative.m[1]))*((sx)))))));\n    const float lz=(((((sz))*((relative.m[10]))))+((((((sy))*((relative.m[6]))))+((((sx))*((relative.m[2])))))));\n    const float inverseDt=(((1))/((deltaTime)));\n    const Vec3 local(((float)(lx)),((float)(ly)),((float)(lz)));\n    const Vec3 acceleration(((float)(((lx)*(inverseDt)))),((float)(((ly)*(inverseDt)))),((float)(((inverseDt)*(lz)))));\n    const Mat4& rootTransform=getRootParent(this)->getAbsoluteTransformation();\n    const int columns[3]={4,0,8};\n    float projectedSpeed[3],projectedAcceleration[3];\n    for (int i=0;i<3;++i) {\n        projectedSpeed[i]=((float)(rotation_arithmetic::dot(&local.x,rootTransform.m+columns[i])));\n        projectedAcceleration[i]=((float)(rotation_arithmetic::dot(&acceleration.x,rootTransform.m+columns[i])));\n    }\n    for (int i=0;i<3;++i)\n        (&out.x)[i]=rotation_arithmetic::regulated(projectedAcceleration[i],perSecond[i],projectedSpeed[i],scale[i]);\n#else\n     \n    const float lx = relative.m[0] * sx + relative.m[4] * sy + relative.m[8]  * sz;\n"
+    },
+    {
+      "new": "    const Vec3 local(lx, ly, lz);\n    const float inverseDt = 1.0f / deltaTime;\n    const Vec3 acceleration(lx * inverseDt, ly * inverseDt, inverseDt * lz);\n",
+      "old": "    const float inverseDt = 1.0f / deltaTime;\n    const float ax = lx * inverseDt, ay = ly * inverseDt, az = lz * inverseDt;\n"
+    },
+    {
+      "new": "    float speed[3];\n    speed[0] = local.x * rootTransform.m[4] + local.y * rootTransform.m[5] + local.z * rootTransform.m[6];\n    speed[1] = local.x * rootTransform.m[0] + local.y * rootTransform.m[1] + local.z * rootTransform.m[2];\n    speed[2] = local.x * rootTransform.m[8] + local.y * rootTransform.m[9] + local.z * rootTransform.m[10];\n\n    float accel[3];\n    accel[0] = acceleration.x * rootTransform.m[4] + acceleration.y * rootTransform.m[5] + acceleration.z * rootTransform.m[6];\n    accel[1] = acceleration.x * rootTransform.m[0] + acceleration.y * rootTransform.m[1] + acceleration.z * rootTransform.m[2];\n    accel[2] = acceleration.x * rootTransform.m[8] + acceleration.y * rootTransform.m[9] + acceleration.z * rootTransform.m[10];\n\n    float* const axis = &out.x;\n    for (int i = 0; i < 3; ++i)\n    {\n        const float value = (accel[i] * perSecond[i] + speed[i]) * scale[i];\n        axis[i] = value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value);\n    }\n",
+      "old": "    float speed[3];\n    speed[0] = lx * rootTransform.m[4] + ly * rootTransform.m[5] + lz * rootTransform.m[6];\n    speed[1] = lx * rootTransform.m[0] + ly * rootTransform.m[1] + lz * rootTransform.m[2];\n    speed[2] = lx * rootTransform.m[8] + ly * rootTransform.m[9] + lz * rootTransform.m[10];\n\n    float accel[3];\n    accel[0] = ax * rootTransform.m[4] + ay * rootTransform.m[5] + az * rootTransform.m[6];\n    accel[1] = ax * rootTransform.m[0] + ay * rootTransform.m[1] + az * rootTransform.m[2];\n    accel[2] = ax * rootTransform.m[8] + ay * rootTransform.m[9] + az * rootTransform.m[10];\n\n    float* const axis = &out.x;\n    for (int i = 0; i < 3; ++i)\n    {\n        const float value = (accel[i] * perSecond[i] + speed[i]) * scale[i];\n        axis[i] = value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value);\n    }\n#endif\n"
     }
   ],
   "version": 1

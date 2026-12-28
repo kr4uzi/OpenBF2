@@ -224,10 +224,12 @@ void* GameEventRegistry::queryInterface(unsigned int iid) const
 bool GameEventRegistry::registerEventMaker(unsigned int id, const std::string& name,
                                            IGameEventMaker* maker)
 /* RECON: different 33:58708 */ {
-    if (m_eventMakers.find(id) != m_eventMakers.end())
+    std::map<unsigned int, IGameEventMaker*>::iterator it;
+    it = m_eventMakers.find(id);
+    if (it != m_eventMakers.end())
     {
         Debug(DEBUGTYPE_6, "Game/Common/GameEvent.cpp", 53, "")
-            << "attempting to register an already registred type" << id;    
+            << "attempting to register an already registred type" << (int)id;    
     }
 
     m_eventMakers.insert(std::make_pair(id, maker));     

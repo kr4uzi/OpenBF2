@@ -11,6 +11,18 @@
     {
       "new": "\tgpiFreeInfoCache(profile);\n",
       "old": "\tif (profile->buddyStatusInfo)\n\t{\n\t\tfreeclear(profile->buddyStatusInfo->richStatus);\n\t\tfreeclear(profile->buddyStatusInfo->gameType);\n\t\tfreeclear(profile->buddyStatusInfo->gameVariant);\n\t\tfreeclear(profile->buddyStatusInfo->gameMapName);\n\t\tif (profile->buddyStatusInfo->extendedInfoKeys)\n\t\t{\n\t\t\tArrayFree(profile->buddyStatusInfo->extendedInfoKeys);\n\t\t\tprofile->buddyStatusInfo->extendedInfoKeys = NULL;\n\t\t}\n\t\tfreeclear(profile->buddyStatusInfo);\n\t}\n\tgpiFreeInfoCache(profile);\n"
+    },
+    {
+      "new": "\tGPIConnection * iconnection = (GPIConnection*)*connection;\n\tFILE * fp;\n\tstruct\n\t{\n\t\tint profileId;\n\t\tint userId;\n\t\tGPIBuddyStatus * buddyStatus;\n\t\tGPIInfoCache * cache;\n\t\tchar * authSig;\n\t\tint requestCount;\n\t\tchar * peerSig;\n\t} profile;\n\tint c;\n\tint rcode;\n",
+      "old": "\tGPIConnection * iconnection = (GPIConnection*)*connection;\n\tFILE * fp;\n\tGPIProfile profile;\n\tint c;\n\tint rcode;\n"
+    },
+    {
+      "new": "\t// Clear the temp profile.\n\t//////////////////////////\n\tmemset(&profile, 0, sizeof(profile));\n",
+      "old": "\t// Clear the temp profile.\n\t//////////////////////////\n\tmemset(&profile, 0, sizeof(GPIProfile));\n"
+    },
+    {
+      "new": "\t\t// Copy the profile we've set up into the list.\n\t\t///////////////////////////////////////////////\n\t\tmemcpy(pProfile, &profile, sizeof(profile));\n",
+      "old": "\t\t// Copy the profile we've set up into the list.\n\t\t///////////////////////////////////////////////\n\t\t*pProfile = profile;\n"
     }
   ],
   "version": 1

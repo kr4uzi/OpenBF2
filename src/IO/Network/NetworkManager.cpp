@@ -79,9 +79,10 @@ void NetworkManager::clear()
 /* RECON: different 33:64841 */ {
     if (!m_networkableObjects.empty())
         std::abort();
+    m_networkableObjects.clear();
     m_descriptorHash.clear();
-    for (std::map<unsigned short, NetworkableDescriptor*>::iterator it = m_descriptors.begin();
-         it != m_descriptors.end(); ++it)
+    std::map<unsigned short, NetworkableDescriptor*>::iterator it;
+    for (it = m_descriptors.begin(); it != m_descriptors.end(); ++it)
     {
         if (it->second)
             delete it->second;

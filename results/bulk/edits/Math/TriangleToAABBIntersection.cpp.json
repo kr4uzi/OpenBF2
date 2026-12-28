@@ -27,6 +27,14 @@
     {
       "new": "    Vec3 centerPoint((boxMax.x + boxMin.x) * 0.5f,\n                     (boxMax.y + boxMin.y) * 0.5f,\n                     (boxMax.z + boxMin.z) * 0.5f);\n    Vec3 halfExtents((boxMax.x - boxMin.x) * 0.5f,\n                     (boxMax.y - boxMin.y) * 0.5f,\n                     (boxMax.z - boxMin.z) * 0.5f);\n    float center[3] = {centerPoint.x, centerPoint.y, centerPoint.z};\n    float halfSize[3] = {halfExtents.x, halfExtents.y, halfExtents.z};\n",
       "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n    \n    float center[3],halfSize[3];\n    for (int axis=0;axis<3;++axis) {\n        center[axis]=((float)(((((((&boxMax.x)[axis]))+(((&boxMin.x)[axis]))))*((.5f)))));\n        halfSize[axis]=((float)(((((((&boxMax.x)[axis]))-(((&boxMin.x)[axis]))))*((.5f)))));\n    }\n#else\n    float center[3] = {(boxMax.x + boxMin.x)*0.5f, (boxMax.y + boxMin.y)*0.5f,\n                       (boxMax.z + boxMin.z)*0.5f};\n    float halfSize[3] = {(boxMax.x - boxMin.x)*0.5f, (boxMax.y - boxMin.y)*0.5f,\n                         (boxMax.z - boxMin.z)*0.5f};\n#endif\n"
+    },
+    {
+      "new": "    Vec3 centerPoint((boxMin.x + boxMax.x) * 0.5f,\n                     (boxMin.y + boxMax.y) * 0.5f,\n                     (boxMin.z + boxMax.z) * 0.5f);\n",
+      "old": "    Vec3 centerPoint((boxMax.x + boxMin.x) * 0.5f,\n                     (boxMax.y + boxMin.y) * 0.5f,\n                     (boxMax.z + boxMin.z) * 0.5f);\n"
+    },
+    {
+      "new": "    float center[3], halfSize[3];\n    center[0] = centerPoint.x;\n    halfSize[0] = halfExtents.x;\n    center[1] = centerPoint.y;\n    halfSize[1] = halfExtents.y;\n    center[2] = centerPoint.z;\n    halfSize[2] = halfExtents.z;\n    return triangleToAABBIntersection(center, halfSize, triangle);\n",
+      "old": "    float center[3] = {centerPoint.x, centerPoint.y, centerPoint.z};\n    float halfSize[3] = {halfExtents.x, halfExtents.y, halfExtents.z};\n    return triangleToAABBIntersection(center, halfSize, triangle);\n"
     }
   ],
   "version": 1

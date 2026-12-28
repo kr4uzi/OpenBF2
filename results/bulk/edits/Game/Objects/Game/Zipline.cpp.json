@@ -63,6 +63,22 @@
     {
       "new": "void Zipline::updateTimeOut(float deltaTime)\n{\n    if (m_timeout >= m_template->_float17C)\n    {\n        if (m_riderCount > 0)\n            return;\n\n        destroyZipline();\n        m_timeout = 0.0f;\n    }\n    else if (m_riderCount == 0)\n    {\n        m_timeout += deltaTime;\n    }\n}\n",
       "old": "void Zipline::updateTimeOut(float deltaTime)\n{\n    if (m_timeout >= m_template->_float17C)\n    {\n        if (m_riderCount > 0)\n            return;\n\n        destroyZipline();\n    }\n    else if (m_riderCount == 0)\n    {\n        m_timeout += deltaTime;\n        return;\n    }\n\n    m_timeout = 0.0f;\n}\n"
+    },
+    {
+      "new": "    start.y -= 0.07f;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    const float length=traversal_arithmetic::ziplineLength(start,end);\n    start.y=((float)((((start.y))-((0.07f)))));\n    const Vec3& position=root->getAbsolutePosition();\n    return traversal_arithmetic::ziplineState(start,position,length);\n#else\n    start.y -= 0.07f;\n"
+    },
+    {
+      "new": "    const Vec3 line(end.x - start.x, end.y - start.y, end.z - start.z);\n    const float length = std::sqrt(\n        line.y * line.y + line.x * line.x + line.z * line.z);\n",
+      "old": "    const float lineX = end.x - start.x;\n    const float lineY = end.y - start.y;\n    const float lineZ = end.z - start.z;\n    const float length = std::sqrt(lineX * lineX + lineY * lineY + lineZ * lineZ);\n"
+    },
+    {
+      "new": "    const Vec3 relative(position.x - start.x,\n                        position.y - start.y,\n                        position.z - start.z);\n    const float state = std::sqrt(\n        relative.x * relative.x + relative.y * relative.y +\n        relative.z * relative.z) / length;\n",
+      "old": "    const float dx = position.x - start.x;\n    const float dy = position.y - start.y;\n    const float dz = position.z - start.z;\n    const float state = std::sqrt(dx * dx + dy * dy + dz * dz) / length;\n"
+    },
+    {
+      "new": "    return state;\n}\n",
+      "old": "    return state;\n#endif\n}\n"
     }
   ],
   "version": 1

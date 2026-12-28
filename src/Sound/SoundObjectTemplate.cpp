@@ -367,7 +367,7 @@ void SoundObjectTemplate::setFilename(const std::string& filenames)
  
 std::string SoundObjectTemplate::getFilename() const
 /* RECON: different 33:22703 */ {
-    std::ostringstream value;
+    std::stringstream value;
     int count = 0;
     const char** const filenames = m_impl->getFilenames(&count);
     for (int index = 0; index < count; ++index)
@@ -391,22 +391,23 @@ void SoundObjectTemplate::setVolumeEnvelope(const std::string& text)
 
     if (header.pointCount)
     {
-        char buffer[256];
+        char buffer[288];
         std::vector<SoundEnvelopePoint> points;
         points.resize(header.pointCount);
         for (unsigned int index = 0; index < points.size(); ++index)
             input >> points[index];
 
-        if (input.good())
-        {
-            m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,
-                                      header.loop, header.pointCount, &points[0]);
-        }
-        return;
-    }
+        if (!input.good())
+            return;
 
-    m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,
-                              header.loop, 0, 0);
+        m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,
+                                  header.loop, header.pointCount, &points[0]);
+    }
+    else
+    {
+        m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,
+                                  header.loop, 0, 0);
+    }
 }
 static int stub_25(int*) /* RECON: stub 33:62808 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; stub_25(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_25(a); } return x+y+z; }
 std::string SoundObjectTemplate::getVolumeEnvelope() const
@@ -434,16 +435,17 @@ void SoundObjectTemplate::setPitchEnvelope(const std::string& text)
 
     if (header.pointCount)
     {
+        char buffer[288];
         std::vector<SoundEnvelopePoint> points;
         points.resize(header.pointCount);
         for (unsigned int index = 0; index < points.size(); ++index)
             input >> points[index];
 
-        if (input.good())
-        {
-            m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,
-                                     header.loop, header.pointCount, &points[0]);
-        }
+        if (!input.good())
+            return;
+
+        m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,
+                                 header.loop, header.pointCount, &points[0]);
     }
     else
     {

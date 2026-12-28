@@ -3,6 +3,10 @@
     {
       "new": "    bool operator!() const     { return m_obj == 0; }\n    bool isValid() const       { return m_obj != 0; }\n",
       "old": "    bool operator!() const     { return m_obj == 0; }\n"
+    },
+    {
+      "new": "    inline ~PyRef();\n    PyRef& operator=(const PyRef&);\n",
+      "old": "    ~PyRef();\n    PyRef& operator=(const PyRef&);\n"
     }
   ],
   "version": 1

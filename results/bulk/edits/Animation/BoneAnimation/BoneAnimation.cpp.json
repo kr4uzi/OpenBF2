@@ -19,6 +19,34 @@
     {
       "new": "#include <iostream>\n#include \"BoneAnimation.h\"\n",
       "old": "\n#include \"BoneAnimation.h\"\n"
+    },
+    {
+      "new": "int BoneAnimation::applyOnSkeletonBone(Skeleton& skeleton, int bone,\n                                      float time, float weight, int)\n{\n    if (!m_loaded)\n        return 0;\n\n    if (time != m_lastTime)\n    {\n        const int frameCount = m_compressed.frameCount;\n        const bool loops = looping;\n        m_lastTime = time;\n        const float normalized = time * m_invLength;\n        const int span = loops ? frameCount : frameCount - 1;\n        m_frameA = -1;\n",
+      "old": "void BoneAnimation::applyOnSkeletonBone(Skeleton& skeleton, int bone,\n                                       float time, float weight, int)\n{\n    if (!m_loaded)\n        return;\n#if !defined(_MSC_VER)\n     \n    if (time != m_lastTime)\n    {\n        m_lastTime = time;\n        const __typeof__((((time))*((m_invLength)))) normalized = (((time))*((m_invLength)));\n        const int frameCount = m_compressed.frameCount;\n        int span = frameCount;\n        m_frameA = -1;\n"
+    },
+    {
+      "new": "        if (!loops)\n        {\n            if (normalized >= 1.0f)\n            {\n                m_frameFraction = 1.0f;\n                m_frameA = span - 1;\n                m_frameB = span;\n            }\n            else if (normalized <= 0.0f)\n            {\n                m_frameFraction = 0.0f;\n                m_frameA = 0;\n                m_frameB = 1;\n            }\n        }\n",
+      "old": "        if (!looping)\n        {\n            span = frameCount - 1;\n            if (!(normalized >= (1.0f)))\n            {\n                if (normalized <= (0.0f))\n                {\n                    m_frameFraction = 0.0f;\n                    m_frameA = 0;\n                    m_frameB = 1;\n                }\n            }\n            else\n            {\n                m_frameFraction = 1.0f;\n                m_frameA = frameCount - 2;\n                m_frameB = frameCount - 1;\n            }\n        }\n"
+    },
+    {
+      "new": "            float fraction = modff(normalized, &integral);\n            if (fraction < 0.0f)\n                fraction += 1.0f;\n            const float scaled = fraction * static_cast<float>(span);\n            m_frameFraction = modff(scaled, &integral);\n            m_frameA = static_cast<int>(integral);\n",
+      "old": "            __typeof__((modff(((float)(normalized)), &integral))) fraction = (modff(((float)(normalized)), &integral));\n            if (fraction < (0.0f))\n                fraction = ((fraction)+((1.0f)));\n            const float scaled = ((float)(((fraction)*((static_cast<float>(span))))));\n            m_frameFraction = modff(scaled, &integral);\n            m_frameA = ((int)((integral)));\n"
+    },
+    {
+      "new": "    if (bone > m_maxBoneId)\n        return 0;\n\n    const int index = m_boneIdToIndex[bone];\n    if (index == 0xFFFF)\n        return 0;\n",
+      "old": "#else\n     \n    updateFrameCache(time);\n#endif\n    if (bone > m_maxBoneId || m_boneIdToIndex[bone] == 0xFFFF)\n        return;\n\n    const int index = m_boneIdToIndex[bone];\n"
+    },
+    {
+      "new": "    hfe::Quat a;\n    a.x = 0.0f; a.y = 0.0f; a.z = 0.0f; a.w = 1.0f;\n    m_compressed.GetQuat(index, m_frameA, a);\n    hfe::Quat b;\n    b.x = 0.0f; b.y = 0.0f; b.z = 0.0f; b.w = 1.0f;\n    m_compressed.GetQuat(index, m_frameB, b);\n    hfe::Quat rotation;\n    rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f; rotation.w = 1.0f;\n    rotation.slerp(a, b, m_frameFraction);\n\n    hfe::Vec3 ta(0.0f, 0.0f, 0.0f);\n    m_compressed.GetTrans(index, m_frameA, ta);\n    hfe::Vec3 tb(0.0f, 0.0f, 0.0f);\n    m_compressed.GetTrans(index, m_frameB, tb);\n",
+      "old": "    hfe::Quat a = {0.0f, 0.0f, 0.0f, 1.0f};\n    hfe::Quat b = {0.0f, 0.0f, 0.0f, 1.0f};\n    m_compressed.GetQuat(index, m_frameA, a);\n    m_compressed.GetQuat(index, m_frameB, b);\n    hfe::Quat rotation = {0.0f, 0.0f, 0.0f, 1.0f};\n    rotation.slerp(a, b, m_frameFraction);\n\n    hfe::Vec3 ta(0.0f, 0.0f, 0.0f);\n    hfe::Vec3 tb(0.0f, 0.0f, 0.0f);\n    m_compressed.GetTrans(index, m_frameA, ta);\n    m_compressed.GetTrans(index, m_frameB, tb);\n"
+    },
+    {
+      "new": "    const float xDifference = static_cast<float>(ta.x - tb.x);\n    const bool same = std::fabs(xDifference) <= FLT_EPSILON\n                   && fabsf(ta.y - tb.y) <= FLT_EPSILON\n                   && fabsf(ta.z - tb.z) <= FLT_EPSILON;\n",
+      "old": "#if !defined(_MSC_VER)\n     \n    const float xDifference = ((float)((((ta.x))-((tb.x)))));\n    const bool same = std::fabs(xDifference) <= FLT_EPSILON\n        && fabsf((((ta.y))-((tb.y)))) <= FLT_EPSILON\n        && fabsf((((ta.z))-((tb.z)))) <= FLT_EPSILON;\n#else\n    const bool same = fabsf(ta.x - tb.x) <= FLT_EPSILON\n                   && fabsf(ta.y - tb.y) <= FLT_EPSILON\n                   && fabsf(ta.z - tb.z) <= FLT_EPSILON;\n#endif\n"
+    },
+    {
+      "new": "    if (!same)\n    {\n        const float fraction = m_frameFraction;\n        const hfe::Vec3 position = hfe::vec3Sum(\n            ta, hfe::vec3Scaled(\n                hfe::Vec3(tb.x - ta.x, tb.y - ta.y, tb.z - ta.z),\n                fraction));\n        skeleton.setRelativeBoneTransform(bone, rotation, &position, weight);\n    }\n    else\n        skeleton.setRelativeBoneTransform(bone, rotation, &ta, weight);\n    return 0;\n}\n",
+      "old": "    if (same)\n        skeleton.setRelativeBoneTransform(bone, rotation, &ta, weight);\n    else\n    {\n        const float fraction = m_frameFraction;\n#if !defined(_MSC_VER)\n        const hfe::Vec3 position(\n            ((float)((((ta.x))+((((((tb.x))-((ta.x))))*((fraction))))))),\n            ((float)((((ta.y))+((((((tb.y))-((ta.y))))*((fraction))))))),\n            ((float)((((ta.z))+((((((tb.z))-((ta.z))))*((fraction))))))));\n#else\n        const hfe::Vec3 position(ta.x + (tb.x - ta.x) * fraction,\n                                    ta.y + (tb.y - ta.y) * fraction,\n                                    ta.z + (tb.z - ta.z) * fraction);\n#endif\n        skeleton.setRelativeBoneTransform(bone, rotation, &position, weight);\n    }\n}\n"
     }
   ],
   "version": 1

@@ -114,17 +114,13 @@ void CPersistentExplosionEffectManager::handleObject(IPlayer* player)
  
  
 void CPersistentExplosionEffectManager::updateExplosionEffects(float deltaTime)
-/* RECON: different 33:23796 */ {
-    for (std::list<IExplosionEffect*>::iterator it = m_effects.begin(); it != m_effects.end(); )
+{
+    for (std::list<IExplosionEffect*>::iterator it = m_effects.begin(); it != m_effects.end(); ++it)
     {
         if (!(*it)->updateAndCull(deltaTime))                           
         {
             delete *it;                                                 
-            it = m_effects.erase(it);
-        }
-        else
-        {
-            ++it;
+            m_effects.erase(it--);
         }
     }
 }

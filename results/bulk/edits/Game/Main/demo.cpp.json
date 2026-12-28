@@ -91,6 +91,18 @@
     {
       "new": "    if (!demoRecorder)\n        return true;\n    return !demoRecorder->isRenderingSound();\n",
       "old": "    return !demoRecorder || !demoRecorder->isRenderingSound();\n"
+    },
+    {
+      "new": "    {\n        DemoConfig cfg;\n        cfg.demoMode = DemoConfig::RECORD;\n        cfg.demoFile = getFixPathDelimiters(name, '/');\n        std::string base = cfg.demoFile;\n        if (extractFileExt(name).length() == 0)\n        {\n            base = \"Demos/\" + cfg.demoFile;\n            cfg.demoFile = base + \".bf2demo\";\n        }\n",
+      "old": "    DemoConfig cfg;\n    cfg.demoMode = DemoConfig::RECORD;                       \n    cfg.demoFile = getFixPathDelimiters(name, '/');          \n    std::string base = cfg.demoFile;\n    if (extractFileExt(name).empty())                        \n    {\n        base = \"Demos/\" + cfg.demoFile;                      \n        cfg.demoFile = base + \".bf2demo\";\n    }\n"
+    },
+    {
+      "new": "        if (world::playerManager->getLocalHumanPlayer())\n        {\n            cfg.cameraFile = base + \"-def.bf2cam\";\n            cfg.cameraMode = DemoConfig::CAMERA_RECORD;\n        }\n        tickCalculator = new TickCalculator(10, 30.0f);\n        demoRecorder   = new DemoRecorder(cfg);\n",
+      "old": "    if (world::playerManager->getLocalHumanPlayer())         \n    {\n        cfg.cameraFile = base + \"-def.bf2cam\";               \n        cfg.cameraMode = DemoConfig::CAMERA_RECORD;          \n    }\n    tickCalculator = new TickCalculator(10, 30.0f);\n    demoRecorder   = new DemoRecorder(cfg);\n"
+    },
+    {
+      "new": "        if (!demoRecorder)\n            return;\n        if (!demoRecorder->renderMode)\n        {\n            killDemoRecorder();\n            return;\n        }\n    }\n    game->recordDemo(demoRecorder);\n",
+      "old": "    if (!demoRecorder)\n        return;\n    if (!demoRecorder->renderMode)\n    {\n        killDemoRecorder();\n        return;\n    }\n    game_->recordDemo(demoRecorder);                         \n"
     }
   ],
   "version": 1

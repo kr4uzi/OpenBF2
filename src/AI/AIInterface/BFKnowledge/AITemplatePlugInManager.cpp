@@ -59,7 +59,7 @@ int AITemplatePlugInManager::reset()
 
  
 std::string AITemplatePlugInManager::create(std::string type, std::string name)
-/* RECON: different 33:49731 */ {
+{
     if (m_byName.find(name) != m_byName.end())
     {
         Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/AITemplatePlugInManager.cpp", 37, "")
@@ -90,7 +90,7 @@ std::string AITemplatePlugInManager::create(std::string type, std::string name)
         return "TemplatePlugIn type '" + type + "' doesn't exist";
     }
 
-    m_byName.insert(std::make_pair(name, m_active));
+    m_byName.insert(std::pair<std::string, MgrTemplatePlugIn*>(name, m_active));
 
      
     const std::string& workingFile = io::mainConsole->getWorkingFile();

@@ -1508,15 +1508,15 @@ void GenericProjectile::updateTracer()
  
 void GenericProjectile::determineExplosionType()
 /* RECON: different 33:60893 */ {
-    const char* const name = m_template->getName().c_str();
-    int type;
-    if (std::strstr(name, "teargas"))
-        type = 3;
-    else if (std::strstr(name, "flashbang"))
-        type = 1;
+    const std::string& name = m_template->getName();
+    if (std::strstr(name.c_str(), "teargas"))
+        m_explosionType = 3;
+    else if (std::strstr(name.c_str(), "flashbang"))
+        m_explosionType = 1;
+    else if (std::strstr(name.c_str(), "molotovcocktail"))
+        m_explosionType = 2;
     else
-        type = 2 * (std::strstr(name, "molotovcocktail") != 0);
-    m_explosionType = type;                           
+        m_explosionType = 0;
 }
 
  

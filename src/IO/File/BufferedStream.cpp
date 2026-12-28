@@ -136,18 +136,18 @@ int BufferedStream::seek(SeekOrigin origin, int offset)
                 return 1;
             }
             m_read.size = 0;
-            return m_nonlinear->seek(SEEKORIGIN_CURRENT, bufferedPosition);
+            return static_cast<unsigned char>(m_nonlinear->seek(SEEKORIGIN_CURRENT, bufferedPosition));
         }
-        return skip(offset);
+        return static_cast<unsigned char>(skip(offset));
     }
     if (origin == SEEKORIGIN_BEGIN)
     {
         const unsigned int position = getPosition();
         if (static_cast<unsigned int>(offset) == position) return 1;
-        if (static_cast<unsigned int>(offset) > position) return skip(offset - position);
+        if (static_cast<unsigned int>(offset) > position) return static_cast<unsigned char>(skip(offset - position));
     }
     m_read.size = 0;
-    return m_nonlinear->seek(origin, offset);
+    return static_cast<unsigned char>(m_nonlinear->seek(origin, offset));
 }
 int BufferedStream::getPosition()
 {

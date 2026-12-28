@@ -22,6 +22,37 @@
 
 namespace dice {
 namespace hfe {
+
+const std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
 namespace world {
 
 extern IBase* materialManager;
@@ -123,31 +154,25 @@ bool ResurrectCollisionComp::handleCollision(IObject* target, const Vec3& veloci
                                              int collisionTypeOverride,
                                              CollisionFaceInfo*, CollisionFaceInfo*)
 /* RECON: different 33:16284 */ {
-    GenericProjectile* const projectile = static_cast<GenericProjectile*>(m_initObject);
-
     if (target)
     {
-        IObject* const launcher = projectile->getLauncherVehicle();
+        IObject* const launcher =
+            static_cast<GenericProjectile*>(m_initObject)->getLauncherVehicle();
         if (launcher && launcher == getRootParent(target) &&
-#if DEDICATED && !defined(_MSC_VER)
-             
-             
-            (((1))>((((WorldPref::getWorldTime()))-((projectile->getWorldLaunchTime()))))))
-#else
-            WorldPref::getWorldTime() - projectile->getWorldLaunchTime() < 1.0)
-#endif
+            1.0 > WorldPref::getWorldTime() -
+                static_cast<GenericProjectile*>(m_initObject)->getWorldLaunchTime())
         {
             return false;
         }
     }
 
-    int type = collisionType;
     if (collisionTypeOverride != -1)
-        type = collisionTypeOverride;
+        collisionType = collisionTypeOverride;
 
     return gameLogic->handleCollisionForResurrecter(
-        projectile, target, m_template->getResurrectDamage(), m_template->getRestoreHP(),
-        velocity, normal, collisionOffset, type, b);
+        static_cast<GenericProjectile*>(m_initObject), target,
+        m_template->getResurrectDamage(), m_template->getRestoreHP(),
+        velocity, normal, collisionOffset, collisionType, b);
 }
 static int stub_23(int*) /* RECON: stub 33:62596 */ { int a[40]; a[0] = 0; stub_23(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_23(a); } return x+y+z; }
 ResurrectCollisionCompTemplate::ResurrectCollisionCompTemplate()

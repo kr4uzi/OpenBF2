@@ -1,5 +1,6 @@
 /* RECON: partial 33:519 */ #line 1 "Game/GameEvents/UAVEvent.cpp"
 #include <iostream>
+#include <string>
 #line 1
 #include "UAVEvent.h"
 
@@ -13,7 +14,41 @@
 namespace dice {
 namespace hfe {
 
-extern IBase* squadManager;                       
+namespace world {
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+}
+
+const std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
+extern IBase* squadManager;
 
 namespace {
  
@@ -96,11 +131,11 @@ bool UAVEvent::executeServer(int connectionId)
 
  
 bool UAVEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:14537 */ {
-    stream->readBits(&m_positionX, 32);
-    stream->readBits(&m_positionZ, 32);
+{
+    stream->readValue(m_positionX, 32);
+    stream->readValue(m_positionZ, 32);
 
-    stream->readBits(&m_team, 8);
+    stream->readValue(m_team, 8);
 
     int isScan = 0;
     stream->readBits(&isScan, 1);

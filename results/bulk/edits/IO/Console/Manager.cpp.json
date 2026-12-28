@@ -47,6 +47,22 @@
     {
       "new": "    const char* type = object->m_type;\n    std::map<const char*, std::vector<Object*>, NoCaseCharPtrCompare>::iterator entry = m_objectsByType.find(type);\n    if (entry != m_objectsByType.end())\n        entry->second.push_back(object);\n    else\n        m_objectsByType[type].push_back(object);\n",
       "old": "    m_objectsByType[object->m_type].push_back(object);\n"
+    },
+    {
+      "new": "",
+      "old": "static int stub_end(int*) /* RECON: stub 33:4555 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "    ObjectsInfo* info = new ObjectsInfo();\n    info->metadata0 = metadata0;\n    info->metadata4 = metadata4;\n    info->objects = objects;\n",
+      "old": "    ObjectsInfo init = { metadata0, metadata4, objects };\n    ObjectsInfo* info = new ObjectsInfo(init);\n"
+    },
+    {
+      "new": "    for (std::vector<Object*>::iterator it = objects->begin(); it != objects->end(); ++it, ++index)\n",
+      "old": "    for (__typeof__(objects->begin()) it = objects->begin(); it != objects->end(); ++it, ++index)\n"
+    },
+    {
+      "new": "        else if (flags & 1) m_objectProperties[std::string(object->getReturnObjectName())] = object;\n",
+      "old": "        else if (!(flags & 1)) m_objectProperties[std::string(object->getReturnObjectName())] = object;\n"
     }
   ],
   "version": 1

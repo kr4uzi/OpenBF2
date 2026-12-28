@@ -23,6 +23,14 @@
     {
       "new": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return (void*)this;\n    return iid == IID_IStrategicObjectComp ? (void*)this : 0;\n",
       "old": "    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<StrategicObjectComp*>(this);\n    return iid == IID_IStrategicObjectComp ? const_cast<StrategicObjectComp*>(this) : 0;\n"
+    },
+    {
+      "new": "    const int nrObjects = m_nrObjects;\n    if (nrObjects <= 0)\n        return result;\n",
+      "old": "    if (m_nrObjects <= 0)\n        return result;\n"
+    },
+    {
+      "new": "    const float inv = 1.0f / static_cast<float>(nrObjects);\n",
+      "old": "    const float inv = 1.0f / static_cast<float>(m_nrObjects);\n"
     }
   ],
   "version": 1

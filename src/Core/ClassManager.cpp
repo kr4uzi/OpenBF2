@@ -124,6 +124,7 @@ void ClassManager::createSingleton(const std::string& name, SingletonInfo& info)
     *info.instance = createInstance(info.classId, info.iid, 0);    
 
      
+    char buffer[304];
     std::string className;
     if (!getClassName(info.classId, className))
         className = formatString("Unknown ID %d", info.classId);
@@ -393,8 +394,11 @@ bool ClassManager::getSingletonClass(const std::string& name, unsigned int& clas
 void ClassManager::unregisterSingleton(const std::string& name)
 /* RECON: different 33:58004 */ {
     std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);
+    if (it == m_normalSingletons.end())
+        return;
+
     char buffer[256];
-    if (it != m_normalSingletons.end() && (it->second.flags & 3))
+    if (it->second.flags & 3)
     {
         IBase* obj = *it->second.instance;
         if (obj)
@@ -435,8 +439,8 @@ void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)
  
 void ClassManager::registerSimpleSingleton(const std::string& name, void* p)
 /* RECON: different 33:56987 */ {
-    char buffer[256];
     m_simpleSingletons.insert(std::make_pair(name, p));
+    char buffer[256];
 }
 
  

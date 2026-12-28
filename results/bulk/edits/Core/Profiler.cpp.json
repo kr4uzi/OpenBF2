@@ -75,6 +75,38 @@
     {
       "new": "    char nameScratch[336];\n",
       "old": "    char nameScratch[352];\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nconst char* noProfilingDataAvail = \"No profiling data available\\n\";\n\nnamespace {\n",
+      "old": "namespace dice {\nnamespace hfe {\n\nnamespace {\n"
+    },
+    {
+      "new": "    if (xml)\n        m_reportFormatter = m_xmlFormatter;\n    else\n        m_reportFormatter = m_plainFormatter;\n\n    if (!m_rootTimer->m_field2C)\n        return std::string(noProfilingDataAvail);\n",
+      "old": "    m_reportFormatter = xml ? static_cast<ReportFormatter*>(m_xmlFormatter)\n                            : static_cast<ReportFormatter*>(m_plainFormatter);\n    if (!m_rootTimer->m_field2C)\n        return std::string(\"No profiling data available\\n\");  \n"
+    },
+    {
+      "new": "void Profiler::reportSummary()\n{\n    if (m_field1114 && *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08) > 0) {\n        System* system = g_system;\n        Timer* timer = m_rootTimer;\n        const double minTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field10)) /\n                                static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n",
+      "old": "void Profiler::reportSummary()\n{\n    if (m_field1114 && (m_rootTimer->m_field08 || m_rootTimer->m_field0C)) {\n        System* system = g_system;\n        Timer* timer = m_rootTimer;\n        const double minTime = (static_cast<double>(profilerValue(timer->m_field10, timer->m_field14)) /\n                                static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n"
+    },
+    {
+      "new": "        double maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field18)) /\n                          static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n        if (timer->m_field28)\n            maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field20) / timer->m_field28) /\n                       static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n        const double seconds = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field08)) /\n                                 static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;\n",
+      "old": "        double maxTime = (static_cast<double>(profilerValue(timer->m_field18, timer->m_field1C)) /\n                          static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n        if (timer->m_field28)\n            maxTime = (static_cast<double>(profilerValue(timer->m_field20, timer->m_field24) / timer->m_field28) /\n                       static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n        const double seconds = ((static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /\n                                 static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;\n"
+    },
+    {
+      "new": "        double overhead = static_cast<double>((*reinterpret_cast<const unsigned long long*>(&m_field1124) * 1000) /\n                                               m_calibrationIterations);\n",
+      "old": "        double overhead = static_cast<double>((profilerValue(m_field1124, m_field1128) * 1000) /\n                                               m_calibrationIterations);\n"
+    },
+    {
+      "new": "void Profiler::reportSummary()\n{\n    if (m_field1114 && *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08) > 0) {\n        double seconds;\n        Timer* timer = m_rootTimer;\n        const double minTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field10)) /\n                                static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;\n        double maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field18)) /\n                          static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;\n",
+      "old": "void Profiler::reportSummary()\n{\n    if (m_field1114 && *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08) > 0) {\n        System* system = g_system;\n        Timer* timer = m_rootTimer;\n        const double minTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field10)) /\n                                static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n        double maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field18)) /\n                          static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n"
+    },
+    {
+      "new": "        if (timer->m_field28)\n            maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field20) / timer->m_field28) /\n                       static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;\n        seconds = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field08)) /\n                    static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;\n        const double averageFps = static_cast<double>(m_field1114) / seconds;\n        const double minFps = 1000.0 / maxTime;\n        const double maxFps = 1000.0 / minTime;\n        const double ticksPerFrame = static_cast<double>(m_field1118) / m_field1114;\n",
+      "old": "        if (timer->m_field28)\n            maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field20) / timer->m_field28) /\n                       static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n        const double seconds = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field08)) /\n                                 static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;\n        const unsigned int frames = m_field1114;\n        const unsigned int ticks = m_field1118;\n        const double averageFps = static_cast<double>(frames) / seconds;\n        const double minFps = 1000.0 / maxTime;\n        const double maxFps = 1000.0 / minTime;\n        const double ticksPerFrame = static_cast<double>(ticks) / frames;\n"
+    },
+    {
+      "new": "        double overhead = static_cast<double>((*reinterpret_cast<const unsigned long long*>(&m_field1124) * 1000) /\n                                               m_calibrationIterations);\n        overhead = (overhead / static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;\n",
+      "old": "        double overhead = static_cast<double>((*reinterpret_cast<const unsigned long long*>(&m_field1124) * 1000) /\n                                               m_calibrationIterations);\n        overhead = (overhead / static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n"
     }
   ],
   "version": 1

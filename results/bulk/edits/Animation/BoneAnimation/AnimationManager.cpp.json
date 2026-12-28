@@ -43,6 +43,10 @@
     {
       "new": "const std::string& AnimationManager::getName(BoneAnimation* animation)\n{\n    AnimationMap::const_iterator it = 0;\n",
       "old": "const std::string& AnimationManager::getName(BoneAnimation* animation)\n{\n    AnimationMap::iterator it = 0;\n"
+    },
+    {
+      "new": "    std::stringstream output;\n    AnimationMap::const_iterator it = 0;\n    for (it = m_animations.begin(); it != m_animations.end(); ++it)\n",
+      "old": "    std::stringstream output;\n    for (AnimationMap::const_iterator it = m_animations.begin(); it != m_animations.end(); ++it)\n"
     }
   ],
   "version": 1

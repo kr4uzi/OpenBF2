@@ -108,17 +108,17 @@ void* RotationalPointPhysicsNode::queryInterface(unsigned int iid) const
 
 const Vec3& RotationalPointPhysicsNode::getRotationalSpeed() const { return m_rotationalSpeed; }
 
-void RotationalPointPhysicsNode::setRotationalSpeed(const Vec3& v)
-{
-    assign(m_rotationalSpeed, v.x, v.y, v.z);
+void RotationalPointPhysicsNode::addRotationalSpeed(const Vec3& v)
+/* RECON: different 33:15723 */ {
+    m_rotationalSpeed += v;
     if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;
     if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;
     if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;
 }
 
-void RotationalPointPhysicsNode::addRotationalSpeed(const Vec3& v)
-/* RECON: different 33:15723 */ {
-    m_rotationalSpeed += v;
+void RotationalPointPhysicsNode::setRotationalSpeed(const Vec3& v)
+{
+    assign(m_rotationalSpeed, v.x, v.y, v.z);
     if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;
     if (fabsf(m_rotationalSpeed.y) < EPS) m_rotationalSpeed.y = 0.0f;
     if (fabsf(m_rotationalSpeed.z) < EPS) m_rotationalSpeed.z = 0.0f;
@@ -180,19 +180,6 @@ void RotationalPointPhysicsNode::updatePhysics(float dt)
 #endif
 }
 
-void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)
-/* RECON: different 33:40305 */ {
-    const float x = v.x;
-    const float y = v.y;
-    const float z = v.z;
-    Vec3& offset = m_centerOfCollisionOffset;
-    offset.x = x;
-    offset.y = y;
-    offset.z = z;
-}
-const Vec3& RotationalPointPhysicsNode::getCenterOfCollisionOffset() const   { return m_centerOfCollisionOffset; }
-
- 
 void RotationalPointPhysicsNode::reset(bool full)
 /* RECON: different 33:19407 */ {
     PointPhysicsNode::reset(full);
@@ -203,9 +190,6 @@ void RotationalPointPhysicsNode::reset(bool full)
     clear(m_rotationalFriction);
     m_dwordD0 = 0;
 }
-
- 
- 
 void RotationalPointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
 /* RECON: different 33:37866 */ {
     if (!m_enabled)
@@ -221,6 +205,22 @@ void RotationalPointPhysicsNode::updateRotationalDragSimple(float radius, float 
         return;
     m_rotationalAcceleration -= m_rotationalSpeed * (3.1415927f * radius * radius * m_drag * dragMod) / m_mass;
 }
+
+ 
+ 
+void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)
+/* RECON: different 33:40305 */ {
+    const float x = v.x;
+    const float y = v.y;
+    const float z = v.z;
+    Vec3& offset = m_centerOfCollisionOffset;
+    offset.x = x;
+    offset.y = y;
+    offset.z = z;
+}
+
+ 
+const Vec3& RotationalPointPhysicsNode::getCenterOfCollisionOffset() const   { return m_centerOfCollisionOffset; }
 
  
  
@@ -349,3 +349,4 @@ void RotationalPointPhysicsNode::updateRotationalPhysics(float dt)
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:3578 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

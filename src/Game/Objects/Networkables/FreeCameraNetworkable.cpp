@@ -130,23 +130,6 @@ bool FreeCameraNetworkable::init(void* object)
         queryInterface(io::IID_INetworkableObject));                              
 
     Record* ring = new Record[4];                                                 
-    for (int i = 0; i < 4; ++i)
-    {
-        ring[i].time     = 0.0f;
-        ring[i].byte04   = false;
-        ring[i].position[0] = 0.0f;
-        ring[i].position[1] = 0.0f;
-        ring[i].position[2] = 0.0f;
-        ring[i].velocity[0] = 0.0f;
-        ring[i].velocity[1] = 0.0f;
-        ring[i].velocity[2] = 0.0f;
-        ring[i].rotation.x = 0.0f;
-        ring[i].rotation.y = 0.0f;
-        ring[i].rotation.z = 0.0f;
-        ring[i].rotation.w = 1.0f;                    
-         
-    }
-
     m_records = ring;                                                             
     if (!ring)
         return false;
@@ -154,16 +137,15 @@ bool FreeCameraNetworkable::init(void* object)
     const Mat4& rotationSource = L::parent(m_object)
                                      ? m_object->getRelativeTransformation()       
                                      : m_object->getAbsoluteTransformation();      
-    ring[0].rotation.fromMat(rotationSource);
+    m_records[0].rotation.fromMat(rotationSource);
 
-    const Mat4& positionSource = L::parent(m_object)                               
+    Vec3& position = *reinterpret_cast<Vec3*>(m_records[0].position);
+    const Mat4& positionSource = L::parent(m_object)
                                      ? m_object->getRelativeTransformation()
                                      : m_object->getAbsoluteTransformation();
-    ring[0].position[0] = positionSource.m[12];
-    ring[0].position[1] = positionSource.m[13];
-    ring[0].position[2] = positionSource.m[14];
+    position = *reinterpret_cast<const Vec3*>(&positionSource.m[12]);
 
-    ring[0].followedPlayerId =
+    m_records[0].followedPlayerId =
         static_cast<world::FreeCamera*>(m_object)->m_followedPlayerId;             
     return true;
 }

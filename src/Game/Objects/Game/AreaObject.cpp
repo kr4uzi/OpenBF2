@@ -19,16 +19,16 @@ static inline bool ge(float a, float b)
 AreaObject::AreaObject(const AreaObjectTemplate* objectTemplate)
     : Bundle(objectTemplate)
 /* RECON: different 33:10480 33:27639 */ {
-    float* row = m_areaTransformation.m;
-    for (int i = 3; i >= 0; --i, row += 4)
+    float* matrix = m_areaTransformation.m;
+    float* row = matrix;
+    for (int i = 3; i != -1; --i, row += 4)
     {
         row[0] = 0.0f;
         row[1] = 0.0f;
         row[2] = 0.0f;
         row[3] = 0.0f;
     }
-    m_areaTransformation.m[0] = m_areaTransformation.m[5] =
-        m_areaTransformation.m[10] = m_areaTransformation.m[15] = 1.0f;
+    matrix[0] = matrix[5] = matrix[10] = matrix[15] = 1.0f;
 
     updateFlags(0x2000, 0);
     updateFlags(0x800, 0);
@@ -36,22 +36,22 @@ AreaObject::AreaObject(const AreaObjectTemplate* objectTemplate)
     updateFlags(0x400, 0);
     updateFlags(2, 0);
     m_areaTemplate = objectTemplate;
-    m_areaTransformation.m[0] = 1.0f;
-    m_areaTransformation.m[1] = 0.0f;
-    m_areaTransformation.m[2] = 0.0f;
-    m_areaTransformation.m[3] = 0.0f;
-    m_areaTransformation.m[4] = 0.0f;
-    m_areaTransformation.m[5] = 1.0f;
-    m_areaTransformation.m[6] = 0.0f;
-    m_areaTransformation.m[7] = 0.0f;
-    m_areaTransformation.m[8] = 0.0f;
-    m_areaTransformation.m[9] = 0.0f;
-    m_areaTransformation.m[10] = 1.0f;
-    m_areaTransformation.m[11] = 0.0f;
-    m_areaTransformation.m[12] = 0.0f;
-    m_areaTransformation.m[13] = 0.0f;
-    m_areaTransformation.m[14] = 0.0f;
-    m_areaTransformation.m[15] = 1.0f;
+    matrix[0] = 1.0f;
+    matrix[1] = 0.0f;
+    matrix[2] = 0.0f;
+    matrix[3] = 0.0f;
+    matrix[4] = 0.0f;
+    matrix[5] = 1.0f;
+    matrix[6] = 0.0f;
+    matrix[7] = 0.0f;
+    matrix[8] = 0.0f;
+    matrix[9] = 0.0f;
+    matrix[10] = 1.0f;
+    matrix[11] = 0.0f;
+    matrix[12] = 0.0f;
+    matrix[13] = 0.0f;
+    matrix[14] = 0.0f;
+    matrix[15] = 1.0f;
 }
 AreaObject::~AreaObject() {}
 void AreaObject::init() { Bundle::init(); }
@@ -63,62 +63,72 @@ void AreaObject::handleFrameUpdate(float)
 /* RECON: different 33:52612 */ {
 #if DEDICATED && !defined(_MSC_VER)
     
-    const Mat4& absolute = getAbsoluteTransformation();
-    const float x = absolute.m[12], z = absolute.m[14];
+    const Vec3& position =
+        *reinterpret_cast<const Vec3*>(getAbsoluteTransformation().m + 12);
+    const Vec3 origin;
+    const Vec2 position2(position.x, position.z);
+    const Vec2 origin2(origin.x, origin.z);
+    Vec2 nearest(origin2);
+    float nearestDistanceSquared = 6666666500.0f;
+
     const int count = static_cast<int>(m_areaTemplate->m_linePoints.size());
     if (count < 3) return;
+
+    const Vec2 relative(origin2.x - position2.x, origin2.y - position2.y);
+    const Vec3 local(relative.x, origin.y, relative.y);
     const LocalBoundingBox& bounds = m_areaTemplate->m_areaBounds;
-    if (!(ge((-x),(bounds.m_min.x)) && ge((0),(bounds.m_min.y)) &&
-          ge((-z),(bounds.m_min.z)) && ge((bounds.m_max.x),(-x)) &&
-          ge((bounds.m_max.y),(0)) && ge((bounds.m_max.z),(-z)))) return;
-    float nearestDistanceSquared = 6666666500.0f;
-    Vec2 nearest(0,0);
-    for (int i = 0; i < count; ++i) {
+    if (!(ge(local.x, bounds.m_min.x) && ge(local.y, bounds.m_min.y) &&
+          ge(local.z, bounds.m_min.z) && ge(bounds.m_max.x, local.x) &&
+          ge(bounds.m_max.y, local.y) && ge(bounds.m_max.z, local.z)))
+        return;
+    for (int i = 0; i < count; ++i)
+    {
         const Vec2& a = m_areaTemplate->m_linePoints[i];
-        const Vec2& b = m_areaTemplate->m_linePoints[(i+1)%count];
+        const Vec2 start(position2.x + a.x, position2.y + a.y);
+        const Vec2& b = m_areaTemplate->m_linePoints[(i + 1) % count];
+        const Vec2 end(position2.x + b.x, position2.y + b.y);
          
          
-        const float ax = (((x))+((a.x))), az = (((z))+((a.y)));
-        const Vec2 start(((float)(ax)),((float)(az)));
-        const float bx = (((x))+((b.x))), bz = (((z))+((b.y)));
-        const Vec2 end(((float)(bx)),((float)(bz)));
-        const float dx = ((bx)-(ax)), dz = ((bz)-(az));
-        const Vec2 direction(((float)(dx)),((float)(dz)));
-        const float backX = ((float)((((0))-(ax))));
-        const float backZ = ((float)((((0))-(az))));
-        const float lengthSquared = ((((dx)*(dx)))+(((dz)*(dz))));
-        float length = sqrtf(lengthSquared);
-        if (((length)!=(length))) length = (::sqrtf(((float)(lengthSquared))));  
+        Vec2 direction(end.x - start.x, end.y - start.y);
+        const Vec2 back(origin2.x - start.x, origin2.y - start.y);
+        const float length = sqrtf(direction.x * direction.x +
+                                   direction.y * direction.y);
          
          
-        const float inverse = (((1))/(length));
-        const float ux = (((direction.x))*(inverse)), uz = (((direction.y))*(inverse));
-        const float projection = ((((ux)*((backX))))+(((uz)*((backZ)))));
+        const float inverse = 1.0f / length;
+        direction.x *= inverse;
+        direction.y *= inverse;
+        const float projection = direction.x * back.x + direction.y * back.y;
         Vec2 point;
         float distanceSquared;
-        if ((((0))>(projection))) {
+        if (0.0f > projection)
+        {
             point = start;
-            distanceSquared = (((((backX))*((backX))))+((((backZ))*((backZ)))));
-        } else if (((projection)>(length))) {
+            distanceSquared = back.x * back.x + back.y * back.y;
+        }
+        else if (projection > length)
+        {
             point = end;
-            const float ex = (((0))-((end.x))), ez = (((0))-((end.y)));
-            distanceSquared = ((((ex)*(ex)))+(((ez)*(ez))));
+            const Vec2 delta(origin2.x - point.x, origin2.y - point.y);
+            distanceSquared = delta.x * delta.x + delta.y * delta.y;
         } else {
              
-            const float px = ((((ux)*(projection)))+((start.x)));
-            const float pz = ((((uz)*(projection)))+((start.y)));
-            point = Vec2(((float)(px)),((float)(pz)));
-            distanceSquared = ((((((px)-((0))))*(((px)-((0))))))+(((((pz)-((0))))*(((pz)-((0)))))));
+            point = Vec2(direction.x * projection + start.x,
+                         direction.y * projection + start.y);
+            const Vec2 delta(point.x - origin2.x, point.y - origin2.y);
+            distanceSquared = delta.x * delta.x + delta.y * delta.y;
         }
-        if ((((nearestDistanceSquared))>(distanceSquared))) {
-            nearestDistanceSquared = ((float)(distanceSquared));  
+        if (nearestDistanceSquared > distanceSquared)
+        {
+            nearestDistanceSquared = distanceSquared;
             nearest = point;
         }
     }
-    if ((((((m_areaTemplate->m_triggerRadius))*((m_areaTemplate->m_triggerRadius))))>((nearestDistanceSquared)))) {
-        m_areaTransformation.m[12] = nearest.x;
-        m_areaTransformation.m[13] = absolute.m[13];
-        m_areaTransformation.m[14] = nearest.y;
+    if (m_areaTemplate->m_triggerRadius * m_areaTemplate->m_triggerRadius >
+        nearestDistanceSquared)
+    {
+        *reinterpret_cast<Vec3*>(m_areaTransformation.m + 12) =
+            Vec3(nearest.x, position.y, nearest.y);
     }
 #else
     const Mat4& absolute = getAbsoluteTransformation();
@@ -179,8 +189,8 @@ void AreaObject::addAbsolutePoint()
     const Vec3 relative(origin.x - position.x,
                         origin.y - position.y,
                         origin.z - position.z);
-    const Vec2 point(relative.x, relative.z);
-    const_cast<AreaObjectTemplate*>(m_areaTemplate)->addLinePoint(point);
+    const_cast<AreaObjectTemplate*>(m_areaTemplate)->addLinePoint(
+        Vec2(relative.x, relative.z));
     IObjectTemplate* arrowTemplate = objectTemplateManager->getTemplate("DirectionArrow");
     if (arrowTemplate)
     {

@@ -20,20 +20,22 @@ Manager::~Manager() {}
  
 void Manager::registerObjects(std::vector<Object*>* objects, const char* metadata0, const char* metadata4)
 /* RECON: different 33:36262 */ {
-    ObjectsInfo init = { metadata0, metadata4, objects };
-    ObjectsInfo* info = new ObjectsInfo(init);
+    ObjectsInfo* info = new ObjectsInfo();
+    info->metadata0 = metadata0;
+    info->metadata4 = metadata4;
+    info->objects = objects;
     m_objectsInfo.push_back(info);
     const unsigned int group = static_cast<unsigned int>(m_objectsInfo.size() - 1);
     std::list<ConsoleObject*> wrappers;
     unsigned int index = 0;
-    for (__typeof__(objects->begin()) it = objects->begin(); it != objects->end(); ++it, ++index)
+    for (std::vector<Object*>::iterator it = objects->begin(); it != objects->end(); ++it, ++index)
     {
         Object* object = *it;
         object->m_id = (group >> 16) + index;
         addObjectToObjectVecMap(object);
         const unsigned int flags = object->getFlags();
         if (!(flags & 4)) wrappers.push_back(new Wrapper(object));
-        else if (!(flags & 1)) m_objectProperties[std::string(object->getReturnObjectName())] = object;
+        else if (flags & 1) m_objectProperties[std::string(object->getReturnObjectName())] = object;
     }
     mainConsoleObjects->registerConsoleObjects(wrappers);
 }
@@ -121,4 +123,3 @@ Object* Manager::getObject(const char* name, const char* type) const
 Manager* manager = new Manager;
 
 } } }
-static int stub_end(int*) /* RECON: stub 33:4555 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

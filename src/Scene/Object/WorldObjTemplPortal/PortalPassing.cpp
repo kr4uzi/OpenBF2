@@ -9,8 +9,8 @@ namespace dice { namespace hfe { namespace world {
 
  
 PortalPassing::PortalPassing(const Vec3& coordinate, IObject* sector)
-    : m_refCount(1), m_coordinate(coordinate), m_sector(sector)
-/* RECON: different 33:30828 33:47453 */ {
+    : m_refCount(1), m_coordinate(coordinate.x, coordinate.y, coordinate.z), m_sector(sector)
+{
     for (int type = 0; type < NUM_PORTAL_EVENT_TYPES; ++type)
 #if defined(_WIN32)
          

@@ -39,6 +39,18 @@
     {
       "new": "HTTPRequest::HTTPRequest()\n",
       "old": "static int stub_5(int*) /* RECON: stub 33:2871 */ { int a[40]; a[0] = 0; a[1] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; } HTTPRequest::HTTPRequest()\n"
+    },
+    {
+      "new": "    std::string url;\n    url = \"http://BF2Web.gamespy.com/ASP/\";\n    validateUrlNotSpoofed(\"BF2Web.gamespy.com\");\n    return url;\n",
+      "old": "    return \"http://BF2Web.gamespy.com/ASP/\";\n"
+    },
+    {
+      "new": "int HTTPRequest::getRevision() { return m_revision; }\nstd::string HTTPRequest::getGameSpyUrl() const\n{\n    std::string url;\n    url = \"http://BF2Web.gamespy.com/ASP/\";\n    validateUrlNotSpoofed(\"BF2Web.gamespy.com\");\n    return url;\n}\nbool HTTPRequest::validateUrlNotSpoofed(std::string host) const\n",
+      "old": "int HTTPRequest::getRevision() { return m_revision; }\nbool HTTPRequest::validateUrlNotSpoofed(std::string host) const\n"
+    },
+    {
+      "new": "} }\n",
+      "old": "std::string HTTPRequest::getGameSpyUrl() const\n{\n     \n     \n     \n     \n     \n     \n     \n     \n     \n    std::string url;\n    url = \"http://BF2Web.gamespy.com/ASP/\";\n    validateUrlNotSpoofed(\"BF2Web.gamespy.com\");\n    return url;\n}\n} }\n"
     }
   ],
   "version": 1

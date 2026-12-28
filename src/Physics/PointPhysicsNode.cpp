@@ -14,6 +14,11 @@
 #include "../Game/Objects/IObjectTemplate.h"
 #include "../Game/Objects/Projectiles/GrenadeTrace.h"
 
+namespace {
+float g_maxSpeedValue = 1500.0f;
+float* g_maxSpeed = &g_maxSpeedValue;
+}
+
 namespace dice {
 namespace hfe {
 namespace world {
@@ -32,8 +37,6 @@ namespace {
 int g_forceAwake = 0;
 int g_forceSleepingValue = 0;
 int* g_forceSleeping = &g_forceSleepingValue;
-float g_maxSpeedValue = 1500.0f;
-float* g_maxSpeed = &g_maxSpeedValue;
 }
 
 static inline void snapSmall(Vec3& v)
@@ -99,35 +102,25 @@ const Vec3&   PointPhysicsNode::getPositionalSpeed() const { return m_positional
  
 void PointPhysicsNode::setPositionalSpeed(const Vec3& v)
 /* RECON: different 33:14938 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-    using namespace drag_arithmetic;
-    const Vector input={(v.x),(v.y),(v.z)};
-    m_positionalSpeed=Vec3(((float)(input.x)),((float)(input.y)),((float)(input.z)));
-    const float sq=squared(input);
-    float maximum=(s_maxPositionalSpeed);
-    if (((sq)>(((maximum)*(maximum))))) {
-        float length=sqrtf(sq);
-        if (((length)!=(length))) { length=(std::sqrt(((float)(sq)))); maximum=(s_maxPositionalSpeed); }
-        const float k=((maximum)/(length));
-        m_positionalSpeed.x=((float)((((m_positionalSpeed.x))*(k))));
-        m_positionalSpeed.y=((float)((((m_positionalSpeed.y))*(k))));
-        m_positionalSpeed.z=((float)(((k)*((m_positionalSpeed.z)))));
-    }
-    snapSmall(m_positionalSpeed);
-#else
-    m_positionalSpeed = v;
-    const float max = s_maxPositionalSpeed;
-    const float sq  = v.y * v.y + v.x * v.x + v.z * v.z;
-    if (sq > max * max)
+    const float x = v.x;
+    const float y = v.y;
+    const float z = v.z;
+    Vec3& speed = m_positionalSpeed;
+    speed.x = x;
+    speed.y = y;
+    speed.z = z;
+
+    const float sq = x * x + y * y + z * z;
+    if (sq > *g_maxSpeed * *g_maxSpeed)
     {
-        const float k = max / sqrtf(sq);
-        m_positionalSpeed.x *= k;
-        m_positionalSpeed.y *= k;
-        m_positionalSpeed.z *= k;
+        const float k = *g_maxSpeed / sqrtf(sq);
+        speed.x *= k;
+        speed.y *= k;
+        speed.z *= k;
     }
-    snapSmall(m_positionalSpeed);
-#endif
+    if (fabsf(m_positionalSpeed.x) < EPS) m_positionalSpeed.x = 0.0f;
+    if (fabsf(m_positionalSpeed.y) < EPS) m_positionalSpeed.y = 0.0f;
+    if (fabsf(m_positionalSpeed.z) < EPS) m_positionalSpeed.z = 0.0f;
 }
 
  
@@ -136,21 +129,26 @@ void PointPhysicsNode::addPositionalSpeed(const Vec3& v)
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    m_positionalSpeed.x += v.x;
-    m_positionalSpeed.y += v.y;
-    m_positionalSpeed.z += v.z;
-    const float sq = m_positionalSpeed.x * m_positionalSpeed.x
-                   + m_positionalSpeed.y * m_positionalSpeed.y
-                   + m_positionalSpeed.z * m_positionalSpeed.z;
-    const float max = *g_maxSpeed;
-    if (sq > max * max)
+    Vec3& speed = m_positionalSpeed;
+    const float x = speed.x + v.x;
+    speed.x = x;
+    const float xx = x * x;
+    const float y = speed.y + v.y;
+    speed.y = y;
+    const float yy = y * y;
+    const float z = speed.z + v.z;
+    speed.z = z;
+    const float sq = xx + yy + z * z;
+    if (sq > *g_maxSpeed * *g_maxSpeed)
     {
-        const float k = max / sqrtf(sq);
-        m_positionalSpeed.x *= k;
-        m_positionalSpeed.y *= k;
-        m_positionalSpeed.z *= k;
+        const float k = *g_maxSpeed / sqrtf(sq);
+        speed.x *= k;
+        speed.y *= k;
+        speed.z *= k;
     }
-    snapSmall(m_positionalSpeed);
+    if (fabsf(m_positionalSpeed.x) < EPS) m_positionalSpeed.x = 0.0f;
+    if (fabsf(m_positionalSpeed.y) < EPS) m_positionalSpeed.y = 0.0f;
+    if (fabsf(m_positionalSpeed.z) < EPS) m_positionalSpeed.z = 0.0f;
 #else
     m_positionalSpeed.x += v.x;
     m_positionalSpeed.y += v.y;
@@ -172,9 +170,17 @@ void PointPhysicsNode::addPositionalSpeed(const Vec3& v)
 
  
 void PointPhysicsNode::setPositionalAcceleration(const Vec3& a)
-/* RECON: different 33:15631 */ {
-    m_positionalAcceleration = a;
-    snapSmall(m_positionalAcceleration);
+{
+    Vec3& dst = m_positionalAcceleration;
+    const float x = a.x;
+    const float y = a.y;
+    const float z = a.z;
+    dst.x = x;
+    dst.y = y;
+    dst.z = z;
+    if (fabsf(x) < EPS) m_positionalAcceleration.x = 0.0f;
+    if (fabsf(m_positionalAcceleration.y) < EPS) m_positionalAcceleration.y = 0.0f;
+    if (fabsf(m_positionalAcceleration.z) < EPS) m_positionalAcceleration.z = 0.0f;
 }
 
  
@@ -191,13 +197,25 @@ void PointPhysicsNode::addSpeedAtRelativePosition(const Vec3&, const Vec3& v)
 }
 void PointPhysicsNode::addAccelerationAtAbsolutePosition(const Vec3&, const Vec3& a)
 /* RECON: different 33:38078 */ {
-    m_positionalAcceleration.x += a.x; m_positionalAcceleration.y += a.y; m_positionalAcceleration.z += a.z;
-    snapSmall(m_positionalAcceleration);
+    Vec3& dst = m_positionalAcceleration;
+    const float x = dst.x + a.x;
+    dst.x = x;
+    dst.y += a.y;
+    dst.z += a.z;
+    if (fabsf(x) < EPS) m_positionalAcceleration.x = 0.0f;
+    if (fabsf(m_positionalAcceleration.y) < EPS) m_positionalAcceleration.y = 0.0f;
+    if (fabsf(m_positionalAcceleration.z) < EPS) m_positionalAcceleration.z = 0.0f;
 }
 void PointPhysicsNode::addAccelerationAtRelativePosition(const Vec3&, const Vec3& a)
 /* RECON: different 33:64625 */ {
-    m_positionalAcceleration.x += a.x; m_positionalAcceleration.y += a.y; m_positionalAcceleration.z += a.z;
-    snapSmall(m_positionalAcceleration);
+    Vec3& dst = m_positionalAcceleration;
+    const float x = dst.x + a.x;
+    dst.x = x;
+    dst.y += a.y;
+    dst.z += a.z;
+    if (fabsf(x) < EPS) m_positionalAcceleration.x = 0.0f;
+    if (fabsf(m_positionalAcceleration.y) < EPS) m_positionalAcceleration.y = 0.0f;
+    if (fabsf(m_positionalAcceleration.z) < EPS) m_positionalAcceleration.z = 0.0f;
 }
 
 const Vec3& PointPhysicsNode::getTangentSpeed(const Vec3&)        { return m_positionalSpeed; }
@@ -255,17 +273,20 @@ float PointPhysicsNode::getUnderWater() const         { return m_underWater; }
 
 void PointPhysicsNode::reset(bool full)
 /* RECON: different 33:42145 */ {
-    m_positionalSpeed.x = m_positionalSpeed.y = m_positionalSpeed.z = 0.0f;
-    m_positionalAcceleration.x = m_positionalAcceleration.y = m_positionalAcceleration.z = 0.0f;
-    m_localLinearSpeed.x = m_localLinearSpeed.y = m_localLinearSpeed.z = 0.0f;
-    m_linearIntegrationVelocity.x = m_linearIntegrationVelocity.y = m_linearIntegrationVelocity.z = 0.0f;
-    m_absolutePositionalSpeed.x = m_absolutePositionalSpeed.y = m_absolutePositionalSpeed.z = 0.0f;
+    m_positionalSpeed.set(0.0f, 0.0f, 0.0f);
+    m_positionalAcceleration.set(0.0f, 0.0f, 0.0f);
+    m_localLinearSpeed.set(0.0f, 0.0f, 0.0f);
+    m_linearIntegrationVelocity.set(0.0f, 0.0f, 0.0f);
+    m_absolutePositionalSpeed.set(0.0f, 0.0f, 0.0f);
     if (full)
     {
         if (m_object)
-            m_lastPosition = m_object->getAbsolutePosition();
+        {
+            const Vec3& position = m_object->getAbsolutePosition();
+            m_lastPosition.set(position.x, position.y, position.z);
+        }
         else
-            m_lastPosition.x = m_lastPosition.y = m_lastPosition.z = 0.0f;
+            m_lastPosition.set(0.0f, 0.0f, 0.0f);
         m_underWater = 0.0f;
     }
     else
@@ -371,33 +392,11 @@ void  PointPhysicsNode::setLinearIntegrationVelocity(const Vec3& v) {
  
 void PointPhysicsNode::postFrameUpdate()
 /* RECON: different 33:14450 */ {
-    const Vec3& pos = getAbsolutePosition();          
-    const float px = pos.x, py = pos.y, pz = pos.z;
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    
-    const float wx = (((30.0f))*((((px))-((m_lastPosition.x)))));
-    const float wy = (((30.0f))*((((py))-((m_lastPosition.y)))));
-    const float wz = (((30.0f))*((((pz))-((m_lastPosition.z)))));
-    float vx = ((float)(wx)), vy = ((float)(wy)), vz = ((float)(wz));
-    if ((((std::fabs(vx)))<((EPS)))) vx = 0.0f;
-    if (((fabsf(wy))<((EPS)))) vy = 0.0f;
-    if (((fabsf(wz))<((EPS)))) vz = 0.0f;
-#else
-    float vx = (px - m_lastPosition.x) * 30.0f;
-    float vy = 30.0f * (py - m_lastPosition.y);
-    float vz = 30.0f * (pz - m_lastPosition.z);
-    if (fabsf(vx) < EPS) vx = 0.0f;
-    if (fabsf(vy) < EPS) vy = 0.0f;
-    if (fabsf(vz) < EPS) vz = 0.0f;
-#endif
-    m_absolutePositionalSpeed.x = vx;
-    m_absolutePositionalSpeed.y = vy;
-    m_absolutePositionalSpeed.z = vz;
-    m_lastPosition.x = px;
-    m_lastPosition.y = py;
-    m_lastPosition.z = pz;
+    const Vec3 pos = getAbsolutePosition();
+    Vec3 speed = vec3Scaled(vec3Minus(pos, m_lastPosition), 30.0f);
+    snapSmall(speed);
+    m_absolutePositionalSpeed = speed;
+    m_lastPosition = pos;
 }
 
 void  PointPhysicsNode::setLocalLinearSpeed(const Vec3& v)   {

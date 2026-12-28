@@ -19,6 +19,10 @@
     {
       "new": "bool EditableEnvMapObject::makeScript(io::IStream* stream) { return Object::makeScript(stream) != false; }\n",
       "old": "bool EditableEnvMapObject::makeScript(io::IStream* stream) { return Object::makeScript(stream) ? true : false; }\n"
+    },
+    {
+      "new": "#include \"../../Core/ClassManager.h\"\n\nnamespace {\nstd::string g_emptyString(\"\");\n}\n\nnamespace dice { namespace hfe {\n",
+      "old": "#include \"../../Core/ClassManager.h\"\n\nnamespace dice { namespace hfe {\n"
     }
   ],
   "version": 1

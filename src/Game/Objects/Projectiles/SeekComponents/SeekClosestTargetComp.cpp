@@ -118,8 +118,11 @@ void SeekClosestTargetComp::activate()
 }
 
 void SeekClosestTargetComp::setTargetObject(IObject* target, bool forced)
-/* RECON: different 33:44091 */ {
-    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
+{
+    if (target)
+        m_targetObject = target->getWeakPtr();
+    else
+        m_targetObject = WeakPtr<IObject>();
 
      
     lockVehicle(getRootParent(target));

@@ -703,8 +703,11 @@ void normaliseIfNeeded(float& x, float& y, float& z)
 void FreeCamera::handlePlayerInputCVMTrace(IPlayer*  , const io::PlayerInput& input,
                                            float  , unsigned int  )
 /* RECON: different 33:11661 */ {
-    if ((input.mappingFlags & (1ULL << io::PIToggleCameraMode)) &&
-        input.inputs[io::PIToggleCameraMode] > 0.5f)
+    bool pressed = false;
+    if ((input.mappingFlags >> io::PIToggleCameraMode) & 1ULL)
+        pressed = input.inputs[io::PIToggleCameraMode] > 0.5f;
+
+    if (pressed)
     {
         if (m_viewModeToggleArmed)                               
         {

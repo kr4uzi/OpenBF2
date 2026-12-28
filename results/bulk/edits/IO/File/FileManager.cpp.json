@@ -191,6 +191,86 @@
     {
       "new": "    out.erase(0, s);\n    return out;\n}\n",
       "old": "    out.erase(0, s > out.size() ? out.size() : s);\n    return out;\n}\n"
+    },
+    {
+      "new": "    expandPath(path, kRootOverloadReplacement, &path, m_fileSystem);\n    goUpInPath(path);\n",
+      "old": "    std::string expanded;\n    expandPath(path, kRootOverloadReplacement, &expanded, m_fileSystem);\n    path = expanded;\n    goUpInPath(path);\n"
+    },
+    {
+      "new": "        ArcIter a(0);\n        for (a = arcs->begin(); a != arcs->end(); ++a)\n        {\n            if ((*a)->readFile(path, buffer, size, bytesRead))\n",
+      "old": "        for (ArcIter a = arcs->begin(); a != arcs->end(); ++a)\n        {\n            if ((*a)->readFile(path, buffer, size, bytesRead))\n"
+    },
+    {
+      "new": "    std::list<std::string>::const_iterator it(0);\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        full = *it + path;\n        if (m_fileSystem->readFile(full, buffer, size, bytesRead))\n",
+      "old": "    for (std::list<std::string>::const_iterator it = m_pathList.begin();\n         it != m_pathList.end(); ++it)\n    {\n        if (m_fileSystem->readFile(*it + path, buffer, size, bytesRead))\n"
+    },
+    {
+      "new": "    IFileSystem* fs = m_fileSystem;\n    expandPath(path, kRootOverloadReplacement, &path, fs);\n    goUpInPath(path);\n",
+      "old": "    expandPath(path, kRootOverloadReplacement, &path, m_fileSystem);\n    goUpInPath(path);\n"
+    },
+    {
+      "new": "        std::string full;\n        full = *it + path;\n        IFileSystem* fs = m_fileSystem;\n        if (fs->readFile(full, buffer, size, bytesRead))\n",
+      "old": "        std::string full;\n        full = *it + path;\n        if (m_fileSystem->readFile(full, buffer, size, bytesRead))\n"
+    },
+    {
+      "new": "    const std::string& writePath = m_pathList.front();\n    const std::string rootPrefix(\"@ROOT@\");\n    const std::string homePrefix(\"@HOME@\");\n",
+      "old": "    const std::string& writePath = m_pathList.front();\n"
+    },
+    {
+      "new": "    if ((!writePath.empty() && compareIgnoreCase(writePath, path,\n                                                 static_cast<int>(writePath.size())) == 0)\n",
+      "old": "    if ((!writePath.empty() && compareIgnoreCase(writePath.c_str(), path.c_str(),\n                                                 static_cast<int>(writePath.size())) == 0)\n"
+    },
+    {
+      "new": "    if (path.find(rootPrefix) == 0)\n        out = m_fileSystem->getRootSubstitution() + path.substr(rootPrefix.size());\n",
+      "old": "    if (path.find(\"@ROOT@\") == 0)\n        out = m_fileSystem->getRootSubstitution() + path.substr(6);\n"
+    },
+    {
+      "new": "    else if (path.find(homePrefix) == 0)\n    {\n        std::string tail = path.substr(homePrefix.size());\n",
+      "old": "    else if (path.find(\"@HOME@\") == 0)\n    {\n        std::string tail = path.substr(6);\n"
+    },
+    {
+      "new": "    else if (path.find(homePrefix) == 0)\n        out = m_fileSystem->getHomeSubstitution() + path.substr(homePrefix.size());\n",
+      "old": "    else if (path.find(\"@HOME@\") == 0)\n        out = m_fileSystem->getHomeSubstitution() + path.substr(6);\n"
+    },
+    {
+      "new": "std::string FileManager::stripModPath(const std::string& path)\n{\n    std::string::size_type s = 0;\n    std::string out = path;\n\n    s = getLowerCase(path).find(\"mods/\", s);\n    if (s == std::string::npos)\n        return out;\n\n    s = getLowerCase(path).find(\"shaders\");\n",
+      "old": "std::string FileManager::stripModPath(const std::string& path)\n{\n    std::string out = path;\n\n    if (getLowerCase(path).find(\"mods/\") == std::string::npos)\n        return out;\n\n    const std::string::size_type s = getLowerCase(path).find(\"shaders\");\n"
+    },
+    {
+      "new": "bool FileManager::removeMergeDirectory(const std::string& path)\n{\n    std::list<MergeDirectory>::iterator it(0);\n    for (it = m_mergeDirectories.begin();\n         it != m_mergeDirectories.end(); it++)\n",
+      "old": "bool FileManager::removeMergeDirectory(const std::string& path)\n{\n    for (std::list<MergeDirectory>::iterator it = m_mergeDirectories.begin();\n         it != m_mergeDirectories.end(); ++it)\n"
+    },
+    {
+      "new": "bool FileManager::fileExists(const std::string& name)\n{\n    std::string path = fileExistsEx(name, false);\n    if (path.empty())\n        return false;\n    return true;\n}\n",
+      "old": "bool FileManager::fileExists(const std::string& name)\n{\n    return !fileExistsEx(name, false).empty();\n}\n"
+    },
+    {
+      "new": "bool FileManager::getFileInfo(const std::string& name, FileInfo& out)\n{\n    {\n        const std::string stripped = stripModPath(name);\n\n        std::string dir = getFixPath(extractFilePath(stripped, '/'), '/');\n        goUpInPath(dir);\n        removeBf2ContentPart(dir);\n\n        loadStat->setCurrentFile(stripped);\n",
+      "old": "bool FileManager::getFileInfo(const std::string& name, FileInfo& out)\n{\n     \n    const std::string stripped = stripModPath(name);\n\n    std::string dir = getFixPath(extractFilePath(stripped, '/'), '/');\n    goUpInPath(dir);\n    removeBf2ContentPart(dir);\n\n    loadStat->setCurrentFile(name);\n"
+    },
+    {
+      "new": "        std::vector<IArchive*>* arcs = findArchives(dir);\n        if (arcs)\n        {\n            ArcIter a(0);\n            for (a = arcs->begin(); a != arcs->end(); ++a)\n            {\n                if ((*a)->getFileInfo(stripped, out))\n                {\n                    out.name = stripped;\n                    return true;\n                }\n            }\n        }\n    }\n",
+      "old": "    std::vector<IArchive*>* arcs = findArchives(dir);\n    if (arcs)\n    {\n        for (ArcIter a = arcs->begin(); a != arcs->end(); ++a)\n        {\n            if ((*a)->getFileInfo(stripped, out))\n            {\n                out.name = stripped;              \n                return true;\n            }\n        }\n    }\n"
+    },
+    {
+      "new": "    std::list<std::string>::const_iterator it(0);\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        expandPath(name, *it, &full, m_fileSystem);\n\n        if (m_fileSystem->getFileInfo(full, out))\n            return true;\n    }\n    return false;\n",
+      "old": "    for (std::list<std::string>::const_iterator it = m_pathList.begin();\n         it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        std::string p = name;\n        expandPath(p, *it, &full, m_fileSystem);\n\n        if (m_fileSystem->getFileInfo(full, out))\n            return true;\n    }\n    return false;\n"
+    },
+    {
+      "new": "    std::list<MergeDirectory>::iterator it(0);\n    for (it = m_mergeDirectories.begin();\n         it != m_mergeDirectories.end(); it++)\n",
+      "old": "    for (std::list<MergeDirectory>::iterator it = m_mergeDirectories.begin();\n         it != m_mergeDirectories.end(); ++it)\n"
+    },
+    {
+      "new": "        MergeDirectory& dir = *it;\n        if (dir.path.empty())\n        {\n            remainder = fixed;\n            directory = &dir;\n            return true;\n        }\n",
+      "old": "        if (it->path.empty())\n        {\n            remainder = fixed;\n            directory = &*it;\n            return true;\n        }\n"
+    },
+    {
+      "new": "        if (equalsIgnoreCase(dir.path, fixed, static_cast<int>(dir.path.size())))\n        {\n            remainder = fixed.substr(dir.path.size());\n            directory = &dir;\n            return true;\n        }\n",
+      "old": "        if (equalsIgnoreCase(it->path, fixed, static_cast<int>(it->path.size())))\n        {\n            remainder = fixed.substr(it->path.size());\n            directory = &*it;\n            return true;\n        }\n"
+    },
+    {
+      "new": "        std::string full;\n        IFileSystem* fs = m_fileSystem;\n        expandPath(name, *it, &full, fs);\n\n        fs = m_fileSystem;\n        if (fs->getFileInfo(full, out))\n",
+      "old": "        std::string full;\n        expandPath(name, *it, &full, m_fileSystem);\n\n        if (m_fileSystem->getFileInfo(full, out))\n"
     }
   ],
   "version": 1

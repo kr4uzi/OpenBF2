@@ -131,6 +131,10 @@
     {
       "new": "bool SingleFireComp::launchesProjectiles(int) const\n{\n    if (static_cast<int>(getFireState()) > 3\n        && m_fireCompleteAtTick != 0\n        && m_singleFireTemplate->getBusyUntilButtonRelease()\n        && !m_requestingFire)\n    {\n        return false;\n    }\n    return true;\n}\n",
       "old": "bool SingleFireComp::launchesProjectiles(int) const\n{\n    if (static_cast<int>(getFireState()) <= 3)\n        return true;\n    if (m_fireCompleteAtTick == 0)\n        return true;\n    if (!m_singleFireTemplate->getBusyUntilButtonRelease())\n        return true;\n    return m_requestingFire;\n}\n"
+    },
+    {
+      "new": "\n",
+      "old": "static int stub_23(int*) /* RECON: stub 33:43760 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_23(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_23(a); } return x+y+z; }\n"
     }
   ],
   "version": 1

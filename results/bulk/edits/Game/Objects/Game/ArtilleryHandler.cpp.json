@@ -79,6 +79,26 @@
     {
       "new": "void ArtilleryManager::removeAll()\n{\n    char stackSpace[0x150];\n",
       "old": "void ArtilleryManager::removeAll()\n{\n    char stackSpace[0x160];\n"
+    },
+    {
+      "new": "bool ArtilleryHandler::setTarget(IObject* target)\n{\n    int attempts = 0;\n    int successes = 0;\n    std::list<ArtilleryObjectStruct>::iterator it;\n\n    for (it = m_artillery.begin(); it != m_artillery.end(); it++)\n    {\n        ArtilleryObjectStruct& entry = *it;\n        RemoteControlledObject* artillery = entry.artillery;\n        GenericFireArm* firearm = static_cast<GenericFireArm*>(artillery->m_weapon);\n        entry.missionFailed = false;\n",
+      "old": "bool ArtilleryHandler::setTarget(IObject* target)\n{\n    int attempts = 0;\n    int successes = 0;\n\n    for (std::list<ArtilleryObjectStruct>::iterator it = m_artillery.begin();\n         it != m_artillery.end(); ++it)\n    {\n        RemoteControlledObject* artillery = it->artillery;\n        GenericFireArm* firearm = static_cast<GenericFireArm*>(artillery->m_weapon);\n        it->missionFailed = false;\n"
+    },
+    {
+      "new": "                if (projectileTemplate->queryImplementation(CID_SimpleObjectTemplate))\n                    gravity *= static_cast<SimpleObjectTemplate*>(\n                        projectileTemplate)->m_gravityModifier;\n",
+      "old": "                SimpleObjectTemplate* simpleTemplate = static_cast<SimpleObjectTemplate*>(\n                    projectileTemplate->queryImplementation(CID_SimpleObjectTemplate));\n                if (simpleTemplate)\n                    gravity *= simpleTemplate->m_gravityModifier;\n"
+    },
+    {
+      "new": "            Vec3 from = entry.artillery->getAbsolutePosition();\n            Vec3 to = target->getAbsolutePosition();\n            IWeaponObject* weapon = entry.artillery->m_weapon;\n            Vec3 horizontalDirection;\n            Vec3 verticalDirection;\n            Vec3 projectileDirection;\n            Vec3 ignoredHorizontal;\n            Vec3 ignoredVertical;\n            Vec3 deviatedDirection;\n",
+      "old": "            Vec3 from = artillery->getAbsolutePosition();\n            Vec3 to = target->getAbsolutePosition();\n            IWeaponObject* weapon = artillery->m_weapon;\n            Vec3 projectileDirection = Vec3::getZero();\n            Vec3 horizontalDirection = Vec3::getZero();\n            Vec3 verticalDirection = Vec3::getZero();\n"
+    },
+    {
+      "new": "            bool success = calcArtilleryAngles(from, to, firearm->getVelocity(), gravity,\n                                               entry.horizontalTurnObject,\n                                               entry.verticalTurnObject,\n                                               projectileDirection, horizontalDirection,\n                                               verticalDirection);\n            ++attempts;\n            if (success)\n            {\n                ++successes;\n                entry.horizontalTurnObject->initMission(horizontalDirection);\n                entry.verticalTurnObject->initMission(verticalDirection);\n",
+      "old": "            ++attempts;\n            if (!calcArtilleryAngles(from, to, firearm->getVelocity(), gravity,\n                                     it->horizontalTurnObject, it->verticalTurnObject,\n                                     projectileDirection, horizontalDirection,\n                                     verticalDirection))\n                return successes == attempts;\n\n            ++successes;\n            it->horizontalTurnObject->initMission(horizontalDirection);\n            it->verticalTurnObject->initMission(verticalDirection);\n"
+    },
+    {
+      "new": "                for (int projectile = 0;\n                     projectile < static_cast<GenericFireArm*>(weapon)->getBurstSize();\n                     ++projectile)\n                {\n                    Vec3 deviatedTarget = weapon->deviatePosition(to, projectile);\n                    calcArtilleryAngles(from, deviatedTarget, firearm->getVelocity(), gravity,\n                                        entry.horizontalTurnObject, entry.verticalTurnObject,\n                                        deviatedDirection, ignoredHorizontal, ignoredVertical);\n                    weapon->setProjectileDeviationFixed(deviatedDirection, projectile);\n                }\n\n                m_missionActive = true;\n            }\n",
+      "old": "            for (int projectile = 0; projectile < firearm->getBurstSize(); ++projectile)\n            {\n                Vec3 deviatedTarget = weapon->deviatePosition(to, projectile);\n                Vec3 ignoredHorizontal = Vec3::getZero();\n                Vec3 ignoredVertical = Vec3::getZero();\n                calcArtilleryAngles(from, deviatedTarget, firearm->getVelocity(), gravity,\n                                    it->horizontalTurnObject, it->verticalTurnObject,\n                                    projectileDirection, ignoredHorizontal, ignoredVertical);\n                weapon->setProjectileDeviationFixed(projectileDirection, projectile);\n            }\n\n            m_missionActive = true;\n"
     }
   ],
   "version": 1

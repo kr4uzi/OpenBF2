@@ -19,6 +19,14 @@
     {
       "new": "    int index = 0;\n    IObject* const* current = weapons[0];\n    IObject* const* end = weapons[1];\n    while (current != end)\n    {\n        if (*current == weapon)\n            return index;\n        ++current;\n        ++index;\n    }\n    return -1;\n",
       "old": "    IObject* const* current = weapons[0];\n    IObject* const* end = weapons[1];\n    int index = 0;\n    while (current != end)\n    {\n        if (*current == weapon)\n            break;\n        ++current;\n        ++index;\n    }\n    if (current == end)\n        return -1;\n    return index;\n"
+    },
+    {
+      "new": "    m_netId = stream->readUnsigned(16);\n    m_weaponIndex = stream->readUnsigned(8);\n",
+      "old": "    int netId = 0;\n    stream->readBits(&netId, 16);\n    m_netId = static_cast<unsigned short>(netId);\n\n    int weaponIndex = 0;\n    stream->readBits(&weaponIndex, 8);\n    m_weaponIndex = static_cast<unsigned char>(weaponIndex);\n"
+    },
+    {
+      "new": "    stream->readBits(&m_field18.z, 32);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    stream->readBits(&m_field18.z, 32);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
     }
   ],
   "version": 1

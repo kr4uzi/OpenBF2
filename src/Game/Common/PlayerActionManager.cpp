@@ -43,67 +43,18 @@ PlayerActionManager::PlayerActionManager()
 }
 
  
- 
+static int stub_1(int*) /* RECON: stub 33:17890 */ { int a[40]; a[0] = 0; a[1] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
 PlayerActionManager::~PlayerActionManager()
 {
 }
 
  
-void PlayerActionManager::addRef()  { ++m_refCount; }
-int  PlayerActionManager::getRef()  { return m_refCount; }
-
-int PlayerActionManager::release()
-/* RECON: different 33:10670 */ {
-    const int count = --m_refCount;
-    if (count == 0)
-    {
-        delete this;
-    }
-    return count;
-}
-
-void* PlayerActionManager::queryInterface(unsigned int iid) const
-{
-    if (iid == IID_IBase)
-        return const_cast<PlayerActionManager*>(this);
-    if (iid == IID_IStreamManager)
-        return const_cast<PlayerActionManager*>(this);
-    return 0;
-}
-
- 
- 
- 
- 
-int  PlayerActionManager::getStreamManagerId() const { return m_streamManagerId; }    
-int  PlayerActionManager::getConnectionId()          { return m_connectionId; }       
-int  PlayerActionManager::getError()                 { return m_error; }              
-void PlayerActionManager::setConnectionId(int id)    { m_connectionId = id; }         
-
-void PlayerActionManager::setStreamManagerId(int id)
-{
-    if (m_streamManagerId == -1)                          
-        m_streamManagerId = id;
-}
-
- 
- 
 void PlayerActionManager::setPlayer(world::IPlayer* player)
 {
     m_player = player;
 }
-
- 
- 
-void PlayerActionManager::handlePacketStatus(PacketStatus&, bool&)
-{
-}
-
- 
- 
- 
 bool PlayerActionManager::add(dice::hfe::PlayerAction& action)
-/* RECON: different 33:55858 */ {
+{
     if (++m_sendActionCount > 3)
         m_sendActionCount = 3;
 
@@ -113,86 +64,6 @@ bool PlayerActionManager::add(dice::hfe::PlayerAction& action)
     return true;
 }
 
- 
- 
- 
- 
-bool PlayerActionManager::processReceivedPacket(io::BitStream* stream)
-/* RECON: different 33:16328 */ {
-    const unsigned int bitsBefore = stream->getBitPosition();
-
-    unsigned int present = 0;
-    stream->readBits(&present, 1);
-    if (present != 1)
-        return true;                                      
-
-    unsigned int count = 0;
-    stream->readBits(&count, 4);                          
-
-    unsigned int interpolationTime = 0;
-    stream->readBits(&interpolationTime, 9);
-    m_playerInterpolationTime = static_cast<int>(interpolationTime);    
-    if (m_player)
-        m_player->setInterpolationTime(static_cast<int>(interpolationTime));
-
-    int baseIndex = 0;
-    if (count > 0)
-    {
-        unsigned int sign = 0;
-        stream->readBits(&sign, 1);
-        unsigned int magnitude = 0;
-        stream->readBits(&magnitude, 31);                 
-        baseIndex = (sign == 1) ? -static_cast<int>(magnitude) : static_cast<int>(magnitude);
-    }
-
-    for (unsigned int i = 0; i < count; ++i)              
-    {
-        if (!m_recvActions[i].readFromStream(stream))
-        {
-            m_error = 2;
-            return false;                                 
-        }
-        m_recvActions[i].m_inputIndex = static_cast<int>(i) + baseIndex;
-    }
-
-    processRcvdPlayerActions(static_cast<int>(count));
-    m_readBits = stream->getBitPosition() - bitsBefore;           
-    return true;
-}
-
- 
- 
- 
-bool PlayerActionManager::processRcvdPlayerActions(int count)
-/* RECON: different 33:43963 */ {
-    if (!count)
-        return false;
-
-     
-     
-     
-     
-     
-     
-     
-    ActionBuffer* const buffer = m_player->getActionBuffer();
-    const int highWater = m_recvActionHighWater;
-
-    for (int i = 0; i < count; ++i)
-    {
-        const int inputIndex = m_recvActions[i].m_inputIndex;
-        if (inputIndex > highWater)
-        {
-            m_recvActionHighWater = inputIndex;
-            buffer->pushBack(m_recvActions[i]);
-        }
-    }
-    return true;
-}
-
- 
- 
- 
 unsigned int PlayerActionManager::transmit(io::BitStream* stream, PacketStatus& status,
                                          unsigned int budget)
 /* RECON: different 33:16966 */ {
@@ -285,10 +156,82 @@ unsigned int PlayerActionManager::transmit(io::BitStream* stream, PacketStatus& 
     return used;
 }
 
+void PlayerActionManager::handlePacketStatus(PacketStatus&, bool&)
+{
+}
+
  
  
  
  
+bool PlayerActionManager::processRcvdPlayerActions(int count)
+/* RECON: different 33:43963 */ {
+    if (!count)
+        return false;
+
+     
+     
+     
+     
+     
+     
+     
+    ActionBuffer* const buffer = m_player->getActionBuffer();
+    const int highWater = m_recvActionHighWater;
+
+    for (int i = 0; i < count; ++i)
+    {
+        const int inputIndex = m_recvActions[i].m_inputIndex;
+        if (inputIndex > highWater)
+        {
+            m_recvActionHighWater = inputIndex;
+            buffer->pushBack(m_recvActions[i]);
+        }
+    }
+    return true;
+}
+bool PlayerActionManager::processReceivedPacket(io::BitStream* stream)
+/* RECON: different 33:16328 */ {
+    const unsigned int bitsBefore = stream->getBitPosition();
+
+    unsigned int present = 0;
+    stream->readBits(&present, 1);
+    if (present != 1)
+        return true;                                      
+
+    unsigned int count = 0;
+    stream->readBits(&count, 4);                          
+
+    unsigned int interpolationTime = 0;
+    stream->readBits(&interpolationTime, 9);
+    m_playerInterpolationTime = static_cast<int>(interpolationTime);    
+    if (m_player)
+        m_player->setInterpolationTime(static_cast<int>(interpolationTime));
+
+    int baseIndex = 0;
+    if (count > 0)
+    {
+        unsigned int sign = 0;
+        stream->readBits(&sign, 1);
+        unsigned int magnitude = 0;
+        stream->readBits(&magnitude, 31);                 
+        baseIndex = (sign == 1) ? -static_cast<int>(magnitude) : static_cast<int>(magnitude);
+    }
+
+    for (unsigned int i = 0; i < count; ++i)              
+    {
+        if (!m_recvActions[i].readFromStream(stream))
+        {
+            m_error = 2;
+            return false;                                 
+        }
+        m_recvActions[i].m_inputIndex = static_cast<int>(i) + baseIndex;
+    }
+
+    processRcvdPlayerActions(static_cast<int>(count));
+    m_readBits = stream->getBitPosition() - bitsBefore;           
+    return true;
+}
 bool PlayerAction::readFromStream(io::BitStream* stream)
 /* RECON: different 33:67094 */ {
     for (int i = 0; i < 6; ++i)                           
@@ -315,7 +258,6 @@ bool PlayerAction::readFromStream(io::BitStream* stream)
     }
     return true;
 }
-
 bool PlayerAction::writeToStream(io::BitStream* stream)
 /* RECON: different 33:27539 */ {
     for (int i = 0; i < 6; ++i)
@@ -345,6 +287,64 @@ bool PlayerAction::writeToStream(io::BitStream* stream)
         return false;
     }
     return true;
+}
+
+void PlayerActionManager::addRef()  { ++m_refCount; }
+
+ 
+ 
+int  PlayerActionManager::getRef()  { return m_refCount; }
+
+ 
+ 
+int PlayerActionManager::release()
+/* RECON: different 33:10670 */ {
+    const int count = --m_refCount;
+    if (count == 0)
+    {
+        delete this;
+    }
+    return count;
+}
+
+ 
+ 
+ 
+void* PlayerActionManager::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)
+        return const_cast<PlayerActionManager*>(this);
+    if (iid == IID_IStreamManager)
+        return const_cast<PlayerActionManager*>(this);
+    return 0;
+}
+
+ 
+ 
+ 
+ 
+void PlayerActionManager::setConnectionId(int id)    { m_connectionId = id; }         
+
+ 
+ 
+ 
+int  PlayerActionManager::getError()                 { return m_error; }              
+
+ 
+ 
+ 
+int  PlayerActionManager::getConnectionId()          { return m_connectionId; }       
+
+ 
+ 
+ 
+ 
+int  PlayerActionManager::getStreamManagerId() const { return m_streamManagerId; }    
+
+void PlayerActionManager::setStreamManagerId(int id)
+{
+    if (m_streamManagerId == -1)                          
+        m_streamManagerId = id;
 }
 
 }  

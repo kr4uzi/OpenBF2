@@ -389,20 +389,26 @@ private:
     ICuller*     m_latencyCompensationCuller;                   
      
     Hash<std::string, IObject*, StringHashNoCaseHashFunc> m_nameHashes;    
-    char         m_unknownAfterNameHashes[0x2c];
+    char         m_unknownAfterNameHashes[0x20];
      
      
     bool         m_deletingAllObjects;                          
-    std::map<unsigned int, IObject*> m_frameUpdateObjects;      
-    bool         m_inFrameUpdate;                               
+    std::map<unsigned int, IObject*> m_frameUpdateObjects;
+    char         m_unknownAfterFrameUpdateObjects[0xc];
+    bool         m_inFrameUpdate;
     std::vector<IObject*> m_frameUpdateAddList;                 
     std::vector<IObject*> m_frameUpdateRemoveList;              
     std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;     
-    char         m_unknownBeforeCurrentDestroyList[0x1c];
+    char         m_unknownBeforeCurrentDestroyList[4];
+    std::map<unsigned int, IObject*> m_allRegisteredObjects;
+    char         m_unknownBeforeCurrentDestroyListEnd[
+        0x18 - sizeof(std::map<unsigned int, IObject*>)];
     std::vector<IObject*>* m_currentDestroyList;
     char         m_unknownBeforeObjectTempVector[0x1c];
     std::vector<IObject*> m_objectTempVector;
-    char         m_unknownAfterObjectTempVector[0x30];
+    std::map<unsigned int, IObject*> m_objectsFromGrid;
+    char         m_unknownAfterObjectTempVector[
+        0x30 - sizeof(std::map<unsigned int, IObject*>)];
     int          m_drawStats;                                   
 
      
@@ -413,12 +419,14 @@ private:
     int          m_overrideLineTestLod;                         
     unsigned int m_newId;                                       
      
-    std::map<unsigned int, IObject*> m_allRegisteredObjects;    
+    char         m_unknownRegisteredObjectsSlot[
+        sizeof(std::map<unsigned int, IObject*>)];
                                                                 
                                                                 
     std::map<unsigned int, IObject*> m_allRegisteredGamePlayObjects;   
                                                                 
-    std::map<unsigned int, IObject*> m_objectsFromGrid;         
+    char         m_unknownObjectsFromGridSlot[
+        sizeof(std::map<unsigned int, IObject*>)];
                                                                 
                                                                 
     std::map<unsigned int, IObject*> m_updateObjects;           

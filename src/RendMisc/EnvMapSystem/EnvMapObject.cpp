@@ -100,6 +100,10 @@ void EnvMapObject::release()
 #include "../../Game/Objects/TemplateLeaves.h"
 #include "../../Core/ClassManager.h"
 
+namespace {
+std::string g_emptyString("");
+}
+
 namespace dice { namespace hfe {
 extern ClassManager* classManager;
 namespace world {

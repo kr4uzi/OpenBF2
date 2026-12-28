@@ -91,6 +91,14 @@
     {
       "new": "    unsigned int next = highest + 1;\n    if (next < 642u)\n        next = 642u;\n    m_idCounter = static_cast<unsigned short>(next);\n    return m_idCounter;\n",
       "old": "    unsigned short next = 642;\n    if (highest + 1 > 0x281)\n        next = static_cast<unsigned short>(highest + 1);\n    m_idCounter = next;\n    return next;\n"
+    },
+    {
+      "new": "    if (!m_networkableObjects.empty())\n        std::abort();\n    m_networkableObjects.clear();\n    m_descriptorHash.clear();\n",
+      "old": "    if (!m_networkableObjects.empty())\n        std::abort();\n    m_descriptorHash.clear();\n"
+    },
+    {
+      "new": "    m_descriptorHash.clear();\n    std::map<unsigned short, NetworkableDescriptor*>::iterator it;\n    for (it = m_descriptors.begin(); it != m_descriptors.end(); ++it)\n",
+      "old": "    m_descriptorHash.clear();\n    for (std::map<unsigned short, NetworkableDescriptor*>::iterator it = m_descriptors.begin();\n         it != m_descriptors.end(); ++it)\n"
     }
   ],
   "version": 1

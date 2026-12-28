@@ -7,7 +7,9 @@
 #include "../../../../Platform/X87Compat.h"
 #include "../../TickConversion.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <sstream>
 #include <string>
 
@@ -298,18 +300,18 @@ void WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)
         physics->setIsAwake();
 
         const Mat4& transform = m_initObject->getAbsoluteTransformation();
+        const Vec3 direction(-transform.m[8], -transform.m[9], -transform.m[10]);
         const float force = m_weaponTemplate->getRecoilForce();
-        Vec3 acceleration;
-        acceleration.x = -transform.m[8] * force;
-        acceleration.y = -transform.m[9] * force;
-        acceleration.z = -transform.m[10] * force;
+        const Vec3 acceleration(direction.x * force,
+                                direction.y * force,
+                                direction.z * force);
         physics->addAccelerationAtAbsolutePosition(
             m_initObject->getAbsolutePosition(), acceleration);
 
         const float explosionForce = m_weaponTemplate->getRecoilForce();
         if (explosionForce > 5.0f)
         {
-            const float explosionRadius = explosionForce > 12.0f ? 12.0f : explosionForce;
+            const float explosionRadius = std::min(explosionForce, 12.0f);
             const Vec3& position = m_initObject->getAbsolutePosition();
             GameLogicExplosion::handleExplosion(
                 position, explosionRadius, 0, 0.0f,
@@ -319,7 +321,21 @@ void WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)
 
     if (m_recoilEndTick == 0 && m_returnEndTick == 0)
     {
-        const Mat4& transform = m_initObject->getRelativeTransformation();
+        const Mat4& relativeTransform = m_initObject->getRelativeTransformation();
+        Mat4 transform;
+        float* row = transform.m;
+        for (int i = 3; i >= 0; --i)
+        {
+            row[0] = 0.0f;
+            row[1] = 0.0f;
+            row[2] = 0.0f;
+            row[3] = 0.0f;
+            row += 4;
+        }
+        std::memcpy(transform.m, relativeTransform.m, 4 * sizeof(float));
+        std::memcpy(transform.m + 4, relativeTransform.m + 4, 4 * sizeof(float));
+        std::memcpy(transform.m + 8, relativeTransform.m + 8, 4 * sizeof(float));
+        std::memcpy(transform.m + 12, relativeTransform.m + 12, 4 * sizeof(float));
         m_savedRelativePosition.x = transform.m[12];
         m_savedRelativePosition.y = transform.m[13];
         m_savedRelativePosition.z = transform.m[14];
@@ -329,7 +345,8 @@ void WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)
      
 
     const unsigned int tick = static_cast<unsigned int>(WorldPref::getTickCount());
-    const unsigned int recoilTicks = tick_conversion::recoil(m_weaponTemplate->getRecoilSpeedPeriod());
+    const unsigned int recoilTicks = static_cast<unsigned int>(
+        m_weaponTemplate->getRecoilSpeedPeriod() * kTicksPerSecond * 0.5);
     m_recoilEndTick = tick + recoilTicks;
     const unsigned int returnTicks = tick_conversion::recoilReturn(m_weaponTemplate->getRecoilSpeedGBPeriod());
     m_returnEndTick = m_recoilEndTick + returnTicks;

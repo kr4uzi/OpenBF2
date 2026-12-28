@@ -59,6 +59,22 @@
     {
       "new": "    char buffer[312];\n    if (m_initialised)\n",
       "old": "    char buffer[328];\n    if (m_initialised)\n"
+    },
+    {
+      "new": "    std::string modsPath(\"@ROOT@/\");\n    modsPath += \"mods/\";\n",
+      "old": "    std::string modsPath(\"@ROOT@/\");\n    modsPath.append(\"mods/\", strlen(\"mods/\"));\n"
+    },
+    {
+      "new": "        if (!it->isDirectory)\n            continue;\n",
+      "old": "        if (!entry.isDirectory)\n            continue;\n"
+    },
+    {
+      "new": "        Mod& mod = m_mods[i];\n\n        for (int pass = 0; pass <= 1; ++pass)\n        {\n",
+      "old": "        for (int pass = 0; pass <= 1; ++pass)\n        {\n            Mod& mod = m_mods[i];\n"
+    },
+    {
+      "new": "            std::string levelsPath(\"@ROOT@/\");\n            levelsPath += (pass == 0 ? mod.path : mod.importLevels) + \"/Levels/\";\n",
+      "old": "            std::string levelsPath(\"@ROOT@/\");\n            std::string base(pass == 0 ? mod.path : mod.importLevels);\n            base.append(\"/Levels/\", strlen(\"/Levels/\"));\n            levelsPath += base;\n"
     }
   ],
   "version": 1

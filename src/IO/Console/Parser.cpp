@@ -281,7 +281,10 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
     std::string objectName, methodName, token, args[13], raw[13];
     std::istringstream input(line);
     input >> token;
-    if (token.empty() || m_currentLevel->m_returning) return 1;
+    if (token.empty())
+        return 1;
+    if (m_currentLevel->m_returning)
+        return 1;
     if (compareIgnoreCase(token.c_str(), "rem") == 0) return 1;
     if (compareIgnoreCase(token.c_str(), "beginRem") == 0)
     {

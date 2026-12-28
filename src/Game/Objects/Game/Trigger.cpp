@@ -291,10 +291,19 @@ inline void addOccupingPlayer(IPlayerControlObject* control, std::list<IPlayer*>
 }
 
 void getAllPlayers(IObject* object, std::list<IPlayer*>& players)
-/* RECON: different 33:65100 */ {
-    addOccupingPlayer(static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject)), players);
+{
+    IPlayerControlObject* control = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));
+    if (control)
+        goto addPlayer;
+
+visitChildren:
     for (IObject* child = object->getChild(); child; child = object_detail::LayoutAccess::sibling(child))
         getAllPlayers(child, players);
+    return;
+
+addPlayer:
+    addOccupingPlayer(control, players);
+    goto visitChildren;
 }
 
  
@@ -312,9 +321,9 @@ public:
     virtual bool performCulling(IObject*) { return true; }
 };
 
- 
+static int stub_27(int*) /* RECON: stub 33:55715 */ { int a[40]; a[0] = 0; a[1] = 0; stub_27(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_27(a); } return x+y+z; }  
 bool Trigger::checkTriggerArea()
-/* RECON: different 33:56614 */ {
+{
     PCOWithPlayerPredicator predicator;
     const Vec3& position = getAbsolutePosition();
     objectManager->getObjectsFromGrid(position, m_template->m_radius, m_objectsInArea, &predicator);
@@ -480,7 +489,7 @@ void Trigger::executeTrigger(IBase* source, const Vec3& position, int effectorIn
     m_lastTriggerTick = WorldPref::getTickCount();
 }
 
-static int stub_31(int*) /* RECON: stub 33:51354 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_31(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_31(a); } return x+y+z; }  
+static int stub_32(int*) /* RECON: stub 33:51354 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_32(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_32(a); } return x+y+z; }  
 bool TriggerTemplate::makeScript(io::IStream* stream)
 {
     if (!BundleTemplate::makeScript(stream)) return false;

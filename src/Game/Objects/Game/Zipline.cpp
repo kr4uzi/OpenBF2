@@ -863,31 +863,25 @@ float Zipline::getCurrentState(ISoldier* soldier)
     ZiplineContainer* container = static_cast<ZiplineContainer*>(root);
     Vec3 start = container->m_traversalStart;
     Vec3 end = container->m_traversalEnd;
-#if DEDICATED && !defined(_MSC_VER)
-    const float length=traversal_arithmetic::ziplineLength(start,end);
-    start.y=((float)((((start.y))-((0.07f)))));
-    const Vec3& position=root->getAbsolutePosition();
-    return traversal_arithmetic::ziplineState(start,position,length);
-#else
     start.y -= 0.07f;
     end.y -= 0.07f;
 
-    const float lineX = end.x - start.x;
-    const float lineY = end.y - start.y;
-    const float lineZ = end.z - start.z;
-    const float length = std::sqrt(lineX * lineX + lineY * lineY + lineZ * lineZ);
+    const Vec3 line(end.x - start.x, end.y - start.y, end.z - start.z);
+    const float length = std::sqrt(
+        line.y * line.y + line.x * line.x + line.z * line.z);
 
     const Vec3& position = root->getAbsolutePosition();
-    const float dx = position.x - start.x;
-    const float dy = position.y - start.y;
-    const float dz = position.z - start.z;
-    const float state = std::sqrt(dx * dx + dy * dy + dz * dz) / length;
+    const Vec3 relative(position.x - start.x,
+                        position.y - start.y,
+                        position.z - start.z);
+    const float state = std::sqrt(
+        relative.x * relative.x + relative.y * relative.y +
+        relative.z * relative.z) / length;
     if (state < 0.0f)
         return 0.0f;
     if (state > 1.0f)
         return 1.0f;
     return state;
-#endif
 }
 
  

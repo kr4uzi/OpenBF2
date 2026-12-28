@@ -131,16 +131,16 @@ void DefaultAnimationComp::reload(ReloadState state)
 
     switch (static_cast<int>(state))
     {
-    case 0:
-    case 6:
-        m_activeAnimationSystem->clearTriggerMessage(2);
+    case 3:
+        m_activeAnimationSystem->setTriggerOnceMessage(2);
         break;
     case 1:
     case 2:
     case 5:
         return;
-    case 3:
-        m_activeAnimationSystem->setTriggerOnceMessage(2);
+    case 0:
+    case 6:
+        m_activeAnimationSystem->clearTriggerMessage(2);
         break;
     case 4:
         m_activeAnimationSystem->setTriggerMessage(2);

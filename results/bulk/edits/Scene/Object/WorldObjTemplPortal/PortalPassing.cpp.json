@@ -11,6 +11,10 @@
     {
       "new": "void* PortalPassing::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return const_cast<PortalPassing*>(this);\n    return (iid == IID_IPortalPassing) ? const_cast<PortalPassing*>(this) : 0;\n}\n",
       "old": "void* PortalPassing::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IPortalPassing)\n        return const_cast<PortalPassing*>(this);\n    return 0;\n}\n"
+    },
+    {
+      "new": "    : m_refCount(1), m_coordinate(coordinate.x, coordinate.y, coordinate.z), m_sector(sector)\n",
+      "old": "    : m_refCount(1), m_coordinate(coordinate), m_sector(sector)\n"
     }
   ],
   "version": 1

@@ -552,6 +552,15 @@ bool EngineNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
 
  
 namespace {
+inline unsigned int engineGearBits(unsigned int maximum)
+/* RECON: unverified */ {
+    unsigned int bits = 0;
+    const unsigned int range = maximum + 1u;
+    while (range > (1u << bits) - 1u)
+        ++bits;
+    return bits;
+}
+
 float dequantiseUnit16(io::BitStream& stream)
 /* RECON: unverified */ {
     unsigned int q = 0;
@@ -579,7 +588,14 @@ inline float readScaled(io::BitStream& stream, unsigned bits, float scale, bool 
 /* RECON: unverified */ {
     unsigned q = 0;
     stream.readBits(&q, bits);
-    return engine_network_arithmetic::unpack(q, (1u << bits) - 1u, scale, storedMagnitude);
+    const unsigned maximum = (1u << bits) - 1u;
+    const float fraction = static_cast<float>(q) / static_cast<float>(maximum);
+    float centre = fraction + fraction - 1.0f;
+    const float magnitude = std::fabs(storedMagnitude ? static_cast<float>(centre) : centre);
+    const float threshold = bits == 16 ? 3.0518044e-05f : 0.00048840052f;
+    if (magnitude <= threshold)
+        centre = 0.0f;
+    return centre * scale;
 }
 #endif
 }  
@@ -590,6 +606,7 @@ inline float readScaled(io::BitStream& stream, unsigned bits, float scale, bool 
 void EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive,
                                      io::BaseLineData*  , int precision)
 /* RECON: different 33:24430 */ {
+    unsigned int mask = 0;
     m_updateStartBitPos = stream.getBitPosition();                                
     const world::EngineTemplate* const templ = engineTemplateOf(m_object);
 
@@ -598,147 +615,86 @@ void EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bo
         m_records[m_next] = m_records[m_prev];                                    
     m_records[m_next].time = updateTime;
 
-    unsigned int mask = 0;
     stream.readBits(&mask, 11);
-
-    Record& rec = m_records[m_next];
-    world::EngineBase* const eng = engineOf(m_engine);    
 
     if (mask & 0x002)
     {
-        const unsigned int maxGear = static_cast<unsigned int>(templ->m_numberOfGears);    
-#if DEDICATED && !defined(_MSC_VER)
-        const unsigned bits=object_network_arithmetic::rangeBits(maxGear);
-#else
-        unsigned int bits = 0;
-        if (maxGear != 0xFFFFFFFFu)                       
-        {
-            do
-                ++bits;
-            while (maxGear + 1 > (1u << (bits & 31u)) - 1u);
-        }
-#endif
-        unsigned int value = 0;
-        stream.readBits(&value, bits);
-        rec.currentGear = static_cast<int>(value);
+        m_records[m_next].currentGear = static_cast<int>(
+            stream.readUnsigned(engineGearBits(
+                static_cast<unsigned int>(templ->m_numberOfGears))));
     }
 
-#if DEDICATED && !defined(_MSC_VER)
-    
-    namespace a=engine_network_arithmetic;
-    const float fwdScale=a::range(templ->m_minRotation.z,templ->m_maxRotation.z);
-    if (mask&4) rec.forwardSpeed=readScaled(stream,16,((float)((((fwdScale))*((1.25f))))),false);
-    const float latScale=a::range(templ->m_minRotation.x,templ->m_maxRotation.x);
-    if (mask&8) rec.lateralSpeed=readScaled(stream,16,((float)((((latScale))*((1.25f))))),false);
-     
-    const float angularScale=a::range(templ->m_minRotation.z,templ->m_maxRotation.z);
-    if (mask&16) rec.angularRate=readScaled(stream,16,((float)((((angularScale))*((1.25f))))),true);
-    if (mask&32) rec.field1C4=readScaled(stream,12,1.25f,true);
-    if (mask&64) rec.field1D4=readScaled(stream,12,1.25f,true);
-    if (mask&128) rec.throttle=readScaled(stream,12,1.25f,true);
-    if ((static_cast<unsigned>(engineState(m_engine))&32u)&&(mask&256)) {
-        const float scale=((float)(((fabsf((templ->getMaxAngleOfAttack())))*((1.25f)))));
-        rec.field1D8=readScaled(stream,16,scale,true);
-    }
-#else
-    const float fwdScale = (std::fabs(templ->m_minRotation.z) <=       
+    const float fwdScale = (std::fabs(templ->m_minRotation.z) <=
                             std::fabs(templ->m_maxRotation.z))
                                ? std::fabs(templ->m_maxRotation.z)
                                : std::fabs(templ->m_minRotation.z);
     if (mask & 0x004)
-        rec.forwardSpeed = dequantiseUnit16(stream) * (fwdScale * 1.25f);
+        m_records[m_next].forwardSpeed = readScaled(stream, 16, fwdScale * 1.25f, false);
 
-    const float latScale = (std::fabs(templ->m_minRotation.x) <=       
+    const float latScale = (std::fabs(templ->m_minRotation.x) <=
                             std::fabs(templ->m_maxRotation.x))
                                ? std::fabs(templ->m_maxRotation.x)
                                : std::fabs(templ->m_minRotation.x);
     if (mask & 0x008)
-        rec.lateralSpeed = dequantiseUnit16(stream) * (latScale * 1.25f);
+        m_records[m_next].lateralSpeed = readScaled(stream, 16, latScale * 1.25f, false);
 
+    const float angScale = (std::fabs(templ->m_minRotation.z) <=
+                            std::fabs(templ->m_maxRotation.z))
+                               ? std::fabs(templ->m_maxRotation.z)
+                               : std::fabs(templ->m_minRotation.z);
     if (mask & 0x010)
-    {
-         
-         
-        const float angScale = (std::fabs(templ->m_minRotation.z) <=
-                                std::fabs(templ->m_maxRotation.z))
-                                   ? std::fabs(templ->m_maxRotation.z)
-                                   : std::fabs(templ->m_minRotation.z);
-        rec.angularRate = dequantiseUnit16(stream) * (angScale * 1.25f);
-    }
+        m_records[m_next].angularRate = readScaled(stream, 16, angScale * 1.25f, true);
 
     if (mask & 0x020)
-        rec.field1C4 = dequantiseUnit12(stream) * 1.25f;
+        m_records[m_next].field1C4 = readScaled(stream, 12, 1.25f, true);
     if (mask & 0x040)
-        rec.field1D4 = dequantiseUnit12(stream) * 1.25f;
+        m_records[m_next].field1D4 = readScaled(stream, 12, 1.25f, true);
     if (mask & 0x080)
-        rec.throttle = dequantiseUnit12(stream) * 1.25f;
+        m_records[m_next].throttle = readScaled(stream, 12, 1.25f, true);
 
-     
-    if ((static_cast<unsigned int>(engineState(m_engine)) & 0x20u) != 0)
+    if ((engineState(m_engine) & 0x20) != 0)
     {
         if (mask & 0x100)
         {
-            const float scale = std::fabs(engineTemplateOf(m_object)->getMaxAngleOfAttack());    
-            rec.field1D8 = dequantiseUnit16(stream) * (scale * 1.25f);
+            const float scale = std::fabs(templ->getMaxAngleOfAttack());
+            m_records[m_next].field1D8 = readScaled(stream, 16, scale * 1.25f, true);
         }
     }
-#endif
 
     if (mask & 0x200)
-    {
-        unsigned int above = 0;
-        stream.readBits(&above, 1);
-        rec.aboveThreshold = (above == 1) ? 1 : 0;
-    }
-    if (mask & 0x200)                                     
-    {
-        unsigned int negative = 0;
-        stream.readBits(&negative, 1);
-        rec.isNegative = (negative == 1) ? 1 : 0;
-    }
+        m_records[m_next].aboveThreshold = stream.readBool();
+    if (mask & 0x200)
+        m_records[m_next].isNegative = stream.readBool();
 
     if (signedLowByteIsNegative(engineState(m_engine)) && (mask & 0x400))
     {
         const world::EngineTemplate* const tpl = engineTemplateOf(m_engine);
-        const float lower = tpl->m_newCar2MinRpm;          
-        const float upper = tpl->m_newCar2MaxRpm;          
+        const float lower = tpl->m_newCar2MinRpm;
+        const float upper = tpl->m_newCar2MaxRpm;
 
         unsigned int negativeBit = 0;
         stream.readBits(&negativeBit, 1);
-#if DEDICATED && !defined(_MSC_VER)
-        const float span=((float)((((upper))-((lower)))));
-#endif
+        const float span = upper - lower;
         unsigned int q16 = 0;
         stream.readBits(&q16, 16);
-#if DEDICATED && !defined(_MSC_VER)
-        rec.excessRpm=a::rpm(q16,lower,span,negativeBit==1);
-#else
-        const float span = upper - lower;
-        const float rpm  = static_cast<float>(q16 / 65535.0) * span + lower;
-        rec.excessRpm = (negativeBit == 1) ? -rpm : rpm;   
-#endif
+        const float fraction = static_cast<float>(q16) / 65535.0f;
+        float rpm = fraction * span + lower;
+        if (negativeBit == 1)
+            rpm = -rpm;
+        m_records[m_next].excessRpm = rpm;
 
-         
-        eng->m_dword1EC = 0.0f;
-        eng->m_dword1F0 = 0;
-        if (rec.excessRpm != 0.0f)
+        engineOf(m_engine)->m_dword1EC = 0.0f;
+        engineOf(m_engine)->m_dword1F0 = 0;
+        if (m_records[m_next].excessRpm != 0.0f)
         {
-#if DEDICATED && !defined(_MSC_VER)
-            eng->m_dword1EC=((float)((((rec.excessRpm))+((eng->m_dword1EC)))));
-#else
-            eng->m_dword1EC += rec.excessRpm;
-#endif
-            ++eng->m_dword1F0;
+            engineOf(m_engine)->m_dword1EC += m_records[m_next].excessRpm;
+            ++engineOf(m_engine)->m_dword1F0;
         }
 
         unsigned int q8 = 0;
         stream.readBits(&q8, 8);
-#if DEDICATED && !defined(_MSC_VER)
-        rec.field1E4=soldier_network_arithmetic::ratio(q8,255);
-#else
-        rec.field1E4 = static_cast<float>(q8 / 255.0);
-#endif
-        eng->m_soundInput = rec.field1E4;                  
+        m_records[m_next].field1E4 = static_cast<float>(q8) / 255.0f;
+        engineOf(m_engine)->m_soundInput = m_records[m_next].field1E4;
 
         unsigned int sign = 0;
         stream.readBits(&sign, 1);
@@ -755,50 +711,49 @@ void EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bo
             stream.readBits(&magnitude, 2);
             gearChange = static_cast<int>(magnitude);
         }
-        engineSetGearChange(m_engine, gearChange);        
+        engineOf(m_engine)->setGearChange(gearChange);
     }
 
     if (stream.hasError())
     {
          
-        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/EngineNetworkable.cpp", 383, __FUNCTION__)
-            << formatString("error reading data");
+        const std::string text = formatString("error reading data");
+        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/EngineNetworkable.cpp", 383)
+            << text;
         stream.clearError();
         return;
     }
     m_stats.m_readBits += static_cast<int>(stream.getBitPosition() - m_updateStartBitPos);
 
      
-    eng->m_byte208 = (precision != io::StatePrecisionFull);          
+    engineOf(m_engine)->m_byte208 = (precision != io::StatePrecisionFull);
 
     if (mask & 0x002)
-        eng->m_gear = rec.currentGear;                               
-    if (mask & 0x00C)                                     
+        engineOf(m_engine)->m_gear = m_records[m_next].currentGear;
+    if (mask & 0x00C)
     {
-        Vec3 v; v.x = rec.lateralSpeed; v.y = 0.0f; v.z = rec.forwardSpeed;
-        engineSetCurrentRotation(m_engine, v);            
+        Vec3 v(m_records[m_next].lateralSpeed, 0.0f, m_records[m_next].forwardSpeed);
+        engineOf(m_engine)->setCurrentRotation(v);
     }
     if (mask & 0x010)
     {
-        Vec3 w; w.x = 0.0f; w.y = 0.0f; w.z = rec.angularRate;
-        engineSetCurrentRotationalSpeed(m_engine, w);     
+        Vec3 w(0.0f, 0.0f, m_records[m_next].angularRate);
+        engineOf(m_engine)->setCurrentRotationalSpeed(w);
     }
     if (mask & 0x020)
-        eng->m_input = rec.field1C4;                                 
+        engineOf(m_engine)->m_input = m_records[m_next].field1C4;
     if (mask & 0x040)
-        eng->m_float1D4 = rec.field1D4;                              
+        engineOf(m_engine)->m_float1D4 = m_records[m_next].field1D4;
     if (mask & 0x080)
-        eng->m_float1C8 = rec.throttle;                              
+        engineOf(m_engine)->m_float1C8 = m_records[m_next].throttle;
     if (mask & 0x100)
-        eng->m_currentAngle = rec.field1D8;                          
+        engineOf(m_engine)->m_currentAngle = m_records[m_next].field1D8;
     if (mask & 0x200)
     {
-        unsigned int bits = 0;                            
-        if (rec.aboveThreshold)
-            bits = 0x3F800000u;                           
-        if (rec.isNegative)
-            bits ^= 0x80000000u;                          
-        eng->m_dword204 = static_cast<int>(bits);                    
+        float value = m_records[m_next].aboveThreshold ? 1.0f : 0.0f;
+        if (m_records[m_next].isNegative)
+            value = -value;
+        engineOf(m_engine)->m_dword204 = value;
     }
 }
 

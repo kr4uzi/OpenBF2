@@ -27,6 +27,22 @@
     {
       "new": "int BFGameEffector::respawnBot(IAIPlayer* player)\n{\n    return reinterpret_cast<IGameLogicRespawnResult*>(gameLogic)\n        ->reSpawnPlayer(player->getPlayer());\n}\n",
       "old": "int BFGameEffector::respawnBot(IAIPlayer* player)\n{\n    return gameLogic->reSpawnPlayer(player->getPlayer());\n}\n"
+    },
+    {
+      "new": "    virtual int reSpawnPlayer(world::IPlayer* player) = 0;\n};\n\nclass IGameLogicEffectDamage : public IGameLogicRespawnResult\n{\npublic:\n    virtual void slot29() = 0;\n    virtual void slot30() = 0;\n    virtual void slot31() = 0;\n    virtual void slot32() = 0;\n    virtual void slot33() = 0;\n    virtual void slot34() = 0;\n    virtual void slot35() = 0;\n    virtual void slot36() = 0;\n    virtual void slot37() = 0;\n    virtual void slot38() = 0;\n    virtual void slot39() = 0;\n    virtual void slot40() = 0;\n    virtual void slot41() = 0;\n    virtual void slot42() = 0;\n    virtual void slot43() = 0;\n    virtual void slot44() = 0;\n    virtual void slot45() = 0;\n    virtual void slot46() = 0;\n    virtual void slot47() = 0;\n    virtual void slot48() = 0;\n    virtual void slot49() = 0;\n    virtual void slot50() = 0;\n    virtual void slot51() = 0;\n    virtual void slot52() = 0;\n    virtual void slot53() = 0;\n    virtual void slot54() = 0;\n    virtual void slot55() = 0;\n    virtual void playEffect(const Vec3& position, const world::IObjectTemplate* effect,\n                            const Vec3& direction) = 0;\n    virtual int giveDamage(world::IObject*, float, world::IPlayer*,\n                           std::list<WeakPtr<world::IPlayer> >*, world::IObject*,\n                           int, world::IObject*, world::IObject*,\n                           const Vec3&, const Vec3&, int, bool, bool, bool) = 0;\n};\n\n}\n",
+      "old": "    virtual int reSpawnPlayer(world::IPlayer* player) = 0;\n};\n\n}\n"
+    },
+    {
+      "new": "    const Vec3 direction(0.0f, 1.0f, 0.0f);\n    const Vec3 position(0.0f, 0.0f, 0.0f);\n    return reinterpret_cast<IGameLogicEffectDamage*>(gameLogic)->giveDamage(\n        target->getObject(), amount, from, 0, 0, type, 0, 0, position, direction, -1,\n        false, true, false);\n",
+      "old": "    world::IObject* const object = target->getObject();\n    Vec3 position;\n    position.x = 0.0f;\n    position.y = 0.0f;\n    position.z = 0.0f;\n    Vec3 direction;\n    direction.x = 0.0f;\n    direction.y = 1.0f;\n    direction.z = 0.0f;\n    return gameLogic->giveDamage(object, amount, from, 0, 0, type, 0, 0, position, direction, -1,\n                                 false, true, false);\n"
+    },
+    {
+      "new": "    const Vec3 point = position;\n    reinterpret_cast<IGameLogicEffectDamage*>(gameLogic)->playEffect(point, effect, up);\n}\n",
+      "old": "    const Vec3 point = position;\n    gameLogic->playEffect(point, effect, up);\n}\n"
+    },
+    {
+      "new": "    const Vec3 point(position.x, position.y, position.z);\n    reinterpret_cast<IGameLogicEffectDamage*>(gameLogic)->playEffect(point, effect, up);\n",
+      "old": "    const Vec3 point = position;\n    reinterpret_cast<IGameLogicEffectDamage*>(gameLogic)->playEffect(point, effect, up);\n"
     }
   ],
   "version": 1

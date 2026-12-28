@@ -254,11 +254,11 @@ int UDPSocket::nameToAddress(const std::string& addressAndPort, Address* out,
      
      
     Address extra;
-    std::memset(extra.sockaddr, 0, sizeof(extra.sockaddr));
+    std::memset(&extra, 0, sizeof(extra));
     extra.length = 16;
 
     std::string    name;
-    unsigned short port = 0;
+    unsigned short port;
     stringToNameAndPort(addressAndPort, &name, &port);
 
     struct sockaddr_in addr;
@@ -270,56 +270,51 @@ int UDPSocket::nameToAddress(const std::string& addressAndPort, Address* out,
     if (name != "")
         ip = ::inet_addr(name.c_str());
 
-    if (ip != INADDR_NONE)
+    if (ip == INADDR_NONE)
     {
-        if (name.length() > 15u)                         
+        if (name == "")
+        {
+            char host[256] = "";
+            if (::gethostname(host, sizeof(host)) == 0)
+                name = host;
+        }
+
+        struct hostent* const he = ::gethostbyname(name.c_str());
+        if (!he)
+        {
+            std::memset(out->sockaddr, 0, 16);
+            return 1;
+        }
+
+        for (int i = 0; i < he->h_length / 4; ++i)
+        {
+            unsigned int hostIp;
+            std::memcpy(&hostIp, he->h_addr_list[i], sizeof(hostIp));
+
+            addr.sin_addr.s_addr = hostIp;
+            addr.sin_port        = htons(port);
+
+            if (i)
+            {
+                std::memcpy(extra.sockaddr, &addr, 16);
+                extraAddresses->push_back(extra);
+            }
+            else
+            {
+                std::memcpy(out->sockaddr, &addr, 16);
+                if (!extraAddresses)
+                    break;
+            }
+        }
+    }
+    else
+    {
+        if (name.length() > 15u)
             return 2;
 
-        addr.sin_port        = htons(port);              
-        addr.sin_addr.s_addr = static_cast<unsigned int>(ip);
-        std::memcpy(out->sockaddr, &addr, 16);           
-        return 0;
-    }
-
-     
-    if (name == "")
-    {
-        char host[256];
-        host[0] = '\0';
-        std::memset(host + 1, 0, sizeof(host) - 1);      
-        if (::gethostname(host, sizeof(host)) == 0)
-            name.assign(host, std::strlen(host));
-    }
-
-    struct hostent* const he = ::gethostbyname(name.c_str());
-    if (!he)
-    {
-        std::memset(out->sockaddr, 0, 16);               
-        return 1;
-    }
-
-    for (int i = 0; i < he->h_length / 4; ++i)           
-    {
-        unsigned int hostIp;
-        std::memcpy(&hostIp, he->h_addr_list[i], sizeof(hostIp));
-
-        addr.sin_addr.s_addr = hostIp;
         addr.sin_port        = htons(port);
-
-        if (i)
-        {
-             
-             
-             
-            std::memcpy(extra.sockaddr, &addr, 16);
-            extraAddresses->push_back(extra);
-        }
-        else
-        {
-            std::memcpy(out->sockaddr, &addr, 16);
-            if (!extraAddresses)                         
-                break;
-        }
+        addr.sin_addr.s_addr = static_cast<unsigned int>(ip);
+        std::memcpy(out->sockaddr, &addr, 16);
     }
     return 0;
 }

@@ -19,6 +19,14 @@
     {
       "new": "std::string ReservedSlots::list()\n{\n    std::vector<std::string>::const_iterator it = m_nicks.begin();\n    std::string result;\n    for (; it != m_nicks.end(); ++it)\n    {\n",
       "old": "std::string ReservedSlots::list()\n{\n    std::string result;\n    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "bool ReservedSlots::isNickReserved(const std::string& nick) const\n{\n    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); )\n",
+      "old": "bool ReservedSlots::isNickReserved(const std::string& nick) const\n{\n    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); ++it)\n"
+    },
+    {
+      "new": "        if (space != std::string::npos)\n            name = name.substr(space + 1, name.length());\n        if (*it == name)\n            return true;\n        ++it;\n",
+      "old": "        if (space != std::string::npos)\n            name = name.substr(space + 1);                \n        if (name == *it)\n            return true;\n"
     }
   ],
   "version": 1

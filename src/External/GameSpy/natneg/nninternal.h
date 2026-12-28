@@ -86,6 +86,29 @@ typedef struct _ConnectPacket
 
 #define BASEPACKET_SIZE 12
 #define BASEPACKET_TYPE_OFFSET 7
+
+typedef struct _NatNegConnectPacket {
+	unsigned char magic[NATNEG_MAGIC_LEN];
+	unsigned char version;
+	unsigned char packettype;
+	int cookie;
+	struct
+	{
+		ConnectPacket Connect;
+	} Packet;
+} NatNegConnectPacket;
+
+typedef struct _NatNegInitPacket {
+	unsigned char magic[NATNEG_MAGIC_LEN];
+	unsigned char version;
+	unsigned char packettype;
+	int cookie;
+	struct
+	{
+		InitPacket Init;
+	} Packet;
+} NatNegInitPacket;
+
 typedef struct _NatNegPacket {
 	// Base members:
 	unsigned char magic[NATNEG_MAGIC_LEN];

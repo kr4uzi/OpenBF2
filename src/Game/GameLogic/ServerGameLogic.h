@@ -85,7 +85,7 @@ public:
     bool pickUpClosestKit(world::IPlayer* player, world::IObject* soldier,
                           float radius);
      
-    void getNewKit(world::IPlayer* player);
+    bool getNewKit(world::IPlayer* player);
 
      
     void  setGameStatus(GameStatus status, bool, float delay);    

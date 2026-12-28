@@ -1,5 +1,6 @@
 /* RECON: partial 33:351 */ #line 1 "Game/GameEvents/JoinSquadEvent.cpp"
 #include <iostream>
+#include <string>
 #line 1
 #include "JoinSquadEvent.h"
 
@@ -12,6 +13,36 @@
 
 namespace dice {
 namespace hfe {
+
+std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
 
 extern IBase* squadManager;                       
 
@@ -65,23 +96,17 @@ bool JoinSquadEvent::executeServer(int connectionId)
  
  
 bool JoinSquadEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:31004 */ {
-    int team = 0;
-    stream->readBits(&team, 8);
-    m_team = static_cast<unsigned char>(team);
+{
+    m_team = stream->readUnsigned(8);
+    m_playerId = stream->readUnsigned(8);
+    m_squadId = stream->readUnsigned(8);
 
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = static_cast<unsigned char>(playerId);
-
-    int squadId = 0;
-    stream->readBits(&squadId, 8);
-    m_squadId = static_cast<unsigned char>(squadId);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

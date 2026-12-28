@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "typedef enum {nr_success, nr_deadbeatpartner, nr_inittimeout, nr_unknownerror, nr_pingtimeout, nr_noresult } NegotiateResult;\n",
+      "old": "typedef enum {nr_success, nr_deadbeatpartner, nr_inittimeout, nr_pingtimeout, nr_unknownerror, nr_noresult } NegotiateResult;\n"
+    }
+  ],
+  "version": 1
+}

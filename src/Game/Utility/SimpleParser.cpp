@@ -108,18 +108,17 @@ bool SimpleParser::parseString(const std::string& str, std::list<std::pair<int, 
     std::string work(str);
     work += " ";
     std::string::size_type pos = 0;
-    for (;;)
+    while ((pos = work.find(myOptionPrefix, pos)) != std::string::npos)
     {
-        std::string::size_type hit = work.find(myOptionPrefix, pos);    
-        if (hit == std::string::npos)
-            break;
-        pos = hit + 1;    
+        ++pos;
                           
         if (getKey(work.substr(pos), &keyId, &value))          
-            keyList.insert(keyList.end(), std::make_pair(keyId, value));   
+            keyList.push_back(std::make_pair(keyId, value));
         ++numFound;       
     }
-    return numFound != 0;
+    if (numFound != 0)
+        return true;
+    return false;
 }
 
  

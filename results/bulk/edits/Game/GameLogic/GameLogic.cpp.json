@@ -471,6 +471,30 @@
     {
       "new": "world::IObject* GameLogic::spawnObject(const world::IObjectTemplate* objectTemplate,\n                                       Vec3 position, Vec3 direction)\n{\n    Vec3 localPosition = position;\n    Vec3 localDirection = direction;\n    return game->createObjectOnAllClients(objectTemplate, localPosition, localDirection,\n                                          true, 0, 0);\n}\n",
       "old": "world::IObject* GameLogic::spawnObject(const world::IObjectTemplate* objectTemplate,\n                                       Vec3 position, Vec3 direction)\n{\n    return game->createObjectOnAllClients(objectTemplate, position, direction, true, 0, 0);\n}\n"
+    },
+    {
+      "new": "    for (std::set<int>::const_iterator it = m_controlPointGroups[group].begin();\n         it != m_controlPointGroups[group].end(); ++it)\n",
+      "old": "    const std::set<int>& ids = m_controlPointGroups[group];\n    for (std::set<int>::const_iterator it = ids.begin(); it != ids.end(); ++it)\n"
+    },
+    {
+      "new": "    if (it == m_teamNames.end())\n    {\n        static const std::string ret;\n        return ret;\n    }\n\n    return it->second;\n",
+      "old": "    if (it != m_teamNames.end())\n        return it->second;\n\n    static const std::string s_noTeamName;\n    return s_noTeamName;\n"
+    },
+    {
+      "new": "    if (it != m_kits.end())\n        return it->second;\n    return std::string(\"\");\n",
+      "old": "    if (it == m_kits.end())\n        return std::string();\n    return it->second;\n"
+    },
+    {
+      "new": "    if (it != m_soldierSkins.end())\n        return it->second;\n    return std::string(\"\");\n",
+      "old": "    if (it == m_soldierSkins.end())\n        return std::string();\n    return it->second;\n"
+    },
+    {
+      "new": "    for (std::set<int>::iterator it = m_controlPointGroups[group].begin();\n         it != m_controlPointGroups[group].end(); it++)\n    {\n        if (getControlPoint(static_cast<unsigned int>(*it)))\n        {\n            out.push_back(getControlPoint(static_cast<unsigned int>(*it)));\n        }\n        else\n",
+      "old": "    for (std::set<int>::const_iterator it = m_controlPointGroups[group].begin();\n         it != m_controlPointGroups[group].end(); ++it)\n    {\n        if (!getControlPoint(static_cast<unsigned int>(*it)))\n"
+    },
+    {
+      "new": "                << \"Control point not found even though its in group \" << group;\n            return false;\n        }\n",
+      "old": "                << \"Control point not found even though its in group \" << group;\n            return false;\n        }\n        out.push_back(getControlPoint(static_cast<unsigned int>(*it)));\n"
     }
   ],
   "version": 1

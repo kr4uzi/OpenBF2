@@ -159,6 +159,34 @@
     {
       "new": "static int stub_113(int*) /* RECON: stub 33:49297 */ { int a[40]; a[0] = 0; a[1] = 0; stub_113(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_113(a); } return x+y+z; }  \n",
       "old": "static int stub_112(int*) /* RECON: stub 33:49297 */ { int a[40]; a[0] = 0; a[1] = 0; stub_112(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_112(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "static inline void releasePythonObject(PyObject*& object)\n{\n    Py_XDECREF(object);\n}\n\nstatic inline void clearPythonObject(PyObject*& object)\n{\n    releasePythonObject(object);\n    object = 0;\n}\n\nbool PythonHost::shutdown()\n{\n",
+      "old": "bool PythonHost::shutdown()\n{\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_8, \"Game/Python/PythonHost.cpp\", 491)\n                << \"failed to shut down admin module: \" << getExceptionText();\n        }\n        releasePythonObject(result);\n",
+      "old": "            Debug(DEBUGTYPE_8, \"Game/Python/PythonHost.cpp\", 491)\n                << \"failed to shut down admin module: \" << getExceptionText();\n        }\n        Py_XDECREF(result);\n"
+    },
+    {
+      "new": "    m_data->m_vector28.clear();\n",
+      "old": "    m_data->m_vector28.erase(m_data->m_vector28.begin(), m_data->m_vector28.end());    \n"
+    },
+    {
+      "new": "    clearPythonObject(m_data->m_bf2Module);\n    clearPythonObject(m_data->m_hostModule);\n    clearPythonObject(m_data->m_playerConvFunc);\n",
+      "old": "    PyObject* old = m_data->m_bf2Module;                      \n    m_data->m_bf2Module = 0;\n    Py_XDECREF(old);\n    old = m_data->m_hostModule;                               \n    m_data->m_hostModule = 0;\n    Py_XDECREF(old);\n    old = m_data->m_playerConvFunc;                           \n    m_data->m_playerConvFunc = 0;\n    Py_XDECREF(old);\n"
+    },
+    {
+      "new": "    clearPythonObject(m_data->m_adminScriptUpdate);\n    clearPythonObject(m_data->m_dword44);\n",
+      "old": "    old = m_data->m_adminScriptUpdate;                        \n    m_data->m_adminScriptUpdate = 0;\n    Py_XDECREF(old);\n    old = m_data->m_dword44;                                  \n    m_data->m_dword44 = 0;\n    Py_XDECREF(old);\n"
+    },
+    {
+      "new": "        if (!result)\n        {\n            std::string exceptionText = getExceptionText();\n            Debug(DEBUGTYPE_8, \"Game/Python/PythonHost.cpp\", 491)\n",
+      "old": "        if (!result)\n        {\n            Debug(DEBUGTYPE_8, \"Game/Python/PythonHost.cpp\", 491)\n"
+    },
+    {
+      "new": "                << \"failed to shut down admin module: \" << exceptionText;\n        }\n        Py_XDECREF(result);\n",
+      "old": "                << \"failed to shut down admin module: \" << getExceptionText();\n        }\n        releasePythonObject(result);\n"
     }
   ],
   "version": 1

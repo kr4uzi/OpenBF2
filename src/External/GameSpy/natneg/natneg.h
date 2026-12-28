@@ -55,7 +55,7 @@ nr_deadbeatpartner: Partner did not register with the NAT Negotiation Server
 nr_inittimeout: Unable to communicate with NAT Negotiation Server
 nr_unknownerror: NAT Negotiation server indicated an unknown error condition
 */
-typedef enum {nr_success, nr_deadbeatpartner, nr_inittimeout, nr_pingtimeout, nr_unknownerror, nr_noresult } NegotiateResult;
+typedef enum {nr_success, nr_deadbeatpartner, nr_inittimeout, nr_unknownerror, nr_pingtimeout, nr_noresult } NegotiateResult;
 
 /*
 Possible errors that can be returned when starting a negotiation

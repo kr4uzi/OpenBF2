@@ -63,6 +63,26 @@
     {
       "new": "void WeaponBasedRecoilCompTemplate::setRecoilSpeed(float value)\n{\n    m_recoilSpeed = value;\n    if (value == 0.0f)\n        m_recoilSpeedPeriod = 0.0f;\n    else\n        m_recoilSpeedPeriod = 3.1400001f / value;\n}\n",
       "old": "void WeaponBasedRecoilCompTemplate::setRecoilSpeed(float value)\n{\n    m_recoilSpeed = value;\n    m_recoilSpeedPeriod = value != 0.0f ? 3.1400001f / value : 0.0f;\n}\n"
+    },
+    {
+      "new": "#include <algorithm>\n#include <cmath>\n#include <cstring>\n#include <sstream>\n#include <string>\n",
+      "old": "#include <cmath>\n#include <sstream>\n#include <string>\n"
+    },
+    {
+      "new": "        const Mat4& transform = m_initObject->getAbsoluteTransformation();\n        const Vec3 direction(-transform.m[8], -transform.m[9], -transform.m[10]);\n        const float force = m_weaponTemplate->getRecoilForce();\n        const Vec3 acceleration(direction.x * force,\n                                direction.y * force,\n                                direction.z * force);\n",
+      "old": "        const Mat4& transform = m_initObject->getAbsoluteTransformation();\n        const float force = m_weaponTemplate->getRecoilForce();\n        Vec3 acceleration;\n        acceleration.x = -transform.m[8] * force;\n        acceleration.y = -transform.m[9] * force;\n        acceleration.z = -transform.m[10] * force;\n"
+    },
+    {
+      "new": "            const float explosionRadius = std::min(explosionForce, 12.0f);\n",
+      "old": "            const float explosionRadius = explosionForce > 12.0f ? 12.0f : explosionForce;\n"
+    },
+    {
+      "new": "    if (m_recoilEndTick == 0 && m_returnEndTick == 0)\n    {\n        const Mat4& relativeTransform = m_initObject->getRelativeTransformation();\n        Mat4 transform;\n        float* row = transform.m;\n        for (int i = 3; i >= 0; --i)\n        {\n            row[0] = 0.0f;\n            row[1] = 0.0f;\n            row[2] = 0.0f;\n            row[3] = 0.0f;\n            row += 4;\n        }\n        std::memcpy(transform.m, relativeTransform.m, 4 * sizeof(float));\n        std::memcpy(transform.m + 4, relativeTransform.m + 4, 4 * sizeof(float));\n        std::memcpy(transform.m + 8, relativeTransform.m + 8, 4 * sizeof(float));\n        std::memcpy(transform.m + 12, relativeTransform.m + 12, 4 * sizeof(float));\n        m_savedRelativePosition.x = transform.m[12];\n",
+      "old": "    if (m_recoilEndTick == 0 && m_returnEndTick == 0)\n    {\n        const Mat4& transform = m_initObject->getRelativeTransformation();\n        m_savedRelativePosition.x = transform.m[12];\n"
+    },
+    {
+      "new": "    const unsigned int tick = static_cast<unsigned int>(WorldPref::getTickCount());\n    const unsigned int recoilTicks = static_cast<unsigned int>(\n        m_weaponTemplate->getRecoilSpeedPeriod() * kTicksPerSecond * 0.5);\n    m_recoilEndTick = tick + recoilTicks;\n",
+      "old": "    const unsigned int tick = static_cast<unsigned int>(WorldPref::getTickCount());\n    const unsigned int recoilTicks = tick_conversion::recoil(m_weaponTemplate->getRecoilSpeedPeriod());\n    m_recoilEndTick = tick + recoilTicks;\n"
     }
   ],
   "version": 1

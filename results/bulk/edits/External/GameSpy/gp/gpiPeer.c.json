@@ -15,6 +15,10 @@
     {
       "new": "\t\tif(pcurr->profile == profileid && pcurr->state == GPI_PEER_CONNECTED)\n",
       "old": "\t\tif(pcurr->profile == profileid)\n"
+    },
+    {
+      "new": "\tassert(peer != NULL);\n\tassert(message != NULL);\n\n\t// Get the length.\n",
+      "old": "\tGS_ASSERT(peer != NULL);\n\tGS_ASSERT(message != NULL);\n\t\n\tif (peer == NULL)\n\t\treturn GP_NETWORK_ERROR;\n\tif (message == NULL)\n\t\treturn GP_NETWORK_ERROR;\n\n\t// Get the length.\n"
     }
   ],
   "version": 1

@@ -27,28 +27,18 @@ int GECreateKit = 31;
 namespace {
 }  
 
-CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, int defaultTeam,
-                                     const Vec3& position, const Vec3& rotation)
-    : m_templateId(templateId)
+CreateKitEvent::CreateKitEvent(unsigned int kitTemplateId, unsigned short networkableId, unsigned int creationIndex,
+                               int chosenUnlockLevel, const Vec3& position)
+    : m_kitTemplateId(kitTemplateId)
     , m_networkableId(networkableId)
     , m_position(position.x, position.y, position.z)
-    , m_rotation(rotation.x, rotation.y, rotation.z)
-    , m_defaultTeam(defaultTeam)
-    , m_mode(1)
-/* RECON: different 33:46712 33:63496 */ {
+    , m_creationIndex(creationIndex)
+    , m_chosenUnlockLevel(chosenUnlockLevel)
+{
 }
 
  
-CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, unsigned int mode,
-                                     int defaultTeam)
-    : m_templateId(templateId)
-    , m_networkableId(networkableId)
-    , m_position(0.0f, 0.0f, 0.0f)
-    , m_rotation(0.0f, 0.0f, 0.0f)
-    , m_defaultTeam(defaultTeam)
-    , m_mode(mode)
-/* RECON: different 33:26086 33:47397 */ {
-}
+int CreateKitEvent::getType() const { return GECreateKit; }
 
  
  
@@ -72,19 +62,29 @@ CreateKitEvent::CreateKitEvent()
     m_position.x = m_position.y = m_position.z = 0.0f;
 }
 
-int CreateObjectEvent::getType() const { return GECreateObject; }
-
-CreateKitEvent::CreateKitEvent(unsigned int kitTemplateId, unsigned short networkableId, unsigned int creationIndex,
-                               int chosenUnlockLevel, const Vec3& position)
-    : m_kitTemplateId(kitTemplateId)
+CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, int defaultTeam,
+                                     const Vec3& position, const Vec3& rotation)
+    : m_templateId(templateId)
     , m_networkableId(networkableId)
     , m_position(position.x, position.y, position.z)
-    , m_creationIndex(creationIndex)
-    , m_chosenUnlockLevel(chosenUnlockLevel)
-{
+    , m_rotation(rotation.x, rotation.y, rotation.z)
+    , m_defaultTeam(defaultTeam)
+    , m_mode(1)
+/* RECON: different 33:46712 33:63496 */ {
 }
 
-int CreateKitEvent::getType() const { return GECreateKit; }
+CreateObjectEvent::CreateObjectEvent(unsigned int templateId, unsigned short networkableId, unsigned int mode,
+                                     int defaultTeam)
+    : m_templateId(templateId)
+    , m_networkableId(networkableId)
+    , m_position(0.0f, 0.0f, 0.0f)
+    , m_rotation(0.0f, 0.0f, 0.0f)
+    , m_defaultTeam(defaultTeam)
+    , m_mode(mode)
+/* RECON: different 33:26086 33:47397 */ {
+}
+
+int CreateObjectEvent::getType() const { return GECreateObject; }
 
 
 namespace {
@@ -116,15 +116,66 @@ void applyDefaultTeamToControlObject(unsigned short networkableId, int defaultTe
 
 }  
 
-void CreateObjectEvent::logInfo(bool, int) {}         
 void CreateKitEvent::logInfo(bool, int)    {}         
+bool CreateKitEvent::deSerialize(io::BitStream* stream)
+/* RECON: different 33:62237 */ {
+    unsigned int kitTemplateId = 0;
+    stream->readBits(&kitTemplateId, 32);
+    m_kitTemplateId = kitTemplateId;
+
+    int networkableId = 0;
+    stream->readBits(&networkableId, 16);
+    m_networkableId = static_cast<unsigned short>(networkableId);
+
+    Vec3 position;
+    stream->readBits(&position.x, 32);
+    stream->readBits(&position.y, 32);
+    stream->readBits(&position.z, 32);
+    m_position = position;
+
+    int creationIndex = 0;
+    stream->readBits(&creationIndex, 4);
+    m_creationIndex = creationIndex;
+
+    int unlockLevel = 0;
+    stream->readBits(&unlockLevel, 4);
+    m_chosenUnlockLevel = unlockLevel - 1;           
+
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
+}
 
  
  
-void CreateObjectEvent::eventReceivedByRemote(void* connectionId)
-{
-    const int connection = *static_cast<int*>(connectionId);
-    game->confirmGhost(connection, m_networkableId);
+bool CreateKitEvent::serialize(io::BitStream* stream)
+/* RECON: different 33:23427 */ {
+    int type = getType();
+    stream->writeBits(&type, gameEventTypeIdBitCount());
+
+    unsigned int kitTemplateId = m_kitTemplateId;
+    stream->writeBits(&kitTemplateId, 32);
+
+    int networkableId = m_networkableId;
+    stream->writeBits(&networkableId, 16);
+
+    stream->writeBits(&m_position.x, 32);
+    stream->writeBits(&m_position.y, 32);
+    stream->writeBits(&m_position.z, 32);
+
+    int creationIndex = static_cast<int>(m_creationIndex);
+    stream->writeBits(&creationIndex, 4);
+
+    int unlockLevel = m_chosenUnlockLevel + 1;       
+    stream->writeBits(&unlockLevel, 4);
+
+    if (!stream->hasError())
+        return true;
+    stream->clearError();
+    return false;
 }
 
 void CreateKitEvent::eventReceivedByRemote(void* connectionId)
@@ -132,6 +183,29 @@ void CreateKitEvent::eventReceivedByRemote(void* connectionId)
     const int connection = *static_cast<int*>(connectionId);
     game->confirmGhost(connection, m_networkableId);
 }
+
+ 
+ 
+ 
+void CreateKitEvent::executeClient()
+/* RECON: different 33:29071 */ {
+    void* const gameClient = game->queryInterface(IID_IGameClient);
+    if (!gameClient)
+        return;                               
+
+    const bool ok = static_cast<IGameClient*>(gameClient)->createKit(                   
+        m_kitTemplateId, m_networkableId, m_creationIndex, m_chosenUnlockLevel,
+        &m_position, Vec3::getZero());
+    if (!ok)
+    {
+        Debug(DEBUGTYPE_7, "Game/GameEvents/CreateKitEvent.cpp", 122, "")
+            << "Failed to create requested kit templ id" << static_cast<unsigned long>(m_kitTemplateId)
+            << " obj id " << static_cast<unsigned long>(m_networkableId)
+            << " kid id " << static_cast<unsigned long>(m_creationIndex);
+    }
+}
+
+void CreateObjectEvent::logInfo(bool, int) {}         
 
  
  
@@ -199,6 +273,8 @@ bool CreateObjectEvent::deSerialize(io::BitStream* stream)
     return false;
 }
 
+ 
+ 
 bool CreateObjectEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:25459 */ {
     int type = getType();
@@ -253,7 +329,12 @@ bool CreateObjectEvent::serialize(io::BitStream* stream)
     return false;
 }
 
- 
+void CreateObjectEvent::eventReceivedByRemote(void* connectionId)
+{
+    const int connection = *static_cast<int*>(connectionId);
+    game->confirmGhost(connection, m_networkableId);
+}
+
  
  
 void CreateObjectEvent::executeClient()
@@ -292,87 +373,6 @@ void CreateObjectEvent::executeClient()
     }
 
     applyDefaultTeamToControlObject(m_networkableId, m_defaultTeam);    
-}
-
- 
- 
-bool CreateKitEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:62237 */ {
-    unsigned int kitTemplateId = 0;
-    stream->readBits(&kitTemplateId, 32);
-    m_kitTemplateId = kitTemplateId;
-
-    int networkableId = 0;
-    stream->readBits(&networkableId, 16);
-    m_networkableId = static_cast<unsigned short>(networkableId);
-
-    Vec3 position;
-    stream->readBits(&position.x, 32);
-    stream->readBits(&position.y, 32);
-    stream->readBits(&position.z, 32);
-    m_position = position;
-
-    int creationIndex = 0;
-    stream->readBits(&creationIndex, 4);
-    m_creationIndex = creationIndex;
-
-    int unlockLevel = 0;
-    stream->readBits(&unlockLevel, 4);
-    m_chosenUnlockLevel = unlockLevel - 1;           
-
-    if (stream->hasError())
-    {
-        stream->clearError();
-        return false;
-    }
-    return true;
-}
-
-bool CreateKitEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:23427 */ {
-    int type = getType();
-    stream->writeBits(&type, gameEventTypeIdBitCount());
-
-    unsigned int kitTemplateId = m_kitTemplateId;
-    stream->writeBits(&kitTemplateId, 32);
-
-    int networkableId = m_networkableId;
-    stream->writeBits(&networkableId, 16);
-
-    stream->writeBits(&m_position.x, 32);
-    stream->writeBits(&m_position.y, 32);
-    stream->writeBits(&m_position.z, 32);
-
-    int creationIndex = static_cast<int>(m_creationIndex);
-    stream->writeBits(&creationIndex, 4);
-
-    int unlockLevel = m_chosenUnlockLevel + 1;       
-    stream->writeBits(&unlockLevel, 4);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
-}
-
- 
- 
-void CreateKitEvent::executeClient()
-/* RECON: different 33:29071 */ {
-    void* const gameClient = game->queryInterface(IID_IGameClient);
-    if (!gameClient)
-        return;                               
-
-    const bool ok = static_cast<IGameClient*>(gameClient)->createKit(                   
-        m_kitTemplateId, m_networkableId, m_creationIndex, m_chosenUnlockLevel,
-        &m_position, Vec3::getZero());
-    if (!ok)
-    {
-        Debug(DEBUGTYPE_7, "Game/GameEvents/CreateKitEvent.cpp", 122, "")
-            << "Failed to create requested kit templ id" << static_cast<unsigned long>(m_kitTemplateId)
-            << " obj id " << static_cast<unsigned long>(m_networkableId)
-            << " kid id " << static_cast<unsigned long>(m_creationIndex);
-    }
 }
 
 }  

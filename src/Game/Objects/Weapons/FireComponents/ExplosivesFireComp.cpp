@@ -459,7 +459,7 @@ void ExplosivesFireComp::projectileWasReset(IObject* projectile)
     if (!m_destroyingPlantedCharges)
         releaseProjectile(projectile);
 }
-static int stub_30(int*) /* RECON: stub 33:26356 */ { int a[40]; a[0] = 0; a[1] = 0; stub_30(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_30(a); } return x+y+z; }
+
 bool ExplosivesFireComp::busy()
 {
     if (static_cast<int>(m_pendingWeaponState) != 0 || m_triggerChargesPending)

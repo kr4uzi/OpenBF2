@@ -15,6 +15,14 @@
     {
       "new": "void* RopeLink::queryInterface(unsigned int iid) const\n{\n    RopeLink* self = const_cast<RopeLink*>(this);\n    if (iid == IID_IBase)\n        return self;\n    return (iid == IID_IObject) ? self : 0;\n}\n",
       "old": "void* RopeLink::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObject)\n        return const_cast<RopeLink*>(this);\n    return 0;\n}\n"
+    },
+    {
+      "new": "Vec3 RopeLink::getMidpoint()\n{\n    const Vec3 difference(\n        m_endParticle->m_position.x - m_startParticle->m_position.x,\n        m_endParticle->m_position.y - m_startParticle->m_position.y,\n        m_endParticle->m_position.z - m_startParticle->m_position.z);\n    const Vec3 half = vec3Scaled(difference, 0.5f);\n    return vec3Sum(m_startParticle->m_position, half);\n}\n",
+      "old": "Vec3 RopeLink::getMidpoint()\n{\n#if DEDICATED && !defined(_MSC_VER)\n     \n    return moment_arithmetic::ropeMidpoint(m_startParticle->m_position,m_endParticle->m_position);\n#else\n    Vec3 midpoint;\n    midpoint.x = (m_endParticle->m_position.x - m_startParticle->m_position.x) * 0.5f\n               + m_startParticle->m_position.x;\n    midpoint.y = (m_endParticle->m_position.y - m_startParticle->m_position.y) * 0.5f\n               + m_startParticle->m_position.y;\n    midpoint.z = (m_endParticle->m_position.z - m_startParticle->m_position.z) * 0.5f\n               + m_startParticle->m_position.z;\n    return midpoint;\n#endif\n}\n"
+    },
+    {
+      "new": "    const Vec3& start = m_startParticle->m_position;\n    const Vec3 half = vec3Scaled(difference, 0.5f);\n    return vec3Sum(start, half);\n",
+      "old": "    const Vec3 half = vec3Scaled(difference, 0.5f);\n    return vec3Sum(m_startParticle->m_position, half);\n"
     }
   ],
   "version": 1

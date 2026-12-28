@@ -35,6 +35,14 @@
     {
       "new": "#include <iostream>\n#include \"ClientGameLogic.h\"\n",
       "old": "\n#include \"ClientGameLogic.h\"\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nconst std::string defaultSquadNames[] =\n{\n    \"Unassigned\", \"Alpha\", \"Bravo\", \"Charlie\", \"Delta\",\n    \"Echo\", \"Foxtrot\", \"Gamma\", \"Hotel\", \"India\", \"Juliet\",\n    \"Kilo\", \"Lima\", \"Mike\", \"November\", \"Oscar\", \"Papa\",\n    \"Quebec\", \"Romeo\", \"Sierra\", \"Tango\", \"Uniform\", \"Victor\",\n    \"Whiskey\", \"Xray\", \"Yankee\", \"Zulu\"\n};\n",
+      "old": "namespace dice {\nnamespace hfe {\n"
+    },
+    {
+      "new": "namespace world {\nconst Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n}\n\nnamespace {\n\ninline unsigned long long inputMask(const io::PlayerInput& input)\n",
+      "old": "namespace {\n\ninline unsigned long long inputMask(const io::PlayerInput& input)\n"
     }
   ],
   "version": 1

@@ -131,6 +131,54 @@
     {
       "new": "    , m_template(objectTemplate)\n    , m_dword1E0(0)\n    , m_gear(1)\n    , m_dword1F0(0)\n{\n",
       "old": "    , m_template(objectTemplate)                                                      \n{\n    m_dword1E0 = 0;                                                                   \n    m_gear = 1;                                                                       \n    m_dword1F0 = 0;                                                                   \n     \n     \n     \n    m_float1F4 = 0.0f;\n"
+    },
+    {
+      "new": "    inline void windAffectorSetActive(IObjectComponent* windAffector, bool active)\n    {\n        static_cast<IWindAffector*>(windAffector)->setIsActive(active);\n    }\n\n    inline IObjectComponent* findEngineArmorComponent(IObject* object)\n    {\n        while (object)\n        {\n            IObjectComponent* armor = object->getArmorComponent();\n            if (armor)\n                return armor;\n            object = object->getParent();\n        }\n        return 0;\n    }\n}\n",
+      "old": "    inline void windAffectorSetActive(IObjectComponent* windAffector, bool active)\n    {\n        static_cast<IWindAffector*>(windAffector)->setIsActive(active);\n    }\n}\n"
+    },
+    {
+      "new": "    const int m = static_cast<int>(message);\n    bool windOff = false;\n",
+      "old": "    const int m = static_cast<int>(message);\n    const int engineType = m_template->getEngineType();                               \n    bool windOff = false;\n"
+    },
+    {
+      "new": "    case 0:\n        if (!(m_template->getEngineType() & 0x10)) break;\n",
+      "old": "    case 0:\n        if (!(engineType & 0x10)) break;\n"
+    },
+    {
+      "new": "    case 1:\n        if (!(m_template->getEngineType() & 0x10)) break;\n",
+      "old": "    case 1:\n        if (!(engineType & 0x10)) break;\n"
+    },
+    {
+      "new": "    case 5:\n    {\n        bool running = (m_template->getEngineType() & 1) != 0;\n        if (!running && (m_template->getEngineType() & 0x21))\n        {\n            const Vec3 pos = getAbsolutePosition();\n            static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(pos.x, pos.z);\n            Vec3 normal;\n            running = !isObjectCloseToGround(getRootParent(this), normal, 0.0f);\n        }\n        if (running)\n        {\n            m_engineRunning = true;\n            if (m_template->getEngineType() == 33)\n            {\n                m_runningTimer = *g_engineRunningTimer;\n                updateFlags(0x2000u, 0u);\n            }\n        }\n        else\n        {\n            m_engineRunning = false;\n            m_float1F4 = 0.5f;\n        }\n        windOff = true;\n        break;\n    }\n",
+      "old": "    case 5:\n        if (!(engineType & 0x21))\n        {\n            m_engineRunning = false;                                                  \n            m_float1F4 = 0.5f;\n        }\n        else\n        {\n            const Vec3& pos = getAbsolutePosition();                                  \n            static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(pos.x, pos.z);    \n            Vec3 normal; normal.x = normal.y = normal.z = 0.0f;\n             \n             \n            if (!isObjectCloseToGround(getRootParent(this), normal, 0.0f))\n            {\n                m_engineRunning = true;\n                if (engineType == 33)\n                {\n                    m_runningTimer = *g_engineRunningTimer;\n                    updateFlags(0x2000u, 0u);\n                }\n            }\n            else\n            {\n                m_engineRunning = false;\n                m_float1F4 = 0.5f;\n            }\n        }\n        windOff = true;\n        break;\n"
+    },
+    {
+      "new": "        IObjectComponent* armor = findEngineArmorComponent(this);\n",
+      "old": "        IObjectComponent* armor = 0;\n        for (IObject* walk = this; walk; walk = walk->getParent())\n        {\n            armor = object_detail::LayoutAccess::armorComponent(walk);                \n            if (armor)\n                break;\n        }\n"
+    },
+    {
+      "new": "        m_engineSound->setIsRunning(m_engineRunning,\n                                   m_template->m_constantRpm != 0 || m == 24,\n                                   notLocal);\n",
+      "old": "        const bool force = m_template->m_constantRpm != 0 || m == 24;                 \n        m_engineSound->setIsRunning(m_engineRunning, force, notLocal);\n"
+    },
+    {
+      "new": "    const int m = static_cast<int>(message);\n    switch (m)\n",
+      "old": "    const int m = static_cast<int>(message);\n    bool windOff = false;\n    switch (m)\n"
+    },
+    {
+      "new": "        m_float1F4 = 0.5f;\n        if (m_windAffector)\n            windAffectorSetActive(m_windAffector, false);\n        break;\n    case 5:\n",
+      "old": "        m_float1F4 = 0.5f;\n        windOff = true;\n        break;\n    case 5:\n"
+    },
+    {
+      "new": "    case 5:\n    {\n        const bool running = (m_template->getEngineType() & 1) != 0;\n        if (!running)\n        {\n            if (!(m_template->getEngineType() & 0x21))\n            {\n                m_engineRunning = false;\n                m_float1F4 = 0.5f;\n                if (m_windAffector)\n                    windAffectorSetActive(m_windAffector, false);\n                break;\n            }\n\n            const Vec3 pos = getAbsolutePosition();\n            static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(pos.x, pos.z);\n            Vec3 normal;\n            if (isObjectCloseToGround(getRootParent(this), normal, 0.0f))\n            {\n                m_engineRunning = false;\n                m_float1F4 = 0.5f;\n                if (m_windAffector)\n                    windAffectorSetActive(m_windAffector, false);\n                break;\n            }\n        }\n\n        m_engineRunning = true;\n        if (m_template->getEngineType() == 33)\n        {\n            m_runningTimer = *g_engineRunningTimer;\n            updateFlags(0x2000u, 0u);\n        }\n        if (m_windAffector)\n            windAffectorSetActive(m_windAffector, false);\n        break;\n    }\n",
+      "old": "    case 5:\n    {\n        bool running = (m_template->getEngineType() & 1) != 0;\n        if (!running && (m_template->getEngineType() & 0x21))\n        {\n            const Vec3 pos = getAbsolutePosition();\n            static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(pos.x, pos.z);\n            Vec3 normal;\n            running = !isObjectCloseToGround(getRootParent(this), normal, 0.0f);\n        }\n        if (running)\n        {\n            m_engineRunning = true;\n            if (m_template->getEngineType() == 33)\n            {\n                m_runningTimer = *g_engineRunningTimer;\n                updateFlags(0x2000u, 0u);\n            }\n        }\n        else\n        {\n            m_engineRunning = false;\n            m_float1F4 = 0.5f;\n        }\n        windOff = true;\n        break;\n    }\n"
+    },
+    {
+      "new": "            m_wrecked = true;\n        if (m_windAffector)\n            windAffectorSetActive(m_windAffector, false);\n        break;\n    }\n    default:\n        break;\n    }\n",
+      "old": "            m_wrecked = true;\n        windOff = true;\n        break;\n    }\n    default:\n        break;\n    }\n    if (windOff && m_windAffector)\n        windAffectorSetActive(m_windAffector, false);\n"
+    },
+    {
+      "new": "        const bool notLocal = !client || client->getIsReady();\n        const bool constantRpm = m_template->m_constantRpm != 0 || m == 24;\n        m_engineSound->setIsRunning(m_engineRunning, constantRpm, notLocal);\n",
+      "old": "        const bool notLocal = !client || client->getIsReady();\n        m_engineSound->setIsRunning(m_engineRunning,\n                                   m_template->m_constantRpm != 0 || m == 24,\n                                   notLocal);\n"
     }
   ],
   "version": 1

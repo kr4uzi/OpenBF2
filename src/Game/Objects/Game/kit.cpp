@@ -389,7 +389,10 @@ void Kit::updateUnlockStatus()
 void Kit::handlePickup(IPlayer* player, IObject* obj)
 /* RECON: different 33:46488 */ {
     if (getParent())
+    {
         std::abort();                                                        
+        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit already has a parent!";
+    }
     if (obj->getTemplate()->getClassID() != CID_SoldierTemplate)
         return;
 
@@ -401,24 +404,24 @@ void Kit::handlePickup(IPlayer* player, IObject* obj)
 
     giveSoldierKitItems(obj, player);
 
-    const std::string& soldierName = obj->getTemplate()->getName();           
-    const std::string& kitName     = getTemplate()->getName();
-
-    const std::string geometryName =
-        soldierName.substr(0, soldierName.find('_') + 1) + "Kits";
-    const std::string replacementName =
-        soldierName.substr(0, soldierName.find('_') + 1)
-        + kitName.substr(kitName.find('_') + 1);
-
-    setGeometry(this, geometryName);
-    if (const IObjectTemplate* const replacement =
-            objectTemplateManager->getTemplate(replacementName))              
     {
-         
-         
-        const int geom = static_cast<const KitTemplate*>(replacement)->m_defaultGeomIndex;
-        m_defaultGeomIndex = geom;
-        m_geomIndex        = geom;
+        const std::string& soldierName = obj->getTemplate()->getName();
+        const std::string& kitName = getTemplate()->getName();
+
+        const std::string& geometryName =
+            soldierName.substr(0, soldierName.find('_') + 1) + "Kits";
+        const std::string& replacementName =
+            soldierName.substr(0, soldierName.find('_') + 1)
+            + kitName.substr(kitName.find('_') + 1);
+
+        setGeometry(this, geometryName);
+        if (const IObjectTemplate* const replacement =
+                objectTemplateManager->getTemplate(replacementName))
+        {
+            const int geom = static_cast<const KitTemplate*>(replacement)->m_defaultGeomIndex;
+            m_defaultGeomIndex = geom;
+            m_geomIndex        = geom;
+        }
     }
 
     if (player)
@@ -426,9 +429,15 @@ void Kit::handlePickup(IPlayer* player, IObject* obj)
 
     updateGeometry(true);
 
-    if (getParent() == obj || getParent())
-        std::abort();                                                         
-    obj->addChild(this);
+    if (getParent() != obj)
+    {
+        if (getParent())
+        {
+            std::abort();
+            Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit already has a parent!";
+        }
+        obj->addChild(this);
+    }
     setRelativeTransformation(Mat4::getIdentity());
     disableItem();
 }
@@ -459,9 +468,9 @@ void Kit::handleDrop(IPlayer*  , IObject* obj)
 }
 
  
- 
+static int stub_15(int*) /* RECON: stub 33:23256 */ { int a[40]; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  
 bool Kit::enableItem()
-/* RECON: different 33:17815 */ {
+{
     if (getParent())
     {
         std::abort();
@@ -503,7 +512,7 @@ void Kit::handleMessage(TemplateMessage message, IPlayer*  , bool  )
  
  
  
- 
+static int stub_18(int*) /* RECON: stub 33:35719 */ { int a[40]; a[0] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
 void Kit::giveSoldierKitItems(IObject* soldier, IPlayer* player)
 {
     for (IObject* child = getChild(); child; )
@@ -517,7 +526,7 @@ void Kit::giveSoldierKitItems(IObject* soldier, IPlayer* player)
 }
 
 void Kit::addObjectToSoldier(IObject* soldier, IPlayer* player, IObject* obj)
-/* RECON: different 33:49488 */ {
+{
     if (obj && obj->queryInterface(IID_IItemObject))
     {
         if (soldier)
@@ -686,6 +695,7 @@ int Kit::getType() const
 }  
 }  
 }  
+static int stub_end(int*) /* RECON: stub 33:1339 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:14388 dice::hfe::world::KitTemplate::~KitTemplate */
 /* RECON: missing 33:21102 dice::hfe::world::KitTemplate::getClassID */
 /* RECON: missing 33:38039 _ZThn8_N4dice3hfe5world11KitTemplate10makeScriptEPNS0_2io7IStreamE */

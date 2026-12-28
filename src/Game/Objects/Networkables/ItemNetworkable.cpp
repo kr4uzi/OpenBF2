@@ -14,6 +14,11 @@
 namespace dice {
 namespace hfe {
 namespace {
+inline Vec3 itemPosition(const Mat4& transform)
+/* RECON: unverified */ {
+    return Vec3(transform.m[12], transform.m[13], transform.m[14]);
+}
+
 Vec3 itemStatsColour()
 /* RECON: unverified */ {
     Vec3 colour; colour.x = 140.0f; colour.y = 140.0f; colour.z = 190.0f;
@@ -97,20 +102,10 @@ bool ItemNetworkable::init(void* object)
     m_networkableObject =
         static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));
     m_records = new Record[4];
-    for (int i = 0; i != 4; ++i)
-    {
-        m_records[i].time = 0.0f;
-        m_records[i].byte04 = false;
-        m_records[i].position.x = m_records[i].position.y = m_records[i].position.z = 0.0f;
-        m_records[i].rotation.x = m_records[i].rotation.y = m_records[i].rotation.z = 0.0f;
-        m_records[i].rotation.w = 1.0f;
-    }
     m_next = 0;
-    const Mat4& transform = m_object->getParent() ? m_object->getRelativeTransformation()
-                                                  : m_object->getAbsoluteTransformation();
-    m_records[m_next].position.x = transform.m[12];
-    m_records[m_next].position.y = transform.m[13];
-    m_records[m_next].position.z = transform.m[14];
+    m_records[m_next].position = itemPosition(
+        m_object->getParent() ? m_object->getRelativeTransformation()
+                              : m_object->getAbsoluteTransformation());
     m_records[m_next].ownerId = static_cast<world::Item*>(m_object)->getOwnerId();
     m_records[m_next].itemType = static_cast<world::Item*>(m_object)->getItemType();
     m_records[m_next].enabled = static_cast<world::Item*>(m_object)->isEnabled();

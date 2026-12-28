@@ -231,6 +231,42 @@
     {
       "new": "static int stub_22(int*) /* RECON: stub 33:35088 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_22(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_22(a); } return x+y+z; }  \nvoid RagDoll::restoreCollidingObjects()\n",
       "old": " \nvoid RagDoll::restoreCollidingObjects()\n"
+    },
+    {
+      "new": "const Vec3& RagDoll::update(float dt)\n{\n    typedef hfe::world::object_detail::LayoutAccess L;\n    char text[300];\n\n    float step = *rd_dT;\n    if (m_updateMode > 0)\n        step = *rd_dT * 1.5f;\n    dt *= *rd_slowMotion;\n",
+      "old": "const Vec3& RagDoll::update(float dt)\n{\n    typedef hfe::world::object_detail::LayoutAccess L;\n#if DEDICATED && !defined(_MSC_VER)\n    using namespace hfe::world::response_arithmetic;\n#endif\n\n    float step = *rd_dT;\n    if (m_updateMode > 0)\n        step = *rd_dT * 1.5f;\n    const float scaled = dt * *rd_slowMotion;\n"
+    },
+    {
+      "new": "    if (dt < 0.0f || m_exited)\n",
+      "old": "    if (scaled < 0.0f || m_exited)\n"
+    },
+    {
+      "new": "        if (awake && m_clientTimer > 0.0f)\n        {\n            m_clientTimer -= dt;\n            if (m_clientTimer <= 0.0f)\n",
+      "old": "        if (awake && m_clientTimer > 0.0f)\n        {\n#if DEDICATED && !defined(_MSC_VER)\n            const float next=(((m_clientTimer))-((scaled)));\n            m_clientTimer=((float)(next));\n            if ((((0))>=(next)))\n#else\n            m_clientTimer -= scaled;\n            if (m_clientTimer <= 0.0f)\n#endif\n"
+    },
+    {
+      "new": "    if (awake)\n    {\n        m_stepAccumulator += dt;\n        m_collisionTimer += dt;\n        if (m_stepAccumulator >= step)\n        {\n            const int n = static_cast<int>(m_stepAccumulator / step);\n            m_stepAccumulator -= static_cast<float>(n) * step;\n            for (int i = 0; i < n; ++i)\n",
+      "old": "    if (awake)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n         \n        const float accumulator=(((m_stepAccumulator))+((scaled)));\n        m_stepAccumulator=((float)(accumulator));\n#else\n        m_stepAccumulator += scaled;\n#endif\n        m_collisionTimer += scaled;\n#if DEDICATED && !defined(_MSC_VER)\n        if (((accumulator)>=((step))))\n#else\n        if (m_stepAccumulator >= step)\n#endif\n        {\n#if DEDICATED && !defined(_MSC_VER)\n            int n=((int)((((float)(((accumulator)/((step))))))));\n            m_stepAccumulator=((float)(((accumulator)-((((((float)((n)))))*((step)))))));\n#else\n            int n = static_cast<int>(m_stepAccumulator / step);\n            m_stepAccumulator -= static_cast<float>(n) * step;\n#endif\n            for (; n > 0; --n)\n"
+    },
+    {
+      "new": "                if (m_gravityOverTime > 0.0f)\n                {\n                    m_gravityTime += step;\n                    if (m_gravityTime >= m_gravityOverTime)\n                        m_gravityTime = m_gravityOverTime;\n                }\n",
+      "old": "                if (m_gravityOverTime > 0.0f)\n                {\n#if DEDICATED && !defined(_MSC_VER)\n                    const float next=(((m_gravityTime))+((step)));\n                    m_gravityTime=((float)(next));\n                    if (((next)>=((m_gravityOverTime))))\n#else\n                    m_gravityTime += step;\n                    if (m_gravityTime >= m_gravityOverTime)\n#endif\n                        m_gravityTime = m_gravityOverTime;\n                }\n"
+    },
+    {
+      "new": "        const Vec3 centre = getCenter().m_position;\n        if (*rd_sleep > 0.0f)\n        {\n            const Vec3 delta(centre.x - m_position.x,\n                             centre.y - m_position.y,\n                             centre.z - m_position.z);\n            const float limit = *rd_sleepDelta;\n            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z >\n                limit * limit)\n",
+      "old": "        const Vec3 centre = getCenter().m_position;\n#if DEDICATED && !defined(_MSC_VER)\n        if (!(((*rd_sleep))>((0))))\n#else\n        if (*rd_sleep <= 0.0f)\n#endif\n        {\n            m_awake = true;\n        }\n        else\n        {\n#if DEDICATED && !defined(_MSC_VER)\n            const Vector delta=difference(centre,m_position);\n            stored(delta);\n            const float limit=(*rd_sleepDelta);\n            if (((((((delta.z)*(delta.z)))+(((((delta.x)*(delta.x)))+(((delta.y)*(delta.y)))))))>(((limit)*(limit)))))\n#else\n            const float mx = centre.x - m_position.x;\n            const float my = centre.y - m_position.y;\n            const float mz = centre.z - m_position.z;\n            const float delta = *rd_sleepDelta;\n            if (mz * mz + my * my + mx * mx > delta * delta)\n#endif\n"
+    },
+    {
+      "new": "            else\n            {\n                m_sleepTimer -= dt;\n                if (m_sleepTimer <= 0.0f)\n                {\n                    m_sleepTimer = 0.0f;\n                    if (m_awake)\n                        m_awake = false;\n                }\n            }\n        }\n        else\n        {\n            m_awake = true;\n        }\n        m_position = centre;\n",
+      "old": "            else\n            {\n#if DEDICATED && !defined(_MSC_VER)\n                const float next=(((m_sleepTimer))-((scaled)));\n                m_sleepTimer=((float)(next));\n                if ((((0))>=(next)))\n#else\n                m_sleepTimer -= scaled;\n                if (m_sleepTimer <= 0.0f)\n#endif\n                {\n                    m_sleepTimer = 0.0f;\n                    if (m_awake)\n                        m_awake = false;\n                }\n            }\n        }\n        m_position = centre;\n"
+    },
+    {
+      "new": "        m_stepAccumulator += dt;\n        if (m_stepAccumulator >= 0.033333335f)\n        {\n            m_stepAccumulator = 0.0f;\n            getCollidingObjects();\n            for (std::vector<hfe::world::IObject*>::iterator it = m_objects.begin();\n                 it != m_objects.end(); ++it)\n            {\n                hfe::world::IObject* const object = *it;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n        const float next=(((m_stepAccumulator))+((scaled)));\n        m_stepAccumulator=((float)(next));\n        if (((next)>=((0.033333335f))))\n#else\n        m_stepAccumulator += scaled;\n        if (m_stepAccumulator >= 0.033333335f)\n#endif\n        {\n            m_stepAccumulator = 0.0f;\n            getCollidingObjects();\n            for (size_t i = 0; i < m_objects.size(); ++i)\n            {\n                hfe::world::IObject* const object = m_objects[i];\n"
+    },
+    {
+      "new": "                const Vec3 speed = node->getPositionalSpeed();\n                if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.001f)\n",
+      "old": "                const Vec3& speed = node->getPositionalSpeed();\n#if DEDICATED && !defined(_MSC_VER)\n                const Vector velocity=load(speed);\n                stored(velocity);\n                if ((((0.001f))>(((((velocity.z)*(velocity.z)))+(((((velocity.y)*(velocity.y)))+(((velocity.x)*(velocity.x)))))))))\n#else\n                if (speed.z * speed.z + speed.y * speed.y + speed.x * speed.x < 0.001f)\n#endif\n"
     }
   ],
   "version": 1

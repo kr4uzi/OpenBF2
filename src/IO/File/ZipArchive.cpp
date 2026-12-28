@@ -11,6 +11,7 @@
                                      
 #include "../Stream/MemStream.h"     
 
+#include <algorithm>
 #include <cstring>                   
 #include <iostream>
 #if defined(BF2_LINUX_CLIENT) && !DEDICATED
@@ -201,11 +202,10 @@ bool ZipArchive::readEntries(FileHandle* handle)
                                   nameBuffer, 0x1000, 0, 0, 0, 0) != UNZ_OK)
             return false;
 
-        const std::string lower = getLowerCase(std::string(nameBuffer));
+        std::string lower = getLowerCase(std::string(nameBuffer));
         if (!lower.empty())
         {
-            const char last = lower[lower.size() - 1];
-            if (last != '\\' && last != '/')
+            if (lower[lower.size() - 1] != '\\' && lower[lower.size() - 1] != '/')
             {
                 unzGetFilePos(handle->fileHandle, &entry.pos);
                 m_entries.insert(std::make_pair(lower, entry));
@@ -367,7 +367,8 @@ bool ZipArchive::writeFile(const std::string& name, const void*  , unsigned int 
 
  
 int ZipArchive::findFiles(const std::string& pattern, bool recursive, std::list<FileInfo>& out)
-/* RECON: different 33:17474 */ {
+{
+    FileInfo info;
     std::string lowered = getLowerCase(pattern);
     fixPath(lowered, '/');                               
 
@@ -378,25 +379,28 @@ int ZipArchive::findFiles(const std::string& pattern, bool recursive, std::list<
     {
         const std::string full = m_path + it->first;
 
-        FileInfo info;                                   
-        info.isDirectory = false;                        
-        info.size = it->second.info.uncompressed_size;   
+        Entry& entry = it->second;
 
-        if (!recursive)
+        if (recursive)
         {
-            const std::string dir = extractFilePath(full, '/');
-            if (!equalsIgnoreCase(lowered, dir))
-                continue;
-            info.name = extractFileName(full);
+            if (equalsIgnoreCase(lowered, full, static_cast<int>(lowered.size())))
+            {
+                info.name = full.substr(lowered.size());
+                info.isDirectory = false;
+                info.size = entry.info.uncompressed_size;
+                out.push_back(info);
+            }
         }
         else
         {
-            if (!equalsIgnoreCase(lowered, full, static_cast<int>(lowered.size())))
-                continue;
-            info.name = full.substr(lowered.size());
+            if (equalsIgnoreCase(lowered, extractFilePath(full, '/')))
+            {
+                info.name = extractFileName(full);
+                info.isDirectory = false;
+                info.size = entry.info.uncompressed_size;
+                out.push_back(info);
+            }
         }
-
-        out.push_back(info);
     }
 
     return static_cast<int>(out.size());
@@ -445,6 +449,10 @@ bool               ZipArchive::getContentCheck()             { return m_contentC
 
  
  
+IArchive::~IArchive()
+{
+}
+
 ZipReadStream::ZipReadStream(ZipArchive& archive, ZipArchive::Entry& entry)
     : m_refCount(1)
     , m_archive(&archive)
@@ -527,53 +535,45 @@ unsigned int ZipReadStream::read(void* dest, unsigned int n)
     if (!n)
         return 0;
 
-    char* out = static_cast<char*>(dest);
     unsigned int copied = 0;
 
     if (m_bufferPos < m_buffered)
     {
-        const unsigned int staged = m_buffered - m_bufferPos;
-        if (staged >= n)
+        copied = m_buffered - m_bufferPos;
+        if (copied >= n)
         {
-            memcpy(out, m_handle->buffer + m_bufferPos, n);
+            memcpy(dest, m_handle->buffer + m_bufferPos, n);
             m_position += n;
             m_bufferPos += n;
             return n;
         }
 
-        memcpy(out, m_handle->buffer + m_bufferPos, staged);
-        m_position += staged;
-        out += staged;
-        n -= staged;
-        copied = staged;
+        n -= copied;
+        memcpy(dest, m_handle->buffer + m_bufferPos, copied);
+        m_position += copied;
+        dest = static_cast<char*>(dest) + copied;
     }
 
-    if (n <= 0xFFFF)
+    unsigned int got;
+    if (n > 0xFFFF)
     {
-        const unsigned int remaining = static_cast<unsigned int>(getAvailableBytes());
-        unsigned int chunk = 0x10000;
-        if (remaining < 0x10000)
-            chunk = remaining;
-
-        const unsigned int got =
-            unzReadCurrentFile(m_handle->fileHandle, m_handle->buffer, chunk);
-        m_buffered = got;
-
-        unsigned int take = got;
-        if (n <= got)
-            take = n;
-        m_bufferPos = take;
-
-        memcpy(out, m_handle->buffer, take);
-        m_position += take;
-        return take + copied;
+        m_buffered = 0;
+        m_bufferPos = 0;
+        got = unzReadCurrentFile(m_handle->fileHandle, dest, n);
+    }
+    else
+    {
+        const unsigned int chunk =
+            std::min(0x10000U, static_cast<unsigned int>(getAvailableBytes()));
+        m_buffered = unzReadCurrentFile(m_handle->fileHandle, m_handle->buffer, chunk);
+        m_bufferPos = std::min(n, m_buffered);
+        memcpy(dest, m_handle->buffer, m_bufferPos);
+        got = m_bufferPos;
     }
 
-    m_buffered = 0;
-    m_bufferPos = 0;
-    const int got = unzReadCurrentFile(m_handle->fileHandle, out, n);
     m_position += got;
-    return static_cast<unsigned int>(got) + copied;
+    copied += got;
+    return copied;
 }
 
 static int stub_43(int*) /* RECON: stub 33:29943 */ { int a[40]; a[0] = 0; stub_43(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_43(a); } return x+y+z; }  

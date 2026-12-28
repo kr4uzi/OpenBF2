@@ -71,6 +71,38 @@
     {
       "new": "    case 30: value = cache->getPlayerKey(index, PQK_isAIPlayer); break;\n    }\n    if (value)\n        qr2_buffer_addA(outbuf, value);\n    else\n        qr2_buffer_addA(outbuf, \"\");\n}\n",
       "old": "    case 30: value = cache->getPlayerKey(index, PQK_isAIPlayer); break;\n    }\n    qr2_buffer_addA(outbuf, value ? value : \"\");\n}\n"
+    },
+    {
+      "new": "    const char* value;\n    ServerQueryCache* cache = serverQueryCache;\n    switch (keyid)\n",
+      "old": "    const char* value = \"\";\n    ServerQueryCache* cache = serverQueryCache;\n    switch (keyid)\n"
+    },
+    {
+      "new": "    case 27: value = cache->getPlayerKey(index, PQK_profileId); break;\n    case 30: value = cache->getPlayerKey(index, PQK_isAIPlayer); break;\n    default: value = 0; break;\n    }\n    if (!value)\n        value = \"\";\n    qr2_buffer_addA(outbuf, value);\n",
+      "old": "    case 27: value = cache->getPlayerKey(index, PQK_profileId); break;\n    case 30: value = cache->getPlayerKey(index, PQK_isAIPlayer); break;\n    }\n    if (value)\n        qr2_buffer_addA(outbuf, value);\n    else\n        qr2_buffer_addA(outbuf, \"\");\n"
+    },
+    {
+      "new": "void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  )\n{\n    BF_ASSERT(serverQueryCache);\n    const char* value;\n    ServerQueryCache* cache = serverQueryCache;\n    switch (keyid)\n    {\n    case 1: value = cache->getServerKey(SQK_serverName); break;\n    case 2: value = gamespy::g_gameName; break;\n    case 3: value = cache->getServerKey(SQK_buildNr); break;\n    case 4: value = cache->getServerKey(SQK_serverPort); break;\n    case 5: value = cache->getServerKey(SQK_currentMapId); break;\n    case 6: value = cache->getServerKey(SQK_currentMapGameMode); break;\n    case 7: value = cache->getServerKey(SQK_modName); break;\n    case 8: value = cache->getServerKey(SQK_numberOfAllClients); break;\n    case 10: value = cache->getServerKey(SQK_maxPlayers); break;\n    case 11:\n        value = (gameLogic->getGameStatus() == 3) ? \"openwaiting\" : \"openplaying\";\n        break;\n",
+      "old": "void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  )\n{\n    const char* value = 0;\n    if (keyid == 2)                                           \n        value = gamespy::g_gameName;\n    else if (keyid == 11)                                     \n        value = (gameLogic->getGameStatus() != 3) ? \"openplaying\" : \"openwaiting\";\n"
+    },
+    {
+      "new": "    case 16: value = cache->getServerKey(SQK_timeLimit); break;\n    case 17: value = cache->getServerKey(SQK_roundsPerMap); break;\n    case 19: value = cache->getServerKey(SQK_hasPassword); break;\n    case 51: value = cache->getServerKey(SQK_hardcoded1); break;\n    case 52: value = cache->getServerKey(SQK_isRanked); break;\n    case 53: value = cache->getServerKey(SQK_hasPunkbuster); break;\n    case 54: value = cache->getServerKey(SQK_os); break;\n    case 55: value = cache->getServerKey(SQK_autoRecording); break;\n    case 56: value = cache->getServerKey(SQK_demoIndexURL); break;\n    case 57: value = cache->getServerKey(SQK_demoDownloadURL); break;\n    case 58: value = cache->getServerKey(SQK_hasVoipServerInfo); break;\n    case 59: value = cache->getServerKey(SQK_autoBalance); break;\n    case 60: value = cache->getServerKey(SQK_friendlyFireEnabled); break;\n    case 61: value = cache->getServerKey(SQK_punish); break;\n    case 62: value = cache->getServerKey(SQK_startDelay); break;\n    case 63: value = cache->getServerKey(SQK_spawnTime); break;\n    case 64: value = cache->getServerKey(SQK_sponsorText); break;\n    case 65: value = cache->getServerKey(SQK_sponsorLogoURL); break;\n    case 66: value = cache->getServerKey(SQK_scoreLimit); break;\n    case 67: value = cache->getServerKey(SQK_ticketRatio); break;\n    case 68: value = cache->getServerKey(SQK_teamRatioPercent); break;\n    case 69: value = cache->getServerKey(SQK_teamName1); break;\n    case 70: value = cache->getServerKey(SQK_teamName2); break;\n    case 71: value = cache->getServerKey(SQK_hasBots); break;\n    case 72: value = cache->getServerKey(SQK_useContentChecking); break;\n    case 73: value = cache->getServerKey(SQK_currentMapSize); break;\n    case 74: value = cache->getServerKey(SQK_useGlobalUnlocks); break;\n    case 75:\n",
+      "old": "    else if (keyid == 75)\n"
+    },
+    {
+      "new": "        break;\n    case 76: value = cache->getServerKey(SQK_communityLogoURL); break;\n    case 77: value = cache->getServerKey(SQK_usesPlasma); break;\n    case 78: value = cache->getServerKey(SQK_numReservedSlots); break;\n    case 79: value = cache->getServerKey(SQK_coopBotRatio); break;\n    case 80: value = cache->getServerKey(SQK_coopBotCount); break;\n    case 81: value = cache->getServerKey(SQK_coopBotDifficulty); break;\n    case 82: value = cache->getServerKey(SQK_noVehicles); break;\n    default: value = 0; break;\n    }\n    if (!value)\n        value = \"\";\n    qr2_buffer_addA(outbuf, value);\n",
+      "old": "    else\n    {\n        const int idx = serverKeyToCacheIndex(keyid);\n        if (idx >= 0)\n            value = serverQueryCache->getServerKey(static_cast<ServerQueryKey>(idx));\n    }\n    qr2_buffer_addA(outbuf, value ? value : \"\");\n"
+    },
+    {
+      "new": "    case 2: value = gamespy::g_gameName; break;\n    case 1: value = cache->getServerKey(SQK_serverName); break;\n",
+      "old": "    case 1: value = cache->getServerKey(SQK_serverName); break;\n    case 2: value = gamespy::g_gameName; break;\n"
+    },
+    {
+      "new": "        {\n            std::string fps = formatString(\"%f\", bf2Engine->getAverageFPS());\n            value = fps.c_str();\n            break;\n        }\n",
+      "old": "        value = formatString(\"%f\", bf2Engine->getAverageFPS()).c_str();\n        break;\n"
+    },
+    {
+      "new": "    case 82: value = cache->getServerKey(SQK_noVehicles); break;\n    default: value = 0; break;\n    }\n    if (value)\n        qr2_buffer_addA(outbuf, value);\n    else\n        qr2_buffer_addA(outbuf, \"\");\n",
+      "old": "    case 82: value = cache->getServerKey(SQK_noVehicles); break;\n    default: value = 0; break;\n    }\n    if (!value)\n        value = \"\";\n    qr2_buffer_addA(outbuf, value);\n"
     }
   ],
   "version": 1

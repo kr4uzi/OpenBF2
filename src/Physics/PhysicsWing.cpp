@@ -38,16 +38,28 @@ namespace {
 
  
  
+static inline void setWingMatrixIdentity(Mat4& matrix)
+/* RECON: unverified */ {
+    float* values = matrix.m;
+    for (int i = 3; i != -1; --i)
+    {
+        values[0] = 0.0f;
+        values[1] = 0.0f;
+        values[2] = 0.0f;
+        values[3] = 0.0f;
+        values += 4;
+    }
+    matrix.m[0] = matrix.m[5] = matrix.m[10] = matrix.m[15] = 1.0f;
+}
+
 PhysicsWing::PhysicsWing(const WingTemplate* wingTemplate, const IObject* object)
     : PhysicsNode()
     , m_refCount(1)                                                                   
-    , m_startTick(-1)                                                                  
-    , m_template(wingTemplate)                                                        
-    , m_object2(object)                                                               
-/* RECON: different 33:13632 33:57338 */ {
-    for (int i = 0; i < 16; ++i)
-        m_matrix.m[i] = 0.0f;                                                         
-    m_matrix.m[0] = m_matrix.m[5] = m_matrix.m[10] = m_matrix.m[15] = 1.0f;
+{
+    setWingMatrixIdentity(m_matrix);
+    m_object2 = object;
+    m_template = wingTemplate;
+    m_startTick = -1;
 }
 
 void PhysicsWing::reset(bool full)

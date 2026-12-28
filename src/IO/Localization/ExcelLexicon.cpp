@@ -148,9 +148,9 @@ std::wstring ExcelLexicon::getString(const std::string& key) const
     return makeWide(key);                                    
 }
 
- 
+static int stub_8(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_8(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_8(a); } return x+y+z; }  
 IBase* ExcelLexicon::create(unsigned int iid, IBase* outer)
-/* RECON: different 33:54337 */ {
+{
     if (outer != 0)
         return 0;
     ExcelLexicon* self = new ExcelLexicon();

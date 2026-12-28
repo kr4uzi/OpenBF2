@@ -34,31 +34,9 @@ EndOfRoundEvent::EndOfRoundEvent(int roundId, const TicketHistory&  ,
         executeClient();
 }
 
-void EndOfRoundEvent::executeClient()
-/* RECON: different 33:62273 */ {
-    if (!gameLogic)
-        return;
-
-    if (world::playerManager)
-    {
-        gameLogic->resetPlayerFreeCameraPosition(
-            world::playerManager->getLocalHumanPlayer());
-    }
-
-    world::ScoreManager* scores = reinterpret_cast<world::ScoreManager*>(world::scoreManager);
-    scores->forceSetWinner(static_cast<unsigned char>(m_winnerTeamId));
-    scores->setVictoryType(static_cast<unsigned char>(m_victoryType));
-} 
-/* RECON_SIMILAR 33:26598 -> 33:54740 dice::hfe::KickBanEvent::executeServer(int) src/Game/GameEvents/KickBanEvent.cpp [44/68] */
-bool EndOfRoundEvent::executeServer(int)
-{
-    Debug(DEBUGTYPE_6, "Game/GameEvents/EndOfRoundEvent.cpp", 120, "")
-        << "Server shouldnt get endofroundevents from outside.";
-    return true;
-} 
 /* RECON_SIMILAR 33:23366 -> 33:32807 dice::hfe::MedalEvent::deSerialize(dice::hfe::io::BitStream*) [30/46] */
 bool EndOfRoundEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:23366 */ {
+{
     m_roundId = stream->readUnsigned(32);
     m_winnerTeamId = stream->readUnsigned(32);
     m_victoryType = stream->readUnsigned(32);
@@ -89,6 +67,28 @@ bool EndOfRoundEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
+} 
+void EndOfRoundEvent::executeClient()
+/* RECON: different 33:62273 */ {
+    if (!gameLogic)
+        return;
+
+    if (world::playerManager)
+    {
+        gameLogic->resetPlayerFreeCameraPosition(
+            world::playerManager->getLocalHumanPlayer());
+    }
+
+    world::ScoreManager* scores = reinterpret_cast<world::ScoreManager*>(world::scoreManager);
+    scores->forceSetWinner(static_cast<unsigned char>(m_winnerTeamId));
+    scores->setVictoryType(static_cast<unsigned char>(m_victoryType));
+} 
+/* RECON_SIMILAR 33:26598 -> 33:54740 dice::hfe::KickBanEvent::executeServer(int) src/Game/GameEvents/KickBanEvent.cpp [44/68] */
+static int stub_4(int*) /* RECON: stub 33:62273 */ { int a[40]; a[0] = 0; stub_4(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_4(a); } return x+y+z; } bool EndOfRoundEvent::executeServer(int)
+{
+    Debug(DEBUGTYPE_6, "Game/GameEvents/EndOfRoundEvent.cpp", 120, "")
+        << "Server shouldnt get endofroundevents from outside.";
+    return true;
 } 
 }
 }

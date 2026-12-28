@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    int applyOnSkeletonBone(Skeleton& skeleton, int bone,\n                            float time, float weight, int c);\n",
+      "old": "    void applyOnSkeletonBone(Skeleton& skeleton, int bone,\n                             float time, float weight, int c);\n"
+    },
+    {
+      "new": "      int m_maxBoneId;\n",
+      "old": "      unsigned short m_maxBoneId;     \n      unsigned short m_hole36;        \n"
+    }
+  ],
+  "version": 1
+}

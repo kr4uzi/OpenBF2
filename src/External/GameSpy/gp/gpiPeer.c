@@ -977,13 +977,8 @@ gpiPeerAddMessage(
 	GPIMessage gpiMessage;
 	int len;
 
-	GS_ASSERT(peer != NULL);
-	GS_ASSERT(message != NULL);
-	
-	if (peer == NULL)
-		return GP_NETWORK_ERROR;
-	if (message == NULL)
-		return GP_NETWORK_ERROR;
+	assert(peer != NULL);
+	assert(message != NULL);
 
 	// Get the length.
 	//////////////////

@@ -99,6 +99,30 @@
     {
       "new": "#include <iostream>\n#include \"Camera.h\"\n",
       "old": "\n#include \"Camera.h\"\n"
+    },
+    {
+      "new": "const Mat4& Camera::getTransformationCVMInside(float)\n{\n    assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());\n",
+      "old": "const Mat4& Camera::getTransformationCVMInside(float)\n{\n    copyCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());\n"
+    },
+    {
+      "new": "inline float cameraLengthSquared(const Vec3& v)\n{\n    return v.x * v.x + v.y * v.y + v.z * v.z;\n}\n\ninline Vec3 cameraFrameDifference(Vec3 a, Vec3 b)\n{\n    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n}\n\ninline Vec3 cameraScaledVector(const Vec3& v, float scale)\n{\n    return Vec3(v.x * scale, v.y * scale, v.z * scale);\n}\n\ninline void cameraScaleVector(Vec3& v, float scale)\n{\n    v.x *= scale;\n    v.y *= scale;\n    v.z *= scale;\n}\n\ninline void cameraSetVectorLength(Vec3& v, float length)\n{\n    cameraScaleVector(v, length / sqrtf(cameraLengthSquared(v)));\n}\n",
+      "old": "inline float cameraLengthSquared(const Vec3& v)\n{\n    return v.x * v.x + v.y * v.y + v.z * v.z;\n}\n"
+    },
+    {
+      "new": "void Camera::viewFrame()\n{\n    Vec3 framePosition;\n    Vec3 currentPosition;\n    Vec3 direction;\n\n    framePosition = readFrame();\n    currentPosition = getAbsolutePosition();\n",
+      "old": "void Camera::viewFrame()\n{\n    Vec3 framePosition = readFrame();\n    const Vec3 currentPosition = getAbsolutePosition();\n    Vec3 direction(\n        framePosition.x - currentPosition.x,\n        framePosition.y - currentPosition.y,\n        framePosition.z - currentPosition.z\n    );\n"
+    },
+    {
+      "new": "        const float radius = getRootParent(this)->getPhysicBoundingRadius() * 1.2f;\n        direction = cameraFrameDifference(framePosition, currentPosition);\n        const float length = sqrtf(cameraLengthSquared(direction));\n",
+      "old": "        const float radius = getRootParent(this)->getPhysicBoundingRadius() * 1.2f;\n        const float length = sqrtf(cameraLengthSquared(direction));\n"
+    },
+    {
+      "new": "        if (length > 0.01)\n        {\n            cameraSetVectorLength(direction, radius);\n        }\n        else\n        {\n            const Mat4& transformation = getAbsoluteTransformation();\n            const Vec3& forward =\n                *reinterpret_cast<const Vec3*>(&transformation.m[8]);\n            direction = cameraScaledVector(\n                Vec3(-forward.x, -forward.y, -forward.z), radius);\n        }\n",
+      "old": "        if (!(length > 0.01))\n        {\n            const Mat4& transformation = getAbsoluteTransformation();\n            direction.x = -transformation.m[8]  * radius;\n            direction.y = -transformation.m[9]  * radius;\n            direction.z = -transformation.m[10] * radius;\n        }\n        else\n        {\n            const float scale = radius / length;\n            direction.x *= scale;\n            direction.y *= scale;\n            direction.z *= scale;\n        }\n"
+    },
+    {
+      "new": "        framePosition = Vec3(\n            currentPosition.x + direction.x,\n            currentPosition.y + direction.y,\n            currentPosition.z + direction.z);\n    }\n    else\n    {\n        direction = cameraFrameDifference(framePosition, currentPosition);\n    }\n\n    cameraScaleVector(direction, -1.0f);\n    calcLookAtMatrix(m_defaultTransformation, Vec3(0.0f, 0.0f, 0.0f),\n                     direction, Vec3(0.0f, 1.0f, 0.0f));\n    *reinterpret_cast<Vec3*>(&m_defaultTransformation.m[12]) = framePosition;\n",
+      "old": "        framePosition.x = currentPosition.x + direction.x;\n        framePosition.y = currentPosition.y + direction.y;\n        framePosition.z = currentPosition.z + direction.z;\n    }\n\n    const Vec3 origin(0.0f, 0.0f, 0.0f);\n    const Vec3 target(-direction.x, -direction.y, -direction.z);\n    const Vec3 up(0.0f, 1.0f, 0.0f);\n    calcLookAtMatrix(m_defaultTransformation, origin, target, up);\n    m_defaultTransformation.m[12] = framePosition.x;\n    m_defaultTransformation.m[13] = framePosition.y;\n    m_defaultTransformation.m[14] = framePosition.z;\n"
     }
   ],
   "version": 1

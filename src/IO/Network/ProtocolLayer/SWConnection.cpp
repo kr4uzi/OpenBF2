@@ -6,7 +6,6 @@
 #include "../../BitStream.h"
 #include "../../../Core/Debug.h"
 #include "../../../Core/StringUtil.h"         
-#include "NetServer.h"                        
 
 #include <cstring>                            
 
@@ -20,6 +19,10 @@
 namespace dice {
 namespace hfe {
 namespace io {
+
+bool writeBasicHeader(BitStream* stream, unsigned char connectionId, unsigned int type);
+bool writeExtendedHeader(BitStream* stream, unsigned int localCounter,
+                         unsigned int remoteCounter, unsigned int delayScaleFactor);
 
  
 static inline void touchStatsBuffer(const char*) /* RECON: unverified */ {}
@@ -324,19 +327,21 @@ bool SWConnection::confirmPacket(unsigned int ackSequence, unsigned int ackBitma
 
     for (int i = advance - 1; i >= 0; --i)
     {
-        if (((1 << i) & ackBitmask) != 0)
+        if (((1 << i) & ackBitmask) == 0)
         {
-            m_ackWindow.push_back(true);              
+            ++m_dword74;
+            m_ackWindow.push_back(false);
         }
         else
         {
-            ++m_dword74;                              
-            m_ackWindow.push_back(false);
+            m_ackWindow.push_back(true);
         }
-        ++m_dword5C;                                  
+        ++m_dword5C;
     }
 
-    return m_dword5C <= m_dword58;                    
+    if (m_dword5C > m_dword58)
+        return false;
+    return true;
 }
 
 bool SWConnection::getPacketDeliveryStatus(bool& delivered)
@@ -555,6 +560,8 @@ unsigned int SWConnection::send(ISocket* socket)
                 ++m_dword78;                         
                 return 15;
             }
+
+            BF_ASSERT(front->size <= kPacketPayloadSize);
 
             m_sendStream->setBuffer(
                 static_cast<unsigned char*>(const_cast<void*>(front->pvoid14)), 0x5C1u);

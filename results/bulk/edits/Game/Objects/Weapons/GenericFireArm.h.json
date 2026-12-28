@@ -47,6 +47,14 @@
     {
       "new": "    virtual bool  releaseProjectile(IObject*);\n",
       "old": "    virtual void  releaseProjectile(IObject*);\n"
+    },
+    {
+      "new": "    virtual bool  releaseProjectile(IObject*);\n    virtual int   getNetworkSafeItemIndex() const;\n    virtual float getVelocity() const;\n    virtual void  setNetworkSafeItemIndex(int);\n",
+      "old": "    virtual bool  releaseProjectile(IObject*);\n    virtual int   getNetworkSafeItemIndex() const;\n    virtual void  setNetworkSafeItemIndex(int);\n"
+    },
+    {
+      "new": "    virtual void  enableWeapon();\n    virtual bool  getDisableOnFire();\n    virtual void  addNetworkableParts();\n",
+      "old": "    virtual void  enableWeapon();\n    virtual bool  getDisableOnFire();\n    virtual float getVelocity() const;\n    virtual void  addNetworkableParts();\n"
     }
   ],
   "version": 1

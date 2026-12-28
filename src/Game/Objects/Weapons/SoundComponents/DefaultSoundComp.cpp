@@ -77,45 +77,6 @@ DefaultSoundComp::DefaultSoundComp(DefaultSoundCompTemplate* objectTemplate)
         m_sounds[i] = 0;
 }
 
-DefaultSoundComp::~DefaultSoundComp()
-/* RECON: different 33:27245 33:31837 33:51350 */ {
-    for (int i = 0; i < SoundCount; ++i)
-    {
-        if (m_sounds[i])
-            m_sounds[i]->release();
-    }
-    ::operator delete(m_soundNode);
-}
-
-void DefaultSoundComp::addRef() { ++m_refCount; }
-int DefaultSoundComp::getRef() { return m_refCount; }
-
-int DefaultSoundComp::release()
-{
-    int remaining = m_refCount; --remaining; m_refCount = remaining;
-    if (remaining == 0)
-        delete this;
-    return remaining;
-}
-
-void* DefaultSoundComp::queryInterface(unsigned int iid) const
-{
-    if (iid == IID_IBase)
-        return static_cast<IObjectComponent*>(const_cast<DefaultSoundComp*>(this));
-    if (iid == IID_IObjectComponent)
-        return static_cast<IObjectComponent*>(const_cast<DefaultSoundComp*>(this));
-    if (iid == IID_IWeaponComp)
-        return static_cast<IWeaponSoundComp*>(const_cast<DefaultSoundComp*>(this));
-    return iid == IID_IWeaponSoundComp
-        ? static_cast<IWeaponSoundComp*>(const_cast<DefaultSoundComp*>(this))
-        : 0;
-}
-
-unsigned int DefaultSoundComp::getInterfaceID() const
-{
-    return IID_IWeaponSoundComp;
-}
-
 void DefaultSoundComp::initComponent(WeaponInitEvent& event)
 /* RECON: different 33:21814 */ {
     delete m_soundNode;
@@ -144,30 +105,16 @@ void DefaultSoundComp::initComponent(WeaponInitEvent& event)
     }
 }
 
-bool DefaultSoundComp::preUpdate() { return false; }
+DefaultSoundComp::~DefaultSoundComp()
+/* RECON: different 33:27245 33:31837 33:51350 */ {
+    for (int i = 0; i < SoundCount; ++i)
+    {
+        if (m_sounds[i])
+            m_sounds[i]->release();
+    }
+    ::operator delete(m_soundNode);
+}
 void DefaultSoundComp::updateComponent(float, unsigned int) {}
-bool DefaultSoundComp::isSelectable() const { return true; }
-
-void DefaultSoundComp::fireStop(bool)
-{
-    if (!m_continuousFirePlaying)
-        return;
-
-    if (m_sounds[Fire1POutdoor])
-        m_sounds[Fire1POutdoor]->stop();
-    if (m_sounds[Fire1P])
-        m_sounds[Fire1P]->stop();
-    if (m_sounds[Fire3P])
-        m_sounds[Fire3P]->stop();
-    m_continuousFirePlaying = false;
-}
-
-bool DefaultSoundComp::requestFire(bool, bool alternate)
-{
-    if (alternate)
-        fireStop(alternate);
-    return true;
-}
 
 void DefaultSoundComp::postFire(WeaponFireEvent& event)
 /* RECON: different 33:17758 */ {
@@ -242,16 +189,28 @@ void DefaultSoundComp::postFire(WeaponFireEvent& event)
     }
 }
 
-void DefaultSoundComp::fireComplete(unsigned int) {}
+void DefaultSoundComp::stop() { fireStop(false); }
 
-void DefaultSoundComp::postSwitchFireRate(FireRate)
+void DefaultSoundComp::fireStop(bool)
 {
-    if (is1P() && m_sounds[SwitchFireRate])
-        m_sounds[SwitchFireRate]->play();
-    m_soundsUntilNextPlay = 0;
+    if (!m_continuousFirePlaying)
+        return;
+
+    if (m_sounds[Fire1POutdoor])
+        m_sounds[Fire1POutdoor]->stop();
+    if (m_sounds[Fire1P])
+        m_sounds[Fire1P]->stop();
+    if (m_sounds[Fire3P])
+        m_sounds[Fire3P]->stop();
+    m_continuousFirePlaying = false;
 }
 
-bool DefaultSoundComp::requestReload(bool) { return true; }
+bool DefaultSoundComp::requestFire(bool, bool alternate)
+{
+    if (alternate)
+        fireStop(alternate);
+    return true;
+}
 
 void DefaultSoundComp::reload(ReloadState state)
 /* RECON: different 33:21322 */ {
@@ -308,9 +267,8 @@ void DefaultSoundComp::reload(ReloadState state)
     m_playBoltClick = true;
     m_soundsUntilNextPlay = 0;
 }
-
-void DefaultSoundComp::postReload()
-/* RECON: different 33:21555 */ {
+static int stub_10(int*) /* RECON: stub 33:21322 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; } void DefaultSoundComp::postReload()
+{
     if (m_reloadSampleState != 2)
         return;
 
@@ -324,7 +282,6 @@ void DefaultSoundComp::postReload()
     }
     m_reloadSampleState = 0;
 }
-
 void DefaultSoundComp::outOfAmmo(bool triggerClick)
 /* RECON: different 33:32876 */ {
     stop();
@@ -341,11 +298,7 @@ void DefaultSoundComp::outOfAmmo(bool triggerClick)
     }
     m_playBoltClick = false;
 }
-
-void DefaultSoundComp::stoppedTracking() {}
-void DefaultSoundComp::postChangeTarget(IObject*) {}
-void DefaultSoundComp::projectileWasReset(IObject*) {}
-
+static int stub_12(int*) /* RECON: stub 33:32876 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }
 void DefaultSoundComp::enable()
 {
     if (m_enabled)
@@ -378,6 +331,19 @@ void DefaultSoundComp::enable()
     m_playBoltClick = false;
 }
 
+void DefaultSoundComp::toggleCamera()
+{
+    if (is1P() && m_sounds[Zoom])
+        m_sounds[Zoom]->play();
+}
+
+void DefaultSoundComp::postSwitchFireRate(FireRate)
+{
+    if (is1P() && m_sounds[SwitchFireRate])
+        m_sounds[SwitchFireRate]->play();
+    m_soundsUntilNextPlay = 0;
+}
+
 void DefaultSoundComp::disable()
 {
     if (!m_enabled)
@@ -403,41 +369,6 @@ void DefaultSoundComp::disable()
         m_sounds[Zoom]->forceStop();
 }
 
-void DefaultSoundComp::stop() { fireStop(false); }
-bool DefaultSoundComp::busy() { return false; }
-void DefaultSoundComp::exit() {}
-void DefaultSoundComp::destroy() {}
-void DefaultSoundComp::pickup() {}
-void DefaultSoundComp::reset() {}
-
-void DefaultSoundComp::toggleCamera()
-{
-    if (is1P() && m_sounds[Zoom])
-        m_sounds[Zoom]->play();
-}
-
-void DefaultSoundComp::setAlternateParent(GenericFireArm* firearmObject)
-{
-    m_alternateParent = firearmObject;
-}
-
-bool DefaultSoundComp::getNoisy() const
-{
-    return m_template->getNoisy();
-}
-
-int DefaultSoundComp::getMaxSoundsPerBurst() const
-{
-    return m_template->getMaxSoundsPerBurst();
-}
-
-GenericFireArm* DefaultSoundComp::firearm() const
-/* RECON: unverified */ {
-    return m_alternateParent
-        ? m_alternateParent
-        : static_cast<GenericFireArm*>(m_initObject);
-}
-
 bool DefaultSoundComp::is1P()
 /* RECON: different 33:20490 */ {
     IPlayer* const player = firearm()->getPlayerByForce();
@@ -450,6 +381,16 @@ bool DefaultSoundComp::isBackstepping() const
     return player && player->testFlags(g_playerFlagBit3);
 }
 
+bool DefaultSoundComp::getNoisy() const
+{
+    return m_template->getNoisy();
+}
+
+int DefaultSoundComp::getMaxSoundsPerBurst() const
+{
+    return m_template->getMaxSoundsPerBurst();
+}
+
 DefaultSoundCompTemplate::DefaultSoundCompTemplate()
     : m_refCount(1)
     , m_noisy(true)
@@ -457,53 +398,14 @@ DefaultSoundCompTemplate::DefaultSoundCompTemplate()
 {
 }
 
-void DefaultSoundCompTemplate::addRef() { ++m_refCount; }
-int DefaultSoundCompTemplate::getRef() { return m_refCount; }
-
-int DefaultSoundCompTemplate::release()
-{
-    int remaining = m_refCount; --remaining; m_refCount = remaining;
-    if (remaining == 0)
-        ::operator delete(this);
-    return remaining;
-}
-
-void* DefaultSoundCompTemplate::queryInterface(unsigned int iid) const
-{
-    if (iid == IID_IBase)
-        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));
-    if (iid == IID_IObjectTemplateComponent)
-        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));
-    if (iid == IID_IWeaponCompTemplate)
-        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));
-    return iid == io::IID_IConsoleSaveable
-        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultSoundCompTemplate*>(this))
-        : 0;
-}
-
-unsigned int DefaultSoundCompTemplate::getClassID() const
-{
-    return CID_DefaultSoundCompTemplate;
-}
-
-unsigned int DefaultSoundCompTemplate::getInterfaceID()
-{
-    return IID_IWeaponSoundCompTemplate;
-}
-
 IObjectComponent* DefaultSoundCompTemplate::createComponent()
 {
     return new DefaultSoundComp(this);
 }
-
-void DefaultSoundCompTemplate::objectCreated(IObject*) {}
-void DefaultSoundCompTemplate::objectDestroyed(IObject*) {}
-
 void DefaultSoundCompTemplate::setTemplate(IObjectTemplate* objectTemplate)
 {
     initTemplates(static_cast<SimpleObjectTemplate*>(objectTemplate), 0u);
 }
-
 void DefaultSoundCompTemplate::initTemplates(
     SimpleObjectTemplate* objectTemplate, unsigned int flags)
 /* RECON: different 33:35618 */ {
@@ -570,11 +472,6 @@ void DefaultSoundCompTemplate::initTemplates(
     objectTemplateManager->setActiveObjectTemplate(active);
 }
 
-void* DefaultSoundCompTemplate::queryImplementation(unsigned int classId)
-{
-    return classId == CID_DefaultSoundCompTemplate ? this : 0;
-}
-
 bool DefaultSoundCompTemplate::makeScript(io::IStream* stream)
 {
     std::ostringstream script;
@@ -585,6 +482,109 @@ bool DefaultSoundCompTemplate::makeScript(io::IStream* stream)
 
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
+void DefaultSoundComp::addRef() { ++m_refCount; }
+
+int DefaultSoundComp::getRef() { return m_refCount; }
+int DefaultSoundComp::release()
+{
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    if (remaining == 0)
+        delete this;
+    return remaining;
+}
+void* DefaultSoundComp::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)
+        return static_cast<IObjectComponent*>(const_cast<DefaultSoundComp*>(this));
+    if (iid == IID_IObjectComponent)
+        return static_cast<IObjectComponent*>(const_cast<DefaultSoundComp*>(this));
+    if (iid == IID_IWeaponComp)
+        return static_cast<IWeaponSoundComp*>(const_cast<DefaultSoundComp*>(this));
+    return iid == IID_IWeaponSoundComp
+        ? static_cast<IWeaponSoundComp*>(const_cast<DefaultSoundComp*>(this))
+        : 0;
+}
+unsigned int DefaultSoundComp::getInterfaceID() const
+{
+    return IID_IWeaponSoundComp;
+}
+bool DefaultSoundComp::preUpdate() { return false; }
+bool DefaultSoundComp::isSelectable() const { return true; }
+
+void DefaultSoundComp::fireComplete(unsigned int) {}
+
+bool DefaultSoundComp::requestReload(bool) { return true; }
+
+void DefaultSoundComp::stoppedTracking() {}
+
+void DefaultSoundComp::postChangeTarget(IObject*) {}
+
+GenericFireArm* DefaultSoundComp::firearm() const
+/* RECON: unverified */ {
+    return m_alternateParent
+        ? m_alternateParent
+        : static_cast<GenericFireArm*>(m_initObject);
+}
+
+void DefaultSoundComp::projectileWasReset(IObject*) {}
+
+bool DefaultSoundComp::busy() { return false; }
+
+void DefaultSoundComp::exit() {}
+
+void DefaultSoundComp::destroy() {}
+void DefaultSoundComp::pickup() {}
+
+void DefaultSoundComp::reset() {}
+
+void DefaultSoundComp::setAlternateParent(GenericFireArm* firearmObject)
+{
+    m_alternateParent = firearmObject;
+}
+
+void DefaultSoundCompTemplate::addRef() { ++m_refCount; }
+
+int DefaultSoundCompTemplate::getRef() { return m_refCount; }
+
+int DefaultSoundCompTemplate::release()
+{
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    if (remaining == 0)
+        ::operator delete(this);
+    return remaining;
+}
+
+void* DefaultSoundCompTemplate::queryInterface(unsigned int iid) const
+{
+    if (iid == IID_IBase)
+        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));
+    if (iid == IID_IObjectTemplateComponent)
+        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));
+    if (iid == IID_IWeaponCompTemplate)
+        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultSoundCompTemplate*>(this));
+    return iid == io::IID_IConsoleSaveable
+        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultSoundCompTemplate*>(this))
+        : 0;
+}
+unsigned int DefaultSoundCompTemplate::getInterfaceID()
+{
+    return IID_IWeaponSoundCompTemplate;
+}
+
+void DefaultSoundCompTemplate::objectCreated(IObject*) {}
+
+void DefaultSoundCompTemplate::objectDestroyed(IObject*) {}
+
+void* DefaultSoundCompTemplate::queryImplementation(unsigned int classId)
+{
+    return classId == CID_DefaultSoundCompTemplate ? this : 0;
+}
+
+unsigned int DefaultSoundCompTemplate::getClassID() const
+{
+    return CID_DefaultSoundCompTemplate;
 }
 
 }  

@@ -149,20 +149,18 @@ bool LocalBoundingBox::isInside(const Vec3& point, const Vec3& ownerPosition,
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    const float dx=(((point.x))-((ownerPosition.x)));
-    const float dy=(((point.y))-((ownerPosition.y)));
-    const float dz=(((point.z))-((ownerPosition.z)));
-    const float* m=ownerInverse.m;
-    const float x=(((((((m[4]))*(dy)))+((((m[0]))*(dx)))))+((((m[8]))*(dz))));
-    const float y=(((((((m[5]))*(dy)))+((((m[1]))*(dx)))))+((((m[9]))*(dz))));
-    const float z=(((((((m[6]))*(dy)))+((((m[2]))*(dx)))))+((((m[10]))*(dz))));
-    ((float)(x)); ((float)(y)); ((float)(z));
-    if (!((x)>=((m_min.x)))) return false;
-    if (!(((m_max.x))>=(x))) return false;
-    if (!((y)>=((m_min.y)))) return false;
-    if (!(((m_max.y))>=(y))) return false;
-    if (!((z)>=((m_min.z)))) return false;
-    return (((m_max.z))>=(z));
+    const float dx = point.x - ownerPosition.x;
+    const float dy = point.y - ownerPosition.y;
+    const float dz = point.z - ownerPosition.z;
+    const float* m = ownerInverse.m;
+    const Vec3 local(m[0] * dx + m[4] * dy + m[8] * dz,
+                     m[1] * dx + m[5] * dy + m[9] * dz,
+                     m[2] * dx + m[6] * dy + m[10] * dz);
+    if (local.x >= m_min.x && m_max.x >= local.x &&
+        local.y >= m_min.y && m_max.y >= local.y &&
+        local.z >= m_min.z && m_max.z >= local.z)
+        return true;
+    return false;
 #else
     const float dx = point.x - ownerPosition.x;
     const float dy = point.y - ownerPosition.y;

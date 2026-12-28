@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    float getMajority() const;\n    int getVotesNeeded() const { return m_votesNeeded; }\n",
+      "old": "    float getMajority() const;\n"
+    }
+  ],
+  "version": 1
+}

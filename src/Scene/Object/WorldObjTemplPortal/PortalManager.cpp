@@ -194,10 +194,12 @@ void PortalManager::registerPortalPassingObject(IObject* object, const Vec3& por
  
  
 void PortalManager::unRegisterPortalPassingObject(IObject* object)
-/* RECON: different 33:42750 */ {
+{
     std::map<IObject*, PassingObjectData*>::iterator it =
         m_passingObjects.find(object);
-    if (it == m_passingObjects.end())
+    std::map<IObject*, PassingObjectData*>::iterator end =
+        m_passingObjects.end();
+    if (it == end)
         return;
 
     object->setComponent(IID_IPortalPassing, 0);

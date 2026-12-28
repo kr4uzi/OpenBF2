@@ -75,6 +75,10 @@
     {
       "new": "void MultiFireComp::createAllBarrels()\n{\n    std::list<std::string>::const_iterator it(0);\n    for (IObject* child = firearm()->getChild(); child; child = child->getSibling())\n    {\n        for (it = m_multiTemplate->getBarrelNames().begin();\n             it != m_multiTemplate->getBarrelNames().end(); ++it)\n        {\n            if (!compareIgnoreCase(child->getTemplate()->getName().c_str(), it->c_str()))\n                m_barrels.push_back(child);\n        }\n    }\n}\n",
       "old": "void MultiFireComp::createAllBarrels()\n{\n    for (IObject* child = firearm()->getChild(); child; child = child->getSibling())\n    {\n        for (std::list<std::string>::const_iterator it = m_multiTemplate->getBarrelNames().begin();\n             it != m_multiTemplate->getBarrelNames().end(); ++it)\n        {\n            if (!compareIgnoreCase(child->getTemplate()->getName(), *it))\n                m_barrels.push_back(child);\n        }\n    }\n}\n"
+    },
+    {
+      "new": "    std::list<std::string>::iterator it(0);\n    for (IObject* child = firearm()->getChild(); child; child = child->getSibling())\n",
+      "old": "    std::list<std::string>::const_iterator it(0);\n    for (IObject* child = firearm()->getChild(); child; child = child->getSibling())\n"
     }
   ],
   "version": 1

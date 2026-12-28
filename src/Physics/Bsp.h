@@ -249,7 +249,7 @@ public:
 
 private:
      
-    bool getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const;
+    void getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const;
     bool getSphereCollidingFaces(const Node& node, SearchContext* ctx) const;
     bool copyCollidingFaces(SearchContext* ctx, unsigned int start, unsigned int count) const;
     bool findClosestFace(const Node& node, unsigned int side, SearchContext* ctx,

@@ -60,15 +60,16 @@ void ObjectPriorityCalculator::update()
     camera = renderVtable[0x48 / 4](0);
     const Mat4& transform = *camera->getViewMatrixPtr();
     const float* position = &transform.m[12];
-    const Vec3 center(position[0], position[1], position[2]);
+    Vec3 center(position[0], position[1], position[2]);
     objectManager->getObjectsFromGrid(center, radius, objects, 0);
     for (std::vector<IObject*>::const_iterator i = objects.begin(); i != objects.end(); ++i)
     {
-        IBase* priority = (*i)->queryComponent(geom::IID_IGeometry, io::IID_IResourcePriority);
+        IObject* object = *i;
+        IBase* priority = object->queryComponent(geom::IID_IGeometry, io::IID_IResourcePriority);
         if (!priority) continue;
-        const Vec3& absolute = (*i)->getAbsolutePosition();
-        const Vec3 delta(absolute.x - position[0], absolute.y - position[1], absolute.z - position[2]);
-        const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+        const Vec3& absolute = object->getAbsolutePosition();
+        center.set(absolute.x - position[0], absolute.y - position[1], absolute.z - position[2]);
+        const float distance = std::sqrt(center.x * center.x + center.y * center.y + center.z * center.z);
         if (radius > distance)
             (*reinterpret_cast<SetPriority**>(priority))[0x10 / 4](priority, radius / distance);
     }

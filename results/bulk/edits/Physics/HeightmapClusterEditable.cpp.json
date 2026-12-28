@@ -43,6 +43,26 @@
     {
       "new": "#include <iostream>\n#include \"HeightmapClusterEditable.h\"\n",
       "old": "\n#include \"HeightmapClusterEditable.h\"\n"
+    },
+    {
+      "new": "    if (levelPath.length() != 0)\n    {\n        if (levelPath[levelPath.length() - 1] != '/' &&\n            levelPath[levelPath.length() - 1] != '\\\\')\n            levelPath.append(std::string(\"/\"));\n    }\n",
+      "old": "    if (levelPath.length() != 0)\n    {\n        const char last = levelPath[levelPath.length() - 1];\n        if (last != '/' && last != '\\\\')\n            levelPath.append(std::string(\"/\"));\n    }\n"
+    },
+    {
+      "new": "    std::string saveRoot(settings->stringGet(std::string(\"Editor_LevelSavePath\"), std::string(\" ERROR \")) + \"/\");\n",
+      "old": "    std::string saveRoot(settings->stringGet(std::string(\"Editor_LevelSavePath\"), std::string(\" ERROR \")));\n    saveRoot.append(\"/\");\n"
+    },
+    {
+      "new": "            char digit[256];\n            sprintf(digit, \"%d\", std::abs(sectorX));\n",
+      "old": "            char digit[2] = { static_cast<char>((sectorX < 0 ? -sectorX : sectorX) + '0'), 0 };\n"
+    },
+    {
+      "new": "            sprintf(digit, \"%d\", std::abs(sectorZ));\n",
+      "old": "            digit[0] = static_cast<char>((sectorZ < 0 ? -sectorZ : sectorZ) + '0');\n"
+    },
+    {
+      "new": "    const bool complete = stream->write(out.str().c_str(), out.str().length())\n                          == out.str().length();\n",
+      "old": "    const std::string text = out.str();\n    const bool complete = stream->write(text.c_str(), static_cast<unsigned int>(text.length()))\n                          == out.str().length();\n"
     }
   ],
   "version": 1

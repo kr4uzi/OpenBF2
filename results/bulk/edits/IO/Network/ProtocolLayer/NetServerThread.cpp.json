@@ -3,6 +3,30 @@
     {
       "new": "#include <iostream>\n#include \"NetServerThread.h\"\n",
       "old": "\n#include \"NetServerThread.h\"\n"
+    },
+    {
+      "new": "    sockets.push_back(reinterpret_cast<ISocket*&>(m_netServer->m_listenSocket));\n",
+      "old": "    sockets.push_back(m_netServer->m_listenSocket);      \n"
+    },
+    {
+      "new": "    Mutex* stopMutex;\n    for (;;)\n    {\n        stopMutex = &m_netServer->m_stopMutex;\n        stopMutex->lock();\n        if (m_netServer->m_stopRequested)\n            break;\n        stopMutex->unlock();\n",
+      "old": "    for (;;)\n    {\n        m_netServer->m_stopMutex.lock();                  \n        if (m_netServer->m_stopRequested)                      \n            break;                                       \n        m_netServer->m_stopMutex.unlock();\n"
+    },
+    {
+      "new": "        socketManager->sleep(sockets, 3.0f);\n",
+      "old": "        socketManager->sleep(sockets, 4.0f);             \n"
+    },
+    {
+      "new": "        int status[76];\n        m_netServer->_updateConnections(status);\n",
+      "old": "        int status = 0;                                  \n        m_netServer->_updateConnections(&status);\n"
+    },
+    {
+      "new": "            result = m_netServer->_update(status);\n",
+      "old": "            result = m_netServer->_update(&status);\n"
+    },
+    {
+      "new": "    stopMutex->unlock();\n}\n",
+      "old": "    m_netServer->m_stopMutex.unlock();\n}\n"
     }
   ],
   "version": 1

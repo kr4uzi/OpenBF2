@@ -43,6 +43,7 @@ void FloatingBundle::disableCachedObject()
 
 void FloatingBundle::handleUpdate(float dt, unsigned int)
 /* RECON: different 33:23660 */ {
+    const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     PhysicsFloatingBundle* node = static_cast<PhysicsFloatingBundle*>(
         static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this)));    
     if (!node)
@@ -52,7 +53,6 @@ void FloatingBundle::handleUpdate(float dt, unsigned int)
     }
     if (m_parent)                                                                     
     {
-        const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
         if (t->m_maxRotation.y > 0.0f)                                                
         {
             calculateAndClipAngle(t, 1, dt);                                          
@@ -64,9 +64,15 @@ void FloatingBundle::handleUpdate(float dt, unsigned int)
          
          
          
+        IObject* parent = m_parent;
         IArmorGLComp* armor = static_cast<IArmorGLComp*>(
-            m_parent->queryComponent(IID_IArmorGLComp, IID_IArmorGLComp));            
-        if (armor && armor->getHitPoints() <= 0.0f)                                   
+            parent->queryComponent(IID_IArmorGLComp, IID_IArmorGLComp));
+        if (!armor)
+        {
+            node->m_floaterValue = m_floaterAngle;
+            return;
+        }
+        if (armor->getHitPoints() <= 0.0f)
             m_floaterAngle = -50.0f;
     }
     node->m_floaterValue = m_floaterAngle;                                            

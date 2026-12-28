@@ -248,11 +248,12 @@ PlayerControlObject::~PlayerControlObject()
         static_cast<ISound*>(m_ambientSoundFromTemplate)->release();
     if (m_ambientDamagedSoundFromTemplate)
         static_cast<ISound*>(m_ambientDamagedSoundFromTemplate)->release();
-    if (m_groundContactSound)
+    GroundContactSound* sound = m_groundContactSound;
+    if (sound)
     {
-        m_groundContactSound->m_sound->stop();
-        m_groundContactSound->m_sound->release();
-        delete m_groundContactSound;
+        sound->m_sound->stop();
+        sound->m_sound->release();
+        delete sound;
     }
     if (m_occupyingObject && --*m_occupyingObject == 0)      
         ::operator delete(m_occupyingObject);
@@ -2928,13 +2929,13 @@ int PlayerControlObject::getTeam()
     if (rootPco)
     {
         for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();
-             it != rootPco->getPcos()->end(); ++it)
+             !(it == rootPco->getPcos()->end()); ++it)
         {
-            if (IPlayer* occupant = it->second->getOccupingPlayer())
-            {
-                team = occupant->getTeam();
-                break;
-            }
+            IPlayer* occupant = it->second->getOccupingPlayer();
+            if (!occupant)
+                continue;
+            team = occupant->getTeam();
+            break;
         }
     }
     return team;
@@ -2981,7 +2982,11 @@ bool PlayerControlObject::checkSpecialToggle(io::PlayerInput input)
     if (index == 64)                                                      
         return false;                                                     
 
-    if (isInputDown(input, index))
+    bool inputDown = false;
+    if (index <= 63 && ((input.mappingFlags >> index) & 1ULL) != 0)
+        inputDown = input.inputs[index] > 0.5f;
+
+    if (inputDown)
     {
         result = true;
         if (m_specialTogglePressed)                                       

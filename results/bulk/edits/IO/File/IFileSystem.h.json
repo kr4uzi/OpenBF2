@@ -3,6 +3,10 @@
     {
       "new": "",
       "old": "protected:\n     \n    ~IFileSystem() {}\n"
+    },
+    {
+      "new": "    virtual ~IArchive();\n",
+      "old": "    virtual ~IArchive() {}                                                         \n"
     }
   ],
   "version": 1

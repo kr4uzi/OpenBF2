@@ -93,14 +93,15 @@ void AmbientEffectAreaManager::removeAmbientEffectArea(AmbientEffectArea* area)
  
  
 bool AmbientEffectAreaManager::getAreasWithTriggerId(int triggerId, std::vector<IObject*>& objects)
-/* RECON: different 33:59832 */ {
-    for (std::set<AmbientEffectArea*>::iterator it = m_areas.begin(); it != m_areas.end(); ++it)
+{
+    std::set<AmbientEffectArea*>::iterator it = std::set<AmbientEffectArea*>::iterator();
+    for (it = m_areas.begin(); it != m_areas.end(); ++it)
     {
         AmbientEffectArea* area = *it;
         if (area->getTriggerId() == triggerId)
             objects.push_back(static_cast<IObject*>(area->queryInterface(IID_IObject)));
     }
-    return objects.size() != 0;
+    return objects.begin().base() != objects.end().base();
 }
 
  

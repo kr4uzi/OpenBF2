@@ -11,6 +11,14 @@
     {
       "new": "Packet* PacketQueue::getFront()\n{\n    if (!m_count)\n        return 0;\n    return &m_packets[m_head];\n}\n",
       "old": "Packet* PacketQueue::getFront()\n{\n    return m_count ? &m_packets[m_head] : 0;\n}\n"
+    },
+    {
+      "new": "    if (!count)\n    {\n        m_tail = m_mask & (m_tail + 1);\n        m_head = m_tail;\n    }\n    else\n    {\n        if (count >= m_capacity)\n            return false;\n        m_tail = m_mask & (m_tail + 1);\n    }\n",
+      "old": "    if (count)\n    {\n        if (count >= m_capacity)\n            return false;                                \n        m_tail = m_mask & (m_tail + 1);\n    }\n    else\n    {\n        m_tail = m_mask & (m_tail + 1);\n        m_head = m_tail;                                 \n    }\n"
+    },
+    {
+      "new": "    const unsigned int count = m_count;\n    unsigned int tail;\n\n    if (!count)\n    {\n        tail = m_mask & (m_tail + 1);\n        m_tail = tail;\n        m_head = tail;\n    }\n    else\n    {\n        if (count >= m_capacity)\n            return false;\n        tail = m_mask & (m_tail + 1);\n        m_tail = tail;\n    }\n    m_count = count + 1;\n\n    Packet& slot = m_packets[tail];\n",
+      "old": "    const unsigned int count = m_count;\n\n    if (!count)\n    {\n        m_tail = m_mask & (m_tail + 1);\n        m_head = m_tail;\n    }\n    else\n    {\n        if (count >= m_capacity)\n            return false;\n        m_tail = m_mask & (m_tail + 1);\n    }\n    m_count = count + 1;\n\n    Packet& slot = m_packets[m_tail];\n"
     }
   ],
   "version": 1

@@ -31,6 +31,10 @@
     {
       "new": "void* MultiFireArmTargetCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent)\n        return static_cast<IObjectTemplateComponent*>(\n            const_cast<MultiFireArmTargetCompTemplate*>(this));\n    if (iid == IID_IWeaponCompTemplate)\n        return static_cast<IObjectTemplateComponent*>(\n            const_cast<MultiFireArmTargetCompTemplate*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(\n            const_cast<MultiFireArmTargetCompTemplate*>(this));\n    return 0;\n}\n",
       "old": "void* MultiFireArmTargetCompTemplate::queryInterface(unsigned int iid) const\n{\n    MultiFireArmTargetCompTemplate* const self =\n        const_cast<MultiFireArmTargetCompTemplate*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent)\n        return static_cast<IObjectTemplateComponent*>(self);\n    if (iid == IID_IWeaponCompTemplate)\n        return static_cast<IObjectTemplateComponent*>(self);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nconst std::string defaultSquadNames[] = {\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\nnamespace world {\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n"
     }
   ],
   "version": 1

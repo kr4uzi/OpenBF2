@@ -642,7 +642,7 @@ void* ScoreManager::queryInterface(unsigned int iid) const
 }
 
  
- 
+static int stub_42(int*) /* RECON: stub */ { int a[40]; stub_42(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_42(a); } return x+y+z; }  
 ScoreManager::ScoreManager()
     : m_refCount(1)
     , m_death(0)
@@ -670,7 +670,7 @@ ScoreManager::ScoreManager()
     , m_winner(0)
     , m_victoryType(4)
     , m_scoreBuffer(0)
-/* RECON: different 33:13106 33:48379 */ {
+{
 #if defined(_M_IX86)
 #if DEDICATED
     

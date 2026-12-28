@@ -31,6 +31,18 @@
     {
       "new": "            if ( scanVec3(myValue, &myVec3.x, &myVec3.y, &myVec3.z) != 3 )\n",
       "old": "            if ( sscanf(myValue.c_str(), \"%f/%f/%f\", &myVec3.x, &myVec3.y, &myVec3.z) != 3 )\n"
+    },
+    {
+      "new": "        char s[64];\n        if ( myType == CONFIG_VEC3 )       { sprintf(s, \"%f/%f/%f\", myVec3.x, myVec3.y, myVec3.z); myValue = s; }\n",
+      "old": "        char s[76];\n        if ( myType == CONFIG_VEC3 )       { sprintf(s, \"%f/%f/%f\", myVec3.x, myVec3.y, myVec3.z); myValue = s; }\n"
+    },
+    {
+      "new": "        if ( myType == CONFIG_VEC3 )\n        {\n            double z = myVec3.z;\n            double y = myVec3.y;\n            double x = myVec3.x;\n            sprintf(s, \"%f/%f/%f\", x, y, z);\n            myValue = s;\n        }\n",
+      "old": "        if ( myType == CONFIG_VEC3 )       { sprintf(s, \"%f/%f/%f\", myVec3.x, myVec3.y, myVec3.z); myValue = s; }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"Vars.h\"\n",
+      "old": "\n#include \"Vars.h\"\n"
     }
   ],
   "version": 1

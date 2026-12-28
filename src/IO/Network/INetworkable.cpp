@@ -118,31 +118,29 @@ std::istream& operator>>(std::istream& in, PredictionMode& mode)
 
 std::ostream& operator<<(std::ostream& stream, PResult result)
 /* RECON: different 33:49336 */ {
-    const char* text;
     switch (static_cast<int>(result))
     {
-    case 0: text = "PROk"; break;
-    case 1: text = "PRNewConnection"; break;
-    case 2: text = "PRServerIsFull"; break;
-    case 4: text = "PRConnectFailed"; break;
-    case 5: text = "PRInvalidParam"; break;
-    case 6: text = "PRSocketFailed"; break;
-    case 7: text = "PRAllocFailed"; break;
-    case 8: text = "PRNoPacket"; break;
-    case 9: text = "PRFailed"; break;
-    case 10: text = "PRTimeOut"; break;
-    case 11: text = "PRIgnored"; break;
-    case 12: text = "PRSystem"; break;
-    case 13: text = "PRDisconnect"; break;
-    case 14: text = "PRRecvBufferOverflow"; break;
-    case 15: text = "PRSendBufferOverflow"; break;
-    case 16: text = "PRPacketTooBig"; break;
-    case 17: text = "PRInvalidPassword"; break;
-    case 18: text = "PRConnecting"; break;
-    case 30: text = "PRInvalidReservedPassword"; break;
-    default: text = "Unknown"; break;
+    case 0: stream << "PROk"; break;
+    case 1: stream << "PRNewConnection"; break;
+    case 2: stream << "PRServerIsFull"; break;
+    case 4: stream << "PRConnectFailed"; break;
+    case 5: stream << "PRInvalidParam"; break;
+    case 6: stream << "PRSocketFailed"; break;
+    case 7: stream << "PRAllocFailed"; break;
+    case 8: stream << "PRNoPacket"; break;
+    case 9: stream << "PRFailed"; break;
+    case 10: stream << "PRTimeOut"; break;
+    case 11: stream << "PRIgnored"; break;
+    case 12: stream << "PRSystem"; break;
+    case 13: stream << "PRDisconnect"; break;
+    case 14: stream << "PRRecvBufferOverflow"; break;
+    case 15: stream << "PRSendBufferOverflow"; break;
+    case 16: stream << "PRPacketTooBig"; break;
+    case 17: stream << "PRInvalidPassword"; break;
+    case 18: stream << "PRConnecting"; break;
+    case 30: stream << "PRInvalidReservedPassword"; break;
+    default: stream << "Unknown"; break;
     }
-    stream << text;
     return stream;
 }
 

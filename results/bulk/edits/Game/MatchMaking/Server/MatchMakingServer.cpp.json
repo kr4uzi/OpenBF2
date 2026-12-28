@@ -67,6 +67,10 @@
     {
       "new": "    m_server = server;\n",
       "old": "    server->internetServer = false;\n    server->queryCacheUpdateCount = 30;\n    server->updateCount = 0;\n    m_server = server;\n"
+    },
+    {
+      "new": "static int stub_11(int*) /* RECON: stub */ { int a[40]; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  \nMatchMakingServer::MatchMakingServer(GameServer* gameServer)\n",
+      "old": " \nMatchMakingServer::MatchMakingServer(GameServer* gameServer)\n"
     }
   ],
   "version": 1

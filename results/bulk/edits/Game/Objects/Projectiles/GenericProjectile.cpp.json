@@ -243,6 +243,22 @@
     {
       "new": "    return result != 0;\n}\n",
       "old": "    return result;\n}\n"
+    },
+    {
+      "new": "    const std::string& name = m_template->getName();\n    int type;\n    if (std::strstr(name.c_str(), \"teargas\"))\n        type = 3;\n    else if (std::strstr(name.c_str(), \"flashbang\"))\n        type = 1;\n    else\n        type = 2 * (std::strstr(name.c_str(), \"molotovcocktail\") != 0);\n",
+      "old": "    const char* const name = m_template->getName().c_str();\n    int type;\n    if (std::strstr(name, \"teargas\"))\n        type = 3;\n    else if (std::strstr(name, \"flashbang\"))\n        type = 1;\n    else\n        type = 2 * (std::strstr(name, \"molotovcocktail\") != 0);\n"
+    },
+    {
+      "new": "    WeakPtr<IPlayer> playerPtr = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n    m_player = playerPtr;\n",
+      "old": "    m_player = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n"
+    },
+    {
+      "new": "    const std::string& name = m_template->getName();\n    if (std::strstr(name.c_str(), \"teargas\"))\n        m_explosionType = 3;\n    else if (std::strstr(name.c_str(), \"flashbang\"))\n        m_explosionType = 1;\n    else if (std::strstr(name.c_str(), \"molotovcocktail\"))\n        m_explosionType = 2;\n    else\n        m_explosionType = 0;\n",
+      "old": "    const std::string& name = m_template->getName();\n    int type;\n    if (std::strstr(name.c_str(), \"teargas\"))\n        type = 3;\n    else if (std::strstr(name.c_str(), \"flashbang\"))\n        type = 1;\n    else\n        type = 2 * (std::strstr(name.c_str(), \"molotovcocktail\") != 0);\n    m_explosionType = type;                           \n"
+    },
+    {
+      "new": "    m_player = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n",
+      "old": "    WeakPtr<IPlayer> playerPtr = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n    m_player = playerPtr;\n"
     }
   ],
   "version": 1

@@ -1,5 +1,6 @@
 /* RECON: partial 33:442 */ #line 1 "Game/GameEvents/SetAcceptOrderEvent.cpp"
 #include <iostream>
+#include <string>
 #line 1
 #include "SetAcceptOrderEvent.h"
 
@@ -9,6 +10,37 @@
 
 namespace dice {
 namespace hfe {
+
+std::string defaultSquadNames[] =
+{
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
 
 extern IBase* squadManager;                       
 
@@ -49,10 +81,11 @@ bool SetAcceptOrderEvent::executeServer(int connectionId)
     if (!squadManager)
         return true;
 
-    const int sender = static_cast<unsigned char>(connectionId);    
+    const int squadLeader =
+        static_cast<ISquadManager*>(squadManager)->getSquadLeader(m_team, m_squadId);
+    const int sender = static_cast<unsigned char>(connectionId);
 
-    const bool isSquadLeader =
-        (static_cast<ISquadManager*>(squadManager)->getSquadLeader(m_team, m_squadId) == sender);
+    const bool isSquadLeader = (squadLeader == sender);
     const bool isCommander =
         (static_cast<ISquadManager*>(squadManager)->getCommander(m_team) == sender);
 
@@ -68,30 +101,18 @@ bool SetAcceptOrderEvent::executeServer(int connectionId)
  
 bool SetAcceptOrderEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:17295 */ {
-    int squadId = 0;
-    stream->readBits(&squadId, 8);
-    m_squadId = static_cast<unsigned char>(squadId);
+    m_squadId = stream->readUnsigned(8);
+    m_team = stream->readUnsigned(8);
+    m_isAccepted = stream->readBool();
+    m_orderType = stream->readUnsigned(8);
+    m_squadOrderType = stream->readUnsigned(8);
 
-    int team = 0;
-    stream->readBits(&team, 8);
-    m_team = static_cast<unsigned char>(team);
-
-    int isAccepted = 0;
-    stream->readBits(&isAccepted, 1);
-    m_isAccepted = (isAccepted == 1);
-
-    int orderType = 0;
-    stream->readBits(&orderType, 8);
-    m_orderType = static_cast<unsigned char>(orderType);
-
-    int squadOrderType = 0;
-    stream->readBits(&squadOrderType, 8);
-    m_squadOrderType = static_cast<unsigned char>(squadOrderType);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

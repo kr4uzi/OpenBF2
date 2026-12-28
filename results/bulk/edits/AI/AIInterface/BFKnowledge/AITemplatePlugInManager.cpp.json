@@ -11,6 +11,10 @@
     {
       "new": "#include <iostream>\n#include \"AITemplatePlugInManager.h\"\n",
       "old": "\n#include \"AITemplatePlugInManager.h\"\n"
+    },
+    {
+      "new": "    m_byName.insert(std::pair<std::string, MgrTemplatePlugIn*>(name, m_active));\n",
+      "old": "    m_byName.insert(std::make_pair(name, m_active));\n"
     }
   ],
   "version": 1

@@ -1,5 +1,6 @@
 /* RECON: partial 33:499 */ #line 1 "Game/GameEvents/SupplyDropEvent.cpp"
 #include <iostream>
+#include <string>
 #line 1
 #include "SupplyDropEvent.h"
 
@@ -10,6 +11,36 @@
 
 namespace dice {
 namespace hfe {
+
+std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
 
 extern IBase* squadManager;                       
 

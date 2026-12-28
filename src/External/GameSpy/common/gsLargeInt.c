@@ -109,7 +109,7 @@ gsi_bool gsLargeIntSetValue(gsLargeInt_t *lint, l_word value)
 //    or stripping lead zeroes.
 // This function will not strip digits other than zero.
 gsi_bool gsiLargeIntResize(gsLargeInt_t *lint, l_word length)
-/* RECON: different 33:5405 */ {
+{
 	if (length > GS_LARGEINT_MAX_DIGITS)
 		return gsi_false;
 
@@ -1710,7 +1710,7 @@ gsi_bool gsiLargeIntInverseMod(const gsLargeInt_t *mod, l_word *dest)
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 gsi_bool gsLargeIntPrint(FILE* logFile, const gsLargeInt_t *lint)
-/* RECON: different 33:18930 */ {
+{
 	return gsiLargeIntPrint(logFile, lint->mData, lint->mLength);
 }
 
@@ -1742,21 +1742,14 @@ gsi_bool gsiLargeIntPrint(FILE* logFile, const l_word *data, l_word length)
 ///////////////////////////////////////////////////////////////////////////////
 // stream of bytes, big endian.  (first byte = most significant digit)
 gsi_bool gsLargeIntSetFromHexString(gsLargeInt_t *lint, const char* hexstream)
-/* RECON: different 33:12793 */ {
-	l_word* writePos = lint->mData;
+{
+	gsi_u8* writePos = (gsi_u8*)lint->mData;
 	gsi_u32 temp;
 	int len = 0;
-	int byteIndex = 0;
 
 	GS_ASSERT(hexstream != NULL);
 	
 	len = (int)strlen(hexstream);
-	if (len == 0)
-	{
-		lint->mLength = 0;
-		lint->mData[0] = 0;
-		return gsi_true;
-	}
 	if ((len/2) > (GS_LARGEINT_MAX_DIGITS*GS_LARGEINT_DIGIT_SIZE_BYTES))
 		return gsi_false;
 	
@@ -1766,19 +1759,9 @@ gsi_bool gsLargeIntSetFromHexString(gsLargeInt_t *lint, const char* hexstream)
 	
 	while(len > 0)
 	{
-		if(len >= 2)
-			sscanf((char*)(hexstream+len-2), "%02x", &temp); // sscanf requires a 4 byte dest
-		else
-			sscanf((char*)(hexstream+len-1), "%01x", &temp); // sscanf requires a 4 byte dest
-		if(byteIndex == 0)
-			*writePos = 0;
-		*writePos |= (temp << (byteIndex * 8));
-		if(++byteIndex == GS_LARGEINT_DIGIT_SIZE_BYTES)
-		{
-			writePos++;
-			byteIndex = 0;
-		}
-		len-=min(2,len);
+		sscanf((char*)(hexstream+len-2), "%02x", &temp); // sscanf requires a 4 byte dest
+		*writePos++ = (gsi_u8)temp;
+		len -= 2;
 	}
 	return gsi_true;
 }

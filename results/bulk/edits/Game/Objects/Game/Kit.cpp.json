@@ -39,6 +39,38 @@
     {
       "new": "    if (obj && obj->queryInterface(IID_IItemObject))\n    {\n        if (soldier)\n            soldier->queryInterface(IID_IItemContainerObject);\n\n        obj->getParent()->removeChild(obj);\n        IItemObject* const item =\n            static_cast<IItemObject*>(obj->queryInterface(IID_IItemObject));\n        item->handlePickup(player, soldier);\n    }\n    else\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/kit.cpp\", 529) << \"Unknown part in kit!\";\n    }\n}\n",
       "old": "    if (!obj || !obj->queryInterface(IID_IItemObject))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/kit.cpp\", 529) << \"Unknown part in kit!\";\n        return;\n    }\n     \n    if (soldier)\n        soldier->queryInterface(IID_IItemContainerObject);\n\n    obj->getParent()->removeChild(obj);                                       \n    IItemObject* const item =\n        static_cast<IItemObject*>(obj->queryInterface(IID_IItemObject));      \n    item->handlePickup(player, soldier);                                      \n}\n"
+    },
+    {
+      "new": "static int stub_15(int*) /* RECON: stub 33:23256 */ { int a[40]; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  \nbool Kit::enableItem()\n",
+      "old": " \nbool Kit::enableItem()\n"
+    },
+    {
+      "new": "static int stub_18(int*) /* RECON: stub 33:35719 */ { int a[40]; a[0] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  \nvoid Kit::giveSoldierKitItems(IObject* soldier, IPlayer* player)\n",
+      "old": " \nvoid Kit::giveSoldierKitItems(IObject* soldier, IPlayer* player)\n"
+    },
+    {
+      "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:1339 */ { int a[40]; a[0] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
+      "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "void Kit::handlePickup(IPlayer* player, IObject* obj)\n{\n    if (getParent())\n    {\n",
+      "old": "void Kit::handlePickup(IPlayer* player, IObject* obj)\n{\n    if (getParent())\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << \"Kit already has a parent!\";\n    }\n    if (obj->getTemplate()->getClassID() != CID_SoldierTemplate)\n",
+      "old": "    if (obj->getTemplate()->getClassID() != CID_SoldierTemplate)\n"
+    },
+    {
+      "new": "    giveSoldierKitItems(obj, player);\n\n    {\n        const std::string& soldierName = obj->getTemplate()->getName();\n        const std::string& kitName = getTemplate()->getName();\n\n        const std::string& geometryName =\n            soldierName.substr(0, soldierName.find('_') + 1) + \"Kits\";\n        const std::string& replacementName =\n            soldierName.substr(0, soldierName.find('_') + 1)\n            + kitName.substr(kitName.find('_') + 1);\n\n        setGeometry(this, geometryName);\n",
+      "old": "    giveSoldierKitItems(obj, player);\n\n    const std::string& soldierName = obj->getTemplate()->getName();           \n    const std::string& kitName     = getTemplate()->getName();\n\n    const std::string geometryName =\n        soldierName.substr(0, soldierName.find('_') + 1) + \"Kits\";\n    const std::string replacementName =\n        soldierName.substr(0, soldierName.find('_') + 1)\n        + kitName.substr(kitName.find('_') + 1);\n\n    setGeometry(this, geometryName);\n"
+    },
+    {
+      "new": "        if (const IObjectTemplate* const replacement =\n                objectTemplateManager->getTemplate(replacementName))\n        {\n            const int geom = static_cast<const KitTemplate*>(replacement)->m_defaultGeomIndex;\n            m_defaultGeomIndex = geom;\n            m_geomIndex        = geom;\n        }\n    }\n",
+      "old": "    if (const IObjectTemplate* const replacement =\n            objectTemplateManager->getTemplate(replacementName))              \n    {\n         \n         \n        const int geom = static_cast<const KitTemplate*>(replacement)->m_defaultGeomIndex;\n        m_defaultGeomIndex = geom;\n        m_geomIndex        = geom;\n    }\n"
+    },
+    {
+      "new": "    if (getParent() != obj)\n    {\n        if (getParent())\n        {\n            std::abort();\n            Debug(DEBUGTYPE_6, __FILE__, __LINE__) << \"Kit already has a parent!\";\n        }\n        obj->addChild(this);\n    }\n    setRelativeTransformation(Mat4::getIdentity());\n",
+      "old": "    if (getParent() == obj || getParent())\n        std::abort();                                                         \n    obj->addChild(this);\n    setRelativeTransformation(Mat4::getIdentity());\n"
     }
   ],
   "version": 1

@@ -462,7 +462,7 @@ void SingleFireComp::disableTimeEvents()
     for (int i = 0; i <= 2; ++i)
         m_enabledTimeEventActions[i] = false;
 }
-static int stub_23(int*) /* RECON: stub 33:43760 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_23(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_23(a); } return x+y+z; }
+
 void SingleFireComp::fireComplete(unsigned int tick)
 {
     firearm()->getPlayer();

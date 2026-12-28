@@ -55,6 +55,10 @@
     {
       "new": "#include <iostream>\n#include \"GameEventManager.h\"\n",
       "old": "\n#include \"GameEventManager.h\"\n"
+    },
+    {
+      "new": "        if (!stream->m_canResetWritePosition)                        \n        {\n            const std::string message =\n                formatString(\"Call to resetWritePosition without prior call to setPosition\");\n            Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341) << message;\n        }\n",
+      "old": "        if (!stream->m_canResetWritePosition)                        \n        {\n            Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341)\n                << formatString(\"Call to resetWritePosition without prior call to setPosition\");\n        }\n"
     }
   ],
   "version": 1

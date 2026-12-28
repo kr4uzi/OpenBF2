@@ -47,7 +47,7 @@ public:
                                   const Vec3& viewerVelocity, float range, float rangeSq,
                                   bool rawOnly);
      
-    void  getRelevantObjects(Mat4& viewTransform, float range);
+    bool  getRelevantObjects(Mat4& viewTransform, float range);
     bool  getRelevantEnemyObjects(const Vec3& centre, float radius);
      
     void  addScopableGhost(io::NetworkableDescriptor* descriptor, float range);

@@ -7,6 +7,38 @@
     {
       "new": "    //NNFreeNegotiateList(); //comment out if ACE is not being used\n",
       "old": "    NNFreeNegotiateList(); //comment out if ACE is not being used\n"
+    },
+    {
+      "new": "\t\t*qrec = (qr2_t)gsimalloc(0x4dc);\n\t\tcr = *qrec;\n",
+      "old": "\t\t*qrec = (qr2_t)gsimalloc(sizeof(struct qr2_implementation_s));\n\t\tcr = *qrec;\n"
+    },
+    {
+      "new": "\tcr->pa_callback = NULL;\n\tcr->userstatechangerequested = 0;\n",
+      "old": "\tcr->pa_callback = NULL;\n\tcr->cc_callback = NULL;\n\t// BF2Rebuilt local fix (2026-09-29), NOT upstream: this drop compiles the IP-filter hook in\n\t// unconditionally (its `#if defined(QR2_IP_FILTER)` guards are commented out in qr2.h and in\n\t// qr2_parse_queryA) but never initialised it, and qr2_parse_queryA calls it whenever it is non-NULL\n\t// for a query from outside the master's /16. A heap record (qr2_initA with a qrec, which\n\t// GameSpyBackend uses) therefore carried whatever gsimalloc returned: the owner's first listen server\n\t// executed a stale string (\"Mous\", 0x73756F4D) on the first LAN query. Retail BF2's embedded qr2\n\t// (ELF qr2_init_socketA 0x84CB6B0, a 0x4DC-byte record) predates the filter - no field, no\n\t// register function, no check - so NULL, with nothing registering it, reproduces retail.\n\tcr->denyresp2_ip_callback = NULL;\n\tcr->userstatechangerequested = 0;\n"
+    },
+    {
+      "new": "\tmemset(cr->ipverify, 0, 0x3c0);\n",
+      "old": "\tmemset(cr->ipverify, 0, sizeof(cr->ipverify));\n"
+    },
+    {
+      "new": "\tif (num_local_ips == 0)\n\t\tenum_local_ips();\n",
+      "old": "\t//if (num_local_ips == 0) - caching IPs can result in problems if DHCP has allocated a new one\n\tenum_local_ips();\n"
+    },
+    {
+      "new": "\t\tint cookie;\n\t\tmemcpy(&cookie, buf + NATNEG_MAGIC_LEN, 4);\n\n\t\t// check if we should do natneg\n\t\tif (qrec->nn_callback)\n\t\t{\n\t\t\tqrec->nn_callback((int)ntohl((unsigned int)cookie), qrec->udata);\n\t\t}\n",
+      "old": "\t\tint cookie;\n\t\tmemcpy(&cookie, buf + NATNEG_MAGIC_LEN, 4);\n\t\tcookie = (int)ntohl((unsigned int)cookie);\n\n\t\t// check if we should do natneg\n\t\tif(qrec->cc_callback)\n\t\t{\n\t\t\tNegotiateError error;\n\n\t\t\tif(__GSIACResult != GSIACAvailable)\n\t\t\t{\n\t\t\t\t// fake that we passed the availability check\n\t\t\t\t__GSIACResult = GSIACAvailable;\n\t\t\t\tstrcpy(__GSIACGamename, qrec->gamename);\n\t\t\t}\n\n\t\t\t// do the negotiation\n\t\t\terror = NNBeginNegotiationWithSocket(qrec->hbsock, cookie, 1, NatNegProgressCallback, NatNegCompletedCallback, qrec);\n\t\t\tif(error != ne_noerror)\n\t\t\t{\n\t\t\t\t// we can ignore errors\n\t\t\t}\n\t\t}\n\t\telse if (qrec->nn_callback)\n\t\t{\n\t\t\tqrec->nn_callback(cookie, qrec->udata); \n\t\t}\n"
+    },
+    {
+      "new": "\tif (len < 7)\n",
+      "old": "\tif((len >= 6) && (memcmp(query, NNMagicData, NATNEG_MAGIC_LEN) == 0)) /* a natneg query */\n\t{\n\t\tgsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_Notice,\n\t\t\t\"Forwarding natneg query onto natneg sdk\\r\\n\");\n\t\tNNProcessData(query, len, (struct sockaddr_in*)sender);\n\t\treturn;\n\t}\n\n\tif (len < 7)\n"
+    },
+    {
+      "new": "\tif (qrec->listed_state > 0)\n",
+      "old": "//#if defined(QR2_IP_FILTER)\n\t\tif (qrec->denyresp2_ip_callback)\n\t\t{\n\t\t\tunsigned int aMasterAddr = (qrec->hbaddr.sin_addr.s_addr);\n\t\t\tunsigned int senderAddr = ((SOCKADDR_IN*)sender)->sin_addr.s_addr;\t//in hbo\n\t\t\tif ((aMasterAddr & 0xffff) != (senderAddr & 0xffff))\t\t\t\t//if sender ip is not in gamespy subnet /16 (fake)\n\t\t\t{\n\t\t\t\tint deny_result = 0;\n\t\t\t\tqrec->denyresp2_ip_callback(qrec->udata, senderAddr, &deny_result);\n\t\t\t\tif (deny_result)\n\t\t\t\t{\n\t\t\t\t\tgsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_Warning,\n\t\t\t\t\t\t\"QR2_IP_FILTER defined, ignoring QR2 packet from denied ip\\r\\n\");\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t}\n\t\t}\n//#endif //#if defined(QR2_IP_FILTER)\n\n\tif (qrec->listed_state > 0)\n"
+    },
+    {
+      "new": "\t\tif (len < 4)\n\t\t\treturn; // too small for an ip-verify query\n\n\t\t// When using query challenge option, verify that the client sent a PREQUERY_IP_VERIFY\n\t\tif ((qrec->backendoptions & QR2_OPTION_USE_QUERY_CHALLENGE) == QR2_OPTION_USE_QUERY_CHALLENGE)\n\t\t{\n\t\t\tipverify = ntohl(*(gsi_u32*)pos);\n",
+      "old": "\t\t// When using query challenge option, verify that the client sent a PREQUERY_IP_VERIFY\n\t\tif ((qrec->backendoptions & QR2_OPTION_USE_QUERY_CHALLENGE) == QR2_OPTION_USE_QUERY_CHALLENGE)\n\t\t{\n\t\t\tif (len < 4)\n\t\t\t\treturn; // too small for an ip-verify query\n\n\t\t\tipverify = ntohl(*(gsi_u32*)pos);\n"
     }
   ],
   "version": 1

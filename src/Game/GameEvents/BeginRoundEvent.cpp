@@ -29,9 +29,17 @@ BeginRoundEvent::BeginRoundEvent(BeginRoundState state, unsigned int nextStateCh
         executeClient();
 }
 
-int BeginRoundEvent::getType() const
-/* RECON: different 33:11437 */ {
-    return GEBeginRound;
+bool BeginRoundEvent::deSerialize(io::BitStream* stream)
+{
+    m_beginRoundState = static_cast<int>(stream->readUnsigned(32));
+    m_nextStateChangeAtTick = stream->readUnsigned(32);
+
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  
@@ -54,21 +62,6 @@ bool BeginRoundEvent::serialize(io::BitStream* stream)
 
  
  
-bool BeginRoundEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:24038 */ {
-    m_beginRoundState = static_cast<int>(stream->readUnsigned(32));
-    m_nextStateChangeAtTick = stream->readUnsigned(32);
-
-    if (stream->hasError())
-    {
-        stream->clearError();
-        return false;
-    }
-    return true;
-}
-
- 
- 
 void BeginRoundEvent::executeClient()
 /* RECON: different 33:59941 */ {
     if (!gameLogic->isServer())
@@ -86,6 +79,13 @@ bool BeginRoundEvent::executeServer(int)
     Debug(DEBUGTYPE_6, "Game/GameEvents/BeginRoundEvent.cpp", 99, "")
         << "Server shouldnt get beginroundevents from outside.";
     return true;
+}
+
+ 
+ 
+int BeginRoundEvent::getType() const
+/* RECON: different 33:11437 */ {
+    return GEBeginRound;
 }
 
 }  

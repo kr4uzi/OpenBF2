@@ -7,6 +7,10 @@
     {
       "new": "    int          m_unknown1A4[17];\n    volatile int          m_refCount;                           \n",
       "old": "    volatile int          m_refCount;                           \n"
+    },
+    {
+      "new": "    bool getNewKit(world::IPlayer* player);\n",
+      "old": "    void getNewKit(world::IPlayer* player);\n"
     }
   ],
   "version": 1

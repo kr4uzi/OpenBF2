@@ -15,6 +15,10 @@
     {
       "new": "#include <iostream>\n#include \"AIObjectShared.h\"\n",
       "old": "\n#include \"AIObjectShared.h\"\n"
+    },
+    {
+      "new": "    float& current = (&speed.x)[axis];\n    if (target > current)\n    {\n        float result = current + step;\n        current = result > target ? target : result;\n    }\n    else\n    {\n        float result = current - step;\n        current = result > target ? result : target;\n    }\n",
+      "old": "    float& current = (&speed.x)[axis];\n    double result;\n    if (!(static_cast<double>(target) > current))\n    {\n        result = static_cast<double>(current) - step;\n        if (!(result > target))\n            result = target;\n    }\n    else\n    {\n        result = static_cast<double>(current) + step;\n        if (result > target)\n            result = target;\n    }\n    current = static_cast<float>(result);\n"
     }
   ],
   "version": 1

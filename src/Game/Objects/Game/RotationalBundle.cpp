@@ -102,7 +102,7 @@ RotationalBundle::RotationalBundle(const RotationalBundleTemplate* objectTemplat
     }
 }
 
-static int stub_1(int*) /* RECON: stub 33:38829 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
+static int stub_3(int*) /* RECON: stub 33:38829 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  
 RotationalBundle::~RotationalBundle()
 {
     if (m_rotationSound)
@@ -676,12 +676,29 @@ void RotationalBundle::initSoundTemplates(RotationalBundleTemplate* objectTempla
  
  
  
+inline IPlayerControlObject* findRotationalInputController(IObject* object)
+/* RECON: unverified */ {
+    for (; object; object = object->getParent())
+    {
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
+            object->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
 inline float readMappedInput(const io::PlayerInput& in, io::PlayerInputMap index)
 /* RECON: unverified */ {
     const int i = static_cast<int>(index);
-    if (i > 63)
-        return 0.0f;
-    return ((in.mappingFlags >> i) & 1ull) ? in.inputs[i] : 0.0f;
+    if (i <= 63)
+        return in.getValue(i);
+    return 0.0f;
+}
+
+inline float rotationalInputSign(float value)
+/* RECON: unverified */ {
+    return value > 0.0f ? 1.0f : (value < 0.0f ? -1.0f : 0.0f);
 }
 
  
@@ -897,65 +914,55 @@ void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
 
     const RotationalBundleTemplate* const t =
         static_cast<const RotationalBundleTemplate*>(getTemplate());              
-    if (t->m_regulateYaw.x == 0.0f && t->m_regulatePitch.x == 0.0f && t->m_regulateRoll.x == 0.0f)
+    const float yaw = t->m_regulateYaw.x;
+    const float pitch = t->m_regulatePitch.x;
+    const float roll = t->m_regulateRoll.x;
+    if (yaw == 0.0f && pitch == 0.0f && roll == 0.0f)
         return;
 
-    const float scale[3]     = { t->m_regulateYaw.x, t->m_regulatePitch.x, t->m_regulateRoll.x };
-    const float perSecond[3] = { t->m_regulateYaw.y, t->m_regulatePitch.y, t->m_regulateRoll.y };
+    const float scale[3] = { yaw, pitch, roll };
+    const float yawPerSecond = t->m_regulateYaw.y;
+    const float pitchPerSecond = t->m_regulatePitch.y;
+    const float rollPerSecond = t->m_regulateRoll.y;
+    const float perSecond[3] = { yawPerSecond, pitchPerSecond, rollPerSecond };
 
-    Mat4 relative = Mat4::getIdentity();      
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const Mat4& rootInverse=getRootParent(this)->getInvAbsoluteTransformation();
-    const Mat4& absolute=getAbsoluteTransformation();
-    relative.mult(absolute,rootInverse);
-#else
-    relative.mult(getAbsoluteTransformation(),
-                  getRootParent(this)->getInvAbsoluteTransformation());
-#endif
+    Mat4 relative;
+    for (int i = 0; i < 4; ++i)
+    {
+        relative.m[i * 4] = 0.0f;
+        relative.m[i * 4 + 1] = 0.0f;
+        relative.m[i * 4 + 2] = 0.0f;
+        relative.m[i * 4 + 3] = 0.0f;
+    }
+    relative.m[0] = relative.m[5] = relative.m[10] = relative.m[15] = 1.0f;
+
+    const Mat4& rootInverse = getRootParent(this)->getInvAbsoluteTransformation();
+    const Mat4& absolute = getAbsoluteTransformation();
+    relative.mult(absolute, rootInverse);
 
     const Vec3& rotationalSpeed = physics->getRotationalSpeed();                  
     const float sx = rotationalSpeed.x, sy = rotationalSpeed.y, sz = rotationalSpeed.z;
 
-#if DEDICATED && !defined(_MSC_VER)
-    
-     
-    const float lx=(((((((relative.m[4]))*((sy))))+((((relative.m[0]))*((sx))))))+((((relative.m[8]))*((sz)))));
-    const float ly=(((((relative.m[9]))*((sz))))+((((((relative.m[5]))*((sy))))+((((relative.m[1]))*((sx)))))));
-    const float lz=(((((sz))*((relative.m[10]))))+((((((sy))*((relative.m[6]))))+((((sx))*((relative.m[2])))))));
-    const float inverseDt=(((1))/((deltaTime)));
-    const Vec3 local(((float)(lx)),((float)(ly)),((float)(lz)));
-    const Vec3 acceleration(((float)(((lx)*(inverseDt)))),((float)(((ly)*(inverseDt)))),((float)(((inverseDt)*(lz)))));
-    const Mat4& rootTransform=getRootParent(this)->getAbsoluteTransformation();
-    const int columns[3]={4,0,8};
-    float projectedSpeed[3],projectedAcceleration[3];
-    for (int i=0;i<3;++i) {
-        projectedSpeed[i]=((float)(rotation_arithmetic::dot(&local.x,rootTransform.m+columns[i])));
-        projectedAcceleration[i]=((float)(rotation_arithmetic::dot(&acceleration.x,rootTransform.m+columns[i])));
-    }
-    for (int i=0;i<3;++i)
-        (&out.x)[i]=rotation_arithmetic::regulated(projectedAcceleration[i],perSecond[i],projectedSpeed[i],scale[i]);
-#else
-     
     const float lx = relative.m[0] * sx + relative.m[4] * sy + relative.m[8]  * sz;
     const float ly = relative.m[1] * sx + relative.m[5] * sy + relative.m[9]  * sz;
     const float lz = relative.m[2] * sx + relative.m[6] * sy + relative.m[10] * sz;
 
+    const Vec3 local(lx, ly, lz);
     const float inverseDt = 1.0f / deltaTime;
-    const float ax = lx * inverseDt, ay = ly * inverseDt, az = lz * inverseDt;
+    const Vec3 acceleration(lx * inverseDt, ly * inverseDt, inverseDt * lz);
 
     const Mat4& rootTransform = getRootParent(this)->getAbsoluteTransformation();
 
      
     float speed[3];
-    speed[0] = lx * rootTransform.m[4] + ly * rootTransform.m[5] + lz * rootTransform.m[6];
-    speed[1] = lx * rootTransform.m[0] + ly * rootTransform.m[1] + lz * rootTransform.m[2];
-    speed[2] = lx * rootTransform.m[8] + ly * rootTransform.m[9] + lz * rootTransform.m[10];
+    speed[0] = local.x * rootTransform.m[4] + local.y * rootTransform.m[5] + local.z * rootTransform.m[6];
+    speed[1] = local.x * rootTransform.m[0] + local.y * rootTransform.m[1] + local.z * rootTransform.m[2];
+    speed[2] = local.x * rootTransform.m[8] + local.y * rootTransform.m[9] + local.z * rootTransform.m[10];
 
     float accel[3];
-    accel[0] = ax * rootTransform.m[4] + ay * rootTransform.m[5] + az * rootTransform.m[6];
-    accel[1] = ax * rootTransform.m[0] + ay * rootTransform.m[1] + az * rootTransform.m[2];
-    accel[2] = ax * rootTransform.m[8] + ay * rootTransform.m[9] + az * rootTransform.m[10];
+    accel[0] = acceleration.x * rootTransform.m[4] + acceleration.y * rootTransform.m[5] + acceleration.z * rootTransform.m[6];
+    accel[1] = acceleration.x * rootTransform.m[0] + acceleration.y * rootTransform.m[1] + acceleration.z * rootTransform.m[2];
+    accel[2] = acceleration.x * rootTransform.m[8] + acceleration.y * rootTransform.m[9] + acceleration.z * rootTransform.m[10];
 
     float* const axis = &out.x;
     for (int i = 0; i < 3; ++i)
@@ -963,7 +970,6 @@ void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
         const float value = (accel[i] * perSecond[i] + speed[i]) * scale[i];
         axis[i] = value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value);
     }
-#endif
 }
 
 void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
@@ -973,21 +979,13 @@ void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput&
     if (player && m_inputOwner == player)
     {
         io::PlayerInput& victim = const_cast<io::PlayerInput&>(input);
-        for (int i = 0; i <= 63; ++i)
+        for (unsigned int i = 0; i <= 63; ++i)
             victim.inputs[i] = 0.0f;                          
-        m_rotationInput.x = 0.0f;
-        m_rotationInput.y = 0.0f;
-        m_rotationInput.z = 0.0f;
+        m_rotationInput.set(0.0f, 0.0f, 0.0f);
         return;
     }
 
-    IPlayerControlObject* pco = 0;
-    for (IObject* node = this; node; node = node->getParent())
-    {
-        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
+    IPlayerControlObject* pco = findRotationalInputController(this);
     IObject* pcoObject = static_cast<IObject*>(pco->queryInterface(IID_IObject));    
 
     const RotationalBundleTemplate* t =
@@ -1001,15 +999,14 @@ void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput&
     }
     else
     {
-        m_regulate.x = 0.0f;
-        m_regulate.y = 0.0f;
-        m_regulate.z = 0.0f;
+        m_regulate.set(0.0f, 0.0f, 0.0f);
     }
 
      
-    m_rotationInput.x = readMappedInput(input, t->getInputToYaw());
-    m_rotationInput.y = readMappedInput(input, t->getInputToPitch());
-    m_rotationInput.z = readMappedInput(input, t->getInputToRoll());
+    const float yaw = readMappedInput(input, t->getInputToYaw());
+    const float pitch = readMappedInput(input, t->getInputToPitch());
+    const float roll = readMappedInput(input, t->getInputToRoll());
+    m_rotationInput.set(yaw, pitch, roll);
 
     if (
 #if DEDICATED && !defined(_MSC_VER)
@@ -1023,16 +1020,13 @@ void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput&
         float* reg = &m_regulate.x;
         for (int k = 0; k < 3; ++k)
         {
-            if (in[k] == 0.0f)
+            if (in[k] == 0.0f ||
+                (rotationalInputSign(in[k]) == rotationalInputSign(reg[k]) &&
+                 fabsf(reg[k]) > fabsf(in[k])))
             {
                 in[k] = reg[k];                               
-                continue;
             }
-            const float signIn  = (in[k]  > 0.0f) ? 1.0f : ((in[k]  < 0.0f) ? -1.0f : 0.0f);
-            const float signReg = (reg[k] > 0.0f) ? 1.0f : ((reg[k] < 0.0f) ? -1.0f : 0.0f);
              
-            if (signIn == signReg && fabsf(reg[k]) > fabsf(in[k]))
-                in[k] = reg[k];
         }
     }
 
@@ -1058,41 +1052,66 @@ void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput&
  
  
  
+namespace {
+    inline IPlayerControlObject* findPlayerControlObject(IObject* node)
+    /* RECON: unverified */ {
+        while (node)
+        {
+            IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
+                node->queryInterface(IID_IPlayerControlObject));
+            if (pco)
+                return pco;
+            node = object_detail::LayoutAccess::parent(node);
+        }
+        return 0;
+    }
+
+    inline void setMappedInput(io::PlayerInput& input, io::PlayerInputMap index, float value)
+    /* RECON: unverified */ {
+        if (static_cast<unsigned int>(index) >= 64u)
+        {
+            Debug(DEBUGTYPE_6, "IO/Input/Input.h", 191)
+                << "1 setInput out of range: " << index << ". Max is: " << 64UL;
+            return;
+        }
+
+        const int i = static_cast<int>(index);
+        if (i > 63)
+            return;
+        if ((input.mappingFlags >> i) & 1)
+            input.inputs[i] = value;
+    }
+}
+
 void RotationalBundle::preHandlePlayerInput(io::PlayerInput& input, float dt) const
 /* RECON: different 33:39506 */ {
-    IPlayerControlObject* pco = 0;
-    for (IObject* node = const_cast<RotationalBundle*>(this); node; node = object_detail::LayoutAccess::parent(node))
-    {
-        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
+    IPlayerControlObject* const pco =
+        findPlayerControlObject(const_cast<RotationalBundle*>(this));
     IObject* const pcoObject = static_cast<IObject*>(pco->queryInterface(IID_IObject));
     if (!object_detail::LayoutAccess::parent(pcoObject))
         return;
 
-    static Vec3 regulate;
-    updateRegulate(regulate, dt);
-    if (
-#if DEDICATED && !defined(_MSC_VER)
-        (((0))>=(rotation_arithmetic::squared(regulate))))
-#else
-        !(regulate.z * regulate.z + regulate.y * regulate.y + regulate.x * regulate.x > 0.0f))
-#endif
+    static Vec3 regulateYPR;
+    updateRegulate(regulateYPR, dt);
+    if (0.0f >= regulateYPR.x * regulateYPR.x
+              + regulateYPR.y * regulateYPR.y
+              + regulateYPR.z * regulateYPR.z)
         return;
     const RotationalBundleTemplate* const t =
         static_cast<const RotationalBundleTemplate*>(m_template);
     const io::PlayerInputMap axes[] = {t->getInputToYaw(), t->getInputToPitch(), t->getInputToRoll()};
-    const float* const values = &regulate.x;
-    for (int i = 0; i < 3; ++i)
+    const float* values = &regulateYPR.x;
+    for (unsigned int i = 0; i < 3; ++i, ++values)
     {
-        if (axes[i] == io::PINone || values[i] == 0.0f)
-            continue;
-        const float current = readMappedInput(input, axes[i]);
-        const float inputSign = current > 0.0f ? 1.0f : (current < 0.0f ? -1.0f : 0.0f);
-        const float regulateSign = values[i] > 0.0f ? 1.0f : (values[i] < 0.0f ? -1.0f : 0.0f);
-        if (current == 0.0f || (inputSign == regulateSign && fabsf(values[i]) > fabsf(current)))
-            input.setInput(axes[i], values[i]);
+        if (axes[i] != io::PINone && *values != 0.0f)
+        {
+            const float current = readMappedInput(input, axes[i]);
+            if ((current == 0.0f
+                 || (current > 0.0f ? 1.0f : (current < 0.0f ? -1.0f : 0.0f))
+                    == (*values > 0.0f ? 1.0f : (*values < 0.0f ? -1.0f : 0.0f)))
+                && fabsf(*values) > fabsf(current))
+                setMappedInput(input, axes[i], *values);
+        }
     }
 }
 
@@ -1100,3 +1119,4 @@ void RotationalBundle::preHandlePlayerInput(io::PlayerInput& input, float dt) co
 }  
 }  
 
+static int stub_end(int*) /* RECON: stub 33:1825 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

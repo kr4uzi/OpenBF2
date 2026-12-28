@@ -175,6 +175,126 @@
     {
       "new": "    }\n    return true;\n}\n\n \n",
       "old": "        ++it;\n        if (it == end)\n            return true;\n    }\n}\n\n \n"
+    },
+    {
+      "new": "        const unsigned int netId = m_controlObjectNetworkableId;\n        const unsigned int bucket = netId % m_ghostables.m_maxSize;\n        if (m_ghostables.exists(netId, bucket) != true)\n",
+      "old": "        const unsigned int bucket = m_controlObjectNetworkableId % m_ghostables.m_maxSize;\n        if (!m_ghostables.exists(m_controlObjectNetworkableId, bucket))\n"
+    },
+    {
+      "new": "    stream->m_byte38 = true;\n    io::BSPosition& savedPosition =\n        *reinterpret_cast<io::BSPosition*>(&stream->m_dword3C);\n    savedPosition.m_position = stream->getBitPosition();\n    savedPosition.m_readWriteSwitch = stream->m_readWriteSwitch;\n    stream->m_lengthCache = stream->m_highWaterBits;\n",
+      "old": "    stream->m_byte38 = true;\n    if (stream->m_readWriteSwitch == 1)\n        stream->m_positionCache = stream->m_readBitPos;\n    else\n        stream->m_positionCache = stream->m_bitPos;\n    stream->m_rwSwitchCache = stream->m_readWriteSwitch;\n    stream->m_lengthCache   = stream->m_highWaterBits;\n"
+    },
+    {
+      "new": "    stream->writeSigned(m_actionBufferEntries);\n",
+      "old": "    if (m_actionBufferEntries < 0)\n    {\n        const unsigned int one = 1;\n        stream->writeBits(&one, 1);\n        const unsigned int magnitude = static_cast<unsigned int>(-m_actionBufferEntries);\n        stream->writeBits(&magnitude, 31);\n    }\n    else\n    {\n        const unsigned int zero = 0;\n        stream->writeBits(&zero, 1);\n        const unsigned int magnitude = static_cast<unsigned int>(m_actionBufferEntries);\n        stream->writeBits(&magnitude, 31);\n    }\n"
+    },
+    {
+      "new": "    stream->writeUnsigned(m_controlObjectNetworkableId, 16);\n",
+      "old": "    const unsigned short controlNetId = m_controlObjectNetworkableId;\n    stream->writeBits(&controlNetId, 16);\n"
+    },
+    {
+      "new": "    const bool hasParachuteSoldier = m_parachuteSoldierNetId != 0;\n    stream->writeBool(hasParachuteSoldier);\n    if (hasParachuteSoldier)\n        stream->writeUnsigned(m_parachuteSoldierNetId, 16);\n",
+      "old": "    const bool hasParachuteSoldier = m_parachuteSoldierNetId != 0;\n    {\n        const unsigned int flag = hasParachuteSoldier ? 1u : 0u;\n        stream->writeBits(&flag, 1);\n    }\n    if (hasParachuteSoldier)\n    {\n        const unsigned short soldierNetId = m_parachuteSoldierNetId;\n        stream->writeBits(&soldierNetId, 16);\n    }\n"
+    },
+    {
+      "new": "    world::IObject* const soldier = getSoldier(object);\n    stream->writeBool(soldier != 0);\n    if (soldier)\n",
+      "old": "    world::IObject* const soldier = getSoldier(object);\n    {\n        const unsigned int flag = soldier ? 1u : 0u;\n        stream->writeBits(&flag, 1);\n    }\n    if (soldier)\n"
+    },
+    {
+      "new": "            stream->writeUnsigned(kit->getNetworkable()->m_networkableId, 16);\n",
+      "old": "            const unsigned short kitNetId = kit->getNetworkable()->m_networkableId;\n            stream->writeBits(&kitNetId, 16);\n"
+    },
+    {
+      "new": "            stream->setPosition(savedPosition);\n            stream->m_byte38        = false;\n            stream->m_errorCode     = 0;\n            stream->m_error         = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            stream->resetCompressionVector();\n            return false;\n        }\n\n        --m_deltasUntilBaseLine;\n",
+      "old": "            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));\n            stream->m_byte38        = false;\n            stream->m_errorCode     = 0;\n            stream->m_error         = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            stream->resetCompressionVector();\n            return false;\n        }\n\n        --m_deltasUntilBaseLine;\n"
+    },
+    {
+      "new": "            stream->setPosition(savedPosition);\n            stream->m_byte38        = false;\n            stream->m_errorCode     = 0;\n            stream->m_error         = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1045)\n",
+      "old": "            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));\n            stream->m_byte38        = false;\n            stream->m_errorCode     = 0;\n            stream->m_error         = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1045)\n"
+    },
+    {
+      "new": "            stream->setPosition(savedPosition);\n            stream->m_byte38        = false;\n            stream->m_errorCode     = 0;\n            stream->m_error         = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1055)\n",
+      "old": "            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));\n            stream->m_byte38        = false;\n            stream->m_errorCode     = 0;\n            stream->m_error         = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1055)\n"
+    },
+    {
+      "new": "                *stream, io::networkManager->getDescriptor(m_parachuteSoldierNetId),\n                0, io::StatePrecisionFull, false);\n        }\n        if (failed)\n        {\n            stream->setPosition(savedPosition);\n",
+      "old": "                *stream, io::networkManager->getDescriptor(m_parachuteSoldierNetId),\n                0, io::StatePrecisionFull, false);\n        }\n        if (failed)\n        {\n            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));\n"
+    },
+    {
+      "new": "        stream->m_errorCode = 0;\n        stream->m_error     = false;\n        stream->setPosition(savedPosition);\n",
+      "old": "        stream->m_errorCode = 0;\n        stream->m_error     = false;\n        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));\n"
+    },
+    {
+      "new": "bool GhostManager::readControlObjectState(io::BitStream* stream)\n{\n    const unsigned int size = stream->readUnsigned(12);\n\n    io::BSPosition startMark;\n    if (stream->m_readWriteSwitch == 1)\n        startMark.set(stream->m_readBitPos, 1);\n    else\n        startMark.set(stream->m_bitPos, stream->m_readWriteSwitch);\n",
+      "old": "bool GhostManager::readControlObjectState(io::BitStream* stream)\n{\n    unsigned int size = 0;\n    stream->readBits(&size, 12);                          \n\n    unsigned int startPos;\n    int startMode;\n    if (stream->m_readWriteSwitch == 1)\n    {\n        startPos  = stream->m_readBitPos;\n        startMode = 1;\n    }\n    else\n    {\n        startPos  = stream->m_bitPos;\n        startMode = stream->m_readWriteSwitch;\n    }\n"
+    },
+    {
+      "new": "    int actionBufferEntries;\n    stream->readSigned(actionBufferEntries);\n",
+      "old": "    int actionBufferEntries;\n    {\n        unsigned int negative = 0;\n        stream->readBits(&negative, 1);\n        unsigned int magnitude = 0;\n        stream->readBits(&magnitude, 31);\n        actionBufferEntries = (negative == 1) ? -static_cast<int>(magnitude)\n                                              : static_cast<int>(magnitude);\n    }\n"
+    },
+    {
+      "new": "    stream->resetCompressionVector();\n    Vec3 compression;\n",
+      "old": "    stream->resetCompressionVector();\n    Vec3 compression;\n    std::memset(&compression, 0, sizeof(compression));\n"
+    },
+    {
+      "new": "    unsigned short controlNetId;\n    stream->readShort(controlNetId);\n\n    unsigned short parachuteNetId = 0;\n    const bool hasParachuteSoldier = stream->readBool();\n    if (hasParachuteSoldier)\n        stream->readShort(parachuteNetId);\n\n    world::IObject* const object = io::networkManager->getObject(controlNetId);\n    world::IObject* parachuteObject = 0;\n\n    const bool isSoldier = stream->readBool();\n",
+      "old": "    unsigned short controlNetId = 0;\n    stream->readBits(&controlNetId, 16);\n\n    unsigned int hasParachuteSoldier = 0;\n    stream->readBits(&hasParachuteSoldier, 1);\n    unsigned short parachuteNetId = 0;\n    if (hasParachuteSoldier == 1)\n        stream->readBits(&parachuteNetId, 16);\n\n    world::IObject* const object = io::networkManager->getObject(controlNetId);\n\n    unsigned int isSoldier = 0;\n    stream->readBits(&isSoldier, 1);\n"
+    },
+    {
+      "new": "        const bool hasKit = stream->readBool();\n        if (hasKit)\n            stream->readShort(kitNetId);\n",
+      "old": "        unsigned int hasKit = 0;\n        stream->readBits(&hasKit, 1);\n        if (hasKit == 1)\n            stream->readBits(&kitNetId, 16);\n"
+    },
+    {
+      "new": "    if (hasParachuteSoldier)\n        parachuteObject = io::networkManager->getObject(parachuteNetId);\n",
+      "old": "    world::IObject* parachuteObject = 0;\n    if (hasParachuteSoldier == 1)\n        parachuteObject = io::networkManager->getObject(parachuteNetId);\n"
+    },
+    {
+      "new": "        const bool isDelta = stream->readBool();\n        if (!isDelta)\n",
+      "old": "        unsigned int isDelta = 0;\n        stream->readBits(&isDelta, 1);\n        if (isDelta != 1)\n"
+    },
+    {
+      "new": "            const unsigned int slot = stream->readUnsigned(3);\n            if (stream->m_error)\n            {\n                stream->m_errorCode = 0;\n                stream->m_error     = false;\n                return false;\n            }\n            if (slot > 7)                                 \n",
+      "old": "            unsigned int slot = 0;\n            stream->readBits(&slot, 3);\n            if (stream->m_error)\n            {\n                stream->m_errorCode = 0;\n                stream->m_error     = false;\n                return false;\n            }\n            if (slot > 7)                                 \n"
+    },
+    {
+      "new": "            io::NetworkManager* networkManager = io::networkManager;\n            const int precision = io::StatePrecisionFull;\n            float timeMs = static_cast<float>(1000.0 * m_timeSeconds);\n            io::NetworkableDescriptor* descriptor =\n                networkManager->getDescriptor(controlNetId);\n            networkManager->setNetUpdate(*stream, descriptor, timeMs, true, precision);\n            if (parachuteObject)\n            {\n                networkManager = io::networkManager;\n                timeMs = static_cast<float>(1000.0 * m_timeSeconds);\n                descriptor = networkManager->getDescriptor(parachuteNetId);\n                networkManager->setNetUpdate(*stream, descriptor, timeMs, true, precision);\n            }\n",
+      "old": "            io::networkManager->setNetUpdate(\n                *stream, io::networkManager->getDescriptor(controlNetId),\n                static_cast<float>(1000.0 * m_timeSeconds), true, io::StatePrecisionFull);\n            if (parachuteObject)\n            {\n                io::networkManager->setNetUpdate(\n                    *stream, io::networkManager->getDescriptor(parachuteNetId),\n                    static_cast<float>(1000.0 * m_timeSeconds), true, io::StatePrecisionFull);\n            }\n"
+    },
+    {
+      "new": "            const unsigned int slot = stream->readUnsigned(3);\n            if (stream->m_error)\n            {\n                stream->m_errorCode = 0;\n                stream->m_error     = false;\n                return false;\n            }\n\n            io::BaseLineData& baseLine = *reinterpret_cast<io::BaseLineData*>(\n",
+      "old": "            unsigned int slot = 0;\n            stream->readBits(&slot, 3);\n            if (stream->m_error)\n            {\n                stream->m_errorCode = 0;\n                stream->m_error     = false;\n                return false;\n            }\n\n            io::BaseLineData& baseLine = *reinterpret_cast<io::BaseLineData*>(\n"
+    },
+    {
+      "new": "        const unsigned int syncBits = stream->readUnsigned(10);\n",
+      "old": "        unsigned int syncBits = 0;\n        stream->readBits(&syncBits, 10);\n"
+    },
+    {
+      "new": "    const unsigned int bitsRead = endPos - startMark.m_position;\n",
+      "old": "    const unsigned int bitsRead = endPos - startPos;\n"
+    },
+    {
+      "new": "    io::BSPosition endMark;\n    endMark.m_readWriteSwitch = startMark.m_readWriteSwitch;\n    endMark.m_position        = startMark.m_position + size;\n",
+      "old": "    io::BSPosition endMark;\n    endMark.m_readWriteSwitch = startMode;\n    endMark.m_position        = startPos + size;\n"
+    },
+    {
+      "new": "    const int actionBufferEntries = stream->readUnsigned(1) == 1\n        ? -static_cast<int>(stream->readUnsigned(31))\n        : static_cast<int>(stream->readUnsigned(31));\n",
+      "old": "    int actionBufferEntries;\n    stream->readSigned(actionBufferEntries);\n"
+    },
+    {
+      "new": "    const unsigned short controlNetId =\n        static_cast<unsigned short>(stream->readUnsigned(16));\n\n    unsigned short parachuteNetId = 0;\n    const bool hasParachuteSoldier = stream->readBool();\n    if (hasParachuteSoldier)\n        parachuteNetId = static_cast<unsigned short>(stream->readUnsigned(16));\n",
+      "old": "    unsigned short controlNetId;\n    stream->readShort(controlNetId);\n\n    unsigned short parachuteNetId = 0;\n    const bool hasParachuteSoldier = stream->readBool();\n    if (hasParachuteSoldier)\n        stream->readShort(parachuteNetId);\n"
+    },
+    {
+      "new": "        const bool hasKit = stream->readBool();\n        if (hasKit)\n            kitNetId = static_cast<unsigned short>(stream->readUnsigned(16));\n",
+      "old": "        const bool hasKit = stream->readBool();\n        if (hasKit)\n            stream->readShort(kitNetId);\n"
+    },
+    {
+      "new": "            networkManager = io::networkManager;\n            if (!networkManager->getBaseLine(\n                    *reinterpret_cast<io::BaseLineData*>(m_baseLineData + 1026 * slot),\n                    networkManager->getDescriptor(controlNetId), true))\n",
+      "old": "            io::BaseLineData& baseLine = *reinterpret_cast<io::BaseLineData*>(\n                m_baseLineData + 1026 * slot);\n            if (!io::networkManager->getBaseLine(\n                    baseLine, io::networkManager->getDescriptor(controlNetId), true))\n"
+    },
+    {
+      "new": "            if (parachuteObject)\n            {\n                networkManager = io::networkManager;\n                if (!networkManager->getBaseLine(\n                        *reinterpret_cast<io::BaseLineData*>(m_baseLineData + 1026 * slot),\n                        networkManager->getDescriptor(parachuteNetId), false))\n                {\n                    Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1343)\n                        << \"Failed to get baseLine\";\n                    return false;\n                }\n            }\n",
+      "old": "            if (parachuteObject\n                && !io::networkManager->getBaseLine(\n                       baseLine, io::networkManager->getDescriptor(parachuteNetId), false))\n            {\n                Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1343)\n                    << \"Failed to get baseLine\";\n                return false;\n            }\n"
     }
   ],
   "version": 1

@@ -55,6 +55,26 @@
     {
       "new": "      int              m_scrollPage;\n      int              m_historyCursor;\n      bool             m_useRelativePaths;\n      std::string      m_workingPath;\n",
       "old": "      int              m_scrollPage;\n      bool             m_useRelativePaths;\n      int              m_historyCursor;\n      std::string      m_workingPath;\n"
+    },
+    {
+      "new": "private:\n    struct BucketTable\n    {\n        BucketTable(unsigned int count = 3011,\n                    const std::allocator<void*>& allocator = std::allocator<void*>())\n            : m_bucketCount(count)\n            , m_allocator(allocator)\n        {\n            m_buckets = new void*[m_bucketCount];\n            for (unsigned int i = 0; i < m_bucketCount; ++i)\n                m_buckets[i] = 0;\n        }\n\n        ~BucketTable()\n        {\n            delete[] m_buckets;\n        }\n\n        void** m_buckets;\n        unsigned int m_bucketCount;\n        const std::allocator<void*>& m_allocator;\n    };\n\n      ConsoleCompiler* m_consoleCompiler;\n      BucketTable      m_commandBuckets;\n",
+      "old": "private:\n     \n      ConsoleCompiler* m_consoleCompiler;    \n      int              m_unknownC;\n      int              m_unknownA;\n      int              m_unknownB;\n"
+    },
+    {
+      "new": "      int              m_autoComplLength;\n      bool             m_autoComplNoDot;\n      int              m_autoComplPresses;\n",
+      "old": "      int              m_autoComplLength;\n      int              m_unknown15C;\n      int              m_autoComplPresses;\n"
+    },
+    {
+      "new": "      bool             m_pendingExtendedKey;\n      bool             m_echoErrors;\n      bool             m_echo;\n",
+      "old": "      bool             m_autoComplNoDot;\n      bool             m_echoErrors;\n      bool             m_echo;\n      bool             m_pendingExtendedKey;\n"
+    },
+    {
+      "new": "    std::map<std::string, std::string, NoCaseStringCompare> m_aliases;\n\n      int              m_unknown438;\n      BucketTable      m_aliasBuckets;\n      std::map<std::string, bool> m_autoComplArguments;\n",
+      "old": "    std::map<std::string, std::string, NoCaseStringCompare> m_aliases;\n     \n      std::map<std::string, bool> m_autoComplArguments;\n"
+    },
+    {
+      "new": "      bool           (*m_handleCommandHook)(const char*, int);\n",
+      "old": "      int              m_unknown44C[4];\n      bool           (*m_handleCommandHook)(const char*, int);\n"
     }
   ],
   "version": 1

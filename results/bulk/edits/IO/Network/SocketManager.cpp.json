@@ -23,6 +23,18 @@
     {
       "new": "    timeout.tv_usec = (long)((seconds - (unsigned int)seconds) * 1000.0f);\n",
       "old": "    timeout.tv_usec = (long)((seconds - seconds) * 1000.0f);\n"
+    },
+    {
+      "new": "    bool connected = !address.empty() &&\n        UDPSocket::nameToAddress(address, &peer, 0) == 0 &&\n        socket->connect(peer, blocking);\n\n    if (!connected)\n    {\n        delete socket;\n        socket = 0;\n    }\n    return socket;\n",
+      "old": "    bool connected = false;\n    if (!address.empty() && UDPSocket::nameToAddress(address, &peer, 0) == 0)\n        connected = socket->connect(peer, blocking);\n\n    if (!connected)\n    {\n        delete socket;\n        return 0;\n    }\n    return socket;\n"
+    },
+    {
+      "new": "void SocketManager::sleep(std::vector<ISocket*>& sockets, float seconds)\n{\n#if !defined(_WIN64)\n    int maxFd = 0;\n#endif\n    struct timeval timeout;\n",
+      "old": "void SocketManager::sleep(std::vector<ISocket*>& sockets, float seconds)\n{\n    struct timeval timeout;\n"
+    },
+    {
+      "new": "    fd_set readfds;\n    FD_ZERO(&readfds);                                   \n\n    for (std::vector<ISocket*>::const_iterator i = sockets.begin(); i != sockets.end(); ++i)\n",
+      "old": "    fd_set readfds;\n    FD_ZERO(&readfds);                                   \n\n#if !defined(_WIN64)\n    int maxFd = 0;\n#endif\n    for (std::vector<ISocket*>::const_iterator i = sockets.begin(); i != sockets.end(); ++i)\n"
     }
   ],
   "version": 1

@@ -31,6 +31,10 @@
     {
       "new": "#include <iostream>\n#include \"../../Core/BuildConfig.h\"\n",
       "old": " \n#include \"../../Core/BuildConfig.h\"\n"
+    },
+    {
+      "new": "std::istream& operator>>(std::istream& in, KitType& type)\n{\n    std::string token = \"\";\n",
+      "old": "std::istream& operator>>(std::istream& in, KitType& type)\n{\n    std::string token;\n"
     }
   ],
   "version": 1

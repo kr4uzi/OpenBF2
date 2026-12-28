@@ -114,30 +114,20 @@ void* OverheadCameraNetworkable::queryInterface(unsigned int iid) const
  
 bool OverheadCameraNetworkable::init(void* object)
 /* RECON: different 33:35800 */ {
-    world::IObject* iobject = static_cast<world::IObject*>(object);
-    world::OverheadCamera* camera = static_cast<world::OverheadCamera*>(iobject);
-
-    m_object = iobject;
+    m_object = static_cast<world::IObject*>(object);
     m_networkableObject = static_cast<io::INetworkableObject*>(
         queryInterface(io::IID_INetworkableObject));
 
-    Record* ring = new Record[4];
-    for (int i = 0; i < 4; ++i)
-    {
-        ring[i].time = 0.0f;
-        ring[i].position.x = 0.0f;
-        ring[i].position.y = 0.0f;
-        ring[i].position.z = 0.0f;
-    }
-    m_records = ring;
-    if (!ring)
+    m_records = new Record[4];
+    if (!m_records)
         return false;
 
-    ring[0].position = camera->getAbsolutePosition();
-    ring[0].defaultTeam = camera->m_defaultTeam;
-    ring[0].enabled = world::OverheadCamera::m_enabled;
-    ring[0].panX = 0.0f;
-    ring[0].panZ = 0.0f;
+    world::OverheadCamera* camera = static_cast<world::OverheadCamera*>(m_object);
+    m_records[0].position = Vec3(camera->getAbsolutePosition());
+    m_records[0].defaultTeam = camera->m_defaultTeam;
+    m_records[0].enabled = world::OverheadCamera::m_enabled;
+    m_records[0].panX = 0.0f;
+    m_records[0].panZ = 0.0f;
     return true;
 }
 

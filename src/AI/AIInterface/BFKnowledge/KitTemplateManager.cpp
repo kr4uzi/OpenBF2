@@ -95,9 +95,9 @@ void KitTemplateManager::setActive(std::string name)
     m_active = m_byName.find(name);
 }
 
- 
+static int stub_6(int*) /* RECON: stub 33:67378 */ { int a[40]; a[0] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  
 std::string KitTemplateManager::getActive()
-/* RECON: different 33:25715 */ {
+{
     if (m_active == m_byName.end())
         return std::string("");
     return m_active->first;

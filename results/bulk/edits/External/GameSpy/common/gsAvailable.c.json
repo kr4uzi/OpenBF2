@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "// [CHOSEN, not recovered] OpenBF2 local change (LOCAL_CHANGES.md): set when the host name\n// does not resolve, so later checks end at once instead of repeating the lookup.\n",
+      "old": "// [CHOSEN, not recovered] OpenBF2 local change (LOCAL_CHANGES.md): set once a check has ended\n// without an answer, because the host name did not resolve or every try timed out. Later checks\n// then end at once with the same result instead of repeating the lookup and the wait.\n"
+    },
+    {
+      "new": "\t\t\t// default to available\n\t\t\tclosesocket(AC.sock);\n\t\t\t__GSIACResult = GSIACAvailable;\n\t\t\treturn __GSIACResult;\n",
+      "old": "\t\t\t// default to available\n\t\t\tclosesocket(AC.sock);\n\t\t\tACUnanswered = 1; // [CHOSEN, not recovered] OpenBF2 local change\n\t\t\t__GSIACResult = GSIACAvailable;\n\t\t\treturn __GSIACResult;\n"
+    }
+  ],
+  "version": 1
+}

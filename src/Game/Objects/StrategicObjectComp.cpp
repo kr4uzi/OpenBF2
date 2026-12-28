@@ -119,13 +119,14 @@ IObject* StrategicObjectHolder::getObjectByIndex(unsigned int index) const
 
  
 Vec3 StrategicObjectHolder::getPosition() const
-/* RECON: different 33:63673 */ {
+{
     Vec3 result;
     result.x = 0.0f;
     result.y = 0.0f;
     result.z = 0.0f;
 
-    if (m_nrObjects <= 0)
+    const int nrObjects = m_nrObjects;
+    if (nrObjects <= 0)
         return result;
 
     for (unsigned int i = 0; i < m_objects.size(); ++i)
@@ -140,7 +141,7 @@ Vec3 StrategicObjectHolder::getPosition() const
         result.z += pos.z;
     }
 
-    const float inv = 1.0f / static_cast<float>(m_nrObjects);
+    const float inv = 1.0f / static_cast<float>(nrObjects);
     result.x *= inv;
     result.y *= inv;
     result.z *= inv;

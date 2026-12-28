@@ -15,6 +15,10 @@
     {
       "new": "    if (static_cast<unsigned int>(playerQueryKey) > 7)\n        return 0;\n    if (static_cast<unsigned int>(player) > 63)\n        return 0;\n    return m_playerInfo[player].keys[playerQueryKey].c_str();\n",
       "old": "    if (static_cast<unsigned int>(playerQueryKey) <= 7 && static_cast<unsigned int>(player) <= 63)\n        return m_playerInfo[player].keys[playerQueryKey].c_str();\n    return 0;\n"
+    },
+    {
+      "new": "IServerQueryCache::IServerQueryCache()\n{\n}\n\nIServerQueryCache::~IServerQueryCache()\n{\n}\n",
+      "old": "IServerQueryCache::~IServerQueryCache()\n{\n}\n"
     }
   ],
   "version": 1

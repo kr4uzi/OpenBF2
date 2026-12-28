@@ -255,39 +255,87 @@ bool BanList::isNumeric(const std::string& text)
 bool BanList::getSimplifiedBanList(std::list<std::string>& out, bool verbose)
 /* RECON: different 33:45351 */ {
     out.clear();
-    const int now = static_cast<int>(std::time(0));
-    const std::string addressPrefix = verbose ? "IP: " : "";
-    const std::string keyPrefix = verbose ? "Key: " : "key:";
-    const std::string timeSeparator = verbose ? " Time Left: " : " :";
+    std::time_t currentTime;
+    const int now = static_cast<int>(std::time(&currentTime));
     char buffer[64];
+    std::string addressPrefix;
+    std::string timeSeparator;
+    std::string keyPrefix;
 
-    for (BanMap::const_iterator it = m_bannedAddresses.begin();
-         it != m_bannedAddresses.end(); ++it)
+    if (verbose)
     {
-        const BanInfo& ban = it->second;
-        if (ban.banType == 1)
-            out.push_back(addressPrefix + it->first + " Perm");
-        else if (ban.banType == 0)
-        {
-            std::sprintf(buffer, "%d", verbose ? ban.expireTime - now : ban.expireTime);
-            out.push_back(addressPrefix + it->first + timeSeparator + buffer);
-        }
-        else if (ban.banType == 2 && verbose)
-            out.push_back(addressPrefix + it->first + " Round");
+        addressPrefix = "IP: ";
+        keyPrefix = "Key: ";
+        timeSeparator = " Time Left: ";
+    }
+    else
+    {
+        keyPrefix = "key:";
+        timeSeparator = " :";
     }
 
-    for (BanMap::const_iterator it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)
     {
-        const BanInfo& ban = it->second;
-        if (ban.banType == 1)
-            out.push_back(keyPrefix + it->first + " Perm");
-        else if (ban.banType == 0)
+        BanMap::iterator it(0);
+        std::string entry;
+        for (it = m_bannedAddresses.begin(); it != m_bannedAddresses.end(); ++it)
         {
-            std::sprintf(buffer, "%d", verbose ? ban.expireTime - now : ban.expireTime);
-            out.push_back(keyPrefix + it->first + timeSeparator + buffer);
+            switch (it->second.banType)
+            {
+            case 0:
+                if (verbose)
+                    std::sprintf(buffer, "%d", it->second.expireTime - now);
+                else
+                    std::sprintf(buffer, "%d", it->second.expireTime);
+                entry = addressPrefix + it->first + timeSeparator + buffer;
+                out.push_back(entry);
+                break;
+
+            case 1:
+                entry = addressPrefix + it->first + " Perm";
+                out.push_back(entry);
+                break;
+
+            case 2:
+                if (verbose)
+                {
+                    entry = addressPrefix + it->first + " Round";
+                    out.push_back(entry);
+                }
+                break;
+            }
         }
-        else if (ban.banType == 2 && verbose)
-            out.push_back(keyPrefix + it->first + " Round");
+    }
+
+    {
+        std::string entry;
+        BanMap::iterator it(0);
+        for (it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)
+        {
+            switch (it->second.banType)
+            {
+            case 0:
+                if (verbose)
+                    std::sprintf(buffer, "%d", it->second.expireTime - now);
+                else
+                    std::sprintf(buffer, "%d", it->second.expireTime);
+                entry = keyPrefix + it->first + timeSeparator + buffer;
+                out.push_back(entry);
+                break;
+
+            case 1:
+                entry = keyPrefix + it->first + " Perm";
+                out.push_back(entry);
+                break;
+
+            case 2:
+                if (verbose)
+                {
+                    entry = keyPrefix + it->first + " Round";
+                    out.push_back(entry);
+                }
+                break;
+            }
+        }
     }
 
     return true;
@@ -303,12 +351,12 @@ bool BanList::isKeyBanned(const std::string& key) const
  
  
 bool BanList::isAddressBanned(io::ISocket::Address* address)
-/* RECON: different 33:24174 */ {
-    for (BanMap::const_iterator it = m_bannedAddresses.begin();
-         it != m_bannedAddresses.end(); ++it)
+{
+    BanMap::iterator it(0);
+    for (it = m_bannedAddresses.begin(); it != m_bannedAddresses.end(); ++it)
     {
         io::ISocket::Address resolved;
-        std::memset(resolved.sockaddr, 0, sizeof(resolved.sockaddr));
+        std::memset(&resolved, 0, sizeof(resolved));
         resolved.length = 16;
 
         if (!io::UDPSocket::nameToAddress(it->first, &resolved, 0))       

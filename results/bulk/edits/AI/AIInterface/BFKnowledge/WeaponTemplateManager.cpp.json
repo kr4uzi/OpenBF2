@@ -27,6 +27,14 @@
     {
       "new": "#include <iostream>\n#include \"WeaponTemplateManager.h\"\n",
       "old": "\n#include \"WeaponTemplateManager.h\"\n"
+    },
+    {
+      "new": "    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it;\n    it = m_byName.begin();\n    while (it != m_byName.end())\n",
+      "old": "    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.begin();\n    while (it != m_byName.end())\n"
+    },
+    {
+      "new": "        std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator next = it;\n        next++;\n        m_byName.erase(it);\n",
+      "old": "        std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator next = it;\n        ++next;\n        m_byName.erase(it);\n"
     }
   ],
   "version": 1

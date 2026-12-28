@@ -11,6 +11,14 @@
     {
       "new": "namespace world {\nVec3 zeroVec(0.0f, 0.0f, 0.0f);\n}\n\nGrapplingHookUpdateEvent::GrapplingHookUpdateEvent()\n",
       "old": "GrapplingHookUpdateEvent::GrapplingHookUpdateEvent()\n"
+    },
+    {
+      "new": "        return;\n\n    rope->m_particles[m_segmentIndex].m_previousPosition = m_end;\n    rope->m_particles[m_segmentIndex].m_position = m_start;\n    rope->m_particles[m_segmentIndex].m_eventFlag = m_flag28;\n",
+      "old": "        return;\n\n    world::RopeParticle& segment = rope->m_particles[m_segmentIndex];           \n    segment.m_previousPosition = m_end;                                         \n    segment.m_position = m_start;                                               \n    segment.m_eventFlag = m_flag28;                                             \n"
+    },
+    {
+      "new": "    m_flag28 = (flag == 1);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    m_flag28 = (flag == 1);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
     }
   ],
   "version": 1

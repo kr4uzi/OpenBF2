@@ -207,7 +207,7 @@ void TiXmlParsingData::Stamp( const char* now, TiXmlEncoding encoding )
 		const unsigned char* pU = (const unsigned char*)p;
 
 		 
-		switch (*pU) {
+		switch (*p) {
 			case 0:
 				 
 				 
@@ -250,7 +250,7 @@ void TiXmlParsingData::Stamp( const char* now, TiXmlEncoding encoding )
 				col = (col / tabsize + 1) * tabsize;
 				break;
 
-			case TIXML_UTF_LEAD_0:
+			case (char)TIXML_UTF_LEAD_0:
 				if ( encoding == TIXML_ENCODING_UTF8 )
 				{
 					if ( *(p+1) && *(p+2) )

@@ -242,8 +242,9 @@ unsigned int GameEventManager::transmit(io::BitStream* stream, PacketStatus& sta
 
         if (!stream->m_canResetWritePosition)                        
         {
-            Debug(DEBUGTYPE_6, "IO/BitStream.inl", 341)
-                << formatString("Call to resetWritePosition without prior call to setPosition");
+            const std::string message =
+                formatString("Call to resetWritePosition without prior call to setPosition");
+            Debug(DEBUGTYPE_6, "IO/BitStream.inl", 341) << message;
         }
         else
         {

@@ -51,6 +51,22 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:2754 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "{\n",
+      "old": "    , m_startTick(-1)                                                                  \n    , m_template(wingTemplate)                                                        \n    , m_object2(object)                                                               \n{\n"
+    },
+    {
+      "new": "    float* matrix = m_matrix.m;\n    for (int i = 3; i >= 0; --i)\n    {\n        matrix[0] = 0.0f;\n        matrix[1] = 0.0f;\n        matrix[2] = 0.0f;\n        matrix[3] = 0.0f;\n        matrix += 4;\n    }\n    m_matrix.m[0] = m_matrix.m[5] = m_matrix.m[10] = m_matrix.m[15] = 1.0f;\n    m_object2 = object;\n    m_startTick = -1;\n    m_template = wingTemplate;\n",
+      "old": "    for (int i = 0; i < 16; ++i)\n        m_matrix.m[i] = 0.0f;                                                         \n    m_matrix.m[0] = m_matrix.m[5] = m_matrix.m[10] = m_matrix.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "static inline void setWingMatrixIdentity(Mat4& matrix)\n{\n    float* values = matrix.m;\n    for (int i = 3; i != -1; --i)\n    {\n        values[0] = 0.0f;\n        values[1] = 0.0f;\n        values[2] = 0.0f;\n        values[3] = 0.0f;\n        values += 4;\n    }\n    matrix.m[0] = matrix.m[5] = matrix.m[10] = matrix.m[15] = 1.0f;\n}\n\nPhysicsWing::PhysicsWing(const WingTemplate* wingTemplate, const IObject* object)\n",
+      "old": "PhysicsWing::PhysicsWing(const WingTemplate* wingTemplate, const IObject* object)\n"
+    },
+    {
+      "new": "    setWingMatrixIdentity(m_matrix);\n    m_object2 = object;\n    m_template = wingTemplate;\n    m_startTick = -1;\n",
+      "old": "    float* matrix = m_matrix.m;\n    for (int i = 3; i >= 0; --i)\n    {\n        matrix[0] = 0.0f;\n        matrix[1] = 0.0f;\n        matrix[2] = 0.0f;\n        matrix[3] = 0.0f;\n        matrix += 4;\n    }\n    m_matrix.m[0] = m_matrix.m[5] = m_matrix.m[10] = m_matrix.m[15] = 1.0f;\n    m_object2 = object;\n    m_startTick = -1;\n    m_template = wingTemplate;\n"
     }
   ],
   "version": 1

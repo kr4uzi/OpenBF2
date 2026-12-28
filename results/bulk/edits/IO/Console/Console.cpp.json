@@ -139,6 +139,46 @@
     {
       "new": "void OldConsole::setPrompt(const std::string& prompt)\n{\n    m_prompt = prompt + \" \";\n}\n",
       "old": "void OldConsole::setPrompt(const std::string& prompt)\n{\n    m_prompt.assign(prompt + \" \");\n}\n"
+    },
+    {
+      "new": "static int stub_48(int*) /* RECON: stub 33:62605 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_48(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_48(a); } return x+y+z; }  \nstd::string OldConsole::getWorkingFileAndLine() const\n",
+      "old": " \nstd::string OldConsole::getWorkingFileAndLine() const\n"
+    },
+    {
+      "new": "    , m_maxHistorySize(1024)\n    , m_linesWritten(0)\n    , m_maxCommandHistorySize(30)\n    , m_maxLineSize(128)\n    , m_currentLineLength(0)\n",
+      "old": "    , m_maxHistorySize(1024)\n    , m_maxCommandHistorySize(30)\n    , m_maxLineSize(128)\n"
+    },
+    {
+      "new": "    , m_exitCallBackData(0)\n    , m_pendingExtendedKey(false)\n    , m_echoErrors(true)\n    , m_echo(true)\n    , m_currentScriptLine(0)\n    , m_currentLevel(m_levels)\n",
+      "old": "    , m_exitCallBackData(0)\n    , m_echoErrors(true)\n    , m_echo(true)\n    , m_currentLevel(m_levels)\n"
+    },
+    {
+      "new": "    , m_fromArchive(false)\n    , m_unknown438(0)\n    , m_handleCommandHook(0)\n",
+      "old": "    , m_fromArchive(false)\n    , m_outputRedirectAppend(false)\n    , m_handleCommandHook(0)\n"
+    },
+    {
+      "new": "    currentLine = m_currentLineBuffer;\n",
+      "old": "    currentLine.assign(m_currentLineBuffer, std::strlen(m_currentLineBuffer));\n"
+    },
+    {
+      "new": "    int first = std::max(0, static_cast<int>(m_lines.size()) - m_linesWritten);\n",
+      "old": "    int first = static_cast<int>(m_lines.size()) - m_linesWritten;\n    if (first < 0)\n        first = 0;\n"
+    },
+    {
+      "new": "    for (; first < m_lines.size(); ++first)\n        newLines.push_back(m_lines[first]);\n",
+      "old": "    for (; first < static_cast<int>(m_lines.size()); ++first)\n        newLines.push_back(m_lines[first]);\n"
+    },
+    {
+      "new": "    int first = static_cast<int>(m_lines.size()) - m_linesWritten;\n    if (first < 0)\n        first = 0;\n",
+      "old": "    int first = std::max(0, static_cast<int>(m_lines.size()) - m_linesWritten);\n"
+    },
+    {
+      "new": "            result = \"Could not read file: \" + fileName + \"!\";\n            mainConsole->setAccess(savedAccess);\n            return false;\n",
+      "old": "            result = \"Script could not be read: \" + fileName;\n            mainConsole->setAccess(savedAccess);\n            delete[] text;                      \n            return false;\n"
+    },
+    {
+      "new": "    if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),\n                   static_cast<IFileSystem::FileAccess>(2), 2))\n",
+      "old": "    if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),\n                   static_cast<IFileSystem::FileAccess>(0), 2))\n"
     }
   ],
   "version": 1

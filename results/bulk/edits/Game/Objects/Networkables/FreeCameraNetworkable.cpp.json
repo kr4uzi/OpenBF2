@@ -43,6 +43,18 @@
     {
       "new": "#include <iostream>\n#include \"FreeCameraNetworkable.h\"\n",
       "old": "\n#include \"FreeCameraNetworkable.h\"\n"
+    },
+    {
+      "new": "",
+      "old": "    for (int i = 0; i < 4; ++i)\n    {\n        ring[i].time     = 0.0f;\n        ring[i].byte04   = false;\n        ring[i].position[0] = 0.0f;\n        ring[i].position[1] = 0.0f;\n        ring[i].position[2] = 0.0f;\n        ring[i].velocity[0] = 0.0f;\n        ring[i].velocity[1] = 0.0f;\n        ring[i].velocity[2] = 0.0f;\n        ring[i].rotation.x = 0.0f;\n        ring[i].rotation.y = 0.0f;\n        ring[i].rotation.z = 0.0f;\n        ring[i].rotation.w = 1.0f;                    \n         \n    }\n\n"
+    },
+    {
+      "new": "    m_records[0].rotation.fromMat(rotationSource);\n",
+      "old": "    ring[0].rotation.fromMat(rotationSource);\n"
+    },
+    {
+      "new": "    Vec3& position = *reinterpret_cast<Vec3*>(m_records[0].position);\n    const Mat4& positionSource = L::parent(m_object)\n                                     ? m_object->getRelativeTransformation()\n                                     : m_object->getAbsoluteTransformation();\n    position = *reinterpret_cast<const Vec3*>(&positionSource.m[12]);\n\n    m_records[0].followedPlayerId =\n",
+      "old": "    const Mat4& positionSource = L::parent(m_object)                               \n                                     ? m_object->getRelativeTransformation()\n                                     : m_object->getAbsoluteTransformation();\n    ring[0].position[0] = positionSource.m[12];\n    ring[0].position[1] = positionSource.m[13];\n    ring[0].position[2] = positionSource.m[14];\n\n    ring[0].followedPlayerId =\n"
     }
   ],
   "version": 1

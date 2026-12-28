@@ -74,14 +74,14 @@ void TargetObject::init()
  
  
 void TargetObject::initNetworkableComp()
-/* RECON: different 33:57533 */ {
-    if (getTemplate() && getTemplate()->getNetworkableInfo().compare("") == 0)
-        return;
-
-    if (!setNetworkableComp(this, CID_TargetObjectNetworkable))
+{
+    if (getTemplate() && getTemplate()->getNetworkableInfo().compare("") != 0)
     {
-        std::string message = formatString("Failed to create TargetObjectNetworkable");
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/TargetObject.cpp", 80) << message;
+        if (!setNetworkableComp(this, CID_TargetObjectNetworkable))
+        {
+            std::string message = formatString("Failed to create TargetObjectNetworkable");
+            Debug(DEBUGTYPE_6, "Game/Objects/Game/TargetObject.cpp", 80) << message;
+        }
     }
 }
 
@@ -160,11 +160,23 @@ void TargetObject::setTargetPlayerId(int playerId) /* RECON: unverified */ { m_t
  
 void findPlayerControlObjects(IObject* root, std::map<int, IPlayerControlObject*>& out);
 
+static inline IArmorGLComp* findTargetArmor(IObject* object)
+/* RECON: unverified */ {
+    while (object)
+    {
+        IObjectComponent* component = object->getArmorComponent();
+        if (component)
+            return static_cast<IArmorGLComp*>(component);
+        object = object->getParent();
+    }
+    return 0;
+}
+
 void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
 /* RECON: different 33:18398 */ {
     if (!gameLogic->isServer())
     {
-        if (!m_template->getNetworkableInfo().empty())                                 
+        if (!getTemplate()->getNetworkableInfo().empty())
             return;
     }
     const int m = static_cast<int>(message);
@@ -172,34 +184,28 @@ void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
         setTargetActive(false, true);
     bool active = true;
     IObject* root = getRootParent(this);
-    bool decided = false;
-    if (m_template->disableWhenWreck)                                                 
+    if (m_template->disableWhenWreck)
     {
-        IObjectComponent* armor = 0;
-        for (IObject* walk = this; walk; walk = walk->getParent())
-        {
-            armor = object_detail::LayoutAccess::armorComponent(walk);                 
-            if (armor)
-                break;
-        }
-        if (armor && static_cast<IArmorGLComp*>(armor)->getStatus() == 1)
-        {
+        IArmorGLComp* armor = findTargetArmor(this);
+        if (armor && armor->getStatus() == 1)
             active = false;
-            decided = true;
-        }
     }
-    if (!decided && m_template->disableWhenEmptyVehicle)                              
+    if (active && m_template->disableWhenEmptyVehicle)
     {
         std::map<int, IPlayerControlObject*> pcos;
         findPlayerControlObjects(root, pcos);
         bool occupied = false;
-        std::map<int, IPlayerControlObject*>::iterator first = pcos.begin();
-        if (first != pcos.end() && first->second->getOccupingPlayer()                 
-            && (m != 3 || first->second->getOccupingPlayer() != player))
+        for (std::map<int, IPlayerControlObject*>::iterator it = pcos.begin();
+             it != pcos.end(); it++)
         {
-            occupied = true;
-            if (player)
-                m_occupantTeam = player->getTeam();                                   
+            if (it->second->getOccupingPlayer()
+                && (m != 3 || it->second->getOccupingPlayer() != player))
+            {
+                occupied = true;
+                if (player)
+                    m_occupantTeam = player->getTeam();
+                break;
+            }
         }
         if (pcos.empty() || occupied)
         {

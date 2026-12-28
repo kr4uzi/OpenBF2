@@ -39,6 +39,30 @@
     {
       "new": "#include <iostream>\n#include \"SquadManager.h\"\n",
       "old": "\n#include \"SquadManager.h\"\n"
+    },
+    {
+      "new": "std::string defaultSquadNames[27] =\n{\n    \"Unassigned\", \"Alpha\",  \"Bravo\",   \"Charlie\", \"Delta\",   \"Echo\",    \"Foxtrot\",\n    \"Gamma\",      \"Hotel\",  \"India\",   \"Juliet\",  \"Kilo\",    \"Lima\",    \"Mike\",\n    \"November\",   \"Oscar\",  \"Papa\",    \"Quebec\",  \"Romeo\",   \"Sierra\",  \"Tango\",\n    \"Uniform\",    \"Victor\", \"Whiskey\", \"Xray\",    \"Yankee\",  \"Zulu\"\n};\n\nnamespace {\n\n \nconst char* const kSquadNames[27] =\n",
+      "old": "namespace {\n\n \nconst char* const kSquadNames[27] =\n"
+    },
+    {
+      "new": "namespace world {\n\nconst Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\n}\n\nSquadManager::SquadManager()\n",
+      "old": "SquadManager::SquadManager()\n"
+    },
+    {
+      "new": "        const unsigned int inviteMask = player->getSquadInviteMask();\n        if ((inviteMask & (1 << squad->getSquadId())) == 0\n",
+      "old": "        const unsigned int inviteMask = player->getSquadInviteMask();\n        if ((inviteMask & (1u << squad->getSquadId())) == 0\n"
+    },
+    {
+      "new": "            else\n            {\n                PostRemoteEvent* const event =\n                    new PostRemoteEvent(ECHud, 17, false, &playerId, 4, 0.0f);\n                const int leaderId = squad->m_leaderPlayerId;\n                game->sendGameEventIfConnected(leaderId, event);\n            }\n\n            if (playerId == 255)\n",
+      "old": "            else\n                game->sendGameEventIfConnected(squad->m_leaderPlayerId,\n                    new PostRemoteEvent(ECHud, 17, false, &playerId, 4, 0.0f));\n\n            if (playerId == 255)\n"
+    },
+    {
+      "new": "bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)\n{\n    char errorMessage[332];\n    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);\n",
+      "old": "bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)\n{\n    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);\n"
+    },
+    {
+      "new": "bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)\n{\n    char errorMessage[316];\n",
+      "old": "bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)\n{\n    char errorMessage[332];\n"
     }
   ],
   "version": 1

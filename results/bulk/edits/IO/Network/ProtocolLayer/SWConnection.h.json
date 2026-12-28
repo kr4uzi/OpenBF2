@@ -7,6 +7,10 @@
     {
       "new": "        if (m_recvBuffer)\n        {\n            const int space = 256 - m_recvBuffer->m_count;\n            return space <= 0;\n        }\n        return true;\n",
       "old": "        if (m_recvBuffer)\n            return 256 - m_recvBuffer->m_count <= 0;\n        return true;\n"
+    },
+    {
+      "new": "    float unknown18;\n    float unknown1C;\n",
+      "old": "    unsigned int unknown18;                \n    unsigned int unknown1C;                \n"
     }
   ],
   "version": 1

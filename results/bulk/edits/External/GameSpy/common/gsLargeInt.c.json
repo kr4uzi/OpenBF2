@@ -23,6 +23,26 @@
     {
       "new": "gsi_bool gsLargeIntAdd(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLargeInt_t *dest)\n{\n\tgsi_bool result = gsiLargeIntAdd(src1->mData, src1->mLength, src2->mData, src2->mLength, dest->mData, &dest->mLength, GS_LARGEINT_MAX_DIGITS);\n\tif (gsi_is_false(result))\n\t{\n\t\tgsi_u32 size = sizeof(gsLargeInt_t);\n\t\tmemset(dest, 0, size); // overflow\n\t}\n\treturn result;\n}\n",
       "old": "gsi_bool gsLargeIntAdd(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLargeInt_t *dest)\n{\n\tgsi_bool result = gsiLargeIntAdd(src1->mData, src1->mLength, src2->mData, src2->mLength, dest->mData, &dest->mLength, GS_LARGEINT_MAX_DIGITS);\n\tif (gsi_is_false(result))\n\t\tmemset(dest, 0, sizeof(gsLargeInt_t)); // overflow\n\treturn result;\n}\n"
+    },
+    {
+      "new": "\twhile((i < longerLen) && (carry > 0))\n",
+      "old": "\twhile((carry > 0) && (i < longerLen))\n"
+    },
+    {
+      "new": "\tgsi_u8* writePos = (gsi_u8*)lint->mData;\n\tgsi_u32 temp;\n\tint len = 0;\n",
+      "old": "\tl_word* writePos = lint->mData;\n\tgsi_u32 temp;\n\tint len = 0;\n\tint byteIndex = 0;\n"
+    },
+    {
+      "new": "\tlen = (int)strlen(hexstream);\n\tif ((len/2) > (GS_LARGEINT_MAX_DIGITS*GS_LARGEINT_DIGIT_SIZE_BYTES))\n",
+      "old": "\tlen = (int)strlen(hexstream);\n\tif (len == 0)\n\t{\n\t\tlint->mLength = 0;\n\t\tlint->mData[0] = 0;\n\t\treturn gsi_true;\n\t}\n\tif ((len/2) > (GS_LARGEINT_MAX_DIGITS*GS_LARGEINT_DIGIT_SIZE_BYTES))\n"
+    },
+    {
+      "new": "\twhile(len > 0)\n\t{\n\t\tsscanf((char*)(hexstream+len-2), \"%02x\", &temp); // sscanf requires a 4 byte dest\n\t\t*writePos++ = (gsi_u8)temp;\n\t\tlen -= 2;\n\t}\n",
+      "old": "\twhile(len > 0)\n\t{\n\t\tif(len >= 2)\n\t\t\tsscanf((char*)(hexstream+len-2), \"%02x\", &temp); // sscanf requires a 4 byte dest\n\t\telse\n\t\t\tsscanf((char*)(hexstream+len-1), \"%01x\", &temp); // sscanf requires a 4 byte dest\n\t\tif(byteIndex == 0)\n\t\t\t*writePos = 0;\n\t\t*writePos |= (temp << (byteIndex * 8));\n\t\tif(++byteIndex == GS_LARGEINT_DIGIT_SIZE_BYTES)\n\t\t{\n\t\t\twritePos++;\n\t\t\tbyteIndex = 0;\n\t\t}\n\t\tlen-=min(2,len);\n\t}\n"
+    },
+    {
+      "new": "\twhile((carry > 0) && (i < longerLen))\n",
+      "old": "\twhile((i < longerLen) && (carry > 0))\n"
     }
   ],
   "version": 1

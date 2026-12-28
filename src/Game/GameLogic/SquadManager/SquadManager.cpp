@@ -56,6 +56,14 @@ IBase* SquadManager::create(unsigned int iid, IBase* outer)
 
  
  
+std::string defaultSquadNames[27] =
+{
+    "Unassigned", "Alpha",  "Bravo",   "Charlie", "Delta",   "Echo",    "Foxtrot",
+    "Gamma",      "Hotel",  "India",   "Juliet",  "Kilo",    "Lima",    "Mike",
+    "November",   "Oscar",  "Papa",    "Quebec",  "Romeo",   "Sierra",  "Tango",
+    "Uniform",    "Victor", "Whiskey", "Xray",    "Yankee",  "Zulu"
+};
+
 namespace {
 
  
@@ -71,6 +79,12 @@ const char* const kSquadNames[27] =
 
  
  
+namespace world {
+
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
+}
+
 SquadManager::SquadManager()
     : m_refCount(1)                                      
     , m_firstCommanderSelectDelay(15.0f)                 
@@ -188,7 +202,8 @@ bool SquadManager::addToSquad(int teamId, int squadId, int playerId)
 }
 
 bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)
-/* RECON: different 33:56816 */ {
+{
+    char errorMessage[316];
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
     if (!player)
         return false;
@@ -220,14 +235,18 @@ bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)
     if (squad->getIsPrivate())
     {
         const unsigned int inviteMask = player->getSquadInviteMask();
-        if ((inviteMask & (1u << squad->getSquadId())) == 0
+        if ((inviteMask & (1 << squad->getSquadId())) == 0
             && world::playerManager->getNrOfPlayersInSquad(teamId, squadId) > 0)
         {
             if (squad->m_leaderPlayerId == 255)
                 eventManager->postEvent(ECHud, 17, &playerId, 0.0f);
             else
-                game->sendGameEventIfConnected(squad->m_leaderPlayerId,
-                    new PostRemoteEvent(ECHud, 17, false, &playerId, 4, 0.0f));
+            {
+                PostRemoteEvent* const event =
+                    new PostRemoteEvent(ECHud, 17, false, &playerId, 4, 0.0f);
+                const int leaderId = squad->m_leaderPlayerId;
+                game->sendGameEventIfConnected(leaderId, event);
+            }
 
             if (playerId == 255)
                 eventManager->postEvent(ECHud, 12, &squadId, 0.0f);

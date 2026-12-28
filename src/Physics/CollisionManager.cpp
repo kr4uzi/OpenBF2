@@ -1094,6 +1094,11 @@ inline int heightmapCell(float position, float step)
 /* RECON: unverified */ {
     return heightmapIndex((((static_cast<float>(heightmapIndex((((((position))/((step))))+((0.5f)))))))*((step))));
 }
+
+inline Vec3 heightmapDifference(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
 }
 
 void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
@@ -1111,18 +1116,6 @@ void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
     const Mat4& cameraTransform = camera->getTransformation(0.0f);
     IHeightmap* heightmap = static_cast<IHeightmapCluster*>(heightmapCluster)->getPrimaryHeightmap();
     const float step = heightmap->getScale().x;
-#if DEDICATED && !defined(_MSC_VER)
-    
-     
-    mode=heightmapIndex((((static_cast<float>(mode)))*((step))));
-    const int centerX=heightmapCell(cameraTransform.m[12], step),centerZ=heightmapCell(cameraTransform.m[14], step);
-    const float oneThird=((float)((((step))/((3)))));
-    const float twoThirds=((float)((((((step))+((step))))/((3)))));
-    const int start=((int)(-static_cast<int64_t>(mode)))/2;
-    const int increment=heightmapIndex((step));
-    for (int x=start;x<mode/2;x=((int)(static_cast<int64_t>(x)+increment)))
-        for (int z=start;z<mode/2;z=((int)(static_cast<int64_t>(z)+increment)))
-#else
     mode = static_cast<int>(static_cast<float>(mode) * step);
     const int centerX = static_cast<int>(static_cast<float>(
         static_cast<int>(cameraTransform.m[12] / step + 0.5f)) * step);
@@ -1132,15 +1125,9 @@ void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
     const float twoThirds = (2.0f * step) / 3.0f;
     for (int x = -mode / 2; x < mode / 2; x += static_cast<int>(step))
         for (int z = -mode / 2; z < mode / 2; z += static_cast<int>(step))
-#endif
         {
-#if DEDICATED && !defined(_MSC_VER)
-            const float cellX=static_cast<float>(((int)(static_cast<int64_t>(centerX)+x)));
-            const float cellZ=static_cast<float>(((int)(static_cast<int64_t>(centerZ)+z)));
-#else
             const float cellX = static_cast<float>(centerX + x);
             const float cellZ = static_cast<float>(centerZ + z);
-#endif
             Vec3 normal(0.0f, 0.0f, 0.0f);
             Vec3 a(cellX + oneThird, 0.0f, cellZ + oneThird);
             Vec3 b(cellX + twoThirds, 0.0f, cellZ + twoThirds);
@@ -1163,40 +1150,68 @@ void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
                 out.push_back(b);
                 out.push_back(Vec3(b.x + normal.x, b.y + normal.y, b.z + normal.z));
                  
-                const Vec3 corners[] = {
-                    Vec3(cellX, 0.0f, cellZ), Vec3(cellX + step, 0.0f, cellZ),
-                    Vec3(cellX, 0.0f, cellZ + step), Vec3(cellX, 0.0f, cellZ),
-                    Vec3(cellX + step, 0.0f, cellZ), Vec3(cellX, 0.0f, cellZ + step),
-                    Vec3(cellX + step, 0.0f, cellZ + step), Vec3(cellX + step, 0.0f, cellZ)
-                };
-                const bool duplicate[] = {false, true, true, false, false, true, true, false};
-                for (int i = 0; i < 8; ++i)
-                {
-                    Vec3 point = corners[i];
-#if DEDICATED && !defined(_MSC_VER)
-                    point.y = ((float)(heightmap->getHeightAndNormalInWorldCoords(point.x, point.z, normal, material)));  
-#else
-                    point.y = heightmap->getHeightAndNormalInWorldCoords(point.x, point.z, normal, material);
-#endif
-                    out.push_back(point);
-                    if (duplicate[i])
-                        out.push_back(point);
-                }
+                Vec3 point(cellX, 0.0f, cellZ);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
+
+                point.set(cellX + step, 0.0f, cellZ);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
+                out.push_back(point);
+
+                point.set(cellX, 0.0f, cellZ + step);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
+                out.push_back(point);
+
+                point.set(cellX, 0.0f, cellZ);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
+
+                point.set(cellX + step, 0.0f, cellZ);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
+
+                point.set(cellX, 0.0f, cellZ + step);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
+                out.push_back(point);
+
+                point.set(cellX + step, 0.0f, cellZ + step);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
+                out.push_back(point);
+
+                point.set(cellX + step, 0.0f, cellZ);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
             }
             if (mask & 2)
             {
+                Vec3 from = vec3Sum(a, Vec3(0.0f, 100.0f, 0.0f));
+                Vec3 to = heightmapDifference(a, Vec3(0.0f, 100.0f, 0.0f));
                 Vec3 hit(0.0f, 0.0f, 0.0f);
                 float fraction;
-                const Vec3 points[] = {a, b};
-                for (int i = 0; i < 2; ++i)
+                if (heightmap->intersectRayInWorldCoords(from, to, hit, fraction, normal, material, true))
                 {
-                    const Vec3 from(points[i].x, points[i].y + 100.0f, points[i].z);
-                    const Vec3 to(points[i].x, points[i].y - 100.0f, points[i].z);
-                    if (heightmap->intersectRayInWorldCoords(from, to, hit, fraction, normal, material, true))
-                    {
-                        out.push_back(hit);
-                        out.push_back(Vec3(hit.x + normal.x, hit.y + normal.y, hit.z + normal.z));
-                    }
+                    out.push_back(hit);
+                    out.push_back(Vec3(hit.x + normal.x, hit.y + normal.y, hit.z + normal.z));
+                }
+
+                from = vec3Sum(b, Vec3(0.0f, 100.0f, 0.0f));
+                to = heightmapDifference(b, Vec3(0.0f, 100.0f, 0.0f));
+                if (heightmap->intersectRayInWorldCoords(from, to, hit, fraction, normal, material, true))
+                {
+                    out.push_back(hit);
+                    out.push_back(Vec3(hit.x + normal.x, hit.y + normal.y, hit.z + normal.z));
                 }
             }
         }

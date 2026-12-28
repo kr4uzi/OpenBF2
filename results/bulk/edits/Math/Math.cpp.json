@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "SmoothingResult smooth_in_out(float current, float target, float* velocity, float smoothTime, float dt)\n{\n    const float omega = 2.0f / smoothTime;\n",
+      "old": "SmoothingResult smooth_in_out(float current, float target, float* velocity, float smoothTime, float dt)\n{\n#if DEDICATED && !defined(_MSC_VER)\n    return smoothing_arithmetic::step(current,target,velocity,smoothTime,dt);\n#else\n    const float omega = 2.0f / smoothTime;\n"
+    },
+    {
+      "new": "    return target + (change + temp) * exp;\n}\n#endif\n",
+      "old": "    return target + (change + temp) * exp;\n#endif\n}\n#endif\n"
+    }
+  ],
+  "version": 1
+}

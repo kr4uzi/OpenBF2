@@ -47,7 +47,7 @@ void NetworkableBase::reset()
 
  
 bool NetworkableBase::makeRoomForNextUpdate(bool ghostActive)
-/* RECON: different 33:34241 */ {
+{
     bool full = ghostActive;
 
      
@@ -85,9 +85,11 @@ bool NetworkableBase::makeRoomForNextUpdate(bool ghostActive)
         m_tail  = (m_tail + 1) & 3;       
     }
 
-    m_prev  = m_head;                     
-    m_next  = (m_head + 1) & 3;
-    m_head  = m_next;
+    int head = m_head;
+    int next = (head + 1) & 3;
+    m_prev  = head;
+    m_next  = next;
+    m_head  = next;
     m_count = m_count + 1;
 
     return full;

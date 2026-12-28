@@ -28,18 +28,18 @@ int console_mathExprI(int lhs, const std::string& operation, int rhs)
  
 Vec2 console_mathExprV2(Vec2 lhs, const std::string& operation, Vec2 rhs)
 /* RECON: different 33:57480 */ {
+    Vec2 left(lhs);
+    Vec2 right(rhs);
+
     if (operation == "+" || operation == "add")
     {
-        Vec2 result(rhs.x + lhs.x, rhs.y + lhs.y);
-        return result;
+        return Vec2(left.x + right.x, left.y + right.y);
     }
     if (operation == "-" || operation == "sub")
     {
-        Vec2 result(lhs.x - rhs.x, lhs.y - rhs.y);
-        return result;
+        return Vec2(left.x - right.x, left.y - right.y);
     }
-    Vec2 result(0.0f, 0.0f);
-    return result;
+    return Vec2(0.0f, 0.0f);
 }
 
  

@@ -103,6 +103,22 @@
     {
       "new": "",
       "old": "static int stub_end(int*) /* RECON: stub 33:4653 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "",
+      "old": "#include \"NetServer.h\"                        \n"
+    },
+    {
+      "new": "namespace io {\n\nbool writeBasicHeader(BitStream* stream, unsigned char connectionId, unsigned int type);\nbool writeExtendedHeader(BitStream* stream, unsigned int localCounter,\n                         unsigned int remoteCounter, unsigned int delayScaleFactor);\n\n \nstatic inline void touchStatsBuffer(const char*) {}\n",
+      "old": "namespace io {\n\n \nstatic inline void touchStatsBuffer(const char*) {}\n"
+    },
+    {
+      "new": "        if (((1 << i) & ackBitmask) == 0)\n        {\n            ++m_dword74;\n            m_ackWindow.push_back(false);\n        }\n        else\n        {\n            m_ackWindow.push_back(true);\n        }\n        ++m_dword5C;\n    }\n\n    if (m_dword5C > m_dword58)\n        return false;\n    return true;\n",
+      "old": "        if (((1 << i) & ackBitmask) != 0)\n        {\n            m_ackWindow.push_back(true);              \n        }\n        else\n        {\n            ++m_dword74;                              \n            m_ackWindow.push_back(false);\n        }\n        ++m_dword5C;                                  \n    }\n\n    return m_dword5C <= m_dword58;                    \n"
+    },
+    {
+      "new": "            BF_ASSERT(front->size <= kPacketPayloadSize);\n\n            m_sendStream->setBuffer(\n                static_cast<unsigned char*>(const_cast<void*>(front->pvoid14)), 0x5C1u);\n            writeBasicHeader(m_sendStream, static_cast<unsigned char>(m_connectionId), 15);\n",
+      "old": "            m_sendStream->setBuffer(\n                static_cast<unsigned char*>(const_cast<void*>(front->pvoid14)), 0x5C1u);\n            writeBasicHeader(m_sendStream, static_cast<unsigned char>(m_connectionId), 15);\n"
     }
   ],
   "version": 1

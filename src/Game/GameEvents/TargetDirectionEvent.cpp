@@ -140,13 +140,8 @@ bool TargetDirectionEvent::executeServer(int  )
  
 bool TargetDirectionEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:13078 */ {
-    int netId = 0;
-    stream->readBits(&netId, 16);
-    m_netId = static_cast<unsigned short>(netId);
-
-    int weaponIndex = 0;
-    stream->readBits(&weaponIndex, 8);
-    m_weaponIndex = static_cast<unsigned char>(weaponIndex);
+    m_netId = stream->readUnsigned(16);
+    m_weaponIndex = stream->readUnsigned(8);
 
     stream->readBits(&m_field0C.x, 32);
     stream->readBits(&m_field0C.y, 32);
@@ -155,10 +150,12 @@ bool TargetDirectionEvent::deSerialize(io::BitStream* stream)
     stream->readBits(&m_field18.y, 32);
     stream->readBits(&m_field18.z, 32);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

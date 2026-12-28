@@ -29,11 +29,6 @@ namespace dice {
 namespace hfe {
 namespace ai {
 
-IAIObjectArmament::IAIObjectArmament(IAIObject* object)
-/* RECON: different 33:25344 33:31640 */ {
-    m_object = object;
-}
-
 AIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemplate)
     : IAIObjectArmament(object), m_template(aiTemplate), m_activeWeapon(0)
 {
@@ -42,31 +37,10 @@ AIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemp
         m_weapons[i] = 0;
 }
 
- 
- 
 AIObjectArmament::~AIObjectArmament()
 /* RECON: different 33:39415 33:44422 33:49177 */ {
 }
 
-IAIObjectArmament::~IAIObjectArmament()
-/* RECON: unverified */ {
-}
-
-int AIObjectArmament::getId() const
-{
-    return AIOFArmament;
-}
-
- 
- 
-void AIObjectArmament::createInformationPlugIn(unsigned int handle, bool real)
-/* RECON: different 33:57345 */ {
-    m_informationHandles.insert(handle);
-    static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory)
-        ->requestInformationPlugin(handle, getId(), real);                          
-}
-
- 
  
  
 void AIObjectArmament::init()
@@ -99,7 +73,10 @@ void AIObjectArmament::init()
     }
 }
 
- 
+IAIObjectArmament::~IAIObjectArmament()
+/* RECON: unverified */ {
+}
+
 void AIObjectArmament::update()
 {
     init();
@@ -124,11 +101,16 @@ void AIObjectArmament::update()
 }
 
  
-int AIObjectArmament::isAntiAircraft() const
-{
-    return m_template->m_isAntiAircraft;
+ 
+void AIObjectArmament::createInformationPlugIn(unsigned int handle, bool real)
+/* RECON: different 33:57345 */ {
+    m_informationHandles.insert(handle);
+    static_cast<IInformationFactory*>(BFSingletonServer::m_iInformationFactory)
+        ->requestInformationPlugin(handle, getId(), real);                          
 }
 
+ 
+ 
  
 int AIObjectArmament::getActiveWeapon() const
 /* RECON: different 33:33192 */ {
@@ -160,11 +142,9 @@ int AIObjectArmament::getActiveWeapon() const
 }
 
  
- 
-void AIObjectArmament::setActiveWeapon(unsigned int index, int side)
+int AIObjectArmament::getId() const
 {
-    if (side == m_object->getSide())                                                 
-        m_activeWeapon = index < m_weapons.size() ? index : 0;
+    return AIOFArmament;
 }
 
  
@@ -176,9 +156,29 @@ IWeapon* AIObjectArmament::getWeapon(unsigned int index) const
 }
 
  
+int AIObjectArmament::isAntiAircraft() const
+{
+    return m_template->m_isAntiAircraft;
+}
+
  
+ 
+void AIObjectArmament::setActiveWeapon(unsigned int index, int side)
+{
+    if (side == m_object->getSide())                                                 
+        m_activeWeapon = index < m_weapons.size() ? index : 0;
+}
+
+ 
+IAIObjectArmament::IAIObjectArmament(IAIObject* object)
+/* RECON: different 33:25344 33:31640 */ {
+    m_object = object;
+}
+
+ 
+static int stub_12(int*) /* RECON: stub 33:66273 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
 void AIObjectArmament::setLastFiredWeapon()
-/* RECON: different 33:51637 */ {
+{
     m_lastFiredWeapon = getActiveWeapon();
     if (m_lastFiredWeapon != -1 && m_weapons[m_lastFiredWeapon])
     {
@@ -193,30 +193,6 @@ void AIObjectArmament::setLastFiredWeapon()
     }
 }
 
- 
- 
-IWeapon* AIObjectArmament::getLastFiredWeapon() const
-{
-    IWeapon* lastFired = 0;
-    double lastTime = -1.0;
-    for (std::vector<IWeapon*>::const_iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
-    {
-        IWeapon* const weapon = *it;
-        if (weapon && weapon->getTimeOfFiring() > lastTime)
-        {
-            lastTime = weapon->getTimeOfFiring();
-            lastFired = weapon;
-        }
-    }
-    return lastFired;
-}
-
-const std::vector<IWeapon*>& AIObjectArmament::getWeapons() const
-{
-    return m_weapons;
-}
-
- 
  
  
 int AIObjectArmament::getWeaponIdFromActivationId(int activation, int fire) const
@@ -236,6 +212,72 @@ int AIObjectArmament::getWeaponIdFromActivationId(int activation, int fire) cons
     case io::PINone:          return fire != io::PIFire ? 1 : 0;
     default:                  return -1;
     }
+}
+
+void AIObjectArmament::traverseObject(world::IObject* object)
+/* RECON: different 33:66273 */ {
+    if (!object->queryInterface(world::IID_IObject))
+        return;
+
+    std::vector<IWeapon*> previous(m_weapons);
+    m_weapons.resize(0);
+    m_weapons.resize(8);
+
+    world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
+        object->queryInterface(world::IID_IPlayerControlObject));
+     
+    const std::vector<world::IObject*>& allWeapons =
+        *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());
+    const std::vector<world::IObject*>& firstSlotWeapons =
+        *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(0));
+    if (allWeapons.size())
+    {
+        for (std::vector<world::IObject*>::const_iterator it = allWeapons.begin();
+             it != allWeapons.end(); it++)
+        {
+            IWeapon* const weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));
+            if (weapon)
+                m_weapons[getWeaponIdFromActivationId(weapon->getWeaponActivate(), weapon->getWeaponFire())] =
+                    weapon;
+        }
+    }
+    else
+    {
+        for (std::vector<world::IObject*>::const_iterator it = firstSlotWeapons.begin();
+             it != firstSlotWeapons.end(); it++)
+        {
+            IWeapon* const weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));
+            if (weapon)
+                m_weapons[getWeaponIdFromActivationId(weapon->getWeaponActivate(), weapon->getWeaponFire())] =
+                    weapon;
+        }
+    }
+
+    const std::vector<IWeapon*>& table = getWeapons();
+    for (int i = 0; i < static_cast<int>(table.size()); ++i)
+    {
+        if (table[i])
+            table[i]->update();                                                      
+    }
+}
+
+ 
+ 
+ 
+IWeapon* AIObjectArmament::getLastFiredWeapon() const
+{
+    IWeapon* lastFired = 0;
+    double lastTime = -1.0;
+    for (std::vector<IWeapon*>::const_iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
+    {
+        IWeapon* const weapon = *it;
+        if (weapon && weapon->getTimeOfFiring() > lastTime)
+        {
+            lastTime = weapon->getTimeOfFiring();
+            lastFired = weapon;
+        }
+    }
+    return lastFired;
 }
 
  
@@ -276,37 +318,9 @@ bool AIObjectArmament::getProjectileSpeed(Vec3& out) const
 }
 
  
-void AIObjectArmament::traverseObject(world::IObject* object)
-/* RECON: different 33:66273 */ {
-    if (!object->queryInterface(world::IID_IObject))
-        return;
-
-    std::vector<IWeapon*> previous(m_weapons);
-    m_weapons.resize(0);
-    m_weapons.resize(8);
-
-    world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
-        object->queryInterface(world::IID_IPlayerControlObject));
-     
-    const std::vector<world::IObject*>& allWeapons =
-        *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());
-    const std::vector<world::IObject*>& firstSlotWeapons =
-        *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(0));
-    const std::vector<world::IObject*>& weapons = allWeapons.size() ? allWeapons : firstSlotWeapons;
-    for (std::vector<world::IObject*>::const_iterator it = weapons.begin(); it != weapons.end(); ++it)
-    {
-        IWeapon* const weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));
-        if (weapon)
-            m_weapons[getWeaponIdFromActivationId(weapon->getWeaponActivate(), weapon->getWeaponFire())] =
-                weapon;
-    }
-
-    const std::vector<IWeapon*>& table = getWeapons();
-    for (int i = 0; i < static_cast<int>(table.size()); ++i)
-    {
-        if (table[i])
-            table[i]->update();                                                      
-    }
+const std::vector<IWeapon*>& AIObjectArmament::getWeapons() const
+{
+    return m_weapons;
 }
 
 }  

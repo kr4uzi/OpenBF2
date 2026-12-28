@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    bool m_emitDirectionZFromSpeedDof;\n",
+      "old": "    unsigned char m_emitDirectionZFromSpeedDof;                \n"
+    }
+  ],
+  "version": 1
+}

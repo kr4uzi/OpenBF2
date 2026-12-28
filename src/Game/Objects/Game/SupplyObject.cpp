@@ -117,21 +117,9 @@ void SupplyObject::destroy(bool force)
 
  
  
- 
-void SupplyObject::reset()
-{
-    m_suppliesLanded = false;
-    m_team          = m_template->team;
-    m_healStorage   = m_template->healStorageSize;
-    m_ammoStorage   = m_template->ammoStorageSize;
-    m_sharedStorage = m_template->sharedStorageSize;
-    updateFlags(0x800, 0);                        
-}
-
- 
- 
+static int stub_6(int*) /* RECON: stub 33:49797 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  
 void SupplyObject::initNetworkableComp()
-/* RECON: different 33:10647 */ {
+{
     if (!getTemplate() || getTemplate()->getNetworkableInfo().empty())
         return;
 
@@ -141,6 +129,18 @@ void SupplyObject::initNetworkableComp()
             formatString("Failed to create SimpleObjectNetworkable for SupplyObject");
         Debug(DEBUGTYPE_6, "Game/Objects/Game/SupplyObject.cpp", 72) << message;
     }
+}
+
+ 
+ 
+void SupplyObject::reset()
+{
+    m_suppliesLanded = false;
+    m_team          = m_template->team;
+    m_healStorage   = m_template->healStorageSize;
+    m_ammoStorage   = m_template->ammoStorageSize;
+    m_sharedStorage = m_template->sharedStorageSize;
+    updateFlags(0x800, 0);                        
 }
 
  
@@ -217,35 +217,6 @@ void SupplyObject::update(float dt)
 
  
  
-void SupplyObject::workOnSoldiers()
-{
-    const std::list<IPlayer*>& players = playerManager->getPlayers();    
-
-    for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-    {
-        IPlayer* player = *it;
-
-        if (!player->getIsAlive())                                       
-            continue;
-
-        IObject* soldier = player->getDefaultVehicle();                  
-        if (!soldier)
-            continue;
-
-         
-        if (soldier->getParent() && getRootParent(soldier) != getRootParent(this))
-            continue;
-
-        const int team = player->getTeam();                              
-        if (team == m_team || m_team == 0)
-            healAndReload(soldier);
-    }
-}
-
- 
- 
- 
- 
 void SupplyObject::reloadAmmo(IObject* object)
 /* RECON: different 33:22513 */ {
     IPlayerControlObject* playerControlObject = 0;
@@ -293,6 +264,35 @@ void SupplyObject::reloadAmmo(IObject* object)
                 SubtractAmmo(amount - unused);
             }
         }
+    }
+}
+
+ 
+ 
+ 
+static int stub_10(int*) /* RECON: stub 33:42407 */ { int a[40]; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  
+void SupplyObject::workOnSoldiers()
+{
+    const std::list<IPlayer*>& players = playerManager->getPlayers();    
+
+    for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+    {
+        IPlayer* player = *it;
+
+        if (!player->getIsAlive())                                       
+            continue;
+
+        IObject* soldier = player->getDefaultVehicle();                  
+        if (!soldier)
+            continue;
+
+         
+        if (soldier->getParent() && getRootParent(soldier) != getRootParent(this))
+            continue;
+
+        const int team = player->getTeam();                              
+        if (team == m_team || m_team == 0)
+            healAndReload(soldier);
     }
 }
 
@@ -374,6 +374,14 @@ void SupplyObject::heal(IObject* object)
  
  
  
+bool SupplyObject::getWorkOnVehicles() { return m_template->workOnVehicles; }
+
+ 
+ 
+bool SupplyObject::getWorkOnSoldiers() { return m_template->workOnSoldiers; }
+
+ 
+ 
 void SupplyObject::workOnVehicles()
 /* RECON: different 33:39041 */ {
     std::map<unsigned int, IObject*>* const objects = gameLogic->getPcoMap();
@@ -404,8 +412,6 @@ void SupplyObject::workOnVehicles()
     }
 }
 
- 
- 
 void SupplyObject::healAndReload(IObject* object)
 /* RECON: different 33:46467 */ {
     const Vec3& supplyPosition = getAbsolutePosition();
@@ -430,7 +436,24 @@ void SupplyObject::healAndReload(IObject* object)
 }
 
  
+static int stub_16(int*) /* RECON: stub 33:46467 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }  
+void SupplyObject::handleMessage(TemplateMessage message, IPlayer*, bool)
+{
+    if (message == static_cast<TemplateMessage>(29))
+    {
+        update(0.2f);
+        objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.2f);
+    }
+}
+
  
+ 
+ 
+ 
+bool SupplyObject::hasHealAbility()    { return m_template->healSpeed > 0.0f; }
+
+ 
+bool SupplyObject::hasAmmoAbility()    { return m_template->refillAmmoSpeed > 0.0f; }
 int SupplyObject::updateTeamFromClosestCP()
 /* RECON: different 33:23272 */ {
     int team = 0;
@@ -463,18 +486,6 @@ int SupplyObject::updateTeamFromClosestCP()
     }
     return team;
 }
-
-void SupplyObject::handleMessage(TemplateMessage message, IPlayer*, bool)
-/* RECON: different 33:64803 */ {
-    if (message == static_cast<TemplateMessage>(29))
-    {
-        update(0.2f);
-        objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.2f);
-    }
-}
-
- 
- 
 bool SupplyObject::handleCollision(IObject* object, const Vec3& a, const Vec3& b, const Vec3& c,
                                    int d, int e, CollisionFaceInfo*, CollisionFaceInfo*)
 /* RECON: different 33:56368 */ {
@@ -485,11 +496,6 @@ bool SupplyObject::handleCollision(IObject* object, const Vec3& a, const Vec3& b
     }
     return Bundle::handleCollision(object, a, b, c, d, e, 0, 0);
 }
-
- 
- 
- 
- 
 void SupplyObject::setSuppliesLanded(bool landed)
 /* RECON: different 33:50435 */ {
     if (gameLogic->isServer())
@@ -505,12 +511,6 @@ void SupplyObject::setSuppliesLanded(bool landed)
         m_suppliesLanded = landed;
     }
 }
-
- 
-bool SupplyObject::getWorkOnVehicles() { return m_template->workOnVehicles; }
-bool SupplyObject::getWorkOnSoldiers() { return m_template->workOnSoldiers; }
-bool SupplyObject::hasHealAbility()    { return m_template->healSpeed > 0.0f; }
-bool SupplyObject::hasAmmoAbility()    { return m_template->refillAmmoSpeed > 0.0f; }
 
  
  

@@ -31,6 +31,26 @@
     {
       "new": "    int left = m_refCount;\n    --left;\n    m_refCount = left;\n    if (left == 0 && this != 0)\n",
       "old": "    int left = --m_refCount;\n    if (left == 0 && this != 0)\n"
+    },
+    {
+      "new": "#include <cmath>\n#include <cstring>\n",
+      "old": "#include <cmath>\n"
+    },
+    {
+      "new": "    m_updateStartBitPos = stream.getBitPosition();\n    unsigned int stateMask = 0;\n    makeRoomForNextUpdate(ghostActive);\n    if (m_prev != m_next)\n        std::memcpy(&m_baselines[m_next], &m_baselines[m_prev], sizeof(BaseLine));\n\n    stream.readBits(&stateMask, 5);\n",
+      "old": "    m_updateStartBitPos = stream.getBitPosition();\n    makeRoomForNextUpdate(ghostActive);\n    if (m_prev != m_next)\n        m_baselines[m_next] = m_baselines[m_prev];\n\n    unsigned int stateMask = 0;\n    stream.readBits(&stateMask, 5);\n"
+    },
+    {
+      "new": "    if (stateMask & 0x02)\n    {\n        m_targetObject->setTargetActive(stream.readBool(), true);\n    }\n",
+      "old": "    if (stateMask & 0x02)\n    {\n        unsigned int active = 0;\n        stream.readBits(&active, 1);\n        m_targetObject->setTargetActive(active == 1, true);\n    }\n"
+    },
+    {
+      "new": "    if (stateMask & 0x04)\n    {\n        m_targetObject->m_targetPlayerId =\n            static_cast<unsigned char>(stream.readUnsigned(8));\n    }\n",
+      "old": "    if (stateMask & 0x04)\n    {\n        unsigned int value = 0;\n        stream.readBits(&value, 8);\n        m_targetObject->m_targetPlayerId = static_cast<int>(value);\n    }\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/TargetObjectNetworkable.cpp\", 197)\n            << formatString(\"read error\");\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/TargetObjectNetworkable.cpp\", 197,\n              __FUNCTION__)\n            << formatString(\"read error\");\n"
     }
   ],
   "version": 1

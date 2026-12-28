@@ -140,42 +140,92 @@ PlanePolygon::PlanePolygon(BoundingBox* box, const Mat4& transformation)
  
 PlanePolygon::PlanePolygon(const Vec3& direction, BoundingBox* box)
 /* RECON: different 33:45785 33:57008 */ {
+    Vec3 candidate;
+    Vec3 displaced;
+    Vec2 normal;
+    int i;
+    int j;
+    int minIndex = 0;
+    int maxIndex = 0;
     Vec3* highest = new Vec3[4]();
     Vec2* outline = new Vec2[4]();
-    highest[0] = box->m_corners[0];
+    candidate.x = box->m_corners[0].x;
+    candidate.y = box->m_corners[0].y;
+    candidate.z = box->m_corners[0].z;
+    highest[0].x = candidate.x;
+    highest[0].y = candidate.y;
+    highest[0].z = candidate.z;
     float lowest = highest[0].y;
-    for (int i = 1; i < 8; ++i)
+    for (i = 1; i < 4; ++i)
     {
-        Vec3 candidate = box->m_corners[i];
-        if (i < 4 && lowest > candidate.y)
-            lowest = candidate.y;
-        for (int j = 0; j < 4; ++j)
+        if (lowest > box->m_corners[i].y)
         {
-            if (i == j)
+            lowest = box->m_corners[i].y;
+            candidate.x = box->m_corners[i].x;
+            candidate.y = box->m_corners[i].y;
+            candidate.z = box->m_corners[i].z;
+            for (j = 0; j < 4; ++j)
             {
-                highest[i] = candidate;
-                break;
-            }
-            if (highest[j].y < candidate.y)
-            {
-                 
-                const Vec3 displaced = box->m_corners[j];
-                highest[j] = candidate;
-                candidate = displaced;
+                if (i == j)
+                {
+                    highest[i].x = candidate.x;
+                    highest[i].y = candidate.y;
+                    highest[i].z = candidate.z;
+                    break;
+                }
+                if (highest[j].y < candidate.y)
+                {
+                    displaced.x = box->m_corners[j].x;
+                    displaced.y = box->m_corners[j].y;
+                    displaced.z = box->m_corners[j].z;
+                    highest[j].x = candidate.x;
+                    highest[j].y = candidate.y;
+                    highest[j].z = candidate.z;
+                    candidate.x = displaced.x;
+                    candidate.y = displaced.y;
+                    candidate.z = displaced.z;
+                }
             }
         }
     }
-    (void)lowest;
-    for (int i = 0; i < 4; ++i)
-        vec3ToVec2XZ(highest[i], outline[i]);
-    const Vec2 normal( -direction.z, direction.x );
-    int minIndex = 0;
-    int maxIndex = 0;
+    for (i = 4; i < 8; ++i)
+    {
+        candidate.x = box->m_corners[i].x;
+        candidate.y = box->m_corners[i].y;
+        candidate.z = box->m_corners[i].z;
+        for (j = 0; j < 4; ++j)
+        {
+            if (highest[j].y < candidate.y)
+            {
+                displaced.x = box->m_corners[j].x;
+                displaced.y = box->m_corners[j].y;
+                displaced.z = box->m_corners[j].z;
+                highest[j].x = candidate.x;
+                highest[j].y = candidate.y;
+                highest[j].z = candidate.z;
+                candidate.x = displaced.x;
+                candidate.y = displaced.y;
+                candidate.z = displaced.z;
+            }
+        }
+    }
+    Vec3* highestVertex = highest;
+    Vec2* outlineVertex = outline;
+    for (i = 3; i >= 0; --i)
+    {
+        outlineVertex->x = highestVertex->x;
+        outlineVertex->y = highestVertex->z;
+        ++highestVertex;
+        ++outlineVertex;
+    }
+    normal.x = -direction.z;
+    normal.y = direction.x;
     float minimum = normal.x * outline[0].x + normal.y * outline[0].y;
     float maximum = minimum;
-    for (int i = 1; i < 4; ++i)
+    Vec2* vertex = outline + 1;
+    for (i = 1; i < 4; ++i, ++vertex)
     {
-        const float projection = normal.x * outline[i].x + normal.y * outline[i].y;
+        const float projection = normal.x * vertex->x + normal.y * vertex->y;
         if (minimum > projection)
         {
             minimum = projection;

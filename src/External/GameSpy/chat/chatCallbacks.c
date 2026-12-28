@@ -70,7 +70,7 @@ devsupport@gamespy.com
 									gsifree(data.channel);\
 					/*ERRCON*/		return CHATFalse;\
 								}\
-							} else { destParams->param = srcParams->param; } // remove dangling "if" danger
+							}
 #define COPY_MODE()         if(srcParams->mode != NULL)\
 							{\
 								destParams->mode = (CHATChannelMode *)gsimalloc(sizeof(CHATChannelMode));\
@@ -532,10 +532,6 @@ void ciCleanupCallbacks(CHAT chat)
 	}
 }
 
-
-
-
-
 CHATBool ciAddCallback_(CHAT chat, int type, void * callback, void * callbackParams, void * param, int ID, const char * channel, size_t callbackParamsSize)
 /* RECON: different 33:29971 */ {
 	ciCallbackData data;
@@ -750,15 +746,6 @@ CHATBool ciAddCallback_(CHAT chat, int type, void * callback, void * callbackPar
 		ciCallbackGetChannelModeParams * srcParams = (ciCallbackGetChannelModeParams *)callbackParams;
 		COPY(channel);
 		COPY_MODE();
-		break;
-	}
-
-	case CALLBACK_GET_UDPRELAY:
-	{
-		ciCallbackGetUdpRelayParams * destParams = (ciCallbackGetUdpRelayParams *)data.callbackParams;
-		ciCallbackGetUdpRelayParams * srcParams = (ciCallbackGetUdpRelayParams *)callbackParams;
-		COPY(channel);
-		COPY(udpIp);
 		break;
 	}
 

@@ -99,18 +99,38 @@ AITemplateControlInfo::~AITemplateControlInfo()
 }
 
  
- 
+static int stub_6(int*) /* RECON: stub 33:55921 */ { int a[40]; a[0] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  
 IAIObjectPlugIn* AITemplateControlInfo::createPlugIn(IAIObject* object, AITemplate*  )
-/* RECON: different 33:47379 */ {
+{
     return checkPointer(new AIObjectControlInfo(object, this));
 }
 
  
-int AITemplateControlInfo::getId()
-{
-    return 1;
+unsigned long long AITemplateControlInfo::getDriveControls() { return m_driveControls; }
+
+ 
+ 
+unsigned long long AITemplateControlInfo::getAimControls()   { return m_aimControls; }
+
+
+ 
+unsigned long long AITemplateControlInfo::getLookControls()  { return m_lookControls; }
+void AITemplateControlInfo::setCameraRelativeMinRotationDeg(const Vec3& degrees)
+/* RECON: different 33:42489 */ {
+    m_hasCameraRelativeRotationLimits = true;
+    m_cameraRelativeMinRotation.x = clampXY(degrees.x * kDegToRad);
+    m_cameraRelativeMinRotation.y = clampXY(degrees.y * kDegToRad);
+    m_cameraRelativeMinRotation.z = clampZ(kDegToRad * degrees.z);
+}
+void AITemplateControlInfo::setCameraRelativeMaxRotationDeg(const Vec3& degrees)
+/* RECON: different 33:48991 */ {
+    m_hasCameraRelativeRotationLimits = true;
+    m_cameraRelativeMaxRotation.x = clampXY(degrees.x * kDegToRad);
+    m_cameraRelativeMaxRotation.y = clampXY(degrees.y * kDegToRad);
+    m_cameraRelativeMaxRotation.z = clampZ(kDegToRad * degrees.z);
 }
 
+ 
  
  
 void AITemplateControlInfo::initFromObject(IAIObject* object)
@@ -143,13 +163,11 @@ void AITemplateControlInfo::initFromObject(IAIObject* object)
         const float left = *Vars::getFloat("soldier-lookLeftAngle", -40.0f);
         m_cameraRelativeMinRotation.y = -kPitchLimit;
         m_cameraRelativeMinRotation.z = 0.0f;
-        m_cameraRelativeMinRotation.x =
-            static_cast<float>(static_cast<double>(left) * static_cast<double>(0.017453292f));
+        m_cameraRelativeMinRotation.x = left * kDegToRad;
         const float right = *Vars::getFloat("soldier-lookRightAngle", 40.0f);
         m_cameraRelativeMaxRotation.y = kPitchLimit;
         m_cameraRelativeMaxRotation.z = 0.0f;
-        m_cameraRelativeMaxRotation.x =
-            static_cast<float>(static_cast<double>(0.017453292f) * static_cast<double>(right));
+        m_cameraRelativeMaxRotation.x = kDegToRad * right;
         return;
     }
 
@@ -165,37 +183,18 @@ void AITemplateControlInfo::initFromObject(IAIObject* object)
         m_cameraRelativeMaxRotation = bundle->m_maxRotation;
     }
 
-    Mat4 inverse;
-    inverse.setInverse(engineObject->getAbsoluteTransformation());                   
+    Mat4 inverse(engineObject->getAbsoluteTransformation());
+    inverse.setInverse(Mat4(inverse));
     m_unknown100.mult(inverse, camera->getAbsoluteTransformation());
-    inverse.setInverse(engineObject->getAbsoluteTransformation());
-    m_cameraBaseTransformation.mult(camera->getAbsoluteTransformation(), inverse);
+    Mat4 baseInverse(engineObject->getAbsoluteTransformation());
+    baseInverse.setInverse(Mat4(baseInverse));
+    m_cameraBaseTransformation.mult(camera->getAbsoluteTransformation(), baseInverse);
     m_initialized = true;
 }
 
-
- 
-unsigned long long AITemplateControlInfo::getDriveControls() { return m_driveControls; }
-unsigned long long AITemplateControlInfo::getAimControls()   { return m_aimControls; }
-unsigned long long AITemplateControlInfo::getLookControls()  { return m_lookControls; }
-
- 
- 
- 
-void AITemplateControlInfo::setCameraRelativeMinRotationDeg(const Vec3& degrees)
-/* RECON: different 33:42489 */ {
-    m_hasCameraRelativeRotationLimits = true;
-    m_cameraRelativeMinRotation.x = clampXY(degrees.x * kDegToRad);
-    m_cameraRelativeMinRotation.y = clampXY(degrees.y * kDegToRad);
-    m_cameraRelativeMinRotation.z = clampZ(kDegToRad * degrees.z);
-}
-
-void AITemplateControlInfo::setCameraRelativeMaxRotationDeg(const Vec3& degrees)
-/* RECON: different 33:48991 */ {
-    m_hasCameraRelativeRotationLimits = true;
-    m_cameraRelativeMaxRotation.x = clampXY(degrees.x * kDegToRad);
-    m_cameraRelativeMaxRotation.y = clampXY(degrees.y * kDegToRad);
-    m_cameraRelativeMaxRotation.z = clampZ(kDegToRad * degrees.z);
+int AITemplateControlInfo::getId()
+{
+    return 1;
 }
 
 }  

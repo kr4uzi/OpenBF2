@@ -643,13 +643,13 @@ void NNThink()
 
 static void SendConnectAck(NATNegotiator neg, struct sockaddr_in *toaddr)
 /* RECON: unverified */ {
-	NatNegPacket p;
+	NatNegInitPacket p;
 
 	memcpy(p.magic, NNMagicData, NATNEG_MAGIC_LEN);
 	p.version = NN_PROTVER;
 	p.packettype = NN_CONNECT_ACK;
-	p.cookie = (int)htonl((unsigned int)neg->cookie);
 	p.Packet.Init.clientindex = (unsigned char)neg->clientindex;
+	p.cookie = (int)htonl((unsigned int)neg->cookie);
 
 	gsDebugFormat(GSIDebugCat_NatNeg, GSIDebugType_Network, GSIDebugLevel_Notice,
 		"Sending connect ack...\n");
@@ -676,15 +676,16 @@ static void ProcessConnectPacket(NATNegotiator neg, NatNegPacket *p, struct sock
 			errcode = nr_deadbeatpartner;
 		else if (p->Packet.Connect.finished == FINISHED_ERROR_INIT_PACKETS_TIMEDOUT)
 			errcode = nr_inittimeout;
-		StartReport(neg, errcode, INVALID_SOCKET, NULL);
+		neg->completedCallback(errcode, INVALID_SOCKET, NULL, neg->userdata);
+		NNCancel(neg->cookie);
 		return;
 	}
 
+	neg->state = ns_connectping;
+	neg->retryCount = 0;
 	neg->guessedIP = p->Packet.Connect.remoteIP;
 	neg->guessedPort = ntohs(p->Packet.Connect.remotePort);
-	neg->retryCount = 0;
 
-	neg->state = ns_connectping;
 	neg->progressCallback(neg->state, neg->userdata);
 
 	SendPingPacket(neg);	
@@ -719,7 +720,8 @@ static void ProcessPingPacket(NATNegotiator neg, NatNegPacket *p, struct sockadd
 			neg->state = ns_finished;
 			neg->retryTime = current_time() + FINISHED_IDLE_TIME;
 
-
+			if (neg->gameSock != INVALID_SOCKET)
+				neg->completedCallback(nr_success, neg->gameSock, fromaddr, neg->userdata);
 		} else if (!p->Packet.Connect.finished)
 			SendPingPacket(neg);
 	}
@@ -756,33 +758,13 @@ static void ProcessInitPacket(NATNegotiator neg, NatNegPacket *p, struct sockadd
 		SendPacket(neg->negotiateSock, fromaddr->sin_addr.s_addr, ntohs(fromaddr->sin_port), p, INITPACKET_SIZE);
 		break;
 
-	case NN_REPORT_ACK:
-		gsDebugFormat(GSIDebugCat_NatNeg, GSIDebugType_Network, GSIDebugLevel_Notice,
-			"Got REPORT ACK\n");
-		neg->state = ns_reportack;
-
-		neg->completedCallback(neg->result, neg->connectedSocket, (struct sockaddr_in *)&neg->remoteaddr, neg->userdata);
-
-		if (neg->gameSock == INVALID_SOCKET) 
-			neg->negotiateSock = INVALID_SOCKET; //no gameSock, so don't let NNCancel close this socket
-
-		NNCancel(neg->cookie);
-		break;
 	}
 }
 
 void NNProcessData(char *data, int len, struct sockaddr_in *fromaddr)
 /* RECON: different 33:61780 */ {
-	NatNegPacket p;
 	NATNegotiator neg;
 	unsigned char ptype;
-
-#if defined(_MACOSX) || defined(_LINUX)
-	/* [CHOSEN, not recovered] Inspect only a complete header before reading its magic/type.
-	   Payloads below already use memcpy into packed local storage, never atomic word access. */
-	if (len < BASEPACKET_SIZE)
-		return;
-#endif
 
 	if (!CheckMagic(data))
 		return; //invalid packet
@@ -794,6 +776,8 @@ void NNProcessData(char *data, int len, struct sockaddr_in *fromaddr)
 	
 	if (ptype == NN_CONNECT || ptype == NN_CONNECT_PING)
 	{ //it's a connect packet
+		NatNegConnectPacket p;
+
 		if (len < CONNECTPACKET_SIZE)
 			return;
 		memcpy(&p, data, CONNECTPACKET_SIZE);		
@@ -801,19 +785,21 @@ void NNProcessData(char *data, int len, struct sockaddr_in *fromaddr)
 		if (neg)
 		{
 			if (ptype == NN_CONNECT)
-				ProcessConnectPacket(neg, &p, fromaddr);
+				ProcessConnectPacket(neg, (NatNegPacket *)&p, fromaddr);
 			else
-				ProcessPingPacket(neg, &p, fromaddr);
+				ProcessPingPacket(neg, (NatNegPacket *)&p, fromaddr);
 		}
 			
 
 	} else //it's an init packet
 	{
+		NatNegInitPacket p;
+
 		if (len < INITPACKET_SIZE)
 			return;
 		memcpy(&p, data, INITPACKET_SIZE);		
 		neg = FindNegotiatorForCookie((int)ntohl((unsigned int)p.cookie));
 		if (neg)
-			ProcessInitPacket(neg, &p, fromaddr);
+			ProcessInitPacket(neg, (NatNegPacket *)&p, fromaddr);
 	}
 }

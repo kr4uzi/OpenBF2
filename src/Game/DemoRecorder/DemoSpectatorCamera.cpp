@@ -220,9 +220,8 @@ bool DemoSpectatorCamera::checkSingleKey(const io::PlayerInput& input, io::Playe
                                          bool& latch)
 /* RECON: different 33:56946 */ {
     bool pressed = false;
-    if (static_cast<int>(key) <= 63
-        && ((input.mappingFlags >> (static_cast<unsigned int>(key) & 0x3Fu)) & 1ULL))
-        pressed = input.inputs[key] > 0.5f;
+    if (static_cast<int>(key) <= 63)
+        pressed = input.isPressed(key);
 
     if (pressed)
     {
@@ -479,26 +478,33 @@ void DemoSpectatorCamera::updateLookAtMatrix()
     const float yaw    = std::fmod(m_yaw, 360.0f);
     const float pitch  = std::fmod(m_pitch, 360.0f);
 
-    const Vec3& rootPosition = root->getAbsolutePosition();
-    const Vec3 target( rootPosition.x, rootPosition.y + m_heightOffset, rootPosition.z );
+    Vec3 target = root->getAbsolutePosition();
+    target.y += m_heightOffset;
 
-    Vec3 offset;
-    offset.x = *g_useOffset ? m_followDistance : radius;
-    offset.y = 0.0f;
-    offset.z = 0.0f;
+    Vec3 offset( *g_useOffset ? m_followDistance : radius, 0.0f, 0.0f );
 
-    Mat4 rotation = Mat4::getIdentity();
+    const Mat4& identity = Mat4::getIdentity();
+    Mat4 rotation;
+    float* row = rotation.m;
+    for (int i = 3; i != -1; --i, row += 4)
+    {
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+    }
+    copyMatrix(rotation, identity);
     const Vec3 angles( yaw, 0.0f, pitch );
     setRotationZXY(rotation, -angles.z, -angles.y, -angles.x);
 
     const float* m = rotation.m;
-    const Vec3 eye(
-        offset.x * m[0] + offset.y * m[4] + offset.z * m[8]  + m[12] + target.x,
-        offset.x * m[1] + offset.y * m[5] + offset.z * m[9]  + m[13] + target.y,
-        offset.x * m[2] + offset.y * m[6] + offset.z * m[10] + m[14] + target.z
+    offset = Vec3(
+        m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x,
+        m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y,
+        m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z
     );
     const Vec3 up( 0.0f, 1.0f, 0.0f );
-    calcLookAtMatrix(m_matrix, eye, target, up);
+    calcLookAtMatrix(m_matrix, offset, target, up);
 } 
 
 void DemoSpectatorCamera::updateTicks(int ticks)

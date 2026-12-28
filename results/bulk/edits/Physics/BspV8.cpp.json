@@ -31,6 +31,42 @@
     {
       "new": "inline void readBytes(io::IStream* s, void* dst, unsigned int n) { s->read(dst, n); }\nint g_displayStats = Vars::getInt(\"phy-bsp-stats\", 0);\n",
       "old": "inline void readBytes(io::IStream* s, void* dst, unsigned int n) { s->read(dst, n); }\n"
+    },
+    {
+      "new": "#include <algorithm>\n#include <cmath>\n#include <cstring>\n",
+      "old": "#include <cmath>\n#include <cstring>\n"
+    },
+    {
+      "new": "void BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const\n{\n",
+      "old": "bool BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const\n{\n    bool result = false;\n"
+    },
+    {
+      "new": "    const float t0 = std::max(0.0f, tMin - ctx->epsilon);\n    const float t1 = std::min(ctx->epsilon + tMax, 1.0f);\n    if (t0 >= t1)\n        return;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    \n    float t0=(((tMin))-((ctx->epsilon)));\n    if (!((t0)>((0)))) t0=(0);\n    float t1=(((ctx->epsilon))+((tMax)));\n    if (((t1)>((1)))) t1=(1);\n    if (((t0)>=(t1))) return result;\n#else\n    float t0 = tMin - ctx->epsilon;  if (t0 <= 0.0f) t0 = 0.0f;\n    float t1 = ctx->epsilon + tMax;  if (t1 >  1.0f) t1 = 1.0f;\n    if (!(t0 < t1))\n        return result;\n#endif\n"
+    },
+    {
+      "new": "    const float* dir = &ctx->dir.x;\n    const float* org = &ctx->origin.x;\n    const Vec3 point = vec3Sum(ctx->origin, vec3Scaled(ctx->dir, t0));\n    const Vec3 segment = vec3Scaled(ctx->dir, t1 - t0);\n    const float* p = &point.x;\n    const float* seg = &segment.x;\n",
+      "old": "    const float* dir = &ctx->dir.x;\n    const float* org = &ctx->origin.x;\n    float p[3], seg[3];\n#if DEDICATED && !defined(_MSC_VER)\n    const float interval=((t1)-(t0));\n#endif\n    for (int i = 0; i < 3; ++i)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        p[i]=((float)((((((dir[i]))*(t0)))+((org[i])))));\n        seg[i]=((float)((((dir[i]))*(interval))));\n#else\n        p[i]   = dir[i] * t0 + org[i];\n        seg[i] = dir[i] * (t1 - t0);\n#endif\n    }\n"
+    },
+    {
+      "new": "    if (flags & (4u << near))\n    {\n        if (!ctx->collectAll)\n            findClosestFace(node, near, ctx, node.child[near],\n                            (flags >> (8 * near + 16)) & 0xFF);\n        else\n            copyCollidingFaces(ctx, node.child[near],\n                               (flags >> (8 * near + 16)) & 0xFF);\n    }\n    else\n    {\n        getCollidingFaces(m_nodes[node.child[near]], tMin, tMax, ctx);\n    }\n\n    if (ctx->done)\n        return;\n",
+      "old": "    if (flags & (4u << near))\n    {\n        const unsigned int count = (flags >> (8 * near + 16)) & 0xFF;\n        result = ctx->collectAll\n               ? copyCollidingFaces(ctx, node.child[near], count)\n               : findClosestFace(node, near, ctx, node.child[near], count);\n    }\n    else\n    {\n        result = getCollidingFaces(m_nodes[node.child[near]], tMin, tMax, ctx);\n    }\n\n    if (ctx->done)\n        return result;\n"
+    },
+    {
+      "new": "    float tSplit = tMin;\n    if (near == 0)\n    {\n        const float plane = node.split - ctx->radius;\n        if (plane > p[axis])\n        {\n            if (0.0f >= dir[axis])\n                return;\n            if (plane - p[axis] > seg[axis])\n                return;\n            tSplit = (plane - org[axis]) / dir[axis];\n        }\n    }\n    else\n    {\n        const float plane = ctx->radius + node.split;\n        if (p[axis] >= plane)\n        {\n            if (dir[axis] >= 0.0f)\n                return;\n            if (seg[axis] >= plane - p[axis])\n                return;\n            tSplit = (plane - org[axis]) / dir[axis];\n        }\n    }\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    float tSplit=(tMin);\n    if (near==0) {\n        const float plane=(((node.split))-((ctx->radius)));\n        if (((plane)>((p[axis])))) {\n            if ((((0))>=((dir[axis])))) return result;\n            if (((((plane)-((p[axis]))))>((seg[axis])))) return result;\n            tSplit=((((plane)-((org[axis]))))/((dir[axis])));\n        }\n    } else {\n        const float plane=(((ctx->radius))+((node.split)));\n        if ((((p[axis]))>=(plane))) {\n            if ((((dir[axis]))>=((0)))) return result;\n            if ((((seg[axis]))>=(((plane)-((p[axis])))))) return result;\n            tSplit=((((plane)-((org[axis]))))/((dir[axis])));\n        }\n    }\n#else\n    float tSplit = tMin;\n    if (near == 0)\n    {\n        const float plane = split - ctx->radius;\n        if (plane > p[axis])                      \n        {\n            if (dir[axis] <= 0.0f)  return result;           \n            if (plane - p[axis] > seg[axis]) return result;  \n            tSplit = (plane - org[axis]) / dir[axis];\n        }\n    }\n    else\n    {\n        const float plane = ctx->radius + split;\n        if (!(p[axis] < plane))                   \n        {\n            if (!(dir[axis] < 0.0f)) return result;\n            if (!(seg[axis] < plane - p[axis])) return result;\n            tSplit = (plane - org[axis]) / dir[axis];\n        }\n    }\n#endif\n"
+    },
+    {
+      "new": "    const unsigned int far = 1u - near;\n    if (node.flags & (4u << far))\n    {\n        if (!ctx->collectAll)\n            findClosestFace(node, far, ctx, node.child[far],\n                            (node.flags >> (8 * far + 16)) & 0xFF);\n        else\n            copyCollidingFaces(ctx, node.child[far],\n                               (node.flags >> (8 * far + 16)) & 0xFF);\n    }\n    else\n    {\n        getCollidingFaces(m_nodes[node.child[far]], tSplit, tMax, ctx);\n    }\n",
+      "old": "    const unsigned int far = 1u - near;\n    if (node.flags & (4u << far))\n    {\n        const unsigned int count = (node.flags >> (8 * far + 16)) & 0xFF;\n        result = ctx->collectAll\n               ? copyCollidingFaces(ctx, node.child[far], count)\n               : findClosestFace(node, far, ctx, node.child[far], count);\n    }\n    else\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        result = getCollidingFaces(m_nodes[node.child[far]],((float)(tSplit)),tMax,ctx);\n#else\n        result = getCollidingFaces(m_nodes[node.child[far]], tSplit, tMax, ctx);\n#endif\n    }\n    return result;\n"
+    },
+    {
+      "new": "    const float start = tMin - ctx->epsilon;\n    const float t0 = start > 0.0f ? start : 0.0f;\n    const float end = ctx->epsilon + tMax;\n    const float t1 = end > 1.0f ? 1.0f : end;\n",
+      "old": "    const float t0 = std::max(0.0f, tMin - ctx->epsilon);\n    const float t1 = std::min(ctx->epsilon + tMax, 1.0f);\n"
+    },
+    {
+      "new": "        const float plane = node.split + ctx->radius;\n",
+      "old": "        const float plane = ctx->radius + node.split;\n"
     }
   ],
   "version": 1

@@ -303,9 +303,10 @@ inline bool hasNonIdentityScale(IObject* object)
         return false;
      
     const Vec3& scale = scaleable->getScale();
-    return std::fabs(scale.x - 1.0f) > 0.00000011920929f
-        || std::fabs(scale.y - 1.0f) > 0.00000011920929f
-        || std::fabs(scale.z - 1.0f) > 0.00000011920929f;
+    const Vec3 identity(1.0f, 1.0f, 1.0f);
+    return !(std::fabs(scale.x - identity.x) <= 0.00000011920929f
+        && std::fabs(scale.y - identity.y) <= 0.00000011920929f
+        && std::fabs(scale.z - identity.z) <= 0.00000011920929f);
 }
 
  
@@ -582,7 +583,7 @@ int  ObjectManager::getOverrideLineTestLod()        /* RECON: different 33:64876
 unsigned int ObjectManager::getNewID() /* RECON: different 33:47473 */ { return ++m_newId; }
 
 const std::map<unsigned int, IObject*>& ObjectManager::getAllRegisteredObjects() const
-/* RECON: different 33:56030 */ { return m_allRegisteredObjects; }
+{ return m_allRegisteredObjects; }
 
 const std::map<unsigned int, IObject*>& ObjectManager::getAllRegisteredGamePlayObjects() const
 /* RECON: different 33:17348 */ { return m_allRegisteredGamePlayObjects; }
@@ -590,7 +591,7 @@ const std::map<unsigned int, IObject*>& ObjectManager::getAllRegisteredGamePlayO
  
  
 void ObjectManager::registerObject(IObject* object)
-/* RECON: different 33:55952 */ {
+{
     m_allRegisteredObjects[object_detail::LayoutAccess::objectId(object)] = object;
 }
 
@@ -769,11 +770,10 @@ IObject* ObjectManager::getObjectFromGrid(unsigned int id)
  
 std::map<unsigned int, IObject*>& ObjectManager::getAllObjectsFromGrid()
 /* RECON: different 33:38872 */ {
-    if (!m_objectsFromGrid.empty())
-        m_objectsFromGrid.clear();
+    m_objectsFromGrid.clear();
 
-    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();
-         it != m_allRegisteredObjects.end(); ++it)
+    std::map<unsigned int, IObject*>::iterator it;
+    for (it = m_allRegisteredObjects.begin(); it != m_allRegisteredObjects.end(); ++it)
     {
         IObject* object = it->second;
         if (object_detail::LayoutAccess::parent(object) == 0
@@ -787,7 +787,7 @@ void ObjectManager::getObjectsFromGrid(std::vector<IObject*>& out, ObjectPredica
 /* RECON: different 33:51155 */ {
     std::map<unsigned int, IObject*>& objects = getAllObjectsFromGrid();
     for (std::map<unsigned int, IObject*>::iterator it = objects.begin();
-         it != objects.end(); ++it)
+         it._M_node != objects.end()._M_node; ++it)
     {
         if (predicator)
         {
@@ -2456,7 +2456,7 @@ void ObjectManager::refreshGridObject(IObject* object)
 }
  
 IObject* ObjectManager::getRegisteredObject(int id)
-/* RECON: different 33:24120 */ {
+{
     const __typeof__(m_allRegisteredObjects.find(static_cast<unsigned int>(id))) found = m_allRegisteredObjects.find(static_cast<unsigned int>(id));
     return found == m_allRegisteredObjects.end() ? 0 : found->second;
 }
@@ -2549,7 +2549,7 @@ void ObjectManager::removeObjectFromNameHash(IObject* object)
  
  
 void ObjectManager::addObjectToFrameUpdate(IObject* object)
-/* RECON: different 33:60484 */ {
+{
     if (m_inFrameUpdate)
     {
         m_frameUpdateAddList.push_back(object);
@@ -2559,7 +2559,7 @@ void ObjectManager::addObjectToFrameUpdate(IObject* object)
 }
 
 void ObjectManager::removeObjectFromFrameUpdate(IObject* object)
-/* RECON: different 33:46455 */ {
+{
     if (m_inFrameUpdate)
     {
         m_frameUpdateRemoveList.push_back(object);
@@ -3016,20 +3016,7 @@ void ObjectManager::addObjectToCuller(IObject* object)
 
     const unsigned int flags = object->getFlags();
     ICuller* culler = 0;
-    if ((flags & 0x100u) != 0)
-    {
-        if (!m_gridCullerOptimized && (flags & 8u) == 0)
-        {
-            culler = m_gridCuller;
-            if (hasNonIdentityScale(object))
-                setBoundRadiusIsDirty(object);
-        }
-        else
-        {
-            culler = m_quadTreeCuller;
-        }
-    }
-    else
+    if ((flags & 0x100u) == 0)
     {
         if (!m_gridCullerOptimized && (flags & 8u) == 0)
         {
@@ -3042,20 +3029,45 @@ void ObjectManager::addObjectToCuller(IObject* object)
             culler = m_noCollisionQuadTreeCuller;
         }
     }
+    else
+    {
+        if (!m_gridCullerOptimized && (flags & 8u) == 0)
+        {
+            culler = m_gridCuller;
+            if (hasNonIdentityScale(object))
+                setBoundRadiusIsDirty(object);
+        }
+        else
+        {
+            culler = m_quadTreeCuller;
+        }
+    }
 
     const float visualRadius = object->getVisualBoundingRadius();
-    const Vec3 position = objectPosition(object);
+    const Vec3& position =
+        *reinterpret_cast<const Vec3*>(&object->getAbsoluteTransformation().m[12]);
     object->setGridCullerObject(culler->createObject(position, visualRadius, object));
 
-    if (LatencyCompensation::m_isEnabled
-        && culler == m_quadTreeCuller
+    if (!LatencyCompensation::m_isEnabled)
+        return;
+
+    IPhysicsNode* node =
+        static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));
+    if (culler == m_quadTreeCuller
         && (object->getNetworkable()
             || object->queryInterface(IID_IPlayerControlObject)))
     {
-        const float speed = objectSpeed(object);
+        float speed = 0.0f;
+        if (node)
+        {
+            const Vec3& velocity = node->getPositionalSpeed();
+            speed = static_cast<float>(std::sqrt(
+                velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z));
+        }
         const float latencyDistance = LatencyCompensation::getMaxLatency() * speed;
         const float radius = object->getPhysicBoundingRadius() + latencyDistance + 0.5f;
-        const Vec3 latencyPosition = objectPosition(object);
+        const Vec3& latencyPosition =
+            *reinterpret_cast<const Vec3*>(&object->getAbsoluteTransformation().m[12]);
         object->setLatencyCullerObject(
             m_latencyCompensationCuller->createObject(latencyPosition, radius, object));
     }

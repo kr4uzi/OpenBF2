@@ -51,6 +51,10 @@
     {
       "new": "AIObjectMobile::~AIObjectMobile()\n{\n    if (!m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing))\n    {\n        delete m_portalCallback;\n        return;\n    }\n\n    static_cast<world::IPortalManager*>(world::portalManager)\n        ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_ENTER_SECTOR,\n                                               m_worldObject, m_portalCallback);\n    static_cast<world::IPortalManager*>(world::portalManager)\n        ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_LEAVE_SECTOR,\n                                               m_worldObject, m_portalCallback);\n    delete m_portalCallback;\n}\n",
       "old": "AIObjectMobile::~AIObjectMobile()\n{\n    if (m_worldObject->queryComponent(world::IID_IPortalPassing, world::IID_IPortalPassing))    \n    {\n        static_cast<world::IPortalManager*>(world::portalManager)\n            ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_ENTER_SECTOR,\n                                                   m_worldObject, m_portalCallback);\n        static_cast<world::IPortalManager*>(world::portalManager)\n            ->unSubscribePortalPassingObjectEvents(world::PORTAL_EVENT_LEAVE_SECTOR,\n                                                   m_worldObject, m_portalCallback);\n    }\n    delete m_portalCallback;\n}\n"
+    },
+    {
+      "new": "\n",
+      "old": "static int stub_16(int*) /* RECON: stub 33:4298 */ { int a[40]; a[0] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }\n"
     }
   ],
   "version": 1

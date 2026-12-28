@@ -165,9 +165,19 @@ void CarEngine::revDownEngine(float targetInput, float dt)
  
  
 void CarEngine::applyBrakes(float throttle, float threshold)
-/* RECON: different 33:37695 */ {
-    const int requested = throttle < -threshold ? -1 : (throttle > threshold ? 1 : 0);
-    const int current = m_input < -threshold ? -1 : (m_input > threshold ? 1 : 0);
+{
+    int requested = 0;
+    if (throttle < -threshold)
+        requested = -1;
+    else if (throttle > threshold)
+        requested = 1;
+
+    int current = 0;
+    if (m_input < -threshold)
+        current = -1;
+    else if (m_input > threshold)
+        current = 1;
+
     m_byte1DC = requested + current == 0;
 }
 
@@ -637,17 +647,17 @@ float CarEngine::getGearRatio(int gear) const
  
  
 float CarEngine::getCurrentTorque() const
-/* RECON: different 33:19531 */ {
+{
     if (m_template->getEngineType() & 0x80)
     {
         float throttle = m_rotationInput.z;
         if (m_gear <= 0)
         {
-            if (throttle > 0.0f) throttle = 0.0f;
+            throttle = throttle > 0.0f ? 0.0f : throttle;
         }
         else
         {
-            if (!(throttle > 0.0f)) throttle = 0.0f;
+            throttle = throttle > 0.0f ? throttle : 0.0f;
         }
 #if !DEDICATED || defined(_WIN32)
      

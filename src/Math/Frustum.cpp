@@ -48,10 +48,10 @@ inline void normalizePlaneNormal(Vec3& n)
 
 inline float pairLength(const Plane3& p, const Plane3& q)
 /* RECON: unverified */ {
-    const float x = p.d * p.normal.x + q.d * q.normal.x;
-    const float y = p.d * p.normal.y + q.d * q.normal.y;
-    const float z = p.d * p.normal.z + q.d * q.normal.z;
-    return std::sqrt(x * x + y * y + z * z);
+    const Vec3 first = vec3Scaled(p.normal, p.d);
+    const Vec3 second = vec3Scaled(q.normal, q.d);
+    const Vec3 sum = vec3Sum(first, second);
+    return std::sqrt(sum.x * sum.x + sum.y * sum.y + sum.z * sum.z);
 }
 }  
 
@@ -287,6 +287,30 @@ void Frustum::setOrtho(float width, float height, float nearDist, float farDist,
 }
 
  
+void Frustum::updateSecondarySizes()
+/* RECON: different 33:65696 */ {
+    recalcCorners();
+    m_boundingRadiusSq = 0.0f;
+    const Vec3 center = m_center;
+    float best = 0.0f;
+    for (int i = 0; i < 8; ++i)
+    {
+        const Vec3& corner = m_corners[i];
+        const Vec3 diff(center.x - corner.x, center.y - corner.y, center.z - corner.z);
+        const float d = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
+        if (d > best)
+        {
+            m_boundingRadiusSq = d;
+            best = d;
+        }
+    }
+    m_boundingRadius = std::sqrt(best);                           
+    for (int i = 0; i < 8; ++i)
+        m_prevCorners[i] = m_corners[i];
+    m_cornersDirty = false;                                       
+}
+
+ 
 void Frustum::expandToEncapsulate(const Frustum& other)
 /* RECON: different 33:19919 */ {
     for (int i = 0; i < 6; ++i)
@@ -308,10 +332,29 @@ void Frustum::expandToEncapsulate(const Frustum& other)
     m_dword1D4 = pairLength(m_planes[0], m_planes[1]);
     m_dword1D8 = pairLength(m_planes[2], m_planes[3]);
     m_farDist = pairLength(m_planes[5], m_planes[4]);
-    m_transformation.m[12] -= m_planes[4].d * m_planes[4].normal.x;
-    m_transformation.m[13] -= m_planes[4].d * m_planes[4].normal.y;
-    m_transformation.m[14] -= m_planes[4].d * m_planes[4].normal.z;
+    const Vec3 offset = vec3Scaled(m_planes[4].normal, m_planes[4].d);
+    m_transformation.m[12] -= offset.x;
+    m_transformation.m[13] -= offset.y;
+    m_transformation.m[14] -= offset.z;
     reSetup();
+}
+
+ 
+void Frustum::recalcCorners()
+/* RECON: different 33:44762 */ {
+    m_corners[0] = intersect(m_planes[0], m_planes[2], m_planes[4]);
+    m_corners[1] = intersect(m_planes[0], m_planes[3], m_planes[4]);
+    m_corners[2] = intersect(m_planes[1], m_planes[2], m_planes[4]);
+    m_corners[3] = intersect(m_planes[1], m_planes[3], m_planes[4]);
+    m_corners[4] = intersect(m_planes[0], m_planes[2], m_planes[5]);
+    m_corners[5] = intersect(m_planes[0], m_planes[3], m_planes[5]);
+    m_corners[6] = intersect(m_planes[1], m_planes[2], m_planes[5]);
+    m_corners[7] = intersect(m_planes[1], m_planes[3], m_planes[5]);
+    m_boundingBox.m_min = m_corners[0];
+    m_boundingBox.m_max = m_corners[1];
+    m_boundingBox.m_derivedDataDirty = true;                     
+    for (int i = 2; i < 8; ++i)
+        m_boundingBox.expand(m_corners[i]);
 }
 
  
@@ -331,13 +374,6 @@ void Frustum::reSetup()
 }
 
  
-void Frustum::setFov(float fov)
-{
-    m_fov = fov;
-    reSetup();
-}
-
- 
 void Frustum::transform(const Mat4& transformation)
 /* RECON: different 33:64249 */ {
     m_transformation = transformation;
@@ -345,9 +381,9 @@ void Frustum::transform(const Mat4& transformation)
 }
 
  
-void Frustum::setFarDist(float distance)
+void Frustum::setFov(float fov)
 {
-    m_farDist = distance;
+    m_fov = fov;
     reSetup();
 }
 
@@ -355,6 +391,13 @@ void Frustum::setFarDist(float distance)
 void Frustum::setNearDist(float distance)
 {
     m_nearDist = distance;
+    reSetup();
+}
+
+ 
+void Frustum::setFarDist(float distance)
+{
+    m_farDist = distance;
     reSetup();
 }
 
@@ -371,32 +414,9 @@ const Vec3& Frustum::getCornerForPlane(unsigned int corner, FrustumPlane plane) 
     return m_corners[1];
 }
 
- 
-unsigned int Frustum::getOutcode(const Vec3& p) const
-{
-    unsigned char result = 0;
-    const Plane3& p5 = m_planes[5];
-    if (p5.normal.x * p.x + p5.normal.y * p.y + p5.normal.z * p.z + p5.d > 0.0f)
-        result |= 0x20;
-    const Plane3& p4 = m_planes[4];
-    if (p4.normal.x * p.x + p4.normal.y * p.y + p4.normal.z * p.z + p4.d > 0.0f)
-        result |= 0x10;
-    const Plane3& p1 = m_planes[1];
-    if (p1.normal.x * p.x + p1.normal.y * p.y + p1.normal.z * p.z + p1.d > 0.0f)
-        result |= 0x2;
-    const Plane3& p0 = m_planes[0];
-    if (p0.normal.x * p.x + p0.normal.y * p.y + p0.normal.z * p.z + p0.d > 0.0f)
-        result |= 0x1;
-    const Plane3& p2 = m_planes[2];
-    if (p2.normal.x * p.x + p2.normal.y * p.y + p2.normal.z * p.z + p2.d > 0.0f)
-        result |= 0x4;
-    const Plane3& p3 = m_planes[3];
-    if (p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > 0.0f)
-        result |= 0x8;
-    return result;
-}
 
  
+static int stub_15(int*) /* RECON: stub 33:27500 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  
 bool Frustum::inside(const Vec3& p) const
 {
     const Plane3& p5 = m_planes[5];
@@ -423,6 +443,7 @@ bool Frustum::inside(const Vec3& p) const
 
  
  
+
 bool Frustum::inside(const Vec3& p, float radius) const
 {
     const Plane3& p5 = m_planes[5];
@@ -446,12 +467,10 @@ bool Frustum::inside(const Vec3& p, float radius) const
     return true;
 }
 
-
  
  
-
 bool Frustum::inside(const Vec3& p, float radius, bool& fullyInside) const
-/* RECON: different 33:10391 */ {
+{
     float dist[6];
 
     const Plane3& pl4 = m_planes[4];
@@ -498,46 +517,28 @@ bool Frustum::inside(const Vec3& p, float radius, bool& fullyInside) const
 
  
  
-void Frustum::updateSecondarySizes()
-/* RECON: different 33:65696 */ {
-    recalcCorners();
-    m_boundingRadiusSq = 0.0f;
-    const Vec3 center = m_center;
-    float best = 0.0f;
-    for (int i = 0; i < 8; ++i)
-    {
-        const Vec3& corner = m_corners[i];
-        const Vec3 diff(center.x - corner.x, center.y - corner.y, center.z - corner.z);
-        const float d = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
-        if (d > best)
-        {
-            m_boundingRadiusSq = d;
-            best = d;
-        }
-    }
-    m_boundingRadius = std::sqrt(best);                           
-    for (int i = 0; i < 8; ++i)
-        m_prevCorners[i] = m_corners[i];
-    m_cornersDirty = false;                                       
-}
-
- 
- 
-void Frustum::recalcCorners()
-/* RECON: different 33:44762 */ {
-    m_corners[0] = intersect(m_planes[0], m_planes[2], m_planes[4]);
-    m_corners[1] = intersect(m_planes[0], m_planes[3], m_planes[4]);
-    m_corners[2] = intersect(m_planes[1], m_planes[2], m_planes[4]);
-    m_corners[3] = intersect(m_planes[1], m_planes[3], m_planes[4]);
-    m_corners[4] = intersect(m_planes[0], m_planes[2], m_planes[5]);
-    m_corners[5] = intersect(m_planes[0], m_planes[3], m_planes[5]);
-    m_corners[6] = intersect(m_planes[1], m_planes[2], m_planes[5]);
-    m_corners[7] = intersect(m_planes[1], m_planes[3], m_planes[5]);
-    m_boundingBox.m_min = m_corners[0];
-    m_boundingBox.m_max = m_corners[1];
-    m_boundingBox.m_derivedDataDirty = true;                     
-    for (int i = 2; i < 8; ++i)
-        m_boundingBox.expand(m_corners[i]);
+unsigned int Frustum::getOutcode(const Vec3& p) const
+{
+    unsigned char result = 0;
+    const Plane3& p5 = m_planes[5];
+    if (p5.normal.x * p.x + p5.normal.y * p.y + p5.normal.z * p.z + p5.d > 0.0f)
+        result |= 0x20;
+    const Plane3& p4 = m_planes[4];
+    if (p4.normal.x * p.x + p4.normal.y * p.y + p4.normal.z * p.z + p4.d > 0.0f)
+        result |= 0x10;
+    const Plane3& p1 = m_planes[1];
+    if (p1.normal.x * p.x + p1.normal.y * p.y + p1.normal.z * p.z + p1.d > 0.0f)
+        result |= 0x2;
+    const Plane3& p0 = m_planes[0];
+    if (p0.normal.x * p.x + p0.normal.y * p.y + p0.normal.z * p.z + p0.d > 0.0f)
+        result |= 0x1;
+    const Plane3& p2 = m_planes[2];
+    if (p2.normal.x * p.x + p2.normal.y * p.y + p2.normal.z * p.z + p2.d > 0.0f)
+        result |= 0x4;
+    const Plane3& p3 = m_planes[3];
+    if (p3.normal.x * p.x + p3.normal.y * p.y + p3.normal.z * p.z + p3.d > 0.0f)
+        result |= 0x8;
+    return result;
 }
 
 }  

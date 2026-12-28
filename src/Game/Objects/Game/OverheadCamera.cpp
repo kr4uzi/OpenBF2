@@ -28,6 +28,20 @@ extern IBase* heightmapCluster;
 bool OverheadCamera::m_enabled = true;
 
 namespace {
+inline Mat4 makeOverheadCameraTransformation()
+/* RECON: unverified */ {
+    Mat4 result;
+    for (int i = 0; i < 4; ++i)
+    {
+        result.m[i * 4] = 0.0f;
+        result.m[i * 4 + 1] = 0.0f;
+        result.m[i * 4 + 2] = 0.0f;
+        result.m[i * 4 + 3] = 0.0f;
+    }
+    result.m[0] = result.m[5] = result.m[10] = result.m[15] = 1.0f;
+    return result;
+}
+
 float* const g_overheadCameraAcceleration =
     hfe::Vars::getFloat("overheadCamera-acceleration", 250.0f);
 }
@@ -39,57 +53,32 @@ float* const g_overheadCameraAcceleration =
  
  
 OverheadCamera::OverheadCamera(const OverheadCameraTemplate* objectTemplate)
-    : Bundle(objectTemplate)
+    : Bundle(objectTemplate),
+      m_refCount(1),
+      _str158(""),
+      m_cameraId(0),
+      m_isActive(false),
+      _float184(-1.0f),
+      _bool188(true),
+      _vec18C(),
+      _dword198(-1),
+      m_transformation(makeOverheadCameraTransformation()),
+      m_traceObjectId(static_cast<unsigned int>(-1)),
+      _bool1E0(true),
+      _vec1E4(),
+      _float1F0(1.0f),
+      _bool1F4(false),
+      m_speedScale(1.0f),
+      m_panState(),
+      _str208(""),
+      m_defaultTeam(0)
 /* RECON: different 33:28204 33:65139 */ {
-    m_refCount = 1;                               
-     
-     
-    m_isActive = false;                           
-    m_cameraId = 0;                               
-     
-    for (unsigned int i = 0; i < sizeof(m_unaccessed160); ++i) m_unaccessed160[i] = 0;
-    _float184 = -1.0f;                            
-    _bool188 = true;                              
-    _dword18C = 0;
-    _float190[0] = 0.0f; _float190[1] = 0.0f;
-    _dword198 = -1;
-    m_transformation = Mat4::getIdentity();       
-    m_traceObjectId = static_cast<unsigned int>(-1);    
-    _bool1E0 = true;
-    _dword1E4 = 0; _dword1E8 = 0; _dword1EC = 0;
-    _float1F0 = 1.0f;
-    _bool1F4 = false;
-    m_speedScale = 1.0f;                          
-    m_panState[0] = m_panState[1] = m_panState[2] = 0.0f;    
-    m_defaultTeam = 0;                            
-    m_viewMode = 3;                               
+    m_viewMode = 3;
 
     Object::updateFlags(0x808, 0);
 }
 
  
- 
-void OverheadCamera::addRef()  { ++m_refCount; }
-int  OverheadCamera::getRef()  { return m_refCount; }
-int  OverheadCamera::release()
-{
-    int r = m_refCount; --r; m_refCount = r;
-    if (r == 0) delete this;
-    return r;
-}
-
- 
-void* OverheadCamera::queryInterface(unsigned int iid) const
-/* RECON: different 33:16009 */ {
-    if (iid == IID_IBase || iid == world::IID_IObject)
-        return const_cast<OverheadCamera*>(this);
-    if (iid == world::IID_ICameraObject)
-        return static_cast<ICameraObject*>(const_cast<OverheadCamera*>(this));    
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(const_cast<OverheadCamera*>(this));    
-    return 0;
-}
-
  
 void OverheadCamera::init()
 {
@@ -98,31 +87,18 @@ void OverheadCamera::init()
         static_cast<ICameraObject*>(queryInterface(world::IID_ICameraObject))));
     pan(0.0f, 0.0f, 0.001f);
 }
-
- 
 void OverheadCamera::destroy(bool force)
 {
     if (!isObjectDestroyed())
         SimpleObject::destroy(force);
 }
-
- 
-void OverheadCamera::initNetworkableComp()
-/* RECON: different 33:16838 */ {
-    const OverheadCameraTemplate* templ = static_cast<const OverheadCameraTemplate*>(m_template);
-    if (templ && templ->getNetworkableInfo().compare("") != 0)
-        setNetworkableComp(this, CID_OverheadCameraNetworkable);
-}
-
- 
 void OverheadCamera::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
                                        float a, unsigned int b)
-/* RECON: different 33:64922 */ {
+{
     if ((!gameLogic || gameLogic->isServer()) && !getParent())
         handlePlayerInputDefault(player, input, a, b);
 }
 
- 
  
 void OverheadCamera::handlePlayerInputDefault(IPlayer*, const io::PlayerInput& input,
                                               float deltaTime, unsigned int)
@@ -202,6 +178,41 @@ void OverheadCamera::handlePlayerInputDefault(IPlayer*, const io::PlayerInput& i
 
     if (m_panState[0] != 0.0f || m_panState[2] != 0.0f)
         pan(m_panState[0], m_panState[2], deltaTime);
+}
+
+ 
+void OverheadCamera::initNetworkableComp()
+/* RECON: different 33:16838 */ {
+    const OverheadCameraTemplate* templ = static_cast<const OverheadCameraTemplate*>(m_template);
+    if (templ && templ->getNetworkableInfo().compare("") != 0)
+        setNetworkableComp(this, CID_OverheadCameraNetworkable);
+}
+
+ 
+void OverheadCamera::addRef()  { ++m_refCount; }
+
+ 
+int  OverheadCamera::getRef()  { return m_refCount; }
+
+ 
+int  OverheadCamera::release()
+{
+    int r = m_refCount; --r; m_refCount = r;
+    if (r == 0) delete this;
+    return r;
+}
+
+ 
+ 
+void* OverheadCamera::queryInterface(unsigned int iid) const
+/* RECON: different 33:16009 */ {
+    if (iid == IID_IBase || iid == world::IID_IObject)
+        return const_cast<OverheadCamera*>(this);
+    if (iid == world::IID_ICameraObject)
+        return static_cast<ICameraObject*>(const_cast<OverheadCamera*>(this));    
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(const_cast<OverheadCamera*>(this));    
+    return 0;
 }
 
  
@@ -288,16 +299,8 @@ void OverheadCamera::pan(float dx, float dz, float dt)
 }
 
  
-bool OverheadCamera::forceSetPosition(const Vec3& pos)
-/* RECON: different 33:19555 */ {
-    if (gameLogic && !gameLogic->isServer())
-        return false;
-    IObject* root = const_cast<IObject*>(getRootParent(this));
-    Vec3 position(pos);
-    root->setAbsolutePosition(position);
-    pan(0.0f, 0.0f, -1.0f);
-    return true;
-}
+float OverheadCamera::getMaxSpeed() const
+{ return static_cast<const OverheadCameraTemplate*>(m_template)->m_speed * m_speedScale; }
 
  
  
@@ -318,8 +321,16 @@ bool OverheadCamera::requestNewPosition(const Vec3& pos)
     return true;
 }
 
-float OverheadCamera::getMaxSpeed() const
-{ return static_cast<const OverheadCameraTemplate*>(m_template)->m_speed * m_speedScale; }
+bool OverheadCamera::forceSetPosition(const Vec3& pos)
+/* RECON: different 33:19555 */ {
+    if (gameLogic && !gameLogic->isServer())
+        return false;
+    IObject* root = const_cast<IObject*>(getRootParent(this));
+    Vec3 position(pos);
+    root->setAbsolutePosition(position);
+    pan(0.0f, 0.0f, -1.0f);
+    return true;
+}
 #if DEDICATED && !defined(_MSC_VER)
 float OverheadCamera::getMaxSpeedExtended() const
 /* RECON: unverified */ {
@@ -330,8 +341,13 @@ float OverheadCamera::getMaxSpeedExtended() const
 
  
 const Mat4& OverheadCamera::getTransformation(float) { return getAbsoluteTransformation(); }
-void OverheadCamera::setInterpolatedMode(bool) {}
 bool OverheadCamera::setViewMode(CameraViewMode, IObject*, bool) { return true; }
+float OverheadCamera::getActiveFOV() const
+{
+    const OverheadCameraTemplate* t = static_cast<const OverheadCameraTemplate*>(m_template);
+    return t ? t->m_activeFOV : 2.3f;
+}
+void OverheadCamera::setInterpolatedMode(bool) {}
 CameraViewMode OverheadCamera::getViewMode() const { return static_cast<CameraViewMode>(m_viewMode); }
 bool OverheadCamera::isActive() const { return m_isActive; }
 void OverheadCamera::setIsActive(bool active) { m_isActive = active; }
@@ -351,8 +367,8 @@ unsigned int OverheadCamera::getTraceObjectId() { return m_traceObjectId; }
 void OverheadCamera::setExternCameraTrans(Mat4) {}
 Mat4* OverheadCamera::getExternCameraTrans() { return 0; }
 void OverheadCamera::setTeam(int team)        { m_defaultTeam = team; }    
-void OverheadCamera::setDefaultTeam(int team) { m_defaultTeam = team; }    
 int  OverheadCamera::getTeam()        { return m_defaultTeam; }
+void OverheadCamera::setDefaultTeam(int team) { m_defaultTeam = team; }    
 int  OverheadCamera::getDefaultTeam() { return m_defaultTeam; }
 bool OverheadCamera::getToggleMouseLook() { return false; }
 void OverheadCamera::setMenuVisibleForTeam(unsigned char) {}
@@ -362,11 +378,6 @@ void OverheadCamera::handleExplosion(float) {}
 float OverheadCamera::getShakeFactor() const { return 0.0f; }
 bool OverheadCamera::getIsUnderwater() const { return false; }
 float OverheadCamera::getNormalizedUnderwaterTime() const { return 1.0f; }
-float OverheadCamera::getActiveFOV() const
-{
-    const OverheadCameraTemplate* t = static_cast<const OverheadCameraTemplate*>(m_template);
-    return t ? t->m_activeFOV : 2.3f;
-}
 const Vec3& OverheadCamera::getStaticSunDirection() const    { return Vec3::getIdentity(); }
 const Vec3& OverheadCamera::getStaticSunColor() const        { return Vec3::getIdentity(); }
 const Vec3& OverheadCamera::getStaticSunDamageColor() const  { return Vec3::getIdentity(); }

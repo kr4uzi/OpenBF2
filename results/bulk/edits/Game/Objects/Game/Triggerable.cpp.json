@@ -83,6 +83,14 @@
     {
       "new": "void* Triggerable::queryInterface(unsigned int iid) const\n{\n    void* result = static_cast<IObject*>(const_cast<Triggerable*>(this));\n    if (iid != IID_IBase && iid != IID_IObject)\n    {\n        result = iid == io::IID_IConsoleSaveable\n            ? static_cast<io::IConsoleSaveable*>(const_cast<Triggerable*>(this)) : 0;\n    }\n    return result;\n}\n",
       "old": "void* Triggerable::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObject)\n        return static_cast<IObject*>(const_cast<Triggerable*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<Triggerable*>(this)) : 0;\n}\n"
+    },
+    {
+      "new": "    const Vec3& center = getAbsolutePosition();\n    const Vec3 delta(center.x - position.x, center.y - position.y, center.z - position.z);\n    return sqrtf(delta.z * delta.z + (delta.y * delta.y + delta.x * delta.x)) < m_template->m_radius;\n",
+      "old": "    return ((area_distance_arithmetic::distance(position,getAbsolutePosition()))<((m_template->m_radius)));\n"
+    },
+    {
+      "new": "    std::vector<IObject*>::iterator it = m_objectsInArea.begin();\n    if (it != m_objectsInArea.end())\n    {\n        do\n        {\n            handleTrigger(deltaTime);\n            it++;\n        } while (it != m_objectsInArea.end());\n    }\n",
+      "old": "    for (IObject** it = m_objectsInArea.begin().base(); it != m_objectsInArea.end().base(); ++it)\n        handleTrigger(deltaTime);\n"
     }
   ],
   "version": 1

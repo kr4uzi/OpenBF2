@@ -117,9 +117,10 @@ void WeaponTemplateManager::getAllUsedTemplateFiles(std::list<std::string>& out)
 
  
 int WeaponTemplateManager::reset()
-/* RECON: different 33:17760 */ {
+{
     m_active = 0;
-    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.begin();
+    std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it;
+    it = m_byName.begin();
     while (it != m_byName.end())
     {
         if (it->second)
@@ -128,7 +129,7 @@ int WeaponTemplateManager::reset()
             delete it->second;
         }
         std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator next = it;
-        ++next;
+        next++;
         m_byName.erase(it);
         it = next;
     }

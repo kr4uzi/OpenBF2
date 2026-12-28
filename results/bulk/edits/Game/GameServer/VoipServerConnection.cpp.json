@@ -27,6 +27,14 @@
     {
       "new": "int VoipServerConnection::ExtractPacketId(unsigned char* buffer, int& length, unsigned char& packetId)\n{\n    unsigned char scratch[312];\n",
       "old": "int VoipServerConnection::ExtractPacketId(unsigned char* buffer, int& length, unsigned char& packetId)\n{\n    unsigned char scratch[328];\n"
+    },
+    {
+      "new": "    unsigned short id = 0;\n    if (world::playerManager)\n    {\n        const int range = (int)powf(256.0f, 2.0f);\n        id = static_cast<unsigned short>(bf2crt::rand()) % range;\n\n        const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n",
+      "old": "    if (!world::playerManager)\n        return 0;\n\n    const int range = (int)powf(256.0f, 2.0f);\n    int id = bf2crt::rand() % range;\n\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n"
+    },
+    {
+      "new": "        std::list<world::IPlayer*>::const_iterator it = players.begin();\n        while (it != players.end())\n        {\n            if ((*it)->getVoipSessionId() == id)\n            {\n                id += 1 + (bf2crt::rand() % 500);\n                it = players.begin();\n            }\n            else\n            {\n                ++it;\n            }\n        }\n    }\n",
+      "old": "    bool clash = true;\n    while (clash)\n    {\n        clash = false;\n        for (std::list<world::IPlayer*>::const_iterator it = players.begin();\n             it != players.end(); ++it)\n        {\n            if ((*it)->getVoipSessionId() == id)         \n            {\n                id += 1 + (bf2crt::rand() % 500);                \n                clash = true;                            \n                break;\n            }\n        }\n    }\n"
     }
   ],
   "version": 1

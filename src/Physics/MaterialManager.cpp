@@ -192,15 +192,16 @@ Material* MaterialManager::getMaterialPtr(unsigned int id)
     return 0;
 }
 bool MaterialManager::saveMaterials(io::IStream* stream)
-/* RECON: different 33:37724 */ {
+{
     std::ostringstream out;
-    for (std::map<unsigned int, IMaterial*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)
+    std::map<unsigned int, IMaterial*>::iterator it;
+    for (it = m_materials.begin(); it != m_materials.end(); ++it)
     {
         Material* material = static_cast<Material*>(it->second);
         if (material->getName().empty())
             continue;
         out << "Material.active " << static_cast<int>(it->first) << std::endl;
-        out << "Material.name \"" << material->getName() << '"' << std::endl;
+        out << "Material.name \"" << material->getName() << "\"" << std::endl;
         out << "Material.type " << material->getType() << std::endl;
         out << "Material.friction " << material->getFriction() << std::endl;
         out << "Material.elasticity " << material->getElasticity() << std::endl;

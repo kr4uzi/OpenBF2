@@ -159,6 +159,13 @@ void HTTPRequest::onPostFailure(const std::string&) { m_postData = 0; m_postPend
 void HTTPRequest::onGetFileComplete() { ++m_revision; m_getPending = false; }
 void HTTPRequest::onProgress(float) {}  
 int HTTPRequest::getRevision() { return m_revision; }
+std::string HTTPRequest::getGameSpyUrl() const
+{
+    std::string url;
+    url = "http://BF2Web.gamespy.com/ASP/";
+    validateUrlNotSpoofed("BF2Web.gamespy.com");
+    return url;
+}
 bool HTTPRequest::validateUrlNotSpoofed(std::string host) const
 {
      
@@ -186,18 +193,5 @@ bool HTTPRequest::validateUrlNotSpoofed(std::string host) const
     }
 #endif
     return true;
-}
-std::string HTTPRequest::getGameSpyUrl() const
-/* RECON: different 33:13173 */ {
-     
-     
-     
-     
-     
-     
-     
-     
-     
-    return "http://BF2Web.gamespy.com/ASP/";
 }
 } }

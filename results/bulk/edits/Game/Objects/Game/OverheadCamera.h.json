@@ -7,6 +7,14 @@
     {
       "new": "    explicit OverheadCamera(const OverheadCameraTemplate* objectTemplate);   \n",
       "old": "    explicit OverheadCamera(const OverheadCameraTemplate* objectTemplate);   \n    virtual ~OverheadCamera();                        \n"
+    },
+    {
+      "new": "      Vec3  _vec18C;\n",
+      "old": "      int   _dword18C;                      \n      float _float190[2];                   \n"
+    },
+    {
+      "new": "      Vec3  _vec1E4;\n",
+      "old": "      int   _dword1E4;                      \n      int   _dword1E8;                      \n      int   _dword1EC;                      \n"
     }
   ],
   "version": 1

@@ -145,36 +145,38 @@ bool Demo::playDemo(IGameClient* client, const std::string& configFile)
 }
 
 void Demo::recordDemo(IGame* game_, const std::string& name, BF2Console* console)
-/* RECON: different 33:32847 */ {
+{
     if (demoRecorder)
     {
         console->outputToConsole("already recording\n");     
         return;
     }
-    DemoConfig cfg;
-    cfg.demoMode = DemoConfig::RECORD;                       
-    cfg.demoFile = getFixPathDelimiters(name, '/');          
-    std::string base = cfg.demoFile;
-    if (extractFileExt(name).empty())                        
     {
-        base = "Demos/" + cfg.demoFile;                      
-        cfg.demoFile = base + ".bf2demo";
+        DemoConfig cfg;
+        cfg.demoMode = DemoConfig::RECORD;
+        cfg.demoFile = getFixPathDelimiters(name, '/');
+        std::string base = cfg.demoFile;
+        if (extractFileExt(name).length() == 0)
+        {
+            base = "Demos/" + cfg.demoFile;
+            cfg.demoFile = base + ".bf2demo";
+        }
+        if (world::playerManager->getLocalHumanPlayer())
+        {
+            cfg.cameraFile = base + "-def.bf2cam";
+            cfg.cameraMode = DemoConfig::CAMERA_RECORD;
+        }
+        tickCalculator = new TickCalculator(10, 30.0f);
+        demoRecorder   = new DemoRecorder(cfg);
+        if (!demoRecorder)
+            return;
+        if (!demoRecorder->renderMode)
+        {
+            killDemoRecorder();
+            return;
+        }
     }
-    if (world::playerManager->getLocalHumanPlayer())         
-    {
-        cfg.cameraFile = base + "-def.bf2cam";               
-        cfg.cameraMode = DemoConfig::CAMERA_RECORD;          
-    }
-    tickCalculator = new TickCalculator(10, 30.0f);
-    demoRecorder   = new DemoRecorder(cfg);
-    if (!demoRecorder)
-        return;
-    if (!demoRecorder->renderMode)
-    {
-        killDemoRecorder();
-        return;
-    }
-    game_->recordDemo(demoRecorder);                         
+    game->recordDemo(demoRecorder);
      
 }
 static int stub_5(int*) /* RECON: stub 33:32847 */ { int a[40]; a[0] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }

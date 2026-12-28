@@ -32,7 +32,7 @@ template <typename String>
 String extractFileExt_internal(const String& path)
 /* RECON: different 33:23517 33:32871 */ {
     typedef typename String::value_type Char;
-    const int dot = static_cast<int>(path.find_last_of(static_cast<Char>('.')));
+    const int dot = static_cast<int>(path.rfind(static_cast<Char>('.')));
     if (dot == -1 || (dot > 1 && path[dot - 1] == static_cast<Char>('.')))
         return String();
     return path.substr(dot + 1);
@@ -86,7 +86,9 @@ String extractEverythingExceptExt_internal(const String& path)
     typedef typename String::value_type Char;
     const String normalized = dice::hfe::getFixPathDelimiters(path, static_cast<Char>('/'));
     const int dot = static_cast<int>(normalized.rfind(static_cast<Char>('.')));
-    return dot == -1 ? normalized : normalized.substr(0, dot);
+    if (dot != -1)
+        return normalized.substr(0, dot);
+    return normalized;
 }
 
  
@@ -259,8 +261,8 @@ unsigned int calcStringHashValueNoCase(const std::string& s)
 
     for (unsigned int i = 0; i < s.size(); )
     {
-        unsigned char c = static_cast<unsigned char>(s[i]);
-        if (static_cast<unsigned char>(c - 'a') <= 25)
+        int c = s[i];
+        if (c >= 'a' && c <= 'z')
             c -= 32;                                    
 
         const int shiftA = (b & 7) - (a & 7);

@@ -51,6 +51,22 @@
     {
       "new": "void* BufferedStream::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IStream || iid == IID_IBufferedStream)\n        return static_cast<IBufferedStream*>(const_cast<BufferedStream*>(this));\n    if (iid == IID_INonlinearStream) return static_cast<INonlinearStream*>(const_cast<BufferedStream*>(this));\n    if (iid == IID_IAsyncStream) return static_cast<IAsyncStream*>(const_cast<BufferedStream*>(this));\n    return 0;\n}\n",
       "old": "void* BufferedStream::queryInterface(unsigned int iid) const\n{\n    BufferedStream* self = const_cast<BufferedStream*>(this);\n    if (iid == IID_IBase || iid == IID_IStream || iid == IID_IBufferedStream)\n        return static_cast<IBufferedStream*>(self);\n    if (iid == IID_INonlinearStream) return static_cast<INonlinearStream*>(self);\n    if (iid == IID_IAsyncStream) return static_cast<IAsyncStream*>(self);\n    return 0;\n}\n"
+    },
+    {
+      "new": "            m_read.size = 0;\n            return static_cast<unsigned char>(m_nonlinear->seek(SEEKORIGIN_CURRENT, bufferedPosition));\n",
+      "old": "            m_read.size = 0;\n            return m_nonlinear->seek(SEEKORIGIN_CURRENT, bufferedPosition);\n"
+    },
+    {
+      "new": "    m_read.size = 0;\n    return static_cast<unsigned char>(m_nonlinear->seek(origin, offset));\n}\nint BufferedStream::getPosition()\n",
+      "old": "    m_read.size = 0;\n    return m_nonlinear->seek(origin, offset);\n}\nint BufferedStream::getPosition()\n"
+    },
+    {
+      "new": "        return static_cast<unsigned char>(skip(offset));\n",
+      "old": "        return skip(offset);\n"
+    },
+    {
+      "new": "        if (static_cast<unsigned int>(offset) > position) return static_cast<unsigned char>(skip(offset - position));\n",
+      "old": "        if (static_cast<unsigned int>(offset) > position) return skip(offset - position);\n"
     }
   ],
   "version": 1

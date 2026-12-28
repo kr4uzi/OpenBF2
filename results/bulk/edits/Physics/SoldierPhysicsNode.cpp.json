@@ -171,6 +171,54 @@
     {
       "new": "        const Vec3 zero;\n        out = zero;\n        return;\n    }\n    --m_tangentSpeedTtl;\n    out.y = m_collidingMeshTangentSpeed.y;\n    out.x = m_collidingMeshTangentSpeed.x;\n    out.z = m_collidingMeshTangentSpeed.z;\n",
       "old": "        const Vec3 zero(0.0f, 0.0f, 0.0f);\n        out = zero;\n        return;\n    }\n    --m_tangentSpeedTtl;\n    out = m_collidingMeshTangentSpeed;\n"
+    },
+    {
+      "new": "static inline float soldierLengthSquared(const Vec3& v)\n{\n    return v.x * v.x + v.y * v.y + v.z * v.z;\n}\n\nstatic inline void scalePositionalVector(Vec3& v, float scale)\n{\n    v.x *= scale;\n    v.y *= scale;\n    v.z *= scale;\n}\n\nstatic inline void assignPositionalVector(Vec3& self, const Vec3& value)\n{\n    self.x = value.x;\n    self.y = value.y;\n    self.z = value.z;\n}\n\nvoid SoldierPhysicsNode::updatePositionalPhysics(float dt)\n{\n",
+      "old": "void SoldierPhysicsNode::updatePositionalPhysics(float dt)\n{\n"
+    },
+    {
+      "new": "    if (!m_enabled)\n        return;\n\n    const float accelerationSq = soldierLengthSquared(m_positionalAcceleration);\n    if (accelerationSq > 1000000.0f)\n        scalePositionalVector(m_positionalAcceleration, 1000.0f / sqrtf(accelerationSq));\n\n    if (soldierLengthSquared(m_positionalFriction) > 62500.0f)\n        m_positionalFriction.set(0.0f, 0.0f, 0.0f);\n",
+      "old": "    using namespace drag_arithmetic;\n    if (!m_enabled) return;\n    const Vector accel={m_positionalAcceleration.x,m_positionalAcceleration.y,\n        m_positionalAcceleration.z};\n    const float sq=squared(accel);\n    if (((sq)>((1000000)))) {\n        const float k=(((1000))/(root(sq)));\n        m_positionalAcceleration.y=((float)((((m_positionalAcceleration.y))*(k))));\n        m_positionalAcceleration.x=((float)((((m_positionalAcceleration.x))*(k))));\n        m_positionalAcceleration.z=((float)((((m_positionalAcceleration.z))*(k))));\n    }\n    const Vector friction={m_positionalFriction.x,m_positionalFriction.y,m_positionalFriction.z};\n    if (squared(friction) > 62500) zero(m_positionalFriction);\n"
+    },
+    {
+      "new": "    const Vec3 before = m_positionalSpeed;\n    addPositionalSpeed(vec3Scaled(\n        vec3Sum(m_positionalAcceleration, m_positionalFriction), dt));\n",
+      "old": "    const Vec3 before=m_positionalSpeed;\n    const Vec3 step(((float)((((((m_positionalFriction.x))+((m_positionalAcceleration.x))))*((dt))))),\n        ((float)((((((m_positionalFriction.y))+((m_positionalAcceleration.y))))*((dt))))),\n        ((float)((((((m_positionalFriction.z))+((m_positionalAcceleration.z))))*((dt))))));\n    addPositionalSpeed(step);\n"
+    },
+    {
+      "new": "    float water = 1.0f > m_underWater ? m_underWater : 1.0f;\n    if (water > 0.050000001f)\n        water = 0.5f > water ? 0.5f : water;\n\n    const float damping = (1.0f - water) * *g_globalPositionalDamping\n                        + water * *g_globalPositionalDampingUnderWater;\n    scalePositionalVector(m_positionalSpeed, damping);\n    assignPositionalVector(m_linearIntegrationVelocity,\n        vec3Scaled(vec3Sum(m_positionalSpeed, before), 0.5f));\n",
+      "old": "    float water=(m_underWater);\n    if (!(((1))>(water))) water=(1);\n    if (((water)>((0.050000001f))) && (((0.5f))>(water))) water=(0.5f);\n    const float damping=(((((((1))-(water)))*((*g_globalPositionalDamping))))+(((water)*((*g_globalPositionalDampingUnderWater)))));\n    const Vector speed={(((m_positionalSpeed.x))*(damping)),(((m_positionalSpeed.y))*(damping)),\n        ((damping)*((m_positionalSpeed.z)))};\n    m_positionalSpeed=Vec3(((float)(speed.x)),((float)(speed.y)),((float)(speed.z)));\n    m_linearIntegrationVelocity=Vec3(((float)((((((before.x))+(speed.x)))*((0.5f))))),\n        ((float)(((((speed.y)+((before.y))))*((0.5f))))),\n        ((float)(((((speed.z)+((before.z))))*((0.5f))))));\n"
+    },
+    {
+      "new": "    const Vec3& here = getAbsolutePosition();\n    setAbsolutePosition(vec3Sum(here, vec3Scaled(m_linearIntegrationVelocity, dt)));\n\n    m_positionalAcceleration.set(0.0f, 0.0f, 0.0f);\n    m_positionalFriction.set(0.0f, 0.0f, 0.0f);\n    m_localLinearSpeed.set(0.0f, 0.0f, 0.0f);\n",
+      "old": "    const Vec3& here=getAbsolutePosition();\n    const Vec3 there(((float)((((here.x))+((((dt))*((m_linearIntegrationVelocity.x))))))),\n        ((float)((((here.y))+((((dt))*((m_linearIntegrationVelocity.y))))))),\n        ((float)((((here.z))+((((dt))*((m_linearIntegrationVelocity.z))))))));\n    setAbsolutePosition(there);\n    zero(m_positionalAcceleration); zero(m_positionalFriction); zero(m_localLinearSpeed);\n"
+    },
+    {
+      "new": "    const Vec3 before(m_positionalSpeed.x, m_positionalSpeed.y, m_positionalSpeed.z);\n    addPositionalSpeed(componentScaled(\n        componentSum(m_positionalAcceleration, m_positionalFriction), dt));\n",
+      "old": "    const Vec3 before = m_positionalSpeed;\n    addPositionalSpeed(vec3Scaled(\n        vec3Sum(m_positionalAcceleration, m_positionalFriction), dt));\n"
+    },
+    {
+      "new": "    assignPositionalVector(m_linearIntegrationVelocity,\n        componentScaled(componentSum(m_positionalSpeed, before), 0.5f));\n",
+      "old": "    assignPositionalVector(m_linearIntegrationVelocity,\n        vec3Scaled(vec3Sum(m_positionalSpeed, before), 0.5f));\n"
+    },
+    {
+      "new": "    setAbsolutePosition(componentSum(here, componentScaled(m_linearIntegrationVelocity, dt)));\n",
+      "old": "    setAbsolutePosition(vec3Sum(here, vec3Scaled(m_linearIntegrationVelocity, dt)));\n"
+    },
+    {
+      "new": "static inline void setComponents(Vec3& v, float x, float y, float z)\n{\n    v.x = x;\n    v.y = y;\n    v.z = z;\n}\n\nstatic inline void setMatrixRow(float* row, float x, float y, float z, float w)\n{\n    row[0] = x;\n    row[1] = y;\n    row[2] = z;\n    row[3] = w;\n}\n\nstatic inline Quat rotationOf(const Mat4& m)\n",
+      "old": "static inline void setComponents(Vec3& v, float x, float y, float z)\n{\n    v.x = x;\n    v.y = y;\n    v.z = z;\n}\n\nstatic inline Quat rotationOf(const Mat4& m)\n"
+    },
+    {
+      "new": "static inline void setAxisComponents(Quat& q, float x, float y, float z)\n{\n    q.x = x;\n    q.z = z;\n    q.y = y;\n}\n",
+      "old": "static inline void setAxisComponents(Quat& q, float x, float y, float z)\n{\n    q.x = x;\n    q.y = y;\n    q.z = z;\n}\n"
+    },
+    {
+      "new": "void SoldierPhysicsNode::setPositionalFriction(const Vec3& v)\n{\n    setComponents(m_positionalFriction, v.x, v.y, v.z);\n    if (fabsf(m_positionalFriction.x) < EPS) m_positionalFriction.x = 0.0f;\n    if (fabsf(m_positionalFriction.y) < EPS) m_positionalFriction.y = 0.0f;\n    if (fabsf(m_positionalFriction.z) < EPS) m_positionalFriction.z = 0.0f;\n}\n",
+      "old": "void SoldierPhysicsNode::setPositionalFriction(const Vec3& v)\n{\n    m_positionalFriction.x = v.x;\n    m_positionalFriction.y = v.y;\n    m_positionalFriction.z = v.z;\n    snapSmall(m_positionalFriction);\n}\n"
+    },
+    {
+      "new": "void SoldierPhysicsNode::setPrevTransformation(const Mat4& m)\n{\n    m_prevTransformationIsObjects = false;\n    setMatrixRow(m_prevTransformation.m, m.m[0], m.m[1], m.m[2], m.m[3]);\n    setMatrixRow(m_prevTransformation.m + 4, m.m[4], m.m[5], m.m[6], m.m[7]);\n    setMatrixRow(m_prevTransformation.m + 8, m.m[8], m.m[9], m.m[10], m.m[11]);\n    setMatrixRow(m_prevTransformation.m + 12, m.m[12], m.m[13], m.m[14], m.m[15]);\n}\n",
+      "old": "void SoldierPhysicsNode::setPrevTransformation(const Mat4& m)\n{\n    m_prevTransformationIsObjects = false;\n    m_prevTransformation = m;\n}\n"
     }
   ],
   "version": 1

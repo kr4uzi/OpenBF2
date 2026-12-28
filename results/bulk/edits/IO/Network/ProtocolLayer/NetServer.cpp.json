@@ -271,6 +271,18 @@
     {
       "new": "static int stub_30(int*) /* RECON: stub */ { int a[40]; stub_30(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_30(a); } return x+y+z; }  \nbool writeBasicHeader(BitStream* stream, unsigned char connectionId, unsigned int type)\n",
       "old": " \nbool writeBasicHeader(BitStream* stream, unsigned char connectionId, unsigned int type)\n"
+    },
+    {
+      "new": "int NetServer::send(int connectionId)\n{\n    SWConnection* const c = findConnection(connectionId);\n    if (!c)\n        return 9;\n\n    m_mutex.lock();\n    c->send(m_listenSocket2);\n    m_mutex.unlock();\n    return 0;\n}\n",
+      "old": "void NetServer::send(int connectionId)\n{\n    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);\n    SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;\n    if (!c)\n        return;                                              \n\n    m_mutex.lock();\n    c->send(m_listenSocket2);                                \n    m_mutex.unlock();\n}\n"
+    },
+    {
+      "new": "int NetServer::receive(int* connectionId, BitStream* stream)\n{\n    m_mutex.lock();\n",
+      "old": "int NetServer::receive(int* connectionId, BitStream* stream)\n{\n    NetServerMutexLock lock(m_mutex);\n"
+    },
+    {
+      "new": "        if (ev != 8)\n        {\n            m_mutex.unlock();\n            return ev;\n        }\n\n        ++m_receiveCursor;\n    }\n\n    m_receiveCursor = m_connections.begin();\n    m_mutex.unlock();\n    return 8;\n}\n",
+      "old": "        if (ev != 8)\n            return ev;\n\n        ++m_receiveCursor;                                        \n    }\n\n    m_receiveCursor = m_connections.begin();                      \n    return 8;                                                     \n}\n"
     }
   ],
   "version": 1

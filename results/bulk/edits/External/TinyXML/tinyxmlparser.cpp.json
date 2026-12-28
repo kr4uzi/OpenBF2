@@ -51,6 +51,14 @@
     {
       "new": "static int stub_4(int*) /* RECON: stub 33:12668 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; stub_4(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_4(a); } return x+y+z; }\nconst char* TiXmlBase::SkipWhiteSpace( const char* p, TiXmlEncoding encoding )\n",
       "old": "\nconst char* TiXmlBase::SkipWhiteSpace( const char* p, TiXmlEncoding encoding )\n"
+    },
+    {
+      "new": "\t\tswitch (*p) {\n\t\t\tcase 0:\n",
+      "old": "\t\tswitch (*pU) {\n\t\t\tcase 0:\n"
+    },
+    {
+      "new": "\t\t\tcase (char)TIXML_UTF_LEAD_0:\n\t\t\t\tif ( encoding == TIXML_ENCODING_UTF8 )\n",
+      "old": "\t\t\tcase TIXML_UTF_LEAD_0:\n\t\t\t\tif ( encoding == TIXML_ENCODING_UTF8 )\n"
     }
   ],
   "version": 1

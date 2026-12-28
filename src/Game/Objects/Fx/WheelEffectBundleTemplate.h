@@ -29,7 +29,7 @@ public:
     virtual void setEmitDirectionZFromSpeedDof(bool);          
     virtual bool getEmitDirectionZFromSpeedDof() const;        
 
-    unsigned char m_emitDirectionZFromSpeedDof;                
+    bool m_emitDirectionZFromSpeedDof;
 };
 
 }  

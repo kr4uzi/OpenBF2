@@ -59,6 +59,10 @@
     {
       "new": "        value = clampValue(updateAudioRpm(engineOn, input, material) / 1.1f, 0.0f, 1.0f);\n",
       "old": "        value = updateAudioRpm(engineOn, input, material) / 1.1f;\n        if (value < 0.0f) value = 0.0f; else if (value > 1.0f) value = 1.0f;\n"
+    },
+    {
+      "new": "            m_velocity.set(0.0f, 0.0f, 0.0f);\n",
+      "old": "            m_velocity = Vec3(0.0f, 0.0f, 0.0f);\n"
     }
   ],
   "version": 1

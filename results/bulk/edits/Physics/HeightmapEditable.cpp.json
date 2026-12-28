@@ -123,6 +123,18 @@
     {
       "new": "static int stub_21(int*) /* RECON: stub 33:63727 */ { int a[40]; stub_21(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_21(a); } return x+y+z; }  \nint HeightmapEditable::getHeightFromGrid(int x, int z) const\n",
       "old": " \nint HeightmapEditable::getHeightFromGrid(int x, int z) const\n"
+    },
+    {
+      "new": "    int ceiling = 0;\n    switch (m_bitResolution)\n    {\n    case 8:\n        ceiling = 255;\n        break;\n    case 16:\n        ceiling = 0xFF00;\n        break;\n    default:\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 135)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n        break;\n    }\n",
+      "old": "    int ceiling = 0;\n    if (m_bitResolution == 8)\n        ceiling = 255;\n    else if (m_bitResolution == 16)\n        ceiling = 0xFF00;\n    else\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 135)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n"
+    },
+    {
+      "new": "    const unsigned short rounded = static_cast<unsigned short>(height + (1 << shift) - 1);\n",
+      "old": "    const unsigned short rounded = static_cast<unsigned short>((1 << shift) + height - 1);\n"
+    },
+    {
+      "new": "        const int cellX = (x + m_halfSizeX) / (1 << (m_quadTreeLevels - level));\n        const int cellZ = (z + m_halfSizeZ) / (1 << (m_quadTreeLevels - level));\n        unsigned char& node = m_quadTree[level][cellX + cellZ * (1 << level)];\n        if (node < value)\n",
+      "old": "        const int span = 1 << (m_quadTreeLevels - level);\n        int cellX = x + m_halfSizeX;\n        cellX /= span;\n        int cellZ = z + m_halfSizeZ;\n        cellZ /= span;\n        unsigned char& node = m_quadTree[level][cellX + (1 << level) * cellZ];\n        if (value > node)\n"
     }
   ],
   "version": 1

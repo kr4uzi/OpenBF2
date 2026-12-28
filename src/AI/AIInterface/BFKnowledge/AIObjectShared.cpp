@@ -226,20 +226,16 @@ void AIObjectShared::striveForRotationalSpeed(int axis, float target, float step
 
     Vec3 speed = physics->getRotationalSpeed();                                      
     float& current = (&speed.x)[axis];
-    double result;
-    if (!(static_cast<double>(target) > current))
+    if (target > current)
     {
-        result = static_cast<double>(current) - step;
-        if (!(result > target))
-            result = target;
+        float result = current + step;
+        current = result > target ? target : result;
     }
     else
     {
-        result = static_cast<double>(current) + step;
-        if (result > target)
-            result = target;
+        float result = current - step;
+        current = result > target ? result : target;
     }
-    current = static_cast<float>(result);
     physics->setRotationalSpeed(speed);                                              
 }
 

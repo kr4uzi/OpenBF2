@@ -70,6 +70,44 @@ public:
     virtual int reSpawnPlayer(world::IPlayer* player) = 0;
 };
 
+class IGameLogicEffectDamage : public IGameLogicRespawnResult
+{
+public:
+    virtual void slot29() = 0;
+    virtual void slot30() = 0;
+    virtual void slot31() = 0;
+    virtual void slot32() = 0;
+    virtual void slot33() = 0;
+    virtual void slot34() = 0;
+    virtual void slot35() = 0;
+    virtual void slot36() = 0;
+    virtual void slot37() = 0;
+    virtual void slot38() = 0;
+    virtual void slot39() = 0;
+    virtual void slot40() = 0;
+    virtual void slot41() = 0;
+    virtual void slot42() = 0;
+    virtual void slot43() = 0;
+    virtual void slot44() = 0;
+    virtual void slot45() = 0;
+    virtual void slot46() = 0;
+    virtual void slot47() = 0;
+    virtual void slot48() = 0;
+    virtual void slot49() = 0;
+    virtual void slot50() = 0;
+    virtual void slot51() = 0;
+    virtual void slot52() = 0;
+    virtual void slot53() = 0;
+    virtual void slot54() = 0;
+    virtual void slot55() = 0;
+    virtual void playEffect(const Vec3& position, const world::IObjectTemplate* effect,
+                            const Vec3& direction) = 0;
+    virtual int giveDamage(world::IObject*, float, world::IPlayer*,
+                           std::list<WeakPtr<world::IPlayer> >*, world::IObject*,
+                           int, world::IObject*, world::IObject*,
+                           const Vec3&, const Vec3&, int, bool, bool, bool) = 0;
+};
+
 }
 
  
@@ -194,30 +232,24 @@ void BFGameEffector::forceSpawnBot(IAIPlayer* player, const Vec3& position, cons
  
  
 int BFGameEffector::giveDamage(IAIObject* target, world::IPlayer* from, int type, float amount)
-/* RECON: different 33:24588 */ {
-    world::IObject* const object = target->getObject();
-    Vec3 position;
-    position.x = 0.0f;
-    position.y = 0.0f;
-    position.z = 0.0f;
-    Vec3 direction;
-    direction.x = 0.0f;
-    direction.y = 1.0f;
-    direction.z = 0.0f;
-    return gameLogic->giveDamage(object, amount, from, 0, 0, type, 0, 0, position, direction, -1,
-                                 false, true, false);
+{
+    const Vec3 direction(0.0f, 1.0f, 0.0f);
+    const Vec3 position(0.0f, 0.0f, 0.0f);
+    return reinterpret_cast<IGameLogicEffectDamage*>(gameLogic)->giveDamage(
+        target->getObject(), amount, from, 0, 0, type, 0, 0, position, direction, -1,
+        false, true, false);
 }
 
  
 void BFGameEffector::playEffect(const Vec3& position, int a, int b)
-/* RECON: different 33:62955 */ {
+{
     queueSoundEffect(position, a, b);
     const Vec3 up( 0.0f, 1.0f, 0.0f );
     const world::IObjectTemplate* const effect = static_cast<const world::IObjectTemplate*>(
         static_cast<world::MaterialManager*>(world::materialManager)
             ->getEffectTemplate(static_cast<unsigned int>(a), static_cast<unsigned int>(b), 0));
-    const Vec3 point = position;
-    gameLogic->playEffect(point, effect, up);
+    const Vec3 point(position.x, position.y, position.z);
+    reinterpret_cast<IGameLogicEffectDamage*>(gameLogic)->playEffect(point, effect, up);
 }
 
  

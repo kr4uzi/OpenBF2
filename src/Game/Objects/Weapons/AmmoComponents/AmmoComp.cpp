@@ -137,7 +137,7 @@ void AmmoComp::updateComponent(float, unsigned int)
     }
 
     if (m_reloadState == kReloadRequested &&
-        !firearm()->busyExcept(this, false))
+        !reinterpret_cast<GenericFireArm*>(m_initObject)->busyExcept(this, false))
     {
         m_signalReload = true;
     }

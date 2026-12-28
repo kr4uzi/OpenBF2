@@ -159,6 +159,18 @@
     {
       "new": "    if (!isDedicated())\n    {\n        char unused[0x160];\n        unused[0] = 0;\n        std::string language;\n        std::list<std::string> directories;\n",
       "old": "    if (!isDedicated())\n    {\n        std::string language;\n        std::list<std::string> directories;\n"
+    },
+    {
+      "new": "namespace\n{\nclass ScopedMutexLock\n{\npublic:\n    explicit ScopedMutexLock(Mutex& mutex) : m_mutex(mutex)\n    {\n        m_mutex.lock();\n    }\n\n    ~ScopedMutexLock()\n    {\n        m_mutex.unlock();\n    }\n\nprivate:\n    Mutex& m_mutex;\n};\n}\n\nbool BF2Engine::shutdown()\n{\n",
+      "old": "bool BF2Engine::shutdown()\n{\n"
+    },
+    {
+      "new": "        {\n            ScopedMutexLock lock(mutex1);\n            byteC4 = true;\n        }\n",
+      "old": "        mutex1.lock();                   \n        byteC4 = true;                   \n        mutex1.unlock();                 \n"
+    },
+    {
+      "new": "        byte78 = false;\n        double7C = -1.0;\n        dword84 = 0;\n        dword88 = 0;\n        dword8C = 0;\n        dword90 = 0;\n        dword94 = 0;\n        dword98 = 0;\n        dword9C = 0;\n        dwordA0 = 0;\n    }\n\n    g_system->setSimulationRate(100);            \n",
+      "old": "        byte78 = false;\n    }\n\n    g_system->setSimulationRate(100);            \n"
     }
   ],
   "version": 1

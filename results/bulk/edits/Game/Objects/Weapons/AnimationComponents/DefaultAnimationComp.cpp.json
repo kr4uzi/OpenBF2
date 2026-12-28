@@ -55,6 +55,10 @@
     {
       "new": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent)\n        return const_cast<DefaultAnimationCompTemplate*>(this);\n    if (iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAnimationCompTemplate*>(this));\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(const_cast<DefaultAnimationCompTemplate*>(this));\n    return 0;\n",
       "old": "    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IWeaponCompTemplate)\n        return static_cast<IWeaponCompTemplate*>(const_cast<DefaultAnimationCompTemplate*>(this));\n    return iid == io::IID_IConsoleSaveable\n        ? static_cast<io::IConsoleSaveable*>(const_cast<DefaultAnimationCompTemplate*>(this))\n        : 0;\n"
+    },
+    {
+      "new": "    case 3:\n        m_activeAnimationSystem->setTriggerOnceMessage(2);\n        break;\n    case 1:\n    case 2:\n    case 5:\n        return;\n    case 0:\n    case 6:\n        m_activeAnimationSystem->clearTriggerMessage(2);\n        break;\n",
+      "old": "    case 0:\n    case 6:\n        m_activeAnimationSystem->clearTriggerMessage(2);\n        break;\n    case 1:\n    case 2:\n    case 5:\n        return;\n    case 3:\n        m_activeAnimationSystem->setTriggerOnceMessage(2);\n        break;\n"
     }
   ],
   "version": 1

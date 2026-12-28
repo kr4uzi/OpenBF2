@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    int head = m_head;\n    int next = (head + 1) & 3;\n    m_prev  = head;\n    m_next  = next;\n    m_head  = next;\n    m_count = m_count + 1;\n",
+      "old": "    m_prev  = m_head;                     \n    m_next  = (m_head + 1) & 3;\n    m_head  = m_next;\n    m_count = m_count + 1;\n"
+    }
+  ],
+  "version": 1
+}

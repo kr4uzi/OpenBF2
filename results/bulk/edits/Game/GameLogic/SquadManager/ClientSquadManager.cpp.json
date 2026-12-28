@@ -19,6 +19,18 @@
     {
       "new": "void ClientSquadManager::resignCommander(int team)\n{\n    int reserve[84];\n    if (game)\n    {\n",
       "old": "void ClientSquadManager::resignCommander(int team)\n{\n    if (game)\n    {\n"
+    },
+    {
+      "new": "    CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(8),\n        world::playerManager->getLocalHumanPlayer()->getTeam(),\n        world::playerManager->getLocalHumanPlayer()->getId());\n",
+      "old": "    const int localId   = world::playerManager->getLocalHumanPlayer()->getId();\n    const int localTeam = world::playerManager->getLocalHumanPlayer()->getTeam();\n    CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(8), localTeam, localId);\n"
+    },
+    {
+      "new": "    CommanderEvent* event = new CommanderEvent(CommanderEvent::CEOverheadView,\n        world::playerManager->getLocalHumanPlayer()->getTeam(),\n        world::playerManager->getLocalHumanPlayer()->getId());\n",
+      "old": "    const int localId   = world::playerManager->getLocalHumanPlayer()->getId();\n    const int localTeam = world::playerManager->getLocalHumanPlayer()->getTeam();\n    CommanderEvent* event = new CommanderEvent(CommanderEvent::CEOverheadView, localTeam, localId);   \n"
+    },
+    {
+      "new": "    CommanderEvent* event = new CommanderEvent(CommanderEvent::CESoldierView,\n        world::playerManager->getLocalHumanPlayer()->getTeam(),\n        world::playerManager->getLocalHumanPlayer()->getId());\n",
+      "old": "    const int localId   = world::playerManager->getLocalHumanPlayer()->getId();\n    const int localTeam = world::playerManager->getLocalHumanPlayer()->getTeam();      \n    CommanderEvent* event = new CommanderEvent(CommanderEvent::CESoldierView, localTeam, localId);    \n"
     }
   ],
   "version": 1

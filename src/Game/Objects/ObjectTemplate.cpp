@@ -296,16 +296,18 @@ bool ObjectTemplate::makeScript(io::IStream* stream)
     std::ostringstream script;
 
      
-    const bool activeSafe = (getFlags() & 0x80) == 0 ||
-                            (getFlags() & 1) != 0 ||
-                            (getFlags() & 0x400) != 0;
-
-    const std::string& templateName = getName();
-    const std::string& className =
-        objectTemplateManager->getClassNameFromTemplateClassID(getClassID());
-
-    script << (activeSafe ? "ObjectTemplate.activeSafe " : "ObjectTemplate.create ")
-           << className << " " << templateName << std::endl;
+    if ((getFlags() & 0x80) && !(getFlags() & 1))
+    {
+        script << "ObjectTemplate.activeSafe "
+               << objectTemplateManager->getClassNameFromTemplateClassID(getClassID())
+               << " " << getName() << std::endl;
+    }
+    else
+    {
+        script << "ObjectTemplate.create "
+               << objectTemplateManager->getClassNameFromTemplateClassID(getClassID())
+               << " " << getName() << std::endl;
+    }
 
     if (!m_networkableInfo.empty())
         script << "ObjectTemplate.setNetworkableInfo " << getNetworkableInfo() << std::endl;
@@ -329,21 +331,23 @@ bool ObjectTemplate::makeScript(io::IStream* stream)
     {
         IBase* component = reinterpret_cast<IBase*>(it->second.get());
 
-        void* templateComponent = component->queryInterface(IID_IObjectTemplateComponent);
+        IObjectTemplateComponent* templateComponent =
+            static_cast<IObjectTemplateComponent*>(
+                component->queryInterface(IID_IObjectTemplateComponent));
         if (!templateComponent)
             continue;
 
-        void* saveable = component->queryInterface(io::IID_IConsoleSaveable);
+        io::IConsoleSaveable* saveable = static_cast<io::IConsoleSaveable*>(
+            component->queryInterface(io::IID_IConsoleSaveable));
         if (!saveable)
             continue;
 
+        unsigned int classId = templateComponent->getClassID();
         std::string qualifiedName;
-        if (!classManager->getClassName(
-                static_cast<IObjectTemplateComponent*>(templateComponent)->getClassID(),
-                qualifiedName))
+        if (!classManager->getClassName(classId, qualifiedName))
             continue;
-
-        const std::string name = qualifiedName.substr(qualifiedName.rfind(".") + 1);
+        const std::string name =
+            qualifiedName.substr(qualifiedName.rfind(".") + 1);
 
         std::ostringstream header;
         header << "rem ---BeginComp:" << name << " ---" << std::endl;
@@ -352,7 +356,7 @@ bool ObjectTemplate::makeScript(io::IStream* stream)
         const std::string headerText = header.str();
         stream->write(headerText.c_str(), static_cast<unsigned int>(headerText.length()));
 
-        if (!static_cast<io::IConsoleSaveable*>(saveable)->makeScript(stream))
+        if (!saveable->makeScript(stream))
             return false;
 
         static const char endMarker[] = "rem ---EndComp ---\n";

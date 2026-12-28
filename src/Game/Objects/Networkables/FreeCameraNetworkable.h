@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Networkables/FreeCameraNetworkable.h"
+/* RECON: partial */ #line 1 "Game/Objects/Networkables/FreeCameraNetworkable.h"
  
  
  
@@ -50,6 +50,14 @@ public:
      
     struct Record
     {
+        Record() : time(0.0f), byte04(false)
+        /* RECON: unverified */ {
+            position[0] = position[1] = position[2] = 0.0f;
+            velocity[0] = velocity[1] = velocity[2] = 0.0f;
+            rotation.x = rotation.y = rotation.z = 0.0f;
+            rotation.w = 1.0f;
+        }
+
           float time;
           bool  byte04;
           int   dword08;                

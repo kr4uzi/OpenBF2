@@ -119,6 +119,22 @@
     {
       "new": "    std::vector<wchar_t> buffer(capacity);\n",
       "old": "    std::vector<wchar_t> buffer(capacity, L'\\0');\n"
+    },
+    {
+      "new": "    const int dot = static_cast<int>(path.rfind(static_cast<Char>('.')));\n",
+      "old": "    const int dot = static_cast<int>(path.find_last_of(static_cast<Char>('.')));\n"
+    },
+    {
+      "new": "        int c = s[i];\n        if (c >= 'a' && c <= 'z')\n",
+      "old": "        unsigned char c = static_cast<unsigned char>(s[i]);\n        if (static_cast<unsigned char>(c - 'a') <= 25)\n"
+    },
+    {
+      "new": "    const int dot = static_cast<int>(normalized.rfind(static_cast<Char>('.')));\n    return dot == -1 ? String(normalized) : String(normalized, 0, dot);\n",
+      "old": "    const int dot = static_cast<int>(normalized.rfind(static_cast<Char>('.')));\n    return dot == -1 ? normalized : normalized.substr(0, dot);\n"
+    },
+    {
+      "new": "    const int dot = static_cast<int>(normalized.rfind(static_cast<Char>('.')));\n    if (dot != -1)\n        return normalized.substr(0, dot);\n    return normalized;\n",
+      "old": "    const int dot = static_cast<int>(normalized.rfind(static_cast<Char>('.')));\n    return dot == -1 ? String(normalized) : String(normalized, 0, dot);\n"
     }
   ],
   "version": 1

@@ -63,6 +63,18 @@
     {
       "new": "void resetTickCount(unsigned int count)\n{\n    mTickCount = count;\n    const double ticks = static_cast<double>(mTickCount);\n    resetWorldTime(getTickTime() * ticks);\n}\n",
       "old": "void resetTickCount(unsigned int count)\n{\n    mTickCount = count;\n#if DEDICATED && !defined(_MSC_VER)\n    resetWorldTime(event_arithmetic::tickTime(count, getTickTime()));\n#else\n    resetWorldTime(getTickTime() * static_cast<double>(count));\n#endif\n}\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_14(int*) /* RECON: stub 33:31870 */ { int a[40]; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "void resetTickCount(unsigned int count)\n{\n    mTickCount = count;\n",
+      "old": "void incTickCount(unsigned int count)\n{\n    mTickCount += count;\n"
+    },
+    {
+      "new": "void incTickCount(unsigned int count)\n{\n    mTickCount += count;\n    const double ticks = static_cast<double>(mTickCount);\n    resetWorldTime(getTickTime() * ticks);\n}\n\n \n \n \ndouble getTickTime()\n{\n    return mTickTime;\n",
+      "old": "double getTickTime()\n{\n    return mTickTime;\n}\n\n \n \n \nvoid resetTickCount(unsigned int count)\n{\n    mTickCount = count;\n    const double ticks = static_cast<double>(mTickCount);\n    resetWorldTime(getTickTime() * ticks);\n"
     }
   ],
   "version": 1

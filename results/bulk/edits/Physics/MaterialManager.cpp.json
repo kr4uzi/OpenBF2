@@ -179,6 +179,14 @@
     {
       "new": "#include <iostream>\n#include \"MaterialManager.h\"\n",
       "old": "\n#include \"MaterialManager.h\"\n"
+    },
+    {
+      "new": "bool MaterialManager::saveMaterials(io::IStream* stream)\n{\n    std::ostringstream out;\n    std::map<unsigned int, IMaterial*>::iterator it;\n    for (it = m_materials.begin(); it != m_materials.end(); ++it)\n",
+      "old": "bool MaterialManager::saveMaterials(io::IStream* stream)\n{\n    std::ostringstream out;\n    for (std::map<unsigned int, IMaterial*>::iterator it = m_materials.begin(); it != m_materials.end(); ++it)\n"
+    },
+    {
+      "new": "        out << \"Material.name \\\"\" << material->getName() << \"\\\"\" << std::endl;\n",
+      "old": "        out << \"Material.name \\\"\" << material->getName() << '\"' << std::endl;\n"
     }
   ],
   "version": 1

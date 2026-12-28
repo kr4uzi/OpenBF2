@@ -59,6 +59,14 @@
     {
       "new": "    unsigned int handleDisconnect(int);\n",
       "old": "    void handleDisconnect(int);\n"
+    },
+    {
+      "new": "    virtual int   send(int)                                                       = 0;   \n",
+      "old": "    virtual void  send(int)                                                       = 0;   \n"
+    },
+    {
+      "new": "    virtual int   send(int);\n",
+      "old": "    virtual void  send(int);\n"
     }
   ],
   "version": 1

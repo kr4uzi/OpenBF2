@@ -15,6 +15,14 @@
     {
       "new": "std::ostream& operator<<(std::ostream& stream, RandomDistribution& distribution)\n{\n    ContRandDist type = distribution.distribution;\n    bool relative = distribution.relative;\n    stream << type << '/'\n           << distribution.value << '/'\n           << distribution.variation << '/'\n           << relative;\n    return stream;\n}\n",
       "old": "std::ostream& operator<<(std::ostream& stream, RandomDistribution& distribution)\n{\n    stream << distribution.distribution << '/'\n           << distribution.value << '/'\n           << distribution.variation << '/'\n           << distribution.relative;\n    return stream;\n}\n"
+    },
+    {
+      "new": "std::istream& operator>>(std::istream& stream, RandomDistribution& distribution)\n{\n    std::string text;\n    char distributionText[64];\n",
+      "old": "std::istream& operator>>(std::istream& stream, RandomDistribution& distribution)\n{\n    char distributionText[64];\n"
+    },
+    {
+      "new": "    std::istringstream distributionStream(distributionText);\n",
+      "old": "    const std::string text(distributionText);\n    std::istringstream distributionStream(text);\n"
     }
   ],
   "version": 1

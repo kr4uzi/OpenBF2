@@ -8,6 +8,7 @@
 #include "../../../../Platform/X87Compat.h"
 
 #include <cmath>
+#include <cstdlib>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -595,18 +596,18 @@ std::vector<int>* ReplenishingAmmoComp::getAmmo()
     if (m_magazines[0] != -1)
     {
         int difference = getMagVectorSize() - static_cast<int>(m_magazines.size());
-        if (difference < 0)
-        {
-            for (int i = 0; i < -difference; ++i)
-                m_magazines.pop_back();
-        }
-        else
+        if (difference > 0)
         {
             while (difference > 0)
             {
                 m_magazines.push_back(m_replenishingTemplate->getMagSize());
                 --difference;
             }
+        }
+        else if (difference < 0)
+        {
+            for (int i = 0; i < std::abs(difference); ++i)
+                m_magazines.erase(m_magazines.end() - 1);
         }
     }
     return &m_magazines;

@@ -56,6 +56,7 @@ void DemoHeader::writeTo(io::IStream* stream) const
 }
 
 } }
+static int stub_end(int*) /* RECON: stub 33:1129 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
 /* RECON: missing 33:25411 std::fill_n */
 /* RECON: missing 33:57109 std::vector::_M_fill_insert */
 /* RECON: missing 33:65558 std::fill */

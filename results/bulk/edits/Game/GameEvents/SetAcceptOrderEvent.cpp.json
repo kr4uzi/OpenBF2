@@ -11,6 +11,26 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"SetAcceptOrderEvent.h\"\n",
       "old": "#include \"SetAcceptOrderEvent.h\"\n"
+    },
+    {
+      "new": "    const int squadLeader =\n        static_cast<ISquadManager*>(squadManager)->getSquadLeader(m_team, m_squadId);\n    const int sender = static_cast<unsigned char>(connectionId);\n",
+      "old": "    const int sender = static_cast<unsigned char>(connectionId);    \n"
+    },
+    {
+      "new": "    const bool isSquadLeader = (squadLeader == sender);\n",
+      "old": "    const bool isSquadLeader =\n        (static_cast<ISquadManager*>(squadManager)->getSquadLeader(m_team, m_squadId) == sender);\n"
+    },
+    {
+      "new": "    m_squadId = stream->readUnsigned(8);\n    m_team = stream->readUnsigned(8);\n    m_isAccepted = stream->readBool();\n    m_orderType = stream->readUnsigned(8);\n    m_squadOrderType = stream->readUnsigned(8);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    int squadId = 0;\n    stream->readBits(&squadId, 8);\n    m_squadId = static_cast<unsigned char>(squadId);\n\n    int team = 0;\n    stream->readBits(&team, 8);\n    m_team = static_cast<unsigned char>(team);\n\n    int isAccepted = 0;\n    stream->readBits(&isAccepted, 1);\n    m_isAccepted = (isAccepted == 1);\n\n    int orderType = 0;\n    stream->readBits(&orderType, 8);\n    m_orderType = static_cast<unsigned char>(orderType);\n\n    int squadOrderType = 0;\n    stream->readBits(&squadOrderType, 8);\n    m_squadOrderType = static_cast<unsigned char>(squadOrderType);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
+    },
+    {
+      "new": "#include <iostream>\n#include <string>\n#line 1\n",
+      "old": "#include <iostream>\n#line 1\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nstd::string defaultSquadNames[] =\n{\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\n",
+      "old": "namespace dice {\nnamespace hfe {\n\n"
     }
   ],
   "version": 1

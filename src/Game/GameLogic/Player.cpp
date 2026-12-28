@@ -2508,14 +2508,12 @@ void Player::rechargeNightVision()
  
  
 void Player::setVisualNightVision(bool enabled)
-/* RECON: different 33:67052 */ {
-    if (world::playerManager->getLocalHumanPlayer() == this)
+{
+    if (this == world::playerManager->getLocalHumanPlayer())
     {
          
          
-        const std::string& mapName = game->getCurrentMapName();
-        const std::string& levelPath = game->getCurrentMapLevelPath();
-        const std::string basePath = levelPath + mapName;
+        const std::string basePath = game->getCurrentMapLevelPath() + game->getCurrentMapName();
 
         if (enabled)
         {
@@ -2562,8 +2560,8 @@ void Player::setVisualNightVision(bool enabled)
         else
         {
             io::mainConsole->run(basePath + "/normal.con",
-                                 std::string(), std::string(), std::string(), std::string(),
-                                 std::string(), std::string(), std::string(), std::string(),
+                                 std::string(""), std::string(""), std::string(""), std::string(""),
+                                 std::string(""), std::string(""), std::string(""), std::string(""),
                                  io::Console::ignoredString_);
         }
 
@@ -2875,9 +2873,8 @@ void Player::allocateFreeCamera()
     if (m_playerId == -1)                
         return;
 
-    world::IObject* existing = 0;
-    if (m_freeCameraWeak)
-        existing = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;
+    world::IObject* existing = m_freeCameraWeak
+        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target : 0;
     if (existing)
         return;                          
 
@@ -2886,55 +2883,43 @@ void Player::allocateFreeCamera()
     if (!tmpl)
         return;                          
 
-    Mat4 xf = Mat4::getIdentity();
+    const Mat4& identity = Mat4::getIdentity();
+    Mat4 xf;
+    xf = identity;
 
-    const Vec3 dir = gameLogic->getBeforeSpawnCameraDirection();
-    setRotationZXY(xf, -dir.z, -dir.y, -dir.x);      
+    {
+        const Vec3 dir = gameLogic->getBeforeSpawnCameraDirection();
+        setRotationZXY(xf, -dir.z, -dir.y, -dir.x);
+    }
 
-    const Vec3 pos = gameLogic->getBeforeSpawnCameraPosition();
-    xf.m[12] = pos.x;
-    xf.m[13] = pos.y;
-    xf.m[14] = pos.z;
+    {
+        const Vec3 pos = gameLogic->getBeforeSpawnCameraPosition();
+        xf.m[12] = pos.x;
+        xf.m[13] = pos.y;
+        xf.m[14] = pos.z;
+    }
 
     world::IObject* camera =
         static_cast<world::FreeCameraTemplate*>(tmpl)->createObject();    
     camera->setAbsoluteTransformation(xf);
     camera->init();                                                       
-    camera->setName(getName() + "_Camera");
+    std::string cameraName = getName() + "_Camera";
+    camera->setName(cameraName);
+
+    *reinterpret_cast<WeakPtr<world::IObject>*>(&m_freeCameraWeak) =
+        camera->getWeakPtr();
+
+    world::IObject* target = m_freeCameraWeak
+        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target : 0;
+
+    io::INetworkable* networkable = target->getNetworkable();
+    const unsigned short netId = static_cast<unsigned short>(getId() + 257);
+    io::networkManager->addNetworkable(networkable, netId);
+    game->confirmGhost(getId(), netId);
 
      
-    WeakPtr<world::IObject> handle = camera->getWeakPtr();                
-    void* block = handle.m_ctrl;                                          
-    handle.m_ctrl = 0;                                                    
-    if (block)
-        ++(*reinterpret_cast<int*>(block));                  
-    if (m_freeCameraWeak)                                    
-    {
-        int* old = reinterpret_cast<int*>(m_freeCameraWeak);
-        if ((*old)-- == 1)
-            ::operator delete(m_freeCameraWeak);
-    }
-    m_freeCameraWeak = block;
-    if (block)                                               
-    {
-        int* n = reinterpret_cast<int*>(block);
-        if ((*n)-- == 1)
-            ::operator delete(block);
-    }
-
-    world::IObject* target = 0;
-    if (m_freeCameraWeak)
-        target = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;
-
-     
-    const int netId = getId() + 257;                         
-    io::networkManager->addNetworkable(target->getNetworkable(), static_cast<unsigned short>(netId));
-    game->confirmGhost(getId(), netId);                       
-
-     
-    world::IObject* vehicle = 0;
-    if (m_vehicleWeak)
-        vehicle = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;
+    world::IObject* vehicle = m_vehicleWeak
+        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target : 0;
     if (!vehicle)
         _setVehicle(0, 0);
 }
@@ -3341,7 +3326,9 @@ static inline void normalizeHitVector(Vec3& v, float epsilon = FLT_EPSILON)
 
 float Player::updateHitFromDirection(const Vec3& direction)
 /* RECON: different 33:20698 */ {
-    Vec3 horizontal(direction.x, 0.0f, direction.z);
+    const float x = direction.x;
+    const float z = direction.z;
+    Vec3 horizontal(x, 0.0f, z);
     normalizeHitVector(horizontal);
 
     const float angle = std::fmod(std::atan2(horizontal.x, horizontal.z), 6.2831855f);
@@ -4467,16 +4454,23 @@ static inline float getInputValue(const io::PlayerInput& input, io::PlayerInputM
     return (input.mappingFlags & (1ULL << button)) ? input.inputs[button] : 0.0f;
 }
 
+static inline world::IObject* getWeakObjectTarget(const void* block)
+/* RECON: unverified */ {
+    world::IObject* target = 0;
+    if (block)
+        target = static_cast<const WeakPtr<world::IObject>::Ctrl*>(block)->target;
+    return target;
+}
+
 void Player::getAutoInput(io::PlayerInput& input, bool remote)
 /* RECON: different 33:30062 */ {
     if (!remote)
     {
-        const WeakPtr<world::IObject>::Ctrl* const vehicle =
-            static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak);
-        if (m_autoReload && vehicle && vehicle->target)
+        if (m_autoReload && getWeakObjectTarget(m_vehicleWeak))
         {
+            world::IObject* const vehicle = getWeakObjectTarget(m_vehicleWeak);
             world::IPlayerControlObject* const control = static_cast<world::IPlayerControlObject*>(
-                vehicle->target->queryInterface(world::IID_IPlayerControlObject));
+                vehicle->queryInterface(world::IID_IPlayerControlObject));
             if (control)
             {
                 for (int slot = 0; slot < 3; ++slot)
@@ -4487,10 +4481,7 @@ void Player::getAutoInput(io::PlayerInput& input, bool remote)
                         world::IWeaponObject* const weapon = static_cast<world::IWeaponObject*>(
                             object->queryInterface(world::IID_IWeaponObject));
                         if (weapon && weapon->shouldReload())
-                        {
                             input.setInput(io::PIReload, true);
-                            break;
-                        }
                     }
                 }
             }
@@ -4504,9 +4495,9 @@ void Player::getAutoInput(io::PlayerInput& input, bool remote)
         }
     }
 
-    if (getVehicle() && (getInputValue(input, io::PIFire) != 0.0f ||
-                         getInputValue(input, io::PIAltFire) != 0.0f ||
-                         getInputValue(input, io::PIFlareFire) != 0.0f))
+    if (remote && getVehicle() && (getInputValue(input, io::PIFire) != 0.0f ||
+                                   getInputValue(input, io::PIAltFire) != 0.0f ||
+                                   getInputValue(input, io::PIFlareFire) != 0.0f))
     {
         world::IPlayerControlObject* const control = static_cast<world::IPlayerControlObject*>(
             getVehicle()->queryInterface(world::IID_IPlayerControlObject));  
@@ -5764,14 +5755,14 @@ void Player::setTeam(int team, bool keepVerifyPending)
 
     SingletonServer::m_iNametagManager->addTouchItem(this);           
 
-    if (keepVerifyPending)
-    {
-        m_verifyTeamPending = true;                                   
-    }
-    else
+    if (!keepVerifyPending)
     {
         m_verifyTeamPending = false;
         m_verifyTeamSendCount = 0;                                    
+    }
+    else
+    {
+        m_verifyTeamPending = true;                                   
     }
 
      

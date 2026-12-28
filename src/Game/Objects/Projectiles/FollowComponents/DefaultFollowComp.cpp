@@ -24,7 +24,44 @@
 
 namespace dice {
 namespace hfe {
+
+const std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
 namespace world {
+
+float* const g_predictionFactor =
+    Vars::getFloat("follow-component-prediction-factor", 0.1f);
+ 
+float* const g_targetYOffset = Vars::getFloat("targetYOffset", 0.0f);
+float* const g_maxDistKillMissile = Vars::getFloat("maxDistKillMissile", 15.0f);
 
 namespace {
 
@@ -76,12 +113,6 @@ FollowPrediction followPrediction(const Vec3& origin, const Vec3& target,
     { FollowPrediction ret_={followStore(prediction),followStore(offset)}; return ret_; }
 }
 #endif
-
-float* const g_predictionFactor =
-    Vars::getFloat("follow-component-prediction-factor", 0.1f);
- 
-float* const g_targetYOffset = Vars::getFloat("targetYOffset", 0.0f);
-float* const g_maxDistKillMissile = Vars::getFloat("maxDistKillMissile", 15.0f);
 
 float length(const Vec3& value)
 /* RECON: unverified */ {
@@ -304,7 +335,7 @@ void DefaultFollowComp::activate()
 /* RECON: different 33:60481 */ {
     m_targetObject = WeakPtr<IObject>();
     m_terminal = false;
-    m_previousSpeed = Vec3(0.0f, 0.0f, 0.0f);
+    m_previousSpeed.set(0.0f, 0.0f, 0.0f);
     m_firstFollow = true;
     m_initialSpeedMagnitude = 0.0f;
 }

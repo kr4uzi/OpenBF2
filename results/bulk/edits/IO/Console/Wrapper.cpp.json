@@ -23,6 +23,10 @@
     {
       "new": "void* Wrapper::getActiveObject() const\n{\n    if (m_object->getFlags() & 1)\n    {\n        Object* property = manager->getObjectProperty(m_object->m_type);\n        if (!property)\n            return 0;\n        if (property->getFlags() & 1)\n            return 0;\n        return property->getReturnObjectPtr(0);\n    }\n    return 0;\n}\n",
       "old": "void* Wrapper::getActiveObject() const\n{\n    if (m_object->getFlags() & 1)\n    {\n        Object* property = manager->getObjectProperty(m_object->m_type);\n        if (property && (property->getFlags() & 1) == 0)\n            return property->getReturnObjectPtr(0);\n    }\n    return 0;\n}\n"
+    },
+    {
+      "new": "    return std::pair<std::string, std::string>(std::string(\"\"), std::string(\"\"));\n",
+      "old": "    std::string first(\"\");\n    std::string second(\"\");\n    return std::pair<std::string, std::string>(first, second);\n"
     }
   ],
   "version": 1

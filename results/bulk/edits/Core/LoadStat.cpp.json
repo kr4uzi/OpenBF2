@@ -43,6 +43,10 @@
     {
       "new": "#if 1\n",
       "old": "#if !DEDICATED\n"
+    },
+    {
+      "new": "        m_string10 = part->name;\n        m_string0C = m_string10;\n",
+      "old": "        m_string10.assign(part->name, strlen(part->name));       \n        m_string0C.assign(m_string10);                           \n"
     }
   ],
   "version": 1

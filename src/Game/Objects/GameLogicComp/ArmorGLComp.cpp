@@ -77,7 +77,11 @@ bool ArmorGLComp::isSpectacularWreckArmorEffect(const std::string& name)
     for (int i = 0; i < static_cast<int>(m_template->m_queuedEffectNames.size()); ++i)
     {
         if (equalsIgnoreCase(m_template->m_queuedEffectNames[i], name))
-            return m_template->m_queuedEffectFlags[i];
+        {
+            if (m_template->m_queuedEffectFlags[i])
+                return true;
+            return false;
+        }
     }
     return false;
 }
@@ -341,10 +345,10 @@ void ArmorGLComp::handleUpdate(float deltaTime)
         if (m_criticalDamageTimer >= 1.0f)
         {
             const ArmorGLCompTemplate* t = m_template;
-            if (!(t->m_criticalDamage < m_hitPoints) && t->m_hpLostWhileCriticalDamage != 0.0f)
+            if (t->m_criticalDamage >= m_hitPoints && t->m_hpLostWhileCriticalDamage != 0.0f)
             {
-                Vec3 position; position.x = position.y = position.z = 0.0f;
                 Vec3 direction = m_lastHitDirection;
+                Vec3 position; position.x = position.y = position.z = 0.0f;
                 const float amount = m_criticalDamageTimer * t->m_hpLostWhileCriticalDamage;
                 gameLogic->giveDamage(m_object, amount, 0, 0, 0, -1, 0, 0,
                                       position, direction, -1, false, true, false);
@@ -356,14 +360,14 @@ void ArmorGLComp::handleUpdate(float deltaTime)
     }
 
      
+    float remaining = deltaTime;
     if (m_colHead != m_colTail)
     {
-        float remaining = deltaTime;
         for (;;)
         {
             const float value = m_colValues[m_colHead] - remaining;
             m_colValues[m_colHead] = value;
-            if (0.0f <= value)
+            if (!(0.0f > value))
                 break;
             m_colHead = (m_colHead + 1) & 0xF;
             if (m_colHead == m_colTail)
@@ -389,21 +393,22 @@ void ArmorGLComp::handleUpdate(float deltaTime)
     m_byte238 = false;
 
      
-    for (std::map<int, std::vector<HandledCollision*>*>::iterator it = m_handledCollisions.begin();
+    std::map<int, std::vector<HandledCollision*>*>::iterator it;
+    for (it = m_handledCollisions.begin();
          it != m_handledCollisions.end(); ++it)
     {
-        std::vector<HandledCollision*>* list = it->second;
-        for (unsigned int i = 0; i < list->size(); )
+        std::vector<HandledCollision*>::iterator collision = it->second->begin();
+        while (collision != it->second->end())
         {
-            HandledCollision* hc = (*list)[i];
+            HandledCollision* hc = *collision;
             hc->timer -= deltaTime;
             if (hc->timer < 0.0f)
             {
-                list->erase(list->begin() + i);
+                it->second->erase(collision);
                 delete hc;
             }
             else
-                ++i;
+                ++collision;
         }
     }
 }
@@ -1801,7 +1806,7 @@ void ArmorGLComp::setLastHitPlayer(IPlayer* player)
     if (m_destroyed)
         return;
     if (player)
-        m_lastHitPlayer = player->getWeakPtr();                                 
+        m_lastHitPlayer = player->getWeakPtr();
     else
         m_lastHitPlayer = WeakPtr<IPlayer>();
     m_lastHitTimeout = 2.0f;
@@ -2087,18 +2092,21 @@ bool ArmorGLComp::isInsideRepairRadius(const Vec3& position)
 /* RECON: different 33:24022 */ {
     if (m_template->m_repairPoints.empty())
         return true;
-    for (std::size_t i = 0; i < m_template->m_repairPoints.size(); ++i)
+    for (int i = 0; i < static_cast<int>(m_template->m_repairPoints.size()); ++i)
     {
         const RepairPoint& point = m_template->m_repairPoints[i];
 #if DEDICATED && !defined(_MSC_VER)
          
          
         
-        const float x=(((position.x))-((point.position.x)));
-        const float y=(((position.y))-((point.position.y)));
-        const float z=(((position.z))-((point.position.z)));
-        const float distance=sqrtf(((((((y)*(y)))+(((x)*(x)))))+(((z)*(z)))));  
-        if ((((point.radius))>=(distance)))
+        Vec3 delta;
+        const Vec3 repairPosition(point.position.x, point.position.y, point.position.z);
+        const Vec3 queryPosition(position.x, position.y, position.z);
+        delta.x = repairPosition.x - queryPosition.x;
+        delta.y = repairPosition.y - queryPosition.y;
+        delta.z = repairPosition.z - queryPosition.z;
+        const float distance = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+        if (m_template->m_repairPoints[i].radius >= distance)
 #else
         const float x = position.x - point.position.x;
         const float y = position.y - point.position.y;

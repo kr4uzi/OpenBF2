@@ -29,6 +29,37 @@
 
 namespace dice {
 namespace hfe {
+
+static const std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
 extern IBase* squadManager;
 #if !DEDICATED
 extern ClassManager* classManager;              
@@ -741,12 +772,12 @@ bool ClientVoteManager::sendKickIssue(int playerId)
  
 bool ClientVoteManager::sendMapIssue(int mapIndex)
 /* RECON: different 33:19625 */ {
-    bool result = false;
-    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;
+    if (!participatesInVoting()) return false;
+    if (!world::playerManager) return false;
+    if (m_dword04) return false;
     if (getDisallowedForTimePeriod()) {
         displayMessage(static_cast<ClientVoteMessage>(0), false);
-        result = false;
-        return result;
+        return false;
     }
     VoteEvent* event = new VoteEvent;
     event->m_voteType = 1;
@@ -760,8 +791,7 @@ bool ClientVoteManager::sendMapIssue(int mapIndex)
     } else {
         eventManager->postEventNextUpdate(ECGameLogic, 15, event);
     }
-    result = true;
-    return result;
+    return true;
 }
 
  

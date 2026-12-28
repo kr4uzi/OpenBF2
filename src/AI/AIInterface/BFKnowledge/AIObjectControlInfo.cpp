@@ -269,15 +269,15 @@ void AIObjectControlInfo::getCameraBaseTransformation(Mat4& out) const
  
  
 void AIObjectControlInfo::getCameraBaseRight(Vec3& out) const
-/* RECON: different 33:18569 */ {
+{
     const float* const t = m_object->getTransformation().m;
-    const float* const c = m_template->m_cameraBaseTransformation.m;
-    out.x = static_cast<float>((c[8] * static_cast<double>(t[2]) + c[4] * static_cast<double>(t[1])) +
-                               c[0] * static_cast<double>(t[0]));
-    out.y = static_cast<float>((c[1] * static_cast<double>(t[0]) + c[9] * static_cast<double>(t[2])) +
-                               c[5] * static_cast<double>(t[1]));
-    out.z = static_cast<float>((c[2] * static_cast<double>(t[0]) + c[10] * static_cast<double>(t[2])) +
-                               c[6] * static_cast<double>(t[1]));
+    const AITemplateControlInfo* const info = m_template;
+    out.x = t[0] * info->m_cameraBaseTransformation.m[0] + t[1] * info->m_cameraBaseTransformation.m[4] +
+            t[2] * info->m_cameraBaseTransformation.m[8];
+    out.y = t[0] * info->m_cameraBaseTransformation.m[1] + t[1] * info->m_cameraBaseTransformation.m[5] +
+            t[2] * info->m_cameraBaseTransformation.m[9];
+    out.z = t[0] * info->m_cameraBaseTransformation.m[2] + t[1] * info->m_cameraBaseTransformation.m[6] +
+            t[2] * info->m_cameraBaseTransformation.m[10];
 }
 
 void AIObjectControlInfo::getCameraBaseUp(Vec3& out) const

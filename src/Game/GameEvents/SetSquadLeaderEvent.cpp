@@ -1,5 +1,6 @@
 /* RECON: partial 33:464 */ #line 1 "Game/GameEvents/SetSquadLeaderEvent.cpp"
 #include <iostream>
+#include <string>
 #line 1
 #include "SetSquadLeaderEvent.h"
 
@@ -12,6 +13,36 @@ namespace hfe {
 extern IBase* squadManager;                       
 
 int GESetSquadLeader = 28;
+
+std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
 
 namespace {
  

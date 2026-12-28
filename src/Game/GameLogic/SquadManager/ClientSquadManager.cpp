@@ -266,9 +266,9 @@ void ClientSquadManager::setCommanderToSoldierMode(int playerId)
 /* RECON: different 33:11906 */ {
     if (!game || !gameLogic)
         return;
-    const int localId   = world::playerManager->getLocalHumanPlayer()->getId();
-    const int localTeam = world::playerManager->getLocalHumanPlayer()->getTeam();      
-    CommanderEvent* event = new CommanderEvent(CommanderEvent::CESoldierView, localTeam, localId);    
+    CommanderEvent* event = new CommanderEvent(CommanderEvent::CESoldierView,
+        world::playerManager->getLocalHumanPlayer()->getTeam(),
+        world::playerManager->getLocalHumanPlayer()->getId());
     game->sendGameEvent(kBroadcastPlayerId, event);
     if (world::IPlayer* player = world::playerManager->getPlayerFromId(playerId))
         player->setOverheadCameraEnabled(false);                   
@@ -280,9 +280,9 @@ void ClientSquadManager::setCommanderOverheadCamZoomMode(int playerId, bool zoom
         return;
     if (!world::playerManager->getLocalHumanPlayer()->getIsCommander())
         return;
-    const int localId   = world::playerManager->getLocalHumanPlayer()->getId();
-    const int localTeam = world::playerManager->getLocalHumanPlayer()->getTeam();
-    CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(8), localTeam, localId);
+    CommanderEvent* event = new CommanderEvent(static_cast<CommanderEvent::CommanderEventTypes>(8),
+        world::playerManager->getLocalHumanPlayer()->getTeam(),
+        world::playerManager->getLocalHumanPlayer()->getId());
     game->sendGameEvent(kBroadcastPlayerId, event);
     SquadManager::setCommanderOverheadCamZoomMode(playerId, zoom);
 }
@@ -294,9 +294,9 @@ void ClientSquadManager::setCommanderToOverheadCamMode(int playerId)
         return;
     if (!world::playerManager->getLocalHumanPlayer()->getIsCommander())
         return;
-    const int localId   = world::playerManager->getLocalHumanPlayer()->getId();
-    const int localTeam = world::playerManager->getLocalHumanPlayer()->getTeam();
-    CommanderEvent* event = new CommanderEvent(CommanderEvent::CEOverheadView, localTeam, localId);   
+    CommanderEvent* event = new CommanderEvent(CommanderEvent::CEOverheadView,
+        world::playerManager->getLocalHumanPlayer()->getTeam(),
+        world::playerManager->getLocalHumanPlayer()->getId());
     game->sendGameEvent(kBroadcastPlayerId, event);
     if (world::IPlayer* player = world::playerManager->getPlayerFromId(playerId))
         player->setOverheadCameraEnabled(true);

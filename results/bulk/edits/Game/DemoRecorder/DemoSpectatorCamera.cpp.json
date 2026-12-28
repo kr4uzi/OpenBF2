@@ -59,6 +59,22 @@
     {
       "new": "    float* matrix = m_matrix.m;\n    float* row = matrix;\n    for (int i = 3; i != -1; --i, row += 4)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n    }\n    matrix[15] = 1.0f;\n    matrix[10] = 1.0f;\n    matrix[5]  = 1.0f;\n    matrix[0]  = 1.0f;\n",
       "old": "    for (int i = 0; i < 4; ++i)\n    {\n        float* row = &m_matrix.m[i * 4];\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n    }\n    m_matrix.m[15] = 1.0f;\n    m_matrix.m[10] = 1.0f;\n    m_matrix.m[5]  = 1.0f;\n    m_matrix.m[0]  = 1.0f;\n"
+    },
+    {
+      "new": "    bool pressed = false;\n    if (static_cast<int>(key) <= 63)\n        pressed = input.isPressed(key);\n",
+      "old": "    bool pressed = false;\n    if (static_cast<int>(key) <= 63\n        && ((input.mappingFlags >> (static_cast<unsigned int>(key) & 0x3Fu)) & 1ULL))\n        pressed = input.inputs[key] > 0.5f;\n"
+    },
+    {
+      "new": "    Vec3 target = root->getAbsolutePosition();\n    target.y += m_heightOffset;\n\n    Vec3 offset( *g_useOffset ? m_followDistance : radius, 0.0f, 0.0f );\n",
+      "old": "    const Vec3& rootPosition = root->getAbsolutePosition();\n    const Vec3 target( rootPosition.x, rootPosition.y + m_heightOffset, rootPosition.z );\n\n    Vec3 offset;\n    offset.x = *g_useOffset ? m_followDistance : radius;\n    offset.y = 0.0f;\n    offset.z = 0.0f;\n"
+    },
+    {
+      "new": "    const Mat4& identity = Mat4::getIdentity();\n    Mat4 rotation;\n    float* row = rotation.m;\n    for (int i = 3; i != -1; --i, row += 4)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n    }\n    copyMatrix(rotation, identity);\n    const Vec3 angles( yaw, 0.0f, pitch );\n",
+      "old": "    Mat4 rotation = Mat4::getIdentity();\n    const Vec3 angles( yaw, 0.0f, pitch );\n"
+    },
+    {
+      "new": "    const float* m = rotation.m;\n    offset = Vec3(\n        m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x,\n        m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y,\n        m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z\n    );\n    const Vec3 up( 0.0f, 1.0f, 0.0f );\n    calcLookAtMatrix(m_matrix, offset, target, up);\n",
+      "old": "    const float* m = rotation.m;\n    const Vec3 eye(\n        offset.x * m[0] + offset.y * m[4] + offset.z * m[8]  + m[12] + target.x,\n        offset.x * m[1] + offset.y * m[5] + offset.z * m[9]  + m[13] + target.y,\n        offset.x * m[2] + offset.y * m[6] + offset.z * m[10] + m[14] + target.z\n    );\n    const Vec3 up( 0.0f, 1.0f, 0.0f );\n    calcLookAtMatrix(m_matrix, eye, target, up);\n"
     }
   ],
   "version": 1

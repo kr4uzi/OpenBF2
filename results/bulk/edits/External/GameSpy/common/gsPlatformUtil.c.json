@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "\tnIn\t= (nIn + 3)/4;\n",
+      "old": "\tif (nIn % 4 == 0)\t\t\t// Fix for null terminated strings divisible by 4\n\t\tnIn\t= (nIn/4)+1;\n\telse\n\t\tnIn\t= (nIn + 3)/4;\n"
+    },
+    {
+      "new": "\t*pStr = '\\0';\n",
+      "old": "\t*pStr = '\\0';\n\tgsifree(sIn2);\n"
+    }
+  ],
+  "version": 1
+}

@@ -115,6 +115,22 @@
     {
       "new": "#include <iostream>\n#include \"AmbientEffectArea.h\"\n",
       "old": "\n#include \"AmbientEffectArea.h\"\n"
+    },
+    {
+      "new": "    std::set<AmbientEffectArea*>::iterator it = std::set<AmbientEffectArea*>::iterator();\n    for (it = m_areas.begin(); it != m_areas.end(); ++it)\n",
+      "old": "    for (std::set<AmbientEffectArea*>::iterator it = m_areas.begin(); it != m_areas.end(); ++it)\n"
+    },
+    {
+      "new": "    return !objects.empty();\n",
+      "old": "    return objects.size() != 0;\n"
+    },
+    {
+      "new": "    return objects.begin() != objects.end();\n",
+      "old": "    return !objects.empty();\n"
+    },
+    {
+      "new": "    return objects.begin().base() != objects.end().base();\n",
+      "old": "    return objects.begin() != objects.end();\n"
     }
   ],
   "version": 1

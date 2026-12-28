@@ -35,26 +35,28 @@ void NetServerThread::run()
 /* RECON: different 33:37139 */ {
      
     std::vector<ISocket*> sockets;
-    sockets.push_back(m_netServer->m_listenSocket);      
+    sockets.push_back(reinterpret_cast<ISocket*&>(m_netServer->m_listenSocket));
 
+    Mutex* stopMutex;
     for (;;)
     {
-        m_netServer->m_stopMutex.lock();                  
-        if (m_netServer->m_stopRequested)                      
-            break;                                       
-        m_netServer->m_stopMutex.unlock();
+        stopMutex = &m_netServer->m_stopMutex;
+        stopMutex->lock();
+        if (m_netServer->m_stopRequested)
+            break;
+        stopMutex->unlock();
 
-        socketManager->sleep(sockets, 4.0f);             
+        socketManager->sleep(sockets, 3.0f);
 
         m_netServer->m_mutex.lock();                     
 
-        int status = 0;                                  
-        m_netServer->_updateConnections(&status);
+        int status[76];
+        m_netServer->_updateConnections(status);
 
         int result;
         do
         {
-            result = m_netServer->_update(&status);
+            result = m_netServer->_update(status);
         }
         while (result != 8 && result != 14);             
 
@@ -68,7 +70,7 @@ void NetServerThread::run()
      
      
      
-    m_netServer->m_stopMutex.unlock();
+    stopMutex->unlock();
 }
 
 }  

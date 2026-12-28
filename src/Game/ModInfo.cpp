@@ -114,7 +114,7 @@ bool ModInfo::init()
 
      
     std::string modsPath("@ROOT@/");
-    modsPath.append("mods/", strlen("mods/"));
+    modsPath += "mods/";
 
     std::list<io::FileInfo> modDirs;
     io::fileManager->findFiles(modsPath, false, modDirs);                
@@ -123,7 +123,7 @@ bool ModInfo::init()
     {
         io::FileInfo entry = *it;                                        
 
-        if (!entry.isDirectory)
+        if (!it->isDirectory)
             continue;
 
         Mod mod;                                                         
@@ -138,17 +138,16 @@ bool ModInfo::init()
      
     for (unsigned int i = 0; i < m_mods.size(); ++i)
     {
+        Mod& mod = m_mods[i];
+
         for (int pass = 0; pass <= 1; ++pass)
         {
-            Mod& mod = m_mods[i];
 
             if (pass == 1 && mod.importLevels.empty())                   
                 continue;
 
             std::string levelsPath("@ROOT@/");
-            std::string base(pass == 0 ? mod.path : mod.importLevels);
-            base.append("/Levels/", strlen("/Levels/"));
-            levelsPath += base;
+            levelsPath += (pass == 0 ? mod.path : mod.importLevels) + "/Levels/";
 
              
             std::vector<std::string> foundLevelDirs;

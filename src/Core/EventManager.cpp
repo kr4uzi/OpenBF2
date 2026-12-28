@@ -501,22 +501,16 @@ bool EventManager::unregisterEventHandler(EventCategory category, IEventListener
         return false;
 
     Handler* head = m_handlers[category];
-    if (head == 0)
-        return false;
-
     Handler* cur  = head;
     Handler* prev = head;
-    if (cur->m_listener != listener)
+    while (cur != 0 && cur->m_listener != listener)
     {
-        do
-        {
-            prev = cur;
-            cur  = cur->m_next;
-            if (cur == 0)
-                return false;
-        }
-        while (cur->m_listener != listener);
+        prev = cur;
+        cur = cur->m_next;
     }
+
+    if (cur == 0)
+        return false;
 
     if (cur == head)
         m_handlers[category] = cur->m_next;

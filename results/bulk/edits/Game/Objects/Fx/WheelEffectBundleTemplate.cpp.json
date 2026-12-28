@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    if (!SimpleObjectTemplate::makeScript(stream))\n        return false;\n    if (!EffectProperties::makeScript(stream))\n        return false;\n",
+      "old": "    if (!SimpleObjectTemplate::makeScript(stream) || !EffectProperties::makeScript(stream))\n        return false;\n"
+    },
+    {
+      "new": "    out << \"ObjectTemplate.emitDirectionZFromSpeedDof \" << m_emitDirectionZFromSpeedDof << std::endl;\n",
+      "old": "    out << \"ObjectTemplate.emitDirectionZFromSpeedDof \" << (m_emitDirectionZFromSpeedDof != 0) << std::endl;\n"
+    }
+  ],
+  "version": 1
+}

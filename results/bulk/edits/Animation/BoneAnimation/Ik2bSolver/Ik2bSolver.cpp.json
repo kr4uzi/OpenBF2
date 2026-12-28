@@ -11,6 +11,30 @@
     {
       "new": "static int stub_0(int*) /* RECON: stub 33:67321 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_0(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_0(a); } return x+y+z; }\nvoid solveIK(const AwPoint& startJointPosition,\n",
       "old": "\nvoid solveIK(const AwPoint& startJointPosition,\n"
+    },
+    {
+      "new": "    AwQuaternion startQuaternion;\n    AwQuaternion midQuaternion;\n    solveIK(AwPoint(start.x, start.y, start.z),\n            AwPoint(mid.x, mid.y, mid.z),\n            AwPoint(effector.x, effector.y, effector.z),\n            AwPoint(handle.x, handle.y, handle.z),\n            AwVector(pole.x, pole.y, pole.z), 0.0,\n            startQuaternion, midQuaternion);\n",
+      "old": "    const AwPoint startPoint(start.x, start.y, start.z);\n    const AwPoint midPoint(mid.x, mid.y, mid.z);\n    const AwPoint effectorPoint(effector.x, effector.y, effector.z);\n    const AwPoint handlePoint(handle.x, handle.y, handle.z);\n    const AwVector poleVector(pole.x, pole.y, pole.z);\n\n    AwQuaternion startQuaternion;\n    AwQuaternion midQuaternion;\n    solveIK(startPoint, midPoint, effectorPoint, handlePoint, poleVector, 0.0,\n            startQuaternion, midQuaternion);\n"
+    },
+    {
+      "new": "    AwVector midAxis;\n    double midAngle;\n    midQuaternion.getAxisAngle(midAxis, midAngle);\n",
+      "old": "    AwVector midAxis;\n    double midAngle = 0.0;\n    midQuaternion.getAxisAngle(midAxis, midAngle);\n"
+    },
+    {
+      "new": "    for (int row = 0; row < 4; ++row)\n    {\n        for (int column = 0; column < 4; ++column)\n",
+      "old": "    for (int row = 0; row != 4; ++row)\n    {\n        for (int column = 0; column != 4; ++column)\n"
+    },
+    {
+      "new": "    for (int row = 0; row < 4; ++row)\n    {\n        float* startRow = startRotation.m + row * 4;\n        float* midRow = midRotation.m + row * 4;\n        for (int column = 0; column < 4; ++column)\n        {\n            startRow[column] = static_cast<float>(startMatrix.matrix[row][column]);\n            midRow[column] = static_cast<float>(midMatrix.matrix[row][column]);\n        }\n    }\n",
+      "old": "    for (int row = 0; row < 4; ++row)\n    {\n        for (int column = 0; column < 4; ++column)\n        {\n            const int index = row * 4 + column;\n            startRotation.m[index] = static_cast<float>(startMatrix.matrix[row][column]);\n            midRotation.m[index] = static_cast<float>(midMatrix.matrix[row][column]);\n        }\n    }\n"
+    },
+    {
+      "new": "        float* startRow = startRotation.m + row * 4;\n        float* midRow = midRotation.m + row * 4;\n        double* startMatrixRow = startMatrix.matrix[row];\n        double* midMatrixRow = midMatrix.matrix[row];\n        for (int column = 0; column < 4; ++column)\n",
+      "old": "        float* startRow = startRotation.m + row * 4;\n        float* midRow = midRotation.m + row * 4;\n        for (int column = 0; column < 4; ++column)\n"
+    },
+    {
+      "new": "            startRow[column] = static_cast<float>(startMatrixRow[column]);\n            midRow[column] = static_cast<float>(midMatrixRow[column]);\n",
+      "old": "            startRow[column] = static_cast<float>(startMatrix.matrix[row][column]);\n            midRow[column] = static_cast<float>(midMatrix.matrix[row][column]);\n"
     }
   ],
   "version": 1

@@ -11,6 +11,10 @@
     {
       "new": "    BspNode* childNode1;                          \n    BspNode* childNode2;                          \n\n    static const Vec3 axis[3];\n\n    BspNode();                                    \n",
       "old": "    BspNode* childNode1;                          \n    BspNode* childNode2;                          \n\n    BspNode();                                    \n"
+    },
+    {
+      "new": "    void getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const;\n",
+      "old": "    bool getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const;\n"
     }
   ],
   "version": 1

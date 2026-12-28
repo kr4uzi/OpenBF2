@@ -139,6 +139,34 @@
     {
       "new": "std::vector<IObject*>& ObjectManager::getObjectTempVector()\n{\n    m_objectTempVector.resize(0);\n    return m_objectTempVector;\n}\n",
       "old": "std::vector<IObject*>& ObjectManager::getObjectTempVector() { return m_objectTempVector; }\n"
+    },
+    {
+      "new": "    const Vec3& scale = scaleable->getScale();\n    const Vec3 identity(1.0f, 1.0f, 1.0f);\n    return !(std::fabs(scale.x - identity.x) <= 0.00000011920929f\n        && std::fabs(scale.y - identity.y) <= 0.00000011920929f\n        && std::fabs(scale.z - identity.z) <= 0.00000011920929f);\n",
+      "old": "    const Vec3& scale = scaleable->getScale();\n    return std::fabs(scale.x - 1.0f) > 0.00000011920929f\n        || std::fabs(scale.y - 1.0f) > 0.00000011920929f\n        || std::fabs(scale.z - 1.0f) > 0.00000011920929f;\n"
+    },
+    {
+      "new": "    if ((flags & 0x100u) == 0)\n    {\n        if (!m_gridCullerOptimized && (flags & 8u) == 0)\n        {\n            culler = m_noCollisionGridCuller;\n            if (hasNonIdentityScale(object))\n                object->updateFlags(0x40000u, 0);\n        }\n        else\n        {\n            culler = m_noCollisionQuadTreeCuller;\n        }\n    }\n    else\n    {\n        if (!m_gridCullerOptimized && (flags & 8u) == 0)\n        {\n            culler = m_gridCuller;\n            if (hasNonIdentityScale(object))\n                setBoundRadiusIsDirty(object);\n        }\n        else\n        {\n            culler = m_quadTreeCuller;\n        }\n    }\n",
+      "old": "    if ((flags & 0x100u) != 0)\n    {\n        if (!m_gridCullerOptimized && (flags & 8u) == 0)\n        {\n            culler = m_gridCuller;\n            if (hasNonIdentityScale(object))\n                setBoundRadiusIsDirty(object);\n        }\n        else\n        {\n            culler = m_quadTreeCuller;\n        }\n    }\n    else\n    {\n        if (!m_gridCullerOptimized && (flags & 8u) == 0)\n        {\n            culler = m_noCollisionGridCuller;\n            if (hasNonIdentityScale(object))\n                object->updateFlags(0x40000u, 0);\n        }\n        else\n        {\n            culler = m_noCollisionQuadTreeCuller;\n        }\n    }\n"
+    },
+    {
+      "new": "    const float visualRadius = object->getVisualBoundingRadius();\n    const Vec3& position =\n        *reinterpret_cast<const Vec3*>(&object->getAbsoluteTransformation().m[12]);\n    object->setGridCullerObject(culler->createObject(position, visualRadius, object));\n",
+      "old": "    const float visualRadius = object->getVisualBoundingRadius();\n    const Vec3 position = objectPosition(object);\n    object->setGridCullerObject(culler->createObject(position, visualRadius, object));\n"
+    },
+    {
+      "new": "    if (!LatencyCompensation::m_isEnabled)\n        return;\n\n    IPhysicsNode* node =\n        static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));\n    if (culler == m_quadTreeCuller\n        && (object->getNetworkable()\n            || object->queryInterface(IID_IPlayerControlObject)))\n    {\n        float speed = 0.0f;\n        if (node)\n        {\n            const Vec3& velocity = node->getPositionalSpeed();\n            speed = static_cast<float>(std::sqrt(\n                velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z));\n        }\n",
+      "old": "    if (LatencyCompensation::m_isEnabled\n        && culler == m_quadTreeCuller\n        && (object->getNetworkable()\n            || object->queryInterface(IID_IPlayerControlObject)))\n    {\n        const float speed = objectSpeed(object);\n"
+    },
+    {
+      "new": "        const float radius = object->getPhysicBoundingRadius() + latencyDistance + 0.5f;\n        const Vec3& latencyPosition =\n            *reinterpret_cast<const Vec3*>(&object->getAbsoluteTransformation().m[12]);\n        object->setLatencyCullerObject(\n",
+      "old": "        const float radius = object->getPhysicBoundingRadius() + latencyDistance + 0.5f;\n        const Vec3 latencyPosition = objectPosition(object);\n        object->setLatencyCullerObject(\n"
+    },
+    {
+      "new": "    for (std::map<unsigned int, IObject*>::iterator it = objects.begin();\n         it._M_node != objects.end()._M_node; ++it)\n    {\n        if (predicator)\n",
+      "old": "    for (std::map<unsigned int, IObject*>::iterator it = objects.begin();\n         it != objects.end(); ++it)\n    {\n        if (predicator)\n"
+    },
+    {
+      "new": "    m_objectsFromGrid.clear();\n\n    std::map<unsigned int, IObject*>::iterator it;\n    for (it = m_allRegisteredObjects.begin(); it != m_allRegisteredObjects.end(); ++it)\n",
+      "old": "    if (!m_objectsFromGrid.empty())\n        m_objectsFromGrid.clear();\n\n    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();\n         it != m_allRegisteredObjects.end(); ++it)\n"
     }
   ],
   "version": 1

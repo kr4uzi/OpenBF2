@@ -152,10 +152,10 @@ bool FileChangeManager::removeListener(IFileChangeListener* listener)
  
 void FileChangeManager::removeAll()
 /* RECON: different 33:38180 */ {
-    for (Files::iterator d = m_files.begin(); d != m_files.end(); ++d)
+    Files::iterator d;
+    for (d = m_files.begin(); d != m_files.end(); ++d)
     {
-        std::vector<File>& files = d->second;
-        for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)
+        for (std::vector<File>::iterator f = d->second.begin(); f != d->second.end(); ++f)
             f->listener->release();
     }
 
@@ -221,45 +221,39 @@ void FileChangeManager::onDirectoryChange(const std::string& dir, bool  , unsign
 
  
 void FileChangeManager::processChange(const std::string& dir)
-/* RECON: different 33:28168 */ {
+{
     std::string path = getFixPath(dir, '/');
     if (!path.empty() && path[path.size() - 1] == '/')
         path = std::string(path, 0, path.size() - 1);
 
     m_dirty = false;
 
-    bool rescan = true;
-    while (rescan)
+restart:
+    Files::iterator d = m_files.find(path);
+    if (d == m_files.end())
+        return;
+
+    std::vector<File>& files = d->second;
+
+    for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)
     {
-        rescan = false;
+             
+             
+        long long now = getFileTime(path + "/" + f->name);
+        if (f->time == now)
+            continue;
 
-        Files::iterator d = m_files.find(path);
-        if (d == m_files.end())
-            return;
+        f->time = now;
 
-        std::vector<File>& files = d->second;
+        std::string full = path + "/" + f->name;
 
-        for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)
+        if (allowFileChange(full))
+            f->listener->onFileChange(full, f->userData);
+
+        if (m_dirty)
         {
-             
-             
-            std::string full = path + "/" + f->name;
-
-            long long now = getFileTime(full);
-            if (now == f->time)
-                continue;
-
-            f->time = now;
-
-            if (allowFileChange(full))                           
-                f->listener->onFileChange(full, f->userData);    
-
-            if (m_dirty)
-            {
-                m_dirty = false;
-                rescan  = true;       
-                break;
-            }
+            m_dirty = false;
+            goto restart;
         }
     }
 }

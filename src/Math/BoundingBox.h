@@ -17,6 +17,12 @@ class BoundingBox
 public:
     BoundingBox() /* RECON: unverified */ {}
 
+    BoundingBox(const LocalBoundingBox& box, const Mat4& matrix)
+    /* RECON: unverified */ {
+        initWithLocalBoundingBox(box);
+        transform(matrix);
+    }
+
     BoundingBox(const Mat4& matrix, const LocalBoundingBox& box)
     /* RECON: unverified */ {
         initWithLocalBoundingBox(box);

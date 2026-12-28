@@ -174,51 +174,39 @@ void SimpleObjectNetworkable::reset()
     io::NetworkableBase::reset();
     m_next = 0;                                                                   
 
-    UPDATE& rec0 = m_records[0];
     const Mat4& transform = snapshotTransformOf(m_object);
-    rec0.rotation.fromMat(transform);
-#if DEDICATED && !defined(_MSC_VER)
-    const Mat4& positionTransform=snapshotTransformOf(m_object);
-    rec0.position.x = positionTransform.m[12];
-    rec0.position.y = positionTransform.m[13];
-    rec0.position.z = positionTransform.m[14];
-#else
-    rec0.position.x = transform.m[12];
-    rec0.position.y = transform.m[13];
-    rec0.position.z = transform.m[14];
-#endif
+    m_records[m_next].rotation.fromMat(transform);
+    m_records[m_next].position =
+        *reinterpret_cast<const Vec3*>(&snapshotTransformOf(m_object).m[12]);
 
     world::IPhysicsNode* const node = physicsNodeOf(m_object);
     if (node && nodeIsMobile(node))
     {
-        rec0.vec38 = node->getPositionalSpeed();          
-        rec0.vec44 = node->getPositionalAcceleration();   
-        rec0.vec5C = node->getRotationalSpeed();          
-        rec0.vec68 = node->getRotationalAcceleration();   
-        rec0.vec50 = node->getPositionalFriction();       
-        rec0.vec74 = node->getRotationalFriction();       
+        m_records[m_next].vec38 = node->getPositionalSpeed();
+        m_records[m_next].vec44 = node->getPositionalAcceleration();
+        m_records[m_next].vec5C = node->getRotationalSpeed();
+        m_records[m_next].vec68 = node->getRotationalAcceleration();
+        m_records[m_next].vec50 = node->getPositionalFriction();
+        m_records[m_next].vec74 = node->getRotationalFriction();
 
-        rec0.byte9C = node->getIsSleeping();              
+        m_records[m_next].byte9C = node->getIsSleeping();
 
         if (world::object_detail::LayoutAccess::objectTemplate(m_object)->getClassID()
                 == world::CID_SupplyObjectTemplate)
         {
              
-            rec0.supplyB0 = static_cast<world::SupplyObject*>(m_object)->m_suppliesLanded;
+            m_records[m_next].supplyB0 = static_cast<world::SupplyObject*>(m_object)->m_suppliesLanded;
         }
     }
 
     world::IArmorGLComp* const armor = armorCompOf(m_object);
     if (armor)
     {
-#if DEDICATED && !defined(_MSC_VER)
-        rec0.hitPoints = object_network_arithmetic::ceiledHealth(armor->getHitPoints());
-#else
-        rec0.hitPoints = static_cast<int>(std::ceil(armor->getHitPoints()));  
-#endif
+        m_records[m_next].hitPoints =
+            static_cast<int>(static_cast<float>(std::ceil(static_cast<double>(armor->getHitPoints()))));
     }
 
-    rec0.replicationState = 0;                        
+    m_records[m_next].replicationState = 0;
 }
 
  
@@ -232,43 +220,38 @@ void SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)
     m_head = (m_head + 1) & 3;                        
     m_next = m_head;                                  
 
-    UPDATE& next = m_records[m_next];
-    UPDATE& prev = m_records[m_prev];
     const float eps = 1.1920929e-7f;
 
      
-    next.rotation.fromMat(snapshotTransformOf(m_object));
-#if DEDICATED && !defined(_MSC_VER)
-    object_network_arithmetic::normalize(next.rotation);
-#else
+    m_records[m_next].rotation.fromMat(snapshotTransformOf(m_object));
     {
-        Quat& q = next.rotation;
-        const float len = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
-        if (len >= eps)
-        {
-            q.w /= len; q.x /= len; q.y /= len; q.z /= len;
-        }
-        else
+        Quat& q = m_records[m_next].rotation;
+        const float len = std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
+        if (len < eps)
         {
             q.w = 1.0f; q.x = 0.0f; q.y = 0.0f; q.z = 0.0f;
         }
+        else
+        {
+            q.w /= len; q.x /= len; q.y /= len; q.z /= len;
+        }
     }
-#endif
-    if (std::memcmp(&next.rotation, &prev.rotation, 0x10) != 0)
+    if (std::memcmp(&m_records[m_next].rotation, &m_records[m_prev].rotation, 0x10) != 0)
         *stateMask |= 0x1u;
 
      
     {
         const Mat4& transform = snapshotTransformOf(m_object);
-        next.position.x = transform.m[12];
-        next.position.y = transform.m[13];
-        next.position.z = transform.m[14];
+        m_records[m_next].position.x = transform.m[12];
+        m_records[m_next].position.y = transform.m[13];
+        m_records[m_next].position.z = transform.m[14];
 #if DEDICATED && !defined(_MSC_VER)
-        const bool same = object_network_arithmetic::unchanged(next.position,prev.position);
+        const bool same = object_network_arithmetic::unchanged(
+            m_records[m_next].position, m_records[m_prev].position);
 #else
-        const bool same = std::fabs(next.position.x - prev.position.x) <= eps
-                       && std::fabs(next.position.y - prev.position.y) <= eps
-                       && std::fabs(next.position.z - prev.position.z) <= eps;
+        const bool same = std::fabs(m_records[m_next].position.x - m_records[m_prev].position.x) <= eps
+                       && std::fabs(m_records[m_next].position.y - m_records[m_prev].position.y) <= eps
+                       && std::fabs(m_records[m_next].position.z - m_records[m_prev].position.z) <= eps;
 #endif
         if (!same)
             *stateMask |= 0x2u;
@@ -278,50 +261,56 @@ void SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)
     world::IPhysicsNode* const node = physicsNodeOf(m_object);
     if (node && nodeIsMobile(node))
     {
-        typedef const Vec3& (world::IPhysicsNode::*ChannelGetter)() const;
-        struct Channel { ChannelGetter getter; int fieldOffset; unsigned int bit; };
-         
-         
-         
-        static const Channel channels[8] = {
-            { &world::IPhysicsNode::getPositionalSpeed,        0x38, 0x0004u },    
-            { &world::IPhysicsNode::getPositionalAcceleration, 0x44, 0x0020u },    
-            { &world::IPhysicsNode::getRotationalSpeed,        0x5C, 0x0008u },    
-            { &world::IPhysicsNode::getRotationalAcceleration, 0x68, 0x0040u },    
-            { &world::IPhysicsNode::getPositionalFriction,     0x50, 0x0100u },    
-            { &world::IPhysicsNode::getRotationalFriction,     0x74, 0x0200u },    
-            { &world::IPhysicsNode::getLocalLinearSpeed,       0x80, 0x4000u },    
-            { &world::IPhysicsNode::getLocalAngularSpeed,      0x8C, 0x4000u },    
-        };
-        for (int i = 0; i < 8; ++i)
-        {
-            const Vec3& src = (node->*channels[i].getter)();
-            Vec3& dst = *reinterpret_cast<Vec3*>(
-                reinterpret_cast<char*>(&next) + channels[i].fieldOffset);
-            const Vec3& old = *reinterpret_cast<const Vec3*>(
-                reinterpret_cast<const char*>(&prev) + channels[i].fieldOffset);
-            dst = src;
-#if DEDICATED && !defined(_MSC_VER)
-            const bool same = object_network_arithmetic::unchanged(dst,old);
-#else
-            const bool same = std::fabs(dst.x - old.x) <= eps
-                           && std::fabs(dst.y - old.y) <= eps
-                           && std::fabs(dst.z - old.z) <= eps;
-#endif
-            if (!same)
-                *stateMask |= channels[i].bit;
-        }
+        m_records[m_next].vec38 = node->getPositionalSpeed();
+        if (!object_network_arithmetic::unchanged(
+                m_records[m_next].vec38, m_records[m_prev].vec38))
+            *stateMask |= 0x4u;
 
-        next.byte9C = node->getIsSleeping();              
-        if (prev.byte9C != next.byte9C)
+        m_records[m_next].vec44 = node->getPositionalAcceleration();
+        if (!object_network_arithmetic::unchanged(
+                m_records[m_next].vec44, m_records[m_prev].vec44))
+            *stateMask |= 0x20u;
+
+        m_records[m_next].vec5C = node->getRotationalSpeed();
+        if (!object_network_arithmetic::unchanged(
+                m_records[m_next].vec5C, m_records[m_prev].vec5C))
+            *stateMask |= 0x8u;
+
+        m_records[m_next].vec68 = node->getRotationalAcceleration();
+        if (!object_network_arithmetic::unchanged(
+                m_records[m_next].vec68, m_records[m_prev].vec68))
+            *stateMask |= 0x40u;
+
+        m_records[m_next].vec50 = node->getPositionalFriction();
+        if (!object_network_arithmetic::unchanged(
+                m_records[m_next].vec50, m_records[m_prev].vec50))
+            *stateMask |= 0x100u;
+
+        m_records[m_next].vec74 = node->getRotationalFriction();
+        if (!object_network_arithmetic::unchanged(
+                m_records[m_next].vec74, m_records[m_prev].vec74))
+            *stateMask |= 0x200u;
+
+        m_records[m_next].vec80 = node->getLocalLinearSpeed();
+        if (!object_network_arithmetic::unchanged(
+                m_records[m_next].vec80, m_records[m_prev].vec80))
+            *stateMask |= 0x4000u;
+
+        m_records[m_next].vec8C = node->getLocalAngularSpeed();
+        if (!object_network_arithmetic::unchanged(
+                m_records[m_next].vec8C, m_records[m_prev].vec8C))
+            *stateMask |= 0x4000u;
+
+        m_records[m_next].byte9C = node->getIsSleeping();
+        if (m_records[m_prev].byte9C != m_records[m_next].byte9C)
             *stateMask |= 0x80u;
 
         if (world::object_detail::LayoutAccess::objectTemplate(m_object)->getClassID()
                 == world::CID_SupplyObjectTemplate)
         {
              
-            next.supplyB0 = static_cast<world::SupplyObject*>(m_object)->m_suppliesLanded;
-            if (prev.supplyB0 != next.supplyB0)
+            m_records[m_next].supplyB0 = static_cast<world::SupplyObject*>(m_object)->m_suppliesLanded;
+            if (m_records[m_prev].supplyB0 != m_records[m_next].supplyB0)
                 *stateMask |= 0x8000u;
         }
     }
@@ -331,17 +320,17 @@ void SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)
     if (armor)
     {
 #if DEDICATED && !defined(_MSC_VER)
-        next.hitPoints = object_network_arithmetic::ceiledHealth(armor->getHitPoints());
+        m_records[m_next].hitPoints = object_network_arithmetic::ceiledHealth(armor->getHitPoints());
 #else
-        next.hitPoints = static_cast<int>(std::ceil(armor->getHitPoints()));
+        m_records[m_next].hitPoints = static_cast<int>(std::ceil(armor->getHitPoints()));
 #endif
-        if (next.hitPoints != prev.hitPoints)
+        if (m_records[m_next].hitPoints != m_records[m_prev].hitPoints)
             *stateMask |= 0x10u;
     }
 
      
-    next.replicationState = static_cast<world::SimpleObject*>(m_object)->m_replicationState;
-    if (next.replicationState != prev.replicationState)
+    m_records[m_next].replicationState = static_cast<world::SimpleObject*>(m_object)->m_replicationState;
+    if (m_records[m_next].replicationState != m_records[m_prev].replicationState)
         *stateMask |= 0x400u;
 
      
@@ -358,36 +347,46 @@ void SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)
         if (world::object_detail::LayoutAccess::objectTemplate(m_object)->getClassID()
                 == world::CID_ParachuteTemplate)
         {
-            next.parachuteAC = static_cast<world::Parachute*>(m_object)->m_triggerMessage;
-            if (next.parachuteAC != prev.parachuteAC)
+            m_records[m_next].parachuteAC = static_cast<world::Parachute*>(m_object)->m_triggerMessage;
+            if (m_records[m_next].parachuteAC != m_records[m_prev].parachuteAC)
                 *stateMask |= 0x2000u;
         }
         else
         {
-            static const unsigned int slotBits[3] = { 0x800u, 0x1000u, 0x20000u };
-            for (int slot = 0; slot < 3; ++slot)
-            {
-                if (pco->getActiveWeapon(slot))           
-                {
-                    const std::vector<world::IObject*>& weapons =
-                        *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(slot));
-                    next.weaponIndex[slot] = getWeaponIndex(weapons, pco->getActiveWeapon(slot));
-                }
-                else
-                {
-                    next.weaponIndex[slot] = -1;
-                }
-                if (next.weaponIndex[slot] != prev.weaponIndex[slot])
-                    *stateMask |= slotBits[slot];
-            }
+            if (pco->getActiveWeapon(0))
+                m_records[m_next].weaponIndex[0] = getWeaponIndex(
+                    *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(0)),
+                    pco->getActiveWeapon(0));
+            else
+                m_records[m_next].weaponIndex[0] = -1;
+            if (m_records[m_next].weaponIndex[0] != m_records[m_prev].weaponIndex[0])
+                *stateMask |= 0x800u;
+
+            if (pco->getActiveWeapon(1))
+                m_records[m_next].weaponIndex[1] = getWeaponIndex(
+                    *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(1)),
+                    pco->getActiveWeapon(1));
+            else
+                m_records[m_next].weaponIndex[1] = -1;
+            if (m_records[m_next].weaponIndex[1] != m_records[m_prev].weaponIndex[1])
+                *stateMask |= 0x1000u;
+
+            if (pco->getActiveWeapon(2))
+                m_records[m_next].weaponIndex[2] = getWeaponIndex(
+                    *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(2)),
+                    pco->getActiveWeapon(2));
+            else
+                m_records[m_next].weaponIndex[2] = -1;
+            if (m_records[m_next].weaponIndex[2] != m_records[m_prev].weaponIndex[2])
+                *stateMask |= 0x20000u;
 
              
-            next.pcoB4 = pco->getAmmoStatus();            
-            if (next.pcoB4 != prev.pcoB4)
+            m_records[m_next].pcoB4 = pco->getAmmoStatus();
+            if (m_records[m_next].pcoB4 != m_records[m_prev].pcoB4)
                 *stateMask |= 0x10000u;
 
-            next.isDucking = pco->getIsDucking() ? 1 : 0;
-            if (next.isDucking != prev.isDucking)
+            m_records[m_next].isDucking = pco->getIsDucking();
+            if (m_records[m_next].isDucking != m_records[m_prev].isDucking)
                 *stateMask |= 0x40000u;
         }
     }

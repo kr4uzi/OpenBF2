@@ -31,16 +31,10 @@ AITemplateArmament::~AITemplateArmament()
 }
 
  
- 
+static int stub_2(int*) /* RECON: stub 33:61271 */ { int a[40]; a[0] = 0; stub_2(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_2(a); } return x+y+z; }  
 IAIObjectPlugIn* AITemplateArmament::createPlugIn(IAIObject* object, AITemplate*  )
-/* RECON: different 33:16405 */ {
-    return checkPointer(new AIObjectArmament(object, this));
-}
-
- 
-int AITemplateArmament::getId()
 {
-    return 0;
+    return checkPointer(new AIObjectArmament(object, this));
 }
 
  
@@ -54,9 +48,6 @@ void AITemplateArmament::initFromObject(world::IObject* object)
     }
 }
 
- 
- 
- 
  
 void AITemplateArmament::traverseObjects(world::IObject* object)
 {
@@ -89,6 +80,15 @@ void AITemplateArmament::traverseObjects(world::IObject* object)
 
     for (world::IObject* child = object->getChild(); child; child = child->getSibling())
         traverseObjects(child);
+}
+
+ 
+ 
+ 
+ 
+int AITemplateArmament::getId()
+{
+    return 0;
 }
 
 }  

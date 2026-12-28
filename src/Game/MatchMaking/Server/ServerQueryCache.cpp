@@ -39,9 +39,13 @@ namespace ai { extern IBase* g_aiInstance; }
 ServerQueryCache::ServerQueryCache()
     : m_numPlayers(0)
     , m_modInfo(0)
-/* RECON: different 33:44256 33:60419 */ {
+{
     m_serverKeys[SQK_buildNr] = BuildNrUtil::getBuildNrString();
     m_serverKeys[SQK_os]      = getOS();
+}
+
+IServerQueryCache::IServerQueryCache()
+{
 }
 
 IServerQueryCache::~IServerQueryCache()

@@ -28,9 +28,8 @@ static struct
 	int retryCount;
 } AC;
 
-// [CHOSEN, not recovered] OpenBF2 local change (LOCAL_CHANGES.md): set once a check has ended
-// without an answer, because the host name did not resolve or every try timed out. Later checks
-// then end at once with the same result instead of repeating the lookup and the wait.
+// [CHOSEN, not recovered] OpenBF2 local change (LOCAL_CHANGES.md): set when the host name
+// does not resolve, so later checks end at once instead of repeating the lookup.
 static int ACUnanswered = 0;
 
 static int get_sockaddrin(const char * hostname, int port, SOCKADDR_IN * saddr)
@@ -157,7 +156,7 @@ static int HandlePacket(char * packet, int len, SOCKADDR_IN * address, int * dis
 }
 
 GSIACResult GSIAvailableCheckThink(void)
-/* RECON: different 33:14916 */ {
+{
 	char packet[64];
 	SOCKADDR_IN address;
 	int len = sizeof(address);
@@ -205,7 +204,6 @@ GSIACResult GSIAvailableCheckThink(void)
 		{
 			// default to available
 			closesocket(AC.sock);
-			ACUnanswered = 1; // [CHOSEN, not recovered] OpenBF2 local change
 			__GSIACResult = GSIACAvailable;
 			return __GSIACResult;
 		}

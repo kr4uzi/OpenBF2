@@ -1,7 +1,7 @@
 /* RECON: partial 33:1111 */ #line 1 "Game/Utility/Vars.cpp"
  
  
-
+#include <iostream>
 #include "Vars.h"
 #include "../../Platform/X87Compat.h"
 
@@ -52,9 +52,16 @@ struct ConfigValue
 
      
     std::string& GetValue()
-    /* RECON: different 33:60437 */ {
-        char s[76];
-        if ( myType == CONFIG_VEC3 )       { sprintf(s, "%f/%f/%f", myVec3.x, myVec3.y, myVec3.z); myValue = s; }
+    {
+        char s[64];
+        if ( myType == CONFIG_VEC3 )
+        {
+            double z = myVec3.z;
+            double y = myVec3.y;
+            double x = myVec3.x;
+            sprintf(s, "%f/%f/%f", x, y, z);
+            myValue = s;
+        }
         else if ( myType == CONFIG_FLOAT ) { sprintf(s, "%f", myFloat); myValue = s; }
         else if ( myType == CONFIG_INT )   { sprintf(s, "%d", myInt);   myValue = s; }
          

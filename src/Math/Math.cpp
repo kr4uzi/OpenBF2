@@ -101,10 +101,7 @@ void PController::update(int steps)
  
 #if !defined(BF2_IMAGE_AIDLL)
 SmoothingResult smooth_in_out(float current, float target, float* velocity, float smoothTime, float dt)
-/* RECON: different 33:33092 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    return smoothing_arithmetic::step(current,target,velocity,smoothTime,dt);
-#else
+{
     const float omega = 2.0f / smoothTime;
     const float x = omega * dt;
     const float exp = 1.0f / (1.0f + x + 0.47999999f * x * x + 0.235f * x * x * x);
@@ -116,7 +113,6 @@ SmoothingResult smooth_in_out(float current, float target, float* velocity, floa
     if (std::fabs(*velocity) < 0.000099999997f)
         *velocity = 0.0f;
     return target + (change + temp) * exp;
-#endif
 }
 #endif
 

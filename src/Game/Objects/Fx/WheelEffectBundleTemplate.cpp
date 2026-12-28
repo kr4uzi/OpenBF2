@@ -69,10 +69,12 @@ bool WheelEffectBundleTemplate::getEmitDirectionZFromSpeedDof() const
  
 bool WheelEffectBundleTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:52335 */ {
-    if (!SimpleObjectTemplate::makeScript(stream) || !EffectProperties::makeScript(stream))
+    if (!SimpleObjectTemplate::makeScript(stream))
+        return false;
+    if (!EffectProperties::makeScript(stream))
         return false;
     std::ostringstream out;
-    out << "ObjectTemplate.emitDirectionZFromSpeedDof " << (m_emitDirectionZFromSpeedDof != 0) << std::endl;
+    out << "ObjectTemplate.emitDirectionZFromSpeedDof " << m_emitDirectionZFromSpeedDof << std::endl;
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }

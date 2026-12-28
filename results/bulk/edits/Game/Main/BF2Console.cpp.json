@@ -27,6 +27,10 @@
     {
       "new": "#include <iostream>\n#include \"BF2Console.h\"\n",
       "old": "\n#include \"BF2Console.h\"\n"
+    },
+    {
+      "new": "    io::mainConsole->executeLine(command + \"\\n\", io::Console::ignoredString_,\n                                 false, false, false, false, false);\n",
+      "old": "    std::string line(command);\n    line.append(\"\\n\", strlen(\"\\n\"));                          \n                                                              \n    io::mainConsole->executeLine(line, io::Console::ignoredString_,       \n                                 false, false, false, false, false);      \n"
     }
   ],
   "version": 1

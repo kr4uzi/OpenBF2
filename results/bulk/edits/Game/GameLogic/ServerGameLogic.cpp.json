@@ -327,6 +327,38 @@
     {
       "new": "static int stub_117(int*) /* RECON: stub 33:46672 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_117(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_117(a); } return x+y+z; }  \nbool ServerGameLogic::handleCollisionForReplenisher(bool isHeal, world::IObject* projectile,\n",
       "old": " \nbool ServerGameLogic::handleCollisionForReplenisher(bool isHeal, world::IObject* projectile,\n"
+    },
+    {
+      "new": "bool ServerGameLogic::getNewKit(world::IPlayer* player)\n{\n    typedef world::object_detail::LayoutAccess L;\n\n    std::map<int, std::string>::iterator it =\n        m_kits.find((player->getTeam() << 8) + player->getKit());\n",
+      "old": "void ServerGameLogic::getNewKit(world::IPlayer* player)\n{\n    typedef world::object_detail::LayoutAccess L;\n\n    const int key = (player->getTeam() << 8) + player->getKit();              \n    std::map<int, std::string>::iterator it = m_kits.find(key);               \n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 3757, \"\")\n            << \"TBM: Unable to create the requested kit!\";\n        return false;\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 3757, __FILE__)\n            << \"TBM: Unable to create the requested kit!\";\n        return;\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 3764, \"\")\n            << \"TBM: Unable to create the requested kit! \" << it->second;\n        return false;\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 3764, __FILE__)\n            << \"TBM: Unable to create the requested kit! \" << it->second;\n        return;\n"
+    },
+    {
+      "new": "    Vec3 zeroA(0.0f, 0.0f, 0.0f);\n    Vec3 zeroB(0.0f, 0.0f, 0.0f);\n",
+      "old": "    Vec3 zeroA;\n    Vec3 zeroB;\n    zeroA.x = zeroA.y = zeroA.z = 0.0f;\n    zeroB.x = zeroB.y = zeroB.z = 0.0f;\n"
+    },
+    {
+      "new": "        handlePickup(kit, player, player->getVehicle(), true);               \n        return true;\n",
+      "old": "        handlePickup(kit, player, player->getVehicle(), true);               \n        return;\n"
+    },
+    {
+      "new": "    if (L::objectTemplate(kit)->getClassID() == world::CID_KitTemplate)\n        return false;\n    Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 3774, \"\")\n        << \"TBM: Unable to create the requested kit!\";\n    return false;\n}\n",
+      "old": "    if (L::objectTemplate(kit)->getClassID() == world::CID_KitTemplate)\n        return;\n    Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 3774, __FILE__)\n        << \"TBM: Unable to create the requested kit!\";\n}\n"
+    },
+    {
+      "new": "    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    \n    std::list<world::IPlayer*>::const_iterator it;\n    const int spawnDelayTicks = static_cast<int>(30.0f * m_startDelay);\n    for (it = players.begin(); it != players.end(); ++it)\n",
+      "old": "    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    \n    const int spawnDelayTicks = static_cast<int>(30.0f * m_startDelay);\n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n"
+    },
+    {
+      "new": "    if (result)\n    {\n        int i = 0;\n        for (std::vector<world::IObject*>::const_iterator it = controlPoints.begin();\n             it != controlPoints.end(); ++it, ++i)\n            PyTuple_SET_ITEM(result, i, wrapObject(*it));\n    }\n    return result;\n",
+      "old": "    if (!result)\n        return 0;\n\n    int i = 0;\n    for (std::vector<world::IObject*>::const_iterator it = controlPoints.begin();\n         it != controlPoints.end(); ++it, ++i)\n        PyTuple_SET_ITEM(result, i, wrapObject(*it));\n    return result;\n"
     }
   ],
   "version": 1

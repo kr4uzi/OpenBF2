@@ -21,7 +21,7 @@ public:
     PyRef(PyObject* o)         : m_obj(o)       /* RECON: unverified */ { Py_XINCREF(m_obj); }
     PyRef(const PyRef& other)  : m_obj(other.m_obj) /* RECON: unverified */ { Py_XINCREF(m_obj); }
 
-    ~PyRef();
+    inline ~PyRef();
     PyRef& operator=(const PyRef&);
 
      

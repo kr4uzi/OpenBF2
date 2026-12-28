@@ -23,7 +23,7 @@ extern ClassManager* classManager;
 namespace ai {
 
  
- 
+static int stub_0(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_0(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_0(a); } return x+y+z; }  
 bool isOccupiedObject(IAIObject* object, IAIObject* exclude)
 {
     IAIObject* const primary = object->getPrimaryObject();           
@@ -63,7 +63,7 @@ AIPlayerFactory::~AIPlayerFactory()
  
  
 IAIPlayer* AIPlayerFactory::create()
-/* RECON: different 33:25904 */ {
+{
     return checkPointer(new AIPlayer());
 }
 

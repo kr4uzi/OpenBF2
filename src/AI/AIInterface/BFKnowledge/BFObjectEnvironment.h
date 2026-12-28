@@ -165,7 +165,7 @@ private:
      
      
       mutable std::vector<world::IObject*> m_senseObjects;    
-      std::vector<int> m_activePlayerIds;             
+      mutable std::vector<int> m_activePlayerIds;             
       std::vector<CombatArea*> m_combatAreas;         
       unsigned char m_byte28;             
       double m_lastSevereDamageTime;      

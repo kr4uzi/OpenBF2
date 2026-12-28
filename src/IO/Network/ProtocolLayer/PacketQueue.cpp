@@ -97,21 +97,24 @@ void PacketQueue::clear()
 bool PacketQueue::insert(dice::hfe::io::Packet& packet)
 /* RECON: different 33:20554 */ {
     const unsigned int count = m_count;
+    unsigned int tail;
 
-    if (count)
+    if (!count)
     {
-        if (count >= m_capacity)
-            return false;                                
-        m_tail = m_mask & (m_tail + 1);
+        tail = m_mask & (m_tail + 1);
+        m_tail = tail;
+        m_head = tail;
     }
     else
     {
-        m_tail = m_mask & (m_tail + 1);
-        m_head = m_tail;                                 
+        if (count >= m_capacity)
+            return false;
+        tail = m_mask & (m_tail + 1);
+        m_tail = tail;
     }
     m_count = count + 1;
 
-    Packet& slot = m_packets[m_tail];
+    Packet& slot = m_packets[tail];
     slot.connectionEventType = packet.connectionEventType;       
 
     if (packet.connectionEventType == 0)                         

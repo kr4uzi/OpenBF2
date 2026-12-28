@@ -43,6 +43,10 @@
     {
       "new": "    direction.x *= length;\n    direction.y *= length;\n    direction.z *= length;\n",
       "old": "    direction.x *= speed;\n    direction.y *= speed;\n    direction.z *= speed;\n"
+    },
+    {
+      "new": "inline void addTo(Vec3& v, const Vec3& other)\n{\n    float x = v.x + other.x;\n    float y = v.y + other.y;\n    float z = v.z + other.z;\n    v.x = x;\n    v.y = y;\n    v.z = z;\n}\n",
+      "old": "inline void addTo(Vec3& v, const Vec3& other)\n{\n    v.x += other.x;\n    v.y += other.y;\n    v.z += other.z;\n}\n"
     }
   ],
   "version": 1

@@ -209,15 +209,16 @@ void EmitterTemplate::setIntensityOverTime(int index, float value)
 
  
 void EmitterTemplate::clearIntensityOverTime(int first, int last)
-/* RECON: different 33:11452 */ {
+{
     if (first > last || first < 0 || last > 101)
         return;
-    for (int index = first; index <= last; ++index)
+    for (; first <= last; ++first)
     {
-        std::memcpy(&m_intensityOverTime.m_samples[index], &m_intensityOverTime.m_field00,
+        OverTimeDistribution* distribution = &m_intensityOverTime;
+        std::memcpy(&distribution->m_samples[first], &m_intensityOverTime.m_field00,
                     sizeof(float));
-        m_intensityOverTime.m_authored[index >> 5] &= ~(1u << (index & 31));
-        m_intensityOverTime.generateDistribution();
+        distribution->m_authored[first >> 5] &= ~(1u << (first & 31));
+        distribution->generateDistribution();
     }
 }
 
@@ -885,9 +886,9 @@ void Emitter::handleMessage(TemplateMessage message, IPlayer*  , bool  )
  
  
  
- 
+static int stub_31(int*) /* RECON: stub 33:49650 */ { int a[40]; stub_31(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_31(a); } return x+y+z; }  
 void Emitter::playParticleCollisionSound(const Vec3& position, int material, int otherMaterial)
-/* RECON: different 33:55262 */ {
+{
     ISound* const sound = static_cast<ISound*>(static_cast<MaterialManager*>(materialManager)->getSound(
         static_cast<unsigned int>(material), static_cast<unsigned int>(otherMaterial), 0, true));
     if (sound)

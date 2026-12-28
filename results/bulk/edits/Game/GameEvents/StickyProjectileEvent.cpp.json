@@ -3,6 +3,38 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"StickyProjectileEvent.h\"\n",
       "old": "#include \"StickyProjectileEvent.h\"\n"
+    },
+    {
+      "new": "#include <iostream>\n#include <string>\n#line 1\n",
+      "old": "#include <iostream>\n#line 1\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nstd::string defaultSquadNames[] = {\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\nnamespace io { extern NetworkManager* networkManager; }       \n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace io { extern NetworkManager* networkManager; }       \n"
+    },
+    {
+      "new": "const int GEStickyProjectile = 32;\n\ninline Vec3 readStickyVector(io::BitStream* stream)\n{\n    Vec3 value(0.0f, 0.0f, 0.0f);\n    stream->readBits(&value.x, 32);\n    stream->readBits(&value.y, 32);\n    stream->readBits(&value.z, 32);\n    return value;\n}\n",
+      "old": "const int GEStickyProjectile = 32;\n"
+    },
+    {
+      "new": "    m_projectileNetId = static_cast<unsigned short>(stream->readUnsigned(16));\n    m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));\n\n    if (m_targetNetId != 0)\n    {\n        m_targetNetIdCount = static_cast<unsigned char>(stream->readUnsigned(8));\n        m_childIndex = static_cast<unsigned char>(stream->readUnsigned(8));\n    }\n\n    m_playerId = static_cast<unsigned char>(stream->readUnsigned(8));\n",
+      "old": "    int projectileNetId = 0;\n    stream->readBits(&projectileNetId, 16);\n    m_projectileNetId = static_cast<unsigned short>(projectileNetId);\n\n    int targetNetId = 0;\n    stream->readBits(&targetNetId, 16);\n    m_targetNetId = static_cast<unsigned short>(targetNetId);\n\n    if (m_targetNetId != 0)\n    {\n        int count = 0;\n        stream->readBits(&count, 8);\n        m_targetNetIdCount = static_cast<unsigned char>(count);\n\n        int childIndex = 0;\n        stream->readBits(&childIndex, 8);\n        m_childIndex = static_cast<unsigned char>(childIndex);\n    }\n\n    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = static_cast<unsigned char>(playerId);\n"
+    },
+    {
+      "new": "    reinterpret_cast<Vec3&>(m_transform.m[8]) = readStickyVector(stream);\n    reinterpret_cast<Vec3&>(m_transform.m[0]) = readStickyVector(stream);\n    reinterpret_cast<Vec3&>(m_transform.m[4]) = readStickyVector(stream);\n    reinterpret_cast<Vec3&>(m_transform.m[12]) = readStickyVector(stream);\n",
+      "old": "    static const int rows[4] = { 8, 0, 4, 12 };   \n    for (int r = 0; r < 4; ++r)\n    {\n        float x = 0.0f, y = 0.0f, z = 0.0f;\n        stream->readBits(&x, 32);\n        stream->readBits(&y, 32);\n        stream->readBits(&z, 32);\n        m_transform.m[rows[r] + 0] = x;\n        m_transform.m[rows[r] + 1] = y;\n        m_transform.m[rows[r] + 2] = z;\n    }\n"
+    },
+    {
+      "new": "    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\n \n \nbool StickyProjectileEvent::serialize(io::BitStream* stream)\n",
+      "old": "    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n\n \n \nbool StickyProjectileEvent::serialize(io::BitStream* stream)\n"
+    },
+    {
+      "new": "    Vec3& right = reinterpret_cast<Vec3&>(m_transform.m[0]);\n    Vec3& up = reinterpret_cast<Vec3&>(m_transform.m[4]);\n    Vec3& forward = reinterpret_cast<Vec3&>(m_transform.m[8]);\n    Vec3& position = reinterpret_cast<Vec3&>(m_transform.m[12]);\n\n    m_playerId = static_cast<unsigned char>(stream->readUnsigned(8));\n\n    m_transform.m[15] = 1.0f;\n",
+      "old": "    m_playerId = static_cast<unsigned char>(stream->readUnsigned(8));\n\n    m_transform.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "    forward = readStickyVector(stream);\n    right = readStickyVector(stream);\n    up = readStickyVector(stream);\n    position = readStickyVector(stream);\n",
+      "old": "    reinterpret_cast<Vec3&>(m_transform.m[8]) = readStickyVector(stream);\n    reinterpret_cast<Vec3&>(m_transform.m[0]) = readStickyVector(stream);\n    reinterpret_cast<Vec3&>(m_transform.m[4]) = readStickyVector(stream);\n    reinterpret_cast<Vec3&>(m_transform.m[12]) = readStickyVector(stream);\n"
     }
   ],
   "version": 1

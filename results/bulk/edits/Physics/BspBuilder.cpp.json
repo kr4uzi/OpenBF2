@@ -31,6 +31,18 @@
     {
       "new": "    if (!clipTriToAABB(polygon, &count, triangle, bounds.mins, bounds.maxs))\n        return false;\n    output->fitPointSet(polygon, count);\n    return true;\n",
       "old": "    const bool intersects = clipTriToAABB(polygon, &count, triangle, bounds.mins, bounds.maxs);\n    if (intersects) output->fitPointSet(polygon, count);\n    return intersects;\n"
+    },
+    {
+      "new": "    float bestCost = std::numeric_limits<float>::infinity();\n    float bestSplit = 0.0f;\n    AABB bestLeft, bestRight;\n    float targetCost = computeCost(node.bounds, count);\n    targetCost *= 1.0f - m_minImprovement;\n    unsigned int bestLeftCount = count, bestRightCount = count;\n    for (unsigned int i = 0; i < node.faces.size(); ++i)\n",
+      "old": "    float bestCost = std::numeric_limits<float>::infinity();\n    float bestSplit = 0.0f;\n    AABB bestLeft, bestRight;\n    const float targetCost = (1.0f - m_minImprovement) * computeCost(node.bounds, count);\n    for (unsigned int i = 0; i < node.faces.size(); ++i)\n"
+    },
+    {
+      "new": "        face.clippedAway = !getMinimalTriAABBInAABB(&face.clippedBounds, triangle, node.bounds);\n    }\n    for (int axis = 0; axis < 3; ++axis)\n",
+      "old": "        face.clippedAway = !getMinimalTriAABBInAABB(&face.clippedBounds, triangle, node.bounds);\n    }\n    unsigned int bestLeftCount = count, bestRightCount = count;\n    for (int axis = 0; axis < 3; ++axis)\n"
+    },
+    {
+      "new": "                AABB left, right;\n                left = node.bounds;\n                (&left.maxs.x)[axis] = planes[plane];\n                right = node.bounds;\n                (&right.mins.x)[axis] = planes[plane];\n                const float leftCost = computeCost(left, leftCount);\n",
+      "old": "                AABB left = node.bounds, right = node.bounds;\n                (&left.maxs.x)[axis] = planes[plane];\n                (&right.mins.x)[axis] = planes[plane];\n                const float leftCost = computeCost(left, leftCount);\n"
     }
   ],
   "version": 1

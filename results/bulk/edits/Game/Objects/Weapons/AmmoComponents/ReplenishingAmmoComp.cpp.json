@@ -71,6 +71,14 @@
     {
       "new": "int ReplenishingAmmoCompTemplate::release()\n{\n    --m_refCount;\n    const int remaining = m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n",
       "old": "int ReplenishingAmmoCompTemplate::release()\n{\n    const int remaining = --m_refCount;\n    if (remaining == 0 && this)\n        delete this;\n    return remaining;\n}\n"
+    },
+    {
+      "new": "#include <cmath>\n#include <cstdlib>\n#include <sstream>\n",
+      "old": "#include <cmath>\n#include <sstream>\n"
+    },
+    {
+      "new": "        if (difference > 0)\n        {\n            while (difference > 0)\n            {\n                m_magazines.push_back(m_replenishingTemplate->getMagSize());\n                --difference;\n            }\n        }\n        else if (difference < 0)\n        {\n            for (int i = 0; i < std::abs(difference); ++i)\n                m_magazines.erase(m_magazines.end() - 1);\n        }\n",
+      "old": "        if (difference < 0)\n        {\n            for (int i = 0; i < -difference; ++i)\n                m_magazines.pop_back();\n        }\n        else\n        {\n            while (difference > 0)\n            {\n                m_magazines.push_back(m_replenishingTemplate->getMagSize());\n                --difference;\n            }\n        }\n"
     }
   ],
   "version": 1

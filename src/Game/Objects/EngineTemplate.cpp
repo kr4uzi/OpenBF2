@@ -263,9 +263,6 @@ float EngineTemplate::getHorizontalSpeedMagnifier() const{ return m_horizontalSp
  
 float EngineTemplate::getGearRatio(int gear) const
 /* RECON: different 33:32170 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    return engine_arithmetic::gearCurve(gear,m_numberOfGears,m_distributionB.m_samples);
-#else
     
     const int n = m_numberOfGears;                                         
     int g = 0;
@@ -288,18 +285,16 @@ float EngineTemplate::getGearRatio(int gear) const
 #endif
     const float frac = ((f)-((index)));
     return ((((((1.0f)-(frac)))*(m_distributionB.m_samples[index])))+(((frac)*(m_distributionB.m_samples[index + 1]))));
-#endif
 }
 
 float EngineTemplate::getTorque(float rpm) const
 /* RECON: different 33:12111 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    return engine_arithmetic::torqueCurve(rpm,m_distributionA.m_samples,m_torque);
-#else
     
     float f = std::fabs(rpm);
      
     if (!(f < 1.0f))
+        f = 1.0f;
+    if (f > 1.0f)
         f = 1.0f;
     const float axis = ((f)*(100.0f));
 #if !DEDICATED || defined(_WIN32)
@@ -309,7 +304,6 @@ float EngineTemplate::getTorque(float rpm) const
 #endif
     const float frac = ((axis)-((index)));
     return ((((((((1.0f)-(frac)))*(m_distributionA.m_samples[index])))+(((frac)*(m_distributionA.m_samples[index + 1])))))*(m_torque));
-#endif
 }
 
  

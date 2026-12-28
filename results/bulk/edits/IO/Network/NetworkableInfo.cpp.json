@@ -47,6 +47,22 @@
     {
       "new": "",
       "old": "    m_basePriority   = 1.0f;     \n    m_refCount       = 1;        \n    m_isControlledBy = -1;       \n\n     \n    m_hasOrientation     = false;    \n    m_hasYaw             = false;    \n    m_hasPitch           = false;    \n    m_hasRoll            = false;    \n    m_isUnique           = false;    \n    m_forceNetworkableId = false;    \n\n    m_predictionMode = 0;        \n"
+    },
+    {
+      "new": "        if (!info->m_isUsed)\n            continue;\n        mUsedTemplates.push_back(info);\n",
+      "old": "        if (info->m_isUsed)\n        {\n            mUsedTemplates.push_back(info);\n            continue;\n        }\n"
+    },
+    {
+      "new": "    if (m_infoByName.exists(name))\n",
+      "old": "    const unsigned int bucket = m_infoByName.bucketOf(name);\n\n    if (m_infoByName.exists(name, bucket))               \n"
+    },
+    {
+      "new": "    m_infoByName.insert(name, info);\n",
+      "old": "    if (!m_infoByName.exists(name, bucket))              \n        m_infoByName.insert(name, info, bucket);\n"
+    },
+    {
+      "new": "    const INetworkableInfo* info = 0;\n    if (!name.empty())\n    {\n        m_infoByName.get(name, info);\n\n        if (info != 0)\n            const_cast<INetworkableInfo*>(info)->m_isUsed = true;\n    }\n\n    return const_cast<INetworkableInfo*>(info);\n",
+      "old": "    const INetworkableInfo* info = 0;\n    if (name.empty())\n        return 0;\n\n    m_infoByName.get(name, info);\n\n    if (info != 0)\n        const_cast<INetworkableInfo*>(info)->m_isUsed = true;\n\n    return const_cast<INetworkableInfo*>(info);\n"
     }
   ],
   "version": 1

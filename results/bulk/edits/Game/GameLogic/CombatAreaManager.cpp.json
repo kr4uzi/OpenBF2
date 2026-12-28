@@ -79,6 +79,46 @@
     {
       "new": "        const Vec2 diff(point->x - next->x, point->y - next->y);\n        sum += diff.x * diff.x + diff.y * diff.y;\n",
       "old": "        const float x = point->x - next->x;\n        const float z = point->y - next->y;\n        sum += x * x + z * z;\n"
+    },
+    {
+      "new": "    world::VehicleCategory category = static_cast<world::VehicleCategory>(4);\n    if (pcoTemplate)\n        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());\n",
+      "old": "    world::VehicleCategory category = pcoTemplate\n        ? static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory())\n        : static_cast<world::VehicleCategory>(4);\n"
+    },
+    {
+      "new": "            const int hit = static_cast<unsigned char>(area->m_isPolygon)\n                ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n            if (static_cast<unsigned char>(hit))\n                inside = true;\n",
+      "old": "            const int hit = static_cast<unsigned char>(area->m_isPolygon)\n                ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n            if (hit)\n                inside = true;\n"
+    },
+    {
+      "new": "            const int hit = static_cast<unsigned char>(area->m_isPolygon)\n                ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n            if (static_cast<unsigned char>(hit))\n                inside = false;\n",
+      "old": "            const int hit = static_cast<unsigned char>(area->m_isPolygon)\n                ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n            if (hit)\n                inside = false;\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < m_areas.size(); ++i)\n    {\n        CombatArea* area = m_areas[i];\n        if (area->m_usedByPathFinding)\n            areas.push_back(area);\n    }\n    if (areas.empty())\n        return false;\n    return areas.size() == 1;\n",
+      "old": "    for (unsigned int i = 0; i < m_areas.size(); ++i)\n        if (m_areas[i]->m_usedByPathFinding)\n            areas.push_back(m_areas[i]);\n    return areas.size() == 1;\n"
+    },
+    {
+      "new": "    if (!player->getVehicle())\n        return false;\n    if (!player->getVehicle()->queryInterface(world::IID_IPlayerControlObject))\n        return false;\n",
+      "old": "    world::IObject* vehicle = player->getVehicle();                       \n    if (!vehicle)\n        return false;\n    if (!vehicle->queryInterface(world::IID_IPlayerControlObject))        \n        return false;\n"
+    },
+    {
+      "new": "    bool inside = false;\n    bool anyApplies = false;\n",
+      "old": "    bool anyApplies = false;\n"
+    },
+    {
+      "new": "    if (!m_useCombatAreas || !anyApplies)\n    {\n        world::IHeightmap* heightmap =\n            static_cast<world::IHeightmapCluster*>(world::heightmapCluster)->getPrimaryHeightmap();\n        int dimX, dimZ;\n        heightmap->getSize(dimX, dimZ);\n\n        if (position.x < -dimX || position.z < -dimZ ||\n            position.x > dimX || position.z > dimZ)\n            return false;\n        return true;\n    }\n",
+      "old": "    if (m_useCombatAreas && anyApplies)\n    {\n        bool inside = false;\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < m_areas.size(); ++i)\n    {\n        CombatArea* area = m_areas[i];\n        if (area->m_isExclusion || !area->checkIfActiveToPlayer(player))\n            continue;\n        const int hit = static_cast<unsigned char>(area->m_isPolygon)\n            ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n        if (static_cast<unsigned char>(hit))\n            inside = true;\n    }\n",
+      "old": "        for (size_t i = 0; i < m_areas.size(); ++i)\n        {\n            CombatArea* area = m_areas[i];\n            if (area->m_isExclusion || !area->checkIfActiveToPlayer(player))\n                continue;\n            const bool hit = area->m_isPolygon ? area->checkPositionPolygon(position)\n                                               : area->checkPositionRect(position);\n            if (hit)\n                inside = true;\n        }\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < m_areas.size(); ++i)\n    {\n        CombatArea* area = m_areas[i];\n        if (!area->m_isExclusion || !area->checkIfActiveToPlayer(player))\n            continue;\n        const int hit = static_cast<unsigned char>(area->m_isPolygon)\n            ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n        if (static_cast<unsigned char>(hit))\n            inside = false;\n    }\n    return inside;\n",
+      "old": "        for (size_t i = 0; i < m_areas.size(); ++i)\n        {\n            CombatArea* area = m_areas[i];\n            if (!area->m_isExclusion || !area->checkIfActiveToPlayer(player))\n                continue;\n            const bool hit = area->m_isPolygon ? area->checkPositionPolygon(position)\n                                               : area->checkPositionRect(position);\n            if (hit)\n                inside = false;\n        }\n        return inside;\n    }\n"
+    },
+    {
+      "new": "",
+      "old": "    world::IHeightmapCluster* cluster =\n        reinterpret_cast<world::IHeightmapCluster*>(world::heightmapCluster);\n    world::IHeightmap* heightmap = cluster->getPrimaryHeightmap();        \n    int dimX = 0, dimZ = 0;\n    heightmap->getSize(dimX, dimZ);                                       \n\n    const float limX = static_cast<float>(dimX);\n    const float limZ = static_cast<float>(dimZ);\n    if (-limX > position.x) return false;\n    if (-limZ > position.z) return false;\n    if (position.x > limX)  return false;\n    if (position.z > limZ)  return false;\n    return true;\n"
     }
   ],
   "version": 1

@@ -7,6 +7,14 @@
     {
       "new": "#include <iostream>\n#include \"ConsoleUtils.h\"\n",
       "old": "\n#include \"ConsoleUtils.h\"\n"
+    },
+    {
+      "new": "Vec2 console_mathExprV2(Vec2 lhs, const std::string& operation, Vec2 rhs)\n{\n    Vec2 left(lhs);\n    Vec2 right(rhs);\n\n    if (operation == \"+\" || operation == \"add\")\n    {\n        return Vec2(left.x + right.x, left.y + right.y);\n    }\n",
+      "old": "Vec2 console_mathExprV2(Vec2 lhs, const std::string& operation, Vec2 rhs)\n{\n    if (operation == \"+\" || operation == \"add\")\n    {\n        Vec2 result(rhs.x + lhs.x, rhs.y + lhs.y);\n        return result;\n    }\n"
+    },
+    {
+      "new": "    if (operation == \"-\" || operation == \"sub\")\n    {\n        return Vec2(left.x - right.x, left.y - right.y);\n    }\n    return Vec2(0.0f, 0.0f);\n",
+      "old": "    if (operation == \"-\" || operation == \"sub\")\n    {\n        Vec2 result(lhs.x - rhs.x, lhs.y - rhs.y);\n        return result;\n    }\n    Vec2 result(0.0f, 0.0f);\n    return result;\n"
     }
   ],
   "version": 1

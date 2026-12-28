@@ -257,13 +257,19 @@ void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
     BF_ASSERT(m_heightData);
     int value = getHeightFromGrid(x, z) + delta;
     int ceiling = 0;
-    if (m_bitResolution == 8)
+    switch (m_bitResolution)
+    {
+    case 8:
         ceiling = 255;
-    else if (m_bitResolution == 16)
+        break;
+    case 16:
         ceiling = 0xFF00;
-    else
+        break;
+    default:
         Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 135)
             << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
+        break;
+    }
 
     value = maxValue(value, 0);
     value = minValue(value, ceiling);
@@ -358,17 +364,14 @@ void HeightmapEditable::updateQuadtreeAt(int x, int z, unsigned short height)
 /* RECON: different 33:57456 */ {
     BF_ASSERT(m_quadTree);
     const int shift = m_bitResolution - 8;
-    const unsigned short rounded = static_cast<unsigned short>((1 << shift) + height - 1);
+    const unsigned short rounded = static_cast<unsigned short>(height + (1 << shift) - 1);
     const unsigned char value = static_cast<unsigned char>(rounded >> shift);
     for (int level = 0; level < m_quadTreeLevels; ++level)
     {
-        const int span = 1 << (m_quadTreeLevels - level);
-        int cellX = x + m_halfSizeX;
-        cellX /= span;
-        int cellZ = z + m_halfSizeZ;
-        cellZ /= span;
-        unsigned char& node = m_quadTree[level][cellX + (1 << level) * cellZ];
-        if (value > node)
+        const int cellX = (x + m_halfSizeX) / (1 << (m_quadTreeLevels - level));
+        const int cellZ = (z + m_halfSizeZ) / (1 << (m_quadTreeLevels - level));
+        unsigned char& node = m_quadTree[level][cellX + cellZ * (1 << level)];
+        if (node < value)
             node = value;
     }
 }

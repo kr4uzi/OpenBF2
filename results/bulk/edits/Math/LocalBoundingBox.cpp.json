@@ -67,6 +67,18 @@
     {
       "new": "        *normal = planes[entryPlane].normal;\n    return true;\n}\n",
       "old": "        *normal = planes[entryPlane].normal;\n    return true;\n#endif\n}\n"
+    },
+    {
+      "new": "    const float dx = point.x - ownerPosition.x;\n    const float dy = point.y - ownerPosition.y;\n    const float dz = point.z - ownerPosition.z;\n    const float* m = ownerInverse.m;\n    const Vec3 local(m[0] * dx + m[4] * dy + m[8] * dz,\n                     m[1] * dx + m[5] * dy + m[9] * dz,\n                     m[2] * dx + m[6] * dy + m[10] * dz);\n    return local.x >= m_min.x && m_max.x >= local.x\n        && local.y >= m_min.y && m_max.y >= local.y\n        && local.z >= m_min.z && m_max.z >= local.z;\n",
+      "old": "    const float dx=(((point.x))-((ownerPosition.x)));\n    const float dy=(((point.y))-((ownerPosition.y)));\n    const float dz=(((point.z))-((ownerPosition.z)));\n    const float* m=ownerInverse.m;\n    const float x=(((((((m[4]))*(dy)))+((((m[0]))*(dx)))))+((((m[8]))*(dz))));\n    const float y=(((((((m[5]))*(dy)))+((((m[1]))*(dx)))))+((((m[9]))*(dz))));\n    const float z=(((((((m[6]))*(dy)))+((((m[2]))*(dx)))))+((((m[10]))*(dz))));\n    ((float)(x)); ((float)(y)); ((float)(z));\n    if (!((x)>=((m_min.x)))) return false;\n    if (!(((m_max.x))>=(x))) return false;\n    if (!((y)>=((m_min.y)))) return false;\n    if (!(((m_max.y))>=(y))) return false;\n    if (!((z)>=((m_min.z)))) return false;\n    return (((m_max.z))>=(z));\n"
+    },
+    {
+      "new": "    if (!(local.x >= m_min.x)) return false;\n    if (!(m_max.x >= local.x)) return false;\n    if (!(local.y >= m_min.y)) return false;\n    if (!(m_max.y >= local.y)) return false;\n    if (!(local.z >= m_min.z)) return false;\n    if (!(m_max.z >= local.z)) return false;\n    return true;\n",
+      "old": "    return local.x >= m_min.x && m_max.x >= local.x\n        && local.y >= m_min.y && m_max.y >= local.y\n        && local.z >= m_min.z && m_max.z >= local.z;\n"
+    },
+    {
+      "new": "    if (local.x >= m_min.x && m_max.x >= local.x &&\n        local.y >= m_min.y && m_max.y >= local.y &&\n        local.z >= m_min.z && m_max.z >= local.z)\n        return true;\n    return false;\n",
+      "old": "    if (!(local.x >= m_min.x)) return false;\n    if (!(m_max.x >= local.x)) return false;\n    if (!(local.y >= m_min.y)) return false;\n    if (!(m_max.y >= local.y)) return false;\n    if (!(local.z >= m_min.z)) return false;\n    if (!(m_max.z >= local.z)) return false;\n    return true;\n"
     }
   ],
   "version": 1

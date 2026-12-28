@@ -23,6 +23,14 @@
     {
       "new": "void* ObjectPriorityCalculator::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return const_cast<ObjectPriorityCalculator*>(this);\n    return (iid == IID_IObjectPriorityCalculator) ? const_cast<ObjectPriorityCalculator*>(this) : 0;\n}\n",
       "old": "void* ObjectPriorityCalculator::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectPriorityCalculator)\n        return const_cast<ObjectPriorityCalculator*>(this);\n    return 0;\n}\n"
+    },
+    {
+      "new": "    camera = renderVtable[0x48 / 4](0);\n    const Mat4& transform = *camera->getViewMatrixPtr();\n    const float* position = &transform.m[12];\n    Vec3 center(position[0], position[1], position[2]);\n",
+      "old": "    camera = renderVtable[0x48 / 4](0);\n    const Mat4& transform = *camera->getViewMatrixPtr();\n    const float* position = &transform.m[12];\n    const Vec3 center(position[0], position[1], position[2]);\n"
+    },
+    {
+      "new": "    for (std::vector<IObject*>::const_iterator i = objects.begin(); i != objects.end(); ++i)\n    {\n        IObject* object = *i;\n        IBase* priority = object->queryComponent(geom::IID_IGeometry, io::IID_IResourcePriority);\n        if (!priority) continue;\n        const Vec3& absolute = object->getAbsolutePosition();\n        center.set(absolute.x - position[0], absolute.y - position[1], absolute.z - position[2]);\n        const float distance = std::sqrt(center.x * center.x + center.y * center.y + center.z * center.z);\n        if (radius > distance)\n            (*reinterpret_cast<SetPriority**>(priority))[0x10 / 4](priority, radius / distance);\n    }\n}\n#else\n",
+      "old": "    for (std::vector<IObject*>::const_iterator i = objects.begin(); i != objects.end(); ++i)\n    {\n        IBase* priority = (*i)->queryComponent(geom::IID_IGeometry, io::IID_IResourcePriority);\n        if (!priority) continue;\n        const Vec3& absolute = (*i)->getAbsolutePosition();\n        const Vec3 delta(absolute.x - position[0], absolute.y - position[1], absolute.z - position[2]);\n        const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n        if (radius > distance)\n            (*reinterpret_cast<SetPriority**>(priority))[0x10 / 4](priority, radius / distance);\n    }\n}\n#else\n"
     }
   ],
   "version": 1

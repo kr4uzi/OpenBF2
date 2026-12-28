@@ -139,6 +139,34 @@
     {
       "new": "}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:4136 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n"
+    },
+    {
+      "new": "    if (header.pointCount)\n    {\n        char buffer[288];\n        std::vector<SoundEnvelopePoint> points;\n",
+      "old": "    if (header.pointCount)\n    {\n        char buffer[256];\n        std::vector<SoundEnvelopePoint> points;\n"
+    },
+    {
+      "new": "            m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                      header.loop, header.pointCount, &points[0]);\n        }\n    }\n    else\n    {\n        m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                  header.loop, 0, 0);\n    }\n",
+      "old": "            m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                      header.loop, header.pointCount, &points[0]);\n        }\n        return;\n    }\n\n    m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,\n                              header.loop, 0, 0);\n"
+    },
+    {
+      "new": "        if (!input.good())\n            return;\n\n        m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                  header.loop, header.pointCount, &points[0]);\n",
+      "old": "        if (input.good())\n        {\n            m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                      header.loop, header.pointCount, &points[0]);\n        }\n"
+    },
+    {
+      "new": "    if (header.pointCount)\n    {\n        char buffer[256];\n        std::vector<SoundEnvelopePoint> points;\n",
+      "old": "    if (header.pointCount)\n    {\n        std::vector<SoundEnvelopePoint> points;\n"
+    },
+    {
+      "new": "        char buffer[288];\n        std::vector<SoundEnvelopePoint> points;\n",
+      "old": "        char buffer[256];\n        std::vector<SoundEnvelopePoint> points;\n"
+    },
+    {
+      "new": "        if (!input.good())\n            return;\n\n        m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                 header.loop, header.pointCount, &points[0]);\n",
+      "old": "        if (input.good())\n        {\n            m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                     header.loop, header.pointCount, &points[0]);\n        }\n"
+    },
+    {
+      "new": "std::string SoundObjectTemplate::getFilename() const\n{\n    std::stringstream value;\n",
+      "old": "std::string SoundObjectTemplate::getFilename() const\n{\n    std::ostringstream value;\n"
     }
   ],
   "version": 1

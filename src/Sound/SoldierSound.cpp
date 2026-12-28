@@ -94,17 +94,36 @@ SoldierSound::~SoldierSound()
  
  
 void SoldierSound::initTemplates(world::SimpleObjectTemplate* objectTemplate)
-/* RECON: different 33:35685 */ {
-    const char* const names[] = { "Death", "Revive", "Swim", "Swim_Still", "Swim_Sprint" };
-    for (int i = 0; i < 5; ++i)
-    {
-        const char* name = names[i];
-        world::ObjectTemplate* const child = objectTemplate->addSoundTemplate(std::string(name));
-        child->updateFlags(0x400, 0);
-        SoundObjectTemplate* const soundTemplate = static_cast<SoundObjectTemplate*>(child);
-        soundTemplate->impl()->setIs3dSound(true);
-        soundTemplate->impl()->setLoopCount(1);
-    }
+{
+    SoundObjectTemplate* soundTemplate = static_cast<SoundObjectTemplate*>(
+        objectTemplate->addSoundTemplate(std::string("Death")));
+    soundTemplate->updateFlags(0x400, 0);
+    soundTemplate->impl()->setIs3dSound(true);
+    soundTemplate->impl()->setLoopCount(1);
+
+    soundTemplate = static_cast<SoundObjectTemplate*>(
+        objectTemplate->addSoundTemplate(std::string("Revive")));
+    soundTemplate->updateFlags(0x400, 0);
+    soundTemplate->impl()->setIs3dSound(true);
+    soundTemplate->impl()->setLoopCount(1);
+
+    soundTemplate = static_cast<SoundObjectTemplate*>(
+        objectTemplate->addSoundTemplate(std::string("Swim")));
+    soundTemplate->updateFlags(0x400, 0);
+    soundTemplate->impl()->setIs3dSound(true);
+    soundTemplate->impl()->setLoopCount(1);
+
+    soundTemplate = static_cast<SoundObjectTemplate*>(
+        objectTemplate->addSoundTemplate(std::string("Swim_Still")));
+    soundTemplate->updateFlags(0x400, 0);
+    soundTemplate->impl()->setIs3dSound(true);
+    soundTemplate->impl()->setLoopCount(1);
+
+    soundTemplate = static_cast<SoundObjectTemplate*>(
+        objectTemplate->addSoundTemplate(std::string("Swim_Sprint")));
+    soundTemplate->updateFlags(0x400, 0);
+    soundTemplate->impl()->setIs3dSound(true);
+    soundTemplate->impl()->setLoopCount(1);
 }
 
  
@@ -186,9 +205,9 @@ void SoldierSound::playJumpSample()
         m_sounds[0]->play();
 }
 
- 
+static int stub_11(int*) /* RECON: stub 33:16910 */ { int a[40]; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  
 bool SoldierSound::allowMovementSounds() const
-/* RECON: different 33:12684 */ {
+{
     return m_soldier->getOccupingPlayer()
         && (!m_soldier->getParent() || m_soldier->getLadderId());
 }
@@ -335,9 +354,9 @@ void SoldierSound::update(float  , int* outMaterial)
  
  
  
- 
+static int stub_13(int*) /* RECON: stub 33:51922 */ { int a[40]; a[0] = 0; a[1] = 0; stub_13(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_13(a); } return x+y+z; }  
 void SoldierSound::dieHit(int material, float  )
-/* RECON: different 33:49728 */ {
+{
     int index = 4;
     ISound* const sound = static_cast<ISound*>(
         static_cast<world::MaterialManager*>(world::materialManager)
@@ -350,7 +369,7 @@ void SoldierSound::dieHit(int material, float  )
  
  
 void SoldierSound::bulletFlyBy(int material, const Vec3& at)
-/* RECON: different 33:62606 */ {
+{
     if (!m_soldier->getOccupingPlayer())
         return;
     if (!m_soldier->getOccupingPlayer()->hasFirstPersonView())
@@ -365,7 +384,7 @@ void SoldierSound::bulletFlyBy(int material, const Vec3& at)
 
  
 void SoldierSound::playDrowningSound()
-/* RECON: different 33:61212 */ {
+{
     if (m_drowningPlaying)
         return;
     g_bfSound->playSound("S_Drowning");
@@ -379,7 +398,7 @@ void SoldierSound::playDrowningSound()
  
 
 void SoldierSound::stopDrowningSound()
-/* RECON: different 33:25958 */ {
+{
     if (!m_drowningPlaying)
         return;
     g_bfSound->stopSound("S_Drowning");
@@ -402,12 +421,22 @@ void SoldierSound::updateContactMaterial(int material)
     }
 
     m_lastMaterial = material;
+    float* const evaluator = &m_movementSpeedEvaluator;
     for (int i = 0; i < 4; ++i)
     {
         world::IObjectTemplate* base =
             static_cast<world::MaterialManager*>(world::materialManager)
                 ->getSoundTemplate(5500u, static_cast<unsigned int>(material), i);
-        if (base)
+        if (!base)
+        {
+            if (i != 0)
+            {
+                m_sounds[i] = m_sounds[0];
+                if (m_sounds[0])
+                    m_sounds[0]->addRef();
+            }
+        }
+        else
         {
             SoundObjectTemplate* soundTemplate = static_cast<SoundObjectTemplate*>(base);
             m_sounds[i] = g_bfSound->createSound(soundTemplate->impl(), m_soldier);
@@ -415,16 +444,10 @@ void SoldierSound::updateContactMaterial(int material)
                 m_sounds[i]->setParent(this);
             if (m_sounds[i])
             {
-                m_sounds[i]->setVolumeEvaluator(0, &m_movementSpeedEvaluator);
+                m_sounds[i]->setVolumeEvaluator(0, evaluator);
                 if (m_sounds[i])
-                    m_sounds[i]->setPitchEvaluator(0, &m_movementSpeedEvaluator);
+                    m_sounds[i]->setPitchEvaluator(0, evaluator);
             }
-        }
-        else if (i != 0)
-        {
-            m_sounds[i] = m_sounds[0];
-            if (m_sounds[0])
-                m_sounds[0]->addRef();
         }
     }
 }

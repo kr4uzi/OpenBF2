@@ -135,6 +135,18 @@
     {
       "new": "void TriggerTemplate::setChance(float chance)\n{\n    if (chance > 0.0f)\n    {\n        if (chance > 1.0f)\n            m_chance = 1.0f;\n        else\n            m_chance = chance;\n    }\n    else\n    {\n        m_chance = 0.0f;\n    }\n}\n",
       "old": "void TriggerTemplate::setChance(float chance)\n{\n    if (chance < 0.0f)\n        m_chance = 0.0f;\n    else if (chance > 1.0f)\n        m_chance = 1.0f;\n    else\n        m_chance = chance;\n}\n"
+    },
+    {
+      "new": "static int stub_27(int*) /* RECON: stub 33:55715 */ { int a[40]; a[0] = 0; a[1] = 0; stub_27(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_27(a); } return x+y+z; }  \nbool Trigger::checkTriggerArea()\n",
+      "old": " \nbool Trigger::checkTriggerArea()\n"
+    },
+    {
+      "new": "static int stub_32(int*) /* RECON: stub 33:51354 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_32(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_32(a); } return x+y+z; }  \n",
+      "old": "static int stub_31(int*) /* RECON: stub 33:51354 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_31(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_31(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "    IPlayerControlObject* control = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));\n    if (control)\n        goto addPlayer;\n\nvisitChildren:\n    for (IObject* child = object->getChild(); child; child = object_detail::LayoutAccess::sibling(child))\n        getAllPlayers(child, players);\n    return;\n\naddPlayer:\n    addOccupingPlayer(control, players);\n    goto visitChildren;\n",
+      "old": "    addOccupingPlayer(static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject)), players);\n    for (IObject* child = object->getChild(); child; child = object_detail::LayoutAccess::sibling(child))\n        getAllPlayers(child, players);\n"
     }
   ],
   "version": 1

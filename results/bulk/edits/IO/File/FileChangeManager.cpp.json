@@ -39,6 +39,34 @@
     {
       "new": "static int stub_6(int*) /* RECON: stub 33:38180 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }  \nvoid FileChangeManager::setDelayTime(float seconds)\n",
       "old": " \nvoid FileChangeManager::setDelayTime(float seconds)\n"
+    },
+    {
+      "new": "    Files::iterator d;\n    for (d = m_files.begin(); d != m_files.end(); ++d)\n    {\n        for (File* f = d->second.begin().base(); f != d->second.end().base(); ++f)\n            f->listener->release();\n    }\n\n    m_files.clear();\n",
+      "old": "    for (Files::iterator d = m_files.begin(); d != m_files.end(); ++d)\n    {\n        std::vector<File>& files = d->second;\n        for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)\n            f->listener->release();\n    }\n\n    m_files.clear();\n"
+    },
+    {
+      "new": "        for (std::vector<File>::iterator f = d->second.begin(); f != d->second.end(); ++f)\n            f->listener->release();\n",
+      "old": "        for (File* f = d->second.begin().base(); f != d->second.end().base(); ++f)\n            f->listener->release();\n"
+    },
+    {
+      "new": "            long long now = getFileTime(path + \"/\" + f->name);\n",
+      "old": "            std::string full = path + \"/\" + f->name;\n\n            long long now = getFileTime(full);\n"
+    },
+    {
+      "new": "            f->time = now;\n\n            std::string full = path + \"/\" + f->name;\n\n            if (allowFileChange(full))\n",
+      "old": "            f->time = now;\n\n            if (allowFileChange(full))                           \n"
+    },
+    {
+      "new": "restart:\n    Files::iterator d = m_files.find(path);\n    if (d == m_files.end())\n        return;\n\n    std::vector<File>& files = d->second;\n\n    for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)\n    {\n",
+      "old": "    bool rescan = true;\n    while (rescan)\n    {\n        rescan = false;\n\n        Files::iterator d = m_files.find(path);\n        if (d == m_files.end())\n            return;\n\n        std::vector<File>& files = d->second;\n\n        for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)\n        {\n"
+    },
+    {
+      "new": "        long long now = getFileTime(path + \"/\" + f->name);\n        if (f->time == now)\n            continue;\n\n        f->time = now;\n\n        std::string full = path + \"/\" + f->name;\n\n        if (allowFileChange(full))\n            f->listener->onFileChange(full, f->userData);\n",
+      "old": "            long long now = getFileTime(path + \"/\" + f->name);\n            if (now == f->time)\n                continue;\n\n            f->time = now;\n\n            std::string full = path + \"/\" + f->name;\n\n            if (allowFileChange(full))\n                f->listener->onFileChange(full, f->userData);    \n"
+    },
+    {
+      "new": "        if (m_dirty)\n        {\n            m_dirty = false;\n            goto restart;\n        }\n    }\n}\n",
+      "old": "            if (m_dirty)\n            {\n                m_dirty = false;\n                rescan  = true;       \n                break;\n            }\n        }\n    }\n}\n"
     }
   ],
   "version": 1

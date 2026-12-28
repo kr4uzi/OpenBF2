@@ -75,6 +75,22 @@ static inline void accumulateVec3(Vec3& sum, const Vec3& v)
 
 static inline void zero(Vec3& v) /* RECON: unverified */ { v.x = v.y = v.z = 0.0f; }
 
+static inline Mat4 physicsNodeIdentity()
+/* RECON: unverified */ {
+    Mat4 result;
+    float* row = result.m;
+    unsigned int count = 4;
+    while (count--) {
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+        row += 4;
+    }
+    result.m[0] = result.m[5] = result.m[10] = result.m[15] = 1.0f;
+    return result;
+}
+
  
  
 static inline Vec3 projectOntoAxis(const Vec3& value, const Vec3& axis)
@@ -181,43 +197,35 @@ void PhysicsNode::setPrevTransformation(const Mat4& m)
 }
 
 PhysicsNode::PhysicsNode()
+    : m_refCount(1),
+      m_dwordF4(0),
+      m_inertiaModifier(1.0f, 1.0f, 1.0f),
+      m_fixToParent(true),
+      m_latencyPositions(0),
+      m_latencyRotations(0),
+      m_latencyIndex(0),
+      m_byte144(false),
+      m_dword19C(0),
+      m_dword1D0(0),
+      m_prevTransformation(physicsNodeIdentity()),
+      m_prevTransformationIsObjects(true),
+      m_isPlatformPhysics(false),
+      m_inverseInertiaValid(false),
+      m_gravityCompensateOnContact(-1),
+      m_hasContact(false),
+      m_isInAir(true)
 /* RECON: different 33:47869 33:58268 */ {
-    m_refCount = 1;
-    zero(m_rotationalSpeed);
-    zero(m_rotationalAcceleration);
-    zero(m_localAngularSpeed);
-    zero(m_angularIntegrationVelocity);
-    zero(m_positionalFriction);
-    zero(m_rotationalFriction);
-    zero(m_dragOffset);
-    zero(m_dragModifier);
-    m_dwordF4 = 0;
-    zero(m_centerOfMassOffset);
-    zero(m_centerOfCollisionOffset);
-    m_inertiaModifier.x = m_inertiaModifier.y = m_inertiaModifier.z = 1.0f;
-    m_fixToParent = true;
-    m_latencyPositions = 0;
-    m_latencyRotations = 0;
-    m_latencyIndex = 0;
-    zero(m_vec12C);
-    zero(m_vec138);
-    m_byte144 = false;
-    zero(m_oldPosition);
-    zero(m_vec154);
-    for (int i = 0; i < 5; ++i) zero(m_vec160[i]);
-    m_dword19C = 0;
-    zero(m_vec1A0);
-    for (int i = 0; i < 3; ++i) zero(m_vec1AC[i]);
-    m_dword1D0 = 0;
-    m_prevTransformation = Mat4::getIdentity();
-    m_prevTransformationIsObjects = true;
-    m_isPlatformPhysics = false;
-    m_inverseInertiaValid = false;
-    zero(m_inverseInertia);
     m_otherCollisionLod = 1;                          
-    m_gravityCompensateOnContact = -1;
-    m_hasContact = false;
-    m_isInAir = true;
+    for (int i = 0; i < 5; ++i) {
+        m_vec160[i].x = 0.0f;
+        m_vec160[i].y = 0.0f;
+        m_vec160[i].z = 0.0f;
+    }
+    for (int i = 0; i < 3; ++i) {
+        m_vec1AC[i].x = 0.0f;
+        m_vec1AC[i].y = 0.0f;
+        m_vec1AC[i].z = 0.0f;
+    }
     setIsAwake();
 }
 PhysicsNode::~PhysicsNode()
@@ -546,17 +554,38 @@ void PhysicsNode::addFrictionAtAbsolutePosition(const Vec3& absolutePosition, co
 /* RECON: different 33:47904 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
-    using namespace moment_arithmetic;
     if (!m_enabled) return;
     if (getParent() && m_fixToParent) {
         Debug(DEBUGTYPE_6,"Physics/PhysicsNode.cpp",451) << "addFriction only works on rootParents.";
         return;
     }
-    m_positionalFriction=mean(m_positionalFriction,load(friction),m_dwordF4);
-    const Vector radius=difference(absolutePosition,getAbsolutePosition());
-    const Vector moment=cross(radius,friction);
-    m_rotationalFriction=mean(m_rotationalFriction,moment,m_dwordF4);
-    m_dwordF4=increment(m_dwordF4);
+    {
+        const Vec3 weighted = vec3Scaled(m_positionalFriction, static_cast<float>(m_dwordF4));
+        const Vec3 sum = vec3Sum(weighted, friction);
+        const float inverse = 1.0f / static_cast<float>(m_dwordF4 + 1);
+        const Vec3 average = vec3Scaled(sum, inverse);
+        m_positionalFriction.x = average.x;
+        m_positionalFriction.y = average.y;
+        m_positionalFriction.z = average.z;
+    }
+    const Vec3& origin = getAbsolutePosition();
+    Vec3 radius;
+    radius.x = absolutePosition.x - origin.x;
+    radius.y = absolutePosition.y - origin.y;
+    radius.z = absolutePosition.z - origin.z;
+    const Vec3 moment(radius.y * friction.z - radius.z * friction.y,
+                      radius.z * friction.x - radius.x * friction.z,
+                      radius.x * friction.y - radius.y * friction.x);
+    {
+        const Vec3 weighted = vec3Scaled(m_rotationalFriction, static_cast<float>(m_dwordF4));
+        const Vec3 sum = vec3Sum(weighted, moment);
+        const float inverse = 1.0f / static_cast<float>(m_dwordF4 + 1);
+        const Vec3 average = vec3Scaled(sum, inverse);
+        m_rotationalFriction.x = average.x;
+        m_rotationalFriction.y = average.y;
+        m_rotationalFriction.z = average.z;
+    }
+    ++m_dwordF4;
 #else
     if (!m_enabled)                                                                   
         return;
@@ -624,9 +653,9 @@ const Vec3& PhysicsNode::getTangentSpeed(const Vec3& absolutePosition)
     snapSmall(m_vec12C);
 
     const Vec3& v = root->getPositionalSpeed();
-    m_vec12C.x = v.x + m_vec12C.x;
-    m_vec12C.y = v.y + m_vec12C.y;
-    m_vec12C.z = v.z + m_vec12C.z;
+    m_vec12C.x += v.x;
+    m_vec12C.y += v.y;
+    m_vec12C.z += v.z;
     return m_vec12C;
 #else
     IPhysicsNode* root = getRootNode();                                               
@@ -846,7 +875,8 @@ const Mat4& PhysicsNode::getLatencyCompensatedTransformation(float latency, int*
     if (!m_latencyPositions || latency <= samplePeriod)
         return getAbsoluteTransformation();
 
-    float integralSamples = 0.0f;
+    int newerIndex = m_latencyIndex;
+    float integralSamples;
     const float fractionalSamples = modff(latency / samplePeriod, &integralSamples);
     const float blend = 1.0f - fractionalSamples;
 
@@ -860,11 +890,11 @@ const Mat4& PhysicsNode::getLatencyCompensatedTransformation(float latency, int*
         sampleCount = 14;
 
 #if DEDICATED && !defined(_MSC_VER)
-    int newerIndex=static_cast<int>(static_cast<unsigned int>(m_latencyIndex)-static_cast<unsigned int>(sampleCount));
+    newerIndex=static_cast<int>(static_cast<unsigned int>(newerIndex)-static_cast<unsigned int>(sampleCount));
     if (newerIndex<0) newerIndex=static_cast<int>(static_cast<unsigned int>(newerIndex)+16u);
     if (static_cast<unsigned int>(newerIndex)>=16u) newerIndex=15;
 #else
-    int newerIndex = m_latencyIndex - sampleCount;
+    newerIndex -= sampleCount;
     if (newerIndex < 0)
         newerIndex += 16;
     if (newerIndex >= 16)
@@ -882,28 +912,50 @@ const Mat4& PhysicsNode::getLatencyCompensatedTransformation(float latency, int*
     rotation.w = 1.0f;
     rotation.slerp(m_latencyRotations[olderIndex], m_latencyRotations[newerIndex], blend);
 
-    static Mat4 compensated = Mat4::getIdentity();
-    rotation.toMat(compensated);
+    struct IdentityResult : Mat4
+    {
+        IdentityResult()
+        {
+            float* column = m;
+            for (int i = 3; i != -1; --i)
+            {
+                column[0] = 0.0f;
+                column[1] = 0.0f;
+                column[2] = 0.0f;
+                column[3] = 0.0f;
+                column += 4;
+            }
+            m[0] = m[5] = m[10] = m[15] = 1.0f;
+        }
+    };
+
+    static IdentityResult result;
+    rotation.toMat(result);
 #if DEDICATED && !defined(_MSC_VER)
      
      
     
-    const Vec3 older=m_latencyPositions[olderIndex];
-    compensated.m[12]=older.x; compensated.m[13]=older.y; compensated.m[14]=older.z;
-    const Vec3 newer=m_latencyPositions[newerIndex];
-    const float px=(((older.x))+((((((newer.x))-((older.x))))*((blend)))));
-    const float py=(((older.y))+((((((newer.y))-((older.y))))*((blend)))));
-    const float pz=(((older.z))+((((((newer.z))-((older.z))))*((blend)))));
-    compensated.m[12]=((float)(px)); compensated.m[13]=((float)(py)); compensated.m[14]=((float)(pz));
+    const Vec3& older = m_latencyPositions[olderIndex];
+    const Vec3& newer = m_latencyPositions[newerIndex];
+    result.m[12] = older.x;
+    result.m[13] = older.y;
+    result.m[14] = older.z;
+
+    Vec3 offset = vec3Scaled(
+        Vec3(newer.x - result.m[12], newer.y - result.m[13],
+             newer.z - result.m[14]), blend);
+    result.m[12] += offset.x;
+    result.m[13] += offset.y;
+    result.m[14] += offset.z;
 #else
-    compensated.m[12] = m_latencyPositions[olderIndex].x
+    result.m[12] = m_latencyPositions[olderIndex].x
         + (m_latencyPositions[newerIndex].x - m_latencyPositions[olderIndex].x) * blend;
-    compensated.m[13] = m_latencyPositions[olderIndex].y
+    result.m[13] = m_latencyPositions[olderIndex].y
         + (m_latencyPositions[newerIndex].y - m_latencyPositions[olderIndex].y) * blend;
-    compensated.m[14] = m_latencyPositions[olderIndex].z
+    result.m[14] = m_latencyPositions[olderIndex].z
         + (m_latencyPositions[newerIndex].z - m_latencyPositions[olderIndex].z) * blend;
 #endif
-    return compensated;
+    return result;
 }
 
 
@@ -1440,8 +1492,11 @@ void PhysicsNode::updateRotationalDragSimple(float radius, float factor)
     
     if (!m_enabled || m_isPlatformPhysics) return;
     const float k = (((((((((((radius))*((radius))))*((-3.1415927f))))*((m_drag))))*((factor))))/((m_mass)));
-    accumulateVec3(m_rotationalAcceleration, vec3Scaled(m_rotationalSpeed, k));
-    snapSmall(m_rotationalAcceleration);
+    Vec3 drag(m_rotationalSpeed.x * k, m_rotationalSpeed.y * k, m_rotationalSpeed.z * k);
+    accumulateVec3(m_rotationalAcceleration, drag);
+    if (fabsf(m_rotationalAcceleration.x) < EPS) m_rotationalAcceleration.x = 0.0f;
+    if (fabsf(m_rotationalAcceleration.y) < EPS) m_rotationalAcceleration.y = 0.0f;
+    if (fabsf(m_rotationalAcceleration.z) < EPS) m_rotationalAcceleration.z = 0.0f;
 #else
     if (!m_enabled || m_isPlatformPhysics)
         return;

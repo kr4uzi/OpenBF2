@@ -15,6 +15,10 @@
     {
       "new": "\tGPResult result = GP_NO_ERROR;\n\n\t// Check the operation type.\n",
       "old": "\tGPResult result = GP_NO_ERROR;\n\t// Check the operation type.\n"
+    },
+    {
+      "new": "\t\tdefault:\n",
+      "old": "\t\tcase GPI_REGISTER_CDKEY:\n\t\t{\n\t\t\tGPRegisterCdKeyResponseArg * arg;\n\t\t\targ = (GPRegisterCdKeyResponseArg *)gsimalloc(sizeof(GPRegisterCdKeyResponseArg));\n\t\t\tif(arg == NULL)\n\t\t\t\tError(connection, GP_MEMORY_ERROR, \"Out of memory.\");\n\t\t\tmemset(arg, 0, sizeof(GPRegisterCdKeyResponseArg));\n\t\t\targ->result = operation->result;\n\t\t\tCHECK_RESULT(gpiAddCallback(connection, callback, arg, operation, 0));\n\t\t\tbreak;\n\t\t}\n\t\tdefault:\n"
     }
   ],
   "version": 1

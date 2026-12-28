@@ -143,9 +143,10 @@ void AnimationManager::getAnimations(std::vector<std::string> names) const
  
  
 std::string AnimationManager::listAnimations() const
-/* RECON: different 33:27072 */ {
+{
     std::stringstream output;
-    for (AnimationMap::const_iterator it = m_animations.begin(); it != m_animations.end(); ++it)
+    AnimationMap::const_iterator it = 0;
+    for (it = m_animations.begin(); it != m_animations.end(); ++it)
         output << it->first << "\n";
     return output.str();
 }

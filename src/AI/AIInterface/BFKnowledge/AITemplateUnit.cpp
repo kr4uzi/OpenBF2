@@ -87,9 +87,9 @@ AITemplateUnit::~AITemplateUnit()
     delete[] m_strategicStrengths;
 }
 
- 
+static int stub_5(int*) /* RECON: stub 33:57222 */ { int a[40]; a[0] = 0; stub_5(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_5(a); } return x+y+z; }  
 IAIObjectPlugIn* AITemplateUnit::createPlugIn(IAIObject* object, AITemplate*  )
-/* RECON: different 33:38303 */ {
+{
     return checkPointer(new AIObjectUnit(object, this));
 }
 

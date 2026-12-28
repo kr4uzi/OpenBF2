@@ -25,52 +25,35 @@ namespace world {
  
  
 ControlPointTemplate::ControlPointTemplate()
+    : m_refCount(1),
+      radius(1.0f),
+      startTeam(0),
+      controlPointId(-1),
+      timeToGetControl(10.0f),
+      timeToLoseControl(10.0f),
+      disableIfEnemyInsideRadius(false),
+      disableWhenLosingControl(false),
+      loseControlWhenEnemyClose(true),
+      loseControlWhenNotClose(false),
+      unableToChangeTeam(false),
+      minNrToTakeControl(1),
+      isUnstrategicControlPoint(false),
+      isHemisphere(false),
+      onlyTakeableByTeam(0),
+      areaValueTeam1(0),
+      areaValueTeam2(0),
+      enemyTicketLossWhenCaptured(0),
+      showOnMinimap(true),
+      groupId(-1),
+      hoistFlag(true),
+      hoistMinMax(0.2f, 0.9f),
+      signalTriggerId(-1),
+      radiusOffset(0.0f, 0.0f, 0.0f),
+      forSoldierOnly(false),
+      hasGreyCapturingState(false),
+      minimapNameOffset(0.0f, 0.0f)
 /* RECON: different 33:43536 33:63240 */ {
-    m_refCount = 1;                               
-    radius = 1.0f;                                
-    startTeam = 0;                                
-     
-    controlPointId = -1;                          
-    timeToGetControl = 10.0f;                     
-    timeToLoseControl = 10.0f;                    
 
-    disableIfEnemyInsideRadius = false;           
-    disableWhenLosingControl = false;             
-    loseControlWhenEnemyClose = true;             
-    loseControlWhenNotClose = false;              
-    unableToChangeTeam = false;                   
-    minNrToTakeControl = 1;                       
-    isUnstrategicControlPoint = false;            
-    isHemisphere = false;                         
-    onlyTakeableByTeam = 0;                       
-    areaValueTeam1 = 0;                           
-    areaValueTeam2 = 0;                           
-    enemyTicketLossWhenCaptured = 0;              
-    showOnMinimap = true;                         
-    groupId = -1;                                 
-
-     
-     
-    m_supplyValueNeeded[0] = 0;                   
-    m_supplyValueNeeded[1] = 0;                   
-    m_supplyValue[0] = 0;                         
-    m_supplyValue[1] = 0;                         
-
-    hoistFlag = true;                             
-     
-
-    hoistMinMax.x = 0.2f;                         
-    hoistMinMax.y = 0.9f;                         
-    signalTriggerId = -1;                         
-    radiusOffset.x = 0.0f;                        
-    radiusOffset.y = 0.0f;                        
-    radiusOffset.z = 0.0f;                        
-    forSoldierOnly = false;                       
-    hasGreyCapturingState = false;                
-    minimapNameOffset.x = 0.0f;                   
-    minimapNameOffset.y = 0.0f;                   
-
-     
      
      
     m_networkableInfo.assign("ControlPointInfo");
@@ -79,10 +62,14 @@ ControlPointTemplate::ControlPointTemplate()
                                                   
 
      
-    if (m_materialVector.size() < 2)
-        m_materialVector.resize(2);
-    m_materialVector[0] = std::make_pair(std::string("Rock_or_concrete"), 78u);
-    m_materialVector[1] = std::make_pair(std::string("Metal_solid"), 21u);
+    m_supplyValueNeeded[0] = 0;
+    m_supplyValueNeeded[1] = 0;
+    m_supplyValue[0] = 0;
+    m_supplyValue[1] = 0;
+
+    m_materialVector.resize(std::max(m_materialVector.size(), 2u));
+    m_materialVector[0] = std::make_pair("Rock_or_concrete", 78u);
+    m_materialVector[1] = std::make_pair("Metal_solid", 21u);
 }
 
  

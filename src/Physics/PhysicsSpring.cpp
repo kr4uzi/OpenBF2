@@ -251,13 +251,11 @@ float PhysicsSpring::getWheelRadius() const
  
 void PhysicsSpring::updatePhysics(float dt)
 /* RECON: different 33:10979 */ {
-    const Spring* spring = static_cast<const Spring*>(m_object);
-
     IResponsePhysics* response =
         static_cast<IResponsePhysics*>(object_detail::LayoutAccess::responsePhysics(m_object));    
     if (response && (response->getPermanentGrip() & 0x10) != 0)                       
     {
-        if (spring->m_occupied)                                                       
+        if (static_cast<const Spring*>(m_object)->m_occupied)
         {
             response->setPermanentGrip(20);                                           
         }
@@ -282,12 +280,12 @@ void PhysicsSpring::updatePhysics(float dt)
 
 #if DEDICATED && !defined(_MSC_VER)
     using namespace response_arithmetic;
-    const int follow=((int)(static_cast<int64_t>(root->getSleepiness())-1));
+    const int follow = root->getSleepiness() - 1;
 #else
     const int follow = root->getSleepiness() - 1;                                     
 #endif
     setSleepiness(follow >= 0 ? follow : 0);
-    if (getIsSleeping())                                                              
+    if (getIsSleeping() == true)
         return;
 
     const Vec3 previous = m_deflection;                                               
@@ -304,9 +302,9 @@ void PhysicsSpring::updatePhysics(float dt)
     offset.z = ((float)(((((((pm[2])*(relation.x)))+(((pm[10])*(relation.z)))))+(((pm[6])*(relation.y))))));
 #else
      
-    offset.x = ((float)(((((((pm[0])*(relation.x)))+(((pm[4])*(relation.y)))))+(((pm[8])*(relation.z))))));
-    offset.y = ((float)(((((((pm[1])*(relation.x)))+(((pm[5])*(relation.y)))))+(((pm[9])*(relation.z))))));
-    offset.z = ((float)(((((((pm[2])*(relation.x)))+(((pm[6])*(relation.y)))))+(((pm[10])*(relation.z))))));
+    offset.set(pm[0] * relation.x + pm[4] * relation.y + pm[8] * relation.z,
+               pm[1] * relation.x + pm[5] * relation.y + pm[9] * relation.z,
+               pm[2] * relation.x + pm[6] * relation.y + pm[10] * relation.z);
 #endif
 
     const Vec3& parentPosition = m_object->getParent()->getAbsolutePosition();         
@@ -334,7 +332,7 @@ void PhysicsSpring::updatePhysics(float dt)
     m_deflection.z = anchor.z - wheelPosition.z;
 #if DEDICATED && !defined(_MSC_VER)
      
-    const Vec3 deflection=m_deflection;
+    const Vec3& deflection = m_deflection;
 #endif
 
      
@@ -405,7 +403,8 @@ void PhysicsSpring::updatePhysics(float dt)
 #endif
     root->addAccelerationAtRelativePosition(arm, reaction);                           
 
-    EngineBase* engine = static_cast<EngineBase*>(spring->getEngine());               
+    EngineBase* engine =
+        static_cast<EngineBase*>(static_cast<const Spring*>(m_object)->getEngine());
     IResponsePhysics* grip =
         static_cast<IResponsePhysics*>(object_detail::LayoutAccess::responsePhysics(m_object));
 

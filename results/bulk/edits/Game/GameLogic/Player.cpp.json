@@ -299,6 +299,70 @@
     {
       "new": "void Player::setIsTalking(bool talking)\n{\n    m_lastTalkTime = talking ? g_system->getExactTime() : 0.0;\n}\n",
       "old": "void Player::setIsTalking(bool talking)\n{\n    if (!talking)\n        m_lastTalkTime = 0.0;\n    else\n        m_lastTalkTime = g_system->getExactTime();\n}\n"
+    },
+    {
+      "new": "    const float x = direction.x;\n    const float z = direction.z;\n    Vec3 horizontal(x, 0.0f, z);\n    normalizeHitVector(horizontal);\n",
+      "old": "    Vec3 horizontal(direction.x, 0.0f, direction.z);\n    normalizeHitVector(horizontal);\n"
+    },
+    {
+      "new": "    if (!keepVerifyPending)\n    {\n        m_verifyTeamPending = false;\n        m_verifyTeamSendCount = 0;                                    \n    }\n    else\n    {\n        m_verifyTeamPending = true;                                   \n    }\n",
+      "old": "    if (keepVerifyPending)\n    {\n        m_verifyTeamPending = true;                                   \n    }\n    else\n    {\n        m_verifyTeamPending = false;\n        m_verifyTeamSendCount = 0;                                    \n    }\n"
+    },
+    {
+      "new": "    world::IObject* existing = m_freeCameraWeak\n        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target : 0;\n    if (existing)\n",
+      "old": "    world::IObject* existing = 0;\n    if (m_freeCameraWeak)\n        existing = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;\n    if (existing)\n"
+    },
+    {
+      "new": "    const Mat4& identity = Mat4::getIdentity();\n    Mat4 xf;\n    xf = identity;\n\n    {\n        const Vec3 dir = gameLogic->getBeforeSpawnCameraDirection();\n        setRotationZXY(xf, -dir.z, -dir.y, -dir.x);\n    }\n\n    {\n        const Vec3 pos = gameLogic->getBeforeSpawnCameraPosition();\n        xf.m[12] = pos.x;\n        xf.m[13] = pos.y;\n        xf.m[14] = pos.z;\n    }\n",
+      "old": "    Mat4 xf = Mat4::getIdentity();\n\n    const Vec3 dir = gameLogic->getBeforeSpawnCameraDirection();\n    setRotationZXY(xf, -dir.z, -dir.y, -dir.x);      \n\n    const Vec3 pos = gameLogic->getBeforeSpawnCameraPosition();\n    xf.m[12] = pos.x;\n    xf.m[13] = pos.y;\n    xf.m[14] = pos.z;\n"
+    },
+    {
+      "new": "    std::string cameraName = getName() + \"_Camera\";\n    camera->setName(cameraName);\n\n    *reinterpret_cast<WeakPtr<world::IObject>*>(&m_freeCameraWeak) =\n        camera->getWeakPtr();\n",
+      "old": "    camera->setName(getName() + \"_Camera\");\n\n     \n    WeakPtr<world::IObject> handle = camera->getWeakPtr();                \n    void* block = handle.m_ctrl;                                          \n    handle.m_ctrl = 0;                                                    \n    if (block)\n        ++(*reinterpret_cast<int*>(block));                  \n    if (m_freeCameraWeak)                                    \n    {\n        int* old = reinterpret_cast<int*>(m_freeCameraWeak);\n        if ((*old)-- == 1)\n            ::operator delete(m_freeCameraWeak);\n    }\n    m_freeCameraWeak = block;\n    if (block)                                               \n    {\n        int* n = reinterpret_cast<int*>(block);\n        if ((*n)-- == 1)\n            ::operator delete(block);\n    }\n"
+    },
+    {
+      "new": "    world::IObject* target = m_freeCameraWeak\n        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target : 0;\n\n    io::INetworkable* networkable = target->getNetworkable();\n    const unsigned short netId = static_cast<unsigned short>(getId() + 257);\n    io::networkManager->addNetworkable(networkable, netId);\n    game->confirmGhost(getId(), netId);\n",
+      "old": "    world::IObject* target = 0;\n    if (m_freeCameraWeak)\n        target = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;\n\n     \n    const int netId = getId() + 257;                         \n    io::networkManager->addNetworkable(target->getNetworkable(), static_cast<unsigned short>(netId));\n    game->confirmGhost(getId(), netId);                       \n"
+    },
+    {
+      "new": "    world::IObject* vehicle = m_vehicleWeak\n        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target : 0;\n    if (!vehicle)\n        _setVehicle(0, 0);\n",
+      "old": "    world::IObject* vehicle = 0;\n    if (m_vehicleWeak)\n        vehicle = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;\n    if (!vehicle)\n        _setVehicle(0, 0);\n"
+    },
+    {
+      "new": "void Player::setVisualNightVision(bool enabled)\n{\n    if (this == world::playerManager->getLocalHumanPlayer())\n",
+      "old": "void Player::setVisualNightVision(bool enabled)\n{\n    if (world::playerManager->getLocalHumanPlayer() == this)\n"
+    },
+    {
+      "new": "            io::mainConsole->run(basePath + \"/normal.con\",\n                                 std::string(\"\"), std::string(\"\"), std::string(\"\"), std::string(\"\"),\n                                 std::string(\"\"), std::string(\"\"), std::string(\"\"), std::string(\"\"),\n                                 io::Console::ignoredString_);\n",
+      "old": "            io::mainConsole->run(basePath + \"/normal.con\",\n                                 std::string(), std::string(), std::string(), std::string(),\n                                 std::string(), std::string(), std::string(), std::string(),\n                                 io::Console::ignoredString_);\n"
+    },
+    {
+      "new": "        const std::string basePath = game->getCurrentMapLevelPath() + game->getCurrentMapName();\n",
+      "old": "        const std::string& mapName = game->getCurrentMapName();\n        const std::string& levelPath = game->getCurrentMapLevelPath();\n        const std::string basePath = levelPath + mapName;\n"
+    },
+    {
+      "new": "        if (m_autoReload &&\n            (m_vehicleWeak ? static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target : 0))\n        {\n            world::IObject* const vehicle = m_vehicleWeak ?\n                static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target : 0;\n            world::IPlayerControlObject* const control = static_cast<world::IPlayerControlObject*>(\n                vehicle->queryInterface(world::IID_IPlayerControlObject));\n",
+      "old": "        const WeakPtr<world::IObject>::Ctrl* const vehicle =\n            static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak);\n        if (m_autoReload && vehicle && vehicle->target)\n        {\n            world::IPlayerControlObject* const control = static_cast<world::IPlayerControlObject*>(\n                vehicle->target->queryInterface(world::IID_IPlayerControlObject));\n"
+    },
+    {
+      "new": "                        if (weapon && weapon->shouldReload())\n                        {\n                            input.setInput(io::PIReload, 1.0f);\n                            break;\n                        }\n",
+      "old": "                        if (weapon && weapon->shouldReload())\n                        {\n                            input.setInput(io::PIReload, true);\n                            break;\n                        }\n"
+    },
+    {
+      "new": "    if (remote && getVehicle() && (getInputValue(input, io::PIFire) != 0.0f ||\n                                   getInputValue(input, io::PIAltFire) != 0.0f ||\n                                   getInputValue(input, io::PIFlareFire) != 0.0f))\n",
+      "old": "    if (getVehicle() && (getInputValue(input, io::PIFire) != 0.0f ||\n                         getInputValue(input, io::PIAltFire) != 0.0f ||\n                         getInputValue(input, io::PIFlareFire) != 0.0f))\n"
+    },
+    {
+      "new": "static inline world::IObject* getWeakObjectTarget(const void* block)\n{\n    world::IObject* target = 0;\n    if (block)\n        target = static_cast<const WeakPtr<world::IObject>::Ctrl*>(block)->target;\n    return target;\n}\n\nvoid Player::getAutoInput(io::PlayerInput& input, bool remote)\n",
+      "old": "void Player::getAutoInput(io::PlayerInput& input, bool remote)\n"
+    },
+    {
+      "new": "        if (m_autoReload && getWeakObjectTarget(m_vehicleWeak))\n        {\n            world::IObject* const vehicle = getWeakObjectTarget(m_vehicleWeak);\n",
+      "old": "        if (m_autoReload &&\n            (m_vehicleWeak ? static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target : 0))\n        {\n            world::IObject* const vehicle = m_vehicleWeak ?\n                static_cast<const WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target : 0;\n"
+    },
+    {
+      "new": "                        if (weapon && weapon->shouldReload())\n                            input.setInput(io::PIReload, true);\n",
+      "old": "                        if (weapon && weapon->shouldReload())\n                        {\n                            input.setInput(io::PIReload, 1.0f);\n                            break;\n                        }\n"
     }
   ],
   "version": 1

@@ -220,7 +220,16 @@ gpiReadDiskProfile(
 /* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	FILE * fp;
-	GPIProfile profile;
+	struct
+	{
+		int profileId;
+		int userId;
+		GPIBuddyStatus * buddyStatus;
+		GPIInfoCache * cache;
+		char * authSig;
+		int requestCount;
+		char * peerSig;
+	} profile;
 	int c;
 	int rcode;
 	GPIBool failed;
@@ -243,7 +252,7 @@ gpiReadDiskProfile(
 
 	// Clear the temp profile.
 	//////////////////////////
-	memset(&profile, 0, sizeof(GPIProfile));
+	memset(&profile, 0, sizeof(profile));
 
 	// Clear the temp cache.
 	////////////////////////
@@ -425,7 +434,7 @@ gpiReadDiskProfile(
 	{
 		// Copy the profile we've set up into the list.
 		///////////////////////////////////////////////
-		*pProfile = profile;
+		memcpy(pProfile, &profile, sizeof(profile));
 
 		// Copy the info if valid.
 		//////////////////////////

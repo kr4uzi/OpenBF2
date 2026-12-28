@@ -180,8 +180,8 @@ void LoadStat::setNextLoadPart(NextLoadPart* part)
 
     if (part->name)
     {
-        m_string10.assign(part->name, strlen(part->name));       
-        m_string0C.assign(m_string10);                           
+        m_string10 = part->name;
+        m_string0C = m_string10;
     }
     else
     {

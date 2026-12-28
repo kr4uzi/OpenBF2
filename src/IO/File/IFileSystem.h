@@ -126,7 +126,7 @@ class IArchiveHandler;
 class IArchive : public IFileSystem
 {
 public:
-    virtual ~IArchive() {}                                                         
+    virtual ~IArchive();
 
     virtual IArchiveHandler*   getHandler()                                 = 0;   
     virtual const std::string& getFilename() const                          = 0;   

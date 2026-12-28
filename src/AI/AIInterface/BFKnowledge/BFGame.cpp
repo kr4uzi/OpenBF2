@@ -44,6 +44,37 @@
 namespace dice {
 namespace hfe {
 
+std::string defaultSquadNames[] =
+{
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
 extern ClassManager* classManager;
 extern IBase* spawnManager;  
 namespace world { extern IBase* scoreManager; }  
@@ -287,13 +318,13 @@ bool BFGame::getControlPointInfo(unsigned int index, Vec3& position, float& radi
     const ControlPointMap::const_iterator found = points->find(index);
     world::IObject* const object = found->second;
 
-    position = Vec3(object->getAbsolutePosition());
+    position = object->getAbsolutePosition();
     radius = static_cast<const world::ControlPointTemplate*>(
         object->getTemplate())->getRadius();
     active = !static_cast<const world::ControlPointTemplate*>(
         object->getTemplate())->getUnableToChangeTeam();
 
-    return active;
+    // The original falls through without returning a value.
 }
 
  
@@ -393,10 +424,10 @@ bool BFGame::isEligibleSpawnpoint(int team, int groupId) const
 
     const int groupTeam = group->getTeam();
     const bool active = group->getActive(true);
-    bool eligible = false;
+    int eligible = 0;
     if (groupTeam == team && !group->getOnlyForHuman() && active)
-        eligible = true;
-    return eligible;
+        eligible = 1;
+    return eligible != 0;
 }
 
  

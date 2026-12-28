@@ -486,16 +486,16 @@ Skeleton::BoneTemplate::BoneTemplate()
 
 Skeleton::Bone::Bone()
 /* RECON: different 33:40620 33:66649 */ {
-    new (m_transform.m) MatrixRow[4];
+    MatrixRow* rows = new (m_transform.m) MatrixRow[4];
 
     m_override = 0;
     m_ikHandleIndex = -1;
     m_transformEnabled = true;
 
-    m_transform.m[0]  = 1.0f; m_transform.m[1]  = 0.0f; m_transform.m[2]  = 0.0f; m_transform.m[3]  = 0.0f;
-    m_transform.m[4]  = 0.0f; m_transform.m[5]  = 1.0f; m_transform.m[6]  = 0.0f; m_transform.m[7]  = 0.0f;
-    m_transform.m[8]  = 0.0f; m_transform.m[9]  = 0.0f; m_transform.m[10] = 1.0f; m_transform.m[11] = 0.0f;
-    m_transform.m[12] = 0.0f; m_transform.m[13] = 0.0f; m_transform.m[14] = 0.0f; m_transform.m[15] = 1.0f;
+    rows[0].set(1.0f, 0.0f, 0.0f, 0.0f);
+    rows[1].set(0.0f, 1.0f, 0.0f, 0.0f);
+    rows[2].set(0.0f, 0.0f, 1.0f, 0.0f);
+    rows[3].set(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 

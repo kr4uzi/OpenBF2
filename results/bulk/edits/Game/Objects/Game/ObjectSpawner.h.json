@@ -7,6 +7,10 @@
     {
       "new": "    struct CollisionMeshSlot\n    {\n        CollisionMeshSlot() : mesh(0), valid(true) {}\n",
       "old": "    struct CollisionMeshSlot\n    {\n"
+    },
+    {
+      "new": "    bool  snapSpawnedObject(IObject* object);\n",
+      "old": "    void  snapSpawnedObject(IObject* object);\n"
     }
   ],
   "version": 1

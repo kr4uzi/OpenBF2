@@ -65,16 +65,13 @@ const std::string& BF2Console::getWorkingFile()
  
  
 void BF2Console::runConsoleCommand(const std::string& command)
-/* RECON: different 33:68068 */ {
+{
     if (command.empty())                                      
         return;                                               
     int access = io::mainConsole->getAccess();                
     io::mainConsole->setAccess(1);                            
-    std::string line(command);
-    line.append("\n", strlen("\n"));                          
-                                                              
-    io::mainConsole->executeLine(line, io::Console::ignoredString_,       
-                                 false, false, false, false, false);      
+    io::mainConsole->executeLine(command + "\n", io::Console::ignoredString_,
+                                 false, false, false, false, false);
                                                               
     io::mainConsole->setAccess(access);                       
 }

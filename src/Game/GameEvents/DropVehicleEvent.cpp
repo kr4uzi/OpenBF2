@@ -1,5 +1,6 @@
 /* RECON: partial 33:255 */ #line 1 "Game/GameEvents/DropVehicleEvent.cpp"
 #include <iostream>
+#include <string>
 #line 1
 #include "DropVehicleEvent.h"
 
@@ -12,7 +13,41 @@
 namespace dice {
 namespace hfe {
 
-extern IBase* squadManager;                       
+namespace world {
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+}
+
+const std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
+extern IBase* squadManager;
 
 namespace {
  
@@ -92,11 +127,11 @@ bool DropVehicleEvent::executeServer(int connectionId)
 
  
 bool DropVehicleEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:33264 */ {
-    stream->readBits(&m_positionX, 32);
-    stream->readBits(&m_positionZ, 32);
+{
+    stream->readValue(m_positionX, 32);
+    stream->readValue(m_positionZ, 32);
 
-    stream->readBits(&m_team, 8);
+    stream->readValue(m_team, 8);
 
     int field15 = 0;
     stream->readBits(&field15, 1);

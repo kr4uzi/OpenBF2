@@ -27,6 +27,8 @@
 namespace dice {
 namespace hfe {
 
+const char* noProfilingDataAvail = "No profiling data available\n";
+
 namespace {
 #if defined(_WIN32)
  
@@ -716,28 +718,26 @@ bool Profiler::reportFileGuards()
 
  
 void Profiler::reportSummary()
-/* RECON: different 33:68214 */ {
-    if (m_field1114 && (m_rootTimer->m_field08 || m_rootTimer->m_field0C)) {
-        System* system = g_system;
+{
+    if (m_field1114 && *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08) > 0) {
+        double seconds;
         Timer* timer = m_rootTimer;
-        const double minTime = (static_cast<double>(profilerValue(timer->m_field10, timer->m_field14)) /
-                                static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
-        double maxTime = (static_cast<double>(profilerValue(timer->m_field18, timer->m_field1C)) /
-                          static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
+        const double minTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field10)) /
+                                static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
+        double maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field18)) /
+                          static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
         if (timer->m_field28)
-            maxTime = (static_cast<double>(profilerValue(timer->m_field20, timer->m_field24) / timer->m_field28) /
-                       static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
-        const double seconds = ((static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /
-                                 static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;
-        const unsigned int frames = m_field1114;
-        const unsigned int ticks = m_field1118;
-        const double averageFps = static_cast<double>(frames) / seconds;
+            maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field20) / timer->m_field28) /
+                       static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
+        seconds = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field08)) /
+                    static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;
+        const double averageFps = static_cast<double>(m_field1114) / seconds;
         const double minFps = 1000.0 / maxTime;
         const double maxFps = 1000.0 / minTime;
-        const double ticksPerFrame = static_cast<double>(ticks) / frames;
-        double overhead = static_cast<double>((profilerValue(m_field1124, m_field1128) * 1000) /
+        const double ticksPerFrame = static_cast<double>(m_field1118) / m_field1114;
+        double overhead = static_cast<double>((*reinterpret_cast<const unsigned long long*>(&m_field1124) * 1000) /
                                                m_calibrationIterations);
-        overhead = (overhead / static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
+        overhead = (overhead / static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
         m_reportFormatter->infoNode("Time spent per complete scope profiler start/stop (microsecs)", overhead);
         overhead = static_cast<double>((m_calibrationResult * 1000) / m_calibrationIterations);
         overhead = (overhead / static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
@@ -959,10 +959,13 @@ void Profiler::internalReportPerTimer()
  
 std::string Profiler::generateReport(float totalTime, unsigned int depth, bool xml)
 /* RECON: different 33:60320 */ {
-    m_reportFormatter = xml ? static_cast<ReportFormatter*>(m_xmlFormatter)
-                            : static_cast<ReportFormatter*>(m_plainFormatter);
+    if (xml)
+        m_reportFormatter = m_xmlFormatter;
+    else
+        m_reportFormatter = m_plainFormatter;
+
     if (!m_rootTimer->m_field2C)
-        return std::string("No profiling data available\n");  
+        return std::string(noProfilingDataAvail);
 
     m_reportFormatter->beginReport();
     m_reportFormatter->beginHeader("Summary", "");

@@ -47,6 +47,10 @@
     {
       "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
       "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
+    },
+    {
+      "new": "    std::map<IObject*, PassingObjectData*>::iterator it =\n        m_passingObjects.find(object);\n    std::map<IObject*, PassingObjectData*>::iterator end =\n        m_passingObjects.end();\n    if (it == end)\n        return;\n",
+      "old": "    std::map<IObject*, PassingObjectData*>::iterator it =\n        m_passingObjects.find(object);\n    if (it == m_passingObjects.end())\n        return;\n"
     }
   ],
   "version": 1

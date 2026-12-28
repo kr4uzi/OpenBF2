@@ -88,6 +88,28 @@ inline float cameraLengthSquared(const Vec3& v)
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
+inline Vec3 cameraFrameDifference(Vec3 a, Vec3 b)
+/* RECON: unverified */ {
+    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+inline Vec3 cameraScaledVector(const Vec3& v, float scale)
+/* RECON: unverified */ {
+    return Vec3(v.x * scale, v.y * scale, v.z * scale);
+}
+
+inline void cameraScaleVector(Vec3& v, float scale)
+/* RECON: unverified */ {
+    v.x *= scale;
+    v.y *= scale;
+    v.z *= scale;
+}
+
+inline void cameraSetVectorLength(Vec3& v, float length)
+/* RECON: unverified */ {
+    cameraScaleVector(v, length / sqrtf(cameraLengthSquared(v)));
+}
+
  
  
 inline void cameraNormalize(Vec3& v)
@@ -1108,7 +1130,7 @@ const Mat4& Camera::getTransformation(float deltaTime)
  
 const Mat4& Camera::getTransformationCVMInside(float)
 /* RECON: different 33:66029 */ {
-    copyCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());
+    assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());
     if (!isDedicated())
     {
         IObject* const parent = getParent();
@@ -1519,46 +1541,46 @@ Vec3 Camera::readFrame()
  
 void Camera::viewFrame()
 /* RECON: different 33:45147 */ {
-    Vec3 framePosition = readFrame();
-    const Vec3 currentPosition = getAbsolutePosition();
-    Vec3 direction(
-        framePosition.x - currentPosition.x,
-        framePosition.y - currentPosition.y,
-        framePosition.z - currentPosition.z
-    );
+    Vec3 framePosition;
+    Vec3 currentPosition;
+    Vec3 direction;
+
+    framePosition = readFrame();
+    currentPosition = getAbsolutePosition();
 
     if (m_viewMode == 3 || m_viewMode == 4)
     {
         const float radius = getRootParent(this)->getPhysicBoundingRadius() * 1.2f;
+        direction = cameraFrameDifference(framePosition, currentPosition);
         const float length = sqrtf(cameraLengthSquared(direction));
          
          
-        if (!(length > 0.01))
+        if (length > 0.01)
         {
-            const Mat4& transformation = getAbsoluteTransformation();
-            direction.x = -transformation.m[8]  * radius;
-            direction.y = -transformation.m[9]  * radius;
-            direction.z = -transformation.m[10] * radius;
+            cameraSetVectorLength(direction, radius);
         }
         else
         {
-            const float scale = radius / length;
-            direction.x *= scale;
-            direction.y *= scale;
-            direction.z *= scale;
+            const Mat4& transformation = getAbsoluteTransformation();
+            const Vec3& forward =
+                *reinterpret_cast<const Vec3*>(&transformation.m[8]);
+            direction = cameraScaledVector(
+                Vec3(-forward.x, -forward.y, -forward.z), radius);
         }
-        framePosition.x = currentPosition.x + direction.x;
-        framePosition.y = currentPosition.y + direction.y;
-        framePosition.z = currentPosition.z + direction.z;
+        framePosition = Vec3(
+            currentPosition.x + direction.x,
+            currentPosition.y + direction.y,
+            currentPosition.z + direction.z);
+    }
+    else
+    {
+        direction = cameraFrameDifference(framePosition, currentPosition);
     }
 
-    const Vec3 origin(0.0f, 0.0f, 0.0f);
-    const Vec3 target(-direction.x, -direction.y, -direction.z);
-    const Vec3 up(0.0f, 1.0f, 0.0f);
-    calcLookAtMatrix(m_defaultTransformation, origin, target, up);
-    m_defaultTransformation.m[12] = framePosition.x;
-    m_defaultTransformation.m[13] = framePosition.y;
-    m_defaultTransformation.m[14] = framePosition.z;
+    cameraScaleVector(direction, -1.0f);
+    calcLookAtMatrix(m_defaultTransformation, Vec3(0.0f, 0.0f, 0.0f),
+                     direction, Vec3(0.0f, 1.0f, 0.0f));
+    *reinterpret_cast<Vec3*>(&m_defaultTransformation.m[12]) = framePosition;
 }
 
 float Camera::getActiveFOV() const

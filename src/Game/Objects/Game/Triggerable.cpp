@@ -182,7 +182,9 @@ bool Triggerable::isInArea(const Vec3& position)
 /* RECON: different 33:16987 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
-    return ((area_distance_arithmetic::distance(position,getAbsolutePosition()))<((m_template->m_radius)));
+    const Vec3& center = getAbsolutePosition();
+    const Vec3 delta(center.x - position.x, center.y - position.y, center.z - position.z);
+    return sqrtf(delta.z * delta.z + (delta.y * delta.y + delta.x * delta.x)) < m_template->m_radius;
 #else
     return distance(getAbsolutePosition(), position) < m_template->m_radius;
 #endif
@@ -194,8 +196,15 @@ void Triggerable::updateOnTime(float deltaTime)
     elapsedTime *= static_cast<float>(WorldPref::getTickTime());
     if (elapsedTime < m_template->m_float198) return;
     std::vector<IObject*> objects;
-    for (IObject** it = m_objectsInArea.begin().base(); it != m_objectsInArea.end().base(); ++it)
-        handleTrigger(deltaTime);
+    std::vector<IObject*>::iterator it = m_objectsInArea.begin();
+    if (it != m_objectsInArea.end())
+    {
+        do
+        {
+            handleTrigger(deltaTime);
+            it++;
+        } while (it != m_objectsInArea.end());
+    }
     m_unresolved150[0] = WorldPref::getTickCount();
 }
 bool Triggerable::handleTrigger(float deltaTime)

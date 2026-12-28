@@ -181,90 +181,6 @@ SoldierNetworkable::~SoldierNetworkable()
 
  
  
-bool SoldierNetworkable::init(void* object)
-{
-    m_object = static_cast<world::IObject*>(object);                               
-    m_networkableObject =
-        static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
-    m_updates = new UPDATE[4];                                                     
-    return true;
-}
-
-void SoldierNetworkable::reset()
-{
-    if (!m_updates)
-        return;
-    for (unsigned int slot = 0; slot <= 3; ++slot)
-        m_updates[slot].used = 0;
-    io::NetworkableBase::reset();
-}
-bool SoldierNetworkable::getBaseLine(io::BaseLineData& baseLineData)
-/* RECON: different 33:39122 */ {
-    return static_cast<unsigned int>(baseLineData.m_cursor) + 1 < 513;
-}
-unsigned int SoldierNetworkable::getGhostStateMask() const
-{
-    return 0x1950FF;
-}
-
- 
- 
-void  SoldierNetworkable::addRef() { ++m_refCount; }
-
- 
- 
- 
-int   SoldierNetworkable::getRef() { return m_refCount; }
-
- 
-int   SoldierNetworkable::release()
-{
-    int r = m_refCount; --r; m_refCount = r;
-    if (r == 0)
-        delete this;
-    return r;
-}
-
- 
-void* SoldierNetworkable::queryInterface(unsigned int iid) const
-/* RECON: different 33:21230 */ {
-    SoldierNetworkable* self = const_cast<SoldierNetworkable*>(this);
-    if (iid == IID_IBase)
-        return static_cast<io::INetworkable*>(self);
-    if (iid == io::IID_INetworkableObject)
-        return static_cast<io::INetworkableObject*>(self);
-    return iid == io::IID_INetworkable ? static_cast<io::INetworkable*>(self) : 0;
-}
-
- 
-unsigned int SoldierNetworkable::getMinimumBitSize() const
-{
-    return 100;
-}
-static int stub_21(int*) /* RECON: stub */ { int a[40]; stub_21(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_21(a); } return x+y+z; }
-IBase* SoldierNetworkable::create(unsigned int iid, IBase* outer)
-{
-    if (outer)
-        return 0;
-    SoldierNetworkable* self = new SoldierNetworkable();
-    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
-    if (!result)
-        self->release();
-    return result;
-}
-
- 
- 
-io::UpdateInterval SoldierNetworkable::getAverageUpdateDeltaTime() const
-/* RECON: different 33:62507 */ {
-    if (m_count == 0)
-        return 0.0f;
-    return (m_updates[m_head].time - m_updates[m_tail].time) / static_cast<float>(static_cast<unsigned int>(m_count));
-}
-
- 
- 
- 
 SoldierNetworkable::UPDATE* SoldierNetworkable::getUpdate(unsigned int slot)
 {
     if (!m_updates || slot > 3)
@@ -280,17 +196,44 @@ SoldierNetworkable::UPDATE* SoldierNetworkable::getUpdateAndMarkUsed(unsigned in
     u->used = 1;
     return u;
 }
-
- 
- 
 bool SoldierNetworkable::getIsUpdateValid(unsigned int slot)
 /* RECON: different 33:68334 */ {
     return m_updates[slot].used;
+}
+bool SoldierNetworkable::init(void* object)
+{
+    m_object = static_cast<world::IObject*>(object);                               
+    m_networkableObject =
+        static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));    
+    m_updates = new UPDATE[4];                                                     
+    return true;
+}
+
+ 
+ 
+void SoldierNetworkable::reset()
+{
+    if (!m_updates)
+        return;
+    for (unsigned int slot = 0; slot <= 3; ++slot)
+        m_updates[slot].used = 0;
+    io::NetworkableBase::reset();
 }
 
  
  
  
+bool SoldierNetworkable::getBaseLine(io::BaseLineData& baseLineData)
+/* RECON: different 33:39122 */ {
+    return static_cast<unsigned int>(baseLineData.m_cursor) + 1 < 513;
+}
+
+ 
+unsigned int SoldierNetworkable::getGhostStateMask() const
+{
+    return 0x1950FF;
+}
+
  
 void SoldierNetworkable::setSoldierStateHACK()
 {
@@ -321,7 +264,51 @@ void SoldierNetworkable::setOwnerID(int ownerId)
     }
 }
 
+void  SoldierNetworkable::addRef() { ++m_refCount; }
+
  
+ 
+int   SoldierNetworkable::getRef() { return m_refCount; }
+
+ 
+ 
+ 
+int   SoldierNetworkable::release()
+{
+    int r = m_refCount; --r; m_refCount = r;
+    if (r == 0)
+        delete this;
+    return r;
+}
+
+void* SoldierNetworkable::queryInterface(unsigned int iid) const
+/* RECON: different 33:21230 */ {
+    SoldierNetworkable* self = const_cast<SoldierNetworkable*>(this);
+    if (iid == IID_IBase)
+        return static_cast<io::INetworkable*>(self);
+    if (iid == io::IID_INetworkableObject)
+        return static_cast<io::INetworkableObject*>(self);
+    return iid == io::IID_INetworkable ? static_cast<io::INetworkable*>(self) : 0;
+}
+
+ 
+ 
+unsigned int SoldierNetworkable::getMinimumBitSize() const
+{
+    return 100;
+}
+
+ 
+ 
+ 
+ 
+io::UpdateInterval SoldierNetworkable::getAverageUpdateDeltaTime() const
+{
+    if (m_count == 0)
+        return 0.0f;
+    return (m_updates[m_head].time - m_updates[m_tail].time) / static_cast<float>(static_cast<unsigned int>(m_count));
+}
+
  
 bool SoldierNetworkable::findEmbracingIndices(float t, unsigned int* lo, unsigned int* hi) const
 {
@@ -341,6 +328,19 @@ bool SoldierNetworkable::findEmbracingIndices(float t, unsigned int* lo, unsigne
         *lo = idx;
     }
     return false;
+}
+
+ 
+ 
+IBase* SoldierNetworkable::create(unsigned int iid, IBase* outer)
+{
+    if (outer)
+        return 0;
+    SoldierNetworkable* self = new SoldierNetworkable();
+    IBase* result = static_cast<IBase*>(self->queryInterface(iid));
+    if (!result)
+        self->release();
+    return result;
 }
 
  

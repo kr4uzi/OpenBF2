@@ -591,8 +591,9 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
 
      
     {
-        const unsigned int bucket = m_controlObjectNetworkableId % m_ghostables.m_maxSize;
-        if (!m_ghostables.exists(m_controlObjectNetworkableId, bucket))
+        const unsigned int netId = m_controlObjectNetworkableId;
+        const unsigned int bucket = netId % m_ghostables.m_maxSize;
+        if (m_ghostables.exists(netId, bucket) != true)
         {
             return false;
         }
@@ -600,12 +601,11 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
 
      
     stream->m_byte38 = true;
-    if (stream->m_readWriteSwitch == 1)
-        stream->m_positionCache = stream->m_readBitPos;
-    else
-        stream->m_positionCache = stream->m_bitPos;
-    stream->m_rwSwitchCache = stream->m_readWriteSwitch;
-    stream->m_lengthCache   = stream->m_highWaterBits;
+    io::BSPosition& savedPosition =
+        *reinterpret_cast<io::BSPosition*>(&stream->m_dword3C);
+    savedPosition.m_position = stream->getBitPosition();
+    savedPosition.m_readWriteSwitch = stream->m_readWriteSwitch;
+    stream->m_lengthCache = stream->m_highWaterBits;
 
      
     io::BSPosition outerMark;
@@ -624,20 +624,7 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
         (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos : stream->m_bitPos;
 
      
-    if (m_actionBufferEntries < 0)
-    {
-        const unsigned int one = 1;
-        stream->writeBits(&one, 1);
-        const unsigned int magnitude = static_cast<unsigned int>(-m_actionBufferEntries);
-        stream->writeBits(&magnitude, 31);
-    }
-    else
-    {
-        const unsigned int zero = 0;
-        stream->writeBits(&zero, 1);
-        const unsigned int magnitude = static_cast<unsigned int>(m_actionBufferEntries);
-        stream->writeBits(&magnitude, 31);
-    }
+    stream->writeSigned(m_actionBufferEntries);
 
     io::NetworkableDescriptor* const controlDescriptor =
         io::networkManager->getDescriptor(m_controlObjectNetworkableId);
@@ -658,28 +645,18 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
         stream->setCompressionVector(m_compressionVector);
     }
 
-    const unsigned short controlNetId = m_controlObjectNetworkableId;
-    stream->writeBits(&controlNetId, 16);
+    stream->writeUnsigned(m_controlObjectNetworkableId, 16);
 
      
     const bool hasParachuteSoldier = m_parachuteSoldierNetId != 0;
-    {
-        const unsigned int flag = hasParachuteSoldier ? 1u : 0u;
-        stream->writeBits(&flag, 1);
-    }
+    stream->writeBool(hasParachuteSoldier);
     if (hasParachuteSoldier)
-    {
-        const unsigned short soldierNetId = m_parachuteSoldierNetId;
-        stream->writeBits(&soldierNetId, 16);
-    }
+        stream->writeUnsigned(m_parachuteSoldierNetId, 16);
 
      
     world::IObject* object = io::networkManager->getObject(m_controlObjectNetworkableId);
     world::IObject* const soldier = getSoldier(object);
-    {
-        const unsigned int flag = soldier ? 1u : 0u;
-        stream->writeBits(&flag, 1);
-    }
+    stream->writeBool(soldier != 0);
     if (soldier)
     {
         object = soldier;                                 
@@ -694,8 +671,7 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
         {
             const unsigned int flag = 1;
             stream->writeBits(&flag, 1);
-            const unsigned short kitNetId = kit->getNetworkable()->m_networkableId;
-            stream->writeBits(&kitNetId, 16);
+            stream->writeUnsigned(kit->getNetworkable()->m_networkableId, 16);
         }
         else
         {
@@ -727,7 +703,7 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
         if (failed)
         {
              
-            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));
+            stream->setPosition(savedPosition);
             stream->m_byte38        = false;
             stream->m_errorCode     = 0;
             stream->m_error         = false;
@@ -751,7 +727,7 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
         if (!io::networkManager->getBaseLine(
                 baseLine, io::networkManager->getDescriptor(m_controlObjectNetworkableId), true))
         {
-            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));
+            stream->setPosition(savedPosition);
             stream->m_byte38        = false;
             stream->m_errorCode     = 0;
             stream->m_error         = false;
@@ -766,7 +742,7 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
             && !io::networkManager->getBaseLine(
                    baseLine, io::networkManager->getDescriptor(m_parachuteSoldierNetId), false))
         {
-            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));
+            stream->setPosition(savedPosition);
             stream->m_byte38        = false;
             stream->m_errorCode     = 0;
             stream->m_error         = false;
@@ -791,7 +767,7 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
         }
         if (failed)
         {
-            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));
+            stream->setPosition(savedPosition);
             stream->m_byte38        = false;
             stream->m_errorCode     = 0;
             stream->m_error         = false;
@@ -869,7 +845,7 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
     {
         stream->m_errorCode = 0;
         stream->m_error     = false;
-        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));
+        stream->setPosition(savedPosition);
         stream->m_byte38        = false;
         stream->m_errorCode     = 0;
         stream->m_error         = false;
@@ -889,55 +865,39 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
  
 bool GhostManager::readControlObjectState(io::BitStream* stream)
 /* RECON: different 33:58066 */ {
-    unsigned int size = 0;
-    stream->readBits(&size, 12);                          
+    const unsigned int size = stream->readUnsigned(12);
 
-    unsigned int startPos;
-    int startMode;
+    io::BSPosition startMark;
     if (stream->m_readWriteSwitch == 1)
-    {
-        startPos  = stream->m_readBitPos;
-        startMode = 1;
-    }
+        startMark.set(stream->m_readBitPos, 1);
     else
-    {
-        startPos  = stream->m_bitPos;
-        startMode = stream->m_readWriteSwitch;
-    }
+        startMark.set(stream->m_bitPos, stream->m_readWriteSwitch);
 
      
-    int actionBufferEntries;
-    {
-        unsigned int negative = 0;
-        stream->readBits(&negative, 1);
-        unsigned int magnitude = 0;
-        stream->readBits(&magnitude, 31);
-        actionBufferEntries = (negative == 1) ? -static_cast<int>(magnitude)
-                                              : static_cast<int>(magnitude);
-    }
+    const int actionBufferEntries = stream->readUnsigned(1) == 1
+        ? -static_cast<int>(stream->readUnsigned(31))
+        : static_cast<int>(stream->readUnsigned(31));
 
      
     stream->resetCompressionVector();
     Vec3 compression;
-    std::memset(&compression, 0, sizeof(compression));
     stream->readBits(&compression.x, 32);
     stream->readBits(&compression.y, 32);
     stream->readBits(&compression.z, 32);
     stream->setCompressionVector(compression);
 
-    unsigned short controlNetId = 0;
-    stream->readBits(&controlNetId, 16);
+    const unsigned short controlNetId =
+        static_cast<unsigned short>(stream->readUnsigned(16));
 
-    unsigned int hasParachuteSoldier = 0;
-    stream->readBits(&hasParachuteSoldier, 1);
     unsigned short parachuteNetId = 0;
-    if (hasParachuteSoldier == 1)
-        stream->readBits(&parachuteNetId, 16);
+    const bool hasParachuteSoldier = stream->readBool();
+    if (hasParachuteSoldier)
+        parachuteNetId = static_cast<unsigned short>(stream->readUnsigned(16));
 
     world::IObject* const object = io::networkManager->getObject(controlNetId);
+    world::IObject* parachuteObject = 0;
 
-    unsigned int isSoldier = 0;
-    stream->readBits(&isSoldier, 1);
+    const bool isSoldier = stream->readBool();
 
     unsigned short kitNetId = 0;
     world::IObject* const soldier = getSoldier(object);
@@ -945,10 +905,9 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)
     if (isSoldier == 1)
     {
         target = soldier;                                 
-        unsigned int hasKit = 0;
-        stream->readBits(&hasKit, 1);
-        if (hasKit == 1)
-            stream->readBits(&kitNetId, 16);
+        const bool hasKit = stream->readBool();
+        if (hasKit)
+            kitNetId = static_cast<unsigned short>(stream->readUnsigned(16));
     }
 
     if (stream->m_error)
@@ -958,8 +917,7 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)
         return false;
     }
 
-    world::IObject* parachuteObject = 0;
-    if (hasParachuteSoldier == 1)
+    if (hasParachuteSoldier)
         parachuteObject = io::networkManager->getObject(parachuteNetId);
 
      
@@ -983,13 +941,11 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)
     if (object)
     {
          
-        unsigned int isDelta = 0;
-        stream->readBits(&isDelta, 1);
-        if (isDelta != 1)
+        const bool isDelta = stream->readBool();
+        if (!isDelta)
         {
              
-            unsigned int slot = 0;
-            stream->readBits(&slot, 3);
+            const unsigned int slot = stream->readUnsigned(3);
             if (stream->m_error)
             {
                 stream->m_errorCode = 0;
@@ -1002,39 +958,46 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)
                     << "Invalid server baseLineIndex";
             }
 
-            io::networkManager->setNetUpdate(
-                *stream, io::networkManager->getDescriptor(controlNetId),
-                static_cast<float>(1000.0 * m_timeSeconds), true, io::StatePrecisionFull);
+            io::NetworkManager* networkManager = io::networkManager;
+            const int precision = io::StatePrecisionFull;
+            float timeMs = static_cast<float>(1000.0 * m_timeSeconds);
+            io::NetworkableDescriptor* descriptor =
+                networkManager->getDescriptor(controlNetId);
+            networkManager->setNetUpdate(*stream, descriptor, timeMs, true, precision);
             if (parachuteObject)
             {
-                io::networkManager->setNetUpdate(
-                    *stream, io::networkManager->getDescriptor(parachuteNetId),
-                    static_cast<float>(1000.0 * m_timeSeconds), true, io::StatePrecisionFull);
+                networkManager = io::networkManager;
+                timeMs = static_cast<float>(1000.0 * m_timeSeconds);
+                descriptor = networkManager->getDescriptor(parachuteNetId);
+                networkManager->setNetUpdate(*stream, descriptor, timeMs, true, precision);
             }
 
-            io::BaseLineData& baseLine = *reinterpret_cast<io::BaseLineData*>(
-                m_baseLineData + 1026 * slot);
-            if (!io::networkManager->getBaseLine(
-                    baseLine, io::networkManager->getDescriptor(controlNetId), true))
+            networkManager = io::networkManager;
+            if (!networkManager->getBaseLine(
+                    *reinterpret_cast<io::BaseLineData*>(m_baseLineData + 1026 * slot),
+                    networkManager->getDescriptor(controlNetId), true))
             {
                 Debug(DEBUGTYPE_6, "Game/Common/GhostManager.cpp", 1335)
                     << "Failed to get baseLine";
                 return false;                             
             }
-            if (parachuteObject
-                && !io::networkManager->getBaseLine(
-                       baseLine, io::networkManager->getDescriptor(parachuteNetId), false))
+            if (parachuteObject)
             {
-                Debug(DEBUGTYPE_6, "Game/Common/GhostManager.cpp", 1343)
-                    << "Failed to get baseLine";
-                return false;
+                networkManager = io::networkManager;
+                if (!networkManager->getBaseLine(
+                        *reinterpret_cast<io::BaseLineData*>(m_baseLineData + 1026 * slot),
+                        networkManager->getDescriptor(parachuteNetId), false))
+                {
+                    Debug(DEBUGTYPE_6, "Game/Common/GhostManager.cpp", 1343)
+                        << "Failed to get baseLine";
+                    return false;
+                }
             }
         }
         else
         {
              
-            unsigned int slot = 0;
-            stream->readBits(&slot, 3);
+            const unsigned int slot = stream->readUnsigned(3);
             if (stream->m_error)
             {
                 stream->m_errorCode = 0;
@@ -1057,8 +1020,7 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)
         }
 
          
-        unsigned int syncBits = 0;
-        stream->readBits(&syncBits, 10);
+        const unsigned int syncBits = stream->readUnsigned(10);
         const unsigned int syncStart =
             (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos : stream->m_bitPos;
 
@@ -1104,7 +1066,7 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)
 
     const unsigned int endPos =
         (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos : stream->m_bitPos;
-    const unsigned int bitsRead = endPos - startPos;
+    const unsigned int bitsRead = endPos - startMark.m_position;
 
     if (object && bitsRead != size)
     {
@@ -1115,8 +1077,8 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)
 
      
     io::BSPosition endMark;
-    endMark.m_readWriteSwitch = startMode;
-    endMark.m_position        = startPos + size;
+    endMark.m_readWriteSwitch = startMark.m_readWriteSwitch;
+    endMark.m_position        = startMark.m_position + size;
     stream->setPosition(endMark);
     return true;
 }

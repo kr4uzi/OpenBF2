@@ -56,6 +56,50 @@ inline MatrixRow& matrixRow(Mat4& m, int index)
     return reinterpret_cast<MatrixRow*>(m.m)[index];
 }
 
+inline void setMatrixRows(Mat4& m, const MatrixRow& row0, const MatrixRow& row1,
+                          const MatrixRow& row2, const MatrixRow& row3)
+/* RECON: unverified */ {
+    matrixRow(m, 0) = row0;
+    matrixRow(m, 1) = row1;
+    matrixRow(m, 2) = row2;
+    matrixRow(m, 3) = row3;
+}
+
+struct MatrixRowData
+{
+    float values[4];
+};
+
+inline void copyMatrixRow(Mat4& m, int index, const MatrixRow& row)
+/* RECON: unverified */ {
+    const float x = row.x;
+    const float y = row.y;
+    const float z = row.z;
+    const float w = row.w;
+    MatrixRow& target = matrixRow(m, index);
+    target.x = x;
+    target.y = y;
+    target.z = z;
+    target.w = w;
+}
+
+struct MatrixValue
+{
+    Mat4 value;
+
+    MatrixValue(const MatrixRow& row0, const MatrixRow& row1,
+                const MatrixRow& row2, const MatrixRow& row3)
+    /* RECON: unverified */ {
+        MatrixRow* row = reinterpret_cast<MatrixRow*>(value.m);
+        for (int i = 3; i != -1; --i, ++row)
+            row->set(0.0f, 0.0f, 0.0f, 0.0f);
+        copyMatrixRow(value, 0, row0);
+        copyMatrixRow(value, 1, row1);
+        copyMatrixRow(value, 2, row2);
+        copyMatrixRow(value, 3, row3);
+    }
+};
+
 inline float eyeOffset(const Vec3& eye, const Vec3& axis)
 /* RECON: unverified */ {
     const float sum = axis.x * eye.x + axis.y * eye.y + axis.z * eye.z;
@@ -108,22 +152,24 @@ void setObjectRotation(Mat4& m, const Vec3& rotation)
  
 const Mat4& Mat4::getIdentity()
 /* RECON: different 33:40726 */ {
-    static const Mat4 identity = {{
-        1.0f, 0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 0.0f,
-        0.0f, 0.0f, 1.0f, 0.0f,
-        0.0f, 0.0f, 0.0f, 1.0f
-    }};
-    return identity;
+    static const MatrixValue identity(
+        MatrixRow(1.0f, 0.0f, 0.0f, 0.0f),
+        MatrixRow(0.0f, 1.0f, 0.0f, 0.0f),
+        MatrixRow(0.0f, 0.0f, 1.0f, 0.0f),
+        MatrixRow(0.0f, 0.0f, 0.0f, 1.0f));
+    return identity.value;
 }
 
  
  
 const Mat4& Mat4::getZero()
 /* RECON: different 33:53784 */ {
-    static const Mat4 zero = {{ 0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,
-                                0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f }};
-    return zero;
+    static const MatrixValue zero(
+        MatrixRow(0.0f, 0.0f, 0.0f, 0.0f),
+        MatrixRow(0.0f, 0.0f, 0.0f, 0.0f),
+        MatrixRow(0.0f, 0.0f, 0.0f, 0.0f),
+        MatrixRow(0.0f, 0.0f, 0.0f, 0.0f));
+    return zero.value;
 }
 
  
@@ -132,37 +178,37 @@ Mat4 Mat4::operator*(const Mat4& rhs) const
 /* RECON: different 33:40758 */ {
     Mat4 result;
 #if DEDICATED && !defined(_MSC_VER)
-    for (int row = 0; row != 4; ++row)
-    {
-        for (int column = 0; column != 4; ++column)
-        {
-#if DEDICATED && !defined(_MSC_VER)
+    const MatrixRow row0(
+        m[0] * rhs.m[0] + m[1] * rhs.m[4] + m[2] * rhs.m[8] + m[3] * rhs.m[12],
+        m[4] * rhs.m[0] + m[5] * rhs.m[4] + m[6] * rhs.m[8] + m[7] * rhs.m[12],
+        m[8] * rhs.m[0] + m[9] * rhs.m[4] + m[10] * rhs.m[8] + m[11] * rhs.m[12],
+        m[12] * rhs.m[0] + m[13] * rhs.m[4] + m[14] * rhs.m[8] + m[15] * rhs.m[12]);
+    const MatrixRow row1(
+        m[0] * rhs.m[1] + m[1] * rhs.m[5] + m[2] * rhs.m[9] + m[3] * rhs.m[13],
+        m[4] * rhs.m[1] + m[5] * rhs.m[5] + m[6] * rhs.m[9] + m[7] * rhs.m[13],
+        m[8] * rhs.m[1] + m[9] * rhs.m[5] + m[10] * rhs.m[9] + m[11] * rhs.m[13],
+        m[12] * rhs.m[1] + m[13] * rhs.m[5] + m[14] * rhs.m[9] + m[15] * rhs.m[13]);
              
             
-            const float a=(((m[row*4]))*((rhs.m[column])));
-            const float b=(((m[row*4+1]))*((rhs.m[4+column])));
-            const float c=(((m[row*4+2]))*((rhs.m[8+column])));
-            const float d=(((m[row*4+3]))*((rhs.m[12+column])));
-            if (row==0 && column==3) {
-                 
-                const float first=((float)(a));
-                const float second=((float)(((b)+((first)))));
-                const float third=((float)(((c)+((second)))));
-                result.m[column*4+row]=((float)(((d)+((third)))));
-            } else {
-                const float first=row==1 ? ((a)+(b)) : ((b)+(a));
-                const float second=row==1 ? ((first)+(c)) : ((c)+(first));
-                result.m[column*4+row]=((float)(row==1 ? ((second)+(d)) : ((d)+(second))));
-            }
-#else
-            result.m[column * 4 + row] =
-                m[row * 4]     * rhs.m[column] +
-                m[row * 4 + 1] * rhs.m[4 + column] +
-                m[row * 4 + 2] * rhs.m[8 + column] +
-                m[row * 4 + 3] * rhs.m[12 + column];
-#endif
-        }
-    }
+    const MatrixRow row2(
+        m[0] * rhs.m[2] + m[1] * rhs.m[6] + m[2] * rhs.m[10] + m[3] * rhs.m[14],
+        m[4] * rhs.m[2] + m[5] * rhs.m[6] + m[6] * rhs.m[10] + m[7] * rhs.m[14],
+        m[8] * rhs.m[2] + m[9] * rhs.m[6] + m[10] * rhs.m[10] + m[11] * rhs.m[14],
+        m[12] * rhs.m[2] + m[13] * rhs.m[6] + m[14] * rhs.m[10] + m[15] * rhs.m[14]);
+    const MatrixRow row3(
+        m[0] * rhs.m[3] + m[1] * rhs.m[7] + m[2] * rhs.m[11] + m[3] * rhs.m[15],
+        m[4] * rhs.m[3] + m[5] * rhs.m[7] + m[6] * rhs.m[11] + m[7] * rhs.m[15],
+        m[8] * rhs.m[3] + m[9] * rhs.m[7] + m[10] * rhs.m[11] + m[11] * rhs.m[15],
+        m[12] * rhs.m[3] + m[13] * rhs.m[7] + m[14] * rhs.m[11] + m[15] * rhs.m[15]);
+
+    MatrixRow* row = reinterpret_cast<MatrixRow*>(result.m);
+    for (int i = 3; i != -1; --i, ++row)
+        row->set(0.0f, 0.0f, 0.0f, 0.0f);
+    MatrixRowData* rows = reinterpret_cast<MatrixRowData*>(result.m);
+    rows[0] = reinterpret_cast<const MatrixRowData&>(row0);
+    rows[1] = reinterpret_cast<const MatrixRowData&>(row1);
+    rows[2] = reinterpret_cast<const MatrixRowData&>(row2);
+    rows[3] = reinterpret_cast<const MatrixRowData&>(row3);
 #else
     matrixarith::returned4(result.m, m, rhs.m);
 #endif
@@ -307,13 +353,12 @@ Mat4& Mat4::setTranspose(const Mat4& source)
  
 const Mat4& Mat4::getTexScaleBias()
 /* RECON: different 33:60059 */ {
-    static const Mat4 scalebias = {{
-        0.5f, 0.0f, 0.0f, 0.0f,
-        0.0f, -0.5f, 0.0f, 0.0f,
-        0.0f, 0.0f, 1.0f, 0.0f,
-        0.5f, 0.5f, 0.0f, 1.0f
-    }};
-    return scalebias;
+    static const MatrixValue scalebias(
+        MatrixRow(0.5f, 0.0f, 0.0f, 0.0f),
+        MatrixRow(0.0f, -0.5f, 0.0f, 0.0f),
+        MatrixRow(0.0f, 0.0f, 1.0f, 0.0f),
+        MatrixRow(0.5f, 0.5f, 0.0f, 1.0f));
+    return scalebias.value;
 }
 
  
@@ -334,25 +379,19 @@ int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
     const float x=((cotangent)*((aspectScale)));
     if (depth == 1.0f)
     {
-        const MatrixRow row0(x, 0.0f, 0.0f, 0.0f);
-        const MatrixRow row1(0.0f, cotangent, 0.0f, 0.0f);
-        const MatrixRow row2(0.0f, 0.0f, 1.0f, 1.0f);
-        const MatrixRow row3(0.0f, 0.0f, -nearDistance, 0.0f);
-        matrixRow(m, 0) = row0;
-        matrixRow(m, 1) = row1;
-        matrixRow(m, 2) = row2;
-        matrixRow(m, 3) = row3;
+        setMatrixRows(m,
+                      MatrixRow(x, 0.0f, 0.0f, 0.0f),
+                      MatrixRow(0.0f, cotangent, 0.0f, 0.0f),
+                      MatrixRow(0.0f, 0.0f, 1.0f, 1.0f),
+                      MatrixRow(0.0f, 0.0f, -nearDistance, 0.0f));
     }
     else
     {
-        const MatrixRow row0(x, 0.0f, 0.0f, 0.0f);
-        const MatrixRow row1(0.0f, cotangent, 0.0f, 0.0f);
-        const MatrixRow row2(0.0f, 0.0f, depth, 1.0f);
-        const MatrixRow row3(0.0f, 0.0f, -depth * nearDistance, 0.0f);
-        matrixRow(m, 0) = row0;
-        matrixRow(m, 1) = row1;
-        matrixRow(m, 2) = row2;
-        matrixRow(m, 3) = row3;
+        setMatrixRows(m,
+                      MatrixRow(x, 0.0f, 0.0f, 0.0f),
+                      MatrixRow(0.0f, cotangent, 0.0f, 0.0f),
+                      MatrixRow(0.0f, 0.0f, depth, 1.0f),
+                      MatrixRow(0.0f, 0.0f, -depth * nearDistance, 0.0f));
     }
     return 0;
 #else

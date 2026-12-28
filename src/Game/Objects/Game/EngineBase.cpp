@@ -64,6 +64,18 @@ namespace {
     /* RECON: unverified */ {
         static_cast<IWindAffector*>(windAffector)->setIsActive(active);
     }
+
+    inline IObjectComponent* findEngineArmorComponent(IObject* object)
+    /* RECON: unverified */ {
+        while (object)
+        {
+            IObjectComponent* armor = object->getArmorComponent();
+            if (armor)
+                return armor;
+            object = object->getParent();
+        }
+        return 0;
+    }
 }
 
  
@@ -314,12 +326,10 @@ void EngineBase::handleMessage(TemplateMessage message, IPlayer* player, bool fl
 /* RECON: different 33:14416 */ {
     RotationalBundle::handleMessage(message, player, flag);
     const int m = static_cast<int>(message);
-    const int engineType = m_template->getEngineType();                               
-    bool windOff = false;
     switch (m)
     {
     case 0:
-        if (!(engineType & 0x10)) break;
+        if (!(m_template->getEngineType() & 0x10)) break;
          
     case 4:
         if (!m_wrecked)
@@ -334,69 +344,70 @@ void EngineBase::handleMessage(TemplateMessage message, IPlayer* player, bool fl
         }
         break;
     case 1:
-        if (!(engineType & 0x10)) break;
+        if (!(m_template->getEngineType() & 0x10)) break;
         m_engineRunning = false;                                                      
         m_float1F4 = 0.5f;
-        windOff = true;
+        if (m_windAffector)
+            windAffectorSetActive(m_windAffector, false);
         break;
     case 5:
-        if (!(engineType & 0x21))
+    {
+        const bool running = (m_template->getEngineType() & 1) != 0;
+        if (!running)
         {
-            m_engineRunning = false;                                                  
-            m_float1F4 = 0.5f;
-        }
-        else
-        {
-            const Vec3& pos = getAbsolutePosition();                                  
-            static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(pos.x, pos.z);    
-            Vec3 normal; normal.x = normal.y = normal.z = 0.0f;
-             
-             
-            if (!isObjectCloseToGround(getRootParent(this), normal, 0.0f))
-            {
-                m_engineRunning = true;
-                if (engineType == 33)
-                {
-                    m_runningTimer = *g_engineRunningTimer;
-                    updateFlags(0x2000u, 0u);
-                }
-            }
-            else
+            if (!(m_template->getEngineType() & 0x21))
             {
                 m_engineRunning = false;
                 m_float1F4 = 0.5f;
+                if (m_windAffector)
+                    windAffectorSetActive(m_windAffector, false);
+                break;
+            }
+
+            const Vec3 pos = getAbsolutePosition();
+            static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(pos.x, pos.z);
+            Vec3 normal;
+            if (isObjectCloseToGround(getRootParent(this), normal, 0.0f))
+            {
+                m_engineRunning = false;
+                m_float1F4 = 0.5f;
+                if (m_windAffector)
+                    windAffectorSetActive(m_windAffector, false);
+                break;
             }
         }
-        windOff = true;
+
+        m_engineRunning = true;
+        if (m_template->getEngineType() == 33)
+        {
+            m_runningTimer = *g_engineRunningTimer;
+            updateFlags(0x2000u, 0u);
+        }
+        if (m_windAffector)
+            windAffectorSetActive(m_windAffector, false);
         break;
+    }
     case 24:
     {
         m_engineRunning = false;
         m_float1F4 = 0.5f;
-        IObjectComponent* armor = 0;
-        for (IObject* walk = this; walk; walk = walk->getParent())
-        {
-            armor = object_detail::LayoutAccess::armorComponent(walk);                
-            if (armor)
-                break;
-        }
+        IObjectComponent* armor = findEngineArmorComponent(this);
         if (armor && static_cast<IArmorGLComp*>(armor)->isSendingMessage())           
             m_wrecked = true;
-        windOff = true;
+        if (m_windAffector)
+            windAffectorSetActive(m_windAffector, false);
         break;
     }
     default:
         break;
     }
-    if (windOff && m_windAffector)
-        windAffectorSetActive(m_windAffector, false);
     if (m == 0 || m == 4 || m == 1 || m == 5 || m == 24)
     {
         IGameClient* client = game
             ? static_cast<IGameClient*>(game->queryInterface(IID_IGameClient)) : 0;
         const bool notLocal = !client || client->getIsReady();
-        const bool force = m_template->m_constantRpm != 0 || m == 24;                 
-        m_engineSound->setIsRunning(m_engineRunning, force, notLocal);
+        const bool constantRpm = m_template->m_constantRpm != 0 || m == 24;
+        m_engineSound->setIsRunning(m_engineRunning, constantRpm, notLocal);
     }
 }
 

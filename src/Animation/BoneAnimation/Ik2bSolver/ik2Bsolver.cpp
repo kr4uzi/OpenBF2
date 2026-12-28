@@ -100,34 +100,35 @@ void applyIK2BoneSolver(const dice::hfe::Vec3& pole,
                         dice::hfe::Mat4& startRotation,
                         dice::hfe::Mat4& midRotation)
 /* RECON: different 33:67321 */ {
-    const AwPoint startPoint(start.x, start.y, start.z);
-    const AwPoint midPoint(mid.x, mid.y, mid.z);
-    const AwPoint effectorPoint(effector.x, effector.y, effector.z);
-    const AwPoint handlePoint(handle.x, handle.y, handle.z);
-    const AwVector poleVector(pole.x, pole.y, pole.z);
-
     AwQuaternion startQuaternion;
     AwQuaternion midQuaternion;
-    solveIK(startPoint, midPoint, effectorPoint, handlePoint, poleVector, 0.0,
+    solveIK(AwPoint(start.x, start.y, start.z),
+            AwPoint(mid.x, mid.y, mid.z),
+            AwPoint(effector.x, effector.y, effector.z),
+            AwPoint(handle.x, handle.y, handle.z),
+            AwVector(pole.x, pole.y, pole.z), 0.0,
             startQuaternion, midQuaternion);
 
     AwMatrix startMatrix;
     startQuaternion.convertToMatrix(startMatrix);
 
     AwVector midAxis;
-    double midAngle = 0.0;
+    double midAngle;
     midQuaternion.getAxisAngle(midAxis, midAngle);
     midQuaternion.setAxisAngle(midAxis, midAngle * 0.5);
     AwMatrix midMatrix;
     midQuaternion.convertToMatrix(midMatrix);
 
-    for (int row = 0; row != 4; ++row)
+    for (int row = 0; row < 4; ++row)
     {
-        for (int column = 0; column != 4; ++column)
+        float* startRow = startRotation.m + row * 4;
+        float* midRow = midRotation.m + row * 4;
+        double* startMatrixRow = startMatrix.matrix[row];
+        double* midMatrixRow = midMatrix.matrix[row];
+        for (int column = 0; column < 4; ++column)
         {
-            const int index = row * 4 + column;
-            startRotation.m[index] = static_cast<float>(startMatrix.matrix[row][column]);
-            midRotation.m[index] = static_cast<float>(midMatrix.matrix[row][column]);
+            startRow[column] = static_cast<float>(startMatrixRow[column]);
+            midRow[column] = static_cast<float>(midMatrixRow[column]);
         }
     }
 }

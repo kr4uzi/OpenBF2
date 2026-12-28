@@ -129,16 +129,13 @@ private:
       int   m_viewMode;                     
       float _float184;                      
       bool  _bool188;                       
-      int   _dword18C;                      
-      float _float190[2];                   
+      Vec3  _vec18C;
       int   _dword198;                      
       Mat4  m_transformation;               
                                                       
       unsigned int m_traceObjectId;         
       bool  _bool1E0;                       
-      int   _dword1E4;                      
-      int   _dword1E8;                      
-      int   _dword1EC;                      
+      Vec3  _vec1E4;
       float _float1F0;                      
       bool  _bool1F4;                       
       float m_speedScale;                   

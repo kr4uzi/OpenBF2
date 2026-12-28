@@ -335,6 +335,14 @@
     {
       "new": "    for (it = all.begin(); it != all.end(); ++it)\n",
       "old": "    for (std::map<unsigned int, world::IObject*>::iterator it = all.begin();\n         it != all.end(); ++it)\n"
+    },
+    {
+      "new": "    kickPlayer(player->getId(), static_cast<io::PResult>(21), std::string(\"\"));\n    return std::string(\"\");\n",
+      "old": "    kickPlayer(player->getId(), static_cast<io::PResult>(21), std::string());\n    return std::string();\n"
+    },
+    {
+      "new": "    std::list<world::IPlayer*>::const_iterator it;\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    for (it = players.begin(); it != players.end(); ++it)\n",
+      "old": "    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n"
     }
   ],
   "version": 1

@@ -1454,7 +1454,7 @@ void gsiPadRight(char *cArray, char padChar, int cLength)
 // key:  Key (only first 128 bits are significant).
 // bEnc: Encrypt (else decrypt)?
 char * gsiXxteaAlg(const char *sIn, int nIn, char key[XXTEA_KEY_SIZE], int bEnc, int *nOut)
-/* RECON: different 33:54296 */ {
+{
 	int	i, p, n1;
 	unsigned int *k, *v, z, y;
 	char *oStr = NULL, *pStr = NULL;
@@ -1466,10 +1466,7 @@ char * gsiXxteaAlg(const char *sIn, int nIn, char key[XXTEA_KEY_SIZE], int bEnc,
 	
 	// Convert stream length to a round number of 32-bit words
 	// Convert byte	count to 32-bit	word count
-	if (nIn % 4 == 0)			// Fix for null terminated strings divisible by 4
-		nIn	= (nIn/4)+1;
-	else
-		nIn	= (nIn + 3)/4;
+	nIn	= (nIn + 3)/4;
 
 	if ( nIn <=	1 )		// XXTEA requires at least 64 bits
 		nIn	= 2;
@@ -1544,7 +1541,6 @@ char * gsiXxteaAlg(const char *sIn, int nIn, char key[XXTEA_KEY_SIZE], int bEnc,
 		*pStr++ = (char)(( q >> 24 ) & 0xFF);
 	}
 	*pStr = '\0';
-	gsifree(sIn2);
 
 	return oStr;	
 }

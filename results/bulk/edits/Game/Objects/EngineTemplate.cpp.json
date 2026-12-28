@@ -79,6 +79,26 @@
     {
       "new": "#include <iostream>\n#include \"EngineTemplate.h\"\n",
       "old": "\n#include \"EngineTemplate.h\"\n"
+    },
+    {
+      "new": "",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    return engine_arithmetic::gearCurve(gear,m_numberOfGears,m_distributionB.m_samples);\n#else\n"
+    },
+    {
+      "new": "    return ((((((1.0f)-(frac)))*(m_distributionB.m_samples[index])))+(((frac)*(m_distributionB.m_samples[index + 1]))));\n}\n",
+      "old": "    return ((((((1.0f)-(frac)))*(m_distributionB.m_samples[index])))+(((frac)*(m_distributionB.m_samples[index + 1]))));\n#endif\n}\n"
+    },
+    {
+      "new": "",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    return engine_arithmetic::torqueCurve(rpm,m_distributionA.m_samples,m_torque);\n#else\n"
+    },
+    {
+      "new": "    if (!(f < 1.0f))\n        f = 1.0f;\n    if (f > 1.0f)\n        f = 1.0f;\n    const float axis = ((f)*(100.0f));\n",
+      "old": "    if (!(f < 1.0f))\n        f = 1.0f;\n    const float axis = ((f)*(100.0f));\n"
+    },
+    {
+      "new": "    return ((((((((1.0f)-(frac)))*(m_distributionA.m_samples[index])))+(((frac)*(m_distributionA.m_samples[index + 1])))))*(m_torque));\n}\n",
+      "old": "    return ((((((((1.0f)-(frac)))*(m_distributionA.m_samples[index])))+(((frac)*(m_distributionA.m_samples[index + 1])))))*(m_torque));\n#endif\n}\n"
     }
   ],
   "version": 1

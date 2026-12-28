@@ -67,7 +67,7 @@ public:
     int   getHoldObjectId();                          
     int   spawnObject();                              
     bool  getSnappedPosition(Vec3& position);         
-    void  snapSpawnedObject(IObject* object);
+    bool  snapSpawnedObject(IObject* object);
     void  moveIntersectingSoldiers(IObject* object);
     void  playEffectOnObjectSpawner();
 

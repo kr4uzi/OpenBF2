@@ -27,6 +27,30 @@
     {
       "new": "#include <iostream>\n#include \"TriggerManager.h\"\n",
       "old": " \n#include \"TriggerManager.h\"\n"
+    },
+    {
+      "new": "            if ((triggerId == -1 || static_cast<const TriggerTemplate*>(\n                    object_detail::LayoutAccess::objectTemplate(trigger))->m_triggerId == triggerId)\n                && (trigger->getTypes() & type)\n                && trigger->isInArea(source->getAbsolutePosition()))\n                trigger->updateOnEvent(type, source);\n",
+      "old": "            const TriggerTemplate* objectTemplate = static_cast<const TriggerTemplate*>(\n                object_detail::LayoutAccess::objectTemplate(trigger));\n            if ((triggerId == -1 || objectTemplate->m_triggerId == triggerId)\n                && (trigger->getTypes() & type)\n                && trigger->isInArea(source->getAbsolutePosition()))\n                trigger->updateOnEvent(type, source);\n"
+    },
+    {
+      "new": "    else if (type == TriggerType_ControlPoint)\n    {\n        for (std::list<Trigger*>::iterator it = m_triggers.begin(); it != m_triggers.end(); it++)\n        {\n            Trigger* trigger = *it;\n            if ((triggerId == -1 || static_cast<const TriggerTemplate*>(\n                    object_detail::LayoutAccess::objectTemplate(trigger))->m_triggerId == triggerId)\n                && (trigger->getTypes() & type))\n                trigger->updateOnEvent(type, source);\n        }\n    }\n    else if (type == TriggerType_Object)\n    {\n        for (std::list<Trigger*>::iterator it = m_triggers.begin(); it != m_triggers.end(); it++)\n        {\n            Trigger* trigger = *it;\n            if ((triggerId == -1 || static_cast<const TriggerTemplate*>(\n                    object_detail::LayoutAccess::objectTemplate(trigger))->m_triggerId == triggerId)\n                && (trigger->getTypes() & type)\n                && trigger->isInArea(source->getAbsolutePosition()))\n                trigger->updateOnEvent(type, source);\n        }\n    }\n",
+      "old": "    else if (type == TriggerType_ControlPoint || type == TriggerType_Object)\n    {\n        for (std::list<Trigger*>::iterator it = m_triggers.begin(); it != m_triggers.end(); ++it)\n        {\n            Trigger* trigger = *it;\n            const TriggerTemplate* objectTemplate = static_cast<const TriggerTemplate*>(\n                object_detail::LayoutAccess::objectTemplate(trigger));\n            if ((triggerId == -1 || objectTemplate->m_triggerId == triggerId)\n                && (trigger->getTypes() & type))\n            {\n                if (type == TriggerType_ControlPoint || trigger->isInArea(source->getAbsolutePosition()))\n                    trigger->updateOnEvent(type, source);\n            }\n        }\n    }\n"
+    },
+    {
+      "new": "void TriggerManager::handleUpdate(float, unsigned int)\n{\n    int tested = 0;\n    std::list<Trigger*>::iterator it(0);\n    if (m_nextTrigger == m_triggers.end())\n        m_nextTrigger = m_triggers.begin();\n    std::list<Trigger*> activated;\n    std::list<Trigger*> unused;\n",
+      "old": "void TriggerManager::handleUpdate(float, unsigned int)\n{\n    if (m_nextTrigger == m_triggers.end())\n        m_nextTrigger = m_triggers.begin();\n    std::list<Trigger*> activated;\n    std::list<Trigger*> unused;\n    int tested = 0;\n"
+    },
+    {
+      "new": "        tested++;\n        m_nextTrigger++;\n        if (tested >= 3)\n",
+      "old": "        ++tested;\n        ++m_nextTrigger;\n        if (tested >= 3)\n"
+    },
+    {
+      "new": "    std::list<Trigger*> deactivated;\n    for (std::set<Trigger*>::iterator it = m_activeTriggers.begin(); it != m_activeTriggers.end(); it++)\n    {\n        Trigger* trigger = *it;\n        if (!trigger->checkTriggerArea())\n            deactivated.push_back(trigger);\n        else if ((trigger->getTypes() & 1) || (trigger->getTypes() & 4))\n            trigger->updateOnTime();\n    }\n",
+      "old": "    std::list<Trigger*> deactivated;\n    for (std::set<Trigger*>::iterator it = m_activeTriggers.begin(); it != m_activeTriggers.end(); ++it)\n    {\n        Trigger* trigger = *it;\n        if (trigger->checkTriggerArea())\n        {\n            if ((trigger->getTypes() & 1) || (trigger->getTypes() & 4))\n                trigger->updateOnTime();\n        }\n        else\n            deactivated.push_back(trigger);\n    }\n"
+    },
+    {
+      "new": "    for (it = activated.begin(); it != activated.end(); it++)\n        m_activeTriggers.insert(*it);\n    for (it = deactivated.begin(); it != deactivated.end(); it++)\n        m_activeTriggers.erase(*it);\n",
+      "old": "    for (std::list<Trigger*>::iterator it = activated.begin(); it != activated.end(); ++it)\n        m_activeTriggers.insert(*it);\n    for (std::list<Trigger*>::iterator it = deactivated.begin(); it != deactivated.end(); ++it)\n        m_activeTriggers.erase(*it);\n"
     }
   ],
   "version": 1

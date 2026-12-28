@@ -112,17 +112,6 @@ gpiFailedOpCallback(
 			CHECK_RESULT(gpiAddCallback(connection, callback, arg, operation, 0));
 			break;
 		}
-		case GPI_REGISTER_CDKEY:
-		{
-			GPRegisterCdKeyResponseArg * arg;
-			arg = (GPRegisterCdKeyResponseArg *)gsimalloc(sizeof(GPRegisterCdKeyResponseArg));
-			if(arg == NULL)
-				Error(connection, GP_MEMORY_ERROR, "Out of memory.");
-			memset(arg, 0, sizeof(GPRegisterCdKeyResponseArg));
-			arg->result = operation->result;
-			CHECK_RESULT(gpiAddCallback(connection, callback, arg, operation, 0));
-			break;
-		}
 		default:
 			assert(0);
 		}

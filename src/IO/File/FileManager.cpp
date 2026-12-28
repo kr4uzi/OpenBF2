@@ -77,19 +77,21 @@ bool FileManager::findMergeDir(const std::string& path, std::string& remainder,
         << "DO NOT USE findMergeDir, use findArchive() instead!";
     std::string fixed(path);
     fixPathDelimiters(fixed, '/');
-    for (std::list<MergeDirectory>::iterator it = m_mergeDirectories.begin();
-         it != m_mergeDirectories.end(); ++it)
+    std::list<MergeDirectory>::iterator it(0);
+    for (it = m_mergeDirectories.begin();
+         it != m_mergeDirectories.end(); it++)
     {
-        if (it->path.empty())
+        MergeDirectory& dir = *it;
+        if (dir.path.empty())
         {
             remainder = fixed;
-            directory = &*it;
+            directory = &dir;
             return true;
         }
-        if (equalsIgnoreCase(it->path, fixed, static_cast<int>(it->path.size())))
+        if (equalsIgnoreCase(dir.path, fixed, static_cast<int>(dir.path.size())))
         {
-            remainder = fixed.substr(it->path.size());
-            directory = &*it;
+            remainder = fixed.substr(dir.path.size());
+            directory = &dir;
             return true;
         }
     }
@@ -215,9 +217,11 @@ void FileManager::getWritePath(const std::string& name, std::string& out)
     fixPathDelimiters(path, '/');                    
 
     const std::string& writePath = m_pathList.front();
+    const std::string rootPrefix("@ROOT@");
+    const std::string homePrefix("@HOME@");
 
      
-    if ((!writePath.empty() && compareIgnoreCase(writePath.c_str(), path.c_str(),
+    if ((!writePath.empty() && compareIgnoreCase(writePath, path,
                                                  static_cast<int>(writePath.size())) == 0)
         || isPathAbsolute(path))
     {
@@ -226,22 +230,22 @@ void FileManager::getWritePath(const std::string& name, std::string& out)
     }
 
      
-    if (path.find("@ROOT@") == 0)
-        out = m_fileSystem->getRootSubstitution() + path.substr(6);
+    if (path.find(rootPrefix) == 0)
+        out = m_fileSystem->getRootSubstitution() + path.substr(rootPrefix.size());
      
 #if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
      
      
-    else if (path.find("@HOME@") == 0)
+    else if (path.find(homePrefix) == 0)
     {
-        std::string tail = path.substr(6);
+        std::string tail = path.substr(homePrefix.size());
         goUpInPath(tail);
         out = m_fileSystem->getHomeSubstitution() + "/" + tail;
         return;
     }
 #else
-    else if (path.find("@HOME@") == 0)
-        out = m_fileSystem->getHomeSubstitution() + path.substr(6);
+    else if (path.find(homePrefix) == 0)
+        out = m_fileSystem->getHomeSubstitution() + path.substr(homePrefix.size());
 #endif
      
     else
@@ -253,12 +257,14 @@ void FileManager::getWritePath(const std::string& name, std::string& out)
  
 std::string FileManager::stripModPath(const std::string& path)
 /* RECON: different 33:66144 */ {
+    std::string::size_type s = 0;
     std::string out = path;
 
-    if (getLowerCase(path).find("mods/") == std::string::npos)
+    s = getLowerCase(path).find("mods/", s);
+    if (s == std::string::npos)
         return out;
 
-    const std::string::size_type s = getLowerCase(path).find("shaders");
+    s = getLowerCase(path).find("shaders");
     if (s == 0 || s == std::string::npos)            
         return out;
 
@@ -343,9 +349,10 @@ void FileManager::removeArchiveHandler(IArchiveHandler* handler)
 
  
 bool FileManager::removeMergeDirectory(const std::string& path)
-/* RECON: different 33:58021 */ {
-    for (std::list<MergeDirectory>::iterator it = m_mergeDirectories.begin();
-         it != m_mergeDirectories.end(); ++it)
+{
+    std::list<MergeDirectory>::iterator it(0);
+    for (it = m_mergeDirectories.begin();
+         it != m_mergeDirectories.end(); it++)
     {
         if (equalsIgnoreCase(it->path, path))
         {
@@ -665,8 +672,11 @@ std::string FileManager::fileExistsEx(const std::string& name, bool skipArchives
  
  
 bool FileManager::fileExists(const std::string& name)
-/* RECON: different 33:30870 */ {
-    return !fileExistsEx(name, false).empty();
+{
+    std::string path = fileExistsEx(name, false);
+    if (path.empty())
+        return false;
+    return true;
 }
 
  
@@ -677,9 +687,8 @@ bool FileManager::readFile(const std::string& name, void* buffer, unsigned int s
     std::string path = name;
     fixPathDelimiters(path, '/');
 
-    std::string expanded;
-    expandPath(path, kRootOverloadReplacement, &expanded, m_fileSystem);
-    path = expanded;
+    IFileSystem* fs = m_fileSystem;
+    expandPath(path, kRootOverloadReplacement, &path, fs);
     goUpInPath(path);
 
     const std::string dir = getFixPath(extractFilePath(path, '/'), '/');
@@ -688,7 +697,8 @@ bool FileManager::readFile(const std::string& name, void* buffer, unsigned int s
     std::vector<IArchive*>* arcs = findArchives(dir);
     if (arcs)
     {
-        for (ArcIter a = arcs->begin(); a != arcs->end(); ++a)
+        ArcIter a(0);
+        for (a = arcs->begin(); a != arcs->end(); ++a)
         {
             if ((*a)->readFile(path, buffer, size, bytesRead))
             {
@@ -699,10 +709,13 @@ bool FileManager::readFile(const std::string& name, void* buffer, unsigned int s
     }
 
      
-    for (std::list<std::string>::const_iterator it = m_pathList.begin();
-         it != m_pathList.end(); ++it)
+    std::list<std::string>::const_iterator it(0);
+    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)
     {
-        if (m_fileSystem->readFile(*it + path, buffer, size, bytesRead))
+        std::string full;
+        full = *it + path;
+        IFileSystem* fs = m_fileSystem;
+        if (fs->readFile(full, buffer, size, bytesRead))
         {
             loadStat->incLoadCounter(1);
             return true;
@@ -945,38 +958,41 @@ bool FileManager::writeFile(const std::string& name, const void* buffer, unsigne
  
 bool FileManager::getFileInfo(const std::string& name, FileInfo& out)
 /* RECON: different 33:55193 */ {
-     
-    const std::string stripped = stripModPath(name);
-
-    std::string dir = getFixPath(extractFilePath(stripped, '/'), '/');
-    goUpInPath(dir);
-    removeBf2ContentPart(dir);
-
-    loadStat->setCurrentFile(name);
-
-     
-    std::vector<IArchive*>* arcs = findArchives(dir);
-    if (arcs)
     {
-        for (ArcIter a = arcs->begin(); a != arcs->end(); ++a)
+        const std::string stripped = stripModPath(name);
+
+        std::string dir = getFixPath(extractFilePath(stripped, '/'), '/');
+        goUpInPath(dir);
+        removeBf2ContentPart(dir);
+
+        loadStat->setCurrentFile(stripped);
+
+     
+        std::vector<IArchive*>* arcs = findArchives(dir);
+        if (arcs)
         {
-            if ((*a)->getFileInfo(stripped, out))
+            ArcIter a(0);
+            for (a = arcs->begin(); a != arcs->end(); ++a)
             {
-                out.name = stripped;              
-                return true;
+                if ((*a)->getFileInfo(stripped, out))
+                {
+                    out.name = stripped;
+                    return true;
+                }
             }
         }
     }
 
      
-    for (std::list<std::string>::const_iterator it = m_pathList.begin();
-         it != m_pathList.end(); ++it)
+    std::list<std::string>::const_iterator it(0);
+    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)
     {
         std::string full;
-        std::string p = name;
-        expandPath(p, *it, &full, m_fileSystem);
+        IFileSystem* fs = m_fileSystem;
+        expandPath(name, *it, &full, fs);
 
-        if (m_fileSystem->getFileInfo(full, out))
+        fs = m_fileSystem;
+        if (fs->getFileInfo(full, out))
             return true;
     }
     return false;

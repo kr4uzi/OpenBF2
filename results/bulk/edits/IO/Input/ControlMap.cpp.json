@@ -183,6 +183,102 @@
     {
       "new": "bool ControlMap::addAxisMapping(int axisId, InputDeviceFlags device,\n                                InputDeviceKeys positive, InputDeviceKeys negative, bool alternate)\n{\n    AxisRemap* remap;\n    std::map<int, AxisRemap*>::iterator it;\n    it = m_axisMappings.find(axisId);\n    if (it != m_axisMappings.end())\n    {\n        remap = it->second;\n    }\n    else\n    {\n        if (alternate)\n            return false;\n        remap = new AxisRemap;\n        if (!remap)\n            return false;\n        m_axisMappings[axisId] = remap;\n    }\n\n    if (!alternate)\n    {\n        remap->primary.type = 3;\n        remap->primary.device = device;\n        if (positive)\n            remap->primary.positiveKey = positive;\n        if (negative)\n            remap->primary.negativeKey = negative;\n        remap->primary.invert = 0;\n        return true;\n    }\n\n    AxisMapping& mapping = remap->alternate;\n",
       "old": "bool ControlMap::addAxisMapping(int axisId, InputDeviceFlags device,\n                                InputDeviceKeys positive, InputDeviceKeys negative, bool alternate)\n{\n    AxisRemap* remap;\n    std::map<int, AxisRemap*>::iterator it = m_axisMappings.find(axisId);\n    if (it != m_axisMappings.end())\n    {\n        remap = it->second;\n    }\n    else\n    {\n        if (alternate)\n            return false;\n        remap = new AxisRemap;\n        if (!remap)\n            return false;\n        m_axisMappings[axisId] = remap;\n    }\n\n    AxisMapping& mapping = alternate ? remap->alternate : remap->primary;\n"
+    },
+    {
+      "new": "    std::map<int, AxisRemap*>::iterator it;\n    it = m_axisMappings.find(axisId);\n    if (it != m_axisMappings.end())\n    {\n        remap = it->second;\n",
+      "old": "    std::map<int, AxisRemap*>::iterator it = m_axisMappings.find(axisId);\n    if (it != m_axisMappings.end())\n    {\n        remap = it->second;\n"
+    },
+    {
+      "new": "    if (!alternate)\n    {\n        AxisMapping& mapping = remap->primary;\n        mapping.type = 5;\n        mapping.device = device;\n        if (swapped)\n        {\n            mapping.field2C = device;\n            mapping.field28 = device2;\n            mapping.field3C = button;\n            mapping.field38 = key;\n        }\n        else\n        {\n            mapping.field28 = device;\n            mapping.field2C = device2;\n            mapping.field30 = button;\n            mapping.field34 = key;\n        }\n        mapping.invert = 0;\n    }\n    else\n    {\n        AxisMapping& mapping = remap->alternate;\n        mapping.type = 5;\n        mapping.device = device;\n        if (swapped)\n        {\n            mapping.field2C = device;\n            mapping.field28 = device2;\n            mapping.field3C = button;\n            mapping.field38 = key;\n        }\n        else\n        {\n            mapping.field28 = device;\n            mapping.field2C = device2;\n            mapping.field30 = button;\n            mapping.field34 = key;\n        }\n        mapping.positiveKey = 0;\n        mapping.negativeKey = 0;\n        mapping.invert = 0;\n    }\n",
+      "old": "    AxisMapping& mapping = alternate ? remap->alternate : remap->primary;\n    mapping.type   = 5;\n    mapping.device = device;                     \n    if (swapped)\n    {\n        mapping.field2C = device;\n        mapping.field28 = device2;\n        mapping.field3C = button;\n        mapping.field38 = key;\n    }\n    else\n    {\n        mapping.field28 = device;\n        mapping.field2C = device2;\n        mapping.field30 = button;\n        mapping.field34 = key;\n    }\n    if (alternate)\n    {\n        mapping.positiveKey = 0;                 \n        mapping.negativeKey = 0;                 \n    }                                            \n    mapping.invert = 0;\n"
+    },
+    {
+      "new": "    {\n        std::map<int, TriggerRemap*>::iterator it;\n        for (it = m_triggerMappings.begin(); it != m_triggerMappings.end(); it++)\n            delete it->second;\n        m_triggerMappings.clear();\n    }\n    {\n        std::map<int, AxisRemap*>::iterator it;\n        for (it = m_axisMappings.begin(); it != m_axisMappings.end(); it++)\n            delete it->second;\n        m_axisMappings.clear();\n    }\n",
+      "old": "    for (std::map<int, TriggerRemap*>::iterator it = m_triggerMappings.begin(); it != m_triggerMappings.end(); ++it)\n        delete it->second;\n    m_triggerMappings.clear();\n    for (std::map<int, AxisRemap*>::iterator it = m_axisMappings.begin(); it != m_axisMappings.end(); ++it)\n        delete it->second;\n    m_axisMappings.clear();\n"
+    },
+    {
+      "new": "    if (mapping.threshold <= 0.0f)\n    {\n        if (device->getType() == IDTKeyboard)\n            return static_cast<IKeyboardDevice*>(device)->keyDown(static_cast<InputDeviceKeys>(static_cast<unsigned char>(mapping.key)));\n",
+      "old": "    const bool keyboard = (device->getType() == IDTKeyboard);\n\n    if (mapping.threshold <= 0.0f)\n    {\n        if (keyboard)\n            return static_cast<IKeyboardDevice*>(device)->keyDown(static_cast<InputDeviceKeys>(mapping.key));\n"
+    },
+    {
+      "new": "    if (mapping.threshold >= 10000.0f)\n    {\n        if (device->getType() == IDTKeyboard)\n            return static_cast<IKeyboardDevice*>(device)->keyPressed(static_cast<InputDeviceKeys>(static_cast<unsigned char>(mapping.key)));\n",
+      "old": "    if (mapping.threshold >= 10000.0f)\n    {\n        if (keyboard)\n            return static_cast<IKeyboardDevice*>(device)->keyPressed(static_cast<InputDeviceKeys>(mapping.key));\n"
+    },
+    {
+      "new": "        state = false;\n        if (device->getType() == IDTKeyboard)\n        {\n            IKeyboardDevice* keyboard = static_cast<IKeyboardDevice*>(device);\n            if (keyboard->keyDown(static_cast<InputDeviceKeys>(static_cast<unsigned char>(mapping.key)) )\n                && (mapping.timer <= 0.0\n                    || keyboard->keyPressed(static_cast<InputDeviceKeys>(static_cast<unsigned char>(mapping.key)))))\n            {\n                state = true;\n                mapping.timer = mapping.threshold;\n            }\n        }\n        else\n        {\n            IAdvancedInputDevice* advanced = static_cast<IAdvancedInputDevice*>(device);\n            if (advanced->buttonDown(static_cast<InputDeviceButtons>(mapping.button))\n                && (mapping.timer <= 0.0\n                    || advanced->buttonPressed(static_cast<InputDeviceButtons>(mapping.button))))\n            {\n                state = true;\n                mapping.timer = mapping.threshold;\n            }\n        }\n",
+      "old": "        const bool held = keyboard\n            ? static_cast<IKeyboardDevice*>(device)->keyDown(static_cast<InputDeviceKeys>(mapping.key))\n            : static_cast<IAdvancedInputDevice*>(device)->buttonDown(static_cast<InputDeviceButtons>(mapping.button));\n        state = false;\n        if (held)\n        {\n            bool fire = (mapping.timer <= 0.0);\n            if (!fire)\n            {\n                fire = keyboard\n                    ? static_cast<IKeyboardDevice*>(device)->keyPressed(static_cast<InputDeviceKeys>(mapping.key))\n                    : static_cast<IAdvancedInputDevice*>(device)->buttonPressed(static_cast<InputDeviceButtons>(mapping.button));\n            }\n            if (fire)\n            {\n                state = true;\n                mapping.timer = mapping.threshold;\n            }\n        }\n"
+    },
+    {
+      "new": "    if (mapping.doubleTapLatched)\n    {\n        if (device->getType() == IDTKeyboard)\n            state = static_cast<IKeyboardDevice*>(device)->keyDown(static_cast<InputDeviceKeys>(static_cast<unsigned char>(mapping.key)));\n        else\n            state = static_cast<IAdvancedInputDevice*>(device)->buttonDown(static_cast<InputDeviceButtons>(mapping.button));\n    }\n    else if (device->getType() == IDTKeyboard)\n",
+      "old": "    if (mapping.doubleTapLatched)\n    {\n        state = keyboard\n            ? static_cast<IKeyboardDevice*>(device)->keyDown(static_cast<InputDeviceKeys>(mapping.key))\n            : static_cast<IAdvancedInputDevice*>(device)->buttonDown(static_cast<InputDeviceButtons>(mapping.button));\n    }\n    else if (keyboard)\n"
+    },
+    {
+      "new": "        if (static_cast<IKeyboardDevice*>(device)->keyPressed(static_cast<InputDeviceKeys>(static_cast<unsigned char>(mapping.key))))\n        {\n            state = (m_doubleTapTime >= mapping.timer);\n            mapping.timer = 0.0;\n        }\n",
+      "old": "        if (static_cast<IKeyboardDevice*>(device)->keyPressed(static_cast<InputDeviceKeys>(mapping.key)))\n        {\n            const double elapsed = mapping.timer;\n            mapping.timer = 0.0;\n            state = (m_doubleTapTime >= elapsed);\n        }\n"
+    },
+    {
+      "new": "        if (static_cast<IAdvancedInputDevice*>(device)->buttonPressed(static_cast<InputDeviceButtons>(mapping.button)))\n        {\n            state = (0.1f >= mapping.timer);\n            mapping.timer = 0.0;\n",
+      "old": "        if (static_cast<IAdvancedInputDevice*>(device)->buttonPressed(static_cast<InputDeviceButtons>(mapping.button)))\n        {\n            const double elapsed = mapping.timer;\n            mapping.timer = 0.0;\n"
+    },
+    {
+      "new": "",
+      "old": "            state = (0.1 >= elapsed);\n"
+    },
+    {
+      "new": "    mapping.doubleTapLatched = state;\n",
+      "old": "    mapping.doubleTapLatched = state ? 1 : 0;\n"
+    },
+    {
+      "new": "void ControlMap::save(std::ostream& out, bool playerMap)\n{\n    std::map<int, AxisRemap*>::iterator it;\n    std::map<int, TriggerRemap*>::iterator triggerIt;\n\n    if (m_axisMappings.empty() && m_triggerMappings.empty())\n",
+      "old": "void ControlMap::save(std::ostream& out, bool playerMap)\n{\n    if (m_axisMappings.empty() && m_triggerMappings.empty())\n"
+    },
+    {
+      "new": "    for (it = m_axisMappings.begin();\n         it != m_axisMappings.end(); it++)\n",
+      "old": "    for (std::map<int, AxisRemap*>::const_iterator it = m_axisMappings.begin();\n         it != m_axisMappings.end(); ++it)\n"
+    },
+    {
+      "new": "            const AxisMapping& mapping = i ? remap->alternate : remap->primary;\n            switch (mapping.device)\n            {\n            case IDFNone:\n                continue;\n",
+      "old": "            const AxisMapping& mapping = i ? remap->alternate : remap->primary;\n            if (!mapping.device)\n                continue;\n"
+    },
+    {
+      "new": "            case IDFKeyboard:\n                out << \"ControlMap.addKeysToAxisMapping \" << \"c_\" << name.str() << \" \"\n",
+      "old": "            if (mapping.device == IDFKeyboard)\n            {\n                out << \"ControlMap.addKeysToAxisMapping \" << \"c_\" << name.str() << \" \"\n"
+    },
+    {
+      "new": "            switch (mapping.type)\n            {\n            case 1:\n                out << \"ControlMap.addAxisToAxisMapping \" << \"c_\" << name.str() << \" \"\n",
+      "old": "            if (mapping.type == 1)\n            {\n                out << \"ControlMap.addAxisToAxisMapping \" << \"c_\" << name.str() << \" \"\n"
+    },
+    {
+      "new": "                    << static_cast<int>(mapping.invert);\n                break;\n            case 2:\n",
+      "old": "                    << static_cast<int>(mapping.invert);\n            }\n            else if (mapping.type == 2)\n            {\n"
+    },
+    {
+      "new": "                    << static_cast<InputDeviceButtons>(mapping.negativeButton);\n                break;\n            default:\n                continue;\n            }\n",
+      "old": "                    << static_cast<InputDeviceButtons>(mapping.negativeButton);\n            }\n            else\n            {\n                continue;    \n            }\n"
+    },
+    {
+      "new": "    for (triggerIt = m_triggerMappings.begin();\n         triggerIt != m_triggerMappings.end(); triggerIt++)\n    {\n        const TriggerRemap* const remap = triggerIt->second;\n\n        double repeat = static_cast<IControlMapManager*>(\n            static_cast<void*>(controlMapManager))->getRepeatRate(triggerIt->first, playerMap);\n\n        std::ostringstream name;\n        if (playerMap)\n            name << static_cast<PlayerInputMap>(triggerIt->first);\n        else\n            name << static_cast<GameInputMap>(triggerIt->first);\n",
+      "old": "    for (std::map<int, TriggerRemap*>::const_iterator it = m_triggerMappings.begin();\n         it != m_triggerMappings.end(); ++it)\n    {\n        const TriggerRemap* const remap = it->second;\n\n         \n        double repeat = static_cast<IControlMapManager*>(\n            static_cast<void*>(controlMapManager))->getRepeatRate(it->first, playerMap);\n\n        std::ostringstream name;\n        if (playerMap)\n            name << static_cast<PlayerInputMap>(it->first);\n        else\n            name << static_cast<GameInputMap>(it->first);\n"
+    },
+    {
+      "new": "            if (mapping.device != IDFNone)\n            {\n                if (mapping.device == IDFKeyboard)\n                {\n                    out << \"ControlMap.addKeysToAxisMapping \" << \"c_\" << name.str() << \" \"\n                        << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                        << static_cast<InputDeviceKeys>(mapping.positiveKey) << \" \"\n                        << static_cast<InputDeviceKeys>(mapping.negativeKey) << \" \"\n                        << i << std::endl;\n                }\n                else if (mapping.type == 1)\n                {\n",
+      "old": "            switch (mapping.device)\n            {\n            case IDFNone:\n                continue;\n\n             \n             \n            case IDFKeyboard:\n                out << \"ControlMap.addKeysToAxisMapping \" << \"c_\" << name.str() << \" \"\n                    << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                    << static_cast<InputDeviceKeys>(mapping.positiveKey) << \" \"\n                    << static_cast<InputDeviceKeys>(mapping.negativeKey) << \" \"\n                    << i << std::endl;\n                continue;\n            }\n\n            switch (mapping.type)\n            {\n            case 1:\n"
+    },
+    {
+      "new": "                    out << \"ControlMap.addAxisToAxisMapping \" << \"c_\" << name.str() << \" \"\n                        << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                        << static_cast<InputDeviceAxes>(mapping.axis) << \" \"\n                        << static_cast<int>(mapping.invert) << \" \"\n                        << i << std::endl;\n                }\n                else if (mapping.type == 2)\n                {\n                    out << \"ControlMap.addButtonsToAxisMapping \" << \"c_\" << name.str() << \" \"\n                        << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                        << static_cast<InputDeviceButtons>(mapping.positiveButton) << \" \"\n                        << static_cast<InputDeviceButtons>(mapping.negativeButton) << \" \"\n                        << i << std::endl;\n                }\n            }\n",
+      "old": "                out << \"ControlMap.addAxisToAxisMapping \" << \"c_\" << name.str() << \" \"\n                    << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                    << static_cast<InputDeviceAxes>(mapping.axis) << \" \"\n                    << static_cast<int>(mapping.invert);\n                break;\n            case 2:\n                out << \"ControlMap.addButtonsToAxisMapping \" << \"c_\" << name.str() << \" \"\n                    << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                    << static_cast<InputDeviceButtons>(mapping.positiveButton) << \" \"\n                    << static_cast<InputDeviceButtons>(mapping.negativeButton);\n                break;\n            default:\n                continue;\n            }\n            out << \" \" << i << std::endl;    \n"
+    },
+    {
+      "new": "        float repeat = static_cast<IControlMapManager*>(\n            static_cast<void*>(controlMapManager))->getRepeatRate(triggerIt->first, playerMap);\n",
+      "old": "        double repeat = static_cast<IControlMapManager*>(\n            static_cast<void*>(controlMapManager))->getRepeatRate(triggerIt->first, playerMap);\n"
+    },
+    {
+      "new": "            if (mapping.device != IDFNone)\n            {\n                if (mapping.threshold == 1000.0f)\n                    repeat = 1000.0f;\n\n                if (mapping.device == IDFKeyboard)\n                {\n                    out << \"ControlMap.addKeyToTriggerMapping \" << \"c_\" << name.str() << \" \"\n                        << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                        << static_cast<InputDeviceKeys>(mapping.key) << \" \"\n                        << repeat << \" \" << j << std::endl;\n                }\n",
+      "old": "            if (!mapping.device)\n                continue;\n\n             \n             \n             \n            if (mapping.threshold == 1000.0f)\n                repeat = 1000.0;\n\n            if (mapping.device == IDFKeyboard)\n            {\n                out << \"ControlMap.addKeyToTriggerMapping \" << \"c_\" << name.str() << \" \"\n                    << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                    << static_cast<InputDeviceKeys>(mapping.key) << \" \"\n                    << repeat << \" \" << j << std::endl;\n                continue;\n            }\n"
+    },
+    {
+      "new": "                else if (mapping.type == 1)\n                {\n                    out << \"ControlMap.addAxisToTriggerMapping \"\n                        << (mapping.axisOptions == ATANegativeHalf ? \"-1 \" : \"\")\n                        << \"c_\" << name.str() << \" \"\n                        << (mapping.axisOptions == ATAPositiveHalf ? \"-1 \" : \"\")\n                        << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                        << static_cast<InputDeviceAxes>(mapping.axis) << \" \"\n                        << j << std::endl;\n                }\n                else if (mapping.type == 2)\n                {\n                    out << \"ControlMap.addButtonToTriggerMapping \" << \"c_\" << name.str() << \" \"\n                        << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                        << static_cast<InputDeviceButtons>(mapping.button) << \" \"\n                        << repeat << \" \" << j << std::endl;\n                }\n            }\n",
+      "old": "            if (mapping.type == 1)\n            {\n                 \n                out << \"ControlMap.addAxisToTriggerMapping \"\n                    << (mapping.axisOptions == ATANegativeHalf ? \"-1 \" : \"\")\n                    << \"c_\" << name.str() << \" \"\n                    << (mapping.axisOptions == ATAPositiveHalf ? \"-1 \" : \"\")\n                    << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                    << static_cast<InputDeviceAxes>(mapping.axis) << \" \"\n                    << j << std::endl;        \n                continue;\n            }\n\n            if (mapping.type != 2)\n                continue;\n\n            out << \"ControlMap.addButtonToTriggerMapping \" << \"c_\" << name.str() << \" \"\n                << static_cast<InputDeviceFlags>(mapping.device) << \" \"\n                << static_cast<InputDeviceButtons>(mapping.button) << \" \"\n                << repeat << \" \" << j << std::endl;\n"
     }
   ],
   "version": 1

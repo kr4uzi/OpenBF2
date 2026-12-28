@@ -226,100 +226,85 @@ bool BoneAnimation::load(const std::string& path)
 void BoneAnimation::applyOnSkeleton(Skeleton&  , float, float, int) /* RECON: different 33:15408 */ { }
 
  
-void BoneAnimation::applyOnSkeletonBone(Skeleton& skeleton, int bone,
-                                       float time, float weight, int)
+int BoneAnimation::applyOnSkeletonBone(Skeleton& skeleton, int bone,
+                                      float time, float weight, int)
 /* RECON: different 33:63924 */ {
     if (!m_loaded)
-        return;
-#if !defined(_MSC_VER)
-     
+        return 0;
+
     if (time != m_lastTime)
     {
-        m_lastTime = time;
-        const __typeof__((((time))*((m_invLength)))) normalized = (((time))*((m_invLength)));
         const int frameCount = m_compressed.frameCount;
-        int span = frameCount;
+        const bool loops = looping;
+        m_lastTime = time;
+        const float normalized = time * m_invLength;
+        const int span = loops ? frameCount : frameCount - 1;
         m_frameA = -1;
-        if (!looping)
+        if (!loops)
         {
-            span = frameCount - 1;
-            if (!(normalized >= (1.0f)))
-            {
-                if (normalized <= (0.0f))
-                {
-                    m_frameFraction = 0.0f;
-                    m_frameA = 0;
-                    m_frameB = 1;
-                }
-            }
-            else
+            if (normalized >= 1.0f)
             {
                 m_frameFraction = 1.0f;
-                m_frameA = frameCount - 2;
-                m_frameB = frameCount - 1;
+                m_frameA = span - 1;
+                m_frameB = span;
+            }
+            else if (normalized <= 0.0f)
+            {
+                m_frameFraction = 0.0f;
+                m_frameA = 0;
+                m_frameB = 1;
             }
         }
         if (m_frameA == -1)
         {
             float integral;
-            __typeof__((modff(((float)(normalized)), &integral))) fraction = (modff(((float)(normalized)), &integral));
-            if (fraction < (0.0f))
-                fraction = ((fraction)+((1.0f)));
-            const float scaled = ((float)(((fraction)*((static_cast<float>(span))))));
+            float fraction = modff(normalized, &integral);
+            if (fraction < 0.0f)
+                fraction += 1.0f;
+            const float scaled = fraction * static_cast<float>(span);
             m_frameFraction = modff(scaled, &integral);
-            m_frameA = ((int)((integral)));
+            m_frameA = static_cast<int>(integral);
             if (m_frameA >= frameCount) m_frameA = 0;
             m_frameB = m_frameA + 1;
             if (m_frameB >= frameCount) m_frameB = 0;
         }
     }
-#else
-     
-    updateFrameCache(time);
-#endif
-    if (bone > m_maxBoneId || m_boneIdToIndex[bone] == 0xFFFF)
-        return;
+    if (bone > m_maxBoneId)
+        return 0;
 
     const int index = m_boneIdToIndex[bone];
-    hfe::Quat a = {0.0f, 0.0f, 0.0f, 1.0f};
-    hfe::Quat b = {0.0f, 0.0f, 0.0f, 1.0f};
+    if (index == 0xFFFF)
+        return 0;
+    hfe::Quat a;
+    a.x = 0.0f; a.y = 0.0f; a.z = 0.0f; a.w = 1.0f;
     m_compressed.GetQuat(index, m_frameA, a);
+    hfe::Quat b;
+    b.x = 0.0f; b.y = 0.0f; b.z = 0.0f; b.w = 1.0f;
     m_compressed.GetQuat(index, m_frameB, b);
-    hfe::Quat rotation = {0.0f, 0.0f, 0.0f, 1.0f};
+    hfe::Quat rotation;
+    rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f; rotation.w = 1.0f;
     rotation.slerp(a, b, m_frameFraction);
 
     hfe::Vec3 ta(0.0f, 0.0f, 0.0f);
-    hfe::Vec3 tb(0.0f, 0.0f, 0.0f);
     m_compressed.GetTrans(index, m_frameA, ta);
+    hfe::Vec3 tb(0.0f, 0.0f, 0.0f);
     m_compressed.GetTrans(index, m_frameB, tb);
-#if !defined(_MSC_VER)
-     
-    const float xDifference = ((float)((((ta.x))-((tb.x)))));
+    const float xDifference = static_cast<float>(ta.x - tb.x);
     const bool same = std::fabs(xDifference) <= FLT_EPSILON
-        && fabsf((((ta.y))-((tb.y)))) <= FLT_EPSILON
-        && fabsf((((ta.z))-((tb.z)))) <= FLT_EPSILON;
-#else
-    const bool same = fabsf(ta.x - tb.x) <= FLT_EPSILON
                    && fabsf(ta.y - tb.y) <= FLT_EPSILON
                    && fabsf(ta.z - tb.z) <= FLT_EPSILON;
-#endif
-    if (same)
-        skeleton.setRelativeBoneTransform(bone, rotation, &ta, weight);
-    else
+    if (!same)
     {
         const float fraction = m_frameFraction;
-#if !defined(_MSC_VER)
-        const hfe::Vec3 position(
-            ((float)((((ta.x))+((((((tb.x))-((ta.x))))*((fraction))))))),
-            ((float)((((ta.y))+((((((tb.y))-((ta.y))))*((fraction))))))),
-            ((float)((((ta.z))+((((((tb.z))-((ta.z))))*((fraction))))))));
-#else
-        const hfe::Vec3 position(ta.x + (tb.x - ta.x) * fraction,
-                                    ta.y + (tb.y - ta.y) * fraction,
-                                    ta.z + (tb.z - ta.z) * fraction);
-#endif
+        const hfe::Vec3 position = hfe::vec3Sum(
+            ta, hfe::vec3Scaled(
+                hfe::Vec3(tb.x - ta.x, tb.y - ta.y, tb.z - ta.z),
+                fraction));
         skeleton.setRelativeBoneTransform(bone, rotation, &position, weight);
     }
+    else
+        skeleton.setRelativeBoneTransform(bone, rotation, &ta, weight);
+    return 0;
 }
 
 

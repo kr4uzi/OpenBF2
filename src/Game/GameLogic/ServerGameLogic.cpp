@@ -772,8 +772,9 @@ void ServerGameLogic::uPreGame(float)
         uFirstPreGame();
     setGameStatus(GameStatus_Playing, false, 0.0f);
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    
+    std::list<world::IPlayer*>::const_iterator it;
     const int spawnDelayTicks = static_cast<int>(30.0f * m_startDelay);
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+    for (it = players.begin(); it != players.end(); ++it)
     {
         resetPlayerFreeCameraPosition(*it);                                  
         (*it)->setSpawnAtTick(WorldPref::getTickCount() + spawnDelayTicks);
@@ -2761,7 +2762,7 @@ PyObject* sgl_getIsAIGame(PyObject*, PyObject*)
  
  
 PyObject* sgl_getControlPointsInGroup(PyObject*, PyObject* args)
-/* RECON: different 33:52755 */ {
+{
     int group;
     if (py_arg<int>(args, 0, group))
         return 0;
@@ -2770,13 +2771,13 @@ PyObject* sgl_getControlPointsInGroup(PyObject*, PyObject* args)
     gameLogic->getControlPointsInGroup(controlPoints, group);
 
     PyObject* const result = PyTuple_New(static_cast<int>(controlPoints.size()));
-    if (!result)
-        return 0;
-
-    int i = 0;
-    for (std::vector<world::IObject*>::const_iterator it = controlPoints.begin();
-         it != controlPoints.end(); ++it, ++i)
-        PyTuple_SET_ITEM(result, i, wrapObject(*it));
+    if (result)
+    {
+        int i = 0;
+        for (std::vector<world::IObject*>::const_iterator it = controlPoints.begin();
+             it != controlPoints.end(); ++it, ++i)
+            PyTuple_SET_ITEM(result, i, wrapObject(*it));
+    }
     return result;
 }
 
@@ -3968,17 +3969,17 @@ void ServerGameLogic::handleExplosion(Vec3 position, float radius, int material,
  
  
  
-void ServerGameLogic::getNewKit(world::IPlayer* player)
+bool ServerGameLogic::getNewKit(world::IPlayer* player)
 /* RECON: different 33:27489 */ {
     typedef world::object_detail::LayoutAccess L;
 
-    const int key = (player->getTeam() << 8) + player->getKit();              
-    std::map<int, std::string>::iterator it = m_kits.find(key);               
+    std::map<int, std::string>::iterator it =
+        m_kits.find((player->getTeam() << 8) + player->getKit());
     if (it == m_kits.end())
     {
-        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 3757, __FILE__)
+        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 3757, "")
             << "TBM: Unable to create the requested kit!";
-        return;
+        return false;
     }
 
     world::IObjectTemplate* const templ = world::objectTemplateManager->getTemplate(it->second);    
@@ -3986,26 +3987,25 @@ void ServerGameLogic::getNewKit(world::IPlayer* player)
         static_cast<world::KitTemplate*>(templ->queryImplementation(world::CID_KitTemplate));    
     if (!kitTemplate)
     {
-        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 3764, __FILE__)
+        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 3764, "")
             << "TBM: Unable to create the requested kit! " << it->second;
-        return;
+        return false;
     }
 
-    Vec3 zeroA;
-    Vec3 zeroB;
-    zeroA.x = zeroA.y = zeroA.z = 0.0f;
-    zeroB.x = zeroB.y = zeroB.z = 0.0f;
+    Vec3 zeroA(0.0f, 0.0f, 0.0f);
+    Vec3 zeroB(0.0f, 0.0f, 0.0f);
     world::IObject* const kit = game->createObjectOnAllClients(kitTemplate, zeroB, zeroA, true, 0, 0);    
     if (kit)
     {
         handlePickup(kit, player, player->getVehicle(), true);               
-        return;
+        return true;
     }
      
     if (L::objectTemplate(kit)->getClassID() == world::CID_KitTemplate)
-        return;
-    Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 3774, __FILE__)
+        return false;
+    Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 3774, "")
         << "TBM: Unable to create the requested kit!";
+    return false;
 }
 
  

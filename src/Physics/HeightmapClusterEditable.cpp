@@ -1193,15 +1193,14 @@ bool HeightmapClusterEditable::save(const std::string& path)
     std::string levelPath(path);
     if (levelPath.length() != 0)
     {
-        const char last = levelPath[levelPath.length() - 1];
-        if (last != '/' && last != '\\')
+        if (levelPath[levelPath.length() - 1] != '/' &&
+            levelPath[levelPath.length() - 1] != '\\')
             levelPath.append(std::string("/"));
     }
     std::string conName(levelPath);
     conName.append(std::string("Heightdata.con"));
 
-    std::string saveRoot(settings->stringGet(std::string("Editor_LevelSavePath"), std::string(" ERROR ")));
-    saveRoot.append("/");
+    std::string saveRoot(settings->stringGet(std::string("Editor_LevelSavePath"), std::string(" ERROR ")) + "/");
 
     std::ostringstream out;
     out << "heightmapcluster.create HeighmapCluster" << std::endl;
@@ -1244,12 +1243,13 @@ bool HeightmapClusterEditable::save(const std::string& path)
                 continue;
 
             std::string name = levelPath + std::string("HeightmapSecondary_");
-            char digit[2] = { static_cast<char>((sectorX < 0 ? -sectorX : sectorX) + '0'), 0 };
+            char digit[256];
+            sprintf(digit, "%d", std::abs(sectorX));
             if (sectorX < 0)
                 name.append(std::string("L") + std::string(digit));
             else if (sectorX > 0)
                 name.append(std::string("R") + std::string(digit));
-            digit[0] = static_cast<char>((sectorZ < 0 ? -sectorZ : sectorZ) + '0');
+            sprintf(digit, "%d", std::abs(sectorZ));
             if (sectorZ < 0)
                 name.append(std::string("U") + std::string(digit));
             else if (sectorZ > 0)
@@ -1275,8 +1275,7 @@ bool HeightmapClusterEditable::save(const std::string& path)
 
     io::IStream* stream = io::fileManager->open(saveRoot + conName, (io::IFileSystem::FileMode)0,
                                                 (io::IFileSystem::FileAccess)2, 0);
-    const std::string text = out.str();
-    const bool complete = stream->write(text.c_str(), static_cast<unsigned int>(text.length()))
+    const bool complete = stream->write(out.str().c_str(), out.str().length())
                           == out.str().length();
     stream->release();
     return complete;

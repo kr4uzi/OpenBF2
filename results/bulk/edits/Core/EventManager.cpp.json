@@ -31,6 +31,10 @@
     {
       "new": "#include <iostream>\n#include \"EventManager.h\"\n",
       "old": "\n#include \"EventManager.h\"\n"
+    },
+    {
+      "new": "    Handler* head = m_handlers[category];\n    Handler* cur  = head;\n    Handler* prev = head;\n    while (cur != 0 && cur->m_listener != listener)\n    {\n        prev = cur;\n        cur = cur->m_next;\n    }\n\n    if (cur == 0)\n        return false;\n",
+      "old": "    Handler* head = m_handlers[category];\n    if (head == 0)\n        return false;\n\n    Handler* cur  = head;\n    Handler* prev = head;\n    if (cur->m_listener != listener)\n    {\n        do\n        {\n            prev = cur;\n            cur  = cur->m_next;\n            if (cur == 0)\n                return false;\n        }\n        while (cur->m_listener != listener);\n    }\n"
     }
   ],
   "version": 1

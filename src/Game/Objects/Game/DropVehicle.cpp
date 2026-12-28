@@ -98,75 +98,75 @@ void DropVehicle::handleUpdate(float deltaTime, unsigned int)
     if (!gameLogic->isServer())
         return;
 
-    if (m_landed)
-    {
-        if (m_vehicle->getTemplate()->getClassID() == CID_PlayerControlObjectTemplate)
-        {
-            if (static_cast<PlayerControlObject*>(originalVehicle)->vehicleIsUsed())
-                m_unusedVehicleCount = 0;
-            else
-                ++m_unusedVehicleCount;
-
-            m_unusedVehicleExpired =
-                m_unusedVehicleCount > 30 * m_dropVehicleTemplate->m_destroyVehicleTime;
-            if (m_unusedVehicleExpired)
-                objectManager->destroyObject(m_vehicle);
-        }
-        return;
-    }
-
-    IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(
-        object_detail::LayoutAccess::physicsNode(m_vehicle));
-    if (physicsNode->getIsInAir())
-        m_onGroundCount = 0;
-    else
-        ++m_onGroundCount;
-
-    static int onGroundMaxCount = 1;
-    m_landed = m_onGroundCount > onGroundMaxCount;
-
-    IArmorGLComp* const currentArmor =
-        static_cast<IArmorGLComp*>(m_vehicle->getArmorComponent());
-    if (currentArmor)
-        m_landed = currentArmor->isDestroyed() || m_landed;
-
-    const Vec3& currentPosition = getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-    if (object_motion_arithmetic::stationary(m_previousPosition,currentPosition))
-#else
-    const float deltaX = currentPosition.x - m_previousPosition.x;
-    const float deltaY = currentPosition.y - m_previousPosition.y;
-    const float deltaZ = currentPosition.z - m_previousPosition.z;
-    const float movementSquared = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
-    if (movementSquared < 0.01f)
-#endif
-        m_stationaryTime += deltaTime;
-    else
-        m_stationaryTime = 0.0f;
-
-    if (m_stationaryTime > 0.5f)
-        m_landed = true;
-
-    const Vec3& sampledPosition = getAbsolutePosition();
-    m_previousPosition.x = sampledPosition.x;
-    m_previousPosition.y = sampledPosition.y;
-    m_previousPosition.z = sampledPosition.z;
-
     if (!m_landed)
-        return;
-
-    objectManager->destroyObject(m_parachute);
-    m_parachute = 0;
-
-    int networkableId = -1;
-    io::INetworkable* const networkable = m_vehicle->getNetworkable();
-    if (networkable)
     {
-        networkableId = networkable->m_networkableId;
-        PostRemoteEvent* const event =
-            new PostRemoteEvent(ECGameLogic, 23u, false,
-                                &networkableId, 4u, 0.0f);
-        game->sendGameEventToAll(event);
+
+        IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(
+            object_detail::LayoutAccess::physicsNode(m_vehicle));
+        if (!physicsNode->getIsInAir())
+            ++m_onGroundCount;
+        else
+            m_onGroundCount = 0;
+
+        static int onGroundMaxCount = 1;
+        m_landed = m_onGroundCount > onGroundMaxCount;
+
+        IArmorGLComp* const currentArmor =
+            static_cast<IArmorGLComp*>(m_vehicle->getArmorComponent());
+        if (currentArmor)
+            m_landed |= currentArmor->isDestroyed();
+
+        const Vec3& currentPosition = getAbsolutePosition();
+        Vec3 movement(0.0f, 0.0f, 0.0f);
+        const Vec3 previousPosition(m_previousPosition.x,
+                                    m_previousPosition.y,
+                                    m_previousPosition.z);
+        const Vec3 position(currentPosition.x, currentPosition.y, currentPosition.z);
+        movement.x = position.x - previousPosition.x;
+        movement.y = position.y - previousPosition.y;
+        movement.z = position.z - previousPosition.z;
+
+        const float movementSquared =
+            movement.x * movement.x + movement.y * movement.y + movement.z * movement.z;
+        if (movementSquared < 0.01f)
+            m_stationaryTime += deltaTime;
+        else
+            m_stationaryTime = 0.0f;
+
+        if (m_stationaryTime > 0.5f)
+            m_landed = true;
+
+        m_previousPosition = getAbsolutePosition();
+
+        if (m_landed)
+        {
+
+            objectManager->destroyObject(m_parachute);
+            m_parachute = 0;
+
+            int networkableId = -1;
+            io::INetworkable* const networkable = m_vehicle->getNetworkable();
+            if (networkable)
+            {
+                networkableId = networkable->m_networkableId;
+                PostRemoteEvent* const event =
+                    new PostRemoteEvent(ECGameLogic, 23u, false,
+                                        &networkableId, 4u, 0.0f);
+                game->sendGameEventToAll(event);
+            }
+        }
+    }
+    else if (m_vehicle->getTemplate()->getClassID() == CID_PlayerControlObjectTemplate)
+    {
+        if (static_cast<PlayerControlObject*>(originalVehicle)->vehicleIsUsed())
+            m_unusedVehicleCount = 0;
+        else
+            ++m_unusedVehicleCount;
+
+        m_unusedVehicleExpired =
+            m_unusedVehicleCount > 30 * m_dropVehicleTemplate->m_destroyVehicleTime;
+        if (m_unusedVehicleExpired)
+            objectManager->destroyObject(m_vehicle);
     }
 }
 

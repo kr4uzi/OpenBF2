@@ -27,7 +27,18 @@ extern const unsigned int IID_IMemStream;
 namespace dice {
 namespace hfe {
 
-namespace world { class IObject; class IObjectTemplate; }
+namespace world {
+class IObject;
+class IObjectTemplate;
+extern const unsigned int CID_SpringTemplate;
+extern const unsigned int CID_FloatingBundleTemplate;
+extern const unsigned int CID_EngineTemplate;
+extern const unsigned int CID_EffectBundleTemplate;
+extern const unsigned int CID_WheelEffectBundleTemplate;
+extern const unsigned int CID_AirDraftEffectBundleTemplate;
+extern const unsigned int CID_GroundEffectBundleTemplate;
+extern const unsigned int CID_WingTemplate;
+}
 namespace io { class IMemStream; class IStream; class File; }
 template <typename T> class StringHash;
 

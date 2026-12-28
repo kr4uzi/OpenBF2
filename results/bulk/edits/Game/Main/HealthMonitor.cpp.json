@@ -27,6 +27,18 @@
     {
       "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
       "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
+    },
+    {
+      "new": "template<class T>\nstatic inline const T& minSample(const running_average<T>& average)\n{\n    return *std::min_element(average.samples.begin(), average.samples.begin() + average.count);\n}\n\ntemplate<class T>\nstatic inline const T& maxSample(const running_average<T>& average)\n{\n    return *std::max_element(average.samples.begin(), average.samples.begin() + average.count);\n}\n\ntemplate<> std::ostream& operator<<(std::ostream& out, const running_average<float>& average)\n",
+      "old": "template<> std::ostream& operator<<(std::ostream& out, const running_average<float>& average)\n"
+    },
+    {
+      "new": "#if !defined(_MSC_VER)\n    const double mean = static_cast<double>(sum) / average.count;\n#else\n    const double mean = static_cast<double>(sum / Sum(average.count));\n#endif\n    out << average.name << \": \" << mean << \" [l:\"\n        << minSample(average)\n        << \"/h:\" << maxSample(average)\n        << \"]\";\n",
+      "old": "#if !defined(_MSC_VER)\n    const double mean = ((double)(sum / Sum(average.count)));  \n#else\n    const double mean = static_cast<double>(sum / Sum(average.count));\n#endif\n    out << average.name << \": \" << mean << \" [l:\"\n        << *std::min_element(average.samples.begin(), average.samples.begin() + average.count)\n        << \"/h:\" << *std::max_element(average.samples.begin(), average.samples.begin() + average.count)\n        << \"]\";\n"
+    },
+    {
+      "new": "    const double mean = static_cast<double>(sum) / average.count;\n    out << average.name << \": \" << mean << \" [l:\"\n        << minSample(average)\n        << \"/h:\" << maxSample(average)\n        << \"]\";\n",
+      "old": "    const double mean = static_cast<double>(sum) / average.count;\n    out << average.name << \": \" << mean << \" [l:\"\n        << *std::min_element(average.samples.begin(), average.samples.begin() + average.count)\n        << \"/h:\" << *std::max_element(average.samples.begin(), average.samples.begin() + average.count)\n        << \"]\";\n"
     }
   ],
   "version": 1

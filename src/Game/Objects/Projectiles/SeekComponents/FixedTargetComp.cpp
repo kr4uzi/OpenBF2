@@ -20,6 +20,37 @@
 
 namespace dice {
 namespace hfe {
+
+const std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha",
+    "Bravo",
+    "Charlie",
+    "Delta",
+    "Echo",
+    "Foxtrot",
+    "Gamma",
+    "Hotel",
+    "India",
+    "Juliet",
+    "Kilo",
+    "Lima",
+    "Mike",
+    "November",
+    "Oscar",
+    "Papa",
+    "Quebec",
+    "Romeo",
+    "Sierra",
+    "Tango",
+    "Uniform",
+    "Victor",
+    "Whiskey",
+    "Xray",
+    "Yankee",
+    "Zulu"
+};
+
 namespace world {
 
  
@@ -98,7 +129,8 @@ void FixedTargetComp::activate()
  
 void FixedTargetComp::setTargetObject(IObject* target, bool)
 /* RECON: different 33:61025 */ {
-    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
+    WeakPtr<IObject> targetPtr = target ? target->getWeakPtr() : WeakPtr<IObject>();
+    m_targetObject = targetPtr;
 }
 
 IObject* FixedTargetComp::getTargetObject() const
@@ -148,6 +180,16 @@ std::ostream& operator<<(std::ostream& stream, TargetType type)
     default:                       break;
     }
     return stream;
+}
+
+bool FixedTargetCompTemplate::makeScript(io::IStream* stream)
+/* RECON: different 33:64715 */ {
+    std::ostringstream script;
+    script << "ObjectTemplate.seek.targetType " << m_targetType << std::endl;
+    script << "ObjectTemplate.seek.trackingDelay " << m_trackingDelay << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
 std::istream& operator>>(std::istream& stream, TargetType& type)
@@ -233,16 +275,6 @@ void FixedTargetCompTemplate::setTrackingDelay(float seconds)
      
     m_trackingDelay = seconds;
     m_trackingDelayTick = tick_conversion::unspilled(seconds);
-}
-
-bool FixedTargetCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:64715 */ {
-    std::ostringstream script;
-    script << "ObjectTemplate.seek.targetType " << m_targetType << std::endl;
-    script << "ObjectTemplate.seek.trackingDelay " << m_trackingDelay << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
 }  

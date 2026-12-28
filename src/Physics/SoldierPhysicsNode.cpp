@@ -91,6 +91,14 @@ static inline void setComponents(Vec3& v, float x, float y, float z)
     v.z = z;
 }
 
+static inline void setMatrixRow(float* row, float x, float y, float z, float w)
+/* RECON: unverified */ {
+    row[0] = x;
+    row[1] = y;
+    row[2] = z;
+    row[3] = w;
+}
+
 static inline Quat rotationOf(const Mat4& m)
 /* RECON: unverified */ {
     Quat rotation;
@@ -104,8 +112,8 @@ static inline Quat rotationOf(const Mat4& m)
 static inline void setAxisComponents(Quat& q, float x, float y, float z)
 /* RECON: unverified */ {
     q.x = x;
-    q.y = y;
     q.z = z;
+    q.y = y;
 }
 
 static inline void assignRotation(Quat& self, const Quat& value)
@@ -250,17 +258,20 @@ void SoldierPhysicsNode::setRotationalSpeed(const Vec3& v)
 }
 
 void SoldierPhysicsNode::setPositionalFriction(const Vec3& v)
-/* RECON: different 33:63107 */ {
-    m_positionalFriction.x = v.x;
-    m_positionalFriction.y = v.y;
-    m_positionalFriction.z = v.z;
-    snapSmall(m_positionalFriction);
+{
+    setComponents(m_positionalFriction, v.x, v.y, v.z);
+    if (fabsf(m_positionalFriction.x) < EPS) m_positionalFriction.x = 0.0f;
+    if (fabsf(m_positionalFriction.y) < EPS) m_positionalFriction.y = 0.0f;
+    if (fabsf(m_positionalFriction.z) < EPS) m_positionalFriction.z = 0.0f;
 }
 
 void SoldierPhysicsNode::setPrevTransformation(const Mat4& m)
-/* RECON: different 33:33694 */ {
+{
     m_prevTransformationIsObjects = false;
-    m_prevTransformation = m;
+    setMatrixRow(m_prevTransformation.m, m.m[0], m.m[1], m.m[2], m.m[3]);
+    setMatrixRow(m_prevTransformation.m + 4, m.m[4], m.m[5], m.m[6], m.m[7]);
+    setMatrixRow(m_prevTransformation.m + 8, m.m[8], m.m[9], m.m[10], m.m[11]);
+    setMatrixRow(m_prevTransformation.m + 12, m.m[12], m.m[13], m.m[14], m.m[15]);
 }
 
  
@@ -410,46 +421,58 @@ const Vec3& SoldierPhysicsNode::getPositionalFriction() const { return m_positio
  
  
  
+static inline float soldierLengthSquared(const Vec3& v)
+/* RECON: unverified */ {
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+static inline void scalePositionalVector(Vec3& v, float scale)
+/* RECON: unverified */ {
+    v.x *= scale;
+    v.y *= scale;
+    v.z *= scale;
+}
+
+static inline void assignPositionalVector(Vec3& self, const Vec3& value)
+/* RECON: unverified */ {
+    self.x = value.x;
+    self.y = value.y;
+    self.z = value.z;
+}
+
 void SoldierPhysicsNode::updatePositionalPhysics(float dt)
 /* RECON: different 33:20322 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
-    using namespace drag_arithmetic;
-    if (!m_enabled) return;
-    const Vector accel={m_positionalAcceleration.x,m_positionalAcceleration.y,
-        m_positionalAcceleration.z};
-    const float sq=squared(accel);
-    if (((sq)>((1000000)))) {
-        const float k=(((1000))/(root(sq)));
-        m_positionalAcceleration.y=((float)((((m_positionalAcceleration.y))*(k))));
-        m_positionalAcceleration.x=((float)((((m_positionalAcceleration.x))*(k))));
-        m_positionalAcceleration.z=((float)((((m_positionalAcceleration.z))*(k))));
-    }
-    const Vector friction={m_positionalFriction.x,m_positionalFriction.y,m_positionalFriction.z};
-    if (squared(friction) > 62500) zero(m_positionalFriction);
+    if (!m_enabled)
+        return;
+
+    const float accelerationSq = soldierLengthSquared(m_positionalAcceleration);
+    if (accelerationSq > 1000000.0f)
+        scalePositionalVector(m_positionalAcceleration, 1000.0f / sqrtf(accelerationSq));
+
+    if (soldierLengthSquared(m_positionalFriction) > 62500.0f)
+        m_positionalFriction.set(0.0f, 0.0f, 0.0f);
     if (*g_printDebug!=-1) printDebug();
     addPositionalSpeed(m_localLinearSpeed);
-    const Vec3 before=m_positionalSpeed;
-    const Vec3 step(((float)((((((m_positionalFriction.x))+((m_positionalAcceleration.x))))*((dt))))),
-        ((float)((((((m_positionalFriction.y))+((m_positionalAcceleration.y))))*((dt))))),
-        ((float)((((((m_positionalFriction.z))+((m_positionalAcceleration.z))))*((dt))))));
-    addPositionalSpeed(step);
-    float water=(m_underWater);
-    if (!(((1))>(water))) water=(1);
-    if (((water)>((0.050000001f))) && (((0.5f))>(water))) water=(0.5f);
-    const float damping=(((((((1))-(water)))*((*g_globalPositionalDamping))))+(((water)*((*g_globalPositionalDampingUnderWater)))));
-    const Vector speed={(((m_positionalSpeed.x))*(damping)),(((m_positionalSpeed.y))*(damping)),
-        ((damping)*((m_positionalSpeed.z)))};
-    m_positionalSpeed=Vec3(((float)(speed.x)),((float)(speed.y)),((float)(speed.z)));
-    m_linearIntegrationVelocity=Vec3(((float)((((((before.x))+(speed.x)))*((0.5f))))),
-        ((float)(((((speed.y)+((before.y))))*((0.5f))))),
-        ((float)(((((speed.z)+((before.z))))*((0.5f))))));
-    const Vec3& here=getAbsolutePosition();
-    const Vec3 there(((float)((((here.x))+((((dt))*((m_linearIntegrationVelocity.x))))))),
-        ((float)((((here.y))+((((dt))*((m_linearIntegrationVelocity.y))))))),
-        ((float)((((here.z))+((((dt))*((m_linearIntegrationVelocity.z))))))));
-    setAbsolutePosition(there);
-    zero(m_positionalAcceleration); zero(m_positionalFriction); zero(m_localLinearSpeed);
+    const Vec3 before(m_positionalSpeed.x, m_positionalSpeed.y, m_positionalSpeed.z);
+    addPositionalSpeed(componentScaled(
+        componentSum(m_positionalAcceleration, m_positionalFriction), dt));
+    float water = 1.0f > m_underWater ? m_underWater : 1.0f;
+    if (water > 0.050000001f)
+        water = 0.5f > water ? 0.5f : water;
+
+    const float damping = (1.0f - water) * *g_globalPositionalDamping
+                        + water * *g_globalPositionalDampingUnderWater;
+    scalePositionalVector(m_positionalSpeed, damping);
+    assignPositionalVector(m_linearIntegrationVelocity,
+        componentScaled(componentSum(m_positionalSpeed, before), 0.5f));
+    const Vec3& here = getAbsolutePosition();
+    setAbsolutePosition(componentSum(here, componentScaled(m_linearIntegrationVelocity, dt)));
+
+    m_positionalAcceleration.set(0.0f, 0.0f, 0.0f);
+    m_positionalFriction.set(0.0f, 0.0f, 0.0f);
+    m_localLinearSpeed.set(0.0f, 0.0f, 0.0f);
 #else
     if (!m_enabled)
         return;

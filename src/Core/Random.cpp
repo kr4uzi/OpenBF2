@@ -95,11 +95,11 @@ std::istream& operator>>(std::istream& stream, ContRandDist& distribution)
  
 std::istream& operator>>(std::istream& stream, RandomDistribution& distribution)
 /* RECON: different 33:59968 */ {
+    std::string text;
     char distributionText[64];
     stream.getline(distributionText, 64, '/');
 
-    const std::string text(distributionText);
-    std::istringstream distributionStream(text);
+    std::istringstream distributionStream(distributionText);
     distributionStream >> distribution.distribution;
 
     char separator;

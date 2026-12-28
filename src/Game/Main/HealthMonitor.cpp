@@ -150,6 +150,18 @@ void HealthMonitor::flushAndClear()
 
  
  
+template<class T>
+static inline const T& minSample(const running_average<T>& average)
+/* RECON: unverified */ {
+    return *std::min_element(average.samples.begin(), average.samples.begin() + average.count);
+}
+
+template<class T>
+static inline const T& maxSample(const running_average<T>& average)
+/* RECON: unverified */ {
+    return *std::max_element(average.samples.begin(), average.samples.begin() + average.count);
+}
+
 template<> std::ostream& operator<<(std::ostream& out, const running_average<float>& average)
 /* RECON: different 33:46241 */ {
 #if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
@@ -161,13 +173,13 @@ template<> std::ostream& operator<<(std::ostream& out, const running_average<flo
     const Sum sum = std::accumulate(average.samples.begin(),
         average.samples.begin() + average.count, Sum(0.0L));
 #if !defined(_MSC_VER)
-    const double mean = ((double)(sum / Sum(average.count)));  
+    const double mean = static_cast<double>(sum) / average.count;
 #else
     const double mean = static_cast<double>(sum / Sum(average.count));
 #endif
     out << average.name << ": " << mean << " [l:"
-        << *std::min_element(average.samples.begin(), average.samples.begin() + average.count)
-        << "/h:" << *std::max_element(average.samples.begin(), average.samples.begin() + average.count)
+        << minSample(average)
+        << "/h:" << maxSample(average)
         << "]";
     return out;
 }
@@ -178,8 +190,8 @@ template<> std::ostream& operator<<(std::ostream& out, const running_average<int
     const int sum = std::accumulate(average.samples.begin(), average.samples.begin() + average.count, 0);
     const double mean = static_cast<double>(sum) / average.count;
     out << average.name << ": " << mean << " [l:"
-        << *std::min_element(average.samples.begin(), average.samples.begin() + average.count)
-        << "/h:" << *std::max_element(average.samples.begin(), average.samples.begin() + average.count)
+        << minSample(average)
+        << "/h:" << maxSample(average)
         << "]";
     return out;
 }

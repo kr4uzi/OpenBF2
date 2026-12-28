@@ -651,16 +651,16 @@ bool NetServer::getConnectionIp(int connectionId, std::string& out)
 
  
  
-void NetServer::send(int connectionId)
+int NetServer::send(int connectionId)
 /* RECON: different 33:47575 */ {
-    std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
-    SWConnection* const c = (it == m_connections.end()) ? 0 : it->second;
+    SWConnection* const c = findConnection(connectionId);
     if (!c)
-        return;                                              
+        return 9;
 
     m_mutex.lock();
-    c->send(m_listenSocket2);                                
+    c->send(m_listenSocket2);
     m_mutex.unlock();
+    return 0;
 }
 
  
@@ -1230,7 +1230,7 @@ int NetServer::receive(int* connectionId, unsigned char* dest, unsigned int* len
  
 int NetServer::receive(int* connectionId, BitStream* stream)
 /* RECON: different 33:52145 */ {
-    NetServerMutexLock lock(m_mutex);
+    m_mutex.lock();
 
     while (m_receiveCursor != m_connections.end())
     {
@@ -1249,13 +1249,17 @@ int NetServer::receive(int* connectionId, BitStream* stream)
         }
 
         if (ev != 8)
+        {
+            m_mutex.unlock();
             return ev;
+        }
 
-        ++m_receiveCursor;                                        
+        ++m_receiveCursor;
     }
 
-    m_receiveCursor = m_connections.begin();                      
-    return 8;                                                     
+    m_receiveCursor = m_connections.begin();
+    m_mutex.unlock();
+    return 8;
 }
 
  

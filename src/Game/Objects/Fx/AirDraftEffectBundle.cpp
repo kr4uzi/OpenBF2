@@ -1,6 +1,22 @@
 /* RECON: partial 33:1861 */ #line 1 "Game/Objects/Fx/AirDraftEffectBundle.cpp"
 #include <iostream>
 #include "AirDraftEffectBundle.h"
+#include "../../../Math/Plane3.h"
+
+namespace dice { namespace hfe { namespace world {
+Vec3 debugMeshMaterialColors[] = {
+    Vec3(0.66f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.185f),
+    Vec3(0.66f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.185f, 0.185f),
+    Vec3(1.0f, 1.0f, 1.0f),
+    Vec3(0.0f, 0.0f, 0.0f)
+};
+} } }
 
 #if !DEDICATED
 #include "AirDraftEffectBundleTemplate.h"
@@ -12,7 +28,6 @@
 #include "../../GameLogic/GameLogicCollision.h"
 #include "../../../Core/Debug.h"
 #include "../../../Core/Ids.h"
-#include "../../../Math/Plane3.h"
 #include "../../../Physics/HeightmapCluster.h"
 #include "../../../Physics/IPhysicsNode.h"
 #include "../../../Physics/MaterialManager.h"

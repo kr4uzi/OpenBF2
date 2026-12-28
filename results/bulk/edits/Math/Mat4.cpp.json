@@ -135,6 +135,58 @@
     {
       "new": "    m.m[0] = cosine;\n    m.m[1] = -sine;\n    m.m[4] = sine;\n    m.m[5] = cosine;\n    return m;\n}\n",
       "old": "    m.m[0] = cosine;\n    m.m[1] = -sine;\n    m.m[4] = sine;\n    m.m[5] = cosine;\n}\n"
+    },
+    {
+      "new": "inline void setMatrixRows(Mat4& m, const MatrixRow& row0, const MatrixRow& row1,\n                          const MatrixRow& row2, const MatrixRow& row3)\n{\n    matrixRow(m, 0) = row0;\n    matrixRow(m, 1) = row1;\n    matrixRow(m, 2) = row2;\n    matrixRow(m, 3) = row3;\n}\n\nstruct MatrixValue\n{\n    Mat4 value;\n\n    MatrixValue(const MatrixRow& row0, const MatrixRow& row1,\n                const MatrixRow& row2, const MatrixRow& row3)\n    {\n        for (int i = 0; i < 4; ++i)\n            matrixRow(value, i).set(0.0f, 0.0f, 0.0f, 0.0f);\n        setMatrixRows(value, row0, row1, row2, row3);\n    }\n};\n\ninline float eyeOffset(const Vec3& eye, const Vec3& axis)\n",
+      "old": "inline float eyeOffset(const Vec3& eye, const Vec3& axis)\n"
+    },
+    {
+      "new": "    static const MatrixValue identity(\n        MatrixRow(1.0f, 0.0f, 0.0f, 0.0f),\n        MatrixRow(0.0f, 1.0f, 0.0f, 0.0f),\n        MatrixRow(0.0f, 0.0f, 1.0f, 0.0f),\n        MatrixRow(0.0f, 0.0f, 0.0f, 1.0f));\n    return identity.value;\n",
+      "old": "    static const Mat4 identity = {{\n        1.0f, 0.0f, 0.0f, 0.0f,\n        0.0f, 1.0f, 0.0f, 0.0f,\n        0.0f, 0.0f, 1.0f, 0.0f,\n        0.0f, 0.0f, 0.0f, 1.0f\n    }};\n    return identity;\n"
+    },
+    {
+      "new": "    static const MatrixValue scalebias(\n        MatrixRow(0.5f, 0.0f, 0.0f, 0.0f),\n        MatrixRow(0.0f, -0.5f, 0.0f, 0.0f),\n        MatrixRow(0.0f, 0.0f, 1.0f, 0.0f),\n        MatrixRow(0.5f, 0.5f, 0.0f, 1.0f));\n    return scalebias.value;\n",
+      "old": "    static const Mat4 scalebias = {{\n        0.5f, 0.0f, 0.0f, 0.0f,\n        0.0f, -0.5f, 0.0f, 0.0f,\n        0.0f, 0.0f, 1.0f, 0.0f,\n        0.5f, 0.5f, 0.0f, 1.0f\n    }};\n    return scalebias;\n"
+    },
+    {
+      "new": "        setMatrixRows(m,\n                      MatrixRow(x, 0.0f, 0.0f, 0.0f),\n                      MatrixRow(0.0f, cotangent, 0.0f, 0.0f),\n                      MatrixRow(0.0f, 0.0f, 1.0f, 1.0f),\n                      MatrixRow(0.0f, 0.0f, -nearDistance, 0.0f));\n",
+      "old": "        const MatrixRow row0(x, 0.0f, 0.0f, 0.0f);\n        const MatrixRow row1(0.0f, cotangent, 0.0f, 0.0f);\n        const MatrixRow row2(0.0f, 0.0f, 1.0f, 1.0f);\n        const MatrixRow row3(0.0f, 0.0f, -nearDistance, 0.0f);\n        matrixRow(m, 0) = row0;\n        matrixRow(m, 1) = row1;\n        matrixRow(m, 2) = row2;\n        matrixRow(m, 3) = row3;\n"
+    },
+    {
+      "new": "        setMatrixRows(m,\n                      MatrixRow(x, 0.0f, 0.0f, 0.0f),\n                      MatrixRow(0.0f, cotangent, 0.0f, 0.0f),\n                      MatrixRow(0.0f, 0.0f, depth, 1.0f),\n                      MatrixRow(0.0f, 0.0f, -depth * nearDistance, 0.0f));\n",
+      "old": "        const MatrixRow row0(x, 0.0f, 0.0f, 0.0f);\n        const MatrixRow row1(0.0f, cotangent, 0.0f, 0.0f);\n        const MatrixRow row2(0.0f, 0.0f, depth, 1.0f);\n        const MatrixRow row3(0.0f, 0.0f, -depth * nearDistance, 0.0f);\n        matrixRow(m, 0) = row0;\n        matrixRow(m, 1) = row1;\n        matrixRow(m, 2) = row2;\n        matrixRow(m, 3) = row3;\n"
+    },
+    {
+      "new": "struct MatrixRowData\n{\n    float x, y, z, w;\n};\n\ninline void copyMatrixRow(Mat4& m, int index, const MatrixRow& row)\n{\n    reinterpret_cast<MatrixRowData*>(m.m)[index] =\n        reinterpret_cast<const MatrixRowData&>(row);\n}\n\nstruct MatrixValue\n{\n    Mat4 value;\n\n    MatrixValue(const MatrixRow& row0, const MatrixRow& row1,\n                const MatrixRow& row2, const MatrixRow& row3)\n    {\n        MatrixRow* row = reinterpret_cast<MatrixRow*>(value.m);\n        for (int i = 3; i >= 0; --i, ++row)\n            row->set(0.0f, 0.0f, 0.0f, 0.0f);\n        copyMatrixRow(value, 0, row0);\n        copyMatrixRow(value, 1, row1);\n        copyMatrixRow(value, 2, row2);\n        copyMatrixRow(value, 3, row3);\n    }\n};\n",
+      "old": "struct MatrixValue\n{\n    Mat4 value;\n\n    MatrixValue(const MatrixRow& row0, const MatrixRow& row1,\n                const MatrixRow& row2, const MatrixRow& row3)\n    {\n        for (int i = 0; i < 4; ++i)\n            matrixRow(value, i).set(0.0f, 0.0f, 0.0f, 0.0f);\n        setMatrixRows(value, row0, row1, row2, row3);\n    }\n};\n"
+    },
+    {
+      "new": "const Mat4& Mat4::getZero()\n{\n    static const MatrixValue zero(\n        MatrixRow(0.0f, 0.0f, 0.0f, 0.0f),\n        MatrixRow(0.0f, 0.0f, 0.0f, 0.0f),\n        MatrixRow(0.0f, 0.0f, 0.0f, 0.0f),\n        MatrixRow(0.0f, 0.0f, 0.0f, 0.0f));\n    return zero.value;\n}\n",
+      "old": "const Mat4& Mat4::getZero()\n{\n    static const Mat4 zero = {{ 0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f,\n                                0.0f, 0.0f, 0.0f, 0.0f,  0.0f, 0.0f, 0.0f, 0.0f }};\n    return zero;\n}\n"
+    },
+    {
+      "new": "struct MatrixRowData\n{\n    float values[4];\n};\n",
+      "old": "struct MatrixRowData\n{\n    float x, y, z, w;\n};\n"
+    },
+    {
+      "new": "        for (int i = 3; i != -1; --i, ++row)\n            row->set(0.0f, 0.0f, 0.0f, 0.0f);\n",
+      "old": "        for (int i = 3; i >= 0; --i, ++row)\n            row->set(0.0f, 0.0f, 0.0f, 0.0f);\n"
+    },
+    {
+      "new": "inline void copyMatrixRow(Mat4& m, int index, const MatrixRow& row)\n{\n    const float x = row.x;\n    const float y = row.y;\n    const float z = row.z;\n    const float w = row.w;\n    MatrixRow& target = matrixRow(m, index);\n    target.x = x;\n    target.y = y;\n    target.z = z;\n    target.w = w;\n}\n",
+      "old": "inline void copyMatrixRow(Mat4& m, int index, const MatrixRow& row)\n{\n    reinterpret_cast<MatrixRowData*>(m.m)[index] =\n        reinterpret_cast<const MatrixRowData&>(row);\n}\n"
+    },
+    {
+      "new": "Mat4 Mat4::operator*(const Mat4& rhs) const\n{\n    Mat4 result;\n#if DEDICATED && !defined(_MSC_VER)\n    const MatrixRow row0(\n        m[0] * rhs.m[0] + m[1] * rhs.m[4] + m[2] * rhs.m[8] + m[3] * rhs.m[12],\n        m[4] * rhs.m[0] + m[5] * rhs.m[4] + m[6] * rhs.m[8] + m[7] * rhs.m[12],\n        m[8] * rhs.m[0] + m[9] * rhs.m[4] + m[10] * rhs.m[8] + m[11] * rhs.m[12],\n        m[12] * rhs.m[0] + m[13] * rhs.m[4] + m[14] * rhs.m[8] + m[15] * rhs.m[12]);\n    const MatrixRow row1(\n        m[0] * rhs.m[1] + m[1] * rhs.m[5] + m[2] * rhs.m[9] + m[3] * rhs.m[13],\n        m[4] * rhs.m[1] + m[5] * rhs.m[5] + m[6] * rhs.m[9] + m[7] * rhs.m[13],\n        m[8] * rhs.m[1] + m[9] * rhs.m[5] + m[10] * rhs.m[9] + m[11] * rhs.m[13],\n        m[12] * rhs.m[1] + m[13] * rhs.m[5] + m[14] * rhs.m[9] + m[15] * rhs.m[13]);\n",
+      "old": "Mat4 Mat4::operator*(const Mat4& rhs) const\n{\n    Mat4 result;\n#if DEDICATED && !defined(_MSC_VER)\n    for (int row = 0; row != 4; ++row)\n    {\n        for (int column = 0; column != 4; ++column)\n        {\n#if DEDICATED && !defined(_MSC_VER)\n"
+    },
+    {
+      "new": "    const MatrixRow row2(\n        m[0] * rhs.m[2] + m[1] * rhs.m[6] + m[2] * rhs.m[10] + m[3] * rhs.m[14],\n        m[4] * rhs.m[2] + m[5] * rhs.m[6] + m[6] * rhs.m[10] + m[7] * rhs.m[14],\n        m[8] * rhs.m[2] + m[9] * rhs.m[6] + m[10] * rhs.m[10] + m[11] * rhs.m[14],\n        m[12] * rhs.m[2] + m[13] * rhs.m[6] + m[14] * rhs.m[10] + m[15] * rhs.m[14]);\n    const MatrixRow row3(\n        m[0] * rhs.m[3] + m[1] * rhs.m[7] + m[2] * rhs.m[11] + m[3] * rhs.m[15],\n        m[4] * rhs.m[3] + m[5] * rhs.m[7] + m[6] * rhs.m[11] + m[7] * rhs.m[15],\n        m[8] * rhs.m[3] + m[9] * rhs.m[7] + m[10] * rhs.m[11] + m[11] * rhs.m[15],\n        m[12] * rhs.m[3] + m[13] * rhs.m[7] + m[14] * rhs.m[11] + m[15] * rhs.m[15]);\n\n    MatrixRow* row = reinterpret_cast<MatrixRow*>(result.m);\n    for (int i = 3; i != -1; --i, ++row)\n        row->set(0.0f, 0.0f, 0.0f, 0.0f);\n    copyMatrixRow(result, 0, row0);\n    copyMatrixRow(result, 1, row1);\n    copyMatrixRow(result, 2, row2);\n    copyMatrixRow(result, 3, row3);\n#else\n    matrixarith::returned4(result.m, m, rhs.m);\n",
+      "old": "            const float a=(((m[row*4]))*((rhs.m[column])));\n            const float b=(((m[row*4+1]))*((rhs.m[4+column])));\n            const float c=(((m[row*4+2]))*((rhs.m[8+column])));\n            const float d=(((m[row*4+3]))*((rhs.m[12+column])));\n            if (row==0 && column==3) {\n                 \n                const float first=((float)(a));\n                const float second=((float)(((b)+((first)))));\n                const float third=((float)(((c)+((second)))));\n                result.m[column*4+row]=((float)(((d)+((third)))));\n            } else {\n                const float first=row==1 ? ((a)+(b)) : ((b)+(a));\n                const float second=row==1 ? ((first)+(c)) : ((c)+(first));\n                result.m[column*4+row]=((float)(row==1 ? ((second)+(d)) : ((d)+(second))));\n            }\n#else\n            result.m[column * 4 + row] =\n                m[row * 4]     * rhs.m[column] +\n                m[row * 4 + 1] * rhs.m[4 + column] +\n                m[row * 4 + 2] * rhs.m[8 + column] +\n                m[row * 4 + 3] * rhs.m[12 + column];\n#endif\n        }\n    }\n#else\n    matrixarith::returned4(result.m, m, rhs.m);\n"
+    },
+    {
+      "new": "    MatrixRowData* rows = reinterpret_cast<MatrixRowData*>(result.m);\n    rows[0] = reinterpret_cast<const MatrixRowData&>(row0);\n    rows[1] = reinterpret_cast<const MatrixRowData&>(row1);\n    rows[2] = reinterpret_cast<const MatrixRowData&>(row2);\n    rows[3] = reinterpret_cast<const MatrixRowData&>(row3);\n",
+      "old": "    copyMatrixRow(result, 0, row0);\n    copyMatrixRow(result, 1, row1);\n    copyMatrixRow(result, 2, row2);\n    copyMatrixRow(result, 3, row3);\n"
     }
   ],
   "version": 1

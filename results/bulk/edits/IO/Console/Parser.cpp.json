@@ -35,6 +35,10 @@
     {
       "new": "bool Parser::setVariable(const std::string& name, const std::string& value)\n{\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry;\n    for (int i = m_depth; i >= 0; --i)\n    {\n        entry = m_levels[i].m_variables.find(name);\n",
       "old": "bool Parser::setVariable(const std::string& name, const std::string& value)\n{\n    for (int i = m_depth; i >= 0; --i)\n    {\n        __typeof__(m_levels[i].m_variables.find(name)) entry = m_levels[i].m_variables.find(name);\n"
+    },
+    {
+      "new": "    input >> token;\n    if (token.empty())\n        return 1;\n    if (m_currentLevel->m_returning)\n        return 1;\n    if (compareIgnoreCase(token.c_str(), \"rem\") == 0) return 1;\n",
+      "old": "    input >> token;\n    if (token.empty() || m_currentLevel->m_returning) return 1;\n    if (compareIgnoreCase(token.c_str(), \"rem\") == 0) return 1;\n"
     }
   ],
   "version": 1

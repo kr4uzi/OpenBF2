@@ -263,6 +263,98 @@
     {
       "new": "    IPhysicsNode* root = getRootNode();\n    if (!root)\n        return Vec3::getZero();\n\n    const Vec3& rootPosition = root->getAbsolutePosition();\n    Vec3 radius;\n    Vec3 position = copyOf(rootPosition);\n    Vec3 point = copyOf(absolutePosition);\n    radius.x = point.x - position.x;\n    radius.y = point.y - position.y;\n    radius.z = point.z - position.z;\n\n    const Vec3& w = root->getRotationalSpeed();\n    m_vec12C.x = w.y * radius.z - w.z * radius.y;\n    m_vec12C.y = w.z * radius.x - radius.z * w.x;\n    m_vec12C.z = radius.y * w.x - radius.x * w.y;\n    snapSmall(m_vec12C);\n\n    const Vec3& v = root->getPositionalSpeed();\n    m_vec12C.x = v.x + m_vec12C.x;\n    m_vec12C.y = v.y + m_vec12C.y;\n    m_vec12C.z = v.z + m_vec12C.z;\n    return m_vec12C;\n",
       "old": "    using namespace moment_arithmetic;\n    IPhysicsNode* root=getRootNode();\n    if (!root) return Vec3::getZero();\n    const Vec3 radius=stored(difference(absolutePosition,root->getAbsolutePosition()));\n    const Vec3& w=root->getRotationalSpeed();\n    const float rz=(radius.z),ry=(radius.y);\n    m_vec12C.x=((float)((((((w.y))*(rz)))-((((w.z))*(ry))))));\n    const float wz=(w.z),rx=(radius.x),wx=(w.x);\n    m_vec12C.y=((float)(((((wz)*(rx)))-(((rz)*(wx))))));\n    m_vec12C.z=((float)(((((ry)*(wx)))-(((rx)*((w.y)))))));\n    snapSmall(m_vec12C);\n    const Vec3& v=root->getPositionalSpeed();\n    m_vec12C.x=((float)((((v.x))+((m_vec12C.x)))));\n    m_vec12C.y=((float)((((v.y))+((m_vec12C.y)))));\n    m_vec12C.z=((float)((((v.z))+((m_vec12C.z)))));\n    return m_vec12C;\n"
+    },
+    {
+      "new": "    moment.x = speed.z * relativePosition.y - speed.y * relativePosition.z;\n    moment.y = speed.x * relativePosition.z - speed.z * relativePosition.x;\n    moment.z = speed.y * relativePosition.x - speed.x * relativePosition.y;\n",
+      "old": "    moment.x = relativePosition.y * speed.z - relativePosition.z * speed.y;\n    moment.y = relativePosition.z * speed.x - relativePosition.x * speed.z;\n    moment.z = relativePosition.x * speed.y - relativePosition.y * speed.x;\n"
+    },
+    {
+      "new": "    Vec3 drag(m_rotationalSpeed.x * k, m_rotationalSpeed.y * k, m_rotationalSpeed.z * k);\n    accumulateVec3(m_rotationalAcceleration, drag);\n    if (fabsf(m_rotationalAcceleration.x) < EPS) m_rotationalAcceleration.x = 0.0f;\n    if (fabsf(m_rotationalAcceleration.y) < EPS) m_rotationalAcceleration.y = 0.0f;\n    if (fabsf(m_rotationalAcceleration.z) < EPS) m_rotationalAcceleration.z = 0.0f;\n#else\n",
+      "old": "    accumulateVec3(m_rotationalAcceleration, vec3Scaled(m_rotationalSpeed, k));\n    snapSmall(m_rotationalAcceleration);\n#else\n"
+    },
+    {
+      "new": "    moment.x = relativePosition.y * speed.z - relativePosition.z * speed.y;\n    moment.y = relativePosition.z * speed.x - relativePosition.x * speed.z;\n    moment.z = relativePosition.x * speed.y - relativePosition.y * speed.x;\n    addRotationalSpeed(moment);\n",
+      "old": "    moment.x = speed.z * relativePosition.y - speed.y * relativePosition.z;\n    moment.y = speed.x * relativePosition.z - speed.z * relativePosition.x;\n    moment.z = speed.y * relativePosition.x - speed.x * relativePosition.y;\n    addRotationalSpeed(moment);\n"
+    },
+    {
+      "new": "    m_vec12C.x = radius.z * w.y - radius.y * w.z;\n    m_vec12C.y = radius.x * w.z - radius.z * w.x;\n    m_vec12C.z = radius.y * w.x - radius.x * w.y;\n    snapSmall(m_vec12C);\n\n    const Vec3& v = root->getPositionalSpeed();\n    m_vec12C.x += v.x;\n    m_vec12C.y += v.y;\n    m_vec12C.z += v.z;\n",
+      "old": "    m_vec12C.x = w.y * radius.z - w.z * radius.y;\n    m_vec12C.y = w.z * radius.x - radius.z * w.x;\n    m_vec12C.z = radius.y * w.x - radius.x * w.y;\n    snapSmall(m_vec12C);\n\n    const Vec3& v = root->getPositionalSpeed();\n    m_vec12C.x = v.x + m_vec12C.x;\n    m_vec12C.y = v.y + m_vec12C.y;\n    m_vec12C.z = v.z + m_vec12C.z;\n"
+    },
+    {
+      "new": "    int newerIndex = m_latencyIndex;\n    float integralSamples;\n    const float fractionalSamples = modff(latency / samplePeriod, &integralSamples);\n",
+      "old": "    float integralSamples = 0.0f;\n    const float fractionalSamples = modff(latency / samplePeriod, &integralSamples);\n"
+    },
+    {
+      "new": "    newerIndex=static_cast<int>(static_cast<unsigned int>(newerIndex)-static_cast<unsigned int>(sampleCount));\n    if (newerIndex<0) newerIndex=static_cast<int>(static_cast<unsigned int>(newerIndex)+16u);\n",
+      "old": "    int newerIndex=static_cast<int>(static_cast<unsigned int>(m_latencyIndex)-static_cast<unsigned int>(sampleCount));\n    if (newerIndex<0) newerIndex=static_cast<int>(static_cast<unsigned int>(newerIndex)+16u);\n"
+    },
+    {
+      "new": "    newerIndex -= sampleCount;\n    if (newerIndex < 0)\n",
+      "old": "    int newerIndex = m_latencyIndex - sampleCount;\n    if (newerIndex < 0)\n"
+    },
+    {
+      "new": "    struct IdentityResult : Mat4\n    {\n        IdentityResult()\n        {\n            for (int i = 0; i < 4; ++i)\n            {\n                m[i * 4] = 0.0f;\n                m[i * 4 + 1] = 0.0f;\n                m[i * 4 + 2] = 0.0f;\n                m[i * 4 + 3] = 0.0f;\n            }\n            m[0] = m[5] = m[10] = m[15] = 1.0f;\n        }\n    };\n\n    static IdentityResult result;\n    rotation.toMat(result);\n",
+      "old": "    static Mat4 compensated = Mat4::getIdentity();\n    rotation.toMat(compensated);\n"
+    },
+    {
+      "new": "    const Vec3& older = m_latencyPositions[olderIndex];\n    const Vec3& newer = m_latencyPositions[newerIndex];\n    result.m[12] = older.x;\n    result.m[13] = older.y;\n    result.m[14] = older.z;\n\n    Vec3 difference(newer.x - older.x, newer.y - older.y, newer.z - older.z);\n    Vec3 offset(difference.x * blend, difference.y * blend, difference.z * blend);\n    result.m[12] = older.x + offset.x;\n    result.m[13] = older.y + offset.y;\n    result.m[14] = older.z + offset.z;\n",
+      "old": "    const Vec3 older=m_latencyPositions[olderIndex];\n    compensated.m[12]=older.x; compensated.m[13]=older.y; compensated.m[14]=older.z;\n    const Vec3 newer=m_latencyPositions[newerIndex];\n    const float px=(((older.x))+((((((newer.x))-((older.x))))*((blend)))));\n    const float py=(((older.y))+((((((newer.y))-((older.y))))*((blend)))));\n    const float pz=(((older.z))+((((((newer.z))-((older.z))))*((blend)))));\n    compensated.m[12]=((float)(px)); compensated.m[13]=((float)(py)); compensated.m[14]=((float)(pz));\n"
+    },
+    {
+      "new": "    result.m[12] = m_latencyPositions[olderIndex].x\n        + (m_latencyPositions[newerIndex].x - m_latencyPositions[olderIndex].x) * blend;\n    result.m[13] = m_latencyPositions[olderIndex].y\n        + (m_latencyPositions[newerIndex].y - m_latencyPositions[olderIndex].y) * blend;\n    result.m[14] = m_latencyPositions[olderIndex].z\n        + (m_latencyPositions[newerIndex].z - m_latencyPositions[olderIndex].z) * blend;\n#endif\n    return result;\n",
+      "old": "    compensated.m[12] = m_latencyPositions[olderIndex].x\n        + (m_latencyPositions[newerIndex].x - m_latencyPositions[olderIndex].x) * blend;\n    compensated.m[13] = m_latencyPositions[olderIndex].y\n        + (m_latencyPositions[newerIndex].y - m_latencyPositions[olderIndex].y) * blend;\n    compensated.m[14] = m_latencyPositions[olderIndex].z\n        + (m_latencyPositions[newerIndex].z - m_latencyPositions[olderIndex].z) * blend;\n#endif\n    return compensated;\n"
+    },
+    {
+      "new": "    m_vec12C.x = w.y * radius.z - w.z * radius.y;\n    m_vec12C.y = w.z * radius.x - radius.z * w.x;\n    m_vec12C.z = radius.y * w.x - radius.x * w.y;\n",
+      "old": "    m_vec12C.x = radius.z * w.y - radius.y * w.z;\n    m_vec12C.y = radius.x * w.z - radius.z * w.x;\n    m_vec12C.z = radius.y * w.x - radius.x * w.y;\n"
+    },
+    {
+      "new": "            float* column = m;\n            for (int i = 3; i >= 0; --i)\n            {\n                column[0] = 0.0f;\n                column[1] = 0.0f;\n                column[2] = 0.0f;\n                column[3] = 0.0f;\n                column += 4;\n            }\n",
+      "old": "            for (int i = 0; i < 4; ++i)\n            {\n                m[i * 4] = 0.0f;\n                m[i * 4 + 1] = 0.0f;\n                m[i * 4 + 2] = 0.0f;\n                m[i * 4 + 3] = 0.0f;\n            }\n"
+    },
+    {
+      "new": "    Vec3 offset = vec3Scaled(\n        Vec3(newer.x - result.m[12], newer.y - result.m[13],\n             newer.z - result.m[14]), blend);\n    result.m[12] += offset.x;\n    result.m[13] += offset.y;\n    result.m[14] += offset.z;\n",
+      "old": "    Vec3 difference(newer.x - older.x, newer.y - older.y, newer.z - older.z);\n    Vec3 offset(difference.x * blend, difference.y * blend, difference.z * blend);\n    result.m[12] = older.x + offset.x;\n    result.m[13] = older.y + offset.y;\n    result.m[14] = older.z + offset.z;\n"
+    },
+    {
+      "new": "            for (int i = 3; i != -1; --i)\n            {\n                column[0] = 0.0f;\n",
+      "old": "            for (int i = 3; i >= 0; --i)\n            {\n                column[0] = 0.0f;\n"
+    },
+    {
+      "new": "    if (!m_enabled) return;\n    if (getParent() && m_fixToParent) {\n        Debug(DEBUGTYPE_6,\"Physics/PhysicsNode.cpp\",451) << \"addFriction only works on rootParents.\";\n",
+      "old": "    using namespace moment_arithmetic;\n    if (!m_enabled) return;\n    if (getParent() && m_fixToParent) {\n        Debug(DEBUGTYPE_6,\"Physics/PhysicsNode.cpp\",451) << \"addFriction only works on rootParents.\";\n"
+    },
+    {
+      "new": "    {\n        const Vec3 weighted = vec3Scaled(m_positionalFriction, static_cast<float>(m_dwordF4));\n        const Vec3 sum = vec3Sum(weighted, friction);\n        const float inverse = 1.0f / static_cast<float>(m_dwordF4 + 1);\n        const Vec3 average = vec3Scaled(sum, inverse);\n        m_positionalFriction.x = average.x;\n        m_positionalFriction.y = average.y;\n        m_positionalFriction.z = average.z;\n    }\n",
+      "old": "    m_positionalFriction=mean(m_positionalFriction,load(friction),m_dwordF4);\n"
+    },
+    {
+      "new": "    const Vec3& origin = getAbsolutePosition();\n    Vec3 radius;\n    radius.x = absolutePosition.x - origin.x;\n    radius.y = absolutePosition.y - origin.y;\n    radius.z = absolutePosition.z - origin.z;\n    const Vec3 moment(radius.y * friction.z - radius.z * friction.y,\n                      radius.z * friction.x - radius.x * friction.z,\n                      radius.x * friction.y - radius.y * friction.x);\n",
+      "old": "    const Vector radius=difference(absolutePosition,getAbsolutePosition());\n    const Vector moment=cross(radius,friction);\n"
+    },
+    {
+      "new": "    {\n        const Vec3 weighted = vec3Scaled(m_rotationalFriction, static_cast<float>(m_dwordF4));\n        const Vec3 sum = vec3Sum(weighted, moment);\n        const float inverse = 1.0f / static_cast<float>(m_dwordF4 + 1);\n        const Vec3 average = vec3Scaled(sum, inverse);\n        m_rotationalFriction.x = average.x;\n        m_rotationalFriction.y = average.y;\n        m_rotationalFriction.z = average.z;\n    }\n    ++m_dwordF4;\n#else\n",
+      "old": "    m_rotationalFriction=mean(m_rotationalFriction,moment,m_dwordF4);\n    m_dwordF4=increment(m_dwordF4);\n#else\n"
+    },
+    {
+      "new": "static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }\n\nstatic inline Mat4 physicsNodeIdentity()\n{\n    Mat4 result;\n    float* row = result.m;\n    unsigned int count = 4;\n    while (count--) {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n        row += 4;\n    }\n    result.m[0] = result.m[5] = result.m[10] = result.m[15] = 1.0f;\n    return result;\n}\n",
+      "old": "static inline void zero(Vec3& v) { v.x = v.y = v.z = 0.0f; }\n"
+    },
+    {
+      "new": "PhysicsNode::PhysicsNode()\n    : m_refCount(1),\n      m_dwordF4(0),\n      m_inertiaModifier(1.0f, 1.0f, 1.0f),\n      m_fixToParent(true),\n      m_latencyPositions(0),\n      m_latencyRotations(0),\n      m_latencyIndex(0),\n      m_byte144(false),\n      m_dword19C(0),\n      m_dword1D0(0),\n      m_prevTransformation(physicsNodeIdentity()),\n      m_prevTransformationIsObjects(true),\n      m_isPlatformPhysics(false),\n      m_inverseInertiaValid(false),\n      m_gravityCompensateOnContact(-1),\n      m_hasContact(false),\n      m_isInAir(true)\n{\n",
+      "old": "PhysicsNode::PhysicsNode()\n{\n    m_refCount = 1;\n    zero(m_rotationalSpeed);\n    zero(m_rotationalAcceleration);\n    zero(m_localAngularSpeed);\n    zero(m_angularIntegrationVelocity);\n    zero(m_positionalFriction);\n    zero(m_rotationalFriction);\n    zero(m_dragOffset);\n    zero(m_dragModifier);\n"
+    },
+    {
+      "new": "",
+      "old": "    m_dwordF4 = 0;\n    zero(m_centerOfMassOffset);\n    zero(m_centerOfCollisionOffset);\n    m_inertiaModifier.x = m_inertiaModifier.y = m_inertiaModifier.z = 1.0f;\n    m_fixToParent = true;\n    m_latencyPositions = 0;\n    m_latencyRotations = 0;\n    m_latencyIndex = 0;\n    zero(m_vec12C);\n    zero(m_vec138);\n    m_byte144 = false;\n    zero(m_oldPosition);\n    zero(m_vec154);\n"
+    },
+    {
+      "new": "",
+      "old": "    for (int i = 0; i < 5; ++i) zero(m_vec160[i]);\n    m_dword19C = 0;\n    zero(m_vec1A0);\n    for (int i = 0; i < 3; ++i) zero(m_vec1AC[i]);\n    m_dword1D0 = 0;\n    m_prevTransformation = Mat4::getIdentity();\n    m_prevTransformationIsObjects = true;\n    m_isPlatformPhysics = false;\n    m_inverseInertiaValid = false;\n    zero(m_inverseInertia);\n"
+    },
+    {
+      "new": "    for (int i = 0; i < 5; ++i) {\n        m_vec160[i].x = 0.0f;\n        m_vec160[i].y = 0.0f;\n        m_vec160[i].z = 0.0f;\n    }\n    for (int i = 0; i < 3; ++i) {\n        m_vec1AC[i].x = 0.0f;\n        m_vec1AC[i].y = 0.0f;\n        m_vec1AC[i].z = 0.0f;\n    }\n    setIsAwake();\n}\nPhysicsNode::~PhysicsNode()\n",
+      "old": "    m_gravityCompensateOnContact = -1;\n    m_hasContact = false;\n    m_isInAir = true;\n    setIsAwake();\n}\nPhysicsNode::~PhysicsNode()\n"
     }
   ],
   "version": 1

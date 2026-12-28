@@ -183,7 +183,7 @@ void DefaultZoomComp::updateComponent(float, unsigned int)
 }
 
 void DefaultZoomComp::toggle(TemplateMessage message)
-/* RECON: different 33:20410 */ {
+{
     if (message != static_cast<TemplateMessage>(7))
         return;
 
@@ -195,7 +195,7 @@ void DefaultZoomComp::toggle(TemplateMessage message)
         if (static_cast<int>(i) == m_currentZoom)
         {
             ++i;
-            if (i >= m_defaultTemplate->getZoomFactors().size())
+            if (m_defaultTemplate->getZoomFactors().size() <= i)
                 changeZoom(0, false);
             else
                 changeZoom(static_cast<int>(i), false);
@@ -281,7 +281,8 @@ void DefaultZoomComp::reset()
         return;
 
     m_currentZoom = 0;
-    player->setFov(m_defaultTemplate->getZoomFactors()[0], m_defaultTemplate->getZoomDelay());
+    player->setFov(m_defaultTemplate->getZoomFactors()[0],
+                   m_defaultTemplate->getZoomDelay());
     if (m_defaultTemplate->getZoomLod() > 0)
         setZoomLod(0);
     if (is1P())

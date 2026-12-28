@@ -179,26 +179,18 @@ bool MissileInitEvent::executeServer(int  )
  
 bool MissileInitEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:36152 */ {
-    int projectileNetId = 0;
-    stream->readBits(&projectileNetId, 16);
-    m_projectileNetId = static_cast<unsigned short>(projectileNetId);
+    m_projectileNetId = stream->readUnsigned(16);
+    m_playerId = stream->readUnsigned(8);
+    m_weaponSlot = stream->readUnsigned(4);
 
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = static_cast<unsigned char>(playerId);
+    m_useDefaultVehicle = stream->readBool();
 
-    int weaponSlot = 0;
-    stream->readBits(&weaponSlot, 4);             
-    m_weaponSlot = static_cast<unsigned char>(weaponSlot);
-
-    int useDefaultVehicle = 0;
-    stream->readBits(&useDefaultVehicle, 1);
-    m_useDefaultVehicle = (useDefaultVehicle == 1);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

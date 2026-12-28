@@ -646,26 +646,25 @@ int VoipServerConnection::CreateClientSessionId(int playerId)
 /* RECON: different 33:57495 */ {
     (void)playerId;                                      
 
-    if (!world::playerManager)
-        return 0;
-
-    const int range = (int)powf(256.0f, 2.0f);
-    int id = bf2crt::rand() % range;
-
-    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
-
-    bool clash = true;
-    while (clash)
+    unsigned short id = 0;
+    if (world::playerManager)
     {
-        clash = false;
-        for (std::list<world::IPlayer*>::const_iterator it = players.begin();
-             it != players.end(); ++it)
+        const int range = (int)powf(256.0f, 2.0f);
+        id = static_cast<unsigned short>(bf2crt::rand()) % range;
+
+        const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
+
+        std::list<world::IPlayer*>::const_iterator it = players.begin();
+        while (it != players.end())
         {
-            if ((*it)->getVoipSessionId() == id)         
+            if ((*it)->getVoipSessionId() == id)
             {
-                id += 1 + (bf2crt::rand() % 500);                
-                clash = true;                            
-                break;
+                id += 1 + (bf2crt::rand() % 500);
+                it = players.begin();
+            }
+            else
+            {
+                ++it;
             }
         }
     }

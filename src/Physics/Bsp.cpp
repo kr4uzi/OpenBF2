@@ -141,17 +141,16 @@ void BspNode::addFace(Face* face)
 
 namespace {
  
-unsigned int legacyFaceSides(const BspNode::Face& face, const std::vector<Vec3>& vertices,
-                              const Vec3& point, const Vec3& normal)
+inline unsigned int legacyFaceSides(const BspNode::Face& face, const std::vector<Vec3>& vertices,
+                                     const Vec3& point, const Vec3& normal)
 /* RECON: unverified */ {
-    const unsigned short indices[3] = {face.v0, face.v1, face.v2};
+    const unsigned short* indices = &face.v0;
     unsigned int previous = 0;
     for (int i = 0; i < 3; ++i)
     {
         const Vec3& vertex = vertices[indices[i]];
-        const float distance = (vertex.x - point.x) * normal.x
-                             + (vertex.y - point.y) * normal.y
-                             + (vertex.z - point.z) * normal.z;
+        const Vec3 delta(vertex.x - point.x, vertex.y - point.y, vertex.z - point.z);
+        const float distance = dotProduct(delta, normal);
         const unsigned int side = 1 + !(distance < 0.0f);
         if (i > 0 && side != previous) return 3;
         previous = side;
@@ -177,71 +176,17 @@ void BspNode::autoSplit(const LocalBoundingBox& bounds, Bsp& bsp)
  
 bool BspNode::findSplitPlane(const LocalBoundingBox& bounds, Bsp& bsp)
 /* RECON: different 33:67860 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    using namespace response_arithmetic;
-    if (faceCount && static_cast<unsigned int>(faceCount)<static_cast<unsigned int>(bsp.m_minSplitFaces)) return false;
-    const int axis=bounds.getMajorAxis();
-    const Vec3& size=const_cast<LocalBoundingBox&>(bounds).getSize();
-    float step=(&size.x)[axis];
-    if (step<bsp.m_minSplitSize) return false;
-    const Vec3 axes[]={Vec3(1.0f,0.0f,0.0f),Vec3(0.0f,1.0f,0.0f),Vec3(0.0f,0.0f,1.0f)};
-    const float minimum=(&bounds.m_min.x)[axis];
-    planePoint=Vec3(((float)((((axes[axis].x))*((minimum))))),
-                ((float)((((axes[axis].y))*((minimum))))),
-                ((float)((((axes[axis].z))*((minimum))))));
-    planeNormal=axes[axis];
-    const float half=(((.5f))*((step)));
-    step=((float)(half));
-    float& split=(&planePoint.x)[axis];
-    split=((float)(((half)+((split)))));
-    const float tolerance=((float)((((bsp.m_minSplitSize))/((25)))));
-    int leftCount=-1,previous;
-    do {
-        previous=leftCount; leftCount=0;
-        for (unsigned int i=0;i<static_cast<unsigned int>(faceCount);++i) {
-            const Face& face=*faces[i];
-            const unsigned short indices[]={face.v0,face.v1,face.v2};
-            unsigned int sides=0;
-            for (int vertex=0;vertex<3;++vertex) {
-                const Vector delta=difference((*bsp.m_buildVertices)[indices[vertex]],planePoint);
-                stored(delta);
-                const float distance=dot(delta,response_arithmetic::load(planeNormal));
-                const unsigned int side=1+!(((0))>(distance));
-                if (vertex && sides!=side) { sides=3; break; }
-                sides=side;
-            }
-            leftCount+=sides&1;
-        }
-        const float next=(((.5f))*((step)));
-        step=((float)(next));
-        if (step<tolerance) break;
-        const int halfCount=static_cast<unsigned int>(faceCount)>>1;
-        if (leftCount<halfCount) split=((float)(((next)+((split)))));
-        else {
-            if (leftCount<=halfCount) break;
-            split=((float)((((split))-((step)))));
-        }
-    } while (leftCount!=previous);
-     
-    if (!(((split))>=((((tolerance))+(((&bounds.m_min.x)[axis])))))) return false;
-    if (!(((((tolerance))+(((&bounds.m_max.x)[axis]))))>=((split)))) return false;
-    return bsp.m_minSplitFaces/2<leftCount &&
-        leftCount<static_cast<int>(static_cast<unsigned int>(faceCount)-(static_cast<unsigned int>(bsp.m_minSplitFaces)>>1));
-#else
     if (faceCount != 0 && static_cast<unsigned int>(faceCount) < static_cast<unsigned int>(bsp.m_minSplitFaces))
         return false;
-    const int axis = bounds.getMajorAxis();
+    const int majorAxis = bounds.getMajorAxis();
     const Vec3& size = const_cast<LocalBoundingBox&>(bounds).getSize();
-    float step = (&size.x)[axis];
+    float step = (&size.x)[majorAxis];
     if (step < bsp.m_minSplitSize) return false;
-    const Vec3 axes[3] = {Vec3(1.0f, 0.0f, 0.0f), Vec3(0.0f, 1.0f, 0.0f), Vec3(0.0f, 0.0f, 1.0f)};
-    const float minimum = (&bounds.m_min.x)[axis];
-    planePoint = Vec3(axes[axis].x * minimum, axes[axis].y * minimum, axes[axis].z * minimum);
-    planeNormal = axes[axis];
+    const float minimum = (&bounds.m_min.x)[majorAxis];
+    planePoint = vec3Scaled(axis[majorAxis], minimum);
+    planeNormal = axis[majorAxis];
     step *= 0.5f;
-    float& split = (&planePoint.x)[axis];
+    float& split = (&planePoint.x)[majorAxis];
     split += step;
     int leftCount = -1;
     const float tolerance = bsp.m_minSplitSize / 25.0f;
@@ -262,12 +207,11 @@ bool BspNode::findSplitPlane(const LocalBoundingBox& bounds, Bsp& bsp)
             split -= step;
         }
     } while (leftCount != previous);
-    if (!(split >= tolerance + (&bounds.m_min.x)[axis])) return false;
-    if (!(tolerance + (&bounds.m_max.x)[axis] >= split)) return false;
+    if (!(split >= tolerance + (&bounds.m_min.x)[majorAxis])) return false;
+    if (!(tolerance + (&bounds.m_max.x)[majorAxis] >= split)) return false;
     return bsp.m_minSplitFaces / 2 < leftCount
         && leftCount < static_cast<int>(static_cast<unsigned int>(faceCount)
                        - (static_cast<unsigned int>(bsp.m_minSplitFaces) >> 1));
-#endif
 }
 
  

@@ -63,6 +63,30 @@
     {
       "new": "bool CommanderToolsManager::getSatelliteScanActive(int team)\n{\n    bool result = false;\n    if (static_cast<unsigned int>(team - 1) > 1u)\n        return result;\n    result = m_teamStates[team - 1].getScanActive();\n    return result;\n}\n",
       "old": "bool CommanderToolsManager::getSatelliteScanActive(int team)\n{\n    bool result = false;\n    if (static_cast<unsigned int>(team - 1) <= 1u)\n        result = m_teamStates[team - 1].getScanActive();\n    return result;\n}\n"
+    },
+    {
+      "new": "    m_uavPosition = position;\n    return true;\n}\n\nbool CommanderToolState::startScan()\n",
+      "old": "    float x = position.x;\n    float y = position.y;\n    float z = position.z;\n    m_uavPosition.x = x;\n    m_uavPosition.y = y;\n    m_uavPosition.z = z;\n    return true;\n}\n\nbool CommanderToolState::startScan()\n"
+    },
+    {
+      "new": "    int hitPart;\n    ObjectFlagPredicator predicator(0x100u);\n    const Vec3 from( position.x, 2000.0f, position.z );\n    const Vec3 to( position.x, -2500.0f, position.z );\n    const Vec3 direction( to.x - from.x, to.y - from.y, to.z - from.z );\n\n    if (!objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,\n",
+      "old": "    int hitPart = 0;\n    ObjectFlagPredicator predicator(0x100u);\n    const Vec3 from( position.x, 2000.0f, position.z );\n    const Vec3 direction( 0.0f, -4500.0f, 0.0f );\n\n    if (!objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,\n"
+    },
+    {
+      "new": "    if (root->queryInterface(IID_IPlayer))\n        return true;\n    if (root->getStrategicObjectComponent())\n        return true;\n    return false;\n}\n",
+      "old": "    if (root->queryInterface(IID_IPlayer))\n        return true;\n    return object_detail::LayoutAccess::strategicObjectComponent(root) != 0;\n}\n"
+    },
+    {
+      "new": "struct DropVehicleHudPayload\n{\n    DropVehicleHudPayload(int id, float fraction, const Vec3& pos)\n        : objectId(id), remainingFraction(fraction), position(pos) {}\n\n    int objectId;\n    float remainingFraction;\n    Vec3 position;\n};\n",
+      "old": "struct DropVehicleHudPayload\n{\n    int objectId;\n    float remainingFraction;\n    Vec3 position;\n};\n"
+    },
+    {
+      "new": "    if (now - m_lastDropVehicleTimes[team] < 59.9f)\n        return;\n",
+      "old": "    if (now - m_lastDropVehicleTimes[team] < 59.900002)\n        return;\n"
+    },
+    {
+      "new": "    DropVehicleHudPayload payload(objectId, getPercentOfDropVehicles(team), position);\n\n    for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n",
+      "old": "    DropVehicleHudPayload payload;\n    payload.objectId = objectId;\n    payload.remainingFraction = getPercentOfDropVehicles(team);\n    payload.position = position;\n\n    for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n"
     }
   ],
   "version": 1

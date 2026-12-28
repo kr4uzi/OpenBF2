@@ -51,6 +51,34 @@
     {
       "new": "#include <iostream>\n#include \"ControlPoint.h\"\n",
       "old": "\n#include \"ControlPoint.h\"\n"
+    },
+    {
+      "new": "        if (team == 0 && m_team != 0)\n",
+      "old": "        bool notifyEveryone = false;\n        bool notifyOldTeam  = false;\n        if (team != 0)\n            notifyEveryone = (m_team == 0);\n        else if (m_team == 0)\n            notifyEveryone = true;\n        else\n            notifyOldTeam = true;\n\n        if (notifyEveryone)\n"
+    },
+    {
+      "new": "            const std::list<IPlayer*>& players = playerManager->getPlayers(m_team);\n            if (players.size() > 0)\n            {\n                std::list<IPlayer*>::const_iterator it;\n                for (it = players.begin(); it != players.end(); ++it)\n                {\n                    IPlayer* player = *it;\n                    if (!player)\n                        continue;\n                    PostRemoteEvent* event = new PostRemoteEvent(ECHud, kHudControlPointLost, localHuman == player, payload, 8, 0.0f);\n                    game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);\n                }\n            }\n",
+      "old": "            const std::list<IPlayer*>& players = playerManager->getPlayers();           \n            if (!players.empty())\n            {\n                for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n                {\n                    IPlayer* player = *it;\n                    if (!player)\n                        continue;\n                    const unsigned int id = (static_cast<unsigned int>(player->getTeam()) == team)\n                                          ? kHudControlPointCaptured : kHudControlPointLost;\n                    PostRemoteEvent* event = new PostRemoteEvent(ECHud, id, localHuman == player, payload, 8, 0.0f);\n                    game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);    \n                }\n            }\n"
+    },
+    {
+      "new": "        else if (m_team == 0)\n        {\n            const std::list<IPlayer*>& players = playerManager->getPlayers();\n            if (players.size() > 0)\n            {\n                for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n                {\n                    IPlayer* player = *it;\n                    if (!player)\n                        continue;\n                    PostRemoteEvent* event;\n                    if (static_cast<unsigned int>(player->getTeam()) == team)\n                        event = new PostRemoteEvent(ECHud, kHudControlPointCaptured, localHuman == player, payload, 8, 0.0f);\n                    else\n                        event = new PostRemoteEvent(ECHud, kHudControlPointLost, localHuman == player, payload, 8, 0.0f);\n                    game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);\n                }\n            }\n        }\n",
+      "old": "        else if (notifyOldTeam)\n        {\n            const std::list<IPlayer*>& players = playerManager->getPlayers(m_team);    \n            if (!players.empty())\n            {\n                for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n                {\n                    IPlayer* player = *it;\n                    if (!player)\n                        continue;\n                    PostRemoteEvent* event = new PostRemoteEvent(ECHud, kHudControlPointLost, localHuman == player, payload, 8, 0.0f);\n                    game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);\n                }\n            }\n        }\n"
+    },
+    {
+      "new": "        int payload[2] = { getControlerId(), m_player };\n",
+      "old": "        int payload[2];\n        payload[0] = getControlerId();\n        payload[1] = m_player;                                                \n"
+    },
+    {
+      "new": "    INametagManager* nametagManager = SingletonServer::m_iNametagManager;\n    if (nametagManager)\n        nametagManager->addTouchItem(this);\n",
+      "old": "    if (SingletonServer::m_iNametagManager)\n        SingletonServer::m_iNametagManager->addTouchItem(this);               \n"
+    },
+    {
+      "new": "        int payload[2];\n        payload[0] = getControlerId();\n        payload[1] = m_player;\n",
+      "old": "        int payload[2] = { getControlerId(), m_player };\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nstd::string defaultSquadNames[] = {\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\nnamespace world {\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n"
     }
   ],
   "version": 1

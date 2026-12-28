@@ -3,6 +3,10 @@
     {
       "new": "    virtual ~IServerQueryCache();\n",
       "old": "    virtual ~IServerQueryCache() {}\n"
+    },
+    {
+      "new": "class IServerQueryCache\n{\npublic:\n    IServerQueryCache();\n    virtual ~IServerQueryCache();\n",
+      "old": "class IServerQueryCache\n{\npublic:\n    virtual ~IServerQueryCache();\n"
     }
   ],
   "version": 1

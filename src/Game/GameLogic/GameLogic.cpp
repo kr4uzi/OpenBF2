@@ -850,16 +850,19 @@ world::IObject* GameLogic::getControlPoint(unsigned int id)
  
 bool GameLogic::getControlPointsInGroup(std::vector<world::IObject*>& out, int group)
 /* RECON: different 33:58826 */ {
-    const std::set<int>& ids = m_controlPointGroups[group];
-    for (std::set<int>::const_iterator it = ids.begin(); it != ids.end(); ++it)
+    for (std::set<int>::iterator it = m_controlPointGroups[group].begin();
+         it != m_controlPointGroups[group].end(); it++)
     {
-        if (!getControlPoint(static_cast<unsigned int>(*it)))
+        if (getControlPoint(static_cast<unsigned int>(*it)))
+        {
+            out.push_back(getControlPoint(static_cast<unsigned int>(*it)));
+        }
+        else
         {
             Debug(DEBUGTYPE_6, "Game/GameLogic/GameLogic.cpp", 2205)
                 << "Control point not found even though its in group " << group;
             return false;
         }
-        out.push_back(getControlPoint(static_cast<unsigned int>(*it)));
     }
     return true;
 }
@@ -2585,11 +2588,13 @@ void GameLogic::setTeamName(int team, const std::string& name)
 const std::string& GameLogic::getTeamName(int team)
 /* RECON: different 33:15905 */ {
     std::map<int, std::string>::iterator it = m_teamNames.find(team);
-    if (it != m_teamNames.end())
-        return it->second;
+    if (it == m_teamNames.end())
+    {
+        static const std::string ret;
+        return ret;
+    }
 
-    static const std::string s_noTeamName;
-    return s_noTeamName;
+    return it->second;
 }
 
 int GameLogic::getTeamFromName(const std::string& name)
@@ -3170,20 +3175,20 @@ world::IObjectTemplate* GameLogic::getKitTemplate(int team, int kit)
  
  
 std::string GameLogic::getKitTemplateString(int team, int kit)
-/* RECON: different 33:35504 */ {
+{
     std::map<int, std::string>::iterator it = m_kits.find(kit + (team << 8));    
-    if (it == m_kits.end())
-        return std::string();
-    return it->second;
+    if (it != m_kits.end())
+        return it->second;
+    return std::string("");
 }
 
  
 std::string GameLogic::getSoldierSkin(int team, int kit)
-/* RECON: different 33:24298 */ {
+{
     std::map<int, std::string>::iterator it = m_soldierSkins.find(kit + (team << 8));    
-    if (it == m_soldierSkins.end())
-        return std::string();
-    return it->second;
+    if (it != m_soldierSkins.end())
+        return it->second;
+    return std::string("");
 }
 
  

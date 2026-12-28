@@ -250,9 +250,12 @@ inline Vec3 scaledBy(const Vec3& v, float s)
 
 inline void addTo(Vec3& v, const Vec3& other)
 /* RECON: unverified */ {
-    v.x += other.x;
-    v.y += other.y;
-    v.z += other.z;
+    float x = v.x + other.x;
+    float y = v.y + other.y;
+    float z = v.z + other.z;
+    v.x = x;
+    v.y = y;
+    v.z = z;
 }
 
 }

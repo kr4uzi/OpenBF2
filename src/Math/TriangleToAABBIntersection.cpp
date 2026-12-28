@@ -201,14 +201,19 @@ bool triangleToAABBIntersection(const Vec3& boxMin, const Vec3& boxMax,
     triangle[2][0] = v2.x;
     triangle[2][1] = v2.y;
     triangle[2][2] = v2.z;
-    Vec3 centerPoint((boxMax.x + boxMin.x) * 0.5f,
-                     (boxMax.y + boxMin.y) * 0.5f,
-                     (boxMax.z + boxMin.z) * 0.5f);
+    Vec3 centerPoint((boxMin.x + boxMax.x) * 0.5f,
+                     (boxMin.y + boxMax.y) * 0.5f,
+                     (boxMin.z + boxMax.z) * 0.5f);
     Vec3 halfExtents((boxMax.x - boxMin.x) * 0.5f,
                      (boxMax.y - boxMin.y) * 0.5f,
                      (boxMax.z - boxMin.z) * 0.5f);
-    float center[3] = {centerPoint.x, centerPoint.y, centerPoint.z};
-    float halfSize[3] = {halfExtents.x, halfExtents.y, halfExtents.z};
+    float center[3], halfSize[3];
+    center[0] = centerPoint.x;
+    halfSize[0] = halfExtents.x;
+    center[1] = centerPoint.y;
+    halfSize[1] = halfExtents.y;
+    center[2] = centerPoint.z;
+    halfSize[2] = halfExtents.z;
     return triangleToAABBIntersection(center, halfSize, triangle);
 }
 

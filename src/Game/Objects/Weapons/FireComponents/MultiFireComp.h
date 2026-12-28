@@ -90,6 +90,7 @@ public:
 
     void setUseDummyProjectiles(bool value) /* RECON: unverified */ { m_useDummyProjectiles = value; }
     bool getUseDummyProjectiles() const /* RECON: unverified */ { return m_useDummyProjectiles; }
+    std::list<std::string>& getBarrelNames() /* RECON: unverified */ { return m_barrelNames; }
     const std::list<std::string>& getBarrelNames() const /* RECON: unverified */ { return m_barrelNames; }
     void setUseSequentialBarrels(bool value) /* RECON: unverified */ { m_useSequentialBarrels = value; }
     bool getUseSequentialBarrels() const /* RECON: unverified */ { return m_useSequentialBarrels; }

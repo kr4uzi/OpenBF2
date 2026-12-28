@@ -87,6 +87,18 @@
     {
       "new": "void EmitterTemplate::setIntensityOverTime(int index, float value)\n{\n    value = static_cast<float>(::fabs(static_cast<double>(value)));\n    if (static_cast<unsigned int>(index) < 102)\n    {\n        OverTimeDistribution* distribution = &m_intensityOverTime;\n        distribution->m_samples[index] = value;\n        distribution->m_authored[index >> 5] |= 1u << (index & 31);\n        distribution->generateDistribution();\n    }\n}\n",
       "old": "void EmitterTemplate::setIntensityOverTime(int index, float value)\n{\n    value = static_cast<float>(::fabs(static_cast<double>(value)));\n    if (static_cast<unsigned int>(index) < 102)\n    {\n        m_intensityOverTime.m_samples[index] = value;\n        m_intensityOverTime.m_authored[index >> 5] |= 1u << (index & 31);\n        m_intensityOverTime.generateDistribution();\n    }\n}\n"
+    },
+    {
+      "new": "static int stub_31(int*) /* RECON: stub 33:49650 */ { int a[40]; stub_31(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_31(a); } return x+y+z; }  \nvoid Emitter::playParticleCollisionSound(const Vec3& position, int material, int otherMaterial)\n",
+      "old": " \nvoid Emitter::playParticleCollisionSound(const Vec3& position, int material, int otherMaterial)\n"
+    },
+    {
+      "new": "    OverTimeDistribution* distribution = &m_intensityOverTime;\n    for (; first <= last; ++first)\n    {\n        std::memcpy(&distribution->m_samples[first], &m_intensityOverTime.m_field00,\n                    sizeof(float));\n        distribution->m_authored[first >> 5] &= ~(1u << (first & 31));\n        distribution->generateDistribution();\n    }\n",
+      "old": "    for (int index = first; index <= last; ++index)\n    {\n        std::memcpy(&m_intensityOverTime.m_samples[index], &m_intensityOverTime.m_field00,\n                    sizeof(float));\n        m_intensityOverTime.m_authored[index >> 5] &= ~(1u << (index & 31));\n        m_intensityOverTime.generateDistribution();\n    }\n"
+    },
+    {
+      "new": "    for (; first <= last; ++first)\n    {\n        OverTimeDistribution* distribution = &m_intensityOverTime;\n        std::memcpy(&distribution->m_samples[first], &m_intensityOverTime.m_field00,\n",
+      "old": "    OverTimeDistribution* distribution = &m_intensityOverTime;\n    for (; first <= last; ++first)\n    {\n        std::memcpy(&distribution->m_samples[first], &m_intensityOverTime.m_field00,\n"
     }
   ],
   "version": 1

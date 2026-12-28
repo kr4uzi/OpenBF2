@@ -15,6 +15,22 @@
     {
       "new": "#include <iostream>\n#include \"FixedTargetComp.h\"\n",
       "old": "\n#include \"FixedTargetComp.h\"\n"
+    },
+    {
+      "new": "void FixedTargetComp::setTargetObject(IObject* target, bool)\n{\n    WeakPtr<IObject> targetPtr = target ? target->getWeakPtr() : WeakPtr<IObject>();\n    m_targetObject = targetPtr;\n}\n",
+      "old": "void FixedTargetComp::setTargetObject(IObject* target, bool)\n{\n    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();\n}\n"
+    },
+    {
+      "new": "    m_trackingDelayTick = tick_conversion::unspilled(seconds);\n}\n",
+      "old": "    m_trackingDelayTick = tick_conversion::unspilled(seconds);\n}\n\nbool FixedTargetCompTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream script;\n    script << \"ObjectTemplate.seek.targetType \" << m_targetType << std::endl;\n    script << \"ObjectTemplate.seek.trackingDelay \" << m_trackingDelay << std::endl;\n\n    const std::string text = script.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();\n}\n"
+    },
+    {
+      "new": "bool FixedTargetCompTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream script;\n    script << \"ObjectTemplate.seek.targetType \" << m_targetType << std::endl;\n    script << \"ObjectTemplate.seek.trackingDelay \" << m_trackingDelay << std::endl;\n\n    const std::string text = script.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();\n}\n\nstd::istream& operator>>(std::istream& stream, TargetType& type)\n",
+      "old": "std::istream& operator>>(std::istream& stream, TargetType& type)\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nconst std::string defaultSquadNames[] = {\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\nnamespace world {\n",
+      "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n"
     }
   ],
   "version": 1

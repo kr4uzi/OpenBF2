@@ -298,14 +298,14 @@ VehicleHudCompTemplate::VehicleHudCompTemplate()
       m_vehicleHudIcons()
 /* RECON: different 33:50083 33:51743 */ {
      
-    m_vehicleHudIcons.vehicleIcons.push_back(std::string());
-    m_vehicleHudIcons.abilityIcons.push_back(std::string());
+    m_vehicleHudIcons.vehicleIcons.push_back(std::string(""));
+    m_vehicleHudIcons.abilityIcons.push_back(std::string(""));
     m_vehicleHudIcons.miniMapIcon = "";
     m_vehicleHudIcons.typeIcon = "";
     m_vehicleHudIcons.vehicleIconPtrs.push_back(0);
     m_vehicleHudIcons.abilityIconPtrs.push_back(0);
-    m_vehicleHudIcons.miniMapIconPtr = 0;
     m_vehicleHudIcons.typeIconPtr = 0;
+    m_vehicleHudIcons.miniMapIconPtr = 0;
     m_vehicleHudIcons.spottedIconPtr = 0;
 
     m_vehicleHudInfo.vehicleType = -1;
@@ -325,8 +325,7 @@ VehicleHudCompTemplate::VehicleHudCompTemplate()
     m_vehicleHudInfo.miniMapIconSize = 16;
     m_vehicleHudInfo.spottedIconSize = 16;
     m_vehicleHudInfo.guiIndex = 0;
-    m_vehicleHudInfo.vehicleIconPos.x = 0.0f;
-    m_vehicleHudInfo.vehicleIconPos.y = 0.0f;
+    m_vehicleHudInfo.vehicleIconPos = Vec2(0.0f, 0.0f);
     m_vehicleHudInfo.maxClimbSpeed = 10;
     m_vehicleHudInfo.useSelectionIcons = true;
     m_vehicleHudInfo.displaySelectionOnEnter = false;
@@ -336,58 +335,18 @@ VehicleHudCompTemplate::VehicleHudCompTemplate()
 }
 
 VehicleHudCompTemplate::~VehicleHudCompTemplate() {}
-void VehicleHudCompTemplate::addRef() { ++m_refCount; }
-int VehicleHudCompTemplate::getRef() { return m_refCount; }
-int VehicleHudCompTemplate::release()
-{
-    int remaining = m_refCount; --remaining; m_refCount = remaining;
-    if (!remaining)
-        delete this;
-    return remaining;
-}
-void* VehicleHudCompTemplate::queryInterface(unsigned int iid) const
-/* RECON: different 33:62705 */ {
-    VehicleHudCompTemplate* self = const_cast<VehicleHudCompTemplate*>(this);
-    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IVehicleHudCompTemplate)
-        return self;
-    if (iid == io::IID_IConsoleSaveable)
-        return static_cast<io::IConsoleSaveable*>(self);
-    return 0;
-}
- 
-unsigned int VehicleHudCompTemplate::getClassID() const { return CID_VehicleHudCompTemplate; }
- 
-unsigned int VehicleHudCompTemplate::getInterfaceID() { return IID_IVehicleHudCompTemplate; }
- 
 IObjectComponent* VehicleHudCompTemplate::createComponent()
 {
     if (m_needsBuild)
         m_needsBuild = false;
     return new VehicleHudComp(this);
 }
-void VehicleHudCompTemplate::objectCreated(IObject*) {}
-void VehicleHudCompTemplate::objectDestroyed(IObject*) {}
-void VehicleHudCompTemplate::setTemplate(IObjectTemplate*) {}
-void* VehicleHudCompTemplate::queryImplementation(unsigned int cid)
+void* VehicleHudCompTemplate::getVehicleIcon(int index)
 {
-    return cid == getClassID() ? this : 0;
+    if (index < getVehicleIconNumber())
+        return &m_vehicleHudIcons.vehicleIcons[index];
+    return &*m_vehicleHudIcons.vehicleIcons.begin();
 }
-
-void VehicleHudCompTemplate::setGuiIndex(int value) { m_vehicleHudInfo.guiIndex = value; }
-int VehicleHudCompTemplate::getGuiIndex() { return m_vehicleHudInfo.guiIndex; }
- 
-void VehicleHudCompTemplate::setHudName(std::string value)
-{
-    m_vehicleHudInfo.hudName = value;
-    m_vehicleHudInfo.hudSid = value;
-}
- 
-void VehicleHudCompTemplate::setHudSid(std::string value) { setHudName(value); }
- 
-std::string VehicleHudCompTemplate::getHudName() { return m_vehicleHudInfo.hudName; }
-std::string VehicleHudCompTemplate::getHudSid() { return m_vehicleHudInfo.hudSid; }
-
- 
 void VehicleHudCompTemplate::setVehicleIcon(const std::string& value)
 /* RECON: different 33:58557 */ {
     m_vehicleHudIcons.vehicleIcons.clear();
@@ -395,25 +354,18 @@ void VehicleHudCompTemplate::setVehicleIcon(const std::string& value)
     m_vehicleHudIcons.vehicleIconPtrs.clear();
     m_vehicleHudIcons.vehicleIconPtrs.push_back(resolveVehicleHudIcon(value));
 }
- 
-void* VehicleHudCompTemplate::getVehicleIcon(int index)
-{
-    if (index < getVehicleIconNumber())
-        return &m_vehicleHudIcons.vehicleIcons[index];
-    return &*m_vehicleHudIcons.vehicleIcons.begin();
-}
- 
 void VehicleHudCompTemplate::addVehicleIcon(const std::string& value)
 /* RECON: different 33:20038 */ {
     m_vehicleHudIcons.vehicleIcons.push_back(value);
     m_vehicleHudIcons.vehicleIconPtrs.push_back(resolveVehicleHudIcon(value));
 }
  
-int VehicleHudCompTemplate::getVehicleIconNumber() const
+void* VehicleHudCompTemplate::getAbilityIcon(int index)
 {
-    return static_cast<int>(m_vehicleHudIcons.vehicleIcons.size());
+    if (index < getAbilityIconNumber())
+        return &m_vehicleHudIcons.abilityIcons[index];
+    return &*m_vehicleHudIcons.abilityIcons.begin();
 }
-
  
 void VehicleHudCompTemplate::setAbilityIcon(const std::string& value)
 /* RECON: different 33:13940 */ {
@@ -423,81 +375,42 @@ void VehicleHudCompTemplate::setAbilityIcon(const std::string& value)
     m_vehicleHudIcons.abilityIconPtrs.push_back(resolveVehicleHudIcon(value));
 }
  
-void* VehicleHudCompTemplate::getAbilityIcon(int index)
-/* RECON: different 33:29701 */ {
-    if (index < getAbilityIconNumber())
-        return &m_vehicleHudIcons.abilityIcons[index];
-    return &*m_vehicleHudIcons.abilityIcons.begin();
-}
- 
 void VehicleHudCompTemplate::addAbilityIcon(const std::string& value)
 /* RECON: different 33:41358 */ {
     m_vehicleHudIcons.abilityIcons.push_back(value);
     m_vehicleHudIcons.abilityIconPtrs.push_back(resolveVehicleHudIcon(value));
 }
- 
-int VehicleHudCompTemplate::getAbilityIconNumber() const
+void VehicleHudCompTemplate::setTypeIcon(std::string value)
+/* RECON: different 33:67208 */ {
+    m_vehicleHudIcons.typeIcon = value;
+    m_vehicleHudIcons.typeIconPtr = resolveVehicleHudIcon(value);
+}
+void VehicleHudCompTemplate::setMiniMapIcon(std::string value)
+/* RECON: different 33:56743 */ {
+    m_vehicleHudIcons.miniMapIcon = value;
+    m_vehicleHudIcons.miniMapIconPtr = resolveVehicleHudIcon(value);
+}
+static int stub_16(int*) /* RECON: stub 33:56743 */ { int a[40]; a[0] = 0; a[1] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; } void VehicleHudCompTemplate::setMiniMapIconLeaderSize(std::string value)
 {
-    return static_cast<int>(m_vehicleHudIcons.abilityIcons.size());
+    m_vehicleHudInfo.miniMapIconLeaderSize = value;
+    if (std::strcmp(getLowerCase(value).c_str(), "small") == 0)
+        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 0;
+    else if (std::strcmp(getLowerCase(value).c_str(), "medium") == 0)
+        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 1;
+    else if (std::strcmp(getLowerCase(value).c_str(), "large") == 0)
+        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 2;
+}
+void VehicleHudCompTemplate::setSpottedIcon(const std::string& value)
+/* RECON: different 33:64388 */ {
+    m_vehicleHudIcons.spottedIcon = value;
+    m_vehicleHudIcons.spottedIconPtr = resolveVehicleHudIcon(value);
 }
 
- 
-void VehicleHudCompTemplate::setShowCrossHair(bool value) { m_vehicleHudInfo.showCrossHair = value; }
- 
-bool VehicleHudCompTemplate::getShowCrossHair() { return m_vehicleHudInfo.showCrossHair; }
- 
-void VehicleHudCompTemplate::setUsePlayerIcon(bool value) { m_vehicleHudInfo.usePlayerIcon = value; }
- 
-bool VehicleHudCompTemplate::getUsePlayerIcon() { return m_vehicleHudInfo.usePlayerIcon; }
- 
-void VehicleHudCompTemplate::setDisableOnSprint(bool value) { m_vehicleHudInfo.disableOnSprint = value; }
- 
-bool VehicleHudCompTemplate::getDisableOnSprint() { return m_vehicleHudInfo.disableOnSprint; }
- 
-void VehicleHudCompTemplate::setUseChildHud(bool value) { m_vehicleHudInfo.useChildHud = value; }
- 
-bool VehicleHudCompTemplate::getUseChildHud() { return m_vehicleHudInfo.useChildHud; }
- 
-void VehicleHudCompTemplate::setStandardHelpEnabled(bool value) { m_vehicleHudInfo.standardHelpEnabled = value; }
- 
-bool VehicleHudCompTemplate::getStandardHelpEnabled() { return m_vehicleHudInfo.standardHelpEnabled; }
- 
-void VehicleHudCompTemplate::setVehicleIconPos(const Vec2& value)
-{
-    float x = value.x;
-    float y = value.y;
-    m_vehicleHudInfo.vehicleIconPos.x = x;
-    m_vehicleHudInfo.vehicleIconPos.y = y;
-}
- 
- 
-Vec2 VehicleHudCompTemplate::getVehicleIconPos()
-{
-    const Vec2& pos = m_vehicleHudInfo.vehicleIconPos;
-    float x = pos.x;
-    float y = pos.y;
-    return Vec2(x, y);
-}
- 
-void VehicleHudCompTemplate::setHasTurretIcon(bool value) { m_vehicleHudInfo.hasTurretIcon = value; }
- 
-bool VehicleHudCompTemplate::getHasTurretIcon() { return m_vehicleHudInfo.hasTurretIcon; }
- 
-void VehicleHudCompTemplate::setShowInfo(bool value) { m_vehicleHudInfo.showInfo = value; }
- 
-bool VehicleHudCompTemplate::getShowInfo() { return m_vehicleHudInfo.showInfo; }
- 
-void VehicleHudCompTemplate::setIsCoDriver(bool value) { m_vehicleHudInfo.isCoDriver = value; }
- 
-bool VehicleHudCompTemplate::getIsCoDriver() { return m_vehicleHudInfo.isCoDriver; }
-
- 
 void VehicleHudCompTemplate::setShowOnCamMode(int mode)
 {
     m_vehicleHudInfo.showOnCamModes.resize(0);
     m_vehicleHudInfo.showOnCamModes.push_back(mode);
 }
- 
 void VehicleHudCompTemplate::addShowOnCamMode(int mode) { m_vehicleHudInfo.showOnCamModes.push_back(mode); }
  
 bool VehicleHudCompTemplate::getShowOnCamMode(int mode)
@@ -511,88 +424,7 @@ bool VehicleHudCompTemplate::getShowOnCamMode(int mode)
     }
     return false;
 }
-
  
-void VehicleHudCompTemplate::setMiniMapIcon(std::string value)
-/* RECON: different 33:56743 */ {
-    m_vehicleHudIcons.miniMapIcon = value;
-    m_vehicleHudIcons.miniMapIconPtr = resolveVehicleHudIcon(value);
-}
- 
-std::string VehicleHudCompTemplate::getMiniMapIcon() { return m_vehicleHudIcons.miniMapIcon; }
- 
-void VehicleHudCompTemplate::setTypeIcon(std::string value)
-/* RECON: different 33:67208 */ {
-    m_vehicleHudIcons.typeIcon = value;
-    m_vehicleHudIcons.typeIconPtr = resolveVehicleHudIcon(value);
-}
- 
-std::string VehicleHudCompTemplate::getTypeIcon() { return m_vehicleHudIcons.typeIcon; }
-void VehicleHudCompTemplate::setMiniMapIconSize(int value) { m_vehicleHudInfo.miniMapIconSize = value; }
-int VehicleHudCompTemplate::getMiniMapIconSize() { return m_vehicleHudInfo.miniMapIconSize; }
-void VehicleHudCompTemplate::setMiniMapIconLeaderSize(std::string value)
-/* RECON: different 33:56226 */ {
-    m_vehicleHudInfo.miniMapIconLeaderSize = value;
-    if (std::strcmp(getLowerCase(value).c_str(), "small") == 0)
-        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 0;
-    else if (std::strcmp(getLowerCase(value).c_str(), "medium") == 0)
-        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 1;
-    else if (std::strcmp(getLowerCase(value).c_str(), "large") == 0)
-        m_vehicleHudInfo.miniMapIconLeaderSizeValue = 2;
-}
- 
-std::string VehicleHudCompTemplate::getMiniMapIconLeaderSize()
-{
-    return m_vehicleHudInfo.miniMapIconLeaderSize;
-}
- 
-void VehicleHudCompTemplate::setSpottedIcon(const std::string& value)
-/* RECON: different 33:64388 */ {
-    m_vehicleHudIcons.spottedIcon = value;
-    m_vehicleHudIcons.spottedIconPtr = resolveVehicleHudIcon(value);
-}
- 
-std::string VehicleHudCompTemplate::getSpottedIcon() { return m_vehicleHudIcons.spottedIcon; }
-void VehicleHudCompTemplate::setSpottedIconSize(int value) { m_vehicleHudInfo.spottedIconSize = value; }
-int VehicleHudCompTemplate::getSpottedIconSize() { return m_vehicleHudInfo.spottedIconSize; }
-void VehicleHudCompTemplate::setMaxClimbSpeed(int value) { m_vehicleHudInfo.maxClimbSpeed = value; }
-int VehicleHudCompTemplate::getMaxClimbSpeed() { return m_vehicleHudInfo.maxClimbSpeed; }
-void VehicleHudCompTemplate::setEnablePostProcessingOnGuiIndex(int value)
-{
-    m_vehicleHudInfo.enablePostProcessingOnGuiIndex = value;
-}
-int VehicleHudCompTemplate::getEnablePostProcessingOnGuiIndex()
-{
-    return m_vehicleHudInfo.enablePostProcessingOnGuiIndex;
-}
-void VehicleHudCompTemplate::setVehicleType(int value) { m_vehicleHudInfo.vehicleType = value; }
-int VehicleHudCompTemplate::getVehicleType() { return m_vehicleHudInfo.vehicleType; }
- 
-void VehicleHudCompTemplate::setUseSelectionIcons(bool value) { m_vehicleHudInfo.useSelectionIcons = value; }
- 
-bool VehicleHudCompTemplate::getUseSelectionIcons() { return m_vehicleHudInfo.useSelectionIcons; }
-void VehicleHudCompTemplate::setDisplaySelectionOnEnter(bool value)
-{
-    m_vehicleHudInfo.displaySelectionOnEnter = value;
-}
-bool VehicleHudCompTemplate::getDisplaySelectionOnEnter()
-{
-    return m_vehicleHudInfo.displaySelectionOnEnter;
-}
-void VehicleHudCompTemplate::setUseVehicleCommRose(bool value)
-{
-    m_vehicleHudInfo.useVehicleCommRose = value;
-}
-bool VehicleHudCompTemplate::getUseVehicleCommRose() { return m_vehicleHudInfo.useVehicleCommRose; }
- 
-void VehicleHudCompTemplate::setPantingSound(std::string value) { m_vehicleHudInfo.pantingSound = value; }
- 
-std::string VehicleHudCompTemplate::getPantingSound() { return m_vehicleHudInfo.pantingSound; }
- 
-void VehicleHudCompTemplate::setInjurySound(std::string value) { m_vehicleHudInfo.injurySound = value; }
- 
-std::string VehicleHudCompTemplate::getInjurySound() { return m_vehicleHudInfo.injurySound; }
-
 bool VehicleHudCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:42731 */ {
     std::ostringstream out;
@@ -676,6 +508,173 @@ bool VehicleHudCompTemplate::makeScript(io::IStream* stream)
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
+ 
+void VehicleHudCompTemplate::addRef() { ++m_refCount; }
+int VehicleHudCompTemplate::getRef() { return m_refCount; }
+
+ 
+int VehicleHudCompTemplate::release()
+{
+    int remaining = m_refCount; --remaining; m_refCount = remaining;
+    if (!remaining)
+        delete this;
+    return remaining;
+}
+ 
+void* VehicleHudCompTemplate::queryInterface(unsigned int iid) const
+/* RECON: different 33:62705 */ {
+    VehicleHudCompTemplate* self = const_cast<VehicleHudCompTemplate*>(this);
+    if (iid == IID_IBase || iid == IID_IObjectTemplateComponent || iid == IID_IVehicleHudCompTemplate)
+        return self;
+    if (iid == io::IID_IConsoleSaveable)
+        return static_cast<io::IConsoleSaveable*>(self);
+    return 0;
+}
+ 
+unsigned int VehicleHudCompTemplate::getClassID() const { return CID_VehicleHudCompTemplate; }
+ 
+unsigned int VehicleHudCompTemplate::getInterfaceID() { return IID_IVehicleHudCompTemplate; }
+
+ 
+void VehicleHudCompTemplate::objectCreated(IObject*) {}
+ 
+void VehicleHudCompTemplate::objectDestroyed(IObject*) {}
+ 
+void VehicleHudCompTemplate::setTemplate(IObjectTemplate*) {}
+ 
+void* VehicleHudCompTemplate::queryImplementation(unsigned int cid)
+{
+    return cid == getClassID() ? this : 0;
+}
+
+ 
+void VehicleHudCompTemplate::setGuiIndex(int value) { m_vehicleHudInfo.guiIndex = value; }
+ 
+int VehicleHudCompTemplate::getGuiIndex() { return m_vehicleHudInfo.guiIndex; }
+ 
+void VehicleHudCompTemplate::setHudName(std::string value)
+{
+    m_vehicleHudInfo.hudName = value;
+    m_vehicleHudInfo.hudSid = value;
+}
+ 
+std::string VehicleHudCompTemplate::getHudName() { return m_vehicleHudInfo.hudName; }
+ 
+std::string VehicleHudCompTemplate::getHudSid() { return m_vehicleHudInfo.hudSid; }
+ 
+void VehicleHudCompTemplate::setHudSid(std::string value) { setHudName(value); }
+ 
+int VehicleHudCompTemplate::getVehicleIconNumber() const
+{
+    return static_cast<int>(m_vehicleHudIcons.vehicleIcons.size());
+}
+ 
+int VehicleHudCompTemplate::getAbilityIconNumber() const
+{
+    return static_cast<int>(m_vehicleHudIcons.abilityIcons.size());
+}
+ 
+void VehicleHudCompTemplate::setShowCrossHair(bool value) { m_vehicleHudInfo.showCrossHair = value; }
+ 
+bool VehicleHudCompTemplate::getShowCrossHair() { return m_vehicleHudInfo.showCrossHair; }
+ 
+void VehicleHudCompTemplate::setUsePlayerIcon(bool value) { m_vehicleHudInfo.usePlayerIcon = value; }
+ 
+ 
+bool VehicleHudCompTemplate::getUsePlayerIcon() { return m_vehicleHudInfo.usePlayerIcon; }
+ 
+void VehicleHudCompTemplate::setUseChildHud(bool value) { m_vehicleHudInfo.useChildHud = value; }
+ 
+bool VehicleHudCompTemplate::getUseChildHud() { return m_vehicleHudInfo.useChildHud; }
+ 
+void VehicleHudCompTemplate::setStandardHelpEnabled(bool value) { m_vehicleHudInfo.standardHelpEnabled = value; }
+ 
+bool VehicleHudCompTemplate::getStandardHelpEnabled() { return m_vehicleHudInfo.standardHelpEnabled; }
+ 
+void VehicleHudCompTemplate::setVehicleIconPos(const Vec2& value)
+{
+    float x = value.x;
+    float y = value.y;
+    m_vehicleHudInfo.vehicleIconPos.x = x;
+    m_vehicleHudInfo.vehicleIconPos.y = y;
+}
+ 
+Vec2 VehicleHudCompTemplate::getVehicleIconPos()
+{
+    const Vec2& pos = m_vehicleHudInfo.vehicleIconPos;
+    float x = pos.x;
+    float y = pos.y;
+    return Vec2(x, y);
+}
+
+ 
+void VehicleHudCompTemplate::setHasTurretIcon(bool value) { m_vehicleHudInfo.hasTurretIcon = value; }
+ 
+bool VehicleHudCompTemplate::getHasTurretIcon() { return m_vehicleHudInfo.hasTurretIcon; }
+ 
+void VehicleHudCompTemplate::setShowInfo(bool value) { m_vehicleHudInfo.showInfo = value; }
+
+ 
+bool VehicleHudCompTemplate::getShowInfo() { return m_vehicleHudInfo.showInfo; }
+ 
+void VehicleHudCompTemplate::setDisableOnSprint(bool value) { m_vehicleHudInfo.disableOnSprint = value; }
+ 
+bool VehicleHudCompTemplate::getDisableOnSprint() { return m_vehicleHudInfo.disableOnSprint; }
+ 
+void VehicleHudCompTemplate::setIsCoDriver(bool value) { m_vehicleHudInfo.isCoDriver = value; }
+bool VehicleHudCompTemplate::getIsCoDriver() { return m_vehicleHudInfo.isCoDriver; }
+std::string VehicleHudCompTemplate::getTypeIcon() { return m_vehicleHudIcons.typeIcon; }
+std::string VehicleHudCompTemplate::getMiniMapIcon() { return m_vehicleHudIcons.miniMapIcon; }
+ 
+void VehicleHudCompTemplate::setMiniMapIconSize(int value) { m_vehicleHudInfo.miniMapIconSize = value; }
+ 
+int VehicleHudCompTemplate::getMiniMapIconSize() { return m_vehicleHudInfo.miniMapIconSize; }
+ 
+std::string VehicleHudCompTemplate::getMiniMapIconLeaderSize()
+{
+    return m_vehicleHudInfo.miniMapIconLeaderSize;
+}
+std::string VehicleHudCompTemplate::getSpottedIcon() { return m_vehicleHudIcons.spottedIcon; }
+void VehicleHudCompTemplate::setSpottedIconSize(int value) { m_vehicleHudInfo.spottedIconSize = value; }
+int VehicleHudCompTemplate::getSpottedIconSize() { return m_vehicleHudInfo.spottedIconSize; }
+void VehicleHudCompTemplate::setMaxClimbSpeed(int value) { m_vehicleHudInfo.maxClimbSpeed = value; }
+int VehicleHudCompTemplate::getMaxClimbSpeed() { return m_vehicleHudInfo.maxClimbSpeed; }
+void VehicleHudCompTemplate::setEnablePostProcessingOnGuiIndex(int value)
+{
+    m_vehicleHudInfo.enablePostProcessingOnGuiIndex = value;
+}
+int VehicleHudCompTemplate::getEnablePostProcessingOnGuiIndex()
+{
+    return m_vehicleHudInfo.enablePostProcessingOnGuiIndex;
+}
+void VehicleHudCompTemplate::setVehicleType(int value) { m_vehicleHudInfo.vehicleType = value; }
+ 
+int VehicleHudCompTemplate::getVehicleType() { return m_vehicleHudInfo.vehicleType; }
+ 
+void VehicleHudCompTemplate::setUseSelectionIcons(bool value) { m_vehicleHudInfo.useSelectionIcons = value; }
+bool VehicleHudCompTemplate::getUseSelectionIcons() { return m_vehicleHudInfo.useSelectionIcons; }
+void VehicleHudCompTemplate::setDisplaySelectionOnEnter(bool value)
+{
+    m_vehicleHudInfo.displaySelectionOnEnter = value;
+}
+bool VehicleHudCompTemplate::getDisplaySelectionOnEnter()
+{
+    return m_vehicleHudInfo.displaySelectionOnEnter;
+}
+void VehicleHudCompTemplate::setUseVehicleCommRose(bool value)
+{
+    m_vehicleHudInfo.useVehicleCommRose = value;
+}
+ 
+bool VehicleHudCompTemplate::getUseVehicleCommRose() { return m_vehicleHudInfo.useVehicleCommRose; }
+ 
+void VehicleHudCompTemplate::setPantingSound(std::string value) { m_vehicleHudInfo.pantingSound = value; }
+ 
+std::string VehicleHudCompTemplate::getPantingSound() { return m_vehicleHudInfo.pantingSound; }
+ 
+void VehicleHudCompTemplate::setInjurySound(std::string value) { m_vehicleHudInfo.injurySound = value; }
+
+std::string VehicleHudCompTemplate::getInjurySound() { return m_vehicleHudInfo.injurySound; }
 
 #if defined(_M_IX86)
 

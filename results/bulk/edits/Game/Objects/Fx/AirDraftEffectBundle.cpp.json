@@ -3,6 +3,14 @@
     {
       "new": "#include <iostream>\n#include \"AirDraftEffectBundle.h\"\n",
       "old": " \n#include \"AirDraftEffectBundle.h\"\n"
+    },
+    {
+      "new": "#include <iostream>\n#include \"AirDraftEffectBundle.h\"\n#include \"../../../Math/Plane3.h\"\n\nnamespace dice { namespace hfe { namespace world {\nVec3 debugMeshMaterialColors[] = {\n    Vec3(0.66f, 0.66f, 0.185f),\n    Vec3(0.185f, 0.66f, 0.185f),\n    Vec3(0.185f, 0.185f, 0.66f),\n    Vec3(0.185f, 0.66f, 0.66f),\n    Vec3(0.66f, 0.185f, 0.185f),\n    Vec3(0.66f, 0.66f, 0.66f),\n    Vec3(0.66f, 0.185f, 0.66f),\n    Vec3(0.185f, 0.185f, 0.185f),\n    Vec3(1.0f, 1.0f, 1.0f),\n    Vec3(0.0f, 0.0f, 0.0f)\n};\n} } }\n\n#if !DEDICATED\n",
+      "old": "#include <iostream>\n#include \"AirDraftEffectBundle.h\"\n\n#if !DEDICATED\n"
+    },
+    {
+      "new": "#include \"../../../Core/Ids.h\"\n#include \"../../../Physics/HeightmapCluster.h\"\n",
+      "old": "#include \"../../../Core/Ids.h\"\n#include \"../../../Math/Plane3.h\"\n#include \"../../../Physics/HeightmapCluster.h\"\n"
     }
   ],
   "version": 1

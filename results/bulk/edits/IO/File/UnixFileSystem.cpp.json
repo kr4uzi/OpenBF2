@@ -135,6 +135,14 @@
     {
       "new": "static int stub_20(int*) /* RECON: stub 33:51742 */ { int a[40]; a[0] = 0; a[1] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  \nbool UnixFileSystem::createDirectory(const std::string& path)\n",
       "old": " \nbool UnixFileSystem::createDirectory(const std::string& path)\n"
+    },
+    {
+      "new": "        if (stat(filename.c_str(), &st) != -1)\n        {\n",
+      "old": "        if (stat(filename.c_str(), &st) == -1)\n        {\n            logError(\"findFiles/stat\", filename);\n            continue;                                \n        }\n"
+    },
+    {
+      "new": "            buildFileInfo(&info, &st);\n            out.push_back(info);\n            ++count;\n\n            if (recursive && info.isDirectory)\n                count += findFiles_recursionHelper(filename, recursive, out, baseLen);\n        }\n        else\n        {\n            logError(\"findFiles/stat\", filename);\n        }\n",
+      "old": "        buildFileInfo(&info, &st);\n        out.push_back(info);\n        ++count;\n\n        if (recursive && info.isDirectory)\n            count += findFiles_recursionHelper(filename, recursive, out, baseLen);\n"
     }
   ],
   "version": 1

@@ -7,6 +7,18 @@
     {
       "new": "    switch (mode)\n    {\n    case PMLinear:\n        out << \"PMLinear\";\n        break;\n    case PMCubic:\n        out << \"PMCubic\";\n        break;\n    case PMUsePhysics:\n        out << \"PMUsePhysics\";\n        break;\n    case PMNone:\n    default:\n        out << \"PMNone\";\n        break;\n    }\n    return out;\n",
       "old": "    if (mode == PMLinear)           out << \"PMLinear\";\n    else if (mode == PMCubic)       out << \"PMCubic\";\n    else if (mode == PMUsePhysics)  out << \"PMUsePhysics\";\n    else                            out << \"PMNone\";\n    return out;\n"
+    },
+    {
+      "new": "std::ostream& operator<<(std::ostream& stream, PResult result)\n{\n    switch (static_cast<int>(result))\n",
+      "old": "std::ostream& operator<<(std::ostream& stream, PResult result)\n{\n    const char* text;\n    switch (static_cast<int>(result))\n"
+    },
+    {
+      "new": "    case 0: stream << \"PROk\"; break;\n    case 1: stream << \"PRNewConnection\"; break;\n    case 2: stream << \"PRServerIsFull\"; break;\n    case 4: stream << \"PRConnectFailed\"; break;\n    case 5: stream << \"PRInvalidParam\"; break;\n    case 6: stream << \"PRSocketFailed\"; break;\n    case 7: stream << \"PRAllocFailed\"; break;\n    case 8: stream << \"PRNoPacket\"; break;\n    case 9: stream << \"PRFailed\"; break;\n    case 10: stream << \"PRTimeOut\"; break;\n    case 11: stream << \"PRIgnored\"; break;\n    case 12: stream << \"PRSystem\"; break;\n",
+      "old": "    case 0: text = \"PROk\"; break;\n    case 1: text = \"PRNewConnection\"; break;\n    case 2: text = \"PRServerIsFull\"; break;\n    case 4: text = \"PRConnectFailed\"; break;\n    case 5: text = \"PRInvalidParam\"; break;\n    case 6: text = \"PRSocketFailed\"; break;\n    case 7: text = \"PRAllocFailed\"; break;\n    case 8: text = \"PRNoPacket\"; break;\n    case 9: text = \"PRFailed\"; break;\n    case 10: text = \"PRTimeOut\"; break;\n    case 11: text = \"PRIgnored\"; break;\n    case 12: text = \"PRSystem\"; break;\n"
+    },
+    {
+      "new": "    case 13: stream << \"PRDisconnect\"; break;\n    case 14: stream << \"PRRecvBufferOverflow\"; break;\n    case 15: stream << \"PRSendBufferOverflow\"; break;\n    case 16: stream << \"PRPacketTooBig\"; break;\n    case 17: stream << \"PRInvalidPassword\"; break;\n    case 18: stream << \"PRConnecting\"; break;\n    case 30: stream << \"PRInvalidReservedPassword\"; break;\n    default: stream << \"Unknown\"; break;\n    }\n    return stream;\n",
+      "old": "    case 13: text = \"PRDisconnect\"; break;\n    case 14: text = \"PRRecvBufferOverflow\"; break;\n    case 15: text = \"PRSendBufferOverflow\"; break;\n    case 16: text = \"PRPacketTooBig\"; break;\n    case 17: text = \"PRInvalidPassword\"; break;\n    case 18: text = \"PRConnecting\"; break;\n    case 30: text = \"PRInvalidReservedPassword\"; break;\n    default: text = \"Unknown\"; break;\n    }\n    stream << text;\n    return stream;\n"
     }
   ],
   "version": 1

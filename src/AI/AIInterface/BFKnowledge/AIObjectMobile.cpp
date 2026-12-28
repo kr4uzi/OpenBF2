@@ -165,7 +165,7 @@ float AIObjectMobile::getSprintStamina() const
     }
     return 0.0f;
 }
-static int stub_16(int*) /* RECON: stub 33:4298 */ { int a[40]; a[0] = 0; stub_16(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_16(a); } return x+y+z; }
+
 void AIObjectMobile::update()
 {
 }

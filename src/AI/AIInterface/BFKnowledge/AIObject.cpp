@@ -439,7 +439,7 @@ int AIObject::getPlayerId() const
  
  
  
- 
+static int stub_44(int*) /* RECON: stub 33:57882 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_44(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_44(a); } return x+y+z; }  
 bool AIObject::isRootObject() const
 {
     if (!m_object->getParent())
@@ -458,7 +458,7 @@ bool AIObject::isRootObject() const
  
  
 IAIObject* AIObject::getWreckObject(world::IObject* wreck) const
-/* RECON: different 33:45178 */ {
+{
     AITemplate* const wreckTemplate = m_template->m_wreckTemplate;
     if (!wreckTemplate)
         return 0;
@@ -473,7 +473,7 @@ unsigned int AIObject::getObjectId() const
     return m_object->getObjectId();
 }
 
- 
+static int stub_47(int*) /* RECON: stub 33:66475 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_47(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_47(a); } return x+y+z; }  
 void AIObject::addRef()
 {
     ++m_refCount;
@@ -503,7 +503,7 @@ void* AIObject::queryInterface(unsigned int iid) const
         return object;
     return iid == world::IID_IObjectComponent ? object : 0;
 }
-static int stub_51(int*) /* RECON: stub 33:22403 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_51(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_51(a); } return x+y+z; }
+
 int AIObject::getSide() const
 {
     return m_side;

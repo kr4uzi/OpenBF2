@@ -1580,19 +1580,17 @@ void RagDoll::reset(const Mat4& transform, const Vec3& velocity)
 const Vec3& RagDoll::update(float dt)
 /* RECON: different 33:36301 */ {
     typedef hfe::world::object_detail::LayoutAccess L;
-#if DEDICATED && !defined(_MSC_VER)
-    using namespace hfe::world::response_arithmetic;
-#endif
+    char text[300];
 
     float step = *rd_dT;
     if (m_updateMode > 0)
         step = *rd_dT * 1.5f;
-    const float scaled = dt * *rd_slowMotion;
+    dt *= *rd_slowMotion;
 
     if (m_template->m_distanceConstraints.empty())
         return m_position;
 
-    if (scaled < 0.0f || m_exited)
+    if (dt < 0.0f || m_exited)
     {
         m_position = getCenter().m_position;
         return m_position;
@@ -1613,14 +1611,8 @@ const Vec3& RagDoll::update(float dt)
         awake = m_awake;
         if (awake && m_clientTimer > 0.0f)
         {
-#if DEDICATED && !defined(_MSC_VER)
-            const float next=(((m_clientTimer))-((scaled)));
-            m_clientTimer=((float)(next));
-            if ((((0))>=(next)))
-#else
-            m_clientTimer -= scaled;
+            m_clientTimer -= dt;
             if (m_clientTimer <= 0.0f)
-#endif
             {
                 m_clientTimer = 0.0f;
                 setIsClient(false);
@@ -1631,39 +1623,18 @@ const Vec3& RagDoll::update(float dt)
 
     if (awake)
     {
-#if DEDICATED && !defined(_MSC_VER)
-         
-        const float accumulator=(((m_stepAccumulator))+((scaled)));
-        m_stepAccumulator=((float)(accumulator));
-#else
-        m_stepAccumulator += scaled;
-#endif
-        m_collisionTimer += scaled;
-#if DEDICATED && !defined(_MSC_VER)
-        if (((accumulator)>=((step))))
-#else
+        m_stepAccumulator += dt;
+        m_collisionTimer += dt;
         if (m_stepAccumulator >= step)
-#endif
         {
-#if DEDICATED && !defined(_MSC_VER)
-            int n=((int)((((float)(((accumulator)/((step))))))));
-            m_stepAccumulator=((float)(((accumulator)-((((((float)((n)))))*((step)))))));
-#else
-            int n = static_cast<int>(m_stepAccumulator / step);
+            const int n = static_cast<int>(m_stepAccumulator / step);
             m_stepAccumulator -= static_cast<float>(n) * step;
-#endif
-            for (; n > 0; --n)
+            for (int i = 0; i < n; ++i)
             {
                 if (m_gravityOverTime > 0.0f)
                 {
-#if DEDICATED && !defined(_MSC_VER)
-                    const float next=(((m_gravityTime))+((step)));
-                    m_gravityTime=((float)(next));
-                    if (((next)>=((m_gravityOverTime))))
-#else
                     m_gravityTime += step;
                     if (m_gravityTime >= m_gravityOverTime)
-#endif
                         m_gravityTime = m_gravityOverTime;
                 }
                 accumulateForces();
@@ -1673,41 +1644,21 @@ const Vec3& RagDoll::update(float dt)
         }
 
         const Vec3 centre = getCenter().m_position;
-#if DEDICATED && !defined(_MSC_VER)
-        if (!(((*rd_sleep))>((0))))
-#else
-        if (*rd_sleep <= 0.0f)
-#endif
+        if (*rd_sleep > 0.0f)
         {
-            m_awake = true;
-        }
-        else
-        {
-#if DEDICATED && !defined(_MSC_VER)
-            const Vector delta=difference(centre,m_position);
-            stored(delta);
-            const float limit=(*rd_sleepDelta);
-            if (((((((delta.z)*(delta.z)))+(((((delta.x)*(delta.x)))+(((delta.y)*(delta.y)))))))>(((limit)*(limit)))))
-#else
-            const float mx = centre.x - m_position.x;
-            const float my = centre.y - m_position.y;
-            const float mz = centre.z - m_position.z;
-            const float delta = *rd_sleepDelta;
-            if (mz * mz + my * my + mx * mx > delta * delta)
-#endif
+            const Vec3 delta(centre.x - m_position.x,
+                             centre.y - m_position.y,
+                             centre.z - m_position.z);
+            const float limit = *rd_sleepDelta;
+            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z >
+                limit * limit)
             {
                 wakeUp();
             }
             else
             {
-#if DEDICATED && !defined(_MSC_VER)
-                const float next=(((m_sleepTimer))-((scaled)));
-                m_sleepTimer=((float)(next));
-                if ((((0))>=(next)))
-#else
-                m_sleepTimer -= scaled;
+                m_sleepTimer -= dt;
                 if (m_sleepTimer <= 0.0f)
-#endif
                 {
                     m_sleepTimer = 0.0f;
                     if (m_awake)
@@ -1715,24 +1666,23 @@ const Vec3& RagDoll::update(float dt)
                 }
             }
         }
+        else
+        {
+            m_awake = true;
+        }
         m_position = centre;
     }
     else
     {
-#if DEDICATED && !defined(_MSC_VER)
-        const float next=(((m_stepAccumulator))+((scaled)));
-        m_stepAccumulator=((float)(next));
-        if (((next)>=((0.033333335f))))
-#else
-        m_stepAccumulator += scaled;
+        m_stepAccumulator += dt;
         if (m_stepAccumulator >= 0.033333335f)
-#endif
         {
             m_stepAccumulator = 0.0f;
             getCollidingObjects();
-            for (size_t i = 0; i < m_objects.size(); ++i)
+            for (std::vector<hfe::world::IObject*>::iterator it = m_objects.begin();
+                 it != m_objects.end(); ++it)
             {
-                hfe::world::IObject* const object = m_objects[i];
+                hfe::world::IObject* const object = *it;
                 if (!object)
                     continue;
                 if (object->getTemplate()->getClassID() == hfe::world::CID_TriggerableTargetTemplate)
@@ -1745,14 +1695,8 @@ const Vec3& RagDoll::update(float dt)
                     continue;
                 if (!node->getIsMobile())
                     continue;
-                const Vec3& speed = node->getPositionalSpeed();
-#if DEDICATED && !defined(_MSC_VER)
-                const Vector velocity=load(speed);
-                stored(velocity);
-                if ((((0.001f))>(((((velocity.z)*(velocity.z)))+(((((velocity.y)*(velocity.y)))+(((velocity.x)*(velocity.x)))))))))
-#else
-                if (speed.z * speed.z + speed.y * speed.y + speed.x * speed.x < 0.001f)
-#endif
+                const Vec3 speed = node->getPositionalSpeed();
+                if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.001f)
                     continue;
                 wakeUp();
             }

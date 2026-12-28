@@ -373,13 +373,15 @@ bool AnimationSystemTemplate::loadScript(const std::string& path)
     hfe::io::mainConsole->setUseRelativePaths(false);
 
      
-    const bool wasUnregistered = getPath().empty();
+    bool wasUnregistered = false;
+    if (getPath().empty())
+    {
+        wasUnregistered = true;
+        animationSystemTemplateManager->setActive(this);
+    }
 
-    animationSystemTemplateManager->setActive(this);    
-
-    const std::string empty;
-    const bool ok = hfe::io::mainConsole->run(path, empty, empty, empty, empty, empty, empty, empty,
-                                              empty, hfe::io::Console::ignoredString_);
+    const bool ok = hfe::io::mainConsole->run(path, "", "", "", "", "", "", "",
+                                              "", hfe::io::Console::ignoredString_);
 
     if (wasUnregistered)
         animationSystemTemplateManager->hide();        
@@ -492,9 +494,10 @@ float signOf(float v)
 
  
 std::string AnimationSystemTemplateManager::list()
-/* RECON: different 33:30900 */ {
+{
     std::stringstream output;
-    for (__typeof__(m_templates.begin()) it = m_templates.begin(); it != m_templates.end(); ++it)
+    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it;
+    for (it = m_templates.begin(); it != m_templates.end(); ++it)
         output << it->first << "\n";
     return output.str();
 }

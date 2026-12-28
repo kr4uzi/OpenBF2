@@ -1,4 +1,4 @@
-#line 1 "Game/GameServer/Vote.h"
+/* RECON: partial */ #line 1 "Game/GameServer/Vote.h"
  
  
  
@@ -76,6 +76,7 @@ enum VoteOption
     void  sumVotes();
     void  setMajority(float majority);
     float getMajority() const;
+    int getVotesNeeded() const /* RECON: unverified */ { return m_votesNeeded; }
 
     bool                m_inProgress;                    
     bool                m_enabled;                       

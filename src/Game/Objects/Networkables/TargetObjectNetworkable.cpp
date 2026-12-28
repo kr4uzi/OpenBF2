@@ -5,6 +5,7 @@
 #include "../../../Physics/ObjectNetworkArithmetic.h"
 
 #include <cmath>
+#include <cstring>
 
 #include "../Game/TargetObject.h"
 #include "../IObject.h"
@@ -213,11 +214,11 @@ void TargetObjectNetworkable::setNetUpdate(io::BitStream& stream, float  ,
                                            int  )
 /* RECON: different 33:62204 */ {
     m_updateStartBitPos = stream.getBitPosition();
+    unsigned int stateMask = 0;
     makeRoomForNextUpdate(ghostActive);
     if (m_prev != m_next)
-        m_baselines[m_next] = m_baselines[m_prev];
+        std::memcpy(&m_baselines[m_next], &m_baselines[m_prev], sizeof(BaseLine));
 
-    unsigned int stateMask = 0;
     stream.readBits(&stateMask, 5);
 
     if (stateMask & 0x01)
@@ -229,22 +230,18 @@ void TargetObjectNetworkable::setNetUpdate(io::BitStream& stream, float  ,
 
     if (stateMask & 0x02)
     {
-        unsigned int active = 0;
-        stream.readBits(&active, 1);
-        m_targetObject->setTargetActive(active == 1, true);
+        m_targetObject->setTargetActive(stream.readBool(), true);
     }
 
     if (stateMask & 0x04)
     {
-        unsigned int value = 0;
-        stream.readBits(&value, 8);
-        m_targetObject->m_targetPlayerId = static_cast<int>(value);
+        m_targetObject->m_targetPlayerId =
+            static_cast<unsigned char>(stream.readUnsigned(8));
     }
 
     if (stream.hasError())
     {
-        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/TargetObjectNetworkable.cpp", 197,
-              __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/TargetObjectNetworkable.cpp", 197)
             << formatString("read error");
         stream.clearError();
     }

@@ -179,6 +179,34 @@
     {
       "new": "    std::list<io::FileInfo> files;\n    std::list<io::FileInfo>::iterator it;\n    io::fileManager->findFiles(\"texture/\", true, files);\n    for (it = files.begin(); it != files.end(); it++)\n",
       "old": "    std::list<io::FileInfo> files;\n    io::fileManager->findFiles(\"texture/\", true, files);\n    for (__typeof__(files.begin()) it = files.begin(); it != files.end(); ++it)\n"
+    },
+    {
+      "new": "\n",
+      "old": "static int stub_3(int*) /* RECON: stub 33:53498 */ { int a[40]; a[0] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();\n    __typeof__(objects.begin()) it;\n    for (it = objects.begin(); it != objects.end(); )\n    {\n        world::IObject* object = it->second;\n",
+      "old": "    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();\n    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); )\n    {\n        world::IObject* object = it->second;\n"
+    },
+    {
+      "new": "    if (objectTemplate->getClassID() == world::CID_SpringTemplate) return 1;\n    if (objectTemplate->getClassID() == world::CID_FloatingBundleTemplate) return 1;\n    if (objectTemplate->getClassID() == world::CID_EngineTemplate) return 1;\n    if (objectTemplate->getClassID() == world::CID_EffectBundleTemplate) return 0;\n    if (objectTemplate->getClassID() == world::CID_WheelEffectBundleTemplate) return 0;\n    if (objectTemplate->getClassID() == world::CID_AirDraftEffectBundleTemplate) return 0;\n    if (objectTemplate->getClassID() == world::CID_GroundEffectBundleTemplate) return 0;\n    if (objectTemplate->getClassID() == world::CID_WingTemplate) return 1;\n",
+      "old": "    if (objectTemplate->getClassID() == 0x9481) return 1;\n    if (objectTemplate->getClassID() == 0x9478) return 1;\n    if (objectTemplate->getClassID() == 0x9476) return 1;\n    if (objectTemplate->getClassID() == 0x9474) return 0;\n    if (objectTemplate->getClassID() == 0x9484) return 0;\n    if (objectTemplate->getClassID() == 0x9485) return 0;\n    if (objectTemplate->getClassID() == 0x9486) return 0;\n    if (objectTemplate->getClassID() == 0x9483) return 1;\n"
+    },
+    {
+      "new": "    Vec3 position;\n    Vec3 rotation;\n    Vec3 scale;\n    Vec3 offset;\n    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();\n    __typeof__(objects.begin()) it;\n    for (it = objects.begin(); it != objects.end(); ++it)\n",
+      "old": "    Vec3 unused[4] = {};\n    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();\n    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)\n"
+    },
+    {
+      "new": "        BF_ASSERT(className == resolvedName);\n",
+      "old": "        (void)resolvedName;\n"
+    },
+    {
+      "new": "void ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    if (!objectTemplate)\n        return;\n    const std::map<unsigned int, world::IObject*>& objects =\n        world::objectManager->getAllObjectsFromGrid();\n    std::map<unsigned int, world::IObject*>::const_iterator it(0);\n    for (it = objects.begin(); it != objects.end(); ++it)\n",
+      "old": "void ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    if (!objectTemplate)\n        return;\n    const std::map<unsigned int, world::IObject*>& objects =\n        world::objectManager->getAllObjectsFromGrid();\n    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin();\n         it != objects.end(); ++it)\n"
+    },
+    {
+      "new": "std::string ObjectTemplateAdm::listLayers()\n{\n    std::string result;\n    for (int i = 0; i < 128; ++i)\n",
+      "old": "std::string ObjectTemplateAdm::listLayers()\n{\n    std::string result;\n    for (unsigned int i = 0; i < 128; ++i)\n"
     }
   ],
   "version": 1

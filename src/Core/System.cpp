@@ -333,7 +333,7 @@ bf2x87::BF2_X87_LIBRARY_RESULT System::getWallClockTimeExtended()
 
  
  
-static int stub_14(int*) /* RECON: stub 33:31870 */ { int a[40]; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }  
+ 
 void System::sleep(int milliSeconds)
 {
 #if defined(_WIN32)
@@ -494,6 +494,14 @@ void resetWorldTime(double time)
 
  
  
+void resetTickCount(unsigned int count)
+{
+    mTickCount = count;
+    const double ticks = static_cast<double>(mTickCount);
+    resetWorldTime(getTickTime() * ticks);
+}
+
+ 
 void incTickCount(unsigned int count)
 {
     mTickCount += count;
@@ -502,19 +510,11 @@ void incTickCount(unsigned int count)
 }
 
  
+ 
+ 
 double getTickTime()
 {
     return mTickTime;
-}
-
- 
- 
- 
-void resetTickCount(unsigned int count)
-{
-    mTickCount = count;
-    const double ticks = static_cast<double>(mTickCount);
-    resetWorldTime(getTickTime() * ticks);
 }
 
  

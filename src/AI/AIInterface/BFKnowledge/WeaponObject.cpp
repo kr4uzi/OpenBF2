@@ -34,6 +34,23 @@
 
 namespace dice {
 namespace hfe {
+namespace world {
+
+Vec3 debugMeshMaterialColors[] =
+{
+    Vec3(0.66f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.185f),
+    Vec3(0.66f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.185f, 0.185f),
+    Vec3(1.0f, 1.0f, 1.0f),
+    Vec3(0.0f, 0.0f, 0.0f)
+};
+
+}
 namespace ai {
 
 namespace {
@@ -253,7 +270,7 @@ bool WeaponObject::setFakeFire(bool  )
     return false;
 }
 
-static int stub_18(int*) /* RECON: stub 33:58503 */ { int a[40]; a[0] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
+static int stub_19(int*) /* RECON: stub 33:58503 */ { int a[40]; a[0] = 0; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }  
 bool WeaponObject::getFakeFire() const
 {
     Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/WeaponObject.cpp", 410, "")
@@ -358,8 +375,8 @@ float WeaponObject::calculateDeviation(float skill, double since)
     return (unskilled * 0.25f + remaining * m_template->m_deviationCorrectionRate) *
            m_template->m_deviation;
 }
-void WeaponObject::deleteInformation(int side)
-/* RECON: different 33:55943 */ {
+static int stub_60(int*) /* RECON: stub 33:19487 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_60(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_60(a); } return x+y+z; } void WeaponObject::deleteInformation(int side)
+{
     if (m_information[side] != kNoInformation)
     {
         if (courier()->getWeaponInfo(m_information[side]))
@@ -374,7 +391,7 @@ void WeaponObject::deleteAllInformation()
         deleteInformation(side);
 }
 bool WeaponObject::refillAmmo(float fraction)
-/* RECON: different 33:42318 */ {
+{
     const int mags = m_weaponObject->getMaxNrOfMags();
     const int magSize = m_weaponObject->getMagSize();
     const unsigned int amount = static_cast<unsigned int>(static_cast<float>(mags * magSize) * fraction);
@@ -410,28 +427,82 @@ float WeaponObject::getReplenishRadius() const
 }
 
  
+void WeaponObject::setBotSkill(float skill, double since, float scale)
+/* RECON: different 33:60321 */ {
+    const double start = since;
+    const double now = timer()->getGameTime();
+    const float elapsed = static_cast<float>(now - start);
+    float rate = elapsed * m_template->m_deviationCorrectionRate;
+    if (rate > 1.0f)
+        rate = 1.0f;
+    float factor = 1.0f - rate;
+    float strength = 1.0f - skill;
+    factor = factor * 0.5f;
+    strength = strength * m_template->m_deviation;
+    factor = factor + 0.5f;
+    strength = strength * scale;
+    const float deviation = factor * strength;
+    m_weaponObject->setAIDeviation(deviation);
+}
+
+ 
+ 
+ 
+ 
 world::IObject* WeaponObject::getProjectile() const  { return m_weaponObject->getProjectile(); }
 
  
  
- 
- 
+bool WeaponObject::setTarget(unsigned int targetId)
+{
+    if (m_weaponObject->queryInterface(world::IID_IObject))
+    {
+        world::IObject* const target = gameLogic->getTargetObject(targetId);
+        if (target)
+        {
+            static_cast<world::GenericFireArm*>(m_weaponObject)->setTargetObject(target);
+            return true;
+        }
+    }
+    return false;
+}
+
 bool WeaponObject::hasTargetLocked() const           { return m_weaponObject->hasTargetLock(); }
 
  
+ 
+ 
+IAIObject* WeaponObject::getLockedTarget() const
+{
+    world::IObject* const target = m_weaponObject->getTargetObject();                   
+    if (!target)
+        return 0;
+    return static_cast<IAIObject*>(
+        world::object_detail::LayoutAccess::aiObject(world::getRootParent(target)));
+}
+
+ 
+const std::string& WeaponObject::getName() const
+{
+    return static_cast<world::IObject*>(m_weaponObject->queryInterface(world::IID_IObject))
+        ->getTemplate()->getName();
+}
+
  
 void WeaponObject::addRef()
 {
     ++m_refCount;
 }
 
+ 
+ 
+ 
+ 
 int WeaponObject::getRef()
 {
     return m_refCount;
 }
 
- 
- 
  
 WeaponObject::~WeaponObject()
 /* RECON: unverified */ {
@@ -452,60 +523,6 @@ void* WeaponObject::queryInterface(unsigned int iid) const
     if (iid == IID_IBase || iid == IID_IWeapon)
         return const_cast<WeaponObject*>(this);
     return iid == world::IID_IObjectComponent ? const_cast<WeaponObject*>(this) : 0;
-}
-
- 
- 
- 
- 
-void WeaponObject::setBotSkill(float skill, double since, float scale)
-/* RECON: different 33:60321 */ {
-    const double start = since;
-    const double now = timer()->getGameTime();
-    const float elapsed = static_cast<float>(now - start);
-    float rate = elapsed * m_template->m_deviationCorrectionRate;
-    if (rate > 1.0f)
-        rate = 1.0f;
-    float factor = 1.0f - rate;
-    float strength = 1.0f - skill;
-    factor = factor * 0.5f;
-    strength = strength * m_template->m_deviation;
-    factor = factor + 0.5f;
-    strength = strength * scale;
-    const float deviation = factor * strength;
-    m_weaponObject->setAIDeviation(deviation);
-}
-
- 
-bool WeaponObject::setTarget(unsigned int targetId)
-{
-    if (m_weaponObject->queryInterface(world::IID_IObject))
-    {
-        world::IObject* const target = gameLogic->getTargetObject(targetId);
-        if (target)
-        {
-            static_cast<world::GenericFireArm*>(m_weaponObject)->setTargetObject(target);
-            return true;
-        }
-    }
-    return false;
-}
-
- 
-IAIObject* WeaponObject::getLockedTarget() const
-{
-    world::IObject* const target = m_weaponObject->getTargetObject();                   
-    if (!target)
-        return 0;
-    return static_cast<IAIObject*>(
-        world::object_detail::LayoutAccess::aiObject(world::getRootParent(target)));
-}
-
- 
-const std::string& WeaponObject::getName() const
-{
-    return static_cast<world::IObject*>(m_weaponObject->queryInterface(world::IID_IObject))
-        ->getTemplate()->getName();
 }
 
 }  

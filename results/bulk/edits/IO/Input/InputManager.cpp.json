@@ -51,6 +51,10 @@
     {
       "new": "    int count = m_refCount;\n    --count;\n    m_refCount = count;\n",
       "old": "    const int count = m_refCount - 1;\n    m_refCount = count;\n"
+    },
+    {
+      "new": "    if (m_playerInputDelay > 0)\n    {\n        for (unsigned int i = 0; i < 64; ++i)\n            sample->inputs[i] = 0.0f;\n    }\n\n    return sample;\n",
+      "old": "    if (m_playerInputDelay > 0)\n        std::memset(sample->inputs, 0, sizeof(sample->inputs));\n\n    return sample;\n"
     }
   ],
   "version": 1

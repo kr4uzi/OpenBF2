@@ -15,6 +15,10 @@
     {
       "new": "    struct Layer\n    {\n        Layer() : hidden(false) {}\n        Layer(const std::string& n) : name(n), hidden(false) {}\n\n        std::string name;                             \n        bool        hidden;                           \n    };\n",
       "old": "    struct Layer\n    {\n        std::string name;                             \n        bool        hidden;                           \n    };\n"
+    },
+    {
+      "new": "namespace world {\nclass IObject;\nclass IObjectTemplate;\nextern const unsigned int CID_SpringTemplate;\nextern const unsigned int CID_FloatingBundleTemplate;\nextern const unsigned int CID_EngineTemplate;\nextern const unsigned int CID_EffectBundleTemplate;\nextern const unsigned int CID_WheelEffectBundleTemplate;\nextern const unsigned int CID_AirDraftEffectBundleTemplate;\nextern const unsigned int CID_GroundEffectBundleTemplate;\nextern const unsigned int CID_WingTemplate;\n}\nnamespace io { class IMemStream; class IStream; class File; }\n",
+      "old": "namespace world { class IObject; class IObjectTemplate; }\nnamespace io { class IMemStream; class IStream; class File; }\n"
     }
   ],
   "version": 1

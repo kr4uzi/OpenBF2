@@ -227,6 +227,50 @@
     {
       "new": "static int stub_55(int*) /* RECON: stub 33:16183 */ { int a[40]; stub_55(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_55(a); } return x+y+z; }  \nbool BFObjectEnvironment::hasOnlyInfantryCollMesh(world::IObject* object) const\n",
       "old": " \nbool BFObjectEnvironment::hasOnlyInfantryCollMesh(world::IObject* object) const\n"
+    },
+    {
+      "new": "    AIPredWrapper wrapper(filter, true);\n    world::IObject* hitObject;\n",
+      "old": "    AIPredWrapper wrapper(filter, true);\n    const Vec3 direction(to.x - from.x, to.y - from.y, to.z - from.z);\n    world::IObject* hitObject;\n"
+    },
+    {
+      "new": "    if (world::objectManager->intersectLine(hitObject, hitPoint, normal, hitPart, from,\n                                            Vec3(to.x - from.x, to.y - from.y, to.z - from.z),\n                                            filter ? &wrapper : 0, true, false, false, true, 0)\n",
+      "old": "    if (world::objectManager->intersectLine(hitObject, hitPoint, normal, hitPart, from, direction,\n                                            filter ? &wrapper : 0, true, false, false, true, 0)\n"
+    },
+    {
+      "new": "bool BFObjectEnvironment::getSoldierSensePosition(Vec3& position, Vec3& localPosition, IAIObject* object, unsigned int part)\n{\n    if (object->getObject() && object && object->isOfType(ITSoldier))\n    {\n        world::IObject* const soldier = object->getObject();\n        if (const_cast<world::IObjectTemplate*>(soldier->getTemplate())\n                ->queryImplementation(world::CID_SoldierTemplate))\n        {\n            world::ICameraObject* const camera =\n                static_cast<world::Soldier*>(soldier)->getCameras()->begin()->second;\n            world::IObject* cameraObject = 0;\n            if (camera)\n                cameraObject = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));\n            position = Vec3(cameraObject->getAbsolutePosition());\n            localPosition = Vec3(cameraObject->getRelativePosition());\n            return true;\n        }\n    }\n    return false;\n}\n",
+      "old": "bool BFObjectEnvironment::getSoldierSensePosition(Vec3& position, Vec3& localPosition, IAIObject* object, unsigned int part)\n{\n    if (!object->getObject() || !object || !object->isOfType(ITSoldier))                  \n        return false;\n    world::IObject* const soldier = object->getObject();\n    if (!const_cast<world::IObjectTemplate*>(soldier->getTemplate())\n             ->queryImplementation(world::CID_SoldierTemplate))                           \n        return false;\n\n    world::ICameraObject* const camera =\n        static_cast<world::Soldier*>(soldier)->getCameras()->begin()->second;             \n    world::IObject* cameraObject = 0;\n    if (camera)\n        cameraObject = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));\n    position = cameraObject->getAbsolutePosition();                                       \n    localPosition = cameraObject->getRelativePosition();                                  \n    return true;\n}\n"
+    },
+    {
+      "new": "    m_activePlayerIds.resize(0);\n",
+      "old": "    std::vector<int>& ids = const_cast<std::vector<int>&>(m_activePlayerIds);\n    ids.resize(0);\n"
+    },
+    {
+      "new": "            m_activePlayerIds.push_back((*it)->getId());\n",
+      "old": "            ids.push_back((*it)->getId());\n"
+    },
+    {
+      "new": "    bounds.first.x = low.x;\n    bounds.first.y = low.y;\n    bounds.second.x = high.x;\n    bounds.second.y = high.y;\n",
+      "old": "    bounds.first = low;\n    bounds.second = high;\n"
+    },
+    {
+      "new": "    std::vector<world::IObject*> objects;\n    NoMobilePredicate noMobile;\n    ObjectSpawnerPredicate spawners;\n    Vec3 boxMin(0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f);\n",
+      "old": "    std::vector<world::IObject*> objects;\n    Vec3 boxMin(0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f);\n    NoMobilePredicate noMobile;\n    ObjectSpawnerPredicate spawners;\n"
+    },
+    {
+      "new": "    std::pair<Vec2, Vec2> combatBounds;\n    createBoundingBoxFromCombatAreas(combatBounds);\n",
+      "old": "    std::pair<Vec2, Vec2> combatBounds;\n    combatBounds.first = Vec2(0.0f, 0.0f);\n    combatBounds.second = Vec2(0.0f, 0.0f);\n    createBoundingBoxFromCombatAreas(combatBounds);\n"
+    },
+    {
+      "new": "            const Mat4& transform = object->getAbsoluteTransformation();\n            if (object->hasCollisionLod(3) == true)\n",
+      "old": "            const Mat4& transform = object->getAbsoluteTransformation();\n            if (object->hasCollisionLod(3))\n"
+    },
+    {
+      "new": "                    if (material->getHasWaterPhysics() == true)\n                    {\n                        hasWater = true;\n",
+      "old": "                    if (material->getHasWaterPhysics())\n                    {\n                        hasWater = true;\n"
+    },
+    {
+      "new": "                if (hasWater == true)\n                {\n                    WaterMesh entry;  \n",
+      "old": "                if (hasWater)\n                {\n                    WaterMesh entry;  \n"
     }
   ],
   "version": 1

@@ -151,65 +151,57 @@ void WheelEffectBundle::updateCurrentState()
  
 void WheelEffectBundle::updateEffectProperties()
 /* RECON: different 33:47619 */ {
-    Vec3 speed(0, 0, 0);
+    Vec3 speed;
     float forward = 0;
     float direction = 1;
     IObject* root = getRootParent(this);
-    if (root && root != this && L::physicsNode(root))
+    if (root && root != this)
     {
-        speed = static_cast<IPhysicsNode*>(L::physicsNode(root))->getTangentSpeed(getAbsolutePosition());
-        const Mat4& transform = root->getAbsoluteTransformation();
-#if defined(_WIN32)
-        forward = speed.z * transform.m[10] + speed.y * transform.m[9] + speed.x * transform.m[8];
-#else
-        forward = speed.x * transform.m[8];
-        forward = speed.y * transform.m[9] + forward;
-        forward = speed.z * transform.m[10] + forward;
-#endif
+        if (L::physicsNode(root))
+        {
+            const Vec3& tangentSpeed =
+                static_cast<IPhysicsNode*>(L::physicsNode(root))->getTangentSpeed(getAbsolutePosition());
+            speed.set(tangentSpeed.x, tangentSpeed.y, tangentSpeed.z);
+            const Mat4& transform = root->getAbsoluteTransformation();
+            const Vec3& dof = *reinterpret_cast<const Vec3*>(&transform.m[8]);
+            forward = dof.x * speed.x;
+            forward = dof.y * speed.y + forward;
+            forward = dof.z * speed.z + forward;
          
          
          
          
          
          
-        if (!(forward >= 0)) direction = -1;
+            if (!(forward >= 0)) direction = -1;
+        }
     }
-    const float magnitude = std::sqrt(speed.z*speed.z + speed.y*speed.y + speed.x*speed.x);
+    const float magnitude = std::sqrt(speed.x*speed.x + speed.y*speed.y + speed.z*speed.z);
     m_currentEffect->setEmitDirectionScaleFactorForAllEffects(Vec3(1, 1, direction));
-    m_currentEffect->m_hasSpeed = true;
-    m_currentEffect->m_speed = speed;
-    WheelEffectBundleTemplate* t = const_cast<WheelEffectBundleTemplate*>(
+    EffectBundle* effect = m_currentEffect;
+    effect->m_hasSpeed = true;
+    effect->m_speed = speed;
+    WheelEffectBundleTemplate& t = *const_cast<WheelEffectBundleTemplate*>(
         static_cast<const WheelEffectBundleTemplate*>(L::objectTemplate(this)));
+    EffectProperties& properties = t;
     for (unsigned int i = 0; i < 6; ++i)
     {
         float speedFactor = 1, forwardFactor = 1;
         bool used = false;
-        if (t->m_property[i][EA_Speed].x != 0 || t->m_property[i][EA_Speed].y != 0)
+        if (properties.m_property[i][EA_Speed].x != 0 || properties.m_property[i][EA_Speed].y != 0)
         {
-            speedFactor =
-#if DEDICATED && !defined(_MSC_VER)
-                ((float)(t->updateVar(magnitude, t->getProperty(static_cast<EffectProperty>(i), EA_Speed))));  
-#else
-                t->updateVar(magnitude, t->getProperty(static_cast<EffectProperty>(i), EA_Speed));
-#endif
+            speedFactor = t.updateVar(magnitude,
+                t.getProperty(static_cast<EffectProperty>(i), EA_Speed));
             used = true;
         }
-        if (t->m_property[i][EA_SpeedInDof].x != 0 || t->m_property[i][EA_SpeedInDof].y != 0)
+        if (properties.m_property[i][EA_SpeedInDof].x != 0 || properties.m_property[i][EA_SpeedInDof].y != 0)
         {
             if (forward < 0) forward = 0;
-            forwardFactor =
-#if DEDICATED && !defined(_MSC_VER)
-                ((float)(t->updateVar(forward, t->getProperty(static_cast<EffectProperty>(i), EA_SpeedInDof))));  
-#else
-                t->updateVar(forward, t->getProperty(static_cast<EffectProperty>(i), EA_SpeedInDof));
-#endif
+            forwardFactor = t.updateVar(forward,
+                t.getProperty(static_cast<EffectProperty>(i), EA_SpeedInDof));
             used = true;
         }
-#if defined(_WIN32)
-        const float value = (t->m_range[i].y - t->m_range[i].x) * forwardFactor * speedFactor + t->m_range[i].x;
-#else
-        const float value = t->m_range[i].x + forwardFactor * ((t->m_range[i].y - t->m_range[i].x) * speedFactor);
-#endif
+        const float value = (t.m_range[i].y - t.m_range[i].x) * speedFactor * forwardFactor + t.m_range[i].x;
         if (used)
             switch (i)
             {

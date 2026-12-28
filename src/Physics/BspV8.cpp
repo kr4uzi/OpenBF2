@@ -5,6 +5,7 @@
 #include "Bsp.h"
 #include "BspBuilder.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <float.h>
@@ -265,124 +266,86 @@ bool BspV8::getCollidingFaces(std::vector<const BspNode::Face*>& out, const Vec3
  
  
  
-bool BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const
+void BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const
 /* RECON: different 33:46650 */ {
-    bool result = false;
     const unsigned int flags = node.flags;
     const int axis = static_cast<int>(flags & 3);
 
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    
-    float t0=(((tMin))-((ctx->epsilon)));
-    if (!((t0)>((0)))) t0=(0);
-    float t1=(((ctx->epsilon))+((tMax)));
-    if (((t1)>((1)))) t1=(1);
-    if (((t0)>=(t1))) return result;
-#else
-    float t0 = tMin - ctx->epsilon;  if (t0 <= 0.0f) t0 = 0.0f;
-    float t1 = ctx->epsilon + tMax;  if (t1 >  1.0f) t1 = 1.0f;
-    if (!(t0 < t1))
-        return result;
-#endif
+    const float start = tMin - ctx->epsilon;
+    const float t0 = start > 0.0f ? start : 0.0f;
+    const float end = ctx->epsilon + tMax;
+    const float t1 = end > 1.0f ? 1.0f : end;
+    if (t0 >= t1)
+        return;
 
     const float* dir = &ctx->dir.x;
     const float* org = &ctx->origin.x;
-    float p[3], seg[3];
-#if DEDICATED && !defined(_MSC_VER)
-    const float interval=((t1)-(t0));
-#endif
-    for (int i = 0; i < 3; ++i)
-    {
-#if DEDICATED && !defined(_MSC_VER)
-        p[i]=((float)((((((dir[i]))*(t0)))+((org[i])))));
-        seg[i]=((float)((((dir[i]))*(interval))));
-#else
-        p[i]   = dir[i] * t0 + org[i];
-        seg[i] = dir[i] * (t1 - t0);
-#endif
-    }
+    const Vec3 point = vec3Sum(ctx->origin, vec3Scaled(ctx->dir, t0));
+    const Vec3 segment = vec3Scaled(ctx->dir, t1 - t0);
+    const float* p = &point.x;
+    const float* seg = &segment.x;
     const float split = node.split;
     const unsigned int near = (p[axis] >= split) ? 1u : 0u;
 
      
     if (flags & (4u << near))
     {
-        const unsigned int count = (flags >> (8 * near + 16)) & 0xFF;
-        result = ctx->collectAll
-               ? copyCollidingFaces(ctx, node.child[near], count)
-               : findClosestFace(node, near, ctx, node.child[near], count);
+        if (!ctx->collectAll)
+            findClosestFace(node, near, ctx, node.child[near],
+                            (flags >> (8 * near + 16)) & 0xFF);
+        else
+            copyCollidingFaces(ctx, node.child[near],
+                               (flags >> (8 * near + 16)) & 0xFF);
     }
     else
     {
-        result = getCollidingFaces(m_nodes[node.child[near]], tMin, tMax, ctx);
+        getCollidingFaces(m_nodes[node.child[near]], tMin, tMax, ctx);
     }
 
     if (ctx->done)
-        return result;
+        return;
 
      
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    float tSplit=(tMin);
-    if (near==0) {
-        const float plane=(((node.split))-((ctx->radius)));
-        if (((plane)>((p[axis])))) {
-            if ((((0))>=((dir[axis])))) return result;
-            if (((((plane)-((p[axis]))))>((seg[axis])))) return result;
-            tSplit=((((plane)-((org[axis]))))/((dir[axis])));
-        }
-    } else {
-        const float plane=(((ctx->radius))+((node.split)));
-        if ((((p[axis]))>=(plane))) {
-            if ((((dir[axis]))>=((0)))) return result;
-            if ((((seg[axis]))>=(((plane)-((p[axis])))))) return result;
-            tSplit=((((plane)-((org[axis]))))/((dir[axis])));
-        }
-    }
-#else
     float tSplit = tMin;
     if (near == 0)
     {
-        const float plane = split - ctx->radius;
-        if (plane > p[axis])                      
+        const float plane = node.split - ctx->radius;
+        if (plane > p[axis])
         {
-            if (dir[axis] <= 0.0f)  return result;           
-            if (plane - p[axis] > seg[axis]) return result;  
+            if (0.0f >= dir[axis])
+                return;
+            if (plane - p[axis] > seg[axis])
+                return;
             tSplit = (plane - org[axis]) / dir[axis];
         }
     }
     else
     {
-        const float plane = ctx->radius + split;
-        if (!(p[axis] < plane))                   
+        const float plane = node.split + ctx->radius;
+        if (p[axis] >= plane)
         {
-            if (!(dir[axis] < 0.0f)) return result;
-            if (!(seg[axis] < plane - p[axis])) return result;
+            if (dir[axis] >= 0.0f)
+                return;
+            if (seg[axis] >= plane - p[axis])
+                return;
             tSplit = (plane - org[axis]) / dir[axis];
         }
     }
-#endif
 
     const unsigned int far = 1u - near;
     if (node.flags & (4u << far))
     {
-        const unsigned int count = (node.flags >> (8 * far + 16)) & 0xFF;
-        result = ctx->collectAll
-               ? copyCollidingFaces(ctx, node.child[far], count)
-               : findClosestFace(node, far, ctx, node.child[far], count);
+        if (!ctx->collectAll)
+            findClosestFace(node, far, ctx, node.child[far],
+                            (node.flags >> (8 * far + 16)) & 0xFF);
+        else
+            copyCollidingFaces(ctx, node.child[far],
+                               (node.flags >> (8 * far + 16)) & 0xFF);
     }
     else
     {
-#if DEDICATED && !defined(_MSC_VER)
-        result = getCollidingFaces(m_nodes[node.child[far]],((float)(tSplit)),tMax,ctx);
-#else
-        result = getCollidingFaces(m_nodes[node.child[far]], tSplit, tMax, ctx);
-#endif
+        getCollidingFaces(m_nodes[node.child[far]], tSplit, tMax, ctx);
     }
-    return result;
 }
 
  

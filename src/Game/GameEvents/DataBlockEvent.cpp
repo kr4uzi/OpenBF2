@@ -43,8 +43,6 @@ void dispatchToDataBlockManager(IClientConnection* connection, bool isNewBlock,
 
 DataBlockEvent::DataBlockEvent(void* data, unsigned int size)
     : GameEvent()
-    , m_blockEventId(0)
-    , m_blockLength(0)
 /* RECON: different 33:47409 33:57350 */ {
     if (size > MAX_CHUNK_SIZE)
     {
