@@ -15,6 +15,14 @@
     {
       "new": "bool Vote::voteComplete()\n{\n    std::vector<int>& counts = getVoteCount();\n    if (counts[1] + counts[0] >= m_potentialVoters)\n        return true;\n    bool complete = false;\n    if (m_inProgress)\n    {\n        if (!voteInProgress())\n            complete = true;\n    }\n    return complete;\n}\n",
       "old": "bool Vote::voteComplete()\n{\n    std::vector<int>& counts = getVoteCount();\n    if (counts[1] + counts[0] >= m_potentialVoters)\n        return true;\n    if (m_inProgress)\n        return !voteInProgress();\n    return false;\n}\n"
+    },
+    {
+      "new": "    return m_playerVotes.find(playerId) != m_playerVotes.end()\n        ? m_playerVotes[playerId] : -1;\n",
+      "old": "    if (m_playerVotes.find(playerId) == m_playerVotes.end())\n        return -1;\n    return m_playerVotes[playerId];\n"
+    },
+    {
+      "new": "    m_endTime = static_cast<float>(g_system->getExactTime()) + time;\n",
+      "old": "    m_endTime = static_cast<float>(g_system->getExactTime() + time);  \n"
     }
   ],
   "version": 1

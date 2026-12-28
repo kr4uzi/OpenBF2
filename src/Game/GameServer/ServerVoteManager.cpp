@@ -269,7 +269,7 @@ void ServerVoteManager::changeMap(int mapIndex)
  
  
 bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type, int team)
-/* RECON: different 33:47503 */ {
+{
     char debugText[336];
 
     if (type == Vote::VTMutiny)
@@ -291,7 +291,7 @@ bool ServerVoteManager::voteInProgressConflictsWithNewIssue(Vote::VoteType type,
             if (m_kickVotes[team].voteInProgress())
                 return true;
         }
-        else if (!getTeamVoteOnly() && m_kickVotes[1].voteInProgress())
+        if (!getTeamVoteOnly() && m_kickVotes[1].voteInProgress())
             return true;
     }
     else if (m_kickVotes[1].voteInProgress()
@@ -492,9 +492,9 @@ void ServerVoteManager::receiveMapVote(int playerId, const VoteEvent& event)
     if (currentMap == item)
         return;
 
-    int option = 0;
-    if (event.m_voteStatus)
-        option = event.m_voteOption;
+    int option = event.m_voteOption;
+    if (!event.m_voteStatus)
+        option = 0;
     getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,
                             playerId, item, (Vote::VoteOption)option, 0);
 }

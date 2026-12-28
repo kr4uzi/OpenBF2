@@ -96,7 +96,7 @@ public:
      
     struct ThreadInfo
     {
-        int m_id;                                       
+        unsigned int m_id;
         std::string m_name;                              
         char m_storage08[16];                            
         unsigned long long m_time18;                     

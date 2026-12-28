@@ -207,6 +207,54 @@
     {
       "new": "std::string ObjectTemplateAdm::listLayers()\n{\n    std::string result;\n    for (int i = 0; i < 128; ++i)\n",
       "old": "std::string ObjectTemplateAdm::listLayers()\n{\n    std::string result;\n    for (unsigned int i = 0; i < 128; ++i)\n"
+    },
+    {
+      "new": "    typedef std::map<unsigned int, world::IObject*> ObjectMap;\n\n    const ObjectMap& initialObjects = world::objectManager->getAllObjectsFromGrid();\n    ObjectMap::const_iterator it;\n    for (it = initialObjects.begin(); it != initialObjects.end(); ++it)\n    {\n        world::IObject* object = it->second;\n        ObjectMap::const_iterator otherIt = it;\n",
+      "old": "    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &initialObjects = world::objectManager->getAllObjectsFromGrid();\n    for (__typeof__(initialObjects.begin()) it = initialObjects.begin(); it != initialObjects.end(); ++it)\n    {\n        world::IObject* object = it->second;\n        __typeof__(it) otherIt = it;\n"
+    },
+    {
+      "new": "    const ObjectMap& objects = world::objectManager->getAllObjectsFromGrid();\n    ObjectMap::const_iterator objectIt;\n    for (objectIt = objects.begin(); objectIt != objects.end(); ++objectIt)\n    {\n        world::IObject* object = objectIt->second;\n",
+      "old": "    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();\n    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)\n    {\n        world::IObject* object = it->second;\n"
+    },
+    {
+      "new": "            controlPoints == isControlPoint(object) && !object->getParent() &&\n            !object->queryInterface(world::IID_ICameraObject))\n",
+      "old": "            controlPoints == isControlPoint(object) && !object->getParent() &&\n            !object->queryInterface(0xc367))\n"
+    },
+    {
+      "new": "    const ObjectMap& objectsAgain = world::objectManager->getAllObjectsFromGrid();\n    ObjectMap::const_iterator objectItAgain;\n    for (objectItAgain = objectsAgain.begin(); objectItAgain != objectsAgain.end(); ++objectItAgain)\n    {\n        world::IObject* object = objectItAgain->second;\n",
+      "old": "    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objectsAgain = world::objectManager->getAllObjectsFromGrid();\n    for (__typeof__(objectsAgain.begin()) it = objectsAgain.begin(); it != objectsAgain.end(); ++it)\n    {\n        world::IObject* object = it->second;\n"
+    },
+    {
+      "new": "            controlPoints == isControlPoint(object) && !object->getParent() &&\n            !object->queryInterface(world::IID_ICameraObject) &&\n            (m_flag1 || !object->queryInterface(world::IID_IPlayerControlObject)))\n",
+      "old": "            controlPoints == isControlPoint(object) && !object->getParent() &&\n            !object->queryInterface(0xc367) && (m_flag1 || !object->queryInterface(0xc4c5)))\n"
+    },
+    {
+      "new": "    const std::map<unsigned int, world::IObject*>& objects =\n        world::objectManager->getAllObjectsFromGrid();\n    std::map<unsigned int, world::IObject*>::const_iterator it;\n    for (it = objects.begin(); it != objects.end(); ++it)\n    {\n        world::IObject* object = it->second;\n",
+      "old": "    const std::map<unsigned int, world::IObject*>& objects =\n        world::objectManager->getAllObjectsFromGrid();\n    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin();\n         it != objects.end(); ++it)\n    {\n        world::IObject* object = it->second;\n"
+    },
+    {
+      "new": "void ObjectTemplateAdm::updateTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    Vec3 unused1;\n    Vec3 unused2;\n    Vec3 unused3;\n    Vec3 unused4;\n",
+      "old": "void ObjectTemplateAdm::updateTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    Vec3 unused[4] = {};\n"
+    },
+    {
+      "new": "        const std::map<unsigned int, world::IObject*>& objects =\n            world::objectManager->getAllObjectsFromGrid();\n        std::map<unsigned int, world::IObject*>::const_iterator it;\n        for (it = objects.begin(); it != objects.end(); ++it)\n            if (it->second->getTemplate() == objectTemplate)\n",
+      "old": "        const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();\n        for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)\n            if (it->second->getTemplate() == objectTemplate)\n"
+    },
+    {
+      "new": "std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)\n{\n    std::stringstream out;\n",
+      "old": "std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)\n{\n    std::ostringstream out;\n"
+    },
+    {
+      "new": "    setActiveObject(0);\n    BF_ASSERT(world::objectManager);\n    const std::map<unsigned int, world::IObject*>& objects =\n        world::objectManager->getAllObjectsFromGrid();\n    std::map<unsigned int, world::IObject*>::const_iterator it;\n",
+      "old": "    setActiveObject(0);\n    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();\n    __typeof__(objects.begin()) it;\n"
+    },
+    {
+      "new": "    Mat4 camera;\n    for (int i = 0; i < 4; ++i)\n    {\n        camera.m[i * 4] = 0.0f;\n        camera.m[i * 4 + 1] = 0.0f;\n        camera.m[i * 4 + 2] = 0.0f;\n        camera.m[i * 4 + 3] = 0.0f;\n    }\n    camera.m[0] = 1.0f;\n    camera.m[1] = 0.0f;\n    camera.m[2] = 0.0f;\n    camera.m[3] = 0.0f;\n    camera.m[4] = 0.0f;\n    camera.m[5] = 1.0f;\n    camera.m[6] = 0.0f;\n    camera.m[7] = 0.0f;\n    camera.m[8] = 0.0f;\n    camera.m[9] = 0.0f;\n    camera.m[10] = 1.0f;\n    camera.m[11] = 0.0f;\n    camera.m[12] = 0.0f;\n    camera.m[13] = 0.0f;\n    camera.m[14] = 0.0f;\n    camera.m[15] = 1.0f;\n\n    Mat4 result;\n    for (int i = 0; i < 4; ++i)\n    {\n        result.m[i * 4] = 0.0f;\n        result.m[i * 4 + 1] = 0.0f;\n        result.m[i * 4 + 2] = 0.0f;\n        result.m[i * 4 + 3] = 0.0f;\n    }\n    result.m[15] = 1.0f;\n    result.m[10] = 1.0f;\n    result.m[5] = 1.0f;\n    result.m[0] = 1.0f;\n",
+      "old": "    Mat4 camera = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};\n    Mat4 result = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};\n"
+    },
+    {
+      "new": "    const Vec3 translation(forward.x + position.x,\n                           forward.y + position.y,\n                           forward.z + position.z);\n    result.m[0] = 1.0f;\n    result.m[1] = 0.0f;\n    result.m[2] = 0.0f;\n    result.m[3] = 0.0f;\n    result.m[4] = 0.0f;\n    result.m[5] = 1.0f;\n    result.m[6] = 0.0f;\n    result.m[7] = 0.0f;\n    result.m[8] = 0.0f;\n    result.m[9] = 0.0f;\n    result.m[10] = 1.0f;\n    result.m[11] = 0.0f;\n    result.m[15] = 1.0f;\n    result.m[12] = translation.x;\n    result.m[13] = translation.y;\n    result.m[14] = translation.z;\n",
+      "old": "    const Mat4 identity = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};\n    result = identity;\n    result.m[12] = forward.x + position.x;\n    result.m[13] = forward.y + position.y;\n    result.m[14] = forward.z + position.z;\n"
     }
   ],
   "version": 1

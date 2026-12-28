@@ -1,4 +1,4 @@
-#line 1 "IO/Network/ProtocolLayer/Packet.h"
+/* RECON: partial */ #line 1 "IO/Network/ProtocolLayer/Packet.h"
  
 
 #ifndef IO_NETWORK_PROTOCOLLAYER_PACKET_H             
@@ -11,6 +11,8 @@ namespace io {
  
 struct Packet
 {
+    Packet() : pvoid14(0) /* RECON: unverified */ {}
+
     unsigned int size;                        
     unsigned int currBytePositionBitStream;   
     unsigned int dword8;                      

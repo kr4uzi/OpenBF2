@@ -10,6 +10,7 @@
 
 #include "../Base/SimpleObject.h"
 #include "../IObjectSpawner.h"
+#include "../../../Physics/ICollisionMesh.h"
 
 namespace dice {
 namespace hfe {
@@ -83,6 +84,7 @@ protected:
     struct CollisionMeshSlot
     {
         CollisionMeshSlot() : mesh(0), valid(true) /* RECON: unverified */ {}
+        ~CollisionMeshSlot() /* RECON: unverified */ { delete mesh; }
         ICollisionMesh* mesh;                         
         bool            valid;                        
     };

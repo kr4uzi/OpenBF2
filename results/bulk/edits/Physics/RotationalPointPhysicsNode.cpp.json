@@ -103,6 +103,26 @@
     {
       "new": "}  \n}  \n}  \nstatic int stub_end(int*) /* RECON: stub 33:3578 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "void RotationalPointPhysicsNode::addRotationalSpeed(const Vec3& v)\n{\n    m_rotationalSpeed = vec3Sum(m_rotationalSpeed, v);\n    if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;\n",
+      "old": "void RotationalPointPhysicsNode::addRotationalSpeed(const Vec3& v)\n{\n    m_rotationalSpeed += v;\n    if (fabsf(m_rotationalSpeed.x) < EPS) m_rotationalSpeed.x = 0.0f;\n"
+    },
+    {
+      "new": "        updatePositionalDragSimple(radius, u * 25.0f + (1.0f - u));\n",
+      "old": "        updatePositionalDragSimple(radius, lerp(1.0f, 25.0f, u));\n"
+    },
+    {
+      "new": "    const Vec3 relative = m_positionalSpeed * dragMod - physicsSystem()->getWind();\n    m_positionalAcceleration = m_positionalAcceleration -\n        (relative * 3.1415927f * radius * radius * m_drag / m_mass);\n",
+      "old": "    const Vec3 relative = m_positionalSpeed * dragMod - physicsSystem()->getWind();\n    m_positionalAcceleration -= relative * 3.1415927f * radius * radius * m_drag / m_mass;\n"
+    },
+    {
+      "new": "    m_rotationalSpeed += v;\n",
+      "old": "    m_rotationalSpeed = vec3Sum(m_rotationalSpeed, v);\n"
+    },
+    {
+      "new": "    m_positionalAcceleration -=\n        relative * 3.1415927f * radius * radius * m_drag / m_mass;\n",
+      "old": "    m_positionalAcceleration = m_positionalAcceleration -\n        (relative * 3.1415927f * radius * radius * m_drag / m_mass);\n"
     }
   ],
   "version": 1

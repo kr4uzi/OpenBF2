@@ -15,6 +15,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <set>
 #include <vector>
 #if defined(_MSC_VER)
@@ -772,7 +773,7 @@ void Profiler::reportSummary()
 
  
 void Profiler::reportProcessAndThreads()
-/* RECON: different 33:47484 */ {
+{
     m_reportFormatter->beginThreads();
     ReportThreadInfo info;
     info.name = "Process";
@@ -781,7 +782,7 @@ void Profiler::reportProcessAndThreads()
     const unsigned int frameCount = m_field1114;
      
     const float frames = static_cast<float>(frameCount);
-    info.kernelTime = static_cast<float>(static_cast<double>(time) / frameCount);
+    info.kernelTime = time / frames;
     info.kernelTimeMin = static_cast<float>(m_processTime1178 / 10000);
     info.kernelTimeMax = static_cast<float>(m_processTime1188 / 10000);
     time = static_cast<float>(m_processTime1170 / 10000);
@@ -790,15 +791,16 @@ void Profiler::reportProcessAndThreads()
     info.userTimeMax = static_cast<float>(m_processTime1190 / 10000);
     m_reportFormatter->reportThread(info);
     std::set<int> reported;
-    for (std::map<unsigned int, ThreadInfo>::iterator it = m_threads.begin(); it != m_threads.end(); ++it) {
+    std::map<unsigned int, ThreadInfo>::iterator it = m_threads.begin();
+    for (; it != m_threads.end(); ++it) {
         ThreadInfo& thread = it->second;
-        if (thread.m_name.compare("UnknownThread") != 0) {
+        if (thread.m_name != "UnknownThread") {
             info.name = thread.m_name.c_str();
             info.id = thread.m_id;
             time = static_cast<float>(thread.m_time18 / 10000);
             const unsigned int threadFrameCount = m_field1114;
             const float threadFrames = static_cast<float>(threadFrameCount);
-            info.kernelTime = static_cast<float>(static_cast<double>(time) / threadFrameCount);
+            info.kernelTime = time / threadFrames;
             info.kernelTimeMin = static_cast<float>(thread.m_time28 / 10000);
             info.kernelTimeMax = static_cast<float>(thread.m_time38 / 10000);
             time = static_cast<float>(thread.m_time20 / 10000);
@@ -809,15 +811,15 @@ void Profiler::reportProcessAndThreads()
             reported.insert(thread.m_id);
         }
     }
-    for (std::map<unsigned int, ThreadInfo>::iterator it = m_threads.begin(); it != m_threads.end(); ++it) {
+    for (it = m_threads.begin(); it != m_threads.end(); ++it) {
         ThreadInfo& thread = it->second;
-        if (reported.find(thread.m_id) == reported.end() && thread.m_name.compare("UnknownThread") == 0) {
+        if (reported.find(thread.m_id) == reported.end() && thread.m_name == "UnknownThread") {
             info.name = thread.m_name.c_str();
             info.id = thread.m_id;
             time = static_cast<float>(thread.m_time18 / 10000);
             const unsigned int threadFrameCount = m_field1114;
             const float threadFrames = static_cast<float>(threadFrameCount);
-            info.kernelTime = static_cast<float>(static_cast<double>(time) / threadFrameCount);
+            info.kernelTime = time / threadFrames;
             info.kernelTimeMin = static_cast<float>(thread.m_time28 / 10000);
             info.kernelTimeMax = static_cast<float>(thread.m_time38 / 10000);
             time = static_cast<float>(thread.m_time20 / 10000);
@@ -890,66 +892,63 @@ void Profiler::internalReportPerTimer()
     double inverseTicks = 0.0;
     if (m_field1118)
         inverseTicks = 1.0 / static_cast<double>(m_field1118);
-    System* system = g_system;
     Timer* timer = m_rootTimer;
-    const double minTime = (static_cast<double>(profilerValue(timer->m_field10, timer->m_field14)) /
-                            static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
-    double maxTime = (static_cast<double>(profilerValue(timer->m_field18, timer->m_field1C)) /
-                      static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
+    const double minTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field10)) /
+                            static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
+    double maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field18)) /
+                      static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
     if (timer->m_field28)
-        maxTime = (static_cast<double>(profilerValue(timer->m_field20, timer->m_field24) / timer->m_field28) /
-                   static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
-    ReportTimerInfo info = {};
+        maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&timer->m_field20) / timer->m_field28) /
+                   static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
+    ReportTimerInfo info;
+    std::memset(&info, 0, sizeof(info));
     info.name = "Global Timer";
     info.pageFaults = timer->m_field3C;
-    timer = m_rootTimer;
-    info.timePerCall = ((static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /
-                         static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) / timer->m_field2C;
-    timer = m_rootTimer;
-    info.timePerFrame = (static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /
-                         static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0 * inverseFrames;
-    info.callsPerFrame = static_cast<double>(timer->m_field2C) * inverseFrames;
+    info.timePerCall = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /
+                         static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / m_rootTimer->m_field2C;
+    info.timePerFrame = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /
+                         static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseFrames;
+    info.callsPerFrame = static_cast<double>(m_rootTimer->m_field2C) * inverseFrames;
+    info.maxTime = maxTime;
     info.callsPerTick = static_cast<double>(m_rootTimer->m_field2C) * inverseTicks;
     info.minTime = minTime;
-    info.maxTime = maxTime;
     m_reportFormatter->beginNode(info);
     m_reportFormatter->endNode();
     for (int id = 0; id < 512; ++id) {
         Timer sum;
         if (m_rootTimer->m_children)
             sumTimer(m_rootTimer->m_children, &sum, id);
-        system = g_system;
-        if (sum.m_field08 || sum.m_field0C) {
-            const double minTime = (static_cast<double>(profilerValue(sum.m_field10, sum.m_field14)) /
-                                    static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
-            double maxTime = (static_cast<double>(profilerValue(sum.m_field18, sum.m_field1C)) /
-                              static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
+        if (*reinterpret_cast<const unsigned long long*>(&sum.m_field08) > 0) {
+            const double minTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&sum.m_field10)) /
+                                    static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
+            double maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&sum.m_field18)) /
+                              static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
             if (sum.m_field28)
-                maxTime = (static_cast<double>(profilerValue(sum.m_field20, sum.m_field24) / sum.m_field28) /
-                           static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
-            ReportTimerInfo info = {};
+                maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&sum.m_field20) / sum.m_field28) /
+                           static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
+            std::memset(&info, 0, sizeof(info));
             info.id = id;
             info.name = m_timerInfo[id].name;
             info.pageFaults = sum.m_field3C;
-            info.timePerTick = (static_cast<double>(profilerValue(sum.m_field08, sum.m_field0C)) /
-                                static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0 * inverseTicks;
+            info.timePerTick = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&sum.m_field08)) /
+                                static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseTicks;
             info.callsPerTick = inverseTicks * static_cast<double>(sum.m_field2C);
-            info.timePerFrame = (static_cast<double>(profilerValue(sum.m_field08, sum.m_field0C)) /
-                                 static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0 * inverseFrames;
+            info.timePerFrame = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&sum.m_field08)) /
+                                 static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseFrames;
             info.callsPerFrame = inverseFrames * static_cast<double>(sum.m_field2C);
-            info.globalPercent = (((static_cast<double>(profilerValue(sum.m_field08, sum.m_field0C)) /
-                                    static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) /
-                                  ((static_cast<double>(profilerValue(m_rootTimer->m_field08, m_rootTimer->m_field0C)) /
-                                    static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0)) * 100.0;
-            info.timePerCall = ((static_cast<double>(profilerValue(sum.m_field08, sum.m_field0C)) /
-                                 static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) / sum.m_field2C;
+            info.maxTime = maxTime;
+            info.globalPercent = (((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&sum.m_field08)) /
+                                    static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) /
+                                  ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /
+                                    static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0)) * 100.0;
+            info.minTime = minTime;
+            info.timePerCall = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&sum.m_field08)) /
+                                 static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / sum.m_field2C;
             const double frames = static_cast<double>(m_field1114);
             info.allocationCalls = static_cast<double>(static_cast<int>(sum.m_accumulatedCallsDelta)) / frames;
             info.allocatedMemory = static_cast<double>(static_cast<int>(sum.m_accumulatedBytesDelta)) / frames;
             info.allocationCallIncrease = static_cast<double>(static_cast<int>(sum.m_totalCallsDelta)) / frames;
             info.allocatedMemoryIncrease = static_cast<double>(static_cast<int>(sum.m_totalBytesDelta)) / frames;
-            info.minTime = minTime;
-            info.maxTime = maxTime;
             m_reportFormatter->beginNode(info);
             m_reportFormatter->endNode();
         }
@@ -958,7 +957,7 @@ void Profiler::internalReportPerTimer()
 
  
 std::string Profiler::generateReport(float totalTime, unsigned int depth, bool xml)
-/* RECON: different 33:60320 */ {
+{
     if (xml)
         m_reportFormatter = m_xmlFormatter;
     else

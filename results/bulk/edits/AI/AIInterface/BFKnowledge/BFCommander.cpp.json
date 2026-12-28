@@ -19,6 +19,10 @@
     {
       "new": "#include <iostream>\n#include \"BFCommander.h\"\n",
       "old": "\n#include \"BFCommander.h\"\n"
+    },
+    {
+      "new": "    SquadOrder order;\n    order.flag2C = false;\n",
+      "old": "    SquadOrder order;\n    for (int i = 0; i < 3; ++i)\n    {\n        order.points[i].x = 0.0f;\n        order.points[i].y = 0.0f;\n        order.points[i].z = 0.0f;\n    }\n    order.flag2C = false;\n"
     }
   ],
   "version": 1

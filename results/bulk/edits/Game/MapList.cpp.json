@@ -103,6 +103,14 @@
     {
       "new": "bool MapList::moveUp(int index)\n{\n    if (!validateIndex(index))\n        return false;\n    if (index <= 0)\n        return false;\n    const Entry* entry = getEntry(index);\n    std::deque<Entry>::iterator it = m_entries.begin();\n    it += index - 1;\n    m_entries.insert(it, *entry);\n    removeEntry(index + 1, false);\n    return true;\n}\n",
       "old": "bool MapList::moveUp(int index)\n{\n    bool result = false;\n    if (validateIndex(index) && index > 0)\n    {\n        const Entry* entry = getEntry(index);\n        std::deque<Entry>::iterator it = m_entries.begin();\n        it += index - 1;\n        m_entries.insert(it, *entry);\n        removeEntry(index + 1, false);\n        result = true;\n    }\n    return result;\n}\n"
+    },
+    {
+      "new": "bool MapList::moveDown(int index)\n{\n    if (validateIndex(index))\n    {\n        const std::size_t count = m_entries.size();\n        if (static_cast<std::size_t>(index) <= count - 2 && count > 1)\n        {\n            const Entry* entry = getEntry(index);\n            std::deque<Entry>::iterator it = m_entries.begin();\n            it += index + 2;\n            m_entries.insert(it, *entry);\n            removeEntry(index, false);\n            return true;\n        }\n    }\n    return false;\n}\n",
+      "old": "bool MapList::moveDown(int index)\n{\n    if (!validateIndex(index))\n        return false;\n    const std::size_t count = m_entries.size();\n    if (static_cast<std::size_t>(index) > count - 2 || count <= 1)\n        return false;\n    const Entry* entry = getEntry(index);\n    std::deque<Entry>::iterator it = m_entries.begin();\n    it += index + 2;\n    m_entries.insert(it, *entry);\n    removeEntry(index, false);\n    return true;\n}\n"
+    },
+    {
+      "new": "bool MapList::isCurrentEntryPlasma() const\n{\n    if (getEntry(m_currentMap))\n    {\n        IModInfo* modInfo = static_cast<IModInfo*>(classManager->getSingleton(\"ModInfo\"));\n        if (modInfo)\n        {\n            char levelName[288];\n            const IModInfo::Map* map = modInfo->findMapFromCurrentMod(\n                mapList->getEntry(mapList->getCurrentMap())->name);\n            return map && map->plasma;\n        }\n    }\n    return false;\n}\n",
+      "old": "bool MapList::isCurrentEntryPlasma() const\n{\n    if (!getEntry(m_currentMap))\n        return false;\n\n    IModInfo* modInfo = static_cast<IModInfo*>(classManager->getSingleton(\"ModInfo\"));\n    if (!modInfo)\n        return false;\n\n    char levelName[288];\n    const IModInfo::Map* map = modInfo->findMapFromCurrentMod(\n        mapList->getEntry(mapList->getCurrentMap())->name);\n    if (!map)\n        return false;\n\n    return map->plasma;\n}\n"
     }
   ],
   "version": 1

@@ -586,7 +586,6 @@ typedef struct
   gsi_char locationString[GP_LOCATION_STRING_LEN];
   unsigned int ip; 
   int port;
-  GPEnum quietModeFlags;
 } GPBuddyStatus;
 
 

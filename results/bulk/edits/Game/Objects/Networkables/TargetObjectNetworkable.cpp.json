@@ -51,6 +51,14 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/TargetObjectNetworkable.cpp\", 197)\n            << formatString(\"read error\");\n",
       "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/TargetObjectNetworkable.cpp\", 197,\n              __FUNCTION__)\n            << formatString(\"read error\");\n"
+    },
+    {
+      "new": "    if (stateMask & 0x04)\n    {\n        unsigned int value = stream.readUnsigned(8);\n        m_targetObject->m_targetPlayerId = static_cast<unsigned char>(value);\n    }\n",
+      "old": "    if (stateMask & 0x04)\n    {\n        m_targetObject->m_targetPlayerId =\n            static_cast<unsigned char>(stream.readUnsigned(8));\n    }\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/TargetObjectNetworkable.cpp\", 197).getStream()\n            << formatString(\"read error\");\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/TargetObjectNetworkable.cpp\", 197)\n            << formatString(\"read error\");\n"
     }
   ],
   "version": 1

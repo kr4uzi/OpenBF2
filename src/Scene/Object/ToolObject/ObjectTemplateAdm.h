@@ -8,6 +8,7 @@
 #define SCENE_OBJECT_TOOLOBJECT_OBJECTTEMPLATEADM_H
 
 #include <iostream>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -30,6 +31,8 @@ namespace hfe {
 namespace world {
 class IObject;
 class IObjectTemplate;
+extern const unsigned int IID_ICameraObject;
+extern const unsigned int IID_IPlayerControlObject;
 extern const unsigned int CID_SpringTemplate;
 extern const unsigned int CID_FloatingBundleTemplate;
 extern const unsigned int CID_EngineTemplate;

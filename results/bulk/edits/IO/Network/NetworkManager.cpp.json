@@ -99,6 +99,22 @@
     {
       "new": "    m_descriptorHash.clear();\n    std::map<unsigned short, NetworkableDescriptor*>::iterator it;\n    for (it = m_descriptors.begin(); it != m_descriptors.end(); ++it)\n",
       "old": "    m_descriptorHash.clear();\n    for (std::map<unsigned short, NetworkableDescriptor*>::iterator it = m_descriptors.begin();\n         it != m_descriptors.end(); ++it)\n"
+    },
+    {
+      "new": "namespace {\ninline bool equalVectorProperties(const Vec3& a, const Vec3& b)\n{\n    const float eps = 1.1920929e-07f;\n    return std::fabs(a.x - b.x) <= eps\n        && std::fabs(a.y - b.y) <= eps\n        && std::fabs(a.z - b.z) <= eps;\n}\n}\n\nbool NetworkManager::compareProperties(OBJECTINFO& a, OBJECTINFO& b)\n",
+      "old": "bool NetworkManager::compareProperties(OBJECTINFO& a, OBJECTINFO& b)\n"
+    },
+    {
+      "new": "    if (L::objectTemplate(a.object) == L::objectTemplate(b.object))\n        return true;\n    if (a.classId != b.classId &&\n        !(a.classId == world::CID_RotationalBundleTemplate &&\n          b.classId == world::CID_CameraTemplate) &&\n        !(a.classId == world::CID_CameraTemplate &&\n          b.classId == world::CID_RotationalBundleTemplate))\n        return false;\n",
+      "old": "    const world::IObjectTemplate* ta = L::objectTemplate(a.object);\n    const world::IObjectTemplate* tb = L::objectTemplate(b.object);\n    if (ta == tb)\n        return true;\n    if (a.classId != b.classId)\n    {\n        const bool rotThenCamera = a.classId == world::CID_RotationalBundleTemplate && b.classId == world::CID_CameraTemplate;\n        const bool cameraThenRot = a.classId == world::CID_CameraTemplate && b.classId == world::CID_RotationalBundleTemplate;\n        if (!rotThenCamera && !cameraThenRot)\n            return false;\n    }\n"
+    },
+    {
+      "new": "    if (!const_cast<world::IObjectTemplate*>(L::objectTemplate(a.object))->queryImplementation(world::CID_RotationalBundleTemplate))\n        return false;\n    const world::RotationalBundleTemplate* ra =\n        static_cast<const world::RotationalBundleTemplate*>(L::objectTemplate(a.object));\n    const world::RotationalBundleTemplate* rb =\n        static_cast<const world::RotationalBundleTemplate*>(L::objectTemplate(b.object));\n",
+      "old": "    if (!const_cast<world::IObjectTemplate*>(ta)->queryImplementation(world::CID_RotationalBundleTemplate))    \n        return false;\n    const world::RotationalBundleTemplate* ra = static_cast<const world::RotationalBundleTemplate*>(ta);\n    const world::RotationalBundleTemplate* rb = static_cast<const world::RotationalBundleTemplate*>(tb);\n"
+    },
+    {
+      "new": "    if (!equalVectorProperties(ra->m_maxRotation, rb->m_maxRotation))\n        return false;\n    if (!equalVectorProperties(ra->m_minRotation, rb->m_minRotation))\n        return false;\n    if (!equalVectorProperties(ra->m_maxSpeed, rb->m_maxSpeed))\n        return false;\n    if (!equalVectorProperties(ra->m_acceleration, rb->m_acceleration))\n        return false;\n",
+      "old": "    const float eps = 1.1920929e-07f;                        \n    if (std::fabs(ra->m_maxRotation.x  - rb->m_maxRotation.x)  > eps) return false;\n    if (std::fabs(ra->m_maxRotation.y  - rb->m_maxRotation.y)  > eps) return false;\n    if (std::fabs(ra->m_maxRotation.z  - rb->m_maxRotation.z)  > eps) return false;\n    if (std::fabs(ra->m_minRotation.x  - rb->m_minRotation.x)  > eps) return false;\n    if (std::fabs(ra->m_minRotation.y  - rb->m_minRotation.y)  > eps) return false;\n    if (std::fabs(ra->m_minRotation.z  - rb->m_minRotation.z)  > eps) return false;\n    if (std::fabs(ra->m_maxSpeed.x     - rb->m_maxSpeed.x)     > eps) return false;\n    if (std::fabs(ra->m_maxSpeed.y     - rb->m_maxSpeed.y)     > eps) return false;\n    if (std::fabs(ra->m_maxSpeed.z     - rb->m_maxSpeed.z)     > eps) return false;\n    if (std::fabs(ra->m_acceleration.x - rb->m_acceleration.x) > eps) return false;\n    if (std::fabs(ra->m_acceleration.y - rb->m_acceleration.y) > eps) return false;\n    if (std::fabs(ra->m_acceleration.z - rb->m_acceleration.z) > eps) return false;\n"
     }
   ],
   "version": 1

@@ -7,6 +7,10 @@
     {
       "new": "}\nint GEFixPlayerTeam = 69;\nnamespace {\n",
       "old": "const int GEFixPlayerTeam = 69;\n"
+    },
+    {
+      "new": "    m_localPlayerTeamId = stream->readUnsigned(8);\n    m_playerTeamId = stream->readUnsigned(8);\n    m_localPlayerId = stream->readUnsigned(8);\n    m_playerId = stream->readUnsigned(8);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    int playerTeamId = 0;\n    stream->readBits(&playerTeamId, 8);\n    m_playerTeamId = static_cast<unsigned char>(playerTeamId);\n\n    int localPlayerTeamId = 0;\n    stream->readBits(&localPlayerTeamId, 8);\n    m_localPlayerTeamId = static_cast<unsigned char>(localPlayerTeamId);\n\n    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = static_cast<unsigned char>(playerId);\n\n    int localPlayerId = 0;\n    stream->readBits(&localPlayerId, 8);\n    m_localPlayerId = static_cast<unsigned char>(localPlayerId);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
     }
   ],
   "version": 1

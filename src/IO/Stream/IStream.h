@@ -70,6 +70,20 @@ public:
 bool calcSeek(SeekOrigin origin, int offset, unsigned int size, unsigned int& pos);
 
  
+template <typename T>
+inline void write(IStream* stream, T value)
+/* RECON: unverified */ {
+    stream->write(&value, sizeof(T));
+}
+
+template <typename T>
+inline void write(IStream* stream, const std::vector<T>& values)
+/* RECON: unverified */ {
+    const unsigned int count = static_cast<unsigned int>(values.size());
+    write(stream, count);
+    stream->write(&values[0], count * sizeof(T));
+}
+
 bool read(IStream* stream, std::string& out);
 
 namespace unused_inline {

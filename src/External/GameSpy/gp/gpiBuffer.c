@@ -469,6 +469,8 @@ gpiRecvToBuffer(
 			{
 				Error(connection, GP_NETWORK_ERROR, "There was an error reading from a socket.");
 			}
+			buffer[len] = '\0';
+			break;
 		}
 		else if(rcode == 0)
 		{
@@ -477,6 +479,8 @@ gpiRecvToBuffer(
 			closed = GPITrue;
 			gsDebugFormat(GSIDebugCat_GP, GSIDebugType_Network, GSIDebugLevel_Comment,
 				"RECVXXXX(%s): Connection closed\n", id);
+			buffer[len] = '\0';
+			break;
 		}
 		else
 		{
@@ -497,18 +501,18 @@ gpiRecvToBuffer(
 					"RECV%04d(%s): %d\n", recvCount++, id, rcode);
 			}
 			#endif
-			// Update the buffer len.
-			/////////////////////////
-			len += rcode;
-
 			// Update the total.
 			////////////////////
 			total += rcode;
+
+			// Update the buffer len.
+			/////////////////////////
+			len += rcode;
 		}
 
 		buffer[len] = '\0';
 	}
-	while((rcode >= 0) && !closed && (total < (128 * 1024)));
+	while(total < (128 * 1024));
 
 	if(total)
 	{

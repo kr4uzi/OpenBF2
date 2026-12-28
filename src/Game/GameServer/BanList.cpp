@@ -282,24 +282,18 @@ bool BanList::getSimplifiedBanList(std::list<std::string>& out, bool verbose)
             switch (it->second.banType)
             {
             case 0:
-                if (verbose)
-                    std::sprintf(buffer, "%d", it->second.expireTime - now);
-                else
-                    std::sprintf(buffer, "%d", it->second.expireTime);
-                entry = addressPrefix + it->first + timeSeparator + buffer;
-                out.push_back(entry);
+                std::sprintf(buffer, "%d", verbose ? it->second.expireTime - now : it->second.expireTime);
+                out.push_back(addressPrefix + it->first + timeSeparator + buffer);
                 break;
 
             case 1:
-                entry = addressPrefix + it->first + " Perm";
-                out.push_back(entry);
+                out.push_back(addressPrefix + it->first + " Perm");
                 break;
 
             case 2:
                 if (verbose)
                 {
-                    entry = addressPrefix + it->first + " Round";
-                    out.push_back(entry);
+                    out.push_back(addressPrefix + it->first + " Round");
                 }
                 break;
             }
@@ -307,31 +301,25 @@ bool BanList::getSimplifiedBanList(std::list<std::string>& out, bool verbose)
     }
 
     {
-        std::string entry;
         BanMap::iterator it(0);
+        std::string entry;
         for (it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)
         {
             switch (it->second.banType)
             {
             case 0:
-                if (verbose)
-                    std::sprintf(buffer, "%d", it->second.expireTime - now);
-                else
-                    std::sprintf(buffer, "%d", it->second.expireTime);
-                entry = keyPrefix + it->first + timeSeparator + buffer;
-                out.push_back(entry);
+                std::sprintf(buffer, "%d", verbose ? it->second.expireTime - now : it->second.expireTime);
+                out.push_back(keyPrefix + it->first + timeSeparator + buffer);
                 break;
 
             case 1:
-                entry = keyPrefix + it->first + " Perm";
-                out.push_back(entry);
+                out.push_back(keyPrefix + it->first + " Perm");
                 break;
 
             case 2:
                 if (verbose)
                 {
-                    entry = keyPrefix + it->first + " Round";
-                    out.push_back(entry);
+                    out.push_back(keyPrefix + it->first + " Round");
                 }
                 break;
             }

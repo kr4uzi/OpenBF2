@@ -94,8 +94,8 @@ void UDPSocket::close()
  
 bool UDPSocket::setBroadcast(unsigned short port)
 /* RECON: different 33:58815 */ {
-    m_useOwnAddress = port != 0;
     int option = port != 0;
+    m_useOwnAddress = port != 0;
     if (::setsockopt(static_cast<NativeSocket>(m_socket), SOL_SOCKET, SO_BROADCAST,
                      reinterpret_cast<const char*>(&option), 1) != 0)
     {

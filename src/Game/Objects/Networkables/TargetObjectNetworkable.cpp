@@ -235,13 +235,13 @@ void TargetObjectNetworkable::setNetUpdate(io::BitStream& stream, float  ,
 
     if (stateMask & 0x04)
     {
-        m_targetObject->m_targetPlayerId =
-            static_cast<unsigned char>(stream.readUnsigned(8));
+        unsigned int value = stream.readUnsigned(8);
+        m_targetObject->m_targetPlayerId = static_cast<unsigned char>(value);
     }
 
     if (stream.hasError())
     {
-        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/TargetObjectNetworkable.cpp", 197)
+        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/TargetObjectNetworkable.cpp", 197).getStream()
             << formatString("read error");
         stream.clearError();
     }

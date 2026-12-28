@@ -13,7 +13,7 @@ struct CollisionFace;
 struct AABB
 {
     Vec3 mins, maxs;
-    AABB() : mins(0.0f, 0.0f, 0.0f), maxs(0.0f, 0.0f, 0.0f) /* RECON: unverified */ {}
+    AABB() /* RECON: unverified */ {}
     void fitPointSet(const Vec3* points, unsigned int count);
 };
 
@@ -25,7 +25,7 @@ struct BspBuilderFace
     AABB clippedBounds;                          
     bool clippedAway;                            
     Vec3 normal;                                 
-    BspBuilderFace() : normal(0.0f, 0.0f, 0.0f) /* RECON: unverified */ {}
+    BspBuilderFace() /* RECON: unverified */ {}
 };
 
 struct BspBuilderNode
@@ -100,8 +100,14 @@ private:
     float m_epsilon;                              
     float m_coplanarEpsilon;                      
      
-    unsigned int m_minFaces, m_maxFaces, m_totalFaces, m_nonemptyLeaves;  
-    unsigned int m_minDepth, m_deepestDepth, m_totalDepth, m_depthSamples;  
+    struct Statistics
+    {
+        unsigned int minimum, maximum, total, count;
+        Statistics() : maximum(0), total(0), count(0) /* RECON: unverified */ {}
+    };
+
+    Statistics m_faceStatistics;
+    Statistics m_depthStatistics;
     unsigned int m_leafCount, m_emptyLeaves, m_numFaceReferences;  
      
      

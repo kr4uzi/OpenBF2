@@ -167,6 +167,14 @@
     {
       "new": "std::string SoundObjectTemplate::getFilename() const\n{\n    std::stringstream value;\n",
       "old": "std::string SoundObjectTemplate::getFilename() const\n{\n    std::ostringstream value;\n"
+    },
+    {
+      "new": "    std::string scratch;\n",
+      "old": "    static std::string s_scratch;\n"
+    },
+    {
+      "new": "    parseTemplateFilenames(&pieces, &scratch, filenames);\n    impl->setFilenames(&pieces[0], int(pieces.size()));\n",
+      "old": "    parseTemplateFilenames(&pieces, &s_scratch, filenames);\n    impl->setFilenames(pieces.empty() ? 0 : &pieces[0], int(pieces.size()));\n"
     }
   ],
   "version": 1

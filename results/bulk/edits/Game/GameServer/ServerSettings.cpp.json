@@ -227,6 +227,22 @@
     {
       "new": "      m_tkPunishEnabled(false),\n      m_tkNumPunishToKick(3),\n      m_tkPunishDefault(true),\n      m_gameSpyPort(29900),\n      m_allowNATNegotiation(false),\n      m_autoRecord(false),\n      m_demoQuality(1),\n      m_timeBeforeRestartMap(30.0f),\n      m_autoBalanceTeam(false),\n      m_teamRatioPercent(100.0f),\n      m_coopBotRatio(50.0f),\n      m_coopBotCount(16),\n      m_coopBotDifficulty(50.0f),\n      m_radioSpamInterval(6),\n      m_radioMaxSpamFlagCount(6),\n      m_radioBlockedDuration(30),\n      m_punkBuster(false),\n      m_ranked(false),\n      m_useGlobalRank(true),\n      m_useGlobalUnlocks(true),\n      m_endOfRoundDelay(15),\n      m_numReservedSlots(0),\n      m_friendlyFireWithMines(false),\n      m_noVehicles(false)\n{\n",
       "old": "    m_tkPunishEnabled              = false;     \n    m_tkNumPunishToKick            = 3;         \n    m_tkPunishDefault              = true;      \n    m_allowNATNegotiation          = false;     \n    m_gameSpyPort                  = 29900;     \n    m_autoRecord                   = false;     \n    m_demoQuality                  = 1;         \n    m_autoBalanceTeam              = false;     \n    m_timeBeforeRestartMap         = 30.0f;     \n    m_teamRatioPercent             = 100.0f;    \n    m_coopBotRatio                 = 50.0f;     \n    m_coopBotCount                 = 16;        \n    m_coopBotDifficulty            = 50.0f;     \n    m_radioSpamInterval            = 6;         \n    m_radioMaxSpamFlagCount        = 6;         \n    m_radioBlockedDuration         = 30;        \n    m_endOfRoundDelay              = 15;        \n    m_numReservedSlots             = 0;         \n    m_punkBuster                   = false;     \n    m_ranked                       = false;     \n    m_useGlobalRank                = true;      \n    m_useGlobalUnlocks             = true;      \n    m_friendlyFireWithMines        = false;     \n    m_noVehicles                   = false;     \n"
+    },
+    {
+      "new": "    char message[256];\n    value = (value < 65) ? value : 64;\n",
+      "old": "    int clamped = (value < 65) ? value : 64;               \n"
+    },
+    {
+      "new": "    if (settings != 0)\n    {\n        const int commandLine = settings->intGet(\"GSCommandLineMaxNrOfPlayers\", 0);\n        if (commandLine != 0)\n        {\n            m_maxPlayers = commandLine;\n            return getEmptyString();\n        }\n        settings->intSet(\"GSMaxNrOfPlayers\", value);\n    }\n    m_maxPlayers = value;\n",
+      "old": "    if (settings != 0)\n    {\n        const int commandLine = settings->intGet(std::string(\"GSCommandLineMaxNrOfPlayers\"), 0);\n        if (commandLine != 0)\n        {\n            m_maxPlayers = commandLine;                    \n            return getEmptyString();\n        }\n        settings->intSet(std::string(\"GSMaxNrOfPlayers\"), clamped);\n    }\n    m_maxPlayers = clamped;                                \n"
+    },
+    {
+      "new": "            return \"Cannot change sv.internet while running.\";\n",
+      "old": "            return std::string(\"Cannot change sv.internet while running.\");\n"
+    },
+    {
+      "new": "    if (server != 0 && server->getInitComplete())\n        return std::string(\"Cannot change sv.noVehicles while running.\");\n\n    m_noVehicles = value;\n    return getEmptyString();\n",
+      "old": "    if (server == 0 || !server->getInitComplete())\n    {\n        m_noVehicles = value;\n        return getEmptyString();\n    }\n\n    return std::string(\"Cannot change sv.noVehicles while running.\");\n"
     }
   ],
   "version": 1

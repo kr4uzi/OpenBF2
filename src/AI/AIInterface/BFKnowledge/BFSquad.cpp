@@ -165,12 +165,6 @@ int BFSquad::issueSquadDefendOrder(const Vec3& position, int a, int b, IAIObject
 int BFSquad::issueOrder(const Vec3& position, int a, int b, IAIObject* target, SquadOrderType orderType)
 /* RECON: different 33:51310 */ {
     SquadOrder order;
-    for (int i = 0; i < 3; ++i)
-    {
-        order.points[i].x = 0.0f;
-        order.points[i].y = 0.0f;
-        order.points[i].z = 0.0f;
-    }
     order.orderId = orderType;
     order.points[0] = position;
     order.targetNetId = 0;
@@ -181,7 +175,6 @@ int BFSquad::issueOrder(const Vec3& position, int a, int b, IAIObject* target, S
             order.targetNetId = networkable->m_networkableId;
     }
     static_cast<ISquadManager*>(squadManager)->issueSquadOrder(b, a, order, false);
-    return 0;
 }
 
  

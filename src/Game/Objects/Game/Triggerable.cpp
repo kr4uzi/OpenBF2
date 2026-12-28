@@ -179,12 +179,12 @@ bool Triggerable::isOccupied()
     return false;
 }
 bool Triggerable::isInArea(const Vec3& position)
-/* RECON: different 33:16987 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     const Vec3& center = getAbsolutePosition();
     const Vec3 delta(center.x - position.x, center.y - position.y, center.z - position.z);
-    return sqrtf(delta.z * delta.z + (delta.y * delta.y + delta.x * delta.x)) < m_template->m_radius;
+    return sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) < m_template->m_radius;
 #else
     return distance(getAbsolutePosition(), position) < m_template->m_radius;
 #endif

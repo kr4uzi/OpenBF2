@@ -19,6 +19,22 @@ namespace world {
 #if DEDICATED && !defined(_MSC_VER)
 namespace {
  
+inline Vec3 bspSubtract(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    Vec3 result;
+    result.x = a.x - b.x;
+    result.y = a.y - b.y;
+    result.z = a.z - b.z;
+    return result;
+}
+
+inline void bspCross(Vec3& result, const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    result.x = a.y * b.z - a.z * b.y;
+    result.y = b.x * a.z - b.z * a.x;
+    result.z = b.y * a.x - b.x * a.y;
+}
+
 float bspCost(const AABB& bounds,unsigned int count)
 /* RECON: unverified */ {
     
@@ -149,20 +165,29 @@ void AABB::fitPointSet(const Vec3* points, unsigned int count)
  
 BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
                        const std::vector<CollisionFace>& faces, int mode)
-    : m_vertices(vertices), m_faces(0), m_root(0),
-      m_minFaces(~0u), m_maxFaces(0), m_totalFaces(0), m_nonemptyLeaves(0),
-      m_minDepth(~0u), m_deepestDepth(0), m_totalDepth(0), m_depthSamples(0),
-      m_leafCount(0), m_emptyLeaves(0), m_numFaceReferences(0)
+    : m_vertices(vertices), m_faces(0), m_root(0)
 /* RECON: different 33:14859 33:55972 */ {
+    m_faceStatistics.minimum = ~0u;
+    m_depthStatistics.minimum = ~0u;
+    m_leafCount = 0;
+    m_emptyLeaves = 0;
+    m_numFaceReferences = 0;
 #if DEDICATED && !defined(_MSC_VER)
      
      
     
-    m_minImprovement=mode ? .05f : .1f;
-    const float count=static_cast<float>(faces.size());
-    const float argument=((float)((((count))/((logf(2))))));  
-    const float depth=(((((logf(argument)))*((mode ? 1.7f : 1.2f))))+((mode ? 3 : 2)));  
-    m_maxDepth=static_cast<unsigned int>(((long long)(depth)))+1u;
+    if (!mode)
+    {
+        m_minImprovement = 0.1f;
+        m_maxDepth = static_cast<unsigned int>(
+            logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.2f + 2.0f) + 1u;
+    }
+    else
+    {
+        m_minImprovement = 0.05f;
+        m_maxDepth = static_cast<unsigned int>(
+            logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.7f + 3.0f) + 1u;
+    }
 #else
     if (mode)
     {
@@ -180,44 +205,49 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
     m_leafThreshold = 6;
     m_smallNodeSize = 16;
     m_maxLeafSize = 255;
-    m_epsilon = m_coplanarEpsilon = 0.00001f;
+    m_epsilon = 0.00001f;
+    m_coplanarEpsilon = 0.00001f;
     m_faces = new BspBuilderFace[faces.size()];
     for (unsigned int i = 0; i < faces.size(); ++i)
     {
-        BspBuilderFace& face = m_faces[i];
-        face.face = &faces[i];
+        m_faces[i].face = &faces[i];
          
-        const Vec3 triangle[3] = {vertices[static_cast<unsigned short>(faces[i].v0)],
-            vertices[static_cast<unsigned short>(faces[i].v1)],
-            vertices[static_cast<unsigned short>(faces[i].v2)]};
-        face.bounds.fitPointSet(triangle, 3);
-        face.index = i;
+        Vec3 triangle[3];
+        const short* indices = &faces[i].v0;
+        for (unsigned int j = 0; j < 3; ++j)
+        {
+            const Vec3& vertex = vertices[static_cast<unsigned short>(indices[j])];
+            triangle[j].set(vertex.x, vertex.y, vertex.z);
+        }
+        m_faces[i].bounds.fitPointSet(triangle, 3);
+        m_faces[i].index = i;
 #if DEDICATED && !defined(_MSC_VER)
          
          
-        float a[3],b[3]; float savedA[3],savedB[3];
-        for (int lane=0;lane<3;++lane) {
-            a[lane]=((((&triangle[2].x)[lane]))-(((&triangle[1].x)[lane])));
-            b[lane]=((((&triangle[1].x)[lane]))-(((&triangle[0].x)[lane])));
-            savedA[lane]=((float)(a[lane])); savedB[lane]=((float)(b[lane]));
-        }
-        face.normal.x=((float)(((((a[1])*(b[2])))-(((a[2])*(b[1]))))));
-        face.normal.y=((float)((((((savedB[0]))*((savedA[2]))))-((((savedB[2]))*((savedA[0])))))));
-        face.normal.z=((float)((((((savedB[1]))*((savedA[0]))))-((((savedB[0]))*((savedA[1])))))));
-        const float nx=(face.normal.x),ny=(face.normal.y),nz=(face.normal.z);
-        const float nn=((((((ny)*(ny)))+(((nx)*(nx)))))+(((nz)*(nz))));
-        if (!(((FLT_EPSILON))>((std::fabs(((float)(((nn)-((1)))))))))) {
-            if ((((FLT_EPSILON))>(fabsf(nn)))) face.normal.x = face.normal.y = face.normal.z = 0.0f;
-            else {
-                float root=sqrtf(nn);
-                if (((root)!=(root))) root=(::sqrtf(((float)(nn))));
-                const float inverse=(((1))/(root));
-                face.normal.x = nx * inverse;
-                face.normal.y = ny * inverse;
-                face.normal.z = nz * inverse;
+        bspCross(m_faces[i].normal,
+                 bspSubtract(triangle[2], triangle[1]),
+                 bspSubtract(triangle[1], triangle[0]));
+        Vec3& normal = m_faces[i].normal;
+        const float lengthSquared = normal.y * normal.y + normal.x * normal.x
+                                  + normal.z * normal.z;
+        if (!(FLT_EPSILON > std::fabs(lengthSquared - 1.0f)))
+        {
+            if (FLT_EPSILON > fabsf(lengthSquared))
+            {
+                normal.x = 0.0f;
+                normal.y = 0.0f;
+                normal.z = 0.0f;
+            }
+            else
+            {
+                const float inverse = 1.0f / sqrtf(lengthSquared);
+                normal.x *= inverse;
+                normal.y *= inverse;
+                normal.z *= inverse;
             }
         }
 #else
+        BspBuilderFace& face = m_faces[i];
         const Vec3 a(triangle[2].x - triangle[1].x, triangle[2].y - triangle[1].y,
                         triangle[2].z - triangle[1].z);
         const Vec3 b(triangle[1].x - triangle[0].x, triangle[1].y - triangle[0].y,
@@ -652,14 +682,14 @@ void BspBuilder::createLeaf(const BspBuilderNode& node, unsigned int depth)
     if (!node.faces.empty())
     {
         const unsigned int count = static_cast<unsigned int>(node.faces.size());
-        m_totalFaces += count;
-        if (count > m_maxFaces) m_maxFaces = count;
-        if (count < m_minFaces) m_minFaces = count;
-        ++m_nonemptyLeaves;
-        m_totalDepth += depth;
-        if (depth > m_deepestDepth) m_deepestDepth = depth;
-        if (depth < m_minDepth) m_minDepth = depth;
-        ++m_depthSamples;
+        m_faceStatistics.total += count;
+        if (count > m_faceStatistics.maximum) m_faceStatistics.maximum = count;
+        if (count < m_faceStatistics.minimum) m_faceStatistics.minimum = count;
+        ++m_faceStatistics.count;
+        m_depthStatistics.total += depth;
+        if (depth > m_depthStatistics.maximum) m_depthStatistics.maximum = depth;
+        if (depth < m_depthStatistics.minimum) m_depthStatistics.minimum = depth;
+        ++m_depthStatistics.count;
         m_numFaceReferences += static_cast<unsigned int>(node.faces.size());
     }
     else ++m_emptyLeaves;

@@ -134,9 +134,48 @@ void Wing::handleUpdate(float deltaTime, unsigned int)
 }
 
  
+static inline void clearWingMatrix(Mat4& matrix)
+/* RECON: unverified */ {
+    float* row = matrix.m;
+    for (int i = 3; i != -1; --i)
+    {
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+        row += 4;
+    }
+}
+
+static inline void initWingMatrix(Mat4& matrix)
+/* RECON: unverified */ {
+    clearWingMatrix(matrix);
+    matrix.m[0] = matrix.m[5] = matrix.m[10] = matrix.m[15] = 1.0f;
+}
+
 LiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, float scale)
 /* RECON: different 33:61533 */ {
-    Mat4 frame = Mat4::getIdentity();
+    Mat4 frame;
+    Mat4 bundled;
+    initWingMatrix(frame);
+    initWingMatrix(bundled);
+
+    frame.m[0] = 1.0f;
+    frame.m[1] = 0.0f;
+    frame.m[2] = 0.0f;
+    frame.m[3] = 0.0f;
+    frame.m[4] = 0.0f;
+    frame.m[5] = 1.0f;
+    frame.m[6] = 0.0f;
+    frame.m[7] = 0.0f;
+    frame.m[8] = 0.0f;
+    frame.m[9] = 0.0f;
+    frame.m[10] = 1.0f;
+    frame.m[11] = 0.0f;
+    frame.m[12] = 0.0f;
+    frame.m[13] = 0.0f;
+    frame.m[14] = 0.0f;
+    frame.m[15] = 1.0f;
 
     float angle = pitchDegrees;
 #if DEDICATED && !defined(_MSC_VER)
@@ -148,19 +187,26 @@ LiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, f
     else if (angle > 360.0f)    angle = 360.0f;
 #endif
 
-    Mat4 pitch = Mat4::getIdentity();
+    Mat4 pitch;
+    initWingMatrix(pitch);
     setRotateXDeg(pitch, angle);
 
-    const Mat4 before = frame;
+    Mat4 before;
+    clearWingMatrix(before);
+    Vec4* destination = reinterpret_cast<Vec4*>(before.m);
+    const Vec4* source = reinterpret_cast<const Vec4*>(frame.m);
+    destination[0] = source[0];
+    destination[1] = source[1];
+    destination[2] = source[2];
+    destination[3] = source[3];
     frame.rotMult(before, pitch);
 
-    Mat4 bundled;
     bundled.mult(frame, *getBundleTransformation());
     frame.mult(bundled, getParent()->getAbsoluteTransformation());                
 
-    Vec3 third;  third.x  = frame.m[8]; third.y  = frame.m[9]; third.z  = frame.m[10];
-    Vec3 second; second.x = frame.m[4]; second.y = frame.m[5]; second.z = frame.m[6];
-    return calculateLift(airflow, third, second, scale);                          
+    return calculateLift(airflow,
+                         *reinterpret_cast<const Vec3*>(&frame.m[8]),
+                         *reinterpret_cast<const Vec3*>(&frame.m[4]), scale);
 }
 
 }  

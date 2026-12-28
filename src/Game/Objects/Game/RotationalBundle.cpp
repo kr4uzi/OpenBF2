@@ -42,6 +42,19 @@ namespace {
     /* RECON: unverified */ {
         return -1.0f > v ? -1.0f : (v > 1.0f ? 1.0f : v);
     }
+
+    inline void setMatrixIdentity(dice::hfe::Mat4& matrix)
+    /* RECON: unverified */ {
+        float* row = matrix.m;
+        for (int i = 4; i--; row += 4)
+        {
+            row[0] = 0.0f;
+            row[1] = 0.0f;
+            row[2] = 0.0f;
+            row[3] = 0.0f;
+        }
+        matrix.m[0] = matrix.m[5] = matrix.m[10] = matrix.m[15] = 1.0f;
+    }
 }
 
 namespace dice {
@@ -149,11 +162,11 @@ void RotationalBundle::disableCachedObject()
 /* RECON: different 33:45282 */ {
     if (m_rotationSound)
         m_rotationSound->stop();                                                                
-    setVector(m_currentRotation, 0.0f, 0.0f, 0.0f);
-    setVector(m_currentRotationalSpeed, 0.0f, 0.0f, 0.0f);
-    setVector(m_rotationInput, 0.0f, 0.0f, 0.0f);
-    setVector(m_excessInput, 0.0f, 0.0f, 0.0f);
-    setVector(m_forwardAxis, 0.0f, 0.0f, 1.0f);
+    m_currentRotation.set(0.0f, 0.0f, 0.0f);
+    m_currentRotationalSpeed.set(0.0f, 0.0f, 0.0f);
+    m_rotationInput.set(0.0f, 0.0f, 0.0f);
+    m_excessInput.set(0.0f, 0.0f, 0.0f);
+    m_forwardAxis.set(0.0f, 0.0f, 1.0f);
     m_byte188 = true;
     m_byte189 = false;
     m_soundValue = 0.0f;
@@ -225,13 +238,15 @@ void RotationalBundle::applyStabilizedRotation()
         if (root && parent!=root) {
             const float* const parentZ=parent->getAbsoluteTransformation().m+8;
             const float* const rootZ=root->getAbsoluteTransformation().m+8;
-            float zDot=rootZ[0];
-            zDot*=parentZ[0];
-            zDot+=rootZ[1]*parentZ[1];
-            zDot+=rootZ[2]*parentZ[2];
+            float zDot=parentZ[0];
+            zDot*=rootZ[0];
+            zDot+=parentZ[1]*rootZ[1];
+            zDot+=parentZ[2]*rootZ[2];
             const float* const parentZ2=parent->getAbsoluteTransformation().m+8;
             const float* const rootX=root->getAbsoluteTransformation().m;
-            const float xDot=clampUnit(rotation_arithmetic::dot(rootX,parentZ2));
+            const float xDot=clampUnit(parentZ2[0]*rootX[0]
+                                     + parentZ2[1]*rootX[1]
+                                     + parentZ2[2]*rootX[2]);
             stabilization=asinf(clampUnit(xDot))*57.295776f;
             if (0.0f>zDot) stabilization=180.0f-stabilization;
         }
@@ -299,29 +314,32 @@ void RotationalBundle::setState()
  
  
 void RotationalBundle::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-/* RECON: different 33:63243 */ {
+{
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     const int m = static_cast<int>(message);
-    if (m == 3)
+    switch (m)
     {
+    case 3:
         if (t->m_startAutoRotateOnEnter)
             m_autoRotating = false;                                                             
-        m_rotationInput.x = m_rotationInput.y = m_rotationInput.z = 0.0f;
+        m_rotationInput.set(0.0f, 0.0f, 0.0f);
         if (t->m_restoreRotationOnExit)
         {
             setCurrentRotation(m_restoreRotation);                                              
             applyRotation(m_currentRotation);
         }
         updateRotationalSound(false, 0.0f);                                                     
-    }
-    else if (m == 24)
-    {
+        break;
+    case 24:
         updateRotationalSound(false, 0.0f);                                                     
-    }
-    else if (m == 2 && t->m_startAutoRotateOnEnter)
-    {
-        m_autoRotating = true;
-        m_rotationInput.x = m_rotationInput.y = m_rotationInput.z = 0.0f;
+        break;
+    case 2:
+        if (t->m_startAutoRotateOnEnter)
+        {
+            m_autoRotating = true;
+            m_rotationInput.set(0.0f, 0.0f, 0.0f);
+        }
+        break;
     }
     Bundle::handleMessage(message, player, flag);
 }
@@ -914,60 +932,54 @@ void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
 
     const RotationalBundleTemplate* const t =
         static_cast<const RotationalBundleTemplate*>(getTemplate());              
-    const float yaw = t->m_regulateYaw.x;
-    const float pitch = t->m_regulatePitch.x;
-    const float roll = t->m_regulateRoll.x;
-    if (yaw == 0.0f && pitch == 0.0f && roll == 0.0f)
+    if (t->m_regulateYaw.x == 0.0f &&
+        t->m_regulatePitch.x == 0.0f &&
+        t->m_regulateRoll.x == 0.0f)
         return;
 
-    const float scale[3] = { yaw, pitch, roll };
-    const float yawPerSecond = t->m_regulateYaw.y;
-    const float pitchPerSecond = t->m_regulatePitch.y;
-    const float rollPerSecond = t->m_regulateRoll.y;
-    const float perSecond[3] = { yawPerSecond, pitchPerSecond, rollPerSecond };
+    const Vec3 scale(t->m_regulateYaw.x, t->m_regulatePitch.x,
+                     t->m_regulateRoll.x);
+    const Vec3 perSecond(t->m_regulateYaw.y, t->m_regulatePitch.y,
+                         t->m_regulateRoll.y);
 
     Mat4 relative;
-    for (int i = 0; i < 4; ++i)
-    {
-        relative.m[i * 4] = 0.0f;
-        relative.m[i * 4 + 1] = 0.0f;
-        relative.m[i * 4 + 2] = 0.0f;
-        relative.m[i * 4 + 3] = 0.0f;
-    }
-    relative.m[0] = relative.m[5] = relative.m[10] = relative.m[15] = 1.0f;
+    setMatrixIdentity(relative);
 
     const Mat4& rootInverse = getRootParent(this)->getInvAbsoluteTransformation();
     const Mat4& absolute = getAbsoluteTransformation();
     relative.mult(absolute, rootInverse);
 
     const Vec3& rotationalSpeed = physics->getRotationalSpeed();                  
-    const float sx = rotationalSpeed.x, sy = rotationalSpeed.y, sz = rotationalSpeed.z;
-
-    const float lx = relative.m[0] * sx + relative.m[4] * sy + relative.m[8]  * sz;
-    const float ly = relative.m[1] * sx + relative.m[5] * sy + relative.m[9]  * sz;
-    const float lz = relative.m[2] * sx + relative.m[6] * sy + relative.m[10] * sz;
-
-    const Vec3 local(lx, ly, lz);
+    const Vec3 local(
+        relative.m[0] * rotationalSpeed.x + relative.m[4] * rotationalSpeed.y + relative.m[8] * rotationalSpeed.z,
+        relative.m[1] * rotationalSpeed.x + relative.m[5] * rotationalSpeed.y + relative.m[9] * rotationalSpeed.z,
+        relative.m[2] * rotationalSpeed.x + relative.m[6] * rotationalSpeed.y + relative.m[10] * rotationalSpeed.z);
     const float inverseDt = 1.0f / deltaTime;
-    const Vec3 acceleration(lx * inverseDt, ly * inverseDt, inverseDt * lz);
+    const Vec3 acceleration(local.x * inverseDt, local.y * inverseDt,
+                            local.z * inverseDt);
 
     const Mat4& rootTransform = getRootParent(this)->getAbsoluteTransformation();
 
      
-    float speed[3];
-    speed[0] = local.x * rootTransform.m[4] + local.y * rootTransform.m[5] + local.z * rootTransform.m[6];
-    speed[1] = local.x * rootTransform.m[0] + local.y * rootTransform.m[1] + local.z * rootTransform.m[2];
-    speed[2] = local.x * rootTransform.m[8] + local.y * rootTransform.m[9] + local.z * rootTransform.m[10];
+    const Vec3& rootX = *reinterpret_cast<const Vec3*>(rootTransform.m);
+    const Vec3& rootY = *reinterpret_cast<const Vec3*>(rootTransform.m + 4);
+    const Vec3& rootZ = *reinterpret_cast<const Vec3*>(rootTransform.m + 8);
 
-    float accel[3];
-    accel[0] = acceleration.x * rootTransform.m[4] + acceleration.y * rootTransform.m[5] + acceleration.z * rootTransform.m[6];
-    accel[1] = acceleration.x * rootTransform.m[0] + acceleration.y * rootTransform.m[1] + acceleration.z * rootTransform.m[2];
-    accel[2] = acceleration.x * rootTransform.m[8] + acceleration.y * rootTransform.m[9] + acceleration.z * rootTransform.m[10];
+    const Vec3 speed(
+        local.x * rootY.x + local.y * rootY.y + local.z * rootY.z,
+        local.x * rootX.x + local.y * rootX.y + local.z * rootX.z,
+        local.x * rootZ.x + local.y * rootZ.y + local.z * rootZ.z);
+
+    const Vec3 accel(
+        acceleration.x * rootY.x + acceleration.y * rootY.y + acceleration.z * rootY.z,
+        acceleration.x * rootX.x + acceleration.y * rootX.y + acceleration.z * rootX.z,
+        acceleration.x * rootZ.x + acceleration.y * rootZ.y + acceleration.z * rootZ.z);
 
     float* const axis = &out.x;
     for (int i = 0; i < 3; ++i)
     {
-        const float value = (accel[i] * perSecond[i] + speed[i]) * scale[i];
+        const float value = axisOf(scale, i) *
+            (axisOf(speed, i) + axisOf(perSecond, i) * axisOf(accel, i));
         axis[i] = value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value);
     }
 }
@@ -1006,7 +1018,7 @@ void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput&
     const float yaw = readMappedInput(input, t->getInputToYaw());
     const float pitch = readMappedInput(input, t->getInputToPitch());
     const float roll = readMappedInput(input, t->getInputToRoll());
-    m_rotationInput.set(yaw, pitch, roll);
+    m_rotationInput = Vec3(yaw, pitch, roll);
 
     if (
 #if DEDICATED && !defined(_MSC_VER)
@@ -1018,13 +1030,13 @@ void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput&
     {
         float* in  = &m_rotationInput.x;
         float* reg = &m_regulate.x;
-        for (int k = 0; k < 3; ++k)
+        for (int k = 0; k < 3; ++k, ++in, ++reg)
         {
-            if (in[k] == 0.0f ||
-                (rotationalInputSign(in[k]) == rotationalInputSign(reg[k]) &&
-                 fabsf(reg[k]) > fabsf(in[k])))
+            if (*in == 0.0f ||
+                (rotationalInputSign(*in) == rotationalInputSign(*reg) &&
+                 fabsf(*reg) > fabsf(*in)))
             {
-                in[k] = reg[k];                               
+                *in = *reg;
             }
              
         }

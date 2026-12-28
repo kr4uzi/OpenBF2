@@ -249,46 +249,42 @@ bool projectileAcceleration(const Vec3& input, const Vec3& forward, float maximu
  
  
 GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemplate)
-    : Bundle(objectTemplate)
+    : Bundle(objectTemplate),
+      m_refCount(1),
+      m_template(objectTemplate),
+      m_team(0),
+      m_isActive(false),
+      m_byte181(false),
+      m_dword198(-1),
+      m_dword1B4(0),
+      m_dword1B8(0),
+      m_dword1BC(0),
+      m_damage(objectTemplate->m_projectileDamage),
+      m_dword1C4(0),
+      m_tick1C8(-1000),
+      m_targetObjectWeak(0),
+      m_projectileCamera(0),
+      m_dword1EC(-1),
+      m_associatedTracerWeak(0),
+      m_localPredictedWeak(0),
+      m_interpolationProxyWeak(0),
+      m_byte1FC(false),
+      m_byte1FD(false),
+      m_dword200(0),
+      m_countHit(false),
+      m_localPredict(false),
+      m_byte206(true),
+      m_byte20C(false),
+      m_trailEffectObject(0),
+      m_geometrySwap224(0),
+      m_geometrySwap228(0)
 /* RECON: different 33:36486 33:57408 */ {
     typedef object_detail::LayoutAccess L;
 
-    m_refCount = 1;                                   
-    m_template = objectTemplate;                      
-     
-     
-    m_team = 0;                                       
-    m_isActive = false;                               
-    m_byte181 = false;                                
-    m_dword198 = -1;                                  
-    m_vec19C.x = 0.0f; m_vec19C.y = 0.0f; m_vec19C.z = 0.0f;
-    m_startPos.x = 0.0f; m_startPos.y = 0.0f; m_startPos.z = 0.0f;
-    m_dword1B4 = 0;
-    m_dword1B8 = 0;
-    m_dword1BC = 0;
-    m_damage = objectTemplate->m_projectileDamage;            
-    m_dword1C4 = 0;                                   
-    m_tick1C8 = -1000;                                
-    m_vector1CC.x = 0.0f; m_vector1CC.y = 0.0f; m_vector1CC.z = 0.0f;
-    m_vec1D8.x = 0.0f; m_vec1D8.y = 0.0f; m_vec1D8.z = 0.0f;
-    m_targetObjectWeak = 0;                           
-    m_projectileCamera = 0;                           
-    m_dword1EC = -1;                                  
-    m_associatedTracerWeak = 0;                       
-    m_localPredictedWeak = 0;                         
-    m_interpolationProxyWeak = 0;                     
-    m_byte1FC = false;
-    m_byte1FD = false;
-    m_dword200 = 0;
-    m_countHit = false;
-    m_localPredict = false;
-    m_byte206 = true;
-    m_byte20C = false;
-    m_vec210.x = 0.0f; m_vec210.y = 0.0f; m_vec210.z = 0.0f;
-    m_trailEffectObject = 0;
-    m_geometrySwap224 = 0;
-    m_geometrySwap228 = 0;
-    m_vec22C.x = 0.0f; m_vec22C.y = 0.0f; m_vec22C.z = 0.0f;
+    GenericProjectileTemplate* tpl = const_cast<GenericProjectileTemplate*>(m_template);
+    if (!tpl->m_field198)
+        tpl->m_field198 = static_cast<MaterialManager*>(materialManager)
+                              ->getMaterialPtr(static_cast<unsigned int>(tpl->m_material));
 
     m_collisionComp = 0;                              
     m_detonationComp = 0;
@@ -299,19 +295,12 @@ GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemp
     m_soundComp = 0;
 
      
-    GenericProjectileTemplate* tpl = const_cast<GenericProjectileTemplate*>(m_template);
-    if (!tpl->m_field198)
-        tpl->m_field198 = static_cast<MaterialManager*>(materialManager)
-                              ->getMaterialPtr(static_cast<unsigned int>(tpl->m_material));
-
-     
-    const int physicsType = tpl->m_physicsType;
-    if (physicsType == 3 || physicsType == 4)
+    if (m_template->m_physicsType == 3 || m_template->m_physicsType == 4)
     {
         PointPhysicsNode* const node = static_cast<PointPhysicsNode*>(L::physicsNode(this));
         if (node)
         {
-            int lod = tpl->m_otherCollisionLod;
+            int lod = m_template->m_otherCollisionLod;
             if (lod == -1)
                 lod = 2;
             node->setOtherCollisionLod(lod);

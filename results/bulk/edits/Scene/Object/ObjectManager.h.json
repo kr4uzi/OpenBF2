@@ -47,6 +47,22 @@
     {
       "new": "    char         m_unknownObjectsFromGridSlot[\n        sizeof(std::map<unsigned int, IObject*>)];\n",
       "old": "    std::map<unsigned int, IObject*> m_objectsFromGrid;         \n"
+    },
+    {
+      "new": "    char m_unknownMessageSlot[sizeof(double) + sizeof(std::list<Message>)];\n",
+      "old": "    struct Message\n    {\n          double           time;                      \n          WeakPtr<IObject> target;\n          TemplateMessage  message;\n    };\n    double                m_lastMessageCheckTime;               \n    std::list<Message>    m_messages;                           \n"
+    },
+    {
+      "new": "    std::map<unsigned int, IObject*> m_objectsFromGrid;\n    char m_unknownBeforeMessageTime[\n        0x10 - sizeof(std::map<unsigned int, IObject*>)];\n\n    struct Message\n    {\n        double time;\n        WeakPtr<IObject> target;\n        TemplateMessage message;\n    };\n    double m_lastMessageCheckTime;\n    std::list<Message> m_messages;\n    char m_unknownAfterObjectTempVector[\n        0x20 - sizeof(double) - sizeof(std::list<Message>)];\n",
+      "old": "    std::map<unsigned int, IObject*> m_objectsFromGrid;\n    char         m_unknownAfterObjectTempVector[\n        0x30 - sizeof(std::map<unsigned int, IObject*>)];\n"
+    },
+    {
+      "new": "    char         m_unknownAfterNameHashes[0x14];\n    std::map<unsigned int, IObject*> m_updateObjects;\n    char         m_unknownAfterUpdateObjects[\n        0xc - sizeof(std::map<unsigned int, IObject*>)];\n",
+      "old": "    char         m_unknownAfterNameHashes[0x20];\n"
+    },
+    {
+      "new": "    char         m_unknownUpdateObjectsSlot[\n        sizeof(std::map<unsigned int, IObject*>)];\n",
+      "old": "    std::map<unsigned int, IObject*> m_updateObjects;           \n"
     }
   ],
   "version": 1

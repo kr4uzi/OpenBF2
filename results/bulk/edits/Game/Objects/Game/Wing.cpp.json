@@ -3,6 +3,22 @@
     {
       "new": "#include <iostream>\n#include \"Wing.h\"\n",
       "old": "\n#include \"Wing.h\"\n"
+    },
+    {
+      "new": "static inline void clearWingMatrix(Mat4& matrix)\n{\n    float* row = matrix.m;\n    for (int i = 3; i != -1; --i)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n        row += 4;\n    }\n}\n\nstatic inline void initWingMatrix(Mat4& matrix)\n{\n    clearWingMatrix(matrix);\n    matrix.m[0] = matrix.m[5] = matrix.m[10] = matrix.m[15] = 1.0f;\n}\n\nLiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, float scale)\n",
+      "old": "LiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, float scale)\n"
+    },
+    {
+      "new": "    Mat4 frame;\n    Mat4 bundled;\n    initWingMatrix(frame);\n    initWingMatrix(bundled);\n\n    frame.m[0] = 1.0f;\n    frame.m[1] = 0.0f;\n    frame.m[2] = 0.0f;\n    frame.m[3] = 0.0f;\n    frame.m[4] = 0.0f;\n    frame.m[5] = 1.0f;\n    frame.m[6] = 0.0f;\n    frame.m[7] = 0.0f;\n    frame.m[8] = 0.0f;\n    frame.m[9] = 0.0f;\n    frame.m[10] = 1.0f;\n    frame.m[11] = 0.0f;\n    frame.m[12] = 0.0f;\n    frame.m[13] = 0.0f;\n    frame.m[14] = 0.0f;\n    frame.m[15] = 1.0f;\n\n    float angle = pitchDegrees;\n",
+      "old": "    Mat4 frame = Mat4::getIdentity();\n\n    float angle = pitchDegrees;\n"
+    },
+    {
+      "new": "    Mat4 pitch;\n    initWingMatrix(pitch);\n    setRotateXDeg(pitch, angle);\n\n    Mat4 before;\n    clearWingMatrix(before);\n    Vec4* destination = reinterpret_cast<Vec4*>(before.m);\n    const Vec4* source = reinterpret_cast<const Vec4*>(frame.m);\n    destination[0] = source[0];\n    destination[1] = source[1];\n    destination[2] = source[2];\n    destination[3] = source[3];\n    frame.rotMult(before, pitch);\n\n",
+      "old": "    Mat4 pitch = Mat4::getIdentity();\n    setRotateXDeg(pitch, angle);\n\n    const Mat4 before = frame;\n    frame.rotMult(before, pitch);\n\n    Mat4 bundled;\n"
+    },
+    {
+      "new": "    return calculateLift(airflow,\n                         *reinterpret_cast<const Vec3*>(&frame.m[8]),\n                         *reinterpret_cast<const Vec3*>(&frame.m[4]), scale);\n",
+      "old": "    Vec3 third;  third.x  = frame.m[8]; third.y  = frame.m[9]; third.z  = frame.m[10];\n    Vec3 second; second.x = frame.m[4]; second.y = frame.m[5]; second.z = frame.m[6];\n    return calculateLift(airflow, third, second, scale);                          \n"
     }
   ],
   "version": 1

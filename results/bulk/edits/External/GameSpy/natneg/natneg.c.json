@@ -83,6 +83,22 @@
     {
       "new": "\t\t\tProcessInitPacket(neg, (NatNegPacket *)&p, fromaddr);\n",
       "old": "\t\t\tProcessInitPacket(neg, &p, fromaddr);\n"
+    },
+    {
+      "new": "\tstruct\n\t{\n\t\tSOCKET negotiateSock;\n\t\tSOCKET gameSock;\n\t\tint cookie;\n\t\tint clientindex;\n\t\tNegotiateState state;\n\t\tint initAckRecv[3];\n\t\tint retryCount;\n\t\tint maxRetryCount;\n\t\tunsigned long retryTime;\n\t\tunsigned int guessedIP;\n\t\tunsigned short guessedPort;\n\t\tunsigned char gotRemoteData;\n\t\tunsigned char sendGotRemoteData;\n\t\tNegotiateProgressFunc progressCallback;\n\t\tNegotiateCompletedFunc completedCallback;\n\t\tvoid *userdata;\n\t} _neg;\n",
+      "old": "\tstruct _NATNegotiator _neg;\n"
+    },
+    {
+      "new": "void NNThink()\n{\n\tint i;\n\n\tif (negotiateList == NULL)\n\t\treturn;\n",
+      "old": "void NNThink()\n{\n\tint i;\n\n\tif(negotiateList == NULL || ArrayLength(negotiateList) == 0)\n\t{\n\t\tNegotiateThink(NULL);\n\t\treturn;\n\t}\n"
+    },
+    {
+      "new": "\tfor(i = ArrayLength(negotiateList) - 1 ; i >= 0 ; i--)\n\t{\n\t\t//we go backwards in case we need to remove one..\n\t\tNATNegotiator neg = (NATNegotiator)ArrayNth(negotiateList, i);\n\t\tstatic char indata[NNINBUF_LEN];\n\t\tstruct sockaddr_in saddr;\n\t\tint saddrlen = sizeof(struct sockaddr_in);\n\t\tint error;\n\n\t\tif (neg->state == ns_canceled)\n\t\t{\n\t\t\tRemoveNegotiator(neg);\n\t\t\tcontinue;\n\t\t}\n\n\t\tif (neg->negotiateSock != INVALID_SOCKET)\n\t\t{\n\t\t\twhile (CanReceiveOnSocket(neg->negotiateSock))\n\t\t\t{\n\t\t\t\terror = recvfrom(neg->negotiateSock, indata, NNINBUF_LEN, 0, (struct sockaddr *)&saddr, &saddrlen);\n\t\t\t\tif (gsiSocketIsError(error))\n\t\t\t\t\tbreak;\n\n\t\t\t\tNNProcessData(indata, error, &saddr);\n\t\t\t\tif (neg->state == ns_canceled)\n\t\t\t\t\tbreak;\n\n\t\t\t\tif (neg->negotiateSock == INVALID_SOCKET)\n\t\t\t\t\tbreak;\n\t\t\t}\n\t\t}\n\n",
+      "old": "\tfor(i = ArrayLength(negotiateList) - 1 ; i >= 0 ; i--)\n\t{\n\t\t//we go backwards in case we need to remove one..\n"
+    },
+    {
+      "new": "\t\tif (neg->state == ns_initsent || neg->state == ns_connectping)\n\t\t{\n\t\t\tif (current_time() > neg->retryTime)\n\t\t\t{\n\t\t\t\tif (neg->retryCount > neg->maxRetryCount)\n\t\t\t\t{\n\t\t\t\t\tneg->completedCallback(nr_inittimeout, INVALID_SOCKET, NULL, neg->userdata);\n\t\t\t\t\tNNCancel(neg->cookie);\n\t\t\t\t}\n\t\t\t\telse\n\t\t\t\t{\n\t\t\t\t\tneg->retryCount++;\n\t\t\t\t\tif (neg->state == ns_initsent)\n\t\t\t\t\t\tSendInitPackets(neg);\n\t\t\t\t\telse\n\t\t\t\t\t\tSendPingPacket(neg);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\n\t\tif (neg->state == ns_finished && current_time() > neg->retryTime)\n\t\t{\n\t\t\tif (neg->gameSock == INVALID_SOCKET)\n\t\t\t{\n\t\t\t\tstruct sockaddr_in saddr;\n\t\t\t\tsaddr.sin_family = AF_INET;\n\t\t\t\tsaddr.sin_port = htons(neg->guessedPort);\n\t\t\t\tsaddr.sin_addr.s_addr = neg->guessedIP;\n\t\t\t\tneg->completedCallback(nr_success, neg->negotiateSock, &saddr, neg->userdata);\n\t\t\t\tneg->negotiateSock = INVALID_SOCKET;\n\t\t\t}\n\t\t\tNNCancel(neg->cookie);\n\t\t}\n\n\t\tif (neg->state == ns_initack && current_time() > neg->retryTime)\n\t\t{\n\t\t\tneg->completedCallback(nr_deadbeatpartner, INVALID_SOCKET, NULL, neg->userdata);\n\t\t\tNNCancel(neg->cookie);\n\t\t}\n",
+      "old": "\t\tNegotiateThink((NATNegotiator)ArrayNth(negotiateList, i));\n"
     }
   ],
   "version": 1

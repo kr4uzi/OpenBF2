@@ -680,83 +680,58 @@ void ObjectManager::initGrid(const Vec2& minimum2, const Vec2& maximum2,
 
     m_gridCuller = (ICuller*)classManager->createInstance(CID_BinTreeCuller, IID_ICuller, 0);
     if (!m_gridCuller)
-        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 409, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 409, "").getStream()
             << "can't create static culler";
 
     m_quadTreeCuller =
         (ICuller*)classManager->createInstance(CID_QuadTreeCuller, IID_ICuller, 0);
     if (!m_quadTreeCuller)
-        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 415, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 415, "").getStream()
             << "can't create dynamic culler";
 
     m_noCollisionGridCuller =
         (ICuller*)classManager->createInstance(CID_BinTreeCuller, IID_ICuller, 0);
     if (!m_noCollisionGridCuller)
-        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 421, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 421, "").getStream()
             << "can't create noCollisionCuller culler";
 
     m_noCollisionQuadTreeCuller =
         (ICuller*)classManager->createInstance(CID_QuadTreeCuller, IID_ICuller, 0);
     if (!m_noCollisionQuadTreeCuller)
-        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 427, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 427, "").getStream()
             << "can't create dynamic culler";
 
     m_latencyCompensationCuller =
         (ICuller*)classManager->createInstance(CID_QuadTreeCuller, IID_ICuller, 0);
     if (!m_latencyCompensationCuller)
-        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 433, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 433, "").getStream()
             << "can't create latencyCompensationCuller";
 
     const Vec3 minimum( minimum2.x, 0.0f, minimum2.y );
     const Vec3 maximum( maximum2.x, 0.0f, maximum2.y );
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    
-    const float extentX=(((maximum.x))-((minimum.x)));
-    const float extentZ=(((maximum.z))-((minimum.z)));
-    const Vec3 extent(((float)(extentX)),0,((float)(extentZ)));
-    const float halfDiagonal=((float)(((sqrtf(((((((extentX)*(extentX)))+((0))))+(((extentZ)*(extentZ))))))*((0.5f)))));  
-#else
     const Vec3 extent(
         maximum.x - minimum.x,
         maximum.y - minimum.y,
         maximum.z - minimum.z
     );
-#endif
+    float rootWidth = sqrtf(
+        extent.x * extent.x + extent.y * extent.y + extent.z * extent.z) * 0.5f;
+    const Vec3 centre = vec3Sum(minimum, vec3Scaled(extent, 0.5f));
+
     if (extent.x != extent.z)
-        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 445, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 445, "").getStream()
             << "grid not sqr";
 
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const Vec3 centre(((float)((((minimum.x))+((((extent.x))*((.5f))))))),
-        ((float)((((minimum.y))+((((extent.y))*((.5f))))))),
-        ((float)((((minimum.z))+((((extent.z))*((.5f))))))));
-#else
-    const Vec3 centre(
-        minimum.x + extent.x * 0.5f,
-        minimum.y + extent.y * 0.5f,
-        minimum.z + extent.z * 0.5f
-    );
-    const float halfDiagonal = static_cast<float>(
-        std::sqrt(extent.x * extent.x + extent.y * extent.y + extent.z * extent.z) * 0.5f);
-#endif
-#if DEDICATED && !defined(_MSC_VER)
-    const float half=(((extent.x))*((.5f)));
-    const float halfWidth=((half)>((1000))) ? (1000) : half;
-    const float rootWidth=((float)(((halfWidth)+((halfDiagonal)))));  
-#else
-    const float halfWidth = extent.x * 0.5f < 1000.0f ? extent.x * 0.5f : 1000.0f;
-    const float rootWidth = halfWidth + halfDiagonal;
-#endif
-    const float firstChildOffset = extent.x * 0.25f;
+    rootWidth += std::min(extent.x * 0.5f, 1000.0f);
 
-    m_quadTreeCuller->initQuadTree(centre, firstChildOffset, 32.0f, rootWidth);
-    m_noCollisionQuadTreeCuller->initQuadTree(centre, firstChildOffset, 32.0f, rootWidth);
-    m_latencyCompensationCuller->initQuadTree(centre, firstChildOffset, 32.0f, rootWidth);
+    m_quadTreeCuller->initQuadTree(centre, extent.x * 0.5f, 32.0f, rootWidth);
+    m_noCollisionQuadTreeCuller->initQuadTree(centre, extent.x * 0.5f, 32.0f, rootWidth);
+    m_latencyCompensationCuller->initQuadTree(centre, extent.x * 0.25f, 32.0f, rootWidth);
 
-    LatencyCompensation::m_isEnabled = gameLogic && gameLogic->isServer();
+    if (gameLogic && gameLogic->isServer())
+        LatencyCompensation::m_isEnabled = true;
+    else
+        LatencyCompensation::m_isEnabled = false;
 }
  
 IObject* ObjectManager::getObjectFromGrid(unsigned int id)
@@ -773,7 +748,8 @@ std::map<unsigned int, IObject*>& ObjectManager::getAllObjectsFromGrid()
     m_objectsFromGrid.clear();
 
     std::map<unsigned int, IObject*>::iterator it;
-    for (it = m_allRegisteredObjects.begin(); it != m_allRegisteredObjects.end(); ++it)
+    for (it = m_allRegisteredObjects.begin();
+         it != m_allRegisteredObjects.end(); ++it)
     {
         IObject* object = it->second;
         if (object_detail::LayoutAccess::parent(object) == 0
@@ -902,8 +878,8 @@ typedef geom::GeometryInstanceData ObjectGeometryFadeView;
 
 void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts& consts)
 /* RECON: different 33:42076 */ {
-    static const float fadeDist = 0.2f;
-    static const float fadeRate = 4.0f;
+    static float fadeDist = 0.2f;
+    static float fadeRate = 4.0f;
 
 #if defined(_MSC_VER)
      
@@ -973,20 +949,26 @@ void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts&
     geometry->m_float2C = fade;
     geometry->setOpacity(opacity);
 #else
-    const Vec3& position = object->getAbsolutePosition();           
+    const Vec3& absolutePosition = object->getAbsolutePosition();
+    Vec3 difference;
+    const Vec3 position(absolutePosition.x, absolutePosition.y, absolutePosition.z);
 
-    ObjectGeometryFadeView* const geometry =
-        static_cast<ObjectGeometryFadeView*>(object_detail::LayoutAccess::geometry(object));
-
-    const float dx = consts.cameraX - position.x;
-    const float dy = consts.cameraY - position.y;
-    const float dz = consts.cameraZ - position.z;
+    const Vec3 camera(consts.cameraX, consts.cameraY, consts.cameraZ);
+    difference.x = camera.x - position.x;
+    difference.y = camera.y - position.y;
+    difference.z = camera.z - position.z;
 
     const float radiusSq = radius * radius;
 
      
-    float distanceSq = dx * dx + dy * dy + dz * dz - radiusSq;
-    if (distanceSq <= 0.0f)
+    float distanceSq = difference.x * difference.x +
+                       difference.y * difference.y +
+                       difference.z * difference.z - radiusSq;
+
+    ObjectGeometryFadeView* const geometry =
+        static_cast<ObjectGeometryFadeView*>(object_detail::LayoutAccess::geometry(object));
+
+    if (!(distanceSq > 0.0f))
         distanceSq = 0.0f;
 
      
@@ -1000,15 +982,12 @@ void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts&
 
     float fade = 0.0f;
 
-    if (distanceSq > outerSq || distanceSq > (fadeDist + 1.0f) * threshold)
-    {
-        fade = 0.0f;                         
-    }
-    else
+    if (!(distanceSq > outerSq) &&
+        !(distanceSq > (fadeDist + 1.0f) * threshold))
     {
         const float inner = (1.0f - fadeDist) * threshold;
 
-        if (distanceSq <= inner)
+        if (!(distanceSq > inner))
         {
              
             geometry->m_float2C = 1.0f;
@@ -1016,31 +995,31 @@ void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts&
             return;
         }
 
-        if (distanceSq <= threshold)
+        if (!(distanceSq > threshold))
         {
              
             const float current = geometry->m_float2C;
-            if (current >= 1.0f)
+            if (!(current < 1.0f))
                 return;
 
             const float rateLimited = current + fadeRate * consts.fadeStep;
             float target = 1.0f - (distanceSq - inner) / (fadeDist * distanceSq);
-            if (target <= rateLimited)
+            if (!(target > rateLimited))
                 target = rateLimited;
-            fade = target <= 1.0f ? target : 1.0f;
+            fade = target > 1.0f ? 1.0f : target;
         }
         else
         {
              
             const float current = geometry->m_float2C;
-            if (current <= 0.0f)
+            if (!(current > 0.0f))
                 return;
 
             const float rateLimited = current - fadeRate * consts.fadeStep;
             float target = 1.0f - (distanceSq - threshold) / (fadeDist * distanceSq);
             if (target > rateLimited)
                 target = rateLimited;
-            fade = target <= 0.0f ? 0.0f : target;
+            fade = target > 0.0f ? target : 0.0f;
         }
     }
 
@@ -2735,7 +2714,7 @@ void ObjectManager::addObjectToDestroyList(IObject* object)
     }
     else
     {
-        char message[320];
+        char message[336];
         std::abort();
     }
 }
@@ -2801,7 +2780,10 @@ void ObjectManager::postMessage(IObject* to, TemplateMessage message, float dela
 
  
 void ObjectManager::removeAllMessagesTo(IObject* to)
-/* RECON: different 33:16821 */ {
+{
+    if (m_messages.empty())
+        return;
+
     for (std::list<Message>::iterator it = m_messages.begin(); it != m_messages.end(); )
     {
         IObject* const target = it->target.get();
@@ -2814,22 +2796,29 @@ void ObjectManager::removeAllMessagesTo(IObject* to)
 
  
 void ObjectManager::checkMessages(float deltaTime)
-/* RECON: different 33:62182 */ {
+{
     m_lastMessageCheckTime += deltaTime;
-    while (!m_messages.empty())
+    if (m_messages.empty())
+        return;
+
+    std::list<Message>::iterator it = m_messages.begin();
+    while (it != m_messages.end())
     {
-        Message& front = m_messages.front();
-        IObject* target = front.target.get();
+        Message& entry = *it;
+        IObject* target = entry.target.get();
         if (!target)
         {
-            m_messages.erase(m_messages.begin());
-            continue;
+            m_messages.erase(it);
         }
-        if (front.time > m_lastMessageCheckTime)
-            return;
-        const TemplateMessage message = front.message;
-        m_messages.erase(m_messages.begin());
-        target->handleMessage(message, 0, false);                
+        else
+        {
+            if (entry.time > m_lastMessageCheckTime)
+                return;
+            const TemplateMessage message = entry.message;
+            m_messages.erase(it);
+            target->handleMessage(message, 0, false);
+        }
+        it = m_messages.begin();
     }
 }
 
@@ -3097,9 +3086,9 @@ void ObjectManager::updateObjectInCuller(IObject* object)
     CullerObject* latencyObject = object->getLatencyCullerObject();
     if (latencyObject)
     {
-        const float speed = objectSpeed(object);
-        const float latencyDistance = LatencyCompensation::getMaxLatency() * speed;
-        const float radius = object->getPhysicBoundingRadius() + latencyDistance + 0.5f;
+        float radius = objectSpeed(object);
+        radius *= LatencyCompensation::getMaxLatency();
+        radius = object->getPhysicBoundingRadius() + radius + 0.5f;
         latencyObject = latencyObject->updateObject(objectTranslation(object), radius);
         object->setLatencyCullerObject(latencyObject);
     }

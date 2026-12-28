@@ -87,6 +87,46 @@
     {
       "new": "    DropVehicleHudPayload payload(objectId, getPercentOfDropVehicles(team), position);\n\n    for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n",
       "old": "    DropVehicleHudPayload payload;\n    payload.objectId = objectId;\n    payload.remainingFraction = getPercentOfDropVehicles(team);\n    payload.position = position;\n\n    for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n"
+    },
+    {
+      "new": "bool CommanderToolState::IsVehiclePermittedtoLand(Vec3& position)\n{\n    Vec3 hitPoint( 0.0f, 0.0f, 0.0f );\n    Vec3 hitNormal( 0.0f, 0.0f, 0.0f );\n    ObjectFlagPredicator predicator(0x100u);\n    const Vec3 from( position.x, 2000.0f, position.z );\n    const Vec3 to( position.x, -2500.0f, position.z );\n    const Vec3 direction( to.x - from.x, to.y - from.y, to.z - from.z );\n    std::vector<IObject*> objects;\n",
+      "old": "bool CommanderToolState::IsVehiclePermittedtoLand(Vec3& position)\n{\n    ObjectFlagPredicator predicator(0x100u);\n    const Vec3 from( position.x, 2000.0f, position.z );\n    const Vec3 direction( 0.0f, -4500.0f, 0.0f );\n    std::vector<IObject*> objects;\n"
+    },
+    {
+      "new": "    for (std::vector<IObject*>::iterator objectIt = objects.begin();\n         objectIt != objects.end(); objectIt++)\n",
+      "old": "    for (std::vector<IObject*>::const_iterator objectIt = objects.begin();\n         objectIt != objects.end(); ++objectIt)\n"
+    },
+    {
+      "new": "        std::list<std::pair<std::string, bool> >* const invalidObjects =\n            gameLogic->GetInvalidVehicleDropObjectList();\n        std::list<std::pair<std::string, bool> >::iterator invalidIt;\n        for (invalidIt = invalidObjects->begin();\n             invalidIt != invalidObjects->end(); invalidIt++)\n",
+      "old": "        std::list<std::pair<std::string, bool> >* const invalidObjects =\n            gameLogic->GetInvalidVehicleDropObjectList();\n        for (std::list<std::pair<std::string, bool> >::const_iterator invalidIt =\n                 invalidObjects->begin();\n             invalidIt != invalidObjects->end(); ++invalidIt)\n"
+    },
+    {
+      "new": "    const int distance = minimum + bf2crt::rand() % (maximum - minimum);\n    const double angle = static_cast<double>(bf2crt::rand() % 360) / 360.0f * 6.28;\n    const double storedDistance = distance;\n    const double cosine = std::cos(angle);\n    const double firstProduct = storedDistance * cosine;\n    const double xValue = firstProduct - std::sin(angle) * storedDistance;\n    const double secondProduct = std::sin(angle) * storedDistance;\n    const double zValue = std::cos(angle) * storedDistance + secondProduct;\n\n    return Vec3(static_cast<float>(xValue), 0.0f, static_cast<float>(zValue));\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    \n    const int distance=commander_arithmetic::distance(bf2crt::rand(),maximum,minimum);\n     \n    const double angle = commander_arithmetic::dropAngle(bf2crt::rand() % 360);\n    const double storedDistance=((double)((distance)));  \n     \n     \n    const double cosine = std::cos(angle);\n    const double firstProduct = storedDistance * cosine;\n    const double xValue = firstProduct - std::sin(angle) * storedDistance;\n    const double secondProduct = std::sin(angle) * storedDistance;\n    const float zValue = std::cos(angle) * storedDistance + secondProduct;\n    Vec3 result;\n    result.y = 0;\n    result.x = (float)xValue;\n    result.z = zValue;\n    return result;\n#else\n    const int distance = minimum + bf2crt::rand() % (maximum - minimum);\n    const double angle = static_cast<double>(bf2crt::rand() % 360) / 360.0 * 6.28;\n    const double cosine =\nstd::cos\n(angle);\n    const double sine =\nstd::sin\n(angle);\n\n    Vec3 result;\n    result.x = static_cast<float>(distance * cosine - distance * sine);\n    result.y = 0.0f;\n    result.z = static_cast<float>(distance * sine + distance * cosine);\n    return result;\n#endif\n"
+    },
+    {
+      "new": "            Vec3 sample(\n                position.x + static_cast<float>(x) * 0.5f,\n                position.y,\n                position.z + static_cast<float>(z) * 0.5f\n            );\n            sample.x -= 1.5f;\n            sample.z -= 1.5f;\n",
+      "old": "            const Vec3 sample(\n                position.x + static_cast<float>(x) * 0.5f - 1.5f,\n                position.y,\n                position.z + static_cast<float>(z) * 0.5f - 1.5f\n            );\n"
+    },
+    {
+      "new": "    const float terrainHeight = static_cast<float>(\n        static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(position.x, position.z));\n    const float waterHeight =\n        static_cast<IHeightmapCluster*>(heightmapCluster)->getWaterLevelInWorldCoords(\n            Vec3(position.x, terrainHeight, position.z));\n",
+      "old": "    IHeightmapCluster* const cluster =\n        static_cast<IHeightmapCluster*>(heightmapCluster);\n#if DEDICATED && !defined(_MSC_VER)\n    const float terrainHeight = ((float)(cluster->getHeightInWorldCoords(position.x, position.z)));  \n#else\n    const float terrainHeight = static_cast<float>(cluster->getHeightInWorldCoords(position.x, position.z));\n#endif\n    const float waterHeight = cluster->getWaterLevelInWorldCoords(position);\n"
+    },
+    {
+      "new": "    position.y = landingHeight + gameLogic->getVehicleDropHeight();\n",
+      "old": "    position.y = gameLogic->getVehicleDropHeight() + landingHeight;\n"
+    },
+    {
+      "new": "    const double angle = static_cast<float>(bf2crt::rand() % 360) / 360.0f * 6.28f;\n",
+      "old": "    const double angle = static_cast<double>(bf2crt::rand() % 360) / 360.0f * 6.28;\n"
+    },
+    {
+      "new": "    float firstRadius = 3.0f;\n    float secondRadius = 4.0f;\n    bool found = false;\n    Vec3 deviation( 0.0f, 0.0f, 0.0f );\n    float gridHeight;  \n",
+      "old": "    Vec3 deviation( 0.0f, 0.0f, 0.0f );\n    float firstRadius = 3.0f;\n    float secondRadius = 4.0f;\n    float gridHeight;  \n    bool found = false;\n"
+    },
+    {
+      "new": "    position.y = gameLogic->getVehicleDropHeight() + landingHeight;\n",
+      "old": "    position.y = landingHeight + gameLogic->getVehicleDropHeight();\n"
     }
   ],
   "version": 1

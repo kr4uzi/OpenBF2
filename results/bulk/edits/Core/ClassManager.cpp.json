@@ -115,6 +115,22 @@
     {
       "new": "void ClassManager::registerSimpleSingleton(const std::string& name, void* p)\n{\n    m_simpleSingletons.insert(std::make_pair(name, p));\n    char buffer[256];\n}\n",
       "old": "void ClassManager::registerSimpleSingleton(const std::string& name, void* p)\n{\n    char buffer[256];\n    m_simpleSingletons.insert(std::make_pair(name, p));\n}\n"
+    },
+    {
+      "new": "void ClassManager::registerSingleton(const SingletonRegInfo& info)\n{\n    char buffer[256];\n",
+      "old": "void ClassManager::registerSingleton(const SingletonRegInfo& info)\n{\n"
+    },
+    {
+      "new": "    if (*info.instance)\n        (*info.instance)->release();\n",
+      "old": "    IBase* previous = *info.instance;\n    if (previous)\n        previous->release();                      \n"
+    },
+    {
+      "new": "    char buffer[256];\n    SingletonInfo& info = it->second;\n    if (info.flags & 3)\n    {\n        if (*info.instance)\n        {\n            (*info.instance)->release();\n            *info.instance = 0;\n        }\n    }\n\n    m_normalSingletons.erase(it);\n",
+      "old": "    char buffer[256];\n    if (it->second.flags & 3)\n    {\n        IBase* obj = *it->second.instance;\n        if (obj)\n        {\n            obj->release();                       \n            *it->second.instance = 0;\n        }\n    }\n\n    m_normalSingletons.erase(it);\n"
+    },
+    {
+      "new": "void ClassManager::registerSimpleSingleton(const std::string& name, void* p)\n{\n    m_simpleSingletons.insert(std::make_pair(name, p));\n    char buffer[272];\n}\n",
+      "old": "void ClassManager::registerSimpleSingleton(const std::string& name, void* p)\n{\n    m_simpleSingletons.insert(std::make_pair(name, p));\n    char buffer[256];\n}\n"
     }
   ],
   "version": 1

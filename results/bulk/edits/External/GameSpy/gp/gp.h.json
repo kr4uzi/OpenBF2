@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "  gsi_char locationString[GP_LOCATION_STRING_LEN];\n  unsigned int ip; \n  int port;\n} GPBuddyStatus;\n",
+      "old": "  gsi_char locationString[GP_LOCATION_STRING_LEN];\n  unsigned int ip; \n  int port;\n  GPEnum quietModeFlags;\n} GPBuddyStatus;\n"
+    }
+  ],
+  "version": 1
+}

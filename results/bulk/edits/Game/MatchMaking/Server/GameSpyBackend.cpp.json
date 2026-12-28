@@ -103,6 +103,14 @@
     {
       "new": "    case 82: value = cache->getServerKey(SQK_noVehicles); break;\n    default: value = 0; break;\n    }\n    if (value)\n        qr2_buffer_addA(outbuf, value);\n    else\n        qr2_buffer_addA(outbuf, \"\");\n",
       "old": "    case 82: value = cache->getServerKey(SQK_noVehicles); break;\n    default: value = 0; break;\n    }\n    if (!value)\n        value = \"\";\n    qr2_buffer_addA(outbuf, value);\n"
+    },
+    {
+      "new": "        value = formatString(\"%f\", bf2Engine->getAverageFPS()).c_str();\n        break;\n",
+      "old": "        {\n            std::string fps = formatString(\"%f\", bf2Engine->getAverageFPS());\n            value = fps.c_str();\n            break;\n        }\n"
+    },
+    {
+      "new": "    case 82: value = cache->getServerKey(SQK_noVehicles); break;\n    default: value = \"\"; break;\n",
+      "old": "    case 82: value = cache->getServerKey(SQK_noVehicles); break;\n    default: value = 0; break;\n"
     }
   ],
   "version": 1

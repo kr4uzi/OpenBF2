@@ -255,8 +255,10 @@ float CombatAreaManager::getTimeAllowedOutside(world::IObject* object)
         static_cast<const world::IPlayerControlObjectTemplate*>(
             world::object_detail::LayoutAccess::objectTemplate(object)->queryInterface(
                 world::IID_IPlayerControlObjectTemplate));
-    world::VehicleCategory category = static_cast<world::VehicleCategory>(4);
-    if (pcoTemplate)
+    world::VehicleCategory category;
+    if (!pcoTemplate)
+        category = static_cast<world::VehicleCategory>(4);
+    else
         category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());
 
     std::map<world::VehicleCategory, float>::iterator entry = m_vehicleTimers.find(category);

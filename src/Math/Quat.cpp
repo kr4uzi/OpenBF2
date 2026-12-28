@@ -257,34 +257,59 @@ void Quat::slerp(const Quat& a, const Quat& b, float t)
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    const float aw=(a.w),bw=(b.w);
-    const float dot=(((((((((b.y))*((a.y))))+((((b.x))*((a.x))))))+((((b.z))*((a.z))))))+(((bw)*(aw))));
-    const bool negative=((dot)<((0)));
-    const float difference=negative ? ((dot)+((1))) : (((1))-(dot));
-    float scale0,scale1;
-    if (!((difference)>((0.000001)))) {
-        scale0=(((1))-((t))); scale1=(t);
-    } else {
-        float c=negative ? (((0))-(dot)) : dot;
-        if ((((-1))>(c))) c=(-1);
-        else if (((c)>((1)))) c=(1);
-        const float theta=acosf(((float)(c)));  
-        const float denominator=sinf(theta);  
-         
-        scale0=(((float)((((sinf(((float)((((((1))-((t))))*((theta))))))))/((denominator))))));  
-        scale1=(((sinf(((float)((((t))*((theta))))))))/((denominator)));  
+    const LerpVec& av = *reinterpret_cast<const LerpVec*>(&a.x);
+    const LerpVec& bv = *reinterpret_cast<const LerpVec*>(&b.x);
+    const float dot = b.y * a.y + b.x * a.x + b.z * a.z + a.w * b.w;
+    float scale0, scale1;
+
+    if (dot < 0.0f)
+    {
+        if (dot + 1.0f > 0.000001)
+        {
+            float c = -dot;
+            if (c < -1.0f) c = -1.0f;
+            else if (c > 1.0f) c = 1.0f;
+            const float theta = acosf(c);
+            const float sinTheta = sinf(theta);
+            scale0 = sinf((1.0f - t) * theta) / sinTheta;
+            scale1 = sinf(t * theta) / sinTheta;
+        }
+        else
+        {
+            scale0 = 1.0f - t;
+            scale1 = t;
+        }
+        w = a.w * scale0 - b.w * scale1;
+        const LerpVec r = av * scale0 + bv * -scale1;
+        x = r.x;
+        y = r.y;
+        z = r.z;
     }
-    w=((float)(negative ? ((((aw)*(scale0)))-(((bw)*(scale1))))
-                     : ((((aw)*(scale0)))+(((bw)*(scale1))))));
+    else
+    {
+        if (1.0f - dot > 0.000001)
+        {
+            float c = dot;
+            if (c < -1.0f) c = -1.0f;
+            else if (c > 1.0f) c = 1.0f;
+            const float theta = acosf(c);
+            const float sinTheta = sinf(theta);
+            scale0 = sinf((1.0f - t) * theta) / sinTheta;
+            scale1 = sinf(t * theta) / sinTheta;
+        }
+        else
+        {
+            scale0 = 1.0f - t;
+            scale1 = t;
+        }
      
      
-    const float signedScale=negative ? -scale1 : scale1;
-     
-    const float ax=(a.x),ay=(a.y),az=(a.z),bx=(b.x),by=(b.y),bz=(b.z);
-    const float rx=slerpBlend(ax,bx,scale0,signedScale);
-    const float ry=slerpBlend(ay,by,scale0,signedScale);
-    const float rz=slerpBlend(az,bz,scale0,signedScale);
-    x=((float)(rx)); y=((float)(ry)); z=((float)(rz));
+        w = a.w * scale0 + b.w * scale1;
+        const LerpVec r = av * scale0 + bv * scale1;
+        x = r.x;
+        y = r.y;
+        z = r.z;
+    }
 #else
 #if !DEDICATED
      

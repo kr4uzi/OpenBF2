@@ -5,6 +5,7 @@
 #include <iostream>
 #include "OrderMarker.h"
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 
@@ -51,20 +52,23 @@ OrderMarker::OrderMarker(SquadOrder& order, int markerId)
         return;
     }
 
-    const char* markerTemplateName = 0;
+    IObjectTemplate* markerTemplate;
     switch (order.orderId)
     {
         case 4:
-            markerTemplateName = "ordermarker_move";
+            markerTemplate = objectTemplateManager->getTemplate(
+                std::string("ordermarker_move"));
             break;
         case 5:
         case 8:
         case 9:
-            markerTemplateName = "ordermarker_attack";
+            markerTemplate = objectTemplateManager->getTemplate(
+                std::string("ordermarker_attack"));
             break;
         case 6:
         case 7:
-            markerTemplateName = "ordermarker_defend";
+            markerTemplate = objectTemplateManager->getTemplate(
+                std::string("ordermarker_defend"));
             break;
         default:
              
@@ -74,8 +78,6 @@ OrderMarker::OrderMarker(SquadOrder& order, int markerId)
             return;
     }
 
-    IObjectTemplate* const markerTemplate =
-        objectTemplateManager->getTemplate(std::string(markerTemplateName));
     IObject* const markerObject = markerTemplate->createObject();
 
      
@@ -84,40 +86,40 @@ OrderMarker::OrderMarker(SquadOrder& order, int markerId)
     int worldSizeZ = 0;
     settings->intGet(std::string("GLSWorldSizeZ"), worldSizeZ);
 
-    Vec3 requestedPosition = order.points[0];
-    requestedPosition.y += 1.0f;
+    Vec3 requestedPosition(order.points[0].x,
+                           order.points[0].y + 1.0f,
+                           order.points[0].z);
 
-    IHeightmapCluster* const cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
-#if DEDICATED && !defined(_MSC_VER)
-    const float terrainHeight = ((float)(cluster->getHeightInWorldCoords(requestedPosition)));  
-#else
-    const float terrainHeight = cluster->getHeightInWorldCoords(requestedPosition);
-#endif
-    float surfaceHeight = cluster->getWaterLevelInWorldCoords(requestedPosition);
-    if (surfaceHeight <= terrainHeight)
-        surfaceHeight = terrainHeight;
+    const float terrainHeight =
+        static_cast<IHeightmapCluster*>(heightmapCluster)->
+            getHeightInWorldCoords(requestedPosition);
+    const float waterHeight =
+        static_cast<IHeightmapCluster*>(heightmapCluster)->
+            getWaterLevelInWorldCoords(requestedPosition);
+    float surfaceHeight = std::max(terrainHeight, waterHeight);
 
-    IObject* hitObject = 0;
+    IObject* hitObject;
     Vec3 hitPoint( 0.0f, 0.0f, 0.0f );
     Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
      
      
     int hitPart;
-    const Vec3 down( 0.0f, -100.0f, 0.0f );
     ObjectFlagPredicatorEx predicator(0x1000100u, 8u);
 
-    float markerSurface = surfaceHeight;
+    Vec3 markerPosition = requestedPosition;
     if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
-                                     requestedPosition, down, &predicator,
+                                     requestedPosition,
+                                     Vec3(0.0f, -100.0f, 0.0f), &predicator,
                                      true, false, false, true, 0))
     {
-        markerSurface = hitPoint.y;
-        if (markerSurface <= surfaceHeight)
-            markerSurface = surfaceHeight;
+        markerPosition.y = std::max(surfaceHeight, hitPoint.y);
+    }
+    else
+    {
+        markerPosition.y = surfaceHeight;
     }
 
-    Vec3 markerPosition = requestedPosition;
-    markerPosition.y = markerSurface + markerObject->getVisualBoundingRadius() * 0.5f;
+    markerPosition.y += markerObject->getVisualBoundingRadius() * 0.5f;
 
     Mat4 transform = Mat4::getIdentity();
     setRotationZXY(transform, -90.0f, 0.0f, 0.0f);
@@ -152,6 +154,12 @@ OrderMarker::~OrderMarker()
         game->destroyObject(object);
 
     SingletonServer::m_iNametagManager->removeItem(1, m_order, m_markerId);
+}
+
+ObjectFlagPredicatorEx::ObjectFlagPredicatorEx(unsigned int flags,
+                                             unsigned int clearFlags)
+    : m_flags(flags), m_clearFlags(clearFlags)
+{
 }
 
 }  

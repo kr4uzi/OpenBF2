@@ -35,6 +35,18 @@
     {
       "new": "    Handler* head = m_handlers[category];\n    Handler* cur  = head;\n    Handler* prev = head;\n    while (cur != 0 && cur->m_listener != listener)\n    {\n        prev = cur;\n        cur = cur->m_next;\n    }\n\n    if (cur == 0)\n        return false;\n",
       "old": "    Handler* head = m_handlers[category];\n    if (head == 0)\n        return false;\n\n    Handler* cur  = head;\n    Handler* prev = head;\n    if (cur->m_listener != listener)\n    {\n        do\n        {\n            prev = cur;\n            cur  = cur->m_next;\n            if (cur == 0)\n                return false;\n        }\n        while (cur->m_listener != listener);\n    }\n"
+    },
+    {
+      "new": "bool EventManager::registerEvent(EventCategory category, unsigned int id, const std::string& name)\n{\n    std::map<int, std::string>& names = m_eventNames[category];\n\n    std::map<int, std::string>::iterator it = names.find(id);\n    if (it != names.end())\n    {\n",
+      "old": "bool EventManager::registerEvent(EventCategory category, unsigned int id, const std::string& name)\n{\n    std::map<unsigned int, std::string>& names = m_eventNames[category];\n\n    std::map<unsigned int, std::string>::iterator it = names.find(id);\n    if (it == names.end())\n    {\n        names.insert(std::pair<unsigned int, std::string>(id, name));\n        return true;\n    }\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Core/EventManager.cpp\", 73)\n            << \"Event \" << id << \" in cat \" << category << \" already registed as \" << it->second;\n        return false;\n    }\n\n    names.insert(std::make_pair(id, std::string(name)));\n    return true;\n",
+      "old": "    Debug(DEBUGTYPE_6, \"Core/EventManager.cpp\", 73)\n        << \"Event \" << id << \" in cat \" << category << \" already registed as \" << it->second;\n    return false;\n"
+    },
+    {
+      "new": "bool EventManager::unregisterEvent(EventCategory category, unsigned int id)\n{\n    std::map<int, std::string>& names = m_eventNames[category];\n",
+      "old": "bool EventManager::unregisterEvent(EventCategory category, unsigned int id)\n{\n    std::map<unsigned int, std::string>& names = m_eventNames[category];\n"
     }
   ],
   "version": 1

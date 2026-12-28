@@ -1482,13 +1482,13 @@ static inline std::list<std::string>& omitListOf(GameLogic* logic)
 }
 
 bool GameLogic::isOmitted(std::string name)
-/* RECON: different 33:13653 */ {
+{
     name = getLowerCase(name);
     std::list<std::string>::iterator it;
     for (it = omitListOf(this).begin(); it != omitListOf(this).end(); it++)
     {
         std::string entry = *it;
-        if (name == entry)
+        if (name.compare(entry) == 0)
             return true;
     }
     return false;
@@ -3134,20 +3134,21 @@ void GameLogic::selectWeapon(world::IPlayer* player, world::IObject* vehicle,
 void GameLogic::setKit(int team, int kit,
                        const std::string& kitTemplate,
                        const std::string& soldierTemplate)
-/* RECON: different 33:28263 */ {
+{
+    std::map<int, std::string>::iterator k;
     const int key = kit + (team << 8);
 
-    std::map<int, std::string>::iterator k = m_kits.find(key);           
+    k = m_kits.find(key);
     if (k == m_kits.end())
         m_kits.insert(std::make_pair(key, kitTemplate));
     else
         k->second.assign(kitTemplate);                                   
 
-    std::map<int, std::string>::iterator sk = m_soldierSkins.find(key);  
-    if (sk == m_soldierSkins.end())
+    k = m_soldierSkins.find(key);
+    if (k == m_soldierSkins.end())
         m_soldierSkins.insert(std::make_pair(key, soldierTemplate));
     else
-        sk->second.assign(soldierTemplate);
+        k->second.assign(soldierTemplate);
 }
 
  

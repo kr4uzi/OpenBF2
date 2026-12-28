@@ -74,9 +74,8 @@ int Vote::getPlayerVote(int playerId)
 /* RECON: different 33:45432 */ {
     if (!m_inProgress)
         return -1;
-    if (m_playerVotes.find(playerId) == m_playerVotes.end())
-        return -1;
-    return m_playerVotes[playerId];
+    return m_playerVotes.find(playerId) != m_playerVotes.end()
+        ? m_playerVotes[playerId] : -1;
 }
 
  
@@ -94,7 +93,7 @@ void Vote::issueVote(float time, int item, std::string itemName, int issuer,
     m_voteCounts.erase(m_voteCounts.begin(), m_voteCounts.end());
     m_countsValid = false;
     m_votesNeeded = votesNeeded;                     
-    m_endTime = static_cast<float>(g_system->getExactTime() + time);  
+    m_endTime = static_cast<float>(g_system->getExactTime()) + time;
     m_potentialVoters = (int)potentialVoters;        
 }
 

@@ -1225,7 +1225,7 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
 
     if (budget)                                           
     {
-        unsigned int limit = budget + startLength;
+        unsigned int limit = startLength + budget;
         if (stream->m_bitLimit <= limit)
             limit = stream->m_bitLimit;
         stream->m_bitLimit = limit;
@@ -1238,35 +1238,44 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
     {
         mark.m_readWriteSwitch = 1;
         mark.m_position        = stream->m_readBitPos;
-        stream->m_positionCache = stream->m_readBitPos;
     }
     else
     {
         mark.m_readWriteSwitch = stream->m_readWriteSwitch;
         mark.m_position        = stream->m_bitPos;
-        stream->m_positionCache = stream->m_bitPos;
     }
-    stream->m_byte38       = true;
-    stream->m_rwSwitchCache = stream->m_readWriteSwitch;
-    stream->m_lengthCache   = stream->m_highWaterBits;
+
+    io::BSPosition& savedPosition =
+        *reinterpret_cast<io::BSPosition*>(&stream->m_dword3C);
+    stream->m_byte38 = true;
+    if (stream->m_readWriteSwitch == 1)
+    {
+        savedPosition.m_position        = stream->m_readBitPos;
+        savedPosition.m_readWriteSwitch = 1;
+    }
+    else
+    {
+        savedPosition.m_position        = stream->m_bitPos;
+        savedPosition.m_readWriteSwitch = stream->m_readWriteSwitch;
+    }
+    stream->m_lengthCache = stream->m_highWaterBits;
 
     if (!stream->skipBits(42))                            
     {
          
-        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));
+        stream->setPosition(savedPosition);
         stream->m_byte38            = false;
         stream->m_errorCode         = 0;
         stream->m_highWaterBits     = stream->m_lengthCache;
         stream->m_error             = false;
         if (budget)
             stream->m_bitLimit = savedBitLimit;
-        const unsigned int zero = 0;
-        stream->writeBits(&zero, 1);
+        stream->writeBool(false);
         return 1;                                         
     }
     stream->m_byte38 = false;
 
-    int remaining = m_capacity;                           
+    int remaining = m_updateLengthBits;
     m_ghostsThisPacket = 0;                               
 
      
@@ -1274,10 +1283,8 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
      
      
     SaveListEntry entry;
-    entry.m_buffer              = allocGhostSaveBuffer(m_capacity);
-    entry.m_controlObjNetId     = 0xFFFF;
-    entry.m_actionBufferEntries = 0;
-    entry.m_baseLineIndex       = 0;
+    entry.m_controlObjNetId = 0xFFFF;
+    entry.m_buffer = allocGhostSaveBuffer(remaining);
 
     bool hasControlState = false;
     m_baseLineSlotThisPacket = -1;
@@ -1298,9 +1305,10 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
 
      
      
-    while (!m_resendQueue.empty())
+    while (m_resendQueue.size())
     {
-        const ResendQueueEntry lost = m_resendQueue.front();    
+        ResendQueueEntry lost;
+        lost = m_resendQueue.front();
         m_resendQueue.pop_front();
 
         GhostObject replayed;                             
@@ -1312,7 +1320,7 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
     }
 
      
-    while (!m_ghostPrioHeap.empty() && remaining > 0)
+    while (m_ghostPrioHeap.size() && remaining > 0)
     {
         GhostObject* const ghost = m_ghostPrioHeap.front();         
         std::pop_heap(m_ghostPrioHeap.begin(), m_ghostPrioHeap.end(), GhostLessComp());
@@ -1334,19 +1342,17 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
     if (hasControlState || m_ghostsThisPacket)
     {
          
-        reinterpret_cast<unsigned int*>(&status)[7] |= 1u << getStreamManagerId();    
+        unsigned int* const packetStats = reinterpret_cast<unsigned int*>(&status) + 3;
+        packetStats[4] |= 1u << getStreamManagerId();
 
         m_saveList.push_back(entry);                      
 
          
         stream->setWritePosition(mark);
-        const unsigned int one = 1;
-        stream->writeBits(&one, 1);                                 
-        stream->writeBits(&m_tickCount, 32);                        
-        const unsigned int ghosts = static_cast<unsigned int>(m_ghostsThisPacket);
-        stream->writeBits(&ghosts, 8);                              
-        const unsigned int control = hasControlState ? 1u : 0u;
-        stream->writeBits(&control, 1);
+        stream->writeBool(true);
+        stream->writeUnsigned(m_tickCount, 32);
+        stream->writeUnsigned(m_ghostsThisPacket, 8);
+        stream->writeBool(hasControlState);
 
         if (stream->m_canResetWritePosition)
         {
@@ -1365,8 +1371,7 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
          
         stream->setPosition(mark);
         stream->setBitSize(startLength);
-        const unsigned int zero = 0;
-        stream->writeBits(&zero, 1);
+        stream->writeBool(false);
         freeGhostSaveBuffer(entry.m_buffer);
     }
 
@@ -1619,22 +1624,14 @@ void GhostManager::handlePacketStatus(PacketStatus& status, bool& delivered)
  
 bool GhostManager::processReceivedPacket(io::BitStream* stream)
 /* RECON: different 33:16474 */ {
-#if !DEDICATED
     const unsigned int startPos = (stream->m_readWriteSwitch == 1)
                                 ? stream->m_readBitPos : stream->m_bitPos;
-#endif
 
     unsigned int present = 0;
     stream->readBits(&present, 1);
     if (present != 1)
         return true;                                      
 
-#if DEDICATED
-     
-     
-     
-    return false;
-#else
     unsigned int tick = 0;
     stream->readBits(&tick, 32);
     unsigned int count = 0;
@@ -1684,7 +1681,6 @@ bool GhostManager::processReceivedPacket(io::BitStream* stream)
     stream->m_error     = false;
     m_error = 2;
     return false;
-#endif
 }
 
  
@@ -2352,7 +2348,6 @@ void GhostManager::handleEvent(EventCategory, unsigned int, EventNode*, void*)
 
 }  
 }  
-/* RECON: missing 33:28713 std::__copy */
 /* RECON: missing 33:29144 dice::hfe::Hash::exists */
 /* RECON: missing 33:44644 std::__copy */
 /* RECON: missing 33:55413 std::__uninitialized_copy_aux */

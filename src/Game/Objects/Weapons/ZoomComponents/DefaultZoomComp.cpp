@@ -231,8 +231,8 @@ void DefaultZoomComp::changeZoom(int camera, bool immediate)
     }
     else if (m_defaultTemplate->getChangeFovDelay() == -1.0f)
     {
-        player->setFov(m_defaultTemplate->getZoomFactors()[camera],
-                       m_defaultTemplate->getZoomDelay());
+        const float& zoomFactor = m_defaultTemplate->getZoomFactors()[camera];
+        player->setFov(zoomFactor, m_defaultTemplate->getZoomDelay());
     }
     else if (camera == 0)
     {
@@ -274,15 +274,15 @@ void DefaultZoomComp::changeZoom(int camera, bool immediate)
 }
 
 void DefaultZoomComp::reset()
-/* RECON: different 33:61832 */ {
+{
     m_pendingZoomLod = false;
     IPlayer* const player = firearm()->getPlayer();
     if (!player || m_currentZoom == 0)
         return;
 
     m_currentZoom = 0;
-    player->setFov(m_defaultTemplate->getZoomFactors()[0],
-                   m_defaultTemplate->getZoomDelay());
+    const float& zoomFactor = m_defaultTemplate->getZoomFactors()[0];
+    player->setFov(zoomFactor, m_defaultTemplate->getZoomDelay());
     if (m_defaultTemplate->getZoomLod() > 0)
         setZoomLod(0);
     if (is1P())

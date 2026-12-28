@@ -3,6 +3,10 @@
     {
       "new": "    volatile int                m_refCount;                   \n",
       "old": "    int                m_refCount;                   \n"
+    },
+    {
+      "new": "    struct ThreadInfo\n    {\n        unsigned int m_id;\n",
+      "old": "    struct ThreadInfo\n    {\n        int m_id;                                       \n"
     }
   ],
   "version": 1

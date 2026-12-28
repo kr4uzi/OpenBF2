@@ -19,6 +19,10 @@
     {
       "new": "    virtual bool  getAllowDynamicSun() const;                \n    virtual void resetCameraView(bool);                      \n    virtual void updateCameraView(bool);                     \n",
       "old": "    virtual bool  getAllowDynamicSun() const;                \n"
+    },
+    {
+      "new": "    virtual bool setViewMode(CameraViewMode mode, IObject* object, bool force);    \n    virtual CameraViewMode getViewMode() const;              \n    virtual int  getPcoId();                                 \n    virtual bool isActive() const;                           \n    virtual void setIsActive(bool active);                   \n    virtual bool getToggleMouseLook();                       \n",
+      "old": "    virtual bool setViewMode(CameraViewMode mode, IObject* object, bool force);    \n    virtual int  getPcoId();                                 \n    virtual bool isActive() const;                           \n    virtual void setIsActive(bool active);                   \n    virtual bool getToggleMouseLook();                       \n    virtual CameraViewMode getViewMode() const;              \n"
     }
   ],
   "version": 1

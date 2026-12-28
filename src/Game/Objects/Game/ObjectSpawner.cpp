@@ -49,6 +49,21 @@ namespace world {
 
  
  
+Vec3 zeroVec(0.0f, 0.0f, 0.0f);
+
+Vec3 debugMeshMaterialColors[] = {
+    Vec3(0.66f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.66f, 0.185f),
+    Vec3(0.185f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.185f),
+    Vec3(0.66f, 0.66f, 0.66f),
+    Vec3(0.66f, 0.185f, 0.66f),
+    Vec3(0.185f, 0.185f, 0.185f),
+    Vec3(1.0f, 1.0f, 1.0f),
+    Vec3(0.0f, 0.0f, 0.0f)
+};
+
 namespace {
 inline Vec3 V3(float x, float y, float z) /* RECON: unverified */ { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }
 
@@ -105,12 +120,7 @@ ObjectSpawner::ObjectSpawner(const ObjectSpawnerTemplate* objectTemplate)
  
  
 ObjectSpawner::~ObjectSpawner()
-/* RECON: different 33:15809 33:21420 33:25461 */ {
-    for (int i = 2; i >= 0; --i)
-    {
-        if (m_collisionMeshes[i].mesh)
-            delete m_collisionMeshes[i].mesh;
-    }
+{
 }
 
  
@@ -313,10 +323,14 @@ void  ObjectSpawner::dropSpawnedObject()  { m_holdObject = false; }
 int   ObjectSpawner::getHoldObjectId()    { return m_holdObject ? m_lastSpawnedId : -1; }
 
  
+int* g_debugDraw = Vars::getInt("objectspawner-draw-lines", 0);
+int* g_numTries = Vars::getInt("objectspawner-num-tries", 7);
+float* g_innerCirlce = Vars::getFloat("objectspawner-inner-circle", 0.3f);
+
 namespace {
-int*   const g_objectSpawnerDrawLines   = Vars::getInt("objectspawner-draw-lines", 0);         
-int*   const g_objectSpawnerNumTries    = Vars::getInt("objectspawner-num-tries", 7);          
-float* const g_objectSpawnerInnerCircle = Vars::getFloat("objectspawner-inner-circle", 0.3f);  
+int* const& g_objectSpawnerDrawLines = g_debugDraw;
+int* const& g_objectSpawnerNumTries = g_numTries;
+float* const& g_objectSpawnerInnerCircle = g_innerCirlce;
 
  
 bool armorTemplateCanBeDestroyed(IArmorGLComp* armor)
@@ -338,8 +352,13 @@ inline IArmorGLComp* armorOf(IObject* object)
 
 inline float distanceBetween(const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
-    const float dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
-    return sqrtf(dz * dz + dy * dy + dx * dx);
+    Vec3 delta;
+    const Vec3 first = a;
+    const Vec3 second = b;
+    delta.x = first.x - second.x;
+    delta.y = first.y - second.y;
+    delta.z = first.z - second.z;
+    return sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
 }
 }  
 
@@ -372,12 +391,13 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
 /* RECON: different 33:16270 */ {
     if (!game->queryInterface(IID_IGameServer))
         return;
+
+    bool firstEmptySlot = true;
     if (!m_active)                                        
         return;
     if (!m_nrOfObjectToSpawn)                             
         return;
 
-    bool firstEmptySlot = true;
     for (unsigned int i = 0; i < m_spawnedObjectIds.size(); ++i)
     {
         const ObjectSpawnerTemplate* t = m_template;
@@ -399,14 +419,14 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
             else
             {
                 IArmorGLComp* armor = armorOf(object);
-                if (armor && armor->isDestroyed())
+                if (armor && armor->isDestroyed() == true)
                     m_spawnedObjectIds[i] = -1;
             }
             continue;
         }
 
          
-        if (!firstEmptySlot)
+        if (firstEmptySlot != true)
             continue;
         if (m_spawnDelay <= 0.0f)                         
         {
@@ -416,16 +436,17 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
                 if (last)
                 {
                     IArmorGLComp* armor = armorOf(last);
-                    if (armor && armor->isDestroyed())
+                    if (armor && armor->isDestroyed() == true)
                     {
                         const float distance = fabsf(distanceBetween(last->getAbsolutePosition(),
                                                                      getAbsolutePosition()));
-                        if (t->m_radius > distance)       
+                        if (m_template->m_radius > distance)
                             game->destroyObject(last);    
                     }
                 }
             }
-            if (!getHasUseButton() || (getHasUseButton() && m_useButtonPressed))
+            if (getHasUseButton() == false ||
+                (getHasUseButton() == true && m_useButtonPressed))
             {
                 const int id = spawnObject();
                 m_spawnedObjectIds[i] = id;
@@ -449,7 +470,7 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
             else
             {
                 IArmorGLComp* armor = armorOf(last);
-                if (armor && armor->isDestroyed())
+                if (armor && armor->isDestroyed() == true)
                 {
                     m_spawnDelay -= dt;
                 }
@@ -482,7 +503,7 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
                  
                  
                  
-                if (!engine || fabsf(static_cast<EngineBase*>(engine)->m_input) >= 0.1f)
+                if (!engine || 0.1f <= fabsf(static_cast<EngineBase*>(engine)->m_input))
                     release = true;
             }
             if (release)
@@ -684,54 +705,53 @@ void ObjectSpawner::playEffectOnObjectSpawner()
  
 bool ObjectSpawner::getSnappedPosition(Vec3& out)
 /* RECON: different 33:56072 */ {
-    Mat4 transform = getAbsoluteTransformation();                 
-#if DEDICATED && !defined(_MSC_VER)
-    transform.m[12]=((float)((((m_spawnOffset.x))+((transform.m[12])))));
-    transform.m[13]=((float)((((m_spawnOffset.y))+((transform.m[13])))));
-    transform.m[14]=((float)((((m_spawnOffset.z))+((transform.m[14])))));
+    Mat4 transform;
+    const Mat4& absolute = getAbsoluteTransformation();
+    for (int i = 0; i < 4; ++i)
+    {
+        transform.m[i * 4] = 0.0f;
+        transform.m[i * 4 + 1] = 0.0f;
+        transform.m[i * 4 + 2] = 0.0f;
+        transform.m[i * 4 + 3] = 0.0f;
+    }
+    copySpawnerRow(transform.m, absolute.m);
+    copySpawnerRow(transform.m + 4, absolute.m + 4);
+    copySpawnerRow(transform.m + 8, absolute.m + 8);
+    copySpawnerRow(transform.m + 12, absolute.m + 12);
+
+    transform.m[12] = m_spawnOffset.x + transform.m[12];
+    transform.m[13] = m_spawnOffset.y + transform.m[13];
+    transform.m[14] = m_spawnOffset.z + transform.m[14];
     ICollisionMesh* mesh = getCollisionMesh(m_team);
-#else
-    transform.m[12] += m_spawnOffset.x;
-    transform.m[13] += m_spawnOffset.y;
-    transform.m[14] += m_spawnOffset.z;
-    ICollisionMesh* mesh = getCollisionMesh(0);
-#endif
     if (!mesh)
         return false;
 
     const LocalBoundingBox* box = static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(1));    
-    const Vec3 up = V3(transform.m[4], transform.m[5], transform.m[6]);
-#if DEDICATED && !defined(_MSC_VER)
-    const Vec3 top=active_object_arithmetic::scale(up,box->m_max.y);
-    const Vec3 bottom=active_object_arithmetic::scale(up,box->m_min.y);
-#else
-    const Vec3 top = V3(up.x * box->m_max.y, up.y * box->m_max.y, up.z * box->m_max.y);
-    const Vec3 bottom = V3(up.x * box->m_min.y, up.y * box->m_min.y, up.z * box->m_min.y);
-#endif
+    const Vec3 top(transform.m[4] * box->m_max.y,
+                   transform.m[5] * box->m_max.y,
+                   transform.m[6] * box->m_max.y);
+    const Vec3 bottom(transform.m[4] * box->m_min.y,
+                      transform.m[5] * box->m_min.y,
+                      transform.m[6] * box->m_min.y);
 
     ObjectFlagPredicatorEx predicator(0x1000100u, 8u);
     IObject* hitObject = 0;
-    Vec3 hitPoint = V3(0.0f, 0.0f, 0.0f);
-    Vec3 hitNormal = V3(0.0f, 0.0f, 0.0f);
-    int hitPart = 0;
-#if DEDICATED && !defined(_MSC_VER)
-    const Vec3 start=active_object_arithmetic::offset(top,V3(transform.m[12],transform.m[13],transform.m[14]));
-    const Vec3 direction=active_object_arithmetic::difference(bottom,top);
-#else
-    const Vec3 start = V3(top.x + transform.m[12], top.y + transform.m[13], top.z + transform.m[14]);
-    const Vec3 direction = V3(bottom.x - top.x, bottom.y - top.y, bottom.z - top.z);
-#endif
-    objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart, start, direction,
+    Vec3 hitPoint;
+    Vec3 hitNormal;
+    int hitPart;
+    objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
+                                 Vec3(top.x + transform.m[12],
+                                      top.y + transform.m[13],
+                                      top.z + transform.m[14]),
+                                 Vec3(bottom.x - top.x,
+                                      bottom.y - top.y,
+                                      bottom.z - top.z),
                                  &predicator, true, false, false, true, 0);    
     if (hitObject)
     {
-#if DEDICATED && !defined(_MSC_VER)
-        out=active_object_arithmetic::difference(hitPoint,bottom);
-#else
-        out.x = hitPoint.x - bottom.x;
-        out.y = hitPoint.y - bottom.y;
-        out.z = hitPoint.z - bottom.z;
-#endif
+        out = Vec3(hitPoint.x - bottom.x,
+                   hitPoint.y - bottom.y,
+                   hitPoint.z - bottom.z);
         return true;
     }
 #if DEDICATED && !defined(_MSC_VER)

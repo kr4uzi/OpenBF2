@@ -115,6 +115,10 @@
     {
       "new": "            if (lower[lower.size() - 1] != '\\\\' && lower[lower.size() - 1] != '/')\n",
       "old": "            const char last = lower[lower.size() - 1];\n            if (last != '\\\\' && last != '/')\n"
+    },
+    {
+      "new": "ZipArchive::~ZipArchive()\n{\n    char frame[0x130];\n    m_handler->release();\n}\n",
+      "old": "ZipArchive::~ZipArchive()\n{\n    m_handler->release();\n}\n"
     }
   ],
   "version": 1

@@ -166,7 +166,7 @@ void RotationalPointPhysicsNode::updatePhysics(float dt)
         float u = m_underWater / radius;
         if (u > 1.0f)
             u = 1.0f;
-        updatePositionalDragSimple(radius, lerp(1.0f, 25.0f, u));
+        updatePositionalDragSimple(radius, u * 25.0f + (1.0f - u));
     }
     PointPhysicsNode::updatePositionalPhysics(dt);
     updateRotationalPhysics(dt);
@@ -195,7 +195,8 @@ void RotationalPointPhysicsNode::updatePositionalDragSimple(float radius, float 
     if (!m_enabled)
         return;
     const Vec3 relative = m_positionalSpeed * dragMod - physicsSystem()->getWind();
-    m_positionalAcceleration -= relative * 3.1415927f * radius * radius * m_drag / m_mass;
+    m_positionalAcceleration -=
+        relative * 3.1415927f * radius * radius * m_drag / m_mass;
 }
 
  

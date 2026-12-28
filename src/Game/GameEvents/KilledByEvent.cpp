@@ -85,42 +85,25 @@ bool KilledByEvent::executeServer(int  )
  
 bool KilledByEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:13031 */ {
-    int killerPlayerId = 0;
-    stream->readBits(&killerPlayerId, 8);
-    m_data.killerPlayerId = static_cast<unsigned char>(killerPlayerId);
+    m_data.killerPlayerId = stream->readUnsigned(8);
+    m_data.victimPlayerId = stream->readUnsigned(8);
+    m_data.isKillerPlayerAlive = stream->readBool();
 
-    int victimPlayerId = 0;
-    stream->readBits(&victimPlayerId, 8);
-    m_data.victimPlayerId = static_cast<unsigned char>(victimPlayerId);
-
-    int isKillerPlayerAlive = 0;
-    stream->readBits(&isKillerPlayerAlive, 1);
-    m_data.isKillerPlayerAlive = (isKillerPlayerAlive == 1);
-
-    int field04 = 0;
-    stream->readBits(&field04, 16);
-    m_data.field04 = static_cast<unsigned short>(field04);
-
-    int someObjTemplateId = 0;
-    stream->readBits(&someObjTemplateId, 32);
-    m_data.someObjTemplateId = static_cast<unsigned int>(someObjTemplateId);
-
-    int vehicleTemplateId = 0;
-    stream->readBits(&vehicleTemplateId, 32);
-    m_data.vehicleTemplateId = static_cast<unsigned int>(vehicleTemplateId);
-
-    int lastHitBoneIndex = 0;
-    stream->readBits(&lastHitBoneIndex, 8);
-    m_data.lastHitBoneIndex = static_cast<unsigned char>(lastHitBoneIndex);
+    m_data.field04 = stream->readUnsigned(16);
+    m_data.someObjTemplateId = stream->readUnsigned(32);
+    m_data.vehicleTemplateId = stream->readUnsigned(32);
+    m_data.lastHitBoneIndex = stream->readUnsigned(8);
 
     m_data.lastHitDirection =
         stream->readCompressedVector(stream->getCompressionVector(),
                                      LAST_HIT_DIRECTION_SCALE);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

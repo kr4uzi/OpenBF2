@@ -7,6 +7,22 @@
     {
       "new": "\treturn gpiSendOrBufferStringLen(connection, peer, string, (int)strlen(string));\n",
       "old": "\treturn gpiSendOrBufferStringLenToPeer(connection, peer, string, (int)strlen(string));\n"
+    },
+    {
+      "new": "\t\t\tif((error != WSAEWOULDBLOCK) && (error != WSAEINPROGRESS) && (error != WSAETIMEDOUT) )\n\t\t\t{\n\t\t\t\tError(connection, GP_NETWORK_ERROR, \"There was an error reading from a socket.\");\n\t\t\t}\n\t\t\tbuffer[len] = '\\0';\n\t\t\tbreak;\n\t\t}\n\t\telse if(rcode == 0)\n",
+      "old": "\t\t\tif((error != WSAEWOULDBLOCK) && (error != WSAEINPROGRESS) && (error != WSAETIMEDOUT) )\n\t\t\t{\n\t\t\t\tError(connection, GP_NETWORK_ERROR, \"There was an error reading from a socket.\");\n\t\t\t}\n\t\t}\n\t\telse if(rcode == 0)\n"
+    },
+    {
+      "new": "\t\t\tgsDebugFormat(GSIDebugCat_GP, GSIDebugType_Network, GSIDebugLevel_Comment,\n\t\t\t\t\"RECVXXXX(%s): Connection closed\\n\", id);\n\t\t\tbuffer[len] = '\\0';\n\t\t\tbreak;\n\t\t}\n\t\telse\n",
+      "old": "\t\t\tgsDebugFormat(GSIDebugCat_GP, GSIDebugType_Network, GSIDebugLevel_Comment,\n\t\t\t\t\"RECVXXXX(%s): Connection closed\\n\", id);\n\t\t}\n\t\telse\n"
+    },
+    {
+      "new": "\t\t\t// Update the total.\n\t\t\t////////////////////\n\t\t\ttotal += rcode;\n\n\t\t\t// Update the buffer len.\n\t\t\t/////////////////////////\n\t\t\tlen += rcode;\n",
+      "old": "\t\t\t// Update the buffer len.\n\t\t\t/////////////////////////\n\t\t\tlen += rcode;\n\n\t\t\t// Update the total.\n\t\t\t////////////////////\n\t\t\ttotal += rcode;\n"
+    },
+    {
+      "new": "\t\tbuffer[len] = '\\0';\n\t}\n\twhile(total < (128 * 1024));\n",
+      "old": "\t\tbuffer[len] = '\\0';\n\t}\n\twhile((rcode >= 0) && !closed && (total < (128 * 1024)));\n"
     }
   ],
   "version": 1

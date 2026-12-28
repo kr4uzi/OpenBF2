@@ -794,7 +794,7 @@ LiveScalar Engine::forceIntoEngine(float input)
     const Mat4& t=getAbsoluteTransformation();
     const float sum=(((argument))+((m_input)));
     const float scale=((((fabsf(sum))*(sum)))+((((std::fabs(m_input)))*((0.1f)))));
-    Vec3 forward(t.m[8],t.m[9],t.m[10]);
+    const Vec3& forward = *reinterpret_cast<const Vec3*>(&t.m[8]);
     const Vec3 force(((float)((((t.m[8]))*(scale)))),((float)((((t.m[9]))*(scale)))),((float)((((t.m[10]))*(scale)))));
     const float saved=((float)(scale));
     feedbackLoop(force,forward);
@@ -843,7 +843,7 @@ void Engine::resetTrackFriction()
 
  
  
-void Engine::feedbackLoop(Vec3 force, const Vec3& direction)
+float Engine::feedbackLoop(Vec3 force, const Vec3& direction)
 /* RECON: different 33:29175 */ {
     
      
@@ -852,7 +852,7 @@ void Engine::feedbackLoop(Vec3 force, const Vec3& direction)
 #if !DEDICATED || defined(_WIN32)
     const float along = ((float)(((((((direction.z)*(force.z)))+(((direction.y)*(force.y)))))+(((direction.x)*(force.x))))));
 #else
-    const float along = ((float)(((((((direction.y)*(force.y)))+(((direction.x)*(force.x)))))+(((direction.z)*(force.z))))));
+    const float along = force.x * direction.x + force.y * direction.y + force.z * direction.z;
 #endif
     const float product = ((float)((((getCurrentRatio()))*(along))));
     float ratio = ((float)(((product)/((getCurrentTorque())))));
@@ -880,26 +880,32 @@ void Engine::feedbackLoop(Vec3 force, const Vec3& direction)
     {
          
          
-        const bool replace = !(m_input < 0.0f) ? ratio > m_float1C8 : m_float1C8 > ratio;
-        if (replace)
+        if (m_input < 0.0f)
+        {
+            if (m_float1C8 > ratio)
+                m_float1C8 = ratio;
+        }
+        else if (ratio > m_float1C8)
+        {
             m_float1C8 = ratio;
+        }
     }
     else
     {
         const float n = m_float1D0;                                                   
         float smoothed;
          
-        if (!(n < 100.0f))
-        {
-            smoothed = ((float)(((0.99000001f)*(m_float1C8))));
-        }
-        else
+        if (n < 100.0f)
         {
              
              
             const float next = ((n)+(1.0f));
             m_float1D0 = ((float)(next));
             smoothed = ((float)(((((((((m_float1C8)*(n)))+(ratio)))*(0.99000001f)))/(next))));
+        }
+        else
+        {
+            smoothed = ((float)(((0.99000001f)*(m_float1C8))));
         }
         m_float1C8 = smoothed;
         if (std::fabs(m_float1C8) < 0.001f)
@@ -925,6 +931,7 @@ void Engine::feedbackLoop(Vec3 force, const Vec3& direction)
         }
         m_float1C8 = clamped;
     }
+    return ratio;
 }
 
  

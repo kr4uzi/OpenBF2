@@ -31,6 +31,10 @@
     {
       "new": "#include <iostream>\n#include \"Ladder.h\"\n",
       "old": "#include \"Ladder.h\"\n"
+    },
+    {
+      "new": "    Vec3 position(current);\n    position.y = y;\n",
+      "old": "    Vec3 position;\n    position.x = current.x;\n    position.y = y;\n    position.z = current.z;\n"
     }
   ],
   "version": 1

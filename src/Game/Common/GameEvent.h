@@ -108,6 +108,8 @@ class RemoteEvent : public NotificationEventNode
 {
 public:
     RemoteEvent() : m_connectionId(-1) /* RECON: unverified */ {}
+    RemoteEvent(unsigned int id, void* data, int connectionId)
+        : NotificationEventNode(id, data), m_connectionId(connectionId) /* RECON: unverified */ {}
     virtual ~RemoteEvent() {}                           
     int m_connectionId;                                 
 };

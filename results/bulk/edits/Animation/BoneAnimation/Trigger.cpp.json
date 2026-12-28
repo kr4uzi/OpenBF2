@@ -67,6 +67,22 @@
     {
       "new": "static int stub_56(int*) /* RECON: stub 33:14044 */ { int a[40]; stub_56(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_56(a); } return x+y+z; }  \nvoid Trigger::makeScript(hfe::io::IStream* stream)\n",
       "old": " \nvoid Trigger::makeScript(hfe::io::IStream* stream)\n"
+    },
+    {
+      "new": "    if (idle == 0.0f || m_idleTimeMin >= m_idleTimeMax)\n        return true;\n\n    if (m_nextIdleTime > system.getIdleTime() || system.getIdleTime() > m_idleTimeMax)\n        return true;\n\n    m_nextIdleTime = static_cast<float>(bf2crt::rand() % 100) / 100.0f * (m_idleTimeMax - m_idleTimeMin)\n                   + m_idleTimeMin;\n    if (!m_bundles.empty())\n    {\n        const unsigned int pick =\n            static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());\n        system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);\n    }\n    return Trigger::update(system);\n",
+      "old": "    if (idle != 0.0f && m_idleTimeMin < m_idleTimeMax)\n    {\n        if (m_nextIdleTime > system.getIdleTime() || system.getIdleTime() > m_idleTimeMax)\n            return true;\n\n        m_nextIdleTime = static_cast<float>(bf2crt::rand() % 100) / 100.0f * (m_idleTimeMax - m_idleTimeMin)\n                       + m_idleTimeMin;\n        if (!m_bundles.empty())\n        {\n            const unsigned int pick =\n                static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());\n            system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);\n        }\n        return Trigger::update(system);\n    }\n    return true;\n"
+    },
+    {
+      "new": "    if (m_valueHolder && m_valueHolder->passOnMessage)\n    {\n        if (!(system.m_triggerMessages & m_valueHolder->passOnMessage))\n            return true;\n    }\n\n    if (m_valueHolder && m_valueHolder->stopOnMessage)\n    {\n        if (system.m_triggerMessages & m_valueHolder->stopOnMessage)\n            return true;\n    }\n\n    if (isWithinRange(system.m_movementSpeed))\n        return Trigger::update(system);\n",
+      "old": "    const ValueHolder* const holder = m_valueHolder;\n    if (!holder\n        || ((holder->passOnMessage == 0 || (system.m_triggerMessages & holder->passOnMessage) != 0)\n            && (holder->stopOnMessage == 0 || (system.m_triggerMessages & holder->stopOnMessage) == 0)))\n    {\n        if (isWithinRange(system.m_movementSpeed))                            \n            return Trigger::update(system);\n    }\n"
+    },
+    {
+      "new": "    const float speed = pitch * 0.5f + 0.5f;\n    const float blend = yaw * 0.5f + 0.5f;\n    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n    {\n        BundlePlayer* const player = system.playBundle(this, *it, m_prio, -1.0f, speed);\n        player->setBlendAnimations(blend, 0, 1);\n    }\n",
+      "old": "    const float speed = pitch * 0.5f + 0.5f;\n    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n    {\n        BundlePlayer* const player = system.playBundle(this, *it, m_prio, -1.0f, speed);\n        player->setBlendAnimations(yaw * 0.5f + 0.5f, 0, 1);\n    }\n"
+    },
+    {
+      "new": "std::string Trigger::listBundles() const\n{\n    std::stringstream output;\n    for (std::vector<Bundle*>::const_iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n    {\n        Bundle* bundle = *it;\n        output << animationSystemTemplateManager->getActive()->getBundleManager()->getBundleName(bundle) << \"\\n\";\n    }\n    return output.str();\n}\n",
+      "old": "std::string Trigger::listBundles() const\n{\n    std::stringstream output;\n    for (__typeof__(m_bundles.begin()) it = m_bundles.begin(); it != m_bundles.end(); ++it)\n        output << animationSystemTemplateManager->getActive()->getBundleManager()->getBundleName(*it) << \"\\n\";\n    return output.str();\n}\n"
     }
   ],
   "version": 1

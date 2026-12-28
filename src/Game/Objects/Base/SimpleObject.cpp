@@ -61,6 +61,18 @@ extern IBase* materialManager;
 
 namespace {
 
+inline IObjectComponent* findSimpleObjectArmor(IObject* object)
+/* RECON: unverified */ {
+    while (object)
+    {
+        IObjectComponent* armor = object->getArmorComponent();
+        if (armor)
+            return armor;
+        object = object->getParent();
+    }
+    return 0;
+}
+
 #if !DEDICATED
  
  
@@ -671,20 +683,13 @@ bool SimpleObject::handleCollision(IObject* other, const Vec3& first, const Vec3
 
 std::string SimpleObject::getArmorInfo()
 /* RECON: different 33:24517 */ {
-    IObjectComponent* armor = 0;
-    for (IObject* object = this; object; object = object->m_parent)
-    {
-        armor = object->m_armorComponent;
-        if (armor)
-            break;
-    }
-    if (!armor)
-        return std::string();
-
-    const char* suffix = "";
-    if (m_physicsNode && static_cast<IPhysicsNode*>(m_physicsNode)->getIsSleeping())
-        suffix = "*";
-    return formatString("%.2f%s", static_cast<IArmorGLComp*>(armor)->getHitPoints(), suffix);
+    IObjectComponent* armor = findSimpleObjectArmor(this);
+    if (armor)
+        return formatString("%.2f%s", static_cast<IArmorGLComp*>(armor)->getHitPoints(),
+                            m_physicsNode &&
+                            static_cast<IPhysicsNode*>(m_physicsNode)->getIsSleeping()
+                                ? "*" : "");
+    return std::string("");
 }
 
 int SimpleObject::getGeometryPart() const

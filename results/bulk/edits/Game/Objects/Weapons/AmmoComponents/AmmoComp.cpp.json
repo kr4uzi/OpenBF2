@@ -151,6 +151,10 @@
     {
       "new": "    if (m_reloadState == kReloadRequested &&\n        !reinterpret_cast<GenericFireArm*>(m_initObject)->busyExcept(this, false))\n",
       "old": "    if (m_reloadState == kReloadRequested &&\n        !firearm()->busyExcept(this, false))\n"
+    },
+    {
+      "new": "    if (!m_template->getReloadAmount())\n        m_magazines[0] = m_template->getMagSize();\n    else\n        ++m_magazines[0];\n",
+      "old": "    if (m_template->getReloadAmount())\n        ++m_magazines[0];\n    else\n        m_magazines[0] = m_template->getMagSize();\n"
     }
   ],
   "version": 1

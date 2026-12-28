@@ -3184,15 +3184,15 @@ void BF2Engine::handleEvent(EventCategory category, unsigned int id, EventNode* 
             typedef std::vector<std::pair<std::string, std::string> > InfoRows;
             InfoRows& rows = *static_cast<InfoRows*>(data);
 
-            rows.push_back(std::make_pair(std::string("- BF2Engine -"), std::string("")));
-            rows.push_back(std::make_pair(std::string("Command line"), commandLine));
+            rows.push_back(std::pair<std::string, std::string>("- BF2Engine -", ""));
+            rows.push_back(std::pair<std::string, std::string>("Command line", commandLine));
 
             if (gameLogic && serverSettings && gameLogic->isServer())
             {
                 std::stringstream settingsText;              
                 serverSettings->save(settingsText);
-                rows.push_back(std::make_pair(std::string("Server settings"),
-                                              settingsText.str()));
+                rows.push_back(std::pair<std::string, std::string>("Server settings",
+                                                                  settingsText.str()));
             }
             break;
         }

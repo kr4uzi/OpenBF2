@@ -145,16 +145,21 @@ void SupplyObject::reset()
 
  
  
+static inline IObjectComponent* findSupplyArmor(IObject* object)
+/* RECON: unverified */ {
+    while (object)
+    {
+        IObjectComponent* armor = object->getArmorComponent();
+        if (armor)
+            return armor;
+        object = object->getParent();
+    }
+    return 0;
+}
+
 void SupplyObject::update(float dt)
 /* RECON: different 33:38308 */ {
-     
-    IObjectComponent* armor = 0;
-    for (IObject* object = this; object; object = object->m_parent)
-    {
-        armor = object->m_armorComponent;                      
-        if (armor)
-            break;
-    }
+    IObjectComponent* armor = findSupplyArmor(this);
     if (armor)
     {
 #if !DEDICATED
@@ -217,16 +222,24 @@ void SupplyObject::update(float dt)
 
  
  
+static inline IPlayerControlObject* findSupplyPlayerControlObject(IObject* object)
+/* RECON: unverified */ {
+    while (object)
+    {
+        IPlayerControlObject* playerControlObject =
+            static_cast<IPlayerControlObject*>(
+                object->queryInterface(IID_IPlayerControlObject));
+        if (playerControlObject)
+            return playerControlObject;
+        object = object->getParent();
+    }
+    return 0;
+}
+
 void SupplyObject::reloadAmmo(IObject* object)
 /* RECON: different 33:22513 */ {
-    IPlayerControlObject* playerControlObject = 0;
-    for (IObject* current = object; current; current = current->getParent())
-    {
-        playerControlObject = static_cast<IPlayerControlObject*>(
-            current->queryInterface(IID_IPlayerControlObject));
-        if (playerControlObject)
-            break;
-    }
+    IPlayerControlObject* playerControlObject =
+        findSupplyPlayerControlObject(object);
     if (!playerControlObject)
         return;
 
@@ -247,7 +260,8 @@ void SupplyObject::reloadAmmo(IObject* object)
         {
             std::vector<IObject*>* const weapons =
                 static_cast<std::vector<IObject*>*>(seat->getWeapons(bank));
-            for (std::vector<IObject*>::iterator weaponIt = weapons->begin();
+            std::vector<IObject*>::iterator weaponIt;
+            for (weaponIt = weapons->begin();
                  weaponIt != weapons->end(); ++weaponIt)
             {
                 IObject* const weaponObject = *weaponIt;
@@ -417,14 +431,14 @@ void SupplyObject::healAndReload(IObject* object)
     const Vec3& supplyPosition = getAbsolutePosition();
     const Vec3& targetPosition = object->getAbsolutePosition();
     Vec3 difference;
-    const Vec3 supply = supplyPosition;
-    const Vec3 target = targetPosition;
+    const Vec3 supply(supplyPosition.x, supplyPosition.y, supplyPosition.z);
+    const Vec3 target(targetPosition.x, targetPosition.y, targetPosition.z);
     difference.x = target.x - supply.x;
     difference.y = target.y - supply.y;
     difference.z = target.z - supply.z;
-    const float distance = std::sqrt(difference.x * difference.x
-                                   + difference.y * difference.y
-                                   + difference.z * difference.z);
+    const float distance = std::sqrt(difference.z * difference.z
+                                   + (difference.y * difference.y
+                                   + difference.x * difference.x));
 
     const SupplyObjectTemplate* const objectTemplate = m_template;
     const float objectRadius = object->getPhysicBoundingRadius();

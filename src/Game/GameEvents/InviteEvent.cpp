@@ -47,22 +47,23 @@ bool InviteEvent::executeServer(int connectionId)
     if (!game->queryInterface(IID_IGameServer))
         return false;
 
-    if (!squadManager)
-        return true;
-
-    const int leader = static_cast<ISquadManager*>(squadManager)->getSquadLeader(
+    if (squadManager)
+    {
+        const int leader = static_cast<ISquadManager*>(squadManager)->getSquadLeader(
         m_team, m_squadId);                                                            
 
-    if (leader != connectionId)
-    {
+        if (leader != connectionId)
+        {
          
-        if (m_invited)
-            return false;
+            if (m_invited)
+                return false;
+        }
+
+        bool invited = m_invited;
+        static_cast<ISquadManager*>(squadManager)->inviteToSquad(
+        m_team, m_squadId, m_playerId, invited, false);                                
     }
 
-    bool invited = m_invited;
-    static_cast<ISquadManager*>(squadManager)->inviteToSquad(
-        m_team, m_squadId, m_playerId, invited, false);                                
     return true;
 }
 

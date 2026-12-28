@@ -172,7 +172,6 @@ ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate)
     , m_lastHitMaterialIndex(-1)
     , m_lastGroundHitMaterialIndex(-1)
      
-    , m_lastHitTimeout(0.0f)
     , m_lastHitCanTK(true)
     , m_lastHitBoneIndex(-1)
     , m_inDeepWater(false)
@@ -182,7 +181,6 @@ ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate)
     , m_byte58(false)
     , m_byte59(false)
     , m_byte5A(false)
-    , m_status(0)
     , m_wreckTime(0.0f)
     , m_destroyedTime(-1.0f)
     , m_colHead(0)
@@ -201,8 +199,6 @@ ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate)
     , m_lastDamageType(0)
      
      
-    , m_dword22C(0.0f)
-    , m_dword230(0.0f)
     , m_invulnerableUntilTick(0)
     , m_byte238(false)
     , m_pendingDestroy(false)
@@ -212,11 +208,8 @@ ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate)
     , m_accumulatedDamageNorm(0.0f)
     , m_healAccumulated(0)
      
-    , m_byte25C(false)
     , m_lastWaterCheckTime(0.0f)
 /* RECON: different 33:65429 33:66686 */ {
-    m_lastHitPlace.x = m_lastHitPlace.y = m_lastHitPlace.z = 0.0f;
-    m_lastHitDirection.x = m_lastHitDirection.y = m_lastHitDirection.z = 0.0f;
     m_status = getStatus();                              
 }
 
@@ -1761,44 +1754,29 @@ void ArmorGLComp::setLastHitDirection(const Vec3& direction, bool force)
         return;
     if (!(m_hitPoints > 0.0f))
         return;
-    m_lastHitDirection = direction;
-#if DEDICATED && !defined(_MSC_VER)
-    
-     
-    const float x=(direction.x), y=(direction.y), z=(direction.z);
-    const float squared=((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));
-    const float epsilon=(FLT_EPSILON);
-    const float difference=((float)(((squared)-((1)))));  
-    if (((epsilon)>((std::fabs(difference))))) return;
-    if (((epsilon)>(fabsf(squared)))) {
-        m_lastHitDirection=Vec3(0,0,0);
+    Vec3& hitDirection = m_lastHitDirection;
+    const float x = direction.x;
+    const float y = direction.y;
+    const float z = direction.z;
+    hitDirection.x = x;
+    hitDirection.y = y;
+    hitDirection.z = z;
+
+    const float squared = x * x + y * y + z * z;
+    if (FLT_EPSILON > fabsf(squared - 1.0f))
+        return;
+    if (FLT_EPSILON > fabsf(squared))
+    {
+        hitDirection.x = 0.0f;
+        hitDirection.y = 0.0f;
+        hitDirection.z = 0.0f;
         return;
     }
-    float length=sqrtf(squared);
-    if (((length)!=(length))) length=(::sqrtf(((float)(squared))));  
-    const float inverse=(((1))/(length));  
-    m_lastHitDirection.x=((float)((((m_lastHitDirection.x))*(inverse))));
-    m_lastHitDirection.y=((float)((((m_lastHitDirection.y))*(inverse))));
-    m_lastHitDirection.z=((float)(((inverse)*((m_lastHitDirection.z)))));
-#else
-    const float lenSq = direction.z * direction.z + direction.y * direction.y + direction.x * direction.x;
-    if (fabsf(lenSq - 1.0f) >= FLT_EPSILON)
-    {
-        if (fabsf(lenSq) >= FLT_EPSILON)
-        {
-            const float k = 1.0f / sqrtf(lenSq);
-            m_lastHitDirection.x = m_lastHitDirection.x * k;
-            m_lastHitDirection.y = m_lastHitDirection.y * k;
-            m_lastHitDirection.z = k * m_lastHitDirection.z;
-        }
-        else
-        {
-            m_lastHitDirection.x = 0.0f;
-            m_lastHitDirection.y = 0.0f;
-            m_lastHitDirection.z = 0.0f;
-        }
-    }
-#endif
+
+    const float inverse = 1.0f / sqrtf(squared);
+    hitDirection.x = inverse * hitDirection.x;
+    hitDirection.y *= inverse;
+    hitDirection.z *= inverse;
 }
 
 void ArmorGLComp::setLastHitPlayer(IPlayer* player)

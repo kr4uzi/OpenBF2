@@ -19,6 +19,18 @@
     {
       "new": "    game->sendGameEventIfConnected(\n",
       "old": "    VoipPlayerMuteNotification notification;\n    notification.muted         = static_cast<unsigned char>(m_muted ? 1 : 0);\n    notification.mutedPlayerId = m_mutedPlayerId;\n\n    game->sendGameEventIfConnected(\n"
+    },
+    {
+      "new": "struct VoipPlayerMuteNotification\n{\n    VoipPlayerMuteNotification(bool isMuted, int playerId)\n        : muted(isMuted), mutedPlayerId(playerId) {}\n\n    unsigned char muted;\n    int           mutedPlayerId;\n};\n",
+      "old": "struct VoipPlayerMuteNotification\n{\n    unsigned char muted;\n    int           mutedPlayerId;\n};\n"
+    },
+    {
+      "new": "    VoipPlayerMuteNotification notification(m_muted, m_mutedPlayerId);\n    eventManager->postEvent(ECHud, NOTIFY_VOIP_PLAYER_MUTE, &notification, 0.0f);\n",
+      "old": "    VoipPlayerMuteNotification notification;\n    notification.muted         = m_muted;\n    notification.mutedPlayerId = m_mutedPlayerId;\n    eventManager->postEvent(ECHud, NOTIFY_VOIP_PLAYER_MUTE, &notification, 0.0f);\n"
+    },
+    {
+      "new": "    VoipPlayerMuteNotification notification(m_muted, m_mutedPlayerId);\n\n    if (local && local->getId() == m_targetPlayerId)\n",
+      "old": "    VoipPlayerMuteNotification notification;\n    notification.muted         = m_muted;\n    notification.mutedPlayerId = m_mutedPlayerId;\n\n    if (local && local->getId() == m_targetPlayerId)\n"
     }
   ],
   "version": 1

@@ -79,6 +79,42 @@
     {
       "new": "namespace dice {\nnamespace hfe {\n\nstd::string defaultSquadNames[] = {\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\nnamespace world {\n",
       "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nstd::string formatString(const char*, ...);\n\nstd::string defaultSquadNames[] = {\n",
+      "old": "namespace dice {\nnamespace hfe {\n\nstd::string defaultSquadNames[] = {\n"
+    },
+    {
+      "new": "    if (getTemplate() && !getTemplate()->getNetworkableInfo().empty())\n    {\n        if (!setNetworkableComp(this, CID_ControlPointNetworkable))\n        {\n            Debug(DEBUGTYPE_6, \"Game/Objects/Game/ControlPoint.cpp\", 147, \"\")\n                << formatString(\"Failed to create ControlPointNetworkable\");\n        }\n    }\n",
+      "old": "    if (m_template && !m_template->getNetworkableInfo().empty()\n        && !setNetworkableComp(this, CID_ControlPointNetworkable))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/ControlPoint.cpp\", 147, __FUNCTION__)\n            << \"Failed to create ControlPointNetworkable\";\n    }\n"
+    },
+    {
+      "new": "    if (m_takeOverChangePerSecond < 0.0f || m_takeOverChangePerSecond > 0.0f)\n    {\n        float extrapolated = 0.0f;\n        if (!gameLogic->isServer())\n        {\n            const float now = static_cast<float>(WorldPref::getWorldTime());\n            extrapolated = (now - m_takeOverChangeTime) * m_takeOverChangePerSecond;\n        }\n        return (1.0f - (extrapolated + m_takeOverCounter)) / fabsf(m_takeOverChangePerSecond);\n    }\n    return -1.0f;\n",
+      "old": "    if (m_takeOverChangePerSecond == 0.0f)\n        return -1.0f;\n    float extrapolated = 0.0f;\n    if (!gameLogic->isServer())\n    {\n        const float now = static_cast<float>(WorldPref::getWorldTime());\n        extrapolated = (now - m_takeOverChangeTime) * m_takeOverChangePerSecond;\n    }\n    return (1.0f - (extrapolated + m_takeOverCounter)) / fabsf(m_takeOverChangePerSecond);\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_6, \"Game/Objects/Game/ControlPoint.cpp\", 147, \"\").getStream()\n                << formatString(\"Failed to create ControlPointNetworkable\");\n",
+      "old": "            Debug(DEBUGTYPE_6, \"Game/Objects/Game/ControlPoint.cpp\", 147, \"\")\n                << formatString(\"Failed to create ControlPointNetworkable\");\n"
+    },
+    {
+      "new": "    if (m_takeOverChangePerSecond != 0.0f)\n",
+      "old": "    if (m_takeOverChangePerSecond < 0.0f || m_takeOverChangePerSecond > 0.0f)\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_6, \"Game/Objects/Game/ControlPoint.cpp\", 147, \"\")\n                << formatString(\"Failed to create ControlPointNetworkable\");\n",
+      "old": "            Debug(DEBUGTYPE_6, \"Game/Objects/Game/ControlPoint.cpp\", 147, \"\").getStream()\n                << formatString(\"Failed to create ControlPointNetworkable\");\n"
+    },
+    {
+      "new": "        std::string name = m_template->m_flagTemplateTeam[i].empty()\n                         ? gameLogic->getTeamFlag(i)\n                         : m_template->m_flagTemplateTeam[i];\n",
+      "old": "        const std::string& name = m_template->m_flagTemplateTeam[i].empty()\n                                ? gameLogic->getTeamFlag(i)\n                                : m_template->m_flagTemplateTeam[i];\n"
+    },
+    {
+      "new": "        IObjectTemplate* t = objectTemplateManager->getTemplate(name);\n        m_flagObjects[i] = t ? t->createObject() : 0;\n\n        if (m_flagObjects[i])\n        {\n            m_flagObjects[i]->init();\n            addChild(m_flagObjects[i]);\n            Vec3 pos(0.0f, m_template->hoistMinMax.y * m_flagPoleHeight, 0.0f);\n            m_flagObjects[i]->setRelativePosition(pos);\n        }\n",
+      "old": "        IObjectTemplate* t = objectTemplateManager->getTemplate(name);\n        IObject* flag = t ? t->createObject() : 0;\n        m_flagObjects[i] = flag;\n\n        if (flag)\n        {\n            flag->init();                             \n            addChild(flag);                           \n            Vec3 pos;\n            pos.x = 0.0f;\n            pos.y = m_template->hoistMinMax.y * m_flagPoleHeight;\n            pos.z = 0.0f;\n            flag->setRelativePosition(pos);           \n        }\n"
+    },
+    {
+      "new": "    if (!m_flagObjects[m_currentFlagTeam])\n        return;\n\n    const Vec2& hoistMinMax = m_template->hoistMinMax;\n    const float span = hoistMinMax.y - hoistMinMax.x;\n    float t = m_takeOverCounter;\n    if (t < 0.0f)\n        t = 0.0f;\n    else if (t > 1.0f)\n        t = 1.0f;\n\n    Vec3 pos(0.0f, (t * span + hoistMinMax.x) * m_flagPoleHeight, 0.0f);\n    m_flagObjects[m_currentFlagTeam]->setRelativePosition(pos);\n",
+      "old": "    IObject* flag = m_flagObjects[m_currentFlagTeam];\n    if (!flag)\n        return;\n\n#if !(DEDICATED && !defined(_MSC_VER))\n    const float span = m_template->hoistMinMax.y - m_template->hoistMinMax.x;\n    float t = m_takeOverCounter;\n    if (t < 0.0f)      t = 0.0f;\n    else if (t > 1.0f) t = 1.0f;\n#endif\n\n    Vec3 pos;\n    pos.x = 0.0f;\n#if DEDICATED && !defined(_MSC_VER)\n    pos.y = object_tick_arithmetic::flagHeight(m_takeOverCounter,\n        m_template->hoistMinMax.x,m_template->hoistMinMax.y,m_flagPoleHeight);\n#else\n    pos.y = (t * span + m_template->hoistMinMax.x) * m_flagPoleHeight;\n#endif\n    pos.z = 0.0f;\n    flag->setRelativePosition(pos);\n"
     }
   ],
   "version": 1

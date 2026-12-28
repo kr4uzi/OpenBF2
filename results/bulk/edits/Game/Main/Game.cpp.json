@@ -199,6 +199,22 @@
     {
       "new": "static int stub_9(int*) /* RECON: stub 33:19967 */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }\nvoid Game::joinSquad(int squad)\n",
       "old": "\nvoid Game::joinSquad(int squad)\n"
+    },
+    {
+      "new": "            const std::string empty1(\"\");\n            const std::string empty2(\"\");\n            const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(\n                &messageId, 0, 0, message, empty2, empty1);\n            if (found && !isDedicated())\n                playbackRadioMessage(channel, static_cast<ChannelMessageType>(0),\n",
+      "old": "            const std::string empty1;\n            const std::string empty2;\n            const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(\n                &messageId, 0, 0, message, empty2, empty1);\n            if (found && !isDedicated())\n                playbackRadioMessage(channel, static_cast<ChannelMessageType>(0),\n"
+    },
+    {
+      "new": "            const std::string empty1(\"\");\n            const std::string empty2(\"\");\n            const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(\n                &messageId, 0, 0, message, empty2, empty1);\n            if (found && !isDedicated())\n            {\n                const int sender = channel == TCPlayer ? player->getId() : -1;\n",
+      "old": "            const std::string empty1;\n            const std::string empty2;\n            const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(\n                &messageId, 0, 0, message, empty2, empty1);\n            if (found && !isDedicated())\n            {\n                const int sender = channel == TCPlayer ? player->getId() : -1;\n"
+    },
+    {
+      "new": "bool Game::localGameInfoMessage(TargetChannel channel, const std::string& message)\n{\n    if (!gameLogic || gameLogic->getGameStatus() == GameStatus_Playing)\n    {\n        world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();\n        if (player)\n        {\n            int messageId;\n            const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(\n                &messageId, 0, 0, message, \"\", \"\");\n",
+      "old": "bool Game::localGameInfoMessage(TargetChannel channel, const std::string& message)\n{\n    if (!gameLogic || gameLogic->getGameStatus() == GameStatus_Playing)\n    {\n        world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();\n        if (player)\n        {\n            int messageId;\n            const std::string empty1(\"\");\n            const std::string empty2(\"\");\n            const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(\n                &messageId, 0, 0, message, empty2, empty1);\n"
+    },
+    {
+      "new": "bool Game::localRadioMessage(TargetChannel channel, const std::string& message)\n{\n    if (!gameLogic || gameLogic->getGameStatus() == GameStatus_Playing)\n    {\n        world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();\n        if (player)\n        {\n            int messageId;\n            const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(\n                &messageId, 0, 0, message, \"\", \"\");\n",
+      "old": "bool Game::localRadioMessage(TargetChannel channel, const std::string& message)\n{\n    if (!gameLogic || gameLogic->getGameStatus() == GameStatus_Playing)\n    {\n        world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();\n        if (player)\n        {\n            int messageId;\n            const std::string empty1(\"\");\n            const std::string empty2(\"\");\n            const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(\n                &messageId, 0, 0, message, empty2, empty1);\n"
     }
   ],
   "version": 1

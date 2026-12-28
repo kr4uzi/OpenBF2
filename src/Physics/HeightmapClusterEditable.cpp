@@ -1223,7 +1223,7 @@ bool HeightmapClusterEditable::save(const std::string& path)
         << std::endl;
     out << "heightmap.setBitResolution " << m_primaryHeightmap->getBitResolution() << std::endl;
     out << "heightmap.setModified 1" << std::endl;
-    std::string fileName = levelPath + "HeightmapPrimary.raw";
+    std::string fileName = levelPath + std::string("HeightmapPrimary.raw");
     out << "heightmap.loadHeightData " << fileName << std::endl;
     m_primaryHeightmap->saveHeightData(saveRoot + fileName);
     out << "heightmap.setMaterialScale " << m_primaryHeightmap->getMaterialScale() << std::endl;
@@ -1273,12 +1273,9 @@ bool HeightmapClusterEditable::save(const std::string& path)
     }
     out << std::endl << "heightmapcluster.setSeaWaterLevel " << getSeaWaterLevel() << std::endl;
 
-    io::IStream* stream = io::fileManager->open(saveRoot + conName, (io::IFileSystem::FileMode)0,
-                                                (io::IFileSystem::FileAccess)2, 0);
-    const bool complete = stream->write(out.str().c_str(), out.str().length())
-                          == out.str().length();
-    stream->release();
-    return complete;
+    io::File file(saveRoot + conName, (io::IFileSystem::FileMode)0,
+                  (io::IFileSystem::FileAccess)2, 0);
+    return file.write(out) == out.str().length();
 }
 
 }  

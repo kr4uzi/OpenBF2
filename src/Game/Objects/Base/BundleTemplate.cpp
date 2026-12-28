@@ -481,10 +481,12 @@ void BundleTemplate::setRotation(const Vec3& rotation, int index)
 std::string BundleTemplate::listTemplates() const
 /* RECON: different 33:31906 */ {
     std::string result;
-    for (unsigned int i = 0; i != m_templateInfos.size(); ++i)
+    int i = 0;
+    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
+         it != m_templateInfos.end(); ++it, ++i)
     {
         std::ostringstream line;
-        line << i << " " << m_templateInfos[i]->m_templateName << std::endl;
+        line << i << " " << (*it)->m_templateName << std::endl;
         result += line.str();
     }
     return result;

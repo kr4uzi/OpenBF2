@@ -51,6 +51,29 @@ inline float dotProduct(const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
+
+inline Vec3 vectorDifference(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    Vec3 result(a.x - b.x, a.y - b.y, a.z - b.z);
+    return result;
+}
+
+inline void setVector(Vec3& v, float x, float y, float z)
+/* RECON: unverified */ {
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+inline float& component(Vec3& v, int axis)
+/* RECON: unverified */ {
+    return (&v.x)[axis];
+}
+
+inline const float& component(const Vec3& v, int axis)
+/* RECON: unverified */ {
+    return (&v.x)[axis];
+}
 }  
 
  
@@ -78,7 +101,7 @@ void BspNode::destroy()
 
 bool BspNode::load(io::IStream* stream, Face**& faceLists, Face*& faceRecords, BspNode*& nodes)
 /* RECON: different 33:24740 */ {
-    char buffer[332];
+    char buffer[320];
     stream->read(&planePoint, 24);
     stream->read(&faceCount, 4);
     if (faceCount)
@@ -93,14 +116,14 @@ bool BspNode::load(io::IStream* stream, Face**& faceLists, Face*& faceRecords, B
         stream->read(&index, 4);
         faces[i] = faceRecords + index;
     }
-    unsigned char hasLeft;
+    bool hasLeft;
     stream->read(&hasLeft, 1);
     if (hasLeft)
     {
         childNode1 = nodes++;
         childNode1->load(stream, faceLists, faceRecords, nodes);
     }
-    unsigned char hasRight;
+    bool hasRight;
     stream->read(&hasRight, 1);
     if (hasRight)
     {
@@ -220,28 +243,12 @@ void BspNode::createChildNodesFromSplitPlane(Bsp& bsp)
     std::vector<Face*> left, right;
     for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
     {
-#if DEDICATED && !defined(_MSC_VER)
-         
-        using namespace response_arithmetic;
-        const Face& face=*faces[i];
-        const unsigned short indices[]={face.v0,face.v1,face.v2};
-        unsigned int sides=0;
-        for (int vertex=0;vertex<3;++vertex) {
-            const Vector delta=difference((*bsp.m_buildVertices)[indices[vertex]],planePoint);
-            stored(delta);
-            const float distance=dot(delta,response_arithmetic::load(planeNormal));
-            const unsigned int side=1+!(((0))>(distance));
-            if (vertex && sides!=side) { sides=3; break; }
-            sides=side;
-        }
-#else
         const unsigned int sides = legacyFaceSides(*faces[i], *bsp.m_buildVertices, planePoint, planeNormal);
-#endif
         if (sides & 1) left.push_back(faces[i]);
         if (sides & 2) right.push_back(faces[i]);
     }
-    if (!left.empty()) childNode1 = bsp.allocateNewBspNode(left);
-    if (!right.empty()) childNode2 = bsp.allocateNewBspNode(right);
+    if (left.size()) childNode1 = bsp.allocateNewBspNode(left);
+    if (right.size()) childNode2 = bsp.allocateNewBspNode(right);
     if (faces) delete[] faces;
     faces = 0;
     bsp.m_totalFaceRefs -= faceCount;
@@ -252,15 +259,15 @@ void BspNode::createChildNodesFromSplitPlane(Bsp& bsp)
 void BspNode::splitBoundingBox(LocalBoundingBox* left, LocalBoundingBox* right,
     const LocalBoundingBox& bounds, const SplitPlane& plane)
 /* RECON: different 33:21307 */ {
-    left->m_min = bounds.m_min;
-    left->m_max = bounds.m_max;
+    setVector(left->m_min, bounds.m_min.x, bounds.m_min.y, bounds.m_min.z);
+    setVector(left->m_max, bounds.m_max.x, bounds.m_max.y, bounds.m_max.z);
     left->m_derivedDataDirty = true;
-    right->m_min = bounds.m_min;
-    right->m_max = bounds.m_max;
+    setVector(right->m_min, bounds.m_min.x, bounds.m_min.y, bounds.m_min.z);
+    setVector(right->m_max, bounds.m_max.x, bounds.m_max.y, bounds.m_max.z);
     right->m_derivedDataDirty = true;
     const int axis = bounds.getMajorAxis();
-    (&left->m_max.x)[axis] = (&plane.point.x)[axis];
-    (&right->m_min.x)[axis] = (&plane.point.x)[axis];
+    component(left->m_max, axis) = component(plane.point, axis);
+    component(right->m_min, axis) = component(plane.point, axis);
 }
 
  
@@ -351,16 +358,14 @@ bool BspNode::getCollidingFaces(bool frontFaces) const
     {
         bool found = false;
         const Vec3* p0 = Bsp::m_argPosition;
-        Vec3 d(p0->x - planePoint.x, p0->y - planePoint.y, p0->z - planePoint.z);
-        const float s0 = d.y * planeNormal.y + d.x * planeNormal.x + d.z * planeNormal.z;
+        const float s0 = dotProduct(vectorDifference(*p0, planePoint), planeNormal);
+        const int first = s0 < 0.0f ? 1 : 2;
         const Vec3* p1 = Bsp::m_argPositionAndDirection;
-        d = Vec3(p1->x - planePoint.x, p1->y - planePoint.y, p1->z - planePoint.z);
-        const float s1 = d.y * planeNormal.y + d.x * planeNormal.x + d.z * planeNormal.z;
-        const int first = !(0.0f > s0) + 1;
-        const int second = !(0.0f > s1) + 1;
+        const float s1 = dotProduct(vectorDifference(*p1, planePoint), planeNormal);
+        const int second = s1 < 0.0f ? 1 : 2;
         const int sides = first == second ? first : 3;
         if ((sides & 1) && childNode1)
-            found = childNode1->getCollidingFaces(frontFaces);
+            found |= childNode1->getCollidingFaces(frontFaces);
         if ((sides & 2) && childNode2)
             found |= childNode2->getCollidingFaces(frontFaces);
         return found;
@@ -372,9 +377,11 @@ bool BspNode::getCollidingFaces(bool frontFaces) const
         if (f->lastQueryStamp == globalCheckCounter)
             continue;
         f->lastQueryStamp = globalCheckCounter;
-        const float dot = Bsp::m_argDirection.y * f->normal.y + Bsp::m_argDirection.x * f->normal.x
-                        + Bsp::m_argDirection.z * f->normal.z;
-        if (dot != 0.0f && frontFaces != (dot > 0.0f))
+        const float dot = dotProduct(f->normal, Bsp::m_argDirection);
+        if (dot == 0.0f)
+            continue;
+        const bool facing = dot > 0.0f;
+        if (frontFaces != facing)
             Bsp::m_argFaces->push_back(f);
     }
     return true;
@@ -384,65 +391,39 @@ bool BspNode::getCollidingFaces(bool frontFaces) const
  
 bool BspNode::getCollidingFacesInsideCapsule() const
 /* RECON: different 33:17209 */ {
-    if (faceCount)
-    {
-        for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
-        {
-            Face* face = faces[i];
-            if (face->lastQueryStamp == globalCheckCounter)
-                continue;
-            face->lastQueryStamp = globalCheckCounter;
-#if DEDICATED && !defined(_MSC_VER)
-             
-            using namespace response_arithmetic;
-            if (!((dot(response_arithmetic::load(Bsp::m_argDirection),response_arithmetic::load(face->normal)))>=((0))))
-                Bsp::m_argFaces->push_back(face);
-#else
-            const float dot = Bsp::m_argDirection.y * face->normal.y + Bsp::m_argDirection.x * face->normal.x
-                            + Bsp::m_argDirection.z * face->normal.z;
-            if (dot < 0.0f)
-                Bsp::m_argFaces->push_back(face);
-#endif
-        }
-        return true;  
-    }
-
-#if DEDICATED && !defined(_MSC_VER)
-     
-    using namespace response_arithmetic;
-    const Vector first=difference(*Bsp::m_argPosition,planePoint),second=difference(*Bsp::m_argPositionAndDirection,planePoint);
-    stored(first); stored(second);
-    const float s0=dot(first,response_arithmetic::load(planeNormal)),s1=dot(second,response_arithmetic::load(planeNormal));
-    const bool overlaps=(((Bsp::m_argRadius))>=((std::fabs(((float)(s0)))))) ||
-        (((Bsp::m_argRadius))>=(fabsf(s1)));
-    if (overlaps)
-#else
-    const Vec3* p0 = Bsp::m_argPosition;
-    const Vec3* p1 = Bsp::m_argPositionAndDirection;
-    const float s0 = (p0->y - planePoint.y) * planeNormal.y
-                   + (p0->x - planePoint.x) * planeNormal.x
-                   + (p0->z - planePoint.z) * planeNormal.z;
-    const float s1 = (p1->y - planePoint.y) * planeNormal.y
-                   + (p1->x - planePoint.x) * planeNormal.x
-                   + (p1->z - planePoint.z) * planeNormal.z;
-    if (std::fabs(s0) <= Bsp::m_argRadius || std::fabs(s1) <= Bsp::m_argRadius)
-#endif
+    if (!faceCount)
     {
         bool found = false;
-        if (childNode1)
-            found = childNode1->getCollidingFacesInsideCapsule();
-        if (childNode2)
-            return childNode2->getCollidingFacesInsideCapsule() | found;
+        const Vec3* p0 = Bsp::m_argPosition;
+        const float s0 = dotProduct(vectorDifference(*p0, planePoint), planeNormal);
+        const Vec3* p1 = Bsp::m_argPositionAndDirection;
+        const float s1 = dotProduct(vectorDifference(*p1, planePoint), planeNormal);
+        if (Bsp::m_argRadius >= std::fabs(s0) || Bsp::m_argRadius >= fabsf(s1))
+        {
+            if (childNode1)
+                found |= childNode1->getCollidingFacesInsideCapsule();
+            if (childNode2)
+                found |= childNode2->getCollidingFacesInsideCapsule();
+            return found;
+        }
+        const BspNode* child = (s0 < 0.0f || s1 < 0.0f) ? childNode1 : childNode2;
+        if (child)
+            found |= child->getCollidingFacesInsideCapsule();
         return found;
     }
-     
-     
-#if DEDICATED && !defined(_MSC_VER)
-    const BspNode* child=((((0))>(s0)) || (((0))>(s1))) ? childNode1 : childNode2;
-#else
-    const BspNode* child = (s0 < 0.0f || s1 < 0.0f) ? childNode1 : childNode2;
-#endif
-    return child ? child->getCollidingFacesInsideCapsule() : false;
+
+    for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
+    {
+        Face* face = faces[i];
+        if (face->lastQueryStamp == globalCheckCounter)
+            continue;
+        face->lastQueryStamp = globalCheckCounter;
+        const float dot = dotProduct(face->normal, Bsp::m_argDirection);
+        if (dot >= 0.0f)
+            continue;
+        Bsp::m_argFaces->push_back(face);
+    }
+    return true;
 }
 
  
@@ -501,13 +482,13 @@ bool BspNode::getAllFaces(bool frontFaces) const
     for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
     {
         Face* face = faces[i];
-        if (face->lastQueryStamp != globalCheckCounter)
-        {
-            face->lastQueryStamp = globalCheckCounter;
-            const float dot = dotProduct(face->normal, Bsp::m_argDirection);
-            if (!(dot >= 0.0f))
-                Bsp::m_argFaces->push_back(face);
-        }
+        if (face->lastQueryStamp == globalCheckCounter)
+            continue;
+        face->lastQueryStamp = globalCheckCounter;
+        const float dot = dotProduct(face->normal, Bsp::m_argDirection);
+        if (dot >= 0.0f)
+            continue;
+        Bsp::m_argFaces->push_back(face);
     }
     return true;
 }
@@ -623,12 +604,15 @@ bool Bsp::build(const std::vector<Vec3>* vertices, const std::vector<CollisionFa
 void BspNode::printInfo(int depth)
 /* RECON: different 33:61224 */ {
     static char str[2048];
+    char buffer[332];
     if (faceCount)
     {
         std::sprintf(str, "%*d leafSz ", 2 * depth, faceCount);
-        return;
     }
-    std::sprintf(str, "%*d splitPlane", 2 * depth, depth);
+    else
+    {
+        std::sprintf(str, "%*d splitPlane", 2 * depth, depth);
+    }
     if (childNode1)
         childNode1->printInfo(depth + 1);
     if (childNode2)
@@ -647,12 +631,11 @@ const BspNode::Face* Bsp::getClosestFace(Vec3* outPoint, float* outT, float* out
                                      noFacingFilter, backFaces, firstHit);
     BspNode::Context context;
     context.origin = p0;
-    context.end = vec3Sum(p0, dir);
+    context.end = Vec3(p0.x + dir.x, p0.y + dir.y, p0.z + dir.z);
     float* inverse = &context.inverseDirection.x;
     const float* direction = &dir.x;
-    int count = 3;
-    while (count--)
-        *inverse++ = 1.0f / *direction++;
+    for (int i = 0; i < 3; ++i)
+        inverse[i] = 1.0f / direction[i];
     const BspNode::Face* face = 0;
     const float length = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
     if (length > FLT_EPSILON)
@@ -675,68 +658,48 @@ const BspNode::Face* Bsp::getClosestFace(Vec3* outPoint, float* outT, float* out
  
 bool rayIntersectsBoundingBox(const Vec3& origin, const Vec3& inverseDirection,
                                const LocalBoundingBox& bounds)
-/* RECON: different 33:36240 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-    
-    float minimum=(0),maximum=(0);
-    for (int axis=0;axis<3;++axis) {
-        const float inverse=((&inverseDirection.x)[axis]);
-        const bool negative=!((inverse)>=((0)));
-        const float base=((&origin.x)[axis]);
-        const float low=((((((negative ? &bounds.m_max.x : &bounds.m_min.x)[axis]))-(base)))*(inverse));
-        const float high=((((((negative ? &bounds.m_min.x : &bounds.m_max.x)[axis]))-(base)))*(inverse));
-        if (!axis) { minimum=low; maximum=high; }
-        else {
-            if (((minimum)>(high)) || ((low)>(maximum))) return false;
-            if (((low)>(minimum))) minimum=low;
-            if (((maximum)>(high))) maximum=high;
-        }
-    }
-    return (((1))>=(minimum)) && ((maximum)>=((0)));
-#else
+{
+    const Vec3& boxMinimum = bounds.m_min;
+    const Vec3& boxMaximum = bounds.m_max;
     float minimum, maximum;
-    if (!(inverseDirection.x >= 0.0f))
+    if (inverseDirection.x >= 0.0f)
     {
-        minimum = (bounds.m_max.x - origin.x) * inverseDirection.x;
-        maximum = (bounds.m_min.x - origin.x) * inverseDirection.x;
+        minimum = (boxMinimum.x - origin.x) * inverseDirection.x;
+        maximum = (boxMaximum.x - origin.x) * inverseDirection.x;
     }
     else
     {
-        minimum = (bounds.m_min.x - origin.x) * inverseDirection.x;
-        maximum = (bounds.m_max.x - origin.x) * inverseDirection.x;
+        minimum = (boxMaximum.x - origin.x) * inverseDirection.x;
+        maximum = (boxMinimum.x - origin.x) * inverseDirection.x;
     }
     float low, high;
-    if (!(inverseDirection.y >= 0.0f))
+    if (inverseDirection.y >= 0.0f)
     {
-        low = (bounds.m_max.y - origin.y) * inverseDirection.y;
-        high = (bounds.m_min.y - origin.y) * inverseDirection.y;
+        low = (boxMinimum.y - origin.y) * inverseDirection.y;
+        high = (boxMaximum.y - origin.y) * inverseDirection.y;
     }
     else
     {
-        low = (bounds.m_min.y - origin.y) * inverseDirection.y;
-        high = (bounds.m_max.y - origin.y) * inverseDirection.y;
+        low = (boxMaximum.y - origin.y) * inverseDirection.y;
+        high = (boxMinimum.y - origin.y) * inverseDirection.y;
     }
     if (minimum > high || low > maximum) return false;
-    if (!(low > minimum)) low = minimum;
+    if (low > minimum) minimum = low;
     if (high < maximum) maximum = high;
-    minimum = low;
-    if (!(inverseDirection.z >= 0.0f))
+    if (inverseDirection.z >= 0.0f)
     {
-        low = (bounds.m_max.z - origin.z) * inverseDirection.z;
-        high = (bounds.m_min.z - origin.z) * inverseDirection.z;
+        low = (boxMinimum.z - origin.z) * inverseDirection.z;
+        high = (boxMaximum.z - origin.z) * inverseDirection.z;
     }
     else
     {
-        low = (bounds.m_min.z - origin.z) * inverseDirection.z;
-        high = (bounds.m_max.z - origin.z) * inverseDirection.z;
+        low = (boxMaximum.z - origin.z) * inverseDirection.z;
+        high = (boxMinimum.z - origin.z) * inverseDirection.z;
     }
     if (minimum > high || low > maximum) return false;
-    if (!(low > minimum)) low = minimum;
+    if (low > minimum) minimum = low;
     if (high < maximum) maximum = high;
-    if (!(low <= 1.0f)) return false;
-    return maximum >= 0.0f;
-#endif
+    return minimum <= 1.0f && maximum >= 0.0f;
 }
 
  

@@ -111,6 +111,10 @@
     {
       "new": "        for (int i = 0; i < he->h_length / 4; ++i)\n        {\n            unsigned int hostIp;\n            std::memcpy(&hostIp, he->h_addr_list[i], sizeof(hostIp));\n\n            addr.sin_addr.s_addr = hostIp;\n            addr.sin_port        = htons(port);\n\n            if (i)\n            {\n                std::memcpy(extra.sockaddr, &addr, 16);\n                extraAddresses->push_back(extra);\n            }\n            else\n            {\n                std::memcpy(out->sockaddr, &addr, 16);\n                if (!extraAddresses)\n                    break;\n            }\n        }\n    }\n    else\n    {\n        if (name.length() > 15u)\n            return 2;\n\n        addr.sin_port        = htons(port);\n        addr.sin_addr.s_addr = static_cast<unsigned int>(ip);\n        std::memcpy(out->sockaddr, &addr, 16);\n    }\n    return 0;\n",
       "old": "    for (int i = 0; i < he->h_length / 4; ++i)           \n    {\n        unsigned int hostIp;\n        std::memcpy(&hostIp, he->h_addr_list[i], sizeof(hostIp));\n\n        addr.sin_addr.s_addr = hostIp;\n        addr.sin_port        = htons(port);\n\n        if (i)\n        {\n             \n             \n             \n            std::memcpy(extra.sockaddr, &addr, 16);\n            extraAddresses->push_back(extra);\n        }\n        else\n        {\n            std::memcpy(out->sockaddr, &addr, 16);\n            if (!extraAddresses)                         \n                break;\n        }\n    }\n    return 0;\n"
+    },
+    {
+      "new": "    int option = port != 0;\n    m_useOwnAddress = port != 0;\n    if (::setsockopt(",
+      "old": "    m_useOwnAddress = port != 0;\n    int option = port != 0;\n    if (::setsockopt("
     }
   ],
   "version": 1

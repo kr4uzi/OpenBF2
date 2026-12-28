@@ -119,6 +119,30 @@
     {
       "new": "            BF_ASSERT(front->size <= kPacketPayloadSize);\n\n            m_sendStream->setBuffer(\n                static_cast<unsigned char*>(const_cast<void*>(front->pvoid14)), 0x5C1u);\n            writeBasicHeader(m_sendStream, static_cast<unsigned char>(m_connectionId), 15);\n",
       "old": "            m_sendStream->setBuffer(\n                static_cast<unsigned char*>(const_cast<void*>(front->pvoid14)), 0x5C1u);\n            writeBasicHeader(m_sendStream, static_cast<unsigned char>(m_connectionId), 15);\n"
+    },
+    {
+      "new": "    m_dword50 = ackSequence;\n    if (advance)\n    {\n        BF_ASSERT(advance <= 0x1F);\n\n        for (int i = advance - 1; i >= 0; --i)\n        {\n            if (((1 << i) & ackBitmask) == 0)\n            {\n                ++m_dword74;\n                m_ackWindow.push_back(false);\n            }\n            else\n            {\n                m_ackWindow.push_back(true);\n            }\n            ++m_dword5C;\n        }\n\n        if (m_dword5C > m_dword58)\n            return false;\n    }\n    return true;\n",
+      "old": "    m_dword50 = ackSequence;\n    if (!advance)\n        return true;                                  \n\n    BF_ASSERT(advance <= 0x1F);\n\n    for (int i = advance - 1; i >= 0; --i)\n    {\n        if (((1 << i) & ackBitmask) == 0)\n        {\n            ++m_dword74;\n            m_ackWindow.push_back(false);\n        }\n        else\n        {\n            m_ackWindow.push_back(true);\n        }\n        ++m_dword5C;\n    }\n\n    if (m_dword5C > m_dword58)\n        return false;\n    return true;\n"
+    },
+    {
+      "new": "    stream->writeBool(m_localPacketCounter != -1);\n    stream->writeUnsigned(timeStamp, 32);\n",
+      "old": "    if (m_localPacketCounter != -1)\n    {\n        int haveSent = 1;\n        stream->writeBits(&haveSent, 1);\n    }\n    else\n    {\n        int nothingSentYet = 0;\n        stream->writeBits(&nothingSentYet, 1);\n    }\n\n    unsigned int stamp = timeStamp;\n    stream->writeBits(&stamp, 32);\n"
+    },
+    {
+      "new": "    stream->writeBool(m_localPacketCounter != -1);\n    stream->writeUnsigned(echoTimeStamp, 32);\n    stream->writeUnsigned(serverTimeStamp, 32);\n",
+      "old": "    if (m_localPacketCounter != -1)\n    {\n        int haveSent = 1;\n        stream->writeBits(&haveSent, 1);\n    }\n    else\n    {\n        int nothingSentYet = 0;\n        stream->writeBits(&nothingSentYet, 1);\n    }\n\n    unsigned int echo = echoTimeStamp;\n    stream->writeBits(&echo, 32);\n\n    unsigned int server = serverTimeStamp;\n    stream->writeBits(&server, 32);\n"
+    },
+    {
+      "new": "        if (front->currBytePositionBitStream + len > front->size)\n            len = front->size - front->currBytePositionBitStream;\n",
+      "old": "        if (len + front->currBytePositionBitStream > front->size)\n            len = front->size - front->currBytePositionBitStream;\n"
+    },
+    {
+      "new": "            if (assertionsEnabled && front->size > kPacketPayloadSize)\n                Debug(DebugTypeAssert, __FILE__, __LINE__, \"send\")\n                    << formatString(\"Packet size %u exceeds limit\", front->size);\n",
+      "old": "            BF_ASSERT(front->size <= kPacketPayloadSize);\n"
+    },
+    {
+      "new": "            {\n                std::string func(\"\");\n                std::string file(\"IO/Network/ProtocolLayer/SWConnection.cpp\");\n                Debug debug(DEBUGTYPE_6, file, 574, func);\n                debug << \"how did we end up here?\";\n            }\n",
+      "old": "            Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/SWConnection.cpp\", 574)\n                << \"how did we end up here?\";\n"
     }
   ],
   "version": 1

@@ -7,6 +7,18 @@
     {
       "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
       "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
+    },
+    {
+      "new": "                const Vec3 collisionPosition(position.x + contact.x,\n                                             position.y + contact.y,\n                                             position.z + contact.z);\n                const Vec3 offset(normal.x * 0.05f, normal.y * 0.05f,\n                                  normal.z * 0.05f);\n                const Vec3 soundPosition(collisionPosition.x + offset.x,\n                                         collisionPosition.y + offset.y,\n                                         collisionPosition.z + offset.z);\n",
+      "old": "                Vec3 soundPosition;\n                soundPosition.x = (contact.x + position.x) + normal.x * 0.05f;\n                soundPosition.y = (contact.y + position.y) + normal.y * 0.05f;\n                soundPosition.z = (contact.z + position.z) + normal.z * 0.05f;\n"
+    },
+    {
+      "new": "        const Mat4& transform = getVisualAbsoluteTransformation();\n        const Vec3 direction(transform.m[8], transform.m[9], transform.m[10]);\n",
+      "old": "        const Mat4& transform = getVisualAbsoluteTransformation();\n        Vec3 direction;\n        direction.x = transform.m[8];\n        direction.y = transform.m[9];\n        direction.z = transform.m[10];\n"
+    },
+    {
+      "new": "        const Vec3 effectPosition(position.x + contact.x,\n                                  position.y + contact.y,\n                                  position.z + contact.z);\n",
+      "old": "        Vec3 effectPosition;\n        effectPosition.x = contact.x + position.x;\n        effectPosition.y = contact.y + position.y;\n        effectPosition.z = contact.z + position.z;\n"
     }
   ],
   "version": 1

@@ -66,8 +66,8 @@ void AreaObject::handleFrameUpdate(float)
     const Vec3& position =
         *reinterpret_cast<const Vec3*>(getAbsoluteTransformation().m + 12);
     const Vec3 origin;
-    const Vec2 position2(position.x, position.z);
     const Vec2 origin2(origin.x, origin.z);
+    const Vec2 position2(position.x, position.z);
     Vec2 nearest(origin2);
     float nearestDistanceSquared = 6666666500.0f;
 
@@ -76,16 +76,18 @@ void AreaObject::handleFrameUpdate(float)
 
     const Vec2 relative(origin2.x - position2.x, origin2.y - position2.y);
     const Vec3 local(relative.x, origin.y, relative.y);
-    const LocalBoundingBox& bounds = m_areaTemplate->m_areaBounds;
-    if (!(ge(local.x, bounds.m_min.x) && ge(local.y, bounds.m_min.y) &&
-          ge(local.z, bounds.m_min.z) && ge(bounds.m_max.x, local.x) &&
-          ge(bounds.m_max.y, local.y) && ge(bounds.m_max.z, local.z)))
+    if (!(ge(local.x, m_areaTemplate->m_areaBounds.m_min.x) &&
+          ge(local.y, m_areaTemplate->m_areaBounds.m_min.y) &&
+          ge(local.z, m_areaTemplate->m_areaBounds.m_min.z) &&
+          ge(m_areaTemplate->m_areaBounds.m_max.x, local.x) &&
+          ge(m_areaTemplate->m_areaBounds.m_max.y, local.y) &&
+          ge(m_areaTemplate->m_areaBounds.m_max.z, local.z)))
         return;
-    for (int i = 0; i < count; ++i)
+    for (int i = 1; i <= count; ++i)
     {
-        const Vec2& a = m_areaTemplate->m_linePoints[i];
+        const Vec2& a = m_areaTemplate->m_linePoints[i - 1];
         const Vec2 start(position2.x + a.x, position2.y + a.y);
-        const Vec2& b = m_areaTemplate->m_linePoints[(i + 1) % count];
+        const Vec2& b = m_areaTemplate->m_linePoints[i % count];
         const Vec2 end(position2.x + b.x, position2.y + b.y);
          
          
@@ -113,8 +115,9 @@ void AreaObject::handleFrameUpdate(float)
             distanceSquared = delta.x * delta.x + delta.y * delta.y;
         } else {
              
-            point = Vec2(direction.x * projection + start.x,
-                         direction.y * projection + start.y);
+            const Vec2 projected(direction.x * projection + start.x,
+                                 direction.y * projection + start.y);
+            point = projected;
             const Vec2 delta(point.x - origin2.x, point.y - origin2.y);
             distanceSquared = delta.x * delta.x + delta.y * delta.y;
         }

@@ -646,6 +646,7 @@ int VoipServerConnection::CreateClientSessionId(int playerId)
 /* RECON: different 33:57495 */ {
     (void)playerId;                                      
 
+    unsigned char scratch[328];
     unsigned short id = 0;
     if (world::playerManager)
     {

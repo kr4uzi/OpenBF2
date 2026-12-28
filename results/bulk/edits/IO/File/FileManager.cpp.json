@@ -271,6 +271,18 @@
     {
       "new": "        std::string full;\n        IFileSystem* fs = m_fileSystem;\n        expandPath(name, *it, &full, fs);\n\n        fs = m_fileSystem;\n        if (fs->getFileInfo(full, out))\n",
       "old": "        std::string full;\n        expandPath(name, *it, &full, m_fileSystem);\n\n        if (m_fileSystem->getFileInfo(full, out))\n"
+    },
+    {
+      "new": "    std::string::size_type p = 0;\n    p = getLowerCase(path).find(\"bf2/content/\", p);\n",
+      "old": "    const std::string::size_type p = getLowerCase(path).find(\"bf2/content/\");\n"
+    },
+    {
+      "new": "        if (compareIgnoreCase(name, it->first, it->first.size()) != 0)\n            continue;\n\n        found = &it->second;\n        break;\n",
+      "old": "        if (compareIgnoreCase(name, it->first, it->first.size()) == 0)\n        {\n            found = &it->second;\n            break;\n        }\n"
+    },
+    {
+      "new": "    const std::string fixed = getFixPath(path, '/');\n    std::list<std::string>::iterator it;\n\n    for (it = m_pathList.begin(); it != m_pathList.end(); it++)\n",
+      "old": "    const std::string fixed = getFixPath(path, '/');\n    std::list<std::string>::iterator it;\n\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n"
     }
   ],
   "version": 1

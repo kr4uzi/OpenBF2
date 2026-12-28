@@ -296,7 +296,7 @@ VehicleHudComp::VehicleHudComp(VehicleHudCompTemplate* componentTemplate)
 VehicleHudCompTemplate::VehicleHudCompTemplate()
     : m_refCount(1), m_needsBuild(true), m_unknownString10(), m_unknownString14(),
       m_vehicleHudIcons()
-/* RECON: different 33:50083 33:51743 */ {
+{
      
     m_vehicleHudIcons.vehicleIcons.push_back(std::string(""));
     m_vehicleHudIcons.abilityIcons.push_back(std::string(""));

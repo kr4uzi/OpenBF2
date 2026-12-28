@@ -1196,19 +1196,21 @@ void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
             }
             if (mask & 2)
             {
-                Vec3 from = vec3Sum(a, Vec3(0.0f, 100.0f, 0.0f));
-                Vec3 to = heightmapDifference(a, Vec3(0.0f, 100.0f, 0.0f));
                 Vec3 hit(0.0f, 0.0f, 0.0f);
                 float fraction;
-                if (heightmap->intersectRayInWorldCoords(from, to, hit, fraction, normal, material, true))
+                if (heightmap->intersectRayInWorldCoords(
+                        vec3Sum(a, Vec3(0.0f, 100.0f, 0.0f)),
+                        heightmapDifference(a, Vec3(0.0f, 100.0f, 0.0f)),
+                        hit, fraction, normal, material, true))
                 {
                     out.push_back(hit);
                     out.push_back(Vec3(hit.x + normal.x, hit.y + normal.y, hit.z + normal.z));
                 }
 
-                from = vec3Sum(b, Vec3(0.0f, 100.0f, 0.0f));
-                to = heightmapDifference(b, Vec3(0.0f, 100.0f, 0.0f));
-                if (heightmap->intersectRayInWorldCoords(from, to, hit, fraction, normal, material, true))
+                if (heightmap->intersectRayInWorldCoords(
+                        vec3Sum(b, Vec3(0.0f, 100.0f, 0.0f)),
+                        heightmapDifference(b, Vec3(0.0f, 100.0f, 0.0f)),
+                        hit, fraction, normal, material, true))
                 {
                     out.push_back(hit);
                     out.push_back(Vec3(hit.x + normal.x, hit.y + normal.y, hit.z + normal.z));

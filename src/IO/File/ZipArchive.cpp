@@ -44,6 +44,7 @@ ZipArchive::ZipArchive(ZipArchiveHandler& handler)
  
 ZipArchive::~ZipArchive()
 /* RECON: different 33:19882 33:24690 33:39723 */ {
+    char frame[0x130];
     m_handler->release();
 }
 

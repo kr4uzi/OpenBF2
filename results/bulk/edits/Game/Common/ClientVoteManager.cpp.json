@@ -71,6 +71,10 @@
     {
       "new": "namespace dice {\nnamespace hfe {\n\nstatic const std::string defaultSquadNames[] = {\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\nextern IBase* squadManager;\n",
       "old": "namespace dice {\nnamespace hfe {\nextern IBase* squadManager;\n"
+    },
+    {
+      "new": "    VoteEvent* event = new VoteEvent(m_dword04);\n    event->m_voteStatus = 4;\n    event->m_voteCaster = 254;\n    event->m_voteOption = option;\n    event->setVoteItem(m_dword08);\n    if (!gameLogic->isServer()) {\n        world::IPlayer* player = world::playerManager->getLocalHumanPlayer();\n        const int playerId = player->getId();\n        game->sendGameEvent(playerId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n",
+      "old": "    VoteEvent* event = new VoteEvent;\n    event->m_voteType = m_dword04;\n    event->m_voteStatus = 4;\n    event->m_voteCaster = 254;\n    event->m_voteOption = option;\n    event->setVoteItem(m_dword08);\n    if (gameLogic->isServer()) {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    } else {\n        world::IPlayer* player = world::playerManager->getLocalHumanPlayer();\n        const int playerId = player->getId();\n        game->sendGameEvent(playerId, event);\n    }\n"
     }
   ],
   "version": 1

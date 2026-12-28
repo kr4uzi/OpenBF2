@@ -23,6 +23,18 @@
     {
       "new": "    int limit = std::min(31, (int)player->getName().size());\n\n    int i = 0;\n",
       "old": "    int limit = 31;\n    int len = (int)player->getName().size();\n    if (len < limit)\n        limit = len;\n\n    int i = 0;\n"
+    },
+    {
+      "new": "const int GECreatePlayer = 5;\n\nstatic inline int minLength(int limit, int length)\n{\n    return limit > length ? length : limit;\n}\n",
+      "old": "const int GECreatePlayer = 5;\n"
+    },
+    {
+      "new": "    int limit = minLength(31, (int)player->getName().size());\n",
+      "old": "    int limit = std::min(31, (int)player->getName().size());\n"
+    },
+    {
+      "new": "    m_isRemote     = isRemote;\n    m_word34       = 0;\n",
+      "old": "    m_word34       = 0;\n    m_isRemote     = isRemote;\n"
     }
   ],
   "version": 1

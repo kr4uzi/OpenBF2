@@ -58,7 +58,7 @@ typedef struct
 	char * statusString;
 	char * locationString;
 	unsigned int ip;
-	unsigned short port;
+	int port;
 	GPEnum quietModeFlags;
 } GPIBuddyStatus;
 

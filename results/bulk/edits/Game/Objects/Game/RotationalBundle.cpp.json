@@ -191,6 +191,86 @@
     {
       "new": "    float speed[3];\n    speed[0] = local.x * rootTransform.m[4] + local.y * rootTransform.m[5] + local.z * rootTransform.m[6];\n    speed[1] = local.x * rootTransform.m[0] + local.y * rootTransform.m[1] + local.z * rootTransform.m[2];\n    speed[2] = local.x * rootTransform.m[8] + local.y * rootTransform.m[9] + local.z * rootTransform.m[10];\n\n    float accel[3];\n    accel[0] = acceleration.x * rootTransform.m[4] + acceleration.y * rootTransform.m[5] + acceleration.z * rootTransform.m[6];\n    accel[1] = acceleration.x * rootTransform.m[0] + acceleration.y * rootTransform.m[1] + acceleration.z * rootTransform.m[2];\n    accel[2] = acceleration.x * rootTransform.m[8] + acceleration.y * rootTransform.m[9] + acceleration.z * rootTransform.m[10];\n\n    float* const axis = &out.x;\n    for (int i = 0; i < 3; ++i)\n    {\n        const float value = (accel[i] * perSecond[i] + speed[i]) * scale[i];\n        axis[i] = value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value);\n    }\n",
       "old": "    float speed[3];\n    speed[0] = lx * rootTransform.m[4] + ly * rootTransform.m[5] + lz * rootTransform.m[6];\n    speed[1] = lx * rootTransform.m[0] + ly * rootTransform.m[1] + lz * rootTransform.m[2];\n    speed[2] = lx * rootTransform.m[8] + ly * rootTransform.m[9] + lz * rootTransform.m[10];\n\n    float accel[3];\n    accel[0] = ax * rootTransform.m[4] + ay * rootTransform.m[5] + az * rootTransform.m[6];\n    accel[1] = ax * rootTransform.m[0] + ay * rootTransform.m[1] + az * rootTransform.m[2];\n    accel[2] = ax * rootTransform.m[8] + ay * rootTransform.m[9] + az * rootTransform.m[10];\n\n    float* const axis = &out.x;\n    for (int i = 0; i < 3; ++i)\n    {\n        const float value = (accel[i] * perSecond[i] + speed[i]) * scale[i];\n        axis[i] = value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value);\n    }\n#endif\n"
+    },
+    {
+      "new": "    const float yaw = readMappedInput(input, t->getInputToYaw());\n    const float pitch = readMappedInput(input, t->getInputToPitch());\n    const float roll = readMappedInput(input, t->getInputToRoll());\n    m_rotationInput = Vec3(yaw, pitch, roll);\n",
+      "old": "    const float yaw = readMappedInput(input, t->getInputToYaw());\n    const float pitch = readMappedInput(input, t->getInputToPitch());\n    const float roll = readMappedInput(input, t->getInputToRoll());\n    m_rotationInput.set(yaw, pitch, roll);\n"
+    },
+    {
+      "new": "        for (int k = 0; k < 3; ++k, ++in, ++reg)\n        {\n            if (*in == 0.0f ||\n                (rotationalInputSign(*in) == rotationalInputSign(*reg) &&\n                 fabsf(*reg) > fabsf(*in)))\n            {\n                *in = *reg;\n            }\n",
+      "old": "        for (int k = 0; k < 3; ++k)\n        {\n            if (in[k] == 0.0f ||\n                (rotationalInputSign(in[k]) == rotationalInputSign(reg[k]) &&\n                 fabsf(reg[k]) > fabsf(in[k])))\n            {\n                in[k] = reg[k];                               \n            }\n"
+    },
+    {
+      "new": "    if (t->m_regulateYaw.x == 0.0f &&\n        t->m_regulatePitch.x == 0.0f &&\n        t->m_regulateRoll.x == 0.0f)\n        return;\n\n    const Vec3 scale(t->m_regulateYaw.x, t->m_regulatePitch.x,\n                     t->m_regulateRoll.x);\n    const Vec3 perSecond(t->m_regulateYaw.y, t->m_regulatePitch.y,\n                         t->m_regulateRoll.y);\n",
+      "old": "    const float yaw = t->m_regulateYaw.x;\n    const float pitch = t->m_regulatePitch.x;\n    const float roll = t->m_regulateRoll.x;\n    if (yaw == 0.0f && pitch == 0.0f && roll == 0.0f)\n        return;\n\n    const float scale[3] = { yaw, pitch, roll };\n    const float yawPerSecond = t->m_regulateYaw.y;\n    const float pitchPerSecond = t->m_regulatePitch.y;\n    const float rollPerSecond = t->m_regulateRoll.y;\n    const float perSecond[3] = { yawPerSecond, pitchPerSecond, rollPerSecond };\n"
+    },
+    {
+      "new": "    Mat4 relative;\n    float* row = relative.m;\n    for (int i = 0; i != 4; ++i, row += 4)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n    }\n",
+      "old": "    Mat4 relative;\n    for (int i = 0; i < 4; ++i)\n    {\n        relative.m[i * 4] = 0.0f;\n        relative.m[i * 4 + 1] = 0.0f;\n        relative.m[i * 4 + 2] = 0.0f;\n        relative.m[i * 4 + 3] = 0.0f;\n    }\n"
+    },
+    {
+      "new": "    const Vec3 local(\n        relative.m[0] * rotationalSpeed.x + relative.m[4] * rotationalSpeed.y + relative.m[8] * rotationalSpeed.z,\n        relative.m[1] * rotationalSpeed.x + relative.m[5] * rotationalSpeed.y + relative.m[9] * rotationalSpeed.z,\n        relative.m[2] * rotationalSpeed.x + relative.m[6] * rotationalSpeed.y + relative.m[10] * rotationalSpeed.z);\n    const float inverseDt = 1.0f / deltaTime;\n    const Vec3 acceleration(local.x * inverseDt, local.y * inverseDt,\n                            local.z * inverseDt);\n",
+      "old": "    const float sx = rotationalSpeed.x, sy = rotationalSpeed.y, sz = rotationalSpeed.z;\n\n    const float lx = relative.m[0] * sx + relative.m[4] * sy + relative.m[8]  * sz;\n    const float ly = relative.m[1] * sx + relative.m[5] * sy + relative.m[9]  * sz;\n    const float lz = relative.m[2] * sx + relative.m[6] * sy + relative.m[10] * sz;\n\n    const Vec3 local(lx, ly, lz);\n    const float inverseDt = 1.0f / deltaTime;\n    const Vec3 acceleration(lx * inverseDt, ly * inverseDt, inverseDt * lz);\n"
+    },
+    {
+      "new": "    const Vec3& rootX = *reinterpret_cast<const Vec3*>(rootTransform.m);\n    const Vec3& rootY = *reinterpret_cast<const Vec3*>(rootTransform.m + 4);\n    const Vec3& rootZ = *reinterpret_cast<const Vec3*>(rootTransform.m + 8);\n\n    const Vec3 speed(\n        local.x * rootY.x + local.y * rootY.y + local.z * rootY.z,\n        local.x * rootX.x + local.y * rootX.y + local.z * rootX.z,\n        local.x * rootZ.x + local.y * rootZ.y + local.z * rootZ.z);\n\n    const Vec3 accel(\n        acceleration.x * rootY.x + acceleration.y * rootY.y + acceleration.z * rootY.z,\n        acceleration.x * rootX.x + acceleration.y * rootX.y + acceleration.z * rootX.z,\n        acceleration.x * rootZ.x + acceleration.y * rootZ.y + acceleration.z * rootZ.z);\n",
+      "old": "    float speed[3];\n    speed[0] = local.x * rootTransform.m[4] + local.y * rootTransform.m[5] + local.z * rootTransform.m[6];\n    speed[1] = local.x * rootTransform.m[0] + local.y * rootTransform.m[1] + local.z * rootTransform.m[2];\n    speed[2] = local.x * rootTransform.m[8] + local.y * rootTransform.m[9] + local.z * rootTransform.m[10];\n\n    float accel[3];\n    accel[0] = acceleration.x * rootTransform.m[4] + acceleration.y * rootTransform.m[5] + acceleration.z * rootTransform.m[6];\n    accel[1] = acceleration.x * rootTransform.m[0] + acceleration.y * rootTransform.m[1] + acceleration.z * rootTransform.m[2];\n    accel[2] = acceleration.x * rootTransform.m[8] + acceleration.y * rootTransform.m[9] + acceleration.z * rootTransform.m[10];\n"
+    },
+    {
+      "new": "        const float value = (axisOf(accel, i) * axisOf(perSecond, i) +\n                             axisOf(speed, i)) * axisOf(scale, i);\n",
+      "old": "        const float value = (accel[i] * perSecond[i] + speed[i]) * scale[i];\n"
+    },
+    {
+      "new": "    inline float clampUnit(float v)\n    {\n        return -1.0f > v ? -1.0f : (v > 1.0f ? 1.0f : v);\n    }\n\n    inline void setMatrixIdentity(dice::hfe::Mat4& matrix)\n    {\n        float* row = matrix.m;\n        for (int i = 4; i--; row += 4)\n        {\n            row[0] = 0.0f;\n            row[1] = 0.0f;\n            row[2] = 0.0f;\n            row[3] = 0.0f;\n        }\n        matrix.m[0] = matrix.m[5] = matrix.m[10] = matrix.m[15] = 1.0f;\n    }\n",
+      "old": "    inline float clampUnit(float v)\n    {\n        return -1.0f > v ? -1.0f : (v > 1.0f ? 1.0f : v);\n    }\n"
+    },
+    {
+      "new": "    Mat4 relative;\n    setMatrixIdentity(relative);\n",
+      "old": "    Mat4 relative;\n    float* row = relative.m;\n    for (int i = 0; i != 4; ++i, row += 4)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n    }\n    relative.m[0] = relative.m[5] = relative.m[10] = relative.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "    Vec3 speed;\n    speed.set(\n        local.x * rootY.x + local.y * rootY.y + local.z * rootY.z,\n        local.x * rootX.x + local.y * rootX.y + local.z * rootX.z,\n        local.x * rootZ.x + local.y * rootZ.y + local.z * rootZ.z);\n\n    Vec3 accel;\n    accel.set(\n        acceleration.x * rootY.x + acceleration.y * rootY.y + acceleration.z * rootY.z,\n        acceleration.x * rootX.x + acceleration.y * rootX.y + acceleration.z * rootX.z,\n        acceleration.x * rootZ.x + acceleration.y * rootZ.y + acceleration.z * rootZ.z);\n",
+      "old": "    const Vec3 speed(\n        local.x * rootY.x + local.y * rootY.y + local.z * rootY.z,\n        local.x * rootX.x + local.y * rootX.y + local.z * rootX.z,\n        local.x * rootZ.x + local.y * rootZ.y + local.z * rootZ.z);\n\n    const Vec3 accel(\n        acceleration.x * rootY.x + acceleration.y * rootY.y + acceleration.z * rootY.z,\n        acceleration.x * rootX.x + acceleration.y * rootX.y + acceleration.z * rootX.z,\n        acceleration.x * rootZ.x + acceleration.y * rootZ.y + acceleration.z * rootZ.z);\n"
+    },
+    {
+      "new": "    const Vec3 speed(\n        local.x * rootY.x + local.y * rootY.y + local.z * rootY.z,\n",
+      "old": "    Vec3 speed;\n    speed.set(\n        local.x * rootY.x + local.y * rootY.y + local.z * rootY.z,\n"
+    },
+    {
+      "new": "    const Vec3 accel(\n        acceleration.x * rootY.x + acceleration.y * rootY.y + acceleration.z * rootY.z,\n",
+      "old": "    Vec3 accel;\n    accel.set(\n        acceleration.x * rootY.x + acceleration.y * rootY.y + acceleration.z * rootY.z,\n"
+    },
+    {
+      "new": "        const float value = axisOf(scale, i) *\n            (axisOf(speed, i) + axisOf(perSecond, i) * axisOf(accel, i));\n",
+      "old": "        const float value = (axisOf(accel, i) * axisOf(perSecond, i) +\n                             axisOf(speed, i)) * axisOf(scale, i);\n"
+    },
+    {
+      "new": "    m_currentRotation.set(0.0f, 0.0f, 0.0f);\n    m_currentRotationalSpeed.set(0.0f, 0.0f, 0.0f);\n    m_rotationInput.set(0.0f, 0.0f, 0.0f);\n    m_excessInput.set(0.0f, 0.0f, 0.0f);\n    m_forwardAxis.set(0.0f, 0.0f, 1.0f);\n",
+      "old": "    setVector(m_currentRotation, 0.0f, 0.0f, 0.0f);\n    setVector(m_currentRotationalSpeed, 0.0f, 0.0f, 0.0f);\n    setVector(m_rotationInput, 0.0f, 0.0f, 0.0f);\n    setVector(m_excessInput, 0.0f, 0.0f, 0.0f);\n    setVector(m_forwardAxis, 0.0f, 0.0f, 1.0f);\n"
+    },
+    {
+      "new": "            float zDot=parentZ[0];\n            zDot*=rootZ[0];\n            zDot+=parentZ[1]*rootZ[1];\n            zDot+=parentZ[2]*rootZ[2];\n",
+      "old": "            float zDot=rootZ[0];\n            zDot*=parentZ[0];\n            zDot+=rootZ[1]*parentZ[1];\n            zDot+=rootZ[2]*parentZ[2];\n"
+    },
+    {
+      "new": "            const float xDot=clampUnit(parentZ2[0]*rootX[0]\n                                     + parentZ2[1]*rootX[1]\n                                     + parentZ2[2]*rootX[2]);\n",
+      "old": "            const float xDot=clampUnit(rotation_arithmetic::dot(rootX,parentZ2));\n"
+    },
+    {
+      "new": "    switch (m)\n    {\n    case 3:\n        if (t->m_startAutoRotateOnEnter)\n",
+      "old": "    if (m == 3)\n    {\n        if (t->m_startAutoRotateOnEnter)\n"
+    },
+    {
+      "new": "        m_rotationInput.set(0.0f, 0.0f, 0.0f);\n        if (t->m_restoreRotationOnExit)\n",
+      "old": "        m_rotationInput.x = m_rotationInput.y = m_rotationInput.z = 0.0f;\n        if (t->m_restoreRotationOnExit)\n"
+    },
+    {
+      "new": "        break;\n    case 24:\n",
+      "old": "    }\n    else if (m == 24)\n    {\n"
+    },
+    {
+      "new": "        break;\n    case 2:\n        if (t->m_startAutoRotateOnEnter)\n        {\n            m_autoRotating = true;\n            m_rotationInput.set(0.0f, 0.0f, 0.0f);\n        }\n        break;\n    }\n    Bundle::handleMessage(message, player, flag);\n",
+      "old": "    }\n    else if (m == 2 && t->m_startAutoRotateOnEnter)\n    {\n        m_autoRotating = true;\n        m_rotationInput.x = m_rotationInput.y = m_rotationInput.z = 0.0f;\n    }\n    Bundle::handleMessage(message, player, flag);\n"
     }
   ],
   "version": 1

@@ -11,6 +11,18 @@
     {
       "new": "    BspBuilderNode()\n    {\n        children[0] = 0;\n        children[1] = 0;\n        axis = -1;\n        split = 0.0f;\n    }\n",
       "old": "    BspBuilderNode() : children{0, 0}, axis(-1), split(0.0f) {}\n"
+    },
+    {
+      "new": "    AABB() {}\n",
+      "old": "    AABB() : mins(0.0f, 0.0f, 0.0f), maxs(0.0f, 0.0f, 0.0f) {}\n"
+    },
+    {
+      "new": "    BspBuilderFace() {}\n",
+      "old": "    BspBuilderFace() : normal(0.0f, 0.0f, 0.0f) {}\n"
+    },
+    {
+      "new": "    struct Statistics\n    {\n        unsigned int minimum, maximum, total, count;\n        Statistics() : maximum(0), total(0), count(0) {}\n    };\n\n    Statistics m_faceStatistics;\n    Statistics m_depthStatistics;\n",
+      "old": "    unsigned int m_minFaces, m_maxFaces, m_totalFaces, m_nonemptyLeaves;  \n    unsigned int m_minDepth, m_deepestDepth, m_totalDepth, m_depthSamples;  \n"
     }
   ],
   "version": 1

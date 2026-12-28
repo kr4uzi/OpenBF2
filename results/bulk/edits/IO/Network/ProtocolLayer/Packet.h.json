@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "struct Packet\n{\n    Packet() : pvoid14(0) {}\n\n",
+      "old": "struct Packet\n{\n"
+    }
+  ],
+  "version": 1
+}

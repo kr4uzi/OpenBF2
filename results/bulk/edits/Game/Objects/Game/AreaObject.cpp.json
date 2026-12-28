@@ -63,6 +63,22 @@
     {
       "new": "    if (m_areaTemplate->m_triggerRadius * m_areaTemplate->m_triggerRadius >\n        nearestDistanceSquared)\n    {\n        *reinterpret_cast<Vec3*>(m_areaTransformation.m + 12) =\n            Vec3(nearest.x, position.y, nearest.y);\n    }\n",
       "old": "    if ((((((m_areaTemplate->m_triggerRadius))*((m_areaTemplate->m_triggerRadius))))>((nearestDistanceSquared)))) {\n        m_areaTransformation.m[12] = nearest.x;\n        m_areaTransformation.m[13] = absolute.m[13];\n        m_areaTransformation.m[14] = nearest.y;\n    }\n"
+    },
+    {
+      "new": "    const Vec3 origin;\n    const Vec2 origin2(origin.x, origin.z);\n    const Vec2 position2(position.x, position.z);\n    Vec2 nearest(origin2);\n",
+      "old": "    const Vec3 origin;\n    const Vec2 position2(position.x, position.z);\n    const Vec2 origin2(origin.x, origin.z);\n    Vec2 nearest(origin2);\n"
+    },
+    {
+      "new": "    if (!(ge(local.x, m_areaTemplate->m_areaBounds.m_min.x) &&\n          ge(local.y, m_areaTemplate->m_areaBounds.m_min.y) &&\n          ge(local.z, m_areaTemplate->m_areaBounds.m_min.z) &&\n          ge(m_areaTemplate->m_areaBounds.m_max.x, local.x) &&\n          ge(m_areaTemplate->m_areaBounds.m_max.y, local.y) &&\n          ge(m_areaTemplate->m_areaBounds.m_max.z, local.z)))\n",
+      "old": "    const LocalBoundingBox& bounds = m_areaTemplate->m_areaBounds;\n    if (!(ge(local.x, bounds.m_min.x) && ge(local.y, bounds.m_min.y) &&\n          ge(local.z, bounds.m_min.z) && ge(bounds.m_max.x, local.x) &&\n          ge(bounds.m_max.y, local.y) && ge(bounds.m_max.z, local.z)))\n"
+    },
+    {
+      "new": "    for (int i = 1; i <= count; ++i)\n    {\n        const Vec2& a = m_areaTemplate->m_linePoints[i - 1];\n        const Vec2 start(position2.x + a.x, position2.y + a.y);\n        const Vec2& b = m_areaTemplate->m_linePoints[i % count];\n",
+      "old": "    for (int i = 0; i < count; ++i)\n    {\n        const Vec2& a = m_areaTemplate->m_linePoints[i];\n        const Vec2 start(position2.x + a.x, position2.y + a.y);\n        const Vec2& b = m_areaTemplate->m_linePoints[(i + 1) % count];\n"
+    },
+    {
+      "new": "            const Vec2 projected(direction.x * projection + start.x,\n                                 direction.y * projection + start.y);\n            point = projected;\n",
+      "old": "            point = Vec2(direction.x * projection + start.x,\n                         direction.y * projection + start.y);\n"
     }
   ],
   "version": 1

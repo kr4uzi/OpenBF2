@@ -317,22 +317,20 @@ bool Parachute::handleCollision(IObject* other, const Vec3& position, const Vec3
  
  
 void Parachute::handleMessage(TemplateMessage message, IPlayer* player, bool remote)
-/* RECON: different 33:22040 */ {
+{
     if (message == static_cast<TemplateMessage>(32))
     {
         updateAnimationState();
         objectManager->postMessage(this, static_cast<TemplateMessage>(32), 0.33333334f);
-        PlayerControlObject::handleMessage(message, player, remote);
     }
     else if (message == static_cast<TemplateMessage>(33))
     {
         detachSoldier();
         game->destroyObject(this);
+        return;
     }
-    else
-    {
-        PlayerControlObject::handleMessage(message, player, remote);
-    }
+
+    PlayerControlObject::handleMessage(message, player, remote);
 }
 
  

@@ -45,9 +45,10 @@ KitTemplateManager::KitTemplateManager()
     : m_active(m_byName.end())
 /* RECON: different 33:19621 33:57326 */ {
      
+    IKitTemplate* empty = 0;
     m_instance = this;
      
-    m_byKitType.resize(13, 0);
+    m_byKitType.resize(13, empty);
 }
 
 KitTemplateManager::~KitTemplateManager()

@@ -159,6 +159,14 @@
     {
       "new": "    player->setFov(m_defaultTemplate->getZoomFactors()[0],\n                   m_defaultTemplate->getZoomDelay());\n",
       "old": "    const float zoomFactor = m_defaultTemplate->getZoomFactors()[0];\n    player->setFov(zoomFactor, m_defaultTemplate->getZoomDelay());\n"
+    },
+    {
+      "new": "        const float& zoomFactor = m_defaultTemplate->getZoomFactors()[camera];\n        player->setFov(zoomFactor, m_defaultTemplate->getZoomDelay());\n",
+      "old": "        player->setFov(m_defaultTemplate->getZoomFactors()[camera],\n                       m_defaultTemplate->getZoomDelay());\n"
+    },
+    {
+      "new": "    m_currentZoom = 0;\n    const float& zoomFactor = m_defaultTemplate->getZoomFactors()[0];\n    player->setFov(zoomFactor, m_defaultTemplate->getZoomDelay());\n",
+      "old": "    m_currentZoom = 0;\n    player->setFov(m_defaultTemplate->getZoomFactors()[0],\n                   m_defaultTemplate->getZoomDelay());\n"
     }
   ],
   "version": 1

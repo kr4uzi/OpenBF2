@@ -48,7 +48,7 @@ struct AxisMapping {
     float         value;           
                                    
     double        value48;         
-    unsigned char invert;          
+    bool          invert;
 };
 struct TriggerMapping {
     TriggerMapping();                                

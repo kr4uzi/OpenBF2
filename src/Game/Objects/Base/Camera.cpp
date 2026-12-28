@@ -515,8 +515,6 @@ public:
  
 void Camera::handleUpdate(float deltaTime, unsigned int flags)
 /* RECON: different 33:10461 */ {
-    typedef object_detail::LayoutAccess L;
-
     if (flags & 4)
     {
         if (!getNetworkable())                                    
@@ -526,15 +524,22 @@ void Camera::handleUpdate(float deltaTime, unsigned int flags)
     }
 
     IPlayer* const local = playerManager->getLocalHumanPlayer();
-    IPlayerControlObject* pco = 0;
-    for (IObject* node = this; node; node = L::parent(node))
+    IPlayerControlObject* pco;
+    IObject* node = this;
+    for (;;)
     {
+        if (!node)
+        {
+            pco = 0;
+            break;
+        }
         pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
         if (pco)
             break;
+        node = node->getParent();
     }
 
-    if (pco && local && pco->getOccupingPlayer() == local)
+    if (pco && local && local == pco->getOccupingPlayer())
     {
         updateCameraRecoil(deltaTime);
         updateCameraShake(deltaTime);
@@ -542,21 +547,21 @@ void Camera::handleUpdate(float deltaTime, unsigned int flags)
 
     m_frameTime += deltaTime;
 
+    if (pco && local && local == pco->getOccupingPlayer())
+    {
+        if (m_closeVehicleCheckTime > 1.0f / g_checkCloseVehicleFreq)
+        {
+            updateCloseVehicleShake();
+            m_closeVehicleCheckTime = 0.0f;
+        }
+        else
+        {
+            m_closeVehicleCheckTime += deltaTime;
+        }
+    }
+
     if (pco)
     {
-        if (local && pco->getOccupingPlayer() == local)
-        {
-            if (m_closeVehicleCheckTime > 1.0f / g_checkCloseVehicleFreq)
-            {
-                updateCloseVehicleShake();
-                m_closeVehicleCheckTime = 0.0f;
-            }
-            else
-            {
-                m_closeVehicleCheckTime += deltaTime;
-            }
-        }
-
         if (IPlayer* const occupant = pco->getOccupingPlayer())
         {
              
@@ -913,7 +918,7 @@ Mat4* Camera::getExternCameraTrans()
  
 void Camera::setExternCameraTrans(Mat4 transform)
 /* RECON: different 33:16668 */ {
-    m_externCameraTrans = transform;
+    assignCameraMatrix(m_externCameraTrans, transform);
 }
 
  
@@ -1107,19 +1112,31 @@ const Mat4& Camera::getTransformation(float deltaTime)
 #if !DEDICATED && defined(_MSC_VER)
     vehgeom::observeLocalVehicle(this);                        
 #endif
-    const Mat4* transform;
-    switch (m_viewMode)                                        
+    switch (m_viewMode)
     {
-    case 1:  transform = &getTransformationCVMInside(deltaTime);       break;
-    case 2:  transform = &getTransformationCVMNose(deltaTime);         break;
-    case 3:  transform = &getTransformationCVMChase(deltaTime, false); break;
-    case 4:  transform = &getTransformationCVMChase(deltaTime, true);  break;
-    case 5:  transform = &getTransformationCVMFlyBy(deltaTime);        break;
-    case 6:  transform = &getTransformationCVMTrace(deltaTime);        break;
-    default: transform = &getAbsoluteTransformation();                 break;    
+    case 1:
+        assignCameraMatrix(m_defaultTransformation, getTransformationCVMInside(deltaTime));
+        break;
+    case 2:
+        assignCameraMatrix(m_defaultTransformation, getTransformationCVMNose(deltaTime));
+        break;
+    case 3:
+        assignCameraMatrix(m_defaultTransformation, getTransformationCVMChase(deltaTime, false));
+        break;
+    case 4:
+        assignCameraMatrix(m_defaultTransformation, getTransformationCVMChase(deltaTime, true));
+        break;
+    case 5:
+        assignCameraMatrix(m_defaultTransformation, getTransformationCVMFlyBy(deltaTime));
+        break;
+    case 6:
+        assignCameraMatrix(m_defaultTransformation, getTransformationCVMTrace(deltaTime));
+        break;
+    default:
+        assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());
+        break;
     }
 
-    m_defaultTransformation = *transform;
     return m_defaultTransformation;
 }
 
@@ -1150,9 +1167,8 @@ const Mat4& Camera::getTransformationCVMInside(float)
         if (fabsf(roll) > 1.1920929e-7f)
         {
             Mat4 rotation = Mat4::getIdentity();
-            const Vec3 forward( m_defaultTransformation.m[8],
-                                   m_defaultTransformation.m[9],
-                                   m_defaultTransformation.m[10] );
+            const Vec3& forward =
+                *reinterpret_cast<const Vec3*>(&m_defaultTransformation.m[8]);
             setRotateAboutLine(rotation, roll, forward);
             const Mat4 previous = m_defaultTransformation;
             m_defaultTransformation.rotMult(previous, rotation);
@@ -1504,6 +1520,9 @@ void Camera::writeFrame(const Vec3& position, float interval)
  
 Vec3 Camera::readFrame()
 /* RECON: different 33:22737 */ {
+    Vec3 result;
+    Vec3 currentPosition;
+
     if (m_traceBuffer.empty())
         Debug(DEBUGTYPE_6, "Game/Objects/Base/Camera.cpp", 410, "")
             << "trace buffer size 0.";
@@ -1513,27 +1532,31 @@ Vec3 Camera::readFrame()
     {
         std::list<Frame>::iterator next = frame;
         ++next;
-        if (next == m_traceBuffer.end() || !(next->time < m_frameTime))
+        if (next == m_traceBuffer.end() || next->time >= m_frameTime)
             break;
-        m_traceBuffer.erase(frame);
+        m_traceBuffer.erase(m_traceBuffer.begin());
         frame = m_traceBuffer.begin();
     }
 
-    const Frame current = *frame;
+    currentPosition.set(frame->position.x, frame->position.y, frame->position.z);
+    const float currentTime = frame->time;
     std::list<Frame>::iterator next = frame;
     ++next;
     if (next == m_traceBuffer.end())
-        return current.position;
+        return currentPosition;
 
-    float blend = (m_frameTime - current.time) / (next->time - current.time);
+    result.set(next->position.x, next->position.y, next->position.z);
+    float blend = (m_frameTime - currentTime) / (next->time - currentTime);
     if (blend < 0.0f)
         blend = 0.0f;                                          
     const float inverseBlend = 1.0f - blend;
-    Vec3 result(
-        current.position.x * inverseBlend + next->position.x * blend,
-        current.position.y * inverseBlend + next->position.y * blend,
-        current.position.z * inverseBlend + next->position.z * blend
-    );
+    currentPosition.set(currentPosition.x * inverseBlend,
+                        currentPosition.y * inverseBlend,
+                        currentPosition.z * inverseBlend);
+    result.set(result.x * blend, result.y * blend, result.z * blend);
+    result.set(result.x + currentPosition.x,
+               result.y + currentPosition.y,
+               result.z + currentPosition.z);
     return result;
 }
 

@@ -181,6 +181,8 @@ public:
      
     struct SingletonInfo
     {
+        SingletonInfo() /* RECON: unverified */ {}
+
           IBase**       instance;    
           unsigned int  iid;
           unsigned int  classId;

@@ -75,6 +75,58 @@
     {
       "new": "    const float* m = rotation.m;\n    offset = Vec3(\n        m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x,\n        m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y,\n        m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z\n    );\n    const Vec3 up( 0.0f, 1.0f, 0.0f );\n    calcLookAtMatrix(m_matrix, offset, target, up);\n",
       "old": "    const float* m = rotation.m;\n    const Vec3 eye(\n        offset.x * m[0] + offset.y * m[4] + offset.z * m[8]  + m[12] + target.x,\n        offset.x * m[1] + offset.y * m[5] + offset.z * m[9]  + m[13] + target.y,\n        offset.x * m[2] + offset.y * m[6] + offset.z * m[10] + m[14] + target.z\n    );\n    const Vec3 up( 0.0f, 1.0f, 0.0f );\n    calcLookAtMatrix(m_matrix, eye, target, up);\n"
+    },
+    {
+      "new": "void DemoSpectatorCamera::demoVisualUpdate(float time)\n{\n    m_visualTime = time;\n    if (m_playbackMode)\n        return;\n    if (!ensureCamerasCreated())\n        return;\n\n    if (m_mode == Mode_FreeFlying && getFreeCamera())\n    {\n        getFreeCamera()->handleFrameUpdate(time);\n        getFreeCamera()->handleUpdate(time, 0);\n    }\n\n    INametagManager* nametags = SingletonServer::m_iNametagManager;\n    if (nametags)\n        nametags->setSpectatedPlayer(getCurrentPlayer());\n} \n\nworld::FreeCamera* DemoSpectatorCamera::getFreeCamera()\n{\n    return static_cast<world::FreeCamera*>(m_freeCamera.get());\n} \n",
+      "old": "world::FreeCamera* DemoSpectatorCamera::getFreeCamera()\n{\n    return static_cast<world::FreeCamera*>(m_freeCamera.get());\n} \n"
+    },
+    {
+      "new": "    if (static_cast<int>(key) <= 63)\n    {\n        bool pressed = input.isPressed(key);\n        if (pressed)\n        {\n            if (!latch)\n            {\n                latch = true;\n                return true;\n            }\n            return false;\n        }\n        latch = false;\n    }\n    return false;\n",
+      "old": "    bool pressed = false;\n    if (static_cast<int>(key) <= 63)\n        pressed = input.isPressed(key);\n\n    if (pressed)\n    {\n        if (!latch)\n        {\n            latch = true;\n            return true;\n        }\n        return false;\n    }\n    latch = false;\n    return false;\n"
+    },
+    {
+      "new": "    int i = 0;\n    candidate_t candidate(direction, getCurrentPlayer() ? m_currentPlayerId : 0);\n    for (; i < 256; ++i, candidate.advance())\n",
+      "old": "    candidate_t candidate(direction, getCurrentPlayer() ? m_currentPlayerId : 0);\n    for (int i = 0; i < 256; ++i, candidate.advance())\n"
+    },
+    {
+      "new": "void DemoSpectatorCamera::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, float time)\n",
+      "old": "void DemoSpectatorCamera::demoVisualUpdate(float time)\n{\n    m_visualTime = time;\n    if (m_playbackMode)\n        return;\n    if (!ensureCamerasCreated())\n        return;\n\n    if (m_mode == Mode_FreeFlying && getFreeCamera())\n    {\n        getFreeCamera()->handleFrameUpdate(time);\n        getFreeCamera()->handleUpdate(time, 0);\n    }\n\n    INametagManager* nametags = SingletonServer::m_iNametagManager;\n    if (nametags)\n        nametags->setSpectatedPlayer(getCurrentPlayer());\n} \n\nvoid DemoSpectatorCamera::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, float time)\n"
+    },
+    {
+      "new": "    const Vec3& position = root->getAbsolutePosition();\n    Vec3 target(position.x, position.y, position.z);\n    target.y += m_heightOffset;\n",
+      "old": "    Vec3 target = root->getAbsolutePosition();\n    target.y += m_heightOffset;\n"
+    },
+    {
+      "new": "    std::memcpy(&rotation.m[0], &identity.m[0], 4 * sizeof(float));\n    std::memcpy(&rotation.m[4], &identity.m[4], 4 * sizeof(float));\n    std::memcpy(&rotation.m[8], &identity.m[8], 4 * sizeof(float));\n    std::memcpy(&rotation.m[12], &identity.m[12], 4 * sizeof(float));\n    const Vec3 angles( yaw, 0.0f, pitch );\n",
+      "old": "    copyMatrix(rotation, identity);\n    const Vec3 angles( yaw, 0.0f, pitch );\n"
+    },
+    {
+      "new": "    const float* m = rotation.m;\n    offset.set(\n        m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x,\n        m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y,\n        m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z\n    );\n",
+      "old": "    const float* m = rotation.m;\n    offset = Vec3(\n        m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x,\n        m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y,\n        m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z\n    );\n"
+    },
+    {
+      "new": "    if (static_cast<int>(key) > 63)\n        return false;\n\n    if (!input.isMapped(key))\n    {\n        latch = false;\n        return false;\n    }\n\n    bool pressed = input.inputs[key] > 0.5f;\n    if (pressed)\n    {\n        if (!latch)\n        {\n            latch = true;\n            return true;\n        }\n    }\n    else\n    {\n        latch = false;\n    }\n    return false;\n",
+      "old": "    if (static_cast<int>(key) <= 63)\n    {\n        bool pressed = input.isPressed(key);\n        if (pressed)\n        {\n            if (!latch)\n            {\n                latch = true;\n                return true;\n            }\n            return false;\n        }\n        latch = false;\n    }\n    return false;\n"
+    },
+    {
+      "new": "    candidate_t candidate(direction, getCurrentPlayer() ? m_currentPlayerId : 0);\n    for (int i = 0; i < 256; ++i, candidate.advance())\n",
+      "old": "    int i = 0;\n    candidate_t candidate(direction, getCurrentPlayer() ? m_currentPlayerId : 0);\n    for (; i < 256; ++i, candidate.advance())\n"
+    },
+    {
+      "new": "    float* row = m.m;\n    for (int i = 3; i != -1; --i, row += 4)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n    }\n    m.m[15] = 1.0f;\n",
+      "old": "    for (int i = 0; i < 16; ++i)\n        m.m[i] = 0.0f;\n    m.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "    const float x = src[0];\n    const float y = src[1];\n    const float z = src[2];\n    const float w = src[3];\n    dst[0] = x;\n    dst[1] = y;\n    dst[2] = z;\n    dst[3] = w;\n",
+      "old": "    dst[0] = src[0];\n    dst[1] = src[1];\n    dst[2] = src[2];\n    dst[3] = src[3];\n"
+    },
+    {
+      "new": "    if (m_playbackMode)\n        calcCameraFromUpdates(time);\n    else if (getFreeCamera())\n    {\n        if (m_mode != Mode_FreeFlying)\n            updateLookAtMatrix();\n        else\n            copyMatrix(m_matrix, getFreeCamera()->getTransformation(m_visualTime));\n    }\n\n    copyMatrix(*matrix, m_matrix);\n",
+      "old": "    if (m_playbackMode)\n        calcCameraFromUpdates(time);\n    else if (getFreeCamera() && m_mode == Mode_FreeFlying)\n        copyMatrix(m_matrix, getFreeCamera()->getTransformation(m_visualTime));\n    else\n        updateLookAtMatrix();\n\n    copyMatrix(*matrix, m_matrix);\n"
+    },
+    {
+      "new": "    bool pressed = input.isPressed(key);\n",
+      "old": "    if (!input.isMapped(key))\n    {\n        latch = false;\n        return false;\n    }\n\n    bool pressed = input.inputs[key] > 0.5f;\n"
     }
   ],
   "version": 1

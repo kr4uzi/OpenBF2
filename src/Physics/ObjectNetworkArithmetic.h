@@ -15,16 +15,31 @@ inline bool unchanged(const Vec3& current,const Vec3& previous)
         && ((epsilon)>=(fabsf((((current.y))-((previous.y))))))
         && ((epsilon)>=(fabsf((((current.z))-((previous.z))))));
 }
+
+inline bool changed(const Vec3& current, const Vec3& previous)
+/* RECON: unverified */ {
+    return !unchanged(current, previous);
+}
  
  
 inline void normalize(Quat& q)
 /* RECON: unverified */ {
     const float sum=(((((((((q.w))*((q.w))))+((((q.x))*((q.x))))))+((((q.y))*((q.y))))))+((((q.z))*((q.z)))));
     const float length=world::drag_arithmetic::root(sum);
-    if (!(((1.1920929e-7f))>(length))) {
-        q.w=((float)((((q.w))/(length)))); q.x=((float)((((q.x))/(length))));
-        q.y=((float)((((q.y))/(length)))); q.z=((float)((((q.z))/(length))));
-    } else { q.w=1; q.x=0; q.y=0; q.z=0; }
+    if (length < 1.1920929e-7f)
+    {
+        q.w = 1.0f;
+        q.x = 0.0f;
+        q.y = 0.0f;
+        q.z = 0.0f;
+    }
+    else
+    {
+        q.w /= length;
+        q.x /= length;
+        q.y /= length;
+        q.z /= length;
+    }
 }
  
  

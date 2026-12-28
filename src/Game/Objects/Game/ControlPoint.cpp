@@ -28,6 +28,8 @@
 namespace dice {
 namespace hfe {
 
+std::string formatString(const char*, ...);
+
 std::string defaultSquadNames[] = {
     "Unassigned",
     "Alpha",
@@ -155,23 +157,19 @@ void ControlPoint::addFlags()
 /* RECON: different 33:56667 */ {
     for (int i = 0; i <= 2; ++i)
     {
-        const std::string& name = m_template->m_flagTemplateTeam[i].empty()
-                                ? gameLogic->getTeamFlag(i)
-                                : m_template->m_flagTemplateTeam[i];
+        std::string name = m_template->m_flagTemplateTeam[i].empty()
+                         ? gameLogic->getTeamFlag(i)
+                         : m_template->m_flagTemplateTeam[i];
 
         IObjectTemplate* t = objectTemplateManager->getTemplate(name);
-        IObject* flag = t ? t->createObject() : 0;
-        m_flagObjects[i] = flag;
+        m_flagObjects[i] = t ? t->createObject() : 0;
 
-        if (flag)
+        if (m_flagObjects[i])
         {
-            flag->init();                             
-            addChild(flag);                           
-            Vec3 pos;
-            pos.x = 0.0f;
-            pos.y = m_template->hoistMinMax.y * m_flagPoleHeight;
-            pos.z = 0.0f;
-            flag->setRelativePosition(pos);           
+            m_flagObjects[i]->init();
+            addChild(m_flagObjects[i]);
+            Vec3 pos(0.0f, m_template->hoistMinMax.y * m_flagPoleHeight, 0.0f);
+            m_flagObjects[i]->setRelativePosition(pos);
         }
     }
 
@@ -222,27 +220,19 @@ void ControlPoint::updateFlagPosition()
     if (m_flagPoleHeight == 3.0f && !game->queryInterface(IID_IGameServer))
         m_flagPoleHeight = getFullBoundingBox()->m_max.y;                     
 
-    IObject* flag = m_flagObjects[m_currentFlagTeam];
-    if (!flag)
+    if (!m_flagObjects[m_currentFlagTeam])
         return;
 
-#if !(DEDICATED && !defined(_MSC_VER))
-    const float span = m_template->hoistMinMax.y - m_template->hoistMinMax.x;
+    const Vec2& hoistMinMax = m_template->hoistMinMax;
+    const float span = hoistMinMax.y - hoistMinMax.x;
     float t = m_takeOverCounter;
-    if (t < 0.0f)      t = 0.0f;
-    else if (t > 1.0f) t = 1.0f;
-#endif
+    if (t < 0.0f)
+        t = 0.0f;
+    else if (t > 1.0f)
+        t = 1.0f;
 
-    Vec3 pos;
-    pos.x = 0.0f;
-#if DEDICATED && !defined(_MSC_VER)
-    pos.y = object_tick_arithmetic::flagHeight(m_takeOverCounter,
-        m_template->hoistMinMax.x,m_template->hoistMinMax.y,m_flagPoleHeight);
-#else
-    pos.y = (t * span + m_template->hoistMinMax.x) * m_flagPoleHeight;
-#endif
-    pos.z = 0.0f;
-    flag->setRelativePosition(pos);
+    Vec3 pos(0.0f, (t * span + hoistMinMax.x) * m_flagPoleHeight, 0.0f);
+    m_flagObjects[m_currentFlagTeam]->setRelativePosition(pos);
 }
 
  
@@ -296,11 +286,13 @@ void ControlPoint::destroy(bool force)
  
 void ControlPoint::initNetworkableComp()
 /* RECON: different 33:34423 */ {
-    if (m_template && !m_template->getNetworkableInfo().empty()
-        && !setNetworkableComp(this, CID_ControlPointNetworkable))
+    if (getTemplate() && !getTemplate()->getNetworkableInfo().empty())
     {
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/ControlPoint.cpp", 147, __FUNCTION__)
-            << "Failed to create ControlPointNetworkable";
+        if (!setNetworkableComp(this, CID_ControlPointNetworkable))
+        {
+            Debug(DEBUGTYPE_6, "Game/Objects/Game/ControlPoint.cpp", 147, "")
+                << formatString("Failed to create ControlPointNetworkable");
+        }
     }
 }
 
@@ -502,16 +494,18 @@ void ControlPoint::setTakeOverChangePerSecond(float rate)
  
  
 float ControlPoint::getTimeUntilTakeOver()
-/* RECON: different 33:51727 */ {
-    if (m_takeOverChangePerSecond == 0.0f)
-        return -1.0f;
-    float extrapolated = 0.0f;
-    if (!gameLogic->isServer())
+{
+    if (m_takeOverChangePerSecond != 0.0f)
     {
-        const float now = static_cast<float>(WorldPref::getWorldTime());
-        extrapolated = (now - m_takeOverChangeTime) * m_takeOverChangePerSecond;
+        float extrapolated = 0.0f;
+        if (!gameLogic->isServer())
+        {
+            const float now = static_cast<float>(WorldPref::getWorldTime());
+            extrapolated = (now - m_takeOverChangeTime) * m_takeOverChangePerSecond;
+        }
+        return (1.0f - (extrapolated + m_takeOverCounter)) / fabsf(m_takeOverChangePerSecond);
     }
-    return (1.0f - (extrapolated + m_takeOverCounter)) / fabsf(m_takeOverChangePerSecond);
+    return -1.0f;
 }
 
  

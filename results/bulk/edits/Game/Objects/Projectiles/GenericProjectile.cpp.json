@@ -259,6 +259,22 @@
     {
       "new": "    m_player = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n",
       "old": "    WeakPtr<IPlayer> playerPtr = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n    m_player = playerPtr;\n"
+    },
+    {
+      "new": "GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemplate)\n    : Bundle(objectTemplate),\n      m_refCount(1),\n      m_template(objectTemplate),\n      m_team(0),\n      m_isActive(false),\n      m_byte181(false),\n      m_dword198(-1),\n      m_dword1B4(0),\n      m_dword1B8(0),\n      m_dword1BC(0),\n      m_damage(objectTemplate->m_projectileDamage),\n      m_dword1C4(0),\n      m_tick1C8(-1000),\n      m_targetObjectWeak(0),\n      m_projectileCamera(0),\n      m_dword1EC(-1),\n      m_associatedTracerWeak(0),\n      m_localPredictedWeak(0),\n      m_interpolationProxyWeak(0),\n      m_byte1FC(false),\n      m_byte1FD(false),\n      m_dword200(0),\n      m_countHit(false),\n      m_localPredict(false),\n      m_byte206(true),\n      m_byte20C(false),\n      m_trailEffectObject(0),\n      m_geometrySwap224(0),\n      m_geometrySwap228(0)\n",
+      "old": "GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemplate)\n    : Bundle(objectTemplate)\n"
+    },
+    {
+      "new": "    GenericProjectileTemplate* tpl = const_cast<GenericProjectileTemplate*>(m_template);\n    if (!tpl->m_field198)\n        tpl->m_field198 = static_cast<MaterialManager*>(materialManager)\n                              ->getMaterialPtr(static_cast<unsigned int>(tpl->m_material));\n",
+      "old": "    m_refCount = 1;                                   \n    m_template = objectTemplate;                      \n     \n     \n    m_team = 0;                                       \n    m_isActive = false;                               \n    m_byte181 = false;                                \n    m_dword198 = -1;                                  \n    m_vec19C.x = 0.0f; m_vec19C.y = 0.0f; m_vec19C.z = 0.0f;\n    m_startPos.x = 0.0f; m_startPos.y = 0.0f; m_startPos.z = 0.0f;\n    m_dword1B4 = 0;\n    m_dword1B8 = 0;\n    m_dword1BC = 0;\n    m_damage = objectTemplate->m_projectileDamage;            \n    m_dword1C4 = 0;                                   \n    m_tick1C8 = -1000;                                \n    m_vector1CC.x = 0.0f; m_vector1CC.y = 0.0f; m_vector1CC.z = 0.0f;\n    m_vec1D8.x = 0.0f; m_vec1D8.y = 0.0f; m_vec1D8.z = 0.0f;\n    m_targetObjectWeak = 0;                           \n    m_projectileCamera = 0;                           \n    m_dword1EC = -1;                                  \n    m_associatedTracerWeak = 0;                       \n    m_localPredictedWeak = 0;                         \n    m_interpolationProxyWeak = 0;                     \n    m_byte1FC = false;\n    m_byte1FD = false;\n    m_dword200 = 0;\n    m_countHit = false;\n    m_localPredict = false;\n    m_byte206 = true;\n    m_byte20C = false;\n    m_vec210.x = 0.0f; m_vec210.y = 0.0f; m_vec210.z = 0.0f;\n    m_trailEffectObject = 0;\n    m_geometrySwap224 = 0;\n    m_geometrySwap228 = 0;\n    m_vec22C.x = 0.0f; m_vec22C.y = 0.0f; m_vec22C.z = 0.0f;\n"
+    },
+    {
+      "new": "    if (m_template->m_physicsType == 3 || m_template->m_physicsType == 4)\n",
+      "old": "    GenericProjectileTemplate* tpl = const_cast<GenericProjectileTemplate*>(m_template);\n    if (!tpl->m_field198)\n        tpl->m_field198 = static_cast<MaterialManager*>(materialManager)\n                              ->getMaterialPtr(static_cast<unsigned int>(tpl->m_material));\n\n     \n    const int physicsType = tpl->m_physicsType;\n    if (physicsType == 3 || physicsType == 4)\n"
+    },
+    {
+      "new": "            int lod = m_template->m_otherCollisionLod;\n",
+      "old": "            int lod = tpl->m_otherCollisionLod;\n"
     }
   ],
   "version": 1

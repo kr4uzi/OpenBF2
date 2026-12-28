@@ -1840,20 +1840,21 @@ void PlayerControlObject::handlePlayerInput(IPlayer* player, const io::PlayerInp
         }
     }
 
+    std::list<IObject*>::iterator it;
     io::PlayerInput regulatedInput = input;
     if (isOccupied())
         regulateInput(regulatedInput, deltaTime);
 
     if (m_activeAnimationSystem && m_template->m_allowDucking)
     {
-        bool ducking = false;
-        if ((input.mappingFlags & (1ULL << io::PICrouch)) != 0)
-            ducking = input.inputs[io::PICrouch] > 0.5f;
-        setIsDucking(ducking);
+        if (((input.mappingFlags >> io::PICrouch) & 1u) != 0 &&
+            input.inputs[io::PICrouch] > 0.5f)
+            setIsDucking(true);
+        else
+            setIsDucking(false);
     }
 
-    for (std::list<IObject*>::iterator it = m_playerInputObjects.begin();
-         it != m_playerInputObjects.end(); ++it)
+    for (it = m_playerInputObjects.begin(); it != m_playerInputObjects.end(); ++it)
     {
         (*it)->handlePlayerInput(player, regulatedInput, deltaTime, flags);
     }

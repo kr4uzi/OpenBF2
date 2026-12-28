@@ -117,9 +117,8 @@ void ClassManager::initSingletons()
  
 void ClassManager::createSingleton(const std::string& name, SingletonInfo& info)
 /* RECON: different 33:56549 */ {
-    IBase* previous = *info.instance;
-    if (previous)
-        previous->release();                      
+    if (*info.instance)
+        (*info.instance)->release();
 
     *info.instance = createInstance(info.classId, info.iid, 0);    
 
@@ -176,6 +175,7 @@ IBase* ClassManager::createInstance(std::string name, unsigned int iid, IBase* o
  
 void ClassManager::registerSingleton(const SingletonRegInfo& info)
 /* RECON: different 33:46050 */ {
+    char buffer[256];
      
      
      
@@ -398,13 +398,13 @@ void ClassManager::unregisterSingleton(const std::string& name)
         return;
 
     char buffer[256];
-    if (it->second.flags & 3)
+    SingletonInfo& info = it->second;
+    if (info.flags & 3)
     {
-        IBase* obj = *it->second.instance;
-        if (obj)
+        if (*info.instance)
         {
-            obj->release();                       
-            *it->second.instance = 0;
+            (*info.instance)->release();
+            *info.instance = 0;
         }
     }
 
@@ -440,7 +440,7 @@ void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)
 void ClassManager::registerSimpleSingleton(const std::string& name, void* p)
 /* RECON: different 33:56987 */ {
     m_simpleSingletons.insert(std::make_pair(name, p));
-    char buffer[256];
+    char buffer[272];
 }
 
  

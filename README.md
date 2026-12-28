@@ -7,13 +7,13 @@ original machine code byte for byte. `PLAN.md` describes the method, the tools a
 <!-- progress:start -->
 ## Reconstruction progress
 
-As of 2026-12-28, the matcher has verified **2.95%** of the executable bytes across **43 binaries** (2,171,448 of 73,524,203). Source matches account for 2,171,448 bytes and verified libraries for 0 bytes.
+As of 2026-12-28, the matcher has verified **2.98%** of the executable bytes across **43 binaries** (2,192,180 of 73,524,203). Source matches account for 2,192,180 bytes and verified libraries for 0 bytes.
 
-Function measurements cover **1 of 43 binaries**. **22,100 of 48,734 measured function symbols** match exactly. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
+Function measurements cover **1 of 43 binaries**. **22,149 of 48,734 measured function symbols** match exactly. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
 
 | Target set | Binaries measured | Verified bytes | Executable bytes | Verified share | Windows object estimate |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Retail | 1 / 23 | 2,171,448 | 39,588,246 | 5.49% | 3,607 |
+| Retail | 1 / 23 | 2,192,180 | 39,588,246 | 5.54% | 3,607 |
 | Editor and plugins | 0 / 20 | 0 | 33,935,957 | 0.00% | 4,050 |
 
 The `_r` reference builds contribute no targets, bytes or objects to these totals.

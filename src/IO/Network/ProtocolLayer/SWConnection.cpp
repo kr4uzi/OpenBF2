@@ -253,19 +253,8 @@ unsigned int SWConnection::sendPingRequest(BitStream* stream, unsigned char conn
         return 9;
     }
 
-    if (m_localPacketCounter != -1)
-    {
-        int haveSent = 1;
-        stream->writeBits(&haveSent, 1);
-    }
-    else
-    {
-        int nothingSentYet = 0;
-        stream->writeBits(&nothingSentYet, 1);
-    }
-
-    unsigned int stamp = timeStamp;
-    stream->writeBits(&stamp, 32);
+    stream->writeBool(m_localPacketCounter != -1);
+    stream->writeUnsigned(timeStamp, 32);
 
     if (stream->hasError())
     {
@@ -286,22 +275,9 @@ unsigned int SWConnection::sendPingResponse(BitStream* stream, unsigned char con
         return 9;
     }
 
-    if (m_localPacketCounter != -1)
-    {
-        int haveSent = 1;
-        stream->writeBits(&haveSent, 1);
-    }
-    else
-    {
-        int nothingSentYet = 0;
-        stream->writeBits(&nothingSentYet, 1);
-    }
-
-    unsigned int echo = echoTimeStamp;
-    stream->writeBits(&echo, 32);
-
-    unsigned int server = serverTimeStamp;
-    stream->writeBits(&server, 32);
+    stream->writeBool(m_localPacketCounter != -1);
+    stream->writeUnsigned(echoTimeStamp, 32);
+    stream->writeUnsigned(serverTimeStamp, 32);
 
     if (stream->hasError())
     {
@@ -314,33 +290,33 @@ unsigned int SWConnection::sendPingResponse(BitStream* stream, unsigned char con
  
  
 bool SWConnection::confirmPacket(unsigned int ackSequence, unsigned int ackBitmask)
-/* RECON: different 33:55460 */ {
+{
     const unsigned int advance = (ackSequence - m_dword50) & 0x3F;
     if (advance > 0x1F)
         return true;                                  
 
     m_dword50 = ackSequence;
-    if (!advance)
-        return true;                                  
-
-    BF_ASSERT(advance <= 0x1F);
-
-    for (int i = advance - 1; i >= 0; --i)
+    if (advance)
     {
-        if (((1 << i) & ackBitmask) == 0)
-        {
-            ++m_dword74;
-            m_ackWindow.push_back(false);
-        }
-        else
-        {
-            m_ackWindow.push_back(true);
-        }
-        ++m_dword5C;
-    }
+        BF_ASSERT(advance <= 0x1F);
 
-    if (m_dword5C > m_dword58)
-        return false;
+        for (int i = advance - 1; i >= 0; --i)
+        {
+            if (((1 << i) & ackBitmask) == 0)
+            {
+                ++m_dword74;
+                m_ackWindow.push_back(false);
+            }
+            else
+            {
+                m_ackWindow.push_back(true);
+            }
+            ++m_dword5C;
+        }
+
+        if (m_dword5C > m_dword58)
+            return false;
+    }
     return true;
 }
 
@@ -543,7 +519,7 @@ int SWConnection::addPacketToSendBuffer(unsigned char* src, unsigned int n, unsi
 
  
 unsigned int SWConnection::send(ISocket* socket)
-/* RECON: different 33:42858 */ {
+{
     if (!socket)
         return 5;                                    
 
@@ -561,7 +537,9 @@ unsigned int SWConnection::send(ISocket* socket)
                 return 15;
             }
 
-            BF_ASSERT(front->size <= kPacketPayloadSize);
+            if (assertionsEnabled && front->size > kPacketPayloadSize)
+                Debug(DebugTypeAssert, __FILE__, __LINE__, "send")
+                    << formatString("Packet size %u exceeds limit", front->size);
 
             m_sendStream->setBuffer(
                 static_cast<unsigned char*>(const_cast<void*>(front->pvoid14)), 0x5C1u);
@@ -598,14 +576,18 @@ int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* leng
         unsigned short len = *reinterpret_cast<const unsigned short*>(
             static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);
 
-        if (len + front->currBytePositionBitStream > front->size)
+        if (front->currBytePositionBitStream + len > front->size)
             len = front->size - front->currBytePositionBitStream;
 
         if (len == 0)
         {
              
-            Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/SWConnection.cpp", 574)
-                << "how did we end up here?";
+            {
+                std::string func("");
+                std::string file("IO/Network/ProtocolLayer/SWConnection.cpp");
+                Debug debug(DEBUGTYPE_6, file, 574, func);
+                debug << "how did we end up here?";
+            }
             m_recvBuffer->popFront();
             return 9;
         }

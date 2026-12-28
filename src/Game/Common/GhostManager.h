@@ -38,6 +38,27 @@ struct GhostLessComp;
  
  
  
+class GhostPriorityHeap : public std::vector<GhostObject*>
+{
+public:
+    explicit GhostPriorityHeap(
+        const std::vector<GhostObject*>& objects = std::vector<GhostObject*>());
+
+    using std::vector<GhostObject*>::operator=;
+};
+
+class GhostIdPool : public std::deque<unsigned short>
+{
+public:
+    explicit GhostIdPool(
+        const std::deque<unsigned short>& ids = std::deque<unsigned short>())
+        : std::deque<unsigned short>(ids)
+    /* RECON: unverified */ {
+    }
+
+    using std::deque<unsigned short>::operator=;
+};
+
 struct GhostPrioLessComp
 {
     bool operator()(const PrioInfo& a, const PrioInfo& b) const
@@ -186,9 +207,9 @@ public:
       GhostObject* m_ghostObjects[1024];     
       bool   m_updateActiveGhostVec;         
       std::vector<GhostObject*> m_activeGhostVec;
-      std::vector<GhostObject*> m_ghostPrioHeap;    
+      GhostPriorityHeap m_ghostPrioHeap;
       int    m_dword1054;
-      std::deque<unsigned short> m_ghostIdPool;     
+      GhostIdPool m_ghostIdPool;
       bool   m_ghostIdPoolSeeded;            
       bool   m_debugGhostManager;            
      

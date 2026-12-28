@@ -167,6 +167,154 @@
     {
       "new": "    m_objectsFromGrid.clear();\n\n    std::map<unsigned int, IObject*>::iterator it;\n    for (it = m_allRegisteredObjects.begin(); it != m_allRegisteredObjects.end(); ++it)\n",
       "old": "    if (!m_objectsFromGrid.empty())\n        m_objectsFromGrid.clear();\n\n    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();\n         it != m_allRegisteredObjects.end(); ++it)\n"
+    },
+    {
+      "new": "    if (!m_objectsFromGrid.empty())\n        m_objectsFromGrid.clear();\n\n    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();\n         it != m_allRegisteredObjects.end(); ++it)\n",
+      "old": "    m_objectsFromGrid.clear();\n\n    std::map<unsigned int, IObject*>::iterator it;\n    for (it = m_allRegisteredObjects.begin(); it != m_allRegisteredObjects.end(); ++it)\n"
+    },
+    {
+      "new": "    m_lastMessageCheckTime += deltaTime;\n    if (m_messages.empty())\n        return;\n\n    std::list<Message>::iterator it = m_messages.begin();\n    while (it != m_messages.end())\n    {\n        IObject* target = it->target.get();\n        if (!target)\n        {\n            m_messages.erase(it);\n        }\n        else\n        {\n            if (it->time > m_lastMessageCheckTime)\n                return;\n            const TemplateMessage message = it->message;\n            m_messages.erase(it);\n            target->handleMessage(message, 0, false);\n        }\n        it = m_messages.begin();\n    }\n",
+      "old": "    m_lastMessageCheckTime += deltaTime;\n    while (!m_messages.empty())\n    {\n        Message& front = m_messages.front();\n        IObject* target = front.target.get();\n        if (!target)\n        {\n            m_messages.erase(m_messages.begin());\n            continue;\n        }\n        if (front.time > m_lastMessageCheckTime)\n            return;\n        const TemplateMessage message = front.message;\n        m_messages.erase(m_messages.begin());\n        target->handleMessage(message, 0, false);                \n    }\n"
+    },
+    {
+      "new": "    cullerObject = cullerObject->updateObject(objectTranslation(object), visualRadius);\n    object->setGridCullerObject(cullerObject);\n\n    CullerObject* latencyObject = object->getLatencyCullerObject();\n    if (latencyObject)\n    {\n        float radius = objectSpeed(object);\n        radius *= LatencyCompensation::getMaxLatency();\n        radius = object->getPhysicBoundingRadius() + radius + 0.5f;\n",
+      "old": "    cullerObject = cullerObject->updateObject(objectTranslation(object), visualRadius);\n    object->setGridCullerObject(cullerObject);\n\n    CullerObject* latencyObject = object->getLatencyCullerObject();\n    if (latencyObject)\n    {\n        const float speed = objectSpeed(object);\n        const float latencyDistance = LatencyCompensation::getMaxLatency() * speed;\n        const float radius = object->getPhysicBoundingRadius() + latencyDistance + 0.5f;\n"
+    },
+    {
+      "new": "    m_objectsFromGrid.clear();\n\n    std::map<unsigned int, IObject*>::iterator it;\n    for (it = m_allRegisteredObjects.begin();\n",
+      "old": "    if (!m_objectsFromGrid.empty())\n        m_objectsFromGrid.clear();\n\n    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();\n"
+    },
+    {
+      "new": "void ObjectManager::removeAllMessagesTo(IObject* to)\n{\n    if (m_messages.empty())\n        return;\n\n    for (std::list<Message>::iterator it = m_messages.begin(); it != m_messages.end(); )\n",
+      "old": "void ObjectManager::removeAllMessagesTo(IObject* to)\n{\n    for (std::list<Message>::iterator it = m_messages.begin(); it != m_messages.end(); )\n"
+    },
+    {
+      "new": "    while (it != m_messages.end())\n    {\n        Message& entry = *it;\n        IObject* target = entry.target.get();\n",
+      "old": "    while (it != m_messages.end())\n    {\n        IObject* target = it->target.get();\n"
+    },
+    {
+      "new": "            if (entry.time > m_lastMessageCheckTime)\n                return;\n            const TemplateMessage message = entry.message;\n",
+      "old": "            if (it->time > m_lastMessageCheckTime)\n                return;\n            const TemplateMessage message = it->message;\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 409, \"\")\n            << \"can't create static culler\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 409, __FUNCTION__)\n            << \"can't create static culler\";\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 415, \"\")\n            << \"can't create dynamic culler\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 415, __FUNCTION__)\n            << \"can't create dynamic culler\";\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 421, \"\")\n            << \"can't create noCollisionCuller culler\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 421, __FUNCTION__)\n            << \"can't create noCollisionCuller culler\";\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 427, \"\")\n            << \"can't create dynamic culler\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 427, __FUNCTION__)\n            << \"can't create dynamic culler\";\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 433, \"\")\n            << \"can't create latencyCompensationCuller\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 433, __FUNCTION__)\n            << \"can't create latencyCompensationCuller\";\n"
+    },
+    {
+      "new": "    const Vec3 minimum( minimum2.x, 0.0f, minimum2.y );\n    const Vec3 maximum( maximum2.x, 0.0f, maximum2.y );\n    const Vec3 extent(\n        maximum.x - minimum.x,\n        maximum.y - minimum.y,\n        maximum.z - minimum.z\n    );\n    const float halfDiagonal = sqrtf(\n        extent.x * extent.x + extent.y * extent.y + extent.z * extent.z) * 0.5f;\n    const Vec3 centre = vec3Sum(minimum, vec3Scaled(extent, 0.5f));\n\n",
+      "old": "    const Vec3 minimum( minimum2.x, 0.0f, minimum2.y );\n    const Vec3 maximum( maximum2.x, 0.0f, maximum2.y );\n#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    \n    const float extentX=(((maximum.x))-((minimum.x)));\n    const float extentZ=(((maximum.z))-((minimum.z)));\n    const Vec3 extent(((float)(extentX)),0,((float)(extentZ)));\n    const float halfDiagonal=((float)(((sqrtf(((((((extentX)*(extentX)))+((0))))+(((extentZ)*(extentZ))))))*((0.5f)))));  \n#else\n    const Vec3 extent(\n        maximum.x - minimum.x,\n        maximum.y - minimum.y,\n        maximum.z - minimum.z\n    );\n#endif\n"
+    },
+    {
+      "new": "    if (extent.x != extent.z)\n        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 445, \"\")\n            << \"grid not sqr\";\n\n",
+      "old": "    if (extent.x != extent.z)\n        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 445, __FUNCTION__)\n            << \"grid not sqr\";\n\n#if DEDICATED && !defined(_MSC_VER)\n     \n    const Vec3 centre(((float)((((minimum.x))+((((extent.x))*((.5f))))))),\n        ((float)((((minimum.y))+((((extent.y))*((.5f))))))),\n        ((float)((((minimum.z))+((((extent.z))*((.5f))))))));\n#else\n    const Vec3 centre(\n        minimum.x + extent.x * 0.5f,\n        minimum.y + extent.y * 0.5f,\n        minimum.z + extent.z * 0.5f\n    );\n    const float halfDiagonal = static_cast<float>(\n        std::sqrt(extent.x * extent.x + extent.y * extent.y + extent.z * extent.z) * 0.5f);\n#endif\n"
+    },
+    {
+      "new": "    const float half = extent.x * 0.5f;\n    const float halfWidth = half > 1000.0f ? 1000.0f : half;\n    const float rootWidth = halfWidth + halfDiagonal;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    const float half=(((extent.x))*((.5f)));\n    const float halfWidth=((half)>((1000))) ? (1000) : half;\n    const float rootWidth=((float)(((halfWidth)+((halfDiagonal)))));  \n#else\n    const float halfWidth = extent.x * 0.5f < 1000.0f ? extent.x * 0.5f : 1000.0f;\n    const float rootWidth = halfWidth + halfDiagonal;\n#endif\n    const float firstChildOffset = extent.x * 0.25f;\n"
+    },
+    {
+      "new": "    m_quadTreeCuller->initQuadTree(centre, extent.x * 0.5f, 32.0f, rootWidth);\n    m_noCollisionQuadTreeCuller->initQuadTree(centre, extent.x * 0.5f, 32.0f, rootWidth);\n    m_latencyCompensationCuller->initQuadTree(centre, extent.x * 0.25f, 32.0f, rootWidth);\n\n    if (gameLogic && gameLogic->isServer())\n        LatencyCompensation::m_isEnabled = true;\n    else\n        LatencyCompensation::m_isEnabled = false;\n",
+      "old": "    m_quadTreeCuller->initQuadTree(centre, firstChildOffset, 32.0f, rootWidth);\n    m_noCollisionQuadTreeCuller->initQuadTree(centre, firstChildOffset, 32.0f, rootWidth);\n    m_latencyCompensationCuller->initQuadTree(centre, firstChildOffset, 32.0f, rootWidth);\n\n    LatencyCompensation::m_isEnabled = gameLogic && gameLogic->isServer();\n"
+    },
+    {
+      "new": "    else\n    {\n        char message[336];\n        std::abort();\n    }\n",
+      "old": "    else\n    {\n        char message[320];\n        std::abort();\n    }\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 409, \"\").getStream()\n            << \"can't create static culler\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 409, \"\")\n            << \"can't create static culler\";\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 415, \"\").getStream()\n            << \"can't create dynamic culler\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 415, \"\")\n            << \"can't create dynamic culler\";\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 421, \"\").getStream()\n            << \"can't create noCollisionCuller culler\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 421, \"\")\n            << \"can't create noCollisionCuller culler\";\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 427, \"\").getStream()\n            << \"can't create dynamic culler\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 427, \"\")\n            << \"can't create dynamic culler\";\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 433, \"\").getStream()\n            << \"can't create latencyCompensationCuller\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 433, \"\")\n            << \"can't create latencyCompensationCuller\";\n"
+    },
+    {
+      "new": "    float rootWidth = sqrtf(\n        extent.x * extent.x + extent.y * extent.y + extent.z * extent.z) * 0.5f;\n",
+      "old": "    const float halfDiagonal = sqrtf(\n        extent.x * extent.x + extent.y * extent.y + extent.z * extent.z) * 0.5f;\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 445, \"\").getStream()\n            << \"grid not sqr\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 445, \"\")\n            << \"grid not sqr\";\n"
+    },
+    {
+      "new": "    rootWidth += std::min(extent.x * 0.5f, 1000.0f);\n",
+      "old": "    const float half = extent.x * 0.5f;\n    const float halfWidth = half > 1000.0f ? 1000.0f : half;\n    const float rootWidth = halfWidth + halfDiagonal;\n"
+    },
+    {
+      "new": "    static float fadeDist = 0.2f;\n    static float fadeRate = 4.0f;\n",
+      "old": "    static const float fadeDist = 0.2f;\n    static const float fadeRate = 4.0f;\n"
+    },
+    {
+      "new": "#else\n    Vec3 difference;\n    const Vec3 position = object->getAbsolutePosition();\n",
+      "old": "#else\n    const Vec3& position = object->getAbsolutePosition();           \n"
+    },
+    {
+      "new": "    const Vec3 camera(consts.cameraX, consts.cameraY, consts.cameraZ);\n    difference.x = camera.x - position.x;\n    difference.y = camera.y - position.y;\n    difference.z = camera.z - position.z;\n\n    const float radiusSq = radius * radius;\n",
+      "old": "    const float dx = consts.cameraX - position.x;\n    const float dy = consts.cameraY - position.y;\n    const float dz = consts.cameraZ - position.z;\n\n    const float radiusSq = radius * radius;\n"
+    },
+    {
+      "new": "    float distanceSq = difference.x * difference.x +\n                       difference.y * difference.y +\n                       difference.z * difference.z - radiusSq;\n",
+      "old": "    float distanceSq = dx * dx + dy * dy + dz * dz - radiusSq;\n"
+    },
+    {
+      "new": "#else\n    const Vec3 position = object->getAbsolutePosition();\n    Vec3 difference;\n\n    const Vec3 camera(consts.cameraX, consts.cameraY, consts.cameraZ);\n",
+      "old": "#else\n    Vec3 difference;\n    const Vec3 position = object->getAbsolutePosition();\n\n    ObjectGeometryFadeView* const geometry =\n        static_cast<ObjectGeometryFadeView*>(object_detail::LayoutAccess::geometry(object));\n\n    const Vec3 camera(consts.cameraX, consts.cameraY, consts.cameraZ);\n"
+    },
+    {
+      "new": "    float distanceSq = difference.x * difference.x +\n                       difference.y * difference.y +\n                       difference.z * difference.z - radiusSq;\n\n    ObjectGeometryFadeView* const geometry =\n        static_cast<ObjectGeometryFadeView*>(object_detail::LayoutAccess::geometry(object));\n\n    if (!(distanceSq > 0.0f))\n        distanceSq = 0.0f;\n",
+      "old": "    float distanceSq = difference.x * difference.x +\n                       difference.y * difference.y +\n                       difference.z * difference.z - radiusSq;\n    if (distanceSq <= 0.0f)\n        distanceSq = 0.0f;\n"
+    },
+    {
+      "new": "    if (!(distanceSq > outerSq) &&\n        !(distanceSq > (fadeDist + 1.0f) * threshold))\n    {\n        const float inner = (1.0f - fadeDist) * threshold;\n\n        if (!(distanceSq > inner))\n",
+      "old": "    if (distanceSq > outerSq || distanceSq > (fadeDist + 1.0f) * threshold)\n    {\n        fade = 0.0f;                         \n    }\n    else\n    {\n        const float inner = (1.0f - fadeDist) * threshold;\n\n        if (distanceSq <= inner)\n"
+    },
+    {
+      "new": "        if (!(distanceSq > threshold))\n        {\n             \n            const float current = geometry->m_float2C;\n            if (!(current < 1.0f))\n                return;\n",
+      "old": "        if (distanceSq <= threshold)\n        {\n             \n            const float current = geometry->m_float2C;\n            if (current >= 1.0f)\n                return;\n"
+    },
+    {
+      "new": "            if (!(target > rateLimited))\n                target = rateLimited;\n            fade = target > 1.0f ? 1.0f : target;\n",
+      "old": "            if (target <= rateLimited)\n                target = rateLimited;\n            fade = target <= 1.0f ? target : 1.0f;\n"
+    },
+    {
+      "new": "            if (!(current > 0.0f))\n                return;\n\n            const float rateLimited = current - fadeRate * consts.fadeStep;\n",
+      "old": "            if (current <= 0.0f)\n                return;\n\n            const float rateLimited = current - fadeRate * consts.fadeStep;\n"
+    },
+    {
+      "new": "            if (target > rateLimited)\n                target = rateLimited;\n            fade = target > 0.0f ? target : 0.0f;\n",
+      "old": "            if (target > rateLimited)\n                target = rateLimited;\n            fade = target <= 0.0f ? 0.0f : target;\n"
+    },
+    {
+      "new": "    const Vec3& absolutePosition = object->getAbsolutePosition();\n    Vec3 difference;\n    const Vec3 position(absolutePosition.x, absolutePosition.y, absolutePosition.z);\n\n    const Vec3 camera(consts.cameraX, consts.cameraY, consts.cameraZ);\n",
+      "old": "    const Vec3 position = object->getAbsolutePosition();\n    Vec3 difference;\n\n    const Vec3 camera(consts.cameraX, consts.cameraY, consts.cameraZ);\n"
     }
   ],
   "version": 1

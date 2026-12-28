@@ -969,15 +969,15 @@ void HeightmapCluster::handleEvent(EventCategory category, unsigned int id,
  
  
 void HeightmapCluster::compileWaterMeshesIntoHeightmap()
-/* RECON: different 33:45222 */ {
+{
     std::vector<IObject*> waterObjects;                                   
 
     objectManager->updateObjectsInGrid();                                 
 
     const int n = getClusterSize();                                       
-    for (int z = -(n / 2); z <= n / 2; ++z)
+    for (int z = -n / 2; z <= n / 2; ++z)
     {
-        for (int x = -(n / 2); x <= n / 2; ++x)
+        for (int x = -n / 2; x <= n / 2; ++x)
         {
             getHeightmapInSector(x, z)                                    
                 ->compileWaterMeshesIntoHeightmap(waterObjects);          

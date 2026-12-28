@@ -70,7 +70,25 @@ static NATNegotiator FindNegotiatorForCookie(int cookie)
 static NATNegotiator AddNegotiator()
 /* RECON: unverified */ {
 	
-	struct _NATNegotiator _neg;
+	struct
+	{
+		SOCKET negotiateSock;
+		SOCKET gameSock;
+		int cookie;
+		int clientindex;
+		NegotiateState state;
+		int initAckRecv[3];
+		int retryCount;
+		int maxRetryCount;
+		unsigned long retryTime;
+		unsigned int guessedIP;
+		unsigned short guessedPort;
+		unsigned char gotRemoteData;
+		unsigned char sendGotRemoteData;
+		NegotiateProgressFunc progressCallback;
+		NegotiateCompletedFunc completedCallback;
+		void *userdata;
+	} _neg;
 	
 
 	memset(&_neg, 0, sizeof(_neg));
@@ -272,7 +290,7 @@ static void SendInitPackets(NATNegotiator neg)
 }
 
 static void SendPingPacket(NATNegotiator neg)
-/* RECON: different 33:5150 */ {
+{
 	struct
 	{
 		unsigned char magic[NATNEG_MAGIC_LEN];
@@ -364,7 +382,7 @@ static unsigned int NameToIp(const char *name)
 }
 
 static unsigned int ResolveServer(const char * overrideHostname, const char * defaultHostname)
-/* RECON: different 33:5157 */ {
+{
 	const char * hostname;
 	char hostnameBuffer[64];
 
@@ -494,7 +512,7 @@ NegotiateError NNBeginNegotiationWithSocket(SOCKET gamesocket, int cookie, int c
 }
 
 void NNCancel(int cookie)
-/* RECON: different 33:34723 */ {
+{
 	NATNegotiator neg = FindNegotiatorForCookie(cookie);
 	if (neg == NULL)
 		return;
@@ -628,16 +646,80 @@ void NNThink()
 /* RECON: different 33:28283 */ {
 	int i;
 
-	if(negotiateList == NULL || ArrayLength(negotiateList) == 0)
-	{
-		NegotiateThink(NULL);
+	if (negotiateList == NULL)
 		return;
-	}
 
 	for(i = ArrayLength(negotiateList) - 1 ; i >= 0 ; i--)
 	{
 		//we go backwards in case we need to remove one..
-		NegotiateThink((NATNegotiator)ArrayNth(negotiateList, i));
+		NATNegotiator neg = (NATNegotiator)ArrayNth(negotiateList, i);
+		static char indata[NNINBUF_LEN];
+		struct sockaddr_in saddr;
+		int saddrlen = sizeof(struct sockaddr_in);
+		int error;
+
+		if (neg->state == ns_canceled)
+		{
+			RemoveNegotiator(neg);
+			continue;
+		}
+
+		if (neg->negotiateSock != INVALID_SOCKET)
+		{
+			while (CanReceiveOnSocket(neg->negotiateSock))
+			{
+				error = recvfrom(neg->negotiateSock, indata, NNINBUF_LEN, 0, (struct sockaddr *)&saddr, &saddrlen);
+				if (gsiSocketIsError(error))
+					break;
+
+				NNProcessData(indata, error, &saddr);
+				if (neg->state == ns_canceled)
+					break;
+
+				if (neg->negotiateSock == INVALID_SOCKET)
+					break;
+			}
+		}
+
+		if (neg->state == ns_initsent || neg->state == ns_connectping)
+		{
+			if (current_time() > neg->retryTime)
+			{
+				if (neg->retryCount > neg->maxRetryCount)
+				{
+					neg->completedCallback(nr_inittimeout, INVALID_SOCKET, NULL, neg->userdata);
+					NNCancel(neg->cookie);
+				}
+				else
+				{
+					neg->retryCount++;
+					if (neg->state == ns_initsent)
+						SendInitPackets(neg);
+					else
+						SendPingPacket(neg);
+				}
+			}
+		}
+
+		if (neg->state == ns_finished && current_time() > neg->retryTime)
+		{
+			if (neg->gameSock == INVALID_SOCKET)
+			{
+				struct sockaddr_in saddr;
+				saddr.sin_family = AF_INET;
+				saddr.sin_port = htons(neg->guessedPort);
+				saddr.sin_addr.s_addr = neg->guessedIP;
+				neg->completedCallback(nr_success, neg->negotiateSock, &saddr, neg->userdata);
+				neg->negotiateSock = INVALID_SOCKET;
+			}
+			NNCancel(neg->cookie);
+		}
+
+		if (neg->state == ns_initack && current_time() > neg->retryTime)
+		{
+			neg->completedCallback(nr_deadbeatpartner, INVALID_SOCKET, NULL, neg->userdata);
+			NNCancel(neg->cookie);
+		}
 	}
 }
 

@@ -11,6 +11,14 @@
     {
       "new": "    bool  snapSpawnedObject(IObject* object);\n",
       "old": "    void  snapSpawnedObject(IObject* object);\n"
+    },
+    {
+      "new": "#include \"../IObjectSpawner.h\"\n#include \"../../../Physics/ICollisionMesh.h\"\n",
+      "old": "#include \"../IObjectSpawner.h\"\n"
+    },
+    {
+      "new": "        CollisionMeshSlot() : mesh(0), valid(true) {}\n        ~CollisionMeshSlot() { delete mesh; }\n        ICollisionMesh* mesh;                         \n",
+      "old": "        CollisionMeshSlot() : mesh(0), valid(true) {}\n        ICollisionMesh* mesh;                         \n"
     }
   ],
   "version": 1

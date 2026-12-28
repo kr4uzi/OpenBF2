@@ -23,6 +23,38 @@
     {
       "new": "\tgpiDisconnect(connection, GPITrue);\n\tgpiReset(connection);\n",
       "old": "    // Make a note of connection state prior to reset\n    /////////////////////////////////////////////////\n    oldState = iconnection->connectState;\n\n\tgpiDisconnect(connection, GPITrue);\n\t//Added by Saad Nader\n\t//08-28-2004; fix for memory leaks after being disconnected abruptly\n\t////////////////////////////////////////////////\n    gpiReset(connection);\n\n    // If we were connected prior, set to disconnected to save off info cache\n    //////////////////////////////////////////////////////////////////////////\n    if (oldState == GPI_CONNECTED)\n        iconnection->connectState = GPI_DISCONNECTED;\n"
+    },
+    {
+      "new": "GPResult gpGetBuddyStatus(\n  GPConnection * connection,\n  int index, \n  GPBuddyStatus * status\n)\n{\n\tGPIConnection * iconnection;\n\tint num;\n\tGPIProfile * profile;\n\tGPIBuddyStatus * buddyStatus;\n",
+      "old": "GPResult gpGetBuddyStatus(\n  GPConnection * connection,\n  int index, \n  GPBuddyStatus * status\n)\n{\n\tGPIConnection * iconnection;\n\tint num;\n\tGPIProfile * profile;\n"
+    },
+    {
+      "new": "\tbuddyStatus = profile->buddyStatus;\n\tassert(buddyStatus);\n\tstatus->profile = (GPProfile)profile->profileId;\n\tstatus->status = buddyStatus->status;\n#ifndef GSI_UNICODE\n\tif(buddyStatus->statusString)\n\t\tstrzcpy(status->statusString, buddyStatus->statusString, GP_STATUS_STRING_LEN);\n\telse\n\t\tbuddyStatus->statusString[0] = '\\0';\n\t\n\n\tif(buddyStatus->locationString)\n\t\tstrzcpy(status->locationString, buddyStatus->locationString, GP_LOCATION_STRING_LEN);\n\telse\n\t\tbuddyStatus->locationString[0] = '\\0';\n",
+      "old": "\tassert(profile->buddyStatus);\n\tstatus->profile = (GPProfile)profile->profileId;\n\tstatus->status = profile->buddyStatus->status;\n#ifndef GSI_UNICODE\n\tif(profile->buddyStatus->statusString)\n\t\tstrzcpy(status->statusString, profile->buddyStatus->statusString, GP_STATUS_STRING_LEN);\n\telse\n\t\tstatus->statusString[0] = '\\0';\n\t\n\n\tif(profile->buddyStatus->locationString)\n\t\tstrzcpy(status->locationString, profile->buddyStatus->locationString, GP_LOCATION_STRING_LEN);\n\telse\n\t\tstatus->locationString[0] = '\\0';\n"
+    },
+    {
+      "new": "\tstatus->ip = buddyStatus->ip;\n\tstatus->port = buddyStatus->port;\n",
+      "old": "\tstatus->ip = profile->buddyStatus->ip;\n\tstatus->port = profile->buddyStatus->port;\n\tstatus->quietModeFlags = profile->buddyStatus->quietModeFlags;\n"
+    },
+    {
+      "new": "#line 1452\nGPResult gpGetBuddyStatus(\n",
+      "old": "GPResult gpGetBuddyStatus(\n"
+    },
+    {
+      "new": "#line 1696\nGPResult gpGetBuddyStatusInfo(\n",
+      "old": "GPResult gpGetBuddyStatusInfo(\n"
+    },
+    {
+      "new": "\tif(cdkey && (cdkey[0] == '\\0'))\n\t\tcdkey = NULL;\n\n\t// Check for no callback.\n\t/////////////////////////\n\tif(callback == NULL)\n\t\tError(connection, GP_PARAMETER_ERROR, \"No callback.\");\n\n\t// Check for simulation mode.\n",
+      "old": "\tif(cdkey && (cdkey[0] == '\\0'))\n\t\tcdkey = NULL;\n\n\t// Check for no callback.\n\t/////////////////////////\n\tif(callback == NULL)\n\t\tError(connection, GP_PARAMETER_ERROR, \"No callback.\");\n\t\n\t// Check the length of the nick.\n\t////////////////////////////////\n\tif(strlen(nick) >= GP_NICK_LEN)\n\t\tError(connection, GP_PARAMETER_ERROR, \"Nick too long.\");\n\n\t// Check the length of the uniquenick.\n\t//////////////////////////////////////\n\tif(strlen(uniquenick) >= GP_UNIQUENICK_LEN)\n\t\tError(connection, GP_PARAMETER_ERROR, \"Uniquenick too long.\");\n\n\t// Check the length of the email.\n\t/////////////////////////////////\n\tif(strlen(email) >= GP_EMAIL_LEN)\n\t\tError(connection, GP_PARAMETER_ERROR, \"Email too long.\");\n\n\t// Check the length of the password.\n\t////////////////////////////////////\n\tif(strlen(password) >= GP_PASSWORD_LEN)\n\t\tError(connection, GP_PARAMETER_ERROR, \"Password too long.\");\n\n\t// Check for simulation mode.\n"
+    },
+    {
+      "new": "GPResult gpRevokeBuddyAuthorization(\n  GPConnection * connection,\n  GPProfile profile\n)\n{\n\tGPIConnection * iconnection;\n\tGPIBuffer * outputBuffer;\n",
+      "old": "GPResult gpRevokeBuddyAuthorization(\n  GPConnection * connection,\n  GPProfile profile\n)\n{\n\tGPIConnection * iconnection;\n"
+    },
+    {
+      "new": "\t// Send the invite.\n\t///////////////////\n\toutputBuffer = &iconnection->outputBuffer;\n\tgpiAppendStringToBuffer(connection, outputBuffer, \"\\\\revoke\\\\\");\n\tgpiAppendStringToBuffer(connection, outputBuffer, \"\\\\sesskey\\\\\");\n\tgpiAppendIntToBuffer(connection, outputBuffer, iconnection->sessKey);\n\tgpiAppendStringToBuffer(connection, outputBuffer, \"\\\\profileid\\\\\");\n\tgpiAppendIntToBuffer(connection, outputBuffer, profile);\n\tgpiAppendStringToBuffer(connection, outputBuffer, \"\\\\final\\\\\");\n",
+      "old": "\t// Send the invite.\n\t///////////////////\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\revoke\\\\\");\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\sesskey\\\\\");\n\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->sessKey);\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\profileid\\\\\");\n\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, profile);\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\final\\\\\");\n"
     }
   ],
   "version": 1

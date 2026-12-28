@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "inline bool unchanged(const Vec3& current,const Vec3& previous)\n{\n    const float epsilon=(1.1920929e-7f);\n    return ((epsilon)>=(fabsf((((float)((((current.x))-((previous.x)))))))))\n        && ((epsilon)>=(fabsf((((current.y))-((previous.y))))))\n        && ((epsilon)>=(fabsf((((current.z))-((previous.z))))));\n}\n\ninline bool changed(const Vec3& current, const Vec3& previous)\n{\n    return !unchanged(current, previous);\n}\n",
+      "old": "inline bool unchanged(const Vec3& current,const Vec3& previous)\n{\n    const float epsilon=(1.1920929e-7f);\n    return ((epsilon)>=(fabsf((((float)((((current.x))-((previous.x)))))))))\n        && ((epsilon)>=(fabsf((((current.y))-((previous.y))))))\n        && ((epsilon)>=(fabsf((((current.z))-((previous.z))))));\n}\n"
+    },
+    {
+      "new": "    if (length < 1.1920929e-7f)\n    {\n        q.w = 1.0f;\n        q.x = 0.0f;\n        q.y = 0.0f;\n        q.z = 0.0f;\n    }\n    else\n    {\n        q.w /= length;\n        q.x /= length;\n        q.y /= length;\n        q.z /= length;\n    }\n",
+      "old": "    if (!(((1.1920929e-7f))>(length))) {\n        q.w=((float)((((q.w))/(length)))); q.x=((float)((((q.x))/(length))));\n        q.y=((float)((((q.y))/(length)))); q.z=((float)((((q.z))/(length))));\n    } else { q.w=1; q.x=0; q.y=0; q.z=0; }\n"
+    }
+  ],
+  "version": 1
+}

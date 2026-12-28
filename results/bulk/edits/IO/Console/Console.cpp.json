@@ -179,6 +179,102 @@
     {
       "new": "    if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),\n                   static_cast<IFileSystem::FileAccess>(2), 2))\n",
       "old": "    if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),\n                   static_cast<IFileSystem::FileAccess>(0), 2))\n"
+    },
+    {
+      "new": "    char buf[1024];\n    std::string line;\n    std::istringstream stream(command);\n\n    while (!stream.getline(buf, 1023).eof())\n    {\n        line = buf;\n",
+      "old": "    std::istringstream stream(command);\n    char buf[1024];\n\n    while (stream.getline(buf, 1023, '\\n'))\n    {\n        std::string line(buf);\n"
+    },
+    {
+      "new": "        std::istringstream ls(line);\n        std::string firstToken;\n        std::string result;\n        ls >> firstToken;\n\n        int status;\n        if (fullAccess || (m_access & 2))\n            status = handleCommand(line, result, static_cast<AccessType>(7));\n        else\n            status = handleCommand(line, result, static_cast<AccessType>(1));\n",
+      "old": "        std::istringstream ls(line);\n        std::string firstToken;\n        ls >> firstToken;\n\n        AccessType access;\n        if (fullAccess)                 access = static_cast<AccessType>(7);\n        else if (m_access & 2)          access = static_cast<AccessType>(7);\n        else                            access = static_cast<AccessType>(1);\n\n        std::string result;\n        const int status = handleCommand(line, result, access);\n"
+    },
+    {
+      "new": "        default:\n            break;\n",
+      "old": "        default:\n            if (outputError)\n                output(result);\n            break;\n"
+    },
+    {
+      "new": "        if (fullAccess)\n            ++m_currentScriptLine;\n        out += result;\n    }\n}\n\nvoid OldConsole::setPrompt(const std::string& prompt)\n",
+      "old": "        out += result;\n    }\n}\n\nvoid OldConsole::setPrompt(const std::string& prompt)\n"
+    },
+    {
+      "new": "bool OldConsole::run(const std::string& filePath,\n                     const std::string& arg1, const std::string& arg2,\n                     const std::string& arg3, const std::string& arg4,\n                     const std::string& arg5, const std::string& arg6,\n                     const std::string& arg7, const std::string& arg8,\n                     std::string& result)\n{\n    File file;\n    std::string fileName = filePath;\n\n     \n    if (filePath.find('.') == std::string::npos)\n        fileName = filePath + \".con\";\n\n     \n    if (m_useRelativePaths)\n    {\n        if (fileName.c_str()[0] == '/' || fileName.c_str()[0] == '\\\\')\n",
+      "old": "bool OldConsole::run(const std::string& filePath,\n                     const std::string& arg1, const std::string& arg2,\n                     const std::string& arg3, const std::string& arg4,\n                     const std::string& arg5, const std::string& arg6,\n                     const std::string& arg7, const std::string& arg8,\n                     std::string& result)\n{\n    File file;\n    std::string fileName = filePath;\n\n     \n    if (filePath.find('.') == std::string::npos)\n        fileName = filePath + \".con\";\n\n     \n    if (m_useRelativePaths)\n    {\n        const char first = fileName.c_str()[0];\n        if (first == '/' || first == '\\\\')\n"
+    },
+    {
+      "new": "    if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),\n                   static_cast<IFileSystem::FileAccess>(0), 2))\n    {\n        result = \"Script could not be opened: \" + fileName;\n",
+      "old": "    if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),\n                   static_cast<IFileSystem::FileAccess>(2), 2))\n    {\n        result = \"Script could not be opened: \" + fileName;\n"
+    },
+    {
+      "new": "    Debug(DebugTypeError, \"IO/Console/Console.cpp\", 0x811, \"\")\n        << \"alias not supported any longed in console\";\n",
+      "old": "    Debug(DebugTypeError, \"IO/Console/Console.cpp\", 0x811, \"\")\n        << \"Console aliases are no longer available\";\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"exit\")) == 0)\n        result = \"Alias name is reserved: exit\";\n    else if (compareIgnoreCase(name, std::string(\"quit\")) == 0)\n        result = \"Alias name is reserved: exit\";\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"exit\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"quit\")) == 0)\n        result = \"Alias name is reserved: exit\";\n"
+    },
+    {
+      "new": "    else if (compareIgnoreCase(name, std::string(\"unalias\")) == 0)\n        result = \"Alias name is reserved: unalias\";\n    else if (compareIgnoreCase(name, std::string(\"listalias\")) == 0)\n        result = \"Alias name is reserved: unalias\";\n",
+      "old": "    else if (compareIgnoreCase(name, std::string(\"unalias\")) == 0 ||\n             compareIgnoreCase(name, std::string(\"listalias\")) == 0)\n        result = \"Alias name is reserved: unalias\";\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"exit\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"quit\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"run\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"include\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"alias\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"unalias\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"listalias\")) == 0)\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"exit\")) == 0)\n        result = \"Alias name is reserved: exit\";\n    else if (compareIgnoreCase(name, std::string(\"quit\")) == 0)\n        result = \"Alias name is reserved: exit\";\n    else if (compareIgnoreCase(name, std::string(\"run\")) == 0)\n        result = \"Alias name is reserved: run\";\n    else if (compareIgnoreCase(name, std::string(\"include\")) == 0)\n        result = \"Alias name is reserved: include\";\n    else if (compareIgnoreCase(name, std::string(\"alias\")) == 0)\n        result = \"Alias name is reserved: alias\";\n    else if (compareIgnoreCase(name, std::string(\"unalias\")) == 0)\n        result = \"Alias name is reserved: unalias\";\n    else if (compareIgnoreCase(name, std::string(\"listalias\")) == 0)\n"
+    },
+    {
+      "new": "        result = \"Alias name is reserved: \" + name;\n    else\n    {\n",
+      "old": "        result = \"Alias name is reserved: unalias\";\n    else\n    {\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"exit\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n    if (compareIgnoreCase(name, std::string(\"quit\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n    if (compareIgnoreCase(name, std::string(\"run\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"exit\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"quit\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"run\")) == 0 ||\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"include\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n    if (compareIgnoreCase(name, std::string(\"alias\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n    if (compareIgnoreCase(name, std::string(\"unalias\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n    if (compareIgnoreCase(name, std::string(\"listalias\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n",
+      "old": "        compareIgnoreCase(name, std::string(\"include\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"alias\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"unalias\")) == 0 ||\n        compareIgnoreCase(name, std::string(\"listalias\")) == 0)\n        result = \"Alias name is reserved: \" + name;\n    else\n    {\n"
+    },
+    {
+      "new": "    for (std::string::size_type i = 0; i < name.size(); ++i)\n    {\n        if ((name[i] < 'a' || name[i] > 'z') &&\n            (name[i] < '0' || name[i] > '9') && name[i] != '_')\n        {\n            result = \"Alias name is reserved: \" + name;\n            return 2;\n        }\n    }\n    m_aliases.insert(std::make_pair(name, command));\n    return 1;\n",
+      "old": "        for (std::string::size_type i = 0; i < name.size(); ++i)\n        {\n            if ((name[i] < 'a' || name[i] > 'z') &&\n                (name[i] < '0' || name[i] > '9') && name[i] != '_')\n            {\n                result = \"Alias name is reserved: \" + name;\n                return 2;\n            }\n        }\n        m_aliases.insert(std::make_pair(name, command));\n        return 1;\n    }\n    return 2;\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"exit\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"exit\\\" not allowed as alias.\";\n        return 2;\n    }\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"exit\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"quit\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"quit\\\" not allowed as alias.\";\n        return 2;\n    }\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"quit\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"run\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"run\\\" not allowed as alias.\";\n        return 2;\n    }\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"run\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"include\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"include\\\" not allowed as alias.\";\n        return 2;\n    }\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"include\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"alias\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"alias\\\" not allowed as alias.\";\n        return 2;\n    }\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"alias\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"unalias\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"unalias\\\" not allowed as alias.\";\n        return 2;\n    }\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"unalias\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"listalias\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"listalias\\\" not allowed as alias.\";\n        return 2;\n    }\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"listalias\")) == 0)\n    {\n        result = \"Alias name is reserved: \" + name;\n        return 2;\n    }\n"
+    },
+    {
+      "new": "        if ((name[i] < 'a' || name[i] > 'z') &&\n            (name[i] < '0' || name[i] > '9') && name[i] != '_')\n        {\n            result = \"Wrong syntax!: \\\"\" + name + \"\\\" not allowed as alias.\";\n            return 2;\n        }\n",
+      "old": "        if ((name[i] < 'a' || name[i] > 'z') &&\n            (name[i] < '0' || name[i] > '9') && name[i] != '_')\n        {\n            result = \"Alias name is reserved: \" + name;\n            return 2;\n        }\n"
+    },
+    {
+      "new": "    std::map<std::string, std::string, NoCaseStringCompare>::iterator it;\n    for (int i = m_depth; i >= 0; --i)            \n    {\n        it = m_levels[i].m_variables.find(name);\n",
+      "old": "    std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it;\n    for (int i = m_depth; i >= 0; --i)            \n    {\n        it = m_levels[i].m_variables.find(name);\n"
+    },
+    {
+      "new": "    int first = static_cast<int>(m_lines.size()) - m_linesWritten;\n    first = first > 0 ? first : 0;\n",
+      "old": "    int first = static_cast<int>(m_lines.size()) - m_linesWritten;\n    if (first < 0)\n        first = 0;\n"
     }
   ],
   "version": 1

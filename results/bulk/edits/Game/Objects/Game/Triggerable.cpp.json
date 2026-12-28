@@ -91,6 +91,10 @@
     {
       "new": "    std::vector<IObject*>::iterator it = m_objectsInArea.begin();\n    if (it != m_objectsInArea.end())\n    {\n        do\n        {\n            handleTrigger(deltaTime);\n            it++;\n        } while (it != m_objectsInArea.end());\n    }\n",
       "old": "    for (IObject** it = m_objectsInArea.begin().base(); it != m_objectsInArea.end().base(); ++it)\n        handleTrigger(deltaTime);\n"
+    },
+    {
+      "new": "    return sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) < m_template->m_radius;\n",
+      "old": "    return sqrtf(delta.z * delta.z + (delta.y * delta.y + delta.x * delta.x)) < m_template->m_radius;\n"
     }
   ],
   "version": 1

@@ -7,6 +7,10 @@
     {
       "new": "    gsi_bool buddyOrBlockCache;\n\tGPIBuddyStatusInfo *buddyStatusInfo;\n} GPIProfile;\n",
       "old": "    gsi_bool buddyOrBlockCache;\n} GPIProfile;\n"
+    },
+    {
+      "new": "\tchar * locationString;\n\tunsigned int ip;\n\tint port;\n\tGPEnum quietModeFlags;\n} GPIBuddyStatus;\n",
+      "old": "\tchar * locationString;\n\tunsigned int ip;\n\tunsigned short port;\n\tGPEnum quietModeFlags;\n} GPIBuddyStatus;\n"
     }
   ],
   "version": 1

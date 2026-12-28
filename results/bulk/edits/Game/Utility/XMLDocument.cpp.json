@@ -15,6 +15,14 @@
     {
       "new": "bool XMLNode::addAttribute(XMLAttribute* attribute)\n{\n    char scratch[336];\n    if (!attribute)\n",
       "old": "bool XMLNode::addAttribute(XMLAttribute* attribute)\n{\n    if (!attribute)\n"
+    },
+    {
+      "new": "void XMLNode::setAttribute(const std::string& name, const std::string& value)\n{\n    char scratch[320];\n    for (unsigned int i = 0; i < attributes.size(); ++i)\n",
+      "old": "void XMLNode::setAttribute(const std::string& name, const std::string& value)\n{\n    for (unsigned int i = 0; i < attributes.size(); ++i)\n"
+    },
+    {
+      "new": "std::string XMLNode::getAttribute(const std::string& name) const\n{\n    char scratch[304];\n    for (unsigned int i = 0; i < attributes.size(); ++i)\n",
+      "old": "std::string XMLNode::getAttribute(const std::string& name) const\n{\n    for (unsigned int i = 0; i < attributes.size(); ++i)\n"
     }
   ],
   "version": 1

@@ -599,10 +599,14 @@ bool Particle::handleCollision(IObject* other, const Vec3&, const Vec3& normal, 
             {
                  
                 const Vec3& position = getAbsolutePosition();            
-                Vec3 soundPosition;
-                soundPosition.x = (contact.x + position.x) + normal.x * 0.05f;
-                soundPosition.y = (contact.y + position.y) + normal.y * 0.05f;
-                soundPosition.z = (contact.z + position.z) + normal.z * 0.05f;
+                const Vec3 collisionPosition(position.x + contact.x,
+                                             position.y + contact.y,
+                                             position.z + contact.z);
+                const Vec3 offset(normal.x * 0.05f, normal.y * 0.05f,
+                                  normal.z * 0.05f);
+                const Vec3 soundPosition(collisionPosition.x + offset.x,
+                                         collisionPosition.y + offset.y,
+                                         collisionPosition.z + offset.z);
                  
                 static_cast<Emitter*>(emitter)->playParticleCollisionSound(
                     soundPosition, firstMaterial, secondMaterial);
@@ -617,17 +621,13 @@ bool Particle::handleCollision(IObject* other, const Vec3&, const Vec3& normal, 
          
          
         const Mat4& transform = getVisualAbsoluteTransformation();
-        Vec3 direction;
-        direction.x = transform.m[8];
-        direction.y = transform.m[9];
-        direction.z = transform.m[10];
+        const Vec3 direction(transform.m[8], transform.m[9], transform.m[10]);
         const Vec3 effectNormal = normal;
         const IObjectTemplate* const effect = objectTemplate->getCollisionEffectTemplate();
         const Vec3& position = getAbsolutePosition();
-        Vec3 effectPosition;
-        effectPosition.x = contact.x + position.x;
-        effectPosition.y = contact.y + position.y;
-        effectPosition.z = contact.z + position.z;
+        const Vec3 effectPosition(position.x + contact.x,
+                                  position.y + contact.y,
+                                  position.z + contact.z);
         gameLogic->playCollisionEffect(effectPosition, effect, effectNormal, direction);    
         destroy(true);
     }

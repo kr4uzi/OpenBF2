@@ -99,6 +99,10 @@
     {
       "new": "    bool pressed = false;\n    if ((input.mappingFlags >> io::PIToggleCameraMode) & 1ULL)\n        pressed = input.inputs[io::PIToggleCameraMode] > 0.5f;\n\n    if (pressed)\n",
       "old": "    if ((input.mappingFlags & (1ULL << io::PIToggleCameraMode)) &&\n        input.inputs[io::PIToggleCameraMode] > 0.5f)\n"
+    },
+    {
+      "new": "    m_ownCameras.insert(std::make_pair(0,\n        static_cast<ICameraObject*>(queryInterface(IID_ICameraObject))));\n\n    m_playerControlObjs.insert(std::make_pair(0,\n        static_cast<IPlayerControlObject*>(queryInterface(IID_IPlayerControlObject))));\n",
+      "old": "    ICameraObject* camera =\n        static_cast<ICameraObject*>(queryInterface(IID_ICameraObject));\n    m_ownCameras.insert(std::make_pair(0, camera));\n\n    IPlayerControlObject* pco =\n        static_cast<IPlayerControlObject*>(queryInterface(IID_IPlayerControlObject));\n    m_playerControlObjs.insert(std::make_pair(0, pco));\n"
     }
   ],
   "version": 1

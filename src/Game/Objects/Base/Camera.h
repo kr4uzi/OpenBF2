@@ -37,11 +37,11 @@ public:
     virtual void setCameraId(int id);                        
     virtual int  getCameraId();                              
     virtual bool setViewMode(CameraViewMode mode, IObject* object, bool force);    
+    virtual CameraViewMode getViewMode() const;              
     virtual int  getPcoId();                                 
     virtual bool isActive() const;                           
     virtual void setIsActive(bool active);                   
     virtual bool getToggleMouseLook();                       
-    virtual CameraViewMode getViewMode() const;              
     virtual void setInterpolatedMode(bool on);               
     virtual void setTraceObjectId(unsigned int id);          
     virtual unsigned int getTraceObjectId();                 

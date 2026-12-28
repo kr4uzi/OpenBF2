@@ -87,22 +87,24 @@ void CollisionMesh::reset()
 }
 bool CollisionMesh::setGeometry(bool wreckGeom)
 /* RECON: different 33:42215 */ {
+    char message[320];
+
     if (!m_template->m_loaded)
         return true;
 
-    if (getGeometryCount() <= 1 && wreckGeom)
+    if (getGeometryCount() <= 1 && wreckGeom == true)
         return false;
 
-    if (static_cast<int>(wreckGeom) == m_requestedGeometry)
+    const int geometry = (wreckGeom == true);
+    if (geometry == m_requestedGeometry)
     {
         m_geometrySelectionPending = 0;
     }
     else
     {
-        const bool wasPending = (m_geometrySelectionPending == 1);
         m_geometryChangeQueued = 1;
-        m_requestedGeometry = wreckGeom;
-        if (wasPending)
+        m_requestedGeometry = geometry;
+        if (m_geometrySelectionPending == 1)
         {
             executeSetGeometry(true);             
         }
@@ -193,8 +195,10 @@ const LocalBoundingBox* CollisionMesh::getBoundingBox(int lod)
 void CollisionMesh::drawDebugMesh(bool wreckGeom, int lod, const Mat4& transform,
                                   bool a, bool b, bool c)
 /* RECON: different 33:52069 */ {
-    if (getGeometryCount() > 1 || !wreckGeom)
-        m_template->drawDebugMesh(wreckGeom, lod, transform, a, b, c);
+    if (getGeometryCount() <= 1 && wreckGeom == true)
+        return;
+
+    m_template->drawDebugMesh(wreckGeom == true, lod, transform, a, b, c);
 }
 
  
@@ -266,18 +270,17 @@ bool CollisionMesh::getDistancePeek(int lod, bool noFacingFilter, const Mat4& ob
     Vec3& outNormal, Vec3& outPosition, float& outPlaneDist, float& outAlong,
     int* outMaterial, CollisionFaceInfo* faceInfo, bool frontFaces, bool firstHit) const
 /* RECON: different 33:51594 */ {
-    bool hit = false;
-    if (m_template->isLodValid(m_requestedGeometry, lod))
+    if (!m_template->isLodValid(m_requestedGeometry, lod))
+        return false;
+
+    const bool hit = m_template->getDistance(m_requestedGeometry, lod, noFacingFilter,
+                                             objectToWorld, worldToObject, rayStart, rayEnd,
+                                             outNormal, outPosition, outPlaneDist, outAlong,
+                                             outMaterial, faceInfo, frontFaces, firstHit);
+    if (faceInfo)
     {
-        hit = m_template->getDistance(m_requestedGeometry, lod, noFacingFilter,
-                                      objectToWorld, worldToObject, rayStart, rayEnd,
-                                      outNormal, outPosition, outPlaneDist, outAlong,
-                                      outMaterial, faceInfo, frontFaces, firstHit);
-        if (faceInfo)
-        {
-            reinterpret_cast<unsigned char*>(faceInfo)[0] = static_cast<unsigned char>(lod);
-            reinterpret_cast<unsigned char*>(faceInfo)[1] = static_cast<unsigned char>(m_geometry);
-        }
+        reinterpret_cast<unsigned char*>(faceInfo)[0] = static_cast<unsigned char>(lod);
+        reinterpret_cast<unsigned char*>(faceInfo)[1] = static_cast<unsigned char>(m_geometry);
     }
     return hit;
 }

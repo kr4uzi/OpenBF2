@@ -179,6 +179,30 @@
     {
       "new": "        const bool notLocal = !client || client->getIsReady();\n        const bool constantRpm = m_template->m_constantRpm != 0 || m == 24;\n        m_engineSound->setIsRunning(m_engineRunning, constantRpm, notLocal);\n",
       "old": "        const bool notLocal = !client || client->getIsReady();\n        m_engineSound->setIsRunning(m_engineRunning,\n                                   m_template->m_constantRpm != 0 || m == 24,\n                                   notLocal);\n"
+    },
+    {
+      "new": "    float rotational;\n    if (!m_engineRunning)\n    {\n        rotational = 0.0f;\n    }\n    else\n    {\n        const bool engineOn = m_rotationInput.z != 0.0f;\n        const int material = getWheelMaterials(m_driveWheel, 0);\n        m_engineSound->update(engineOn, m_soundInput, material);\n        rotational = m_soundRpm;\n    }\n    RotationalBundle::updateRotationalSound(false, rotational);\n",
+      "old": "    float rotational;\n    if (m_engineRunning)\n    {\n        const bool engineOn = m_rotationInput.z != 0.0f;\n        const int material = getWheelMaterials(m_driveWheel, 0);\n        m_engineSound->update(engineOn, m_soundInput, material);\n        rotational = m_soundRpm;\n    }\n    else\n    {\n        rotational = 0.0f;\n    }\n    RotationalBundle::updateRotationalSound(false, rotational);\n"
+    },
+    {
+      "new": "    static float degToRad = 0.017453292f;\n    const int type = m_template->getEngineType();\n    float value;\n    if (type & 0x20) {\n        const float angle = m_currentAngle;\n        value = angle / (m_template->getMaxAngleOfAttack() * degToRad);\n    } else value = m_input;\n    return std::fabs(clampValue(value, -1.0f, 1.0f));\n",
+      "old": "    static const float degToRad = 0.017453292f;\n    const int type = m_template->getEngineType();\n    float value;\n    if (type & 0x20) {\n        const float angle = m_currentAngle;\n        value = angle / (m_template->getMaxAngleOfAttack() * degToRad);\n    } else value = m_input;\n    if (value < -1.0f) value = -1.0f;\n    else if (value > 1.0f) value = 1.0f;\n    return std::fabs(value);\n"
+    },
+    {
+      "new": "    m_dword204 = 0;\n    EngineSound* engineSound = m_engineSound.get();\n    m_dword1E0 = 0;\n    m_dword1F0 = 0;\n    m_lightSource = 0;\n    m_engineRunning = false;\n    m_wrecked = false;\n    m_byte1DC = false;\n    m_byte208 = false;\n    engineSound->setIsRunning(false, true, false);\n",
+      "old": "    m_dword204 = 0;\n    m_dword1E0 = 0;\n    m_dword1F0 = 0;\n    m_lightSource = 0;\n    m_engineRunning = false;\n    m_wrecked = false;\n    m_byte1DC = false;\n    m_byte208 = false;\n    m_engineSound->setIsRunning(false, true, false);\n"
+    },
+    {
+      "new": "    if (!m_windAffector)\n        return;\n    windAffectorSetActive(m_windAffector, false);\n}\n\n \n \n \n \nvoid EngineBase::initSound()\n",
+      "old": "    if (m_windAffector)\n        windAffectorSetActive(m_windAffector, false);                                 \n}\n\n \n \n \n \nvoid EngineBase::initSound()\n"
+    },
+    {
+      "new": "    const int type = m_template->getEngineType();\n    float value;\n    if (type & 0x20) {\n        const float angle = m_currentAngle;\n        value = angle / (m_template->getMaxAngleOfAttack() * 0.017453292f);\n",
+      "old": "    static float degToRad = 0.017453292f;\n    const int type = m_template->getEngineType();\n    float value;\n    if (type & 0x20) {\n        const float angle = m_currentAngle;\n        value = angle / (m_template->getMaxAngleOfAttack() * degToRad);\n"
+    },
+    {
+      "new": "    static float c1 = 1.0f;\n    static float c2_maxSpeed = 20.0f;\n\n    const float input = m_input;\n    float turn = *g_oldTurnMod;\n    const IPhysicsNode* node = static_cast<const IPhysicsNode*>(\n        object_detail::LayoutAccess::physicsNode(getRootParent(this)));\n    if (node)\n    {\n        const Vec3& v = node->getPositionalSpeed();\n        float fade = c1 - sqrtf(v.x * v.x + v.y * v.y + v.z * v.z) / c2_maxSpeed;\n        turn *= clampValue(fade, 0.0f, 1.0f);\n    }\n\n    if (!(m_template->getEngineType() & 4))\n        return input;\n\n    float rpm;\n    if (relativeX < 0.0f)\n        rpm = (turn * m_float1D4 + 1.0f) * m_input;\n    else if (relativeX > 0.0f)\n        rpm = (1.0f - turn * m_float1D4) * m_input;\n    else\n        return input;\n\n    const float limit = *g_oldTurnLinit;\n    if (rpm < -limit)\n        rpm = -limit;\n    if (rpm > limit)\n        return limit;\n    return rpm;\n",
+      "old": "    using namespace engine_arithmetic;\n    const float input=m_input;\n    float turn=*g_oldTurnMod;\n    __typeof__(static_cast<const IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(getRootParent(this)))) node = static_cast<const IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(getRootParent(this)));\n    if (node) {\n        const Vec3& v=node->getPositionalSpeed();\n        const float length=(((((((v.x))*((v.x))))+((((v.y))*((v.y))))))+((((v.z))*((v.z)))));\n        float root=sqrtf(length);\n        if (((root)!=(root))) root=(sqrtf(((float)(length))));\n        float fade=(((1))-(((root)/((20)))));\n        if (((fade)<((0)))) fade=(0);\n        else if (((fade)>((1)))) fade=(1);\n        turn=((float)(((fade)*((turn)))));\n    }\n    if (!(m_template->getEngineType()&4)) return (input);\n    const float x=(relativeX);\n    if (!((x)<((0))) && !((x)>((0)))) return (input);\n    const float steering=(((turn))*((m_float1D4)));\n    const float rpm=((((x)<((0))) ? ((steering)+((1))) : (((1))-(steering)))*((m_input)));\n    const float limit=(*g_oldTurnLinit);\n    const float low=((-limit)>(rpm)) ? -limit : rpm;\n    return ((low)>(limit)) ? limit : low;\n"
     }
   ],
   "version": 1

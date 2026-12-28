@@ -135,6 +135,26 @@
     {
       "new": "void* ThrownFireCompTemplate::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase)\n        return const_cast<ThrownFireCompTemplate*>(this);\n    if (iid == IID_IObjectTemplateComponent)\n        return const_cast<ThrownFireCompTemplate*>(this);\n    if (iid == IID_IWeaponCompTemplate)\n        return const_cast<ThrownFireCompTemplate*>(this);\n    if (iid == io::IID_IConsoleSaveable)\n        return static_cast<io::IConsoleSaveable*>(\n            const_cast<ThrownFireCompTemplate*>(this));\n    return 0;\n}\n",
       "old": "void* ThrownFireCompTemplate::queryInterface(unsigned int iid) const\n{\n    void* result = 0;\n    if (iid == IID_IBase\n        || iid == IID_IObjectTemplateComponent\n        || iid == IID_IWeaponCompTemplate)\n    {\n        result = const_cast<ThrownFireCompTemplate*>(this);\n    }\n    if (iid == io::IID_IConsoleSaveable)\n    {\n        result = static_cast<io::IConsoleSaveable*>(\n            const_cast<ThrownFireCompTemplate*>(this));\n    }\n    return result;\n}\n"
+    },
+    {
+      "new": "int ThrownFireComp::fire(bool, int)\n{\n    int result = 0;\n    m_firedProjectiles.clear();\n",
+      "old": "int ThrownFireComp::fire(bool, int)\n{\n    m_firedProjectiles.clear();\n    int result = 0;\n"
+    },
+    {
+      "new": "    TransformRow& operator=(const TransformRow& other)\n    {\n        const float newX = other.x;\n        const float newY = other.y;\n        const float newZ = other.z;\n        const float newW = other.w;\n        x = newX;\n        y = newY;\n        z = newZ;\n        w = newW;\n        return *this;\n    }\n",
+      "old": "    TransformRow& operator=(const TransformRow& other)\n    {\n        x = other.x;\n        y = other.y;\n        z = other.z;\n        w = other.w;\n        return *this;\n    }\n"
+    },
+    {
+      "new": "static inline void addOffset(Vec3& position, const Vec3& offset)\n{\n    position = Vec3(position.x + offset.x,\n                    position.y + offset.y,\n                    position.z + offset.z);\n}\n",
+      "old": "static inline void addOffset(Vec3& position, const Vec3& offset)\n{\n    position.x += offset.x;\n    position.y += offset.y;\n    position.z += offset.z;\n}\n"
+    },
+    {
+      "new": "    , m_pullbackTimeTimes30(6)\n    , m_randomRotationSpeed(0.0f)\n    , m_projectileStartRotation()\n",
+      "old": "    , m_pullbackTimeTimes30(6)\n    , m_randomRotationSpeed(0.0f)\n    , m_projectileStartRotation(0.0f, 0.0f, 0.0f)\n"
+    },
+    {
+      "new": "static inline void addOffset(Vec3& position, const Vec3& offset)\n{\n    position.x += offset.x;\n    position.y += offset.y;\n    position.z += offset.z;\n}\n",
+      "old": "static inline void addOffset(Vec3& position, const Vec3& offset)\n{\n    position = Vec3(position.x + offset.x,\n                    position.y + offset.y,\n                    position.z + offset.z);\n}\n"
     }
   ],
   "version": 1

@@ -136,7 +136,8 @@ void EngineSound::setIsRunning(bool running, bool forceStop, bool notLocal)
         if (m_sounds[0])
         {
             const unsigned int flags = m_sounds[0]->getSoundFlags();                   
-            m_sounds[0]->setSoundFlags(notLocal ? (flags & ~0x200u) : (flags | 0x200u));    
+            const unsigned int newFlags = notLocal ? (flags & ~0x200u) : (flags | 0x200u);
+            m_sounds[0]->setSoundFlags(newFlags);
             m_sounds[0]->setVolumeEvaluator(&m_evaluators[0], &m_values[0]);           
             m_sounds[0]->setPitchEvaluator(0, &m_values[0]);                           
         }
@@ -176,12 +177,12 @@ void EngineSound::update(bool engineOn, float input, int material)
 #else
 float EngineSound::update(bool engineOn, float input, int material)
 #endif
-/* RECON: different 33:17164 */ {
+{
     float value;
     if (m_newStyleAudio)
     {
-        const float target = (engineOn ? 1.0f : 0.0f) * input;
-        m_load += clampValue(target - m_load, -0.2f, 0.2f);
+        const float throttle = engineOn ? 1.0f : 0.0f;
+        m_load += clampValue(throttle * input - m_load, -0.2f, 0.2f);
         float rpm1 = clampValue(1.0f - m_load, 0.0f, 1.0f);
         m_evaluators[1].m_scale = rpm1;                                                
         float rpm2 = clampValue(m_load, 0.0f, 1.0f);

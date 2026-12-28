@@ -440,10 +440,10 @@ void AmmoComp::reloadMag()
         m_magazines.erase(m_magazines.end() - 1);
     }
 
-    if (m_template->getReloadAmount())
-        ++m_magazines[0];
-    else
+    if (!m_template->getReloadAmount())
         m_magazines[0] = m_template->getMagSize();
+    else
+        ++m_magazines[0];
 
     m_magSwapped = true;
 

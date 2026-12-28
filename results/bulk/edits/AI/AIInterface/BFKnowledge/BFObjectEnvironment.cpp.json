@@ -271,6 +271,38 @@
     {
       "new": "                if (hasWater == true)\n                {\n                    WaterMesh entry;  \n",
       "old": "                if (hasWater)\n                {\n                    WaterMesh entry;  \n"
+    },
+    {
+      "new": "                const bool ladder = objectTemplate->getClassID() == world::CID_LadderTemplate;\n                MeshAndBoundingBox entry;\n                entry.name = name;\n",
+      "old": "                const bool ladder = objectTemplate->getClassID() == world::CID_LadderTemplate;\n                std::list<MeshAndBoundingBox>& output = ladder ? more : meshes;\n                {\n                    MeshAndBoundingBox entry;\n                    entry.name = name;\n"
+    },
+    {
+      "new": "                entry.object = static_cast<IAIObject*>(object->getAIComponent());\n                createMeshFromObject(collision, 3, transform, entry.mesh);\n                const LocalBoundingBox* const box = collision->getBoundingBox(3);\n                createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, entry.boundingBox);\n                if (ladder)\n                    more.push_back(entry);\n                else\n                    meshes.push_back(entry);\n",
+      "old": "                    output.push_back(entry);\n                }\n                MeshAndBoundingBox& entry = output.back();\n                entry.object = static_cast<IAIObject*>(object->getAIComponent());\n                createMeshFromObject(collision, 3, transform, entry.mesh);\n                const LocalBoundingBox* const box = collision->getBoundingBox(3);\n                createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, entry.boundingBox);\n"
+    },
+    {
+      "new": "        MeshAndBoundingBox entry;\n        entry.name = name;\n        entry.object = 0;\n",
+      "old": "        {\n            MeshAndBoundingBox entry;\n            entry.name = name;\n            meshes.push_back(entry);\n        }\n        MeshAndBoundingBox& entry = meshes.back();\n        entry.object = 0;\n"
+    },
+    {
+      "new": "        createBoundingBoxFromWorldCoordinates(low, high, entry.boundingBox);\n        createBoundingBoxFromWorldCoordinates(low, high, entry.mesh);\n        meshes.push_back(entry);\n",
+      "old": "        createBoundingBoxFromWorldCoordinates(low, high, entry.boundingBox);\n        createBoundingBoxFromWorldCoordinates(low, high, entry.mesh);\n"
+    },
+    {
+      "new": "                                            filter ? &wrapper : 0, true, false, false, true, 0))\n    {\n        height = hitPoint.y;\n        return true;\n    }\n    if (static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain)\n            ->intersectTerrain(from, to, hitPoint, distance, normal))\n    {\n        height = hitPoint.y;\n        return true;\n    }\n    return false;\n",
+      "old": "                                            filter ? &wrapper : 0, true, false, false, true, 0)\n        || static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain)\n               ->intersectTerrain(from, to, hitPoint, distance, normal))\n    {\n        height = hitPoint.y;\n        return true;\n    }\n    return false;\n"
+    },
+    {
+      "new": "    if (blocked != true)\n    {\n        if (!collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit))\n            result = true;\n    }\n    return result;\n",
+      "old": "    if (blocked == true)\n        return result;\n    if (!collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit))\n        result = true;\n    return result;\n"
+    },
+    {
+      "new": "bool BFObjectEnvironment::getSoldierSensePosition(Vec3& position, Vec3& localPosition, IAIObject* object, unsigned int part)\n{\n    if (!object->getObject())\n        return false;\n    if (!object || !object->isOfType(ITSoldier))\n        return false;\n\n    world::IObject* const soldier = object->getObject();\n    if (const_cast<world::IObjectTemplate*>(soldier->getTemplate())\n            ->queryImplementation(world::CID_SoldierTemplate))\n    {\n        world::ICameraObject* const camera =\n            static_cast<world::Soldier*>(soldier)->getCameras()->begin()->second;\n        world::IObject* cameraObject = 0;\n        if (camera)\n            cameraObject = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));\n        position = cameraObject->getAbsolutePosition();\n        localPosition = cameraObject->getRelativePosition();\n        return true;\n    }\n    return false;\n}\n",
+      "old": "bool BFObjectEnvironment::getSoldierSensePosition(Vec3& position, Vec3& localPosition, IAIObject* object, unsigned int part)\n{\n    if (object->getObject() && object && object->isOfType(ITSoldier))\n    {\n        world::IObject* const soldier = object->getObject();\n        if (const_cast<world::IObjectTemplate*>(soldier->getTemplate())\n                ->queryImplementation(world::CID_SoldierTemplate))\n        {\n            world::ICameraObject* const camera =\n                static_cast<world::Soldier*>(soldier)->getCameras()->begin()->second;\n            world::IObject* cameraObject = 0;\n            if (camera)\n                cameraObject = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));\n            position = Vec3(cameraObject->getAbsolutePosition());\n            localPosition = Vec3(cameraObject->getRelativePosition());\n            return true;\n        }\n    }\n    return false;\n}\n"
+    },
+    {
+      "new": "        Vec3 absolutePosition(cameraObject->getAbsolutePosition());\n        position = absolutePosition;\n        Vec3 relativePosition(cameraObject->getRelativePosition());\n        localPosition = relativePosition;\n",
+      "old": "        position = cameraObject->getAbsolutePosition();\n        localPosition = cameraObject->getRelativePosition();\n"
     }
   ],
   "version": 1

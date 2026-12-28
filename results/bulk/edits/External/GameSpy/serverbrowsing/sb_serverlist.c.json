@@ -7,6 +7,10 @@
     {
       "new": "\t\t\tSBServerListDisconnect(slist);\n",
       "old": "\t\t\tif (slist->inbufferlen > 0)\n\t\t\t\tbreak;\n\t\t\telse \n\t\t\t\tSBServerListDisconnect(slist);\n"
+    },
+    {
+      "new": "\tif ((flags & (HAS_FULL_RULES_FLAG|HAS_KEYS_FLAG)) == 0 && ((server->state & STATE_BASICKEYS) | (server->state & STATE_FULLKEYS)))\n\t{\n\t\tserver->state &= ~(STATE_BASICKEYS|STATE_FULLKEYS);\n\t}\n",
+      "old": "\t{\n\t\tunsigned char state = SBServerGetState(server);\n\t\tif ((flags & (HAS_FULL_RULES_FLAG|HAS_KEYS_FLAG)) == 0 && ((state & STATE_BASICKEYS) | (state & STATE_FULLKEYS)))\n\t\t{\n\t\t\tstate &= (unsigned char)~(STATE_BASICKEYS|STATE_FULLKEYS);\n\t\t\tSBServerSetState(server, state);\n\t\t}\n\t}\n"
     }
   ],
   "version": 1

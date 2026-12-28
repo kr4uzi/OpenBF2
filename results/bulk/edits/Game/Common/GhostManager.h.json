@@ -11,6 +11,14 @@
     {
       "new": "    struct GhostSaveBufferEntry\n    {\n        GhostSaveBufferEntry() {}\n\n        int            m_action;         \n",
       "old": "    struct GhostSaveBufferEntry\n    {\n        int            m_action;         \n"
+    },
+    {
+      "new": "class GhostPriorityHeap : public std::vector<GhostObject*>\n{\npublic:\n    explicit GhostPriorityHeap(\n        const std::vector<GhostObject*>& objects = std::vector<GhostObject*>());\n\n    using std::vector<GhostObject*>::operator=;\n};\n\nclass GhostIdPool : public std::deque<unsigned short>\n{\npublic:\n    explicit GhostIdPool(\n        const std::deque<unsigned short>& ids = std::deque<unsigned short>())\n        : std::deque<unsigned short>(ids)\n    {\n    }\n\n    using std::deque<unsigned short>::operator=;\n};\n\nstruct GhostPrioLessComp\n{\n",
+      "old": "struct GhostPrioLessComp\n{\n"
+    },
+    {
+      "new": "      GhostPriorityHeap m_ghostPrioHeap;\n      int    m_dword1054;\n      GhostIdPool m_ghostIdPool;\n",
+      "old": "      std::vector<GhostObject*> m_ghostPrioHeap;    \n      int    m_dword1054;\n      std::deque<unsigned short> m_ghostIdPool;     \n"
     }
   ],
   "version": 1

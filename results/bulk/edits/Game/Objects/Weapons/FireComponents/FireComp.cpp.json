@@ -91,6 +91,14 @@
     {
       "new": "",
       "old": "    m_fireStartDelay.value = 0.0f;\n"
+    },
+    {
+      "new": "            projectileFace->setLocalPredict(true);\n            object->init();\n",
+      "old": "            static_cast<GenericProjectile*>(projectileFace)->setLocalPredict(true);\n            object->init();\n"
+    },
+    {
+      "new": "        projectileFace->setLocalPredict(true);\n        object->init();\n",
+      "old": "        static_cast<GenericProjectile*>(projectileFace)->setLocalPredict(true);\n        object->init();\n"
     }
   ],
   "version": 1

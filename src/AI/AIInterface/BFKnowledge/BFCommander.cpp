@@ -120,12 +120,6 @@ int BFCommander::giveDefendOrder(const Vec3& position, int a, int b, IAIObject* 
 void BFCommander::giveOrder(const Vec3& position, int squadId, int team, IAIObject* target, SquadOrderType type)
 /* RECON: different 33:26460 */ {
     SquadOrder order;
-    for (int i = 0; i < 3; ++i)
-    {
-        order.points[i].x = 0.0f;
-        order.points[i].y = 0.0f;
-        order.points[i].z = 0.0f;
-    }
     order.flag2C = false;
     order.orderId = type;
     order.points[0] = position;

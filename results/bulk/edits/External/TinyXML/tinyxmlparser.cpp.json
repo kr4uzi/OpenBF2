@@ -59,6 +59,10 @@
     {
       "new": "\t\t\tcase (char)TIXML_UTF_LEAD_0:\n\t\t\t\tif ( encoding == TIXML_ENCODING_UTF8 )\n",
       "old": "\t\t\tcase TIXML_UTF_LEAD_0:\n\t\t\t\tif ( encoding == TIXML_ENCODING_UTF8 )\n"
+    },
+    {
+      "new": "",
+      "old": "\tif ( !firstChild ) {\n\t\tSetError( TIXML_ERROR_DOCUMENT_EMPTY, 0, 0, encoding );\n\t\treturn 0;\n\t}\n"
     }
   ],
   "version": 1

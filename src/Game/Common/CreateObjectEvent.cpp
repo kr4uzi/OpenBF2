@@ -90,6 +90,15 @@ int CreateObjectEvent::getType() const { return GECreateObject; }
 namespace {
 
  
+inline void readPosition(io::BitStream* stream, Vec3& position)
+/* RECON: unverified */ {
+    Vec3 value;
+    stream->readBits(&value.x, 32);
+    stream->readBits(&value.y, 32);
+    stream->readBits(&value.z, 32);
+    position = value;
+}
+
 inline bool isApproximatelyZero(const Vec3& v)
 /* RECON: unverified */ {
     const float eps = 1.1920929e-7f;
@@ -127,11 +136,7 @@ bool CreateKitEvent::deSerialize(io::BitStream* stream)
     stream->readBits(&networkableId, 16);
     m_networkableId = static_cast<unsigned short>(networkableId);
 
-    Vec3 position;
-    stream->readBits(&position.x, 32);
-    stream->readBits(&position.y, 32);
-    stream->readBits(&position.z, 32);
-    m_position = position;
+    readPosition(stream, m_position);
 
     int creationIndex = 0;
     stream->readBits(&creationIndex, 4);

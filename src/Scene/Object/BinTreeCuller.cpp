@@ -56,6 +56,11 @@ inline Vec3 vec3Copy(const Vec3& v)
     return Vec3(v.x, v.y, v.z);
 }
 
+inline Vec3 vec3Difference(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
 }  
 
 BinTreeCuller::Node::Node(BinTreeCuller* owner)
@@ -260,50 +265,45 @@ void BinTreeCuller::removeNode(Node* node)
 
 bool BinTreeCuller::Node::updateNodePosAndRadius()
 /* RECON: different 33:60151 */ {
-    const Vec3 oldPosition = position;
-    const float oldRadius = radius;
-
-    const Vec3 delta(
-        right->position.x - left->position.x,
-        right->position.y - left->position.y,
-        right->position.z - left->position.z
-    );
-    const float distanceSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+    const Vec3 delta = vec3Difference(right->position, left->position);
+    const float distanceSq = vec3LengthSquared(delta);
     const float radiusDifference = right->radius - left->radius;
 
-    if (radiusDifference * radiusDifference <= distanceSq)
+    const Vec3 oldPosition = vec3Copy(position);
+    const float oldRadius = radius;
+
+    if (radiusDifference * radiusDifference > distanceSq)
     {
-        if (distanceSq >= 1.4210855e-14f)
+        if (radiusDifference < 0.0f)
         {
-            const float distance = static_cast<float>(std::sqrt(distanceSq));
-            const float factor = radiusDifference / distance;
-            position.x = (left->position.x + right->position.x + delta.x * factor) * 0.5f;
-            position.y = (left->position.y + right->position.y + delta.y * factor) * 0.5f;
-            position.z = (left->position.z + right->position.z + delta.z * factor) * 0.5f;
-            radius = (distance + right->radius + left->radius) * 0.5f;
+            vec3Assign(position, left->position);
+            radius = left->radius;
         }
         else
         {
-            position = left->position;
-            radius = left->radius <= right->radius ? right->radius : left->radius;
+            vec3Assign(position, right->position);
+            radius = right->radius;
         }
     }
-    else if (radiusDifference >= 0.0f)
+    else if (distanceSq < 1.4210855e-14f)
     {
-        position = right->position;
-        radius = right->radius;
+        vec3Assign(position, left->position);
+        radius = left->radius > right->radius ? left->radius : right->radius;
     }
     else
     {
-        position = left->position;
-        radius = left->radius;
+        const float distance = static_cast<float>(std::sqrt(distanceSq));
+        const float factor = radiusDifference / distance;
+        vec3Assign(position,
+                   vec3Scaled(vec3Sum(vec3Sum(left->position, right->position),
+                                      vec3Scaled(delta, factor)), 0.5f));
+        radius = (distance + right->radius + left->radius) * 0.5f;
     }
 
-    if (oldRadius != radius)
-        return true;
-    return std::fabs(oldPosition.x - position.x) > FLT_EPSILON
-        || std::fabs(oldPosition.y - position.y) > FLT_EPSILON
-        || std::fabs(oldPosition.z - position.z) > FLT_EPSILON;
+    return oldRadius != radius
+        || !(std::fabs(oldPosition.x - position.x) <= FLT_EPSILON
+          && std::fabs(oldPosition.y - position.y) <= FLT_EPSILON
+          && std::fabs(oldPosition.z - position.z) <= FLT_EPSILON);
 }
 
 void BinTreeCuller::updateNodePosAndRadius(Node* node)
@@ -362,23 +362,19 @@ void BinTreeCuller::getAllObjects(Node* node, int depth)
     do
     {
         Node* const entry = m_traversalNode[current];
-        if (!entry || m_traversalChild[current] == 2)
+        if (entry && m_traversalChild[current] != 2)
         {
-            --current;
-            ++m_traversalChild[current];
-        }
-        else if (!entry->left)
-        {
+            if (entry->isInternal())
+            {
+                m_traversalNode[current + 1] = (&entry->left)[m_traversalChild[current]];
+                ++current;
+                m_traversalChild[current] = 0;
+                continue;
+            }
             m_queryOut->push_back(entry->payload.object);
-            --current;
-            ++m_traversalChild[current];
         }
-        else
-        {
-            m_traversalNode[current + 1] = (&entry->left)[m_traversalChild[current]];
-            ++current;
-            m_traversalChild[current] = 0;
-        }
+        --current;
+        ++m_traversalChild[current];
     }
     while (current >= depth);
 }
@@ -501,8 +497,12 @@ void BinTreeCuller::optimize()
 
 void BinTreeCuller::getObjectsByOriginAndRadius(Node* node)
 /* RECON: different 33:40828 */ {
+    const Vec3 nodePosition = vec3Copy(node->position);
+    const Vec3 queryOrigin = vec3Copy(m_queryOrigin);
+    const Vec3 delta = vec3Difference(nodePosition, queryOrigin);
+    const float distanceSq = vec3LengthSquared(delta);
     const float combinedRadius = m_queryRadius + node->radius;
-    if (distanceSquared(m_queryOrigin, node->position) > combinedRadius * combinedRadius)
+    if (distanceSq > combinedRadius * combinedRadius)
         return;
 
     if (node->isInternal())
@@ -512,8 +512,13 @@ void BinTreeCuller::getObjectsByOriginAndRadius(Node* node)
         return;
     }
 
+    if (!m_queryPredicator)
+    {
+        m_queryOut->push_back(node->payload.object);
+        return;
+    }
     IObject* object = node->payload.object;
-    if (!m_queryPredicator || m_queryPredicator->predicate(object))
+    if (m_queryPredicator->predicate(object))
         m_queryOut->push_back(object);
 }
 
@@ -694,7 +699,7 @@ void BinTreeCuller::getObjects(const Frustum& frustum, std::vector<IObject*>& vi
      
      
      
-    directionMidpoint() = m_queryFrustum.getCenter();
+    vec3Assign(directionMidpoint(), m_queryFrustum.getCenter());
     m_queryRadius = m_queryFrustum.getBoundingRadius();
 
     m_queryOut        = &visible;

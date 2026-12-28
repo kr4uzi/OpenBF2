@@ -249,20 +249,21 @@ void EventManager::removePendingEvents()
  
 bool EventManager::registerEvent(EventCategory category, unsigned int id, const std::string& name)
 /* RECON: different 33:38281 */ {
-    std::map<unsigned int, std::string>& names = m_eventNames[category];
+    std::map<int, std::string>& names = m_eventNames[category];
 
-    std::map<unsigned int, std::string>::iterator it = names.find(id);
-    if (it == names.end())
+    std::map<int, std::string>::iterator it = names.find(id);
+    if (it != names.end())
     {
-        names.insert(std::pair<unsigned int, std::string>(id, name));
-        return true;
+
+     
+     
+        Debug(DEBUGTYPE_6, "Core/EventManager.cpp", 73)
+            << "Event " << id << " in cat " << category << " already registed as " << it->second;
+        return false;
     }
 
-     
-     
-    Debug(DEBUGTYPE_6, "Core/EventManager.cpp", 73)
-        << "Event " << id << " in cat " << category << " already registed as " << it->second;
-    return false;
+    names.insert(std::make_pair(id, std::string(name)));
+    return true;
 }
 
 
@@ -270,7 +271,7 @@ bool EventManager::registerEvent(EventCategory category, unsigned int id, const 
  
 bool EventManager::unregisterEvent(EventCategory category, unsigned int id)
 /* RECON: different 33:47643 */ {
-    std::map<unsigned int, std::string>& names = m_eventNames[category];
+    std::map<int, std::string>& names = m_eventNames[category];
 
     if (names.find(id) == names.end())
     {

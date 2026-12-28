@@ -359,6 +359,42 @@
     {
       "new": "    if (result)\n    {\n        int i = 0;\n        for (std::vector<world::IObject*>::const_iterator it = controlPoints.begin();\n             it != controlPoints.end(); ++it, ++i)\n            PyTuple_SET_ITEM(result, i, wrapObject(*it));\n    }\n    return result;\n",
       "old": "    if (!result)\n        return 0;\n\n    int i = 0;\n    for (std::vector<world::IObject*>::const_iterator it = controlPoints.begin();\n         it != controlPoints.end(); ++it, ++i)\n        PyTuple_SET_ITEM(result, i, wrapObject(*it));\n    return result;\n"
+    },
+    {
+      "new": "void ServerGameLogic::uPreGame(float)\n{\n    int spawnDelayTicks;\n\n",
+      "old": "void ServerGameLogic::uPreGame(float)\n{\n"
+    },
+    {
+      "new": "    spawnDelayTicks = static_cast<int>(m_startDelay * 30.0f);\n",
+      "old": "    const int spawnDelayTicks = static_cast<int>(30.0f * m_startDelay);\n"
+    },
+    {
+      "new": "void ServerGameLogic::restartMap()\n{\n    IGameServer* gameServer = game\n        ? static_cast<IGameServer*>(game->queryInterface(IID_IGameServer))\n        : 0;\n",
+      "old": "void ServerGameLogic::restartMap()\n{\n    IGameServer* gameServer = 0;\n    if (game)\n        gameServer = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));    \n"
+    },
+    {
+      "new": "    world::IProjectileObject* proj = 0;\n    if (projectileRoot)\n        proj = static_cast<world::IProjectileObject*>(\n            projectileRoot->queryInterface(world::IID_IProjectileObject));\n    if (!proj)\n        return false;\n\n    world::IPlayer* const owner = proj->getPlayer();\n",
+      "old": "    if (!projectileRoot)\n        return false;\n\n    world::IProjectileObject* const proj = static_cast<world::IProjectileObject*>(\n        projectileRoot->queryInterface(world::IID_IProjectileObject));\n    if (!proj)\n        return false;\n\n    world::GenericProjectile* const gp = static_cast<world::GenericProjectile*>(proj);\n    world::IPlayer* const owner = gp->getPlayer();\n"
+    },
+    {
+      "new": "    world::ISoldier* soldier = 0;\n    if (hitObject)\n    {\n        world::IPlayerControlObject* playerControl = 0;\n        for (world::IObject* object = hitObject; object; object = object->getParent())\n        {\n            playerControl = static_cast<world::IPlayerControlObject*>(\n                object->queryInterface(world::IID_IPlayerControlObject));\n            if (playerControl)\n                break;\n        }\n\n        if (playerControl)\n            soldier = static_cast<world::ISoldier*>(\n                playerControl->queryInterface(world::IID_ISoldier));\n    }\n",
+      "old": "    world::IPlayerControlObject* playerControl = 0;\n    for (world::IObject* object = hitObject; object; object = object->getParent())\n    {\n        playerControl = static_cast<world::IPlayerControlObject*>(\n            object->queryInterface(world::IID_IPlayerControlObject));\n        if (playerControl)\n            break;\n    }\n\n    world::ISoldier* soldier = playerControl\n        ? static_cast<world::ISoldier*>(playerControl->queryInterface(world::IID_ISoldier))\n        : 0;\n    world::IObject* effectiveHitObject = hitObject;\n"
+    },
+    {
+      "new": "    if (!soldier && owner && owner->getIsAIPlayer())\n    {\n        world::IObject* const aiTarget = static_cast<ai::IAIPlayerCourier*>(\n            ai::BFSingletonServer::m_iaiPlayerCourier)->getResurrectTarget(owner->getId());\n",
+      "old": "    if (!soldier && owner->getIsAIPlayer())\n    {\n        ai::IAIPlayerCourier* const courier = static_cast<ai::IAIPlayerCourier*>(\n            ai::BFSingletonServer::m_iaiPlayerCourier);\n        world::IObject* const aiTarget = courier->getResurrectTarget(owner->getId());\n"
+    },
+    {
+      "new": "        hitObject = aiTarget;\n        world::IArmorGLComp* const targetArmor = static_cast<world::IArmorGLComp*>(\n",
+      "old": "        effectiveHitObject = aiTarget;\n        world::IArmorGLComp* const targetArmor = static_cast<world::IArmorGLComp*>(\n"
+    },
+    {
+      "new": "    if ((victim->getTeam() == owner->getTeam() && victim->getIsManDown()) ||\n        (victim->getTeam() != owner->getTeam() && !victim->getIsManDown()))\n    {\n        if (world::GameLogicCollision::serverHandleCollisionForResurrecter(\n                projectile, hitObject, resurrectDamage, restoreHP, velocity, normal,\n                collisionOffset, materialA, materialB))\n        {\n",
+      "old": "    if (victim->getTeam() != owner->getTeam() || !victim->getIsManDown())\n    {\n        if (victim->getTeam() == owner->getTeam() || victim->getIsManDown())\n            return false;\n    }\n\n    if (!world::GameLogicCollision::serverHandleCollisionForResurrecter(\n            projectile, effectiveHitObject, resurrectDamage, restoreHP, velocity, normal,\n            collisionOffset, materialA, materialB))\n    {\n        return false;\n    }\n"
+    },
+    {
+      "new": "            triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), owner);\n            world::IObject* const weapon = proj->getLauncherWeapon();\n            if (proj->getPlayer() && weapon)\n            {\n                world::PlayerScoreData* const score = proj->getPlayer()->getScoreData();\n                if (score)\n                    score->addBulletsGivingDamage(weapon->getTemplate()->getId(), 1, projectile);\n            }\n            return true;\n        }\n    }\n    return false;\n}\n",
+      "old": "    triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), gp->getPlayer());\n    world::IObject* const weapon = gp->getLauncherWeapon();\n    if (gp->getPlayer() && weapon)\n    {\n        world::PlayerScoreData* const score = gp->getPlayer()->getScoreData();\n        if (score)\n            score->addBulletsGivingDamage(weapon->getTemplate()->getId(), 1, projectile);\n    }\n    return true;\n}\n"
     }
   ],
   "version": 1

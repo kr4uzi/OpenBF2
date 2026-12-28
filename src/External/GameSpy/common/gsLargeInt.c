@@ -472,8 +472,6 @@ static gsi_bool gsiLargeIntDiv(const l_word *src, l_word len, const gsLargeInt_t
 	
 	GSLINT_ENTERTIMER(GSLintTimerDiv);
 
-	memset(scopy, 0, sizeof(scopy));
-
 	// we only support oversized sources for calculating a remainder
 	//    e.g. dest must be null
 	if (scopyLen > GS_LARGEINT_MAX_DIGITS && dest != NULL)

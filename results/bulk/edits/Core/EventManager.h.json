@@ -3,6 +3,10 @@
     {
       "new": "    virtual int   addRef();                                                      \n",
       "old": "    virtual void  addRef();                                                      \n"
+    },
+    {
+      "new": "    std::map<int, std::string> m_eventNames[12];   \n",
+      "old": "    std::map<unsigned int, std::string> m_eventNames[12];   \n"
     }
   ],
   "version": 1

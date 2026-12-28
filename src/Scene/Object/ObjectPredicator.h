@@ -56,8 +56,7 @@ class ObjectFlagPredicatorEx : public ObjectPredicator
 {
 public:
      
-    ObjectFlagPredicatorEx(unsigned int flags, unsigned int clearFlags)
-        : m_flags(flags), m_clearFlags(clearFlags) /* RECON: unverified */ {}
+    ObjectFlagPredicatorEx(unsigned int flags, unsigned int clearFlags);
     virtual bool         predicate(IObject* object);
     virtual unsigned int getFlags() const /* RECON: unverified */ { return m_flags; }
     virtual bool         performCulling(IObject*) /* RECON: unverified */ { return true; }
@@ -70,8 +69,7 @@ class ObjectIgnorePredicator : public ObjectFlagPredicator
 {
 public:
      
-    ObjectIgnorePredicator(unsigned int flags, IObject* ignored)
-        : ObjectFlagPredicator(flags), m_ignored(ignored) /* RECON: unverified */ {}
+    ObjectIgnorePredicator(unsigned int flags, IObject* ignored);
     virtual bool predicate(IObject* object);
 
     IObject* m_ignored;                                              

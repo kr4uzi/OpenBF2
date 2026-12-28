@@ -295,6 +295,66 @@
     {
       "new": "            if (parachuteObject)\n            {\n                networkManager = io::networkManager;\n                if (!networkManager->getBaseLine(\n                        *reinterpret_cast<io::BaseLineData*>(m_baseLineData + 1026 * slot),\n                        networkManager->getDescriptor(parachuteNetId), false))\n                {\n                    Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1343)\n                        << \"Failed to get baseLine\";\n                    return false;\n                }\n            }\n",
       "old": "            if (parachuteObject\n                && !io::networkManager->getBaseLine(\n                       baseLine, io::networkManager->getDescriptor(parachuteNetId), false))\n            {\n                Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1343)\n                    << \"Failed to get baseLine\";\n                return false;\n            }\n"
+    },
+    {
+      "new": "        unsigned int limit = startLength + budget;\n",
+      "old": "        unsigned int limit = budget + startLength;\n"
+    },
+    {
+      "new": "    io::BSPosition mark;\n    if (stream->m_readWriteSwitch == 1)\n    {\n        mark.m_readWriteSwitch = 1;\n        mark.m_position        = stream->m_readBitPos;\n    }\n    else\n    {\n        mark.m_readWriteSwitch = stream->m_readWriteSwitch;\n        mark.m_position        = stream->m_bitPos;\n    }\n\n    io::BSPosition& savedPosition =\n        *reinterpret_cast<io::BSPosition*>(&stream->m_dword3C);\n    stream->m_byte38 = true;\n    if (stream->m_readWriteSwitch == 1)\n    {\n        savedPosition.m_position        = stream->m_readBitPos;\n        savedPosition.m_readWriteSwitch = 1;\n    }\n    else\n    {\n        savedPosition.m_position        = stream->m_bitPos;\n        savedPosition.m_readWriteSwitch = stream->m_readWriteSwitch;\n    }\n    stream->m_lengthCache = stream->m_highWaterBits;\n",
+      "old": "    io::BSPosition mark;\n    if (stream->m_readWriteSwitch == 1)\n    {\n        mark.m_readWriteSwitch = 1;\n        mark.m_position        = stream->m_readBitPos;\n        stream->m_positionCache = stream->m_readBitPos;\n    }\n    else\n    {\n        mark.m_readWriteSwitch = stream->m_readWriteSwitch;\n        mark.m_position        = stream->m_bitPos;\n        stream->m_positionCache = stream->m_bitPos;\n    }\n    stream->m_byte38       = true;\n    stream->m_rwSwitchCache = stream->m_readWriteSwitch;\n    stream->m_lengthCache   = stream->m_highWaterBits;\n"
+    },
+    {
+      "new": "    if (!stream->skipBits(42))                            \n    {\n         \n        stream->setPosition(savedPosition);\n",
+      "old": "    if (!stream->skipBits(42))                            \n    {\n         \n        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));\n"
+    },
+    {
+      "new": "    int remaining = m_updateLengthBits;\n    m_ghostsThisPacket = 0;                               \n",
+      "old": "    int remaining = m_capacity;                           \n    m_ghostsThisPacket = 0;                               \n"
+    },
+    {
+      "new": "    SaveListEntry entry;\n    entry.m_controlObjNetId = 0xFFFF;\n    entry.m_buffer = allocGhostSaveBuffer(remaining);\n",
+      "old": "    SaveListEntry entry;\n    entry.m_buffer              = allocGhostSaveBuffer(m_capacity);\n    entry.m_controlObjNetId     = 0xFFFF;\n    entry.m_actionBufferEntries = 0;\n    entry.m_baseLineIndex       = 0;\n"
+    },
+    {
+      "new": "    while (m_resendQueue.size())\n    {\n        const ResendQueueEntry lost = m_resendQueue.front();    \n",
+      "old": "    while (!m_resendQueue.empty())\n    {\n        const ResendQueueEntry lost = m_resendQueue.front();    \n"
+    },
+    {
+      "new": "    while (m_ghostPrioHeap.size() && remaining > 0)\n    {\n        GhostObject* const ghost = m_ghostPrioHeap.front();         \n",
+      "old": "    while (!m_ghostPrioHeap.empty() && remaining > 0)\n    {\n        GhostObject* const ghost = m_ghostPrioHeap.front();         \n"
+    },
+    {
+      "new": "        unsigned int* const packetStats = reinterpret_cast<unsigned int*>(&status) + 3;\n        packetStats[4] |= 1u << getStreamManagerId();\n",
+      "old": "        reinterpret_cast<unsigned int*>(&status)[7] |= 1u << getStreamManagerId();    \n"
+    },
+    {
+      "new": "        if (budget)\n            stream->m_bitLimit = savedBitLimit;\n        stream->writeBool(false);\n",
+      "old": "        if (budget)\n            stream->m_bitLimit = savedBitLimit;\n        const unsigned int zero = 0;\n        stream->writeBits(&zero, 1);\n"
+    },
+    {
+      "new": "        ResendQueueEntry lost;\n        lost = m_resendQueue.front();\n        m_resendQueue.pop_front();\n",
+      "old": "        const ResendQueueEntry lost = m_resendQueue.front();    \n        m_resendQueue.pop_front();\n"
+    },
+    {
+      "new": "        stream->writeBool(true);\n        stream->writeUnsigned(m_tickCount, 32);\n        stream->writeUnsigned(m_ghostsThisPacket, 8);\n        stream->writeBool(hasControlState);\n",
+      "old": "        const unsigned int one = 1;\n        stream->writeBits(&one, 1);                                 \n        stream->writeBits(&m_tickCount, 32);                        \n        const unsigned int ghosts = static_cast<unsigned int>(m_ghostsThisPacket);\n        stream->writeBits(&ghosts, 8);                              \n        const unsigned int control = hasControlState ? 1u : 0u;\n        stream->writeBits(&control, 1);\n"
+    },
+    {
+      "new": "        stream->setBitSize(startLength);\n        stream->writeBool(false);\n        freeGhostSaveBuffer(entry.m_buffer);\n",
+      "old": "        stream->setBitSize(startLength);\n        const unsigned int zero = 0;\n        stream->writeBits(&zero, 1);\n        freeGhostSaveBuffer(entry.m_buffer);\n"
+    },
+    {
+      "new": "bool GhostManager::processReceivedPacket(io::BitStream* stream)\n{\n    const unsigned int startPos = (stream->m_readWriteSwitch == 1)\n                                ? stream->m_readBitPos : stream->m_bitPos;\n",
+      "old": "bool GhostManager::processReceivedPacket(io::BitStream* stream)\n{\n#if !DEDICATED\n    const unsigned int startPos = (stream->m_readWriteSwitch == 1)\n                                ? stream->m_readBitPos : stream->m_bitPos;\n#endif\n"
+    },
+    {
+      "new": "    unsigned int tick = 0;\n",
+      "old": "#if DEDICATED\n     \n     \n     \n    return false;\n#else\n    unsigned int tick = 0;\n"
+    },
+    {
+      "new": "    stream->m_errorCode = 0;\n    stream->m_error     = false;\n    m_error = 2;\n    return false;\n}\n",
+      "old": "    stream->m_errorCode = 0;\n    stream->m_error     = false;\n    m_error = 2;\n    return false;\n#endif\n}\n"
     }
   ],
   "version": 1

@@ -56,6 +56,20 @@ inline world::IPhysicsNode* physicsNodeOf(world::IObject* object)
     return static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(object));
 }
 
+template<class Interface>
+inline Interface* findObjectInterface(world::IObject* object, unsigned int iid)
+/* RECON: unverified */ {
+    while (object)
+    {
+        Interface* result =
+            static_cast<Interface*>(object->queryInterface(iid));
+        if (result)
+            return result;
+        object = object->getParent();
+    }
+    return 0;
+}
+
  
 inline world::IArmorGLComp* armorCompOf(world::IObject* object)
 /* RECON: unverified */ {
@@ -220,40 +234,18 @@ void SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)
     m_head = (m_head + 1) & 3;                        
     m_next = m_head;                                  
 
-    const float eps = 1.1920929e-7f;
 
      
     m_records[m_next].rotation.fromMat(snapshotTransformOf(m_object));
-    {
-        Quat& q = m_records[m_next].rotation;
-        const float len = std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
-        if (len < eps)
-        {
-            q.w = 1.0f; q.x = 0.0f; q.y = 0.0f; q.z = 0.0f;
-        }
-        else
-        {
-            q.w /= len; q.x /= len; q.y /= len; q.z /= len;
-        }
-    }
-    if (std::memcmp(&m_records[m_next].rotation, &m_records[m_prev].rotation, 0x10) != 0)
+    object_network_arithmetic::normalize(m_records[m_next].rotation);
+    if (m_records[m_next].rotation != m_records[m_prev].rotation)
         *stateMask |= 0x1u;
 
      
     {
-        const Mat4& transform = snapshotTransformOf(m_object);
-        m_records[m_next].position.x = transform.m[12];
-        m_records[m_next].position.y = transform.m[13];
-        m_records[m_next].position.z = transform.m[14];
-#if DEDICATED && !defined(_MSC_VER)
-        const bool same = object_network_arithmetic::unchanged(
-            m_records[m_next].position, m_records[m_prev].position);
-#else
-        const bool same = std::fabs(m_records[m_next].position.x - m_records[m_prev].position.x) <= eps
-                       && std::fabs(m_records[m_next].position.y - m_records[m_prev].position.y) <= eps
-                       && std::fabs(m_records[m_next].position.z - m_records[m_prev].position.z) <= eps;
-#endif
-        if (!same)
+        m_records[m_next].position = Vec3(snapshotTransformOf(m_object).getTranslation());
+        if (object_network_arithmetic::changed(
+                m_records[m_next].position, m_records[m_prev].position))
             *stateMask |= 0x2u;
     }
 
@@ -262,42 +254,42 @@ void SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)
     if (node && nodeIsMobile(node))
     {
         m_records[m_next].vec38 = node->getPositionalSpeed();
-        if (!object_network_arithmetic::unchanged(
+        if (object_network_arithmetic::changed(
                 m_records[m_next].vec38, m_records[m_prev].vec38))
             *stateMask |= 0x4u;
 
         m_records[m_next].vec44 = node->getPositionalAcceleration();
-        if (!object_network_arithmetic::unchanged(
+        if (object_network_arithmetic::changed(
                 m_records[m_next].vec44, m_records[m_prev].vec44))
             *stateMask |= 0x20u;
 
         m_records[m_next].vec5C = node->getRotationalSpeed();
-        if (!object_network_arithmetic::unchanged(
+        if (object_network_arithmetic::changed(
                 m_records[m_next].vec5C, m_records[m_prev].vec5C))
             *stateMask |= 0x8u;
 
         m_records[m_next].vec68 = node->getRotationalAcceleration();
-        if (!object_network_arithmetic::unchanged(
+        if (object_network_arithmetic::changed(
                 m_records[m_next].vec68, m_records[m_prev].vec68))
             *stateMask |= 0x40u;
 
         m_records[m_next].vec50 = node->getPositionalFriction();
-        if (!object_network_arithmetic::unchanged(
+        if (object_network_arithmetic::changed(
                 m_records[m_next].vec50, m_records[m_prev].vec50))
             *stateMask |= 0x100u;
 
         m_records[m_next].vec74 = node->getRotationalFriction();
-        if (!object_network_arithmetic::unchanged(
+        if (object_network_arithmetic::changed(
                 m_records[m_next].vec74, m_records[m_prev].vec74))
             *stateMask |= 0x200u;
 
         m_records[m_next].vec80 = node->getLocalLinearSpeed();
-        if (!object_network_arithmetic::unchanged(
+        if (object_network_arithmetic::changed(
                 m_records[m_next].vec80, m_records[m_prev].vec80))
             *stateMask |= 0x4000u;
 
         m_records[m_next].vec8C = node->getLocalAngularSpeed();
-        if (!object_network_arithmetic::unchanged(
+        if (object_network_arithmetic::changed(
                 m_records[m_next].vec8C, m_records[m_prev].vec8C))
             *stateMask |= 0x4000u;
 
@@ -333,15 +325,10 @@ void SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)
     if (m_records[m_next].replicationState != m_records[m_prev].replicationState)
         *stateMask |= 0x400u;
 
-     
     world::IPlayerControlObject* pco = 0;
-    for (world::IObject* o = m_object; o; o = o->getParent())
-    {
-        pco = static_cast<world::IPlayerControlObject*>(
-                  o->queryInterface(world::IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
+    if (m_object)
+        pco = findObjectInterface<world::IPlayerControlObject>(
+            m_object, world::IID_IPlayerControlObject);
     if (pco)
     {
         if (world::object_detail::LayoutAccess::objectTemplate(m_object)->getClassID()
@@ -1044,12 +1031,14 @@ void SimpleObjectNetworkable::setNetUpdate(io::BitStream& stream, float updateTi
 void SimpleObjectNetworkable::predict(float now)
 /* RECON: different 33:60194 */ {
     world::IPhysicsNode* const comp = physicsNodeOf(m_object);
-    m_next = m_head;                                  
+    m_next = m_head;
+    Vec3 position;
 
-    if (m_forceFullUpdate)                            
+    if (m_forceFullUpdate)
         return;
 
-    g_system->getExactTime();                         
+    Vec3 absolutePosition;
+    g_system->getExactTime();
 
     if (comp && nodeIsMobile(comp))
     {
@@ -1062,21 +1051,40 @@ void SimpleObjectNetworkable::predict(float now)
         {
             comp->setIsAwake();                                       
         }
-        (void)comp->getAbsolutePosition();            
+        absolutePosition = comp->getAbsolutePosition();
     }
 
     int mode = static_cast<int>(m_networkableInfo->getPredictionMode());    
     if (mode == 1 && io::networkManager->getGlobalPredictionMode() == 2)
         mode = 2;                                     
 
-    if (mode != 1)
+    switch (mode)
     {
-        if (mode)
-            return;                                   
-
-         
+    case 0:
+    {
         const UPDATE& rec = m_records[m_next];
-        applyTransform(m_object, rec.rotation, rec.position);
+        world::IObject* const object = m_object;
+        const Quat& rotation = rec.rotation;
+        const Vec3 recordPosition = rec.position;
+        {
+            Mat4 m;
+            for (int i = 0; i < 4; ++i)
+            {
+                m.m[i * 4] = 0.0f;
+                m.m[i * 4 + 1] = 0.0f;
+                m.m[i * 4 + 2] = 0.0f;
+                m.m[i * 4 + 3] = 0.0f;
+            }
+            m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;
+            rotation.toMat(m);
+            m.m[12] = recordPosition.x;
+            m.m[13] = recordPosition.y;
+            m.m[14] = recordPosition.z;
+            if (object->getParent())
+                object->setRelativeTransformation(m);
+            else
+                object->setAbsoluteTransformation(m);
+        }
         if (comp && nodeIsMobile(comp))
         {
             Vec3 zero;
@@ -1093,58 +1101,57 @@ void SimpleObjectNetworkable::predict(float now)
         }
         return;
     }
+    case 1:
+        break;
+    case 2:
+        return;
+    default:
+        return;
+    }
 
-     
-#if DEDICATED && !defined(_MSC_VER)
-    
-    namespace arithmetic=object_network_arithmetic;
-    const float predictTime=((float)((((now))-((static_cast<unsigned>(io::networkManager->getInterpolationTime()))))));
-#else
-    const float predictTime =
-        now - static_cast<float>(io::networkManager->getInterpolationTime());
-#endif
+    const float predictTime = now - static_cast<float>(
+        static_cast<unsigned int>(io::networkManager->getInterpolationTime()));
     m_predictTime = predictTime;                      
 
-    UPDATE& rec = m_records[m_next];
-#if DEDICATED && !defined(_MSC_VER)
-    if (static_cast<unsigned>(m_count) > 1)
-#else
-    if (m_count > 1)
-#endif
+    if (static_cast<unsigned int>(m_count) > 1)
     {
-        const UPDATE& prevRec = m_records[(static_cast<unsigned int>(m_next) + 3) & 3];
-#if DEDICATED && !defined(_MSC_VER)
-        rec.vec38=arithmetic::velocity(rec.position,prevRec.position,(((rec.time))-((prevRec.time))));
-#else
+        UPDATE& rec = m_records[m_next];
+        const unsigned int previous = (static_cast<unsigned int>(m_next) + 3) & 3;
+        const UPDATE& prevRec = m_records[previous];
         const float span = rec.time - prevRec.time;
         if (span > 0.0f)
         {
             const float perSecond = 1.0f / (span / 1000.0f);
-            rec.vec38.x = (rec.position.x - prevRec.position.x) * perSecond;
-            rec.vec38.y = (rec.position.y - prevRec.position.y) * perSecond;
-            rec.vec38.z = (rec.position.z - prevRec.position.z) * perSecond;
+            const Vec3 difference(rec.position.x - prevRec.position.x,
+                                  rec.position.y - prevRec.position.y,
+                                  rec.position.z - prevRec.position.z);
+            const Vec3 speed(difference.x * perSecond,
+                             difference.y * perSecond,
+                             difference.z * perSecond);
+            rec.vec38.x = speed.x;
+            rec.vec38.y = speed.y;
+            rec.vec38.z = speed.z;
         }
         else
         {
-            rec.vec38.x = 0.0f; rec.vec38.y = 0.0f; rec.vec38.z = 0.0f;
+            rec.vec38 = Vec3(0.0f, 0.0f, 0.0f);
         }
-#endif
     }
     else
     {
-        rec.vec38.x = 0.0f; rec.vec38.y = 0.0f; rec.vec38.z = 0.0f;
+        m_records[m_next].vec38 = Vec3(0.0f, 0.0f, 0.0f);
     }
 
     if (comp)
     {
         if (nodeIsMobile(comp))
-            comp->setPositionalSpeed(rec.vec38);                      
-        if (nodeIsMobile(comp))                        
+            comp->setPositionalSpeed(m_records[m_next].vec38);
+        if (nodeIsMobile(comp))
         {
             Vec3 zero;
             zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-            comp->setPositionalAcceleration(zero);                    
-            comp->setRotationalSpeed(rec.vec5C);                      
+            comp->setPositionalAcceleration(zero);
+            comp->setRotationalSpeed(m_records[m_next].vec5C);
             zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
             comp->setRotationalAcceleration(zero);                    
             zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
@@ -1154,91 +1161,119 @@ void SimpleObjectNetworkable::predict(float now)
         }
     }
 
-#if DEDICATED && !defined(_MSC_VER)
-    if (!(((predictTime))>((rec.time))))
-#else
-    if (predictTime <= rec.time)
-#endif
+    if (!(predictTime > m_records[m_next].time))
     {
          
         unsigned int lo = 0, hi = 0;
         if (findEmbracingIndices(predictTime, &lo, &hi))
         {
             const float t0   = m_records[lo].time;
-#if DEDICATED && !defined(_MSC_VER)
-            const float span=(((m_records[hi].time))-((t0)));
-#else
             const float span = m_records[hi].time - t0;
-#endif
             if (span > 0.0 && span < 500.0)
             {
-#if DEDICATED && !defined(_MSC_VER)
-                const float frac=((span)>((1))) ? ((float)((((((predictTime))-((t0))))/(span)))) : 1;
-#else
-                const float frac = (span <= 1.0f) ? 1.0f : (predictTime - t0) / span;
-#endif
+                const float frac = (span > 1.0f) ? (predictTime - t0) / span : 1.0f;
 
                 Quat blended;
                 blended.x = 0.0f; blended.y = 0.0f; blended.z = 0.0f; blended.w = 1.0f;
                 blended.slerp(m_records[lo].rotation, m_records[hi].rotation, frac);
 
-                Vec3 position;
-#if DEDICATED && !defined(_MSC_VER)
-                position.x=arithmetic::interpolate(m_records[lo].position.x,m_records[hi].position.x,frac);
-#else
-                position.x = m_records[lo].position.x
-                    + (m_records[hi].position.x - m_records[lo].position.x) * frac;
-#endif
-#if DEDICATED && !defined(_MSC_VER)
-                position.y=arithmetic::interpolate(m_records[lo].position.y,m_records[hi].position.y,frac);
-#else
-                position.y = m_records[lo].position.y
-                    + (m_records[hi].position.y - m_records[lo].position.y) * frac;
-#endif
-#if DEDICATED && !defined(_MSC_VER)
-                position.z=arithmetic::interpolate(m_records[lo].position.z,m_records[hi].position.z,frac);
-#else
-                position.z = m_records[lo].position.z
-                    + (m_records[hi].position.z - m_records[lo].position.z) * frac;
-#endif
+                const Vec3 difference(
+                    m_records[hi].position.x - m_records[lo].position.x,
+                    m_records[hi].position.y - m_records[lo].position.y,
+                    m_records[hi].position.z - m_records[lo].position.z);
+                const Vec3 offset(difference.x * frac,
+                                  difference.y * frac,
+                                  difference.z * frac);
+                position.x = offset.x + m_records[lo].position.x;
+                position.y = offset.y + m_records[lo].position.y;
+                position.z = offset.z + m_records[lo].position.z;
 
-                applyTransform(m_object, blended, position);
+                const Vec3 recordPosition = position;
+                world::IObject* const object = m_object;
+                Mat4 m;
+                for (int i = 0; i < 4; ++i)
+                {
+                    m.m[i * 4] = 0.0f;
+                    m.m[i * 4 + 1] = 0.0f;
+                    m.m[i * 4 + 2] = 0.0f;
+                    m.m[i * 4 + 3] = 0.0f;
+                }
+                m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;
+                blended.toMat(m);
+                m.m[12] = recordPosition.x;
+                m.m[13] = recordPosition.y;
+                m.m[14] = recordPosition.z;
+                if (object->getParent())
+                    object->setRelativeTransformation(m);
+                else
+                    object->setAbsoluteTransformation(m);
                 m_dword10 = 2;                        
                 return;
             }
         }
          
-        applyTransform(m_object, rec.rotation, rec.position);
-        m_dword10 = 0;                                
+        world::IObject* const object = m_object;
+        const Quat& rotation = m_records[m_next].rotation;
+        const Vec3 recordPosition = m_records[m_next].position;
+        Mat4 m;
+        for (int i = 0; i < 4; ++i)
+        {
+            m.m[i * 4] = 0.0f;
+            m.m[i * 4 + 1] = 0.0f;
+            m.m[i * 4 + 2] = 0.0f;
+            m.m[i * 4 + 3] = 0.0f;
+        }
+        m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;
+        rotation.toMat(m);
+        m.m[12] = recordPosition.x;
+        m.m[13] = recordPosition.y;
+        m.m[14] = recordPosition.z;
+        if (object->getParent())
+            object->setRelativeTransformation(m);
+        else
+            object->setAbsoluteTransformation(m);
+        m_dword10 = 0;
         return;
     }
 
      
-#if DEDICATED && !defined(_MSC_VER)
-    const float over=(((predictTime))-((rec.time)));
-    const float maxExtrap=(static_cast<unsigned>(io::networkManager->getExtrapolationTime()));
-#else
-    const float over      = predictTime - rec.time;
-    const float maxExtrap = static_cast<float>(io::networkManager->getExtrapolationTime());
-#endif
+    const float over = predictTime - m_records[m_next].time;
+    const float maxExtrap = static_cast<float>(
+        static_cast<unsigned int>(io::networkManager->getExtrapolationTime()));
     if (maxExtrap >= over)
     {
-#if DEDICATED && !defined(_MSC_VER)
-        const float elapsed=((over)>(maxExtrap)) ? maxExtrap : over;
-        const Vec3 position=arithmetic::extrapolate(rec.position,rec.vec38,elapsed);
-#else
         float t = over;
         if (t > maxExtrap)
             t = maxExtrap;
-        t /= 1000.0f;                                 
+        t /= 1000.0f;
 
-        Vec3 position;
-        position.x = rec.vec38.x * t + rec.position.x;
-        position.y = rec.vec38.y * t + rec.position.y;
-        position.z = rec.vec38.z * t + rec.position.z;
-#endif
+        const Vec3 offset(m_records[m_next].vec38.x * t,
+                          m_records[m_next].vec38.y * t,
+                          m_records[m_next].vec38.z * t);
+        position.x = offset.x + m_records[m_next].position.x;
+        position.y = offset.y + m_records[m_next].position.y;
+        position.z = offset.z + m_records[m_next].position.z;
 
-        applyTransform(m_object, rec.rotation, position);
+        const Vec3 recordPosition = position;
+        world::IObject* const object = m_object;
+        const Quat& rotation = m_records[m_next].rotation;
+        Mat4 m;
+        for (int i = 0; i < 4; ++i)
+        {
+            m.m[i * 4] = 0.0f;
+            m.m[i * 4 + 1] = 0.0f;
+            m.m[i * 4 + 2] = 0.0f;
+            m.m[i * 4 + 3] = 0.0f;
+        }
+        m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;
+        rotation.toMat(m);
+        m.m[12] = recordPosition.x;
+        m.m[13] = recordPosition.y;
+        m.m[14] = recordPosition.z;
+        if (object->getParent())
+            object->setRelativeTransformation(m);
+        else
+            object->setAbsoluteTransformation(m);
         m_dword10 = 1;                                
     }
      

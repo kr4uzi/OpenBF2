@@ -47,6 +47,22 @@
     {
       "new": "    const float xx=qx*xs, xy=qx*ys, yy=ys*qy, xz=qx*zs, yz=zs*qy;\n",
       "old": "    const float xx=((xs)*(qx)),xy=((qx)*(ys)),yy=((ys)*(qy)),xz=((qx)*(zs)),yz=((zs)*(qy));\n"
+    },
+    {
+      "new": "    const LerpVec& av = *reinterpret_cast<const LerpVec*>(&a.x);\n    const LerpVec& bv = *reinterpret_cast<const LerpVec*>(&b.x);\n    const float dot = b.y * a.y + b.x * a.x + b.z * a.z + a.w * b.w;\n    float scale0, scale1;\n\n    if (dot < 0.0f)\n    {\n        if (dot + 1.0f > 0.000001)\n        {\n            float c = -dot;\n",
+      "old": "    const float aw=(a.w),bw=(b.w);\n    const float dot=(((((((((b.y))*((a.y))))+((((b.x))*((a.x))))))+((((b.z))*((a.z))))))+(((bw)*(aw))));\n    const bool negative=((dot)<((0)));\n    const float difference=negative ? ((dot)+((1))) : (((1))-(dot));\n    float scale0,scale1;\n    if (!((difference)>((0.000001)))) {\n        scale0=(((1))-((t))); scale1=(t);\n    } else {\n        float c=negative ? (((0))-(dot)) : dot;\n"
+    },
+    {
+      "new": "            if (c < -1.0f) c = -1.0f;\n            else if (c > 1.0f) c = 1.0f;\n            const float theta = acosf(c);\n            const float sinTheta = sinf(theta);\n            scale0 = sinf((1.0f - t) * theta) / sinTheta;\n            scale1 = sinf(t * theta) / sinTheta;\n        }\n        else\n        {\n            scale0 = 1.0f - t;\n            scale1 = t;\n        }\n",
+      "old": "        if ((((-1))>(c))) c=(-1);\n        else if (((c)>((1)))) c=(1);\n        const float theta=acosf(((float)(c)));  \n        const float denominator=sinf(theta);  \n         \n        scale0=(((float)((((sinf(((float)((((((1))-((t))))*((theta))))))))/((denominator))))));  \n        scale1=(((sinf(((float)((((t))*((theta))))))))/((denominator)));  \n    }\n"
+    },
+    {
+      "new": "        w = a.w * scale0 - b.w * scale1;\n        const LerpVec r = av * scale0 + bv * -scale1;\n        x = r.x;\n        y = r.y;\n        z = r.z;\n    }\n    else\n    {\n        if (1.0f - dot > 0.000001)\n        {\n            float c = dot;\n            if (c < -1.0f) c = -1.0f;\n            else if (c > 1.0f) c = 1.0f;\n            const float theta = acosf(c);\n            const float sinTheta = sinf(theta);\n            scale0 = sinf((1.0f - t) * theta) / sinTheta;\n            scale1 = sinf(t * theta) / sinTheta;\n        }\n        else\n        {\n            scale0 = 1.0f - t;\n            scale1 = t;\n        }\n",
+      "old": "    w=((float)(negative ? ((((aw)*(scale0)))-(((bw)*(scale1))))\n                     : ((((aw)*(scale0)))+(((bw)*(scale1))))));\n"
+    },
+    {
+      "new": "        w = a.w * scale0 + b.w * scale1;\n        const LerpVec r = av * scale0 + bv * scale1;\n        x = r.x;\n        y = r.y;\n        z = r.z;\n    }\n",
+      "old": "    const float signedScale=negative ? -scale1 : scale1;\n     \n    const float ax=(a.x),ay=(a.y),az=(a.z),bx=(b.x),by=(b.y),bz=(b.z);\n    const float rx=slerpBlend(ax,bx,scale0,signedScale);\n    const float ry=slerpBlend(ay,by,scale0,signedScale);\n    const float rz=slerpBlend(az,bz,scale0,signedScale);\n    x=((float)(rx)); y=((float)(ry)); z=((float)(rz));\n"
     }
   ],
   "version": 1

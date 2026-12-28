@@ -27,6 +27,10 @@
     {
       "new": "#include <iostream>\n#include \"AutoRecorder.h\"\n",
       "old": "\n#include \"AutoRecorder.h\"\n"
+    },
+    {
+      "new": "    return settings->stringGet(std::string(\"GSModDirectory\"), std::string(\"mods/bf2\"))\n        + \"/\" + std::string(\"demos/auto_\") + stamp + \".bf2demo\";\n",
+      "old": "    std::string modDir = settings->stringGet(std::string(\"GSModDirectory\"), std::string(\"mods/bf2\"));\n    modDir.append(\"/\");\n\n    std::string name = modDir + std::string(\"demos/auto_\") + stamp;\n    name.append(\".bf2demo\");\n    return name;\n"
     }
   ],
   "version": 1

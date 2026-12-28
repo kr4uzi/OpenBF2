@@ -292,19 +292,20 @@ std::string ServerSettings::setMaxPlayers(int value)
     if (value != m_maxPlayers && server != 0 && server->getInitComplete())    
         return std::string("Cannot change sv.maxPlayers while running.");
 
-    int clamped = (value < 65) ? value : 64;               
+    char message[256];
+    value = (value < 65) ? value : 64;
 
     if (settings != 0)
     {
-        const int commandLine = settings->intGet(std::string("GSCommandLineMaxNrOfPlayers"), 0);
+        const int commandLine = settings->intGet("GSCommandLineMaxNrOfPlayers", 0);
         if (commandLine != 0)
         {
-            m_maxPlayers = commandLine;                    
+            m_maxPlayers = commandLine;
             return getEmptyString();
         }
-        settings->intSet(std::string("GSMaxNrOfPlayers"), clamped);
+        settings->intSet("GSMaxNrOfPlayers", value);
     }
-    m_maxPlayers = clamped;                                
+    m_maxPlayers = value;
     return getEmptyString();
 }
 
@@ -429,7 +430,7 @@ std::string ServerSettings::setInternet(bool value)
     if (value != m_internet)
     {
         if (server != 0 && server->getInitComplete())
-            return std::string("Cannot change sv.internet while running.");
+            return "Cannot change sv.internet while running.";
         m_internet = value;
     }
     return getEmptyString();
@@ -671,13 +672,11 @@ std::string ServerSettings::setNoVehicles(bool value)
     if (game != 0)
         server = (IGameServer*)game->queryInterface(IID_IGameServer);    
 
-    if (server == 0 || !server->getInitComplete())
-    {
-        m_noVehicles = value;
-        return getEmptyString();
-    }
+    if (server != 0 && server->getInitComplete())
+        return std::string("Cannot change sv.noVehicles while running.");
 
-    return std::string("Cannot change sv.noVehicles while running.");
+    m_noVehicles = value;
+    return getEmptyString();
 }
 
  

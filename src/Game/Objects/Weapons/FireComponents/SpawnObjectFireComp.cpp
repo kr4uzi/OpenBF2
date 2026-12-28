@@ -211,10 +211,11 @@ bool SpawnObjectFireComp::isSelectable() const
  
  
 bool SpawnObjectFireComp::checkHeight()
-/* RECON: different 33:58639 */ {
+{
     IPlayer* const player = firearm()->getPlayerByForce();
     IObject* const defaultVehicle = player->getDefaultVehicle();
-    const Vec3 position = defaultVehicle->getAbsolutePosition();
+    const Vec3& vehiclePosition = defaultVehicle->getAbsolutePosition();
+    const Vec3 position(vehiclePosition.x, vehiclePosition.y, vehiclePosition.z);
 
 #if DEDICATED && !defined(_MSC_VER)
      
@@ -416,6 +417,11 @@ bool SpawnObjectFireCompTemplate::makeScript(io::IStream* stream)
 
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
+ObjectIgnorePredicator::ObjectIgnorePredicator(unsigned int flags, IObject* ignored)
+    : ObjectFlagPredicator(flags), m_ignored(ignored)
+/* RECON: different 33:11630 33:32914 */ {
 }
 
 }  

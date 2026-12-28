@@ -1,4 +1,4 @@
-#line 1 "Math/Mat4.h"
+/* RECON: partial */ #line 1 "Math/Mat4.h"
  
 
 #ifndef MATH_MAT4_H      
@@ -18,6 +18,11 @@ namespace hfe {
 struct Mat4
 {
     float m[16];
+
+    const Vec3& getTranslation() const
+    /* RECON: unverified */ {
+        return *reinterpret_cast<const Vec3*>(&m[12]);
+    }
 
     static const Mat4& getIdentity();
     static const Mat4& getZero();        

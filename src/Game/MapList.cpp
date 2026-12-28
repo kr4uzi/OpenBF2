@@ -521,17 +521,20 @@ bool MapList::insertEntry(int idx, const std::string& name, const std::string& g
  
 bool MapList::moveDown(int index)
 /* RECON: different 33:40029 */ {
-    if (!validateIndex(index))
-        return false;
-    const std::size_t count = m_entries.size();
-    if (static_cast<std::size_t>(index) > count - 2 || count <= 1)
-        return false;
-    const Entry* entry = getEntry(index);
-    std::deque<Entry>::iterator it = m_entries.begin();
-    it += index + 2;
-    m_entries.insert(it, *entry);
-    removeEntry(index, false);
-    return true;
+    if (validateIndex(index))
+    {
+        const std::size_t count = m_entries.size();
+        if (static_cast<std::size_t>(index) <= count - 2 && count > 1)
+        {
+            const Entry* entry = getEntry(index);
+            std::deque<Entry>::iterator it = m_entries.begin();
+            it += index + 2;
+            m_entries.insert(it, *entry);
+            removeEntry(index, false);
+            return true;
+        }
+    }
+    return false;
 }
 
 bool MapList::moveUp(int index)
@@ -559,20 +562,18 @@ bool MapList::validateIndex(int idx) const
  
 bool MapList::isCurrentEntryPlasma() const
 /* RECON: different 33:19007 */ {
-    if (!getEntry(m_currentMap))
-        return false;
-
-    IModInfo* modInfo = static_cast<IModInfo*>(classManager->getSingleton("ModInfo"));
-    if (!modInfo)
-        return false;
-
-    char levelName[288];
-    const IModInfo::Map* map = modInfo->findMapFromCurrentMod(
-        mapList->getEntry(mapList->getCurrentMap())->name);
-    if (!map)
-        return false;
-
-    return map->plasma;
+    if (getEntry(m_currentMap))
+    {
+        IModInfo* modInfo = static_cast<IModInfo*>(classManager->getSingleton("ModInfo"));
+        if (modInfo)
+        {
+            char levelName[288];
+            const IModInfo::Map* map = modInfo->findMapFromCurrentMod(
+                mapList->getEntry(mapList->getCurrentMap())->name);
+            return map && map->plasma;
+        }
+    }
+    return false;
 }
 
 }  

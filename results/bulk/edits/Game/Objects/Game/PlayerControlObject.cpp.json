@@ -391,6 +391,18 @@
     {
       "new": "    bool inputDown = false;\n    if (index <= 63 && ((input.mappingFlags >> index) & 1ULL) != 0)\n        inputDown = input.inputs[index] > 0.5f;\n\n    if (inputDown)\n    {\n        result = true;\n",
       "old": "    if (isInputDown(input, index))\n    {\n        result = true;\n"
+    },
+    {
+      "new": "    std::list<IObject*>::iterator it;\n    io::PlayerInput regulatedInput = input;\n    if (isOccupied())\n        regulateInput(regulatedInput, deltaTime);\n",
+      "old": "    io::PlayerInput regulatedInput = input;\n    if (isOccupied())\n        regulateInput(regulatedInput, deltaTime);\n"
+    },
+    {
+      "new": "    if (m_activeAnimationSystem && m_template->m_allowDucking)\n    {\n        if (((input.mappingFlags >> io::PICrouch) & 1u) != 0 &&\n            input.inputs[io::PICrouch] > 0.5f)\n            setIsDucking(true);\n        else\n            setIsDucking(false);\n    }\n",
+      "old": "    if (m_activeAnimationSystem && m_template->m_allowDucking)\n    {\n        bool ducking = false;\n        if ((input.mappingFlags & (1ULL << io::PICrouch)) != 0)\n            ducking = input.inputs[io::PICrouch] > 0.5f;\n        setIsDucking(ducking);\n    }\n"
+    },
+    {
+      "new": "    for (it = m_playerInputObjects.begin(); it != m_playerInputObjects.end(); ++it)\n    {\n        (*it)->handlePlayerInput(player, regulatedInput, deltaTime, flags);\n    }\n",
+      "old": "    for (std::list<IObject*>::iterator it = m_playerInputObjects.begin();\n         it != m_playerInputObjects.end(); ++it)\n    {\n        (*it)->handlePlayerInput(player, regulatedInput, deltaTime, flags);\n    }\n"
     }
   ],
   "version": 1

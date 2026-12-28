@@ -92,21 +92,23 @@ bool Plane3::intersectLine(const Vec3& a, const Vec3& b, Vec3& out, bool& inside
 /* RECON: different 33:20507 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
-    using namespace world::response_arithmetic;
-    const Vec3 point=stored(times(load(normal),-(d)));
-    const Vector delta=difference(b,a);
-    stored(delta);
-    const float denominator=dot(delta,load(normal));
-    if (denominator==(0)) return false;
-    const Vector offset=difference(point,a);
-    stored(offset);
-    const float amount=((dot(load(normal),offset))/(denominator));
-    insideSegment=((amount)>=((0))) && (((1))>=(amount));
-    const Vector step=times(difference(b,a),amount);
-    stored(step);
-    const Vector result=plus(load(a),step);
-    stored(result);
-    out=stored(result);
+    const Vec3 point(-d * normal.x, -d * normal.y, -d * normal.z);
+    const Vec3 delta(b.x - a.x, b.y - a.y, b.z - a.z);
+    const float denominator = normal.y * delta.y + normal.x * delta.x
+                            + normal.z * delta.z;
+    if (denominator == 0.0f)
+        return false;
+
+    const Vec3 offset(point.x - a.x, point.y - a.y, point.z - a.z);
+    const float amount = (normal.y * offset.y + normal.x * offset.x
+                        + normal.z * offset.z) / denominator;
+    insideSegment = amount >= 0.0f && amount <= 1.0f;
+
+    const Vec3 direction(b.x - a.x, b.y - a.y, b.z - a.z);
+    const Vec3 step(direction.x * amount, direction.y * amount,
+                    direction.z * amount);
+    const Vec3 result(a.x + step.x, a.y + step.y, a.z + step.z);
+    out = result;
     return true;
 #else
     Vec3 pointOnPlane;

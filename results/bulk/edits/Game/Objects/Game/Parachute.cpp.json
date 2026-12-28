@@ -59,6 +59,10 @@
     {
       "new": "        else if (clearance < g_startLandingHeight)\n",
       "old": "        else if (clearance < *g_startLandingHeight)\n"
+    },
+    {
+      "new": "    if (message == static_cast<TemplateMessage>(32))\n    {\n        updateAnimationState();\n        objectManager->postMessage(this, static_cast<TemplateMessage>(32), 0.33333334f);\n    }\n    else if (message == static_cast<TemplateMessage>(33))\n    {\n        detachSoldier();\n        game->destroyObject(this);\n        return;\n    }\n\n    PlayerControlObject::handleMessage(message, player, remote);\n}\n",
+      "old": "    if (message == static_cast<TemplateMessage>(32))\n    {\n        updateAnimationState();\n        objectManager->postMessage(this, static_cast<TemplateMessage>(32), 0.33333334f);\n        PlayerControlObject::handleMessage(message, player, remote);\n    }\n    else if (message == static_cast<TemplateMessage>(33))\n    {\n        detachSoldier();\n        game->destroyObject(this);\n    }\n    else\n    {\n        PlayerControlObject::handleMessage(message, player, remote);\n    }\n}\n"
     }
   ],
   "version": 1

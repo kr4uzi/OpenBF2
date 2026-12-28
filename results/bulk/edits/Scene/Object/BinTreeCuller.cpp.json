@@ -147,6 +147,42 @@
     {
       "new": "    vec3Assign(boxMinimum(), minimum);\n    vec3Assign(boxMaximum(), maximum);\n",
       "old": "    boxMinimum() = minimum;\n    boxMaximum() = maximum;\n"
+    },
+    {
+      "new": "inline Vec3 vec3Copy(const Vec3& v)\n{\n    return Vec3(v.x, v.y, v.z);\n}\n\ninline Vec3 vec3Difference(const Vec3& a, const Vec3& b)\n{\n    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n}\n",
+      "old": "inline Vec3 vec3Copy(const Vec3& v)\n{\n    return Vec3(v.x, v.y, v.z);\n}\n"
+    },
+    {
+      "new": "        Node* const entry = m_traversalNode[current];\n        if (entry && m_traversalChild[current] != 2)\n        {\n            if (entry->isInternal())\n            {\n                m_traversalNode[current + 1] = (&entry->left)[m_traversalChild[current]];\n                ++current;\n                m_traversalChild[current] = 0;\n                continue;\n            }\n            m_queryOut->push_back(entry->payload.object);\n        }\n        --current;\n        ++m_traversalChild[current];\n",
+      "old": "        Node* const entry = m_traversalNode[current];\n        if (!entry || m_traversalChild[current] == 2)\n        {\n            --current;\n            ++m_traversalChild[current];\n        }\n        else if (!entry->left)\n        {\n            m_queryOut->push_back(entry->payload.object);\n            --current;\n            ++m_traversalChild[current];\n        }\n        else\n        {\n            m_traversalNode[current + 1] = (&entry->left)[m_traversalChild[current]];\n            ++current;\n            m_traversalChild[current] = 0;\n        }\n"
+    },
+    {
+      "new": "void BinTreeCuller::getObjectsByOriginAndRadius(Node* node)\n{\n    const float distanceSq = vec3LengthSquared(\n        vec3Difference(vec3Copy(m_queryOrigin), vec3Copy(node->position)));\n    const float combinedRadius = m_queryRadius + node->radius;\n    if (distanceSq > combinedRadius * combinedRadius)\n",
+      "old": "void BinTreeCuller::getObjectsByOriginAndRadius(Node* node)\n{\n    const float combinedRadius = m_queryRadius + node->radius;\n    if (distanceSquared(m_queryOrigin, node->position) > combinedRadius * combinedRadius)\n"
+    },
+    {
+      "new": "    if (!m_queryPredicator)\n    {\n        m_queryOut->push_back(node->payload.object);\n        return;\n    }\n    IObject* object = node->payload.object;\n    if (m_queryPredicator->predicate(object))\n        m_queryOut->push_back(object);\n",
+      "old": "    IObject* object = node->payload.object;\n    if (!m_queryPredicator || m_queryPredicator->predicate(object))\n        m_queryOut->push_back(object);\n"
+    },
+    {
+      "new": "    vec3Assign(directionMidpoint(), m_queryFrustum.getCenter());\n    m_queryRadius = m_queryFrustum.getBoundingRadius();\n",
+      "old": "    directionMidpoint() = m_queryFrustum.getCenter();\n    m_queryRadius = m_queryFrustum.getBoundingRadius();\n"
+    },
+    {
+      "new": "bool BinTreeCuller::Node::updateNodePosAndRadius()\n{\n    const Vec3 delta = vec3Difference(right->position, left->position);\n    const float distanceSq = vec3LengthSquared(delta);\n    const float radiusDifference = right->radius - left->radius;\n\n    const Vec3 oldPosition = vec3Copy(position);\n    const float oldRadius = radius;\n",
+      "old": "bool BinTreeCuller::Node::updateNodePosAndRadius()\n{\n    const Vec3 oldPosition = position;\n    const float oldRadius = radius;\n\n    const Vec3 delta(\n        right->position.x - left->position.x,\n        right->position.y - left->position.y,\n        right->position.z - left->position.z\n    );\n    const float distanceSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;\n    const float radiusDifference = right->radius - left->radius;\n"
+    },
+    {
+      "new": "    if (radiusDifference * radiusDifference > distanceSq)\n    {\n        if (radiusDifference < 0.0f)\n        {\n            vec3Assign(position, left->position);\n            radius = left->radius;\n        }\n        else\n        {\n            vec3Assign(position, right->position);\n            radius = right->radius;\n        }\n    }\n    else if (distanceSq < 1.4210855e-14f)\n    {\n        vec3Assign(position, left->position);\n        radius = left->radius > right->radius ? left->radius : right->radius;\n    }\n    else\n    {\n        const float distance = static_cast<float>(std::sqrt(distanceSq));\n        const float factor = radiusDifference / distance;\n        vec3Assign(position,\n                   vec3Scaled(vec3Sum(vec3Sum(left->position, right->position),\n                                      vec3Scaled(delta, factor)), 0.5f));\n        radius = (distance + right->radius + left->radius) * 0.5f;\n    }\n",
+      "old": "    if (radiusDifference * radiusDifference <= distanceSq)\n    {\n        if (distanceSq >= 1.4210855e-14f)\n        {\n            const float distance = static_cast<float>(std::sqrt(distanceSq));\n            const float factor = radiusDifference / distance;\n            position.x = (left->position.x + right->position.x + delta.x * factor) * 0.5f;\n            position.y = (left->position.y + right->position.y + delta.y * factor) * 0.5f;\n            position.z = (left->position.z + right->position.z + delta.z * factor) * 0.5f;\n            radius = (distance + right->radius + left->radius) * 0.5f;\n        }\n        else\n        {\n            position = left->position;\n            radius = left->radius <= right->radius ? right->radius : left->radius;\n        }\n    }\n    else if (radiusDifference >= 0.0f)\n    {\n        position = right->position;\n        radius = right->radius;\n    }\n    else\n    {\n        position = left->position;\n        radius = left->radius;\n    }\n"
+    },
+    {
+      "new": "    return oldRadius != radius\n        || !(std::fabs(oldPosition.x - position.x) <= FLT_EPSILON\n          && std::fabs(oldPosition.y - position.y) <= FLT_EPSILON\n          && std::fabs(oldPosition.z - position.z) <= FLT_EPSILON);\n",
+      "old": "    if (oldRadius != radius)\n        return true;\n    return std::fabs(oldPosition.x - position.x) > FLT_EPSILON\n        || std::fabs(oldPosition.y - position.y) > FLT_EPSILON\n        || std::fabs(oldPosition.z - position.z) > FLT_EPSILON;\n"
+    },
+    {
+      "new": "    const Vec3 nodePosition = vec3Copy(node->position);\n    const Vec3 queryOrigin = vec3Copy(m_queryOrigin);\n    const Vec3 delta = vec3Difference(nodePosition, queryOrigin);\n    const float distanceSq = vec3LengthSquared(delta);\n",
+      "old": "    const float distanceSq = vec3LengthSquared(\n        vec3Difference(vec3Copy(m_queryOrigin), vec3Copy(node->position)));\n"
     }
   ],
   "version": 1

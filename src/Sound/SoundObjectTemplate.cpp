@@ -586,14 +586,14 @@ void parseTemplateFilenames(std::vector<const char*>* out, std::string* scratch,
 }
 
 void setTemplateFilenames(ISoundTemplate* impl, const std::string& filenames)
-/* RECON: different 33:33270 */ {
+{
     if (!impl)
         return;
-    static std::string s_scratch;
+    std::string scratch;
      
     std::vector<const char*> pieces;
-    parseTemplateFilenames(&pieces, &s_scratch, filenames);
-    impl->setFilenames(pieces.empty() ? 0 : &pieces[0], int(pieces.size()));
+    parseTemplateFilenames(&pieces, &scratch, filenames);
+    impl->setFilenames(&pieces[0], int(pieces.size()));
 }
 
 }  

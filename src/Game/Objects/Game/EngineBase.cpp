@@ -152,6 +152,7 @@ void EngineBase::reset()
     m_currentAngle = 0.0f;
     m_dword1EC = 0;
     m_dword204 = 0;
+    EngineSound* engineSound = m_engineSound.get();
     m_dword1E0 = 0;
     m_dword1F0 = 0;
     m_lightSource = 0;
@@ -159,12 +160,13 @@ void EngineBase::reset()
     m_wrecked = false;
     m_byte1DC = false;
     m_byte208 = false;
-    m_engineSound->setIsRunning(false, true, false);
+    engineSound->setIsRunning(false, true, false);
     updateEngineSound();
     m_rotatesContinuously = true;                                                     
     updateFlags(0u, 0x800u);                                                          
-    if (m_windAffector)
-        windAffectorSetActive(m_windAffector, false);                                 
+    if (!m_windAffector)
+        return;
+    windAffectorSetActive(m_windAffector, false);
 }
 
  
@@ -427,16 +429,16 @@ void EngineBase::updateEngineSound()
         rpm = clampValue(m_input, -1.0f, 1.0f);
     m_soundRpm = rpm;                                                                 
     float rotational;
-    if (m_engineRunning)
+    if (!m_engineRunning)
+    {
+        rotational = 0.0f;
+    }
+    else
     {
         const bool engineOn = m_rotationInput.z != 0.0f;
         const int material = getWheelMaterials(m_driveWheel, 0);
         m_engineSound->update(engineOn, m_soundInput, material);
         rotational = m_soundRpm;
-    }
-    else
-    {
-        rotational = 0.0f;
     }
     RotationalBundle::updateRotationalSound(false, rotational);
 }
@@ -444,19 +446,16 @@ void EngineBase::updateEngineSound()
  
  
 float EngineBase::getEngineIntensity()
-/* RECON: different 33:53386 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
-    static const float degToRad = 0.017453292f;
     const int type = m_template->getEngineType();
     float value;
     if (type & 0x20) {
         const float angle = m_currentAngle;
-        value = angle / (m_template->getMaxAngleOfAttack() * degToRad);
+        value = angle / (m_template->getMaxAngleOfAttack() * 0.017453292f);
     } else value = m_input;
-    if (value < -1.0f) value = -1.0f;
-    else if (value > 1.0f) value = 1.0f;
-    return std::fabs(value);
+    return std::fabs(clampValue(value, -1.0f, 1.0f));
 #else
     float v;
     if (m_template->getEngineType() & 0x20)
@@ -474,28 +473,37 @@ float EngineBase::getCurrentDifferentialRPM(float relativeX) const
 /* RECON: different 33:23798 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
-    using namespace engine_arithmetic;
-    const float input=m_input;
-    float turn=*g_oldTurnMod;
-    __typeof__(static_cast<const IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(getRootParent(this)))) node = static_cast<const IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(getRootParent(this)));
-    if (node) {
-        const Vec3& v=node->getPositionalSpeed();
-        const float length=(((((((v.x))*((v.x))))+((((v.y))*((v.y))))))+((((v.z))*((v.z)))));
-        float root=sqrtf(length);
-        if (((root)!=(root))) root=(sqrtf(((float)(length))));
-        float fade=(((1))-(((root)/((20)))));
-        if (((fade)<((0)))) fade=(0);
-        else if (((fade)>((1)))) fade=(1);
-        turn=((float)(((fade)*((turn)))));
+    static float c1 = 1.0f;
+    static float c2_maxSpeed = 20.0f;
+
+    const float input = m_input;
+    float turn = *g_oldTurnMod;
+    const IPhysicsNode* node = static_cast<const IPhysicsNode*>(
+        object_detail::LayoutAccess::physicsNode(getRootParent(this)));
+    if (node)
+    {
+        const Vec3& v = node->getPositionalSpeed();
+        float fade = c1 - sqrtf(v.x * v.x + v.y * v.y + v.z * v.z) / c2_maxSpeed;
+        turn *= clampValue(fade, 0.0f, 1.0f);
     }
-    if (!(m_template->getEngineType()&4)) return (input);
-    const float x=(relativeX);
-    if (!((x)<((0))) && !((x)>((0)))) return (input);
-    const float steering=(((turn))*((m_float1D4)));
-    const float rpm=((((x)<((0))) ? ((steering)+((1))) : (((1))-(steering)))*((m_input)));
-    const float limit=(*g_oldTurnLinit);
-    const float low=((-limit)>(rpm)) ? -limit : rpm;
-    return ((low)>(limit)) ? limit : low;
+
+    if (!(m_template->getEngineType() & 4))
+        return input;
+
+    float rpm;
+    if (relativeX < 0.0f)
+        rpm = (turn * m_float1D4 + 1.0f) * m_input;
+    else if (relativeX > 0.0f)
+        rpm = (1.0f - turn * m_float1D4) * m_input;
+    else
+        return input;
+
+    const float limit = *g_oldTurnLinit;
+    if (rpm < -limit)
+        rpm = -limit;
+    if (rpm > limit)
+        return limit;
+    return rpm;
 #else
     
     static const float c1 = 1.0f;                              

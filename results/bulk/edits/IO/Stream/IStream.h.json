@@ -15,6 +15,10 @@
     {
       "new": "    return false;\n}\n}\n",
       "old": "    return false;\n}\n"
+    },
+    {
+      "new": "template <typename T>\ninline void write(IStream* stream, T value)\n{\n    stream->write(&value, sizeof(T));\n}\n\ntemplate <typename T>\ninline void write(IStream* stream, const std::vector<T>& values)\n{\n    const unsigned int count = static_cast<unsigned int>(values.size());\n    write(stream, count);\n    stream->write(&values[0], count * sizeof(T));\n}\n\nbool read(IStream* stream, std::string& out);\n",
+      "old": "bool read(IStream* stream, std::string& out);\n"
     }
   ],
   "version": 1

@@ -363,6 +363,38 @@
     {
       "new": "                        if (weapon && weapon->shouldReload())\n                            input.setInput(io::PIReload, true);\n",
       "old": "                        if (weapon && weapon->shouldReload())\n                        {\n                            input.setInput(io::PIReload, 1.0f);\n                            break;\n                        }\n"
+    },
+    {
+      "new": "    int payload[80];\n",
+      "old": "    int payload[2];\n"
+    },
+    {
+      "new": "world::IObject* Player::getDefaultVehicle()\n{\n    WeakPtr<world::IObject>& vehicle =\n        *reinterpret_cast<WeakPtr<world::IObject>*>(&m_defaultVehicleWeak);\n    world::IObject* target = vehicle.get();\n\n    if (target && (world::object_detail::LayoutAccess::flags(target) & 0x20))\n    {\n        vehicle = WeakPtr<world::IObject>();\n        return 0;\n    }\n\n    return target;\n}\n",
+      "old": "world::IObject* Player::getDefaultVehicle()\n{\n    unsigned char* block = static_cast<unsigned char*>(m_defaultVehicleWeak);\n\n    world::IObject* target = 0;\n    if (block)\n        target = reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(block)->target;\n    if (!target)\n        return 0;\n\n     \n    if (!(world::object_detail::LayoutAccess::flags(target) & 0x20))\n        return target;                                   \n\n     \n    if (block)\n    {\n        int* refcount = reinterpret_cast<int*>(block);\n        if (--(*refcount) == 0)\n            ::operator delete(block);\n    }\n    m_defaultVehicleWeak = 0;\n\n     \n    return 0;\n}\n"
+    },
+    {
+      "new": "        int slot = -1;\n        world::Soldier* soldier =\n            static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak));\n        soldier->addItem(templateName, slot);\n",
+      "old": "        static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak))->addItem(templateName, -1);\n"
+    },
+    {
+      "new": "    int payload[82];\n",
+      "old": "    int payload[80];\n"
+    },
+    {
+      "new": "        m_verifyTeamSendCount = m_verifyTeamPending = false;\n",
+      "old": "        m_verifyTeamPending = false;\n        m_verifyTeamSendCount = 0;                                    \n"
+    },
+    {
+      "new": "    int payload[80];\n",
+      "old": "    int payload[82];\n"
+    },
+    {
+      "new": "        m_verifyTeamPending = false;\n        m_verifyTeamSendCount = 0;\n",
+      "old": "        m_verifyTeamSendCount = m_verifyTeamPending = false;\n"
+    },
+    {
+      "new": "    int creationIndex = kitTemplate->m_creationIndex;\n    std::map<int, int>& unlocks = m_unlockMaps[slot - 1];\n    std::map<int, int>::iterator it = unlocks.find(creationIndex);\n    int level = 0;\n    if (it != unlocks.end())\n        level = it->second;\n    return level;\n",
+      "old": "    const std::map<int, int>& unlocks = m_unlockMaps[slot - 1];        \n    const std::map<int, int>::const_iterator it = unlocks.find(kitTemplate->m_creationIndex);\n    if (it == unlocks.end())\n        return 0;\n    return it->second;\n"
     }
   ],
   "version": 1

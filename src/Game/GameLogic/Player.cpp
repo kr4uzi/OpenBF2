@@ -4021,29 +4021,17 @@ bool Player::setStateSync(io::BitStream* stream, world::IObject* object, double 
  
 world::IObject* Player::getDefaultVehicle()
 /* RECON: different 33:37502 */ {
-    unsigned char* block = static_cast<unsigned char*>(m_defaultVehicleWeak);
+    WeakPtr<world::IObject>& vehicle =
+        *reinterpret_cast<WeakPtr<world::IObject>*>(&m_defaultVehicleWeak);
+    world::IObject* target = vehicle.get();
 
-    world::IObject* target = 0;
-    if (block)
-        target = reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(block)->target;
-    if (!target)
-        return 0;
-
-     
-    if (!(world::object_detail::LayoutAccess::flags(target) & 0x20))
-        return target;                                   
-
-     
-    if (block)
+    if (target && (world::object_detail::LayoutAccess::flags(target) & 0x20))
     {
-        int* refcount = reinterpret_cast<int*>(block);
-        if (--(*refcount) == 0)
-            ::operator delete(block);
+        vehicle = WeakPtr<world::IObject>();
+        return 0;
     }
-    m_defaultVehicleWeak = 0;
 
-     
-    return 0;
+    return target;
 }
 
  
@@ -4327,11 +4315,13 @@ int Player::getUnlockLevel(int kit, int slot)
     const world::KitTemplate* const kitTemplate =
         static_cast<world::KitTemplate*>(gameLogic->getKitTemplate(slot, kit));    
 
-    const std::map<int, int>& unlocks = m_unlockMaps[slot - 1];        
-    const std::map<int, int>::const_iterator it = unlocks.find(kitTemplate->m_creationIndex);
-    if (it == unlocks.end())
-        return 0;
-    return it->second;
+    int creationIndex = kitTemplate->m_creationIndex;
+    std::map<int, int>& unlocks = m_unlockMaps[slot - 1];
+    std::map<int, int>::iterator it = unlocks.find(creationIndex);
+    int level = 0;
+    if (it != unlocks.end())
+        level = it->second;
+    return level;
 }
 
 bool Player::isUnlocked(int kit, int slot, int level)
@@ -4400,7 +4390,10 @@ void Player::pickup(std::string templateName)
     if (getWeakObject(m_vehicleWeak)
         && getWeakObject(m_vehicleWeak)->getTemplate()->getClassID() == world::CID_SoldierTemplate)
     {
-        static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak))->addItem(templateName, -1);
+        int slot = -1;
+        world::Soldier* soldier =
+            static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak));
+        soldier->addItem(templateName, slot);
     }
 }
 
@@ -5745,7 +5738,7 @@ void Player::setTeam(int team, bool keepVerifyPending)
         return;
 
      
-    int payload[2];
+    int payload[80];
     payload[0] = m_playerId;                                          
     payload[1] = team;
     eventManager->postEvent(ECGameLogic, 8, payload, 0.0f);           
@@ -5758,7 +5751,7 @@ void Player::setTeam(int team, bool keepVerifyPending)
     if (!keepVerifyPending)
     {
         m_verifyTeamPending = false;
-        m_verifyTeamSendCount = 0;                                    
+        m_verifyTeamSendCount = 0;
     }
     else
     {

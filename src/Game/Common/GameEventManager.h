@@ -7,7 +7,7 @@
 #ifndef GAME_COMMON_GAMEEVENTMANAGER_H         
 #define GAME_COMMON_GAMEEVENTMANAGER_H
 
-#include <deque>
+#include <queue>
 #include <list>
 #include <map>
 
@@ -84,8 +84,8 @@ public:
      
      
      
-      std::deque<EventSaveQueueEntry> m_inFlightBlocks;    
-      std::deque<EventSaveQueueEntry> m_resendBlocks;      
+      std::queue<EventSaveQueueEntry> m_inFlightBlocks;
+      std::queue<EventSaveQueueEntry> m_resendBlocks;
       std::map<int, std::list<SmartPtr<GameEvent> >*> m_pendingRecvBlocks;
       std::list<SmartPtr<GameEvent> > m_recvEvents;
       int  m_nextSendBlockIndex;

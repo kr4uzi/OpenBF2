@@ -119,6 +119,154 @@
     {
       "new": "    if (std::memcmp(&m_records[m_next].rotation, &m_records[m_prev].rotation, 0x10) != 0)\n",
       "old": "#endif\n    if (std::memcmp(&m_records[m_next].rotation, &m_records[m_prev].rotation, 0x10) != 0)\n"
+    },
+    {
+      "new": "    world::IPhysicsNode* const comp = physicsNodeOf(m_object);\n    m_next = m_head;\n    Vec3 position;\n\n    if (m_forceFullUpdate)\n        return;\n\n    Vec3 absolutePosition;\n    g_system->getExactTime();\n",
+      "old": "    world::IPhysicsNode* const comp = physicsNodeOf(m_object);\n    m_next = m_head;                                  \n\n    if (m_forceFullUpdate)                            \n        return;\n\n    g_system->getExactTime();                         \n"
+    },
+    {
+      "new": "        absolutePosition = comp->getAbsolutePosition();\n",
+      "old": "        (void)comp->getAbsolutePosition();            \n"
+    },
+    {
+      "new": "    switch (mode)\n    {\n    case 0:\n    {\n        const UPDATE& rec = m_records[m_next];\n        world::IObject* const object = m_object;\n        const Quat& rotation = rec.rotation;\n        const Vec3 recordPosition = rec.position;\n        {\n            Mat4 m;\n            rotation.toMat(m);\n            m.m[12] = recordPosition.x;\n            m.m[13] = recordPosition.y;\n            m.m[14] = recordPosition.z;\n            if (object->getParent())\n                object->setRelativeTransformation(m);\n            else\n                object->setAbsoluteTransformation(m);\n        }\n",
+      "old": "    if (mode != 1)\n    {\n        if (mode)\n            return;                                   \n\n         \n        const UPDATE& rec = m_records[m_next];\n        applyTransform(m_object, rec.rotation, rec.position);\n"
+    },
+    {
+      "new": "        return;\n    }\n    case 1:\n        break;\n    default:\n        return;\n    }\n\n    const float predictTime = now - static_cast<float>(\n        static_cast<unsigned int>(io::networkManager->getInterpolationTime()));\n",
+      "old": "        return;\n    }\n\n     \n#if DEDICATED && !defined(_MSC_VER)\n    \n    namespace arithmetic=object_network_arithmetic;\n    const float predictTime=((float)((((now))-((static_cast<unsigned>(io::networkManager->getInterpolationTime()))))));\n#else\n    const float predictTime =\n        now - static_cast<float>(io::networkManager->getInterpolationTime());\n#endif\n"
+    },
+    {
+      "new": "    if (static_cast<unsigned int>(m_count) > 1)\n    {\n        UPDATE& rec = m_records[m_next];\n        const unsigned int previous = (static_cast<unsigned int>(m_next) + 3) & 3;\n        const UPDATE& prevRec = m_records[previous];\n        const float span = rec.time - prevRec.time;\n        if (span > 0.0f)\n        {\n            const float perSecond = 1.0f / (span / 1000.0f);\n            const Vec3 difference(rec.position.x - prevRec.position.x,\n                                  rec.position.y - prevRec.position.y,\n                                  rec.position.z - prevRec.position.z);\n            rec.vec38 = vec3Scaled(difference, perSecond);\n        }\n        else\n        {\n            rec.vec38 = Vec3(0.0f, 0.0f, 0.0f);\n        }\n    }\n    else\n    {\n        m_records[m_next].vec38 = Vec3(0.0f, 0.0f, 0.0f);\n    }\n",
+      "old": "    UPDATE& rec = m_records[m_next];\n#if DEDICATED && !defined(_MSC_VER)\n    if (static_cast<unsigned>(m_count) > 1)\n#else\n    if (m_count > 1)\n#endif\n    {\n        const UPDATE& prevRec = m_records[(static_cast<unsigned int>(m_next) + 3) & 3];\n#if DEDICATED && !defined(_MSC_VER)\n        rec.vec38=arithmetic::velocity(rec.position,prevRec.position,(((rec.time))-((prevRec.time))));\n#else\n        const float span = rec.time - prevRec.time;\n        if (span > 0.0f)\n        {\n            const float perSecond = 1.0f / (span / 1000.0f);\n            rec.vec38.x = (rec.position.x - prevRec.position.x) * perSecond;\n            rec.vec38.y = (rec.position.y - prevRec.position.y) * perSecond;\n            rec.vec38.z = (rec.position.z - prevRec.position.z) * perSecond;\n        }\n        else\n        {\n            rec.vec38.x = 0.0f; rec.vec38.y = 0.0f; rec.vec38.z = 0.0f;\n        }\n#endif\n    }\n    else\n    {\n        rec.vec38.x = 0.0f; rec.vec38.y = 0.0f; rec.vec38.z = 0.0f;\n    }\n"
+    },
+    {
+      "new": "    if (comp)\n    {\n        if (nodeIsMobile(comp))\n            comp->setPositionalSpeed(m_records[m_next].vec38);\n        if (nodeIsMobile(comp))\n        {\n            Vec3 zero;\n            zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;\n            comp->setPositionalAcceleration(zero);\n            comp->setRotationalSpeed(m_records[m_next].vec5C);\n",
+      "old": "    if (comp)\n    {\n        if (nodeIsMobile(comp))\n            comp->setPositionalSpeed(rec.vec38);                      \n        if (nodeIsMobile(comp))                        \n        {\n            Vec3 zero;\n            zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;\n            comp->setPositionalAcceleration(zero);                    \n            comp->setRotationalSpeed(rec.vec5C);                      \n"
+    },
+    {
+      "new": "    if (!(predictTime > m_records[m_next].time))\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    if (!(((predictTime))>((rec.time))))\n#else\n    if (predictTime <= rec.time)\n#endif\n"
+    },
+    {
+      "new": "            const float span = m_records[hi].time - t0;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n            const float span=(((m_records[hi].time))-((t0)));\n#else\n            const float span = m_records[hi].time - t0;\n#endif\n"
+    },
+    {
+      "new": "                const float frac = (span > 1.0f) ? (predictTime - t0) / span : 1.0f;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n                const float frac=((span)>((1))) ? ((float)((((((predictTime))-((t0))))/(span)))) : 1;\n#else\n                const float frac = (span <= 1.0f) ? 1.0f : (predictTime - t0) / span;\n#endif\n"
+    },
+    {
+      "new": "                const Vec3 difference(\n                    m_records[hi].position.x - m_records[lo].position.x,\n                    m_records[hi].position.y - m_records[lo].position.y,\n                    m_records[hi].position.z - m_records[lo].position.z);\n                position = vec3Sum(m_records[lo].position, vec3Scaled(difference, frac));\n\n                world::IObject* const object = m_object;\n                Mat4 m;\n                blended.toMat(m);\n                m.m[12] = position.x;\n                m.m[13] = position.y;\n                m.m[14] = position.z;\n                if (object->getParent())\n                    object->setRelativeTransformation(m);\n                else\n                    object->setAbsoluteTransformation(m);\n",
+      "old": "                Vec3 position;\n#if DEDICATED && !defined(_MSC_VER)\n                position.x=arithmetic::interpolate(m_records[lo].position.x,m_records[hi].position.x,frac);\n#else\n                position.x = m_records[lo].position.x\n                    + (m_records[hi].position.x - m_records[lo].position.x) * frac;\n#endif\n#if DEDICATED && !defined(_MSC_VER)\n                position.y=arithmetic::interpolate(m_records[lo].position.y,m_records[hi].position.y,frac);\n#else\n                position.y = m_records[lo].position.y\n                    + (m_records[hi].position.y - m_records[lo].position.y) * frac;\n#endif\n#if DEDICATED && !defined(_MSC_VER)\n                position.z=arithmetic::interpolate(m_records[lo].position.z,m_records[hi].position.z,frac);\n#else\n                position.z = m_records[lo].position.z\n                    + (m_records[hi].position.z - m_records[lo].position.z) * frac;\n#endif\n\n                applyTransform(m_object, blended, position);\n"
+    },
+    {
+      "new": "        world::IObject* const object = m_object;\n        const Quat& rotation = m_records[m_next].rotation;\n        const Vec3 recordPosition = m_records[m_next].position;\n        Mat4 m;\n        rotation.toMat(m);\n        m.m[12] = recordPosition.x;\n        m.m[13] = recordPosition.y;\n        m.m[14] = recordPosition.z;\n        if (object->getParent())\n            object->setRelativeTransformation(m);\n        else\n            object->setAbsoluteTransformation(m);\n        m_dword10 = 0;\n",
+      "old": "        applyTransform(m_object, rec.rotation, rec.position);\n        m_dword10 = 0;                                \n"
+    },
+    {
+      "new": "    const float over = predictTime - m_records[m_next].time;\n    const float maxExtrap = static_cast<float>(\n        static_cast<unsigned int>(io::networkManager->getExtrapolationTime()));\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    const float over=(((predictTime))-((rec.time)));\n    const float maxExtrap=(static_cast<unsigned>(io::networkManager->getExtrapolationTime()));\n#else\n    const float over      = predictTime - rec.time;\n    const float maxExtrap = static_cast<float>(io::networkManager->getExtrapolationTime());\n#endif\n"
+    },
+    {
+      "new": "        float t = over;\n        if (t > maxExtrap)\n            t = maxExtrap;\n        t /= 1000.0f;\n\n        position = vec3Sum(m_records[m_next].position,\n                           vec3Scaled(m_records[m_next].vec38, t));\n\n        world::IObject* const object = m_object;\n        const Quat& rotation = m_records[m_next].rotation;\n        Mat4 m;\n        rotation.toMat(m);\n        m.m[12] = position.x;\n        m.m[13] = position.y;\n        m.m[14] = position.z;\n        if (object->getParent())\n            object->setRelativeTransformation(m);\n        else\n            object->setAbsoluteTransformation(m);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n        const float elapsed=((over)>(maxExtrap)) ? maxExtrap : over;\n        const Vec3 position=arithmetic::extrapolate(rec.position,rec.vec38,elapsed);\n#else\n        float t = over;\n        if (t > maxExtrap)\n            t = maxExtrap;\n        t /= 1000.0f;                                 \n\n        Vec3 position;\n        position.x = rec.vec38.x * t + rec.position.x;\n        position.y = rec.vec38.y * t + rec.position.y;\n        position.z = rec.vec38.z * t + rec.position.z;\n#endif\n\n        applyTransform(m_object, rec.rotation, position);\n"
+    },
+    {
+      "new": "        {\n            Mat4 m;\n            for (int i = 0; i < 4; ++i)\n            {\n                m.m[i * 4] = 0.0f;\n                m.m[i * 4 + 1] = 0.0f;\n                m.m[i * 4 + 2] = 0.0f;\n                m.m[i * 4 + 3] = 0.0f;\n            }\n            m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;\n            rotation.toMat(m);\n",
+      "old": "        {\n            Mat4 m;\n            rotation.toMat(m);\n"
+    },
+    {
+      "new": "    case 1:\n        break;\n    case 2:\n        return;\n    default:\n        return;\n",
+      "old": "    case 1:\n        break;\n    default:\n        return;\n"
+    },
+    {
+      "new": "            const Vec3 difference(rec.position.x - prevRec.position.x,\n                                  rec.position.y - prevRec.position.y,\n                                  rec.position.z - prevRec.position.z);\n            const Vec3 speed(difference.x * perSecond,\n                             difference.y * perSecond,\n                             difference.z * perSecond);\n            rec.vec38.x = speed.x;\n            rec.vec38.y = speed.y;\n            rec.vec38.z = speed.z;\n",
+      "old": "            const Vec3 difference(rec.position.x - prevRec.position.x,\n                                  rec.position.y - prevRec.position.y,\n                                  rec.position.z - prevRec.position.z);\n            rec.vec38 = vec3Scaled(difference, perSecond);\n"
+    },
+    {
+      "new": "                const Vec3 offset(difference.x * frac,\n                                  difference.y * frac,\n                                  difference.z * frac);\n                position.x = offset.x + m_records[lo].position.x;\n                position.y = offset.y + m_records[lo].position.y;\n                position.z = offset.z + m_records[lo].position.z;\n\n                const Vec3 recordPosition = position;\n                world::IObject* const object = m_object;\n",
+      "old": "                position = vec3Sum(m_records[lo].position, vec3Scaled(difference, frac));\n\n                world::IObject* const object = m_object;\n"
+    },
+    {
+      "new": "                Mat4 m;\n                for (int i = 0; i < 4; ++i)\n                {\n                    m.m[i * 4] = 0.0f;\n                    m.m[i * 4 + 1] = 0.0f;\n                    m.m[i * 4 + 2] = 0.0f;\n                    m.m[i * 4 + 3] = 0.0f;\n                }\n                m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;\n                blended.toMat(m);\n                m.m[12] = recordPosition.x;\n                m.m[13] = recordPosition.y;\n                m.m[14] = recordPosition.z;\n",
+      "old": "                Mat4 m;\n                blended.toMat(m);\n                m.m[12] = position.x;\n                m.m[13] = position.y;\n                m.m[14] = position.z;\n"
+    },
+    {
+      "new": "        const Vec3 recordPosition = m_records[m_next].position;\n        Mat4 m;\n        for (int i = 0; i < 4; ++i)\n        {\n            m.m[i * 4] = 0.0f;\n            m.m[i * 4 + 1] = 0.0f;\n            m.m[i * 4 + 2] = 0.0f;\n            m.m[i * 4 + 3] = 0.0f;\n        }\n        m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;\n        rotation.toMat(m);\n",
+      "old": "        const Vec3 recordPosition = m_records[m_next].position;\n        Mat4 m;\n        rotation.toMat(m);\n"
+    },
+    {
+      "new": "        const Vec3 offset(m_records[m_next].vec38.x * t,\n                          m_records[m_next].vec38.y * t,\n                          m_records[m_next].vec38.z * t);\n        position.x = offset.x + m_records[m_next].position.x;\n        position.y = offset.y + m_records[m_next].position.y;\n        position.z = offset.z + m_records[m_next].position.z;\n\n        const Vec3 recordPosition = position;\n        world::IObject* const object = m_object;\n",
+      "old": "        position = vec3Sum(m_records[m_next].position,\n                           vec3Scaled(m_records[m_next].vec38, t));\n\n        world::IObject* const object = m_object;\n"
+    },
+    {
+      "new": "        Mat4 m;\n        for (int i = 0; i < 4; ++i)\n        {\n            m.m[i * 4] = 0.0f;\n            m.m[i * 4 + 1] = 0.0f;\n            m.m[i * 4 + 2] = 0.0f;\n            m.m[i * 4 + 3] = 0.0f;\n        }\n        m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;\n        rotation.toMat(m);\n        m.m[12] = recordPosition.x;\n        m.m[13] = recordPosition.y;\n        m.m[14] = recordPosition.z;\n",
+      "old": "        Mat4 m;\n        rotation.toMat(m);\n        m.m[12] = position.x;\n        m.m[13] = position.y;\n        m.m[14] = position.z;\n"
+    },
+    {
+      "new": "inline world::IPhysicsNode* physicsNodeOf(world::IObject* object)\n{\n    return static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(object));\n}\n\ntemplate<class Interface>\ninline Interface* findObjectInterface(world::IObject* object, unsigned int iid)\n{\n    while (object)\n    {\n        Interface* result =\n            static_cast<Interface*>(object->queryInterface(iid));\n        if (result)\n            return result;\n        object = object->getParent();\n    }\n    return 0;\n}\n",
+      "old": "inline world::IPhysicsNode* physicsNodeOf(world::IObject* object)\n{\n    return static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(object));\n}\n"
+    },
+    {
+      "new": "    m_records[m_next].rotation.fromMat(snapshotTransformOf(m_object));\n    m_records[m_next].rotation.normalize(eps);\n    if (m_records[m_next].rotation != m_records[m_prev].rotation)\n",
+      "old": "    m_records[m_next].rotation.fromMat(snapshotTransformOf(m_object));\n    {\n        Quat& q = m_records[m_next].rotation;\n        const float len = std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);\n        if (len < eps)\n        {\n            q.w = 1.0f; q.x = 0.0f; q.y = 0.0f; q.z = 0.0f;\n        }\n        else\n        {\n            q.w /= len; q.x /= len; q.y /= len; q.z /= len;\n        }\n    }\n    if (std::memcmp(&m_records[m_next].rotation, &m_records[m_prev].rotation, 0x10) != 0)\n"
+    },
+    {
+      "new": "        m_records[m_next].position = snapshotTransformOf(m_object).getTranslation();\n        if (object_network_arithmetic::changed(\n                m_records[m_next].position, m_records[m_prev].position))\n",
+      "old": "        const Mat4& transform = snapshotTransformOf(m_object);\n        m_records[m_next].position.x = transform.m[12];\n        m_records[m_next].position.y = transform.m[13];\n        m_records[m_next].position.z = transform.m[14];\n#if DEDICATED && !defined(_MSC_VER)\n        const bool same = object_network_arithmetic::unchanged(\n            m_records[m_next].position, m_records[m_prev].position);\n#else\n        const bool same = std::fabs(m_records[m_next].position.x - m_records[m_prev].position.x) <= eps\n                       && std::fabs(m_records[m_next].position.y - m_records[m_prev].position.y) <= eps\n                       && std::fabs(m_records[m_next].position.z - m_records[m_prev].position.z) <= eps;\n#endif\n        if (!same)\n"
+    },
+    {
+      "new": "        if (object_network_arithmetic::changed(\n                m_records[m_next].vec38, m_records[m_prev].vec38))\n",
+      "old": "        if (!object_network_arithmetic::unchanged(\n                m_records[m_next].vec38, m_records[m_prev].vec38))\n"
+    },
+    {
+      "new": "        if (object_network_arithmetic::changed(\n                m_records[m_next].vec44, m_records[m_prev].vec44))\n",
+      "old": "        if (!object_network_arithmetic::unchanged(\n                m_records[m_next].vec44, m_records[m_prev].vec44))\n"
+    },
+    {
+      "new": "        if (object_network_arithmetic::changed(\n                m_records[m_next].vec5C, m_records[m_prev].vec5C))\n",
+      "old": "        if (!object_network_arithmetic::unchanged(\n                m_records[m_next].vec5C, m_records[m_prev].vec5C))\n"
+    },
+    {
+      "new": "        if (object_network_arithmetic::changed(\n                m_records[m_next].vec68, m_records[m_prev].vec68))\n",
+      "old": "        if (!object_network_arithmetic::unchanged(\n                m_records[m_next].vec68, m_records[m_prev].vec68))\n"
+    },
+    {
+      "new": "        if (object_network_arithmetic::changed(\n                m_records[m_next].vec50, m_records[m_prev].vec50))\n",
+      "old": "        if (!object_network_arithmetic::unchanged(\n                m_records[m_next].vec50, m_records[m_prev].vec50))\n"
+    },
+    {
+      "new": "        if (object_network_arithmetic::changed(\n                m_records[m_next].vec74, m_records[m_prev].vec74))\n",
+      "old": "        if (!object_network_arithmetic::unchanged(\n                m_records[m_next].vec74, m_records[m_prev].vec74))\n"
+    },
+    {
+      "new": "        if (object_network_arithmetic::changed(\n                m_records[m_next].vec80, m_records[m_prev].vec80))\n",
+      "old": "        if (!object_network_arithmetic::unchanged(\n                m_records[m_next].vec80, m_records[m_prev].vec80))\n"
+    },
+    {
+      "new": "        if (object_network_arithmetic::changed(\n                m_records[m_next].vec8C, m_records[m_prev].vec8C))\n",
+      "old": "        if (!object_network_arithmetic::unchanged(\n                m_records[m_next].vec8C, m_records[m_prev].vec8C))\n"
+    },
+    {
+      "new": "    m_records[m_next].replicationState = static_cast<world::SimpleObject*>(m_object)->m_replicationState;\n    if (m_records[m_next].replicationState != m_records[m_prev].replicationState)\n        *stateMask |= 0x400u;\n\n    world::IPlayerControlObject* pco =\n        findObjectInterface<world::IPlayerControlObject>(\n            m_object, world::IID_IPlayerControlObject);\n    if (pco)\n",
+      "old": "    m_records[m_next].replicationState = static_cast<world::SimpleObject*>(m_object)->m_replicationState;\n    if (m_records[m_next].replicationState != m_records[m_prev].replicationState)\n        *stateMask |= 0x400u;\n\n     \n    world::IPlayerControlObject* pco = 0;\n    for (world::IObject* o = m_object; o; o = o->getParent())\n    {\n        pco = static_cast<world::IPlayerControlObject*>(\n                  o->queryInterface(world::IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n    if (pco)\n"
+    },
+    {
+      "new": "",
+      "old": "    const float eps = 1.1920929e-7f;\n"
+    },
+    {
+      "new": "    object_network_arithmetic::normalize(m_records[m_next].rotation);\n",
+      "old": "    m_records[m_next].rotation.normalize(eps);\n"
+    },
+    {
+      "new": "        m_records[m_next].position = Vec3(snapshotTransformOf(m_object).getTranslation());\n",
+      "old": "        m_records[m_next].position = snapshotTransformOf(m_object).getTranslation();\n"
+    },
+    {
+      "new": "    world::IPlayerControlObject* pco = 0;\n    if (m_object)\n        pco = findObjectInterface<world::IPlayerControlObject>(\n            m_object, world::IID_IPlayerControlObject);\n",
+      "old": "    world::IPlayerControlObject* pco =\n        findObjectInterface<world::IPlayerControlObject>(\n            m_object, world::IID_IPlayerControlObject);\n"
     }
   ],
   "version": 1

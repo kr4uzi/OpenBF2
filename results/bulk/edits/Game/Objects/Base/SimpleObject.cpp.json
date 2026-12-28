@@ -63,6 +63,14 @@
     {
       "new": "    const std::string& networkableInfo = objectTemplate->getNetworkableInfo();\n    if (networkableInfo.compare(\"\") != 0)\n        setNetworkableComp(this, CID_SimpleObjectNetworkable);\n",
       "old": "    if (objectTemplate->getNetworkableInfo().compare(\"\") != 0)\n        setNetworkableComp(this, CID_SimpleObjectNetworkable);\n"
+    },
+    {
+      "new": "namespace {\n\ninline IObjectComponent* findSimpleObjectArmor(IObject* object)\n{\n    while (object)\n    {\n        IObjectComponent* armor = object->getArmorComponent();\n        if (armor)\n            return armor;\n        object = object->getParent();\n    }\n    return 0;\n}\n\n#if !DEDICATED\n",
+      "old": "namespace {\n\n#if !DEDICATED\n"
+    },
+    {
+      "new": "std::string SimpleObject::getArmorInfo()\n{\n    IObjectComponent* armor = findSimpleObjectArmor(this);\n    if (armor)\n        return formatString(\"%.2f%s\", static_cast<IArmorGLComp*>(armor)->getHitPoints(),\n                            m_physicsNode &&\n                            static_cast<IPhysicsNode*>(m_physicsNode)->getIsSleeping()\n                                ? \"*\" : \"\");\n    return std::string(\"\");\n}\n",
+      "old": "std::string SimpleObject::getArmorInfo()\n{\n    IObjectComponent* armor = 0;\n    for (IObject* object = this; object; object = object->m_parent)\n    {\n        armor = object->m_armorComponent;\n        if (armor)\n            break;\n    }\n    if (!armor)\n        return std::string();\n\n    const char* suffix = \"\";\n    if (m_physicsNode && static_cast<IPhysicsNode*>(m_physicsNode)->getIsSleeping())\n        suffix = \"*\";\n    return formatString(\"%.2f%s\", static_cast<IArmorGLComp*>(armor)->getHitPoints(), suffix);\n}\n"
     }
   ],
   "version": 1

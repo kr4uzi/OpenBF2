@@ -2656,27 +2656,31 @@ bool Soldier::enableItem(char index)
 /* RECON: different 33:49207 */ {
     if (m_ragDoll)                                                   
         return false;
-    if (index == -1)
+    const int itemIndex = index;
+    if (itemIndex == -1)
         return true;
 
     const int previousActive = m_activeItemIndex;
-    if (index == m_activeItemIndex)
+    if (itemIndex == m_activeItemIndex)
         return true;
 
-    if (index <= 0 || index >= static_cast<int>(m_itemObjects.size()))
+    if (itemIndex > 0 && itemIndex < static_cast<int>(m_itemObjects.size()))
+    {
+        if (IObject* const item = m_itemObjects[itemIndex])
+        {
+            IItemObject* const itemFace =
+                static_cast<IItemObject*>(item->queryInterface(IID_IItemObject));
+            if (!itemFace->enableItem())
+                return false;
+            if (m_activeItemIndex != -1)
+                disableItem(static_cast<char>(m_activeItemIndex));
+            m_activeItemIndex = itemIndex;
+        }
+    }
+    else
     {
         Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2615)
-            << "enableItem(), wrong index:" << static_cast<int>(index);
-    }
-    else if (IObject* const item = m_itemObjects[index])
-    {
-        IItemObject* const itemFace =
-            static_cast<IItemObject*>(item->queryInterface(IID_IItemObject));
-        if (!itemFace->enableItem())                                 
-            return false;
-        if (m_activeItemIndex != -1)
-            disableItem(static_cast<char>(m_activeItemIndex));       
-        m_activeItemIndex = index;
+            << "enableItem(), wrong index:" << itemIndex;
     }
 
      
@@ -2829,7 +2833,10 @@ Vec3 Soldier::getSkeletonRayTestPoint(SkeletonRayTestPoint point)
 /* RECON: different 33:19544 */ {
     anim::Skeleton* const skeleton = getCollisionSkeleton(getPose());
     if (!skeleton)
-        return getAbsolutePosition();
+    {
+        const Vec3& position = getAbsolutePosition();
+        return Vec3(position.x, position.y, position.z);
+    }
 
     int boneIndex = 11;
     switch (point)

@@ -143,7 +143,7 @@ void Tokenizer::clean()
 
  
 float Tokenizer::getNumber(Token& token)
-/* RECON: different 33:50698 */ {
+{
     std::string number(token.text.c_str());
     ++token;
     if (number == "-" || number == "+")
@@ -151,7 +151,8 @@ float Tokenizer::getNumber(Token& token)
         number += token.text.c_str();
         ++token;
     }
-    if (std::strcmp(token.text.c_str(), ".") == 0)
+    const char* decimalPoint = ".";
+    if (std::strcmp(token.text.c_str(), decimalPoint) == 0)
     {
         ++token;
         number += std::string(".") + token.text.c_str();

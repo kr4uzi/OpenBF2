@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    float feedbackLoop(Vec3 force, const Vec3& direction);\n",
+      "old": "    void  feedbackLoop(Vec3 force, const Vec3& direction);\n"
+    }
+  ],
+  "version": 1
+}

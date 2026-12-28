@@ -218,10 +218,8 @@ void Ladder::setCurrentState(ISoldier* soldier, float state)
     const float y = getLadderHeight() * state + bottom;
 #endif
     const Vec3& current = root->getAbsolutePosition();       
-    Vec3 position;
-    position.x = current.x;
+    Vec3 position(current);
     position.y = y;
-    position.z = current.z;
     root->setAbsolutePosition(position);                      
 }
 

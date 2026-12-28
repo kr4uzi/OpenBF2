@@ -258,13 +258,20 @@ CullerObject* QuadTreeCuller::updateObject(CullerObject* object,
 
     ObjectHolder* holder = static_cast<ObjectHolder*>(object);
     IObject* worldObject = holder->object;
-    const Vec3 currentPosition = matrixPosition(worldObject->getAbsoluteTransformation());
-    if (distanceSquared3(holder->position, currentPosition) < 0.1f)
+    const Vec3& currentPosition = worldObject->getAbsoluteTransformation().getTranslation();
+    const Vec3& previousPosition = holder->position;
+    const Vec3 delta(previousPosition.x - currentPosition.x,
+                     previousPosition.y - currentPosition.y,
+                     previousPosition.z - currentPosition.z);
+    if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < 0.1f)
         return holder;
 
     destroyObject(holder);
     if (radius <= 0.0f)
-        radius = std::min(worldObject->getVisualBoundingRadius(), 1.0f);
+    {
+        const float visualRadius = worldObject->getVisualBoundingRadius();
+        radius = visualRadius > 1.0f ? 1.0f : visualRadius;
+    }
     CullerObject* replacement = createObject(position, radius, worldObject);
     return replacement ? replacement->getCullerObject() : 0;
 }
@@ -302,8 +309,11 @@ void QuadTreeCuller::getAllObjects(std::vector<IObject*>&)
 
 void QuadTreeCuller::getPosAndRadiusObjects(Node* node)
 /* RECON: different 33:65249 */ {
+    const Vec3 delta(node->position.x - m_queryOrigin->x,
+                     node->position.y - m_queryOrigin->y,
+                     node->position.z - m_queryOrigin->z);
     const float combinedRadius = m_queryRadius + node->radius;
-    if (distanceSquaredXZ(*m_queryOrigin, node->position) > combinedRadius * combinedRadius)
+    if (delta.x * delta.x + delta.z * delta.z > combinedRadius * combinedRadius)
         return;
 
     for (std::list<ObjectHolder*>::iterator it = node->objects.begin();
@@ -315,18 +325,27 @@ void QuadTreeCuller::getPosAndRadiusObjects(Node* node)
         holder->generation = m_queryGeneration;
 
         IObject* object = holder->object;
-        if (m_queryPredicator && !m_queryPredicator->predicate(object))
-            continue;
-
-        const Vec3 objectPosition = matrixPosition(object->getAbsoluteTransformation());
-        const float objectRadius = m_queryRadius + holder->radius;
-        if (distanceSquared3(*m_queryOrigin, objectPosition) < objectRadius * objectRadius)
-            m_queryOut->push_back(object);
+        if (!m_queryPredicator || m_queryPredicator->predicate(object))
+        {
+            const Vec3& origin = *m_queryOrigin;
+            const Mat4& transform = object->getAbsoluteTransformation();
+            Vec3 delta;
+            const Vec3 queryPosition(origin.x, origin.y, origin.z);
+            const Vec3& translation = transform.getTranslation();
+            const Vec3 objectPosition(translation.x, translation.y, translation.z);
+            delta.x = queryPosition.x - objectPosition.x;
+            delta.y = queryPosition.y - objectPosition.y;
+            delta.z = queryPosition.z - objectPosition.z;
+            const float objectRadius = holder->radius + m_queryRadius;
+            if (delta.x * delta.x + (delta.y * delta.y + delta.z * delta.z)
+                < objectRadius * objectRadius)
+                m_queryOut->push_back(object);
+        }
     }
 
     if (node->children[0])
     {
-        for (unsigned int i = 0; i != 4; ++i)
+        for (unsigned int i = 0; i <= 3; ++i)
         {
             if (node->children[i]->count)
                 getPosAndRadiusObjects(node->children[i]);
@@ -533,7 +552,7 @@ void QuadTreeCuller::getObjects(const Vec3& minimum, const Vec3& maximum,
 
  
 void QuadTreeCuller::getBoxObjects(Node* node)
-/* RECON: different 33:58910 */ {
+{
     float distance = 0.0f;
     if (m_directionStart.x > node->position.x)
     {
@@ -567,38 +586,38 @@ void QuadTreeCuller::getBoxObjects(Node* node)
             continue;
         holder->generation = m_queryGeneration;
         IObject* const object = holder->object;
-        if (m_queryPredicator && !m_queryPredicator->predicate(object))
-            continue;
+        if (!m_queryPredicator || m_queryPredicator->predicate(object))
+        {
+            if (m_directionStart.x > object->getAbsoluteTransformation().m[12])
+            {
+                const float delta = m_directionStart.x - object->getAbsoluteTransformation().m[12];
+                distance = delta * delta;
+            }
+            else if (object->getAbsoluteTransformation().m[12] > m_directionEnd.x)
+            {
+                const float delta = m_directionEnd.x - object->getAbsoluteTransformation().m[12];
+                distance = delta * delta;
+            }
+            if (m_directionStart.z > object->getAbsoluteTransformation().m[14])
+            {
+                const float delta = m_directionStart.z - object->getAbsoluteTransformation().m[14];
+                distance = delta * delta;
+            }
+            else if (object->getAbsoluteTransformation().m[14] > m_directionEnd.z)
+            {
+                const float delta = m_directionEnd.z - object->getAbsoluteTransformation().m[14];
+                distance = delta * delta;
+            }
 
-        if (m_directionStart.x > object->getAbsoluteTransformation().m[12])
-        {
-            const float delta = m_directionStart.x - object->getAbsoluteTransformation().m[12];
-            distance = delta * delta;
+            const float radius = object->getPhysicBoundingRadius();
+            if (distance <= radius * radius)
+                m_queryOut->push_back(object);
         }
-        else if (object->getAbsoluteTransformation().m[12] > m_directionEnd.x)
-        {
-            const float delta = m_directionEnd.x - object->getAbsoluteTransformation().m[12];
-            distance = delta * delta;
-        }
-        if (m_directionStart.z > object->getAbsoluteTransformation().m[14])
-        {
-            const float delta = m_directionStart.z - object->getAbsoluteTransformation().m[14];
-            distance = delta * delta;
-        }
-        else if (object->getAbsoluteTransformation().m[14] > m_directionEnd.z)
-        {
-            const float delta = m_directionEnd.z - object->getAbsoluteTransformation().m[14];
-            distance = delta * delta;
-        }
-
-        const float radius = object->getPhysicBoundingRadius();
-        if (distance <= radius * radius)
-            m_queryOut->push_back(object);
     }
 
     if (node->children[0])
     {
-        for (unsigned int i = 0; i != 4; ++i)
+        for (unsigned int i = 0; i <= 3; ++i)
         {
             if (node->children[i]->count)
                 getBoxObjects(node->children[i]);

@@ -68,26 +68,17 @@ bool FixPlayerTeamEvent::executeServer(int  )
  
 bool FixPlayerTeamEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:65615 */ {
-    int playerTeamId = 0;
-    stream->readBits(&playerTeamId, 8);
-    m_playerTeamId = static_cast<unsigned char>(playerTeamId);
+    m_localPlayerTeamId = stream->readUnsigned(8);
+    m_playerTeamId = stream->readUnsigned(8);
+    m_localPlayerId = stream->readUnsigned(8);
+    m_playerId = stream->readUnsigned(8);
 
-    int localPlayerTeamId = 0;
-    stream->readBits(&localPlayerTeamId, 8);
-    m_localPlayerTeamId = static_cast<unsigned char>(localPlayerTeamId);
-
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = static_cast<unsigned char>(playerId);
-
-    int localPlayerId = 0;
-    stream->readBits(&localPlayerId, 8);
-    m_localPlayerId = static_cast<unsigned char>(localPlayerId);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
 bool FixPlayerTeamEvent::serialize(io::BitStream* stream)

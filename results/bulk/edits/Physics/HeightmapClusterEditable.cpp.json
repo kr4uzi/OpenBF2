@@ -63,6 +63,14 @@
     {
       "new": "    const bool complete = stream->write(out.str().c_str(), out.str().length())\n                          == out.str().length();\n",
       "old": "    const std::string text = out.str();\n    const bool complete = stream->write(text.c_str(), static_cast<unsigned int>(text.length()))\n                          == out.str().length();\n"
+    },
+    {
+      "new": "    io::File file(saveRoot + conName, (io::IFileSystem::FileMode)0,\n                  (io::IFileSystem::FileAccess)2, 0);\n    return file.write(out) == out.str().length();\n",
+      "old": "    io::IStream* stream = io::fileManager->open(saveRoot + conName, (io::IFileSystem::FileMode)0,\n                                                (io::IFileSystem::FileAccess)2, 0);\n    const bool complete = stream->write(out.str().c_str(), out.str().length())\n                          == out.str().length();\n    stream->release();\n    return complete;\n"
+    },
+    {
+      "new": "    out << \"heightmap.setModified 1\" << std::endl;\n    std::string fileName = levelPath + std::string(\"HeightmapPrimary.raw\");\n    out << \"heightmap.loadHeightData \" << fileName << std::endl;\n",
+      "old": "    out << \"heightmap.setModified 1\" << std::endl;\n    std::string fileName = levelPath + \"HeightmapPrimary.raw\";\n    out << \"heightmap.loadHeightData \" << fileName << std::endl;\n"
     }
   ],
   "version": 1

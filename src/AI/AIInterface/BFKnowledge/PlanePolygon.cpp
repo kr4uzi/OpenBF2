@@ -264,7 +264,7 @@ IPlanePolygon* PlanePolygon::fromTransform(const Mat4& transformation) const
 
     PlanePolygon* const polygon = new PlanePolygon();
     const float* const m = transformation.m;
-    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); ++it)
+    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); it++)
     {
         vec2ToVec3XZ(*it, point);
         const float x = m[0] * point.x + m[4] * point.y + m[8] * point.z + m[12];
@@ -298,7 +298,7 @@ void PlanePolygon::getScaledVertices(std::list<Vec2>& out, const Vec2& scale) co
 /* RECON: different 33:18503 */ {
     Vec2 scaled(0.0f, 0.0f);
     out.clear();
-    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); ++it)
+    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); it++)
     {
         scaled.x = it->x * scale.x;
         scaled.y = scale.y * it->y;
@@ -316,26 +316,30 @@ bool PlanePolygon::intersects(const Vec2& a, const Vec2& b) const
      
     diff = subtractVec2(*m_vertices.end(), b);
     float previous = dotVec2(diff, normal);
+    diff = subtractVec2(*m_vertices.begin(), b);
+
+    if (previous >= 0.0f)
+    {
+        if (dotVec2(diff, normal) <= 0.0f)
+            return true;
+    }
+    else if (dotVec2(diff, normal) >= 0.0f)
+        return true;
+
     std::list<Vec2>::const_iterator it = m_vertices.begin();
     diff = subtractVec2(*it, b);
-    float current = dotVec2(diff, normal);
-     
-    if (previous >= 0.0f ? current <= 0.0f : current >= 0.0f)
-        return true;
-    previous = current;
-    for (++it; it != m_vertices.end(); ++it)
+    previous = dotVec2(diff, normal);
+    for (it++; it != m_vertices.end(); it++)
     {
         diff = subtractVec2(*it, b);
-        current = dotVec2(diff, normal);
-        if (!(previous >= 0.0f))
+        if (previous >= 0.0f)
         {
-             
-            if (dotVec2(other, normal) >= 0.0f)
+            if (dotVec2(diff, normal) <= 0.0f)
                 return true;
         }
-        else if (current <= 0.0f)
+        else if (dotVec2(other, normal) >= 0.0f)
             return true;
-        previous = current;
+        previous = dotVec2(diff, normal);
     }
     return false;
 }

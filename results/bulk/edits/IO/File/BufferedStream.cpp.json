@@ -67,6 +67,10 @@
     {
       "new": "        if (static_cast<unsigned int>(offset) > position) return static_cast<unsigned char>(skip(offset - position));\n",
       "old": "        if (static_cast<unsigned int>(offset) > position) return skip(offset - position);\n"
+    },
+    {
+      "new": "        if (static_cast<unsigned int>(offset) == position) return 1;\n        if (static_cast<unsigned int>(offset) > position)\n        {\n            offset -= position;\n            return static_cast<unsigned char>(skip(offset));\n        }\n",
+      "old": "        if (static_cast<unsigned int>(offset) == position) return 1;\n        if (static_cast<unsigned int>(offset) > position) return static_cast<unsigned char>(skip(offset - position));\n"
     }
   ],
   "version": 1

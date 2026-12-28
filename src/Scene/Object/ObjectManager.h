@@ -389,7 +389,10 @@ private:
     ICuller*     m_latencyCompensationCuller;                   
      
     Hash<std::string, IObject*, StringHashNoCaseHashFunc> m_nameHashes;    
-    char         m_unknownAfterNameHashes[0x20];
+    char         m_unknownAfterNameHashes[0x14];
+    std::map<unsigned int, IObject*> m_updateObjects;
+    char         m_unknownAfterUpdateObjects[
+        0xc - sizeof(std::map<unsigned int, IObject*>)];
      
      
     bool         m_deletingAllObjects;                          
@@ -407,8 +410,19 @@ private:
     char         m_unknownBeforeObjectTempVector[0x1c];
     std::vector<IObject*> m_objectTempVector;
     std::map<unsigned int, IObject*> m_objectsFromGrid;
-    char         m_unknownAfterObjectTempVector[
-        0x30 - sizeof(std::map<unsigned int, IObject*>)];
+    char m_unknownBeforeMessageTime[
+        0x10 - sizeof(std::map<unsigned int, IObject*>)];
+
+    struct Message
+    {
+        double time;
+        WeakPtr<IObject> target;
+        TemplateMessage message;
+    };
+    double m_lastMessageCheckTime;
+    std::list<Message> m_messages;
+    char m_unknownAfterObjectTempVector[
+        0x20 - sizeof(double) - sizeof(std::list<Message>)];
     int          m_drawStats;                                   
 
      
@@ -429,7 +443,8 @@ private:
         sizeof(std::map<unsigned int, IObject*>)];
                                                                 
                                                                 
-    std::map<unsigned int, IObject*> m_updateObjects;           
+    char         m_unknownUpdateObjectsSlot[
+        sizeof(std::map<unsigned int, IObject*>)];
     bool                  m_isUpdatingObjects;                  
     std::vector<IObject*> m_removeFromUpdateList;               
      
@@ -441,14 +456,7 @@ private:
      
      
      
-    struct Message
-    {
-          double           time;                      
-          WeakPtr<IObject> target;
-          TemplateMessage  message;
-    };
-    double                m_lastMessageCheckTime;               
-    std::list<Message>    m_messages;                           
+    char m_unknownMessageSlot[sizeof(double) + sizeof(std::list<Message>)];
     unsigned int          m_clientUpdateTick;                   
     ObjectCache*          m_objectCache;                        
     char                  m_unknownObjectTempVectorSlot[12];

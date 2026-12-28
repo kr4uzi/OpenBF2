@@ -124,18 +124,16 @@ FreeCamera::FreeCamera(const FreeCameraTemplate* objectTemplate)
  
  
 void FreeCamera::init()
-/* RECON: different 33:49559 */ {
+{
     Bundle::init();
 
     object_detail::LayoutAccess::createdOnLoad(this) = true;    
 
-    ICameraObject* camera =
-        static_cast<ICameraObject*>(queryInterface(IID_ICameraObject));
-    m_ownCameras.insert(std::make_pair(0, camera));
+    m_ownCameras.insert(std::make_pair(0,
+        static_cast<ICameraObject*>(queryInterface(IID_ICameraObject))));
 
-    IPlayerControlObject* pco =
-        static_cast<IPlayerControlObject*>(queryInterface(IID_IPlayerControlObject));
-    m_playerControlObjs.insert(std::make_pair(0, pco));
+    m_playerControlObjs.insert(std::make_pair(0,
+        static_cast<IPlayerControlObject*>(queryInterface(IID_IPlayerControlObject))));
 }
 
  

@@ -481,41 +481,45 @@ void NetworkManager::_analyseObject(world::IObject* object, std::vector<OBJECTIN
             _analyseObject(child, out);
     }
 }
+namespace {
+inline bool equalVectorProperties(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    const float eps = 1.1920929e-07f;
+    return std::fabs(a.x - b.x) <= eps
+        && std::fabs(a.y - b.y) <= eps
+        && std::fabs(a.z - b.z) <= eps;
+}
+}
+
 bool NetworkManager::compareProperties(OBJECTINFO& a, OBJECTINFO& b)
 /* RECON: different 33:36631 */ {
     typedef world::object_detail::LayoutAccess L;
-    const world::IObjectTemplate* ta = L::objectTemplate(a.object);
-    const world::IObjectTemplate* tb = L::objectTemplate(b.object);
-    if (ta == tb)
+    if (L::objectTemplate(a.object) == L::objectTemplate(b.object))
         return true;
-    if (a.classId != b.classId)
-    {
-        const bool rotThenCamera = a.classId == world::CID_RotationalBundleTemplate && b.classId == world::CID_CameraTemplate;
-        const bool cameraThenRot = a.classId == world::CID_CameraTemplate && b.classId == world::CID_RotationalBundleTemplate;
-        if (!rotThenCamera && !cameraThenRot)
-            return false;
-    }
-    if (!const_cast<world::IObjectTemplate*>(ta)->queryImplementation(world::CID_RotationalBundleTemplate))    
+    if (a.classId != b.classId &&
+        !(a.classId == world::CID_RotationalBundleTemplate &&
+          b.classId == world::CID_CameraTemplate) &&
+        !(a.classId == world::CID_CameraTemplate &&
+          b.classId == world::CID_RotationalBundleTemplate))
         return false;
-    const world::RotationalBundleTemplate* ra = static_cast<const world::RotationalBundleTemplate*>(ta);
-    const world::RotationalBundleTemplate* rb = static_cast<const world::RotationalBundleTemplate*>(tb);
+    if (!const_cast<world::IObjectTemplate*>(L::objectTemplate(a.object))->queryImplementation(world::CID_RotationalBundleTemplate))
+        return false;
+    const world::RotationalBundleTemplate* ra =
+        static_cast<const world::RotationalBundleTemplate*>(L::objectTemplate(a.object));
+    const world::RotationalBundleTemplate* rb =
+        static_cast<const world::RotationalBundleTemplate*>(L::objectTemplate(b.object));
     if (rb->m_automaticReset != ra->m_automaticReset)     return false;
     if (ra->getInputToYaw()   != rb->getInputToYaw())     return false;
     if (ra->getInputToPitch() != rb->getInputToPitch())   return false;
     if (ra->getInputToRoll()  != rb->getInputToRoll())    return false;
-    const float eps = 1.1920929e-07f;                        
-    if (std::fabs(ra->m_maxRotation.x  - rb->m_maxRotation.x)  > eps) return false;
-    if (std::fabs(ra->m_maxRotation.y  - rb->m_maxRotation.y)  > eps) return false;
-    if (std::fabs(ra->m_maxRotation.z  - rb->m_maxRotation.z)  > eps) return false;
-    if (std::fabs(ra->m_minRotation.x  - rb->m_minRotation.x)  > eps) return false;
-    if (std::fabs(ra->m_minRotation.y  - rb->m_minRotation.y)  > eps) return false;
-    if (std::fabs(ra->m_minRotation.z  - rb->m_minRotation.z)  > eps) return false;
-    if (std::fabs(ra->m_maxSpeed.x     - rb->m_maxSpeed.x)     > eps) return false;
-    if (std::fabs(ra->m_maxSpeed.y     - rb->m_maxSpeed.y)     > eps) return false;
-    if (std::fabs(ra->m_maxSpeed.z     - rb->m_maxSpeed.z)     > eps) return false;
-    if (std::fabs(ra->m_acceleration.x - rb->m_acceleration.x) > eps) return false;
-    if (std::fabs(ra->m_acceleration.y - rb->m_acceleration.y) > eps) return false;
-    if (std::fabs(ra->m_acceleration.z - rb->m_acceleration.z) > eps) return false;
+    if (!equalVectorProperties(ra->m_maxRotation, rb->m_maxRotation))
+        return false;
+    if (!equalVectorProperties(ra->m_minRotation, rb->m_minRotation))
+        return false;
+    if (!equalVectorProperties(ra->m_maxSpeed, rb->m_maxSpeed))
+        return false;
+    if (!equalVectorProperties(ra->m_acceleration, rb->m_acceleration))
+        return false;
     return true;
 }
 unsigned short NetworkManager::analyseObject(world::IObject* object, unsigned short netId)

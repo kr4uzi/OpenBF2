@@ -19,6 +19,14 @@
     {
       "new": "namespace world {\nclass IObject;\nclass IObjectTemplate;\nextern const unsigned int CID_SpringTemplate;\nextern const unsigned int CID_FloatingBundleTemplate;\nextern const unsigned int CID_EngineTemplate;\nextern const unsigned int CID_EffectBundleTemplate;\nextern const unsigned int CID_WheelEffectBundleTemplate;\nextern const unsigned int CID_AirDraftEffectBundleTemplate;\nextern const unsigned int CID_GroundEffectBundleTemplate;\nextern const unsigned int CID_WingTemplate;\n}\nnamespace io { class IMemStream; class IStream; class File; }\n",
       "old": "namespace world { class IObject; class IObjectTemplate; }\nnamespace io { class IMemStream; class IStream; class File; }\n"
+    },
+    {
+      "new": "#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n",
+      "old": "#include <iostream>\n#include <string>\n#include <vector>\n"
+    },
+    {
+      "new": "namespace world {\nclass IObject;\nclass IObjectTemplate;\nextern const unsigned int IID_ICameraObject;\nextern const unsigned int IID_IPlayerControlObject;\nextern const unsigned int CID_SpringTemplate;\n",
+      "old": "namespace world {\nclass IObject;\nclass IObjectTemplate;\nextern const unsigned int CID_SpringTemplate;\n"
     }
   ],
   "version": 1

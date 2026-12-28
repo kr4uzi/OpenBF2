@@ -293,7 +293,7 @@ void Frustum::updateSecondarySizes()
     m_boundingRadiusSq = 0.0f;
     const Vec3 center = m_center;
     float best = 0.0f;
-    for (int i = 0; i < 8; ++i)
+    for (unsigned int i = 0; i < 8; ++i)
     {
         const Vec3& corner = m_corners[i];
         const Vec3 diff(center.x - corner.x, center.y - corner.y, center.z - corner.z);

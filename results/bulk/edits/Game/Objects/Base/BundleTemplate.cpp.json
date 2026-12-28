@@ -91,6 +91,14 @@
     {
       "new": "void BundleTemplate::removeTemplate(int index)\n{\n    std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();\n    std::vector<TemplateInfo*>::iterator end = m_templateInfos.end();\n    int i = 0;\n\n    while (it != end && i != index)\n    {\n        ++it;\n        ++i;\n    }\n\n    if (it == end)\n        return;\n    if (*it)\n        delete *it;\n    m_templateInfos.erase(it);\n}\n",
       "old": "void BundleTemplate::removeTemplate(int index)\n{\n    std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();\n    std::vector<TemplateInfo*>::iterator end = m_templateInfos.end();\n    if (it == end)\n        return;\n\n    int i = 0;\n    do\n    {\n        if (i == index)\n            break;\n        ++it;\n        ++i;\n    } while (it != end);\n\n    if (it == end)\n        return;\n    if (*it)\n        delete *it;\n    m_templateInfos.erase(it);\n}\n"
+    },
+    {
+      "new": "std::string BundleTemplate::listTemplates() const\n{\n    std::string result;\n    int i = 0;\n    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();\n         it != m_templateInfos.end(); ++it, ++i)\n",
+      "old": "std::string BundleTemplate::listTemplates() const\n{\n    std::string result;\n    for (unsigned int i = 0; i != m_templateInfos.size(); ++i)\n"
+    },
+    {
+      "new": "        line << i << \" \" << (*it)->m_templateName << std::endl;\n",
+      "old": "        line << i << \" \" << m_templateInfos[i]->m_templateName << std::endl;\n"
     }
   ],
   "version": 1

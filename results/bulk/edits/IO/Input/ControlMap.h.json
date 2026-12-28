@@ -11,6 +11,10 @@
     {
       "new": "    bool isAnalogue;\n",
       "old": "    unsigned char isAnalogue;      \n"
+    },
+    {
+      "new": "    bool          invert;\n",
+      "old": "    unsigned char invert;          \n"
     }
   ],
   "version": 1

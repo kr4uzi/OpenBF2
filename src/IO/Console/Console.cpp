@@ -233,8 +233,8 @@ bool OldConsole::exchangeConstant(const std::string& name, std::string& out)
  
  
 bool OldConsole::exchangeVariable(const std::string& name, std::string& out)
-/* RECON: different 33:20466 */ {
-    std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it;
+{
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator it;
     for (int i = m_depth; i >= 0; --i)            
     {
         it = m_levels[i].m_variables.find(name);
@@ -913,12 +913,13 @@ void OldConsole::executeLine(const std::string& command, std::string& out,
                              bool outputToConsole, bool outputError,
                              bool addToHistory, bool suppressEcho, bool fullAccess)
 /* RECON: different 33:48664 */ {
-    std::istringstream stream(command);
     char buf[1024];
+    std::string line;
+    std::istringstream stream(command);
 
-    while (stream.getline(buf, 1023, '\n'))
+    while (!stream.getline(buf, 1023).eof())
     {
-        std::string line(buf);
+        line = buf;
 
         if (!line.empty() && line[line.size() - 1] == '\r')
             line.erase(line.size() - 1);                 
@@ -946,15 +947,14 @@ void OldConsole::executeLine(const std::string& command, std::string& out,
 
         std::istringstream ls(line);
         std::string firstToken;
+        std::string result;
         ls >> firstToken;
 
-        AccessType access;
-        if (fullAccess)                 access = static_cast<AccessType>(7);
-        else if (m_access & 2)          access = static_cast<AccessType>(7);
-        else                            access = static_cast<AccessType>(1);
-
-        std::string result;
-        const int status = handleCommand(line, result, access);
+        int status;
+        if (fullAccess || (m_access & 2))
+            status = handleCommand(line, result, static_cast<AccessType>(7));
+        else
+            status = handleCommand(line, result, static_cast<AccessType>(1));
 
         switch (status)
         {
@@ -986,12 +986,12 @@ void OldConsole::executeLine(const std::string& command, std::string& out,
             break;
 
         default:
-            if (outputError)
-                output(result);
             break;
         }
 
         m_outputRedirectFile.clear();                     
+        if (fullAccess)
+            ++m_currentScriptLine;
         out += result;
     }
 }
@@ -1007,35 +1007,54 @@ void OldConsole::setPrompt(const std::string& prompt)
 int OldConsole::addAlias(std::string& name, std::string& command, std::string& result)
 /* RECON: different 33:62605 */ {
     Debug(DebugTypeError, "IO/Console/Console.cpp", 0x811, "")
-        << "Console aliases are no longer available";
+        << "alias not supported any longed in console";
     setLowerCase(name);
-    if (compareIgnoreCase(name, std::string("exit")) == 0 ||
-        compareIgnoreCase(name, std::string("quit")) == 0)
-        result = "Alias name is reserved: exit";
-    else if (compareIgnoreCase(name, std::string("run")) == 0)
-        result = "Alias name is reserved: run";
-    else if (compareIgnoreCase(name, std::string("include")) == 0)
-        result = "Alias name is reserved: include";
-    else if (compareIgnoreCase(name, std::string("alias")) == 0)
-        result = "Alias name is reserved: alias";
-    else if (compareIgnoreCase(name, std::string("unalias")) == 0 ||
-             compareIgnoreCase(name, std::string("listalias")) == 0)
-        result = "Alias name is reserved: unalias";
-    else
+    if (compareIgnoreCase(name, std::string("exit")) == 0)
     {
-        for (std::string::size_type i = 0; i < name.size(); ++i)
-        {
-            if ((name[i] < 'a' || name[i] > 'z') &&
-                (name[i] < '0' || name[i] > '9') && name[i] != '_')
-            {
-                result = "Alias name is reserved: " + name;
-                return 2;
-            }
-        }
-        m_aliases.insert(std::make_pair(name, command));
-        return 1;
+        result = "Wrong syntax!: \"exit\" not allowed as alias.";
+        return 2;
     }
-    return 2;
+    if (compareIgnoreCase(name, std::string("quit")) == 0)
+    {
+        result = "Wrong syntax!: \"quit\" not allowed as alias.";
+        return 2;
+    }
+    if (compareIgnoreCase(name, std::string("run")) == 0)
+    {
+        result = "Wrong syntax!: \"run\" not allowed as alias.";
+        return 2;
+    }
+    if (compareIgnoreCase(name, std::string("include")) == 0)
+    {
+        result = "Wrong syntax!: \"include\" not allowed as alias.";
+        return 2;
+    }
+    if (compareIgnoreCase(name, std::string("alias")) == 0)
+    {
+        result = "Wrong syntax!: \"alias\" not allowed as alias.";
+        return 2;
+    }
+    if (compareIgnoreCase(name, std::string("unalias")) == 0)
+    {
+        result = "Wrong syntax!: \"unalias\" not allowed as alias.";
+        return 2;
+    }
+    if (compareIgnoreCase(name, std::string("listalias")) == 0)
+    {
+        result = "Wrong syntax!: \"listalias\" not allowed as alias.";
+        return 2;
+    }
+    for (std::string::size_type i = 0; i < name.size(); ++i)
+    {
+        if ((name[i] < 'a' || name[i] > 'z') &&
+            (name[i] < '0' || name[i] > '9') && name[i] != '_')
+        {
+            result = "Wrong syntax!: \"" + name + "\" not allowed as alias.";
+            return 2;
+        }
+    }
+    m_aliases.insert(std::make_pair(name, command));
+    return 1;
 }
 
  
@@ -1779,8 +1798,7 @@ bool OldConsole::run(const std::string& filePath,
      
     if (m_useRelativePaths)
     {
-        const char first = fileName.c_str()[0];
-        if (first == '/' || first == '\\')
+        if (fileName.c_str()[0] == '/' || fileName.c_str()[0] == '\\')
             fileName = std::string(fileName.c_str() + 1);
         else
             fileName = m_workingPath + fileName;
@@ -1790,7 +1808,7 @@ bool OldConsole::run(const std::string& filePath,
      
      
     if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),
-                   static_cast<IFileSystem::FileAccess>(2), 2))
+                   static_cast<IFileSystem::FileAccess>(0), 2))
     {
         result = "Script could not be opened: " + fileName;
         return false;
@@ -2075,8 +2093,7 @@ void OldConsole::update(char key, std::string& currentLine, std::vector<std::str
 
      
     int first = static_cast<int>(m_lines.size()) - m_linesWritten;
-    if (first < 0)
-        first = 0;
+    first = first > 0 ? first : 0;
 
     for (; first < m_lines.size(); ++first)
         newLines.push_back(m_lines[first]);

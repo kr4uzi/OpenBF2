@@ -7,6 +7,10 @@
     {
       "new": "Mat4& setRotateYDeg(Mat4& m, float degrees);\n\n \n \nMat4& setRotateZDeg(Mat4& m, float degrees);\n",
       "old": "void setRotateYDeg(Mat4& m, float degrees);\n\n \n \nvoid setRotateZDeg(Mat4& m, float degrees);\n"
+    },
+    {
+      "new": "    float m[16];\n\n    const Vec3& getTranslation() const\n    {\n        return *reinterpret_cast<const Vec3*>(&m[12]);\n    }\n\n    static const Mat4& getIdentity();\n",
+      "old": "    float m[16];\n\n    static const Mat4& getIdentity();\n"
     }
   ],
   "version": 1

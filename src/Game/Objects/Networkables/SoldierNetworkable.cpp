@@ -127,14 +127,14 @@ Mat4 identityAt(const Vec3& translation)
 
  
 SoldierNetworkable::UPDATE::UPDATE()
+    : time(0.0f),
+      used(0),
+      absoluteTrans(0.0f, 0.0f, 0.0f),
+      positionalSpeed(0.0f, 0.0f, 0.0f),
+      positionalAcceleration(0.0f, 0.0f, 0.0f),
+      positionalFriction(0.0f, 0.0f, 0.0f),
+      localLinearSpeed(0.0f, 0.0f, 0.0f)
 /* RECON: different 33:38599 33:58924 */ {
-    time = 0.0f;
-    used = 0;
-    absoluteTrans.x = 0.0f;          absoluteTrans.y = 0.0f;          absoluteTrans.z = 0.0f;
-    positionalSpeed.x = 0.0f;        positionalSpeed.y = 0.0f;        positionalSpeed.z = 0.0f;
-    positionalAcceleration.x = 0.0f; positionalAcceleration.y = 0.0f; positionalAcceleration.z = 0.0f;
-    positionalFriction.x = 0.0f;     positionalFriction.y = 0.0f;     positionalFriction.z = 0.0f;
-    localLinearSpeed.x = 0.0f;       localLinearSpeed.y = 0.0f;       localLinearSpeed.z = 0.0f;
     facingDegrees = 0.0f;
     lookLeftRightAngle = 0.0f;
     pendingTurn = 0.0f;

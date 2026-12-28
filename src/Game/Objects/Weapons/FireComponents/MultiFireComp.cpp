@@ -87,12 +87,9 @@ void normalizeAxis(float& x, float& y, float& z)
 MultiFireComp::MultiFireComp(MultiFireCompTemplate* objectTemplate)
     : FireComp(objectTemplate)
     , m_refCount(1)
-    , m_unusedValues()
-    , m_barrels()
     , m_fireCompleteAtTick(0)
     , m_pendingBarrel(-1)
     , m_barrelWaiting(0, false)
-    , m_barrelFireAtTicks()
     , m_currentBarrel(0)
     , m_multiTemplate(objectTemplate)
 /* RECON: different 33:52432 33:57272 */ {
@@ -131,7 +128,7 @@ bool MultiFireComp::preUpdate()
         if (m_barrelWaiting[i])
         {
             const unsigned int launchTick =
-                m_multiTemplate->getFireLaunchDelayInTicks() + m_barrelFireAtTicks[i];
+                m_barrelFireAtTicks[i] + m_multiTemplate->getFireLaunchDelayInTicks();
             if (launchTick < static_cast<unsigned int>(WorldPref::getTickCount()))
             {
                 m_requestingFire = false;

@@ -7,6 +7,14 @@
     {
       "new": "    virtual SmartPtr<GameEvent> getNextRcvdEvent();               \n",
       "old": "    virtual GameEvent* getNextRcvdEvent();                        \n"
+    },
+    {
+      "new": "#include <queue>\n",
+      "old": "#include <deque>\n"
+    },
+    {
+      "new": "      std::queue<EventSaveQueueEntry> m_inFlightBlocks;\n      std::queue<EventSaveQueueEntry> m_resendBlocks;\n",
+      "old": "      std::deque<EventSaveQueueEntry> m_inFlightBlocks;    \n      std::deque<EventSaveQueueEntry> m_resendBlocks;      \n"
     }
   ],
   "version": 1

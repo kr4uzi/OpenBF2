@@ -555,6 +555,51 @@ GPResult gpiProcessRecvBuddyStatusInfo(GPConnection *connection, const char *inp
 }
 
 GPResult
+gpiDeleteBuddy(
+  GPConnection * connection,
+  GPProfile profile,
+  GPIBool sendServerRequest
+)
+/* RECON: different 33:24132 */ {
+	GPIProfile * pProfile;
+	GPIConnection * iconnection = (GPIConnection*)*connection;
+	int index;
+
+	if(!gpiGetProfile(connection, profile, &pProfile))
+		Error(connection, GP_PARAMETER_ERROR, "Invalid profile.");
+
+	if (GPITrue == sendServerRequest)
+	{
+		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\delbuddy\\");
+		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\sesskey\\");
+		gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->sessKey);
+		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\delprofileid\\");
+		gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, pProfile->profileId);
+		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\final\\");
+	}
+
+	// Need to fix up the buddy indexes.
+	if (pProfile->buddyStatus)
+	{
+		index = pProfile->buddyStatus->buddyIndex;
+		assert(index >= 0);
+		freeclear(pProfile->buddyStatus->statusString);
+		freeclear(pProfile->buddyStatus->locationString);
+		freeclear(pProfile->buddyStatus);
+		if(gpiCanFreeProfile(pProfile))
+			gpiRemoveProfile(connection, pProfile);
+		iconnection->profileList.numBuddies--;
+		assert(iconnection->profileList.numBuddies >= 0);
+#ifndef _PS2
+		gpiProfileMap(connection, gpiFixBuddyIndices, (void *)(unsigned long)index);
+#else
+		gpiProfileMap(connection, gpiFixBuddyIndices, (void *)index);
+#endif
+	}
+	return GP_NO_ERROR;
+}
+
+GPResult
 gpiProcessRecvBuddyList(
   GPConnection * connection,
   const char * input
@@ -983,83 +1028,3 @@ gpiFixBuddyIndices(
 	return GPITrue;
 }
 
-GPResult
-gpiDeleteBuddy(
-  GPConnection * connection,
-  GPProfile profile,
-  GPIBool sendServerRequest
-)
-/* RECON: different 33:24132 */ {
-	GPIProfile * pProfile;
-	GPIConnection * iconnection = (GPIConnection*)*connection;
-	int index;
-
-	// Get the profile object.
-	//////////////////////////
-	if(!gpiGetProfile(connection, profile, &pProfile))
-		Error(connection, GP_PARAMETER_ERROR, "Invalid profile.");
-
-	// Check that this is a buddy.
-	//////////////////////////////
-	// Removed - 092404 BED - User could be a buddy even though we don't have the status
-	//if(!pProfile->buddyStatus)
-	//	Error(connection, GP_PARAMETER_ERROR, "Profile not a buddy.");
-
-	// Send the request.
-	////////////////////
-	if (GPITrue == sendServerRequest)
-	{
-		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\delbuddy\\");
-		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\sesskey\\");
-		gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->sessKey);
-		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\delprofileid\\");
-		gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, pProfile->profileId);
-		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\final\\");
-	}
-
-	// Need to fix up the buddy indexes.
-	////////////////////////////////////
-	if (pProfile->buddyStatus)
-	{
-		index = pProfile->buddyStatus->buddyIndex;
-		assert(index >= 0);
-		freeclear(pProfile->buddyStatus->statusString);
-		freeclear(pProfile->buddyStatus->locationString);
-		freeclear(pProfile->buddyStatus);
-		if(gpiCanFreeProfile(pProfile))
-			gpiRemoveProfile(connection, pProfile);
-		iconnection->profileList.numBuddies--;
-		assert(iconnection->profileList.numBuddies >= 0);
-#ifndef _PS2
-		gpiProfileMap(connection, gpiFixBuddyIndices, (void *)(unsigned long)index);
-#else
-		gpiProfileMap(connection, gpiFixBuddyIndices, (void *)index);
-#endif
-	}
-	if (pProfile->buddyStatusInfo)
-	{
-		index = pProfile->buddyStatusInfo->buddyIndex;
-		assert(index >= 0);
-		freeclear(pProfile->buddyStatusInfo->richStatus);
-		freeclear(pProfile->buddyStatusInfo->gameType);
-		freeclear(pProfile->buddyStatusInfo->gameVariant);
-		freeclear(pProfile->buddyStatusInfo->gameMapName);
-		freeclear(pProfile->buddyStatusInfo);
-		if (pProfile->buddyStatusInfo->extendedInfoKeys)
-		{
-			ArrayFree(pProfile->buddyStatusInfo->extendedInfoKeys);
-			pProfile->buddyStatusInfo->extendedInfoKeys = NULL;
-		}
-
-		if(gpiCanFreeProfile(pProfile))
-			gpiRemoveProfile(connection, pProfile);
-		iconnection->profileList.numBuddies--;
-		assert(iconnection->profileList.numBuddies >= 0);
-#ifndef _PS2
-		gpiProfileMap(connection, gpiFixBuddyIndices, (void *)(unsigned long)index);
-#else
-		gpiProfileMap(connection, gpiFixBuddyIndices, (void *)index);
-#endif
-	}
-	return GP_NO_ERROR;
-}

@@ -118,7 +118,7 @@ void BufferedStream::setBufferSize(unsigned int size)
 }
 unsigned int BufferedStream::getBufferSize() { return m_read.capacity; }
 int BufferedStream::seek(SeekOrigin origin, int offset)
-/* RECON: different 33:14290 */ {
+{
     flushWrite();
     if (!m_nonlinear.get()) return 0;
     if (origin == SEEKORIGIN_CURRENT)
@@ -144,7 +144,11 @@ int BufferedStream::seek(SeekOrigin origin, int offset)
     {
         const unsigned int position = getPosition();
         if (static_cast<unsigned int>(offset) == position) return 1;
-        if (static_cast<unsigned int>(offset) > position) return static_cast<unsigned char>(skip(offset - position));
+        if (static_cast<unsigned int>(offset) > position)
+        {
+            offset -= position;
+            return static_cast<unsigned char>(skip(offset));
+        }
     }
     m_read.size = 0;
     return static_cast<unsigned char>(m_nonlinear->seek(origin, offset));

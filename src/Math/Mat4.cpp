@@ -466,7 +466,7 @@ Mat4& calcRotationMatrixFromAllVectors(Mat4& m, const Vec3& forward, const Vec3&
 namespace {
 
 const float s_degreesToRadians = 0.0174532924f;  
-const float s_radiansToDegrees = 57.2957764f;    
+float s_radiansToDegrees = 57.2957764f;
 
 struct Rotation3
 {
@@ -646,21 +646,49 @@ void getRotationZXY(const Mat4& matrix, float& zDegrees, float& xDegrees, float&
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    const float sine=(matrix.m[9]);
-    if (!(((1))>(sine))) {
-        zDegrees=hasAxisDirection(matrix.m[2],matrix.m[0]) ? axisAngleDegrees(matrix.m[2],matrix.m[0],false) : 0;
-        xDegrees=90; yDegrees=0;
-    } else if (!((sine)>((-1)))) {
-        zDegrees=hasAxisDirection(matrix.m[2],matrix.m[0]) ? axisAngleDegrees(matrix.m[2],matrix.m[0],true) : 0;
-        xDegrees=-90; yDegrees=0;
-    } else {
-        zDegrees=hasAxisDirection(matrix.m[1],matrix.m[5]) ? axisAngleDegrees(-matrix.m[1],matrix.m[5],false) : 0;
+    const float sine = matrix.m[9];
+    if (sine < 1.0f)
+    {
+        if (sine > -1.0f)
+        {
+            if (fabsf(matrix.m[1]) < FLT_EPSILON &&
+                fabsf(matrix.m[5]) < FLT_EPSILON)
+                zDegrees = 0.0f;
+            else
+                zDegrees = atan2f(-matrix.m[1], matrix.m[5]) * s_radiansToDegrees;
          
-        float argument=(matrix.m[9]);
-        if ((((-1))>(argument))) argument=(-1);
-        else if (((argument)>((1)))) argument=(1);
-        xDegrees=((float)((((asinf(((float)(argument)))))*((s_radiansToDegrees)))));  
-        yDegrees=hasAxisDirection(matrix.m[8],matrix.m[10]) ? axisAngleDegrees(-matrix.m[8],matrix.m[10],false) : 0;
+            float argument = matrix.m[9];
+            if (argument < -1.0f)
+                argument = -1.0f;
+            else if (argument > 1.0f)
+                argument = 1.0f;
+            xDegrees = asinf(argument) * s_radiansToDegrees;
+            if (fabsf(matrix.m[8]) < FLT_EPSILON &&
+                fabsf(matrix.m[10]) < FLT_EPSILON)
+                yDegrees = 0.0f;
+            else
+                yDegrees = atan2f(-matrix.m[8], matrix.m[10]) * s_radiansToDegrees;
+        }
+        else
+        {
+            if (fabsf(matrix.m[2]) < FLT_EPSILON &&
+                fabsf(matrix.m[0]) < FLT_EPSILON)
+                zDegrees = 0.0f;
+            else
+                zDegrees = -atan2f(matrix.m[2], matrix.m[0]) * s_radiansToDegrees;
+            xDegrees = -90.0f;
+            yDegrees = 0.0f;
+        }
+    }
+    else
+    {
+        if (fabsf(matrix.m[2]) < FLT_EPSILON &&
+            fabsf(matrix.m[0]) < FLT_EPSILON)
+            zDegrees = 0.0f;
+        else
+            zDegrees = atan2f(matrix.m[2], matrix.m[0]) * s_radiansToDegrees;
+        xDegrees = 90.0f;
+        yDegrees = 0.0f;
     }
 #else
     const float sineX = matrix.m[9];

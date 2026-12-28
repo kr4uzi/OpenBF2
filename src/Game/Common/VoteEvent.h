@@ -13,6 +13,7 @@ class VoteEvent : public GameEvent
 {
 public:
     VoteEvent() /* RECON: unverified */ {}
+    explicit VoteEvent(int voteType) /* RECON: unverified */ { m_voteType = voteType; }
     virtual ~VoteEvent() {}
 
     virtual int getType() const { return GEVote; }

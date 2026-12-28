@@ -355,6 +355,18 @@
     {
       "new": "    for (int i = 0; i < 5; ++i) {\n        m_vec160[i].x = 0.0f;\n        m_vec160[i].y = 0.0f;\n        m_vec160[i].z = 0.0f;\n    }\n    for (int i = 0; i < 3; ++i) {\n        m_vec1AC[i].x = 0.0f;\n        m_vec1AC[i].y = 0.0f;\n        m_vec1AC[i].z = 0.0f;\n    }\n    setIsAwake();\n}\nPhysicsNode::~PhysicsNode()\n",
       "old": "    m_gravityCompensateOnContact = -1;\n    m_hasContact = false;\n    m_isInAir = true;\n    setIsAwake();\n}\nPhysicsNode::~PhysicsNode()\n"
+    },
+    {
+      "new": "    const Vec3 scaled(m_positionalSpeed.x * factor,\n                      m_positionalSpeed.y * factor,\n                      m_positionalSpeed.z * factor);\n    const Vec3 wind = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getWind();\n    const Vec3 drag = vec3Scaled(\n        vec3Scaled(\n            vec3Scaled(\n                vec3Scaled(\n                    vec3Scaled(Vec3(scaled.x - wind.x,\n                                    scaled.y - wind.y,\n                                    scaled.z - wind.z), 3.1415927f),\n                    radius),\n                radius),\n            m_drag),\n        1.0f / m_mass);\n    m_positionalAcceleration.x -= drag.x;\n    m_positionalAcceleration.y -= drag.y;\n    m_positionalAcceleration.z -= drag.z;\n",
+      "old": "    const Vec3 scaled(((float)((((m_positionalSpeed.x))*((factor))))),\n        ((float)((((m_positionalSpeed.y))*((factor))))),\n        ((float)((((m_positionalSpeed.z))*((factor))))));\n    const Vec3 wind = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getWind();\n    const float inv = (((1))/((m_mass)));\n    const float dragX = (((((((((((scaled.x)-(wind.x))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));\n    const float dragY = (((((((((((scaled.y)-(wind.y))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));\n    const float dragZ = (((((((((((scaled.z)-(wind.z))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));\n    m_positionalAcceleration.x = ((float)((((m_positionalAcceleration.x))-(dragX))));\n    m_positionalAcceleration.y = ((float)((((m_positionalAcceleration.y))-(dragY))));\n    m_positionalAcceleration.z = ((float)((((m_positionalAcceleration.z))-(dragZ))));\n"
+    },
+    {
+      "new": "    const Vec3& origin = getAbsolutePosition();\n    Vec3 radius;\n    const Vec3 position = copyOf(origin);\n    radius.x = absolutePosition.x - position.x;\n    radius.y = absolutePosition.y - position.y;\n    radius.z = absolutePosition.z - position.z;\n\n    const Vec3 moment(radius.y * speed.z - radius.z * speed.y,\n                      radius.z * speed.x - radius.x * speed.z,\n                      radius.x * speed.y - radius.y * speed.x);\n    addRotationalSpeed(moment);\n",
+      "old": "    const Vector radius=difference(absolutePosition,getAbsolutePosition());\n    const Vec3 moment=stored(cross(radius,speed));\n    addRotationalSpeed(moment);\n"
+    },
+    {
+      "new": "    const float mx = radius.y * speed.z - radius.z * speed.y;\n    const float my = radius.z * speed.x - radius.x * speed.z;\n    const float mz = radius.x * speed.y - radius.y * speed.x;\n    const Vec3 moment(mx, my, mz);\n    addRotationalSpeed(moment);\n",
+      "old": "    const Vec3 moment(radius.y * speed.z - radius.z * speed.y,\n                      radius.z * speed.x - radius.x * speed.z,\n                      radius.x * speed.y - radius.y * speed.x);\n    addRotationalSpeed(moment);\n"
     }
   ],
   "version": 1

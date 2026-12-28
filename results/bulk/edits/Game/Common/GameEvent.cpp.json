@@ -59,6 +59,10 @@
     {
       "new": "            << \"attempting to register an already registred type\" << (int)id;    \n",
       "old": "            << \"attempting to register an already registred type\" << id;    \n"
+    },
+    {
+      "new": "bool PostRemoteEvent::executeServer(int connectionId)\n{\n    EventNode* node;\n    if (m_field4C > 0.0f)\n        node = new RemoteEvent(m_eventId, m_payload, connectionId);\n    else\n    {\n        node = m_event;\n        m_event->m_id = m_eventId;\n        m_event->m_connectionId = connectionId;\n        m_event->m_data = m_payload;\n    }\n",
+      "old": "bool PostRemoteEvent::executeServer(int connectionId)\n{\n    EventNode* node = remoteEventNodeFor(this, m_eventId, m_payload, m_field4C, connectionId);\n"
     }
   ],
   "version": 1

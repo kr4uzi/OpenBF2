@@ -43,6 +43,62 @@
     {
       "new": "                AABB left, right;\n                left = node.bounds;\n                (&left.maxs.x)[axis] = planes[plane];\n                right = node.bounds;\n                (&right.mins.x)[axis] = planes[plane];\n                const float leftCost = computeCost(left, leftCount);\n",
       "old": "                AABB left = node.bounds, right = node.bounds;\n                (&left.maxs.x)[axis] = planes[plane];\n                (&right.mins.x)[axis] = planes[plane];\n                const float leftCost = computeCost(left, leftCount);\n"
+    },
+    {
+      "new": "    : m_vertices(vertices), m_faces(0), m_root(0),\n      m_maxFaces(0), m_totalFaces(0), m_nonemptyLeaves(0),\n      m_deepestDepth(0), m_totalDepth(0), m_depthSamples(0)\n{\n    m_minFaces = ~0u;\n    m_minDepth = ~0u;\n    m_leafCount = 0;\n    m_emptyLeaves = 0;\n    m_numFaceReferences = 0;\n",
+      "old": "    : m_vertices(vertices), m_faces(0), m_root(0),\n      m_minFaces(~0u), m_maxFaces(0), m_totalFaces(0), m_nonemptyLeaves(0),\n      m_minDepth(~0u), m_deepestDepth(0), m_totalDepth(0), m_depthSamples(0),\n      m_leafCount(0), m_emptyLeaves(0), m_numFaceReferences(0)\n{\n"
+    },
+    {
+      "new": "    if (!mode)\n    {\n        m_minImprovement = 0.1f;\n        m_maxDepth = static_cast<unsigned int>(\n            logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.2f + 2.0f) + 1u;\n    }\n    else\n    {\n        m_minImprovement = 0.05f;\n        m_maxDepth = static_cast<unsigned int>(\n            logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.7f + 3.0f) + 1u;\n    }\n",
+      "old": "    m_minImprovement=mode ? .05f : .1f;\n    const float count=static_cast<float>(faces.size());\n    const float argument=((float)((((count))/((logf(2))))));  \n    const float depth=(((((logf(argument)))*((mode ? 1.7f : 1.2f))))+((mode ? 3 : 2)));  \n    m_maxDepth=static_cast<unsigned int>(((long long)(depth)))+1u;\n"
+    },
+    {
+      "new": "    m_epsilon = 0.00001f;\n    m_coplanarEpsilon = 0.00001f;\n",
+      "old": "    m_epsilon = m_coplanarEpsilon = 0.00001f;\n"
+    },
+    {
+      "new": "        m_faces[i].face = &faces[i];\n",
+      "old": "        BspBuilderFace& face = m_faces[i];\n        face.face = &faces[i];\n"
+    },
+    {
+      "new": "        Vec3 triangle[3];\n        const short* indices = &faces[i].v0;\n        for (unsigned int j = 0; j < 3; ++j)\n            triangle[j] = vertices[static_cast<unsigned short>(indices[j])];\n        m_faces[i].bounds.fitPointSet(triangle, 3);\n        m_faces[i].index = i;\n",
+      "old": "        const Vec3 triangle[3] = {vertices[static_cast<unsigned short>(faces[i].v0)],\n            vertices[static_cast<unsigned short>(faces[i].v1)],\n            vertices[static_cast<unsigned short>(faces[i].v2)]};\n        face.bounds.fitPointSet(triangle, 3);\n        face.index = i;\n"
+    },
+    {
+      "new": "        {\n            const Vec3 a(triangle[2].x - triangle[1].x,\n                         triangle[2].y - triangle[1].y,\n                         triangle[2].z - triangle[1].z);\n            const Vec3 b(triangle[1].x - triangle[0].x,\n                         triangle[1].y - triangle[0].y,\n                         triangle[1].z - triangle[0].z);\n            Vec3& normal = m_faces[i].normal;\n            normal.x = a.y * b.z - a.z * b.y;\n            normal.y = b.x * a.z - b.z * a.x;\n            normal.z = b.y * a.x - b.x * a.y;\n        }\n        BspBuilderFace& face = m_faces[i];\n",
+      "old": "        float a[3],b[3]; float savedA[3],savedB[3];\n        for (int lane=0;lane<3;++lane) {\n            a[lane]=((((&triangle[2].x)[lane]))-(((&triangle[1].x)[lane])));\n            b[lane]=((((&triangle[1].x)[lane]))-(((&triangle[0].x)[lane])));\n            savedA[lane]=((float)(a[lane])); savedB[lane]=((float)(b[lane]));\n        }\n        face.normal.x=((float)(((((a[1])*(b[2])))-(((a[2])*(b[1]))))));\n        face.normal.y=((float)((((((savedB[0]))*((savedA[2]))))-((((savedB[2]))*((savedA[0])))))));\n        face.normal.z=((float)((((((savedB[1]))*((savedA[0]))))-((((savedB[0]))*((savedA[1])))))));\n"
+    },
+    {
+      "new": "#else\n        BspBuilderFace& face = m_faces[i];\n        const Vec3 a(triangle[2].x - triangle[1].x, triangle[2].y - triangle[1].y,\n                        triangle[2].z - triangle[1].z);\n",
+      "old": "#else\n        const Vec3 a(triangle[2].x - triangle[1].x, triangle[2].y - triangle[1].y,\n                        triangle[2].z - triangle[1].z);\n"
+    },
+    {
+      "new": "        for (unsigned int j = 0; j < 3; ++j)\n        {\n            const Vec3& vertex = vertices[static_cast<unsigned short>(indices[j])];\n            triangle[j].set(vertex.x, vertex.y, vertex.z);\n        }\n        m_faces[i].bounds.fitPointSet(triangle, 3);\n",
+      "old": "        for (unsigned int j = 0; j < 3; ++j)\n            triangle[j] = vertices[static_cast<unsigned short>(indices[j])];\n        m_faces[i].bounds.fitPointSet(triangle, 3);\n"
+    },
+    {
+      "new": "        Vec3& normal = m_faces[i].normal;\n        const float lengthSquared = normal.y * normal.y + normal.x * normal.x\n                                  + normal.z * normal.z;\n        if (!(FLT_EPSILON > std::fabs(lengthSquared - 1.0f)))\n        {\n            if (FLT_EPSILON > fabsf(lengthSquared))\n            {\n                normal.x = 0.0f;\n                normal.y = 0.0f;\n                normal.z = 0.0f;\n            }\n            else\n            {\n                const float inverse = 1.0f / sqrtf(lengthSquared);\n                normal.x *= inverse;\n                normal.y *= inverse;\n                normal.z *= inverse;\n            }\n        }\n",
+      "old": "        BspBuilderFace& face = m_faces[i];\n        const float nx=(face.normal.x),ny=(face.normal.y),nz=(face.normal.z);\n        const float nn=((((((ny)*(ny)))+(((nx)*(nx)))))+(((nz)*(nz))));\n        if (!(((FLT_EPSILON))>((std::fabs(((float)(((nn)-((1)))))))))) {\n            if ((((FLT_EPSILON))>(fabsf(nn)))) face.normal.x = face.normal.y = face.normal.z = 0.0f;\n            else {\n                float root=sqrtf(nn);\n                if (((root)!=(root))) root=(::sqrtf(((float)(nn))));\n                const float inverse=(((1))/(root));\n                face.normal.x = nx * inverse;\n                face.normal.y = ny * inverse;\n                face.normal.z = nz * inverse;\n            }\n        }\n"
+    },
+    {
+      "new": "inline Vec3 bspSubtract(const Vec3& a, const Vec3& b)\n{\n    Vec3 result;\n    result.x = a.x - b.x;\n    result.y = a.y - b.y;\n    result.z = a.z - b.z;\n    return result;\n}\n\ninline void bspCross(Vec3& result, const Vec3& a, const Vec3& b)\n{\n    result.x = a.y * b.z - a.z * b.y;\n    result.y = b.x * a.z - b.z * a.x;\n    result.z = b.y * a.x - b.x * a.y;\n}\n\nfloat bspCost(const AABB& bounds,unsigned int count)\n",
+      "old": "float bspCost(const AABB& bounds,unsigned int count)\n"
+    },
+    {
+      "new": "    : m_vertices(vertices), m_faces(0), m_root(0)\n",
+      "old": "    : m_vertices(vertices), m_faces(0), m_root(0),\n      m_maxFaces(0), m_totalFaces(0), m_nonemptyLeaves(0),\n      m_deepestDepth(0), m_totalDepth(0), m_depthSamples(0)\n"
+    },
+    {
+      "new": "    m_faceStatistics.minimum = ~0u;\n    m_depthStatistics.minimum = ~0u;\n",
+      "old": "    m_minFaces = ~0u;\n    m_minDepth = ~0u;\n"
+    },
+    {
+      "new": "        bspCross(m_faces[i].normal,\n                 bspSubtract(triangle[2], triangle[1]),\n                 bspSubtract(triangle[1], triangle[0]));\n        Vec3& normal = m_faces[i].normal;\n",
+      "old": "        {\n            const Vec3 a(triangle[2].x - triangle[1].x,\n                         triangle[2].y - triangle[1].y,\n                         triangle[2].z - triangle[1].z);\n            const Vec3 b(triangle[1].x - triangle[0].x,\n                         triangle[1].y - triangle[0].y,\n                         triangle[1].z - triangle[0].z);\n            Vec3& normal = m_faces[i].normal;\n            normal.x = a.y * b.z - a.z * b.y;\n            normal.y = b.x * a.z - b.z * a.x;\n            normal.z = b.y * a.x - b.x * a.y;\n        }\n        Vec3& normal = m_faces[i].normal;\n"
+    },
+    {
+      "new": "        m_faceStatistics.total += count;\n        if (count > m_faceStatistics.maximum) m_faceStatistics.maximum = count;\n        if (count < m_faceStatistics.minimum) m_faceStatistics.minimum = count;\n        ++m_faceStatistics.count;\n        m_depthStatistics.total += depth;\n        if (depth > m_depthStatistics.maximum) m_depthStatistics.maximum = depth;\n        if (depth < m_depthStatistics.minimum) m_depthStatistics.minimum = depth;\n        ++m_depthStatistics.count;\n",
+      "old": "        m_totalFaces += count;\n        if (count > m_maxFaces) m_maxFaces = count;\n        if (count < m_minFaces) m_minFaces = count;\n        ++m_nonemptyLeaves;\n        m_totalDepth += depth;\n        if (depth > m_deepestDepth) m_deepestDepth = depth;\n        if (depth < m_minDepth) m_minDepth = depth;\n        ++m_depthSamples;\n"
     }
   ],
   "version": 1

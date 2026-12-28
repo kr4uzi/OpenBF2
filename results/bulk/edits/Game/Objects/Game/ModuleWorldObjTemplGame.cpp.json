@@ -95,6 +95,34 @@
     {
       "new": "{\n    std::stringstream text;\n",
       "old": "{\n    std::ostringstream text;\n"
+    },
+    {
+      "new": "    else { type = static_cast<AmmoType>(7); if (false) { std::ostringstream error; error << \"Unknown AmmoType: \" << token; char message[64]; snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); token = message; } }\n",
+      "old": "    else { type = static_cast<AmmoType>(7); if (false) { std::ostringstream error; error << \"Unknown AmmoType: \" << token; token = error.str(); } }\n"
+    },
+    {
+      "new": "    else { type = static_cast<AmmoBar>(7); if (false) { std::ostringstream error; error << \"Unknown AmmoBar: \" << token; char message[64]; snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); token = message; } }\n",
+      "old": "    else { type = static_cast<AmmoBar>(7); if (false) { std::ostringstream error; error << \"Unknown AmmoBar: \" << token; token = error.str(); } }\n"
+    },
+    {
+      "new": "        if (token != \"MOTNoMask\" && token != \"NoMask\")\n            (void)(token == \"2\");\n        type = static_cast<MaskObjectType>(2); if (false) { std::ostringstream error; error << \"Unknown MaskObjectType: \" << token; char message[64]; snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); token = message; }\n",
+      "old": "        if (token != \"MOTNoMask\" && token != \"NoMask\")\n            (void)(token == \"2\");\n        type = static_cast<MaskObjectType>(2);\n"
+    },
+    {
+      "new": "    else if (token == \"CHTCrossHair\" || token == \"CrossHair\") type = static_cast<CrossHairType>(2);\n    else { type = static_cast<CrossHairType>(3); if (false) { std::ostringstream error; error << \"Unknown CrossHairType: \" << token; char message[64]; snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); token = message; } }\n",
+      "old": "    else if (token == \"CHTCrossHair\" || token == \"CrossHair\") type = static_cast<CrossHairType>(2);\n    else type = static_cast<CrossHairType>(3);\n"
+    },
+    {
+      "new": "std::ostream& operator<<(std::ostream& stream, VehicleType type)\n{\n    switch (static_cast<int>(type)) {\n",
+      "old": "std::ostream& operator<<(std::ostream& stream, VehicleType type)\n{\n    switch (static_cast<int>(type))\n    {\n"
+    },
+    {
+      "new": "    case 14: stream << \"VTLcvp\";                break;\n    case 26: stream << \"VTNoVehicleType\";       break;\n    case 16: stream << \"VTLevelBomber\";         break;\n",
+      "old": "    case 14: stream << \"VTLcvp\";                break;\n    case 16: stream << \"VTLevelBomber\";         break;\n"
+    },
+    {
+      "new": "    case 25: stream << \"VTInfantry\";            break;\n    default: if (false) { std::ostringstream error; error << \"Unknown VehicleType: \" << static_cast<int>(type); char message[64]; snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); std::string text(message); } break;\n",
+      "old": "    case 25: stream << \"VTInfantry\";            break;\n    default: stream << \"VTNoVehicleType\";        break;\n"
     }
   ],
   "version": 1

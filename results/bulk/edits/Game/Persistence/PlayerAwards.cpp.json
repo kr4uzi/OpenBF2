@@ -51,6 +51,14 @@
     {
       "new": "    result.awards.clear();\n    std::map<uint64_t, Award>::iterator it;\n    for (it = m_awards.begin(); it != m_awards.end(); ++it)\n        result.awards.push_back(it->second);\n",
       "old": "    result.awards.clear();\n    for (__typeof__(m_awards.begin()) it = m_awards.begin(); it != m_awards.end(); ++it)\n        result.awards.push_back(it->second);\n"
+    },
+    {
+      "new": "    std::map<uint64_t, Award>::const_iterator found = m_awards.find(getId(award));\n    if (found == m_awards.end())\n        return;\n\n    const Award& info = found->second;\n    award.priority = info.priority;\n    award.name = info.name;\n    award.description = info.description;\n",
+      "old": "    std::map<uint64_t, Award>::iterator found = m_awards.find(getId(award));\n    if (found == m_awards.end())\n        return;\n\n    award.priority = found->second.priority;\n    award.name = found->second.name;\n    award.description = found->second.description;\n"
+    },
+    {
+      "new": "    result.awards.clear();\n    std::map<uint64_t, Award>::const_iterator it;\n    for (it = m_awards.begin(); it != m_awards.end(); ++it)\n        result.awards.push_back(it->second);\n",
+      "old": "    result.awards.clear();\n    std::map<uint64_t, Award>::iterator it;\n    for (it = m_awards.begin(); it != m_awards.end(); ++it)\n        result.awards.push_back(it->second);\n"
     }
   ],
   "version": 1

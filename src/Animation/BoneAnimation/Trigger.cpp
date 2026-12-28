@@ -233,22 +233,21 @@ void RandomTrigger::applyAnimations(AnimationSystem& system)
 bool IdleTrigger::update(AnimationSystem& system)
 /* RECON: different 33:11431 */ {
     const float idle = system.getIdleTime();
-    if (idle != 0.0f && m_idleTimeMin < m_idleTimeMax)
-    {
-        if (m_nextIdleTime > system.getIdleTime() || system.getIdleTime() > m_idleTimeMax)
-            return true;
+    if (idle == 0.0f || m_idleTimeMin >= m_idleTimeMax)
+        return true;
 
-        m_nextIdleTime = static_cast<float>(bf2crt::rand() % 100) / 100.0f * (m_idleTimeMax - m_idleTimeMin)
-                       + m_idleTimeMin;
-        if (!m_bundles.empty())
-        {
-            const unsigned int pick =
-                static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());
-            system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);
-        }
-        return Trigger::update(system);
+    if (m_nextIdleTime > system.getIdleTime() || system.getIdleTime() > m_idleTimeMax)
+        return true;
+
+    m_nextIdleTime = static_cast<float>(bf2crt::rand() % 100) / 100.0f * (m_idleTimeMax - m_idleTimeMin)
+                   + m_idleTimeMin;
+    if (!m_bundles.empty())
+    {
+        const unsigned int pick =
+            static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());
+        system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);
     }
-    return true;
+    return Trigger::update(system);
 }
 
  
@@ -330,14 +329,20 @@ const std::string& MovementTrigger::getValueHolder() const
 void MovementTrigger::clearValueHolder()                    { m_valueHolder = 0; }
 bool MovementTrigger::update(AnimationSystem& system)
 /* RECON: different 33:56847 */ {
-    const ValueHolder* const holder = m_valueHolder;
-    if (!holder
-        || ((holder->passOnMessage == 0 || (system.m_triggerMessages & holder->passOnMessage) != 0)
-            && (holder->stopOnMessage == 0 || (system.m_triggerMessages & holder->stopOnMessage) == 0)))
+    if (m_valueHolder && m_valueHolder->passOnMessage)
     {
-        if (isWithinRange(system.m_movementSpeed))                            
-            return Trigger::update(system);
+        if (!(system.m_triggerMessages & m_valueHolder->passOnMessage))
+            return true;
     }
+
+    if (m_valueHolder && m_valueHolder->stopOnMessage)
+    {
+        if (system.m_triggerMessages & m_valueHolder->stopOnMessage)
+            return true;
+    }
+
+    if (isWithinRange(system.m_movementSpeed))
+        return Trigger::update(system);
     return true;
 }
 std::string IdleTrigger::getTypeName() const      { return std::string("IdleTrigger"); }
@@ -503,10 +508,13 @@ void Trigger::makeScript(hfe::io::IStream* stream)
 }
 
 std::string Trigger::listBundles() const
-/* RECON: different 33:31716 */ {
+{
     std::stringstream output;
-    for (__typeof__(m_bundles.begin()) it = m_bundles.begin(); it != m_bundles.end(); ++it)
-        output << animationSystemTemplateManager->getActive()->getBundleManager()->getBundleName(*it) << "\n";
+    for (std::vector<Bundle*>::const_iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)
+    {
+        Bundle* bundle = *it;
+        output << animationSystemTemplateManager->getActive()->getBundleManager()->getBundleName(bundle) << "\n";
+    }
     return output.str();
 }
 
@@ -691,10 +699,11 @@ void LookAroundTrigger::applyAnimations(AnimationSystem& system)
     else if (pitch > 1.0f)
         pitch = 1.0f;
     const float speed = pitch * 0.5f + 0.5f;
+    const float blend = yaw * 0.5f + 0.5f;
     for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)
     {
         BundlePlayer* const player = system.playBundle(this, *it, m_prio, -1.0f, speed);
-        player->setBlendAnimations(yaw * 0.5f + 0.5f, 0, 1);
+        player->setBlendAnimations(blend, 0, 1);
     }
 }
 

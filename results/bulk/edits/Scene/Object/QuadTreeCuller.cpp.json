@@ -131,6 +131,46 @@
     {
       "new": "static int stub_39(int*) /* RECON: stub 33:47496 */ { int a[40]; a[0] = 0; a[1] = 0; stub_39(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_39(a); } return x+y+z; }  \n",
       "old": "static int stub_38(int*) /* RECON: stub 33:47496 */ { int a[40]; a[0] = 0; a[1] = 0; stub_38(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_38(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "        IObject* const object = holder->object;\n        if (!m_queryPredicator || m_queryPredicator->predicate(object))\n        {\n            if (m_directionStart.x > object->getAbsoluteTransformation().m[12])\n            {\n                const float delta = m_directionStart.x - object->getAbsoluteTransformation().m[12];\n                distance = delta * delta;\n            }\n            else if (object->getAbsoluteTransformation().m[12] > m_directionEnd.x)\n            {\n                const float delta = m_directionEnd.x - object->getAbsoluteTransformation().m[12];\n                distance = delta * delta;\n            }\n",
+      "old": "        IObject* const object = holder->object;\n        if (m_queryPredicator && !m_queryPredicator->predicate(object))\n            continue;\n\n        if (m_directionStart.x > object->getAbsoluteTransformation().m[12])\n        {\n            const float delta = m_directionStart.x - object->getAbsoluteTransformation().m[12];\n            distance = delta * delta;\n        }\n        else if (object->getAbsoluteTransformation().m[12] > m_directionEnd.x)\n        {\n            const float delta = m_directionEnd.x - object->getAbsoluteTransformation().m[12];\n            distance = delta * delta;\n        }\n"
+    },
+    {
+      "new": "            if (m_directionStart.z > object->getAbsoluteTransformation().m[14])\n            {\n                const float delta = m_directionStart.z - object->getAbsoluteTransformation().m[14];\n                distance = delta * delta;\n            }\n            else if (object->getAbsoluteTransformation().m[14] > m_directionEnd.z)\n            {\n                const float delta = m_directionEnd.z - object->getAbsoluteTransformation().m[14];\n                distance = delta * delta;\n            }\n\n            const float radius = object->getPhysicBoundingRadius();\n            if (distance <= radius * radius)\n                m_queryOut->push_back(object);\n        }\n",
+      "old": "        if (m_directionStart.z > object->getAbsoluteTransformation().m[14])\n        {\n            const float delta = m_directionStart.z - object->getAbsoluteTransformation().m[14];\n            distance = delta * delta;\n        }\n        else if (object->getAbsoluteTransformation().m[14] > m_directionEnd.z)\n        {\n            const float delta = m_directionEnd.z - object->getAbsoluteTransformation().m[14];\n            distance = delta * delta;\n        }\n\n        const float radius = object->getPhysicBoundingRadius();\n        if (distance <= radius * radius)\n            m_queryOut->push_back(object);\n"
+    },
+    {
+      "new": "        for (unsigned int i = 0; i <= 3; ++i)\n        {\n            if (node->children[i]->count)\n                getBoxObjects(node->children[i]);\n        }\n",
+      "old": "        for (unsigned int i = 0; i != 4; ++i)\n        {\n            if (node->children[i]->count)\n                getBoxObjects(node->children[i]);\n        }\n"
+    },
+    {
+      "new": "    const Mat4& transform = worldObject->getAbsoluteTransformation();\n    const Vec3 delta(holder->position.x - transform.m[12],\n                     holder->position.y - transform.m[13],\n                     holder->position.z - transform.m[14]);\n    if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < 0.1f)\n        return holder;\n",
+      "old": "    const Vec3 currentPosition = matrixPosition(worldObject->getAbsoluteTransformation());\n    if (distanceSquared3(holder->position, currentPosition) < 0.1f)\n        return holder;\n"
+    },
+    {
+      "new": "    if (radius <= 0.0f)\n    {\n        radius = worldObject->getVisualBoundingRadius();\n        if (radius > 1.0f)\n            radius = 1.0f;\n    }\n    CullerObject* replacement = createObject(position, radius, worldObject);\n",
+      "old": "    if (radius <= 0.0f)\n        radius = std::min(worldObject->getVisualBoundingRadius(), 1.0f);\n    CullerObject* replacement = createObject(position, radius, worldObject);\n"
+    },
+    {
+      "new": "void QuadTreeCuller::getPosAndRadiusObjects(Node* node)\n{\n    const Vec3 delta(node->position.x - m_queryOrigin->x,\n                     node->position.y - m_queryOrigin->y,\n                     node->position.z - m_queryOrigin->z);\n    const float combinedRadius = m_queryRadius + node->radius;\n    if (delta.x * delta.x + delta.z * delta.z > combinedRadius * combinedRadius)\n        return;\n",
+      "old": "void QuadTreeCuller::getPosAndRadiusObjects(Node* node)\n{\n    const float combinedRadius = m_queryRadius + node->radius;\n    if (distanceSquaredXZ(*m_queryOrigin, node->position) > combinedRadius * combinedRadius)\n        return;\n"
+    },
+    {
+      "new": "        IObject* object = holder->object;\n        if (!m_queryPredicator || m_queryPredicator->predicate(object))\n        {\n            const Vec3& origin = *m_queryOrigin;\n            const Mat4& transform = object->getAbsoluteTransformation();\n            Vec3 delta;\n            const Vec3 queryPosition = origin;\n            const Vec3 objectPosition = matrixPosition(transform);\n            delta.x = queryPosition.x - objectPosition.x;\n            delta.y = queryPosition.y - objectPosition.y;\n            delta.z = queryPosition.z - objectPosition.z;\n            const float objectRadius = m_queryRadius + holder->radius;\n            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z\n                < objectRadius * objectRadius)\n                m_queryOut->push_back(object);\n        }\n    }\n\n    if (node->children[0])\n    {\n        for (unsigned int i = 0; i <= 3; ++i)\n        {\n            if (node->children[i]->count)\n                getPosAndRadiusObjects(node->children[i]);\n        }\n    }\n}\n",
+      "old": "        IObject* object = holder->object;\n        if (m_queryPredicator && !m_queryPredicator->predicate(object))\n            continue;\n\n        const Vec3 objectPosition = matrixPosition(object->getAbsoluteTransformation());\n        const float objectRadius = m_queryRadius + holder->radius;\n        if (distanceSquared3(*m_queryOrigin, objectPosition) < objectRadius * objectRadius)\n            m_queryOut->push_back(object);\n    }\n\n    if (node->children[0])\n    {\n        for (unsigned int i = 0; i != 4; ++i)\n        {\n            if (node->children[i]->count)\n                getPosAndRadiusObjects(node->children[i]);\n        }\n    }\n}\n"
+    },
+    {
+      "new": "    const Vec3& currentPosition = worldObject->getAbsoluteTransformation().getTranslation();\n    const Vec3& previousPosition = holder->position;\n    const Vec3 delta(previousPosition.x - currentPosition.x,\n                     previousPosition.y - currentPosition.y,\n                     previousPosition.z - currentPosition.z);\n",
+      "old": "    const Mat4& transform = worldObject->getAbsoluteTransformation();\n    const Vec3 delta(holder->position.x - transform.m[12],\n                     holder->position.y - transform.m[13],\n                     holder->position.z - transform.m[14]);\n"
+    },
+    {
+      "new": "        const float visualRadius = worldObject->getVisualBoundingRadius();\n        radius = visualRadius > 1.0f ? 1.0f : visualRadius;\n",
+      "old": "        radius = worldObject->getVisualBoundingRadius();\n        if (radius > 1.0f)\n            radius = 1.0f;\n"
+    },
+    {
+      "new": "            const Vec3 queryPosition(origin.x, origin.y, origin.z);\n            const Vec3& translation = transform.getTranslation();\n            const Vec3 objectPosition(translation.x, translation.y, translation.z);\n            delta.x = queryPosition.x - objectPosition.x;\n            delta.y = queryPosition.y - objectPosition.y;\n            delta.z = queryPosition.z - objectPosition.z;\n            const float objectRadius = holder->radius + m_queryRadius;\n            if (delta.x * delta.x + (delta.y * delta.y + delta.z * delta.z)\n                < objectRadius * objectRadius)\n",
+      "old": "            const Vec3 queryPosition = origin;\n            const Vec3 objectPosition = matrixPosition(transform);\n            delta.x = queryPosition.x - objectPosition.x;\n            delta.y = queryPosition.y - objectPosition.y;\n            delta.z = queryPosition.z - objectPosition.z;\n            const float objectRadius = m_queryRadius + holder->radius;\n            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z\n                < objectRadius * objectRadius)\n"
     }
   ],
   "version": 1

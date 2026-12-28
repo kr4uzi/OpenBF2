@@ -123,6 +123,42 @@
     {
       "new": "    {\n        std::string entry;\n        BanMap::iterator it(0);\n        for (it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)\n        {\n            switch (it->second.banType)\n            {\n            case 0:\n                if (verbose)\n                    std::sprintf(buffer, \"%d\", it->second.expireTime - now);\n                else\n                    std::sprintf(buffer, \"%d\", it->second.expireTime);\n                entry = keyPrefix + it->first + timeSeparator + buffer;\n                out.push_back(entry);\n                break;\n\n            case 1:\n                entry = keyPrefix + it->first + \" Perm\";\n                out.push_back(entry);\n                break;\n\n            case 2:\n                if (verbose)\n                {\n                    entry = keyPrefix + it->first + \" Round\";\n                    out.push_back(entry);\n                }\n                break;\n            }\n        }\n    }\n",
       "old": "    for (BanMap::const_iterator it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)\n    {\n        const BanInfo& ban = it->second;\n        if (ban.banType == 1)\n            out.push_back(keyPrefix + it->first + \" Perm\");\n        else if (ban.banType == 0)\n        {\n            std::sprintf(buffer, \"%d\", verbose ? ban.expireTime - now : ban.expireTime);\n            out.push_back(keyPrefix + it->first + timeSeparator + buffer);\n        }\n        else if (ban.banType == 2 && verbose)\n            out.push_back(keyPrefix + it->first + \" Round\");\n    }\n"
+    },
+    {
+      "new": "                out.push_back(addressPrefix + it->first + timeSeparator + buffer);\n",
+      "old": "                entry = addressPrefix + it->first + timeSeparator + buffer;\n                out.push_back(entry);\n"
+    },
+    {
+      "new": "                out.push_back(addressPrefix + it->first + \" Perm\");\n",
+      "old": "                entry = addressPrefix + it->first + \" Perm\";\n                out.push_back(entry);\n"
+    },
+    {
+      "new": "                    out.push_back(addressPrefix + it->first + \" Round\");\n",
+      "old": "                    entry = addressPrefix + it->first + \" Round\";\n                    out.push_back(entry);\n"
+    },
+    {
+      "new": "        BanMap::iterator it(0);\n        std::string entry;\n        for (it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)\n",
+      "old": "        std::string entry;\n        BanMap::iterator it(0);\n        for (it = m_bannedKeys.begin(); it != m_bannedKeys.end(); ++it)\n"
+    },
+    {
+      "new": "                out.push_back(keyPrefix + it->first + timeSeparator + buffer);\n",
+      "old": "                entry = keyPrefix + it->first + timeSeparator + buffer;\n                out.push_back(entry);\n"
+    },
+    {
+      "new": "                out.push_back(keyPrefix + it->first + \" Perm\");\n",
+      "old": "                entry = keyPrefix + it->first + \" Perm\";\n                out.push_back(entry);\n"
+    },
+    {
+      "new": "                    out.push_back(keyPrefix + it->first + \" Round\");\n",
+      "old": "                    entry = keyPrefix + it->first + \" Round\";\n                    out.push_back(entry);\n"
+    },
+    {
+      "new": "                std::sprintf(buffer, \"%d\", verbose ? it->second.expireTime - now : it->second.expireTime);\n                out.push_back(addressPrefix + it->first + timeSeparator + buffer);\n",
+      "old": "                if (verbose)\n                    std::sprintf(buffer, \"%d\", it->second.expireTime - now);\n                else\n                    std::sprintf(buffer, \"%d\", it->second.expireTime);\n                out.push_back(addressPrefix + it->first + timeSeparator + buffer);\n"
+    },
+    {
+      "new": "                std::sprintf(buffer, \"%d\", verbose ? it->second.expireTime - now : it->second.expireTime);\n                out.push_back(keyPrefix + it->first + timeSeparator + buffer);\n",
+      "old": "                if (verbose)\n                    std::sprintf(buffer, \"%d\", it->second.expireTime - now);\n                else\n                    std::sprintf(buffer, \"%d\", it->second.expireTime);\n                out.push_back(keyPrefix + it->first + timeSeparator + buffer);\n"
     }
   ],
   "version": 1

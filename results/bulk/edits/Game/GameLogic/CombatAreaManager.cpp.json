@@ -119,6 +119,10 @@
     {
       "new": "",
       "old": "    world::IHeightmapCluster* cluster =\n        reinterpret_cast<world::IHeightmapCluster*>(world::heightmapCluster);\n    world::IHeightmap* heightmap = cluster->getPrimaryHeightmap();        \n    int dimX = 0, dimZ = 0;\n    heightmap->getSize(dimX, dimZ);                                       \n\n    const float limX = static_cast<float>(dimX);\n    const float limZ = static_cast<float>(dimZ);\n    if (-limX > position.x) return false;\n    if (-limZ > position.z) return false;\n    if (position.x > limX)  return false;\n    if (position.z > limZ)  return false;\n    return true;\n"
+    },
+    {
+      "new": "    world::VehicleCategory category;\n    if (!pcoTemplate)\n        category = static_cast<world::VehicleCategory>(4);\n    else\n        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());\n\n    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleTimers.find(category);\n",
+      "old": "    world::VehicleCategory category = static_cast<world::VehicleCategory>(4);\n    if (pcoTemplate)\n        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());\n\n    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleTimers.find(category);\n"
     }
   ],
   "version": 1

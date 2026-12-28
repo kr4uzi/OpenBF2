@@ -47,6 +47,10 @@
     {
       "new": "void SearchForPlayer::onGetComplete(const std::string& response)\n",
       "old": "static int stub_9(int*) /* RECON: stub 33:21691 */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; } void SearchForPlayer::onGetComplete(const std::string& response)\n"
+    },
+    {
+      "new": "        char c = text[i];\n        if (!((text[i] >= '0' && text[i] <= 'Z') || (text[i] >= 'a' && text[i] <= 'z')))\n        {\n            result += \"%\";\n            result += formatString(\"%X\", text[i]);\n        }\n        else result += c;\n",
+      "old": "        if ((text[i] >= '0' && text[i] <= 'Z')\n            || (text[i] >= 'a' && text[i] <= 'z')) result += text[i];\n        else\n        {\n            result += \"%\";\n            result += formatString(\"%X\", text[i]);\n        }\n"
     }
   ],
   "version": 1

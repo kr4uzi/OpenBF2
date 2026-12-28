@@ -25,6 +25,9 @@ const unsigned int NOTIFY_VOIP_PLAYER_MUTE = 0x3Bu;
 
 struct VoipPlayerMuteNotification
 {
+    VoipPlayerMuteNotification(bool isMuted, int playerId)
+        : muted(isMuted), mutedPlayerId(playerId) /* RECON: unverified */ {}
+
     unsigned char muted;
     int           mutedPlayerId;
 };
@@ -86,9 +89,7 @@ void VoipPlayerMuteEvent::executeClient()
     if (!local || local->getId() != m_targetPlayerId)
         return;
 
-    VoipPlayerMuteNotification notification;
-    notification.muted         = m_muted;
-    notification.mutedPlayerId = m_mutedPlayerId;
+    VoipPlayerMuteNotification notification(m_muted, m_mutedPlayerId);
     eventManager->postEvent(ECHud, NOTIFY_VOIP_PLAYER_MUTE, &notification, 0.0f);
 
     world::IPlayer* muted = world::playerManager->getPlayerFromId(m_mutedPlayerId);
@@ -100,9 +101,7 @@ bool VoipPlayerMuteEvent::executeServer(int  )
 /* RECON: different 33:33926 */ {
     world::IPlayer* local = world::playerManager->getLocalHumanPlayer();
 
-    VoipPlayerMuteNotification notification;
-    notification.muted         = m_muted;
-    notification.mutedPlayerId = m_mutedPlayerId;
+    VoipPlayerMuteNotification notification(m_muted, m_mutedPlayerId);
 
     if (local && local->getId() == m_targetPlayerId)
     {

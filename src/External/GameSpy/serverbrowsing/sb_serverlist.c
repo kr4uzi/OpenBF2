@@ -994,7 +994,7 @@ static void ParseServerIPPort(SBServerList *slist, char *buf, int len, goa_uint3
 
 //parse a server buffer
 static int ParseServer(SBServerList *slist, SBServer server, char *buf, int len, int usepopularlist)
-/* RECON: different 33:5267 */ {
+{
 	int numkeys;
 	int i;
 	short sval;
@@ -1107,13 +1107,9 @@ static int ParseServer(SBServerList *slist, SBServer server, char *buf, int len,
 	
 	// the server was an empty server message, thus it should be cleared of 
 	// basic key and full key states
+	if ((flags & (HAS_FULL_RULES_FLAG|HAS_KEYS_FLAG)) == 0 && ((server->state & STATE_BASICKEYS) | (server->state & STATE_FULLKEYS)))
 	{
-		unsigned char state = SBServerGetState(server);
-		if ((flags & (HAS_FULL_RULES_FLAG|HAS_KEYS_FLAG)) == 0 && ((state & STATE_BASICKEYS) | (state & STATE_FULLKEYS)))
-		{
-			state &= (unsigned char)~(STATE_BASICKEYS|STATE_FULLKEYS);
-			SBServerSetState(server, state);
-		}
+		server->state &= ~(STATE_BASICKEYS|STATE_FULLKEYS);
 	}
 	return holdlen - len;
 }

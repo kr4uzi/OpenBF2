@@ -7,6 +7,10 @@
     {
       "new": "    float x, y, z; Vec3() : x(0), y(0), z(0) {} Vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}\n\n    void set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }\n",
       "old": "    float x, y, z; Vec3() : x(0), y(0), z(0) {} Vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}\n"
+    },
+    {
+      "new": "    Vec2(const Vec2& other) : x(other.x), y(other.y) {}\n    Vec2& operator=(const Vec2& other)\n    {\n        x = other.x;\n        y = other.y;\n        return *this;\n    }\n#if !DEDICATED\n",
+      "old": "    Vec2(const Vec2& other) : x(other.x), y(other.y) {}\n#if !DEDICATED\n"
     }
   ],
   "version": 1

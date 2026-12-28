@@ -3,6 +3,14 @@
     {
       "new": "                                               ",
       "old": "    ~ObjectPredicator() {}                                           "
+    },
+    {
+      "new": "    ObjectFlagPredicatorEx(unsigned int flags, unsigned int clearFlags);\n",
+      "old": "    ObjectFlagPredicatorEx(unsigned int flags, unsigned int clearFlags)\n        : m_flags(flags), m_clearFlags(clearFlags) {}\n"
+    },
+    {
+      "new": "    ObjectIgnorePredicator(unsigned int flags, IObject* ignored);\n",
+      "old": "    ObjectIgnorePredicator(unsigned int flags, IObject* ignored)\n        : ObjectFlagPredicator(flags), m_ignored(ignored) {}\n"
     }
   ],
   "version": 1

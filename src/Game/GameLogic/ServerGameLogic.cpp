@@ -768,12 +768,14 @@ void ServerGameLogic::uFirstPreGame()
 
 void ServerGameLogic::uPreGame(float)
 /* RECON: different 33:20361 */ {
+    int spawnDelayTicks;
+
     if (m_preGame)                                                              
         uFirstPreGame();
     setGameStatus(GameStatus_Playing, false, 0.0f);
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();    
     std::list<world::IPlayer*>::const_iterator it;
-    const int spawnDelayTicks = static_cast<int>(30.0f * m_startDelay);
+    spawnDelayTicks = static_cast<int>(m_startDelay * 30.0f);
     for (it = players.begin(); it != players.end(); ++it)
     {
         resetPlayerFreeCameraPosition(*it);                                  
@@ -789,10 +791,10 @@ void ServerGameLogic::uFirstPlaying()
  
  
 void ServerGameLogic::restartMap()
-/* RECON: different 33:27967 */ {
-    IGameServer* gameServer = 0;
-    if (game)
-        gameServer = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));    
+{
+    IGameServer* gameServer = game
+        ? static_cast<IGameServer*>(game->queryInterface(IID_IGameServer))
+        : 0;
     if (gameServer && gameServer->getAutoRecorder())                                      
         gameServer->getAutoRecorder()->roundFinished();                                   
     m_roundStartTick = static_cast<unsigned int>(-1);                                     
@@ -3468,38 +3470,38 @@ bool ServerGameLogic::handleCollisionForResurrecter(world::IObject* projectile,
 /* RECON: different 33:63397 */ {
     world::IObject* const projectileRoot = world::getRootParent(projectile);
     (void)world::getRootParent(hitObject);  
-    if (!projectileRoot)
-        return false;
-
-    world::IProjectileObject* const proj = static_cast<world::IProjectileObject*>(
-        projectileRoot->queryInterface(world::IID_IProjectileObject));
+    world::IProjectileObject* proj = 0;
+    if (projectileRoot)
+        proj = static_cast<world::IProjectileObject*>(
+            projectileRoot->queryInterface(world::IID_IProjectileObject));
     if (!proj)
         return false;
 
-    world::GenericProjectile* const gp = static_cast<world::GenericProjectile*>(proj);
-    world::IPlayer* const owner = gp->getPlayer();
+    world::IPlayer* const owner = proj->getPlayer();
     if (!owner)
         return false;
 
-    world::IPlayerControlObject* playerControl = 0;
-    for (world::IObject* object = hitObject; object; object = object->getParent())
+    world::ISoldier* soldier = 0;
+    if (hitObject)
     {
-        playerControl = static_cast<world::IPlayerControlObject*>(
-            object->queryInterface(world::IID_IPlayerControlObject));
+        world::IPlayerControlObject* playerControl = 0;
+        for (world::IObject* object = hitObject; object; object = object->getParent())
+        {
+            playerControl = static_cast<world::IPlayerControlObject*>(
+                object->queryInterface(world::IID_IPlayerControlObject));
+            if (playerControl)
+                break;
+        }
+
         if (playerControl)
-            break;
+            soldier = static_cast<world::ISoldier*>(
+                playerControl->queryInterface(world::IID_ISoldier));
     }
 
-    world::ISoldier* soldier = playerControl
-        ? static_cast<world::ISoldier*>(playerControl->queryInterface(world::IID_ISoldier))
-        : 0;
-    world::IObject* effectiveHitObject = hitObject;
-
-    if (!soldier && owner->getIsAIPlayer())
+    if (!soldier && owner && owner->getIsAIPlayer())
     {
-        ai::IAIPlayerCourier* const courier = static_cast<ai::IAIPlayerCourier*>(
-            ai::BFSingletonServer::m_iaiPlayerCourier);
-        world::IObject* const aiTarget = courier->getResurrectTarget(owner->getId());
+        world::IObject* const aiTarget = static_cast<ai::IAIPlayerCourier*>(
+            ai::BFSingletonServer::m_iaiPlayerCourier)->getResurrectTarget(owner->getId());
         if (!aiTarget)
             return false;
 
@@ -3508,7 +3510,7 @@ bool ServerGameLogic::handleCollisionForResurrecter(world::IObject* projectile,
         if (!soldier)
             return false;
 
-        effectiveHitObject = aiTarget;
+        hitObject = aiTarget;
         world::IArmorGLComp* const targetArmor = static_cast<world::IArmorGLComp*>(
             world::object_detail::LayoutAccess::armorComponent(aiTarget));
         materialB = targetArmor->getDefaultMaterial();
@@ -3523,28 +3525,26 @@ bool ServerGameLogic::handleCollisionForResurrecter(world::IObject* projectile,
 
      
      
-    if (victim->getTeam() != owner->getTeam() || !victim->getIsManDown())
+    if ((victim->getTeam() == owner->getTeam() && victim->getIsManDown()) ||
+        (victim->getTeam() != owner->getTeam() && !victim->getIsManDown()))
     {
-        if (victim->getTeam() == owner->getTeam() || victim->getIsManDown())
-            return false;
-    }
+        if (world::GameLogicCollision::serverHandleCollisionForResurrecter(
+                projectile, hitObject, resurrectDamage, restoreHP, velocity, normal,
+                collisionOffset, materialA, materialB))
+        {
 
-    if (!world::GameLogicCollision::serverHandleCollisionForResurrecter(
-            projectile, effectiveHitObject, resurrectDamage, restoreHP, velocity, normal,
-            collisionOffset, materialA, materialB))
-    {
-        return false;
+            triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), owner);
+            world::IObject* const weapon = proj->getLauncherWeapon();
+            if (proj->getPlayer() && weapon)
+            {
+                world::PlayerScoreData* const score = proj->getPlayer()->getScoreData();
+                if (score)
+                    score->addBulletsGivingDamage(weapon->getTemplate()->getId(), 1, projectile);
+            }
+            return true;
+        }
     }
-
-    triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), gp->getPlayer());
-    world::IObject* const weapon = gp->getLauncherWeapon();
-    if (gp->getPlayer() && weapon)
-    {
-        world::PlayerScoreData* const score = gp->getPlayer()->getScoreData();
-        if (score)
-            score->addBulletsGivingDamage(weapon->getTemplate()->getId(), 1, projectile);
-    }
-    return true;
+    return false;
 }
 
 bool ServerGameLogic::giveDamage(world::IObject* object, float damage, world::IPlayer* player,

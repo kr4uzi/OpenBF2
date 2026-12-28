@@ -801,18 +801,17 @@ bool ClientVoteManager::sendVote(Vote::VoteOption option)
     if (!participatesInVoting() || !world::playerManager) return false;
     if ((m_dword04 == 2 || m_dword04 == 3)
         && m_dword08 == world::playerManager->getLocalHumanPlayer()->getId()) return false;
-    VoteEvent* event = new VoteEvent;
-    event->m_voteType = m_dword04;
+    VoteEvent* event = new VoteEvent(m_dword04);
     event->m_voteStatus = 4;
     event->m_voteCaster = 254;
     event->m_voteOption = option;
     event->setVoteItem(m_dword08);
-    if (gameLogic->isServer()) {
-        eventManager->postEventNextUpdate(ECGameLogic, 15, event);
-    } else {
+    if (!gameLogic->isServer()) {
         world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
         const int playerId = player->getId();
         game->sendGameEvent(playerId, event);
+    } else {
+        eventManager->postEventNextUpdate(ECGameLogic, 15, event);
     }
     m_messageDisplayed = true;
     return true;

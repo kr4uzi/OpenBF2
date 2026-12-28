@@ -63,6 +63,30 @@
     {
       "new": "            m_velocity.set(0.0f, 0.0f, 0.0f);\n",
       "old": "            m_velocity = Vec3(0.0f, 0.0f, 0.0f);\n"
+    },
+    {
+      "new": "            const unsigned int newFlags = notLocal ? (flags & ~0x200u) : (flags | 0x200u);\n            m_sounds[0]->setSoundFlags(newFlags);\n",
+      "old": "            m_sounds[0]->setSoundFlags(notLocal ? (flags & ~0x200u) : (flags | 0x200u));    \n"
+    },
+    {
+      "new": "            m_velocity.x = 0.0f;\n            m_velocity.y = 0.0f;\n            m_velocity.z = 0.0f;\n            if (m_sounds[i])\n",
+      "old": "            m_velocity.set(0.0f, 0.0f, 0.0f);\n            if (m_sounds[i])\n"
+    },
+    {
+      "new": "        const float throttle = engineOn ? 1.0f : 0.0f;\n        m_load += clampValue(input * throttle - m_load, -0.2f, 0.2f);\n",
+      "old": "        const float target = (engineOn ? 1.0f : 0.0f) * input;\n        m_load += clampValue(target - m_load, -0.2f, 0.2f);\n"
+    },
+    {
+      "new": "            m_velocity = Vec3(0.0f, 0.0f, 0.0f);\n            if (m_sounds[i])\n",
+      "old": "            m_velocity.x = 0.0f;\n            m_velocity.y = 0.0f;\n            m_velocity.z = 0.0f;\n            if (m_sounds[i])\n"
+    },
+    {
+      "new": "        m_load += clampValue(throttle * input - m_load, -0.2f, 0.2f);\n",
+      "old": "        m_load += clampValue(input * throttle - m_load, -0.2f, 0.2f);\n"
+    },
+    {
+      "new": "            m_velocity.set(0.0f, 0.0f, 0.0f);\n",
+      "old": "            m_velocity = Vec3(0.0f, 0.0f, 0.0f);\n"
     }
   ],
   "version": 1

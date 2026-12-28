@@ -629,7 +629,7 @@ bool BFObjectEnvironment::collideLineWithWorld(const Vec3& from, const Vec3& to,
 
  
 bool BFObjectEnvironment::getMaxHeight(const Vec3& from, const Vec3& to, AIObjectPredicate* filter, float& height)
-/* RECON: different 33:11083 */ {
+{
     Vec3 hitPoint;
     Vec3 normal;
     AIPredWrapper wrapper(filter, true);
@@ -638,9 +638,13 @@ bool BFObjectEnvironment::getMaxHeight(const Vec3& from, const Vec3& to, AIObjec
     float distance;
     if (world::objectManager->intersectLine(hitObject, hitPoint, normal, hitPart, from,
                                             Vec3(to.x - from.x, to.y - from.y, to.z - from.z),
-                                            filter ? &wrapper : 0, true, false, false, true, 0)
-        || static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain)
-               ->intersectTerrain(from, to, hitPoint, distance, normal))
+                                            filter ? &wrapper : 0, true, false, false, true, 0))
+    {
+        height = hitPoint.y;
+        return true;
+    }
+    if (static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain)
+            ->intersectTerrain(from, to, hitPoint, distance, normal))
     {
         height = hitPoint.y;
         return true;
@@ -734,10 +738,11 @@ bool BFObjectEnvironment::hasIndirectLineOfFire(IWeapon* weapon, const Vec3& fro
     bool hit;
     const bool blocked = collideLineWithWorld(from, apex, ignore, false, 0.0f, false, hit);
     bool result = false;
-    if (blocked == true)
-        return result;
-    if (!collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit))
-        result = true;
+    if (blocked != true)
+    {
+        if (!collideLineWithWorld(apex, to, ignore, false, 0.0f, false, hit))
+            result = true;
+    }
     return result;
 }
 
@@ -852,21 +857,25 @@ bool BFObjectEnvironment::pickSoldierRandomSensePosition(Vec3& position, Vec3& l
  
 bool BFObjectEnvironment::getSoldierSensePosition(Vec3& position, Vec3& localPosition, IAIObject* object, unsigned int part)
 /* RECON: different 33:29960 */ {
-    if (object->getObject() && object && object->isOfType(ITSoldier))
+    if (!object->getObject())
+        return false;
+    if (!object || !object->isOfType(ITSoldier))
+        return false;
+
+    world::IObject* const soldier = object->getObject();
+    if (const_cast<world::IObjectTemplate*>(soldier->getTemplate())
+            ->queryImplementation(world::CID_SoldierTemplate))
     {
-        world::IObject* const soldier = object->getObject();
-        if (const_cast<world::IObjectTemplate*>(soldier->getTemplate())
-                ->queryImplementation(world::CID_SoldierTemplate))
-        {
-            world::ICameraObject* const camera =
-                static_cast<world::Soldier*>(soldier)->getCameras()->begin()->second;
-            world::IObject* cameraObject = 0;
-            if (camera)
-                cameraObject = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));
-            position = Vec3(cameraObject->getAbsolutePosition());
-            localPosition = Vec3(cameraObject->getRelativePosition());
-            return true;
-        }
+        world::ICameraObject* const camera =
+            static_cast<world::Soldier*>(soldier)->getCameras()->begin()->second;
+        world::IObject* cameraObject = 0;
+        if (camera)
+            cameraObject = static_cast<world::IObject*>(camera->queryInterface(world::IID_IObject));
+        Vec3 absolutePosition(cameraObject->getAbsolutePosition());
+        position = absolutePosition;
+        Vec3 relativePosition(cameraObject->getRelativePosition());
+        localPosition = relativePosition;
+        return true;
     }
     return false;
 }
@@ -1113,18 +1122,17 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
                         continue;
                 }
                 const bool ladder = objectTemplate->getClassID() == world::CID_LadderTemplate;
-                std::list<MeshAndBoundingBox>& output = ladder ? more : meshes;
-                {
-                    MeshAndBoundingBox entry;
-                    entry.name = name;
+                MeshAndBoundingBox entry;
+                entry.name = name;
                      
-                    output.push_back(entry);
-                }
-                MeshAndBoundingBox& entry = output.back();
                 entry.object = static_cast<IAIObject*>(object->getAIComponent());
                 createMeshFromObject(collision, 3, transform, entry.mesh);
                 const LocalBoundingBox* const box = collision->getBoundingBox(3);
                 createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, entry.boundingBox);
+                if (ladder)
+                    more.push_back(entry);
+                else
+                    meshes.push_back(entry);
             }
             else if (object->hasCollisionLod(0))
             {
@@ -1202,12 +1210,8 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
         }
         if (rejected || (!valid[0] && !valid[1] && !valid[2]))
             continue;
-        {
-            MeshAndBoundingBox entry;
-            entry.name = name;
-            meshes.push_back(entry);
-        }
-        MeshAndBoundingBox& entry = meshes.back();
+        MeshAndBoundingBox entry;
+        entry.name = name;
         entry.object = 0;
         Vec3 low(100000.0f, 100000.0f, 100000.0f);
         Vec3 high(-100000.0f, -100000.0f, -100000.0f);
@@ -1228,6 +1232,7 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
         }
         createBoundingBoxFromWorldCoordinates(low, high, entry.boundingBox);
         createBoundingBoxFromWorldCoordinates(low, high, entry.mesh);
+        meshes.push_back(entry);
     }
     bounds.first.x -= 3.0f;
     bounds.first.y -= 3.0f;

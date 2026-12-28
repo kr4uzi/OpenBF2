@@ -223,6 +223,50 @@
     {
       "new": "        const Vec3 repairPosition(point.position.x, point.position.y, point.position.z);\n        const Vec3 queryPosition(position.x, position.y, position.z);\n",
       "old": "        const Vec3 repairPosition = point.position;\n        const Vec3 queryPosition = position;\n"
+    },
+    {
+      "new": "    , m_lastHitCanTK(true)\n",
+      "old": "    , m_lastHitTimeout(0.0f)\n    , m_lastHitCanTK(true)\n"
+    },
+    {
+      "new": "    , m_byte5A(false)\n    , m_wreckTime(0.0f)\n",
+      "old": "    , m_byte5A(false)\n    , m_status(0)\n    , m_wreckTime(0.0f)\n"
+    },
+    {
+      "new": "    , m_invulnerableUntilTick(0)\n",
+      "old": "    , m_dword22C(0.0f)\n    , m_dword230(0.0f)\n    , m_invulnerableUntilTick(0)\n"
+    },
+    {
+      "new": "    , m_lastWaterCheckTime(0.0f)\n",
+      "old": "    , m_byte25C(false)\n    , m_lastWaterCheckTime(0.0f)\n"
+    },
+    {
+      "new": "{\n",
+      "old": "{\n    m_lastHitPlace.x = m_lastHitPlace.y = m_lastHitPlace.z = 0.0f;\n    m_lastHitDirection.x = m_lastHitDirection.y = m_lastHitDirection.z = 0.0f;\n"
+    },
+    {
+      "new": "    const float x = direction.x;\n    const float y = direction.y;\n    const float z = direction.z;\n    m_lastHitDirection.x = x;\n    m_lastHitDirection.y = y;\n    m_lastHitDirection.z = z;\n\n    const float squared = x * x + y * y + z * z;\n    if (FLT_EPSILON > fabsf(squared - 1.0))\n        return;\n    if (FLT_EPSILON > fabsf(squared))\n    {\n        m_lastHitDirection.x = 0.0f;\n        m_lastHitDirection.y = 0.0f;\n        m_lastHitDirection.z = 0.0f;\n        return;\n    }\n\n    const float inverse = 1.0 / sqrtf(squared);\n    m_lastHitDirection.x *= inverse;\n    m_lastHitDirection.y *= inverse;\n    m_lastHitDirection.z *= inverse;\n",
+      "old": "    m_lastHitDirection = direction;\n#if DEDICATED && !defined(_MSC_VER)\n    \n     \n    const float x=(direction.x), y=(direction.y), z=(direction.z);\n    const float squared=((((((y)*(y)))+(((x)*(x)))))+(((z)*(z))));\n    const float epsilon=(FLT_EPSILON);\n    const float difference=((float)(((squared)-((1)))));  \n    if (((epsilon)>((std::fabs(difference))))) return;\n    if (((epsilon)>(fabsf(squared)))) {\n        m_lastHitDirection=Vec3(0,0,0);\n        return;\n    }\n    float length=sqrtf(squared);\n    if (((length)!=(length))) length=(::sqrtf(((float)(squared))));  \n    const float inverse=(((1))/(length));  \n    m_lastHitDirection.x=((float)((((m_lastHitDirection.x))*(inverse))));\n    m_lastHitDirection.y=((float)((((m_lastHitDirection.y))*(inverse))));\n    m_lastHitDirection.z=((float)(((inverse)*((m_lastHitDirection.z)))));\n"
+    },
+    {
+      "new": "",
+      "old": "#else\n    const float lenSq = direction.z * direction.z + direction.y * direction.y + direction.x * direction.x;\n    if (fabsf(lenSq - 1.0f) >= FLT_EPSILON)\n    {\n        if (fabsf(lenSq) >= FLT_EPSILON)\n        {\n            const float k = 1.0f / sqrtf(lenSq);\n            m_lastHitDirection.x = m_lastHitDirection.x * k;\n            m_lastHitDirection.y = m_lastHitDirection.y * k;\n            m_lastHitDirection.z = k * m_lastHitDirection.z;\n        }\n        else\n        {\n            m_lastHitDirection.x = 0.0f;\n            m_lastHitDirection.y = 0.0f;\n            m_lastHitDirection.z = 0.0f;\n        }\n    }\n#endif\n"
+    },
+    {
+      "new": "    Vec3& hitDirection = m_lastHitDirection;\n    const float x = direction.x;\n    const float y = direction.y;\n    const float z = direction.z;\n    hitDirection.x = x;\n    hitDirection.y = y;\n    hitDirection.z = z;\n",
+      "old": "    const float x = direction.x;\n    const float y = direction.y;\n    const float z = direction.z;\n    m_lastHitDirection.x = x;\n    m_lastHitDirection.y = y;\n    m_lastHitDirection.z = z;\n"
+    },
+    {
+      "new": "    if (FLT_EPSILON > fabsf(squared - 1.0f))\n",
+      "old": "    if (FLT_EPSILON > fabsf(squared - 1.0))\n"
+    },
+    {
+      "new": "    if (FLT_EPSILON > fabsf(squared))\n    {\n        hitDirection.x = 0.0f;\n        hitDirection.y = 0.0f;\n        hitDirection.z = 0.0f;\n        return;\n    }\n\n    const float inverse = 1.0f / sqrtf(squared);\n    hitDirection.x *= inverse;\n    hitDirection.y *= inverse;\n    hitDirection.z *= inverse;\n",
+      "old": "    if (FLT_EPSILON > fabsf(squared))\n    {\n        m_lastHitDirection.x = 0.0f;\n        m_lastHitDirection.y = 0.0f;\n        m_lastHitDirection.z = 0.0f;\n        return;\n    }\n\n    const float inverse = 1.0 / sqrtf(squared);\n    m_lastHitDirection.x *= inverse;\n    m_lastHitDirection.y *= inverse;\n    m_lastHitDirection.z *= inverse;\n"
+    },
+    {
+      "new": "    hitDirection.x = inverse * hitDirection.x;\n",
+      "old": "    hitDirection.x *= inverse;\n"
     }
   ],
   "version": 1

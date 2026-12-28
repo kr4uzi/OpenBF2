@@ -11,6 +11,10 @@
     {
       "new": "    for (int i = 0; i < 3; ++i)\n    {\n        m_points[i].x = order->points[i].x;\n        m_points[i].y = order->points[i].y;\n        m_points[i].z = order->points[i].z;\n    }\n",
       "old": "    for (int i = 0; i < 3; ++i)\n        m_points[i] = order->points[i];                               \n"
+    },
+    {
+      "new": "    for (int i = 0; i < 3; ++i)\n    {\n        float x = order->points[i].x;\n        float y = order->points[i].y;\n        float z = order->points[i].z;\n        m_points[i].x = x;\n        m_points[i].y = y;\n        m_points[i].z = z;\n    }\n",
+      "old": "    for (int i = 0; i < 3; ++i)\n    {\n        m_points[i].x = order->points[i].x;\n        m_points[i].y = order->points[i].y;\n        m_points[i].z = order->points[i].z;\n    }\n"
     }
   ],
   "version": 1

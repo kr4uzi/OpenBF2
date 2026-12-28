@@ -134,8 +134,17 @@ void PostRemoteEvent::executeClient()
 }
 
 bool PostRemoteEvent::executeServer(int connectionId)
-/* RECON: different 33:49497 */ {
-    EventNode* node = remoteEventNodeFor(this, m_eventId, m_payload, m_field4C, connectionId);
+/* RECON: unverified 33:49497 */ {
+    EventNode* node;
+    if (m_field4C > 0.0f)
+        node = new RemoteEvent(m_eventId, m_payload, connectionId);
+    else
+    {
+        node = m_event;
+        m_event->m_id = m_eventId;
+        m_event->m_connectionId = connectionId;
+        m_event->m_data = m_payload;
+    }
     eventManager->postEvent(static_cast<EventCategory>(m_eventCategory), node, m_field4C);    
     return true;
 }

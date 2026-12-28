@@ -209,12 +209,8 @@ std::string AutoRecorder::makeFilename()
         stamp[bad] = '_';
     }
 
-    std::string modDir = settings->stringGet(std::string("GSModDirectory"), std::string("mods/bf2"));
-    modDir.append("/");
-
-    std::string name = modDir + std::string("demos/auto_") + stamp;
-    name.append(".bf2demo");
-    return name;
+    return settings->stringGet(std::string("GSModDirectory"), std::string("mods/bf2"))
+        + "/" + std::string("demos/auto_") + stamp + ".bf2demo";
 }
 
  

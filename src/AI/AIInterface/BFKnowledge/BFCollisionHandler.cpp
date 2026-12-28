@@ -460,7 +460,8 @@ void BFCollisionHandler::reset()
  
  
 void BFCollisionHandler::updateBotProjectiles()
-/* RECON: different 33:33598 */ {
+{
+    Vec2 position2d;
     for (int id = 0; id < m_count; ++id)
     {
         BotProjectile* const record = m_projectiles[id];

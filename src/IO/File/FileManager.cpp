@@ -198,7 +198,8 @@ namespace io {
 
 void removeBf2ContentPart(std::string& path)
 /* RECON: different 33:10633 */ {
-    const std::string::size_type p = getLowerCase(path).find("bf2/content/");
+    std::string::size_type p = 0;
+    p = getLowerCase(path).find("bf2/content/", p);
     if (p == std::string::npos)
         return;
 
@@ -275,7 +276,7 @@ std::string FileManager::stripModPath(const std::string& path)
  
  
 std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
-/* RECON: different 33:16704 */ {
+{
      
     if (m_archives.empty() || dir.empty())
         return 0;
@@ -290,11 +291,11 @@ std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
     for (it = m_archives.begin(); it != m_archives.end(); ++it)
     {
          
-        if (compareIgnoreCase(name, it->first, it->first.size()) == 0)
-        {
-            found = &it->second;
-            break;
-        }
+        if (compareIgnoreCase(name, it->first, it->first.size()) != 0)
+            continue;
+
+        found = &it->second;
+        break;
     }
 
     if (found && found->empty())
@@ -802,7 +803,7 @@ void FileManager::removePath(const std::string& path)
     const std::string fixed = getFixPath(path, '/');
     std::list<std::string>::iterator it;
 
-    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)
+    for (it = m_pathList.begin(); it != m_pathList.end(); it++)
     {
         if (*it == fixed)                        
         {

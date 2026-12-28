@@ -171,6 +171,18 @@
     {
       "new": "        byte78 = false;\n        double7C = -1.0;\n        dword84 = 0;\n        dword88 = 0;\n        dword8C = 0;\n        dword90 = 0;\n        dword94 = 0;\n        dword98 = 0;\n        dword9C = 0;\n        dwordA0 = 0;\n    }\n\n    g_system->setSimulationRate(100);            \n",
       "old": "        byte78 = false;\n    }\n\n    g_system->setSimulationRate(100);            \n"
+    },
+    {
+      "new": "            rows.push_back(std::pair<std::string, std::string>(\"- BF2Engine -\", \"\"));\n",
+      "old": "            rows.push_back(std::make_pair(std::string(\"- BF2Engine -\"), std::string(\"\")));\n"
+    },
+    {
+      "new": "            rows.push_back(std::pair<std::string, std::string>(\"Command line\", commandLine));\n",
+      "old": "            rows.push_back(std::make_pair(std::string(\"Command line\"), commandLine));\n"
+    },
+    {
+      "new": "                rows.push_back(std::pair<std::string, std::string>(\"Server settings\",\n                                                                  settingsText.str()));\n",
+      "old": "                rows.push_back(std::make_pair(std::string(\"Server settings\"),\n                                              settingsText.str()));\n"
     }
   ],
   "version": 1

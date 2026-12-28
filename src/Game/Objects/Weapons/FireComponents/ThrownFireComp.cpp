@@ -181,9 +181,9 @@ void ThrownFireComp::outOfAmmo(bool)
 }
 
 int ThrownFireComp::fire(bool, int)
-/* RECON: different 33:57122 */ {
-    m_firedProjectiles.clear();
+{
     int result = 0;
+    m_firedProjectiles.clear();
 
     if (setThrowState(static_cast<FireState>(2), false))
     {
@@ -484,10 +484,14 @@ struct TransformRow
 
     TransformRow& operator=(const TransformRow& other)
     /* RECON: unverified */ {
-        x = other.x;
-        y = other.y;
-        z = other.z;
-        w = other.w;
+        const float newX = other.x;
+        const float newY = other.y;
+        const float newZ = other.z;
+        const float newW = other.w;
+        x = newX;
+        y = newY;
+        z = newZ;
+        w = newW;
         return *this;
     }
 };
@@ -578,7 +582,7 @@ ThrownFireCompTemplate::ThrownFireCompTemplate()
     , m_pullbackTime(0.2f)
     , m_pullbackTimeTimes30(6)
     , m_randomRotationSpeed(0.0f)
-    , m_projectileStartRotation(0.0f, 0.0f, 0.0f)
+    , m_projectileStartRotation()
 /* RECON: different 33:33729 33:56888 */ {
      
     setFireLaunchDelaySoft(0.0f);

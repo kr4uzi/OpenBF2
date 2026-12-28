@@ -63,6 +63,22 @@
     {
       "new": "    for (i = 4; i < 8; ++i)\n    {\n        candidate.x = box->m_corners[i].x;\n        candidate.y = box->m_corners[i].y;\n        candidate.z = box->m_corners[i].z;\n        for (j = 0; j < 4; ++j)\n        {\n            if (highest[j].y < candidate.y)\n            {\n                displaced.x = box->m_corners[j].x;\n                displaced.y = box->m_corners[j].y;\n                displaced.z = box->m_corners[j].z;\n                highest[j].x = candidate.x;\n                highest[j].y = candidate.y;\n                highest[j].z = candidate.z;\n                candidate.x = displaced.x;\n                candidate.y = displaced.y;\n                candidate.z = displaced.z;\n            }\n        }\n    }\n",
       "old": "    for (i = 4; i < 8; ++i)\n    {\n        candidate = box->m_corners[i];\n        for (j = 0; j < 4; ++j)\n        {\n            if (highest[j].y < candidate.y)\n            {\n                displaced = box->m_corners[j];\n                highest[j] = candidate;\n                candidate = displaced;\n            }\n        }\n    }\n"
+    },
+    {
+      "new": "    const float* const m = transformation.m;\n    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); it++)\n",
+      "old": "    const float* const m = transformation.m;\n    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); ++it)\n"
+    },
+    {
+      "new": "    Vec2 scaled(0.0f, 0.0f);\n    out.clear();\n    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); it++)\n",
+      "old": "    Vec2 scaled(0.0f, 0.0f);\n    out.clear();\n    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != m_vertices.end(); ++it)\n"
+    },
+    {
+      "new": "    float previous = dotVec2(diff, normal);\n    diff = subtractVec2(*m_vertices.begin(), b);\n\n    if (previous >= 0.0f)\n    {\n        if (dotVec2(diff, normal) <= 0.0f)\n            return true;\n    }\n    else if (dotVec2(diff, normal) >= 0.0f)\n        return true;\n\n    std::list<Vec2>::const_iterator it = m_vertices.begin();\n    diff = subtractVec2(*it, b);\n    previous = dotVec2(diff, normal);\n    for (it++; it != m_vertices.end(); it++)\n",
+      "old": "    float previous = dotVec2(diff, normal);\n    std::list<Vec2>::const_iterator it = m_vertices.begin();\n    diff = subtractVec2(*it, b);\n    float current = dotVec2(diff, normal);\n     \n    if (previous >= 0.0f ? current <= 0.0f : current >= 0.0f)\n        return true;\n    previous = current;\n    for (++it; it != m_vertices.end(); ++it)\n"
+    },
+    {
+      "new": "        if (previous >= 0.0f)\n        {\n            if (dotVec2(diff, normal) <= 0.0f)\n                return true;\n        }\n        else if (dotVec2(other, normal) >= 0.0f)\n            return true;\n        previous = dotVec2(diff, normal);\n",
+      "old": "        current = dotVec2(diff, normal);\n        if (!(previous >= 0.0f))\n        {\n             \n            if (dotVec2(other, normal) >= 0.0f)\n                return true;\n        }\n        else if (current <= 0.0f)\n            return true;\n        previous = current;\n"
     }
   ],
   "version": 1

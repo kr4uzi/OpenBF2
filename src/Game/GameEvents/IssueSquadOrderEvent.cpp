@@ -55,9 +55,12 @@ IssueSquadOrderEvent::IssueSquadOrderEvent(int teamId, int squadId, SquadOrder* 
     m_flag37      = order->flag2C;                                    
     for (int i = 0; i < 3; ++i)
     {
-        m_points[i].x = order->points[i].x;
-        m_points[i].y = order->points[i].y;
-        m_points[i].z = order->points[i].z;
+        float x = order->points[i].x;
+        float y = order->points[i].y;
+        float z = order->points[i].z;
+        m_points[i].x = x;
+        m_points[i].y = y;
+        m_points[i].z = z;
     }
 }
 

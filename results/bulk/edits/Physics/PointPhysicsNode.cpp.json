@@ -159,6 +159,10 @@
     {
       "new": "        if (m_object)\n        {\n            const Vec3& position = m_object->getAbsolutePosition();\n            m_lastPosition.set(position.x, position.y, position.z);\n        }\n        else\n            m_lastPosition.set(0.0f, 0.0f, 0.0f);\n",
       "old": "        if (m_object)\n            m_lastPosition = m_object->getAbsolutePosition();\n        else\n            m_lastPosition.x = m_lastPosition.y = m_lastPosition.z = 0.0f;\n"
+    },
+    {
+      "new": "    const Vec3& position = getAbsolutePosition();\n    const Vec3 pos(position.x, position.y, position.z);\n    const Vec3 delta = vec3Minus(pos, m_lastPosition);\n    float x = 30.0f * delta.x;\n    float y = 30.0f * delta.y;\n    float z = 30.0f * delta.z;\n    if (fabsf(x) < EPS) x = 0.0f;\n    if (fabsf(y) < EPS) y = 0.0f;\n    if (fabsf(z) < EPS) z = 0.0f;\n    m_absolutePositionalSpeed.set(x, y, z);\n    m_lastPosition.set(pos.x, pos.y, pos.z);\n",
+      "old": "    const Vec3 pos = getAbsolutePosition();\n    Vec3 speed = vec3Scaled(vec3Minus(pos, m_lastPosition), 30.0f);\n    snapSmall(speed);\n    m_absolutePositionalSpeed = speed;\n    m_lastPosition = pos;\n"
     }
   ],
   "version": 1

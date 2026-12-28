@@ -283,6 +283,66 @@
     {
       "new": "        if (ev != 8)\n        {\n            m_mutex.unlock();\n            return ev;\n        }\n\n        ++m_receiveCursor;\n    }\n\n    m_receiveCursor = m_connections.begin();\n    m_mutex.unlock();\n    return 8;\n}\n",
       "old": "        if (ev != 8)\n            return ev;\n\n        ++m_receiveCursor;                                        \n    }\n\n    m_receiveCursor = m_connections.begin();                      \n    return 8;                                                     \n}\n"
+    },
+    {
+      "new": "    const std::string message = text.substr(0, 200);\n",
+      "old": "    const std::string message(text, 0, 200);             \n"
+    },
+    {
+      "new": "int NetServer::receive(int* connectionId, BitStream* stream)\n{\n    NetServerMutexLock lock(m_mutex);\n",
+      "old": "int NetServer::receive(int* connectionId, BitStream* stream)\n{\n    m_mutex.lock();\n"
+    },
+    {
+      "new": "        if (ev != 8)\n            return ev;\n",
+      "old": "        if (ev != 8)\n        {\n            m_mutex.unlock();\n            return ev;\n        }\n"
+    },
+    {
+      "new": "    m_receiveCursor = m_connections.begin();\n    return 8;\n",
+      "old": "    m_receiveCursor = m_connections.begin();\n    m_mutex.unlock();\n    return 8;\n"
+    },
+    {
+      "new": "unsigned int NetServer::handleDisconnect(int connectionId)\n{\n    PResult reason = static_cast<PResult>(m_bitStreamIn->readUnsigned(32));\n\n    if (false)\n    {\n        char line[80];\n        std::stringstream log;\n        log << \"handleDisconnect: \" << connectionId << \" \" << reason;\n        log.getline(line, sizeof(line));\n    }\n\n",
+      "old": "unsigned int NetServer::handleDisconnect(int connectionId)\n{\n    unsigned int reason = 0;\n    m_bitStreamIn->readBits(&reason, 32);\n"
+    },
+    {
+      "new": "        storeConnectionEvent(connectionId, reason);\n        storeConnectionEvent(connectionId, PResult_13);\n",
+      "old": "        storeConnectionEvent(connectionId, static_cast<PResult>(reason));\n        storeConnectionEvent(connectionId, PResult_13);\n"
+    },
+    {
+      "new": "    CONNSTATSENTRY stats;\n    stats.bytesSentPerSecond = 0.0f;\n    stats.bytesReceivedPerSecond = 0.0f;\n    stats.packetsSentPerSecond = 0.0f;\n    stats.packetsReceivedPerSecond = 0.0f;\n    stats.packetsLostReceivePerSecond = 0.0f;\n    stats.packetsLostSendPerSecond = 0.0f;\n    stats.unknown18 = 0.0f;\n    stats.unknown1C = 0.0f;\n    stats.ping = 0;\n    SWConnection* const connection = findConnection(connectionId);\n    if (!connection || !connection->getConnectionStats(&stats))\n",
+      "old": "    CONNSTATSENTRY stats = {};\n    const std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);\n    if (it == m_connections.end() || !it->second || !it->second->getConnectionStats(&stats))\n"
+    },
+    {
+      "new": "        ISocket::Address addr = ISocket::Address();\n",
+      "old": "        ISocket::Address addr;\n        std::memset(&addr, 0, sizeof(addr));\n"
+    },
+    {
+      "new": "    PResult reason = PResult_0;\n    m_bitStreamIn->readBits(&reason, 32);\n",
+      "old": "    PResult reason = static_cast<PResult>(m_bitStreamIn->readUnsigned(32));\n"
+    },
+    {
+      "new": "    SWConnection* const connection = findConnection(connectionId);\n    bool result = false;\n    if (connection && connection->getConnectionStats(&stats))\n    {\n        status.bytesReceivedPerSecond = stats.bytesReceivedPerSecond;\n        status.packetsReceivedPerSecond = stats.packetsReceivedPerSecond;\n        status.bytesSentPerSecond = stats.bytesSentPerSecond;\n        status.packetsSentPerSecond = stats.packetsSentPerSecond;\n        status.packetsLostSendPerSecond = stats.packetsLostSendPerSecond;\n        status.packetsLostReceivePerSecond = stats.packetsLostReceivePerSecond;\n        status.ping = stats.ping;\n        result = true;\n    }\n    return result;\n",
+      "old": "    SWConnection* const connection = findConnection(connectionId);\n    if (!connection || !connection->getConnectionStats(&stats))\n        return false;\n    status.bytesReceivedPerSecond = stats.bytesReceivedPerSecond;\n    status.packetsReceivedPerSecond = stats.packetsReceivedPerSecond;\n    status.bytesSentPerSecond = stats.bytesSentPerSecond;\n    status.packetsSentPerSecond = stats.packetsSentPerSecond;\n    status.packetsLostSendPerSecond = stats.packetsLostSendPerSecond;\n    status.packetsLostReceivePerSecond = stats.packetsLostReceivePerSecond;\n    status.ping = stats.ping;\n    return true;\n"
+    },
+    {
+      "new": "    NetServerLock lock(&m_mutex4E4);\n    for (int i = 0; i <= 63; ++i)\n    {\n        if (!m_swConnections[i])\n        {\n            m_swConnections[i] = connection;\n            return;\n        }\n    }\n    Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/NetServer.cpp\", 236)\n        << \"broken connection pool behaviour, this can't really happen\";\n",
+      "old": "    m_mutex4E4.lock();\n    for (int i = 0; i <= 63; ++i)\n    {\n        if (!m_swConnections[i])\n        {\n            m_swConnections[i] = connection;\n            m_mutex4E4.unlock();\n            return;\n        }\n    }\n    Debug(DEBUGTYPE_6, std::string(\"IO/Network/ProtocolLayer/NetServer.cpp\"), 236, std::string())\n        << \"broken connection pool behaviour, this can't really happen\";\n    m_mutex4E4.unlock();                                  \n"
+    },
+    {
+      "new": "    SWConnection* const connection = findConnection(connectionId);\n    if (!connection)\n        return false;\n    if (!connection->getConnectionStats(&stats))\n        return false;\n\n    status.bytesReceivedPerSecond = stats.bytesReceivedPerSecond;\n    status.packetsReceivedPerSecond = stats.packetsReceivedPerSecond;\n    status.bytesSentPerSecond = stats.bytesSentPerSecond;\n    status.packetsSentPerSecond = stats.packetsSentPerSecond;\n    status.packetsLostSendPerSecond = stats.packetsLostSendPerSecond;\n    status.packetsLostReceivePerSecond = stats.packetsLostReceivePerSecond;\n    status.ping = stats.ping;\n    return true;\n",
+      "old": "    SWConnection* const connection = findConnection(connectionId);\n    bool result = false;\n    if (connection && connection->getConnectionStats(&stats))\n    {\n        status.bytesReceivedPerSecond = stats.bytesReceivedPerSecond;\n        status.packetsReceivedPerSecond = stats.packetsReceivedPerSecond;\n        status.bytesSentPerSecond = stats.bytesSentPerSecond;\n        status.packetsSentPerSecond = stats.packetsSentPerSecond;\n        status.packetsLostSendPerSecond = stats.packetsLostSendPerSecond;\n        status.packetsLostReceivePerSecond = stats.packetsLostReceivePerSecond;\n        status.ping = stats.ping;\n        result = true;\n    }\n    return result;\n"
+    },
+    {
+      "new": "    if (m_pendingRemovalCount != 0)\n    {\n        for (unsigned int i = 0; i < m_pendingRemovalCount; ++i)\n            if (m_pendingRemovals[i] == connectionId)\n                return 9;\n    }\n",
+      "old": "    for (unsigned int i = 0; i < m_pendingRemovalCount; ++i)    \n        if (m_pendingRemovals[i] == connectionId)\n            return 9;                                    \n"
+    },
+    {
+      "new": "    unsigned int i = 0;\n    do\n    {\n        sendDisconnect(reason, text);\n        ++i;\n    } while (i <= 2);\n",
+      "old": "    for (unsigned int i = 0; i <= 2; ++i)                \n        sendDisconnect(reason, text);\n"
+    },
+    {
+      "new": "    const bool sentFlag = m_bitStreamIn->readBool();\n    unsigned int timeStamp = 0;\n    m_bitStreamIn->readBits(&timeStamp, 32);\n",
+      "old": "    const bool sentFlag = m_bitStreamIn->readBool();\n    const unsigned int timeStamp = m_bitStreamIn->readUnsigned(32);\n"
     }
   ],
   "version": 1

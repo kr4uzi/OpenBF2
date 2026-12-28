@@ -25,6 +25,11 @@ namespace hfe {
  
 const int GECreatePlayer = 5;
 
+static inline int minLength(int limit, int length)
+/* RECON: unverified */ {
+    return limit > length ? length : limit;
+}
+
  
 CreatePlayerEvent::CreatePlayerEvent()
     : m_teamId(0)
@@ -42,10 +47,10 @@ CreatePlayerEvent::CreatePlayerEvent()
 
 CreatePlayerEvent::CreatePlayerEvent(world::IPlayer* player, bool isRemote)
     : GameEvent()
-/* RECON: different 33:32828 33:63464 */ {
+{
      
      
-    int limit = std::min(31, (int)player->getName().size());
+    int limit = minLength(31, (int)player->getName().size());
 
     int i = 0;
     for (; i < limit; ++i)
@@ -60,8 +65,8 @@ CreatePlayerEvent::CreatePlayerEvent(world::IPlayer* player, bool isRemote)
     m_playerNetId  = player->getNetworkable()->m_networkableId;              
     m_teamId       = (unsigned char)player->getTeam();                       
     m_spawnGroupId = (unsigned char)player->getSpawnGroup();                 
-    m_word34       = 0;
     m_isRemote     = isRemote;
+    m_word34       = 0;
     m_isAIPlayer   = player->getIsAIPlayer();                                
 }
 

@@ -302,8 +302,17 @@ void PhysicsNode::addSpeedAtAbsolutePosition(const Vec3& absolutePosition, const
         getParent()->addSpeedAtAbsolutePosition(absolutePosition,speed); return;
     }
     addPositionalSpeed(speed);
-    const Vector radius=difference(absolutePosition,getAbsolutePosition());
-    const Vec3 moment=stored(cross(radius,speed));
+    const Vec3& origin = getAbsolutePosition();
+    Vec3 radius;
+    const Vec3 position = copyOf(origin);
+    radius.x = absolutePosition.x - position.x;
+    radius.y = absolutePosition.y - position.y;
+    radius.z = absolutePosition.z - position.z;
+
+    const float mx = radius.y * speed.z - radius.z * speed.y;
+    const float my = radius.z * speed.x - radius.x * speed.z;
+    const float mz = radius.x * speed.y - radius.y * speed.x;
+    const Vec3 moment(mx, my, mz);
     addRotationalSpeed(moment);
 #else
     if (!m_enabled)
@@ -1354,17 +1363,24 @@ void PhysicsNode::updatePositionalDragSimple(float radius, float factor)
      
     
     if (!m_enabled || m_isPlatformPhysics) return;
-    const Vec3 scaled(((float)((((m_positionalSpeed.x))*((factor))))),
-        ((float)((((m_positionalSpeed.y))*((factor))))),
-        ((float)((((m_positionalSpeed.z))*((factor))))));
+    const Vec3 scaled(m_positionalSpeed.x * factor,
+                      m_positionalSpeed.y * factor,
+                      m_positionalSpeed.z * factor);
     const Vec3 wind = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getWind();
-    const float inv = (((1))/((m_mass)));
-    const float dragX = (((((((((((scaled.x)-(wind.x))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));
-    const float dragY = (((((((((((scaled.y)-(wind.y))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));
-    const float dragZ = (((((((((((scaled.z)-(wind.z))*((3.1415927f))))*((radius))))*((radius))))*((m_drag))))*(inv));
-    m_positionalAcceleration.x = ((float)((((m_positionalAcceleration.x))-(dragX))));
-    m_positionalAcceleration.y = ((float)((((m_positionalAcceleration.y))-(dragY))));
-    m_positionalAcceleration.z = ((float)((((m_positionalAcceleration.z))-(dragZ))));
+    const Vec3 drag = vec3Scaled(
+        vec3Scaled(
+            vec3Scaled(
+                vec3Scaled(
+                    vec3Scaled(Vec3(scaled.x - wind.x,
+                                    scaled.y - wind.y,
+                                    scaled.z - wind.z), 3.1415927f),
+                    radius),
+                radius),
+            m_drag),
+        1.0f / m_mass);
+    m_positionalAcceleration.x -= drag.x;
+    m_positionalAcceleration.y -= drag.y;
+    m_positionalAcceleration.z -= drag.z;
 #else
     if (!m_enabled || m_isPlatformPhysics)
         return;

@@ -187,10 +187,22 @@ bool NetServer::getStatsGatheringEnabled(int connectionId)
  
 bool NetServer::getConnectionStatus(int connectionId, ConnectionStatus& status)
 /* RECON: different 33:65962 */ {
-    CONNSTATSENTRY stats = {};
-    const std::map<int, SWConnection*>::iterator it = m_connections.find(connectionId);
-    if (it == m_connections.end() || !it->second || !it->second->getConnectionStats(&stats))
+    CONNSTATSENTRY stats;
+    stats.bytesSentPerSecond = 0.0f;
+    stats.bytesReceivedPerSecond = 0.0f;
+    stats.packetsSentPerSecond = 0.0f;
+    stats.packetsReceivedPerSecond = 0.0f;
+    stats.packetsLostReceivePerSecond = 0.0f;
+    stats.packetsLostSendPerSecond = 0.0f;
+    stats.unknown18 = 0.0f;
+    stats.unknown1C = 0.0f;
+    stats.ping = 0;
+    SWConnection* const connection = findConnection(connectionId);
+    if (!connection)
         return false;
+    if (!connection->getConnectionStats(&stats))
+        return false;
+
     status.bytesReceivedPerSecond = stats.bytesReceivedPerSecond;
     status.packetsReceivedPerSecond = stats.packetsReceivedPerSecond;
     status.bytesSentPerSecond = stats.bytesSentPerSecond;
@@ -798,7 +810,7 @@ unsigned int NetServer::sendDisconnect(unsigned int reason, const std::string& t
 
     m_bitStreamOut->writeUnsigned(reason, 32);
 
-    const std::string message(text, 0, 200);             
+    const std::string message = text.substr(0, 200);
     m_bitStreamOut->writeString(message);
 
     if (false)
@@ -1131,19 +1143,17 @@ SWConnection* NetServer::allocConnection()
  
 void NetServer::freeConnection(SWConnection* connection)
 /* RECON: different 33:57841 */ {
-    m_mutex4E4.lock();
+    NetServerLock lock(&m_mutex4E4);
     for (int i = 0; i <= 63; ++i)
     {
         if (!m_swConnections[i])
         {
             m_swConnections[i] = connection;
-            m_mutex4E4.unlock();
             return;
         }
     }
-    Debug(DEBUGTYPE_6, std::string("IO/Network/ProtocolLayer/NetServer.cpp"), 236, std::string())
+    Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/NetServer.cpp", 236)
         << "broken connection pool behaviour, this can't really happen";
-    m_mutex4E4.unlock();                                  
 }
 
  
@@ -1230,7 +1240,7 @@ int NetServer::receive(int* connectionId, unsigned char* dest, unsigned int* len
  
 int NetServer::receive(int* connectionId, BitStream* stream)
 /* RECON: different 33:52145 */ {
-    m_mutex.lock();
+    NetServerMutexLock lock(m_mutex);
 
     while (m_receiveCursor != m_connections.end())
     {
@@ -1249,16 +1259,12 @@ int NetServer::receive(int* connectionId, BitStream* stream)
         }
 
         if (ev != 8)
-        {
-            m_mutex.unlock();
             return ev;
-        }
 
         ++m_receiveCursor;
     }
 
     m_receiveCursor = m_connections.begin();
-    m_mutex.unlock();
     return 8;
 }
 
@@ -1291,8 +1297,7 @@ std::string NetServer::getServerAddress() const
     if (value.length() == 0 && m_listenSocket2)
     {
         unsigned short port;
-        ISocket::Address addr;
-        std::memset(&addr, 0, sizeof(addr));
+        ISocket::Address addr = ISocket::Address();
         addr.length = 16;
 
         if (UDPSocket::nameToAddress(m_listenAddrPort, &addr, 0) == 0)
@@ -1382,9 +1387,12 @@ unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, 
         log.getline(line, sizeof(line));
     }
 
-    for (unsigned int i = 0; i < m_pendingRemovalCount; ++i)    
-        if (m_pendingRemovals[i] == connectionId)
-            return 9;                                    
+    if (m_pendingRemovalCount != 0)
+    {
+        for (unsigned int i = 0; i < m_pendingRemovalCount; ++i)
+            if (m_pendingRemovals[i] == connectionId)
+                return 9;
+    }
 
     m_listenSocket2->setPeerAddress(c->getPeerAddress());
 
@@ -1394,8 +1402,12 @@ unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, 
     if (static_cast<int>(m_dword4BC) > static_cast<int>(m_reservedPasswordSize))
         m_dword4BC = m_reservedPasswordSize;
 
-    for (unsigned int i = 0; i <= 2; ++i)                
+    unsigned int i = 0;
+    do
+    {
         sendDisconnect(reason, text);
+        ++i;
+    } while (i <= 2);
 
     m_pendingRemovals[m_pendingRemovalCount] = connectionId;
     ++m_pendingRemovalCount;
@@ -1405,11 +1417,20 @@ unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, 
  
 unsigned int NetServer::handleDisconnect(int connectionId)
 /* RECON: different 33:21826 */ {
-    unsigned int reason = 0;
+    PResult reason = PResult_0;
     m_bitStreamIn->readBits(&reason, 32);
+
+    if (false)
+    {
+        char line[80];
+        std::stringstream log;
+        log << "handleDisconnect: " << connectionId << " " << reason;
+        log.getline(line, sizeof(line));
+    }
+
     if (!m_bitStreamIn->hasError())
     {
-        storeConnectionEvent(connectionId, static_cast<PResult>(reason));
+        storeConnectionEvent(connectionId, reason);
         storeConnectionEvent(connectionId, PResult_13);
         return 0;
     }
@@ -1487,7 +1508,8 @@ unsigned int NetServer::handlePingRequest(int connectionId)
         return 9;
 
     const bool sentFlag = m_bitStreamIn->readBool();
-    const unsigned int timeStamp = m_bitStreamIn->readUnsigned(32);
+    unsigned int timeStamp = 0;
+    m_bitStreamIn->readBits(&timeStamp, 32);
 
     if (m_bitStreamIn->hasError())
     {

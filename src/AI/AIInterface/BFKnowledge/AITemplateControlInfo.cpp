@@ -63,8 +63,11 @@ const float kDegToRad = 0.017453292f;
 const float kPi       = 3.1415927f;
 
  
-inline float clampXY(float radians) /* RECON: unverified */ { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }
-inline float clampZ(float radians)  /* RECON: unverified */ { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }
+inline void clampRotation(float& result, float radians)
+/* RECON: unverified */ {
+    const float lowerBounded = radians < -kPi ? -kPi : radians;
+    result = lowerBounded > kPi ? kPi : lowerBounded;
+}
 }  
 
  
@@ -118,16 +121,16 @@ unsigned long long AITemplateControlInfo::getLookControls()  { return m_lookCont
 void AITemplateControlInfo::setCameraRelativeMinRotationDeg(const Vec3& degrees)
 /* RECON: different 33:42489 */ {
     m_hasCameraRelativeRotationLimits = true;
-    m_cameraRelativeMinRotation.x = clampXY(degrees.x * kDegToRad);
-    m_cameraRelativeMinRotation.y = clampXY(degrees.y * kDegToRad);
-    m_cameraRelativeMinRotation.z = clampZ(kDegToRad * degrees.z);
+    clampRotation(m_cameraRelativeMinRotation.x, degrees.x * kDegToRad);
+    clampRotation(m_cameraRelativeMinRotation.y, degrees.y * kDegToRad);
+    clampRotation(m_cameraRelativeMinRotation.z, kDegToRad * degrees.z);
 }
 void AITemplateControlInfo::setCameraRelativeMaxRotationDeg(const Vec3& degrees)
 /* RECON: different 33:48991 */ {
     m_hasCameraRelativeRotationLimits = true;
-    m_cameraRelativeMaxRotation.x = clampXY(degrees.x * kDegToRad);
-    m_cameraRelativeMaxRotation.y = clampXY(degrees.y * kDegToRad);
-    m_cameraRelativeMaxRotation.z = clampZ(kDegToRad * degrees.z);
+    clampRotation(m_cameraRelativeMaxRotation.x, degrees.x * kDegToRad);
+    clampRotation(m_cameraRelativeMaxRotation.y, degrees.y * kDegToRad);
+    clampRotation(m_cameraRelativeMaxRotation.z, kDegToRad * degrees.z);
 }
 
  

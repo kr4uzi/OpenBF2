@@ -80,8 +80,14 @@ template <> Vec3 lerp<dice::hfe::Vec3>(Vec3 a, Vec3 b, float t)
 namespace dice { namespace hfe {
 static inline void setIdentity(Mat4& m)
 /* RECON: unverified */ {
-    for (int i = 0; i < 16; ++i)
-        m.m[i] = 0.0f;
+    float* row = m.m;
+    for (int i = 3; i != -1; --i, row += 4)
+    {
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+    }
     m.m[15] = 1.0f;
     m.m[10] = 1.0f;
     m.m[5]  = 1.0f;
@@ -90,10 +96,14 @@ static inline void setIdentity(Mat4& m)
 
 static inline void copyRow(float* dst, const float* src)
 /* RECON: unverified */ {
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    dst[3] = src[3];
+    const float x = src[0];
+    const float y = src[1];
+    const float z = src[2];
+    const float w = src[3];
+    dst[0] = x;
+    dst[1] = y;
+    dst[2] = z;
+    dst[3] = w;
 }
 
 static inline void copyMatrix(Mat4& dst, const Mat4& src)
@@ -191,6 +201,25 @@ int DemoSpectatorCamera::getCurrentDemoPlayerId()
     return m_currentPlayerId;
 } 
 
+void DemoSpectatorCamera::demoVisualUpdate(float time)
+{
+    m_visualTime = time;
+    if (m_playbackMode)
+        return;
+    if (!ensureCamerasCreated())
+        return;
+
+    if (m_mode == Mode_FreeFlying && getFreeCamera())
+    {
+        getFreeCamera()->handleFrameUpdate(time);
+        getFreeCamera()->handleUpdate(time, 0);
+    }
+
+    INametagManager* nametags = SingletonServer::m_iNametagManager;
+    if (nametags)
+        nametags->setSpectatedPlayer(getCurrentPlayer());
+} 
+
 world::FreeCamera* DemoSpectatorCamera::getFreeCamera()
 {
     return static_cast<world::FreeCamera*>(m_freeCamera.get());
@@ -219,10 +248,10 @@ DemoSpectatorCamera::Mode DemoSpectatorCamera::intToMode(int value)
 bool DemoSpectatorCamera::checkSingleKey(const io::PlayerInput& input, io::PlayerInputMap key,
                                          bool& latch)
 /* RECON: different 33:56946 */ {
-    bool pressed = false;
-    if (static_cast<int>(key) <= 63)
-        pressed = input.isPressed(key);
+    if (static_cast<int>(key) > 63)
+        return false;
 
+    bool pressed = input.isPressed(key);
     if (pressed)
     {
         if (!latch)
@@ -230,9 +259,11 @@ bool DemoSpectatorCamera::checkSingleKey(const io::PlayerInput& input, io::Playe
             latch = true;
             return true;
         }
-        return false;
     }
-    latch = false;
+    else
+    {
+        latch = false;
+    }
     return false;
 } 
 
@@ -428,25 +459,6 @@ void DemoSpectatorCamera::nextMode()
     }
 } 
 
-void DemoSpectatorCamera::demoVisualUpdate(float time)
-/* RECON: different 33:16975 */ {
-    m_visualTime = time;
-    if (m_playbackMode)
-        return;
-    if (!ensureCamerasCreated())
-        return;
-
-    if (m_mode == Mode_FreeFlying && getFreeCamera())
-    {
-        getFreeCamera()->handleFrameUpdate(time);
-        getFreeCamera()->handleUpdate(time, 0);
-    }
-
-    INametagManager* nametags = SingletonServer::m_iNametagManager;
-    if (nametags)
-        nametags->setSpectatedPlayer(getCurrentPlayer());
-} 
-
 void DemoSpectatorCamera::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, float time)
 /* RECON: different 33:39467 */ {
     if (fov)
@@ -456,10 +468,13 @@ void DemoSpectatorCamera::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov, floa
 
     if (m_playbackMode)
         calcCameraFromUpdates(time);
-    else if (getFreeCamera() && m_mode == Mode_FreeFlying)
-        copyMatrix(m_matrix, getFreeCamera()->getTransformation(m_visualTime));
-    else
-        updateLookAtMatrix();
+    else if (getFreeCamera())
+    {
+        if (m_mode != Mode_FreeFlying)
+            updateLookAtMatrix();
+        else
+            copyMatrix(m_matrix, getFreeCamera()->getTransformation(m_visualTime));
+    }
 
     copyMatrix(*matrix, m_matrix);
 } 
@@ -478,7 +493,8 @@ void DemoSpectatorCamera::updateLookAtMatrix()
     const float yaw    = std::fmod(m_yaw, 360.0f);
     const float pitch  = std::fmod(m_pitch, 360.0f);
 
-    Vec3 target = root->getAbsolutePosition();
+    const Vec3& position = root->getAbsolutePosition();
+    Vec3 target(position.x, position.y, position.z);
     target.y += m_heightOffset;
 
     Vec3 offset( *g_useOffset ? m_followDistance : radius, 0.0f, 0.0f );
@@ -493,12 +509,15 @@ void DemoSpectatorCamera::updateLookAtMatrix()
         row[2] = 0.0f;
         row[3] = 0.0f;
     }
-    copyMatrix(rotation, identity);
+    std::memcpy(&rotation.m[0], &identity.m[0], 4 * sizeof(float));
+    std::memcpy(&rotation.m[4], &identity.m[4], 4 * sizeof(float));
+    std::memcpy(&rotation.m[8], &identity.m[8], 4 * sizeof(float));
+    std::memcpy(&rotation.m[12], &identity.m[12], 4 * sizeof(float));
     const Vec3 angles( yaw, 0.0f, pitch );
     setRotationZXY(rotation, -angles.z, -angles.y, -angles.x);
 
     const float* m = rotation.m;
-    offset = Vec3(
+    offset.set(
         m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x,
         m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y,
         m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z

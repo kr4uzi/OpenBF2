@@ -119,11 +119,8 @@ void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  )
     case 75:
          
          
-        {
-            std::string fps = formatString("%f", bf2Engine->getAverageFPS());
-            value = fps.c_str();
-            break;
-        }
+        value = formatString("%f", bf2Engine->getAverageFPS()).c_str();
+        break;
     case 76: value = cache->getServerKey(SQK_communityLogoURL); break;
     case 77: value = cache->getServerKey(SQK_usesPlasma); break;
     case 78: value = cache->getServerKey(SQK_numReservedSlots); break;
@@ -131,7 +128,7 @@ void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  )
     case 80: value = cache->getServerKey(SQK_coopBotCount); break;
     case 81: value = cache->getServerKey(SQK_coopBotDifficulty); break;
     case 82: value = cache->getServerKey(SQK_noVehicles); break;
-    default: value = 0; break;
+    default: value = ""; break;
     }
     if (value)
         qr2_buffer_addA(outbuf, value);

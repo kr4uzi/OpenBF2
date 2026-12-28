@@ -74,20 +74,20 @@ static int*   const g_takeFallDamage      = Vars::getInt("phy-soldier-take-fall-
 namespace {
 float* const g_soldierOverrunImpactModifier = Vars::getFloat("coll-soldier-overrun-impact-mod", 2.5f);
 }
-static float* const g_crushDepth          = Vars::getFloat("coll-soldier-crush-depth", 0.050000001f);   
-static float* const g_testRadiusMod       = Vars::getFloat("coll-soldier-collision-test-radius-mod", 0.99899995f);    
+static float* g_crushDepth          = Vars::getFloat("coll-soldier-crush-depth", 0.050000001f);
+static float* g_testRadiusMod       = Vars::getFloat("coll-soldier-collision-test-radius-mod", 0.99899995f);
 static float* const g_collisionAdjustMod  = Vars::getFloat("coll-soldier-collision-adjust-mod", 2.0f);  
-static int*   const g_testCount           = Vars::getInt("coll-soldier-collision-test-count", 8);       
-static int*   const g_testCountStartBackAt =
-    Vars::getInt("coll-soldier-collision-test-count-start-backAt", 3);                                  
-static float* const g_impMod              = Vars::getFloat("phy-imp-mod", 1.0f);                        
+static int* g_testCount           = Vars::getInt("coll-soldier-collision-test-count", 8);
+static int* g_testCountStartBackAt =
+    Vars::getInt("coll-soldier-collision-test-count-start-backAt", 3);
+static float* g_impMod            = Vars::getFloat("phy-imp-mod", 1.0f);
 static int*   const g_drawSoldier         = Vars::getInt("coll-draw-soldier", 0);                        
 static float* const g_crouchHeight        = Vars::getFloat("coll-soldier-crouch-height", 1.39999998f);  
 static float* const g_proneHeight         = Vars::getFloat("coll-soldier-prone-height", 0.80000001f);   
 static float* const g_pivotHeight         = Vars::getFloat("coll-soldier-pivot-height", 1.0f);          
 static float* const g_startFloat          = Vars::getFloat("phy-soldier-start-float", 0.99000001f);     
 static float* const g_stopFloat           = Vars::getFloat("phy-soldier-stop-float", 0.89999998f);      
-static float* const g_crushMinPosSpeedSq  = Vars::getFloat("phy-soldier-crush-minposspeedsqr", 12.0f);  
+static float* g_crushMinPosSpeedSq  = Vars::getFloat("phy-soldier-crush-minposspeedsqr", 12.0f);
 static float* const g_crushMinVehicleSpeedSq =
     Vars::getFloat("phy-soldier-crush-minvehicleposspeedsqr", 2.0f);                                    
 
@@ -235,26 +235,26 @@ bool checkRayEntersSphere(Vec3* outPosition, Vec3* outNormal,
 
  
 SoldierResponsePhysics::SoldierResponsePhysics()
+    : m_refCount(1),
+      m_positionalAdjusts1(0.0f, 0.0f, 0.0f),
+      m_positionalAdjusts2(0.0f, 0.0f, 0.0f),
+      m_surfacePositionalSpeed(0.0f, 0.0f, 0.0f),
+      m_positionalAdjusts3(0.0f, 0.0f, 0.0f),
+      m_feetContactNormal(0.0f, 0.0f, 0.0f),
+      m_contactCount(0),
+      m_averageFriction(1.0f),
+      m_averageElasticity(0.0f),
+      m_averageResistance(0.0f),
+      m_frictionFlags(0),
+      m_permanentGrip(1),
+      m_dwordE4(0),
+      m_collisionChecked2(0),
+      m_intersectingTerrainPoint(0.0f, 0.0f, 0.0f),
+      m_isIntersectingTerrain(false),
+      m_byteF9(false),
+      m_byteFA(false),
+      m_isFloating(false)
 /* RECON: different 33:27744 33:62190 */ {
-    zero(m_positionalAdjusts1);
-    m_refCount = 1;
-    zero(m_positionalAdjusts2);
-    zero(m_surfacePositionalSpeed);
-    zero(m_positionalAdjusts3);
-    zero(m_feetContactNormal);
-    m_contactCount = 0;
-    m_averageFriction = 1.0f;
-    m_collisionChecked2 = 0;
-    m_averageElasticity = 0.0f;
-    m_averageResistance = 0.0f;
-    m_frictionFlags = 0;
-    m_permanentGrip = 1;
-    m_dwordE4 = 0;
-    zero(m_intersectingTerrainPoint);
-    m_isIntersectingTerrain = false;
-    m_byteF9 = false;
-    m_byteFA = false;
-    m_isFloating = false;
 }
 
 SoldierResponsePhysics::~SoldierResponsePhysics() /* RECON: different 33:50822 33:56578 */ {}
@@ -1549,12 +1549,15 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
     if (!m_enabled)
         return;
 
-    ++g_solveImpulseDepth;
+    static int impulse_recursiveCallCount = 0;
+    ++impulse_recursiveCallCount;
 
     const Mat4& prevTransformation = node->getPrevTransformation();        
 
-    Vec3 newPosition = m_positionalAdjusts1;
-    Vec3 speedAdjust = m_positionalAdjusts2;
+    Vec3& positionalAdjusts = m_positionalAdjusts1;
+    Vec3& speedAdjusts = m_positionalAdjusts2;
+    Vec3 newPosition(positionalAdjusts.x, positionalAdjusts.y, positionalAdjusts.z);
+    Vec3 speedAdjust(speedAdjusts.x, speedAdjusts.y, speedAdjusts.z);
     const float elasticity = m_averageElasticity;
 
     const Vec3& position = node->getAbsolutePosition();                    
@@ -1562,8 +1565,8 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
     newPosition.y += position.y;
     newPosition.z += position.z;
     node->setAbsolutePosition(newPosition);                                
-    zero(m_positionalAdjusts1);
-    zero(m_positionalAdjusts2);
+    positionalAdjusts.set(0.0f, 0.0f, 0.0f);
+    speedAdjusts.set(0.0f, 0.0f, 0.0f);
 
     IObject* const object = getObject();                                   
     io::INetworkable* const networkable = object->getNetworkable();        
@@ -1572,17 +1575,32 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
     const bool remoteGhost =
         networkable && networkable->m_ghostActive && !networkable->m_isInNetwork;
 
-    if (remoteGhost || *g_testCount <= 0 || g_solveImpulseDepth != 1)
+    if (remoteGhost || *g_testCount <= 0 || impulse_recursiveCallCount != 1)
     {
         if (*g_testCount == 0)
-            applyAccumulatedImpulse(node, newPosition, speedAdjust, elasticity);
-        --g_solveImpulseDepth;
+        {
+            if (speedAdjust.y * speedAdjust.y + speedAdjust.x * speedAdjust.x
+                + speedAdjust.z * speedAdjust.z > 0.0f)
+            {
+                const float bounce = elasticity + 1.0f;
+                Vec3 scaled(speedAdjust.x * bounce,
+                            speedAdjust.y * bounce,
+                            speedAdjust.z * bounce);
+                Vec3 impulse(scaled.x * *g_impMod,
+                             scaled.y * *g_impMod,
+                             scaled.z * *g_impMod);
+                node->addRelativeImpulse(newPosition, impulse);
+            }
+        }
+        --impulse_recursiveCallCount;
         return;
     }
 
      
     int restoreContactCount = m_contactCount;
-    Vec3 restoreAverageSpeed = m_positionalAdjusts3;
+    Vec3 restoreAverageSpeed(m_positionalAdjusts3.x,
+                            m_positionalAdjusts3.y,
+                            m_positionalAdjusts3.z);
 
     std::vector<IObject*>& objects = objectManager->getObjectTempVector();      
     ObjectIgnoreInterfacePredicator predicator(0x1000100u, IID_IProjectileObject);
@@ -1599,12 +1617,12 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
     bool hitByMoving = false;
     IObject* crusher = 0;
     Vec3 crusherSpeed;
-    zero(crusherSpeed);
+    crusherSpeed.set(0.0f, 0.0f, 0.0f);
 
     while (round < *g_testCount)
     {
         m_contactCount = 0;
-        zero(m_positionalAdjusts3);
+        m_positionalAdjusts3.set(0.0f, 0.0f, 0.0f);
         const bool earlyRound = round < *g_testCountStartBackAt;
 
         for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
@@ -1644,12 +1662,9 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
                             closing.y = tangent.y - mySpeed.y;
                             closing.z = tangent.z - mySpeed.z;
                             hitByMoving = true;
-#if DEDICATED && !defined(_MSC_VER)
-                            if (((soldier_resolution_arithmetic::closingSquared(tangent,mySpeed))>((*g_crushMinPosSpeedSq))))
-#else
-                            if (closing.z * closing.z + closing.y * closing.y
-                                    + closing.x * closing.x > *g_crushMinPosSpeedSq)
-#endif
+                            if (closing.z * closing.z
+                                + (closing.x * closing.x + closing.y * closing.y)
+                                    > *g_crushMinPosSpeedSq)
                                 crusher = otherNode->getObject();                
                         }
 
@@ -1692,7 +1707,7 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
         m_feetContactNormal.y = 1.0f;
         m_feetContactNormal.z = 0.0f;
         restoreContactCount = 1;
-        zero(restoreAverageSpeed);
+        restoreAverageSpeed.set(0.0f, 0.0f, 0.0f);
         node->setAbsolutePosition(
             *reinterpret_cast<const Vec3*>(&prevTransformation.m[12]));    
 
@@ -1714,7 +1729,18 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
     }
     else
     {
-        applyAccumulatedImpulse(node, newPosition, speedAdjust, elasticity);
+        if (speedAdjust.y * speedAdjust.y + speedAdjust.x * speedAdjust.x
+            + speedAdjust.z * speedAdjust.z > 0.0f)
+        {
+            const float bounce = elasticity + 1.0f;
+            Vec3 scaled(speedAdjust.x * bounce,
+                        speedAdjust.y * bounce,
+                        speedAdjust.z * bounce);
+            Vec3 impulse(scaled.x * *g_impMod,
+                         scaled.y * *g_impMod,
+                         scaled.z * *g_impMod);
+            node->addRelativeImpulse(newPosition, impulse);
+        }
     }
 
     if (!damaged)
@@ -1722,7 +1748,7 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
 
     m_contactCount = restoreContactCount;
     m_positionalAdjusts3 = restoreAverageSpeed;
-    --g_solveImpulseDepth;
+    --impulse_recursiveCallCount;
 }
 
  

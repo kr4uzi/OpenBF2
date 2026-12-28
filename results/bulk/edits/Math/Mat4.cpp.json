@@ -187,6 +187,22 @@
     {
       "new": "    MatrixRowData* rows = reinterpret_cast<MatrixRowData*>(result.m);\n    rows[0] = reinterpret_cast<const MatrixRowData&>(row0);\n    rows[1] = reinterpret_cast<const MatrixRowData&>(row1);\n    rows[2] = reinterpret_cast<const MatrixRowData&>(row2);\n    rows[3] = reinterpret_cast<const MatrixRowData&>(row3);\n",
       "old": "    copyMatrixRow(result, 0, row0);\n    copyMatrixRow(result, 1, row1);\n    copyMatrixRow(result, 2, row2);\n    copyMatrixRow(result, 3, row3);\n"
+    },
+    {
+      "new": "float s_radiansToDegrees = 57.2957764f;\n",
+      "old": "const float s_radiansToDegrees = 57.2957764f;    \n"
+    },
+    {
+      "new": "    const float sine = matrix.m[9];\n    if (sine < 1.0f)\n    {\n        if (sine > -1.0f)\n        {\n            if (fabsf(matrix.m[1]) < FLT_EPSILON &&\n                fabsf(matrix.m[5]) < FLT_EPSILON)\n                zDegrees = 0.0f;\n            else\n                zDegrees = atan2f(-matrix.m[1], matrix.m[5]) * s_radiansToDegrees;\n",
+      "old": "    const float sine=(matrix.m[9]);\n    if (!(((1))>(sine))) {\n        zDegrees=hasAxisDirection(matrix.m[2],matrix.m[0]) ? axisAngleDegrees(matrix.m[2],matrix.m[0],false) : 0;\n        xDegrees=90; yDegrees=0;\n    } else if (!((sine)>((-1)))) {\n        zDegrees=hasAxisDirection(matrix.m[2],matrix.m[0]) ? axisAngleDegrees(matrix.m[2],matrix.m[0],true) : 0;\n        xDegrees=-90; yDegrees=0;\n    } else {\n        zDegrees=hasAxisDirection(matrix.m[1],matrix.m[5]) ? axisAngleDegrees(-matrix.m[1],matrix.m[5],false) : 0;\n"
+    },
+    {
+      "new": "            float argument = matrix.m[9];\n            if (argument < -1.0f)\n                argument = -1.0f;\n            else if (argument > 1.0f)\n                argument = 1.0f;\n            xDegrees = asinf(argument) * s_radiansToDegrees;\n",
+      "old": "        float argument=(matrix.m[9]);\n        if ((((-1))>(argument))) argument=(-1);\n        else if (((argument)>((1)))) argument=(1);\n        xDegrees=((float)((((asinf(((float)(argument)))))*((s_radiansToDegrees)))));  \n"
+    },
+    {
+      "new": "            if (fabsf(matrix.m[8]) < FLT_EPSILON &&\n                fabsf(matrix.m[10]) < FLT_EPSILON)\n                yDegrees = 0.0f;\n            else\n                yDegrees = atan2f(-matrix.m[8], matrix.m[10]) * s_radiansToDegrees;\n        }\n        else\n        {\n            if (fabsf(matrix.m[2]) < FLT_EPSILON &&\n                fabsf(matrix.m[0]) < FLT_EPSILON)\n                zDegrees = 0.0f;\n            else\n                zDegrees = -atan2f(matrix.m[2], matrix.m[0]) * s_radiansToDegrees;\n            xDegrees = -90.0f;\n            yDegrees = 0.0f;\n        }\n    }\n    else\n    {\n        if (fabsf(matrix.m[2]) < FLT_EPSILON &&\n            fabsf(matrix.m[0]) < FLT_EPSILON)\n            zDegrees = 0.0f;\n        else\n            zDegrees = atan2f(matrix.m[2], matrix.m[0]) * s_radiansToDegrees;\n        xDegrees = 90.0f;\n        yDegrees = 0.0f;\n    }\n#else\n    const float sineX = matrix.m[9];\n",
+      "old": "        yDegrees=hasAxisDirection(matrix.m[8],matrix.m[10]) ? axisAngleDegrees(-matrix.m[8],matrix.m[10],false) : 0;\n    }\n#else\n    const float sineX = matrix.m[9];\n"
     }
   ],
   "version": 1

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#define MATH_QUAT_H\n\n#include <cmath>\n#include <cstring>\n\nnamespace dice {\n",
+      "old": "#define MATH_QUAT_H\n\nnamespace dice {\n"
+    },
+    {
+      "new": "    void lerp(const Quat& a, const Quat& b, float t);\n\n    void normalize(float epsilon)\n    {\n        const float len = std::sqrt(w * w + x * x + y * y + z * z);\n        if (len < epsilon)\n        {\n            w = 1.0f;\n            x = 0.0f;\n            y = 0.0f;\n            z = 0.0f;\n        }\n        else\n        {\n            w /= len;\n            x /= len;\n            y /= len;\n            z /= len;\n        }\n    }\n\n    bool operator!=(const Quat& other) const\n    {\n        return std::memcmp(this, &other, 0x10) != 0;\n    }\n",
+      "old": "    void lerp(const Quat& a, const Quat& b, float t);\n"
+    }
+  ],
+  "version": 1
+}

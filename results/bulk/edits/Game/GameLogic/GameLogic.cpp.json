@@ -495,6 +495,22 @@
     {
       "new": "                << \"Control point not found even though its in group \" << group;\n            return false;\n        }\n",
       "old": "                << \"Control point not found even though its in group \" << group;\n            return false;\n        }\n        out.push_back(getControlPoint(static_cast<unsigned int>(*it)));\n"
+    },
+    {
+      "new": "        if (std::char_traits<char>::compare(name.data(), entry.data(),\n                std::min(name.size(), entry.size())) == 0 &&\n            name.size() == entry.size())\n            return true;\n",
+      "old": "        if (name == entry)\n            return true;\n"
+    },
+    {
+      "new": "        if (name.compare(entry) == 0)\n            return true;\n",
+      "old": "        if (std::char_traits<char>::compare(name.data(), entry.data(),\n                std::min(name.size(), entry.size())) == 0 &&\n            name.size() == entry.size())\n            return true;\n"
+    },
+    {
+      "new": "    std::map<int, std::string>::iterator k;\n    const int key = kit + (team << 8);\n\n    k = m_kits.find(key);\n    if (k == m_kits.end())\n",
+      "old": "    const int key = kit + (team << 8);\n\n    std::map<int, std::string>::iterator k = m_kits.find(key);           \n    if (k == m_kits.end())\n"
+    },
+    {
+      "new": "    k = m_soldierSkins.find(key);\n    if (k == m_soldierSkins.end())\n        m_soldierSkins.insert(std::make_pair(key, soldierTemplate));\n    else\n        k->second.assign(soldierTemplate);\n",
+      "old": "    std::map<int, std::string>::iterator sk = m_soldierSkins.find(key);  \n    if (sk == m_soldierSkins.end())\n        m_soldierSkins.insert(std::make_pair(key, soldierTemplate));\n    else\n        sk->second.assign(soldierTemplate);\n"
     }
   ],
   "version": 1

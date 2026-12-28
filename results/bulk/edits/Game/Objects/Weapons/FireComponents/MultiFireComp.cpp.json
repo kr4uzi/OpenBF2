@@ -79,6 +79,18 @@
     {
       "new": "    std::list<std::string>::iterator it(0);\n    for (IObject* child = firearm()->getChild(); child; child = child->getSibling())\n",
       "old": "    std::list<std::string>::const_iterator it(0);\n    for (IObject* child = firearm()->getChild(); child; child = child->getSibling())\n"
+    },
+    {
+      "new": "    , m_refCount(1)\n    , m_fireCompleteAtTick(0)\n",
+      "old": "    , m_refCount(1)\n    , m_unusedValues()\n    , m_barrels()\n    , m_fireCompleteAtTick(0)\n"
+    },
+    {
+      "new": "    , m_barrelWaiting(0, false)\n    , m_currentBarrel(0)\n",
+      "old": "    , m_barrelWaiting(0, false)\n    , m_barrelFireAtTicks()\n    , m_currentBarrel(0)\n"
+    },
+    {
+      "new": "            const unsigned int launchTick =\n                m_barrelFireAtTicks[i] + m_multiTemplate->getFireLaunchDelayInTicks();\n",
+      "old": "            const unsigned int launchTick =\n                m_multiTemplate->getFireLaunchDelayInTicks() + m_barrelFireAtTicks[i];\n"
     }
   ],
   "version": 1

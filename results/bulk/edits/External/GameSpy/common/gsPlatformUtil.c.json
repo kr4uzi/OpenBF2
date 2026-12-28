@@ -7,6 +7,18 @@
     {
       "new": "\t*pStr = '\\0';\n",
       "old": "\t*pStr = '\\0';\n\tgsifree(sIn2);\n"
+    },
+    {
+      "new": "\tif (todo > 0)\n\t{\n\t\tint count = min(todo, 3);\n\n\t\tdo\n\t\t{\n\t\t\tunsigned char triptemp[3];\n\t\t\tint i;\n\n\t\t\tfor (i = 0; i != count; i++)\n\t\t\t\ttriptemp[i] = (unsigned char)input[i];\n\t\t\twhile (i < 3)\n\t\t\t{\n\t\t\t\ttriptemp[i] = 0;\n\t\t\t\ti++;\n\t\t\t}\n\n\t\t\toutput[0] = (char)(triptemp[0] >> 2);\n\t\t\toutput[1] = (char)(((triptemp[0] & 3) << 4) | (triptemp[1] >> 4));\n\t\t\toutput[2] = (char)((triptemp[1] & 0x0F) << 2 | (triptemp[2] >> 6));\n\t\t\toutput[3] = (char)(triptemp[2] & 0x3F);\n\n\t\t\toutput += 4;\n\t\t\ttodo -= 3;\n\t\t\tif (todo <= 0)\n\t\t\t\tbreak;\n\t\t\tinput += 3;\n\t\t} while (1);\n\t}\n",
+      "old": "\twhile (todo > 0)\n\t{\n\t\tTripToQuart(input, output, min(todo, 3));\n\t\toutput += 4;\n\t\tinput += 3;\n\t\ttodo -= 3;\n\t}\n"
+    },
+    {
+      "new": "\t\t\tfor (i = 0; i < count; i++)\n\t\t\t\ttriptemp[i] = (unsigned char)input[i];\n",
+      "old": "\t\t\tfor (i = 0; i != count; i++)\n\t\t\t\ttriptemp[i] = (unsigned char)input[i];\n"
+    },
+    {
+      "new": "\t\tif (output < lastchar)\n\t\t{\n\t\t\tif (*output <= 25)\n\t\t\t\t*output = (char)(*output + 65);\n\t\t\telse if (*output <= 51)\n\t\t\t\t*output = (char)(*output + 71);\n\t\t\telse if (*output <= 61)\n\t\t\t\t*output = (char)(*output + 48 - 52);\n\t\t\telse if (*output == 62)\n\t\t\t\t*output = encoding[0];\n\t\t\telse if (*output == 63)\n\t\t\t\t*output = encoding[1];\n\t\t}\n\t\telse //pad the end\n\t\t\t*output = encoding[2];\n",
+      "old": "\t\tif (output >= lastchar) //pad the end\n\t\t\t*output = encoding[2];\n\t\telse if (*output <= 25)\n\t\t\t*output = (char)(*output + 65);\n\t\telse if (*output <= 51)\n\t\t\t*output = (char)(*output + 71);\n\t\telse if (*output <= 61)\n\t\t\t*output = (char)(*output + 48 - 52);\n\t\telse if (*output == 62)\n\t\t\t*output = encoding[0];\n\t\telse if (*output == 63)\n\t\t\t*output = encoding[1];\n"
     }
   ],
   "version": 1

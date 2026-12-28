@@ -76,7 +76,7 @@ static void ListCallback(SBServerList *serverlist, SBListCallbackReason reason, 
 
 //internal callback proxy for query engine
 static void EngineCallback(SBQueryEnginePtr engine, SBQueryEngineCallbackReason reason, SBServer server, void *instance)
-/* RECON: different 33:5258 */ {
+{
 	ServerBrowser sb = (ServerBrowser)instance;
 	switch (reason)
 	{
@@ -91,8 +91,7 @@ static void EngineCallback(SBQueryEnginePtr engine, SBQueryEngineCallbackReason 
 		break;
 	case qe_challengereceived:
 		sb->BrowserCallback(sb, sbc_serverchallengereceived, server, sb->instance);
-		//challenge received will return instead of break - since the game has not yet been updated
-		return;
+		break;
 	}
 	if (server != NULL && server->publicip == sb->triggerIP && server->publicport == sb->triggerPort)
 		sb->triggerIP = 0; //clear the trigger

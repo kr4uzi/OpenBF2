@@ -141,6 +141,11 @@ bool CommanderEvent::executeServer(int connectionId)
 
     switch (m_commanderEventId)
     {
+    case 4:
+        if (squadManager)
+            squadManagerIface()->applyForCommander(m_teamId, m_playerId);
+        break;
+
     case 0:
         if (squadManager)
             squadManagerIface()->acceptCommander(m_teamId, m_playerId);             
@@ -158,11 +163,6 @@ bool CommanderEvent::executeServer(int connectionId)
 
     case 3:
         break;                                    
-
-    case 4:
-        if (squadManager)
-            squadManagerIface()->applyForCommander(m_teamId, m_playerId);           
-        break;
 
     case CESoldierView:                           
         if (squadManager)
@@ -183,9 +183,11 @@ bool CommanderEvent::executeServer(int connectionId)
         break;
 
     default:                                      
+    {
         Debug(DEBUGTYPE_6, "Game/GameEvents/CommanderEvent.cpp", 197, "")
             << m_commanderEventId << " is an unknown type.";
         break;
+    }
     }
 
     return true;

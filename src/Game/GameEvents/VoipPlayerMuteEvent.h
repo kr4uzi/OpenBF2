@@ -13,7 +13,7 @@ class VoipPlayerMuteEvent : public GameEvent
 {
 public:
 
-    VoipPlayerMuteEvent(bool muted, int mutedPlayerId, int targetPlayerId)
+    VoipPlayerMuteEvent(bool muted, unsigned char mutedPlayerId, unsigned char targetPlayerId)
         : GameEvent()
         , m_muted(muted)
         , m_mutedPlayerId(static_cast<unsigned char>(mutedPlayerId))

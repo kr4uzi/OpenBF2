@@ -63,6 +63,8 @@ public:
     ~Debug();
 
      
+    std::ostream& getStream() /* RECON: unverified */ { return m_stream; }
+
     std::ostream& operator<<(const char* s) /* RECON: unverified */ { return m_stream << s; }
 
     template <typename T>

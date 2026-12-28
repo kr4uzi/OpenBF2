@@ -71,6 +71,74 @@
     {
       "new": "void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v)\n{\n    const Vec3 speed(v);\n    m_surfacePositionalSpeed = speed;\n}\n",
       "old": "void SoldierResponsePhysics::setSurfacePositionalSpeed(const Vec3& v)\n{\n    m_surfacePositionalSpeed = v;\n}\n"
+    },
+    {
+      "new": "    static int impulse_recursiveCallCount = 0;\n    ++impulse_recursiveCallCount;\n\n    const Mat4& prevTransformation = node->getPrevTransformation();        \n",
+      "old": "    ++g_solveImpulseDepth;\n\n    const Mat4& prevTransformation = node->getPrevTransformation();        \n"
+    },
+    {
+      "new": "    m_positionalAdjusts1.set(0.0f, 0.0f, 0.0f);\n    m_positionalAdjusts2.set(0.0f, 0.0f, 0.0f);\n\n    IObject* const object = getObject();                                   \n",
+      "old": "    zero(m_positionalAdjusts1);\n    zero(m_positionalAdjusts2);\n\n    IObject* const object = getObject();                                   \n"
+    },
+    {
+      "new": "    if (remoteGhost || *g_testCount <= 0 || impulse_recursiveCallCount != 1)\n    {\n        if (*g_testCount == 0)\n        {\n            if (speedAdjust.y * speedAdjust.y + speedAdjust.x * speedAdjust.x\n                + speedAdjust.z * speedAdjust.z > 0.0f)\n            {\n                const float bounce = elasticity + 1.0f;\n                Vec3 scaled;\n                scaled.x = speedAdjust.x * bounce;\n                scaled.y = speedAdjust.y * bounce;\n                scaled.z = speedAdjust.z * bounce;\n                Vec3 impulse;\n                impulse.x = scaled.x * *g_impMod;\n                impulse.y = scaled.y * *g_impMod;\n                impulse.z = scaled.z * *g_impMod;\n                node->addRelativeImpulse(newPosition, impulse);\n            }\n        }\n        --impulse_recursiveCallCount;\n        return;\n    }\n",
+      "old": "    if (remoteGhost || *g_testCount <= 0 || g_solveImpulseDepth != 1)\n    {\n        if (*g_testCount == 0)\n            applyAccumulatedImpulse(node, newPosition, speedAdjust, elasticity);\n        --g_solveImpulseDepth;\n        return;\n    }\n"
+    },
+    {
+      "new": "    IObject* crusher = 0;\n    Vec3 crusherSpeed;\n    crusherSpeed.set(0.0f, 0.0f, 0.0f);\n\n    while (round < *g_testCount)\n",
+      "old": "    IObject* crusher = 0;\n    Vec3 crusherSpeed;\n    zero(crusherSpeed);\n\n    while (round < *g_testCount)\n"
+    },
+    {
+      "new": "        m_contactCount = 0;\n        m_positionalAdjusts3.set(0.0f, 0.0f, 0.0f);\n        const bool earlyRound = round < *g_testCountStartBackAt;\n",
+      "old": "        m_contactCount = 0;\n        zero(m_positionalAdjusts3);\n        const bool earlyRound = round < *g_testCountStartBackAt;\n"
+    },
+    {
+      "new": "                            if (closing.z * closing.z\n                                + (closing.x * closing.x + closing.y * closing.y)\n                                    > *g_crushMinPosSpeedSq)\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n                            if (((soldier_resolution_arithmetic::closingSquared(tangent,mySpeed))>((*g_crushMinPosSpeedSq))))\n#else\n                            if (closing.z * closing.z + closing.y * closing.y\n                                    + closing.x * closing.x > *g_crushMinPosSpeedSq)\n#endif\n"
+    },
+    {
+      "new": "        restoreContactCount = 1;\n        restoreAverageSpeed.set(0.0f, 0.0f, 0.0f);\n        node->setAbsolutePosition(\n",
+      "old": "        restoreContactCount = 1;\n        zero(restoreAverageSpeed);\n        node->setAbsolutePosition(\n"
+    },
+    {
+      "new": "    else\n    {\n        if (speedAdjust.y * speedAdjust.y + speedAdjust.x * speedAdjust.x\n            + speedAdjust.z * speedAdjust.z > 0.0f)\n        {\n            const float bounce = elasticity + 1.0f;\n            Vec3 scaled;\n            scaled.x = speedAdjust.x * bounce;\n            scaled.y = speedAdjust.y * bounce;\n            scaled.z = speedAdjust.z * bounce;\n            Vec3 impulse;\n            impulse.x = scaled.x * *g_impMod;\n            impulse.y = scaled.y * *g_impMod;\n            impulse.z = scaled.z * *g_impMod;\n            node->addRelativeImpulse(newPosition, impulse);\n        }\n    }\n\n    if (!damaged)\n        checkIfCrushedByVehicle();\n\n    m_contactCount = restoreContactCount;\n    m_positionalAdjusts3 = restoreAverageSpeed;\n    --impulse_recursiveCallCount;\n",
+      "old": "    else\n    {\n        applyAccumulatedImpulse(node, newPosition, speedAdjust, elasticity);\n    }\n\n    if (!damaged)\n        checkIfCrushedByVehicle();\n\n    m_contactCount = restoreContactCount;\n    m_positionalAdjusts3 = restoreAverageSpeed;\n    --g_solveImpulseDepth;\n"
+    },
+    {
+      "new": "static float* g_crushDepth          = Vars::getFloat(\"coll-soldier-crush-depth\", 0.050000001f);\nstatic float* g_testRadiusMod       = Vars::getFloat(\"coll-soldier-collision-test-radius-mod\", 0.99899995f);\n",
+      "old": "static float* const g_crushDepth          = Vars::getFloat(\"coll-soldier-crush-depth\", 0.050000001f);   \nstatic float* const g_testRadiusMod       = Vars::getFloat(\"coll-soldier-collision-test-radius-mod\", 0.99899995f);    \n"
+    },
+    {
+      "new": "static int* g_testCount           = Vars::getInt(\"coll-soldier-collision-test-count\", 8);\nstatic int* g_testCountStartBackAt =\n    Vars::getInt(\"coll-soldier-collision-test-count-start-backAt\", 3);\nstatic float* g_impMod            = Vars::getFloat(\"phy-imp-mod\", 1.0f);\n",
+      "old": "static int*   const g_testCount           = Vars::getInt(\"coll-soldier-collision-test-count\", 8);       \nstatic int*   const g_testCountStartBackAt =\n    Vars::getInt(\"coll-soldier-collision-test-count-start-backAt\", 3);                                  \nstatic float* const g_impMod              = Vars::getFloat(\"phy-imp-mod\", 1.0f);                        \n"
+    },
+    {
+      "new": "static float* g_crushMinPosSpeedSq  = Vars::getFloat(\"phy-soldier-crush-minposspeedsqr\", 12.0f);\n",
+      "old": "static float* const g_crushMinPosSpeedSq  = Vars::getFloat(\"phy-soldier-crush-minposspeedsqr\", 12.0f);  \n"
+    },
+    {
+      "new": "    Vec3& positionalAdjusts = m_positionalAdjusts1;\n    Vec3& speedAdjusts = m_positionalAdjusts2;\n    Vec3 newPosition(positionalAdjusts.x, positionalAdjusts.y, positionalAdjusts.z);\n    Vec3 speedAdjust(speedAdjusts.x, speedAdjusts.y, speedAdjusts.z);\n    const float elasticity = m_averageElasticity;\n",
+      "old": "    Vec3 newPosition = m_positionalAdjusts1;\n    Vec3 speedAdjust = m_positionalAdjusts2;\n    const float elasticity = m_averageElasticity;\n"
+    },
+    {
+      "new": "    positionalAdjusts.set(0.0f, 0.0f, 0.0f);\n    speedAdjusts.set(0.0f, 0.0f, 0.0f);\n",
+      "old": "    m_positionalAdjusts1.set(0.0f, 0.0f, 0.0f);\n    m_positionalAdjusts2.set(0.0f, 0.0f, 0.0f);\n"
+    },
+    {
+      "new": "                const float bounce = elasticity + 1.0f;\n                Vec3 scaled(speedAdjust.x * bounce,\n                            speedAdjust.y * bounce,\n                            speedAdjust.z * bounce);\n                Vec3 impulse(scaled.x * *g_impMod,\n                             scaled.y * *g_impMod,\n                             scaled.z * *g_impMod);\n                node->addRelativeImpulse(newPosition, impulse);\n",
+      "old": "                const float bounce = elasticity + 1.0f;\n                Vec3 scaled;\n                scaled.x = speedAdjust.x * bounce;\n                scaled.y = speedAdjust.y * bounce;\n                scaled.z = speedAdjust.z * bounce;\n                Vec3 impulse;\n                impulse.x = scaled.x * *g_impMod;\n                impulse.y = scaled.y * *g_impMod;\n                impulse.z = scaled.z * *g_impMod;\n                node->addRelativeImpulse(newPosition, impulse);\n"
+    },
+    {
+      "new": "    int restoreContactCount = m_contactCount;\n    Vec3 restoreAverageSpeed(m_positionalAdjusts3.x,\n                            m_positionalAdjusts3.y,\n                            m_positionalAdjusts3.z);\n",
+      "old": "    int restoreContactCount = m_contactCount;\n    Vec3 restoreAverageSpeed = m_positionalAdjusts3;\n"
+    },
+    {
+      "new": "            const float bounce = elasticity + 1.0f;\n            Vec3 scaled(speedAdjust.x * bounce,\n                        speedAdjust.y * bounce,\n                        speedAdjust.z * bounce);\n            Vec3 impulse(scaled.x * *g_impMod,\n                         scaled.y * *g_impMod,\n                         scaled.z * *g_impMod);\n            node->addRelativeImpulse(newPosition, impulse);\n",
+      "old": "            const float bounce = elasticity + 1.0f;\n            Vec3 scaled;\n            scaled.x = speedAdjust.x * bounce;\n            scaled.y = speedAdjust.y * bounce;\n            scaled.z = speedAdjust.z * bounce;\n            Vec3 impulse;\n            impulse.x = scaled.x * *g_impMod;\n            impulse.y = scaled.y * *g_impMod;\n            impulse.z = scaled.z * *g_impMod;\n            node->addRelativeImpulse(newPosition, impulse);\n"
+    },
+    {
+      "new": "SoldierResponsePhysics::SoldierResponsePhysics()\n    : m_refCount(1),\n      m_positionalAdjusts1(0.0f, 0.0f, 0.0f),\n      m_positionalAdjusts2(0.0f, 0.0f, 0.0f),\n      m_surfacePositionalSpeed(0.0f, 0.0f, 0.0f),\n      m_positionalAdjusts3(0.0f, 0.0f, 0.0f),\n      m_feetContactNormal(0.0f, 0.0f, 0.0f),\n      m_contactCount(0),\n      m_averageFriction(1.0f),\n      m_averageElasticity(0.0f),\n      m_averageResistance(0.0f),\n      m_frictionFlags(0),\n      m_permanentGrip(1),\n      m_dwordE4(0),\n      m_collisionChecked2(0),\n      m_intersectingTerrainPoint(0.0f, 0.0f, 0.0f),\n      m_isIntersectingTerrain(false),\n      m_byteF9(false),\n      m_byteFA(false),\n      m_isFloating(false)\n{\n}\n",
+      "old": "SoldierResponsePhysics::SoldierResponsePhysics()\n{\n    zero(m_positionalAdjusts1);\n    m_refCount = 1;\n    zero(m_positionalAdjusts2);\n    zero(m_surfacePositionalSpeed);\n    zero(m_positionalAdjusts3);\n    zero(m_feetContactNormal);\n    m_contactCount = 0;\n    m_averageFriction = 1.0f;\n    m_collisionChecked2 = 0;\n    m_averageElasticity = 0.0f;\n    m_averageResistance = 0.0f;\n    m_frictionFlags = 0;\n    m_permanentGrip = 1;\n    m_dwordE4 = 0;\n    zero(m_intersectingTerrainPoint);\n    m_isIntersectingTerrain = false;\n    m_byteF9 = false;\n    m_byteFA = false;\n    m_isFloating = false;\n}\n"
     }
   ],
   "version": 1

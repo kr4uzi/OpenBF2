@@ -23,6 +23,10 @@
     {
       "new": "    virtual ~GameEvent();\n",
       "old": "    virtual ~GameEvent() {}                             \n"
+    },
+    {
+      "new": "    RemoteEvent() : m_connectionId(-1) {}\n    RemoteEvent(unsigned int id, void* data, int connectionId)\n        : NotificationEventNode(id, data), m_connectionId(connectionId) {}\n",
+      "old": "    RemoteEvent() : m_connectionId(-1) {}\n"
     }
   ],
   "version": 1

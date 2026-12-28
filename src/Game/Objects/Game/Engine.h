@@ -26,7 +26,7 @@ public:
     virtual void  updatePhysics(float dt);                                   
     virtual float getCurrentRatio() const;                      
 
-    void  feedbackLoop(Vec3 force, const Vec3& direction);
+    float feedbackLoop(Vec3 force, const Vec3& direction);
     LiveScalar getAirDensity(float height) const;
     LiveScalar forceIntoEngine(float input);
     void  debugDraw();

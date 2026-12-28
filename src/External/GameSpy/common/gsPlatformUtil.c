@@ -1314,12 +1314,34 @@ void B64Encode(const char *input, char *output, int inlen, int encodingType)
 	}
 	
 //assume interval of 3
-	while (todo > 0)
+	if (todo > 0)
 	{
-		TripToQuart(input, output, min(todo, 3));
-		output += 4;
-		input += 3;
-		todo -= 3;
+		int count = min(todo, 3);
+
+		do
+		{
+			unsigned char triptemp[3];
+			int i;
+
+			for (i = 0; i < count; i++)
+				triptemp[i] = (unsigned char)input[i];
+			while (i < 3)
+			{
+				triptemp[i] = 0;
+				i++;
+			}
+
+			output[0] = (char)(triptemp[0] >> 2);
+			output[1] = (char)(((triptemp[0] & 3) << 4) | (triptemp[1] >> 4));
+			output[2] = (char)((triptemp[1] & 0x0F) << 2 | (triptemp[2] >> 6));
+			output[3] = (char)(triptemp[2] & 0x3F);
+
+			output += 4;
+			todo -= 3;
+			if (todo <= 0)
+				break;
+			input += 3;
+		} while (1);
 	}
 	lastchar = output;
 	if (inlen % 3 == 1)
@@ -1330,18 +1352,21 @@ void B64Encode(const char *input, char *output, int inlen, int encodingType)
 	while (output > holdout)
 	{
 		output--;
-		if (output >= lastchar) //pad the end
+		if (output < lastchar)
+		{
+			if (*output <= 25)
+				*output = (char)(*output + 65);
+			else if (*output <= 51)
+				*output = (char)(*output + 71);
+			else if (*output <= 61)
+				*output = (char)(*output + 48 - 52);
+			else if (*output == 62)
+				*output = encoding[0];
+			else if (*output == 63)
+				*output = encoding[1];
+		}
+		else //pad the end
 			*output = encoding[2];
-		else if (*output <= 25)
-			*output = (char)(*output + 65);
-		else if (*output <= 51)
-			*output = (char)(*output + 71);
-		else if (*output <= 61)
-			*output = (char)(*output + 48 - 52);
-		else if (*output == 62)
-			*output = encoding[0];
-		else if (*output == 63)
-			*output = encoding[1];
 	} 
 }
 

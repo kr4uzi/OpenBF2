@@ -133,40 +133,16 @@ bool CommanderToolState::startScan()
  
 Vec3 CommanderToolState::CalculateRandomDropVehicleDeviation(int maximum, int minimum)
 /* RECON: different 33:66119 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    
-    const int distance=commander_arithmetic::distance(bf2crt::rand(),maximum,minimum);
-     
-    const double angle = commander_arithmetic::dropAngle(bf2crt::rand() % 360);
-    const double storedDistance=((double)((distance)));  
-     
-     
+    const int distance = minimum + bf2crt::rand() % (maximum - minimum);
+    const double angle = static_cast<float>(bf2crt::rand() % 360) / 360.0f * 6.28f;
+    const double storedDistance = distance;
     const double cosine = std::cos(angle);
     const double firstProduct = storedDistance * cosine;
     const double xValue = firstProduct - std::sin(angle) * storedDistance;
     const double secondProduct = std::sin(angle) * storedDistance;
-    const float zValue = std::cos(angle) * storedDistance + secondProduct;
-    Vec3 result;
-    result.y = 0;
-    result.x = (float)xValue;
-    result.z = zValue;
-    return result;
-#else
-    const int distance = minimum + bf2crt::rand() % (maximum - minimum);
-    const double angle = static_cast<double>(bf2crt::rand() % 360) / 360.0 * 6.28;
-    const double cosine =
-std::cos
-(angle);
-    const double sine =
-std::sin
-(angle);
+    const double zValue = std::cos(angle) * storedDistance + secondProduct;
 
-    Vec3 result;
-    result.x = static_cast<float>(distance * cosine - distance * sine);
-    result.y = 0.0f;
-    result.z = static_cast<float>(distance * sine + distance * cosine);
-    return result;
-#endif
+    return Vec3(static_cast<float>(xValue), 0.0f, static_cast<float>(zValue));
 }
 
  
@@ -243,17 +219,20 @@ int CommanderToolState::dropVehicle(const Vec3& position, int team)
  
 bool CommanderToolState::IsVehiclePermittedtoLand(Vec3& position)
 /* RECON: different 33:40794 */ {
+    Vec3 hitPoint( 0.0f, 0.0f, 0.0f );
+    Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
     ObjectFlagPredicator predicator(0x100u);
     const Vec3 from( position.x, 2000.0f, position.z );
-    const Vec3 direction( 0.0f, -4500.0f, 0.0f );
+    const Vec3 to( position.x, -2500.0f, position.z );
+    const Vec3 direction( to.x - from.x, to.y - from.y, to.z - from.z );
     std::vector<IObject*> objects;
 
     objectManager->setOverrideLineTestLod(1);
     objectManager->getObjectsFromGrid(from, direction, objects, &predicator,
                                       true, 0, false);
 
-    for (std::vector<IObject*>::const_iterator objectIt = objects.begin();
-         objectIt != objects.end(); ++objectIt)
+    for (std::vector<IObject*>::iterator objectIt = objects.begin();
+         objectIt != objects.end(); objectIt++)
     {
         IObject* const root = getRootParent(*objectIt);
         if (!root)
@@ -261,9 +240,9 @@ bool CommanderToolState::IsVehiclePermittedtoLand(Vec3& position)
 
         std::list<std::pair<std::string, bool> >* const invalidObjects =
             gameLogic->GetInvalidVehicleDropObjectList();
-        for (std::list<std::pair<std::string, bool> >::const_iterator invalidIt =
-                 invalidObjects->begin();
-             invalidIt != invalidObjects->end(); ++invalidIt)
+        std::list<std::pair<std::string, bool> >::iterator invalidIt;
+        for (invalidIt = invalidObjects->begin();
+             invalidIt != invalidObjects->end(); invalidIt++)
         {
             const IObjectTemplate* const objectTemplate = root->getTemplate();
             if (objectTemplate
@@ -286,11 +265,13 @@ bool CommanderToolState::CheckVehicleDropGrid(const Vec3& position, float&)
     {
         for (int z = 0; z < 6; ++z)
         {
-            const Vec3 sample(
-                position.x + static_cast<float>(x) * 0.5f - 1.5f,
+            Vec3 sample(
+                position.x + static_cast<float>(x) * 0.5f,
                 position.y,
-                position.z + static_cast<float>(z) * 0.5f - 1.5f
+                position.z + static_cast<float>(z) * 0.5f
             );
+            sample.x -= 1.5f;
+            sample.z -= 1.5f;
             if (CheckForCollisionWithStrategicObjects(sample))
                 return true;
         }
@@ -306,11 +287,11 @@ bool CommanderToolState::CheckVehicleDropGrid(const Vec3& position, float&)
  
 void CommanderToolState::findValidLandingPositionForDropVehicle(Vec3& position)
 /* RECON: different 33:50585 */ {
-    Vec3 deviation( 0.0f, 0.0f, 0.0f );
     float firstRadius = 3.0f;
     float secondRadius = 4.0f;
-    float gridHeight;  
     bool found = false;
+    Vec3 deviation( 0.0f, 0.0f, 0.0f );
+    float gridHeight;  
 
     do
     {
@@ -337,14 +318,11 @@ void CommanderToolState::findValidLandingPositionForDropVehicle(Vec3& position)
     position.y += deviation.y;
     position.z += deviation.z;
 
-    IHeightmapCluster* const cluster =
-        static_cast<IHeightmapCluster*>(heightmapCluster);
-#if DEDICATED && !defined(_MSC_VER)
-    const float terrainHeight = ((float)(cluster->getHeightInWorldCoords(position.x, position.z)));  
-#else
-    const float terrainHeight = static_cast<float>(cluster->getHeightInWorldCoords(position.x, position.z));
-#endif
-    const float waterHeight = cluster->getWaterLevelInWorldCoords(position);
+    const float terrainHeight = static_cast<float>(
+        static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(position.x, position.z));
+    const float waterHeight =
+        static_cast<IHeightmapCluster*>(heightmapCluster)->getWaterLevelInWorldCoords(
+            Vec3(position.x, terrainHeight, position.z));
     float landingHeight = waterHeight > terrainHeight ? waterHeight : terrainHeight;
 #if !defined(_WIN32)
      

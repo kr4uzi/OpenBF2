@@ -19,6 +19,18 @@
     {
       "new": "    const unsigned int count = m_count;\n    unsigned int tail;\n\n    if (!count)\n    {\n        tail = m_mask & (m_tail + 1);\n        m_tail = tail;\n        m_head = tail;\n    }\n    else\n    {\n        if (count >= m_capacity)\n            return false;\n        tail = m_mask & (m_tail + 1);\n        m_tail = tail;\n    }\n    m_count = count + 1;\n\n    Packet& slot = m_packets[tail];\n",
       "old": "    const unsigned int count = m_count;\n\n    if (!count)\n    {\n        m_tail = m_mask & (m_tail + 1);\n        m_head = m_tail;\n    }\n    else\n    {\n        if (count >= m_capacity)\n            return false;\n        m_tail = m_mask & (m_tail + 1);\n    }\n    m_count = count + 1;\n\n    Packet& slot = m_packets[m_tail];\n"
+    },
+    {
+      "new": "PacketQueue::PacketQueue(unsigned int capacity)\n{\n    m_capacity = 0;\n    m_mask = 0;\n    m_tail = 0;\n    m_head = 0;\n    m_count = 0;\n\n    m_packets = new Packet[capacity];\n",
+      "old": "PacketQueue::PacketQueue(unsigned int capacity)\n    : m_count(0)                                         \n    , m_tail(0)                                          \n    , m_head(0)                                          \n    , m_packets(0)                                       \n    , m_payload(0)                                       \n    , m_capacity(0)                                      \n    , m_mask(0)                                          \n    , m_byte1C(false)                                    \n{\n    m_packets = new Packet[capacity];                    \n    for (unsigned int i = 0; i < capacity; ++i)\n        m_packets[i].pvoid14 = 0;                        \n"
+    },
+    {
+      "new": "        const std::string message = formatString(\"Failed to allocate memory for PacketQueue\");\n        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketQueue.cpp\", 34)\n            << message;\n",
+      "old": "        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketQueue.cpp\", 34)\n            << formatString(\"Failed to allocate memory for PacketQueue\");\n"
+    },
+    {
+      "new": "        const std::string message = formatString(\"Failed to allocate memory for PacketQueue\");\n        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketQueue.cpp\", 48)\n            << message;\n",
+      "old": "        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketQueue.cpp\", 48)\n            << formatString(\"Failed to allocate memory for PacketQueue\");\n"
     }
   ],
   "version": 1

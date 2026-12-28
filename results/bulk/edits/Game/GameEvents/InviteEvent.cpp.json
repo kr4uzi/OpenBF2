@@ -15,6 +15,26 @@
     {
       "new": "    m_team = stream->readUnsigned(8);\n    m_playerId = stream->readUnsigned(8);\n    m_squadId = stream->readUnsigned(8);\n    m_invited = stream->readBool();\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\nbool InviteEvent::serialize(io::BitStream* stream)\n",
       "old": "    int team = 0;\n    stream->readBits(&team, 8);\n    m_team = static_cast<unsigned char>(team);\n\n    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = static_cast<unsigned char>(playerId);\n\n    int squadId = 0;\n    stream->readBits(&squadId, 8);\n    m_squadId = static_cast<unsigned char>(squadId);\n\n    int invited = 0;\n    stream->readBits(&invited, 1);\n    m_invited = (invited == 1);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n\nbool InviteEvent::serialize(io::BitStream* stream)\n"
+    },
+    {
+      "new": "    if (squadManager)\n    {\n        const int leader = static_cast<ISquadManager*>(squadManager)->getSquadLeader(\n",
+      "old": "    if (!squadManager)\n        return true;\n\n    const int leader = static_cast<ISquadManager*>(squadManager)->getSquadLeader(\n"
+    },
+    {
+      "new": "        if (leader != connectionId)\n        {\n",
+      "old": "    if (leader != connectionId)\n    {\n"
+    },
+    {
+      "new": "            if (m_invited)\n                return false;\n        }\n",
+      "old": "        if (m_invited)\n            return false;\n    }\n"
+    },
+    {
+      "new": "        bool invited = m_invited;\n        static_cast<ISquadManager*>(squadManager)->inviteToSquad(\n",
+      "old": "    bool invited = m_invited;\n    static_cast<ISquadManager*>(squadManager)->inviteToSquad(\n"
+    },
+    {
+      "new": "    }\n\n    return true;\n}\n\nbool InviteEvent::deSerialize(io::BitStream* stream)\n",
+      "old": "    return true;\n}\n\nbool InviteEvent::deSerialize(io::BitStream* stream)\n"
     }
   ],
   "version": 1

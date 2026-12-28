@@ -23,21 +23,18 @@ PacketBuffer::PacketBuffer()
  
  
 PacketBuffer::PacketBuffer(unsigned int capacity)
-    : m_count(0)                                         
-    , m_tail(0)                                          
-    , m_head(0)                                          
-    , m_packets(0)                                       
-    , m_payload(0)                                       
-    , m_capacity(0)                                      
-    , m_mask(0)                                          
-/* RECON: different 33:31991 33:41370 */ {
+    : m_capacity(0)
+    , m_mask(0)
+{
+    m_tail = 0;
+    m_head = 0;
+    m_count = 0;
+
     m_packets = new Packet[capacity];                    
-    for (unsigned int i = 0; i < capacity; ++i)
-        m_packets[i].pvoid14 = 0;
 
     if (!m_packets)
     {
-        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/PacketBuffer.cpp", 36)
+        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/PacketBuffer.cpp", 36).getStream()
             << formatString("Failed to allocate memory for PacketBuffer");
         return;
     }
@@ -48,18 +45,16 @@ PacketBuffer::PacketBuffer(unsigned int capacity)
     m_payload = new unsigned char[kPacketPayloadSize * capacity];
     if (!m_payload)
     {
-        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/PacketBuffer.cpp", 50)
+        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/PacketBuffer.cpp", 50).getStream()
             << formatString("Failed to allocate memory for PacketBuffer");
         return;
     }
 
-    unsigned int offset = 0;
     for (unsigned int i = 0; i < m_capacity; ++i)
     {
         m_packets[i].size    = 0;
         m_packets[i].dword8  = 0;
-        m_packets[i].pvoid14 = m_payload + offset;
-        offset += kPacketPayloadSize;
+        m_packets[i].pvoid14 = m_payload + i * kPacketPayloadSize;
     }
 }
 

@@ -43,6 +43,18 @@
     {
       "new": "#include <iostream>\n#include \"CollisionMesh.h\"\n",
       "old": "\n#include \"CollisionMesh.h\"\n"
+    },
+    {
+      "new": "bool CollisionMesh::setGeometry(bool wreckGeom)\n{\n    char message[320];\n\n    if (!m_template->m_loaded)\n        return true;\n\n    if (getGeometryCount() <= 1 && wreckGeom == true)\n        return false;\n\n    const int geometry = (wreckGeom == true);\n    if (geometry == m_requestedGeometry)\n    {\n        m_geometrySelectionPending = 0;\n    }\n    else\n    {\n        m_geometryChangeQueued = 1;\n        m_requestedGeometry = geometry;\n        if (m_geometrySelectionPending == 1)\n        {\n",
+      "old": "bool CollisionMesh::setGeometry(bool wreckGeom)\n{\n    if (!m_template->m_loaded)\n        return true;\n\n    if (getGeometryCount() <= 1 && wreckGeom)\n        return false;\n\n    if (static_cast<int>(wreckGeom) == m_requestedGeometry)\n    {\n        m_geometrySelectionPending = 0;\n    }\n    else\n    {\n        const bool wasPending = (m_geometrySelectionPending == 1);\n        m_geometryChangeQueued = 1;\n        m_requestedGeometry = wreckGeom;\n        if (wasPending)\n        {\n"
+    },
+    {
+      "new": "    if (!m_template->isLodValid(m_requestedGeometry, lod))\n        return false;\n\n    const bool hit = m_template->getDistance(m_requestedGeometry, lod, noFacingFilter,\n                                             objectToWorld, worldToObject, rayStart, rayEnd,\n                                             outNormal, outPosition, outPlaneDist, outAlong,\n                                             outMaterial, faceInfo, frontFaces, firstHit);\n    if (faceInfo)\n    {\n        reinterpret_cast<unsigned char*>(faceInfo)[0] = static_cast<unsigned char>(lod);\n        reinterpret_cast<unsigned char*>(faceInfo)[1] = static_cast<unsigned char>(m_geometry);\n    }\n    return hit;\n",
+      "old": "    bool hit = false;\n    if (m_template->isLodValid(m_requestedGeometry, lod))\n    {\n        hit = m_template->getDistance(m_requestedGeometry, lod, noFacingFilter,\n                                      objectToWorld, worldToObject, rayStart, rayEnd,\n                                      outNormal, outPosition, outPlaneDist, outAlong,\n                                      outMaterial, faceInfo, frontFaces, firstHit);\n        if (faceInfo)\n        {\n            reinterpret_cast<unsigned char*>(faceInfo)[0] = static_cast<unsigned char>(lod);\n            reinterpret_cast<unsigned char*>(faceInfo)[1] = static_cast<unsigned char>(m_geometry);\n        }\n    }\n    return hit;\n"
+    },
+    {
+      "new": "    if (getGeometryCount() <= 1 && wreckGeom == true)\n        return;\n\n    m_template->drawDebugMesh(wreckGeom == true, lod, transform, a, b, c);\n",
+      "old": "    if (getGeometryCount() > 1 || !wreckGeom)\n        m_template->drawDebugMesh(wreckGeom, lod, transform, a, b, c);\n"
     }
   ],
   "version": 1

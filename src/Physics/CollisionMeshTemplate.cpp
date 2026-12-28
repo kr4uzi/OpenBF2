@@ -1292,21 +1292,18 @@ bool CollisionMeshTemplate::save(io::INonlinearStream* stream)
     if (!m_loaded)
         return false;
     const unsigned int geomCount = static_cast<unsigned int>(m_lods.size());
-    stream->write(&geomCount, 4);
+    io::write(stream, geomCount);
     for (unsigned int geom = 0; geom < geomCount; ++geom)
     {
         CollisionGeom& geometry = m_lods[geom];
         const unsigned int lodCount = static_cast<unsigned int>(geometry.lods.size());
-        stream->write(&lodCount, 4);
+        io::write(stream, lodCount);
         for (unsigned int lod = 0; lod < lodCount; ++lod)
         {
             CollisionLod* data = geometry.lods[lod];
-            const unsigned int faceCount = static_cast<unsigned int>(data->faces.size());
-            stream->write(&faceCount, 4);
-            stream->write(&data->faces[0], faceCount * 8);
+            io::write(stream, data->faces);
             const unsigned int vertexCount = static_cast<unsigned int>(data->vertices.size());
-            stream->write(&vertexCount, 4);
-            stream->write(&data->vertices[0], vertexCount * 12);
+            io::write(stream, data->vertices);
             stream->write(&data->materials[0], vertexCount * 2);
             stream->write(&data->boundingBox, 24);
             if (data->bsp.build(&data->vertices, &data->faces, static_cast<int>(lod)))

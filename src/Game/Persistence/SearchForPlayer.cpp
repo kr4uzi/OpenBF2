@@ -15,13 +15,13 @@ static std::string encodeString(const std::string& text)
     std::string result;
     for (unsigned int i = 0; i < text.size(); ++i)
     {
-        if ((text[i] >= '0' && text[i] <= 'Z')
-            || (text[i] >= 'a' && text[i] <= 'z')) result += text[i];
-        else
+        char c = text[i];
+        if (!((text[i] >= '0' && text[i] <= 'Z') || (text[i] >= 'a' && text[i] <= 'z')))
         {
             result += "%";
             result += formatString("%X", text[i]);
         }
+        else result += c;
     }
     return result;
 }

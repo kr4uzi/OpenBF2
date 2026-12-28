@@ -31,6 +31,34 @@
     {
       "new": "#include <iostream>\n#include \"Engine.h\"\n",
       "old": "\n#include \"Engine.h\"\n"
+    },
+    {
+      "new": "    const Vec3& forward = *reinterpret_cast<const Vec3*>(&t.m[8]);\n    const Vec3 force(((float)((((t.m[8]))*(scale)))),((float)((((t.m[9]))*(scale)))),((float)((((t.m[10]))*(scale)))));\n",
+      "old": "    Vec3 forward(t.m[8],t.m[9],t.m[10]);\n    const Vec3 force(((float)((((t.m[8]))*(scale)))),((float)((((t.m[9]))*(scale)))),((float)((((t.m[10]))*(scale)))));\n"
+    },
+    {
+      "new": "float Engine::feedbackLoop(Vec3 force, const Vec3& direction)\n",
+      "old": "void Engine::feedbackLoop(Vec3 force, const Vec3& direction)\n"
+    },
+    {
+      "new": "    const float along = force.x * direction.x + force.y * direction.y + force.z * direction.z;\n",
+      "old": "    const float along = ((float)(((((((direction.y)*(force.y)))+(((direction.x)*(force.x)))))+(((direction.z)*(force.z))))));\n"
+    },
+    {
+      "new": "        if (m_input < 0.0f)\n        {\n            if (m_float1C8 > ratio)\n                m_float1C8 = ratio;\n        }\n        else if (ratio > m_float1C8)\n        {\n            m_float1C8 = ratio;\n        }\n",
+      "old": "        const bool replace = !(m_input < 0.0f) ? ratio > m_float1C8 : m_float1C8 > ratio;\n        if (replace)\n            m_float1C8 = ratio;\n"
+    },
+    {
+      "new": "        if (n < 100.0f)\n        {\n",
+      "old": "        if (!(n < 100.0f))\n        {\n            smoothed = ((float)(((0.99000001f)*(m_float1C8))));\n        }\n        else\n        {\n"
+    },
+    {
+      "new": "            m_float1D0 = ((float)(next));\n            smoothed = ((float)(((((((((m_float1C8)*(n)))+(ratio)))*(0.99000001f)))/(next))));\n        }\n        else\n        {\n            smoothed = ((float)(((0.99000001f)*(m_float1C8))));\n        }\n        m_float1C8 = smoothed;\n",
+      "old": "            m_float1D0 = ((float)(next));\n            smoothed = ((float)(((((((((m_float1C8)*(n)))+(ratio)))*(0.99000001f)))/(next))));\n        }\n        m_float1C8 = smoothed;\n"
+    },
+    {
+      "new": "        m_float1C8 = clamped;\n    }\n    return ratio;\n}\n\n \nvoid Engine::setTrackHasContact(float side)\n",
+      "old": "        m_float1C8 = clamped;\n    }\n}\n\n \nvoid Engine::setTrackHasContact(float side)\n"
     }
   ],
   "version": 1

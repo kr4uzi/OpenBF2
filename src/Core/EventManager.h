@@ -132,7 +132,7 @@ private:
     NotificationEventNode m_notificationNode;  
                                                
     unsigned int          m_nextEventId;       
-    std::map<unsigned int, std::string> m_eventNames[12];   
+    std::map<int, std::string> m_eventNames[12];   
                                                
 
 public:

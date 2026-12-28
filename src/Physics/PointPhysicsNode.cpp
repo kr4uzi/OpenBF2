@@ -392,11 +392,17 @@ void  PointPhysicsNode::setLinearIntegrationVelocity(const Vec3& v) {
  
 void PointPhysicsNode::postFrameUpdate()
 /* RECON: different 33:14450 */ {
-    const Vec3 pos = getAbsolutePosition();
-    Vec3 speed = vec3Scaled(vec3Minus(pos, m_lastPosition), 30.0f);
-    snapSmall(speed);
-    m_absolutePositionalSpeed = speed;
-    m_lastPosition = pos;
+    const Vec3& position = getAbsolutePosition();
+    const Vec3 pos(position.x, position.y, position.z);
+    const Vec3 delta = vec3Minus(pos, m_lastPosition);
+    float x = 30.0f * delta.x;
+    float y = 30.0f * delta.y;
+    float z = 30.0f * delta.z;
+    if (fabsf(x) < EPS) x = 0.0f;
+    if (fabsf(y) < EPS) y = 0.0f;
+    if (fabsf(z) < EPS) z = 0.0f;
+    m_absolutePositionalSpeed.set(x, y, z);
+    m_lastPosition.set(pos.x, pos.y, pos.z);
 }
 
 void  PointPhysicsNode::setLocalLinearSpeed(const Vec3& v)   {

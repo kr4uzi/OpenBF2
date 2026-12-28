@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    const Vec3 point(-d * normal.x, -d * normal.y, -d * normal.z);\n    const Vec3 delta(b.x - a.x, b.y - a.y, b.z - a.z);\n    const float denominator = normal.y * delta.y + normal.x * delta.x\n                            + normal.z * delta.z;\n    if (denominator == 0.0f)\n        return false;\n\n    const Vec3 offset(point.x - a.x, point.y - a.y, point.z - a.z);\n    const float amount = (normal.y * offset.y + normal.x * offset.x\n                        + normal.z * offset.z) / denominator;\n    insideSegment = amount >= 0.0f && amount <= 1.0f;\n\n    const Vec3 direction(b.x - a.x, b.y - a.y, b.z - a.z);\n    const Vec3 step(direction.x * amount, direction.y * amount,\n                    direction.z * amount);\n    const Vec3 result(a.x + step.x, a.y + step.y, a.z + step.z);\n    out = result;\n    return true;\n",
+      "old": "    using namespace world::response_arithmetic;\n    const Vec3 point=stored(times(load(normal),-(d)));\n    const Vector delta=difference(b,a);\n    stored(delta);\n    const float denominator=dot(delta,load(normal));\n    if (denominator==(0)) return false;\n    const Vector offset=difference(point,a);\n    stored(offset);\n    const float amount=((dot(load(normal),offset))/(denominator));\n    insideSegment=((amount)>=((0))) && (((1))>=(amount));\n    const Vector step=times(difference(b,a),amount);\n    stored(step);\n    const Vector result=plus(load(a),step);\n    stored(result);\n    out=stored(result);\n    return true;\n"
+    }
+  ],
+  "version": 1
+}

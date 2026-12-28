@@ -43,6 +43,10 @@
     {
       "new": "\twhile((carry > 0) && (i < longerLen))\n",
       "old": "\twhile((i < longerLen) && (carry > 0))\n"
+    },
+    {
+      "new": "\tGSLINT_ENTERTIMER(GSLintTimerDiv);\n\n\t// we only support oversized sources for calculating a remainder\n",
+      "old": "\tGSLINT_ENTERTIMER(GSLintTimerDiv);\n\n\tmemset(scopy, 0, sizeof(scopy));\n\n\t// we only support oversized sources for calculating a remainder\n"
     }
   ],
   "version": 1

@@ -343,6 +343,14 @@
     {
       "new": "    std::list<world::IPlayer*>::const_iterator it;\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    for (it = players.begin(); it != players.end(); ++it)\n",
       "old": "    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n"
+    },
+    {
+      "new": "static const std::string::size_type kMaxPlayerNameLength = 23;\n",
+      "old": "static const std::string::size_type kMaxPlayerNameLength = 27;\n"
+    },
+    {
+      "new": "bool GameServer::changePlayerName(int playerId, const std::string& name)\n{\n    bool changed = false;\n    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);\n    if (player && name != player->getName())\n    {\n        const std::string baseName(name, 0, kMaxPlayerNameLength);\n        const std::string oldName(player->getName());\n        player->setName(baseName);\n        int suffix = 0;\n        while (player->getName() == oldName)\n        {\n            player->setName(baseName + formatString(\"_%d\", suffix));\n            ++suffix;\n        }\n        sendGameEventToAllConnected(new ChangePlayerNameEvent(player));\n        changed = true;\n    }\n    return changed;\n}\n",
+      "old": "bool GameServer::changePlayerName(int playerId, const std::string& name)\n{\n    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);\n    if (!player || name == player->getName())\n        return false;\n\n    const std::string baseName(name, 0, kMaxPlayerNameLength);\n    const std::string oldName(player->getName());\n    player->setName(baseName);\n    int suffix = 0;\n    while (player->getName() == oldName)\n    {\n        player->setName(baseName + formatString(\"_%d\", suffix));\n        ++suffix;\n    }\n    sendGameEventToAll(new ChangePlayerNameEvent(player));\n    return true;\n}\n"
     }
   ],
   "version": 1

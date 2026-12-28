@@ -39,6 +39,34 @@
     {
       "new": "#include <iostream>\n#include \"BundlePlayer.h\"\n",
       "old": "\n#include \"BundlePlayer.h\"\n"
+    },
+    {
+      "new": "    if (indexA < static_cast<int>(bundle->m_animations.size()) && m_blendIndexB >= 0)\n",
+      "old": "    int count = 0;\n    for (Bundle::AnimationList::const_iterator it = bundle->m_animations.begin();\n         it != bundle->m_animations.end(); ++it)\n        ++count;\n    if (indexA < count && m_blendIndexB >= 0)\n"
+    },
+    {
+      "new": "        if (m_blendIndexB < static_cast<int>(bundle->m_animations.size()))\n",
+      "old": "        int count2 = 0;\n        for (Bundle::AnimationList::const_iterator it = bundle->m_animations.begin();\n             it != bundle->m_animations.end(); ++it)\n            ++count2;\n        if (m_blendIndexB < count2)\n"
+    },
+    {
+      "new": "    const float factor = getSlerpFactor() * weight;\n    if (factor <= 0.0f)\n        return true;\n\n    const Bundle* const bundle = m_bundle;\n    float time = m_time - start;\n    if (bundle->playBackward)\n        time = bundle->length - time;\n    if (m_forceTimeSet)\n        time = animation->length * m_forceTime;\n    skeleton->applyAnimation(animation, time, factor, 1.0f);\n    return true;\n",
+      "old": "    const float factor = getSlerpFactor() * weight;\n    if (factor > 0.0f)\n    {\n        const Bundle* const bundle = m_bundle;\n        float time = m_time - start;\n        if (bundle->playBackward)\n            time = bundle->length - time;\n        if (m_forceTimeSet)\n            time = m_forceTime * animation->length;\n        skeleton->applyAnimation(animation, time, factor, 1.0f);\n    }\n    return true;\n"
+    },
+    {
+      "new": "        for (Bundle::AnimationList::iterator it = m_animIt;\n             it != bundle->m_animations.end(); ++it)\n",
+      "old": "        Bundle::AnimationList::iterator it = m_animIt;\n        if (it == bundle->m_animations.end())\n            return;\n\n        for (; it != bundle->m_animations.end(); ++it)\n"
+    },
+    {
+      "new": "            else if (now > end && animation->looping)\n",
+      "old": "            else if (now <= end || animation->looping)\n"
+    },
+    {
+      "new": "                if (next != bundle->m_animations.end()\n                    && m_time > next->first + next->second->m_invLength)\n                    continue;\n\n                float weight;\n                const float blendIn = animation->m_invLength;\n                const float elapsed = m_time - start;\n                if (blendIn <= 0.0f || blendIn <= elapsed)\n                    weight = 1.0f;\n                else\n                    weight = elapsed / blendIn;\n                applyAnimationOnSkeleton(skeleton, animation, start, weight);\n                bundle = m_bundle;\n",
+      "old": "                if (next == bundle->m_animations.end()\n                    || m_time <= next->first + next->second->m_blendInTime)\n                {\n                    float weight;\n                    const float blendIn = animation->m_blendInTime;\n                    const float elapsed = m_time - start;\n                    if (blendIn <= 0.0f || blendIn <= elapsed)\n                        weight = 1.0f;\n                    else\n                        weight = elapsed / blendIn;\n                    applyAnimationOnSkeleton(skeleton, animation, start, weight);\n                    bundle = m_bundle;\n                }\n"
+    },
+    {
+      "new": "                offset = animationA->length * *anim_offsetBackwardTime;\n",
+      "old": "                offset = *anim_offsetBackwardTime * animationA->length;\n"
     }
   ],
   "version": 1

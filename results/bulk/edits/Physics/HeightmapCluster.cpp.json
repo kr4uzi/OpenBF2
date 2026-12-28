@@ -111,6 +111,14 @@
     {
       "new": "unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const\n{\n    if (isInsideHeightmapCluster(x, z) == true)\n    {\n        IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);\n        if (heightmap != 0)\n            return heightmap->getMaterialInWorldCoords(x, z);\n    }\n    return 0;\n}\n",
       "old": "unsigned char HeightmapCluster::getMaterialInWorldCoords(float x, float z) const\n{\n    if (isInsideHeightmapCluster(x, z) != true)\n        return 0;\n    IHeightmap* heightmap = getHeightmapInWorldCoords(x, z);\n    if (heightmap == 0)\n        return 0;\n    return heightmap->getMaterialInWorldCoords(x, z);\n}\n"
+    },
+    {
+      "new": "    for (int z = -n / 2; z <= n / 2; ++z)\n",
+      "old": "    for (int z = -(n / 2); z <= n / 2; ++z)\n"
+    },
+    {
+      "new": "        for (int x = -n / 2; x <= n / 2; ++x)\n",
+      "old": "        for (int x = -(n / 2); x <= n / 2; ++x)\n"
     }
   ],
   "version": 1

@@ -30,9 +30,11 @@ GameEventManager::GameEventManager(bool isDemoPlayback)
     , m_recvSequence(0)                           
     , m_byteA0(false)                        
     , m_isDemoPlayback(isDemoPlayback)       
-/* RECON: different 33:18046 33:56706 */ {
+{
      
      
+
+    m_sendQueue.clear();
 
     for (int i = 0; i <= 31; ++i)            
         m_sentBlocks[i] = 0;
@@ -48,34 +50,28 @@ GameEventManager::~GameEventManager()
  
  
 void GameEventManager::reset()
-/* RECON: different 33:18621 */ {
-    m_recvEvents.clear();
+{
+    m_sendQueue.clear();
 
     m_nextSendBlockIndex = 0;                             
     m_nextRecvBlockIndex = 0;                             
-    m_sendSequence       = 0;                             
-    m_recvEventCount     = 0;                             
+    m_sendSequence       = 0;
+    m_recvSequence       = 0;
+    m_dword94            = 0;
+    m_recvEventCount     = 0;
      
      
 
-    for (std::map<int, std::list<SmartPtr<GameEvent> >*>::iterator it = m_pendingRecvBlocks.begin();
-         it != m_pendingRecvBlocks.end(); ++it)
+    std::map<int, std::list<SmartPtr<GameEvent> >*>::iterator it(0);
+    for (it = m_pendingRecvBlocks.begin(); it != m_pendingRecvBlocks.end(); ++it)
     {
-        if (it->second)
-        {
-            it->second->clear();
-            delete it->second;
-        }
+        delete it->second;
         it->second = 0;                                   
     }
 
-    for (int i = 0; i < 32; ++i)
+    for (unsigned int i = 0; i < 32; ++i)
     {
-        if (m_sentBlocks[i])
-        {
-            m_sentBlocks[i]->clear();
-            delete m_sentBlocks[i];
-        }
+        delete m_sentBlocks[i];
         m_sentBlocks[i] = 0;
     }
 }
@@ -190,7 +186,7 @@ unsigned int GameEventManager::transmit(io::BitStream* stream, PacketStatus& sta
                 EventSaveQueueEntry entry;
                 entry.blockIndex = static_cast<int>(blockIndex);
                 entry.events     = pending;
-                m_inFlightBlocks.push_back(entry);
+                m_inFlightBlocks.push(entry);
 
                 ++m_nextSendBlockIndex;                             
             }
@@ -201,7 +197,7 @@ unsigned int GameEventManager::transmit(io::BitStream* stream, PacketStatus& sta
          
         blockIndex = static_cast<unsigned int>(m_resendBlocks.front().blockIndex);
         pending    = m_resendBlocks.front().events;
-        m_resendBlocks.pop_front();
+        m_resendBlocks.pop();
 
         std::list<SmartPtr<GameEvent> > batch;
         while (!pending.empty())
@@ -226,7 +222,7 @@ unsigned int GameEventManager::transmit(io::BitStream* stream, PacketStatus& sta
             EventSaveQueueEntry entry;
             entry.blockIndex = static_cast<int>(blockIndex);
             entry.events     = pending;
-            m_inFlightBlocks.push_back(entry);
+            m_inFlightBlocks.push(entry);
         }
     }
 
@@ -302,10 +298,10 @@ void GameEventManager::handlePacketStatus(PacketStatus&  , bool& delivered)
         EventSaveQueueEntry entry;
         entry.blockIndex = blockIndex;
         entry.events     = events;
-        m_resendBlocks.push_back(entry);
+        m_resendBlocks.push(entry);
     }
 
-    m_inFlightBlocks.pop_front();
+    m_inFlightBlocks.pop();
 }
 
 SmartPtr<GameEvent> GameEventManager::getNextRcvdEvent()
@@ -539,28 +535,23 @@ bool GameEventManager::advanceLastConfirmedBlockIndex()
     if (next == (m_nextSendBlockIndex & 31))              
         return false;
 
-    std::list<SmartPtr<GameEvent> >* const block = m_sentBlocks[next];
-    if (!block)
+    if (!m_sentBlocks[next])
         return false;
 
-    while (!block->empty())
+    while (!m_sentBlocks[next]->empty())
     {
-        GameEvent* const event = block->front();
-        if (event)
-            event->addRef();
+        SmartPtr<GameEvent> event = m_sentBlocks[next]->front();
         event->eventReceivedByRemote(&m_connectionId);    
+        std::list<SmartPtr<GameEvent> >* block = m_sentBlocks[next];
         block->erase(block->begin());
-        if (event)
-            event->release();
     }
 
-    delete block;
-    m_sentBlocks[next] = 0;
+    delete m_sentBlocks[next];
     m_lastConfirmedBlockIndex = next;
+    m_sentBlocks[next] = 0;
     return true;
 }
 
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:650 */ { int a[40]; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:61316 std::__uninitialized_copy_aux */

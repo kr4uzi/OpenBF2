@@ -7,6 +7,46 @@
     {
       "new": "    IObject* object = m_object.get();\n    if (object)\n        game->destroyObject(object);\n",
       "old": "    if (m_object.get())\n        game->destroyObject(m_object.get());\n"
+    },
+    {
+      "new": "#include <algorithm>\n#include <cmath>\n#include <string>\n",
+      "old": "#include <cmath>\n#include <string>\n"
+    },
+    {
+      "new": "    IObjectTemplate* markerTemplate;\n    switch (order.orderId)\n",
+      "old": "    const char* markerTemplateName = 0;\n    switch (order.orderId)\n"
+    },
+    {
+      "new": "        case 4:\n            markerTemplate = objectTemplateManager->getTemplate(\n                std::string(\"ordermarker_move\"));\n            break;\n",
+      "old": "        case 4:\n            markerTemplateName = \"ordermarker_move\";\n            break;\n"
+    },
+    {
+      "new": "        case 5:\n        case 8:\n        case 9:\n            markerTemplate = objectTemplateManager->getTemplate(\n                std::string(\"ordermarker_attack\"));\n            break;\n",
+      "old": "        case 5:\n        case 8:\n        case 9:\n            markerTemplateName = \"ordermarker_attack\";\n            break;\n"
+    },
+    {
+      "new": "        case 6:\n        case 7:\n            markerTemplate = objectTemplateManager->getTemplate(\n                std::string(\"ordermarker_defend\"));\n            break;\n",
+      "old": "        case 6:\n        case 7:\n            markerTemplateName = \"ordermarker_defend\";\n            break;\n"
+    },
+    {
+      "new": "    IObject* const markerObject = markerTemplate->createObject();\n",
+      "old": "    IObjectTemplate* const markerTemplate =\n        objectTemplateManager->getTemplate(std::string(markerTemplateName));\n    IObject* const markerObject = markerTemplate->createObject();\n"
+    },
+    {
+      "new": "    Vec3 requestedPosition(order.points[0].x,\n                           order.points[0].y + 1.0f,\n                           order.points[0].z);\n\n    const float terrainHeight =\n        static_cast<IHeightmapCluster*>(heightmapCluster)->\n            getHeightInWorldCoords(requestedPosition);\n    const float waterHeight =\n        static_cast<IHeightmapCluster*>(heightmapCluster)->\n            getWaterLevelInWorldCoords(requestedPosition);\n    float surfaceHeight = std::max(terrainHeight, waterHeight);\n",
+      "old": "    Vec3 requestedPosition = order.points[0];\n    requestedPosition.y += 1.0f;\n\n    IHeightmapCluster* const cluster = static_cast<IHeightmapCluster*>(heightmapCluster);\n#if DEDICATED && !defined(_MSC_VER)\n    const float terrainHeight = ((float)(cluster->getHeightInWorldCoords(requestedPosition)));  \n#else\n    const float terrainHeight = cluster->getHeightInWorldCoords(requestedPosition);\n#endif\n    float surfaceHeight = cluster->getWaterLevelInWorldCoords(requestedPosition);\n    if (surfaceHeight <= terrainHeight)\n        surfaceHeight = terrainHeight;\n"
+    },
+    {
+      "new": "    IObject* hitObject;\n",
+      "old": "    IObject* hitObject = 0;\n"
+    },
+    {
+      "new": "    int hitPart;\n    ObjectFlagPredicatorEx predicator(0x1000100u, 8u);\n\n    Vec3 markerPosition = requestedPosition;\n    if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,\n                                     requestedPosition,\n                                     Vec3(0.0f, -100.0f, 0.0f), &predicator,\n                                     true, false, false, true, 0))\n    {\n        markerPosition.y = std::max(surfaceHeight, hitPoint.y);\n    }\n    else\n    {\n        markerPosition.y = surfaceHeight;\n    }\n\n    markerPosition.y += markerObject->getVisualBoundingRadius() * 0.5f;\n",
+      "old": "    int hitPart;\n    const Vec3 down( 0.0f, -100.0f, 0.0f );\n    ObjectFlagPredicatorEx predicator(0x1000100u, 8u);\n\n    float markerSurface = surfaceHeight;\n    if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,\n                                     requestedPosition, down, &predicator,\n                                     true, false, false, true, 0))\n    {\n        markerSurface = hitPoint.y;\n        if (markerSurface <= surfaceHeight)\n            markerSurface = surfaceHeight;\n    }\n\n    Vec3 markerPosition = requestedPosition;\n    markerPosition.y = markerSurface + markerObject->getVisualBoundingRadius() * 0.5f;\n"
+    },
+    {
+      "new": "    SingletonServer::m_iNametagManager->removeItem(1, m_order, m_markerId);\n}\n\nObjectFlagPredicatorEx::ObjectFlagPredicatorEx(unsigned int flags,\n                                             unsigned int clearFlags)\n    : m_flags(flags), m_clearFlags(clearFlags)\n{\n}\n",
+      "old": "    SingletonServer::m_iNametagManager->removeItem(1, m_order, m_markerId);\n}\n"
     }
   ],
   "version": 1

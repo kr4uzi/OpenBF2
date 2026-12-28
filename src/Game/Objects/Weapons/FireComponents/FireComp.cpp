@@ -646,7 +646,7 @@ IObject* FireComp::createProjectile(const IObjectTemplate* objectTemplate, const
                 object->queryInterface(IID_IProjectileObject));
              
              
-            static_cast<GenericProjectile*>(projectileFace)->setLocalPredict(true);
+            projectileFace->setLocalPredict(true);
             object->init();
 
             IPhysicsNode* const node = static_cast<IPhysicsNode*>(
@@ -675,7 +675,7 @@ IObject* FireComp::createProjectile(const IObjectTemplate* objectTemplate, const
 
         IProjectileObject* const projectileFace = static_cast<IProjectileObject*>(
             object->queryInterface(IID_IProjectileObject));
-        static_cast<GenericProjectile*>(projectileFace)->setLocalPredict(true);
+        projectileFace->setLocalPredict(true);
         object->init();
 
         IPhysicsNode* const node = static_cast<IPhysicsNode*>(

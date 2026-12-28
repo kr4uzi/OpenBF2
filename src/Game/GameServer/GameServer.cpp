@@ -328,7 +328,7 @@ extern IBase* spawnManager;
  
  
  
-static const std::string::size_type kMaxPlayerNameLength = 27;
+static const std::string::size_type kMaxPlayerNameLength = 23;
 
  
  
@@ -4610,21 +4610,23 @@ bool GameServer::isClientReady(int connectionId)
  
 bool GameServer::changePlayerName(int playerId, const std::string& name)
 /* RECON: different 33:20453 */ {
+    bool changed = false;
     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
-    if (!player || name == player->getName())
-        return false;
-
-    const std::string baseName(name, 0, kMaxPlayerNameLength);
-    const std::string oldName(player->getName());
-    player->setName(baseName);
-    int suffix = 0;
-    while (player->getName() == oldName)
+    if (player && name != player->getName())
     {
-        player->setName(baseName + formatString("_%d", suffix));
-        ++suffix;
+        const std::string baseName(name, 0, kMaxPlayerNameLength);
+        const std::string oldName(player->getName());
+        player->setName(baseName);
+        int suffix = 0;
+        while (player->getName() == oldName)
+        {
+            player->setName(baseName + formatString("_%d", suffix));
+            ++suffix;
+        }
+        sendGameEventToAllConnected(new ChangePlayerNameEvent(player));
+        changed = true;
     }
-    sendGameEventToAll(new ChangePlayerNameEvent(player));
-    return true;
+    return changed;
 }
 
 bool GameServer::getConnectionStatus(int connectionId, io::ConnectionStatus& out)

@@ -40,6 +40,11 @@ typedef long double TeamBalanceReal;
 
 namespace dice {
 namespace hfe {
+
+template <>
+bool Hash<std::string, world::IPlayer*, StringHashNoCaseHashFunc>::exists(
+    const std::string& name, unsigned int bucket) const;
+
 namespace world {
 
 extern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;
@@ -79,6 +84,9 @@ PlayerManager::~PlayerManager()
  
 const std::list<IPlayer*>& PlayerManager::getPlayersInSquad(int team, int squad)
 /* RECON: different 33:21725 */ {
+    {
+        char debugText[256];
+    }
     m_playersByScore.resize(0);
     std::list<IPlayer*>::iterator it;
     for (it = m_players.begin(); it != m_players.end(); ++it)
@@ -502,20 +510,23 @@ void PlayerManager::addPlayer(IPlayer* player)
  
 void PlayerManager::removePlayer(IPlayer* player)
 /* RECON: different 33:40933 */ {
+    {
+        char debugText[320];
+    }
     SingletonServer::m_iNametagManager->removeItem(0, player);        
+    std::map<int, IPlayer*>::iterator byId;
     m_playerNames.remove(player->getName());
     m_players.remove(player);
 
-    const int id = player->getId();
-    std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);
+    byId = m_playersById.find(player->getId());
     if (byId != m_playersById.end())
         m_playersById.erase(byId);
 
     setActivePlayer(0);
 
-    if (m_localHumanPlayer == player)
+    if (player == m_localHumanPlayer)
         m_localHumanPlayer = 0;
-    if (m_players.empty())
+    if (m_players.size() == 0)
         m_localHumanPlayer = 0;
 
     if (gameLogic->isServer())
@@ -526,11 +537,10 @@ void PlayerManager::removePlayer(IPlayer* player)
  
  
 void PlayerManager::removePlayerId(int id)
-/* RECON: different 33:68166 */ {
+{
     std::map<int, IPlayer*>::iterator byId = m_playersById.find(id);
-    if (byId == m_playersById.end())
-        return;
-    m_playersById.erase(byId);
+    if (byId != m_playersById.end())
+        m_playersById.erase(byId);
 }
 
  
@@ -570,6 +580,9 @@ IPlayer* PlayerManager::getPlayerFromId(int id)
  
 IPlayer* PlayerManager::createPlayer(unsigned int classId, const std::string& name, int playerId)
 /* RECON: different 33:60483 */ {
+    {
+        char debugText[320];
+    }
     (void)classId;       
 
     if (playerId < 0)

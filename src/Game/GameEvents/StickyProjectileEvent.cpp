@@ -319,18 +319,18 @@ bool StickyProjectileEvent::deSerialize(io::BitStream* stream)
         m_childIndex = static_cast<unsigned char>(stream->readUnsigned(8));
     }
 
+    m_playerId = static_cast<unsigned char>(stream->readUnsigned(8));
+
     Vec3& right = reinterpret_cast<Vec3&>(m_transform.m[0]);
     Vec3& up = reinterpret_cast<Vec3&>(m_transform.m[4]);
-    Vec3& forward = reinterpret_cast<Vec3&>(m_transform.m[8]);
     Vec3& position = reinterpret_cast<Vec3&>(m_transform.m[12]);
-
-    m_playerId = static_cast<unsigned char>(stream->readUnsigned(8));
 
     m_transform.m[15] = 1.0f;
     m_transform.m[12] = 0.0f;
     m_transform.m[13] = 0.0f;
     m_transform.m[14] = 0.0f;
 
+    Vec3& forward = reinterpret_cast<Vec3&>(m_transform.m[8]);
     forward = readStickyVector(stream);
     right = readStickyVector(stream);
     up = readStickyVector(stream);

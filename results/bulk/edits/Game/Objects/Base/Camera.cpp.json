@@ -123,6 +123,46 @@
     {
       "new": "        framePosition = Vec3(\n            currentPosition.x + direction.x,\n            currentPosition.y + direction.y,\n            currentPosition.z + direction.z);\n    }\n    else\n    {\n        direction = cameraFrameDifference(framePosition, currentPosition);\n    }\n\n    cameraScaleVector(direction, -1.0f);\n    calcLookAtMatrix(m_defaultTransformation, Vec3(0.0f, 0.0f, 0.0f),\n                     direction, Vec3(0.0f, 1.0f, 0.0f));\n    *reinterpret_cast<Vec3*>(&m_defaultTransformation.m[12]) = framePosition;\n",
       "old": "        framePosition.x = currentPosition.x + direction.x;\n        framePosition.y = currentPosition.y + direction.y;\n        framePosition.z = currentPosition.z + direction.z;\n    }\n\n    const Vec3 origin(0.0f, 0.0f, 0.0f);\n    const Vec3 target(-direction.x, -direction.y, -direction.z);\n    const Vec3 up(0.0f, 1.0f, 0.0f);\n    calcLookAtMatrix(m_defaultTransformation, origin, target, up);\n    m_defaultTransformation.m[12] = framePosition.x;\n    m_defaultTransformation.m[13] = framePosition.y;\n    m_defaultTransformation.m[14] = framePosition.z;\n"
+    },
+    {
+      "new": "void Camera::handleUpdate(float deltaTime, unsigned int flags)\n{\n    if (flags & 4)\n",
+      "old": "void Camera::handleUpdate(float deltaTime, unsigned int flags)\n{\n    typedef object_detail::LayoutAccess L;\n\n    if (flags & 4)\n"
+    },
+    {
+      "new": "    IPlayer* const local = playerManager->getLocalHumanPlayer();\n    IPlayerControlObject* pco;\n    IObject* node = this;\n    for (;;)\n    {\n        if (!node)\n        {\n            pco = 0;\n            break;\n        }\n        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n        node = node->getParent();\n    }\n\n    if (pco && local && local == pco->getOccupingPlayer())\n",
+      "old": "    IPlayer* const local = playerManager->getLocalHumanPlayer();\n    IPlayerControlObject* pco = 0;\n    for (IObject* node = this; node; node = L::parent(node))\n    {\n        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n\n    if (pco && local && pco->getOccupingPlayer() == local)\n"
+    },
+    {
+      "new": "    if (pco && local && local == pco->getOccupingPlayer())\n    {\n        if (m_closeVehicleCheckTime > 1.0f / g_checkCloseVehicleFreq)\n        {\n            updateCloseVehicleShake();\n            m_closeVehicleCheckTime = 0.0f;\n        }\n        else\n        {\n            m_closeVehicleCheckTime += deltaTime;\n        }\n    }\n\n    if (pco)\n    {\n        if (IPlayer* const occupant = pco->getOccupingPlayer())\n",
+      "old": "    if (pco)\n    {\n        if (local && pco->getOccupingPlayer() == local)\n        {\n            if (m_closeVehicleCheckTime > 1.0f / g_checkCloseVehicleFreq)\n            {\n                updateCloseVehicleShake();\n                m_closeVehicleCheckTime = 0.0f;\n            }\n            else\n            {\n                m_closeVehicleCheckTime += deltaTime;\n            }\n        }\n\n        if (IPlayer* const occupant = pco->getOccupingPlayer())\n"
+    },
+    {
+      "new": "    switch (m_viewMode)\n    {\n    case 1:\n        assignCameraMatrix(m_defaultTransformation, getTransformationCVMInside(deltaTime));\n        break;\n    case 2:\n        assignCameraMatrix(m_defaultTransformation, getTransformationCVMNose(deltaTime));\n        break;\n    case 3:\n        assignCameraMatrix(m_defaultTransformation, getTransformationCVMChase(deltaTime, false));\n        break;\n    case 4:\n        assignCameraMatrix(m_defaultTransformation, getTransformationCVMChase(deltaTime, true));\n        break;\n    case 5:\n        assignCameraMatrix(m_defaultTransformation, getTransformationCVMFlyBy(deltaTime));\n        break;\n    case 6:\n        assignCameraMatrix(m_defaultTransformation, getTransformationCVMTrace(deltaTime));\n        break;\n    default:\n        assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());\n        break;\n    }\n\n    return m_defaultTransformation;\n",
+      "old": "    const Mat4* transform;\n    switch (m_viewMode)                                        \n    {\n    case 1:  transform = &getTransformationCVMInside(deltaTime);       break;\n    case 2:  transform = &getTransformationCVMNose(deltaTime);         break;\n    case 3:  transform = &getTransformationCVMChase(deltaTime, false); break;\n    case 4:  transform = &getTransformationCVMChase(deltaTime, true);  break;\n    case 5:  transform = &getTransformationCVMFlyBy(deltaTime);        break;\n    case 6:  transform = &getTransformationCVMTrace(deltaTime);        break;\n    default: transform = &getAbsoluteTransformation();                 break;    \n    }\n\n    m_defaultTransformation = *transform;\n    return m_defaultTransformation;\n"
+    },
+    {
+      "new": "            const Vec3& forward =\n                *reinterpret_cast<const Vec3*>(&m_defaultTransformation.m[8]);\n            setRotateAboutLine(rotation, roll, forward);\n",
+      "old": "            const Vec3 forward( m_defaultTransformation.m[8],\n                                   m_defaultTransformation.m[9],\n                                   m_defaultTransformation.m[10] );\n            setRotateAboutLine(rotation, roll, forward);\n"
+    },
+    {
+      "new": "void Camera::setExternCameraTrans(Mat4 transform)\n{\n    assignCameraMatrix(m_externCameraTrans, transform);\n}\n",
+      "old": "void Camera::setExternCameraTrans(Mat4 transform)\n{\n    m_externCameraTrans = transform;\n}\n"
+    },
+    {
+      "new": "Vec3 Camera::readFrame()\n{\n    Vec3 result;\n    Vec3 currentPosition;\n\n    if (m_traceBuffer.empty())\n",
+      "old": "Vec3 Camera::readFrame()\n{\n    if (m_traceBuffer.empty())\n"
+    },
+    {
+      "new": "        if (next == m_traceBuffer.end() || next->time >= m_frameTime)\n            break;\n        m_traceBuffer.erase(m_traceBuffer.begin());\n",
+      "old": "        if (next == m_traceBuffer.end() || !(next->time < m_frameTime))\n            break;\n        m_traceBuffer.erase(frame);\n"
+    },
+    {
+      "new": "    currentPosition.set(frame->position.x, frame->position.y, frame->position.z);\n    const float currentTime = frame->time;\n    std::list<Frame>::iterator next = frame;\n    ++next;\n    if (next == m_traceBuffer.end())\n        return currentPosition;\n\n    result.set(next->position.x, next->position.y, next->position.z);\n    float blend = (m_frameTime - currentTime) / (next->time - currentTime);\n",
+      "old": "    const Frame current = *frame;\n    std::list<Frame>::iterator next = frame;\n    ++next;\n    if (next == m_traceBuffer.end())\n        return current.position;\n\n    float blend = (m_frameTime - current.time) / (next->time - current.time);\n"
+    },
+    {
+      "new": "    const float inverseBlend = 1.0f - blend;\n    currentPosition.set(currentPosition.x * inverseBlend,\n                        currentPosition.y * inverseBlend,\n                        currentPosition.z * inverseBlend);\n    result.set(result.x * blend, result.y * blend, result.z * blend);\n    result.set(result.x + currentPosition.x,\n               result.y + currentPosition.y,\n               result.z + currentPosition.z);\n    return result;\n",
+      "old": "    const float inverseBlend = 1.0f - blend;\n    Vec3 result(\n        current.position.x * inverseBlend + next->position.x * blend,\n        current.position.y * inverseBlend + next->position.y * blend,\n        current.position.z * inverseBlend + next->position.z * blend\n    );\n    return result;\n"
     }
   ],
   "version": 1

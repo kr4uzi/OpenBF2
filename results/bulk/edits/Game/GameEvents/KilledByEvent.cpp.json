@@ -3,6 +3,18 @@
     {
       "new": "#include <iostream>\n#line 1\n#include \"KilledByEvent.h\"\n",
       "old": "#include \"KilledByEvent.h\"\n"
+    },
+    {
+      "new": "    m_data.killerPlayerId = stream->readUnsigned(8);\n    m_data.victimPlayerId = stream->readUnsigned(8);\n    m_data.isKillerPlayerAlive = stream->readBool();\n",
+      "old": "    int killerPlayerId = 0;\n    stream->readBits(&killerPlayerId, 8);\n    m_data.killerPlayerId = static_cast<unsigned char>(killerPlayerId);\n\n    int victimPlayerId = 0;\n    stream->readBits(&victimPlayerId, 8);\n    m_data.victimPlayerId = static_cast<unsigned char>(victimPlayerId);\n\n    int isKillerPlayerAlive = 0;\n    stream->readBits(&isKillerPlayerAlive, 1);\n    m_data.isKillerPlayerAlive = (isKillerPlayerAlive == 1);\n"
+    },
+    {
+      "new": "    m_data.field04 = stream->readUnsigned(16);\n    m_data.someObjTemplateId = stream->readUnsigned(32);\n    m_data.vehicleTemplateId = stream->readUnsigned(32);\n    m_data.lastHitBoneIndex = stream->readUnsigned(8);\n",
+      "old": "    int field04 = 0;\n    stream->readBits(&field04, 16);\n    m_data.field04 = static_cast<unsigned short>(field04);\n\n    int someObjTemplateId = 0;\n    stream->readBits(&someObjTemplateId, 32);\n    m_data.someObjTemplateId = static_cast<unsigned int>(someObjTemplateId);\n\n    int vehicleTemplateId = 0;\n    stream->readBits(&vehicleTemplateId, 32);\n    m_data.vehicleTemplateId = static_cast<unsigned int>(vehicleTemplateId);\n\n    int lastHitBoneIndex = 0;\n    stream->readBits(&lastHitBoneIndex, 8);\n    m_data.lastHitBoneIndex = static_cast<unsigned char>(lastHitBoneIndex);\n"
+    },
+    {
+      "new": "    m_data.lastHitDirection =\n        stream->readCompressedVector(stream->getCompressionVector(),\n                                     LAST_HIT_DIRECTION_SCALE);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
+      "old": "    m_data.lastHitDirection =\n        stream->readCompressedVector(stream->getCompressionVector(),\n                                     LAST_HIT_DIRECTION_SCALE);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
     }
   ],
   "version": 1

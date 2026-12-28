@@ -260,8 +260,8 @@ std::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplat
     std::string result;
     const std::map<unsigned int, world::IObject*>& objects =
         world::objectManager->getAllObjectsFromGrid();
-    for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin();
-         it != objects.end(); ++it)
+    std::map<unsigned int, world::IObject*>::const_iterator it;
+    for (it = objects.begin(); it != objects.end(); ++it)
     {
         world::IObject* object = it->second;
         if (object->getTemplate() == objectTemplate)
@@ -370,7 +370,7 @@ std::string ObjectTemplateAdm::getObjectInfo(const world::IObject* object)
  
 std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)
 /* RECON: different 33:47060 */ {
-    std::ostringstream out;
+    std::stringstream out;
     if (objectTemplate)
         out << "\"" << objectTemplate->getName() << "\" of primitive "
             << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
@@ -468,10 +468,12 @@ void ObjectTemplateAdm::deleteAllTemplates()
 
  
 void ObjectTemplateAdm::deleteAllObjects()
-/* RECON: different 33:22916 */ {
+{
     setActiveObject(0);
-    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();
-    __typeof__(objects.begin()) it;
+    BF_ASSERT(world::objectManager);
+    const std::map<unsigned int, world::IObject*>& objects =
+        world::objectManager->getAllObjectsFromGrid();
+    std::map<unsigned int, world::IObject*>::const_iterator it;
     for (it = objects.begin(); it != objects.end(); )
     {
         world::IObject* object = it->second;
@@ -831,12 +833,17 @@ bool ObjectTemplateAdm::loadAllTemplatesAndObjects(const std::string& objects, c
  
 void ObjectTemplateAdm::updateTemplate(const world::IObjectTemplate* objectTemplate)
 /* RECON: different 33:15725 */ {
-    Vec3 unused[4] = {};
+    Vec3 unused1;
+    Vec3 unused2;
+    Vec3 unused3;
+    Vec3 unused4;
     if (objectTemplate)
     {
         initMemStream();
-        const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();
-        for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)
+        const std::map<unsigned int, world::IObject*>& objects =
+            world::objectManager->getAllObjectsFromGrid();
+        std::map<unsigned int, world::IObject*>::const_iterator it;
+        for (it = objects.begin(); it != objects.end(); ++it)
             if (it->second->getTemplate() == objectTemplate)
             {
                 makeConsoleScript(it->second, m_memStream);
@@ -1237,11 +1244,14 @@ bool ObjectTemplateAdm::saveAllTemplates(const std::string& path)
 bool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints,
                                        bool objectSpawners, bool controlPoints)
 /* RECON: different 33:66641 */ {
-    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &initialObjects = world::objectManager->getAllObjectsFromGrid();
-    for (__typeof__(initialObjects.begin()) it = initialObjects.begin(); it != initialObjects.end(); ++it)
+    typedef std::map<unsigned int, world::IObject*> ObjectMap;
+
+    const ObjectMap& initialObjects = world::objectManager->getAllObjectsFromGrid();
+    ObjectMap::const_iterator it;
+    for (it = initialObjects.begin(); it != initialObjects.end(); ++it)
     {
         world::IObject* object = it->second;
-        __typeof__(it) otherIt = it;
+        ObjectMap::const_iterator otherIt = it;
         ++otherIt;
         for (; otherIt != initialObjects.end(); ++otherIt)
         {
@@ -1268,15 +1278,16 @@ bool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints
     io::File file;
     if (!file.open(filename, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
         return false;
-    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objects = world::objectManager->getAllObjectsFromGrid();
-    for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)
+    const ObjectMap& objects = world::objectManager->getAllObjectsFromGrid();
+    ObjectMap::const_iterator objectIt;
+    for (objectIt = objects.begin(); objectIt != objects.end(); ++objectIt)
     {
-        world::IObject* object = it->second;
+        world::IObject* object = objectIt->second;
         std::string name = object->getTemplate()->getName();
         if (object && (object->getFlags() & 0x20000) &&
             spawnPoints == isSpawnPoint(object) && objectSpawners == isObjectSpawner(object) &&
             controlPoints == isControlPoint(object) && !object->getParent() &&
-            !object->queryInterface(0xc367))
+            !object->queryInterface(world::IID_ICameraObject))
         {
             std::ostringstream out;
             const std::string& objectName = object->getName();
@@ -1285,15 +1296,17 @@ bool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints
             makeConsoleScript(object, file.getStream());
         }
     }
-    const __typeof__(world::objectManager->getAllObjectsFromGrid()) &objectsAgain = world::objectManager->getAllObjectsFromGrid();
-    for (__typeof__(objectsAgain.begin()) it = objectsAgain.begin(); it != objectsAgain.end(); ++it)
+    const ObjectMap& objectsAgain = world::objectManager->getAllObjectsFromGrid();
+    ObjectMap::const_iterator objectItAgain;
+    for (objectItAgain = objectsAgain.begin(); objectItAgain != objectsAgain.end(); ++objectItAgain)
     {
-        world::IObject* object = it->second;
+        world::IObject* object = objectItAgain->second;
         std::string name = object->getTemplate()->getName();
         if (object && (object->getFlags() & 0x20000) &&
             spawnPoints == isSpawnPoint(object) && objectSpawners == isObjectSpawner(object) &&
             controlPoints == isControlPoint(object) && !object->getParent() &&
-            !object->queryInterface(0xc367) && (m_flag1 || !object->queryInterface(0xc4c5)))
+            !object->queryInterface(world::IID_ICameraObject) &&
+            (m_flag1 || !object->queryInterface(world::IID_IPlayerControlObject)))
         {
             std::ostringstream out;
             const std::string& objectName = object->getName();
@@ -1423,8 +1436,43 @@ bool ObjectTemplateAdm::saveAllUsedTemplates(const std::string& path) const
  
 Mat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)
 /* RECON: different 33:31911 */ {
-    Mat4 camera = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
-    Mat4 result = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
+    Mat4 camera;
+    for (int i = 0; i < 4; ++i)
+    {
+        camera.m[i * 4] = 0.0f;
+        camera.m[i * 4 + 1] = 0.0f;
+        camera.m[i * 4 + 2] = 0.0f;
+        camera.m[i * 4 + 3] = 0.0f;
+    }
+    camera.m[0] = 1.0f;
+    camera.m[1] = 0.0f;
+    camera.m[2] = 0.0f;
+    camera.m[3] = 0.0f;
+    camera.m[4] = 0.0f;
+    camera.m[5] = 1.0f;
+    camera.m[6] = 0.0f;
+    camera.m[7] = 0.0f;
+    camera.m[8] = 0.0f;
+    camera.m[9] = 0.0f;
+    camera.m[10] = 1.0f;
+    camera.m[11] = 0.0f;
+    camera.m[12] = 0.0f;
+    camera.m[13] = 0.0f;
+    camera.m[14] = 0.0f;
+    camera.m[15] = 1.0f;
+
+    Mat4 result;
+    for (int i = 0; i < 4; ++i)
+    {
+        result.m[i * 4] = 0.0f;
+        result.m[i * 4 + 1] = 0.0f;
+        result.m[i * 4 + 2] = 0.0f;
+        result.m[i * 4 + 3] = 0.0f;
+    }
+    result.m[15] = 1.0f;
+    result.m[10] = 1.0f;
+    result.m[5] = 1.0f;
+    result.m[0] = 1.0f;
     Vec3 position(camera.m[12], camera.m[13], camera.m[14]);
     Vec3 forward(camera.m[8], camera.m[9], camera.m[10]);
     if (!object->queryComponent(geom::IID_IGeometry, geom::IID_IGeometry))
@@ -1437,11 +1485,25 @@ Mat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)
     forward.x = static_cast<float>(forward.x * distance);
     forward.y = static_cast<float>(forward.y * distance);
     forward.z = static_cast<float>(forward.z * distance);
-    const Mat4 identity = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
-    result = identity;
-    result.m[12] = forward.x + position.x;
-    result.m[13] = forward.y + position.y;
-    result.m[14] = forward.z + position.z;
+    const Vec3 translation(forward.x + position.x,
+                           forward.y + position.y,
+                           forward.z + position.z);
+    result.m[0] = 1.0f;
+    result.m[1] = 0.0f;
+    result.m[2] = 0.0f;
+    result.m[3] = 0.0f;
+    result.m[4] = 0.0f;
+    result.m[5] = 1.0f;
+    result.m[6] = 0.0f;
+    result.m[7] = 0.0f;
+    result.m[8] = 0.0f;
+    result.m[9] = 0.0f;
+    result.m[10] = 1.0f;
+    result.m[11] = 0.0f;
+    result.m[15] = 1.0f;
+    result.m[12] = translation.x;
+    result.m[13] = translation.y;
+    result.m[14] = translation.z;
     return result;
 }
 

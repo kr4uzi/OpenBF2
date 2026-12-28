@@ -35,6 +35,10 @@
     {
       "new": "        std::list<world::IPlayer*>::const_iterator it = players.begin();\n        while (it != players.end())\n        {\n            if ((*it)->getVoipSessionId() == id)\n            {\n                id += 1 + (bf2crt::rand() % 500);\n                it = players.begin();\n            }\n            else\n            {\n                ++it;\n            }\n        }\n    }\n",
       "old": "    bool clash = true;\n    while (clash)\n    {\n        clash = false;\n        for (std::list<world::IPlayer*>::const_iterator it = players.begin();\n             it != players.end(); ++it)\n        {\n            if ((*it)->getVoipSessionId() == id)         \n            {\n                id += 1 + (bf2crt::rand() % 500);                \n                clash = true;                            \n                break;\n            }\n        }\n    }\n"
+    },
+    {
+      "new": "int VoipServerConnection::CreateClientSessionId(int playerId)\n{\n    (void)playerId;                                      \n\n    unsigned char scratch[328];\n    unsigned short id = 0;\n",
+      "old": "int VoipServerConnection::CreateClientSessionId(int playerId)\n{\n    (void)playerId;                                      \n\n    unsigned short id = 0;\n"
     }
   ],
   "version": 1

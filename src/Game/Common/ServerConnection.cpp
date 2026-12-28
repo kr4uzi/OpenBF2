@@ -314,7 +314,10 @@ void ServerConnection::getAllObjects()
         Group& objects = *group;
         Group::iterator it;
         for (it = objects.begin(); it != objects.end(); ++it)
-            m_ghostManager->ghostObject(it->second, 1.0f, false);
+        {
+            io::NetworkableDescriptor* const descriptor = it->second;
+            m_ghostManager->ghostObject(descriptor, 1.0f, false);
+        }
     }
 }
 
@@ -401,17 +404,23 @@ void ServerConnection::clientSendPlayerDatabase()
 /* RECON: different 33:11240 */ {
     char buffer[320];
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
+    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); it++)
     {
         world::IPlayer* const player = *it;
         if (player->getId() != m_connectionId)                           
-            m_gameEventManager->addEvent(new CreatePlayerEvent(player, true));
+        {
+            CreatePlayerEvent* const event = new CreatePlayerEvent(player, true);
+            m_gameEventManager->addEvent(event);
+        }
     }
 
     world::IPlayer* const own = getPlayer();
     if (own)
-        m_gameEventManager->addEvent(new UnlockEvent(
-            static_cast<UnlockEvent::UnlockEventTypes>(1), own->getId(), own->getUnlocks()));
+    {
+        UnlockEvent* const event = new UnlockEvent(
+            static_cast<UnlockEvent::UnlockEventTypes>(1), own->getId(), own->getUnlocks());
+        m_gameEventManager->addEvent(event);
+    }
 }
 
  
@@ -738,11 +747,13 @@ bool ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
     {
         enemyTeam = 2;
     }
+    else if (player->getTeam() == 2)
+    {
+        enemyTeam = 1;
+    }
     else
     {
-        if (player->getTeam() != 2)                       
-            return false;
-        enemyTeam = 1;
+        return false;
     }
 
     float radiusSq = -1.0f;
@@ -752,32 +763,31 @@ bool ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
     const std::list<world::IPlayer*>& enemies =
         world::playerManager->getPlayers(enemyTeam);      
     for (std::list<world::IPlayer*>::const_iterator it = enemies.begin();
-         it != enemies.end(); ++it)
+         it != enemies.end(); it++)
     {
         world::IPlayer* const enemy = *it;
-        if (!enemy->getIsAlive())
-            continue;
-        if (enemy == player)                              
-            continue;
-
-        io::INetworkable* const networkable =
-            enemy->getVehicle()->getNetworkable();        
-        if (!networkable->m_ghostActive)                  
-            continue;
-        if (networkable->m_basePriority <= 0.0f)
-            continue;
-
-        if (radiusSq > 0.0f)
+        if (enemy->getIsAlive() && enemy != player)
         {
-            const Vec3& position =
-                enemy->getVehicle()->getAbsolutePosition();    
-            const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);
-            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)
-                continue;
+            io::INetworkable* const networkable =
+                enemy->getVehicle()->getNetworkable();
+            if (networkable->m_ghostActive)
+            {
+                if (networkable->m_basePriority <= 0.0f)
+                    continue;
+
+                if (radiusSq > 0.0f)
+                {
+                    const Vec3& position =
+                        enemy->getVehicle()->getAbsolutePosition();
+                    const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);
+                    if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)
+                        continue;
+                }
+                m_ghostManager->ghostObject(
+                    io::networkManager->getDescriptor(networkable->m_networkableId),
+                    0.5f, true);
+            }
         }
-        m_ghostManager->ghostObject(
-            io::networkManager->getDescriptor(networkable->m_networkableId),
-            0.5f, true);                              
     }
     return true;
 }
@@ -800,7 +810,7 @@ bool ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
         world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
             world::object_detail::LayoutAccess::physicsNode(world::getRootParent(vehicle)));
         if (node)
-            rootVelocity = node->getPositionalSpeed();
+            rootVelocity = Vec3(node->getPositionalSpeed());
     }
 
     const float fovThreshold = player->getFov() * 0.5f * 1.3333334f;
@@ -814,10 +824,9 @@ bool ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
     end = roots.end();
     for (group = roots.begin(); group != end; ++group)
     {
-        float priority = -1.0f;                           
-
-         
         Group& objects = *group;
+        float priority = -1.0f;
+
         Group::const_iterator it;
         for (it = objects.begin(); it != objects.end(); ++it)
         {
@@ -870,21 +879,20 @@ bool ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
          it != teammates.end(); ++it)
     {
         world::IPlayer* const teammate = *it;
-        if (!teammate->getIsAlive())
-            continue;
-        if (teammate == player)
-            continue;
+        if (teammate->getIsAlive() && teammate != player)
+        {
+            io::INetworkable* const networkable =
+                teammate->getVehicle()->getNetworkable();
+            if (networkable->m_ghostActive)
+            {
+                if (networkable->m_basePriority <= 0.0f)
+                    continue;
 
-        io::INetworkable* const networkable =
-            teammate->getVehicle()->getNetworkable();
-        if (networkable->m_ghostActive)
-            continue;
-        if (networkable->m_basePriority <= 0.0f)
-            continue;
-
-        m_ghostManager->ghostObject(
-            io::networkManager->getDescriptor(networkable->m_networkableId),
-            0.03f, true);
+                m_ghostManager->ghostObject(
+                    io::networkManager->getDescriptor(networkable->m_networkableId),
+                    0.03f, true);
+            }
+        }
     }
     return true;
 }

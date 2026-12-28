@@ -387,6 +387,18 @@
     {
       "new": "static int stub_196(int*) /* RECON: stub 33:47076 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_196(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_196(a); } return x+y+z; }  \nvoid Soldier::say(ISound* sound, int sample)\n",
       "old": " \nvoid Soldier::say(ISound* sound, int sample)\n"
+    },
+    {
+      "new": "    const int itemIndex = index;\n    if (itemIndex == -1)\n        return true;\n\n    const int previousActive = m_activeItemIndex;\n    if (itemIndex == m_activeItemIndex)\n        return true;\n",
+      "old": "    if (index == -1)\n        return true;\n\n    const int previousActive = m_activeItemIndex;\n    if (index == m_activeItemIndex)\n        return true;\n"
+    },
+    {
+      "new": "    if (itemIndex > 0 && itemIndex < static_cast<int>(m_itemObjects.size()))\n    {\n        if (IObject* const item = m_itemObjects[itemIndex])\n        {\n            IItemObject* const itemFace =\n                static_cast<IItemObject*>(item->queryInterface(IID_IItemObject));\n            if (!itemFace->enableItem())\n                return false;\n            if (m_activeItemIndex != -1)\n                disableItem(static_cast<char>(m_activeItemIndex));\n            m_activeItemIndex = itemIndex;\n        }\n    }\n    else\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2615)\n            << \"enableItem(), wrong index:\" << itemIndex;\n    }\n",
+      "old": "    if (index <= 0 || index >= static_cast<int>(m_itemObjects.size()))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2615)\n            << \"enableItem(), wrong index:\" << static_cast<int>(index);\n    }\n    else if (IObject* const item = m_itemObjects[index])\n    {\n        IItemObject* const itemFace =\n            static_cast<IItemObject*>(item->queryInterface(IID_IItemObject));\n        if (!itemFace->enableItem())                                 \n            return false;\n        if (m_activeItemIndex != -1)\n            disableItem(static_cast<char>(m_activeItemIndex));       \n        m_activeItemIndex = index;\n    }\n"
+    },
+    {
+      "new": "    if (!skeleton)\n    {\n        const Vec3& position = getAbsolutePosition();\n        return Vec3(position.x, position.y, position.z);\n    }\n",
+      "old": "    if (!skeleton)\n        return getAbsolutePosition();\n"
     }
   ],
   "version": 1

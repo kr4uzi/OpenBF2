@@ -214,7 +214,7 @@ GPResult gpConnectNewUserA(
   GPCallback callback,
   void * param
 )
-/* RECON: different 33:62461 */ {
+{
 	GPIConnection * iconnection;
 
 	// Error check.
@@ -236,26 +236,6 @@ GPResult gpConnectNewUserA(
 	/////////////////////////
 	if(callback == NULL)
 		Error(connection, GP_PARAMETER_ERROR, "No callback.");
-	
-	// Check the length of the nick.
-	////////////////////////////////
-	if(strlen(nick) >= GP_NICK_LEN)
-		Error(connection, GP_PARAMETER_ERROR, "Nick too long.");
-
-	// Check the length of the uniquenick.
-	//////////////////////////////////////
-	if(strlen(uniquenick) >= GP_UNIQUENICK_LEN)
-		Error(connection, GP_PARAMETER_ERROR, "Uniquenick too long.");
-
-	// Check the length of the email.
-	/////////////////////////////////
-	if(strlen(email) >= GP_EMAIL_LEN)
-		Error(connection, GP_PARAMETER_ERROR, "Email too long.");
-
-	// Check the length of the password.
-	////////////////////////////////////
-	if(strlen(password) >= GP_PASSWORD_LEN)
-		Error(connection, GP_PARAMETER_ERROR, "Password too long.");
 
 	// Check for simulation mode.
 	/////////////////////////////
@@ -1612,6 +1592,7 @@ GPResult gpGetNumBuddies(
 }
 
 #ifndef GP_NEW_STATUS_INFO
+#line 1452
 GPResult gpGetBuddyStatus(
   GPConnection * connection,
   int index, 
@@ -1621,6 +1602,7 @@ GPResult gpGetBuddyStatus(
 	GPIConnection * iconnection;
 	int num;
 	GPIProfile * profile;
+	GPIBuddyStatus * buddyStatus;
 	
 	// Error check.
 	///////////////
@@ -1657,20 +1639,21 @@ GPResult gpGetBuddyStatus(
 		Error(connection, GP_PARAMETER_ERROR, "Invalid index.");
 
 	
-	assert(profile->buddyStatus);
+	buddyStatus = profile->buddyStatus;
+	assert(buddyStatus);
 	status->profile = (GPProfile)profile->profileId;
-	status->status = profile->buddyStatus->status;
+	status->status = buddyStatus->status;
 #ifndef GSI_UNICODE
-	if(profile->buddyStatus->statusString)
-		strzcpy(status->statusString, profile->buddyStatus->statusString, GP_STATUS_STRING_LEN);
+	if(buddyStatus->statusString)
+		strzcpy(status->statusString, buddyStatus->statusString, GP_STATUS_STRING_LEN);
 	else
-		status->statusString[0] = '\0';
+		buddyStatus->statusString[0] = '\0';
 	
 
-	if(profile->buddyStatus->locationString)
-		strzcpy(status->locationString, profile->buddyStatus->locationString, GP_LOCATION_STRING_LEN);
+	if(buddyStatus->locationString)
+		strzcpy(status->locationString, buddyStatus->locationString, GP_LOCATION_STRING_LEN);
 	else
-		status->locationString[0] = '\0';
+		buddyStatus->locationString[0] = '\0';
 
 #else
 	if(profile->buddyStatus->statusString)
@@ -1684,15 +1667,15 @@ GPResult gpGetBuddyStatus(
 		status->locationString[0] = '\0';
 
 #endif
-	status->ip = profile->buddyStatus->ip;
-	status->port = profile->buddyStatus->port;
-	status->quietModeFlags = profile->buddyStatus->quietModeFlags;
+	status->ip = buddyStatus->ip;
+	status->port = buddyStatus->port;
 	
 	return GP_NO_ERROR;
 }
 #endif
 
 #ifdef GP_NEW_STATUS_INFO
+#line 1696
 GPResult gpGetBuddyStatusInfo(
 	GPConnection * connection,
 	int index, 
@@ -3179,6 +3162,7 @@ GPResult gpRevokeBuddyAuthorization(
 )
 /* RECON: different 33:48537 */ {
 	GPIConnection * iconnection;
+	GPIBuffer * outputBuffer;
 
 	// Error check.
 	///////////////
@@ -3201,12 +3185,13 @@ GPResult gpRevokeBuddyAuthorization(
 
 	// Send the invite.
 	///////////////////
-	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\revoke\\");
-	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\sesskey\\");
-	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->sessKey);
-	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\profileid\\");
-	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, profile);
-	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\final\\");
+	outputBuffer = &iconnection->outputBuffer;
+	gpiAppendStringToBuffer(connection, outputBuffer, "\\revoke\\");
+	gpiAppendStringToBuffer(connection, outputBuffer, "\\sesskey\\");
+	gpiAppendIntToBuffer(connection, outputBuffer, iconnection->sessKey);
+	gpiAppendStringToBuffer(connection, outputBuffer, "\\profileid\\");
+	gpiAppendIntToBuffer(connection, outputBuffer, profile);
+	gpiAppendStringToBuffer(connection, outputBuffer, "\\final\\");
 
 	return GP_NO_ERROR;
 }

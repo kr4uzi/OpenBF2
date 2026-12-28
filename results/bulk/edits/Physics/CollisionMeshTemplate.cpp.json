@@ -211,6 +211,22 @@
     {
       "new": "    bb.expand(v);\n",
       "old": "    if (v.x < bb.m_min.x) bb.m_min.x = v.x;  if (v.x > bb.m_max.x) bb.m_max.x = v.x;\n    if (v.y < bb.m_min.y) bb.m_min.y = v.y;  if (v.y > bb.m_max.y) bb.m_max.y = v.y;\n    if (v.z < bb.m_min.z) bb.m_min.z = v.z;  if (v.z > bb.m_max.z) bb.m_max.z = v.z;\n    bb.m_derivedDataDirty = true;\n"
+    },
+    {
+      "new": "    const unsigned int geomCount = static_cast<unsigned int>(m_lods.size());\n    io::write(stream, geomCount);\n",
+      "old": "    const unsigned int geomCount = static_cast<unsigned int>(m_lods.size());\n    stream->write(&geomCount, 4);\n"
+    },
+    {
+      "new": "        const unsigned int lodCount = static_cast<unsigned int>(geometry.lods.size());\n        io::write(stream, lodCount);\n",
+      "old": "        const unsigned int lodCount = static_cast<unsigned int>(geometry.lods.size());\n        stream->write(&lodCount, 4);\n"
+    },
+    {
+      "new": "            io::write(stream, data->faces);\n",
+      "old": "            const unsigned int faceCount = static_cast<unsigned int>(data->faces.size());\n            stream->write(&faceCount, 4);\n            stream->write(&data->faces[0], faceCount * 8);\n"
+    },
+    {
+      "new": "            const unsigned int vertexCount = static_cast<unsigned int>(data->vertices.size());\n            io::write(stream, data->vertices);\n",
+      "old": "            const unsigned int vertexCount = static_cast<unsigned int>(data->vertices.size());\n            stream->write(&vertexCount, 4);\n            stream->write(&data->vertices[0], vertexCount * 12);\n"
     }
   ],
   "version": 1

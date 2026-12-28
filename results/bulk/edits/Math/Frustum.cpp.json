@@ -107,6 +107,10 @@
     {
       "new": "    m_farDist = pairLength(m_planes[5], m_planes[4]);\n    const Vec3 offset = vec3Scaled(m_planes[4].normal, m_planes[4].d);\n    m_transformation.m[12] -= offset.x;\n    m_transformation.m[13] -= offset.y;\n    m_transformation.m[14] -= offset.z;\n    reSetup();\n",
       "old": "    m_farDist = pairLength(m_planes[5], m_planes[4]);\n    m_transformation.m[12] -= m_planes[4].d * m_planes[4].normal.x;\n    m_transformation.m[13] -= m_planes[4].d * m_planes[4].normal.y;\n    m_transformation.m[14] -= m_planes[4].d * m_planes[4].normal.z;\n    reSetup();\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < 8; ++i)\n    {\n        const Vec3& corner = m_corners[i];\n        const Vec3 diff(center.x - corner.x, center.y - corner.y, center.z - corner.z);\n",
+      "old": "    for (int i = 0; i < 8; ++i)\n    {\n        const Vec3& corner = m_corners[i];\n        const Vec3 diff(center.x - corner.x, center.y - corner.y, center.z - corner.z);\n"
     }
   ],
   "version": 1

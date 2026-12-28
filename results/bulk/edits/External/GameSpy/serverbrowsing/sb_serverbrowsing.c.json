@@ -7,6 +7,10 @@
     {
       "new": "SBError ServerBrowserThink(ServerBrowser sb)\n{\n\tSBQueryEngineThink(&sb->engine);\n",
       "old": "SBError ServerBrowserThink(ServerBrowser sb)\n{\n\tNNThink();\n\tSBQueryEngineThink(&sb->engine);\n"
+    },
+    {
+      "new": "\tcase qe_challengereceived:\n\t\tsb->BrowserCallback(sb, sbc_serverchallengereceived, server, sb->instance);\n\t\tbreak;\n",
+      "old": "\tcase qe_challengereceived:\n\t\tsb->BrowserCallback(sb, sbc_serverchallengereceived, server, sb->instance);\n\t\t//challenge received will return instead of break - since the game has not yet been updated\n\t\treturn;\n"
     }
   ],
   "version": 1

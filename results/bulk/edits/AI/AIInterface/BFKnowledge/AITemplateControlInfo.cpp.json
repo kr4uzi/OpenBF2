@@ -35,6 +35,18 @@
     {
       "new": "    Mat4 inverse(engineObject->getAbsoluteTransformation());\n    inverse.setInverse(Mat4(inverse));\n    m_unknown100.mult(inverse, camera->getAbsoluteTransformation());\n    Mat4 baseInverse(engineObject->getAbsoluteTransformation());\n    baseInverse.setInverse(Mat4(baseInverse));\n    m_cameraBaseTransformation.mult(camera->getAbsoluteTransformation(), baseInverse);\n",
       "old": "    Mat4 inverse;\n    inverse.setInverse(engineObject->getAbsoluteTransformation());                   \n    m_unknown100.mult(inverse, camera->getAbsoluteTransformation());\n    inverse.setInverse(engineObject->getAbsoluteTransformation());\n    m_cameraBaseTransformation.mult(camera->getAbsoluteTransformation(), inverse);\n"
+    },
+    {
+      "new": "inline void clampRotation(float& result, float radians)\n{\n    const float lowerBounded = radians < -kPi ? -kPi : radians;\n    result = lowerBounded > kPi ? kPi : lowerBounded;\n}\n",
+      "old": "inline float clampXY(float radians) { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }\ninline float clampZ(float radians)  { return radians < -kPi ? -kPi : (radians > kPi ? kPi : radians); }\n"
+    },
+    {
+      "new": "    clampRotation(m_cameraRelativeMinRotation.x, degrees.x * kDegToRad);\n    clampRotation(m_cameraRelativeMinRotation.y, degrees.y * kDegToRad);\n    clampRotation(m_cameraRelativeMinRotation.z, kDegToRad * degrees.z);\n",
+      "old": "    m_cameraRelativeMinRotation.x = clampXY(degrees.x * kDegToRad);\n    m_cameraRelativeMinRotation.y = clampXY(degrees.y * kDegToRad);\n    m_cameraRelativeMinRotation.z = clampZ(kDegToRad * degrees.z);\n"
+    },
+    {
+      "new": "    clampRotation(m_cameraRelativeMaxRotation.x, degrees.x * kDegToRad);\n    clampRotation(m_cameraRelativeMaxRotation.y, degrees.y * kDegToRad);\n    clampRotation(m_cameraRelativeMaxRotation.z, kDegToRad * degrees.z);\n",
+      "old": "    m_cameraRelativeMaxRotation.x = clampXY(degrees.x * kDegToRad);\n    m_cameraRelativeMaxRotation.y = clampXY(degrees.y * kDegToRad);\n    m_cameraRelativeMaxRotation.z = clampZ(kDegToRad * degrees.z);\n"
     }
   ],
   "version": 1

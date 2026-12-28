@@ -73,9 +73,10 @@ AITemplateUnit::AITemplateUnit()
       m_hasExposedSoldier(false), m_alwaysTargetSoldier(false), m_cullDistance(1000.0f),
       m_cullDistanceSquared(1000000.0f), m_selectKey(io::PIPositionSelect1)
 /* RECON: different 33:57748 33:63317 */ {
-    for (int i = 0; i < settings()->getNStrategicStrengths(); ++i)
+    int i;
+    for (i = 0; i < settings()->getNStrategicStrengths(); ++i)
         m_strategicStrengths[i] = 0;
-    for (int i = 0; i < settings()->getNBattleStrengths(); ++i)
+    for (i = 0; i < settings()->getNBattleStrengths(); ++i)
         m_battleStrengths[i] = 0;
 }
 

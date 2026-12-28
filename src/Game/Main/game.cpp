@@ -202,17 +202,15 @@ void Game::changeSquadName(const std::string& name, bool)
 }
 
 bool Game::localGameInfoMessage(TargetChannel channel, const std::string& message)
-/* RECON: different 33:14152 */ {
+{
     if (!gameLogic || gameLogic->getGameStatus() == GameStatus_Playing)
     {
         world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
         if (player)
         {
             int messageId;
-            const std::string empty1;
-            const std::string empty2;
             const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(
-                &messageId, 0, 0, message, empty2, empty1);
+                &messageId, 0, 0, message, "", "");
             if (found && !isDedicated())
                 playbackRadioMessage(channel, static_cast<ChannelMessageType>(0),
                                      player->getTeam(), -1, messageId);
@@ -222,17 +220,15 @@ bool Game::localGameInfoMessage(TargetChannel channel, const std::string& messag
 }
 
 bool Game::localRadioMessage(TargetChannel channel, const std::string& message)
-/* RECON: different 33:19967 */ {
+{
     if (!gameLogic || gameLogic->getGameStatus() == GameStatus_Playing)
     {
         world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
         if (player)
         {
             int messageId;
-            const std::string empty1;
-            const std::string empty2;
             const bool found = static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(
-                &messageId, 0, 0, message, empty2, empty1);
+                &messageId, 0, 0, message, "", "");
             if (found && !isDedicated())
             {
                 const int sender = channel == TCPlayer ? player->getId() : -1;

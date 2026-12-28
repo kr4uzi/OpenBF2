@@ -11,6 +11,30 @@
     {
       "new": "bool PacketBuffer::pushBack(dice::hfe::io::Packet& packet)\n",
       "old": "bool PacketBuffer::pushBack(const Packet& packet)\n"
+    },
+    {
+      "new": "    : m_capacity(0)\n    , m_mask(0)\n{\n    m_tail = 0;\n    m_head = 0;\n    m_count = 0;\n\n",
+      "old": "    : m_count(0)                                         \n    , m_tail(0)                                          \n    , m_head(0)                                          \n    , m_packets(0)                                       \n    , m_payload(0)                                       \n    , m_capacity(0)                                      \n    , m_mask(0)                                          \n{\n"
+    },
+    {
+      "new": "",
+      "old": "    for (unsigned int i = 0; i < capacity; ++i)\n        m_packets[i].pvoid14 = 0;\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketBuffer.cpp\", 36).getStream()\n",
+      "old": "        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketBuffer.cpp\", 36)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketBuffer.cpp\", 50).getStream()\n",
+      "old": "        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketBuffer.cpp\", 50)\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < m_capacity; ++i)\n",
+      "old": "    unsigned int offset = 0;\n    for (unsigned int i = 0; i < m_capacity; ++i)\n"
+    },
+    {
+      "new": "        m_packets[i].pvoid14 = m_payload + i * kPacketPayloadSize;\n",
+      "old": "        m_packets[i].pvoid14 = m_payload + offset;\n        offset += kPacketPayloadSize;\n"
     }
   ],
   "version": 1

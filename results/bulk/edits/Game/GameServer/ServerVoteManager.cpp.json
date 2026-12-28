@@ -191,6 +191,14 @@
     {
       "new": "        event->m_votesNeeded  = (unsigned char)vote->getVotesNeeded();\n        event->m_votesFor     = (unsigned char)counts[0];\n",
       "old": "        event->m_votesNeeded  = vote->m_votesNeeded;\n        event->m_votesFor     = (unsigned char)counts[0];\n"
+    },
+    {
+      "new": "        if (!getTeamVoteOnly() && m_kickVotes[1].voteInProgress())\n            return true;\n",
+      "old": "        else if (!getTeamVoteOnly() && m_kickVotes[1].voteInProgress())\n            return true;\n"
+    },
+    {
+      "new": "    int option = event.m_voteOption;\n    if (!event.m_voteStatus)\n        option = 0;\n    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,\n                            playerId, item, (Vote::VoteOption)option, 0);\n",
+      "old": "    int option = 0;\n    if (event.m_voteStatus)\n        option = event.m_voteOption;\n    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,\n                            playerId, item, (Vote::VoteOption)option, 0);\n"
     }
   ],
   "version": 1
