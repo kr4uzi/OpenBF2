@@ -311,6 +311,10 @@
     {
       "new": "const std::list<IPlayer*>& PlayerManager::getInvitedPlayers(int team, int squad)\n{\n    {\n        char debugText[320];\n    }\n    m_playersByScore.resize(0);\n    for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it)\n",
       "old": "const std::list<IPlayer*>& PlayerManager::getInvitedPlayers(int team, int squad)\n{\n    {\n        char debugText[256];\n    }\n    m_playersByScore.resize(0);\n    for (std::list<IPlayer*>::iterator it = m_players.begin(); it != m_players.end(); ++it)\n"
+    },
+    {
+      "new": "    m_players.push_back(player);\n    m_playersById.insert(std::pair<int, IPlayer*>(player->getId(), player));\n",
+      "old": "    m_players.insert(m_players.end(), player);\n    m_playersById.insert(std::make_pair(player->getId(), player));\n"
     }
   ],
   "version": 1

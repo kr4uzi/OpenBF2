@@ -283,6 +283,18 @@
     {
       "new": "    const std::string fixed = getFixPath(path, '/');\n    std::list<std::string>::iterator it;\n\n    for (it = m_pathList.begin(); it != m_pathList.end(); it++)\n",
       "old": "    const std::string fixed = getFixPath(path, '/');\n    std::list<std::string>::iterator it;\n\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n"
+    },
+    {
+      "new": "static int stub_2(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_2(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_2(a); } return x+y+z; }  \nbool FileManager::findMergeDir(const std::string& path, std::string& remainder,\n",
+      "old": " \nbool FileManager::findMergeDir(const std::string& path, std::string& remainder,\n"
+    },
+    {
+      "new": "static int stub_25(int*) /* RECON: stub 33:37881 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_25(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_25(a); } return x+y+z; }  \nbool FileManager::readFile(const std::string& name, void* buffer, unsigned int size,\n",
+      "old": " \nbool FileManager::readFile(const std::string& name, void* buffer, unsigned int size,\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_29(int*) /* RECON: stub 33:39071 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_29(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_29(a); } return x+y+z; }  \n"
     }
   ],
   "version": 1

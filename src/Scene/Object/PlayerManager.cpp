@@ -500,8 +500,8 @@ void PlayerManager::addPlayer(IPlayer* player)
      
     SingletonServer::m_iNametagManager->addTouchItem(player);
 
-    m_players.insert(m_players.end(), player);
-    m_playersById.insert(std::make_pair(player->getId(), player));
+    m_players.push_back(player);
+    m_playersById.insert(std::pair<int, IPlayer*>(player->getId(), player));
 
      
      

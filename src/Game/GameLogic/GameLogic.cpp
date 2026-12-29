@@ -837,7 +837,7 @@ std::map<unsigned int, world::IObject*>* GameLogic::getControlPointMap() const
 }
 
  
- 
+static int stub_15(int*) /* RECON: stub 33:60649 */ { int a[40]; a[0] = 0; a[1] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  
 world::IObject* GameLogic::getControlPoint(unsigned int id)
 {
     std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.find(id);
@@ -849,7 +849,7 @@ world::IObject* GameLogic::getControlPoint(unsigned int id)
  
  
 bool GameLogic::getControlPointsInGroup(std::vector<world::IObject*>& out, int group)
-/* RECON: different 33:58826 */ {
+{
     for (std::set<int>::iterator it = m_controlPointGroups[group].begin();
          it != m_controlPointGroups[group].end(); it++)
     {
@@ -876,7 +876,7 @@ int GameLogic::getNumberOfControlPointGroups()
 }
 
  
-static int stub_18(int*) /* RECON: stub 33:27263 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
+ 
 void GameLogic::removeControlPoint(world::IObject* cp)
 {
     typedef world::object_detail::LayoutAccess L;

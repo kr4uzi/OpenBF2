@@ -365,13 +365,13 @@ void HeightmapEditable::updateQuadtreeAt(int x, int z, unsigned short height)
 /* RECON: different 33:57456 */ {
     BF_ASSERT(m_quadTree);
     const int shift = m_bitResolution - 8;
-    const unsigned short rounded = static_cast<unsigned short>((1 << shift) + height - 1);
+    const unsigned short rounded = static_cast<unsigned short>(height + (1 << shift) - 1);
     const unsigned char value = static_cast<unsigned char>(rounded >> shift);
     for (int level = 0; level < m_quadTreeLevels; ++level)
     {
         const int cellX = (x + m_halfSizeX) / (1 << (m_quadTreeLevels - level));
         const int cellZ = (z + m_halfSizeZ) / (1 << (m_quadTreeLevels - level));
-        const int index = cellX + (1 << level) * cellZ;
+        const int index = cellZ * (1 << level) + cellX;
         if (value > m_quadTree[level][index])
             m_quadTree[level][index] = value;
     }

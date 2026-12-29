@@ -1,5 +1,5 @@
 {
-  "checksum": "0c65fa620d56f9c32bff7dcfdcfc11b3fa0819605c7ab4e4b38ff8711b168136",
+  "checksum": "38530bfcad9ebdc52ad57b042c9b5cd5f70fd78326542a5876c86e3a102366e0",
   "images": {},
   "records": {
     "bf2-linux-ia32": {
@@ -28,7 +28,7 @@
         "settings": 3,
         "status": "validated"
       },
-      "day": "2026-12-28",
+      "day": "2026-12-29",
       "history": [
         {
           "day": "2026-12-13",
@@ -123,6 +123,13 @@
         },
         {
           "day": "2026-12-28",
+          "exact": 2192926,
+          "functions": 22157,
+          "near": 2692609,
+          "units": 6
+        },
+        {
+          "day": "2026-12-29",
           "exact": 2192926,
           "functions": 22157,
           "near": 2692609,

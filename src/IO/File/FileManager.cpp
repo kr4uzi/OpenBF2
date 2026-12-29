@@ -69,10 +69,10 @@ std::ostream& operator<<(std::ostream& out, FileResolveMode mode)
     return out;
 }
 
- 
+static int stub_2(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_2(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_2(a); } return x+y+z; }  
 bool FileManager::findMergeDir(const std::string& path, std::string& remainder,
                                 MergeDirectory*& directory)
-/* RECON: different 33:39071 */ {
+{
     Debug(DebugTypeError, "IO/File/FileManager.cpp", 1124, "")
         << "DO NOT USE findMergeDir, use findArchive() instead!";
     std::string fixed(path);
@@ -681,10 +681,10 @@ bool FileManager::fileExists(const std::string& name)
 }
 
  
- 
+static int stub_25(int*) /* RECON: stub 33:37881 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_25(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_25(a); } return x+y+z; }  
 bool FileManager::readFile(const std::string& name, void* buffer, unsigned int size,
                            unsigned int& bytesRead)
-/* RECON: different 33:64209 */ {
+{
     std::string path = name;
     fixPathDelimiters(path, '/');
 
@@ -785,7 +785,7 @@ void FileManager::addArchiveHandler(IArchiveHandler* h)
     updateArchiveExts();
 }
 
-static int stub_29(int*) /* RECON: stub 33:39071 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_29(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_29(a); } return x+y+z; }  
+ 
 void FileManager::updateArchiveExts()
 {
     std::vector<IArchiveHandler*>::const_iterator h;

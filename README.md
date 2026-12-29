@@ -7,7 +7,7 @@ original machine code byte for byte. `PLAN.md` describes the method, the tools a
 <!-- progress:start -->
 ## Reconstruction progress
 
-As of 2026-12-28, the matcher has verified **2.98%** of the executable bytes across **43 binaries** (2,192,926 of 73,524,203). Source matches account for 2,192,926 bytes and verified libraries for 0 bytes.
+As of 2026-12-29, the matcher has verified **2.98%** of the executable bytes across **43 binaries** (2,192,926 of 73,524,203). Source matches account for 2,192,926 bytes and verified libraries for 0 bytes.
 
 Function measurements cover **1 of 43 binaries**. **22,157 of 48,734 measured function symbols** match exactly. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
 

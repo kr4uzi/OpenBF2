@@ -511,6 +511,14 @@
     {
       "new": "    k = m_soldierSkins.find(key);\n    if (k == m_soldierSkins.end())\n        m_soldierSkins.insert(std::make_pair(key, soldierTemplate));\n    else\n        k->second.assign(soldierTemplate);\n",
       "old": "    std::map<int, std::string>::iterator sk = m_soldierSkins.find(key);  \n    if (sk == m_soldierSkins.end())\n        m_soldierSkins.insert(std::make_pair(key, soldierTemplate));\n    else\n        sk->second.assign(soldierTemplate);\n"
+    },
+    {
+      "new": "static int stub_15(int*) /* RECON: stub 33:60649 */ { int a[40]; a[0] = 0; a[1] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  \nworld::IObject* GameLogic::getControlPoint(unsigned int id)\n",
+      "old": " \nworld::IObject* GameLogic::getControlPoint(unsigned int id)\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_18(int*) /* RECON: stub 33:27263 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  \n"
     }
   ],
   "version": 1

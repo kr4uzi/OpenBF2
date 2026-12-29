@@ -119,7 +119,7 @@ ControlMap::ControlMap()
 }
 
  
-static int stub_10(int*) /* RECON: stub 33:59421 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  
+ 
 ControlMap::~ControlMap()
 {
     std::map<int, AxisRemap*>::const_iterator axisIt;
@@ -169,7 +169,7 @@ ControlMap& ControlMap::operator=(const ControlMap& other)
 
  
 
- 
+static int stub_12(int*) /* RECON: stub 33:45566 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  
 bool ControlMap::addAxisMapping(AxisToAxisOptions options, int axisId, InputDeviceFlags device,
                                 InputDeviceAxes axis, bool invert, bool alternate)
 {
@@ -254,14 +254,14 @@ bool ControlMap::addAxisMapping(int axisId, InputDeviceFlags device, InputDevice
  
 bool ControlMap::addAxisMapping(int axisId, int secondaryId, InputDeviceFlags device,
                                 InputDevicePOVs pov, bool  , bool  , bool invert)
-/* RECON: different 33:11475 */ {
+{
     char buffer[320];
     const bool first  = addAxisMapping(axisId, device, pov, true, invert, false);
     const bool second = addAxisMapping(secondaryId, device, pov, false, invert, false);
     return first && second;
 }
 
-static int stub_15(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  
+ 
 bool ControlMap::addAxisMapping(int axisId, int secondaryId, InputDeviceFlags device,
                                 InputDeviceAxes axis, bool invert, bool alternate)
 {
@@ -572,7 +572,7 @@ bool ControlMap::addTriggerMapping(AxisToAxisOptions options, int triggerId,
 }
 
  
-static int stub_25(int*) /* RECON: stub 33:67755 */ { int a[40]; a[0] = 0; stub_25(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_25(a); } return x+y+z; }  
+ 
 bool ControlMap::addTriggerMapping(int triggerId, int secondaryId, InputDeviceFlags device,
                                    InputDeviceAxes axis, bool alternate, float f, float g)
 {
@@ -1196,9 +1196,9 @@ bool ControlMap::buttonsToTrigger(IInputDevice* device, TriggerMapping& mapping,
     return state;
 }
 
- 
+static int stub_54(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_54(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_54(a); } return x+y+z; }  
 void ControlMap::save(std::ostream& out, bool playerMap)
-/* RECON: different 33:64657 */ {
+{
     std::map<int, AxisRemap*>::iterator it;
     std::map<int, TriggerRemap*>::iterator triggerIt;
 

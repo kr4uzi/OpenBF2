@@ -379,6 +379,26 @@
     {
       "new": "                state = mapping.timer <= 0.1f;\n                mapping.timer = 0.0;\n",
       "old": "                state = !(mapping.timer > 0.1f);\n                mapping.timer = 0.0;\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_10(int*) /* RECON: stub 33:59421 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "static int stub_12(int*) /* RECON: stub 33:45566 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }  \nbool ControlMap::addAxisMapping(AxisToAxisOptions options, int axisId, InputDeviceFlags device,\n",
+      "old": " \nbool ControlMap::addAxisMapping(AxisToAxisOptions options, int axisId, InputDeviceFlags device,\n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_15(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": " \n",
+      "old": "static int stub_25(int*) /* RECON: stub 33:67755 */ { int a[40]; a[0] = 0; stub_25(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_25(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "static int stub_54(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_54(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_54(a); } return x+y+z; }  \nvoid ControlMap::save(std::ostream& out, bool playerMap)\n",
+      "old": " \nvoid ControlMap::save(std::ostream& out, bool playerMap)\n"
     }
   ],
   "version": 1

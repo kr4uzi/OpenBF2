@@ -147,6 +147,14 @@
     {
       "new": "        const int index = cellX + (1 << level) * cellZ;\n        if (value > m_quadTree[level][index])\n            m_quadTree[level][index] = value;\n",
       "old": "        unsigned char& node = m_quadTree[level][cellX + cellZ * (1 << level)];\n        if (node < value)\n            node = value;\n"
+    },
+    {
+      "new": "    const unsigned short rounded = static_cast<unsigned short>(height + (1 << shift) - 1);\n",
+      "old": "    const unsigned short rounded = static_cast<unsigned short>((1 << shift) + height - 1);\n"
+    },
+    {
+      "new": "        const int index = cellZ * (1 << level) + cellX;\n",
+      "old": "        const int index = cellX + (1 << level) * cellZ;\n"
     }
   ],
   "version": 1
