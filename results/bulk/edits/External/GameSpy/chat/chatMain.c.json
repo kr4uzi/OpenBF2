@@ -83,6 +83,10 @@
     {
       "new": "#line 2455\nvoid chatSetUserModeA(CHAT chat,\n",
       "old": "void chatSetUserModeA(CHAT chat,\n"
+    },
+    {
+      "new": "",
+      "old": "#line 2672\n"
     }
   ],
   "version": 1

@@ -386,62 +386,6 @@ void Kit::updateUnlockStatus()
 
  
  
-void Kit::handlePickup(IPlayer* player, IObject* obj)
-/* RECON: different 33:46488 */ {
-    if (getParent())
-    {
-        std::abort();                                                        
-        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit already has a parent!";
-    }
-    if (obj->getTemplate()->getClassID() != CID_SoldierTemplate)
-        return;
-
-    if (m_chosenUnlockLevel == -1 && player)
-    {
-        m_chosenUnlockLevel = player->getChosenUnlockLevel(player->getKit(), player->getTeam());
-        updateUnlockStatus();
-    }
-
-    giveSoldierKitItems(obj, player);
-
-    {
-        const std::string& soldierName = obj->getTemplate()->getName();
-        const std::string& kitName = getTemplate()->getName();
-
-        const std::string& geometryName =
-            soldierName.substr(0, soldierName.find('_') + 1) + "Kits";
-        const std::string& replacementName =
-            soldierName.substr(0, soldierName.find('_') + 1)
-            + kitName.substr(kitName.find('_') + 1);
-
-        setGeometry(this, geometryName);
-        if (const IObjectTemplate* const replacement =
-                objectTemplateManager->getTemplate(replacementName))
-        {
-            const int geom = static_cast<const KitTemplate*>(replacement)->m_defaultGeomIndex;
-            m_defaultGeomIndex = geom;
-            m_geomIndex        = geom;
-        }
-    }
-
-    if (player)
-        setOwnerId(player->getId());                                          
-
-    updateGeometry(true);
-
-    if (getParent() != obj)
-    {
-        if (getParent())
-        {
-            std::abort();
-            Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit already has a parent!";
-        }
-        obj->addChild(this);
-    }
-    setRelativeTransformation(Mat4::getIdentity());
-    disableItem();
-}
-
  
  
  
@@ -512,6 +456,61 @@ void Kit::handleMessage(TemplateMessage message, IPlayer*  , bool  )
  
  
  
+void Kit::handlePickup(IPlayer* player, IObject* obj)
+{
+    if (getParent())
+    {
+        std::abort();
+        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit already has a parent!";
+    }
+    if (obj->getTemplate()->getClassID() != CID_SoldierTemplate)
+        return;
+
+    if (m_chosenUnlockLevel == -1 && player)
+    {
+        m_chosenUnlockLevel = player->getChosenUnlockLevel(player->getKit(), player->getTeam());
+        updateUnlockStatus();
+    }
+
+    giveSoldierKitItems(obj, player);
+
+    {
+        const std::string& soldierName = obj->getTemplate()->getName();
+        const std::string& kitName = getTemplate()->getName();
+
+        const std::string& geometryName =
+            soldierName.substr(0, soldierName.find('_') + 1) + "Kits";
+        const std::string& replacementName =
+            soldierName.substr(0, soldierName.find('_') + 1)
+            + kitName.substr(kitName.find('_') + 1);
+
+        setGeometry(this, geometryName);
+        if (const IObjectTemplate* const replacement =
+                objectTemplateManager->getTemplate(replacementName))
+        {
+            const int geom = static_cast<const KitTemplate*>(replacement)->m_defaultGeomIndex;
+            m_defaultGeomIndex = geom;
+            m_geomIndex        = geom;
+        }
+    }
+
+    if (player)
+        setOwnerId(player->getId());
+
+    updateGeometry(true);
+
+    if (getParent() == obj)
+        std::abort();
+    if (getParent())
+    {
+        std::abort();
+        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit already has a parent!";
+    }
+    obj->addChild(this);
+    setRelativeTransformation(Mat4::getIdentity());
+    disableItem();
+}
+
 static int stub_18(int*) /* RECON: stub 33:35719 */ { int a[40]; a[0] = 0; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
 void Kit::giveSoldierKitItems(IObject* soldier, IPlayer* player)
 {

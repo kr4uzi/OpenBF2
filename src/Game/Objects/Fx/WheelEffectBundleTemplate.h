@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Fx/WheelEffectBundleTemplate.h"
+/* RECON: partial */ #line 1 "Game/Objects/Fx/WheelEffectBundleTemplate.h"
  
  
  
@@ -20,7 +20,7 @@ public:
     WheelEffectBundleTemplate();                               
 
     virtual unsigned int getClassID() const;
-    virtual ~WheelEffectBundleTemplate();                      
+    virtual ~WheelEffectBundleTemplate() /* RECON: different 33:43957 33:59976 */ {}
     virtual void templateInitialize();                         
     virtual void* queryImplementation(unsigned int classId);   
     virtual IObject* createObject() const;                     

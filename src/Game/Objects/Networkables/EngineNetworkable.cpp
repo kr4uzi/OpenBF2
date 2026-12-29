@@ -82,7 +82,7 @@ inline float clampValue(float value, float minimum, float maximum)
  
  
 void EngineNetworkable::updateStateMask(unsigned int* stateMask)
-/* RECON: different 33:36861 */ {
+{
     if (m_object->getFlags() & 1)
         return;                                       
 
@@ -114,7 +114,8 @@ void EngineNetworkable::updateStateMask(unsigned int* stateMask)
     if (m_records[m_next].field1D4 != m_records[m_prev].field1D4)
         *stateMask |= 0x040;
 
-    m_records[m_next].throttle = clampValue(engineOf(m_engine)->m_float1C8, -1.0f, 1.0f);
+    const float throttle = clampValue(engineOf(m_engine)->m_float1C8, -1.0f, 1.0f);
+    m_records[m_next].throttle = throttle;
     if (m_records[m_next].throttle != m_records[m_prev].throttle)
         *stateMask |= 0x080;
 
@@ -126,16 +127,18 @@ void EngineNetworkable::updateStateMask(unsigned int* stateMask)
         const float upperBound = engineTemplate->m_newCar2MaxRpm;    
 
         const int divisor = engineOf(m_engine)->m_dword1F0;
-        float ratio = 0.0f;
+        float ratio;
         if (divisor > 0)
             ratio = engineOf(m_engine)->m_dword1EC / static_cast<float>(divisor);
+        else
+            ratio = 0.0f;
 
         const float excess = clampValue(std::fabs(ratio), lowerBound, upperBound);
         m_records[m_next].excessRpm = excess;
         if (m_records[m_next].excessRpm != m_records[m_prev].excessRpm)
             *stateMask |= 0x400;
 
-        m_records[m_next].differentialNegative = (0.0f > ratio) ? 1 : 0;
+        m_records[m_next].differentialNegative = 0.0f > ratio;
         m_records[m_next].field1E4 = engineOf(m_engine)->m_soundInput;
 
         *stateMask |= 0x400;                          
@@ -146,11 +149,11 @@ void EngineNetworkable::updateStateMask(unsigned int* stateMask)
     }
 
     m_records[m_next].aboveThreshold =
-        (std::fabs(engineOf(m_engine)->m_rotationInput.z) > 0.01f) ? 1 : 0;
+        std::fabs(engineOf(m_engine)->m_rotationInput.z) > 0.01f;
     if (m_records[m_next].aboveThreshold != m_records[m_prev].aboveThreshold)
         *stateMask |= 0x200;
 
-    m_records[m_next].isNegative = (0.0f > engineOf(m_engine)->m_rotationInput.z) ? 1 : 0;
+    m_records[m_next].isNegative = 0.0f > engineOf(m_engine)->m_rotationInput.z;
 
      
     if ((engineState(m_engine) & 0x20) != 0)

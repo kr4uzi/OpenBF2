@@ -399,6 +399,34 @@
     {
       "new": "    float fade = 0.0f;\n\n    if (distanceSq > outerSq ||\n        distanceSq > (fadeDist + 1.0f) * threshold)\n    {\n        fade = 0.0f;\n    }\n    else\n    {\n        const float inner = (1.0f - fadeDist) * threshold;\n\n        if (!(distanceSq > inner))\n        {\n             \n            geometry->m_float2C = 1.0f;\n            geometry->setOpacity(geometry->m_float28);\n            return;\n        }\n\n        if (distanceSq > threshold)\n        {\n             \n            const float current = geometry->m_float2C;\n            if (!(current > 0.0f))\n                return;\n\n            float target = 1.0f - (distanceSq - threshold) / (fadeDist * distanceSq);\n            const float rateLimited = current - fadeRate * consts.fadeStep;\n            if (target > rateLimited)\n                target = rateLimited;\n            fade = target > 0.0f ? target : 0.0f;\n        }\n        else\n        {\n             \n            const float current = geometry->m_float2C;\n            if (!(current < 1.0f))\n                return;\n\n            float target = 1.0f - (distanceSq - inner) / (fadeDist * distanceSq);\n            const float rateLimited = current + fadeRate * consts.fadeStep;\n            if (!(target > rateLimited))\n                target = rateLimited;\n            fade = target > 1.0f ? 1.0f : target;\n        }\n    }\n",
       "old": "    float fade = 0.0f;\n\n    if (!(distanceSq > outerSq) &&\n        !(distanceSq > (fadeDist + 1.0f) * threshold))\n    {\n        const float inner = (1.0f - fadeDist) * threshold;\n\n        if (!(distanceSq > inner))\n        {\n             \n            geometry->m_float2C = 1.0f;\n            geometry->setOpacity(geometry->m_float28);\n            return;\n        }\n\n        if (!(distanceSq > threshold))\n        {\n             \n            const float current = geometry->m_float2C;\n            if (!(current < 1.0f))\n                return;\n\n            const float rateLimited = current + fadeRate * consts.fadeStep;\n            float target = 1.0f - (distanceSq - inner) / (fadeDist * distanceSq);\n            if (!(target > rateLimited))\n                target = rateLimited;\n            fade = target > 1.0f ? 1.0f : target;\n        }\n        else\n        {\n             \n            const float current = geometry->m_float2C;\n            if (!(current > 0.0f))\n                return;\n\n            const float rateLimited = current - fadeRate * consts.fadeStep;\n            float target = 1.0f - (distanceSq - threshold) / (fadeDist * distanceSq);\n            if (target > rateLimited)\n                target = rateLimited;\n            fade = target > 0.0f ? target : 0.0f;\n        }\n    }\n"
+    },
+    {
+      "new": "#include \"ObjectTypes/Game/IPlayerControlObject.h\"\n\nbool globalUseGrid = true;\n\nnamespace {\nfloat* const g_cullHandleUpdateOnClientFactor =\n    dice::hfe::Vars::getFloat(\"objectManager-cullHandleUpdateOnClientFactor\", 0.5f);\n}\n",
+      "old": "#include \"ObjectTypes/Game/IPlayerControlObject.h\"     \n"
+    },
+    {
+      "new": "",
+      "old": "namespace {\nfloat* const g_cullHandleUpdateOnClientFactor =\n    Vars::getFloat(\"objectManager-cullHandleUpdateOnClientFactor\", 0.5f);    \n}  \n\n"
+    },
+    {
+      "new": "        ObjectMap::const_iterator it = ((ObjectMap*)((char*)this + 0x44))->begin();\n",
+      "old": "        ObjectMap::iterator it = ((ObjectMap*)((char*)this + 0x44))->begin();\n"
+    },
+    {
+      "new": "            ObjectMap::const_iterator next = it;\n",
+      "old": "            ObjectMap::iterator next = it;\n"
+    },
+    {
+      "new": "        for (ObjectMap::const_iterator it = ((ObjectMap*)((char*)this + 0x44))->begin();\n",
+      "old": "        for (ObjectMap::iterator it = ((ObjectMap*)((char*)this + 0x44))->begin();\n"
+    },
+    {
+      "new": "                const float* absolutePosition = &object->getAbsolutePosition().x;\n",
+      "old": "                const Vec3& absolutePosition = object->getAbsolutePosition();\n"
+    },
+    {
+      "new": "                const Vec3 position(absolutePosition[0], absolutePosition[1],\n                                    absolutePosition[2]);\n",
+      "old": "                const Vec3 position(absolutePosition.x, absolutePosition.y,\n                                    absolutePosition.z);\n"
     }
   ],
   "version": 1

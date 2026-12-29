@@ -97,7 +97,7 @@ IArmorGLComp* findArmor(IObject* start)
     return 0;
 }
 
-IPlayerControlObject* findPco(const IObject* start)
+inline IPlayerControlObject* findPco(const IObject* start)
 /* RECON: unverified */ {
     for (const IObject* object = start; object; object = object->getParent())
     {
@@ -174,7 +174,7 @@ public:
     }
 };
 
-GenericProjectile* projectileFromObject(IObject* object)
+inline GenericProjectile* projectileFromObject(IObject* object)
 /* RECON: unverified */ {
     if (!object)
         return 0;
@@ -190,6 +190,60 @@ GenericProjectile* projectileFromObject(IObject* object)
  
  
  
+void GameLogicExplosion::serverUpdateExplosionDamage()
+/* RECON: different 33:31008 */ {
+
+    const int buffer = m_currentExplosion ? 1 : 0;
+    m_currentExplosion = m_currentExplosion ? 0 : 1;
+
+    const std::size_t count = m_explosionObject[buffer].size();
+    for (std::size_t i = 0; i < count; ++i)
+    {
+
+        std::list<WeakPtr<IPlayer> >* alreadyHit = 0;
+        IObject* source = m_explosionSourceObject[buffer][i].get();
+        if (source)
+        {
+            GenericProjectile* const projectile = projectileFromObject(source);
+            if (projectile)
+                alreadyHit = projectile->getAssistPlayers();
+        }
+
+        IObject* target = m_explosionObject[buffer][i].get();
+        if (!target)
+            continue;
+
+        const Vec3& position = m_explosionPos[buffer][i];
+        const Vec3& here = target->getAbsolutePosition();
+        Vec3 delta;
+        delta.x = here.x - position.x;
+        delta.y = here.y - position.y;
+        delta.z = here.z - position.z;
+
+        gameLogic->giveDamage(target,
+                              m_explosionDamage[buffer][i],
+                              m_explosionPlayer[buffer][i].get(),
+                              alreadyHit,
+                              source,
+                              static_cast<int>(m_explosionTeam[buffer][i]),
+                              m_explosionWeapon[buffer][i].get(),
+                              m_explosionVehicle[buffer][i].get(),
+                              position, delta,
+                              -1, true, true, false);
+    }
+
+    m_explosionObject[buffer].clear();
+    m_explosionSourceObject[buffer].clear();
+    m_explosionDamage[buffer].clear();
+    m_explosionPlayer[buffer].clear();
+    m_explosionTeam[buffer].clear();
+    m_explosionWeapon[buffer].clear();
+    m_explosionVehicle[buffer].clear();
+    m_explosionPos[buffer].clear();
+}
+
+
+
 static bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)
 /* RECON: different 33:826 */ {
     IProjectileObject* const projectile = static_cast<IProjectileObject*>(
@@ -423,8 +477,8 @@ float GameLogicExplosion::getExplosionRadiusMod(float radius, float distance)
     return result;
 }
 
- 
- 
+
+
 bool GameLogicExplosion::serverHandleExplosionOnObject(
     IObject* object, const Vec3& explosionPosition, const Vec3& objectPosition,
     const Vec3& nearestPosition, float  , float radius, int material,
@@ -476,7 +530,6 @@ bool GameLogicExplosion::serverHandleExplosionOnObject(
         return false;
     IPlayerControlObject* const pco = findPco(root);
 
-     
     ai::IBFCollisionHandler* const collision =
         static_cast<ai::IBFCollisionHandler*>(ai::CommonSingletonServer::m_iBFCollisionHandler);
     if (player && collision && weapon)
@@ -499,8 +552,6 @@ bool GameLogicExplosion::serverHandleExplosionOnObject(
     return pco->getTeam() > 0;
 }
 
- 
- 
  
  
 bool GameLogicExplosion::handleExplosionForceOnObject(
@@ -794,9 +845,7 @@ score_visibility:
     return visible;
 }
 
- 
- 
- 
+
 bool GameLogicExplosion::serverHandleExplosion(
     const Vec3& position, float radius, int material, float damage, IPlayer* player,
     IArmorGLComp* ignoredArmor, int team, IObject* weapon, IObject* vehicle, float force,
@@ -969,61 +1018,9 @@ bool GameLogicExplosion::serverHandleExplosion(
     return hitSomething && !includeSource;
 }
 
- 
- 
-void GameLogicExplosion::serverUpdateExplosionDamage()
-/* RECON: different 33:31008 */ {
-     
-    const int buffer = m_currentExplosion ? 1 : 0;
-    m_currentExplosion = m_currentExplosion ? 0 : 1;
 
-    const std::size_t count = m_explosionObject[buffer].size();
-    for (std::size_t i = 0; i < count; ++i)
-    {
-         
-        std::list<WeakPtr<IPlayer> >* alreadyHit = 0;
-        IObject* source = m_explosionSourceObject[buffer][i].get();
-        if (source)
-        {
-            GenericProjectile* const projectile = projectileFromObject(source);       
-            if (projectile)
-                alreadyHit = projectile->getAssistPlayers();                          
-        }
 
-        IObject* target = m_explosionObject[buffer][i].get();
-        if (!target)
-            continue;                                                                 
 
-        const Vec3& position = m_explosionPos[buffer][i];
-        const Vec3& here = target->getAbsolutePosition();                             
-        Vec3 delta;                                                                   
-        delta.x = here.x - position.x;
-        delta.y = here.y - position.y;
-        delta.z = here.z - position.z;
-
-        gameLogic->giveDamage(target,                                                 
-                              m_explosionDamage[buffer][i],
-                              m_explosionPlayer[buffer][i].get(),
-                              alreadyHit,
-                              source,
-                              static_cast<int>(m_explosionTeam[buffer][i]),
-                              m_explosionWeapon[buffer][i].get(),
-                              m_explosionVehicle[buffer][i].get(),
-                              position, delta,
-                              -1, true, true, false);
-    }
-
-     
-     
-    m_explosionObject[buffer].clear();
-    m_explosionSourceObject[buffer].clear();
-    m_explosionDamage[buffer].clear();
-    m_explosionPlayer[buffer].clear();
-    m_explosionTeam[buffer].clear();
-    m_explosionWeapon[buffer].clear();
-    m_explosionVehicle[buffer].clear();
-    m_explosionPos[buffer].clear();
-}
 
 }  
 }  

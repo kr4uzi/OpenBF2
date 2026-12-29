@@ -420,6 +420,119 @@ bool UnixFileSystem::writeFile(const std::string& name, const void* buffer, unsi
     return false;
 }
 
+
+
+int UnixFileSystem::findFiles_recursionHelper(const std::string& path, bool recursive,
+                                              std::list<FileInfo>& out, unsigned int baseLen)
+{
+    int count = 0;
+    DIR* dir = opendir(path.c_str());
+    if (!dir)
+    {
+        logError("findFiles/opendir", path);
+        return 0;
+    }
+
+    struct dirent entry;
+    struct dirent* result = 0;
+    FileInfo info;
+
+    while (readdir_r(dir, &entry, &result) == 0)
+    {
+        if (!result)
+            break;
+
+        if (memcmp(entry.d_name, ".", 2) == 0 || memcmp(entry.d_name, "..", 3) == 0)
+            continue;
+
+        const std::string filename = path + "/" + std::string(entry.d_name);
+
+        info.name = filename.substr(baseLen + 1);
+
+        struct stat st;
+        if (stat(filename.c_str(), &st) == -1)
+        {
+            logError("findFiles/stat", filename);
+        }
+        else
+        {
+            buildFileInfo(&info, &st);
+            out.push_back(info);
+            ++count;
+
+            if (recursive && info.isDirectory)
+                count += findFiles_recursionHelper(filename, recursive, out, baseLen);
+        }
+    }
+
+    if (closedir(dir) == -1)
+        logError("closedir", path);
+
+    return count;
+}
+
+
+
+int UnixFileSystem::findFiles(const std::string& path, bool recursive, std::list<FileInfo>& out)
+{
+    std::string p(path);
+    fixUnixPath(p);
+
+    return findFiles_recursionHelper(p, recursive, out, (unsigned int)p.size());
+}
+
+
+
+
+
+
+const std::string& UnixFileSystem::getHomeSubstitution() const
+/* RECON: different 33:22191 */ {
+#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
+
+    return macos::clientDataDirectory();
+#else
+    Debug(DEBUGTYPE_6, __FILE__, 435)
+        << "dep: dedicated servers aren't allowed to write to @HOME@";
+
+    static const std::string hd("/tmp");
+    return hd;
+#endif
+}
+
+
+void IFileSystem::init()
+{
+}
+
+
+
+bool IFileSystem::isLastFileOpenedFromArchive() const
+{
+    return false;
+}
+
+
+
+
+void UnixFileSystem::update()
+{
+}
+
+
+void UnixFileSystem::logError(const char*, const std::string&)
+{
+    char buffer[320];
+    (void)buffer;
+}
+
+
+const std::string& UnixFileSystem::getRootSubstitution() const
+/* RECON: different 33:53514 */ {
+    static std::string cwd(".");
+    return cwd;
+}
+
  
 static int stub_20(int*) /* RECON: stub 33:51742 */ { int a[40]; a[0] = 0; a[1] = 0; stub_20(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_20(a); } return x+y+z; }  
 bool UnixFileSystem::createDirectory(const std::string& path)
@@ -454,116 +567,7 @@ bool UnixFileSystem::createDirectory(const std::string& path)
 
  
  
-int UnixFileSystem::findFiles_recursionHelper(const std::string& path, bool recursive,
-                                              std::list<FileInfo>& out, unsigned int baseLen)
-/* RECON: different 33:23433 */ {
-    int count = 0;
-    DIR* dir = opendir(path.c_str());
-    if (!dir)
-    {
-        logError("findFiles/opendir", path);
-        return 0;
-    }
-
-    struct dirent entry;
-    struct dirent* result = 0;
-    FileInfo info;                                   
-
-    while (readdir_r(dir, &entry, &result) == 0 && result)
-    {
-        if (memcmp(entry.d_name, ".", 2) == 0 || memcmp(entry.d_name, "..", 3) == 0)
-            continue;
-
-        const std::string filename = path + "/" + std::string(entry.d_name);
-
-        info.name = filename.substr(baseLen + 1);    
-
-        struct stat st;
-        if (stat(filename.c_str(), &st) != -1)
-        {
-
-            buildFileInfo(&info, &st);
-            out.push_back(info);
-            ++count;
-
-            if (recursive && info.isDirectory)
-                count += findFiles_recursionHelper(filename, recursive, out, baseLen);
-        }
-        else
-        {
-            logError("findFiles/stat", filename);
-        }
-    }
-
-    if (closedir(dir) == -1)
-        logError("closedir", path);
-
-    return count;
 }
-
- 
- 
-int UnixFileSystem::findFiles(const std::string& path, bool recursive, std::list<FileInfo>& out)
-{
-    std::string p(path);
-    fixUnixPath(p);
-
-    return findFiles_recursionHelper(p, recursive, out, (unsigned int)p.size());
-}
-
- 
-
-
- 
- 
-const std::string& UnixFileSystem::getHomeSubstitution() const
-/* RECON: different 33:22191 */ {
-#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
-     
-    return macos::clientDataDirectory();
-#else
-    Debug(DEBUGTYPE_6, __FILE__, 435)
-        << "dep: dedicated servers aren't allowed to write to @HOME@";
-
-    static const std::string hd("/tmp");
-    return hd;
-#endif
-}
-
- 
-void IFileSystem::init()
-{
-}
-
- 
- 
-bool IFileSystem::isLastFileOpenedFromArchive() const
-{
-    return false;
-}
-
- 
- 
- 
-void UnixFileSystem::update()
-{
-}
-
- 
-void UnixFileSystem::logError(const char*, const std::string&)
-{
-    char buffer[320];
-    (void)buffer;
-}
-
- 
-const std::string& UnixFileSystem::getRootSubstitution() const
-/* RECON: different 33:53514 */ {
-    static std::string cwd(".");
-    return cwd;
-}
-
-}  
 }  
 }  
 

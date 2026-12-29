@@ -375,6 +375,14 @@
     {
       "new": "#else\n    reinterpret_cast<ServerClock*>(&m_initTime)->reset();\n#endif\n\n     \n    const std::string name = formatString(\"%s:%d\", address.c_str(), port);\n",
       "old": "#else\n    gettimeofdayInto(m_initTime);\n#endif\n\n     \n    const std::string name = formatString(\"%s:%d\", address.c_str(), port);\n"
+    },
+    {
+      "new": "    char portName[16];\n\n    BF_ASSERT(!m_bInit);\n",
+      "old": "    char hostName[256];\n    char portName[32];\n"
+    },
+    {
+      "new": "    m_swConnections = new SWConnection*[64];\n    BF_ASSERT(m_swConnections);\n",
+      "old": "    m_swConnections = new SWConnection*[64];                      \n"
     }
   ],
   "version": 1

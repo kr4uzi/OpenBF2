@@ -113,10 +113,10 @@ class EngineNetworkable : public io::NetworkableBase, public io::NetworkableObje
           float         field1C4;          
           float         field1D4;          
           float         field1D8;          
-          unsigned char aboveThreshold;    
-          unsigned char isNegative;        
-          float         excessRpm;         
-          unsigned char differentialNegative;
+          bool          aboveThreshold;
+          bool          isNegative;
+          float         excessRpm;
+          bool          differentialNegative;
          
           float         field1E4;          
     };

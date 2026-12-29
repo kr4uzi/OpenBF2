@@ -20,12 +20,6 @@ WheelEffectBundleTemplate::WheelEffectBundleTemplate()
     m_emitDirectionZFromSpeedDof = 1;
 }
 
- 
- 
-WheelEffectBundleTemplate::~WheelEffectBundleTemplate()
-/* RECON: different 33:43957 33:59976 */ {
-}
-
 unsigned int WheelEffectBundleTemplate::getClassID() const
 {
     return CID_WheelEffectBundleTemplate;
@@ -68,7 +62,7 @@ bool WheelEffectBundleTemplate::getEmitDirectionZFromSpeedDof() const
  
  
 bool WheelEffectBundleTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:52335 */ {
+{
     if (!SimpleObjectTemplate::makeScript(stream))
         return false;
     if (!EffectProperties::makeScript(stream))

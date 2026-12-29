@@ -63,6 +63,50 @@
     {
       "new": " \n \nfloat GameLogicExplosion::getExplosionRadiusMod(float radius, float distance)\n{\n    const float innerRadius = radius * *g_explosionHotSpot;\n    if (!(innerRadius <= distance))\n        return 1.0f;\n\n    const float falloff = (distance - innerRadius) / (radius - innerRadius);\n    float result = 1.0f - falloff;\n    if (result < 0.0f)\n        result = 0.0f;\n    if (result > 1.0f)\n        result = 1.0f;\n    return result;\n}\n",
       "old": " \n \nfloat GameLogicExplosion::getExplosionRadiusMod(float radius, float distance)\n{\n    const float innerRadius = radius * *g_explosionHotSpot;\n    float result = 1.0f;\n    if (innerRadius <= distance)\n        result = 1.0f - (distance - innerRadius) / (radius - innerRadius);\n    if (result < 0.0f)\n        result = 0.0f;\n    if (result > 1.0f)\n        result = 1.0f;\n    return result;\n}\n"
+    },
+    {
+      "new": "inline IPlayerControlObject* findPco(const IObject* start)\n",
+      "old": "IPlayerControlObject* findPco(const IObject* start)\n"
+    },
+    {
+      "new": "inline GenericProjectile* projectileFromObject(IObject* object)\n",
+      "old": "GenericProjectile* projectileFromObject(IObject* object)\n"
+    },
+    {
+      "new": " \nvoid GameLogicExplosion::serverUpdateExplosionDamage()\n{\n\n    const int buffer = m_currentExplosion ? 1 : 0;\n    m_currentExplosion = m_currentExplosion ? 0 : 1;\n\n    const std::size_t count = m_explosionObject[buffer].size();\n    for (std::size_t i = 0; i < count; ++i)\n    {\n\n        std::list<WeakPtr<IPlayer> >* alreadyHit = 0;\n        IObject* source = m_explosionSourceObject[buffer][i].get();\n        if (source)\n        {\n            GenericProjectile* const projectile = projectileFromObject(source);\n            if (projectile)\n                alreadyHit = projectile->getAssistPlayers();\n        }\n\n        IObject* target = m_explosionObject[buffer][i].get();\n        if (!target)\n            continue;\n\n        const Vec3& position = m_explosionPos[buffer][i];\n        const Vec3& here = target->getAbsolutePosition();\n        Vec3 delta;\n        delta.x = here.x - position.x;\n        delta.y = here.y - position.y;\n        delta.z = here.z - position.z;\n\n        gameLogic->giveDamage(target,\n                              m_explosionDamage[buffer][i],\n                              m_explosionPlayer[buffer][i].get(),\n                              alreadyHit,\n                              source,\n                              static_cast<int>(m_explosionTeam[buffer][i]),\n                              m_explosionWeapon[buffer][i].get(),\n                              m_explosionVehicle[buffer][i].get(),\n                              position, delta,\n                              -1, true, true, false);\n    }\n\n    m_explosionObject[buffer].clear();\n    m_explosionSourceObject[buffer].clear();\n    m_explosionDamage[buffer].clear();\n    m_explosionPlayer[buffer].clear();\n    m_explosionTeam[buffer].clear();\n    m_explosionWeapon[buffer].clear();\n    m_explosionVehicle[buffer].clear();\n    m_explosionPos[buffer].clear();\n}\n\n\n\nstatic bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)\n",
+      "old": " \nstatic bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)\n"
+    },
+    {
+      "new": "\n\n\nbool GameLogicExplosion::serverHandleExplosionOnObject(\n",
+      "old": "\n \n \nbool GameLogicExplosion::serverHandleExplosionOnObject(\n"
+    },
+    {
+      "new": "\n    ai::IBFCollisionHandler* const collision =\n",
+      "old": "\n     \n    ai::IBFCollisionHandler* const collision =\n"
+    },
+    {
+      "new": "}\n\n \n \n",
+      "old": "}\n\n \n \n \n \n"
+    },
+    {
+      "new": "\n\nbool GameLogicExplosion::serverHandleExplosion(\n",
+      "old": "\n \n \n \nbool GameLogicExplosion::serverHandleExplosion(\n"
+    },
+    {
+      "new": "",
+      "old": " \n \nvoid GameLogicExplosion::serverUpdateExplosionDamage()\n{\n     \n    const int buffer = m_currentExplosion ? 1 : 0;\n    m_currentExplosion = m_currentExplosion ? 0 : 1;\n"
+    },
+    {
+      "new": "",
+      "old": "    const std::size_t count = m_explosionObject[buffer].size();\n    for (std::size_t i = 0; i < count; ++i)\n    {\n         \n        std::list<WeakPtr<IPlayer> >* alreadyHit = 0;\n        IObject* source = m_explosionSourceObject[buffer][i].get();\n        if (source)\n        {\n            GenericProjectile* const projectile = projectileFromObject(source);       \n            if (projectile)\n                alreadyHit = projectile->getAssistPlayers();                          \n        }\n"
+    },
+    {
+      "new": "",
+      "old": "        IObject* target = m_explosionObject[buffer][i].get();\n        if (!target)\n            continue;                                                                 \n"
+    },
+    {
+      "new": "",
+      "old": "        const Vec3& position = m_explosionPos[buffer][i];\n        const Vec3& here = target->getAbsolutePosition();                             \n        Vec3 delta;                                                                   \n        delta.x = here.x - position.x;\n        delta.y = here.y - position.y;\n        delta.z = here.z - position.z;\n\n        gameLogic->giveDamage(target,                                                 \n                              m_explosionDamage[buffer][i],\n                              m_explosionPlayer[buffer][i].get(),\n                              alreadyHit,\n                              source,\n                              static_cast<int>(m_explosionTeam[buffer][i]),\n                              m_explosionWeapon[buffer][i].get(),\n                              m_explosionVehicle[buffer][i].get(),\n                              position, delta,\n                              -1, true, true, false);\n    }\n\n     \n     \n    m_explosionObject[buffer].clear();\n    m_explosionSourceObject[buffer].clear();\n    m_explosionDamage[buffer].clear();\n    m_explosionPlayer[buffer].clear();\n    m_explosionTeam[buffer].clear();\n    m_explosionWeapon[buffer].clear();\n    m_explosionVehicle[buffer].clear();\n    m_explosionPos[buffer].clear();\n}\n"
     }
   ],
   "version": 1

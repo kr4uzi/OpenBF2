@@ -27,6 +27,14 @@
     {
       "new": "static void process_ison(char *buf, struct sockaddr_in *fromaddr)\n",
       "old": "/*******\nprocess_ison\n\nThe keymaster asks if a client is still on the server.\nIf the client is connected (cs_done), we store the reauth\nrequest and reply with a uon; the developer then supplies\nthe proof via gcd_process_reauth.\nOtherwise we reply with a uoff.\n*******/\nstatic void process_ison(char *buf, struct sockaddr_in *fromaddr)\n"
+    },
+    {
+      "new": "",
+      "old": "#line 418\n"
+    },
+    {
+      "new": "",
+      "old": "#line 609\n"
     }
   ],
   "version": 1

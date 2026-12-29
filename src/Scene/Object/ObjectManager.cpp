@@ -62,7 +62,14 @@
 #include "../../Physics/HeightmapCluster.h"             
 #include "../../Math/Frustum.h"                         
 #include "../../Math/LocalBoundingBox.h"                 
-#include "ObjectTypes/Game/IPlayerControlObject.h"     
+#include "ObjectTypes/Game/IPlayerControlObject.h"
+
+bool globalUseGrid = true;
+
+namespace {
+float* const g_cullHandleUpdateOnClientFactor =
+    dice::hfe::Vars::getFloat("objectManager-cullHandleUpdateOnClientFactor", 0.5f);
+}
 
 namespace dice {
 namespace hfe {
@@ -2616,11 +2623,6 @@ void ObjectManager::getCameraInfo(Mat4* transform, float* farPlane, float* viewD
  
  
  
-namespace {
-float* const g_cullHandleUpdateOnClientFactor =
-    Vars::getFloat("objectManager-cullHandleUpdateOnClientFactor", 0.5f);    
-}  
-
 void ObjectManager::addObjectToUpdate(IObject* object)
 /* RECON: different 33:35553 */ {
     m_updateObjects[object->getObjectId()] = object;              
@@ -2657,17 +2659,17 @@ static inline float clampToRange(float value, float low, float high)
 }
 
 void ObjectManager::updateObjects(float deltaTime, UpdateFreqencyType type, unsigned int flags)
-/* RECON: different 33:56060 */ {
+{
     typedef object_detail::LayoutAccess L;
     typedef std::map<unsigned int, IObject*> ObjectMap;
     typedef std::vector<IObject*> ObjectList;
     *(bool*)((char*)this + 0x30) = true;
     if (gameLogic && gameLogic->isServer())
     {
-        ObjectMap::iterator it = ((ObjectMap*)((char*)this + 0x44))->begin();
+        ObjectMap::const_iterator it = ((ObjectMap*)((char*)this + 0x44))->begin();
         while (it != ((ObjectMap*)((char*)this + 0x44))->end())
         {
-            ObjectMap::iterator next = it;
+            ObjectMap::const_iterator next = it;
             ++next;
             IObject* object = it->second;
             if (!(L::flags(object) & 1u) && object->getUpdateFrequencyType() == type)
@@ -2685,7 +2687,7 @@ void ObjectManager::updateObjects(float deltaTime, UpdateFreqencyType type, unsi
         viewDistance *= *g_cullHandleUpdateOnClientFactor;
         viewDistance = clampToRange(viewDistance, 200.0f, 2000.0f);
         viewDistance *= viewDistance;
-        for (ObjectMap::iterator it = ((ObjectMap*)((char*)this + 0x44))->begin();
+        for (ObjectMap::const_iterator it = ((ObjectMap*)((char*)this + 0x44))->begin();
              it != ((ObjectMap*)((char*)this + 0x44))->end(); ++it)
         {
             IObject* object = it->second;
@@ -2694,10 +2696,10 @@ void ObjectManager::updateObjects(float deltaTime, UpdateFreqencyType type, unsi
             if (object->getUpdateFrequencyType() == type)
             {
                 const unsigned int cid = object->getTemplate()->getClassID();
-                const Vec3& absolutePosition = object->getAbsolutePosition();
+                const float* absolutePosition = &object->getAbsolutePosition().x;
                 Vec3 difference;
-                const Vec3 position(absolutePosition.x, absolutePosition.y,
-                                    absolutePosition.z);
+                const Vec3 position(absolutePosition[0], absolutePosition[1],
+                                    absolutePosition[2]);
                 const Vec3 cameraPosition(camera.m[12], camera.m[13], camera.m[14]);
                 difference.x = cameraPosition.x - position.x;
                 difference.y = cameraPosition.y - position.y;

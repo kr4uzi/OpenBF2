@@ -107,6 +107,10 @@
     {
       "new": "          static void setIdentity(Quat& q)\n          {\n              q.y = 0.0f;\n              q.z = 0.0f;\n              q.w = 1.0f;\n              q.x = 0.0f;\n          }\n\n          Record() : time(0.0f), byte04(false)\n          {\n              setIdentity(rotation);\n              rotation.y = 0.0f;\n              rotation.z = 0.0f;\n          }\n",
       "old": "          Record() : time(0.0f), byte04(false)\n          {\n              rotation.y = 0.0f;\n              rotation.z = 0.0f;\n              rotation.w = 1.0f;\n              rotation.x = 0.0f;\n          }\n"
+    },
+    {
+      "new": "          bool          aboveThreshold;\n          bool          isNegative;\n          float         excessRpm;\n          bool          differentialNegative;\n",
+      "old": "          unsigned char aboveThreshold;    \n          unsigned char isNegative;        \n          float         excessRpm;         \n          unsigned char differentialNegative;\n"
     }
   ],
   "version": 1

@@ -286,11 +286,12 @@ int NetServer::getTime() const
  
 int NetServer::init(const std::string& address, unsigned int port, bool  
 )
-/* RECON: different 33:39142 */ {
+{
      
      
-    char hostName[256];
-    char portName[32];
+    char portName[16];
+
+    BF_ASSERT(!m_bInit);
 
     FilteringAgent* agent = new PunkBusterFilterAgent();
     if (!agent)
@@ -351,7 +352,8 @@ int NetServer::init(const std::string& address, unsigned int port, bool
 
      
     m_dataPacket.size = 0;
-    m_swConnections = new SWConnection*[64];                      
+    m_swConnections = new SWConnection*[64];
+    BF_ASSERT(m_swConnections);
     for (int i = 0; i <= 63; ++i)
         m_swConnections[i] = new SWConnection();                  
      

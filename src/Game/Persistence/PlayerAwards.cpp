@@ -151,10 +151,13 @@ void PlayerAwards::getAwardInfoEx(Award& award)
 /* RECON: different 33:34190 */ {
     if (award.id > 3000000)
         award.type = 2;
+    else if (award.id > 2000000)
+        award.type = 0;
     else
-        award.type = award.id < 2000001 ? 1 : 0;
+        award.type = 1;
 
-    std::map<uint64_t, Award>::const_iterator found = m_awards.find(getId(award));
+    uint64_t key = getId(award);
+    std::map<uint64_t, Award>::const_iterator found = m_awards.find(key);
     if (found == m_awards.end())
         return;
 
@@ -163,6 +166,8 @@ void PlayerAwards::getAwardInfoEx(Award& award)
     award.name = info.name;
     award.description = info.description;
 }
+
+
 IPlayerAwards::AwardList PlayerAwards::sortList(const AwardList& source)
 {
     AwardList result;
@@ -191,17 +196,17 @@ void PlayerAwards::getAllAwards(AwardList& result)
     for (it = m_awards.begin(); it != m_awards.end(); ++it)
         result.awards.push_back(it->second);
 }
- 
- 
+
+
 void PlayerAwards::addAward(int, int id, int level, int priority, std::string mod)
 /* RECON: different 33:36978 */ {
     Award award;
     if (id > 3000000)
         award.type = 2;
-    else if (id < 2000001)
-        award.type = 1;
-    else
+    else if (id > 2000000)
         award.type = 0;
+    else
+        award.type = 1;
     award.id = id;
     award.level = level;
     award.priority = priority;
@@ -224,7 +229,8 @@ void PlayerAwards::addAward(int, int id, int level, int priority, std::string mo
     }
     award.name = name;
     award.description = description;
-    m_awards[getId(award)] = award;
+    uint64_t key = getId(award);
+    m_awards[key] = award;
 }
 bool PlayerAwards::matchModAward(int id, std::string mod)
 {

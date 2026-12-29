@@ -192,7 +192,7 @@ void InteractiveConsole::executeLines(const std::list<std::string>& lines,
 
  
 void InteractiveConsole::updateAsciiKey(char key)
-/* RECON: different 33:29880 */ {
+{
     if (key == '\r')
     {
         m_currentLineBuffer[m_currentLineLength] = '\n';
@@ -216,7 +216,7 @@ void InteractiveConsole::updateAsciiKey(char key)
         autoCompletion();
     else if (key == '\x10' || key == '\x0e')
     {
-        const int size = static_cast<int>(m_commandHistory.size());
+        int size = static_cast<int>(m_commandHistory.size());
         if (size != 0)
         {
             m_historyCursor += key == '\x10' ? -1 : 1;
@@ -224,9 +224,9 @@ void InteractiveConsole::updateAsciiKey(char key)
                 m_historyCursor = size - 1;
             if (m_historyCursor >= size)
                 m_historyCursor = 0;
-            const __typeof__(m_commandHistory[m_historyCursor]) &command = m_commandHistory[m_historyCursor];
-            m_currentLineLength = static_cast<int>(command.size());
-            std::strcpy(m_currentLineBuffer, command.c_str());
+            size = static_cast<int>(m_commandHistory[m_historyCursor].size());
+            std::strcpy(m_currentLineBuffer, m_commandHistory[m_historyCursor].c_str());
+            m_currentLineLength = size;
         }
     }
     else if (key == '\x02' || key == '\x06')
@@ -247,8 +247,8 @@ void InteractiveConsole::updateAsciiKey(char key)
         m_currentLineBuffer[m_currentLineLength++] = key;
         m_currentLineBuffer[m_currentLineLength] = '\0';
     }
-    m_historyCursor *= key == '\x10' || key == '\x0e';
-    m_scrollPage *= key == '\x02' || key == '\x06';
+    m_historyCursor = (key == '\x10' || key == '\x0e') * m_historyCursor;
+    m_scrollPage = (key == '\x02' || key == '\x06') * m_scrollPage;
 }
 
  

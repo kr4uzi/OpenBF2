@@ -2681,7 +2681,6 @@ static char * ciRandomCookie()
 	return cookie;
 }
 
-#line 2672
 static void ciSendGetKey(CHAT chat,
 						 const char * target,
 						 const char * cookie,

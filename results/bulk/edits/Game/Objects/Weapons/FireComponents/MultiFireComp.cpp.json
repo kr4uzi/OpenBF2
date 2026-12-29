@@ -103,6 +103,10 @@
     {
       "new": "    const Vec3 zero(0.0f, 0.0f, 0.0f);\n    const Vec3& offset = m_multiTemplate->getProjectileStartPosition();\n    if (!(std::fabs(offset.x - zero.x) <= FLT_EPSILON\n          && std::fabs(offset.y - zero.y) <= FLT_EPSILON\n          && std::fabs(offset.z - zero.z) <= FLT_EPSILON))\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        Vec3& translation = *reinterpret_cast<Vec3*>(&out.m[12]);\n        translation = transformOffset(out, m_multiTemplate->getProjectileStartPosition());\n#elif DEDICATED\n",
       "old": "    const Vec3& offset = m_multiTemplate->getProjectileStartPosition();\n    if (!(std::fabs(offset.x) <= FLT_EPSILON\n          && std::fabs(offset.y) <= FLT_EPSILON\n          && std::fabs(offset.z) <= FLT_EPSILON))\n    {\n#if DEDICATED && !defined(_MSC_VER)\n         \n         \n        for (int i = 0; i < 3; ++i)\n            out.m[12+i] = ((float)((((((((((out.m[i]))*((offset.x))))+((((out.m[4+i]))*((offset.y))))))+((((out.m[8+i]))*((offset.z))))))+((out.m[12+i])))));\n#elif DEDICATED\n"
+    },
+    {
+      "new": "    std::list<std::string>::iterator it(0);\n",
+      "old": "    std::list<std::string>::const_iterator it;\n"
     }
   ],
   "version": 1

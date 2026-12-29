@@ -7,6 +7,10 @@
     {
       "new": "    out << \"ObjectTemplate.emitDirectionZFromSpeedDof \" << m_emitDirectionZFromSpeedDof << std::endl;\n",
       "old": "    out << \"ObjectTemplate.emitDirectionZFromSpeedDof \" << (m_emitDirectionZFromSpeedDof != 0) << std::endl;\n"
+    },
+    {
+      "new": "",
+      "old": "}\n\n \n \nWheelEffectBundleTemplate::~WheelEffectBundleTemplate()\n{\n"
     }
   ],
   "version": 1

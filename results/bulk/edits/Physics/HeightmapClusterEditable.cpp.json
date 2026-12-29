@@ -119,6 +119,30 @@
     {
       "new": "",
       "old": "bool HeightmapClusterEditable::importSurroundingRawHeightMap(std::string fileName)\n{\n    io::File file;\n    file.open(fileName, (io::IFileSystem::FileMode)2, (io::IFileSystem::FileAccess)0, 0);\n    if (!file.isOpen())\n    {\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapClusterEditable.cpp\", 300)\n            << \"TBM: File not found!\";\n        return false;\n    }\n\n    const int half = m_clusterSize / 2;\n    Heightmap* tile = 0;\n    for (int z = -(m_clusterSize / 2); z <= half && !tile; ++z)\n        for (int x = -half; x <= half && !tile; ++x)\n            if (x || z)\n                tile = static_cast<Heightmap*>(getHeightmapInSector(x, z));\n\n    int size;\n    tile->getSize(size, size);\n    const int side = 3 * size - 2;\n    const int expected = side * side;\n    const int fileSize = file.getSize();\n    if (fileSize != expected)\n    {\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapClusterEditable.cpp\", 323)\n            << \"TBM: file dont have the right size!, file size: \" << fileSize\n            << \" : expected size: \" << expected << \" (\" << side << \"*\" << side << \")\";\n        return false;\n    }\n\n    unsigned char* raw = new unsigned char[fileSize];\n    file.read(raw, fileSize);\n\n    for (int z = -half; z <= half; ++z)\n    {\n        for (int x = -half; x <= half; ++x)\n        {\n            if (!x && !z)\n                continue;\n            tile = static_cast<Heightmap*>(getHeightmapInSector(x, z));\n            const int columnBase = (size - 1) * (half + x);\n            const int rowBase = (half + z) * (size - 1);\n            for (int row = 0; row < size; ++row)\n            {\n                for (int column = 0; column < size; ++column)\n                    static_cast<unsigned char*>(tile->m_heightData)[row * size + column] =\n                        raw[(rowBase + row) * side + columnBase + column];\n            }\n        }\n    }\n\n    file.close();\n    delete[] raw;\n    return true;\n}\n\n \n \n \n \n \n \n \n \n \n"
+    },
+    {
+      "new": "            const Vec3& tileScale = tile->getScale();\n            const Vec3 scale(tileScale.x, tileScale.y, tileScale.z);\n",
+      "old": "            const Vec3 scale = tile->getScale();\n"
+    },
+    {
+      "new": "                    std::floor(static_cast<double>(v * static_cast<float>(sizeZ - 1) + 0.5f))));\n",
+      "old": "                    std::floor(static_cast<double>(v * static_cast<float>(sizeZ - 1)) + 0.5)));\n"
+    },
+    {
+      "new": "                    std::floor(static_cast<double>(u * static_cast<float>(sizeX - 1) + 0.5f))));\n                const int index = rowStart + column;\n                switch (tile->m_bitResolution)\n                {\n                case 8:\n",
+      "old": "                    std::floor(static_cast<double>(u * static_cast<float>(sizeX - 1)) + 0.5)));\n                const int index = column + rowStart;\n                if (tile->m_bitResolution == 8)\n"
+    },
+    {
+      "new": "                    break;\n                case 16:\n",
+      "old": "                else if (tile->m_bitResolution == 16)\n"
+    },
+    {
+      "new": "                        static_cast<unsigned short>(static_cast<int>(height / scale.y));\n                    break;\n                default:\n                    Debug(DEBUGTYPE_6, \"Physics/HeightmapClusterEditable.cpp\", 445)\n",
+      "old": "                        static_cast<unsigned short>(static_cast<int>(height / scale.y));\n                else\n                    Debug(DEBUGTYPE_6, \"Physics/HeightmapClusterEditable.cpp\", 445)\n"
+    },
+    {
+      "new": "                        << \"Heightmap bit depth of \" << tile->m_bitResolution << \" is not supported.\";\n                    break;\n                }\n            }\n",
+      "old": "                        << \"Heightmap bit depth of \" << tile->m_bitResolution << \" is not supported.\";\n            }\n"
     }
   ],
   "version": 1

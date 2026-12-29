@@ -620,7 +620,7 @@ bool MultiFireCompTemplate::isBarrel(const std::string& name)
 }
 
 bool MultiFireCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:48257 */ {
+{
     std::ostringstream script;
     if (!FireCompTemplate::makeScript(stream))
         return false;
@@ -629,7 +629,7 @@ bool MultiFireCompTemplate::makeScript(io::IStream* stream)
         script << "ObjectTemplate.fire.fireLaunchDelay " << getFireLaunchDelay() << std::endl;
     if (m_useDummyProjectiles)
         script << "ObjectTemplate.fire.useDummyProjectiles 1" << std::endl;
-    std::list<std::string>::const_iterator it;
+    std::list<std::string>::iterator it(0);
     for (it = m_barrelNames.begin(); it != m_barrelNames.end(); ++it)
     {
         script << "ObjectTemplate.fire.addBarrelName " << *it << std::endl;

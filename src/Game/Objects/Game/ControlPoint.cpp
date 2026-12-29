@@ -179,15 +179,11 @@ void ControlPoint::addFlags()
         }
     }
 
-    setFlag(m_team, true);                            
+    setFlag(m_team, true);
 }
 
- 
- 
- 
- 
- 
- 
+
+
 void ControlPoint::setFlag(int team, bool raise)
 /* RECON: different 33:11887 */ {
     if (team == m_currentFlagTeam && !raise)
@@ -277,18 +273,6 @@ bool ControlPoint::getShowOnMinimap()
 }
 
  
-void ControlPoint::destroy(bool force)
-{
-    gameLogic->removeControlPoint(this);              
-
-    INametagManager* nametagManager = SingletonServer::m_iNametagManager;
-    if (nametagManager)
-        nametagManager->removeItem(2, this);
-
-    SimpleObject::destroy(force);
-}
-
- 
 void ControlPoint::initNetworkableComp()
 /* RECON: different 33:34423 */ {
     if (getTemplate() && !getTemplate()->getNetworkableInfo().empty())
@@ -365,14 +349,29 @@ void ControlPoint::handleUpdate(float dt, unsigned int)
 
  
  
+void ControlPoint::destroy(bool force)
+{
+    gameLogic->removeControlPoint(this);
+
+    INametagManager* nametagManager = SingletonServer::m_iNametagManager;
+    if (nametagManager)
+        nametagManager->removeItem(2, this);
+
+    SimpleObject::destroy(force);
+}
+
+
+
 void ControlPoint::setTeam(unsigned int team)
-/* RECON: different 33:32332 */ {
+{
     if (gameLogic->getGameStatus() == 1 && m_team != -1 && gameLogic->isServer())
     {
         IPlayer* localHuman = playerManager->getLocalHumanPlayer();           
+        int controlPointId = getControlerId();
+        int playerId = m_player;
         int payload[2];
-        payload[0] = getControlerId();
-        payload[1] = m_player;
+        payload[0] = controlPointId;
+        payload[1] = playerId;
         if (team == 0 && m_team != 0)
         {
             const std::list<IPlayer*>& players = playerManager->getPlayers(m_team);
@@ -399,12 +398,16 @@ void ControlPoint::setTeam(unsigned int team)
                     IPlayer* player = *it;
                     if (!player)
                         continue;
-                    PostRemoteEvent* event;
                     if (static_cast<unsigned int>(player->getTeam()) == team)
-                        event = new PostRemoteEvent(ECHud, kHudControlPointCaptured, localHuman == player, payload, 8, 0.0f);
+                    {
+                        PostRemoteEvent* event = new PostRemoteEvent(ECHud, kHudControlPointCaptured, localHuman == player, payload, 8, 0.0f);
+                        game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);
+                    }
                     else
-                        event = new PostRemoteEvent(ECHud, kHudControlPointLost, localHuman == player, payload, 8, 0.0f);
-                    game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);
+                    {
+                        PostRemoteEvent* event = new PostRemoteEvent(ECHud, kHudControlPointLost, localHuman == player, payload, 8, 0.0f);
+                        game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);
+                    }
                 }
             }
         }
@@ -461,8 +464,8 @@ void ControlPoint::removeFlags()
     {
         if (m_flagObjects[i])
         {
-            removeChild(m_flagObjects[i]);                                    
-            m_flagObjects[i]->destroy(true);                                  
+            removeChild(m_flagObjects[i]);
+            m_flagObjects[i]->destroy(true);
         }
     }
 }
@@ -473,9 +476,9 @@ void ControlPoint::refreshFlags()
     addFlags();
 }
 
- 
- 
- 
+
+
+
 void ControlPoint::setTakeOverChangePerSecond(float rate)
 {
     if (m_takeOverCounter >= 1.0f && rate > 0.0f)

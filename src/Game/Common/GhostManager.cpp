@@ -242,33 +242,6 @@ void GhostManager::resetGhostStates(bool full)
 
  
  
- 
-void GhostManager::removeOldGhosts(bool force)
-{
-    for (std::vector<GhostObject*>::size_type i = 0; i < m_activeGhostVec.size(); ++i)
-    {
-        GhostObject* const ghost = m_activeGhostVec[i];
-
-        if (ghost->m_ghostableState == 3 && (force || ghost->m_accumulatedPriority <= 0.0f))
-        {
-            GhostObject* const stored = m_ghostObjects[ghost->m_ghostId];
-            if (stored)
-            {
-                int ghostId = stored->m_ghostId;
-                m_ghostIdPool.push_back(ghostId);
-                removeGhostObjectFromHash(stored->m_networkableId);
-                m_ghostObjects[stored->m_ghostId] = 0;
-                m_updateActiveGhostVec = true;
-                delete stored;
-            }
-        }
-    }
-
-    updateActiveGhostVec();                               
-}
-
- 
- 
 unsigned short GhostManager::assignGhostId()
 /* RECON: different 33:24581 */ {
     if (!m_ghostIdPoolSeeded)
@@ -304,9 +277,9 @@ GhostObject* GhostManager::findGhostObjectInHash(unsigned short netId)
     return ok ? found : 0;
 }
 
- 
- 
- 
+
+
+
 void GhostManager::updateStateMasks(
     const std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> >& updated)
 {
@@ -314,27 +287,52 @@ void GhostManager::updateStateMasks(
     for (Vec::const_iterator it = updated.begin(); it != updated.end(); ++it)
     {
         const io::NetworkableDescriptor* const desc = it->first;
-         
+
         const unsigned short netId =
             desc->properties[0].networkables[0]->m_networkableId;
 
         GhostObject* const ghost = findGhostObjectInHash(netId);
         if (ghost)
         {
-             
-             
+
+
             reinterpret_cast<io::NetworkableStateMask*>(&ghost->m_stateMask[0])
-                ->doOperation(it->second, static_cast<io::StateMaskOp>(1));    
+                ->doOperation(it->second, static_cast<io::StateMaskOp>(1));
         }
     }
 }
 
- 
+
 void GhostManager::addGhostObjectToHash(unsigned short netId, GhostObject* ghost)
 /* RECON: different 33:26999 */ {
-    const unsigned int bucket = netId % m_ghostHash.m_maxSize;    
+    const unsigned int bucket = netId % m_ghostHash.m_maxSize;
     if (!m_ghostHash.exists(netId, bucket))
         m_ghostHash.insert(netId, ghost, bucket);
+}
+
+
+void GhostManager::removeOldGhosts(bool force)
+{
+    for (std::vector<GhostObject*>::size_type i = 0; i < m_activeGhostVec.size(); ++i)
+    {
+        GhostObject* const ghost = m_activeGhostVec[i];
+
+        if (ghost->m_ghostableState == 3 && (force || ghost->m_accumulatedPriority <= 0.0f))
+        {
+            GhostObject* const stored = m_ghostObjects[ghost->m_ghostId];
+            if (stored)
+            {
+                int ghostId = stored->m_ghostId;
+                m_ghostIdPool.push_back(ghostId);
+                removeGhostObjectFromHash(stored->m_networkableId);
+                m_ghostObjects[stored->m_ghostId] = 0;
+                m_updateActiveGhostVec = true;
+                delete stored;
+            }
+        }
+    }
+
+    updateActiveGhostVec();
 }
 
  
@@ -342,7 +340,7 @@ void GhostManager::addGhostObjectToHash(unsigned short netId, GhostObject* ghost
  
  
 void GhostManager::ghostObject(io::NetworkableDescriptor* descriptor, float priority, bool keepHigher)
-/* RECON: different 33:30605 */ {
+{
      
      
     const unsigned short netId = descriptor->properties[0].networkables[0]->m_networkableId;
@@ -355,7 +353,7 @@ void GhostManager::ghostObject(io::NetworkableDescriptor* descriptor, float prio
     {
         if (descriptor != existing->m_descriptor)
         {
-            Debug(DEBUGTYPE_8, "Game/Common/GhostManager.cpp", 426)
+            Debug(DEBUGTYPE_8, "Game/Common/GhostManager.cpp", 426).getStream()
                 << "Replacing descriptor for ghost (Removal of a ghost and adding a new with the "
                    "same id during the same update may trigger this): " << netId;
             existing->m_descriptor = descriptor;
@@ -385,14 +383,14 @@ void GhostManager::ghostObject(io::NetworkableDescriptor* descriptor, float prio
                                                           
     ghost->m_byte51         = false;                      
     ghost->m_ghostId        = assignGhostId();            
-    ghost->m_ghostableState = 1;
-    ghost->m_priority       = 10000.0f;                   
     ghost->m_networkableId  = netId;
-    ghost->m_accumulatedPriority = 0.0f;                  
-    ghost->setAllStateChanges();
+    ghost->m_ghostableState = 1;
+    ghost->m_priority       = 10000.0f;
+    ghost->m_accumulatedPriority = 0.0f;
     ghost->m_descriptor     = descriptor;
+    ghost->setAllStateChanges();
+    ghost->m_isStaticGhost  = (priority < 0.0f);
     ghost->m_ghostablePending = true;
-    ghost->m_isStaticGhost  = (priority < 0.0f);          
 
      
     if (descriptor->properties[0].networkables[0]->m_networkableObject)

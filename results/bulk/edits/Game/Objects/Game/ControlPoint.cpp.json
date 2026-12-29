@@ -127,6 +127,50 @@
     {
       "new": "            Vec3 pos(0.0f, m_flagPoleHeight * m_template->hoistMinMax.y, 0.0f);\n",
       "old": "            Vec3 pos(0.0f, m_template->hoistMinMax.y * m_flagPoleHeight, 0.0f);\n"
+    },
+    {
+      "new": "    setFlag(m_team, true);\n",
+      "old": "    setFlag(m_team, true);                            \n"
+    },
+    {
+      "new": "\n\n\nvoid ControlPoint::setFlag(int team, bool raise)\n",
+      "old": "\n \n \n \n \n \n \nvoid ControlPoint::setFlag(int team, bool raise)\n"
+    },
+    {
+      "new": "",
+      "old": "void ControlPoint::destroy(bool force)\n{\n    gameLogic->removeControlPoint(this);              \n\n    INametagManager* nametagManager = SingletonServer::m_iNametagManager;\n    if (nametagManager)\n        nametagManager->removeItem(2, this);\n\n    SimpleObject::destroy(force);\n}\n\n \n"
+    },
+    {
+      "new": " \nvoid ControlPoint::destroy(bool force)\n{\n    gameLogic->removeControlPoint(this);\n\n    INametagManager* nametagManager = SingletonServer::m_iNametagManager;\n    if (nametagManager)\n        nametagManager->removeItem(2, this);\n\n    SimpleObject::destroy(force);\n}\n\n\n\nvoid ControlPoint::setTeam(unsigned int team)\n",
+      "old": " \nvoid ControlPoint::setTeam(unsigned int team)\n"
+    },
+    {
+      "new": "        IPlayer* localHuman = playerManager->getLocalHumanPlayer();           \n        int controlPointId = getControlerId();\n        int playerId = m_player;\n        int payload[2];\n",
+      "old": "        IPlayer* localHuman = playerManager->getLocalHumanPlayer();           \n        int payload[2];\n"
+    },
+    {
+      "new": "        payload[0] = controlPointId;\n        payload[1] = playerId;\n",
+      "old": "        payload[0] = getControlerId();\n        payload[1] = m_player;\n"
+    },
+    {
+      "new": "",
+      "old": "                    PostRemoteEvent* event;\n"
+    },
+    {
+      "new": "                    {\n                        PostRemoteEvent* event = new PostRemoteEvent(ECHud, kHudControlPointCaptured, localHuman == player, payload, 8, 0.0f);\n                        game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);\n                    }\n",
+      "old": "                        event = new PostRemoteEvent(ECHud, kHudControlPointCaptured, localHuman == player, payload, 8, 0.0f);\n"
+    },
+    {
+      "new": "                    {\n                        PostRemoteEvent* event = new PostRemoteEvent(ECHud, kHudControlPointLost, localHuman == player, payload, 8, 0.0f);\n                        game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);\n                    }\n",
+      "old": "                        event = new PostRemoteEvent(ECHud, kHudControlPointLost, localHuman == player, payload, 8, 0.0f);\n                    game->sendGameEventIfPlaying(static_cast<unsigned int>(player->getId()), event);\n"
+    },
+    {
+      "new": "            removeChild(m_flagObjects[i]);\n            m_flagObjects[i]->destroy(true);\n",
+      "old": "            removeChild(m_flagObjects[i]);                                    \n            m_flagObjects[i]->destroy(true);                                  \n"
+    },
+    {
+      "new": "\n\n\n\nvoid ControlPoint::setTakeOverChangePerSecond(float rate)\n",
+      "old": "\n \n \n \nvoid ControlPoint::setTakeOverChangePerSecond(float rate)\n"
     }
   ],
   "version": 1

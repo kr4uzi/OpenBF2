@@ -156,8 +156,45 @@ unsigned int BundleTemplate::getClassID() const
 
  
  
+ 
+void BundleTemplate::addDriverDecals(IObject* object) const
+/* RECON: different 33:64881 */ {
+    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
+         it != m_templateInfos.end(); ++it)
+    {
+        TemplateInfo* info = *it;
+        IObjectTemplate* objectTemplate = resolveTemplate(this, info);
+        if (!objectTemplate)
+            continue;
+
+        const unsigned int classId = objectTemplate->getClassID();
+        if (classId != CID_DecalTemplate || objectTemplate->getClassID() != classId)
+            continue;
+
+        if ((m_physicsFlags & 0x04u) == 0)
+        {
+            Debug(DEBUGTYPE_6, "Game/Objects/Base/BundleTemplate.cpp", 124)
+                << "Can only add static decals to objects with collision";
+        }
+
+        IPlayerControlObject* playerControlObject = 0;
+        for (IObject* parent = object; parent && !playerControlObject;
+             parent = parent->getParent())
+        {
+            playerControlObject = static_cast<IPlayerControlObject*>(
+                parent->queryInterface(IID_IPlayerControlObject));
+        }
+
+        if (playerControlObject)
+        {
+            playerControlObject->setDriverDecalObject(object);
+            playerControlObject->addDriverDecalTransformation(info->m_transformation);
+        }
+    }
+}
+
 bool BundleTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:60364 */ {
+{
     if (SimpleObjectTemplate::makeScript(stream))
     {
         bool hasMembers = false;
@@ -174,7 +211,8 @@ bool BundleTemplate::makeScript(io::IStream* stream)
         for (std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();
              it != m_templateInfos.end(); ++it)
         {
-            makeMemberScript(*it, stream);
+            const TemplateInfo* info = *it;
+            makeMemberScript(info, stream);
         }
 
         if (hasMembers)
@@ -185,9 +223,6 @@ bool BundleTemplate::makeScript(io::IStream* stream)
     return false;
 }
 
- 
- 
- 
 bool BundleTemplate::makeMemberScript(const TemplateInfo* info, io::IStream* stream)
 /* RECON: different 33:48273 */ {
     std::ostringstream out;
@@ -279,44 +314,8 @@ void BundleTemplate::addBundleChilds(IObject* object) const
     }
 }
 
-void BundleTemplate::addDriverDecals(IObject* object) const
-/* RECON: different 33:64881 */ {
-    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
-         it != m_templateInfos.end(); ++it)
-    {
-        TemplateInfo* info = *it;
-        IObjectTemplate* objectTemplate = resolveTemplate(this, info);
-        if (!objectTemplate)
-            continue;
-
-        const unsigned int classId = objectTemplate->getClassID();
-        if (classId != CID_DecalTemplate || objectTemplate->getClassID() != classId)
-            continue;
-
-        if ((m_physicsFlags & 0x04u) == 0)
-        {
-            Debug(DEBUGTYPE_6, "Game/Objects/Base/BundleTemplate.cpp", 124)
-                << "Can only add static decals to objects with collision";
-        }
-
-        IPlayerControlObject* playerControlObject = 0;
-        for (IObject* parent = object; parent && !playerControlObject;
-             parent = parent->getParent())
-        {
-            playerControlObject = static_cast<IPlayerControlObject*>(
-                parent->queryInterface(IID_IPlayerControlObject));
-        }
-
-        if (playerControlObject)
-        {
-            playerControlObject->setDriverDecalObject(object);
-            playerControlObject->addDriverDecalTransformation(info->m_transformation);
-        }
-    }
-}
-
 bool BundleTemplate::readBinary(io::IStream* stream)
-/* RECON: unverified 33:30038 */ {
+/* RECON: different 33:30038 */ {
     if (!SimpleObjectTemplate::readBinary(stream))
         return false;
 
@@ -347,7 +346,7 @@ bool BundleTemplate::writeBinary(io::IStream* stream) const
     if (!SimpleObjectTemplate::writeBinary(stream))
         return false;
 
-     
+
     char buffer[320];
     if (false)
         printf("%s %d %d %d\n", "writeBinary", 0, 0, 0);

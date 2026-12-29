@@ -167,6 +167,30 @@
     {
       "new": "    float* const out = reinterpret_cast<float*>(base + cursor * 2);\n    char message[320];\n    if (cursor + 0x10u > 0x200u)\n        return false;\n",
       "old": "    float* const out = reinterpret_cast<float*>(base + cursor * 2);\n    if (cursor + 0x10u > 0x200u)\n        return false;\n"
+    },
+    {
+      "new": "    const float throttle = clampValue(engineOf(m_engine)->m_float1C8, -1.0f, 1.0f);\n    m_records[m_next].throttle = throttle;\n",
+      "old": "    m_records[m_next].throttle = clampValue(engineOf(m_engine)->m_float1C8, -1.0f, 1.0f);\n"
+    },
+    {
+      "new": "        float ratio;\n",
+      "old": "        float ratio = 0.0f;\n"
+    },
+    {
+      "new": "            ratio = engineOf(m_engine)->m_dword1EC / static_cast<float>(divisor);\n        else\n            ratio = 0.0f;\n\n",
+      "old": "            ratio = engineOf(m_engine)->m_dword1EC / static_cast<float>(divisor);\n\n"
+    },
+    {
+      "new": "        m_records[m_next].differentialNegative = 0.0f > ratio;\n",
+      "old": "        m_records[m_next].differentialNegative = (0.0f > ratio) ? 1 : 0;\n"
+    },
+    {
+      "new": "        std::fabs(engineOf(m_engine)->m_rotationInput.z) > 0.01f;\n",
+      "old": "        (std::fabs(engineOf(m_engine)->m_rotationInput.z) > 0.01f) ? 1 : 0;\n"
+    },
+    {
+      "new": "    m_records[m_next].isNegative = 0.0f > engineOf(m_engine)->m_rotationInput.z;\n",
+      "old": "    m_records[m_next].isNegative = (0.0f > engineOf(m_engine)->m_rotationInput.z) ? 1 : 0;\n"
     }
   ],
   "version": 1

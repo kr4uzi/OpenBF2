@@ -19,6 +19,38 @@
     {
       "new": "        if (pass == 1)\n            MD5Final(m_archiveHash, &md5);\n        else\n            MD5Final(m_levelHash, &md5);\n",
       "old": "        MD5Final(pass == 1 ? m_archiveHash : m_levelHash, &md5);\n"
+    },
+    {
+      "new": "    {\n        names.push_back(getLowerCase((*it)->getFilename()));\n        char message[288];\n    }\n",
+      "old": "        names.push_back(getLowerCase((*it)->getFilename()));                   \n"
+    },
+    {
+      "new": "        MD5_CTX md5;\n        memset(&md5, 0, sizeof(md5));\n",
+      "old": "        MD5_CTX md5 = {};\n"
+    },
+    {
+      "new": "        unsigned char buffer[0x4000];\n        for (std::vector<std::string>::const_iterator it = names.begin(); it != names.end(); ++it)\n",
+      "old": "        for (std::vector<std::string>::const_iterator name = names.begin(); name != names.end(); ++name)\n"
+    },
+    {
+      "new": "            const std::string& name = *it;\n            const bool isLevel = name.find(\"/levels/\") != std::string::npos;\n",
+      "old": "            const bool isLevel = name->find(\"/levels/\") != std::string::npos;\n"
+    },
+    {
+      "new": "                fileManager->open(name, static_cast<IFileSystem::FileMode>(2),\n",
+      "old": "                fileManager->open(*name, static_cast<IFileSystem::FileMode>(2),\n"
+    },
+    {
+      "new": "            if (!stream)\n            {\n                char message[240];\n                continue;\n",
+      "old": "            if (!stream)\n                continue;\n"
+    },
+    {
+      "new": "            }\n\n            const unsigned int fileSize = static_cast<unsigned int>(stream->getSize());    \n",
+      "old": "\n            const unsigned int fileSize = static_cast<unsigned int>(stream->getSize());    \n"
+    },
+    {
+      "new": "",
+      "old": "            unsigned char buffer[0x4000];\n"
     }
   ],
   "version": 1

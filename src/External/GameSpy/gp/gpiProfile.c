@@ -80,28 +80,6 @@ gpiProfilesTableFree(
 	freeclear(profile->peerSig);
 }
 
-GPIBool
-gpiInitProfiles(
-  GPConnection * connection
-)
-/* RECON: different 33:31468 */ {
-	GPIConnection * iconnection = (GPIConnection*)*connection;
-
-	iconnection->profileList.numBuddies = 0;
-    iconnection->profileList.numBlocked = 0;
-	iconnection->profileList.num = 0;
-	iconnection->profileList.profileTable = TableNew(
-		sizeof(GPIProfile),
-		32,
-		gpiProfilesTableHash,
-		gpiProfilesTableCompare,
-		gpiProfilesTableFree);
-	if(!iconnection->profileList.profileTable)
-		return GPIFalse;
-
-	return GPITrue;
-}
-
 #ifndef NOFILE
 
 static GPResult
@@ -549,7 +527,7 @@ gpiSaveDiskProfile(
   GPIProfile * profile,
   void * data
 )
-/* RECON: different 33:5341 */ {
+{
 	FILE * fp;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
@@ -618,7 +596,7 @@ GPResult
 gpiSaveDiskProfiles(
   GPConnection * connection
 )
-/* RECON: different 33:59139 */ {
+{
 	GPIBool failed;
 
 	// Open the disk cache.
@@ -647,6 +625,28 @@ gpiSaveDiskProfiles(
 }
 
 #endif
+
+GPIBool
+gpiInitProfiles(
+  GPConnection * connection
+)
+/* RECON: different 33:31468 */ {
+	GPIConnection * iconnection = (GPIConnection*)*connection;
+
+	iconnection->profileList.numBuddies = 0;
+    iconnection->profileList.numBlocked = 0;
+	iconnection->profileList.num = 0;
+	iconnection->profileList.profileTable = TableNew(
+		sizeof(GPIProfile),
+		32,
+		gpiProfilesTableHash,
+		gpiProfilesTableCompare,
+		gpiProfilesTableFree);
+	if(!iconnection->profileList.profileTable)
+		return GPIFalse;
+
+	return GPITrue;
+}
 
 GPResult
 gpiProcessNewProfile(
@@ -679,7 +679,7 @@ gpiProcessNewProfile(
 		arg = (GPNewProfileResponseArg *)gsimalloc(sizeof(GPNewProfileResponseArg));
 		if(arg == NULL)
 			Error(connection, GP_MEMORY_ERROR, "Out of memory.");
-		
+
 		arg->profile = (GPProfile)pid;
 		arg->result = GP_NO_ERROR;
 
@@ -1334,19 +1334,19 @@ gpiProcessRecvBlockedList(
         CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE, "Unexpected data was received from the server.");
     num = atoi(buffer);
 
-    // Check to make sure list is there 
+    // Check to make sure list is there
     ///////////////////////////////////
 	str = strstr(input, "\\list\\");
     if (str == NULL)
         CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE, "Unexpected data was received from the server.");
-    
+
     // Then increment index to get ready for parsing
     ////////////////////////////////////////////////
     str += 6;
     index += 6;
 
     for (i=0; i < num; i++)
-    {     
+    {
         if (i==0)
         {
             // Manually grab first profile in list - comma delimiter
@@ -1374,7 +1374,7 @@ gpiProcessRecvBlockedList(
 
         // Mark as blocked, increment list counter
         //////////////////////////////////////////
-        profile->blocked = gsi_true; 
+        profile->blocked = gsi_true;
         profile->blockIndex = iconnection->profileList.numBlocked++;
     }
 

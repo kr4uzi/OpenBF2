@@ -183,6 +183,58 @@
     {
       "new": "std::string SoundObjectTemplate::getFilename() const\n{\n    std::stringstream value;\n    int count = 0;\n    const char** const filenames = m_impl->getFilenames(&count);\n    for (int index = 0; index < count; ++index)\n    {\n        if (filenames[index])\n            value << filenames[index];\n        if (index != count - 1)\n            value << ',';\n    }\n    return value.str();\n}\n\nnamespace {\n\nbool soundVecIsZero(const Vec3& value)\n",
       "old": "namespace {\n\nbool soundVecIsZero(const Vec3& value)\n"
+    },
+    {
+      "new": "",
+      "old": "std::string SoundObjectTemplate::getFilename() const\n{\n    std::stringstream value;\n    int count = 0;\n    const char** const filenames = m_impl->getFilenames(&count);\n    for (int index = 0; index < count; ++index)\n    {\n        if (filenames[index])\n            value << filenames[index];\n        if (index != count - 1)\n            value << ',';\n    }\n    return value.str();\n}\n\n"
+    },
+    {
+      "new": "    setTemplateFilenames(m_impl, filenames);\n}\n\nstd::string SoundObjectTemplate::getFilename() const\n{\n    std::stringstream value;\n    int count;\n    const char** const filenames = m_impl->getFilenames(&count);\n    for (int index = 0; index < count; ++index)\n    {\n        if (filenames[index])\n            value << filenames[index];\n        if (index != count - 1)\n            value << ',';\n    }\n    return value.str();\n}\n\n \n \n \n",
+      "old": "    setTemplateFilenames(m_impl, filenames);\n}\n\n \n \n \n"
+    },
+    {
+      "new": "void SoundObjectTemplate::setVolumeEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        char buffer[288];\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.good())\n        {\n            char message[16];\n            char scratch[16];\n            return;\n",
+      "old": "void SoundObjectTemplate::setVolumeEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        char buffer[288];\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.good())\n            return;\n"
+    },
+    {
+      "new": "        }\n\n        m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                  header.loop, header.pointCount, &points[0]);\n",
+      "old": "\n        m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                  header.loop, header.pointCount, &points[0]);\n"
+    },
+    {
+      "new": "void SoundObjectTemplate::setPitchEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        char buffer[288];\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.good())\n        {\n            char message[16];\n            char scratch[16];\n            return;\n",
+      "old": "void SoundObjectTemplate::setPitchEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        char buffer[288];\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.good())\n            return;\n"
+    },
+    {
+      "new": "        }\n\n        m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                 header.loop, header.pointCount, &points[0]);\n",
+      "old": "\n        m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,\n                                 header.loop, header.pointCount, &points[0]);\n"
+    },
+    {
+      "new": "\n\n\n\n\nvoid parseTemplateFilenames(std::vector<const char*>* out, std::string* scratch,\n",
+      "old": "\n\n \n \n\nvoid parseTemplateFilenames(std::vector<const char*>* out, std::string* scratch,\n"
+    },
+    {
+      "new": "    out->clear();\n",
+      "old": "    out->clear();                                 \n"
+    },
+    {
+      "new": "        out->push_back(scratch->data() + pos);\n",
+      "old": "        out->push_back(scratch->data() + pos);    \n"
+    },
+    {
+      "new": "        (*scratch)[comma] = '\\0';\n",
+      "old": "        (*scratch)[comma] = '\\0';                 \n"
+    },
+    {
+      "new": "        if (pos == scratch->length())\n            break;\n",
+      "old": "        if (pos == scratch->length())             \n            break;                                \n"
+    },
+    {
+      "new": "    std::string scratch;\n\n    std::vector<const char*> pieces;\n",
+      "old": "    std::string scratch;\n     \n    std::vector<const char*> pieces;\n"
+    },
+    {
+      "new": "}\n\n\n \n \n\n}  \n}  \n",
+      "old": "}\n\n}  \n}  \n"
     }
   ],
   "version": 1

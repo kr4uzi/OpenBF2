@@ -132,21 +132,6 @@ bool ServerSettings::load()
 
  
  
-bool ServerSettings::save()
-/* RECON: different 33:13919 */ {
-    if (m_serverName.empty())
-        return false;
-    io::IStream* stream = io::fileManager->open(m_serverName, io::FileMode(0), io::FileAccess(2), 0);
-    if (!stream)
-        return false;
-    std::stringstream text;
-    save(text);
-    const std::string script = text.str();
-    const unsigned int written = stream->write(script.c_str(), script.size());
-    stream->release();
-    return written == script.size();
-}
-
  
  
  
@@ -338,10 +323,25 @@ bool ServerSettings::getRanked() const
     if (compareIgnoreCase(mode, std::string("gpm_coop")) == 0)
         return false;
 
-    return m_ranked;                                     
+    return m_ranked;
 }
 
- 
+bool ServerSettings::save()
+{
+    if (m_serverName.empty())
+        return false;
+    io::IStream* stream = io::fileManager->open(m_serverName, io::FileMode(0), io::FileAccess(2), 0);
+    if (!stream)
+        return false;
+    std::stringstream text;
+    save(text);
+    const std::string script = text.str();
+    const unsigned int written = stream->write(script.c_str(), script.size());
+    stream->release();
+    return written == script.size();
+}
+
+
 void ServerSettings::setAllowFreeCam(bool value)
 {
     m_allowFreeCam = value;

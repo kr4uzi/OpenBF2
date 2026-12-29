@@ -35,6 +35,14 @@
     {
       "new": "    if (target)\n        m_targetObject = target->getWeakPtr();\n    else\n        m_targetObject = WeakPtr<IObject>();\n",
       "old": "    WeakPtr<IObject> targetPtr = target ? target->getWeakPtr() : WeakPtr<IObject>();\n    m_targetObject = targetPtr;\n"
+    },
+    {
+      "new": "",
+      "old": "std::ostream& operator<<(std::ostream& stream, TargetType type)\n{\n    switch (static_cast<int>(type))\n    {\n    case 0: stream << \"TTNone\";   break;\n    case 1: stream << \"TTLaser\";  break;\n    case 2: stream << \"TTHeat\";   break;\n    case 3: stream << \"TTUnique\"; break;\n    default:                       break;\n    }\n    return stream;\n}\n\n"
+    },
+    {
+      "new": "        type = static_cast<TargetType>(3);\n    return stream;\n}\n\nstd::ostream& operator<<(std::ostream& stream, TargetType type)\n{\n    switch (static_cast<int>(type))\n    {\n    case 0: stream << \"TTNone\";   break;\n    case 1: stream << \"TTLaser\";  break;\n    case 2: stream << \"TTHeat\";   break;\n    case 3: stream << \"TTUnique\"; break;\n    default:                       break;\n    }\n    return stream;\n",
+      "old": "        type = static_cast<TargetType>(3);\n    return stream;\n"
     }
   ],
   "version": 1

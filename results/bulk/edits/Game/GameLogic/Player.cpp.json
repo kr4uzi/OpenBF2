@@ -403,6 +403,26 @@
     {
       "new": "        const Vec3& here = vehicle->getAbsolutePosition();           \n        const Vec3 delta(cloud.x - here.x, cloud.y - here.y, cloud.z - here.z);\n\n        const float radius = system->getGasCloudRadius();\n        const float radiusSquared = radius * radius;\n\n        if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < radiusSquared * 5.0f)\n            m_isNearGasCloud = true;\n\n        if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z >= radiusSquared)\n            continue;\n",
       "old": "        const Vec3& here = vehicle->getAbsolutePosition();           \n#if DEDICATED && !defined(_MSC_VER)\n        const float dx = ((float)((((cloud.x))-((here.x)))));\n        const float dy = ((float)((((cloud.y))-((here.y)))));\n        const float dz = ((float)((((cloud.z))-((here.z)))));\n        const float radius = (system->getGasCloudRadius());\n        const float radiusSquared = ((radius)*(radius));\n        const float distanceSquared = active_object_arithmetic::gasDistanceSquared(dx,dy,dz);\n        if (active_object_arithmetic::gasNear(radiusSquared,distanceSquared))\n            m_isNearGasCloud = true;\n        if (!active_object_arithmetic::gasInside(radiusSquared,active_object_arithmetic::gasDistanceSquared(dx,dy,dz)))\n            continue;\n#else\n        const float dx = cloud.x - here.x;\n        const float dy = cloud.y - here.y;\n        const float dz = cloud.z - here.z;\n\n        const float radius = system->getGasCloudRadius();\n        const float distanceSquared = dx * dx + dy * dy + dz * dz;\n        const float radiusSquared = radius * radius;\n\n         \n         \n        if (distanceSquared < radiusSquared * 5.0f)\n            m_isNearGasCloud = true;\n\n        if (distanceSquared >= radiusSquared)\n            continue;\n#endif\n"
+    },
+    {
+      "new": "        && !m_isInTearGas\n        && this == world::playerManager->getLocalHumanPlayer())\n    {\n",
+      "old": "        && !m_isInTearGas\n        && world::playerManager->getLocalHumanPlayer() == this)\n    {\n"
+    },
+    {
+      "new": "        if (this == world::playerManager->getLocalHumanPlayer()\n",
+      "old": "        if (world::playerManager->getLocalHumanPlayer() == this\n"
+    },
+    {
+      "new": "            const float damage = deltaTime * m_field2E4;\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n            const float damage = active_object_arithmetic::tickProduct(deltaTime,m_field2E4);\n"
+    },
+    {
+      "new": "",
+      "old": "#else\n            gameLogic->giveDamage(defaultVehicle, deltaTime * m_field2E4,\n#endif\n"
+    },
+    {
+      "new": "            if (this == world::playerManager->getLocalHumanPlayer())\n",
+      "old": "            if (world::playerManager->getLocalHumanPlayer() == this)\n"
     }
   ],
   "version": 1

@@ -96,14 +96,14 @@ ObjectSpawner::ObjectSpawner(const ObjectSpawnerTemplate* objectTemplate)
       m_teamOnStart(static_cast<int>(objectTemplate->m_team)),
       m_nrOfObjectToSpawn(objectTemplate->m_nrOfObjectToSpawn),
       m_useButtonPressed(false),
-      m_spawnOffset(V3(objectTemplate->m_spawnOffset.x,
-                       objectTemplate->m_spawnOffset.y,
-                       objectTemplate->m_spawnOffset.z)),
+      m_spawnOffset(objectTemplate->m_spawnOffset.x,
+                    objectTemplate->m_spawnOffset.y,
+                    objectTemplate->m_spawnOffset.z),
       m_holdObject(objectTemplate->m_holdObject),
       _bool1B1(false),
       m_visibleTeam(1),
       m_blockedSpawnCount(0)
-/* RECON: different 33:43429 33:62104 */ {
+{
 
     if (!game->queryInterface(IID_IGameServer))
         return;

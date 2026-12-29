@@ -236,21 +236,6 @@ void SoundObjectTemplate::preCache() const
  
  
 
-std::string SoundObjectTemplate::getFilename() const
-/* RECON: different 33:22703 */ {
-    std::stringstream value;
-    int count = 0;
-    const char** const filenames = m_impl->getFilenames(&count);
-    for (int index = 0; index < count; ++index)
-    {
-        if (filenames[index])
-            value << filenames[index];
-        if (index != count - 1)
-            value << ',';
-    }
-    return value.str();
-}
-
 namespace {
 
 bool soundVecIsZero(const Vec3& value)
@@ -377,6 +362,21 @@ void SoundObjectTemplate::setFilename(const std::string& filenames)
     setTemplateFilenames(m_impl, filenames);
 }
 
+std::string SoundObjectTemplate::getFilename() const
+/* RECON: different 33:22703 */ {
+    std::stringstream value;
+    int count;
+    const char** const filenames = m_impl->getFilenames(&count);
+    for (int index = 0; index < count; ++index)
+    {
+        if (filenames[index])
+            value << filenames[index];
+        if (index != count - 1)
+            value << ',';
+    }
+    return value.str();
+}
+
  
  
  
@@ -396,7 +396,11 @@ void SoundObjectTemplate::setVolumeEnvelope(const std::string& text)
             input >> points[index];
 
         if (!input.good())
+        {
+            char message[16];
+            char scratch[16];
             return;
+        }
 
         m_impl->setVolumeEnvelope(header.attack, header.sustain, header.release, header.scale,
                                   header.loop, header.pointCount, &points[0]);
@@ -426,7 +430,7 @@ std::string SoundObjectTemplate::getVolumeEnvelope() const
 }
 
 void SoundObjectTemplate::setPitchEnvelope(const std::string& text)
-/* RECON: different 33:20860 */ {
+{
     std::istringstream input(text);
     SoundEnvelopeHeader header = {};
     input >> header;
@@ -440,7 +444,11 @@ void SoundObjectTemplate::setPitchEnvelope(const std::string& text)
             input >> points[index];
 
         if (!input.good())
+        {
+            char message[16];
+            char scratch[16];
             return;
+        }
 
         m_impl->setPitchEnvelope(header.attack, header.sustain, header.release, header.scale,
                                  header.loop, header.pointCount, &points[0]);
@@ -560,26 +568,26 @@ void SoundObjectTemplate::tweak(float volume, float pitch, float minDistance,
 }
 
 
- 
- 
+
+
 
 void parseTemplateFilenames(std::vector<const char*>* out, std::string* scratch,
                             const std::string& filenames)
 /* RECON: different 33:62903 */ {
-    out->clear();                                 
+    out->clear();
     scratch->assign(filenames);
 
     std::string::size_type pos = 0;
     for (;;)
     {
         const std::string::size_type comma = scratch->find(',', pos);
-        out->push_back(scratch->data() + pos);    
+        out->push_back(scratch->data() + pos);
         if (comma == std::string::npos)
             break;
-        (*scratch)[comma] = '\0';                 
+        (*scratch)[comma] = '\0';
         pos = comma + 1;
-        if (pos == scratch->length())             
-            break;                                
+        if (pos == scratch->length())
+            break;
     }
 }
 
@@ -588,11 +596,15 @@ void setTemplateFilenames(ISoundTemplate* impl, const std::string& filenames)
     if (!impl)
         return;
     std::string scratch;
-     
+
     std::vector<const char*> pieces;
     parseTemplateFilenames(&pieces, &scratch, filenames);
     impl->setFilenames(&pieces[0], int(pieces.size()));
 }
+
+
+ 
+ 
 
 }  
 }  

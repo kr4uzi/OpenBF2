@@ -171,21 +171,8 @@ void FixedTargetComp::checkTarget()
  
  
  
-std::ostream& operator<<(std::ostream& stream, TargetType type)
-/* RECON: different 33:57276 */ {
-    switch (static_cast<int>(type))
-    {
-    case 0: stream << "TTNone";   break;
-    case 1: stream << "TTLaser";  break;
-    case 2: stream << "TTHeat";   break;
-    case 3: stream << "TTUnique"; break;
-    default:                       break;
-    }
-    return stream;
-}
-
 bool FixedTargetCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:64715 */ {
+{
     std::ostringstream script;
     script << "ObjectTemplate.seek.targetType " << m_targetType << std::endl;
     script << "ObjectTemplate.seek.trackingDelay " << m_trackingDelay << std::endl;
@@ -213,6 +200,19 @@ std::istream& operator>>(std::istream& stream, TargetType& type)
         type = static_cast<TargetType>(1);
     else if (equalsIgnoreCase(token, "TTUnique"))
         type = static_cast<TargetType>(3);
+    return stream;
+}
+
+std::ostream& operator<<(std::ostream& stream, TargetType type)
+/* RECON: different 33:57276 */ {
+    switch (static_cast<int>(type))
+    {
+    case 0: stream << "TTNone";   break;
+    case 1: stream << "TTLaser";  break;
+    case 2: stream << "TTHeat";   break;
+    case 3: stream << "TTUnique"; break;
+    default:                       break;
+    }
     return stream;
 }
 

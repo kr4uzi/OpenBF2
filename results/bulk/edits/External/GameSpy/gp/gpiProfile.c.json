@@ -59,6 +59,34 @@
     {
       "new": "\t/////////////////////////\n\tGPIProfileEntry profile;\n\tprofile.profileId = id;\n",
       "old": "\t/////////////////////////\n\tstruct\n\t{\n\t\tint profileId;\n\t\tint userId;\n\t\tGPIBuddyStatus * buddyStatus;\n\t\tGPIInfoCache * cache;\n\t\tchar * authSig;\n\t\tint requestCount;\n\t\tchar * peerSig;\n\t} profile;\n\tprofile.profileId = id;\n"
+    },
+    {
+      "new": "",
+      "old": "}\n\nGPIBool\ngpiInitProfiles(\n  GPConnection * connection\n)\n{\n\tGPIConnection * iconnection = (GPIConnection*)*connection;\n\n\ticonnection->profileList.numBuddies = 0;\n    iconnection->profileList.numBlocked = 0;\n\ticonnection->profileList.num = 0;\n\ticonnection->profileList.profileTable = TableNew(\n\t\tsizeof(GPIProfile),\n\t\t32,\n\t\tgpiProfilesTableHash,\n\t\tgpiProfilesTableCompare,\n\t\tgpiProfilesTableFree);\n\tif(!iconnection->profileList.profileTable)\n\t\treturn GPIFalse;\n\n\treturn GPITrue;\n"
+    },
+    {
+      "new": "#endif\n\nGPIBool\ngpiInitProfiles(\n  GPConnection * connection\n)\n{\n\tGPIConnection * iconnection = (GPIConnection*)*connection;\n\n\ticonnection->profileList.numBuddies = 0;\n    iconnection->profileList.numBlocked = 0;\n\ticonnection->profileList.num = 0;\n\ticonnection->profileList.profileTable = TableNew(\n\t\tsizeof(GPIProfile),\n\t\t32,\n\t\tgpiProfilesTableHash,\n\t\tgpiProfilesTableCompare,\n\t\tgpiProfilesTableFree);\n\tif(!iconnection->profileList.profileTable)\n\t\treturn GPIFalse;\n\n\treturn GPITrue;\n}\n\nGPResult\ngpiProcessNewProfile(\n",
+      "old": "#endif\n\nGPResult\ngpiProcessNewProfile(\n"
+    },
+    {
+      "new": "\t\t\tError(connection, GP_MEMORY_ERROR, \"Out of memory.\");\n\n\t\targ->profile = (GPProfile)pid;\n",
+      "old": "\t\t\tError(connection, GP_MEMORY_ERROR, \"Out of memory.\");\n\t\t\n\t\targ->profile = (GPProfile)pid;\n"
+    },
+    {
+      "new": "    // Check to make sure list is there\n",
+      "old": "    // Check to make sure list is there \n"
+    },
+    {
+      "new": "        CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE, \"Unexpected data was received from the server.\");\n\n    // Then increment index to get ready for parsing\n",
+      "old": "        CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE, \"Unexpected data was received from the server.\");\n    \n    // Then increment index to get ready for parsing\n"
+    },
+    {
+      "new": "    {\n",
+      "old": "    {     \n"
+    },
+    {
+      "new": "        profile->blocked = gsi_true;\n",
+      "old": "        profile->blocked = gsi_true; \n"
     }
   ],
   "version": 1

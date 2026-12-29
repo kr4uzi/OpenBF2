@@ -71,14 +71,8 @@ class PlainReportFormatter : public ReportFormatter
 {
 public:
     PlainReportFormatter() /* RECON: unverified */ { m_depth = 0; }
-     
-    virtual ~PlainReportFormatter() {}  
+    virtual ~PlainReportFormatter() {}
 
-     
-    virtual void beginReport() /* RECON: different 33:66545 */ { m_report.str(std::string("")); }
-    virtual void endReport() {}
-
-     
     virtual void beginNode(const ReportTimerInfo& info)
     /* RECON: different 33:43090 */ {
         std::string indent;
@@ -98,7 +92,6 @@ public:
         ++m_depth;
     }
 
-     
     virtual void reportCounterSummary(const char* name, int id, double percent)
     {
         std::string indent;
@@ -109,9 +102,8 @@ public:
         m_report << number << indent << row << std::endl;
     }
 
-    virtual void endNode() { --m_depth; }  
+    virtual void endNode() { --m_depth; }
 
-     
     virtual void infoNode(const std::string& name, double value)
     {
         std::stringstream text;
@@ -119,8 +111,7 @@ public:
         infoNode(name, text.str());
     }
 
-     
-    virtual void infoNode(const std::string& name, const std::string& value)  
+    virtual void infoNode(const std::string& name, const std::string& value)
     {
         m_report << name;
         if (!value.empty())
@@ -128,18 +119,17 @@ public:
         m_report << std::endl;
     }
 
-     
-    virtual void beginHeader(const std::string& name, const std::string& value)  
+    virtual void beginHeader(const std::string& name, const std::string& value)
     {
         m_report << std::endl << name;
         if (!value.empty())
             m_report << ": " << value;
         m_report << std::endl;
     }
-    virtual void endHeader() {}  
-    virtual void beginThreads() {}  
+    virtual void endHeader() {}
+    virtual void beginThreads() {}
 
-    virtual void reportThread(const ReportThreadInfo& info)  
+    virtual void reportThread(const ReportThreadInfo& info)
     {
         m_report << formatString(
             "%-25s %2x: userTime/f = %5.2fms [%5.2f, %5.2f], kernelTime/f = %5.2fms  [%5.2f, %5.2f]",
@@ -148,22 +138,77 @@ public:
             static_cast<double>(info.kernelTime), static_cast<double>(info.kernelTimeMin),
             static_cast<double>(info.kernelTimeMax)) << std::endl;
     }
-    virtual void endThreads() {}  
-    virtual std::string getReport() const { return m_report.str(); }  
+    virtual void endThreads() {}
+
+    virtual void beginReport() /* RECON: different 33:66545 */ { m_report.str(std::string("")); }
+    virtual void endReport() {}
+    virtual std::string getReport() const { return m_report.str(); }
 
 private:
-    std::stringstream m_report;  
-    int m_depth;                 
+    std::stringstream m_report;
+    int m_depth;
 };
 
- 
 class XmlReportFormatter : public ReportFormatter
 {
 public:
-     
-    virtual ~XmlReportFormatter() {}  
-    virtual void beginReport()  
-    /* RECON: different 33:68389 */ {
+    virtual ~XmlReportFormatter() {}
+    virtual void beginNode(const ReportTimerInfo& info)
+    {
+        m_report << formatString(
+            "<Node name=\"%s\" id=\"%d\" pageFaults=\"%d\" timePerTick=\"%3.4lf\" callsPerTick=\"%3.2lf\" timePerFrame=\"%3.4lf\" callsPerFrame=\"%3.2lf\" timePerCall=\"%3.4lf\" minTime=\"%3.4lf\" maxTime=\"%3.4lf\" guardTime=\"%3.4lf\" allocatedMemory=\"%3.1lf\" allocatedMemoryIncrease=\"%3.1lf\" allocationCalls=\"%3.1lf\" allocationCallIncrease=\"%3.1lf\" localPercent=\"%3.2lf\" globalPercent=\"%3.2lf\" >",
+            info.name, info.id, static_cast<int>(info.pageFaults), info.timePerTick,
+            info.callsPerTick, info.timePerFrame, info.callsPerFrame, info.timePerCall,
+            info.minTime, info.maxTime, info.guardTime, info.allocatedMemory,
+            info.allocatedMemoryIncrease, info.allocationCalls, info.allocationCallIncrease,
+            info.localPercent, info.globalPercent) << std::endl;
+    }
+    virtual void reportCounterSummary(const char* name, int id, double percent)
+    {
+        m_report << formatString(
+            "<Node name=\"%s summary\" id=\"%d\" pageFaults=\"\" timePerTick=\"\" callsPerTick=\"\" timePerFrame=\"\" callsPerFrame=\"\" timePerCall=\"\" minTime=\"\" maxTime=\"\" guardTime=\"\" allocatedMemory=\"\" allocatedMemoryIncrease=\"\" allocationCalls=\"\" allocationCallIncrease=\"\" localPercent=\"%3.2lf\" globalPercent=\"\" />",
+            name, id, percent) << std::endl;
+    }
+    virtual void endNode() { m_report << "</Node>" << std::endl; }
+    virtual void infoNode(const std::string& name, double value)
+    {
+        beginHeader(name, formatString("%3.4lf", value));
+        endHeader();
+    }
+    virtual void infoNode(const std::string& name, const std::string& value)
+    {
+        beginHeader(name, value);
+        endHeader();
+    }
+    virtual void beginHeader(const std::string& name, const std::string& value)
+    {
+        std::string escaped(value);
+        replaceAll(&escaped, "&", "&amp;");
+        replaceAll(&escaped, "<", "&lt;");
+        replaceAll(&escaped, ">", "&gt;");
+        replaceAll(&escaped, "'", "&apos;");
+        replaceAll(&escaped, "\"", "&quot;");
+        m_report << formatString(
+            "<Node name=\"%s\" id=\"%s\" pageFaults=\"\" timePerTick=\"\" callsPerTick=\"\" timePerFrame=\"\" callsPerFrame=\"\" timePerCall=\"\" minTime=\"\" maxTime=\"\" guardTime=\"\" allocatedMemory=\"\" allocatedMemoryIncrease=\"\" allocationCalls=\"\" allocationCallIncrease=\"\" localPercent=\"\" globalPercent=\"\" >",
+            name.c_str(), escaped.c_str()) << std::endl;
+    }
+    virtual void endHeader() { endNode(); }
+    virtual void beginThreads()
+    {
+        m_report << "<Node name=\"\" id=\"Thread Id\" pageFaults=\"\" timePerTick=\"User Time\" callsPerTick=\"User Time Min\" timePerFrame=\"User Time Max\" callsPerFrame=\"Kernel Time\" timePerCall=\"Kernel Time Min\" minTime=\"Kernel Time Max\" maxTime=\"\" guardTime=\"\" allocatedMemory=\"\" allocatedMemoryIncrease=\"\" allocationCalls=\"\" allocationCallIncrease=\"\" localPercent=\"\" globalPercent=\"\"> " << std::endl;
+    }
+    virtual void reportThread(const ReportThreadInfo& info)
+    {
+        m_report << formatString(
+            "<Node name=\"%s\" id=\"%d\" pageFaults=\"\" timePerTick=\"%3.4f\" callsPerTick=\"%3.4f\" timePerFrame=\"%3.4f\" callsPerFrame=\"%3.4f\" timePerCall=\"%3.4f\" minTime=\"%3.4f\" maxTime=\"\" guardTime=\"\" allocatedMemory=\"\" allocatedMemoryIncrease=\"\" allocationCalls=\"\" allocationCallIncrease=\"\" localPercent=\"\" globalPercent=\"\" />",
+            info.name, info.id, static_cast<double>(info.userTime),
+            static_cast<double>(info.userTimeMin), static_cast<double>(info.userTimeMax),
+            static_cast<double>(info.kernelTime), static_cast<double>(info.kernelTimeMin),
+            static_cast<double>(info.kernelTimeMax)) << std::endl;
+    }
+    virtual void endThreads() { endNode(); }
+    virtual void beginReport()
+    {
         m_report.str(std::string(""));
         m_report << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" << std::endl
             << "<Root schema=\"BF2Profiler 1.0\">" << std::endl
@@ -187,68 +232,14 @@ public:
             << "<Column name=\"Global Percent\" attribute=\"globalPercent\" align=\"Right\"/>" << std::endl
             << "</Columns>" << std::endl << "<Nodes>" << std::endl;
     }
-    virtual void endReport()  
+    virtual void endReport()
     {
         m_report << "</Nodes>" << std::endl << "</Root>" << std::endl;
     }
-    virtual void beginNode(const ReportTimerInfo& info)  
-    {
-        m_report << formatString(
-            "<Node name=\"%s\" id=\"%d\" pageFaults=\"%d\" timePerTick=\"%3.4lf\" callsPerTick=\"%3.2lf\" timePerFrame=\"%3.4lf\" callsPerFrame=\"%3.2lf\" timePerCall=\"%3.4lf\" minTime=\"%3.4lf\" maxTime=\"%3.4lf\" guardTime=\"%3.4lf\" allocatedMemory=\"%3.1lf\" allocatedMemoryIncrease=\"%3.1lf\" allocationCalls=\"%3.1lf\" allocationCallIncrease=\"%3.1lf\" localPercent=\"%3.2lf\" globalPercent=\"%3.2lf\" >",
-            info.name, info.id, static_cast<int>(info.pageFaults), info.timePerTick,
-            info.callsPerTick, info.timePerFrame, info.callsPerFrame, info.timePerCall,
-            info.minTime, info.maxTime, info.guardTime, info.allocatedMemory,
-            info.allocatedMemoryIncrease, info.allocationCalls, info.allocationCallIncrease,
-            info.localPercent, info.globalPercent) << std::endl;
-    }
-    virtual void reportCounterSummary(const char* name, int id, double percent)  
-    {
-        m_report << formatString(
-            "<Node name=\"%s summary\" id=\"%d\" pageFaults=\"\" timePerTick=\"\" callsPerTick=\"\" timePerFrame=\"\" callsPerFrame=\"\" timePerCall=\"\" minTime=\"\" maxTime=\"\" guardTime=\"\" allocatedMemory=\"\" allocatedMemoryIncrease=\"\" allocationCalls=\"\" allocationCallIncrease=\"\" localPercent=\"%3.2lf\" globalPercent=\"\" />",
-            name, id, percent) << std::endl;
-    }
-    virtual void endNode() { m_report << "</Node>" << std::endl; }  
-    virtual void infoNode(const std::string& name, double value)  
-    {
-        beginHeader(name, formatString("%3.4lf", value));
-        endHeader();
-    }
-    virtual void infoNode(const std::string& name, const std::string& value)  
-    {
-        beginHeader(name, value);
-        endHeader();
-    }
-    virtual void beginHeader(const std::string& name, const std::string& value)  
-    {
-        std::string escaped(value);
-        replaceAll(&escaped, "&", "&amp;");
-        replaceAll(&escaped, "<", "&lt;");
-        replaceAll(&escaped, ">", "&gt;");
-        replaceAll(&escaped, "'", "&apos;");
-        replaceAll(&escaped, "\"", "&quot;");
-        m_report << formatString(
-            "<Node name=\"%s\" id=\"%s\" pageFaults=\"\" timePerTick=\"\" callsPerTick=\"\" timePerFrame=\"\" callsPerFrame=\"\" timePerCall=\"\" minTime=\"\" maxTime=\"\" guardTime=\"\" allocatedMemory=\"\" allocatedMemoryIncrease=\"\" allocationCalls=\"\" allocationCallIncrease=\"\" localPercent=\"\" globalPercent=\"\" >",
-            name.c_str(), escaped.c_str()) << std::endl;
-    }
-    virtual void endHeader() { endNode(); }  
-    virtual void beginThreads()  
-    {
-        m_report << "<Node name=\"\" id=\"Thread Id\" pageFaults=\"\" timePerTick=\"User Time\" callsPerTick=\"User Time Min\" timePerFrame=\"User Time Max\" callsPerFrame=\"Kernel Time\" timePerCall=\"Kernel Time Min\" minTime=\"Kernel Time Max\" maxTime=\"\" guardTime=\"\" allocatedMemory=\"\" allocatedMemoryIncrease=\"\" allocationCalls=\"\" allocationCallIncrease=\"\" localPercent=\"\" globalPercent=\"\"> " << std::endl;
-    }
-    virtual void reportThread(const ReportThreadInfo& info)  
-    {
-        m_report << formatString(
-            "<Node name=\"%s\" id=\"%d\" pageFaults=\"\" timePerTick=\"%3.4f\" callsPerTick=\"%3.4f\" timePerFrame=\"%3.4f\" callsPerFrame=\"%3.4f\" timePerCall=\"%3.4f\" minTime=\"%3.4f\" maxTime=\"\" guardTime=\"\" allocatedMemory=\"\" allocatedMemoryIncrease=\"\" allocationCalls=\"\" allocationCallIncrease=\"\" localPercent=\"\" globalPercent=\"\" />",
-            info.name, info.id, static_cast<double>(info.userTime),
-            static_cast<double>(info.userTimeMin), static_cast<double>(info.userTimeMax),
-            static_cast<double>(info.kernelTime), static_cast<double>(info.kernelTimeMin),
-            static_cast<double>(info.kernelTimeMax)) << std::endl;
-    }
-    virtual void endThreads() { endNode(); }  
     virtual std::string getReport() const { return m_report.str(); }  
 
 private:
-    std::stringstream m_report;  
+    std::stringstream m_report;
 };
 
 } }

@@ -187,6 +187,10 @@
     {
       "new": "    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n                             ->getHeightInWorldCoords(transform.row[3].x, transform.row[3].z);\n    if (-bottom.y > transform.row[3].y - height)\n    {\n        transform.row[3].y = height - bottom.y;\n        object->setAbsolutePosition(transform.row[3]);\n        return true;\n    }\n    return false;\n}\n",
       "old": "    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);\n    if (!(-bottom.y > transform.m[13] - height))\n        return false;\n\n    transform.m[13] = height - bottom.y;\n    object->setAbsolutePosition(*reinterpret_cast<const Vec3*>(&transform.m[12]));\n    return true;\n}\n"
+    },
+    {
+      "new": "      m_spawnOffset(objectTemplate->m_spawnOffset.x,\n                    objectTemplate->m_spawnOffset.y,\n                    objectTemplate->m_spawnOffset.z),\n",
+      "old": "      m_spawnOffset(V3(objectTemplate->m_spawnOffset.x,\n                       objectTemplate->m_spawnOffset.y,\n                       objectTemplate->m_spawnOffset.z)),\n"
     }
   ],
   "version": 1

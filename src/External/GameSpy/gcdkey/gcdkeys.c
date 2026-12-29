@@ -417,7 +417,6 @@ char *gcd_getkeyhash(int gameid, int localid)
 	return "";	
 }
 
-#line 418
 void gcd_think(void)
 /* RECON: different 33:43942 */ {
 	static char indata[INBUF_LEN]; 
@@ -600,7 +599,6 @@ static int init_incoming_socket()
 	return 0;
 }
 
-#line 609
 static int gcd_init_common(int gameid)
 /* RECON: different 33:5021 */ {
 	gsproduct_t *prod;

@@ -247,6 +247,18 @@
     {
       "new": "    if (m_serverName.empty())\n        return false;\n    io::IStream* stream = io::fileManager->open(m_serverName, io::FileMode(0), io::FileAccess(2), 0);\n    if (!stream)\n        return false;\n    std::stringstream text;\n    save(text);\n    const std::string script = text.str();\n    const unsigned int written = stream->write(script.c_str(), script.size());\n",
       "old": "    if (m_configFile.empty())\n        return false;\n    io::IStream* stream = io::fileManager->open(m_configFile, io::FileMode(0), io::FileAccess(2), 0);\n    if (!stream)\n        return false;\n    std::ostringstream text;\n    save(text);\n    const std::string script = text.str();\n    const unsigned int written = stream->write(script.data(), static_cast<unsigned int>(script.size()));\n"
+    },
+    {
+      "new": "",
+      "old": "bool ServerSettings::save()\n{\n    if (m_serverName.empty())\n        return false;\n    io::IStream* stream = io::fileManager->open(m_serverName, io::FileMode(0), io::FileAccess(2), 0);\n    if (!stream)\n        return false;\n    std::stringstream text;\n    save(text);\n    const std::string script = text.str();\n    const unsigned int written = stream->write(script.c_str(), script.size());\n    stream->release();\n    return written == script.size();\n}\n\n"
+    },
+    {
+      "new": "    return m_ranked;\n",
+      "old": "    return m_ranked;                                     \n"
+    },
+    {
+      "new": "\nbool ServerSettings::save()\n{\n    if (m_serverName.empty())\n        return false;\n    io::IStream* stream = io::fileManager->open(m_serverName, io::FileMode(0), io::FileAccess(2), 0);\n    if (!stream)\n        return false;\n    std::stringstream text;\n    save(text);\n    const std::string script = text.str();\n    const unsigned int written = stream->write(script.c_str(), script.size());\n    stream->release();\n    return written == script.size();\n}\n\n\nvoid ServerSettings::setAllowFreeCam(bool value)\n",
+      "old": "\n \nvoid ServerSettings::setAllowFreeCam(bool value)\n"
     }
   ],
   "version": 1

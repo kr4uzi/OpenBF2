@@ -66,36 +66,44 @@ const unsigned char* ChecksumContext::getLevelHash() const   { return m_levelHas
  
  
 void ChecksumContext::runArchiveChecksum()
-/* RECON: different 33:57441 */ {
+{
     g_system->getWallClockTime();
 
     std::vector<std::string> names;
     std::vector<IArchive*> archives;
     fileManager->getAllArchives(archives);
     for (std::vector<IArchive*>::const_iterator it = archives.begin(); it != archives.end(); ++it)
-        names.push_back(getLowerCase((*it)->getFilename()));                   
+    {
+        names.push_back(getLowerCase((*it)->getFilename()));
+        char message[288];
+    }
     std::sort(names.begin(), names.end());
 
     for (int pass = 1; pass <= 2; ++pass)
     {
-        MD5_CTX md5 = {};
+        MD5_CTX md5;
+        memset(&md5, 0, sizeof(md5));
         MD5Init(&md5);
-        for (std::vector<std::string>::const_iterator name = names.begin(); name != names.end(); ++name)
+        unsigned char buffer[0x4000];
+        for (std::vector<std::string>::const_iterator it = names.begin(); it != names.end(); ++it)
         {
-            const bool isLevel = name->find("/levels/") != std::string::npos;
+            const std::string& name = *it;
+            const bool isLevel = name.find("/levels/") != std::string::npos;
             if (isLevel ? (pass == 1) : (pass == 2))
                 continue;
 
              
             INonlinearStream* stream = static_cast<INonlinearStream*>(
-                fileManager->open(*name, static_cast<IFileSystem::FileMode>(2),
+                fileManager->open(name, static_cast<IFileSystem::FileMode>(2),
                                   static_cast<IFileSystem::FileAccess>(0), 2));
             if (!stream)
+            {
+                char message[240];
                 continue;
+            }
 
             const unsigned int fileSize = static_cast<unsigned int>(stream->getSize());    
             const unsigned int blocks   = (fileSize >> 14) + 1;
-            unsigned char buffer[0x4000];
             for (unsigned int n = static_cast<unsigned int>(m_challengeOrdinal); n < blocks; n += 10)
             {
                 memset(buffer, 0, sizeof(buffer));

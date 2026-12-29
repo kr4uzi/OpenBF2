@@ -67,6 +67,38 @@
     {
       "new": "    switch (award.type)\n    {\n    case 0:\n        name = formatString(\"AWARD_NAME_%d\", award.id);\n        description = formatString(\"AWARD_DESCRIPTION_%d\", award.id);\n        break;\n    case 1:\n        name = formatString(\"AWARD_NAME_%d_%d\", award.id, award.level);\n        description = formatString(\"AWARD_DESCRIPTION_%d_%d\", award.id, award.level);\n        break;\n    case 2:\n        name = formatString(\"AWARD_NAME_%d\", award.id);\n        description = formatString(\"AWARD_DESCRIPTION_%d\", award.id);\n        break;\n    }\n",
       "old": "    if (award.type == 1)\n    {\n        name = formatString(\"AWARD_NAME_%d_%d\", id, level);\n        description = formatString(\"AWARD_DESCRIPTION_%d_%d\", id, level);\n    }\n    else\n    {\n        name = formatString(\"AWARD_NAME_%d\", id);\n        description = formatString(\"AWARD_DESCRIPTION_%d\", id);\n    }\n"
+    },
+    {
+      "new": "        award.type = 2;\n    else if (award.id > 2000000)\n        award.type = 0;\n    else\n",
+      "old": "        award.type = 2;\n    else\n"
+    },
+    {
+      "new": "        award.type = 1;\n",
+      "old": "        award.type = award.id < 2000001 ? 1 : 0;\n"
+    },
+    {
+      "new": "    uint64_t key = getId(award);\n    std::map<uint64_t, Award>::const_iterator found = m_awards.find(key);\n",
+      "old": "    std::map<uint64_t, Award>::const_iterator found = m_awards.find(getId(award));\n"
+    },
+    {
+      "new": "}\n\n\nIPlayerAwards::AwardList PlayerAwards::sortList(const AwardList& source)\n",
+      "old": "}\nIPlayerAwards::AwardList PlayerAwards::sortList(const AwardList& source)\n"
+    },
+    {
+      "new": "}\n\n\nvoid PlayerAwards::addAward(int, int id, int level, int priority, std::string mod)\n",
+      "old": "}\n \n \nvoid PlayerAwards::addAward(int, int id, int level, int priority, std::string mod)\n"
+    },
+    {
+      "new": "    else if (id > 2000000)\n        award.type = 0;\n    else\n",
+      "old": "    else if (id < 2000001)\n"
+    },
+    {
+      "new": "",
+      "old": "    else\n        award.type = 0;\n"
+    },
+    {
+      "new": "    uint64_t key = getId(award);\n    m_awards[key] = award;\n",
+      "old": "    m_awards[getId(award)] = award;\n"
     }
   ],
   "version": 1

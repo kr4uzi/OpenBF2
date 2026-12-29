@@ -2260,7 +2260,7 @@ void Player::handleBlurryVision(float deltaTime)
 /* RECON: different 33:33470 */ {
     if (getIsGasMaskOn()
         && !m_isInTearGas
-        && world::playerManager->getLocalHumanPlayer() == this)
+        && this == world::playerManager->getLocalHumanPlayer())
     {
         ISound* transition = static_cast<ISound*>(
             g_bfSound->getSound(std::string("S_GasMaskTearGasTransition")));
@@ -2282,19 +2282,15 @@ void Player::handleBlurryVision(float deltaTime)
         m_gasDamage -= deltaTime;
 #endif
 
-        if (world::playerManager->getLocalHumanPlayer() == this
+        if (this == world::playerManager->getLocalHumanPlayer()
             && defaultVehicle
             && defaultVehicle->getTemplate()->getClassID() == world::CID_SoldierTemplate
             && m_field2E4 > 0.0f)
         {
             const Vec3 up( 0.0f, 1.0f, 0.0f );
             const Vec3 position = defaultVehicle->getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-            const float damage = active_object_arithmetic::tickProduct(deltaTime,m_field2E4);
+            const float damage = deltaTime * m_field2E4;
             gameLogic->giveDamage(defaultVehicle, damage,
-#else
-            gameLogic->giveDamage(defaultVehicle, deltaTime * m_field2E4,
-#endif
                                   0, 0, 0, -1, 0, 0,
                                   position, up, -1, false, true, false);
         }
@@ -2322,7 +2318,7 @@ void Player::handleBlurryVision(float deltaTime)
             m_field2F4 = 0.0f;
             m_gasDamage = 0.0f;
 
-            if (world::playerManager->getLocalHumanPlayer() == this)
+            if (this == world::playerManager->getLocalHumanPlayer())
             {
                 if (m_byte32E)
                 {

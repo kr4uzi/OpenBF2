@@ -67,6 +67,18 @@
     {
       "new": "        if (length != 0)\n        {\n            if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))\n            {\n                m_lines.pop_front();\n                m_lines.push_back(std::string(line));\n            }\n            else\n                m_lines.push_back(std::string(line));\n            ++m_linesWritten;\n        }\n    } while (text[position] != '\\0');\n",
       "old": "        if (length != 0)\n        {\n            if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))\n                m_lines.pop_front();\n            m_lines.push_back(std::string(line));\n            ++m_linesWritten;\n        }\n    } while (text.c_str()[position] != '\\0');\n"
+    },
+    {
+      "new": "        int size = static_cast<int>(m_commandHistory.size());\n",
+      "old": "        const int size = static_cast<int>(m_commandHistory.size());\n"
+    },
+    {
+      "new": "            size = static_cast<int>(m_commandHistory[m_historyCursor].size());\n            std::strcpy(m_currentLineBuffer, m_commandHistory[m_historyCursor].c_str());\n            m_currentLineLength = size;\n",
+      "old": "            const __typeof__(m_commandHistory[m_historyCursor]) &command = m_commandHistory[m_historyCursor];\n            m_currentLineLength = static_cast<int>(command.size());\n            std::strcpy(m_currentLineBuffer, command.c_str());\n"
+    },
+    {
+      "new": "    m_historyCursor = (key == '\\x10' || key == '\\x0e') * m_historyCursor;\n    m_scrollPage = (key == '\\x02' || key == '\\x06') * m_scrollPage;\n",
+      "old": "    m_historyCursor *= key == '\\x10' || key == '\\x0e';\n    m_scrollPage *= key == '\\x02' || key == '\\x06';\n"
     }
   ],
   "version": 1

@@ -3,6 +3,10 @@
     {
       "new": "    bool m_emitDirectionZFromSpeedDof;\n",
       "old": "    unsigned char m_emitDirectionZFromSpeedDof;                \n"
+    },
+    {
+      "new": "    virtual ~WheelEffectBundleTemplate() {}\n",
+      "old": "    virtual ~WheelEffectBundleTemplate();                      \n"
     }
   ],
   "version": 1
