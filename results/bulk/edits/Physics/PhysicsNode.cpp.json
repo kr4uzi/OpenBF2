@@ -399,6 +399,34 @@
     {
       "new": "    : m_refCount(1),\n      m_rotationalSpeed(0.0f, 0.0f, 0.0f),\n      m_rotationalAcceleration(0.0f, 0.0f, 0.0f),\n      m_localAngularSpeed(0.0f, 0.0f, 0.0f),\n      m_angularIntegrationVelocity(0.0f, 0.0f, 0.0f),\n      m_positionalFriction(0.0f, 0.0f, 0.0f),\n      m_rotationalFriction(0.0f, 0.0f, 0.0f),\n      m_dragOffset(0.0f, 0.0f, 0.0f),\n      m_dragModifier(0.0f, 0.0f, 0.0f),\n      m_dwordF4(0),\n      m_centerOfMassOffset(0.0f, 0.0f, 0.0f),\n      m_centerOfCollisionOffset(0.0f, 0.0f, 0.0f),\n      m_inertiaModifier(1.0f, 1.0f, 1.0f),\n      m_fixToParent(true),\n      m_latencyPositions(0),\n      m_latencyRotations(0),\n      m_latencyIndex(0),\n      m_vec12C(0.0f, 0.0f, 0.0f),\n      m_vec138(0.0f, 0.0f, 0.0f),\n      m_byte144(false),\n      m_oldPosition(0.0f, 0.0f, 0.0f),\n      m_vec154(0.0f, 0.0f, 0.0f),\n      m_dword19C(0),\n",
       "old": "    : m_refCount(1),\n      m_dwordF4(0),\n      m_inertiaModifier(1.0f, 1.0f, 1.0f),\n      m_fixToParent(true),\n      m_latencyPositions(0),\n      m_latencyRotations(0),\n      m_latencyIndex(0),\n      m_byte144(false),\n      m_dword19C(0),\n"
+    },
+    {
+      "new": "\nstatic inline Vec3 makeVec3(float x, float y, float z)\n{\n    Vec3 result;\n    float* dst = &result.x;\n    dst[0] = x;\n    dst[1] = y;\n    dst[2] = z;\n    return result;\n}\n\nPhysicsNode::PhysicsNode()\n",
+      "old": "\nPhysicsNode::PhysicsNode()\n"
+    },
+    {
+      "new": "      m_rotationalSpeed(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_rotationalAcceleration(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_localAngularSpeed(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_angularIntegrationVelocity(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_positionalFriction(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_rotationalFriction(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_dragOffset(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_dragModifier(makeVec3(0.0f, 0.0f, 0.0f)),\n",
+      "old": "      m_rotationalSpeed(0.0f, 0.0f, 0.0f),\n      m_rotationalAcceleration(0.0f, 0.0f, 0.0f),\n      m_localAngularSpeed(0.0f, 0.0f, 0.0f),\n      m_angularIntegrationVelocity(0.0f, 0.0f, 0.0f),\n      m_positionalFriction(0.0f, 0.0f, 0.0f),\n      m_rotationalFriction(0.0f, 0.0f, 0.0f),\n      m_dragOffset(0.0f, 0.0f, 0.0f),\n      m_dragModifier(0.0f, 0.0f, 0.0f),\n"
+    },
+    {
+      "new": "      m_centerOfMassOffset(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_centerOfCollisionOffset(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_inertiaModifier(makeVec3(1.0f, 1.0f, 1.0f)),\n",
+      "old": "      m_centerOfMassOffset(0.0f, 0.0f, 0.0f),\n      m_centerOfCollisionOffset(0.0f, 0.0f, 0.0f),\n      m_inertiaModifier(1.0f, 1.0f, 1.0f),\n"
+    },
+    {
+      "new": "      m_vec12C(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_vec138(makeVec3(0.0f, 0.0f, 0.0f)),\n",
+      "old": "      m_vec12C(0.0f, 0.0f, 0.0f),\n      m_vec138(0.0f, 0.0f, 0.0f),\n"
+    },
+    {
+      "new": "      m_oldPosition(makeVec3(0.0f, 0.0f, 0.0f)),\n      m_vec154(makeVec3(0.0f, 0.0f, 0.0f)),\n",
+      "old": "      m_oldPosition(0.0f, 0.0f, 0.0f),\n      m_vec154(0.0f, 0.0f, 0.0f),\n"
+    },
+    {
+      "new": "\nstatic inline Vec3 makeZeroVec3()\n{\n    Vec3 result;\n    float* dst = &result.x;\n    dst[0] = 0.0f;\n    dst[1] = 0.0f;\n    dst[2] = 0.0f;\n    return result;\n}\n\nPhysicsNode::PhysicsNode()\n",
+      "old": "\nPhysicsNode::PhysicsNode()\n"
+    },
+    {
+      "new": "      m_inverseInertiaValid(false),\n      m_inverseInertia(makeZeroVec3()),\n      m_gravityCompensateOnContact(-1),\n",
+      "old": "      m_inverseInertiaValid(false),\n      m_gravityCompensateOnContact(-1),\n"
     }
   ],
   "version": 1

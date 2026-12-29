@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/OverheadCamera.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/OverheadCamera.h"
  
  
 
@@ -23,6 +23,23 @@ namespace world {
  
 
  
+struct CameraVector
+{
+    CameraVector() /* RECON: unverified */ { v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f; }
+
+    float& operator[](int index) /* RECON: unverified */ { return v[index]; }
+    const float& operator[](int index) const /* RECON: unverified */ { return v[index]; }
+
+    float v[3];
+};
+
+struct CameraMatrix
+{
+    CameraMatrix() /* RECON: unverified */ { row[0].x = row[1].y = row[2].z = row[3].w = 1.0f; }
+
+    Vec4 row[4];
+};
+
 class OverheadCamera : public Bundle, public ICameraObject
 {
 public:
@@ -129,17 +146,17 @@ private:
       int   m_viewMode;                     
       float _float184;                      
       bool  _bool188;                       
-      Vec3  _vec18C;
-      int   _dword198;                      
-      Mat4  m_transformation;               
+      CameraVector _vec18C;
+      int   _dword198;
+      CameraMatrix m_transformation;
                                                       
       unsigned int m_traceObjectId;         
       bool  _bool1E0;                       
-      Vec3  _vec1E4;
+      CameraVector _vec1E4;
       float _float1F0;                      
       bool  _bool1F4;                       
       float m_speedScale;                   
-      float m_panState[3];                  
+      CameraVector m_panState;
                                                       
       std::string _str208;                  
       int   m_defaultTeam;                  

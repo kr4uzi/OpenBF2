@@ -342,9 +342,12 @@ class RotationalBundleNetworkable : public io::NetworkableBase, public io::Netwo
               clearVector(tail24);
           }
 
-          float time;                      
+          Vec3& getSpeed()    /* RECON: unverified */ { return *reinterpret_cast<Vec3*>(speed); }
+          Vec3& getRotation() /* RECON: unverified */ { return *reinterpret_cast<Vec3*>(rotation); }
+
+          float time;
           bool  byte04;
-          float speed[3];                  
+          float speed[3];
           float rotation[3];               
           float excessInput;               
          

@@ -115,6 +115,10 @@
     {
       "new": "\t{\n\t\tif (len < INITPACKET_SIZE)\n\t\t\treturn;\n\t\tmemcpy(&initPacket, data, INITPACKET_SIZE);\t\t\n\t\tneg = FindNegotiatorForCookie((int)ntohl((unsigned int)initPacket.cookie));\n\t\tif (neg)\n\t\t\tProcessInitPacket(neg, (NatNegPacket *)&initPacket, fromaddr);\n\t}\n",
       "old": "\t{\n\t\tNatNegInitPacket p;\n\n\t\tif (len < INITPACKET_SIZE)\n\t\t\treturn;\n\t\tmemcpy(&p, data, INITPACKET_SIZE);\t\t\n\t\tneg = FindNegotiatorForCookie((int)ntohl((unsigned int)p.cookie));\n\t\tif (neg)\n\t\t\tProcessInitPacket(neg, (NatNegPacket *)&p, fromaddr);\n\t}\n"
+    },
+    {
+      "new": "\tneg->guessedIP = p->Packet.Connect.remoteIP;\n\tneg->state = ns_connectping;\n\tneg->retryCount = 0;\n",
+      "old": "\tneg->state = ns_connectping;\n\tneg->retryCount = 0;\n\tneg->guessedIP = p->Packet.Connect.remoteIP;\n"
     }
   ],
   "version": 1

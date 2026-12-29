@@ -497,19 +497,17 @@ void BitStream::writeHighCompressedVector(const Vec3& v, const Vec3& ref, float 
     writeCompressedVectorWithTable(v, ref, scale, m_highCompressionVectorBitTable);
 }
 
-Vec3 BitStream::readHighCompressedVector(const Vec3& ref, float scale)
-/* RECON: different 33:20770 */ {
-    return readCompressedVectorWithTable(ref, scale, m_highCompressionVectorBitTable);
-}
-
- 
-
 namespace {
 
 inline Vec3 compressionDelta(const Vec3& self, const Vec3& rhs)
 /* RECON: unverified */ {
     Vec3 result(self.x - rhs.x, self.y - rhs.y, self.z - rhs.z);
     return result;
+}
+
+inline void writeFloat(BitStream& stream, const float& value)
+/* RECON: unverified */ {
+    stream.writeBits(&value, 32);
 }
 
 inline void writeSignedBits(BitStream& stream, int value, unsigned int bits)
@@ -529,45 +527,48 @@ inline void writeSignedBits(BitStream& stream, int value, unsigned int bits)
 }
 
 void BitStream::writeCompressedVector2(const Vec3& v, const Vec3& ref, float scale)
-/* RECON: different 33:55836 */ {
+{
     unsigned int selector = 0;
     const float invScale = 1.0f / scale;
     const Vec3 delta = compressionDelta(v, ref);
-    const float len = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+    float len = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
 
-     
-    if (1.1920928955078125e-07f > len)           
+
+    if (1.1920928955078125e-07f > len)
     {
         writeUnsigned(7, 3);
         return;
     }
 
-    const float scaledLen = len * invScale;
+    len *= invScale;
 
-    if      ((float)(1 << (m_compressionVectorBitTable2[6] - 1)) > scaledLen) selector = 6;
-    else if ((float)(1 << (m_compressionVectorBitTable2[5] - 1)) > scaledLen) selector = 5;
-    else if ((float)(1 << (m_compressionVectorBitTable2[4] - 1)) > scaledLen) selector = 4;
-    else if ((float)(1 << (m_compressionVectorBitTable2[3] - 1)) > scaledLen) selector = 3;
-    else if ((float)(1 << (m_compressionVectorBitTable2[2] - 1)) > scaledLen) selector = 2;
-    else if ((float)(1 << (m_compressionVectorBitTable2[1] - 1)) > scaledLen) selector = 1;
+    if      ((float)(1 << (m_compressionVectorBitTable2[6] - 1)) > len) selector = 6;
+    else if ((float)(1 << (m_compressionVectorBitTable2[5] - 1)) > len) selector = 5;
+    else if ((float)(1 << (m_compressionVectorBitTable2[4] - 1)) > len) selector = 4;
+    else if ((float)(1 << (m_compressionVectorBitTable2[3] - 1)) > len) selector = 3;
+    else if ((float)(1 << (m_compressionVectorBitTable2[2] - 1)) > len) selector = 2;
+    else if ((float)(1 << (m_compressionVectorBitTable2[1] - 1)) > len) selector = 1;
 
     writeUnsigned(selector, 3);
 
-    if (selector == 0)
+    if (selector != 0)
     {
-         
-         
-         
-        writeBits(&v.x, 32);
-        writeBits(&v.y, 32);
-        writeBits(&v.z, 32);
-        return;
+        const unsigned int width = m_compressionVectorBitTable2[selector];
+        writeSignedBits(*this, (int)(delta.x * invScale), width);
+        writeSignedBits(*this, (int)(delta.y * invScale), width);
+        writeSignedBits(*this, (int)(delta.z * invScale), width);
     }
+    else
+    {
+        writeFloat(*this, v.x);
+        writeFloat(*this, v.y);
+        writeFloat(*this, v.z);
+    }
+}
 
-    const unsigned int width = m_compressionVectorBitTable2[selector];
-    writeSignedBits(*this, (int)(delta.x * invScale), width);
-    writeSignedBits(*this, (int)(delta.y * invScale), width);
-    writeSignedBits(*this, (int)(delta.z * invScale), width);
+Vec3 BitStream::readHighCompressedVector(const Vec3& ref, float scale)
+/* RECON: different 33:20770 */ {
+    return readCompressedVectorWithTable(ref, scale, m_highCompressionVectorBitTable);
 }
 
 Vec3 BitStream::readCompressedVector2(const Vec3& ref, float scale)

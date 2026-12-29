@@ -119,6 +119,14 @@
     {
       "new": "    stream->m_byte38 = true;\n    io::BSPosition& cache = *reinterpret_cast<io::BSPosition*>(&stream->m_dword3C);\n    cache.m_position = (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos\n                                                        : stream->m_bitPos;\n    cache.m_readWriteSwitch = stream->m_readWriteSwitch;\n    stream->m_lengthCache   = stream->m_highWaterBits;\n\n    if (!event->serialize(stream))\n    {\n        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));\n",
       "old": "    stream->m_byte38 = true;\n    stream->m_positionCache = (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos\n                                                               : stream->m_bitPos;\n    stream->m_rwSwitchCache = stream->m_readWriteSwitch;\n    stream->m_lengthCache   = stream->m_highWaterBits;\n\n    if (!event->serialize(stream))\n    {\n        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword3C));\n"
+    },
+    {
+      "new": "{\n    BF_ASSERT(m_refCount == 0);\n\n    reset();\n",
+      "old": "{\n    reset();\n"
+    },
+    {
+      "new": "",
+      "old": "\n    if (false)\n    {\n        char message[256];\n        sprintf(message, \"GameEventManager: sent %d, received %d (%d)\",\n                m_sendSequence, m_recvSequence, m_recvEventCount);\n    }\n     \n"
     }
   ],
   "version": 1

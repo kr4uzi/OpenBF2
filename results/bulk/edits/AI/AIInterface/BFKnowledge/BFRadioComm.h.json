@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    virtual void sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d) = 0;\n",
+      "old": "    virtual int sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d) = 0;\n"
+    },
+    {
+      "new": "    virtual void sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d);\n",
+      "old": "    virtual int sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d);\n"
+    }
+  ],
+  "version": 1
+}

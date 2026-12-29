@@ -15,6 +15,22 @@
     {
       "new": "      Vec3  _vec1E4;\n",
       "old": "      int   _dword1E4;                      \n      int   _dword1E8;                      \n      int   _dword1EC;                      \n"
+    },
+    {
+      "new": " \nstruct CameraVector\n{\n    CameraVector() { v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f; }\n\n    float& operator[](int index) { return v[index]; }\n    const float& operator[](int index) const { return v[index]; }\n\n    float v[3];\n};\n\nstruct CameraMatrix\n{\n    CameraMatrix() { row[0].x = row[1].y = row[2].z = row[3].w = 1.0f; }\n\n    Vec4 row[4];\n};\n\nclass OverheadCamera : public Bundle, public ICameraObject\n",
+      "old": " \nclass OverheadCamera : public Bundle, public ICameraObject\n"
+    },
+    {
+      "new": "      CameraVector _vec18C;\n      int   _dword198;\n      CameraMatrix m_transformation;\n",
+      "old": "      Vec3  _vec18C;\n      int   _dword198;                      \n      Mat4  m_transformation;               \n"
+    },
+    {
+      "new": "      CameraVector _vec1E4;\n",
+      "old": "      Vec3  _vec1E4;\n"
+    },
+    {
+      "new": "      CameraVector m_panState;\n",
+      "old": "      float m_panState[3];                  \n"
     }
   ],
   "version": 1

@@ -19,7 +19,7 @@ Manager::~Manager() {}
 
  
 void Manager::registerObjects(std::vector<Object*>* objects, const char* metadata0, const char* metadata4)
-/* RECON: different 33:36262 */ {
+{
     ObjectsInfo* info = new ObjectsInfo();
     info->metadata0 = metadata0;
     info->metadata4 = metadata4;
@@ -34,8 +34,14 @@ void Manager::registerObjects(std::vector<Object*>* objects, const char* metadat
         object->m_id = (group >> 16) + index;
         addObjectToObjectVecMap(object);
         const unsigned int flags = object->getFlags();
-        if (!(flags & 4)) wrappers.push_back(new Wrapper(object));
-        else if (flags & 1) m_objectProperties[std::string(object->getReturnObjectName())] = object;
+        if (flags & 4)
+        {
+            if (flags & 1)
+                continue;
+            m_objectProperties[std::string(object->getReturnObjectName())] = object;
+        }
+        else
+            wrappers.push_back(new Wrapper(object));
     }
     mainConsoleObjects->registerConsoleObjects(wrappers);
 }

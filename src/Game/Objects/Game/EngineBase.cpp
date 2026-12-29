@@ -323,6 +323,11 @@ void EngineBase::handlePlayerInput(IPlayer* player, const io::PlayerInput& input
 
  
  
+inline bool EngineBase::hasConstantRpm() const
+/* RECON: unverified */ {
+    return m_template->m_constantRpm;
+}
+
 void EngineBase::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
 /* RECON: different 33:14416 */ {
     RotationalBundle::handleMessage(message, player, flag);
@@ -338,56 +343,53 @@ void EngineBase::handleMessage(TemplateMessage message, IPlayer* player, bool fl
             m_engineRunning = true;
             m_float1F4 = -1.0f;
             updateFlags(0x800u, 0u);
-            if (m_windAffector)
-                windAffectorSetActive(m_windAffector, true);
+            if (IWindAffector* windAffector = static_cast<IWindAffector*>(m_windAffector))
+                windAffector->setIsActive(true);
             m_runningTimer = 0.0f;
             updateFlags(0u, 0x2000u);
         }
         break;
     case 1:
         if (!(m_template->getEngineType() & 0x10)) break;
-        m_engineRunning = false;                                                      
+        m_engineRunning = false;
         m_float1F4 = 0.5f;
         if (m_windAffector)
             windAffectorSetActive(m_windAffector, false);
         break;
     case 5:
-    {
-        const bool running = (m_template->getEngineType() & 1) != 0;
-        if (!running)
+        if ((m_template->getEngineType() & 1) || (m_template->getEngineType() & 0x21))
         {
-            if (!(m_template->getEngineType() & 0x21))
-            {
-                m_engineRunning = false;
-                m_float1F4 = 0.5f;
-                if (m_windAffector)
-                    windAffectorSetActive(m_windAffector, false);
-                break;
-            }
-
-            const Vec3 pos = getAbsolutePosition();
+            const Vec3& position = getAbsolutePosition();
+            const Vec3 pos(position.x, position.y, position.z);
             static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(pos.x, pos.z);
             Vec3 normal;
-            if (isObjectCloseToGround(getRootParent(this), normal, 0.0f))
+            if (!isObjectCloseToGround(getRootParent(this), normal, 0.0f))
+            {
+                m_engineRunning = true;
+                if (m_template->getEngineType() == 33)
+                {
+                    m_runningTimer = *g_engineRunningTimer;
+                    updateFlags(0x2000u, 0u);
+                }
+                if (m_windAffector)
+                    windAffectorSetActive(m_windAffector, false);
+            }
+            else
             {
                 m_engineRunning = false;
                 m_float1F4 = 0.5f;
                 if (m_windAffector)
                     windAffectorSetActive(m_windAffector, false);
-                break;
             }
         }
-
-        m_engineRunning = true;
-        if (m_template->getEngineType() == 33)
+        else
         {
-            m_runningTimer = *g_engineRunningTimer;
-            updateFlags(0x2000u, 0u);
+            m_engineRunning = false;
+            m_float1F4 = 0.5f;
+            if (m_windAffector)
+                windAffectorSetActive(m_windAffector, false);
         }
-        if (m_windAffector)
-            windAffectorSetActive(m_windAffector, false);
         break;
-    }
     case 24:
     {
         m_engineRunning = false;
@@ -407,8 +409,7 @@ void EngineBase::handleMessage(TemplateMessage message, IPlayer* player, bool fl
         IGameClient* client = game
             ? static_cast<IGameClient*>(game->queryInterface(IID_IGameClient)) : 0;
         const bool notLocal = !client || client->getIsReady();
-        const bool constantRpm = m_template->m_constantRpm != 0 || m == 24;
-        m_engineSound->setIsRunning(m_engineRunning, constantRpm, notLocal);
+        m_engineSound->setIsRunning(m_engineRunning, hasConstantRpm() || m == 24, notLocal);
     }
 }
 

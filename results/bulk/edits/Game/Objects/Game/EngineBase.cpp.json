@@ -231,6 +231,50 @@
     {
       "new": "        for (int axis = 0; axis < 3; ++axis)\n        {\n            float& mapped = (&m_rotationInput.x)[axis];\n            if ((&m_template->m_acceleration.x)[axis] * mapped < 0.0f)\n                mapped = 0.0f;\n        }\n",
       "old": "        float* const mapped = &m_rotationInput.x;\n        const float* const acceleration = &m_template->m_acceleration.x;\n        for (int axis = 0; axis < 3; ++axis)\n        {\n#if DEDICATED && !defined(_MSC_VER)\n             \n            if ((((0))>((((acceleration[axis]))*((mapped[axis]))))))\n#else\n            if (acceleration[axis] * mapped[axis] < 0.0f)\n#endif\n                mapped[axis] = 0.0f;\n        }\n"
+    },
+    {
+      "new": " \ninline bool EngineBase::hasConstantRpm() const\n{\n    return m_template->m_constantRpm;\n}\n\nvoid EngineBase::handleMessage(TemplateMessage message, IPlayer* player, bool flag)\n",
+      "old": " \nvoid EngineBase::handleMessage(TemplateMessage message, IPlayer* player, bool flag)\n"
+    },
+    {
+      "new": "            if (IWindAffector* windAffector = static_cast<IWindAffector*>(m_windAffector))\n                windAffector->setIsActive(true);\n",
+      "old": "            if (m_windAffector)\n                windAffectorSetActive(m_windAffector, true);\n"
+    },
+    {
+      "new": "        m_engineRunning = false;\n",
+      "old": "        m_engineRunning = false;                                                      \n"
+    },
+    {
+      "new": "        if ((m_template->getEngineType() & 1) || (m_template->getEngineType() & 0x21))\n",
+      "old": "    {\n        const bool running = (m_template->getEngineType() & 1) != 0;\n        if (!running)\n"
+    },
+    {
+      "new": "            const Vec3& position = getAbsolutePosition();\n            const Vec3 pos(position.x, position.y, position.z);\n            static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(pos.x, pos.z);\n            Vec3 normal;\n            if (!isObjectCloseToGround(getRootParent(this), normal, 0.0f))\n            {\n                m_engineRunning = true;\n                if (m_template->getEngineType() == 33)\n                {\n                    m_runningTimer = *g_engineRunningTimer;\n                    updateFlags(0x2000u, 0u);\n                }\n                if (m_windAffector)\n                    windAffectorSetActive(m_windAffector, false);\n            }\n            else\n",
+      "old": "            if (!(m_template->getEngineType() & 0x21))\n"
+    },
+    {
+      "new": "",
+      "old": "                break;\n            }\n\n            const Vec3 pos = getAbsolutePosition();\n            static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(pos.x, pos.z);\n            Vec3 normal;\n            if (isObjectCloseToGround(getRootParent(this), normal, 0.0f))\n            {\n                m_engineRunning = false;\n                m_float1F4 = 0.5f;\n                if (m_windAffector)\n                    windAffectorSetActive(m_windAffector, false);\n                break;\n"
+    },
+    {
+      "new": "        else\n",
+      "old": "\n        m_engineRunning = true;\n        if (m_template->getEngineType() == 33)\n"
+    },
+    {
+      "new": "            m_engineRunning = false;\n            m_float1F4 = 0.5f;\n            if (m_windAffector)\n                windAffectorSetActive(m_windAffector, false);\n",
+      "old": "            m_runningTimer = *g_engineRunningTimer;\n            updateFlags(0x2000u, 0u);\n"
+    },
+    {
+      "new": "        }\n        break;\n",
+      "old": "        }\n        if (m_windAffector)\n            windAffectorSetActive(m_windAffector, false);\n        break;\n"
+    },
+    {
+      "new": "    case 24:\n",
+      "old": "    }\n    case 24:\n"
+    },
+    {
+      "new": "        m_engineSound->setIsRunning(m_engineRunning, hasConstantRpm() || m == 24, notLocal);\n",
+      "old": "        const bool constantRpm = m_template->m_constantRpm != 0 || m == 24;\n        m_engineSound->setIsRunning(m_engineRunning, constantRpm, notLocal);\n"
     }
   ],
   "version": 1

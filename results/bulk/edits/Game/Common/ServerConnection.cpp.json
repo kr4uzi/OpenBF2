@@ -195,6 +195,10 @@
     {
       "new": "        if (enemy->getIsAlive() && enemy != player)\n        {\n            networkable = enemy->getVehicle()->getNetworkable();\n            if (!networkable->m_ghostActive)\n                continue;\n            if (networkable->m_basePriority <= 0.0f)\n                continue;\n\n            if (radiusSq > 0.0f)\n            {\n                const Vec3& position =\n                    enemy->getVehicle()->getAbsolutePosition();\n                const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);\n                if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)\n                    continue;\n            }\n            m_ghostManager->ghostObject(\n                io::networkManager->getDescriptor(networkable->m_networkableId),\n                0.5f, true);\n        }\n",
       "old": "        if (enemy->getIsAlive() && enemy != player)\n        {\n            io::INetworkable* const networkable =\n                enemy->getVehicle()->getNetworkable();\n            if (networkable->m_ghostActive)\n            {\n                if (networkable->m_basePriority <= 0.0f)\n                    continue;\n\n                if (radiusSq > 0.0f)\n                {\n                    const Vec3& position =\n                        enemy->getVehicle()->getAbsolutePosition();\n                    const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);\n                    if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)\n                        continue;\n                }\n                m_ghostManager->ghostObject(\n                    io::networkManager->getDescriptor(networkable->m_networkableId),\n                    0.5f, true);\n            }\n        }\n"
+    },
+    {
+      "new": "        {\n            const Vec3& speed = node->getPositionalSpeed();\n            rootVelocity.set(speed.x, speed.y, speed.z);\n        }\n",
+      "old": "            rootVelocity = node->getPositionalSpeed();\n"
     }
   ],
   "version": 1

@@ -25,7 +25,8 @@ typedef long double TeamBalanceReal;
 #include <cstdlib>
 #include <strings.h>
 
-#include "../../Core/Ids.h"      
+#include "../../Core/Debug.h"
+#include "../../Core/Ids.h"
 #include "../../Core/StringUtil.h"           
 #include "../../IO/File/File.h"
 #include "../../IO/Console/IConsoleSaveable.h"
@@ -291,19 +292,20 @@ const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players
 }
 
  
-const std::list<IPlayer*>& PlayerManager::sortByScore(std::list<IPlayer*> players)
-/* RECON: different 33:60934 */ {
+const std::list<IPlayer*>& PlayerManager::sortByScore(const std::list<IPlayer*> players)
+{
     m_playersByRank.resize(0);
 
     while (players.size() != m_playersByRank.size())
     {
+        std::list<IPlayer*>::const_iterator it;
         int bestScore = -999999;
         int bestField08 = -999999;
         int bestField10 = 999999;
         double bestTimeConnected = 999999.0;
         IPlayer* bestPlayer = 0;
 
-        for (std::list<IPlayer*>::iterator it = players.begin(); it != players.end(); ++it)
+        for (it = players.begin(); it != players.end(); ++it)
         {
             IPlayer* player = *it;
             bool alreadySorted = false;
@@ -366,9 +368,7 @@ const std::list<IPlayer*>& PlayerManager::sortByScore(std::list<IPlayer*> player
         m_playersByRank.insert(m_playersByRank.end(), bestPlayer);
     }
 
-    {
-        char debugText[256];
-    }
+    BF_ASSERT(m_playersByRank.size() == players.size());
     return m_playersByRank;
 }
 

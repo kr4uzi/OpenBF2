@@ -67,6 +67,18 @@
     {
       "new": "        const float plane = node.split + ctx->radius;\n",
       "old": "        const float plane = ctx->radius + node.split;\n"
+    },
+    {
+      "new": "inline void readBytes(io::IStream* s, void* dst, unsigned int n) { s->read(dst, n); }\ninline void copyCoordinates(float* out, const Vec3& in)\n{\n    const float x = in.x, y = in.y, z = in.z;\n    out[0] = x;\n    out[1] = y;\n    out[2] = z;\n}\nint g_displayStats = Vars::getInt(\"phy-bsp-stats\", 0);\n",
+      "old": "inline void readBytes(io::IStream* s, void* dst, unsigned int n) { s->read(dst, n); }\nint g_displayStats = Vars::getInt(\"phy-bsp-stats\", 0);\n"
+    },
+    {
+      "new": "    copyCoordinates(&m_min.x, builder.getMins());\n    copyCoordinates(&m_max.x, builder.getMaxs());\n",
+      "old": "    m_min = builder.getMins();\n    m_max = builder.getMaxs();\n"
+    },
+    {
+      "new": "    if (nodes.size() == 0) return false;\n    m_nodes.resize(nodes.size());\n",
+      "old": "    if (nodes.empty()) return false;\n    const Node blank = {};\n    m_nodes.resize(nodes.size(), blank);\n"
     }
   ],
   "version": 1

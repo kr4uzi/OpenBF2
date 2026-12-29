@@ -135,6 +135,42 @@
     {
       "new": "    const unsigned int width = m_compressionVectorBitTable2[selector];\n    writeSignedBits(*this, (int)(delta.x * invScale), width);\n    writeSignedBits(*this, (int)(delta.y * invScale), width);\n    writeSignedBits(*this, (int)(delta.z * invScale), width);\n",
       "old": "    const unsigned int width = m_compressionVectorBitTable2[selector];\n    const float        d[3]  = { dx, dy, dz };\n    for (int i = 0; i < 3; ++i)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        int q=vector_codec_arithmetic::component(d[i],invScale);\n#elif (defined(__APPLE__) || defined(BF2_NATIVE_X87))\n        int q = ((int)(d[i] * invScale));\n#else\n        int q = (int)(d[i] * invScale);\n#endif\n        unsigned int sign = 0;\n#if DEDICATED && !defined(_MSC_VER)\n        if (q < 0) { sign = 1; q = ((int)(-static_cast<int64_t>(q))); }\n#else\n        if (q < 0) { sign = 1; q = -q; }\n#endif\n        writeBits(&sign, 1);\n        writeBits(&q, width - 1);\n    }\n"
+    },
+    {
+      "new": "",
+      "old": "Vec3 BitStream::readHighCompressedVector(const Vec3& ref, float scale)\n{\n    return readCompressedVectorWithTable(ref, scale, m_highCompressionVectorBitTable);\n}\n\n \n\n"
+    },
+    {
+      "new": "    return result;\n}\n\ninline void writeFloat(BitStream& stream, const float& value)\n{\n    stream.writeBits(&value, 32);\n}\n",
+      "old": "    return result;\n}\n"
+    },
+    {
+      "new": "    float len = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n",
+      "old": "    const float len = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n"
+    },
+    {
+      "new": "\n    if (1.1920928955078125e-07f > len)\n",
+      "old": "     \n    if (1.1920928955078125e-07f > len)           \n"
+    },
+    {
+      "new": "    len *= invScale;\n",
+      "old": "    const float scaledLen = len * invScale;\n"
+    },
+    {
+      "new": "    if      ((float)(1 << (m_compressionVectorBitTable2[6] - 1)) > len) selector = 6;\n    else if ((float)(1 << (m_compressionVectorBitTable2[5] - 1)) > len) selector = 5;\n    else if ((float)(1 << (m_compressionVectorBitTable2[4] - 1)) > len) selector = 4;\n    else if ((float)(1 << (m_compressionVectorBitTable2[3] - 1)) > len) selector = 3;\n    else if ((float)(1 << (m_compressionVectorBitTable2[2] - 1)) > len) selector = 2;\n    else if ((float)(1 << (m_compressionVectorBitTable2[1] - 1)) > len) selector = 1;\n",
+      "old": "    if      ((float)(1 << (m_compressionVectorBitTable2[6] - 1)) > scaledLen) selector = 6;\n    else if ((float)(1 << (m_compressionVectorBitTable2[5] - 1)) > scaledLen) selector = 5;\n    else if ((float)(1 << (m_compressionVectorBitTable2[4] - 1)) > scaledLen) selector = 4;\n    else if ((float)(1 << (m_compressionVectorBitTable2[3] - 1)) > scaledLen) selector = 3;\n    else if ((float)(1 << (m_compressionVectorBitTable2[2] - 1)) > scaledLen) selector = 2;\n    else if ((float)(1 << (m_compressionVectorBitTable2[1] - 1)) > scaledLen) selector = 1;\n"
+    },
+    {
+      "new": "    writeUnsigned(selector, 3);\n\n    if (selector != 0)\n    {\n",
+      "old": "    writeUnsigned(selector, 3);\n\n    if (selector == 0)\n    {\n"
+    },
+    {
+      "new": "        const unsigned int width = m_compressionVectorBitTable2[selector];\n        writeSignedBits(*this, (int)(delta.x * invScale), width);\n        writeSignedBits(*this, (int)(delta.y * invScale), width);\n        writeSignedBits(*this, (int)(delta.z * invScale), width);\n    }\n    else\n    {\n        writeFloat(*this, v.x);\n        writeFloat(*this, v.y);\n        writeFloat(*this, v.z);\n    }\n}\n\n",
+      "old": "         \n         \n         \n        writeBits(&v.x, 32);\n        writeBits(&v.y, 32);\n        writeBits(&v.z, 32);\n        return;\n    }\n\n"
+    },
+    {
+      "new": "Vec3 BitStream::readHighCompressedVector(const Vec3& ref, float scale)\n{\n    return readCompressedVectorWithTable(ref, scale, m_highCompressionVectorBitTable);\n",
+      "old": "    const unsigned int width = m_compressionVectorBitTable2[selector];\n    writeSignedBits(*this, (int)(delta.x * invScale), width);\n    writeSignedBits(*this, (int)(delta.y * invScale), width);\n    writeSignedBits(*this, (int)(delta.z * invScale), width);\n"
     }
   ],
   "version": 1

@@ -111,6 +111,14 @@
     {
       "new": "          bool          aboveThreshold;\n          bool          isNegative;\n          float         excessRpm;\n          bool          differentialNegative;\n",
       "old": "          unsigned char aboveThreshold;    \n          unsigned char isNegative;        \n          float         excessRpm;         \n          unsigned char differentialNegative;\n"
+    },
+    {
+      "new": "              clearVector(tail24);\n          }\n\n          Vec3& getSpeed()    { return *reinterpret_cast<Vec3*>(speed); }\n          Vec3& getRotation() { return *reinterpret_cast<Vec3*>(rotation); }\n\n          float time;\n          bool  byte04;\n",
+      "old": "              clearVector(tail24);\n          }\n\n          float time;                      \n          bool  byte04;\n"
+    },
+    {
+      "new": "          float speed[3];\n",
+      "old": "          float speed[3];                  \n"
     }
   ],
   "version": 1

@@ -52,6 +52,7 @@ public:
     LiveScalar mapWantedAngleToAngle(float, float, float, float);
     void  accumulate(IPlayer*, Vec3&, float);
     float getCurrentDifferentialRPM(float relativeX) const;
+    bool  hasConstantRpm() const;
     static void initSoundTemplates(EngineTemplate* objectTemplate);
 
      

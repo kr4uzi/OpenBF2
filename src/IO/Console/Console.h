@@ -326,12 +326,16 @@ public:
     };
 
 private:
+    struct BucketHash
+    {
+        BucketHash() /* RECON: unverified */ {}
+    };
+
     struct BucketTable
     {
-        BucketTable(unsigned int count = 3011,
-                    const std::allocator<void*>& allocator = std::allocator<void*>())
+        BucketTable(unsigned int count = 3011, const BucketHash& hash = BucketHash())
             : m_bucketCount(count)
-            , m_allocator(allocator)
+            , m_hash(hash)
         /* RECON: unverified */ {
             m_buckets = new void*[m_bucketCount];
             for (unsigned int i = 0; i < m_bucketCount; ++i)
@@ -345,7 +349,7 @@ private:
 
         void** m_buckets;
         unsigned int m_bucketCount;
-        const std::allocator<void*>& m_allocator;
+        const BucketHash& m_hash;
     };
 
       ConsoleCompiler* m_consoleCompiler;

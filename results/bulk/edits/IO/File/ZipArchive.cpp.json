@@ -119,6 +119,66 @@
     {
       "new": "ZipArchive::~ZipArchive()\n{\n    char frame[0x130];\n    m_handler->release();\n}\n",
       "old": "ZipArchive::~ZipArchive()\n{\n    m_handler->release();\n}\n"
+    },
+    {
+      "new": "\n\nvoid ZipArchive::closeFileHandle(FileHandle* handle)\n",
+      "old": "\n \n \nvoid ZipArchive::closeFileHandle(FileHandle* handle)\n"
+    },
+    {
+      "new": "\n\nIStream* ZipArchive::open(const std::string& name, FileMode mode, FileAccess access,\n                          unsigned int  )\n",
+      "old": " \n \nbool ZipArchive::open(const std::string& file, IFileSystem*  , bool  )\n"
+    },
+    {
+      "new": "    if (static_cast<unsigned int>(mode) <= 1 || access == FILEACCESS_2 || access == FILEACCESS_1)\n        return 0;\n",
+      "old": "    m_filename.assign(file);\n"
+    },
+    {
+      "new": "    std::string fixed(name);\n    if (!checkAndFixPathToFitZip(fixed))\n        return 0;\n",
+      "old": "    FileHandle* handle = openFileHandle();\n    if (!handle)\n        return false;\n"
+    },
+    {
+      "new": "    Entry* entry = findEntry(fixed);\n    if (!entry)\n        return 0;\n",
+      "old": "    BF_ASSERT(handle->fileHandle);\n    const bool ok = readEntries(handle);\n    if (!ok)\n        Debug(DEBUGTYPE_6, \"IO/File/ZipArchive.cpp\", 395) << \"couldn't read entries from \" << file;\n"
+    },
+    {
+      "new": "    const unsigned int uncompressed = entry->info.uncompressed_size;\n\n    if (uncompressed <= 0xFFFF)\n    {\n        FileHandle* handle = openFileHandle();\n        if (!handle || unzGoToFilePos(handle->fileHandle, &entry->pos) != UNZ_OK)\n            return 0;\n\n        unzOpenCurrentFile(handle->fileHandle);\n\n        SmartItf<IMemStream, &IID_IMemStreamExtern> memStream;\n        memStream.create(CID_MemStream);\n\n        memStream->setSize(uncompressed);\n        void* buffer = memStream->getPtr();\n\n        const int got = unzReadCurrentFile(handle->fileHandle, buffer, uncompressed);\n        closeFileHandle(handle);\n\n        if (got != static_cast<int>(uncompressed))\n        {\n            memStream->release();\n            return 0;\n        }\n\n        IMemStream* result = memStream;\n        return result;\n    }\n\n    return new ZipReadStream(*this, *entry);\n",
+      "old": "    closeFileHandle(handle);\n    return ok;\n"
+    },
+    {
+      "new": "\n\nbool ZipArchive::readEntries(FileHandle* handle)\n",
+      "old": "\n \n \nbool ZipArchive::readEntries(FileHandle* handle)\n"
+    },
+    {
+      "new": "",
+      "old": "        memset(&entry, 0, sizeof(entry));            \n\n"
+    },
+    {
+      "new": "    unzGoToFirstFile(handle->fileHandle);\n    return true;\n}\n\n\n",
+      "old": "    unzGoToFirstFile(handle->fileHandle);\n    return true;\n}\n\n \n\n"
+    },
+    {
+      "new": "int ZipArchive::findFiles(const std::string& pattern, bool recursive, std::list<FileInfo>& out)\n{\n    FileInfo info;\n    std::string lowered = getLowerCase(pattern);\n    fixPath(lowered, '/');\n\n    out.clear();\n\n    for (std::map<std::string, Entry>::iterator it = m_entries.begin();\n         it != m_entries.end(); ++it)\n    {\n        const std::string full = m_path + it->first;\n\n        Entry& entry = it->second;\n\n        if (recursive)\n        {\n            if (equalsIgnoreCase(lowered, full, static_cast<int>(lowered.size())))\n            {\n                info.name = full.substr(lowered.size());\n                info.isDirectory = false;\n                info.size = entry.info.uncompressed_size;\n                out.push_back(info);\n            }\n        }\n        else\n        {\n            if (equalsIgnoreCase(lowered, extractFilePath(full, '/')))\n            {\n                info.name = extractFileName(full);\n                info.isDirectory = false;\n                info.size = entry.info.uncompressed_size;\n                out.push_back(info);\n            }\n        }\n    }\n\n    return static_cast<int>(out.size());\n}\n\n\nbool ZipArchive::checkAndFixPathToFitZip(std::string& path)\n",
+      "old": " \n \nbool ZipArchive::checkAndFixPathToFitZip(std::string& path)\n"
+    },
+    {
+      "new": "\n\nZipArchive::Entry* ZipArchive::findEntry(const std::string& fixedPath)\n",
+      "old": "\n \nZipArchive::Entry* ZipArchive::findEntry(const std::string& fixedPath)\n"
+    },
+    {
+      "new": "",
+      "old": " \nIStream* ZipArchive::open(const std::string& name, FileMode mode, FileAccess access,\n                          unsigned int  )\n{\n    if (static_cast<unsigned int>(mode) <= 1 || access == FILEACCESS_2 || access == FILEACCESS_1)\n        return 0;\n\n    std::string fixed(name);\n    if (!checkAndFixPathToFitZip(fixed))\n        return 0;\n\n    Entry* entry = findEntry(fixed);\n    if (!entry)\n        return 0;\n\n    const unsigned int uncompressed = entry->info.uncompressed_size;\n\n    if (uncompressed <= 0xFFFF)\n    {\n         \n         \n        FileHandle* handle = openFileHandle();\n        if (!handle || unzGoToFilePos(handle->fileHandle, &entry->pos) != UNZ_OK)\n            return 0;\n\n        unzOpenCurrentFile(handle->fileHandle);\n\n        SmartItf<IMemStream, &IID_IMemStreamExtern> memStream;\n        memStream.create(CID_MemStream);\n\n        memStream->setSize(uncompressed);\n        void* buffer = memStream->getPtr();\n\n        const int got = unzReadCurrentFile(handle->fileHandle, buffer, uncompressed);\n        closeFileHandle(handle);\n\n        if (got != static_cast<int>(uncompressed))\n        {\n            memStream->release();\n            return 0;\n        }\n\n         \n         \n        IMemStream* result = memStream;\n        return result;\n    }\n\n     \n    return new ZipReadStream(*this, *entry);\n}\n\n \n\n"
+    },
+    {
+      "new": "",
+      "old": "int ZipArchive::findFiles(const std::string& pattern, bool recursive, std::list<FileInfo>& out)\n{\n    FileInfo info;\n    std::string lowered = getLowerCase(pattern);\n    fixPath(lowered, '/');                               \n\n    out.clear();\n\n    for (std::map<std::string, Entry>::iterator it = m_entries.begin();\n         it != m_entries.end(); ++it)\n    {\n        const std::string full = m_path + it->first;\n\n        Entry& entry = it->second;\n\n        if (recursive)\n        {\n            if (equalsIgnoreCase(lowered, full, static_cast<int>(lowered.size())))\n            {\n                info.name = full.substr(lowered.size());\n                info.isDirectory = false;\n                info.size = entry.info.uncompressed_size;\n                out.push_back(info);\n            }\n        }\n        else\n        {\n            if (equalsIgnoreCase(lowered, extractFilePath(full, '/')))\n            {\n                info.name = extractFileName(full);\n                info.isDirectory = false;\n                info.size = entry.info.uncompressed_size;\n                out.push_back(info);\n            }\n        }\n    }\n\n    return static_cast<int>(out.size());\n}\n\n \n"
+    },
+    {
+      "new": "}\n\n\n\nbool ZipArchive::deleteFile(const std::string&)                        { return false; }\n",
+      "old": "}\n\n \n\nbool ZipArchive::deleteFile(const std::string&)                        { return false; }\n"
+    },
+    {
+      "new": "bool               ZipArchive::getContentCheck()             { return m_contentCheck; }\n\n\nbool ZipArchive::open(const std::string& file, IFileSystem*  , bool  )\n{\n    m_filename.assign(file);\n\n    FileHandle* handle = openFileHandle();\n    if (!handle)\n        return false;\n\n    BF_ASSERT(handle->fileHandle);\n    const bool ok = readEntries(handle);\n    if (!ok)\n        Debug(DEBUGTYPE_6, \"IO/File/ZipArchive.cpp\", 395) << \"couldn't read entries from \" << file;\n\n    closeFileHandle(handle);\n    return ok;\n}\n\n",
+      "old": "bool               ZipArchive::getContentCheck()             { return m_contentCheck; }\n\n"
     }
   ],
   "version": 1

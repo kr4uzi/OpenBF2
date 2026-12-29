@@ -307,6 +307,14 @@
     {
       "new": "    OverloadMap::iterator it(0);\n    for (it = m_pathOverloads.begin(); it != m_pathOverloads.end(); it++)\n    {\n",
       "old": "    for (OverloadMap::iterator it = m_pathOverloads.begin(); it != m_pathOverloads.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "        std::string full;\n        IFileSystem* baseSystem = m_fileSystem;\n        expandPath(name, *it, &full, baseSystem);\n\n        IFileSystem* fs = m_fileSystem;\n",
+      "old": "        std::string full;\n        IFileSystem* fs = m_fileSystem;\n"
+    },
+    {
+      "new": "",
+      "old": "        expandPath(name, *it, &full, fs);\n\n        fs = m_fileSystem;\n"
     }
   ],
   "version": 1

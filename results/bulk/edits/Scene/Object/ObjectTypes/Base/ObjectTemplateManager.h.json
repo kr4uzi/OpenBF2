@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "class IObject;\n\n}\n\n// The name table keeps the address of the hash function object it was built with.\ntemplate <>\ninline Hash<std::string, const world::IObjectTemplate*, StringHashNoCaseHashFunc>::Hash(\n    unsigned int maxSize)\n{\n    StringHashNoCaseHashFunc hashFunc;\n\n    m_maxSize = maxSize;\n    m_hashFunc = &hashFunc;\n\n    m_buckets = new Node*[m_maxSize];\n    for (unsigned int i = 0; i < m_maxSize; ++i)\n        m_buckets[i] = 0;\n}\n\nnamespace world {\n\n\n\n\n \n",
+      "old": "class IObject;\n\n \n \n\n \n"
+    }
+  ],
+  "version": 1
+}

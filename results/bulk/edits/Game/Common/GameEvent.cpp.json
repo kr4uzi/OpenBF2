@@ -63,6 +63,14 @@
     {
       "new": "bool PostRemoteEvent::executeServer(int connectionId)\n{\n    EventNode* node;\n    if (m_field4C > 0.0f)\n        node = new RemoteEvent(m_eventId, m_payload, connectionId);\n    else\n    {\n        node = m_event;\n        m_event->m_id = m_eventId;\n        m_event->m_connectionId = connectionId;\n        m_event->m_data = m_payload;\n    }\n",
       "old": "bool PostRemoteEvent::executeServer(int connectionId)\n{\n    EventNode* node = remoteEventNodeFor(this, m_eventId, m_payload, m_field4C, connectionId);\n"
+    },
+    {
+      "new": "    m_eventMakers.insert(std::make_pair(id, maker));\n",
+      "old": "    m_eventMakers.insert(std::make_pair(id, maker));     \n"
+    },
+    {
+      "new": "        m_highestEventId = id;\n    BF_ASSERT(id <= m_highestEventId);\n\n",
+      "old": "        m_highestEventId = id;\n\n"
     }
   ],
   "version": 1

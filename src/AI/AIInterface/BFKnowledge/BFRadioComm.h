@@ -26,7 +26,7 @@ public:
     IBFRadioComm();
     virtual ~IBFRadioComm();
 
-    virtual int sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d) = 0;
+    virtual void sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d) = 0;
 };
 
 class BFRadioComm : public IBFRadioComm
@@ -35,7 +35,7 @@ public:
     BFRadioComm();
     virtual ~BFRadioComm();
 
-    virtual int sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d);
+    virtual void sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d);
 };
 
 }  

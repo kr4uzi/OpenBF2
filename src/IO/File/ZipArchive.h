@@ -27,7 +27,9 @@ public:
      
     struct Entry
     {
-        unz_file_info info;          
+        Entry() /* RECON: unverified */ { memset(this, 0, sizeof(*this)); }
+
+        unz_file_info info;
         unz_file_pos  pos;           
     };
 

@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
+/* RECON: partial */ #line 1 "Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
  
  
  
@@ -26,8 +26,27 @@ namespace world {
 class IObjectTemplate;
 class IObject;
 
- 
- 
+}
+
+// The name table keeps the address of the hash function object it was built with.
+template <>
+inline Hash<std::string, const world::IObjectTemplate*, StringHashNoCaseHashFunc>::Hash(
+    unsigned int maxSize)
+/* RECON: unverified */ {
+    StringHashNoCaseHashFunc hashFunc;
+
+    m_maxSize = maxSize;
+    m_hashFunc = &hashFunc;
+
+    m_buckets = new Node*[m_maxSize];
+    for (unsigned int i = 0; i < m_maxSize; ++i)
+        m_buckets[i] = 0;
+}
+
+namespace world {
+
+
+
 
  
 class ObjectTemplateManager : public IBase, public IEventListener

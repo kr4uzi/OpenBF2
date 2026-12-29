@@ -28,6 +28,13 @@ namespace world {
 
 namespace {
 inline void readBytes(io::IStream* s, void* dst, unsigned int n) /* RECON: unverified */ { s->read(dst, n); }
+inline void copyCoordinates(float* out, const Vec3& in)
+/* RECON: unverified */ {
+    const float x = in.x, y = in.y, z = in.z;
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+}
 int g_displayStats = Vars::getInt("phy-bsp-stats", 0);
 #if DEDICATED && !defined(_MSC_VER)
 float queryRoot(float value)
@@ -178,12 +185,11 @@ bool BspV8::build(const std::vector<Vec3>* vertices, const std::vector<Collision
     BspBuilder builder(*vertices, *faces, mode);
     m_vertices = vertices;
     copyFaces(faces);
-    m_min = builder.getMins();
-    m_max = builder.getMaxs();
+    copyCoordinates(&m_min.x, builder.getMins());
+    copyCoordinates(&m_max.x, builder.getMaxs());
     const std::vector<BspSimpleNode>& nodes = builder.getNodes();
-    if (nodes.empty()) return false;
-    const Node blank = {};
-    m_nodes.resize(nodes.size(), blank);
+    if (nodes.size() == 0) return false;
+    m_nodes.resize(nodes.size());
      
     m_faceIndices.reserve(builder.getNumFaceReferences());
     for (unsigned int i = 0; i < nodes.size(); ++i)

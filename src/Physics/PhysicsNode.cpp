@@ -221,39 +221,60 @@ void PhysicsNode::setPrevTransformation(const Mat4& m)
     copyMatrixRow(&m_prevTransformation.m[12], &m.m[12]);
 }
 
+static inline Vec3 makeVec3(float x, float y, float z)
+/* RECON: unverified */ {
+    Vec3 result;
+    float* dst = &result.x;
+    dst[0] = x;
+    dst[1] = y;
+    dst[2] = z;
+    return result;
+}
+
+static inline Vec3 makeZeroVec3()
+/* RECON: unverified */ {
+    Vec3 result;
+    float* dst = &result.x;
+    dst[0] = 0.0f;
+    dst[1] = 0.0f;
+    dst[2] = 0.0f;
+    return result;
+}
+
 PhysicsNode::PhysicsNode()
     : m_refCount(1),
-      m_rotationalSpeed(0.0f, 0.0f, 0.0f),
-      m_rotationalAcceleration(0.0f, 0.0f, 0.0f),
-      m_localAngularSpeed(0.0f, 0.0f, 0.0f),
-      m_angularIntegrationVelocity(0.0f, 0.0f, 0.0f),
-      m_positionalFriction(0.0f, 0.0f, 0.0f),
-      m_rotationalFriction(0.0f, 0.0f, 0.0f),
-      m_dragOffset(0.0f, 0.0f, 0.0f),
-      m_dragModifier(0.0f, 0.0f, 0.0f),
+      m_rotationalSpeed(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_rotationalAcceleration(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_localAngularSpeed(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_angularIntegrationVelocity(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_positionalFriction(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_rotationalFriction(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_dragOffset(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_dragModifier(makeVec3(0.0f, 0.0f, 0.0f)),
       m_dwordF4(0),
-      m_centerOfMassOffset(0.0f, 0.0f, 0.0f),
-      m_centerOfCollisionOffset(0.0f, 0.0f, 0.0f),
-      m_inertiaModifier(1.0f, 1.0f, 1.0f),
+      m_centerOfMassOffset(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_centerOfCollisionOffset(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_inertiaModifier(makeVec3(1.0f, 1.0f, 1.0f)),
       m_fixToParent(true),
       m_latencyPositions(0),
       m_latencyRotations(0),
       m_latencyIndex(0),
-      m_vec12C(0.0f, 0.0f, 0.0f),
-      m_vec138(0.0f, 0.0f, 0.0f),
+      m_vec12C(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_vec138(makeVec3(0.0f, 0.0f, 0.0f)),
       m_byte144(false),
-      m_oldPosition(0.0f, 0.0f, 0.0f),
-      m_vec154(0.0f, 0.0f, 0.0f),
+      m_oldPosition(makeVec3(0.0f, 0.0f, 0.0f)),
+      m_vec154(makeVec3(0.0f, 0.0f, 0.0f)),
       m_dword19C(0),
       m_dword1D0(0),
       m_prevTransformation(physicsNodeIdentity()),
       m_prevTransformationIsObjects(true),
       m_isPlatformPhysics(false),
       m_inverseInertiaValid(false),
+      m_inverseInertia(makeZeroVec3()),
       m_gravityCompensateOnContact(-1),
       m_hasContact(false),
       m_isInAir(true)
-/* RECON: different 33:47869 33:58268 */ {
+{
     m_otherCollisionLod = 1;                          
     for (int i = 0; i < 5; ++i) {
         m_vec160[i].x = 0.0f;

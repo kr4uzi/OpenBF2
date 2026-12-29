@@ -763,9 +763,9 @@ static void ProcessConnectPacket(NATNegotiator neg, NatNegPacket *p, struct sock
 		return;
 	}
 
+	neg->guessedIP = p->Packet.Connect.remoteIP;
 	neg->state = ns_connectping;
 	neg->retryCount = 0;
-	neg->guessedIP = p->Packet.Connect.remoteIP;
 	neg->guessedPort = ntohs(p->Packet.Connect.remotePort);
 
 	neg->progressCallback(ns_connectping, neg->userdata);
@@ -844,7 +844,7 @@ static void ProcessInitPacket(NATNegotiator neg, NatNegPacket *p, struct sockadd
 }
 
 void NNProcessData(char *data, int len, struct sockaddr_in *fromaddr)
-/* RECON: different 33:61780 */ {
+{
 	NATNegotiator neg;
 	unsigned char ptype;
 	NatNegConnectPacket connectPacket;

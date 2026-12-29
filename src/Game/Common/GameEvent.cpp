@@ -232,7 +232,7 @@ void* GameEventRegistry::queryInterface(unsigned int iid) const
  
 bool GameEventRegistry::registerEventMaker(unsigned int id, const std::string& name,
                                            IGameEventMaker* maker)
-/* RECON: different 33:58708 */ {
+{
     std::map<unsigned int, IGameEventMaker*>::iterator it;
     it = m_eventMakers.find(id);
     if (it != m_eventMakers.end())
@@ -241,11 +241,12 @@ bool GameEventRegistry::registerEventMaker(unsigned int id, const std::string& n
             << "attempting to register an already registred type" << (int)id;    
     }
 
-    m_eventMakers.insert(std::make_pair(id, maker));     
+    m_eventMakers.insert(std::make_pair(id, maker));
     m_eventNames.insert(std::make_pair(id, name));
 
     if (id > m_highestEventId)
         m_highestEventId = id;
+    BF_ASSERT(id <= m_highestEventId);
 
     return true;
 }

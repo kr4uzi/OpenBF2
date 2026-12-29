@@ -158,7 +158,7 @@ OldConsole::OldConsole()
     , m_fromArchive(false)
     , m_unknown438(0)
     , m_handleCommandHook(0)
-/* RECON: different 33:15801 33:36123 */ {
+{
      
      
      

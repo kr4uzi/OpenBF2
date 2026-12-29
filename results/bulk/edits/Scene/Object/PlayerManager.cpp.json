@@ -339,6 +339,26 @@
     {
       "new": "    m_players.clear();\n    m_playerNames.clear();\n    m_playersById.clear();\n\n    delete g_pPersistentExplosionEffectManager;            \n",
       "old": "    m_players.clear();\n    m_playerNames.clear();\n\n    delete g_pPersistentExplosionEffectManager;            \n"
+    },
+    {
+      "new": "#include \"../../Core/Debug.h\"\n#include \"../../Core/Ids.h\"\n",
+      "old": "#include \"../../Core/Ids.h\"      \n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::sortByScore(const std::list<IPlayer*> players)\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::sortByScore(std::list<IPlayer*> players)\n"
+    },
+    {
+      "new": "    m_playersByRank.resize(0);\n\n    while (players.size() != m_playersByRank.size())\n    {\n        std::list<IPlayer*>::const_iterator it;\n        int bestScore = -999999;\n        int bestField08 = -999999;\n        int bestField10 = 999999;\n        double bestTimeConnected = 999999.0;\n",
+      "old": "    m_playersByRank.resize(0);\n\n    while (players.size() != m_playersByRank.size())\n    {\n        int bestScore = -999999;\n        int bestField08 = -999999;\n        int bestField10 = 999999;\n        double bestTimeConnected = 999999.0;\n"
+    },
+    {
+      "new": "        IPlayer* bestPlayer = 0;\n\n        for (it = players.begin(); it != players.end(); ++it)\n        {\n            IPlayer* player = *it;\n            bool alreadySorted = false;\n            std::list<IPlayer*>::iterator sorted;\n            for (sorted = m_playersByRank.begin();\n                 sorted != m_playersByRank.end();\n                 ++sorted)\n            {\n                if (*sorted == player)\n                    alreadySorted = true;\n            }\n\n            if (alreadySorted)\n                continue;\n\n            if (player->getScoreData()->m_score > bestScore)\n",
+      "old": "        IPlayer* bestPlayer = 0;\n\n        for (std::list<IPlayer*>::iterator it = players.begin(); it != players.end(); ++it)\n        {\n            IPlayer* player = *it;\n            bool alreadySorted = false;\n            std::list<IPlayer*>::iterator sorted;\n            for (sorted = m_playersByRank.begin();\n                 sorted != m_playersByRank.end();\n                 ++sorted)\n            {\n                if (*sorted == player)\n                    alreadySorted = true;\n            }\n\n            if (alreadySorted)\n                continue;\n\n            if (player->getScoreData()->m_score > bestScore)\n"
+    },
+    {
+      "new": "\n        m_playersByRank.insert(m_playersByRank.end(), bestPlayer);\n    }\n\n    BF_ASSERT(m_playersByRank.size() == players.size());\n    return m_playersByRank;\n}\n\nstatic int stub_11(int*) /* RECON: stub 33:60934 */ { int a[40]; a[0] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  \n",
+      "old": "\n        m_playersByRank.insert(m_playersByRank.end(), bestPlayer);\n    }\n\n    {\n        char debugText[256];\n    }\n    return m_playersByRank;\n}\n\nstatic int stub_11(int*) /* RECON: stub 33:60934 */ { int a[40]; a[0] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  \n"
     }
   ],
   "version": 1

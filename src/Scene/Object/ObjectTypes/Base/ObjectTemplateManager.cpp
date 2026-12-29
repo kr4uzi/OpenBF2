@@ -41,7 +41,11 @@ static const ObjectTemplate* asObjectTemplate(const IObjectTemplate* t)
 
  
  
- 
+
+
+
+
+
 ObjectTemplateManager::ObjectTemplateManager()
   : m_refCount(1),
     m_objectTemplateIdCounter(0),
@@ -49,23 +53,21 @@ ObjectTemplateManager::ObjectTemplateManager()
     m_displayError(false),
     m_activeTemplate(0),
     m_engineInitialized(false)
-/* RECON: different 33:14523 33:49262 */ {
+{
     if (!eventManager->registerEventHandler(ECCore, this, -1000))
     {
-        Debug(DEBUGTYPE_6, "Scene/Object/ObjectTypes/Base/ObjectTemplateManager.cpp", 51, __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectTypes/Base/ObjectTemplateManager.cpp", 51).getStream()
             << "Failed to register ObjectTemplateManagers as event handler for ECCore.";
     }
 }
 
- 
- 
+
+
 ObjectTemplateManager::~ObjectTemplateManager()
 {
     eventManager->unregisterEventHandler(ECCore, this);
 }
 
- 
- 
 void ObjectTemplateManager::addRef()
 /* RECON: different 33:17921 */ {
     int count = m_refCount;

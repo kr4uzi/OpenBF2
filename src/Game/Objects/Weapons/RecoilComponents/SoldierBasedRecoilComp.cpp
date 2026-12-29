@@ -427,7 +427,7 @@ unsigned int SoldierBasedRecoilCompTemplate::getClassID() const
  
  
 void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
-/* RECON: different 33:19590 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
      
@@ -461,9 +461,10 @@ void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
         {
             if (i < extraFrames)
             {
-                m_recoilGraphGoBack[static_cast<std::size_t>(i)] = halfLast
-                    - (goBackFactor + 1.0f)
-                    * m_recoilGraph[static_cast<std::size_t>(extraFrames - i)];
+                m_recoilGraphGoBack[static_cast<std::size_t>(i)] =
+                    -(goBackFactor + 1.0f)
+                    * m_recoilGraph[static_cast<std::size_t>(extraFrames - i)]
+                    + halfLast;
             }
             else
             {
@@ -479,9 +480,8 @@ void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
         const float positiveScale = positiveTotal / -nonPositiveTotal;
         for (int i = 0; i < m_recoilGraphFrameCount + extraFrames; ++i)
         {
-            float& value = m_recoilGraphGoBack[static_cast<std::size_t>(i)];
-            if (value > 0.0f)
-                value /= positiveScale;
+            if (m_recoilGraphGoBack[static_cast<std::size_t>(i)] > 0.0f)
+                m_recoilGraphGoBack[static_cast<std::size_t>(i)] /= positiveScale;
         }
     }
 #else

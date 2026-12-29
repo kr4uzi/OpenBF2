@@ -87,6 +87,14 @@
     {
       "new": "",
       "old": "#line 2672\n"
+    },
+    {
+      "new": "",
+      "old": "\nvoid chatGetUdpRelayA(CHAT chat,\n\t\t\t\t\t const char * channel,\n\t\t\t\t\t chatGetUdpRelayCallback callback,\n\t\t\t\t\t void * param,\n\t\t\t\t\t CHATBool blocking)\n{\n\tint ID;\n\tCONNECTION;\n\tCONNECTED;\n\n\tASSERT_CHANNEL();\n\tassert(callback != NULL);\n\n\tciSocketSendf(&connection->chatSocket, \"GETUDPRELAY %s\", channel);\n\n\tID = ciAddGETUDPRELAYFilter(chat, channel, callback, param);\n\n\tCI_DO_BLOCKING;\n}\n\n#ifdef GSI_UNICODE\nvoid chatGetUdpRelayW(CHAT chat,\n\t\t\t\t\t const unsigned short * channel,\n\t\t\t\t\t chatGetUdpRelayCallback callback,\n\t\t\t\t\t void * param,\n\t\t\t\t\t CHATBool blocking)\n{\n\tchar* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);\n\tchatGetUdpRelayA(chat, channel_A, callback, param, blocking);\n\tgsifree(channel_A);\n}\n#endif\n\n"
+    },
+    {
+      "new": "",
+      "old": "#line 2581\n"
     }
   ],
   "version": 1

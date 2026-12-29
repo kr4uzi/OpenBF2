@@ -140,8 +140,7 @@ ZipArchive::FileHandle* ZipArchive::openFileHandle()
     return handle;
 }
 
- 
- 
+
 void ZipArchive::closeFileHandle(FileHandle* handle)
 {
     if (handle)
@@ -165,100 +164,8 @@ bool ZipArchive::getFullFileName(std::string&  )
     return false;
 }
 
- 
- 
-bool ZipArchive::open(const std::string& file, IFileSystem*  , bool  )
-/* RECON: different 33:45989 */ {
-    m_filename.assign(file);
-
-    FileHandle* handle = openFileHandle();
-    if (!handle)
-        return false;
-
-    BF_ASSERT(handle->fileHandle);
-    const bool ok = readEntries(handle);
-    if (!ok)
-        Debug(DEBUGTYPE_6, "IO/File/ZipArchive.cpp", 395) << "couldn't read entries from " << file;
-
-    closeFileHandle(handle);
-    return ok;
-}
-
- 
- 
-bool ZipArchive::readEntries(FileHandle* handle)
-/* RECON: different 33:65184 */ {
-    unz_global_info globalInfo;
-    if (unzGetGlobalInfo(handle->fileHandle, &globalInfo) != UNZ_OK)
-        return false;
-
-    char nameBuffer[0x1000];
-
-    for (uLong i = 0; i < globalInfo.number_entry; ++i)
-    {
-        Entry entry;
-        memset(&entry, 0, sizeof(entry));            
-
-        if (unzGetCurrentFileInfo(handle->fileHandle, &entry.info,
-                                  nameBuffer, 0x1000, 0, 0, 0, 0) != UNZ_OK)
-            return false;
-
-        std::string lower = getLowerCase(std::string(nameBuffer));
-        if (!lower.empty())
-        {
-            if (lower[lower.size() - 1] != '\\' && lower[lower.size() - 1] != '/')
-            {
-                unzGetFilePos(handle->fileHandle, &entry.pos);
-                m_entries.insert(std::make_pair(lower, entry));
-            }
-        }
-
-        unzGoToNextFile(handle->fileHandle);
-    }
-
-    unzGoToFirstFile(handle->fileHandle);
-    return true;
-}
-
- 
-
- 
- 
-bool ZipArchive::checkAndFixPathToFitZip(std::string& path)
-{
-    setLowerCase(path);
-    fixPathDelimiters(path, '/');
-
-    if (path.find(m_path) == std::string::npos)
-        return false;
-
-    path = path.substr(m_path.size());
-    return true;
-}
-
- 
-ZipArchive::Entry* ZipArchive::findEntry(const std::string& fixedPath)
-{
-    std::map<std::string, Entry>::iterator it = m_entries.find(fixedPath);
-    if (it == m_entries.end())
-        return 0;
-    return &it->second;
-}
 
 
-bool ZipArchive::fileExists(const std::string& name)
-{
-    std::string fixed(name);
-    if (!checkAndFixPathToFitZip(fixed))
-        return false;
-
-    return findEntry(fixed) != 0;
-}
-
- 
-
- 
- 
 IStream* ZipArchive::open(const std::string& name, FileMode mode, FileAccess access,
                           unsigned int  )
 /* RECON: different 33:42104 */ {
@@ -277,8 +184,6 @@ IStream* ZipArchive::open(const std::string& name, FileMode mode, FileAccess acc
 
     if (uncompressed <= 0xFFFF)
     {
-         
-         
         FileHandle* handle = openFileHandle();
         if (!handle || unzGoToFilePos(handle->fileHandle, &entry->pos) != UNZ_OK)
             return 0;
@@ -300,18 +205,122 @@ IStream* ZipArchive::open(const std::string& name, FileMode mode, FileAccess acc
             return 0;
         }
 
-         
-         
         IMemStream* result = memStream;
         return result;
     }
 
-     
     return new ZipReadStream(*this, *entry);
+}
+
+
+bool ZipArchive::readEntries(FileHandle* handle)
+{
+    unz_global_info globalInfo;
+    if (unzGetGlobalInfo(handle->fileHandle, &globalInfo) != UNZ_OK)
+        return false;
+
+    char nameBuffer[0x1000];
+
+    for (uLong i = 0; i < globalInfo.number_entry; ++i)
+    {
+        Entry entry;
+        if (unzGetCurrentFileInfo(handle->fileHandle, &entry.info,
+                                  nameBuffer, 0x1000, 0, 0, 0, 0) != UNZ_OK)
+            return false;
+
+        std::string lower = getLowerCase(std::string(nameBuffer));
+        if (!lower.empty())
+        {
+            if (lower[lower.size() - 1] != '\\' && lower[lower.size() - 1] != '/')
+            {
+                unzGetFilePos(handle->fileHandle, &entry.pos);
+                m_entries.insert(std::make_pair(lower, entry));
+            }
+        }
+
+        unzGoToNextFile(handle->fileHandle);
+    }
+
+    unzGoToFirstFile(handle->fileHandle);
+    return true;
+}
+
+
+int ZipArchive::findFiles(const std::string& pattern, bool recursive, std::list<FileInfo>& out)
+{
+    FileInfo info;
+    std::string lowered = getLowerCase(pattern);
+    fixPath(lowered, '/');
+
+    out.clear();
+
+    for (std::map<std::string, Entry>::iterator it = m_entries.begin();
+         it != m_entries.end(); ++it)
+    {
+        const std::string full = m_path + it->first;
+
+        Entry& entry = it->second;
+
+        if (recursive)
+        {
+            if (equalsIgnoreCase(lowered, full, static_cast<int>(lowered.size())))
+            {
+                info.name = full.substr(lowered.size());
+                info.isDirectory = false;
+                info.size = entry.info.uncompressed_size;
+                out.push_back(info);
+            }
+        }
+        else
+        {
+            if (equalsIgnoreCase(lowered, extractFilePath(full, '/')))
+            {
+                info.name = extractFileName(full);
+                info.isDirectory = false;
+                info.size = entry.info.uncompressed_size;
+                out.push_back(info);
+            }
+        }
+    }
+
+    return static_cast<int>(out.size());
+}
+
+
+bool ZipArchive::checkAndFixPathToFitZip(std::string& path)
+{
+    setLowerCase(path);
+    fixPathDelimiters(path, '/');
+
+    if (path.find(m_path) == std::string::npos)
+        return false;
+
+    path = path.substr(m_path.size());
+    return true;
+}
+
+
+ZipArchive::Entry* ZipArchive::findEntry(const std::string& fixedPath)
+{
+    std::map<std::string, Entry>::iterator it = m_entries.find(fixedPath);
+    if (it == m_entries.end())
+        return 0;
+    return &it->second;
+}
+
+
+bool ZipArchive::fileExists(const std::string& name)
+{
+    std::string fixed(name);
+    if (!checkAndFixPathToFitZip(fixed))
+        return false;
+
+    return findEntry(fixed) != 0;
 }
 
  
 
+ 
  
 bool ZipArchive::readFile(const std::string& name, void* buffer, unsigned int size,
                           unsigned int& bytesRead)
@@ -367,47 +376,6 @@ bool ZipArchive::writeFile(const std::string& name, const void*  , unsigned int 
  
 
  
-int ZipArchive::findFiles(const std::string& pattern, bool recursive, std::list<FileInfo>& out)
-{
-    FileInfo info;
-    std::string lowered = getLowerCase(pattern);
-    fixPath(lowered, '/');                               
-
-    out.clear();
-
-    for (std::map<std::string, Entry>::iterator it = m_entries.begin();
-         it != m_entries.end(); ++it)
-    {
-        const std::string full = m_path + it->first;
-
-        Entry& entry = it->second;
-
-        if (recursive)
-        {
-            if (equalsIgnoreCase(lowered, full, static_cast<int>(lowered.size())))
-            {
-                info.name = full.substr(lowered.size());
-                info.isDirectory = false;
-                info.size = entry.info.uncompressed_size;
-                out.push_back(info);
-            }
-        }
-        else
-        {
-            if (equalsIgnoreCase(lowered, extractFilePath(full, '/')))
-            {
-                info.name = extractFileName(full);
-                info.isDirectory = false;
-                info.size = entry.info.uncompressed_size;
-                out.push_back(info);
-            }
-        }
-    }
-
-    return static_cast<int>(out.size());
-}
-
- 
 bool ZipArchive::getFileInfo(const std::string& name, FileInfo& out)
 {
     std::string fixed(name);
@@ -430,7 +398,7 @@ bool ZipArchive::getFileInfo(const std::string& name, FileInfo& out)
     return true;
 }
 
- 
+
 
 bool ZipArchive::deleteFile(const std::string&)                        { return false; }
 bool ZipArchive::moveFile(const std::string&, const std::string&)      { return false; }
@@ -445,6 +413,24 @@ const std::string& ZipArchive::getFilename() const           { return m_filename
 void               ZipArchive::setPath(const std::string& p) { m_path.assign(p); }
 void               ZipArchive::setContentCheck(bool check)   { m_contentCheck = check; }
 bool               ZipArchive::getContentCheck()             { return m_contentCheck; }
+
+
+bool ZipArchive::open(const std::string& file, IFileSystem*  , bool  )
+/* RECON: different 33:45989 */ {
+    m_filename.assign(file);
+
+    FileHandle* handle = openFileHandle();
+    if (!handle)
+        return false;
+
+    BF_ASSERT(handle->fileHandle);
+    const bool ok = readEntries(handle);
+    if (!ok)
+        Debug(DEBUGTYPE_6, "IO/File/ZipArchive.cpp", 395) << "couldn't read entries from " << file;
+
+    closeFileHandle(handle);
+    return ok;
+}
 
  
 

@@ -75,6 +75,30 @@
     {
       "new": "    const unsigned char wasActive = m_baselines[m_prev].targetActive;\n    if (wasActive != m_baselines[m_next].targetActive)\n        *stateMask |= 0x02;\n\n    const int playerId = m_targetObject->m_targetPlayerId;\n    m_baselines[m_next].targetPlayerId = static_cast<unsigned char>(playerId);\n",
       "old": "    if (m_baselines[m_next].targetActive != m_baselines[m_prev].targetActive)\n        *stateMask |= 0x02;\n\n    m_baselines[m_next].targetPlayerId = static_cast<unsigned char>(m_targetObject->m_targetPlayerId);\n"
+    },
+    {
+      "new": "\n\n\n\n\n\n\nbool TargetObjectNetworkable::getNetUpdate(io::BitStream& stream,\n",
+      "old": "\n \n \n \n \n \n \nbool TargetObjectNetworkable::getNetUpdate(io::BitStream& stream,\n"
+    },
+    {
+      "new": "            stream.writeCompressedVector(position,\n                reinterpret_cast<const Vec3&>(stream.m_compressionVector), 0.00050000002f);\n",
+      "old": "            stream.writeCompressedVector(position, stream.getCompressionVector(),\n                                         0.00050000002f);\n"
+    },
+    {
+      "new": "        stream.writeUnsigned(m_baselines[m_next].targetActive, 1);\n",
+      "old": "        stream.writeBool(m_baselines[m_next].targetActive != 0);\n"
+    },
+    {
+      "new": "\nvoid TargetObjectNetworkable::setNetUpdate(io::BitStream& stream, float  ,\n",
+      "old": "\n \n \n \n \nvoid TargetObjectNetworkable::setNetUpdate(io::BitStream& stream, float  ,\n"
+    },
+    {
+      "new": "        const Vec3 position = stream.readCompressedVector(\n            reinterpret_cast<const Vec3&>(stream.m_compressionVector), 0.00050000002f);\n",
+      "old": "        const Vec3 position =\n            stream.readCompressedVector(stream.getCompressionVector(), 0.00050000002f);\n"
+    },
+    {
+      "new": "        bool active = stream.readBool();\n        m_targetObject->setTargetActive(active, true);\n",
+      "old": "        m_targetObject->setTargetActive(stream.readBool(), true);\n"
     }
   ],
   "version": 1

@@ -962,7 +962,7 @@ bool FileManager::writeFile(const std::string& name, const void* buffer, unsigne
 
  
 bool FileManager::getFileInfo(const std::string& name, FileInfo& out)
-/* RECON: different 33:55193 */ {
+{
     {
         const std::string stripped = stripModPath(name);
 
@@ -993,10 +993,10 @@ bool FileManager::getFileInfo(const std::string& name, FileInfo& out)
     for (it = m_pathList.begin(); it != m_pathList.end(); ++it)
     {
         std::string full;
-        IFileSystem* fs = m_fileSystem;
-        expandPath(name, *it, &full, fs);
+        IFileSystem* baseSystem = m_fileSystem;
+        expandPath(name, *it, &full, baseSystem);
 
-        fs = m_fileSystem;
+        IFileSystem* fs = m_fileSystem;
         if (fs->getFileInfo(full, out))
             return true;
     }

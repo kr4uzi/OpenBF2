@@ -71,6 +71,38 @@
     {
       "new": "        if (player->getId() == squad->m_leaderPlayerId)\n        {\n            if (player->getId() == 255)\n                eventManager->postEvent(ECHud, 28, &squadId, 0.0f);\n            else\n                game->sendGameEventIfConnected(player->getId(),\n                    new PostRemoteEvent(ECHud, 28, false, &squadId, 4, 0.0f));\n        }\n        else\n        {\n            if (player->getId() == 255)\n                eventManager->postEvent(ECHud, 23, &squadId, 0.0f);\n            else\n                game->sendGameEventIfConnected(player->getId(),\n                    new PostRemoteEvent(ECHud, 23, false, &squadId, 4, 0.0f));\n        }\n    }\n}\n",
       "old": "        const unsigned int hudId =\n            (player->getId() == squad->m_leaderPlayerId) ? 28u : 23u;\n        if (player->getId() == 255)\n        {\n            eventManager->postEvent(ECHud, hudId, &squadId, 0.0f);\n        }\n        else\n        {\n            game->sendGameEventIfConnected(player->getId(),\n                new PostRemoteEvent(ECHud, hudId, false, &squadId, 4, 0.0f));\n        }\n    }\n}\n"
+    },
+    {
+      "new": "",
+      "old": "bool SquadManager::setSquadName(int teamId, int squadId, int playerId,\n                                const std::string& name, bool suppressEvent)\n{\n    char errorMessage[316];\n    if (squadId == 0)\n        return false;\n\n    Squad* const squad = getSquad(teamId, squadId);\n    if (!squad || !squad->m_members.empty())\n        return false;\n\n    if (!suppressEvent)\n    {\n        for (int otherSquadId = 0; otherSquadId <= 9; ++otherSquadId)\n        {\n            if (otherSquadId == squadId)\n                continue;\n\n            Squad* const other = getSquad(teamId, otherSquadId);\n            if (other && other->m_leaderPlayerId != -1 && other->getSquadName() == name)\n            {\n                if (playerId == 255)\n                    eventManager->postEvent(ECHud, 15, &otherSquadId, 0.0f);\n                else\n                    game->sendGameEventIfConnected(playerId,\n                        new PostRemoteEvent(ECHud, 15, false, &otherSquadId, 4, 0.0f));\n                return false;\n            }\n        }\n    }\n\n    squad->reset(true);\n    if (squad->setSquadName(name))\n    {\n        if (!suppressEvent && game)\n        {\n            addToSquad(teamId, squadId, playerId);\n            game->sendGameEventToAllConnected(\n                new ChangeSquadNameEvent(teamId, squadId, playerId, name));\n\n            if (playerId == 255)\n                eventManager->postEvent(ECHud, 14, &squadId, 0.0f);\n            else\n                game->sendGameEventIfConnected(playerId,\n                    new PostRemoteEvent(ECHud, 14, false, &squadId, 4, 0.0f));\n        }\n        return true;\n    }\n\n    return false;\n}\n\n"
+    },
+    {
+      "new": "                2, squadId, team2Squad->getIsPrivate()));\n    }\n}\n\n\n \n \n",
+      "old": "                2, squadId, team2Squad->getIsPrivate()));\n    }\n}\n\n \n \n"
+    },
+    {
+      "new": "\n\n\n\nvoid SquadManager::removeFromSquad(int teamId, int squadId, int playerId, bool kicked)\n",
+      "old": "\n \n \n \nvoid SquadManager::removeFromSquad(int teamId, int squadId, int playerId, bool kicked)\n"
+    },
+    {
+      "new": "    Squad* const squad = team->getSquad(squadId);\n",
+      "old": "    Squad* const squad = team->getSquad(squadId);                \n"
+    },
+    {
+      "new": "    if (squad->m_members.find(playerId) == squad->m_members.end())\n",
+      "old": "    if (squad->m_members.find(playerId) == squad->m_members.end())    \n"
+    },
+    {
+      "new": "        inviteToSquad(teamId, squadId, playerId, false, false);\n",
+      "old": "        inviteToSquad(teamId, squadId, playerId, false, false);   \n"
+    },
+    {
+      "new": "\n\n\nvoid SquadManager::setCommander(int teamId, int playerId)\n",
+      "old": "\n \n \nvoid SquadManager::setCommander(int teamId, int playerId)\n"
+    },
+    {
+      "new": "        player->setOverheadCameraTopDownView(topDown);\n}\n\nbool SquadManager::setSquadName(int teamId, int squadId, int playerId,\n                                const std::string& name, bool suppressEvent)\n{\n    char errorMessage[316];\n    if (squadId == 0)\n        return false;\n\n    Squad* const squad = getSquad(teamId, squadId);\n    if (!squad || !squad->m_members.empty())\n        return false;\n\n    if (!suppressEvent)\n    {\n        for (int otherSquadId = 0; otherSquadId <= 9; ++otherSquadId)\n        {\n            if (otherSquadId == squadId)\n                continue;\n\n            Squad* const other = getSquad(teamId, otherSquadId);\n            if (other && other->m_leaderPlayerId != -1 && other->getSquadName() == name)\n            {\n                if (playerId == 255)\n                    eventManager->postEvent(ECHud, 15, &otherSquadId, 0.0f);\n                else\n                    game->sendGameEventIfConnected(playerId,\n                        new PostRemoteEvent(ECHud, 15, false, &otherSquadId, 4, 0.0f));\n                return false;\n            }\n        }\n    }\n\n    squad->reset(true);\n    if (squad->setSquadName(name))\n    {\n        if (!suppressEvent && game)\n        {\n            addToSquad(teamId, squadId, playerId);\n            game->sendGameEventToAllConnected(\n                new ChangeSquadNameEvent(teamId, squadId, playerId, name));\n\n            if (playerId == 255)\n                eventManager->postEvent(ECHud, 14, &squadId, 0.0f);\n            else\n                game->sendGameEventIfConnected(playerId,\n                    new PostRemoteEvent(ECHud, 14, false, &squadId, 4, 0.0f));\n        }\n        return true;\n    }\n\n    return false;\n}\n",
+      "old": "        player->setOverheadCameraTopDownView(topDown);\n}\n"
     }
   ],
   "version": 1

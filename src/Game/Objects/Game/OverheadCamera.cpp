@@ -28,20 +28,6 @@ extern IBase* heightmapCluster;
 bool OverheadCamera::m_enabled = true;
 
 namespace {
-inline Mat4 makeOverheadCameraTransformation()
-/* RECON: unverified */ {
-    Mat4 result;
-    for (int i = 0; i < 4; ++i)
-    {
-        result.m[i * 4] = 0.0f;
-        result.m[i * 4 + 1] = 0.0f;
-        result.m[i * 4 + 2] = 0.0f;
-        result.m[i * 4 + 3] = 0.0f;
-    }
-    result.m[0] = result.m[5] = result.m[10] = result.m[15] = 1.0f;
-    return result;
-}
-
 float* const g_overheadCameraAcceleration =
     hfe::Vars::getFloat("overheadCamera-acceleration", 250.0f);
 }
@@ -62,7 +48,7 @@ OverheadCamera::OverheadCamera(const OverheadCameraTemplate* objectTemplate)
       _bool188(true),
       _vec18C(),
       _dword198(-1),
-      m_transformation(makeOverheadCameraTransformation()),
+      m_transformation(),
       m_traceObjectId(static_cast<unsigned int>(-1)),
       _bool1E0(true),
       _vec1E4(),
@@ -72,7 +58,7 @@ OverheadCamera::OverheadCamera(const OverheadCameraTemplate* objectTemplate)
       m_panState(),
       _str208(""),
       m_defaultTeam(0)
-/* RECON: different 33:28204 33:65139 */ {
+{
     m_viewMode = 3;
 
     Object::updateFlags(0x808, 0);

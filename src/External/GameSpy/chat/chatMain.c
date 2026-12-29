@@ -2583,44 +2583,9 @@ CHATBool chatGetUserModeNoWaitW(CHAT chat,
 }
 #endif
 
-
-void chatGetUdpRelayA(CHAT chat,
-					 const char * channel,
-					 chatGetUdpRelayCallback callback,
-					 void * param,
-					 CHATBool blocking)
-/* RECON: unverified */ {
-	int ID;
-	CONNECTION;
-	CONNECTED;
-
-	ASSERT_CHANNEL();
-	assert(callback != NULL);
-
-	ciSocketSendf(&connection->chatSocket, "GETUDPRELAY %s", channel);
-
-	ID = ciAddGETUDPRELAYFilter(chat, channel, callback, param);
-
-	CI_DO_BLOCKING;
-}
-
-#ifdef GSI_UNICODE
-void chatGetUdpRelayW(CHAT chat,
-					 const unsigned short * channel,
-					 chatGetUdpRelayCallback callback,
-					 void * param,
-					 CHATBool blocking)
-/* RECON: unverified */ {
-	char* channel_A = (char*)UCS2ToUTF8StringAlloc(channel);
-	chatGetUdpRelayA(chat, channel_A, callback, param, blocking);
-	gsifree(channel_A);
-}
-#endif
-
 /*********
 ** KEYS **
 *********/
-#line 2581
 void chatSetGlobalKeysA(CHAT chat,
 					   int num,
 					   const char ** keys,

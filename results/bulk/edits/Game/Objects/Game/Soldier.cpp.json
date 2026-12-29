@@ -423,6 +423,18 @@
     {
       "new": "    if (item && !isItemFlagSet(item))\n    {\n        IAnimatedBundle* const animated = static_cast<IAnimatedBundle*>(\n",
       "old": "    if (item && isItemFlagClear(item))\n    {\n        IAnimatedBundle* const animated = static_cast<IAnimatedBundle*>(\n"
+    },
+    {
+      "new": "",
+      "old": "bool Soldier::addItem(IObject* item, int index)\n{\n    if (!item)\n        return false;\n\n    IItemObject* const itemFace =\n        static_cast<IItemObject*>(item->queryInterface(IID_IItemObject));\n    if (!itemFace)\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2453)\n            << \"TBM: addItem(), not an item: \" << item->getTemplate()->getName();\n        return false;\n    }\n\n    if (index == -1)\n        index = itemFace->getItemIndex();\n\n    if (index <= 0 || index >= static_cast<int>(m_itemObjects.size()))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2462)\n            << \"illegal item index, item->getItemIndex() = \" << index;\n        return false;\n    }\n    if (m_itemObjects[index])\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2469)\n            << \"TBM: force remove item! check that the Kits are correct!!\";\n        return false;\n    }\n\n    m_itemObjects[index] = item;\n     \n     \n    if (isPhysicsDisabled(this))\n        disablePhysics(item, true);\n    if (item->queryInterface(IID_IWeaponObject))\n        addWeapon(item);                                             \n    item->updateFlags(0, 256);\n    ::dice::hfe::world::updateFlagsRecursive(item, 0, 0x100u);       \n    return true;\n}\n\n"
+    },
+    {
+      "new": "\n\n\nint Soldier::addItem(const std::string& templateName, int  )\n",
+      "old": "\n \n \nint Soldier::addItem(const std::string& templateName, int  )\n"
+    },
+    {
+      "new": "    return itemObject->getItemIndex();\n}\n\n\n\nbool Soldier::addItem(IObject* item, int index)\n{\n    if (!item)\n        return false;\n\n    IItemObject* const itemFace =\n        static_cast<IItemObject*>(item->queryInterface(IID_IItemObject));\n    if (!itemFace)\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2453).getStream()\n            << \"TBM: addItem(), not an item: \" << item->getTemplate()->getName();\n        return false;\n    }\n\n    if (index == -1)\n        index = itemFace->getItemIndex();\n\n    if (index <= 0 || index >= static_cast<int>(m_itemObjects.size()))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2462).getStream()\n            << \"illegal item index, item->getItemIndex() = \" << index;\n        return false;\n    }\n    if (m_itemObjects[index])\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2469).getStream()\n            << \"TBM: force remove item! check that the Kits are correct!!\";\n        return false;\n    }\n\n    m_itemObjects[index] = item;\n\n\n    if (isPhysicsDisabled(this))\n        disablePhysics(item, true);\n    if (item->queryInterface(IID_IWeaponObject))\n        addWeapon(item);\n    item->updateFlags(0, 256);\n    ::dice::hfe::world::updateFlagsRecursive(item, 0, 0x100u);\n    return true;\n}\n",
+      "old": "    return itemObject->getItemIndex();\n}\n"
     }
   ],
   "version": 1

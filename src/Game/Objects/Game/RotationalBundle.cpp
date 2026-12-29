@@ -347,6 +347,10 @@ void RotationalBundle::initNetworkableComp()
 namespace {
     inline float&       axisOf(Vec3& v, int axis)             /* RECON: unverified */ { return (&v.x)[axis]; }
     inline const float& axisOf(const Vec3& v, int axis)       /* RECON: unverified */ { return (&v.x)[axis]; }
+    inline float dotRow(const Vec3& v, const float* row)
+    /* RECON: unverified */ {
+        return v.x * row[0] + v.y * row[1] + v.z * row[2];
+    }
 }
 
 void RotationalBundle::calculateAndClipAngle(const RotationalBundleTemplate* t, int axis, float dt)
@@ -696,9 +700,7 @@ inline IPlayerControlObject* findRotationalInputController(IObject* object)
 inline float readMappedInput(const io::PlayerInput& in, io::PlayerInputMap index)
 /* RECON: unverified */ {
     const int i = static_cast<int>(index);
-    if (i <= 63)
-        return in.getValue(i);
-    return 0.0f;
+    return i <= 63 && in.isMapped(i) ? in.inputs[i] : 0.0f;
 }
 
 inline float rotationalInputSign(float value)
@@ -759,6 +761,78 @@ bool RotationalBundle::goToSleep(float deltaTime)
         && t->getClassID() != CID_EngineTemplate)
         updateFlags(0x800u, 0);
     return false;
+}
+
+void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
+                                         float dt, unsigned int flags)
+{
+
+    if (player && m_inputOwner == player)
+    {
+        io::PlayerInput& victim = const_cast<io::PlayerInput&>(input);
+        for (unsigned int i = 0; i <= 63; ++i)
+            victim.inputs[i] = 0.0f;
+        m_rotationInput.set(0.0f, 0.0f, 0.0f);
+        return;
+    }
+
+    IPlayerControlObject* pco = findRotationalInputController(this);
+    IObject* pcoObject = static_cast<IObject*>(pco->queryInterface(IID_IObject));
+
+    const RotationalBundleTemplate* t =
+        static_cast<const RotationalBundleTemplate*>(getTemplate());
+
+
+    const bool pcoIsRoot = (pcoObject && !pcoObject->getParent());
+    if (pcoIsRoot)
+    {
+        updateRegulate(m_regulate, dt);
+    }
+    else
+    {
+        m_regulate.set(0.0f, 0.0f, 0.0f);
+    }
+
+
+    const float yaw = readMappedInput(input, t->getInputToYaw());
+    const float pitch = readMappedInput(input, t->getInputToPitch());
+    const float roll = readMappedInput(input, t->getInputToRoll());
+    m_rotationInput.set(yaw, pitch, roll);
+
+    if (
+#if DEDICATED && !defined(_MSC_VER)
+        (pcoObject && !pcoObject->getParent())
+#else
+        pcoIsRoot
+#endif
+        || !(flags & 4u))
+    {
+        for (int k = 0; k < 3; ++k)
+        {
+            if (axisOf(m_rotationInput, k) == 0.0f ||
+                (rotationalInputSign(axisOf(m_rotationInput, k)) == rotationalInputSign(axisOf(m_regulate, k)) &&
+                 fabsf(axisOf(m_rotationInput, k)) < fabsf(axisOf(m_regulate, k))))
+            {
+                axisOf(m_rotationInput, k) = axisOf(m_regulate, k);
+            }
+        }
+    }
+
+
+    if (!(getFlags() & 0x800u))
+    {
+#if DEDICATED && !defined(_MSC_VER)
+
+        if (t->getClassID()!=CID_CameraTemplate && t->getClassID()!=CID_EngineTemplate)
+#else
+        const unsigned int cid = t->getClassID();
+        if (cid != CID_CameraTemplate && cid != CID_EngineTemplate)
+#endif
+        {
+            updateFlags(2048u, 0u);
+            m_inputRegulateAmount = 0.5f;
+        }
+    }
 }
 
  
@@ -884,7 +958,7 @@ void RotationalBundle::handleUpdate(float deltaTime, unsigned int flags)
  
  
 void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
-/* RECON: different 33:57873 */ {
+{
     out.x = 0.0f;
     out.y = 0.0f;
     out.z = 0.0f;
@@ -925,19 +999,13 @@ void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
     const Mat4& rootTransform = getRootParent(this)->getAbsoluteTransformation();
 
      
-    const Vec3& rootX = *reinterpret_cast<const Vec3*>(rootTransform.m);
-    const Vec3& rootY = *reinterpret_cast<const Vec3*>(rootTransform.m + 4);
-    const Vec3& rootZ = *reinterpret_cast<const Vec3*>(rootTransform.m + 8);
+    const Vec3 speed(dotRow(local, rootTransform.m + 4),
+                     dotRow(local, rootTransform.m),
+                     dotRow(local, rootTransform.m + 8));
 
-    const Vec3 speed(
-        local.x * rootY.x + local.y * rootY.y + local.z * rootY.z,
-        local.x * rootX.x + local.y * rootX.y + local.z * rootX.z,
-        local.x * rootZ.x + local.y * rootZ.y + local.z * rootZ.z);
-
-    const Vec3 accel(
-        acceleration.x * rootY.x + acceleration.y * rootY.y + acceleration.z * rootY.z,
-        acceleration.x * rootX.x + acceleration.y * rootX.y + acceleration.z * rootX.z,
-        acceleration.x * rootZ.x + acceleration.y * rootZ.y + acceleration.z * rootZ.z);
+    const Vec3 accel(dotRow(acceleration, rootTransform.m + 4),
+                     dotRow(acceleration, rootTransform.m),
+                     dotRow(acceleration, rootTransform.m + 8));
 
     float* const axis = &out.x;
     for (int i = 0; i < 3; ++i)
@@ -945,81 +1013,6 @@ void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
         const float value = axisOf(scale, i) *
             (axisOf(speed, i) + axisOf(perSecond, i) * axisOf(accel, i));
         axis[i] = value < -1.0f ? -1.0f : (value > 1.0f ? 1.0f : value);
-    }
-}
-
-void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
-                                         float dt, unsigned int flags)
-/* RECON: different 33:55276 */ {
-     
-    if (player && m_inputOwner == player)
-    {
-        io::PlayerInput& victim = const_cast<io::PlayerInput&>(input);
-        for (unsigned int i = 0; i <= 63; ++i)
-            victim.inputs[i] = 0.0f;                          
-        m_rotationInput.set(0.0f, 0.0f, 0.0f);
-        return;
-    }
-
-    IPlayerControlObject* pco = findRotationalInputController(this);
-    IObject* pcoObject = static_cast<IObject*>(pco->queryInterface(IID_IObject));    
-
-    const RotationalBundleTemplate* t =
-        static_cast<const RotationalBundleTemplate*>(getTemplate());
-
-     
-    const bool pcoIsRoot = (pcoObject && !pcoObject->getParent());
-    if (pcoIsRoot)
-    {
-        updateRegulate(m_regulate, dt);
-    }
-    else
-    {
-        m_regulate.set(0.0f, 0.0f, 0.0f);
-    }
-
-     
-    const float yaw = readMappedInput(input, t->getInputToYaw());
-    const float pitch = readMappedInput(input, t->getInputToPitch());
-    const float roll = readMappedInput(input, t->getInputToRoll());
-    m_rotationInput = Vec3(yaw, pitch, roll);
-
-    if (
-#if DEDICATED && !defined(_MSC_VER)
-        (pcoObject && !pcoObject->getParent())
-#else
-        pcoIsRoot
-#endif
-        || !(flags & 4u))
-    {
-        float* in  = &m_rotationInput.x;
-        float* reg = &m_regulate.x;
-        for (int k = 0; k < 3; ++k, ++in, ++reg)
-        {
-            if (*in == 0.0f ||
-                (rotationalInputSign(*in) == rotationalInputSign(*reg) &&
-                 fabsf(*reg) > fabsf(*in)))
-            {
-                *in = *reg;
-            }
-             
-        }
-    }
-
-     
-    if (!(getFlags() & 0x800u))
-    {
-#if DEDICATED && !defined(_MSC_VER)
-         
-        if (t->getClassID()!=CID_CameraTemplate && t->getClassID()!=CID_EngineTemplate)
-#else
-        const unsigned int cid = t->getClassID();
-        if (cid != CID_CameraTemplate && cid != CID_EngineTemplate)    
-#endif
-        {
-            updateFlags(2048u, 0u);
-            m_inputRegulateAmount = 0.5f;                     
-        }
     }
 }
 

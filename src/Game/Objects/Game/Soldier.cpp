@@ -2609,48 +2609,6 @@ bool Soldier::hasRagdollLanded() const
 
  
  
-bool Soldier::addItem(IObject* item, int index)
-/* RECON: different 33:65119 */ {
-    if (!item)
-        return false;
-
-    IItemObject* const itemFace =
-        static_cast<IItemObject*>(item->queryInterface(IID_IItemObject));
-    if (!itemFace)
-    {
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2453)
-            << "TBM: addItem(), not an item: " << item->getTemplate()->getName();
-        return false;
-    }
-
-    if (index == -1)
-        index = itemFace->getItemIndex();
-
-    if (index <= 0 || index >= static_cast<int>(m_itemObjects.size()))
-    {
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2462)
-            << "illegal item index, item->getItemIndex() = " << index;
-        return false;
-    }
-    if (m_itemObjects[index])
-    {
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2469)
-            << "TBM: force remove item! check that the Kits are correct!!";
-        return false;
-    }
-
-    m_itemObjects[index] = item;
-     
-     
-    if (isPhysicsDisabled(this))
-        disablePhysics(item, true);
-    if (item->queryInterface(IID_IWeaponObject))
-        addWeapon(item);                                             
-    item->updateFlags(0, 256);
-    ::dice::hfe::world::updateFlagsRecursive(item, 0, 0x100u);       
-    return true;
-}
-
 bool Soldier::enableItem(char index)
 /* RECON: different 33:49207 */ {
     if (m_ragDoll)                                                   
@@ -2721,8 +2679,8 @@ void Soldier::disableItem(char index)
         << "disableItem(), wrong index:" << static_cast<int>(index);
 }
 
- 
- 
+
+
 int Soldier::addItem(const std::string& templateName, int  )
 {
     IObjectTemplate* const objectTemplate = objectTemplateManager->getTemplate(templateName);
@@ -2742,6 +2700,50 @@ int Soldier::addItem(const std::string& templateName, int  )
     IItemObject* const itemObject = static_cast<IItemObject*>(item->queryInterface(IID_IItemObject));
     itemObject->handlePickup(getOccupingPlayer(), this);
     return itemObject->getItemIndex();
+}
+
+
+
+bool Soldier::addItem(IObject* item, int index)
+/* RECON: different 33:65119 */ {
+    if (!item)
+        return false;
+
+    IItemObject* const itemFace =
+        static_cast<IItemObject*>(item->queryInterface(IID_IItemObject));
+    if (!itemFace)
+    {
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2453).getStream()
+            << "TBM: addItem(), not an item: " << item->getTemplate()->getName();
+        return false;
+    }
+
+    if (index == -1)
+        index = itemFace->getItemIndex();
+
+    if (index <= 0 || index >= static_cast<int>(m_itemObjects.size()))
+    {
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2462).getStream()
+            << "illegal item index, item->getItemIndex() = " << index;
+        return false;
+    }
+    if (m_itemObjects[index])
+    {
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2469).getStream()
+            << "TBM: force remove item! check that the Kits are correct!!";
+        return false;
+    }
+
+    m_itemObjects[index] = item;
+
+
+    if (isPhysicsDisabled(this))
+        disablePhysics(item, true);
+    if (item->queryInterface(IID_IWeaponObject))
+        addWeapon(item);
+    item->updateFlags(0, 256);
+    ::dice::hfe::world::updateFlagsRecursive(item, 0, 0x100u);
+    return true;
 }
 
  

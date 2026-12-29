@@ -797,7 +797,7 @@ bool ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
  
  
 bool ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
-/* RECON: different 33:18998 */ {
+{
     world::IPlayer* const player = getPlayer();
     Vec3 rootVelocity;
     if (!player)
@@ -811,7 +811,10 @@ bool ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
         world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
             world::object_detail::LayoutAccess::physicsNode(world::getRootParent(vehicle)));
         if (node)
-            rootVelocity = node->getPositionalSpeed();
+        {
+            const Vec3& speed = node->getPositionalSpeed();
+            rootVelocity.set(speed.x, speed.y, speed.z);
+        }
     }
 
     const float fovThreshold = player->getFov() * 0.5f * 1.3333334f;

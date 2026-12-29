@@ -3,6 +3,26 @@
     {
       "new": "#include <iostream>\n#include \"BFRadioComm.h\"\n",
       "old": "\n#include \"BFRadioComm.h\"\n"
+    },
+    {
+      "new": "void BFRadioComm::sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d)\n",
+      "old": "int BFRadioComm::sendAIRadioMessage(int playerId, ChannelMessageType channel, AIRadioChannelType type, unsigned char a, int b, unsigned char c, unsigned char d)\n"
+    },
+    {
+      "new": "",
+      "old": "    case 3: engineChannel = 3; break;\n"
+    },
+    {
+      "new": "    case 5: engineChannel = 4; break;\n    case 3: engineChannel = 3; break;\n    case 6: engineChannel = 10; break;\n",
+      "old": "    case 5: engineChannel = 4; break;\n    case 6: engineChannel = 10; break;\n"
+    },
+    {
+      "new": "        Debug(DebugTypeError, __FILE__, 77, \"\").getStream() << \"Unknown AI radio channel number \"\n                                                  << static_cast<int>(type);\n",
+      "old": "        Debug(DebugTypeError, __FILE__, 77, \"\") << \"Unknown AI radio channel number \"\n                                                  << static_cast<int>(type);    \n"
+    },
+    {
+      "new": "    eventManager->postEvent(ECNetwork, event, 0.0f);\n",
+      "old": "    return static_cast<int>(eventManager->postEvent(ECNetwork, event, 0.0f));\n"
     }
   ],
   "version": 1

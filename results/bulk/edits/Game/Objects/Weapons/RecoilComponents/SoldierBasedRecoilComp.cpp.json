@@ -95,6 +95,14 @@
     {
       "new": "{\n}\n",
       "old": "{\n    m_recoilForceLeftRight.value = 0.0f;\n     \n}\n"
+    },
+    {
+      "new": "                m_recoilGraphGoBack[static_cast<std::size_t>(i)] =\n                    -(goBackFactor + 1.0f)\n                    * m_recoilGraph[static_cast<std::size_t>(extraFrames - i)]\n                    + halfLast;\n",
+      "old": "                m_recoilGraphGoBack[static_cast<std::size_t>(i)] = halfLast\n                    - (goBackFactor + 1.0f)\n                    * m_recoilGraph[static_cast<std::size_t>(extraFrames - i)];\n"
+    },
+    {
+      "new": "        for (int i = 0; i < m_recoilGraphFrameCount + extraFrames; ++i)\n        {\n            if (m_recoilGraphGoBack[static_cast<std::size_t>(i)] > 0.0f)\n                m_recoilGraphGoBack[static_cast<std::size_t>(i)] /= positiveScale;\n        }\n    }\n",
+      "old": "        for (int i = 0; i < m_recoilGraphFrameCount + extraFrames; ++i)\n        {\n            float& value = m_recoilGraphGoBack[static_cast<std::size_t>(i)];\n            if (value > 0.0f)\n                value /= positiveScale;\n        }\n    }\n"
     }
   ],
   "version": 1

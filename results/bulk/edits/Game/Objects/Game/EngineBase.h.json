@@ -11,6 +11,10 @@
     {
       "new": "      float m_dword204;\n      bool  m_byte208;\n",
       "old": "      int   m_dword204;\n      bool  m_byte208;\n"
+    },
+    {
+      "new": "    float getCurrentDifferentialRPM(float relativeX) const;\n    bool  hasConstantRpm() const;\n    static void initSoundTemplates(EngineTemplate* objectTemplate);\n",
+      "old": "    float getCurrentDifferentialRPM(float relativeX) const;\n    static void initSoundTemplates(EngineTemplate* objectTemplate);\n"
     }
   ],
   "version": 1

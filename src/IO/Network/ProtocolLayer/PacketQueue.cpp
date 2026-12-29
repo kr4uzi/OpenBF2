@@ -25,7 +25,7 @@ PacketQueue::PacketQueue()
  
  
 PacketQueue::PacketQueue(unsigned int capacity)
-/* RECON: different 33:15832 33:55743 */ {
+{
     m_capacity = 0;
     m_mask = 0;
     m_tail = 0;
@@ -36,9 +36,8 @@ PacketQueue::PacketQueue(unsigned int capacity)
 
     if (!m_packets)
     {
-        const std::string message = formatString("Failed to allocate memory for PacketQueue");
-        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/PacketQueue.cpp", 34)
-            << message;
+        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/PacketQueue.cpp", 34).getStream()
+            << formatString("Failed to allocate memory for PacketQueue");
         return;
     }
 
@@ -48,9 +47,8 @@ PacketQueue::PacketQueue(unsigned int capacity)
     m_payload = new unsigned char[kPacketPayloadSize * capacity];
     if (!m_payload)
     {
-        const std::string message = formatString("Failed to allocate memory for PacketQueue");
-        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/PacketQueue.cpp", 48)
-            << message;
+        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/PacketQueue.cpp", 48).getStream()
+            << formatString("Failed to allocate memory for PacketQueue");
         return;
     }
 

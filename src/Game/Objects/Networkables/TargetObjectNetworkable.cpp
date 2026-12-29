@@ -155,12 +155,12 @@ void TargetObjectNetworkable::updateStateMask(unsigned int* stateMask)
         *stateMask |= 0x04;
 }
 
- 
- 
- 
- 
- 
- 
+
+
+
+
+
+
 bool TargetObjectNetworkable::getNetUpdate(io::BitStream& stream,
                                            io::BaseLineData*  ,
                                            unsigned int stateMask,
@@ -174,8 +174,8 @@ bool TargetObjectNetworkable::getNetUpdate(io::BitStream& stream,
         const Vec3& position = m_baselines[m_next].position;
         if (stream.hasCompressionVector())
         {
-            stream.writeCompressedVector(position, stream.getCompressionVector(),
-                                         0.00050000002f);
+            stream.writeCompressedVector(position,
+                reinterpret_cast<const Vec3&>(stream.m_compressionVector), 0.00050000002f);
         }
         else
         {
@@ -188,7 +188,7 @@ bool TargetObjectNetworkable::getNetUpdate(io::BitStream& stream,
     }
 
     if (stateMask & 0x02)
-        stream.writeBool(m_baselines[m_next].targetActive != 0);
+        stream.writeUnsigned(m_baselines[m_next].targetActive, 1);
 
     if (stateMask & 0x04)
     {
@@ -206,15 +206,11 @@ bool TargetObjectNetworkable::getNetUpdate(io::BitStream& stream,
     return true;
 }
 
- 
- 
- 
- 
 void TargetObjectNetworkable::setNetUpdate(io::BitStream& stream, float  ,
                                            bool ghostActive,
                                            io::BaseLineData*  ,
                                            int  )
-/* RECON: different 33:62204 */ {
+{
     m_updateStartBitPos = stream.getBitPosition();
     unsigned int stateMask = 0;
     makeRoomForNextUpdate(ghostActive);
@@ -225,14 +221,15 @@ void TargetObjectNetworkable::setNetUpdate(io::BitStream& stream, float  ,
 
     if (stateMask & 0x01)
     {
-        const Vec3 position =
-            stream.readCompressedVector(stream.getCompressionVector(), 0.00050000002f);
+        const Vec3 position = stream.readCompressedVector(
+            reinterpret_cast<const Vec3&>(stream.m_compressionVector), 0.00050000002f);
         m_targetObject->setAbsolutePosition(position);
     }
 
     if (stateMask & 0x02)
     {
-        m_targetObject->setTargetActive(stream.readBool(), true);
+        bool active = stream.readBool();
+        m_targetObject->setTargetActive(active, true);
     }
 
     if (stateMask & 0x04)

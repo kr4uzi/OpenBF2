@@ -75,6 +75,22 @@
     {
       "new": "      bool           (*m_handleCommandHook)(const char*, int);\n",
       "old": "      int              m_unknown44C[4];\n      bool           (*m_handleCommandHook)(const char*, int);\n"
+    },
+    {
+      "new": "private:\n    struct BucketHash\n    {\n        BucketHash() {}\n    };\n\n    struct BucketTable\n",
+      "old": "private:\n    struct BucketTable\n"
+    },
+    {
+      "new": "        BucketTable(unsigned int count = 3011, const BucketHash& hash = BucketHash())\n",
+      "old": "        BucketTable(unsigned int count = 3011,\n                    const std::allocator<void*>& allocator = std::allocator<void*>())\n"
+    },
+    {
+      "new": "            , m_hash(hash)\n",
+      "old": "            , m_allocator(allocator)\n"
+    },
+    {
+      "new": "        const BucketHash& m_hash;\n",
+      "old": "        const std::allocator<void*>& m_allocator;\n"
     }
   ],
   "version": 1

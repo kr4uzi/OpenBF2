@@ -48,6 +48,26 @@ std::ostream& operator<<(std::ostream& stream, ContRandDist distribution)
 
  
  
+std::istream& operator>>(std::istream& stream, ContRandDist& distribution)
+{
+    std::string value;
+    stream >> value;
+
+    distribution = CRD_NONE;
+    if (value == "CRD_NONE")
+        distribution = CRD_NONE;
+    else if (value == "CRD_UNIFORM")
+        distribution = CRD_UNIFORM;
+    else if (value == "CRD_EXPONENTIAL")
+        distribution = CRD_EXPONENTIAL;
+    else if (value == "CRD_NORMAL")
+        distribution = CRD_NORMAL;
+
+    return stream;
+}
+
+
+
 std::ostream& operator<<(std::ostream& stream, const RandomDistribution& distribution)
 /* RECON: different 33:65814 */ {
     ContRandDist type = distribution.distribution;
@@ -73,28 +93,8 @@ std::ostream& operator<<(std::ostream& stream, RandomDistribution& distribution)
 
  
  
-std::istream& operator>>(std::istream& stream, ContRandDist& distribution)
-{
-    std::string value;
-    stream >> value;
-
-    distribution = CRD_NONE;
-    if (value == "CRD_NONE")
-        distribution = CRD_NONE;
-    else if (value == "CRD_UNIFORM")
-        distribution = CRD_UNIFORM;
-    else if (value == "CRD_EXPONENTIAL")
-        distribution = CRD_EXPONENTIAL;
-    else if (value == "CRD_NORMAL")
-        distribution = CRD_NORMAL;
-
-    return stream;
-}
-
- 
- 
 std::istream& operator>>(std::istream& stream, RandomDistribution& distribution)
-/* RECON: different 33:59968 */ {
+{
     std::string text;
     char distributionText[64];
     stream.getline(distributionText, 64, '/');

@@ -63,6 +63,10 @@
     {
       "new": "        else if (flags & 1) m_objectProperties[std::string(object->getReturnObjectName())] = object;\n",
       "old": "        else if (!(flags & 1)) m_objectProperties[std::string(object->getReturnObjectName())] = object;\n"
+    },
+    {
+      "new": "        if (flags & 4)\n        {\n            if (flags & 1)\n                continue;\n            m_objectProperties[std::string(object->getReturnObjectName())] = object;\n        }\n        else\n            wrappers.push_back(new Wrapper(object));\n",
+      "old": "        if (!(flags & 4)) wrappers.push_back(new Wrapper(object));\n        else if (flags & 1) m_objectProperties[std::string(object->getReturnObjectName())] = object;\n"
     }
   ],
   "version": 1

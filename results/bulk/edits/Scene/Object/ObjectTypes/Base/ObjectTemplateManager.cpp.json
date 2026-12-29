@@ -115,6 +115,22 @@
     {
       "new": "    m_tempClasses[classId] = name;\n}\n",
       "old": "    Iter slot = m_tempClasses.lower_bound(classId);\n    if (slot == m_tempClasses.end() || classId < slot->first)\n        slot = m_tempClasses.insert(slot, std::make_pair(classId, std::string()));\n\n    slot->second.assign(name);\n}\n"
+    },
+    {
+      "new": " \n\n\n\n\n\nObjectTemplateManager::ObjectTemplateManager()\n",
+      "old": " \n \nObjectTemplateManager::ObjectTemplateManager()\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectTypes/Base/ObjectTemplateManager.cpp\", 51).getStream()\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Scene/Object/ObjectTypes/Base/ObjectTemplateManager.cpp\", 51, __FUNCTION__)\n"
+    },
+    {
+      "new": "\n\n\nObjectTemplateManager::~ObjectTemplateManager()\n",
+      "old": "\n \n \nObjectTemplateManager::~ObjectTemplateManager()\n"
+    },
+    {
+      "new": "\nvoid ObjectTemplateManager::addRef()\n",
+      "old": "\n \n \nvoid ObjectTemplateManager::addRef()\n"
     }
   ],
   "version": 1

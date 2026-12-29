@@ -47,72 +47,6 @@ inline void foldRotation(float& v)
 
  
  
-void RotationalBundleNetworkable::updateStateMask(unsigned int* stateMask)
-/* RECON: different 33:18802 */ {
-    if (m_object->getFlags() & 1)
-        return;                                       
-
-    m_prev = m_head;
-    m_next = (m_head + 1) & 3;
-    m_head = m_next;
-
-    {
-        const world::RotationalBundle* const bundle =
-            static_cast<const world::RotationalBundle*>(m_object);
-        float* const rot = m_records[m_next].rotation;
-        const float rx = bundle->m_currentRotation.x;
-        const float ry = bundle->m_currentRotation.y;
-        const float rz = bundle->m_currentRotation.z;
-        rot[0] = rx;
-        rot[1] = ry;
-        rot[2] = rz;
-    }
-
-    if (m_records[m_next].rotation[0] != m_records[m_prev].rotation[0])
-    {
-        *stateMask |= 0x01;
-        foldRotation(m_records[m_next].rotation[0]);
-    }
-    if (m_records[m_next].rotation[1] != m_records[m_prev].rotation[1])
-    {
-        *stateMask |= 0x02;
-        foldRotation(m_records[m_next].rotation[1]);
-    }
-    if (m_records[m_next].rotation[2] != m_records[m_prev].rotation[2])
-    {
-        *stateMask |= 0x04;
-        foldRotation(m_records[m_next].rotation[2]);
-    }
-
-    {
-        const world::RotationalBundle* const bundle =
-            static_cast<const world::RotationalBundle*>(m_object);
-        float* const spd = m_records[m_next].speed;
-        const float sx = bundle->m_currentRotationalSpeed.x;
-        const float sy = bundle->m_currentRotationalSpeed.y;
-        const float sz = bundle->m_currentRotationalSpeed.z;
-        spd[0] = sx;
-        spd[1] = sy;
-        spd[2] = sz;
-    }
-
-    if (m_records[m_next].speed[0] != m_records[m_prev].speed[0])
-        *stateMask |= 0x08;
-    if (m_records[m_next].speed[1] != m_records[m_prev].speed[1])
-        *stateMask |= 0x10;
-    if (m_records[m_next].speed[2] != m_records[m_prev].speed[2])
-        *stateMask |= 0x20;
-
-    m_records[m_next].excessInput =
-        static_cast<const world::RotationalBundle*>(m_object)->m_excessInput.y;
-    if (m_records[m_next].excessInput != m_records[m_prev].excessInput)
-        *stateMask |= 0x40;
-}
-
- 
- 
- 
- 
 namespace {
 
 inline const world::RotationalBundleTemplate* bundleTemplateOf(const world::IObject* object)
@@ -299,6 +233,56 @@ void RotationalBundleNetworkable::reset()
             static_cast<const world::RotationalBundle*>(m_object);
         m_records[0].excessInput = bundle->m_excessInput.y;
     }
+}
+
+
+
+void RotationalBundleNetworkable::updateStateMask(unsigned int* stateMask)
+{
+    if (m_object->getFlags() & 1)
+        return;
+
+    m_prev = m_head;
+    m_next = (m_head + 1) & 3;
+    m_head = m_next;
+
+    m_records[m_next].getRotation().set(
+        static_cast<const world::RotationalBundle*>(m_object)->m_currentRotation.x,
+        static_cast<const world::RotationalBundle*>(m_object)->m_currentRotation.y,
+        static_cast<const world::RotationalBundle*>(m_object)->m_currentRotation.z);
+
+    if (m_records[m_next].getRotation().x != m_records[m_prev].getRotation().x)
+    {
+        *stateMask |= 0x01;
+        foldRotation(m_records[m_next].getRotation().x);
+    }
+    if (m_records[m_next].getRotation().y != m_records[m_prev].getRotation().y)
+    {
+        *stateMask |= 0x02;
+        foldRotation(m_records[m_next].getRotation().y);
+    }
+    if (m_records[m_next].getRotation().z != m_records[m_prev].getRotation().z)
+    {
+        *stateMask |= 0x04;
+        foldRotation(m_records[m_next].getRotation().z);
+    }
+
+    m_records[m_next].getSpeed().set(
+        static_cast<const world::RotationalBundle*>(m_object)->m_currentRotationalSpeed.x,
+        static_cast<const world::RotationalBundle*>(m_object)->m_currentRotationalSpeed.y,
+        static_cast<const world::RotationalBundle*>(m_object)->m_currentRotationalSpeed.z);
+
+    if (m_records[m_next].getSpeed().x != m_records[m_prev].getSpeed().x)
+        *stateMask |= 0x08;
+    if (m_records[m_next].getSpeed().y != m_records[m_prev].getSpeed().y)
+        *stateMask |= 0x10;
+    if (m_records[m_next].getSpeed().z != m_records[m_prev].getSpeed().z)
+        *stateMask |= 0x20;
+
+    m_records[m_next].excessInput =
+        static_cast<const world::RotationalBundle*>(m_object)->m_excessInput.y;
+    if (m_records[m_next].excessInput != m_records[m_prev].excessInput)
+        *stateMask |= 0x40;
 }
 
  
