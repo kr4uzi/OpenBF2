@@ -781,8 +781,7 @@ BF2Engine::BF2Engine(BF2* bf2Ptr)
     , dword88(0)
     , dword8C(0)
     , dword90(0)
-    , dword94(0)
-    , dword98(0)
+    , qword94(0)
     , dword9C(0)
     , dwordA0(0)
     , dwordA4(-1)                        
@@ -1685,8 +1684,7 @@ void BF2Engine::shutdownGame(bool activateMenuAfter)
         dword88 = 0;
         dword8C = 0;
         dword90 = 0;
-        dword94 = 0;
-        dword98 = 0;
+        qword94 = 0;
         dword9C = 0;
         dwordA0 = 0;
     }
@@ -2212,8 +2210,7 @@ bool BF2Engine::shutdownEngine()
     dword88 = 0;
     dword8C = 0;
     dword90 = 0;
-    dword94 = 0;
-    dword98 = 0;
+    qword94 = 0;
     dword9C = 0;
     dwordA0 = 0;
 
@@ -3175,7 +3172,7 @@ void BF2Engine::shutdownDemo()
  
 void BF2Engine::handleEvent(EventCategory category, unsigned int id, EventNode*  ,
                             void* data)
-/* RECON: different 33:18087 */ {
+{
     if (category == static_cast<EventCategory>(5))
     {
         switch (id)
@@ -3211,17 +3208,21 @@ void BF2Engine::handleEvent(EventCategory category, unsigned int id, EventNode* 
 
         case 10:
         {
-            systemInfo()->getMemoryUsage();                  
-            unsigned int totalPhysical = 0;
-            unsigned int availablePhysical = 0;
-            systemInfo()->getMemoryInfo(totalPhysical, availablePhysical);    
+            systemInfo()->getMemoryUsage();
+            unsigned int totalPhysical;
+            unsigned int availablePhysical;
+            systemInfo()->getMemoryInfo(totalPhysical, availablePhysical);
             break;
         }
 
         case 11:
         {
-            if (dword98 || dword94)                          
-                g_system->getWallClockTime();                
+            if (qword94 > 0)
+            {
+                const double elapsed = g_system->getWallClockTime() - double7C;
+                const double average = qword94 / elapsed;
+                (void)average;
+            }
             break;
         }
 

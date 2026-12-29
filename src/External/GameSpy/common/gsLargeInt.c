@@ -456,8 +456,8 @@ static gsi_bool gsiLargeIntDiv(const l_word *src, l_word len, const gsLargeInt_t
 	gsi_i32 divisorHighBit = GS_LARGEINT_DIGIT_SIZE_BITS-1; // pre-calculate this
 
 	// Bytes used from src1
-	int readLength = 0;
 	int readIndex = 0;
+	int readLength = 0;
 
 	// setup scratch copies 
 	gsLargeInt_t quotient;
@@ -562,8 +562,8 @@ static gsi_bool gsiLargeIntDiv(const l_word *src, l_word len, const gsLargeInt_t
 			// not likely! set digits to zero and slide window
 			memset(&scopy[readIndex], 0, readLength*sizeof(l_word));
 			quotient.mData[readIndex] += 1;
-			if (quotient.mLength < (l_word)(readIndex+readLength))
-				quotient.mLength = (l_word)(readIndex+readLength);
+			if (quotient.mLength < (l_word)readIndex+(l_word)readLength)
+				quotient.mLength = (l_word)readIndex+(l_word)readLength;
 			readIndex -= readLength;
 			readLength = 1;
 
@@ -583,8 +583,8 @@ static gsi_bool gsiLargeIntDiv(const l_word *src, l_word len, const gsLargeInt_t
 				return gsi_false;
 			}
 			quotient.mData[readIndex] = (l_word)(quotient.mData[readIndex] + quotientTemp);
-			if (quotient.mLength < (l_word)(readIndex+readLength))
-				quotient.mLength = (l_word)(readIndex+readLength);
+			if (quotient.mLength < (l_word)readIndex+(l_word)readLength)
+				quotient.mLength = (l_word)readIndex+(l_word)readLength;
 			// remove new leading zeroes
 			while(scopy[readIndex+readLength-1] == 0 && readLength>1)
 				readLength--;

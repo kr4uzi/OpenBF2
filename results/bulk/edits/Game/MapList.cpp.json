@@ -119,6 +119,30 @@
     {
       "new": "    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)\n    {\n        const Entry& entry = *it;\n        script << \"maplist.append \\\"\" << entry.name << \"\\\" \\\"\" << entry.gameMode << \"\\\" \" << entry.mapSize\n               << std::endl;\n    }\n    std::string text = script.str();\n    const unsigned int written = stream->write(text.c_str(), (unsigned int)text.size());\n",
       "old": "    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)\n        script << \"maplist.append \\\"\" << it->name << \"\\\" \\\"\" << it->gameMode << \"\\\" \" << it->mapSize\n               << std::endl;\n    std::string text = script.str();\n    const unsigned int written = stream->write(text.data(), (unsigned int)text.size());\n"
+    },
+    {
+      "new": "",
+      "old": "MapList* MapList::instance()\n{\n    static MapList obj;\n    return &obj;\n}\n\n \n"
+    },
+    {
+      "new": "    m_modifiableOverride = false;\n\n\n",
+      "old": "    m_modifiableOverride = false;    \n     \n     \n"
+    },
+    {
+      "new": "\nMapList::~MapList()\n{\n    delete[] m_dataBlock;\n}\n\nMapList* MapList::instance()\n{\n    static MapList obj;\n    return &obj;\n}\n\n\nMapList* mapList = MapList::instance();\n",
+      "old": "\n \nMapList* mapList = MapList::instance();\n"
+    },
+    {
+      "new": "",
+      "old": "bool MapList::save() const\n{\n    if (m_configFile.empty())\n        return false;\n    io::IStream* stream = io::fileManager->open(m_configFile, (io::FileMode)0, (io::FileAccess)2, 0);\n    if (!stream)\n        return false;\n    std::stringstream script(std::ios::in | std::ios::out);\n    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)\n    {\n        const Entry& entry = *it;\n        script << \"maplist.append \\\"\" << entry.name << \"\\\" \\\"\" << entry.gameMode << \"\\\" \" << entry.mapSize\n               << std::endl;\n    }\n    std::string text = script.str();\n    const unsigned int written = stream->write(text.c_str(), (unsigned int)text.size());\n    stream->release();\n    return written == text.size();\n}\n"
+    },
+    {
+      "new": "    return ok;\n}\n\nbool MapList::save() const\n{\n    if (m_configFile.empty())\n        return false;\n    io::IStream* stream = io::fileManager->open(m_configFile, (io::FileMode)0, (io::FileAccess)2, 0);\n    if (!stream)\n        return false;\n    std::stringstream script;\n    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)\n    {\n        const Entry& entry = *it;\n        script << \"maplist.append \\\"\" << entry.name << \"\\\" \\\"\" << entry.gameMode << \"\\\" \" << entry.mapSize\n               << std::endl;\n    }\n    std::string text = script.str();\n    const unsigned int written = stream->write(text.c_str(), (unsigned int)text.size());\n    stream->release();\n    return written == text.size();\n}\n",
+      "old": "    return ok;\n}\n"
+    },
+    {
+      "new": "",
+      "old": "}  \n}  \nnamespace dice {\nnamespace hfe {\n\nMapList::~MapList()\n{\n    delete[] m_dataBlock;\n}\n\n"
     }
   ],
   "version": 1

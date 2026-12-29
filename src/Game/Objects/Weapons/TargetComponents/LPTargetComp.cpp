@@ -399,6 +399,28 @@ void LPTargetComp::setTargetObject(IObject* target, bool locked, IObject* vehicl
         disableTargetObject();
 }
 
+bool LPTargetCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    if (!TargetCompTemplate::makeScript(stream))
+        return false;
+
+    if (m_updateInterval != 0.0f)
+        script << "ObjectTemplate.target.updateInterval " << m_updateInterval << std::endl;
+    if (!m_targetObjectTemplateName.empty())
+        script << "ObjectTemplate.target.targetObjectTemplate "
+               << m_targetObjectTemplateName << std::endl;
+    if (!m_disableFireWhenActiveMissile)
+        script << "ObjectTemplate.target.disableFireWhenActiveMissile "
+               << m_disableFireWhenActiveMissile << std::endl;
+    if (!m_disableGuidanceOnReload)
+        script << "ObjectTemplate.target.disableGuidanceOnReload "
+               << m_disableGuidanceOnReload << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
 void LPTargetComp::setTargetDirection(Vec3 start, Vec3 end)
 /* RECON: different 33:60010 */ {
     if (tv_missile_trace::armed() && getTargetSystem() == TSTVGuided && gameLogic->isServer())
@@ -729,28 +751,6 @@ void LPTargetCompTemplate::setUpdateInterval(float seconds)
      
     m_updateInterval = seconds;
     m_updateIntervalTicks = tick_conversion::stored(seconds);
-}
-
-bool LPTargetCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:41877 */ {
-    std::ostringstream script;
-    if (!TargetCompTemplate::makeScript(stream))
-        return false;
-
-    if (m_updateInterval != 0.0f)
-        script << "ObjectTemplate.target.updateInterval " << m_updateInterval << std::endl;
-    if (!m_targetObjectTemplateName.empty())
-        script << "ObjectTemplate.target.targetObjectTemplate "
-               << m_targetObjectTemplateName << std::endl;
-    if (!m_disableFireWhenActiveMissile)
-        script << "ObjectTemplate.target.disableFireWhenActiveMissile "
-               << m_disableFireWhenActiveMissile << std::endl;
-    if (!m_disableGuidanceOnReload)
-        script << "ObjectTemplate.target.disableGuidanceOnReload "
-               << m_disableGuidanceOnReload << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
 }  

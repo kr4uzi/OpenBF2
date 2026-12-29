@@ -11,6 +11,10 @@
     {
       "new": "    bool restartBF2();\n",
       "old": "    void restartBF2();\n"
+    },
+    {
+      "new": "      unsigned long long  qword94;\n",
+      "old": "      unsigned int        dword94;  \n      unsigned int        dword98;  \n"
     }
   ],
   "version": 1

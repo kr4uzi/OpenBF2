@@ -40,21 +40,48 @@ inline bool sameDirection(const Vec3& next, const Vec3& prev)
         && std::fabs(next.y - prev.y) <= eps
         && std::fabs(next.z - prev.z) <= eps;
 }
-}  
+
+inline int readRangedInt(io::BitStream& stream, int lower, int upper)
+/* RECON: unverified */ {
+    const unsigned int range = static_cast<unsigned int>(upper - lower);
+    unsigned int bits = 0;
+    while (range + 1 > (1u << bits) - 1)
+        ++bits;
+    return static_cast<int>(stream.readUnsigned(bits)) + lower;
+}
+
+inline void setComponents(float* components, float x, float y, float z)
+/* RECON: unverified */ {
+    components[0] = x;
+    components[1] = y;
+    components[2] = z;
+}
+
+inline void readDirection(io::BitStream& stream, Vec3& direction)
+/* RECON: unverified */ {
+    Vec3 value = stream.readCompressedVector(
+        reinterpret_cast<const Vec3&>(stream.m_compressionVector), 0.0099999998f);
+    setComponents(&direction.x, value.x, value.y, value.z);
+}
+}
 io::RegistredNetworkStats DestroyableObjectNetworkable::m_stats("DestroyableObjectNetworkable",
                                                                 destroyableStatsColour());
 
  
  
+ 
+ 
+ 
+ 
 void DestroyableObjectNetworkable::updateStateMask(unsigned int* stateMask)
 /* RECON: different 33:22971 */ {
-    m_prev = m_head;                                     
-    m_head = (m_head + 1) & 3;                           
-    m_next = m_head;                                     
+    m_prev = m_head;
+    m_head = (m_head + 1) & 3;
+    m_next = m_head;
 
     world::IObjectComponent* const armor = m_object->getArmorComponent();
     if (!armor)
-        return;                                          
+        return;
 
     world::ArmorGLComp* const armorComp = static_cast<world::ArmorGLComp*>(armor);
     m_baselines[m_next].hitPoints = static_cast<int>(armorComp->getHitPoints());
@@ -69,10 +96,6 @@ void DestroyableObjectNetworkable::updateStateMask(unsigned int* stateMask)
         *stateMask |= 0x02;
 }
 
- 
- 
- 
- 
 IBase* DestroyableObjectNetworkable::create(unsigned int iid, IBase* outer)
 /* RECON: different 33:47753 */ {
     if (outer)
@@ -232,10 +255,19 @@ bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
 
  
  
+io::UpdateInterval DestroyableObjectNetworkable::getAverageUpdateDeltaTime() const
+{
+    if (m_count == 0)
+        return 0.0f;
+    return (m_baselines[m_head].time - m_baselines[m_tail].time)
+        / static_cast<float>(static_cast<unsigned int>(m_count));
+}
+
+
 void DestroyableObjectNetworkable::setNetUpdate(io::BitStream& stream, float updateTime,
                                                 bool ghostActive, io::BaseLineData*  ,
                                                 int  )
-/* RECON: different 33:41922 */ {
+{
     m_updateStartBitPos = stream.getBitPosition();                                
     makeRoomForNextUpdate(ghostActive);                                           
     if (m_prev != m_next)
@@ -250,28 +282,24 @@ void DestroyableObjectNetworkable::setNetUpdate(io::BitStream& stream, float upd
     {
         if (mask & 0x1)
         {
-            const int lower = static_cast<int>(-armor->getMaxWreckHitPoints())
-                            + static_cast<int>( armor->getMaxWreckHitPoints());   
-            const int range = static_cast<int>( armor->getMaxHitPoints())
-                            + static_cast<int>( armor->getMaxWreckHitPoints()) - lower;
-            unsigned int bits = 0;
-            while (static_cast<unsigned int>(range) + 1 > (1u << bits) - 1)
-                ++bits;
-            const unsigned int raw = stream.readUnsigned(bits);
             m_baselines[m_next].hitPoints =
-                static_cast<int>(raw) + lower - static_cast<int>(armor->getMaxWreckHitPoints());
+                readRangedInt(stream,
+                              static_cast<int>(-armor->getMaxWreckHitPoints())
+                                  + static_cast<int>(armor->getMaxWreckHitPoints()),
+                              static_cast<int>(armor->getMaxHitPoints())
+                                  + static_cast<int>(armor->getMaxWreckHitPoints()))
+                - static_cast<int>(armor->getMaxWreckHitPoints());
         }
         if (mask & 0x2)
         {
-            m_baselines[m_next].lastHitDirection =
-                stream.readCompressedVector(stream.getCompressionVector(), 0.0099999998f);
+            readDirection(stream, m_baselines[m_next].lastHitDirection);
         }
     }
     else
     {
          
-        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/DestroyableObjectNetworkable.cpp", 163,
-              __FUNCTION__) << "must have armor comp";
+        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/DestroyableObjectNetworkable.cpp", 163).getStream()
+            << "must have armor comp";
     }
 
     if (stream.hasError())
@@ -299,14 +327,6 @@ void DestroyableObjectNetworkable::predict(float)
 }
 
  
-io::UpdateInterval DestroyableObjectNetworkable::getAverageUpdateDeltaTime() const
-{
-    if (m_count == 0)
-        return 0.0f;
-    return (m_baselines[m_head].time - m_baselines[m_tail].time)
-        / static_cast<float>(static_cast<unsigned int>(m_count));
-}
-
  
  
 unsigned int DestroyableObjectNetworkable::getMinimumBitSize() const

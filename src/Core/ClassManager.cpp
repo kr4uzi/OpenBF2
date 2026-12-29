@@ -47,8 +47,41 @@ ClassManager::~ClassManager()
  
  
  
+void ClassManager::unregisterServer(IClassServer* server)
+/* RECON: different 33:28213 */ {
+    findServer(server);
+
+    char buffer[304];
+
+    std::vector<SingletonRegInfo> singletons;
+    server->getSingletonList(singletons);
+
+    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();
+         s != singletons.rend(); ++s)
+        unregisterSingleton(s->name);
+
+
+    std::vector<ClassRegInfo> classes;
+    server->getClassList(classes);
+
+    for (std::vector<ClassRegInfo>::reverse_iterator c = classes.rbegin();
+         c != classes.rend(); ++c)
+    {
+        std::vector<ClassInfo>::iterator it =
+            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);
+        m_classInfos.erase(it);
+    }
+
+    removeServer(server);
+}
+
+void ClassManager::setDefaultClass(unsigned int iid, unsigned int classId)
+{
+    m_defaultClasses[iid] = classId;
+}
+
 void ClassManager::registerServer(IClassServer* server)
-/* RECON: different 33:51660 */ {
+{
     BF_ASSERT(server);
 
     addServer(server);
@@ -64,19 +97,20 @@ void ClassManager::registerServer(IClassServer* server)
         info.classId = c->classId;
         info.name    = c->name;
         info.server  = server;
+        BF_ASSERT(info.create);
 
-         
+
         ClassInfo existing;
         if (getClassInfo(c->classId, existing))
         {
-            Debug(DEBUGTYPE_6, "Core/ClassManager.cpp", 122)
+            Debug(DEBUGTYPE_6, "Core/ClassManager.cpp", 122).getStream()
                 << "Duplicate registration of class id " << c->classId
                 << ". Already used by:" << existing.name
                 << " tried to set new name:" << c->name;
         }
         if (getClassInfo(c->name, existing))
         {
-            Debug(DEBUGTYPE_6, "Core/ClassManager.cpp", 126)
+            Debug(DEBUGTYPE_6, "Core/ClassManager.cpp", 126).getStream()
                 << "Duplicate registration of class name \"" << c->name << "\""
                 << " exists already as:" << existing.name;
         }
@@ -274,6 +308,13 @@ void* ClassManager::queryInterface(unsigned int iid) const
  
  
  
+
+ 
+ 
+ 
+ 
+ 
+ 
 void ClassManager::addServer(IClassServer* server)
 /* RECON: different 33:46765 */ {
     findServer(server);
@@ -281,10 +322,9 @@ void ClassManager::addServer(IClassServer* server)
     std::string s;
     m_classServerTree.insert(std::make_pair(server, s));
 
-    server->addRef();                    
+    server->addRef();
 }
 
- 
 bool ClassManager::findServer(IClassServer* server)
 {
     std::map<IClassServer*, std::string>::iterator it = m_classServerTree.find(server);
@@ -293,52 +333,12 @@ bool ClassManager::findServer(IClassServer* server)
     return true;
 }
 
- 
 void ClassManager::removeServer(IClassServer* server)
 /* RECON: different 33:35283 */ {
     std::map<IClassServer*, std::string>::iterator it = m_classServerTree.find(server);
     char buffer[256];
     m_classServerTree.erase(it);
-    server->release();                   
-}
-
- 
- 
- 
- 
-void ClassManager::unregisterServer(IClassServer* server)
-/* RECON: different 33:28213 */ {
-    findServer(server);
-
-    char buffer[304];
-     
-    std::vector<SingletonRegInfo> singletons;
-    server->getSingletonList(singletons);         
-
-    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();
-         s != singletons.rend(); ++s)
-        unregisterSingleton(s->name);             
-
-     
-    std::vector<ClassRegInfo> classes;
-    server->getClassList(classes);                
-
-    for (std::vector<ClassRegInfo>::reverse_iterator c = classes.rbegin();
-         c != classes.rend(); ++c)
-    {
-        std::vector<ClassInfo>::iterator it =
-            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);
-        m_classInfos.erase(it);                   
-    }
-
-    removeServer(server);
-}
-
- 
- 
-void ClassManager::setDefaultClass(unsigned int iid, unsigned int classId)
-{
-    m_defaultClasses[iid] = classId;
+    server->release();
 }
 
  

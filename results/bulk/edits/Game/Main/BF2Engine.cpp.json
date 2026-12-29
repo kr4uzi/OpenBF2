@@ -215,6 +215,26 @@
     {
       "new": "    io::settingsManager->registerVar(\"GSClPunkBuster\",               false, true,  io::VariableSet(0));\n",
       "old": "    io::settingsManager->registerVar(\"GSClPunkBuster\",               true,  true,  io::VariableSet(0));\n"
+    },
+    {
+      "new": "    , qword94(0)\n",
+      "old": "    , dword94(0)\n    , dword98(0)\n"
+    },
+    {
+      "new": "        qword94 = 0;\n",
+      "old": "        dword94 = 0;\n        dword98 = 0;\n"
+    },
+    {
+      "new": "    qword94 = 0;\n",
+      "old": "    dword94 = 0;\n    dword98 = 0;\n"
+    },
+    {
+      "new": "            systemInfo()->getMemoryUsage();\n            unsigned int totalPhysical;\n            unsigned int availablePhysical;\n            systemInfo()->getMemoryInfo(totalPhysical, availablePhysical);\n",
+      "old": "            systemInfo()->getMemoryUsage();                  \n            unsigned int totalPhysical = 0;\n            unsigned int availablePhysical = 0;\n            systemInfo()->getMemoryInfo(totalPhysical, availablePhysical);    \n"
+    },
+    {
+      "new": "            if (qword94 > 0)\n            {\n                const double elapsed = g_system->getWallClockTime() - double7C;\n                const double average = qword94 / elapsed;\n                (void)average;\n            }\n",
+      "old": "            if (dword98 || dword94)                          \n                g_system->getWallClockTime();                \n"
     }
   ],
   "version": 1

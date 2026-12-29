@@ -204,8 +204,7 @@ private:
       int                 dword88;  
       int                 dword8C;  
       int                 dword90;  
-      unsigned int        dword94;  
-      unsigned int        dword98;  
+      unsigned long long  qword94;
       int                 dword9C;  
       int                 dwordA0;  
       int                 dwordA4;  

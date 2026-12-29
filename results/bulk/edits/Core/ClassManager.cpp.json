@@ -151,6 +151,46 @@
     {
       "new": "    findServer(server);\n\n    char buffer[304];\n     \n    std::vector<SingletonRegInfo> singletons;\n    server->getSingletonList(singletons);         \n\n    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();\n",
       "old": "    findServer(server);\n\n     \n    std::vector<SingletonRegInfo> singletons;\n    server->getSingletonList(singletons);         \n\n    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();\n"
+    },
+    {
+      "new": " \nvoid ClassManager::unregisterServer(IClassServer* server)\n{\n    findServer(server);\n\n    char buffer[304];\n\n    std::vector<SingletonRegInfo> singletons;\n    server->getSingletonList(singletons);\n\n    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();\n         s != singletons.rend(); ++s)\n        unregisterSingleton(s->name);\n\n\n    std::vector<ClassRegInfo> classes;\n    server->getClassList(classes);\n\n    for (std::vector<ClassRegInfo>::reverse_iterator c = classes.rbegin();\n         c != classes.rend(); ++c)\n    {\n        std::vector<ClassInfo>::iterator it =\n            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);\n        m_classInfos.erase(it);\n    }\n\n    removeServer(server);\n}\n\nvoid ClassManager::setDefaultClass(unsigned int iid, unsigned int classId)\n{\n    m_defaultClasses[iid] = classId;\n}\n\nvoid ClassManager::registerServer(IClassServer* server)\n",
+      "old": " \nvoid ClassManager::registerServer(IClassServer* server)\n"
+    },
+    {
+      "new": "        info.server  = server;\n        BF_ASSERT(info.create);\n\n",
+      "old": "        info.server  = server;\n\n"
+    },
+    {
+      "new": "\n        ClassInfo existing;\n",
+      "old": "         \n        ClassInfo existing;\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_6, \"Core/ClassManager.cpp\", 122).getStream()\n",
+      "old": "            Debug(DEBUGTYPE_6, \"Core/ClassManager.cpp\", 122)\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_6, \"Core/ClassManager.cpp\", 126).getStream()\n",
+      "old": "            Debug(DEBUGTYPE_6, \"Core/ClassManager.cpp\", 126)\n"
+    },
+    {
+      "new": " \n\n \n \n \n \n \n \nvoid ClassManager::addServer(IClassServer* server)\n",
+      "old": " \nvoid ClassManager::addServer(IClassServer* server)\n"
+    },
+    {
+      "new": "    server->addRef();\n",
+      "old": "    server->addRef();                    \n"
+    },
+    {
+      "new": "\nbool ClassManager::findServer(IClassServer* server)\n",
+      "old": "\n \nbool ClassManager::findServer(IClassServer* server)\n"
+    },
+    {
+      "new": "\nvoid ClassManager::removeServer(IClassServer* server)\n",
+      "old": "\n \nvoid ClassManager::removeServer(IClassServer* server)\n"
+    },
+    {
+      "new": "    server->release();\n",
+      "old": "    server->release();                   \n}\n\n \n \n \n \nvoid ClassManager::unregisterServer(IClassServer* server)\n{\n    findServer(server);\n\n    char buffer[304];\n     \n    std::vector<SingletonRegInfo> singletons;\n    server->getSingletonList(singletons);         \n\n    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();\n         s != singletons.rend(); ++s)\n        unregisterSingleton(s->name);             \n\n     \n    std::vector<ClassRegInfo> classes;\n    server->getClassList(classes);                \n\n    for (std::vector<ClassRegInfo>::reverse_iterator c = classes.rbegin();\n         c != classes.rend(); ++c)\n    {\n        std::vector<ClassInfo>::iterator it =\n            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);\n        m_classInfos.erase(it);                   \n    }\n\n    removeServer(server);\n}\n\n \n \nvoid ClassManager::setDefaultClass(unsigned int iid, unsigned int classId)\n{\n    m_defaultClasses[iid] = classId;\n"
     }
   ],
   "version": 1

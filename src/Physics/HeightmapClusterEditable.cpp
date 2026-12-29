@@ -314,6 +314,71 @@ int HeightmapClusterEditable::getUsedGridSize() const
     return 2 * used + 1;
 }
 
+
+bool HeightmapClusterEditable::importSurroundingRawHeightMap(std::string fileName)
+{
+    io::File file;
+    file.open(fileName, (io::IFileSystem::FileMode)2, (io::IFileSystem::FileAccess)0, 0);
+    if (!file.isOpen())
+    {
+        Debug(DEBUGTYPE_6, "Physics/HeightmapClusterEditable.cpp", 300).getStream()
+            << "TBM: File not found!";
+        return false;
+    }
+
+    const int half = m_clusterSize / 2;
+    Heightmap* tile = 0;
+    for (int z = -(m_clusterSize / 2); z <= half && !tile; ++z)
+    {
+        for (int x = -half; x <= half && !tile; ++x)
+        {
+            if (!x && !z)
+                continue;
+            tile = static_cast<Heightmap*>(getHeightmapInSector(x, z));
+        }
+    }
+
+    int size;
+    tile->getSize(size, size);
+    const int side = 3 * size - 2;
+    const int expected = side * side;
+    const int fileSize = file.getSize();
+    if (fileSize != expected)
+    {
+        Debug(DEBUGTYPE_6, "Physics/HeightmapClusterEditable.cpp", 323).getStream()
+            << "TBM: file dont have the right size!, file size: " << fileSize
+            << " : expected size: " << expected << " (" << side << "*" << side << ")";
+        return false;
+    }
+
+    unsigned char* raw = new unsigned char[fileSize];
+    file.read(raw, fileSize);
+
+    for (int z = -half; z <= half; ++z)
+    {
+        for (int x = -half; x <= half; ++x)
+        {
+            if (!x && !z)
+                continue;
+            tile = static_cast<Heightmap*>(getHeightmapInSector(x, z));
+            int columnBase = (x + half) * (size - 1);
+            int rowBase = (z + half) * (size - 1);
+            for (int row = 0; row < size; ++row)
+            {
+                for (int column = 0; column < size; ++column)
+                {
+                    unsigned char* heights = static_cast<unsigned char*>(tile->m_heightData);
+                    heights[row * size + column] = raw[(rowBase + row) * side + columnBase + column];
+                }
+            }
+        }
+    }
+
+    file.close();
+    delete[] raw;
+    return true;
+}
+
  
 
 
@@ -1092,72 +1157,6 @@ void HeightmapClusterEditable::smoothEdges(int width, float amplitude, float fal
 
  
 
- 
- 
- 
- 
- 
- 
- 
-bool HeightmapClusterEditable::importSurroundingRawHeightMap(std::string fileName)
-/* RECON: different 33:36603 */ {
-    io::File file;
-    file.open(fileName, (io::IFileSystem::FileMode)2, (io::IFileSystem::FileAccess)0, 0);
-    if (!file.isOpen())
-    {
-        Debug(DEBUGTYPE_6, "Physics/HeightmapClusterEditable.cpp", 300)
-            << "TBM: File not found!";
-        return false;
-    }
-
-    const int half = m_clusterSize / 2;
-    Heightmap* tile = 0;
-    for (int z = -(m_clusterSize / 2); z <= half && !tile; ++z)
-        for (int x = -half; x <= half && !tile; ++x)
-            if (x || z)
-                tile = static_cast<Heightmap*>(getHeightmapInSector(x, z));
-
-    int size;
-    tile->getSize(size, size);
-    const int side = 3 * size - 2;
-    const int expected = side * side;
-    const int fileSize = file.getSize();
-    if (fileSize != expected)
-    {
-        Debug(DEBUGTYPE_6, "Physics/HeightmapClusterEditable.cpp", 323)
-            << "TBM: file dont have the right size!, file size: " << fileSize
-            << " : expected size: " << expected << " (" << side << "*" << side << ")";
-        return false;
-    }
-
-    unsigned char* raw = new unsigned char[fileSize];
-    file.read(raw, fileSize);
-
-    for (int z = -half; z <= half; ++z)
-    {
-        for (int x = -half; x <= half; ++x)
-        {
-            if (!x && !z)
-                continue;
-            tile = static_cast<Heightmap*>(getHeightmapInSector(x, z));
-            const int columnBase = (size - 1) * (half + x);
-            const int rowBase = (half + z) * (size - 1);
-            for (int row = 0; row < size; ++row)
-            {
-                for (int column = 0; column < size; ++column)
-                    static_cast<unsigned char*>(tile->m_heightData)[row * size + column] =
-                        raw[(rowBase + row) * side + columnBase + column];
-            }
-        }
-    }
-
-    file.close();
-    delete[] raw;
-    return true;
-}
-
- 
- 
  
  
  

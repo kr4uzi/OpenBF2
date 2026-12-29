@@ -230,6 +230,15 @@ IObjectTemplate* DestroyableWindowsBundleTemplate::getEffectTemplate(const Local
         effect = objectTemplateManager->getTemplate(effectTemplateBaseName + formatString("%dX%d", widthIndex, heightIndex));
     return effect;
 }
+namespace {
+inline bool equals(const Vec3& value, const float* sizes)
+/* RECON: unverified */ {
+    return std::fabs(sizes[0] - value.x) <= 1.1920929e-7f &&
+           std::fabs(sizes[1] - value.y) <= 1.1920929e-7f &&
+           std::fabs(sizes[2] - value.z) <= 1.1920929e-7f;
+}
+inline bool differs(const Vec3& value, const float* sizes) /* RECON: unverified */ { return !equals(value, sizes); }
+}
 bool DestroyableWindowsBundleTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:59144 */ {
     if (!BundleTemplate::makeScript(stream)) return false;
@@ -254,14 +263,14 @@ bool DestroyableWindowsBundleTemplate::makeScript(io::IStream* stream)
     out << "ObjectTemplate.setNumWindows " << numWindows << std::endl;
     if (!equalsIgnoreCase(effectTemplateBaseName, "e_destroyableWindow_"))
         out << "ObjectTemplate.effectTemplateBaseName " << effectTemplateBaseName << std::endl;
-    const float* sizes = &windowSizeVector.x;
-    const bool isDefault = std::fabs(DWB_DEFAULT_EFFECT_SIZES[0] - sizes[0]) <= 1.1920929e-7f &&
-                           std::fabs(DWB_DEFAULT_EFFECT_SIZES[1] - sizes[1]) <= 1.1920929e-7f &&
-                           std::fabs(DWB_DEFAULT_EFFECT_SIZES[2] - sizes[2]) <= 1.1920929e-7f;
-    if (!isDefault)
-        out << "ObjectTemplate.setWindowSizeVector " << windowSizeVector.x << '/'
-            << windowSizeVector.y << '/' << windowSizeVector.z << std::endl;
-    const std::string text = out.str();
+    if (differs(windowSizeVector, DWB_DEFAULT_EFFECT_SIZES))
+    {
+        std::ostream& line = out << "ObjectTemplate.setWindowSizeVector ";
+        line << windowSizeVector.x << '/';
+        line << windowSizeVector.y << '/';
+        line << windowSizeVector.z << std::endl;
+    }
+    std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
 } } }

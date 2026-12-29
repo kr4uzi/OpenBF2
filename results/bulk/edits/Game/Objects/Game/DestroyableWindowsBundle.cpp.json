@@ -27,6 +27,14 @@
     {
       "new": "    void* result = static_cast<IObject*>(self);\n    if (iid == IID_IBase || iid == IID_IObject) return result;\n    result = iid == io::IID_IConsoleSaveable ? static_cast<io::IConsoleSaveable*>(self) : 0;\n    return result;\n",
       "old": "    if (iid == IID_IBase || iid == IID_IObject) return static_cast<IObject*>(self);\n    if (iid == io::IID_IConsoleSaveable) return static_cast<io::IConsoleSaveable*>(self);\n    return 0;\n"
+    },
+    {
+      "new": "}\nnamespace {\ninline bool equals(const Vec3& value, const float* sizes)\n{\n    return std::fabs(sizes[0] - value.x) <= 1.1920929e-7f &&\n           std::fabs(sizes[1] - value.y) <= 1.1920929e-7f &&\n           std::fabs(sizes[2] - value.z) <= 1.1920929e-7f;\n}\ninline bool differs(const Vec3& value, const float* sizes) { return !equals(value, sizes); }\n}\nbool DestroyableWindowsBundleTemplate::makeScript(io::IStream* stream)\n",
+      "old": "}\nbool DestroyableWindowsBundleTemplate::makeScript(io::IStream* stream)\n"
+    },
+    {
+      "new": "    if (differs(windowSizeVector, DWB_DEFAULT_EFFECT_SIZES))\n    {\n        std::ostream& line = out << \"ObjectTemplate.setWindowSizeVector \";\n        line << windowSizeVector.x << '/';\n        line << windowSizeVector.y << '/';\n        line << windowSizeVector.z << std::endl;\n    }\n    std::string text = out.str();\n",
+      "old": "    const float* sizes = &windowSizeVector.x;\n    const bool isDefault = std::fabs(DWB_DEFAULT_EFFECT_SIZES[0] - sizes[0]) <= 1.1920929e-7f &&\n                           std::fabs(DWB_DEFAULT_EFFECT_SIZES[1] - sizes[1]) <= 1.1920929e-7f &&\n                           std::fabs(DWB_DEFAULT_EFFECT_SIZES[2] - sizes[2]) <= 1.1920929e-7f;\n    if (!isDefault)\n        out << \"ObjectTemplate.setWindowSizeVector \" << windowSizeVector.x << '/'\n            << windowSizeVector.y << '/' << windowSizeVector.z << std::endl;\n    const std::string text = out.str();\n"
     }
   ],
   "version": 1

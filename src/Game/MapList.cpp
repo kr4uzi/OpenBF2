@@ -22,13 +22,6 @@ namespace hfe {
 
 extern ClassManager* classManager;      
                                         
-MapList* MapList::instance()
-/* RECON: different 33:46860 */ {
-    static MapList obj;
-    return &obj;
-}
-
- 
 static int stub_1(int*) /* RECON: stub 33:35027 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
 MapList::MapList()
     : m_currentMap(-1)
@@ -37,36 +30,28 @@ MapList::MapList()
     m_dataBlockValid = false;    
     m_dataBlockSize = 0;         
     m_dataBlock = 0;             
-    m_modifiableOverride = false;    
-     
-     
+    m_modifiableOverride = false;
+
+
 }
 
- 
+MapList::~MapList()
+{
+    delete[] m_dataBlock;
+}
+
+MapList* MapList::instance()
+/* RECON: different 33:46860 */ {
+    static MapList obj;
+    return &obj;
+}
+
+
 MapList* mapList = MapList::instance();
 
  
  
  
-bool MapList::save() const
-/* RECON: different 33:13188 */ {
-    if (m_configFile.empty())
-        return false;
-    io::IStream* stream = io::fileManager->open(m_configFile, (io::FileMode)0, (io::FileAccess)2, 0);
-    if (!stream)
-        return false;
-    std::stringstream script(std::ios::in | std::ios::out);
-    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
-    {
-        const Entry& entry = *it;
-        script << "maplist.append \"" << entry.name << "\" \"" << entry.gameMode << "\" " << entry.mapSize
-               << std::endl;
-    }
-    std::string text = script.str();
-    const unsigned int written = stream->write(text.c_str(), (unsigned int)text.size());
-    stream->release();
-    return written == text.size();
-}
 
  
 int  MapList::getCurrentMap() const { return m_currentMap; }
@@ -271,6 +256,26 @@ bool MapList::load(bool modifiableOverride)
     io::mainConsole->setUseRelativePaths(useRelative);
     m_modifiableOverride = saved;
     return ok;
+}
+
+bool MapList::save() const
+{
+    if (m_configFile.empty())
+        return false;
+    io::IStream* stream = io::fileManager->open(m_configFile, (io::FileMode)0, (io::FileAccess)2, 0);
+    if (!stream)
+        return false;
+    std::stringstream script;
+    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
+    {
+        const Entry& entry = *it;
+        script << "maplist.append \"" << entry.name << "\" \"" << entry.gameMode << "\" " << entry.mapSize
+               << std::endl;
+    }
+    std::string text = script.str();
+    const unsigned int written = stream->write(text.c_str(), (unsigned int)text.size());
+    stream->release();
+    return written == text.size();
 }
 
  
@@ -572,16 +577,6 @@ bool MapList::isCurrentEntryPlasma() const
         }
     }
     return false;
-}
-
-}  
-}  
-namespace dice {
-namespace hfe {
-
-MapList::~MapList()
-{
-    delete[] m_dataBlock;
 }
 
 }

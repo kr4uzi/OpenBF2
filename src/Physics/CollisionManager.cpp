@@ -64,7 +64,7 @@ extern IBase* heightmapCluster;
 extern std::vector<Vec3> testedFaces;
 extern std::vector<Vec3> intersectFaces;
 
- 
+
 
  
  
@@ -317,207 +317,23 @@ void CollisionManager::handleEvent(EventCategory category, unsigned int id,
     }
 }
 
- 
- 
- 
-void debugWater(std::vector<Vec3>& out, int extent)
-/* RECON: different 33:60948 */ {
-    IBase* const base = classManager->getSingleton(std::string("PlayerManager"));
-    if (!base)
-        return;
-
-     
-    PlayerManager* const manager =
-        static_cast<PlayerManager*>(static_cast<void*>(base));
-    IPlayer* const player = manager->getLocalHumanPlayer();
-    if (!player)
-        return;
-
-    ICameraObject* const camera = player->getCamera();
-    if (!camera)
-        return;
-
-    const Mat4& transform = camera->getTransformation(0.0f);
-    Vec3 centre( transform.m[12], transform.m[13], transform.m[14] );
-    centre.y = static_cast<IHeightmapCluster*>(heightmapCluster)
-                   ->getWaterLevelInWorldCoords(centre);
-#if DEDICATED && !defined(_MSC_VER)
-     
-    centre.y=((float)((((centre.y))+((0)))));
-#endif
-
-    const float distance = static_cast<float>(extent);
-    const float minX = centre.x - distance;
-    const float maxX = centre.x + distance;
-    const float minZ = centre.z - distance;
-    const float maxZ = centre.z + distance;
-
-    const Vec3 minMin( minX, centre.y, minZ );
-    const Vec3 maxMin( maxX, centre.y, minZ );
-    const Vec3 minMax( minX, centre.y, maxZ );
-    const Vec3 maxMax( maxX, centre.y, maxZ );
-
-    out.push_back(minMin);
-    out.push_back(maxMin);
-    out.push_back(minMax);
-    out.push_back(maxMin);
-    out.push_back(minMax);
-    out.push_back(maxMax);
+void CollisionManager::drawLine(const Vec3& a, const Vec3& b, unsigned int color)
+/* RECON: different 33:46647 */ {
+    m_lineVertices.push_back(a);
+    m_lineVertices.push_back(b);
+    m_lineColors.push_back(color);
 }
 
- 
- 
- 
-void CollisionManager::create(const std::string& name)
-/* RECON: different 33:11648 */ {
-    if (m_collisionMeshTemplates.find(name) != m_collisionMeshTemplates.end())
-        return;                                              
-
-    CollisionMeshTemplate* meshTemplate = new CollisionMeshTemplate;
-    meshTemplate->m_name = name;
-    meshTemplate->m_directory = io::mainConsole->getWorkingPath() + std::string("Meshes/");
-    meshTemplate->m_ownerTemplate = objectTemplateManager->getActiveObjectTemplate();
-    if (*s_collisionConfigPtr)
-        meshTemplate->m_loadRequested = 1;
-
-    std::vector<CollisionMeshTemplate*> entry;
-    entry.push_back(meshTemplate);
-    std::map<std::string, std::vector<CollisionMeshTemplate*>,
-             NoCaseStringCompare>::iterator inserted =
-        m_collisionMeshTemplates.insert(std::make_pair(name, entry)).first;
-
-    if (!m_useDeferredLoading)
-    {
-        meshTemplate->m_loadRequested = 1;
-        load(inserted->second);                              
-    }
+void CollisionManager::drawTriangle(const Vec3& a, const Vec3& b, const Vec3& c, unsigned int color)
+/* RECON: different 33:24903 */ {
+    m_triangleVertices.push_back(a);
+    m_triangleVertices.push_back(b);
+    m_triangleVertices.push_back(c);
+    m_triangleColors.push_back(color);
 }
 
- 
- 
-static int stub_14(int*) /* RECON: stub 33:11648 */ { int a[40]; a[0] = 0; a[1] = 0; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }  
-CollisionMeshTemplate* CollisionManager::getCollisionMeshTemplate(const std::string& name)
-{
-    std::map<std::string, std::vector<CollisionMeshTemplate*>,
-             NoCaseStringCompare>::iterator it = m_collisionMeshTemplates.find(name);
+void debugWater(std::vector<Vec3>& out, int extent);
 
-    if (it != m_collisionMeshTemplates.end())
-        return it->second[0];
-
-    return 0;
-}
-
- 
- 
-void CollisionManager::deleteCollisionMesh(const std::string& name)
-{
-    const __typeof__(m_collisionMeshTemplates.find(name)) found = m_collisionMeshTemplates.find(name);
-    if (found == m_collisionMeshTemplates.end())
-        return;
-    const int count = static_cast<int>(found->second.size());
-    for (int i = 0; i < count; ++i)
-        delete found->second[i];
-    m_collisionMeshTemplates.erase(found);
-}
-
- 
-
- 
-ICollisionMesh* CollisionManager::getCollisionMeshPart(const std::string& name, int part)
-/* RECON: different 33:58945 */ {
-    if (part < 0)
-        return 0;
-
-    std::map<std::string, std::vector<CollisionMeshTemplate*>,
-             NoCaseStringCompare>::iterator it = m_collisionMeshTemplates.find(name);
-
-     
-     
-     
-    if (it == m_collisionMeshTemplates.end())
-    {
-        std::fprintf(stderr,
-                     "[PLATFORM] CollisionManager::getCollisionMeshPart miss: \"%s\" part %d "
-                     "(pruned or never created; retail walks the tree header here)\n",
-                     name.c_str(), part);
-        std::fflush(stderr);
-        it = m_collisionMeshTemplates.insert(
-                 std::make_pair(name, std::vector<CollisionMeshTemplate*>())).first;
-    }
-
-    std::vector<CollisionMeshTemplate*>& parts = it->second;     
-
-    if (part >= static_cast<int>(parts.size()))
-        parts.resize(part + 1);                                  
-
-    CollisionMeshTemplate*& slot = parts[static_cast<unsigned int>(part)];
-    if (!slot)
-        slot = new CollisionMeshTemplate();
-
-    slot->m_loadRequested = 1;
-    return new CollisionMesh(slot);
-}
-
- 
- 
-void CollisionManager::drawDebugCollisionMeshes()
-/* RECON: different 33:49725 */ {
-    if (!m_drawMeshes && !m_drawBoundingBoxes && !m_drawPivots)
-        return;
-    if (*Vars::getInt("coll-load-debugmeshes", 1) == 0)
-        return;
-
-    Vec3 centre( 0.0f, 0.0f, 0.0f );
-
-    IBase* const base = classManager->getSingleton(std::string("PlayerManager"));
-    IObject* excludedVehicle = 0;
-    if (base)
-    {
-        PlayerManager* const manager =
-            static_cast<PlayerManager*>(static_cast<void*>(base));
-        IPlayer* const player = manager->getLocalHumanPlayer();
-        if (player)
-        {
-            if (!m_drawSoldierMesh)
-                excludedVehicle = player->getVehicle();
-
-            ICameraObject* const camera = player->getCamera();
-            if (camera)
-            {
-                const Mat4& transform = camera->getTransformation(0.0f);
-                centre = *reinterpret_cast<const Vec3*>(&transform.m[12]);
-            }
-        }
-    }
-
-    ObjectFlagPredicator predicator(0x01000100u);
-    std::vector<IObject*> objects;
-    objectManager->getObjectsFromGrid(centre, m_drawDistance, objects, &predicator);
-
-    for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
-    {
-        if (*it != excludedVehicle)
-            drawDebugCollisionMeshRecursive(*it);
-    }
-}
-
- 
-void CollisionManager::drawDebugCollisionMeshRecursive(IObject* root)
-{
-    ICollisionMesh* const mesh = static_cast<ICollisionMesh*>(
-        object_detail::LayoutAccess::collisionMesh(root));
-    if (mesh)
-    {
-        mesh->drawDebugMesh(m_geometry, m_activeLod,
-                            root->getAbsoluteTransformation(),
-                            m_drawMeshes, m_drawBoundingBoxes, m_drawPivots);
-    }
-
-    for (IObject* child = root->getChild(); child; child = child->getSibling())
-        drawDebugCollisionMeshRecursive(child);
-}
-
- 
 void CollisionManager::drawDebugPrimitives()
 /* RECON: different 33:42032 */ {
     std::vector<Vec3> waterVertices;
@@ -571,8 +387,192 @@ void CollisionManager::drawDebugPrimitives()
     m_triangleColors.resize(0);
 }
 
+void debugWater(std::vector<Vec3>& out, int extent)
+/* RECON: different 33:60948 */ {
+    IBase* const base = classManager->getSingleton(std::string("PlayerManager"));
+    if (!base)
+        return;
+
+
+    PlayerManager* const manager =
+        static_cast<PlayerManager*>(static_cast<void*>(base));
+    IPlayer* const player = manager->getLocalHumanPlayer();
+    if (!player)
+        return;
+
+    ICameraObject* const camera = player->getCamera();
+    if (!camera)
+        return;
+
+    const Mat4& transform = camera->getTransformation(0.0f);
+    Vec3 centre( transform.m[12], transform.m[13], transform.m[14] );
+    centre.y = static_cast<IHeightmapCluster*>(heightmapCluster)
+                   ->getWaterLevelInWorldCoords(centre);
+#if DEDICATED && !defined(_MSC_VER)
+
+    centre.y=((float)((((centre.y))+((0)))));
+#endif
+
+    const float distance = static_cast<float>(extent);
+    const float minX = centre.x - distance;
+    const float maxX = centre.x + distance;
+    const float minZ = centre.z - distance;
+    const float maxZ = centre.z + distance;
+
+    const Vec3 minMin( minX, centre.y, minZ );
+    const Vec3 maxMin( maxX, centre.y, minZ );
+    const Vec3 minMax( minX, centre.y, maxZ );
+    const Vec3 maxMax( maxX, centre.y, maxZ );
+
+    out.push_back(minMin);
+    out.push_back(maxMin);
+    out.push_back(minMax);
+    out.push_back(maxMin);
+    out.push_back(minMax);
+    out.push_back(maxMax);
+}
+
+
  
  
+ 
+void CollisionManager::create(const std::string& name)
+/* RECON: different 33:11648 */ {
+    if (m_collisionMeshTemplates.find(name) != m_collisionMeshTemplates.end())
+        return;                                              
+
+    CollisionMeshTemplate* meshTemplate = new CollisionMeshTemplate;
+    meshTemplate->m_name = name;
+    meshTemplate->m_directory = io::mainConsole->getWorkingPath() + std::string("Meshes/");
+    meshTemplate->m_ownerTemplate = objectTemplateManager->getActiveObjectTemplate();
+    if (*s_collisionConfigPtr)
+        meshTemplate->m_loadRequested = 1;
+
+    std::vector<CollisionMeshTemplate*> entry;
+    entry.push_back(meshTemplate);
+    std::map<std::string, std::vector<CollisionMeshTemplate*>,
+             NoCaseStringCompare>::iterator inserted =
+        m_collisionMeshTemplates.insert(std::make_pair(name, entry)).first;
+
+    if (!m_useDeferredLoading)
+    {
+        meshTemplate->m_loadRequested = 1;
+        load(inserted->second);
+    }
+}
+
+
+
+static int stub_14(int*) /* RECON: stub 33:11648 */ { int a[40]; a[0] = 0; a[1] = 0; stub_14(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_14(a); } return x+y+z; }  
+CollisionMeshTemplate* CollisionManager::getCollisionMeshTemplate(const std::string& name)
+{
+    std::map<std::string, std::vector<CollisionMeshTemplate*>,
+             NoCaseStringCompare>::iterator it = m_collisionMeshTemplates.find(name);
+
+    if (it != m_collisionMeshTemplates.end())
+        return it->second[0];
+
+    return 0;
+}
+
+ 
+ 
+
+ 
+
+ 
+
+     
+     
+     
+void CollisionManager::deleteCollisionMesh(const std::string& name)
+{
+    const __typeof__(m_collisionMeshTemplates.find(name)) found = m_collisionMeshTemplates.find(name);
+    if (found == m_collisionMeshTemplates.end())
+        return;
+    const int count = static_cast<int>(found->second.size());
+    for (int i = 0; i < count; ++i)
+        delete found->second[i];
+    m_collisionMeshTemplates.erase(found);
+}
+
+ICollisionMesh* CollisionManager::getCollisionMeshPart(const std::string& name, int part)
+/* RECON: different 33:58945 */ {
+    if (part < 0)
+        return 0;
+
+    std::map<std::string, std::vector<CollisionMeshTemplate*>,
+             NoCaseStringCompare>::iterator it = m_collisionMeshTemplates.find(name);
+    std::vector<CollisionMeshTemplate*>& parts = it->second;
+
+    if (part >= static_cast<int>(parts.size()))
+        parts.resize(part + 1);
+
+    CollisionMeshTemplate*& slot = parts[static_cast<unsigned int>(part)];
+    if (!slot)
+        slot = new CollisionMeshTemplate();
+
+    slot->m_loadRequested = 1;
+    return new CollisionMesh(slot);
+}
+
+void CollisionManager::drawDebugCollisionMeshes()
+/* RECON: different 33:49725 */ {
+    if (!m_drawMeshes && !m_drawBoundingBoxes && !m_drawPivots)
+        return;
+    if (*Vars::getInt("coll-load-debugmeshes", 1) == 0)
+        return;
+
+    Vec3 centre( 0.0f, 0.0f, 0.0f );
+
+    IBase* const base = classManager->getSingleton(std::string("PlayerManager"));
+    IObject* excludedVehicle = 0;
+    if (base)
+    {
+        PlayerManager* const manager =
+            static_cast<PlayerManager*>(static_cast<void*>(base));
+        IPlayer* const player = manager->getLocalHumanPlayer();
+        if (player)
+        {
+            if (!m_drawSoldierMesh)
+                excludedVehicle = player->getVehicle();
+
+            ICameraObject* const camera = player->getCamera();
+            if (camera)
+            {
+                const Mat4& transform = camera->getTransformation(0.0f);
+                centre = *reinterpret_cast<const Vec3*>(&transform.m[12]);
+            }
+        }
+    }
+
+    ObjectFlagPredicator predicator(0x01000100u);
+    std::vector<IObject*> objects;
+    objectManager->getObjectsFromGrid(centre, m_drawDistance, objects, &predicator);
+
+    for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
+    {
+        if (*it != excludedVehicle)
+            drawDebugCollisionMeshRecursive(*it);
+    }
+}
+
+void CollisionManager::drawDebugCollisionMeshRecursive(IObject* root)
+{
+    ICollisionMesh* const mesh = static_cast<ICollisionMesh*>(
+        object_detail::LayoutAccess::collisionMesh(root));
+    if (mesh)
+    {
+        mesh->drawDebugMesh(m_geometry, m_activeLod,
+                            root->getAbsoluteTransformation(),
+                            m_drawMeshes, m_drawBoundingBoxes, m_drawPivots);
+    }
+
+    for (IObject* child = root->getChild(); child; child = child->getSibling())
+        drawDebugCollisionMeshRecursive(child);
+}
+ 
+
 void CollisionManager::setUseDeferredLoading(bool on)
 {
     m_useDeferredLoading = on;
@@ -914,24 +914,24 @@ void CollisionManager::destroyDebugCollisionMeshes()
 
  
  
-void CollisionManager::drawLine(const Vec3& a, const Vec3& b, unsigned int color)
-/* RECON: different 33:46647 */ {
-    m_lineVertices.push_back(a);
-    m_lineVertices.push_back(b);
-    m_lineColors.push_back(color);
-}
+
+
+
+
+
+
 
  
 
  
  
-void CollisionManager::drawTriangle(const Vec3& a, const Vec3& b, const Vec3& c, unsigned int color)
-/* RECON: different 33:24903 */ {
-    m_triangleVertices.push_back(a);
-    m_triangleVertices.push_back(b);
-    m_triangleVertices.push_back(c);
-    m_triangleColors.push_back(color);
-}
+
+
+
+
+
+
+
 
  
  

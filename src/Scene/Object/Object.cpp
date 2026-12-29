@@ -1514,7 +1514,7 @@ void Object::SetActiveLod(ObjectLodType lod)
                     (lod == static_cast<ObjectLodType>(1) ? 1 : 2));
         }
 #else
-         
+
         if (lod == static_cast<ObjectLodType>(1))
         {
             if (world::geometry_part::getSubgeomCount(geometry) > 1)
@@ -1652,6 +1652,76 @@ void Object::addSibling(IObject* object)
     else m_sibling = object;
 }
 
+namespace {
+
+inline std::ostream& writeVector(std::ostream& out, const Vec3& v)
+/* RECON: unverified */ {
+    out << v.x << '/';
+    out << v.y << '/';
+    return out << v.z;
+}
+
+inline bool vectorsEqual(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return std::fabs(a.x - b.x) <= FLT_EPSILON && std::fabs(a.y - b.y) <= FLT_EPSILON &&
+           std::fabs(a.z - b.z) <= FLT_EPSILON;
+}
+
+inline bool vectorsDiffer(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return !vectorsEqual(a, b);
+}
+
+}
+
+bool Object::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+
+    script << "Object.create " << m_template->getName() << " " << std::endl;
+
+    if (!getName().empty())
+        script << "Object.name " << getName() << std::endl;
+
+    writeVector(script << "Object.absolutePosition ", getAbsolutePosition()) << std::endl;
+
+    float zDegrees;
+    float xDegrees;
+    float yDegrees;
+    getRotationZXY(getAbsoluteTransformation(), zDegrees, xDegrees, yDegrees);
+
+    const Vec3 rotation(-yDegrees, -xDegrees, -zDegrees);
+    if (vectorsDiffer(rotation, Vec3()))
+        writeVector(script << "Object.rotation ", rotation) << std::endl;
+
+
+    const std::string text = script.str();
+    stream->write(text.c_str(), static_cast<unsigned int>(text.length()));
+
+
+    if (m_geometry)
+    {
+        void* saveable =
+            reinterpret_cast<IBase*>(m_geometry)->queryInterface(io::IID_IConsoleSaveable);
+        if (saveable)
+            static_cast<io::IConsoleSaveable*>(saveable)->makeScript(stream);
+    }
+
+    return true;
+}
+
+void Object::setDisableChildren(bool disable)
+{
+    m_disableChildren = disable;
+    for (IObject* child = getChild(); child; child = child->getSibling())
+    {
+        if (disable)
+            child->updateFlags(1, 0);
+        else
+            child->updateFlags(0, 1);
+    }
+}
+
 void Object::setRelativePosition(const Vec3& position)
 /* RECON: different 33:40988 */ {
     if (!m_parent)
@@ -1780,64 +1850,6 @@ void Object::setLayerId(char value) { m_layerId = value; }
 void Object::setIsOvergrowth(bool value) { m_isOvergrowth = value; }
 bool Object::getIsOvergrowth() { return m_isOvergrowth; }
 
-namespace {
-
-inline std::ostream& writeVector(std::ostream& out, const Vec3& v)
-/* RECON: unverified */ {
-    out << v.x << '/';
-    out << v.y << '/';
-    return out << v.z;
-}
-
-inline bool vectorsEqual(const Vec3& a, const Vec3& b)
-/* RECON: unverified */ {
-    return std::fabs(a.x - b.x) <= FLT_EPSILON && std::fabs(a.y - b.y) <= FLT_EPSILON &&
-           std::fabs(a.z - b.z) <= FLT_EPSILON;
-}
-
-inline bool vectorsDiffer(const Vec3& a, const Vec3& b)
-/* RECON: unverified */ {
-    return !vectorsEqual(a, b);
-}
-
-}
-
-bool Object::makeScript(io::IStream* stream)
-/* RECON: different 33:50855 */ {
-    std::ostringstream script;
-
-    script << "Object.create " << m_template->getName() << " " << std::endl;
-
-    if (!getName().empty())
-        script << "Object.name " << getName() << std::endl;
-
-    writeVector(script << "Object.absolutePosition ", getAbsolutePosition()) << std::endl;
-
-    float zDegrees;
-    float xDegrees;
-    float yDegrees;
-    getRotationZXY(getAbsoluteTransformation(), zDegrees, xDegrees, yDegrees);
-
-    const Vec3 rotation(-yDegrees, -xDegrees, -zDegrees);
-    if (vectorsDiffer(rotation, Vec3()))
-        writeVector(script << "Object.rotation ", rotation) << std::endl;
-
-
-    const std::string text = script.str();
-    stream->write(text.c_str(), static_cast<unsigned int>(text.length()));
-
-
-    if (m_geometry)
-    {
-        void* saveable =
-            reinterpret_cast<IBase*>(m_geometry)->queryInterface(io::IID_IConsoleSaveable);
-        if (saveable)
-            static_cast<io::IConsoleSaveable*>(saveable)->makeScript(stream);
-    }
-
-    return true;
-}
-
 void Object::setNotInAI(bool notInAI)
 /* RECON: different 33:46767 */ {
     std::string gameMode("gpm_cq");
@@ -1924,17 +1936,6 @@ void Object::updateFlagsRecursive(unsigned int set, unsigned int clear)
     uf_recurseHelper(this, set, clear);
 }
 
-void Object::setDisableChildren(bool disable)
-{
-    m_disableChildren = disable;
-    for (IObject* child = getChild(); child; child = child->getSibling())
-    {
-        if (disable)
-            child->updateFlags(1, 0);
-        else
-            child->updateFlags(0, 1);
-    }
-}
 void setBoundRadiusIsDirty(IObject* object)
 /* RECON: different 33:56844 */ {
     object_detail::LayoutAccess::flags(object) |= 0x20140000u;

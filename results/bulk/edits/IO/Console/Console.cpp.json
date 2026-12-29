@@ -331,6 +331,18 @@
     {
       "new": "        const int status = handleCommand(line, result,\n            static_cast<AccessType>((fullAccess || (m_access & 2)) ? 7 : 1));\n",
       "old": "        int status;\n        if (fullAccess || (m_access & 2))\n            status = handleCommand(line, result, static_cast<AccessType>(7));\n        else\n            status = handleCommand(line, result, static_cast<AccessType>(1));\n"
+    },
+    {
+      "new": "    std::string out = \"\";\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator it = NULL;\n",
+      "old": "    std::string out;\n"
+    },
+    {
+      "new": "        for (it = m_levels[level].m_constants.begin();\n             it != m_levels[level].m_constants.end(); ++it)\n",
+      "old": "        const std::map<std::string, std::string, NoCaseStringCompare>& table =\n            m_levels[level].m_constants;\n\n        for (std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =\n                 table.begin(); it != table.end(); ++it)\n"
+    },
+    {
+      "new": "            std::stringstream line;\n",
+      "old": "            std::ostringstream line;\n"
     }
   ],
   "version": 1

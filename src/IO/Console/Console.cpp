@@ -287,22 +287,20 @@ std::string OldConsole::listVariables(const std::string& filter)
  
  
 std::string OldConsole::listConstants(const std::string& filter)
-/* RECON: different 33:16943 */ {
-    std::string out;
+{
+    std::string out = "";
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator it = NULL;
 
     for (int level = 0; level <= m_depth; ++level)
     {
-        const std::map<std::string, std::string, NoCaseStringCompare>& table =
-            m_levels[level].m_constants;
-
-        for (std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
-                 table.begin(); it != table.end(); ++it)
+        for (it = m_levels[level].m_constants.begin();
+             it != m_levels[level].m_constants.end(); ++it)
         {
             if (compareIgnoreCase(filter.c_str(), it->first.c_str(),
                                   static_cast<int>(filter.length())) != 0)
                 continue;
 
-            std::ostringstream line;
+            std::stringstream line;
             line << it->first << " " << it->second;
             if (level)
                 line << " (" << level << ")";
@@ -320,7 +318,7 @@ std::string OldConsole::listConstants(const std::string& filter)
  
 bool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& out,
                                        std::string& error)
-/* RECON: different 33:53417 */ {
+{
     if (compareIgnoreCase(token.c_str(), "v_", 2) == 0)
     {
         if (exchangeVariable(token, out))

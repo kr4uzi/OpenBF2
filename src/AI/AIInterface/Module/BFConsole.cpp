@@ -125,10 +125,14 @@ std::istream& operator>>(std::istream& stream, KitType& type)
     return stream;
 }
 
- 
- 
+IBFModuleCourier::IBFModuleCourier()
+/* RECON: different 33:30133 33:50049 */ {
+    if (!CommonSingletonServer::m_iBFModuleCourier)
+        classManager->registerSimpleSingleton(std::string("IBFModuleCourier"), this);
+}
+
 std::istream& operator>>(std::istream& stream, CombatStrengthType& type)
-/* RECON: different 33:23007 */ {
+{
     std::string value;
     stream >> value;
     if (value == "0" || value == "CSTInfantry" || value == "CSTInfantery"
@@ -147,19 +151,15 @@ std::istream& operator>>(std::istream& stream, CombatStrengthType& type)
         type = static_cast<CombatStrengthType>(5);
     else if (value == "CSTNumberOfTypes" || value == "All")
         type = static_cast<CombatStrengthType>(6);
-    else type = static_cast<CombatStrengthType>(6);
+    else { BF_ASSERT(false); type = static_cast<CombatStrengthType>(6); }
     return stream;
 }
 
- 
- 
 AITemplate* getActiveAITemplate()
 {
     return AITemplateManager::m_instance ? AITemplateManager::m_instance->getActiveTemplate() : 0;
 }
 
- 
- 
 WeaponTemplate* getActiveWeaponTemplate()
 {
     return WeaponTemplateManager::m_instance ? WeaponTemplateManager::m_instance->getActiveTemplate() : 0;
@@ -1166,11 +1166,6 @@ bool BFModuleCourier::getVoiceFromAiMessageType(AIRadioMessageType type, int& vo
     return BFConsole::m_instance->getVoiceFromAiMessageType(type, voice);
 }
 
-IBFModuleCourier::IBFModuleCourier()
-/* RECON: different 33:30133 33:50049 */ {
-    if (!CommonSingletonServer::m_iBFModuleCourier)
-        classManager->registerSimpleSingleton(std::string("IBFModuleCourier"), this);
-}
 static int stub_80(int*) /* RECON: stub 33:30133 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_80(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_80(a); } return x+y+z; }
 IBFModuleCourier::~IBFModuleCourier()
 {
