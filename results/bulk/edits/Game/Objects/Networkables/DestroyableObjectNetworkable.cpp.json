@@ -47,6 +47,18 @@
     {
       "new": "    m_baselines[m_next].lastHitDirection = armorComp->getLastHitDirection();\n",
       "old": "    m_baselines[m_next].lastHitDirection = Vec3(armorComp->getLastHitDirection());\n"
+    },
+    {
+      "new": "    const unsigned int mask = stream.readUnsigned(2);\n",
+      "old": "    unsigned int mask = 0;\n    stream.readBits(&mask, 2);\n"
+    },
+    {
+      "new": "            unsigned int bits = 0;\n            while (static_cast<unsigned int>(range) + 1 > (1u << bits) - 1)\n                ++bits;\n            const unsigned int raw = stream.readUnsigned(bits);\n",
+      "old": "            unsigned int bits = 0;\n            if (range != -1)\n            {\n                do\n                    ++bits;\n                while (static_cast<unsigned int>(range) + 1 > (1u << (bits & 31u)) - 1);\n            }\n            unsigned int raw = 0;\n            stream.readBits(&raw, bits);\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/DestroyableObjectNetworkable.cpp\", 176).getStream()\n            << formatString(\"error reading data\");\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/DestroyableObjectNetworkable.cpp\", 176,\n              __FUNCTION__) << formatString(\"error reading data\");\n"
     }
   ],
   "version": 1

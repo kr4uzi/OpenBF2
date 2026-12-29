@@ -810,7 +810,7 @@ bool ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
         world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
             world::object_detail::LayoutAccess::physicsNode(world::getRootParent(vehicle)));
         if (node)
-            rootVelocity = Vec3(node->getPositionalSpeed());
+            rootVelocity = node->getPositionalSpeed();
     }
 
     const float fovThreshold = player->getFov() * 0.5f * 1.3333334f;
@@ -883,15 +883,14 @@ bool ServerConnection::getRelevantObjects(Mat4& viewTransform, float range)
         {
             io::INetworkable* const networkable =
                 teammate->getVehicle()->getNetworkable();
-            if (networkable->m_ghostActive)
-            {
-                if (networkable->m_basePriority <= 0.0f)
-                    continue;
+            if (!networkable->m_ghostActive)
+                continue;
+            if (networkable->m_basePriority <= 0.0f)
+                continue;
 
-                m_ghostManager->ghostObject(
-                    io::networkManager->getDescriptor(networkable->m_networkableId),
-                    0.03f, true);
-            }
+            m_ghostManager->ghostObject(
+                io::networkManager->getDescriptor(networkable->m_networkableId),
+                0.03f, true);
         }
     }
     return true;

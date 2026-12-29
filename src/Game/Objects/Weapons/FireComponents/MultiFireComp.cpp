@@ -80,6 +80,14 @@ void normalizeAxis(float& x, float& y, float& z)
 }
 #endif
 
+inline Vec3 transformOffset(const Mat4& m, const Vec3& v)
+/* RECON: unverified */ {
+    Vec3 result(m.m[0] * v.x + m.m[4] * v.y + m.m[8] * v.z + m.m[12],
+                m.m[1] * v.x + m.m[5] * v.y + m.m[9] * v.z + m.m[13],
+                m.m[2] * v.x + m.m[6] * v.y + m.m[10] * v.z + m.m[14]);
+    return result;
+}
+
 }  
 
  
@@ -424,9 +432,14 @@ bool MultiFireComp::busy()
 
 void MultiFireComp::getProjectileOriginForBarrel(int index, Mat4& out) const
 /* RECON: different 33:59270 */ {
-    if (m_multiTemplate->getFireInCameraDof() && firearm()->getPlayerByForce())
+    if (m_multiTemplate->getFireInCameraDof() && firearm()->getPlayer())
     {
-        out = getProjectileOriginFromCamera();
+        IPlayer* const player = firearm()->getPlayer();
+        ICameraObject* const camera = player->getCamera();
+        IObject* cameraObject = 0;
+        if (camera)
+            cameraObject = static_cast<IObject*>(camera->queryInterface(IID_IObject));
+        out = cameraObject->getAbsoluteTransformation();
     }
     else
     {
@@ -436,16 +449,15 @@ void MultiFireComp::getProjectileOriginForBarrel(int index, Mat4& out) const
         out = source->getAbsoluteTransformation();
     }
 
+    const Vec3 zero(0.0f, 0.0f, 0.0f);
     const Vec3& offset = m_multiTemplate->getProjectileStartPosition();
-    if (!(std::fabs(offset.x) <= FLT_EPSILON
-          && std::fabs(offset.y) <= FLT_EPSILON
-          && std::fabs(offset.z) <= FLT_EPSILON))
+    if (!(std::fabs(offset.x - zero.x) <= FLT_EPSILON
+          && std::fabs(offset.y - zero.y) <= FLT_EPSILON
+          && std::fabs(offset.z - zero.z) <= FLT_EPSILON))
     {
 #if DEDICATED && !defined(_MSC_VER)
-         
-         
-        for (int i = 0; i < 3; ++i)
-            out.m[12+i] = ((float)((((((((((out.m[i]))*((offset.x))))+((((out.m[4+i]))*((offset.y))))))+((((out.m[8+i]))*((offset.z))))))+((out.m[12+i])))));
+        Vec3& translation = *reinterpret_cast<Vec3*>(&out.m[12]);
+        translation = transformOffset(out, m_multiTemplate->getProjectileStartPosition());
 #elif DEDICATED
          
          

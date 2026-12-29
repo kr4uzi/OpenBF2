@@ -343,6 +343,18 @@
     {
       "new": "    const bool sentFlag = m_bitStreamIn->readBool();\n    unsigned int timeStamp = 0;\n    m_bitStreamIn->readBits(&timeStamp, 32);\n",
       "old": "    const bool sentFlag = m_bitStreamIn->readBool();\n    const unsigned int timeStamp = m_bitStreamIn->readUnsigned(32);\n"
+    },
+    {
+      "new": "    bool result = false;\n    SWConnection* const connection = findConnection(connectionId);\n    if (connection)\n    {\n        if (connection->getConnectionStats(&stats))\n        {\n            status.bytesReceivedPerSecond = stats.bytesReceivedPerSecond;\n            status.packetsReceivedPerSecond = stats.packetsReceivedPerSecond;\n            status.bytesSentPerSecond = stats.bytesSentPerSecond;\n            status.packetsSentPerSecond = stats.packetsSentPerSecond;\n            status.packetsLostSendPerSecond = stats.packetsLostSendPerSecond;\n            status.packetsLostReceivePerSecond = stats.packetsLostReceivePerSecond;\n            status.ping = stats.ping;\n            result = true;\n        }\n    }\n    return result;\n}\n",
+      "old": "    SWConnection* const connection = findConnection(connectionId);\n    if (!connection)\n        return false;\n    if (!connection->getConnectionStats(&stats))\n        return false;\n\n    status.bytesReceivedPerSecond = stats.bytesReceivedPerSecond;\n    status.packetsReceivedPerSecond = stats.packetsReceivedPerSecond;\n    status.bytesSentPerSecond = stats.bytesSentPerSecond;\n    status.packetsSentPerSecond = stats.packetsSentPerSecond;\n    status.packetsLostSendPerSecond = stats.packetsLostSendPerSecond;\n    status.packetsLostReceivePerSecond = stats.packetsLostReceivePerSecond;\n    status.ping = stats.ping;\n    return true;\n}\n"
+    },
+    {
+      "new": "    unsigned int i;\n    if (m_pendingRemovalCount != 0)\n    {\n        for (i = 0; i < m_pendingRemovalCount; ++i)\n",
+      "old": "    if (m_pendingRemovalCount != 0)\n    {\n        for (unsigned int i = 0; i < m_pendingRemovalCount; ++i)\n"
+    },
+    {
+      "new": "    i = 0;\n    do\n    {\n        sendDisconnect(reason, text);\n",
+      "old": "    unsigned int i = 0;\n    do\n    {\n        sendDisconnect(reason, text);\n"
     }
   ],
   "version": 1

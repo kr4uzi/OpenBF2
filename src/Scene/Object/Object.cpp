@@ -1851,6 +1851,23 @@ void Object::initNetworkableComp() {}
  
 void Object::analyseNetworkableObject() {}
 
+namespace {
+
+inline std::ostream& writeVector(std::ostream& out, const Vec3& v)
+/* RECON: unverified */ {
+    out << v.x << '/';
+    out << v.y << '/';
+    return out << v.z;
+}
+
+inline bool vectorsEqual(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return std::fabs(a.x - b.x) <= FLT_EPSILON && std::fabs(a.y - b.y) <= FLT_EPSILON &&
+           std::fabs(a.z - b.z) <= FLT_EPSILON;
+}
+
+}
+
 bool Object::makeScript(io::IStream* stream)
 /* RECON: different 33:50855 */ {
     std::ostringstream script;
@@ -1860,24 +1877,16 @@ bool Object::makeScript(io::IStream* stream)
     if (!getName().empty())
         script << "Object.name " << getName() << std::endl;
 
-    const Vec3& position = getAbsolutePosition();
-    script << "Object.absolutePosition " << position.x << '/' << position.y << '/' << position.z
-           << std::endl;
+    writeVector(script << "Object.absolutePosition ", getAbsolutePosition()) << std::endl;
 
-    float zDegrees = 0.0f;
-    float xDegrees = 0.0f;
-    float yDegrees = 0.0f;
+    float zDegrees;
+    float xDegrees;
+    float yDegrees;
     getRotationZXY(getAbsoluteTransformation(), zDegrees, xDegrees, yDegrees);
 
-    const float rotationFirst = -yDegrees;
-    const float rotationSecond = -xDegrees;
-    const float rotationThird = -zDegrees;
-    if (!(std::fabs(rotationFirst) <= FLT_EPSILON && std::fabs(rotationSecond) <= FLT_EPSILON &&
-          std::fabs(rotationThird) <= FLT_EPSILON))
-    {
-        script << "Object.rotation " << rotationFirst << '/' << rotationSecond << '/'
-               << rotationThird << std::endl;
-    }
+    const Vec3 rotation(-yDegrees, -xDegrees, -zDegrees);
+    if (!vectorsEqual(rotation, Vec3()))
+        writeVector(script << "Object.rotation ", rotation) << std::endl;
 
      
     const std::string text = script.str();

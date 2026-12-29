@@ -23,6 +23,14 @@
     {
       "new": "GrapplingHookContainerDetachEvent::GrapplingHookContainerDetachEvent(int playerId,\n                                                                    const Vec3& position)\n    : GameEvent()\n{\n    m_playerId = playerId;\n    float px = position.x;\n    float py = position.y;\n    float pz = position.z;\n    m_position.x = px;\n    m_position.y = py;\n    m_position.z = pz;\n}\n",
       "old": "GrapplingHookContainerDetachEvent::GrapplingHookContainerDetachEvent(int playerId,\n                                                                    const Vec3& position)\n    : GameEvent()\n{\n    m_playerId = playerId;\n    m_position = position;\n}\n"
+    },
+    {
+      "new": "    return static_cast<world::GrapplingHookRopeContainer*>(\n        player->getVehicle());                                                 \n}\n\ninline Vec3 readPosition(io::BitStream* stream)\n{\n    Vec3 position;\n    stream->readBits(&position.x, 32);\n    stream->readBits(&position.y, 32);\n    stream->readBits(&position.z, 32);\n    return position;\n}\n}  \n",
+      "old": "    return static_cast<world::GrapplingHookRopeContainer*>(\n        player->getVehicle());                                                 \n}\n}  \n"
+    },
+    {
+      "new": "    Vec3& position = m_position;\n\n    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = playerId;\n\n    position = readPosition(stream);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
+      "old": "    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = playerId;\n\n    float x = 0.0f, y = 0.0f, z = 0.0f;\n    stream->readBits(&x, 32);\n    stream->readBits(&y, 32);\n    stream->readBits(&z, 32);\n    m_position.x = x;\n    m_position.y = y;\n    m_position.z = z;\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
     }
   ],
   "version": 1

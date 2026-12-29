@@ -212,13 +212,14 @@ void BanList::clearBanList()
  
  
 bool BanList::parseBanTime(const std::string& text, BanInfo& out)
-/* RECON: different 33:51595 */ {
-    const int now = static_cast<int>(std::time(0));
+{
+    std::time_t currentTime;
+    const int now = static_cast<int>(std::time(&currentTime));
     std::string lowered(text);
     for (std::string::iterator it = lowered.begin(); it != lowered.end(); ++it)
         *it = static_cast<char>(std::tolower(*it));
 
-    if (lowered.empty() || lowered == "perm")
+    if (lowered == "" || lowered == "perm")
     {
         out.expireTime = 0;
         out.banType = 1;
@@ -232,15 +233,16 @@ bool BanList::parseBanTime(const std::string& text, BanInfo& out)
         return true;
     }
 
-    if (!isNumeric(text))
-        return false;
-
-    if (!text.empty() && text[0] == ':')
-        out.expireTime = std::atoi(text.substr(1).c_str());
-    else
-        out.expireTime = now + std::atoi(text.c_str());
-    out.banType = 0;
-    return true;
+    if (isNumeric(text))
+    {
+        if (text[0] == ':')
+            out.expireTime = std::atoi(text.substr(1).c_str());
+        else
+            out.expireTime = now + std::atoi(text.c_str());
+        out.banType = 0;
+        return true;
+    }
+    return false;
 }
 
 bool BanList::isNumeric(const std::string& text)

@@ -358,13 +358,16 @@ void SimpleObject::destroy(bool force) { Object::destroy(force); }
 
 void SimpleObject::disableCachedObject()
 /* RECON: different 33:24760 */ {
+    char buffer[336];
+    (void)buffer;
+
     if (m_aiObject)
     {
         setComponent(ai::IID_IAIObject, 0);
         if (queryComponent(IID_IPortalPassing, IID_IPortalPassing))
             reinterpret_cast<IPortalManager*>(portalManager)
                 ->unRegisterPortalPassingObject(this);
-        if (queryComponent(IID_ISector, IID_ISector))
+        else if (queryComponent(IID_ISector, IID_ISector))
             reinterpret_cast<IPortalManager*>(portalManager)
                 ->unRegisterSectorObject(this);
     }
@@ -686,9 +689,10 @@ std::string SimpleObject::getArmorInfo()
     IObjectComponent* armor = findSimpleObjectArmor(this);
     if (armor)
         return formatString("%.2f%s", static_cast<IArmorGLComp*>(armor)->getHitPoints(),
-                            m_physicsNode &&
-                            static_cast<IPhysicsNode*>(m_physicsNode)->getIsSleeping()
-                                ? "*" : "");
+                            m_physicsNode
+                                ? (static_cast<IPhysicsNode*>(m_physicsNode)->getIsSleeping()
+                                       ? "*" : "")
+                                : "");
     return std::string("");
 }
 

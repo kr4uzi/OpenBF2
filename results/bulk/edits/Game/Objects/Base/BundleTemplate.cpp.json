@@ -99,6 +99,22 @@
     {
       "new": "        line << i << \" \" << (*it)->m_templateName << std::endl;\n",
       "old": "        line << i << \" \" << m_templateInfos[i]->m_templateName << std::endl;\n"
+    },
+    {
+      "new": "    return objectTemplate == owner ? 0 : objectTemplate;\n}\n\ninline bool isFirstFlagClear(const IObjectTemplate* objectTemplate)\n{\n    return (objectTemplate->getFlags() & 1u) == 0;\n}\n\ninline Vec3 getRotationAngles(const Mat4& transform)\n{\n    float z, x, y;\n    getRotationZXY(transform, z, x, y);\n    return Vec3(-y, -x, -z);\n}\n\ninline std::ostream& writeVector(std::ostream& out, const Vec3& v)\n{\n    out << v.x << '/';\n    out << v.y << '/';\n    return out << v.z;\n}\n\n}  \n",
+      "old": "    return objectTemplate == owner ? 0 : objectTemplate;\n}\n\n}  \n"
+    },
+    {
+      "new": "        isFirstFlagClear(objectTemplate) &&\n",
+      "old": "        (objectTemplate->getFlags() & 1u) == 0 &&\n"
+    },
+    {
+      "new": "    if (info->m_transformation.m[12] < -0.001f || info->m_transformation.m[12] > 0.001f ||\n        info->m_transformation.m[13] < -0.001f || info->m_transformation.m[13] > 0.001f ||\n        info->m_transformation.m[14] < -0.001f || info->m_transformation.m[14] > 0.001f)\n    {\n        writeVector(out << \"ObjectTemplate.setPosition \",\n                    info->m_transformation.getTranslation()) << std::endl;\n    }\n    const Vec3 rotation = getRotationAngles(info->m_transformation);\n",
+      "old": "    const Mat4& transform = info->m_transformation;\n    if (transform.m[12] < -0.001f || transform.m[12] > 0.001f ||\n        transform.m[13] < -0.001f || transform.m[13] > 0.001f ||\n        transform.m[14] < -0.001f || transform.m[14] > 0.001f)\n    {\n        out << \"ObjectTemplate.setPosition \" << transform.m[12] << '/'\n            << transform.m[13] << '/' << transform.m[14] << std::endl;\n    }\n    float z, x, y;\n    getRotationZXY(transform, z, x, y);\n    const Vec3 rotation(-y, -x, -z);\n"
+    },
+    {
+      "new": "        writeVector(out << \"ObjectTemplate.setRotation \",\n                    getRotationAngles(info->m_transformation)) << std::endl;\n",
+      "old": "#if defined(_MSC_VER)\n         \n        getRotationZXY(transform, z, x, y);\n        out << \"ObjectTemplate.setRotation \";\n#else\n        out << \"ObjectTemplate.setRotation \";\n        getRotationZXY(transform, z, x, y);\n#endif\n        out << -y << '/' << -x << '/' << -z << std::endl;\n"
     }
   ],
   "version": 1

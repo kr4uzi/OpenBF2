@@ -83,6 +83,10 @@
     {
       "new": "    BoundingBox* const box = new BoundingBox(\n        *getLocalBoundingBox(), m_object->getObject()->getAbsoluteTransformation());\n",
       "old": "    BoundingBox* const box = new BoundingBox(\n        m_object->getObject()->getAbsoluteTransformation(), *getLocalBoundingBox());\n"
+    },
+    {
+      "new": "    out.push_back(Vec2(getSphereLocalOffset().x, getSphereLocalOffset().x));\n    return getSmallestRadius();\n",
+      "old": "    const float x = getSphereLocalOffset().x;\n    const float z = getSphereLocalOffset().x;\n    out.push_back(Vec2(x, z));\n    return getSmallestRadius();\n"
     }
   ],
   "version": 1

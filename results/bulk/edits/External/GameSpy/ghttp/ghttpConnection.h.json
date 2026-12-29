@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\n\tstruct GHIEncryptor encryptor;\n\n\tgsi_time connectStartTime;    // [CHOSEN, not recovered] OpenBF2 local change, see GHI_CONNECT_TIMEOUT\n\tchar * proxyOverrideServer;\t  // Allows use of a different proxy than the global proxy\n\tunsigned short proxyOverridePort;\n",
+      "old": "\tgsi_time connectStartTime;    // [CHOSEN, not recovered] OpenBF2 local change, see GHI_CONNECT_TIMEOUT\n\tchar * proxyOverrideServer;\t  // Allows use of a different proxy than the global proxy\n\tunsigned short proxyOverridePort;\n\n\tstruct GHIEncryptor encryptor;\n"
+    }
+  ],
+  "version": 1
+}

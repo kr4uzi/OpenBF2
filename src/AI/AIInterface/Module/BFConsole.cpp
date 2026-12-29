@@ -943,16 +943,21 @@ void BFConsole::aiMainInit()
  
 void BFConsole::reset()
 /* RECON: different 33:45423 */ {
-    if (CommonSingletonServer::m_iBFCollisionHandler)
-        static_cast<IBFCollisionHandler*>(CommonSingletonServer::m_iBFCollisionHandler)->removeAllProjectiles();
-    if (AITemplateManager::m_instance)
-        delete AITemplateManager::m_instance;
-    if (AITemplatePlugInManager::m_instance)
-        delete AITemplatePlugInManager::m_instance;
-    if (WeaponTemplateManager::m_instance)
-        delete WeaponTemplateManager::m_instance;
-    if (KitTemplateManager::m_instance)
-        delete static_cast<IKitTemplateManager*>(KitTemplateManager::m_instance);
+    IBFCollisionHandler* collisionHandler = static_cast<IBFCollisionHandler*>(CommonSingletonServer::m_iBFCollisionHandler);
+    if (collisionHandler)
+        collisionHandler->removeAllProjectiles();
+    AITemplateManager* oldTemplateManager = AITemplateManager::m_instance;
+    if (oldTemplateManager)
+        delete oldTemplateManager;
+    AITemplatePlugInManager* oldPlugInManager = AITemplatePlugInManager::m_instance;
+    if (oldPlugInManager)
+        delete oldPlugInManager;
+    WeaponTemplateManager* oldWeaponTemplates = WeaponTemplateManager::m_instance;
+    if (oldWeaponTemplates)
+        delete oldWeaponTemplates;
+    IKitTemplateManager* oldKitTemplates = KitTemplateManager::m_instance;
+    if (oldKitTemplates)
+        delete oldKitTemplates;
 
     AITemplateManager* templateManager = new AITemplateManager;              
     checkPointer(templateManager);
@@ -963,8 +968,9 @@ void BFConsole::reset()
     KitTemplateManager* kitTemplates = new KitTemplateManager;               
     checkPointer(kitTemplates);
 
-    if (CommonSingletonServer::m_iaiGame)
-        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->setIsPrecaching(true);
+    IAIGame* game = static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame);
+    if (game)
+        game->setIsPrecaching(true);
 }
 
  

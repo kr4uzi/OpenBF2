@@ -217,7 +217,7 @@ char *GenerateAuthW(const char* challenge, const unsigned short *password, char 
 
 /****************************************************************************/
 int InitStatsAsync(int theGamePort, gsi_time theInitTimeout)
-/* RECON: different 33:52078 */ {
+{
 	struct sockaddr_in saddr;
 	char tempHostname[128];
 	int  ret;
@@ -321,9 +321,9 @@ int InitStatsThink()
 				else
 					return GE_CONNECTING;
 			}
-
 			// Otherwise connected
 			assert(aResult == 1 && aWriteFlag == 1);
+
 			stats_initstate = init_awaitchallenge;
 			// fall through
 		}
@@ -1006,12 +1006,12 @@ static int RecvSessionKey()
 	if (gsiSocketIsError(len))
 	{
 		int anError = GOAGetLastError(sock);
-		closesocket(sock);
-
-		if ((anError != WSAEWOULDBLOCK) && (anError != WSAETIMEDOUT) && (anError != WSAEINPROGRESS))
+		if ((anError != WSAEWOULDBLOCK) && (anError != WSAETIMEDOUT) && (anError != WSAEINPROGRESS)) {
+			closesocket(sock);
 			return GE_NOCONNECT;
-		else
-			return GE_DATAERROR; //temp fix in case len == -1, SOCKET_ERROR
+		}
+		closesocket(sock);
+		return GE_DATAERROR; //temp fix in case len == -1, SOCKET_ERROR
 	}
 
 	resp[len] = 0;

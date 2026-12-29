@@ -122,7 +122,7 @@ void BFCommander::giveOrder(const Vec3& position, int squadId, int team, IAIObje
     SquadOrder order;
     order.flag2C = false;
     order.orderId = type;
-    order.points[0] = position;
+    order.points[0].set(position.x, position.y, position.z);
     order.targetNetId = 0;
     if (target)
     {

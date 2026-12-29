@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "#include <queue>\n#include <string>\n",
+      "old": "#include <deque>\n#include <string>\n"
+    },
+    {
+      "new": "      std::queue<StringDataBlock*> m_pending;\n",
+      "old": "      std::deque<StringDataBlock*> m_pending;\n"
+    }
+  ],
+  "version": 1
+}

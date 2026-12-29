@@ -155,6 +155,10 @@
     {
       "new": "        const int index = cellZ * (1 << level) + cellX;\n",
       "old": "        const int index = cellX + (1 << level) * cellZ;\n"
+    },
+    {
+      "new": "    unsigned char value = rounded >> shift;\n    for (int level = 0; level < m_quadTreeLevels; ++level)\n    {\n        int cellX = (x + m_halfSizeX) / (1 << (m_quadTreeLevels - level));\n        int cellZ = (z + m_halfSizeZ) / (1 << (m_quadTreeLevels - level));\n        int width = 1 << level;\n        int index = cellZ * width + cellX;\n",
+      "old": "    const unsigned char value = static_cast<unsigned char>(rounded >> shift);\n    for (int level = 0; level < m_quadTreeLevels; ++level)\n    {\n        const int cellX = (x + m_halfSizeX) / (1 << (m_quadTreeLevels - level));\n        const int cellZ = (z + m_halfSizeZ) / (1 << (m_quadTreeLevels - level));\n        const int index = cellZ * (1 << level) + cellX;\n"
     }
   ],
   "version": 1

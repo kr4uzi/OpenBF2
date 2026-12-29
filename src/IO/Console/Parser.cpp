@@ -108,17 +108,18 @@ bool Parser::exchangeVariable(const std::string& name, std::string& out)
 
  
 std::string Parser::listVariables(const std::string& filter)
-/* RECON: different 33:48645 */ {
+{
     std::string result("");
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry = 0;
     for (int i = 0; i <= m_depth; ++i)
     {
-        for (__typeof__((m_levels[i].m_variables).begin()) ir7_1985=(m_levels[i].m_variables).begin(), er7_1985=(m_levels[i].m_variables).end(); ir7_1985!=er7_1985; ++ir7_1985) if (bool fr7_1985=false) {} else for (const __typeof__(*ir7_1985)& entry=*ir7_1985; !fr7_1985; fr7_1985=true)
+        for (entry = m_levels[i].m_variables.begin(); entry != m_levels[i].m_variables.end(); ++entry)
         {
-            if (compareIgnoreCase(filter.c_str(), entry.first.c_str(),
+            if (compareIgnoreCase(filter.c_str(), entry->first.c_str(),
                                   static_cast<int>(filter.length())) == 0)
             {
                 std::stringstream line;
-                line << entry.first << " " << entry.second;
+                line << entry->first << " " << entry->second;
                 if (i != 0)
                     line << " (" << i << ")";
                 line << std::endl;

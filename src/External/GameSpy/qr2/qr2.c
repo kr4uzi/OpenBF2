@@ -438,7 +438,6 @@ void qr2_think(qr2_t qrec)
 		qr2_check_send_heartbeat(qrec);
 	qr2_check_queries(qrec);
 	qr2_expire_ip_verify(qrec);
-	NNThink();
 }
 
 /* qr2_check_queries: Processes any waiting queries */
@@ -1362,7 +1361,7 @@ static void qr2_expire_ip_verify(qr2_t qrec)
 	int i=0;
 	gsi_time now = current_time();
 
-	for (; i < QR2_IPVERIFY_ARRAY_SIZE; i++)
+	for (; i < 40; i++)
 	{
 		if (qrec->ipverify[i].addr.sin_addr.s_addr != 0 && (now - qrec->ipverify[i].createtime > QR2_IPVERIFY_TIMEOUT))
 			qrec->ipverify[i].addr.sin_addr.s_addr = 0;

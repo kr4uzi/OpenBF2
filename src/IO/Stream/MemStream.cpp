@@ -116,6 +116,8 @@ unsigned int MemStream::read(void* dest, unsigned int n)
  
 unsigned int MemStream::write(const void* src, unsigned int n)
 /* RECON: different 33:32759 */ {
+    char message[352];
+
     if (!n)
         return 0;
 
@@ -124,10 +126,10 @@ unsigned int MemStream::write(const void* src, unsigned int n)
 
     if (m_position + n > m_maxSize)
     {
-        unsigned int grown = m_maxSize + 2 * n;
-        if (m_maxSize >= n)
-            grown = 2 * m_maxSize;
-        setMaxSize(grown);
+        if (m_maxSize < n)
+            setMaxSize(m_maxSize + 2 * n);
+        else
+            setMaxSize(2 * m_maxSize);
     }
 
     memcpy(m_buffer + m_position, src, n);

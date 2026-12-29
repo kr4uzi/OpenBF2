@@ -95,20 +95,22 @@ SupplyDropManager::~SupplyDropManager()
 bool SupplyDropManager::spawnSupplyDrop(unsigned char team, const Vec2& where)
 /* RECON: different 33:45783 */ {
     Vec3 position( where.x, 500.0f, where.y );
-    IHeightmapCluster* const cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
 
 #if DEDICATED && !defined(_MSC_VER)
-    float landingHeight = ((float)(cluster->getHeightInWorldCoords(where.x, where.y)));  
+    float landingHeight = ((float)(static_cast<IHeightmapCluster*>(heightmapCluster)
+        ->getHeightInWorldCoords(where.x, where.y)));  
 #else
-    float landingHeight = cluster->getHeightInWorldCoords(where.x, where.y);
+    float landingHeight = static_cast<IHeightmapCluster*>(heightmapCluster)
+        ->getHeightInWorldCoords(where.x, where.y);
 #endif
-    const float waterHeight = cluster->getWaterLevelInWorldCoords(position);
+    const float waterHeight = static_cast<IHeightmapCluster*>(heightmapCluster)
+        ->getWaterLevelInWorldCoords(Vec3(where.x, landingHeight, where.y));
     if (waterHeight > landingHeight)
         landingHeight = waterHeight;
 
-    const Vec3 rayEnd( position.x, position.y - 500.0f, position.z );
     IObject* hitObject = 0;
     Vec3 hitPoint( 0.0f, 0.0f, 0.0f );
+    const Vec3 rayEnd = vec3Sum(position, Vec3(0.0f, -500.0f, 0.0f));
     if (checkIfRayHitAnyObjectOrGround(position, rayEnd, 0, hitObject,
                                        false, false, true, &hitPoint)
         && hitPoint.y > landingHeight)
@@ -250,9 +252,10 @@ bool SupplyDropManager::addCrate(int id)
 }
 
 bool SupplyDropManager::removeCrate(int id)
-/* RECON: different 33:39026 */ {
+{
     std::map<int, float>::iterator it = m_dropTimers.find(id);
-    if (it == m_dropTimers.end())
+    const std::map<int, float>::iterator end = m_dropTimers.end();
+    if (it == end)
         return false;
     m_dropTimers.erase(it);
     return true;

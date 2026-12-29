@@ -509,12 +509,11 @@ void DemoSpectatorCamera::updateLookAtMatrix()
         row[2] = 0.0f;
         row[3] = 0.0f;
     }
-    std::memcpy(&rotation.m[0], &identity.m[0], 4 * sizeof(float));
-    std::memcpy(&rotation.m[4], &identity.m[4], 4 * sizeof(float));
-    std::memcpy(&rotation.m[8], &identity.m[8], 4 * sizeof(float));
-    std::memcpy(&rotation.m[12], &identity.m[12], 4 * sizeof(float));
-    const Vec3 angles( yaw, 0.0f, pitch );
-    setRotationZXY(rotation, -angles.z, -angles.y, -angles.x);
+    copyMatrix(rotation, identity);
+    {
+        const Vec3 angles( yaw, 0.0f, pitch );
+        setRotationZXY(rotation, -angles.z, -angles.y, -angles.x);
+    }
 
     const float* m = rotation.m;
     offset.set(

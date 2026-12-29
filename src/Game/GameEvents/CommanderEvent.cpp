@@ -125,7 +125,9 @@ void CommanderEvent::executeClient()
  
  
 bool CommanderEvent::executeServer(int connectionId)
-/* RECON: different 33:64999 */ {
+{
+    BF_ASSERT(game);
+
     if (!game->queryInterface(IID_IGameServer))
         return false;
 

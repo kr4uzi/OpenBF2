@@ -191,7 +191,7 @@ void ghiLogToFile(const char * buffer, int len, const char* fileName)
 // Returns GHTTPFalse if there was a fatal error
 ////////////////////////////////////////////////
 GHTTPBool ghiDecryptReceivedData(struct GHIConnection * connection)
-/* RECON: different 33:67733 */ {
+{
 	// Decrypt data from decodeBuffer to recvBuffer
 	GHIEncryptionResult aResult = GHIEncryptionResult_None;
 
@@ -445,8 +445,7 @@ GHITrySendResult ghiTrySendThenBuffer
 
 	// **SSL pattern 1: buffer everything into an SSL record**
 	if (connection->encryptor.mEngine != GHTTPEncryptionEngine_None &&
-		connection->encryptor.mSessionEstablished == GHTTPTrue &&
-		connection->encryptor.mEncryptOnBuffer == GHTTPTrue)
+		connection->encryptor.mSessionEstablished == GHTTPTrue)
 	{
 		if (!ghiEncryptDataToBuffer(&connection->sendBuffer, buffer + rcode, len - rcode))
 			return GHITrySendError;
@@ -466,7 +465,7 @@ GHITrySendResult ghiTrySendThenBuffer
 
 	// If we already have something buffered, don't send.
 	/////////////////////////////////////////////////////
-	if(connection->sendBuffer.pos >= connection->sendBuffer.len)
+	if(!connection->sendBuffer.len)
 	{
 		// Try and send.
 		////////////////

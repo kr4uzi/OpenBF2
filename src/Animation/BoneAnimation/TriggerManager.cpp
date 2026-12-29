@@ -86,11 +86,11 @@ Trigger* TriggerManager::getTriggerByName(const std::string& name, bool  )
  
 
 std::string TriggerManager::listTriggerTypes()
-/* RECON: different 33:66404 */ {
+{
+    std::stringstream output;
     const char* types[] = { "Trigger", "PoseTrigger", "IdleTrigger", "RandomTrigger",
         "MessageTrigger", "SwitchMessageTrigger", "MovementTrigger", "ForwardTrigger",
         "SideTrigger", "UpTrigger", "TurnTrigger", "LookAroundTrigger", 0 };
-    std::stringstream output;
     for (int i = 0; types[i]; ++i) output << types[i] << "\n";
     return output.str();
 }

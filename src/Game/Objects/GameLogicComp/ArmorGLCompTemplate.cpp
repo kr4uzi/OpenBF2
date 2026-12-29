@@ -78,18 +78,13 @@ ArmorGLCompTemplate::ArmorGLCompTemplate()
  
 ArmorGLCompTemplate::~ArmorGLCompTemplate()
 /* RECON: different 33:22818 33:66955 33:68115 */ {
-    for (std::map<int, DamageEffects*>::iterator it = m_damageEffects.begin();
-         it != m_damageEffects.end(); ++it)
-    {
-        if (it->second)
-            delete it->second;
-    }
-    for (std::map<int, DamageEffects*>::iterator it = m_wreckDamageEffects.begin();
-         it != m_wreckDamageEffects.end(); ++it)
-    {
-        if (it->second)
-            delete it->second;
-    }
+    std::map<int, DamageEffects*>::iterator it = NULL;
+    for (it = m_damageEffects.begin(); it != m_damageEffects.end(); ++it)
+        delete it->second;
+
+    std::map<int, DamageEffects*>::iterator wreckIt = NULL;
+    for (wreckIt = m_wreckDamageEffects.begin(); wreckIt != m_wreckDamageEffects.end(); ++wreckIt)
+        delete wreckIt->second;
 }
 
  

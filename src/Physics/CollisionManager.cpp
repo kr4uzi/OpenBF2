@@ -86,20 +86,20 @@ CollisionManager::CollisionManager()
     , m_drawSoldierMesh(false)
     , m_drawPrimitives(false)
     , m_drawForces(false)
-/* RECON: different 33:29760 33:57018 */ {
+{
      
      
     eventManager->registerEvent(ECPhysics, 0, "ECPhysicsEDrawDebugPrimitives");
 
     if (!eventManager->registerEventHandler(ECPhysics, this, 0))
     {
-        Debug(DEBUGTYPE_6, "Physics/CollisionManager.cpp", 91)
+        Debug(DEBUGTYPE_6, "Physics/CollisionManager.cpp", 91).getStream()
             << "Failed to register CollisionManager as event handler for ECPhysics.";
     }
 
     if (!eventManager->registerEventHandler(ECCore, this, 0))
     {
-        Debug(DEBUGTYPE_6, "Physics/CollisionManager.cpp", 95)
+        Debug(DEBUGTYPE_6, "Physics/CollisionManager.cpp", 95).getStream()
             << "Failed to register CollisionManager as event handler for ECCore.";
     }
 }

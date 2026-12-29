@@ -33,6 +33,11 @@ namespace world {
 
  
  
+static inline void showHitIndicator(IProjectileObject* projectile, bool show)
+/* RECON: unverified */ {
+    projectile->getPlayer()->setHitIndicator(show);
+}
+
 UAVVehicle::UAVVehicle(const UAVVehicleTemplate* objectTemplate)
     : Bundle(objectTemplate)
 {
@@ -106,7 +111,7 @@ bool UAVVehicle::handleCollision(IObject* object, const Vec3& a, const Vec3& b, 
     IProjectileObject* const projectile =
         static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject));
     if (projectile->isCreatedByLocalPlayer())
-        projectile->getPlayer()->setHitIndicator(true);
+        showHitIndicator(projectile, true);
     return false;
 }
 
@@ -130,7 +135,7 @@ void UAVVehicle::destroyUAVVehicle()
  
  
 void UAVVehicle::update(float)
-/* RECON: different 33:16029 */ {
+{
     Vec3 centre;
     centre.x = 0.0f;
     centre.y = 0.0f;
@@ -146,10 +151,9 @@ void UAVVehicle::update(float)
     const RemoteControlledObjectTemplate* const controlTemplate =
         static_cast<const RemoteControlledObjectTemplate*>(
             objectTemplateManager->getTemplate(std::string("UAVControlObject")));
-    Vec3 speed(0.0f, m_turnRate, 0.0f);
-
     IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(
         object_detail::LayoutAccess::physicsNode(this));
+    Vec3 speed(0.0f, m_turnRate, 0.0f);
     physicsNode->setRotationalSpeed(speed);
 
     const Mat4& transform = physicsNode->getAbsoluteTransformation();

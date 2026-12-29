@@ -142,14 +142,19 @@ bool  SpawnPointTemplate::getAllowSpawnCloseToVehicle() const{ return m_allowSpa
 
  
  
+inline bool isSameVec3(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    const float eps = 1.19209290e-7f;
+    return std::fabs(a.x - b.x) <= eps &&
+           std::fabs(a.y - b.y) <= eps &&
+           std::fabs(a.z - b.z) <= eps;
+}
+
 bool SpawnPointTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:18606 */ {
     std::ostringstream out;
     if (!world::ObjectTemplate::makeScript(stream)) return false;
-    const float eps = 1.19209290e-7f;
-    if (!(std::fabs(m_spawnPositionOffset.x) <= eps &&
-          std::fabs(m_spawnPositionOffset.y - 1.02f) <= eps &&
-          std::fabs(m_spawnPositionOffset.z) <= eps))
+    if (!isSameVec3(m_spawnPositionOffset, Vec3(0.0f, 1.02f, 0.0f)))
         out << "ObjectTemplate.setSpawnPositionOffset " << m_spawnPositionOffset.x << '/' << m_spawnPositionOffset.y << '/' << m_spawnPositionOffset.z << std::endl;
     if (m_spawnPreventionDelay != 0.0f) out << "ObjectTemplate.setSpawnPreventionDelay " << m_spawnPreventionDelay << std::endl;
     if (m_group) out << "ObjectTemplate.setGroup " << static_cast<int>(m_group) << std::endl;

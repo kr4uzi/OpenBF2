@@ -228,14 +228,15 @@ void WheelEffectBundle::setCurrentMaterial(int material, const Vec3& contactOffs
     if (m_currentEffect)
     {
         m_playing = false;
-        m_currentEffect->handleMessage(static_cast<TemplateMessage>(1), 0, false);
+        m_currentEffect->handleMessage(static_cast<TemplateMessage>(1), 0, recursive);
         m_currentEffect->updateFlags(1, 0);
         m_currentEffect = 0;
     }
     m_material = material;
     if (material == -1) return;
     const int sourceMaterial = L::objectTemplate(this)->getMaterial();
-    std::map<int, EffectBundle*>::iterator i = m_effects.find(m_material);
+    std::map<int, EffectBundle*>::iterator i(0);
+    i = m_effects.find(m_material);
     if (i != m_effects.end())
     {
         EffectBundle* effect = i->second;

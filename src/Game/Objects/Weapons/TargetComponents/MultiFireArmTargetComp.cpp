@@ -362,11 +362,11 @@ void MultiFireArmTargetCompTemplate::setLoseLockDelay(float seconds)
 }
 
 bool MultiFireArmTargetCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:30431 */ {
+{
+    std::ostringstream script;
     if (!TargetCompTemplate::makeScript(stream))
         return false;
 
-    std::ostringstream script;
     if (m_lockDelay != 0.0f)
         script << "ObjectTemplate.target.lockDelay " << m_lockDelay << std::endl;
     if (m_loseLockDelay != 0.2f)

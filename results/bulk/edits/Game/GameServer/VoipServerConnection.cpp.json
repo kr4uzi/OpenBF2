@@ -39,6 +39,14 @@
     {
       "new": "int VoipServerConnection::CreateClientSessionId(int playerId)\n{\n    (void)playerId;                                      \n\n    unsigned char scratch[328];\n    unsigned short id = 0;\n",
       "old": "int VoipServerConnection::CreateClientSessionId(int playerId)\n{\n    (void)playerId;                                      \n\n    unsigned short id = 0;\n"
+    },
+    {
+      "new": "    unsigned char scratch[312];\n    unsigned short id = 0;\n",
+      "old": "    (void)playerId;                                      \n\n    unsigned char scratch[328];\n    unsigned short id = 0;\n"
+    },
+    {
+      "new": "        const int range = (int)powf(256.0f, 2.0f);\n        id = static_cast<unsigned short>(bf2crt::rand()) % range;\n        if (false)\n            std::printf(\"CreateClientSessionId: %d %d %d %d %d\\n\", playerId, 0, 0, 0, 0);\n",
+      "old": "        const int range = (int)powf(256.0f, 2.0f);\n        id = static_cast<unsigned short>(bf2crt::rand()) % range;\n"
     }
   ],
   "version": 1

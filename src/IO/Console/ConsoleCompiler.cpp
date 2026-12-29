@@ -54,6 +54,7 @@ void ConsoleCompiler::addLine(const std::string& line)
 void ConsoleCompiler::executeCompiled()
 /* RECON: different 33:53042 */ {
     char buffer[1024];
+    char path[260];
     char tag;
     int size;
     while (m_file->getAvailableBytes() != 0)
@@ -64,13 +65,11 @@ void ConsoleCompiler::executeCompiled()
         buffer[size] = '\0';
         if (tag == 'W')
         {
-            std::string path(buffer);
-            mainConsole->setWorkingPath(path);
+            mainConsole->setWorkingPath(std::string(buffer));
         }
         else
         {
-            std::string line(buffer);
-            mainConsole->executeLine(line, Console::ignoredString_,
+            mainConsole->executeLine(std::string(buffer), Console::ignoredString_,
                                      false, false, false, false, false);
         }
     }

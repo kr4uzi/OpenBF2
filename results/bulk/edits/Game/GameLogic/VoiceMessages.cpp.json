@@ -63,6 +63,26 @@
     {
       "new": "namespace dice {\nnamespace hfe {\nnamespace world {\nVec3 zeroVec(0.0f, 0.0f, 0.0f);\n}\n}\n}\n\nnamespace {\n",
       "old": "namespace {\n"
+    },
+    {
+      "new": "        t->setFilenames(&names[0], static_cast<int>(names.size()));\n",
+      "old": "        t->setFilenames(names.empty() ? 0 : &names[0], static_cast<int>(names.size()));    \n"
+    },
+    {
+      "new": "        for (unsigned int i = 0; i < m_radioSamples[team].size(); ++i)\n        {\n            const std::string& s = m_radioSamples[team][i];\n            if (s.empty())\n                names.push_back(0);\n            else\n                names.push_back(s.c_str());\n        }\n        ISoundTemplate* t = engine->createTemplate();\n        t->setLoopCount(1);\n        t->setIs3dSound(false);\n        t->setFilenames(&names[0], static_cast<int>(names.size()));\n",
+      "old": "        for (unsigned int i = 0; i < m_radioSamples[team].size(); ++i)\n        {\n            const std::string& s = m_radioSamples[team][i];\n            names.push_back(s.empty() ? 0 : s.c_str());\n        }\n        ISoundTemplate* t = engine->createTemplate();\n        t->setLoopCount(1);\n        t->setIs3dSound(false);\n        t->setFilenames(names.empty() ? 0 : &names[0], static_cast<int>(names.size()));\n"
+    },
+    {
+      "new": "        t->release();\n\n        if (g_bfSound->engine()->getQualityLevel() != 2)\n        {\n            names.clear();\n",
+      "old": "        t->release();\n    }\n\n     \n    if (g_bfSound->engine()->getQualityLevel() != 2)                           \n    {\n        for (int team = 0; team < 2; ++team)\n        {\n            names.clear();\n"
+    },
+    {
+      "new": "                const std::string& s = m_localVO[team][i].first;\n                if (s.empty())\n                    names.push_back(0);\n                else\n                    names.push_back(s.c_str());\n            }\n            ISoundTemplate* t = engine->createTemplate();\n            t->setLoopCount(1);\n            t->setIs3dSound(true);\n            t->setFilenames(&names[0], static_cast<int>(names.size()));\n",
+      "old": "                const std::string& s = m_localVO[team][i].first;\n                names.push_back(s.empty() ? 0 : s.c_str());\n            }\n            ISoundTemplate* t = engine->createTemplate();\n            t->setLoopCount(1);\n            t->setIs3dSound(true);\n            t->setFilenames(names.empty() ? 0 : &names[0], static_cast<int>(names.size()));\n"
+    },
+    {
+      "new": "        const std::string& s = m_helpSamples[i];\n        if (s.empty())\n            names.push_back(0);\n        else\n            names.push_back(s.c_str());\n    }\n    {\n        ISoundTemplate* t = engine->createTemplate();\n        t->setLoopCount(1);\n        t->setIs3dSound(false);\n        t->setFilenames(&names[0], static_cast<int>(names.size()));\n",
+      "old": "        const std::string& s = m_helpSamples[i];\n        names.push_back(s.empty() ? 0 : s.c_str());\n    }\n    {\n        ISoundTemplate* t = engine->createTemplate();\n        t->setLoopCount(1);\n        t->setIs3dSound(false);\n        t->setFilenames(names.empty() ? 0 : &names[0], static_cast<int>(names.size()));\n"
     }
   ],
   "version": 1

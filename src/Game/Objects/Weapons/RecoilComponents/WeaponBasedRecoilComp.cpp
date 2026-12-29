@@ -29,6 +29,7 @@ namespace hfe {
 namespace world {
 
 const std::vector<float> dummyVec;
+const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
 
 namespace {
 

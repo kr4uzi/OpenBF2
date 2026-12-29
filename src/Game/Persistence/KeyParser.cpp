@@ -140,68 +140,68 @@ bool KeyParser::parse(const std::string& text, Type type, void* metadata)
     }
 
     bool hasData = false;
-    while (true)
-    {
-        if (!tokenizer.next(token))
-            return false;
-        if (token == "H")
-            break;
-        if (token == "$")
-            return true;
-    }
-    KeyMap map;
-    m_keyMaps.push_back(map);
     while (tokenizer.next(token))
     {
-        if (token == "D")
+        if (token == "H")
         {
-            hasData = true;
-            unsigned int index = 0;
+            KeyMap map;
+            m_keyMaps.push_back(map);
             while (tokenizer.next(token))
             {
                 if (token == "D")
                 {
-                    KeyMap nextMap;
-                    KeyMap* first = getKeyMap(0);
-                    for (unsigned int i = 0; i < first->getNumKeys(); ++i)
+                    hasData = true;
+                    unsigned int index = 0;
+                    while (tokenizer.next(token))
                     {
-                        KeyMap::Key key;
-                        key.key = first->getKey(i)->key;
-                        key.value = "";
-                        nextMap.addKey(key);
+                        if (token == "D")
+                        {
+                            KeyMap nextMap;
+                            KeyMap* first = getKeyMap(0);
+                            for (unsigned int i = 0; i < first->getNumKeys(); ++i)
+                            {
+                                KeyMap::Key key;
+                                key.key = first->getKey(i)->key;
+                                key.value = "";
+                                nextMap.addKey(key);
+                            }
+                            m_keyMaps.push_back(nextMap);
+                            index = 0;
+                        }
+                        else
+                        {
+                            if (token == "$")
+                                return true;
+                            KeyMap::Key* key = getKeyMap(getNumKeyMaps() - 1)->getKey(index);
+                            if (key)
+                            {
+                                ++index;
+                                key->value = token;
+                            }
+                        }
                     }
-                    m_keyMaps.push_back(nextMap);
-                    index = 0;
+                }
+                else if (token == "$")
+                {
+                    if (!hasData)
+                        m_keyMaps.clear();
+                    return true;
                 }
                 else
                 {
-                    if (token == "$")
-                        return true;
-                    KeyMap::Key* key = getKeyMap(getNumKeyMaps() - 1)->getKey(index);
-                    if (key)
-                    {
-                        ++index;
-                        key->value = token;
-                    }
+                    KeyMap::Key key;
+                    char name[272];
+                    key.key = token;
+                    key.value = "";
+                    getKeyMap(getNumKeyMaps() - 1)->addKey(key);
                 }
             }
-        }
-        else if (token == "$")
-        {
-            if (!hasData)
-                m_keyMaps.clear();
             return true;
         }
-        else
-        {
-            KeyMap::Key key;
-            char name[272];
-            key.key = token;
-            key.value = "";
-            getKeyMap(getNumKeyMaps() - 1)->addKey(key);
-        }
+        if (token == "$")
+            return true;
     }
-    return true;
+    return false;
 }
 bool KeyParser::addKeyMap(const KeyMap& map) { m_keyMaps.push_back(map); return true; }
 KeyMap* KeyParser::getKeyMap(unsigned int index)

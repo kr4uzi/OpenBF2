@@ -643,15 +643,15 @@ void VoipServerConnection::HandlePacketChallengeString(char* data, int length)
  
  
 int VoipServerConnection::CreateClientSessionId(int playerId)
-/* RECON: different 33:57495 */ {
-    (void)playerId;                                      
-
-    unsigned char scratch[328];
+{
+    unsigned char scratch[312];
     unsigned short id = 0;
     if (world::playerManager)
     {
         const int range = (int)powf(256.0f, 2.0f);
         id = static_cast<unsigned short>(bf2crt::rand()) % range;
+        if (false)
+            std::printf("CreateClientSessionId: %d %d %d %d %d\n", playerId, 0, 0, 0, 0);
 
         const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
 

@@ -154,11 +154,12 @@ typedef struct GHIConnection
 	GHIPostingState postingState; // If posting, the state of the upload.
 	
 	gsi_time maxRecvTime;         // Max time spent receiving per call to "Think" - Prevents blocking on ultrafast connections
+
+	struct GHIEncryptor encryptor;
+
 	gsi_time connectStartTime;    // [CHOSEN, not recovered] OpenBF2 local change, see GHI_CONNECT_TIMEOUT
 	char * proxyOverrideServer;	  // Allows use of a different proxy than the global proxy
 	unsigned short proxyOverridePort;
-
-	struct GHIEncryptor encryptor;
 
 #if !defined(GSI_NO_THREADS)
 	GSIResolveHostnameHandle handle; //handle used for asychronous DNS lookups

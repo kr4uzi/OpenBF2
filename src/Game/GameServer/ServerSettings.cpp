@@ -134,15 +134,15 @@ bool ServerSettings::load()
  
 bool ServerSettings::save()
 /* RECON: different 33:13919 */ {
-    if (m_configFile.empty())
+    if (m_serverName.empty())
         return false;
-    io::IStream* stream = io::fileManager->open(m_configFile, io::FileMode(0), io::FileAccess(2), 0);
+    io::IStream* stream = io::fileManager->open(m_serverName, io::FileMode(0), io::FileAccess(2), 0);
     if (!stream)
         return false;
-    std::ostringstream text;
+    std::stringstream text;
     save(text);
     const std::string script = text.str();
-    const unsigned int written = stream->write(script.data(), static_cast<unsigned int>(script.size()));
+    const unsigned int written = stream->write(script.c_str(), script.size());
     stream->release();
     return written == script.size();
 }

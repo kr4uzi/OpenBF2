@@ -1016,7 +1016,7 @@ int OldConsole::addAlias(std::string& name, std::string& command, std::string& r
     }
     if (compareIgnoreCase(name, std::string("quit")) == 0)
     {
-        result = "Wrong syntax!: \"quit\" not allowed as alias.";
+        result = "Wrong syntax!: \"exit\" not allowed as alias.";
         return 2;
     }
     if (compareIgnoreCase(name, std::string("run")) == 0)
@@ -1128,14 +1128,14 @@ void Console::saveCommandHistory(const std::string&)
 bool console_expr(const std::string& lhs, const std::string& op, const std::string& rhs,
                   std::string& error)
 /* RECON: different 33:47302 */ {
-    error.clear();
+    error = "";
 
      
     if (lhs.empty())
     {
         if (op != "=" && op != "==" && op != "equals")
         {
-            error = "Condition has incomplete operands";
+            error = "Error: Syntax error in expression!";
             return false;
         }
         return lhs == rhs;
@@ -1155,7 +1155,7 @@ bool console_expr(const std::string& lhs, const std::string& op, const std::stri
      
     if ((!op.empty() && rhs.empty()) || (op.empty() && !rhs.empty()))
     {
-        error = "Condition has incomplete operands";
+        error = "Error: Syntax error in expression!";
         return false;
     }
 

@@ -4639,44 +4639,44 @@ void Player::setIsAIPlayer(bool ai)
  
  
 void Player::updateCommanderStatus()
-/* RECON: different 33:26023 */ {
+{
     if (!gameLogic->isServer())                            
         return;
 
-    if (!getIsCommander())                                 
+    if (getIsCommander())
     {
-        setUAVIsReady(false);                              
-        setSatelliteIsReady(false);                        
-        return;
+        const char* const manager =
+            reinterpret_cast<const char*>(world::CommanderToolsManager::m_instance);
+        if (!manager)
+            return;
+
+        const world::CommanderToolState* const state =
+            reinterpret_cast<const world::CommanderToolState*>(manager + 4) + (getTeam() - 1);
+        if (!state)
+            return;
+
+        setUAVIsReady(state->getUAVIsReady());
+        setSatelliteIsReady(state->getScanIsReady());
+        m_fieldF8 = state->getSatelliteCount() > 0;
+        m_fieldF9 = state->getArtilleryCount() > 0;
+        m_fieldFA = state->getUAVCount() > 0;
+
+        *reinterpret_cast<float*>(&m_fieldFC) = state->getSatelliteArmor();
+        *reinterpret_cast<float*>(&m_field100) = state->getArtilleryArmor();
+        *reinterpret_cast<float*>(&m_field104) = state->getUAVArmor();
     }
-
-    const char* const manager =
-        reinterpret_cast<const char*>(world::CommanderToolsManager::m_instance);
-    if (!manager)
-        return;
-
-    const world::CommanderToolState* const state =
-        reinterpret_cast<const world::CommanderToolState*>(manager + 4) + (getTeam() - 1);
-    if (!state)
-        return;
-
-    setUAVIsReady(state->getUAVIsReady());
-    setSatelliteIsReady(state->getScanIsReady());
-    m_fieldF8 = state->getSatelliteCount() > 0;
-    m_fieldF9 = state->getArtilleryCount() > 0;
-    m_fieldFA = state->getUAVCount() > 0;
-
-     
-    *reinterpret_cast<float*>(&m_fieldFC) = state->getSatelliteArmor();
-    *reinterpret_cast<float*>(&m_field100) = state->getArtilleryArmor();
-    *reinterpret_cast<float*>(&m_field104) = state->getUAVArmor();
+    else
+    {
+        setUAVIsReady(false);
+        setSatelliteIsReady(false);
+    }
 }
 
  
  
  
 void Player::emptyMineMap()
-/* RECON: different 33:35222 */ {
+{
     if (m_closeMines.empty())                              
         return;
 

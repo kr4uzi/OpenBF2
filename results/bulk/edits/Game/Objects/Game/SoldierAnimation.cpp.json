@@ -63,6 +63,10 @@
     {
       "new": "    case 31: primary = 31; break;\n    case 33: primary = 32; break;\n    }\n",
       "old": "    case 31: primary = 31; break;\n    case 33: primary = 32; break;\n    case 47: primary = 47; break;\n    }\n"
+    },
+    {
+      "new": "    if (!m_ragDoll)\n    {\n        anim::Skeleton* const skeleton = *reinterpret_cast<anim::Skeleton**>(\n            reinterpret_cast<unsigned char*>(&m_animSkeleton)\n            + 2 * sizeof(void*) * m_characterMode);\n        Mat4 root;\n        root = skeleton->m_bones[0].m_transform;\n        Mat4 animatedRoot;\n        animatedRoot.m[0] = animatedRoot.m[5] = animatedRoot.m[10] = animatedRoot.m[15] = 1.0f;\n        animatedRoot.mult(root, m_soldierTemplate->m_bone0InverseTransform);\n        output.mult(animatedRoot, input);\n        m_mat33C = input;\n    }\n    else\n    {\n        Mat4 rotation;\n        rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f;\n        setRotationZXY(rotation, -m_float328[1], -m_float328[0], -m_float324);\n        Mat4 previous;\n        previous = output;\n        output.rotMult(previous, rotation);\n        output.m[12] = m_float318;\n        output.m[13] = m_float31C[0];\n        output.m[14] = m_float31C[1];\n    }\n    return true;\n",
+      "old": "    if (m_ragDoll)\n    {\n        Mat4 rotation = Mat4::getIdentity();\n        setRotationZXY(rotation, -m_float328[1], -m_float328[0], -m_float324);\n        const Mat4 previous = output;\n        output.rotMult(previous, rotation);\n        output.m[12] = m_float318;\n        output.m[13] = m_float31C[0];\n        output.m[14] = m_float31C[1];\n    }\n    else\n    {\n        anim::Skeleton* const skeleton = *reinterpret_cast<anim::Skeleton**>(\n            reinterpret_cast<unsigned char*>(&m_animSkeleton)\n            + 2 * sizeof(void*) * m_characterMode);\n        const Mat4 root = skeleton->m_bones[0].m_transform;\n        Mat4 animatedRoot = Mat4::getIdentity();\n        animatedRoot.mult(root, m_soldierTemplate->m_bone0InverseTransform);\n        output.mult(animatedRoot, input);\n        m_mat33C = input;\n    }\n    return true;\n"
     }
   ],
   "version": 1

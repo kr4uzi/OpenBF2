@@ -79,6 +79,14 @@
     {
       "new": "    return state;\n}\n",
       "old": "    return state;\n#endif\n}\n"
+    },
+    {
+      "new": "static inline float clampState(float value, float low, float high)\n{\n    if (value < low)\n        return low;\n    return value > high ? high : value;\n}\n\nfloat Zipline::getCurrentState(ISoldier* soldier)\n{\n    IObject* object = static_cast<IObject*>(soldier->queryInterface(IID_IObject));\n    IObject* root = getRootParent(object);\n    if (!root)\n        return 0.0f;\n\n    ZiplineContainer* container = static_cast<ZiplineContainer*>(root);\n    Vec3 start(container->m_traversalStart.x,\n               container->m_traversalStart.y,\n               container->m_traversalStart.z);\n    Vec3 end(container->m_traversalEnd.x,\n             container->m_traversalEnd.y,\n             container->m_traversalEnd.z);\n    start.y -= 0.07f;\n",
+      "old": "float Zipline::getCurrentState(ISoldier* soldier)\n{\n    IObject* object = static_cast<IObject*>(soldier->queryInterface(IID_IObject));\n    IObject* root = getRootParent(object);\n    if (!root)\n        return 0.0f;\n\n    ZiplineContainer* container = static_cast<ZiplineContainer*>(root);\n    Vec3 start = container->m_traversalStart;\n    Vec3 end = container->m_traversalEnd;\n    start.y -= 0.07f;\n"
+    },
+    {
+      "new": "        relative.z * relative.z) / length;\n    return clampState(state, 0.0f, 1.0f);\n",
+      "old": "        relative.z * relative.z) / length;\n    if (state < 0.0f)\n        return 0.0f;\n    if (state > 1.0f)\n        return 1.0f;\n    return state;\n"
     }
   ],
   "version": 1

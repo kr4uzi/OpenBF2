@@ -18,7 +18,8 @@ WeaponTemplateManager* WeaponTemplateManager::m_instance = 0;
 
 WeaponTemplateManager::WeaponTemplateManager(int kind)
     : m_kind(kind)
-/* RECON: different 33:10435 33:55731 */ {
+/* RECON: different 33:55731 */ {
+    char buffer[300];
      
      
     m_instance = this;

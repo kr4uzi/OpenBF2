@@ -70,6 +70,13 @@ inline const world::EngineTemplate* engineTemplateOf(const world::IObject* engin
         world::object_detail::LayoutAccess::objectTemplate(engineObject));    
 }
 
+inline float clampValue(float value, float minimum, float maximum)
+/* RECON: unverified */ {
+    if (value < minimum)
+        return minimum;
+    return value > maximum ? maximum : value;
+}
+
 }  
 
  
@@ -80,113 +87,76 @@ void EngineNetworkable::updateStateMask(unsigned int* stateMask)
         return;                                       
 
     m_prev = m_head;
-    m_head = (m_head + 1) & 3;
-    m_next = m_head;
+    m_next = (m_head + 1) & 3;
+    m_head = m_next;
 
-    Record& next = m_records[m_next];
-    Record& prev = m_records[m_prev];
-
-    world::IObject* const engine = m_engine;
-    world::EngineBase* const eng = engineOf(engine);      
-                                                          
-                                                          
-
-    next.currentGear = eng->m_gear;                                  
-    if (next.currentGear != prev.currentGear)
+    m_records[m_next].currentGear = engineOf(m_engine)->m_gear;
+    if (m_records[m_next].currentGear != m_records[m_prev].currentGear)
         *stateMask |= 0x002;
 
-    next.forwardSpeed = engineLinearSpeed(engine)[2];           
-    if (next.forwardSpeed != prev.forwardSpeed)
+    m_records[m_next].forwardSpeed = engineOf(m_engine)->getCurrentRotation().z;
+    if (m_records[m_next].forwardSpeed != m_records[m_prev].forwardSpeed)
         *stateMask |= 0x004;
 
-    next.lateralSpeed = engineLinearSpeed(engine)[0];           
-    if (next.lateralSpeed != prev.lateralSpeed)
+    m_records[m_next].lateralSpeed = engineOf(m_engine)->getCurrentRotation().x;
+    if (m_records[m_next].lateralSpeed != m_records[m_prev].lateralSpeed)
         *stateMask |= 0x008;
 
-    next.angularRate = engineAngularRate(engine)[2];            
-    if (next.angularRate != prev.angularRate)
+    m_records[m_next].angularRate = engineOf(m_engine)->getCurrentRotationalSpeed().z;
+    if (m_records[m_next].angularRate != m_records[m_prev].angularRate)
         *stateMask |= 0x010;
 
-    next.field1C4 = eng->m_input;                                    
-    if (next.field1C4 != prev.field1C4)
+    m_records[m_next].field1C4 = engineOf(m_engine)->m_input;
+    if (m_records[m_next].field1C4 != m_records[m_prev].field1C4)
         *stateMask |= 0x020;
 
-    next.field1D4 = eng->m_float1D4;                                 
-    if (next.field1D4 != prev.field1D4)
+    m_records[m_next].field1D4 = engineOf(m_engine)->m_float1D4;
+    if (m_records[m_next].field1D4 != m_records[m_prev].field1D4)
         *stateMask |= 0x040;
 
-     
-    const float throttle = eng->m_float1C8;                          
-    float clamped;
-    if (throttle < -1.0f)
-        clamped = -1.0f;
-    else
-    {
-        clamped = throttle;
-        if (clamped > 1.0f)
-            clamped = 1.0f;
-    }
-    next.throttle = clamped;
-    if (next.throttle != prev.throttle)
+    m_records[m_next].throttle = clampValue(engineOf(m_engine)->m_float1C8, -1.0f, 1.0f);
+    if (m_records[m_next].throttle != m_records[m_prev].throttle)
         *stateMask |= 0x080;
 
      
-    if (!signedLowByteIsNegative(engineState(engine)))
+    if (engineState(m_engine) & 0x80)
     {
-        *stateMask &= ~0x400u;                        
-    }
-    else
-    {
-        const world::EngineTemplate* const engineTemplate = engineTemplateOf(engine);    
+        const world::EngineTemplate* const engineTemplate = engineTemplateOf(m_engine);
         const float lowerBound = engineTemplate->m_newCar2MinRpm;    
         const float upperBound = engineTemplate->m_newCar2MaxRpm;    
 
-        const int divisor = eng->m_dword1F0;                         
-#if DEDICATED && !defined(_MSC_VER)
-        
-        float ratio=(0);
-        if (divisor>0)
-            ratio=(((eng->m_dword1EC))/((((float)((divisor))))));
-        float excess=fabsf(ratio);
-        if ((((lowerBound))>(excess))) excess=(lowerBound);
-        else if (((excess)>((upperBound)))) excess=(upperBound);
-        next.excessRpm=((float)(excess));
-#else
+        const int divisor = engineOf(m_engine)->m_dword1F0;
         float ratio = 0.0f;
-        if (divisor > 0)                              
-            ratio = eng->m_dword1EC / static_cast<float>(divisor);   
+        if (divisor > 0)
+            ratio = engineOf(m_engine)->m_dword1EC / static_cast<float>(divisor);
 
-        float excess = std::fabs(ratio);
-        if (lowerBound > excess)
-            excess = lowerBound;
-        else if (excess > upperBound)
-            excess = upperBound;
-
-        next.excessRpm = excess;
-#endif
-        if (next.excessRpm != prev.excessRpm)
+        const float excess = clampValue(std::fabs(ratio), lowerBound, upperBound);
+        m_records[m_next].excessRpm = excess;
+        if (m_records[m_next].excessRpm != m_records[m_prev].excessRpm)
             *stateMask |= 0x400;
 
-        next.differentialNegative = (0.0f > ratio) ? 1 : 0;
-        next.field1E4 = eng->m_soundInput;  
+        m_records[m_next].differentialNegative = (0.0f > ratio) ? 1 : 0;
+        m_records[m_next].field1E4 = engineOf(m_engine)->m_soundInput;
 
         *stateMask |= 0x400;                          
     }
+    else
+    {
+        *stateMask &= ~0x400u;
+    }
 
-     
-    const float measure = eng->m_rotationInput.z;                    
-                                                                     
-    next.aboveThreshold = (std::fabs(measure) > 0.0099999998f) ? 1 : 0;
-    if (prev.aboveThreshold != next.aboveThreshold)
+    m_records[m_next].aboveThreshold =
+        (std::fabs(engineOf(m_engine)->m_rotationInput.z) > 0.01f) ? 1 : 0;
+    if (m_records[m_next].aboveThreshold != m_records[m_prev].aboveThreshold)
         *stateMask |= 0x200;
 
-    next.isNegative = (0.0f > measure) ? 1 : 0;       
+    m_records[m_next].isNegative = (0.0f > engineOf(m_engine)->m_rotationInput.z) ? 1 : 0;
 
      
-    if ((engineState(engine) & 0x20) != 0)
+    if ((engineState(m_engine) & 0x20) != 0)
     {
-        next.field1D8 = eng->m_currentAngle;                         
-        if (next.field1D8 != prev.field1D8)
+        m_records[m_next].field1D8 = engineOf(m_engine)->m_currentAngle;
+        if (m_records[m_next].field1D8 != m_records[m_prev].field1D8)
             *stateMask |= 0x100;
     }
 }
@@ -774,10 +744,10 @@ void EngineNetworkable::predict(float)
     engineOf(m_engine)->m_wrecked = m_records[m_next].byte06;
     engineOf(m_engine)->m_gear = m_records[m_next].currentGear;
 
-    engineSetCurrentRotation(m_engine,
-        Vec3(m_records[m_next].lateralSpeed, zero.y, m_records[m_next].forwardSpeed));
-    engineSetCurrentRotationalSpeed(m_engine,
-        Vec3(zero.x, zero.y, m_records[m_next].angularRate));
+    engineOf(m_engine)->setCurrentRotation(
+        Vec3(m_records[m_next].lateralSpeed, 0.0f, m_records[m_next].forwardSpeed));
+    engineOf(m_engine)->setCurrentRotationalSpeed(
+        Vec3(0.0f, 0.0f, m_records[m_next].angularRate));
 
     engineOf(m_engine)->m_input = m_records[m_next].field1C4;
     engineOf(m_engine)->m_float1D4 = m_records[m_next].field1D4;

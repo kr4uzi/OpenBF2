@@ -43,11 +43,7 @@ void register_err_callback(void (*  )(bool, const char*)) { }
 
  
  
-void memoryDebugCallback(bool ok, const char* text)
-/* RECON: different 33:12427 */ {
-    if (!ok)
-        Debug(DEBUGTYPE_7, "Game/Main/BF2Log.cpp", 688) << text;
-}
+void memoryDebugCallback(bool ok, const char* text);
 
  
  
@@ -59,7 +55,7 @@ BF2Log::BF2Log()
     , m_logFileName("")
     , m_logFile(0)                           
     , m_pureLogFile(0)                       
-/* RECON: different 33:43256 */ {
+{
      
      
     memory::register_err_callback(&memoryDebugCallback);
@@ -394,6 +390,12 @@ void BF2Log::debugCallback(DebugType type, const std::string& module,
     default:
         break;
     }
+}
+
+void memoryDebugCallback(bool ok, const char* text)
+/* RECON: different 33:12427 */ {
+    if (!ok)
+        Debug(DEBUGTYPE_7, "Game/Main/BF2Log.cpp", 688) << text;
 }
 
 }  

@@ -1304,6 +1304,7 @@ GroundContactSound::GroundContactSound(IObject* owner, float volume)
  
 void GroundContactSound::updateState()
 /* RECON: different 33:65821 */ {
+    float minimumValue = FLT_EPSILON;
     switch (m_state)
     {
     case 0:
@@ -1312,7 +1313,7 @@ void GroundContactSound::updateState()
             m_state = 1;
         break;
     case 1:
-    if (m_controller.m_value > FLT_EPSILON && m_materialChanged)
+    if (m_controller.m_value > minimumValue && m_materialChanged)
     {
         m_materialChanged = false;
         m_state = 0;
@@ -1326,10 +1327,11 @@ void GroundContactSound::updateState()
             m_sound->release();
             if (soundTemplate)
             {
-                IObject* const owner = m_node.m_object;
+                ObjectSoundNodeFixed& node = m_node;
+                IObject* const owner = node.m_object;
                 ISoundTemplate* const impl = soundTemplate->impl();
                 m_sound = g_bfSound->createSound(impl, owner);
-                m_sound->setParent(&m_node);
+                m_sound->setParent(&node);
                 m_sound->setVolumeEvaluator(0, &m_controller.m_value);
                 m_sound->setPitchEvaluator(0, &m_controller.m_value);
             }
@@ -1341,7 +1343,7 @@ void GroundContactSound::updateState()
         }
         m_sound->play(0);
     }
-    else if (m_controller.m_value <= FLT_EPSILON)
+    else if (m_controller.m_value <= minimumValue)
         m_sound->stop();
     else if (!m_sound->isPlaying())
         m_sound->play();  
@@ -1902,8 +1904,8 @@ void PlayerControlObject::updateTeam()
         {
             if (team > 0 && team != player->getTeam())                          
                 abort();
-            ++occupants;
             team = player->getTeam();
+            ++occupants;
         }
     }
     const PlayerControlObjectTemplate* t = static_cast<const PlayerControlObjectTemplate*>(m_template);
@@ -2983,11 +2985,7 @@ bool PlayerControlObject::checkSpecialToggle(io::PlayerInput input)
     if (index == 64)                                                      
         return false;                                                     
 
-    bool inputDown = false;
-    if (index <= 63 && ((input.mappingFlags >> index) & 1ULL) != 0)
-        inputDown = input.inputs[index] > 0.5f;
-
-    if (inputDown)
+    if (isInputDown(input, index))
     {
         result = true;
         if (m_specialTogglePressed)                                       

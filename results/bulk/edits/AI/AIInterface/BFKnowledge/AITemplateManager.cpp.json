@@ -63,6 +63,10 @@
     {
       "new": "void AITemplateManager::createWreckTemplates()\n{\n    for (std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator it = m_byName.begin();\n         it != m_byName.end(); ++it)\n    {\n        if (it->second)\n            it->second->m_template->createWreckTemplate();\n    }\n}\n\n}  \n",
       "old": "void AITemplateManager::getAllUsedTemplateFiles(std::list<std::string>& out) const\n{\n    std::set<std::string> files;\n    for (std::map<AITemplate*, std::string>::const_iterator it = m_workingFiles.begin();\n         it != m_workingFiles.end(); ++it)\n        files.insert(it->second);\n    for (std::set<std::string>::const_iterator it = files.begin(); it != files.end(); ++it)\n        out.insert(out.end(), *it);\n}\n\n}  \n"
+    },
+    {
+      "new": "    if (m_byName.find(name) != m_byName.end())\n    {\n        BF_ASSERT(!\"Template already exists\");\n        Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/AITemplateManager.cpp\", 38, \"\")\n",
+      "old": "    if (m_byName.find(name) != m_byName.end())\n    {\n        Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/AITemplateManager.cpp\", 38, \"\")\n"
     }
   ],
   "version": 1

@@ -1434,16 +1434,38 @@ bool ObjectTemplateAdm::saveAllUsedTemplates(const std::string& path) const
 }
 
  
+inline void clearMatrixRows(Mat4& matrix)
+/* RECON: unverified */ {
+    float* row = matrix.m;
+    for (int i = 3; i != -1; --i, row += 4)
+    {
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+    }
+}
+
+inline void setMatrixRow(Mat4& matrix, int index, float x, float y, float z, float w)
+/* RECON: unverified */ {
+    float* row = &matrix.m[index * 4];
+    row[0] = x;
+    row[1] = y;
+    row[2] = z;
+    row[3] = w;
+}
+
+inline void scaleInPlace(Vec3& vector, float scale)
+/* RECON: unverified */ {
+    vector.x *= scale;
+    vector.y *= scale;
+    vector.z *= scale;
+}
+
 Mat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)
 /* RECON: different 33:31911 */ {
     Mat4 camera;
-    for (int i = 0; i < 4; ++i)
-    {
-        camera.m[i * 4] = 0.0f;
-        camera.m[i * 4 + 1] = 0.0f;
-        camera.m[i * 4 + 2] = 0.0f;
-        camera.m[i * 4 + 3] = 0.0f;
-    }
+    clearMatrixRows(camera);
     camera.m[0] = 1.0f;
     camera.m[1] = 0.0f;
     camera.m[2] = 0.0f;
@@ -1462,13 +1484,7 @@ Mat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)
     camera.m[15] = 1.0f;
 
     Mat4 result;
-    for (int i = 0; i < 4; ++i)
-    {
-        result.m[i * 4] = 0.0f;
-        result.m[i * 4 + 1] = 0.0f;
-        result.m[i * 4 + 2] = 0.0f;
-        result.m[i * 4 + 3] = 0.0f;
-    }
+    clearMatrixRows(result);
     result.m[15] = 1.0f;
     result.m[10] = 1.0f;
     result.m[5] = 1.0f;
@@ -1482,28 +1498,13 @@ Mat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)
             object = 0;
     }
     const float distance = static_cast<float>(object->getVisualBoundingRadius()) * 3.0f;
-    forward.x = static_cast<float>(forward.x * distance);
-    forward.y = static_cast<float>(forward.y * distance);
-    forward.z = static_cast<float>(forward.z * distance);
-    const Vec3 translation(forward.x + position.x,
-                           forward.y + position.y,
-                           forward.z + position.z);
-    result.m[0] = 1.0f;
-    result.m[1] = 0.0f;
-    result.m[2] = 0.0f;
-    result.m[3] = 0.0f;
-    result.m[4] = 0.0f;
-    result.m[5] = 1.0f;
-    result.m[6] = 0.0f;
-    result.m[7] = 0.0f;
-    result.m[8] = 0.0f;
-    result.m[9] = 0.0f;
-    result.m[10] = 1.0f;
-    result.m[11] = 0.0f;
-    result.m[15] = 1.0f;
-    result.m[12] = translation.x;
-    result.m[13] = translation.y;
-    result.m[14] = translation.z;
+    scaleInPlace(forward, distance);
+    setMatrixRow(result, 0, 1.0f, 0.0f, 0.0f, 0.0f);
+    setMatrixRow(result, 1, 0.0f, 1.0f, 0.0f, 0.0f);
+    setMatrixRow(result, 2, 0.0f, 0.0f, 1.0f, 0.0f);
+    setMatrixRow(result, 3, forward.x + position.x,
+                 forward.y + position.y,
+                 forward.z + position.z, 1.0f);
     return result;
 }
 

@@ -695,13 +695,13 @@ void ClientVoteManager::displayMessage(ClientVoteMessage message, bool evenIfNot
  
  
 bool ClientVoteManager::sendMutinyIssue()
-/* RECON: different 33:49704 */ {
-    bool result = false;
-    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;
+{
+    if (!participatesInVoting()) return false;
+    if (!world::playerManager) return false;
+    if (m_dword04) return false;
     if (getDisallowedForTimePeriod()) {
         displayMessage(static_cast<ClientVoteMessage>(0), false);
-        result = false;
-        return result;
+        return false;
     }
     const int team = world::playerManager->getLocalHumanPlayer()->getTeam();
     const int commander = static_cast<ISquadManager*>(squadManager)->getCommander(team);
@@ -717,8 +717,7 @@ bool ClientVoteManager::sendMutinyIssue()
     } else {
         eventManager->postEventNextUpdate(ECGameLogic, 15, event);
     }
-    result = true;
-    return result;
+    return true;
 }
 
  
@@ -726,29 +725,26 @@ bool ClientVoteManager::sendMutinyIssue()
  
 bool ClientVoteManager::sendKickIssue(int playerId)
 /* RECON: different 33:66253 */ {
-    bool result = false;
-    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;
+    if (!participatesInVoting()) return false;
+    if (!world::playerManager) return false;
+    if (m_dword04) return false;
     if (playerId == world::playerManager->getLocalHumanPlayer()->getId()) {
         displayMessage(static_cast<ClientVoteMessage>(2), false);
-        result = false;
-        return result;
+        return false;
     }
     if (playerId == 255 || playerId == -1) {
         displayMessage(static_cast<ClientVoteMessage>(4), false);
-        result = false;
-        return result;
+        return false;
     }
     if (world::playerManager) {
         world::IPlayer* const target = world::playerManager->getPlayerFromId(playerId);
         if (target) {
-            result = false;
-            if (target->getIsAIPlayer()) return result;
+            if (target->getIsAIPlayer()) return false;
         }
     }
     if (getDisallowedForTimePeriod()) {
         displayMessage(static_cast<ClientVoteMessage>(0), false);
-        result = false;
-        return result;
+        return false;
     }
     VoteEvent* event = new VoteEvent;
     event->m_voteType = 2;
@@ -763,8 +759,7 @@ bool ClientVoteManager::sendKickIssue(int playerId)
         eventManager->postEventNextUpdate(ECGameLogic, 15, event);
     }
     m_messageDisplayed = false;
-    result = true;
-    return result;
+    return true;
 }
 
  
@@ -797,8 +792,9 @@ bool ClientVoteManager::sendMapIssue(int mapIndex)
  
  
 bool ClientVoteManager::sendVote(Vote::VoteOption option)
-/* RECON: different 33:32902 */ {
-    if (!participatesInVoting() || !world::playerManager) return false;
+{
+    if (!participatesInVoting()) return false;
+    if (!world::playerManager) return false;
     if ((m_dword04 == 2 || m_dword04 == 3)
         && m_dword08 == world::playerManager->getLocalHumanPlayer()->getId()) return false;
     VoteEvent* event = new VoteEvent(m_dword04);

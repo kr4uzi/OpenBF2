@@ -162,9 +162,7 @@ unsigned int ZWriter::write(const void* buffer, unsigned int size)
     m_zstream->avail_in = size;
     m_zstream->next_out = m_buffer;
     m_zstream->avail_out = m_bufferSize;
-    if (!m_zstream->avail_in && m_zstream->avail_out)
-        return size;
-    for (;;) {
+    while (m_zstream->avail_in || !m_zstream->avail_out) {
         m_zstream->next_out = m_buffer;
         m_zstream->avail_out = m_bufferSize;
         const int result = deflate(m_zstream, Z_NO_FLUSH);
@@ -179,9 +177,8 @@ unsigned int ZWriter::write(const void* buffer, unsigned int size)
         const unsigned int produced = m_bufferSize - m_zstream->avail_out;
         if (produced)
             m_stream->write(m_buffer, produced);
-        if (!m_zstream->avail_in && m_zstream->avail_out)
-            return size;
     }
+    return size;
 }
 
  

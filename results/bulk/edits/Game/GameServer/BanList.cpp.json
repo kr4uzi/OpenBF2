@@ -159,6 +159,14 @@
     {
       "new": "                std::sprintf(buffer, \"%d\", verbose ? it->second.expireTime - now : it->second.expireTime);\n                out.push_back(keyPrefix + it->first + timeSeparator + buffer);\n",
       "old": "                if (verbose)\n                    std::sprintf(buffer, \"%d\", it->second.expireTime - now);\n                else\n                    std::sprintf(buffer, \"%d\", it->second.expireTime);\n                out.push_back(keyPrefix + it->first + timeSeparator + buffer);\n"
+    },
+    {
+      "new": "    std::time_t currentTime;\n    const int now = static_cast<int>(std::time(&currentTime));\n    std::string lowered(text);\n    for (std::string::iterator it = lowered.begin(); it != lowered.end(); ++it)\n        *it = static_cast<char>(std::tolower(*it));\n\n    if (lowered == \"\" || lowered == \"perm\")\n",
+      "old": "    const int now = static_cast<int>(std::time(0));\n    std::string lowered(text);\n    for (std::string::iterator it = lowered.begin(); it != lowered.end(); ++it)\n        *it = static_cast<char>(std::tolower(*it));\n\n    if (lowered.empty() || lowered == \"perm\")\n"
+    },
+    {
+      "new": "    if (isNumeric(text))\n    {\n        if (text[0] == ':')\n            out.expireTime = std::atoi(text.substr(1).c_str());\n        else\n            out.expireTime = now + std::atoi(text.c_str());\n        out.banType = 0;\n        return true;\n    }\n    return false;\n}\n",
+      "old": "    if (!isNumeric(text))\n        return false;\n\n    if (!text.empty() && text[0] == ':')\n        out.expireTime = std::atoi(text.substr(1).c_str());\n    else\n        out.expireTime = now + std::atoi(text.c_str());\n    out.banType = 0;\n    return true;\n}\n"
     }
   ],
   "version": 1

@@ -171,6 +171,14 @@
     {
       "new": "            const Vec3 queryPosition(origin.x, origin.y, origin.z);\n            const Vec3& translation = transform.getTranslation();\n            const Vec3 objectPosition(translation.x, translation.y, translation.z);\n            delta.x = queryPosition.x - objectPosition.x;\n            delta.y = queryPosition.y - objectPosition.y;\n            delta.z = queryPosition.z - objectPosition.z;\n            const float objectRadius = holder->radius + m_queryRadius;\n            if (delta.x * delta.x + (delta.y * delta.y + delta.z * delta.z)\n                < objectRadius * objectRadius)\n",
       "old": "            const Vec3 queryPosition = origin;\n            const Vec3 objectPosition = matrixPosition(transform);\n            delta.x = queryPosition.x - objectPosition.x;\n            delta.y = queryPosition.y - objectPosition.y;\n            delta.z = queryPosition.z - objectPosition.z;\n            const float objectRadius = m_queryRadius + holder->radius;\n            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z\n                < objectRadius * objectRadius)\n"
+    },
+    {
+      "new": "    const Vec3& previousPosition = holder->position;\n    const Vec3& currentPosition = worldObject->getAbsoluteTransformation().getTranslation();\n",
+      "old": "    const Vec3& currentPosition = worldObject->getAbsoluteTransformation().getTranslation();\n    const Vec3& previousPosition = holder->position;\n"
+    },
+    {
+      "new": "    const Vec3& nodePosition = node->position;\n    const Vec3 delta(nodePosition.x - m_queryOrigin->x,\n                     nodePosition.y - m_queryOrigin->y,\n                     nodePosition.z - m_queryOrigin->z);\n    const float distanceSquared = delta.x * delta.x + delta.z * delta.z;\n    const float combinedRadius = m_queryRadius + node->radius;\n    if (distanceSquared > combinedRadius * combinedRadius)\n        return;\n\n    for (std::list<ObjectHolder*>::const_iterator it = node->objects.begin();\n         it != node->objects.end(); ++it)\n    {\n        ObjectHolder* const holder = *it;\n",
+      "old": "    const Vec3 delta(node->position.x - m_queryOrigin->x,\n                     node->position.y - m_queryOrigin->y,\n                     node->position.z - m_queryOrigin->z);\n    const float combinedRadius = m_queryRadius + node->radius;\n    if (delta.x * delta.x + delta.z * delta.z > combinedRadius * combinedRadius)\n        return;\n\n    for (std::list<ObjectHolder*>::iterator it = node->objects.begin();\n         it != node->objects.end(); ++it)\n    {\n        ObjectHolder* holder = *it;\n"
     }
   ],
   "version": 1

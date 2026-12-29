@@ -1188,26 +1188,30 @@ bool Soldier::applyCameraAnimation(const Mat4& input, Mat4& output)
     if (!*anim_playCameraAnimations || (m_characterMode == 1 && !m_ragDoll))
         return false;
 
-    if (m_ragDoll)
-    {
-        Mat4 rotation = Mat4::getIdentity();
-        setRotationZXY(rotation, -m_float328[1], -m_float328[0], -m_float324);
-        const Mat4 previous = output;
-        output.rotMult(previous, rotation);
-        output.m[12] = m_float318;
-        output.m[13] = m_float31C[0];
-        output.m[14] = m_float31C[1];
-    }
-    else
+    if (!m_ragDoll)
     {
         anim::Skeleton* const skeleton = *reinterpret_cast<anim::Skeleton**>(
             reinterpret_cast<unsigned char*>(&m_animSkeleton)
             + 2 * sizeof(void*) * m_characterMode);
-        const Mat4 root = skeleton->m_bones[0].m_transform;
-        Mat4 animatedRoot = Mat4::getIdentity();
+        Mat4 root;
+        root = skeleton->m_bones[0].m_transform;
+        Mat4 animatedRoot;
+        animatedRoot.m[0] = animatedRoot.m[5] = animatedRoot.m[10] = animatedRoot.m[15] = 1.0f;
         animatedRoot.mult(root, m_soldierTemplate->m_bone0InverseTransform);
         output.mult(animatedRoot, input);
         m_mat33C = input;
+    }
+    else
+    {
+        Mat4 rotation;
+        rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f;
+        setRotationZXY(rotation, -m_float328[1], -m_float328[0], -m_float324);
+        Mat4 previous;
+        previous = output;
+        output.rotMult(previous, rotation);
+        output.m[12] = m_float318;
+        output.m[13] = m_float31C[0];
+        output.m[14] = m_float31C[1];
     }
     return true;
 }

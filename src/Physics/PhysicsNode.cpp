@@ -73,6 +73,30 @@ static inline void accumulateVec3(Vec3& sum, const Vec3& v)
     sum.z += v.z;
 }
 
+static inline void addInto(Vec3& dst, const Vec3& src)
+/* RECON: unverified */ {
+    dst.x = src.x + dst.x;
+    dst.y = src.y + dst.y;
+    dst.z = src.z + dst.z;
+}
+
+static inline Vec3 vecDifference(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+static inline Vec3 vecCross(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return Vec3(a.y * b.z - a.z * b.y,
+                a.z * b.x - a.x * b.z,
+                a.x * b.y - a.y * b.x);
+}
+
+static inline Vec3 vecScale(const Vec3& v, float s)
+/* RECON: unverified */ {
+    return Vec3(v.x * s, v.y * s, v.z * s);
+}
+
 static inline void zero(Vec3& v) /* RECON: unverified */ { v.x = v.y = v.z = 0.0f; }
 
 static inline Mat4 physicsNodeIdentity()
@@ -373,28 +397,15 @@ void PhysicsNode::addAccelerationAtRelativePosition(const Vec3& relativePosition
         getParent()->addAccelerationAtRelativePosition(relativePosition,acceleration); return;
     }
 
-    const float positionalX = acceleration.x + m_positionalAcceleration.x;
-    m_positionalAcceleration.x = positionalX;
-    m_positionalAcceleration.y = acceleration.y + m_positionalAcceleration.y;
-    m_positionalAcceleration.z = acceleration.z + m_positionalAcceleration.z;
-
-    if (fabsf(positionalX) < EPS) m_positionalAcceleration.x = 0.0f;
+    addInto(m_positionalAcceleration, acceleration);
+    if (fabsf(m_positionalAcceleration.x) < EPS) m_positionalAcceleration.x = 0.0f;
     if (fabsf(m_positionalAcceleration.y) < EPS) m_positionalAcceleration.y = 0.0f;
     if (fabsf(m_positionalAcceleration.z) < EPS) m_positionalAcceleration.z = 0.0f;
 
-    const Vec3 radius(relativePosition.x - m_centerOfMassOffset.x,
-                      relativePosition.y - m_centerOfMassOffset.y,
-                      relativePosition.z - m_centerOfMassOffset.z);
-    const Vec3 moment(radius.y * acceleration.z - radius.z * acceleration.y,
-                      radius.z * acceleration.x - radius.x * acceleration.z,
-                      radius.x * acceleration.y - radius.y * acceleration.x);
-
-    const float rotationalX = moment.x + m_rotationalAcceleration.x;
-    m_rotationalAcceleration.x = rotationalX;
-    m_rotationalAcceleration.y = moment.y + m_rotationalAcceleration.y;
-    m_rotationalAcceleration.z = moment.z + m_rotationalAcceleration.z;
-
-    if (fabsf(rotationalX) < EPS) m_rotationalAcceleration.x = 0.0f;
+    Vec3 radius = vecDifference(relativePosition, m_centerOfMassOffset);
+    Vec3 moment = vecCross(radius, acceleration);
+    addInto(m_rotationalAcceleration, moment);
+    if (fabsf(m_rotationalAcceleration.x) < EPS) m_rotationalAcceleration.x = 0.0f;
     if (fabsf(m_rotationalAcceleration.y) < EPS) m_rotationalAcceleration.y = 0.0f;
     if (fabsf(m_rotationalAcceleration.z) < EPS) m_rotationalAcceleration.z = 0.0f;
 #else
@@ -541,20 +552,16 @@ void PhysicsNode::addRelativeImpulse(const Vec3& relativePosition, const Vec3& i
         return;
     }
 
-    m_localLinearSpeed.x += impulse.x;
-    m_localLinearSpeed.y += impulse.y;
-    m_localLinearSpeed.z += impulse.z;
-    snapSmall(m_localLinearSpeed);
+    addInto(m_localLinearSpeed, impulse);
+    if (fabsf(m_localLinearSpeed.x) < EPS) m_localLinearSpeed.x = 0.0f;
+    if (fabsf(m_localLinearSpeed.y) < EPS) m_localLinearSpeed.y = 0.0f;
+    if (fabsf(m_localLinearSpeed.z) < EPS) m_localLinearSpeed.z = 0.0f;
 
-    Vec3 moment;
-    moment.x = relativePosition.y * impulse.z - relativePosition.z * impulse.y;
-    moment.y = relativePosition.z * impulse.x - relativePosition.x * impulse.z;
-    moment.z = relativePosition.x * impulse.y - relativePosition.y * impulse.x;
-
-    m_localAngularSpeed.x += moment.x;
-    m_localAngularSpeed.y += moment.y;
-    m_localAngularSpeed.z += moment.z;
-    snapSmall(m_localAngularSpeed);
+    Vec3 moment = vecCross(relativePosition, impulse);
+    addInto(m_localAngularSpeed, moment);
+    if (fabsf(m_localAngularSpeed.x) < EPS) m_localAngularSpeed.x = 0.0f;
+    if (fabsf(m_localAngularSpeed.y) < EPS) m_localAngularSpeed.y = 0.0f;
+    if (fabsf(m_localAngularSpeed.z) < EPS) m_localAngularSpeed.z = 0.0f;
 }
 
  
@@ -1508,7 +1515,7 @@ void PhysicsNode::updateRotationalDragSimple(float radius, float factor)
     
     if (!m_enabled || m_isPlatformPhysics) return;
     const float k = (((((((((((radius))*((radius))))*((-3.1415927f))))*((m_drag))))*((factor))))/((m_mass)));
-    Vec3 drag(m_rotationalSpeed.x * k, m_rotationalSpeed.y * k, m_rotationalSpeed.z * k);
+    Vec3 drag = vecScale(m_rotationalSpeed, k);
     accumulateVec3(m_rotationalAcceleration, drag);
     if (fabsf(m_rotationalAcceleration.x) < EPS) m_rotationalAcceleration.x = 0.0f;
     if (fabsf(m_rotationalAcceleration.y) < EPS) m_rotationalAcceleration.y = 0.0f;

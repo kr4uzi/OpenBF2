@@ -22,6 +22,15 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+namespace {
+
+inline float absoluteDifference(float a, float b)
+/* RECON: unverified */ {
+    return std::fabs(a - b);
+}
+
+}
+
 DefaultAnimationComp::DefaultAnimationComp(DefaultAnimationCompTemplate* objectTemplate)
     : AnimationComp(objectTemplate)
     , m_defaultRefCount(1)
@@ -224,17 +233,17 @@ void* DefaultAnimationCompTemplate::queryImplementation(unsigned int classId)
 }
 
 bool DefaultAnimationCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:49666 */ {
+{
+    std::ostringstream script;
     if (!AnimationCompTemplate::makeScript(stream))
         return false;
 
-    std::ostringstream script;
     if (m_useShiftAnimation)
     {
         script << "ObjectTemplate.animation.useShiftAnimation "
                << m_useShiftAnimation << std::endl;
     }
-    if (std::fabs(m_shiftDelay) > 1.1920929e-7f)
+    if (absoluteDifference(m_shiftDelay, 0.0f) > 1.1920929e-7f)
         script << "ObjectTemplate.animation.shiftDelay " << m_shiftDelay << std::endl;
     if (m_loopingFire)
         script << "ObjectTemplate.animation.loopingFire " << m_loopingFire << std::endl;

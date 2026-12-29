@@ -39,6 +39,18 @@
     {
       "new": "    speed.set(transform.m[8], transform.m[9], transform.m[10]);\n",
       "old": "    speed.x = transform.m[8];\n    speed.y = transform.m[9];\n    speed.z = transform.m[10];\n"
+    },
+    {
+      "new": "static inline void showHitIndicator(IProjectileObject* projectile, bool show)\n{\n    projectile->getPlayer()->setHitIndicator(show);\n}\n\nUAVVehicle::UAVVehicle(const UAVVehicleTemplate* objectTemplate)\n    : Bundle(objectTemplate)\n",
+      "old": "UAVVehicle::UAVVehicle(const UAVVehicleTemplate* objectTemplate)\n    : Bundle(objectTemplate)\n"
+    },
+    {
+      "new": "        showHitIndicator(projectile, true);\n",
+      "old": "        projectile->getPlayer()->setHitIndicator(true);\n"
+    },
+    {
+      "new": "    IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(\n        object_detail::LayoutAccess::physicsNode(this));\n    Vec3 speed(0.0f, m_turnRate, 0.0f);\n    physicsNode->setRotationalSpeed(speed);\n",
+      "old": "    Vec3 speed(0.0f, m_turnRate, 0.0f);\n\n    IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(\n        object_detail::LayoutAccess::physicsNode(this));\n    physicsNode->setRotationalSpeed(speed);\n"
     }
   ],
   "version": 1

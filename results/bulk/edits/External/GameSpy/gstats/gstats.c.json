@@ -15,6 +15,14 @@
     {
       "new": "\tinternal_init = 1;\n\tenc1[0] = 'G';\n#ifdef ALLOW_DISK\n\tenc2[0] = 'I';\n#endif\n\tenc3[0] = 'P';\n#ifdef ALLOW_DISK\n\tstatsfile[0] = 'g';\n#endif\n\tfinalstr[0] = '\\\\';\n}\n",
       "old": "\tinternal_init = 1;\n\tenc1[0] = 'G';\n\tenc3[0] = 'P';\n\tfinalstr[0] = '\\\\';\n\n#ifdef ALLOW_DISK\n\tstatsfile[0] = 'g';\n\tenc2[0] = 'I';\n#endif\n}\n"
+    },
+    {
+      "new": "\t\t\t// Otherwise connected\n\t\t\tassert(aResult == 1 && aWriteFlag == 1);\n\n\t\t\tstats_initstate = init_awaitchallenge;\n",
+      "old": "\n\t\t\t// Otherwise connected\n\t\t\tassert(aResult == 1 && aWriteFlag == 1);\n\t\t\tstats_initstate = init_awaitchallenge;\n"
+    },
+    {
+      "new": "\t\tint anError = GOAGetLastError(sock);\n\t\tif ((anError != WSAEWOULDBLOCK) && (anError != WSAETIMEDOUT) && (anError != WSAEINPROGRESS)) {\n\t\t\tclosesocket(sock);\n\t\t\treturn GE_NOCONNECT;\n\t\t}\n\t\tclosesocket(sock);\n\t\treturn GE_DATAERROR; //temp fix in case len == -1, SOCKET_ERROR\n",
+      "old": "\t\tint anError = GOAGetLastError(sock);\n\t\tclosesocket(sock);\n\n\t\tif ((anError != WSAEWOULDBLOCK) && (anError != WSAETIMEDOUT) && (anError != WSAEINPROGRESS))\n\t\t\treturn GE_NOCONNECT;\n\t\telse\n\t\t\treturn GE_DATAERROR; //temp fix in case len == -1, SOCKET_ERROR\n"
     }
   ],
   "version": 1

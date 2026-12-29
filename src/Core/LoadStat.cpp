@@ -165,8 +165,22 @@ void LoadStat::setCurrentFile(const std::string& file)
  
  
  
+void LoadStat::unregisterLoadCallback()
+{
+    m_unknown0B = true;                       
+    executeLoadCallback();                    
+
+    g_system->sleep(100);                     
+
+    m_loadCallback = 0;                       
+    if (m_unknown1C > 0.0f)
+        m_unknown1C = -1.0f;                  
+
+    resetLoadStats();
+}
+
 void LoadStat::setNextLoadPart(NextLoadPart* part)
-/* RECON: different 33:21327 */ {
+{
     systemInfo()->getMemoryUsage();           
 
     if (!part || !part->steps)
@@ -191,23 +205,6 @@ void LoadStat::setNextLoadPart(NextLoadPart* part)
 
     if (m_unknown3C > 1.0f)
         m_unknown3C = 1.0f;
-}
-
-
- 
- 
-void LoadStat::unregisterLoadCallback()
-{
-    m_unknown0B = true;                       
-    executeLoadCallback();                    
-
-    g_system->sleep(100);                     
-
-    m_loadCallback = 0;                       
-    if (m_unknown1C > 0.0f)
-        m_unknown1C = -1.0f;                  
-
-    resetLoadStats();
 }
 
 }  

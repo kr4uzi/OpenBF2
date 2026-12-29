@@ -322,24 +322,23 @@ unsigned int BspBuilder::buildSimpleNode(BspBuilderNode& node)
     result.axis = node.axis;
     for (unsigned int side = 0; side < 2; ++side)
     {
-        BspBuilderNode& child = *node.children[side];
-        if (child.children[0] || child.children[1])
+        if (!node.children[side]->children[0] && !node.children[side]->children[1])
         {
-            result.faceCount[side] = 0;
-            result.faceIndices[side] = 0;
-            result.children[side] = buildSimpleNode(child);
-        }
-        else
-        {
-            result.faceCount[side] = static_cast<unsigned int>(child.faces.size());
+            result.faceCount[side] = static_cast<unsigned int>(node.children[side]->faces.size());
             if (result.faceCount[side])
             {
                 result.faceIndices[side] = &m_faceReferences[0] + m_faceReferences.size();
                 for (unsigned int i = 0; i < result.faceCount[side]; ++i)
-                    m_faceReferences.push_back(child.faces[i]->index);
+                    m_faceReferences.push_back(node.children[side]->faces[i]->index);
             }
             else result.faceIndices[side] = 0;
             result.children[side] = 0;
+        }
+        else
+        {
+            result.faceCount[side] = 0;
+            result.faceIndices[side] = 0;
+            result.children[side] = buildSimpleNode(*node.children[side]);
         }
     }
     return index;

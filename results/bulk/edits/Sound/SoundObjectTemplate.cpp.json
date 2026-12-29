@@ -175,6 +175,14 @@
     {
       "new": "    parseTemplateFilenames(&pieces, &scratch, filenames);\n    impl->setFilenames(&pieces[0], int(pieces.size()));\n",
       "old": "    parseTemplateFilenames(&pieces, &s_scratch, filenames);\n    impl->setFilenames(pieces.empty() ? 0 : &pieces[0], int(pieces.size()));\n"
+    },
+    {
+      "new": " \n",
+      "old": " \n \n \nstd::string SoundObjectTemplate::getFilename() const\n{\n    std::stringstream value;\n    int count = 0;\n    const char** const filenames = m_impl->getFilenames(&count);\n    for (int index = 0; index < count; ++index)\n    {\n        if (filenames[index])\n            value << filenames[index];\n        if (index != count - 1)\n            value << ',';\n    }\n    return value.str();\n}\n\n"
+    },
+    {
+      "new": "std::string SoundObjectTemplate::getFilename() const\n{\n    std::stringstream value;\n    int count = 0;\n    const char** const filenames = m_impl->getFilenames(&count);\n    for (int index = 0; index < count; ++index)\n    {\n        if (filenames[index])\n            value << filenames[index];\n        if (index != count - 1)\n            value << ',';\n    }\n    return value.str();\n}\n\nnamespace {\n\nbool soundVecIsZero(const Vec3& value)\n",
+      "old": "namespace {\n\nbool soundVecIsZero(const Vec3& value)\n"
     }
   ],
   "version": 1

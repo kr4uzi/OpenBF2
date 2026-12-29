@@ -79,6 +79,18 @@
     {
       "new": "            const Vec2 projected(direction.x * projection + start.x,\n                                 direction.y * projection + start.y);\n            point = projected;\n",
       "old": "            point = Vec2(direction.x * projection + start.x,\n                         direction.y * projection + start.y);\n"
+    },
+    {
+      "new": "static inline bool ge(float a, float b)\n{\n    return a >= b;\n}\n\nstatic inline void setRow(float* row, float x, float y, float z, float w)\n{\n    row[0] = x;\n    row[1] = y;\n    row[2] = z;\n    row[3] = w;\n}\n\nstatic inline Vec3 addPosition(const Vec3& offset, const Vec3& position)\n{\n    return Vec3(offset.x + position.x,\n                offset.y + position.y,\n                offset.z + position.z);\n}\n",
+      "old": "static inline bool ge(float a, float b)\n{\n    return a >= b;\n}\n"
+    },
+    {
+      "new": "    m_areaTemplate = objectTemplate;\n    setRow(m_areaTransformation.m, 1.0f, 0.0f, 0.0f, 0.0f);\n    setRow(m_areaTransformation.m + 4, 0.0f, 1.0f, 0.0f, 0.0f);\n    setRow(m_areaTransformation.m + 8, 0.0f, 0.0f, 1.0f, 0.0f);\n    setRow(m_areaTransformation.m + 12, 0.0f, 0.0f, 0.0f, 1.0f);\n",
+      "old": "    m_areaTemplate = objectTemplate;\n    matrix[0] = 1.0f;\n    matrix[1] = 0.0f;\n    matrix[2] = 0.0f;\n    matrix[3] = 0.0f;\n    matrix[4] = 0.0f;\n    matrix[5] = 1.0f;\n    matrix[6] = 0.0f;\n    matrix[7] = 0.0f;\n    matrix[8] = 0.0f;\n    matrix[9] = 0.0f;\n    matrix[10] = 1.0f;\n    matrix[11] = 0.0f;\n    matrix[12] = 0.0f;\n    matrix[13] = 0.0f;\n    matrix[14] = 0.0f;\n    matrix[15] = 1.0f;\n"
+    },
+    {
+      "new": "        arrow->setAbsolutePosition(\n            addPosition(Vec3(relative.x, 0.0f, relative.z), getAbsolutePosition()));\n",
+      "old": "        const Vec3& updatedPosition = getAbsolutePosition();\n        const Vec3 offset(relative.x, 0.0f, relative.z);\n        const Vec3 arrowPosition(offset.x + updatedPosition.x,\n                                 offset.y + updatedPosition.y,\n                                 offset.z + updatedPosition.z);\n        arrow->setAbsolutePosition(arrowPosition);\n"
     }
   ],
   "version": 1

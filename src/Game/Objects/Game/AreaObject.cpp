@@ -16,9 +16,24 @@ static inline bool ge(float a, float b)
     return a >= b;
 }
 
+static inline void setRow(float* row, float x, float y, float z, float w)
+/* RECON: unverified */ {
+    row[0] = x;
+    row[1] = y;
+    row[2] = z;
+    row[3] = w;
+}
+
+static inline Vec3 addPosition(const Vec3& offset, const Vec3& position)
+/* RECON: unverified */ {
+    return Vec3(offset.x + position.x,
+                offset.y + position.y,
+                offset.z + position.z);
+}
+
 AreaObject::AreaObject(const AreaObjectTemplate* objectTemplate)
     : Bundle(objectTemplate)
-/* RECON: different 33:10480 33:27639 */ {
+{
     float* matrix = m_areaTransformation.m;
     float* row = matrix;
     for (int i = 3; i != -1; --i, row += 4)
@@ -36,22 +51,10 @@ AreaObject::AreaObject(const AreaObjectTemplate* objectTemplate)
     updateFlags(0x400, 0);
     updateFlags(2, 0);
     m_areaTemplate = objectTemplate;
-    matrix[0] = 1.0f;
-    matrix[1] = 0.0f;
-    matrix[2] = 0.0f;
-    matrix[3] = 0.0f;
-    matrix[4] = 0.0f;
-    matrix[5] = 1.0f;
-    matrix[6] = 0.0f;
-    matrix[7] = 0.0f;
-    matrix[8] = 0.0f;
-    matrix[9] = 0.0f;
-    matrix[10] = 1.0f;
-    matrix[11] = 0.0f;
-    matrix[12] = 0.0f;
-    matrix[13] = 0.0f;
-    matrix[14] = 0.0f;
-    matrix[15] = 1.0f;
+    setRow(m_areaTransformation.m, 1.0f, 0.0f, 0.0f, 0.0f);
+    setRow(m_areaTransformation.m + 4, 0.0f, 1.0f, 0.0f, 0.0f);
+    setRow(m_areaTransformation.m + 8, 0.0f, 0.0f, 1.0f, 0.0f);
+    setRow(m_areaTransformation.m + 12, 0.0f, 0.0f, 0.0f, 1.0f);
 }
 AreaObject::~AreaObject() {}
 void AreaObject::init() { Bundle::init(); }
@@ -199,12 +202,8 @@ void AreaObject::addAbsolutePoint()
     {
         IObject* arrow = arrowTemplate->createObject();
         arrow->init();
-        const Vec3& updatedPosition = getAbsolutePosition();
-        const Vec3 offset(relative.x, 0.0f, relative.z);
-        const Vec3 arrowPosition(offset.x + updatedPosition.x,
-                                 offset.y + updatedPosition.y,
-                                 offset.z + updatedPosition.z);
-        arrow->setAbsolutePosition(arrowPosition);
+        arrow->setAbsolutePosition(
+            addPosition(Vec3(relative.x, 0.0f, relative.z), getAbsolutePosition()));
     }
 }
  

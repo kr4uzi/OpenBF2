@@ -10,6 +10,7 @@
 #include "../../../IO/Network/INetworkableObject.h"
 #include "../../../IO/Network/NetworkStats.h"
 #include "../../../Math/Quat.h"
+#include "../../../Math/Vec3.h"
 
 namespace dice {
 namespace hfe {
@@ -52,17 +53,25 @@ public:
     {
         Record() : time(0.0f), byte04(false)
         /* RECON: unverified */ {
-            position[0] = position[1] = position[2] = 0.0f;
-            velocity[0] = velocity[1] = velocity[2] = 0.0f;
-            rotation.x = rotation.y = rotation.z = 0.0f;
-            rotation.w = 1.0f;
+            setIdentity(rotation);
+            rotation.x = 0.0f;
+            rotation.y = 0.0f;
+            rotation.z = 0.0f;
+        }
+
+        static void setIdentity(Quat& q)
+        /* RECON: unverified */ {
+            q.x = 0.0f;
+            q.y = 0.0f;
+            q.z = 0.0f;
+            q.w = 1.0f;
         }
 
           float time;
           bool  byte04;
           int   dword08;                
-          float position[3];
-          float velocity[3];            
+          Vec3  position;
+          Vec3  velocity;
           Quat  rotation;               
           int   followedPlayerId;
     };

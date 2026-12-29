@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "\tGHTTPBool mInitialized;\n\tGHTTPBool mSessionEstablished;  // handshake completed?\n\n\t// Functions for engine use\n\tGHTTPEncryptorInitFunc      mInitFunc;\n\tGHTTPEncryptorCleanupFunc   mCleanupFunc;\n\tGHTTPEncryptorEncryptFunc   mEncryptFunc;\n\tGHTTPEncryptorDecryptFunc   mDecryptFunc;\n\n\tGHTTPBool mSessionStarted;      // handshake started?\n\t\n",
+      "old": "\tGHTTPBool mInitialized;\n\tGHTTPBool mSessionStarted;      // handshake started?\n\tGHTTPBool mSessionEstablished;  // handshake completed?\n\t\n"
+    },
+    {
+      "new": "\tGHTTPBool mLibSendsHandshakeMessages;  \n\n\tGHTTPEncryptorStartFunc     mStartFunc;  // start the handshake process\n} GHIEncryptor;\n",
+      "old": "\tGHTTPBool mLibSendsHandshakeMessages;  \n\n\t// Functions for engine use\n\tGHTTPEncryptorInitFunc      mInitFunc;\n\tGHTTPEncryptorCleanupFunc   mCleanupFunc;\n\tGHTTPEncryptorStartFunc     mStartFunc;  // start the handshake process\n\tGHTTPEncryptorEncryptFunc   mEncryptFunc;\n\tGHTTPEncryptorDecryptFunc   mDecryptFunc;\n} GHIEncryptor;\n"
+    }
+  ],
+  "version": 1
+}

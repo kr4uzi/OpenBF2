@@ -32,20 +32,24 @@ InteractiveConsole::~InteractiveConsole()
 void InteractiveConsole::output(const std::string& text)
 /* RECON: different 33:12265 */ {
     int position = -1;
-    char line[140];
+    char line[128];
     do
     {
         ++position;
         int length = 0;
-        while (text.c_str()[position] != '\0' && text.c_str()[position] != '\n')
+        while (text[position] != '\0' && text[position] != '\n')
         {
-            line[length++] = text.c_str()[position++];
+            line[length++] = text[position++];
             if (length > m_maxLineSize)
             {
                 line[length] = '\0';
                 if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))
+                {
                     m_lines.pop_front();
-                m_lines.push_back(std::string(line));
+                    m_lines.push_back(std::string(line));
+                }
+                else
+                    m_lines.push_back(std::string(line));
                 ++m_linesWritten;
                 length = 1;
                 line[0] = ' ';
@@ -55,11 +59,15 @@ void InteractiveConsole::output(const std::string& text)
         if (length != 0)
         {
             if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))
+            {
                 m_lines.pop_front();
-            m_lines.push_back(std::string(line));
+                m_lines.push_back(std::string(line));
+            }
+            else
+                m_lines.push_back(std::string(line));
             ++m_linesWritten;
         }
-    } while (text.c_str()[position] != '\0');
+    } while (text[position] != '\0');
 }
 
  

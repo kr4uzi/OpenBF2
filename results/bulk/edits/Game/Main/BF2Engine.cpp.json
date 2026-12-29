@@ -183,6 +183,10 @@
     {
       "new": "                rows.push_back(std::pair<std::string, std::string>(\"Server settings\",\n                                                                  settingsText.str()));\n",
       "old": "                rows.push_back(std::make_pair(std::string(\"Server settings\"),\n                                              settingsText.str()));\n"
+    },
+    {
+      "new": "    const std::string& modDirectory = settings->stringGet(\"GSModDirectory\", \"\");    \n",
+      "old": "    const std::string modDirectory = settings->stringGet(\"GSModDirectory\", \"\");    \n"
     }
   ],
   "version": 1

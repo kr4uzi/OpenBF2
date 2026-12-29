@@ -1285,6 +1285,7 @@ bool CollisionMeshTemplate::getDistance(int geom, int lod, bool noFacingFilter,
  
 bool CollisionMeshTemplate::save(io::INonlinearStream* stream)
 /* RECON: different 33:20666 */ {
+    char buffer[332];
     if (!m_loaded)
         return false;
     const unsigned int geomCount = static_cast<unsigned int>(m_lods.size());

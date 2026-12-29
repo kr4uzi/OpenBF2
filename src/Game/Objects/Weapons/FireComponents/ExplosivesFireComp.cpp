@@ -56,15 +56,15 @@ ExplosivesFireComp::~ExplosivesFireComp()
 }
 
 void ExplosivesFireComp::initComponent(WeaponInitEvent& event)
-/* RECON: different 33:24272 */ {
+{
     FireComp::initComponent(event);
 
-    const std::string& detonatorName = m_explosivesTemplate->getDetonatorObject();
-    if (!detonatorName.empty())
+    if (!m_explosivesTemplate->getDetonatorObject().empty())
     {
         for (IObject* child = firearm()->getChild(); child; child = child->getSibling())
         {
-            if (!compareIgnoreCase(child->getTemplate()->getName(), detonatorName))
+            if (!compareIgnoreCase(child->getTemplate()->getName().c_str(),
+                                   m_explosivesTemplate->getDetonatorObject().c_str()))
                 m_alternateObject = child;  
         }
     }
@@ -164,11 +164,9 @@ void ExplosivesFireComp::updateComponent(float, unsigned int)
 
     if (static_cast<int>(m_weaponState) == 1 && m_reloading)
     {
-        const unsigned int showAt =
-            m_explosivesReloadAtTick
-            + static_cast<unsigned int>(
-                m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks());
-        if (showAt < static_cast<unsigned int>(WorldPref::getTickCount()))
+        if (m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks()
+                + m_explosivesReloadAtTick
+            < static_cast<unsigned int>(WorldPref::getTickCount()))
         {
             reinterpret_cast<GenericFireArm*>(m_initObject)->updateFlags(2, 0);
             m_reloading = false;

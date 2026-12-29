@@ -353,6 +353,7 @@ void BundlePlayer::applyAnimations(Skeleton* skeleton)
     const int indexA = m_blendIndexA;
     if (indexA < 0)
     {
+        char info[256];
         Bundle* bundle = m_bundle;
         for (Bundle::AnimationList::iterator it = m_animIt;
              it != bundle->m_animations.end(); ++it)
@@ -362,38 +363,27 @@ void BundlePlayer::applyAnimations(Skeleton* skeleton)
                 return;
 
             BoneAnimation* const animation = it->second;
-            const float now = m_time;
             const float end = start + animation->length;
-
-            bool apply;
-            if (now < end || bundle->playForever)
-                apply = true;
-            else if (now > end && animation->looping)
+            if (m_time >= end && !bundle->playForever)
             {
-                start = start + m_timeOffset;
-                apply = true;
-            }
-            else
-                apply = false;
-
-            if (apply)
-            {
-                Bundle::AnimationList::iterator next = it;
-                ++next;
-                if (next != bundle->m_animations.end()
-                    && m_time > next->first + next->second->m_invLength)
+                if (!(m_time > end && animation->looping))
                     continue;
-
-                float weight;
-                const float blendIn = animation->m_invLength;
-                const float elapsed = m_time - start;
-                if (blendIn <= 0.0f || blendIn <= elapsed)
-                    weight = 1.0f;
-                else
-                    weight = elapsed / blendIn;
-                applyAnimationOnSkeleton(skeleton, animation, start, weight);
-                bundle = m_bundle;
+                start += m_timeOffset;
             }
+
+            Bundle::AnimationList::iterator next = it;
+            ++next;
+            if (next != bundle->m_animations.end()
+                && m_time > next->first + next->second->m_blendInTime)
+                continue;
+
+            float weight = 1.0f;
+            const float blendIn = animation->m_blendInTime;
+            const float elapsed = m_time - start;
+            if (blendIn > 0.0f && blendIn > elapsed)
+                weight = elapsed / blendIn;
+            applyAnimationOnSkeleton(skeleton, animation, start, weight);
+            bundle = m_bundle;
         }
         return;
     }

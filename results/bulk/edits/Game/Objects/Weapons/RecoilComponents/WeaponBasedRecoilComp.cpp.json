@@ -83,6 +83,10 @@
     {
       "new": "    const unsigned int tick = static_cast<unsigned int>(WorldPref::getTickCount());\n    const unsigned int recoilTicks = static_cast<unsigned int>(\n        m_weaponTemplate->getRecoilSpeedPeriod() * kTicksPerSecond * 0.5);\n    m_recoilEndTick = tick + recoilTicks;\n",
       "old": "    const unsigned int tick = static_cast<unsigned int>(WorldPref::getTickCount());\n    const unsigned int recoilTicks = tick_conversion::recoil(m_weaponTemplate->getRecoilSpeedPeriod());\n    m_recoilEndTick = tick + recoilTicks;\n"
+    },
+    {
+      "new": "const std::vector<float> dummyVec;\nconst Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\nnamespace {\n",
+      "old": "const std::vector<float> dummyVec;\n\nnamespace {\n"
     }
   ],
   "version": 1

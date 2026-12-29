@@ -684,21 +684,15 @@ void TiXmlDocument::StreamIn( TIXML_ISTREAM * in, TIXML_STRING * tag )
 
 #line 681
 const char* TiXmlDocument::Parse( const char* p, TiXmlParsingData* prevData, TiXmlEncoding encoding )
-/* RECON: different 33:37369 */ {
+{
 	ClearError();
 
-	 
-	 
-	 
 	if ( !p || !*p )
 	{
 		SetError( TIXML_ERROR_DOCUMENT_EMPTY, 0, 0, TIXML_ENCODING_UNKNOWN );
 		return 0;
 	}
 
-	 
-	 
-	 
 	location.Clear();
 	if ( prevData )
 	{
@@ -715,7 +709,6 @@ const char* TiXmlDocument::Parse( const char* p, TiXmlParsingData* prevData, TiX
 
 	if ( encoding == TIXML_ENCODING_UNKNOWN )
 	{
-		 
 		const unsigned char* pU = (const unsigned char*)p;
 		if (	*(pU+0) && *(pU+0) == TIXML_UTF_LEAD_0
 			 && *(pU+1) && *(pU+1) == TIXML_UTF_LEAD_1
@@ -744,8 +737,6 @@ const char* TiXmlDocument::Parse( const char* p, TiXmlParsingData* prevData, TiX
 		{
 			break;
 		}
-
-		 
 		if (    encoding == TIXML_ENCODING_UNKNOWN
 			 && node->ToDeclaration() )
 		{

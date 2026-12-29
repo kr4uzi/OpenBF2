@@ -103,6 +103,10 @@
     {
       "new": "    order.points[0] = position;\n",
       "old": "    const Vec3 point = position;\n    order.points[0] = point;\n"
+    },
+    {
+      "new": "    order.points[0].set(position.x, position.y, position.z);\n    order.targetNetId = 0;\n",
+      "old": "    order.points[0] = position;\n    order.targetNetId = 0;\n"
     }
   ],
   "version": 1

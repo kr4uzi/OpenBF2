@@ -768,7 +768,7 @@ static void ProcessConnectPacket(NATNegotiator neg, NatNegPacket *p, struct sock
 	neg->guessedIP = p->Packet.Connect.remoteIP;
 	neg->guessedPort = ntohs(p->Packet.Connect.remotePort);
 
-	neg->progressCallback(neg->state, neg->userdata);
+	neg->progressCallback(ns_connectping, neg->userdata);
 
 	SendPingPacket(neg);	
 }
@@ -847,6 +847,8 @@ void NNProcessData(char *data, int len, struct sockaddr_in *fromaddr)
 /* RECON: different 33:61780 */ {
 	NATNegotiator neg;
 	unsigned char ptype;
+	NatNegConnectPacket connectPacket;
+	NatNegInitPacket initPacket;
 
 	if (!CheckMagic(data))
 		return; //invalid packet
@@ -858,30 +860,26 @@ void NNProcessData(char *data, int len, struct sockaddr_in *fromaddr)
 	
 	if (ptype == NN_CONNECT || ptype == NN_CONNECT_PING)
 	{ //it's a connect packet
-		NatNegConnectPacket p;
-
 		if (len < CONNECTPACKET_SIZE)
 			return;
-		memcpy(&p, data, CONNECTPACKET_SIZE);		
-		neg = FindNegotiatorForCookie((int)ntohl((unsigned int)p.cookie));
+		memcpy(&connectPacket, data, CONNECTPACKET_SIZE);		
+		neg = FindNegotiatorForCookie((int)ntohl((unsigned int)connectPacket.cookie));
 		if (neg)
 		{
 			if (ptype == NN_CONNECT)
-				ProcessConnectPacket(neg, (NatNegPacket *)&p, fromaddr);
+				ProcessConnectPacket(neg, (NatNegPacket *)&connectPacket, fromaddr);
 			else
-				ProcessPingPacket(neg, (NatNegPacket *)&p, fromaddr);
+				ProcessPingPacket(neg, (NatNegPacket *)&connectPacket, fromaddr);
 		}
 			
 
 	} else //it's an init packet
 	{
-		NatNegInitPacket p;
-
 		if (len < INITPACKET_SIZE)
 			return;
-		memcpy(&p, data, INITPACKET_SIZE);		
-		neg = FindNegotiatorForCookie((int)ntohl((unsigned int)p.cookie));
+		memcpy(&initPacket, data, INITPACKET_SIZE);		
+		neg = FindNegotiatorForCookie((int)ntohl((unsigned int)initPacket.cookie));
 		if (neg)
-			ProcessInitPacket(neg, (NatNegPacket *)&p, fromaddr);
+			ProcessInitPacket(neg, (NatNegPacket *)&initPacket, fromaddr);
 	}
 }

@@ -142,47 +142,37 @@ bool IssueSquadOrderEvent::executeServer(int connectionId)
  
 bool IssueSquadOrderEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:15805 */ {
-    int squadId = 0;
-    stream->readBits(&squadId, 8);                
-    m_squadId = static_cast<unsigned char>(squadId);
+    m_squadId = static_cast<unsigned char>(stream->readUnsigned(8));
+    m_teamId  = static_cast<unsigned char>(stream->readUnsigned(8));
+    m_orderId = static_cast<unsigned char>(stream->readUnsigned(8));
 
-    int teamId = 0;
-    stream->readBits(&teamId, 8);
-    m_teamId = static_cast<unsigned char>(teamId);
-
-    int orderId = 0;
-    stream->readBits(&orderId, 8);
-    m_orderId = static_cast<unsigned char>(orderId);
-
-    int hasTarget = 0;
-    stream->readBits(&hasTarget, 1);
-    if (hasTarget == 1)
+    if (stream->readBool())
     {
-        int targetNetId = 0;
-        stream->readBits(&targetNetId, 16);
-        m_targetNetId = static_cast<unsigned short>(targetNetId);
+        m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));
     }
     else
     {
         m_targetNetId = 0;
-         
-        for (int c = 0; c < 3; ++c)
-            for (int p = 0; p < 3; ++p)
-                stream->readBits(&(&m_points[p].x)[c], 32);
+        stream->readBits(&m_points[0].x, 32);
+        stream->readBits(&m_points[1].x, 32);
+        stream->readBits(&m_points[2].x, 32);
+        stream->readBits(&m_points[0].y, 32);
+        stream->readBits(&m_points[1].y, 32);
+        stream->readBits(&m_points[2].y, 32);
+        stream->readBits(&m_points[0].z, 32);
+        stream->readBits(&m_points[1].z, 32);
+        stream->readBits(&m_points[2].z, 32);
     }
 
-    int orderType = 0;
-    stream->readBits(&orderType, 8);
-    m_orderType = static_cast<unsigned char>(orderType);
+    m_orderType = static_cast<unsigned char>(stream->readUnsigned(8));
+    m_flag37 = stream->readBool();
 
-    int flag37 = 0;
-    stream->readBits(&flag37, 1);
-    m_flag37 = (flag37 == 1);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

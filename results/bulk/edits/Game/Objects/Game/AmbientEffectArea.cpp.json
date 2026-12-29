@@ -131,6 +131,10 @@
     {
       "new": "    return objects.begin().base() != objects.end().base();\n",
       "old": "    return objects.begin() != objects.end();\n"
+    },
+    {
+      "new": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate),\n      m_effectContainer(0), m_effectTemplate(0)\n{\n    m_lastRandom = 0x759DC150;\n    m_id = areaId++;                 \n",
+      "old": "    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate)\n{\n    m_lastRandom = 0x759DC150;\n    m_effectContainer = 0;\n    m_effectTemplate = 0;\n    m_id = areaId++;                 \n"
     }
   ],
   "version": 1

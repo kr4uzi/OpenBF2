@@ -155,6 +155,14 @@
     {
       "new": "static inline void addOffset(Vec3& position, const Vec3& offset)\n{\n    position.x += offset.x;\n    position.y += offset.y;\n    position.z += offset.z;\n}\n",
       "old": "static inline void addOffset(Vec3& position, const Vec3& offset)\n{\n    position = Vec3(position.x + offset.x,\n                    position.y + offset.y,\n                    position.z + offset.z);\n}\n"
+    },
+    {
+      "new": "static inline bool nearlyEqual(const Vec3& a, const Vec3& b)\n{\n    return std::fabs(a.x - b.x) <= FLT_EPSILON\n        && std::fabs(a.y - b.y) <= FLT_EPSILON\n        && std::fabs(a.z - b.z) <= FLT_EPSILON;\n}\n\nbool ThrownFireCompTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream script;\n",
+      "old": "bool ThrownFireCompTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream script;\n"
+    },
+    {
+      "new": "    if (!nearlyEqual(m_projectileStartRotation, Vec3(0.0f, 0.0f, 0.0f)))\n    {\n",
+      "old": "    const bool rotationIsZero =\n        std::fabs(m_projectileStartRotation.x) <= FLT_EPSILON\n        && std::fabs(m_projectileStartRotation.y) <= FLT_EPSILON\n        && std::fabs(m_projectileStartRotation.z) <= FLT_EPSILON;\n    if (!rotationIsZero)\n    {\n"
     }
   ],
   "version": 1

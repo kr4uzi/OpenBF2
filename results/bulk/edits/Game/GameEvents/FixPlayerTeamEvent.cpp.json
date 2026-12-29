@@ -11,6 +11,14 @@
     {
       "new": "    m_localPlayerTeamId = stream->readUnsigned(8);\n    m_playerTeamId = stream->readUnsigned(8);\n    m_localPlayerId = stream->readUnsigned(8);\n    m_playerId = stream->readUnsigned(8);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
       "old": "    int playerTeamId = 0;\n    stream->readBits(&playerTeamId, 8);\n    m_playerTeamId = static_cast<unsigned char>(playerTeamId);\n\n    int localPlayerTeamId = 0;\n    stream->readBits(&localPlayerTeamId, 8);\n    m_localPlayerTeamId = static_cast<unsigned char>(localPlayerTeamId);\n\n    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = static_cast<unsigned char>(playerId);\n\n    int localPlayerId = 0;\n    stream->readBits(&localPlayerId, 8);\n    m_localPlayerId = static_cast<unsigned char>(localPlayerId);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
+    },
+    {
+      "new": "void FixPlayerTeamEvent::executeClient()\n{\n    char buffer[320];\n    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);         \n",
+      "old": "void FixPlayerTeamEvent::executeClient()\n{\n    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);         \n"
+    },
+    {
+      "new": "bool FixPlayerTeamEvent::deSerialize(io::BitStream* stream)\n{\n    char buffer[320];\n    m_localPlayerTeamId = stream->readUnsigned(8);\n",
+      "old": "bool FixPlayerTeamEvent::deSerialize(io::BitStream* stream)\n{\n    m_localPlayerTeamId = stream->readUnsigned(8);\n"
     }
   ],
   "version": 1

@@ -1817,12 +1817,16 @@ DamageEffects* ArmorGLComp::getEffect(int  )
         return 0;
 
 #if DEDICATED && !defined(_MSC_VER)
-    const float previous=m_previousHitPoints;
-    const int previousState=active_object_arithmetic::damagePercent(previous,
-        (previous>=0 ? m_template->getMaxHitPoints() : m_template->getWreckHitPoints()));
-    const float current=m_hitPoints;
-    const int currentState=active_object_arithmetic::damagePercent(current,
-        (current>=0 ? m_template->getMaxHitPoints() : m_template->getWreckHitPoints()));
+    const float previous = m_previousHitPoints;
+    const int previousState = (int)(float)ceil(previous
+        / (previous >= 0.0f ? m_template->getMaxHitPoints()
+                            : m_template->getWreckHitPoints())
+        * 100.0f);
+    const float current = m_hitPoints;
+    const int currentState = (int)(float)ceil(current
+        / (current >= 0.0f ? m_template->getMaxHitPoints()
+                           : m_template->getWreckHitPoints())
+        * 100.0f);
 #else
     const int previousState = static_cast<int>(ceilf(m_previousHitPoints        
         / (m_previousHitPoints >= 0.0f ? m_template->getMaxHitPoints()           
@@ -1840,18 +1844,20 @@ DamageEffects* ArmorGLComp::getEffect(int  )
         return 0;
     }
 
+    std::map<int, DamageEffects*>::reverse_iterator it;
+    std::map<int, DamageEffects*>::reverse_iterator found;
     bool changed = false;
-    std::map<int, DamageEffects*>::reverse_iterator found = m_effects->rbegin();
-    for (std::map<int, DamageEffects*>::reverse_iterator it = m_effects->rbegin();
-         it != m_effects->rend(); ++it)
+    found = m_effects->rbegin();
+    for (it = m_effects->rbegin(); it != m_effects->rend(); ++it)
     {
-        if (currentState > it->first)
+        const int key = it->first;
+        if (currentState > key)
         {
-            if (previousState <= it->first)                                      
+            if (previousState <= key)
                 changed = true;
             break;
         }
-        if (previousState > it->first)                                           
+        if (previousState > key)
             changed = true;
         found = it;
     }
@@ -1863,7 +1869,10 @@ DamageEffects* ArmorGLComp::getEffect(int  )
     if (!changed)
         return 0;
 
-    m_byte188 = found->first == 0 || found->first == -100;                      
+    if (found->first == 0 || found->first == -100)
+        m_byte188 = true;
+    else
+        m_byte188 = false;
     StopAllEffects();
     return found->second;
 }

@@ -121,27 +121,18 @@ inline void copyLightVector(Vec3& dst, const Vec3& src)
  
 LightSource::LightSource(const LightSourceTemplate* objectTemplate)
     : Object(objectTemplate)
+    , m_template(objectTemplate)
+    , m_enabled(false)
+    , m_frameCounter(0)
+    , m_attenuationIntensity(1.0f)
+    , m_lightDirty(true)
+    , m_transformDirty(true)
+    , m_absoluteDirectionDirty(true)
+    , m_lightManager(0)
 /* RECON: different 33:54333 33:62940 */ {
-    m_template = objectTemplate;                                  
-    m_direction.x = m_direction.y = m_direction.z = 0.0f;         
-    m_absoluteDirection.x = m_absoluteDirection.y = m_absoluteDirection.z = 0.0f;    
-    m_color.x = m_color.y = m_color.z = 0.0f;                     
-    m_specColor.x = m_specColor.y = m_specColor.z = 0.0f;         
-    m_frameCounter = 0;                                           
-    m_scale.x = m_scale.y = m_scale.z = 0.0f;                     
-    m_enabled = false;                                            
-    m_attenuationIntensity = 1.0f;                                
-     
-    m_lightDirty = true;                                          
-    m_lightManager = 0;                                           
-    m_transformDirty = true;                                      
-    m_absoluteDirectionDirty = true;                              
-     
-    m_attenuationRange1 = m_attenuationRange2 = 0.0f;
-    m_hdrIntensity = m_coneAngle1 = m_coneAngleRads1 = m_coneAngle2 = m_coneAngleRads2 = m_fov = 0.0f;
-
     updateFlags(0x8000000u, 0);
-    setDirection(objectTemplate->getDirection());                 
+    m_direction = objectTemplate->getDirection();
+    setDirection(m_direction);
     setAttenuationRange1(objectTemplate->getAttenuationRange1());  
     setAttenuationRange2(objectTemplate->getAttenuationRange2());  
     setColor(objectTemplate->getColor());                         

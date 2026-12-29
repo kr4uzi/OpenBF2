@@ -543,20 +543,10 @@ bool ObjectTemplateManager::setWorkingFolderAndFile(const std::string& templateN
     if (!temp)
         return false;
 
-    typedef std::map<unsigned int, std::string>::iterator Iter;
-    const unsigned int id = temp->getId();
-
-    if (m_workingFolders.find(id) == m_workingFolders.end())
-    {
-        m_workingFolders.insert(std::make_pair(id, file));
-    }
+    if (m_workingFolders.find(temp->getId()) == m_workingFolders.end())
+        m_workingFolders.insert(std::make_pair(temp->getId(), file));
     else
-    {
-        Iter slot = m_workingFolders.lower_bound(id);
-        if (slot == m_workingFolders.end() || id < slot->first)
-            slot = m_workingFolders.insert(slot, std::make_pair(id, std::string()));
-        slot->second.assign(file);
-    }
+        m_workingFolders[temp->getId()] = file;
     return true;
 }
 

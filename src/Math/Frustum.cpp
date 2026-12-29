@@ -342,19 +342,36 @@ void Frustum::expandToEncapsulate(const Frustum& other)
  
 void Frustum::recalcCorners()
 /* RECON: different 33:44762 */ {
-    m_corners[0] = intersect(m_planes[0], m_planes[2], m_planes[4]);
-    m_corners[1] = intersect(m_planes[0], m_planes[3], m_planes[4]);
-    m_corners[2] = intersect(m_planes[1], m_planes[2], m_planes[4]);
-    m_corners[3] = intersect(m_planes[1], m_planes[3], m_planes[4]);
-    m_corners[4] = intersect(m_planes[0], m_planes[2], m_planes[5]);
-    m_corners[5] = intersect(m_planes[0], m_planes[3], m_planes[5]);
-    m_corners[6] = intersect(m_planes[1], m_planes[2], m_planes[5]);
-    m_corners[7] = intersect(m_planes[1], m_planes[3], m_planes[5]);
-    m_boundingBox.m_min = m_corners[0];
-    m_boundingBox.m_max = m_corners[1];
-    m_boundingBox.m_derivedDataDirty = true;                     
+    const Plane3& left = m_planes[0];
+    const Plane3& right = m_planes[1];
+    const Plane3& top = m_planes[2];
+    const Plane3& bottom = m_planes[3];
+    const Plane3& nearPlane = m_planes[4];
+    const Plane3& farPlane = m_planes[5];
+    Vec3& c0 = m_corners[0];
+    c0 = intersect(left, top, nearPlane);
+    Vec3& c1 = m_corners[1];
+    c1 = intersect(left, bottom, nearPlane);
+    Vec3& c2 = m_corners[2];
+    c2 = intersect(right, top, nearPlane);
+    Vec3& c3 = m_corners[3];
+    c3 = intersect(right, bottom, nearPlane);
+    Vec3& c4 = m_corners[4];
+    c4 = intersect(left, top, farPlane);
+    Vec3& c5 = m_corners[5];
+    c5 = intersect(left, bottom, farPlane);
+    Vec3& c6 = m_corners[6];
+    c6 = intersect(right, top, farPlane);
+    Vec3& c7 = m_corners[7];
+    c7 = intersect(right, bottom, farPlane);
+    LocalBoundingBox& box = m_boundingBox;
+    const Vec3 first = m_corners[0];
+    const Vec3 second = m_corners[1];
+    box.m_min = first;
+    box.m_max = second;
+    box.m_derivedDataDirty = true;                     
     for (int i = 2; i < 8; ++i)
-        m_boundingBox.expand(m_corners[i]);
+        box.expand(m_corners[i]);
 }
 
  

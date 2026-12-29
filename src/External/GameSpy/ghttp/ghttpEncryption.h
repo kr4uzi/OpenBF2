@@ -78,8 +78,15 @@ typedef struct GHIEncryptor
 	void*     mInterface;   // only SSL is currently supported
 	GHTTPEncryptionEngine mEngine;
 	GHTTPBool mInitialized;
-	GHTTPBool mSessionStarted;      // handshake started?
 	GHTTPBool mSessionEstablished;  // handshake completed?
+
+	// Functions for engine use
+	GHTTPEncryptorInitFunc      mInitFunc;
+	GHTTPEncryptorCleanupFunc   mCleanupFunc;
+	GHTTPEncryptorEncryptFunc   mEncryptFunc;
+	GHTTPEncryptorDecryptFunc   mDecryptFunc;
+
+	GHTTPBool mSessionStarted;      // handshake started?
 	
 	// (As coded, these two are exclusive!)
 	//    pattern 1 = manually encrypt the buffer, then send using normal socket functions
@@ -90,12 +97,7 @@ typedef struct GHIEncryptor
 	// If GHTTPTrue, the SSL library handles sending/receiving handshake messages
 	GHTTPBool mLibSendsHandshakeMessages;  
 
-	// Functions for engine use
-	GHTTPEncryptorInitFunc      mInitFunc;
-	GHTTPEncryptorCleanupFunc   mCleanupFunc;
 	GHTTPEncryptorStartFunc     mStartFunc;  // start the handshake process
-	GHTTPEncryptorEncryptFunc   mEncryptFunc;
-	GHTTPEncryptorDecryptFunc   mDecryptFunc;
 } GHIEncryptor;
 
 

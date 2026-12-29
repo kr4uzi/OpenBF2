@@ -37,7 +37,9 @@ bool PlayerUnlockInfo::init()
 #endif
     m_parser.clear();
     std::string url = getGameSpyUrl() + "getbackendinfo.aspx";
-    return get(url, false);
+    char path[260];
+    if (!get(url, false)) return false;
+    return true;
 }
 static int stub_8(int*) /* RECON: stub 33:52826 */ { int a[40]; a[0] = 0; a[1] = 0; stub_8(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_8(a); } return x+y+z; } bool PlayerUnlockInfo::getItemsByKit(unsigned int kit, std::vector<Item>& items)
 {

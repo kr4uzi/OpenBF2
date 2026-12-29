@@ -31,6 +31,16 @@ namespace {
 float* const anim_test             = dice::hfe::Vars::getFloat("anim_test", 0.25f);
 float* const anim_startLeftOffset  = dice::hfe::Vars::getFloat("anim_startLeftOffset", 0.2f);
 float* const anim_startRightOffset = dice::hfe::Vars::getFloat("anim_startRightOffset", 0.7f);
+
+inline float clampValue(float value, float low, float high)
+/* RECON: unverified */ {
+    return value < low ? low : (value > high ? high : value);
+}
+
+inline dice::hfe::Vec3 scaledMovement(const dice::hfe::Vec3& movement, float speed)
+/* RECON: unverified */ {
+    return dice::hfe::Vec3(movement.x * speed, movement.y * speed, movement.z * speed);
+}
 }  
 
 namespace dice {
@@ -289,7 +299,9 @@ bool SwitchMessageTrigger::update(AnimationSystem& system)
         const int now = m_message & system.m_triggerMessages;
         if (now != (m_message & system.m_lastTriggerMessages))
         {
-            float speed = now ? 1.0 : -1.0;
+            float speed = -1.0f;
+            if (now)
+                speed = 1.0f;
             system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);
         }
     }
@@ -571,11 +583,7 @@ void ForwardTrigger::applyAnimations(AnimationSystem& system)
  
 bool ForwardTrigger::update(AnimationSystem& system)
 /* RECON: different 33:11061 */ {
-    const float speed = system.m_movementSpeed;
-    hfe::Vec3 value = system.m_movement;
-    value.x *= speed;
-    value.y *= speed;
-    value.z *= speed;
+    hfe::Vec3 value = scaledMovement(system.m_movement, system.m_movementSpeed);
     if (m_triggerOnAcceleration)
         value = system.m_movementRate;
     if (isWithinRange(value.z))
@@ -687,13 +695,11 @@ bool LookAroundTrigger::update(AnimationSystem& system)
  
  
 void LookAroundTrigger::applyAnimations(AnimationSystem& system)
-/* RECON: different 33:21874 */ {
+{
     if (m_bundles.empty())
         return;
-    const float yaw = system.m_look.x < -1.0f ? -1.0f :
-                      system.m_look.x > 1.0f ? 1.0f : system.m_look.x;
-    const float pitch = system.m_look.y < -1.0f ? -1.0f :
-                        system.m_look.y > 1.0f ? 1.0f : system.m_look.y;
+    const float yaw = clampValue(system.m_look.x, -1.0f, 1.0f);
+    const float pitch = clampValue(system.m_look.y, -1.0f, 1.0f);
     const float speed = pitch * 0.5f + 0.5f;
     const float blend = yaw * 0.5f + 0.5f;
     for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)

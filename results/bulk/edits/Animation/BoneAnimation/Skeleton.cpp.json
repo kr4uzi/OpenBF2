@@ -139,6 +139,18 @@
     {
       "new": "            const hfe::Vec3 delta(position->x - translation.x,\n                                  position->y - translation.y,\n                                  position->z - translation.z);\n            const hfe::Vec3 scaled(delta.x * weight, delta.y * weight,\n                                   delta.z * weight);\n",
       "old": "            hfe::Vec3 scaled;\n            const hfe::Vec3 delta(position->x - translation.x,\n                                  position->y - translation.y,\n                                  position->z - translation.z);\n            scaled.set(delta.x * weight, delta.y * weight, delta.z * weight);\n"
+    },
+    {
+      "new": "static inline void copyMatrixRows(hfe::Mat4& destination, const hfe::Mat4& source)\n{\n    MatrixRow* to = reinterpret_cast<MatrixRow*>(destination.m);\n    const MatrixRow* from = reinterpret_cast<const MatrixRow*>(source.m);\n\n    to[0] = from[0];\n    to[1] = from[1];\n    to[2] = from[2];\n    to[3] = from[3];\n}\n\nstatic inline void constructMatrixCopy(hfe::Mat4& destination, const hfe::Mat4& source)\n{\n    new (destination.m) MatrixRow[4];\n    copyMatrixRows(destination, source);\n}\n\nstatic inline void invertMatrix(hfe::Mat4& matrix)\n{\n    hfe::Mat4 source;\n    constructMatrixCopy(source, matrix);\n    matrix.setInverse(source);\n}\n\nstatic inline const hfe::Mat4& selectTransform(const hfe::Mat4* transforms, int index)\n{\n    if (index < 0)\n        return hfe::Mat4::getIdentity();\n    return transforms[index];\n}\n\nvoid Skeleton::calculateRelativeTransforms(const hfe::Mat4& transformation)\n{\n    if (m_boneCount == 0)\n        return;\n",
+      "old": "void Skeleton::calculateRelativeTransforms(const hfe::Mat4& transformation)\n{\n    if (m_boneCount == 0)\n        return;\n"
+    },
+    {
+      "new": "        Bone& bone = m_bones[i];\n        const hfe::Mat4& absoluteTransform = m_transforms[i];\n        const short parentIndex = m_boneTemplates[i].m_parentIndex;\n\n        if (parentIndex < 0)\n        {\n            copyMatrixRows(bone.m_transform, absoluteTransform);\n        }\n        else\n        {\n            hfe::Mat4 inverseParent;\n            constructMatrixCopy(inverseParent, selectTransform(m_transforms, parentIndex));\n            invertMatrix(inverseParent);\n            bone.m_transform.mult(absoluteTransform, inverseParent);\n        }\n",
+      "old": "        Bone& bone = m_bones[i];\n        const short parentIndex = m_boneTemplates[i].m_parentIndex;\n\n        if (parentIndex < 0)\n        {\n            bone.m_transform = m_transforms[i];\n        }\n        else\n        {\n             \n             \n            const hfe::Mat4& selectedParent = parentIndex < 0\n                                               ? hfe::Mat4::getIdentity()\n                                               : m_transforms[parentIndex];\n            hfe::Mat4 parentTransform = selectedParent;\n            hfe::Mat4 inverseParent = parentTransform;\n            inverseParent.setInverse(parentTransform);\n            bone.m_transform.mult(m_transforms[i], inverseParent);\n        }\n"
+    },
+    {
+      "new": "            hfe::Mat4 oldTransform;\n            constructMatrixCopy(oldTransform, m_bones[i].m_transform);\n            m_bones[i].m_transform.mult(oldTransform, transformation);\n",
+      "old": "            hfe::Mat4 oldTransform = m_bones[i].m_transform;\n            m_bones[i].m_transform.mult(oldTransform, transformation);\n"
     }
   ],
   "version": 1

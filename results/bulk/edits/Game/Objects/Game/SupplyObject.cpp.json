@@ -71,6 +71,10 @@
     {
       "new": "    const float distance = std::sqrt(difference.z * difference.z\n                                   + (difference.y * difference.y\n                                   + difference.x * difference.x));\n",
       "old": "    const float distance = std::sqrt(difference.x * difference.x\n                                   + difference.y * difference.y\n                                   + difference.z * difference.z);\n"
+    },
+    {
+      "new": "        const int team = findSupplyPlayerControlObject(object)->getTeam();\n",
+      "old": "        IPlayerControlObject* playerControlObject = 0;\n        for (IObject* current = object; current; current = current->getParent())\n        {\n            playerControlObject = static_cast<IPlayerControlObject*>(\n                current->queryInterface(IID_IPlayerControlObject));\n            if (playerControlObject)\n                break;\n        }\n\n        const int team = playerControlObject->getTeam();          \n"
     }
   ],
   "version": 1

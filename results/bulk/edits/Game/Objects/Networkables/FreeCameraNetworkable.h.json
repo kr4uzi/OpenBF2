@@ -3,6 +3,18 @@
     {
       "new": "    struct Record\n    {\n        Record() : time(0.0f), byte04(false)\n        {\n            position[0] = position[1] = position[2] = 0.0f;\n            velocity[0] = velocity[1] = velocity[2] = 0.0f;\n            rotation.x = rotation.y = rotation.z = 0.0f;\n            rotation.w = 1.0f;\n        }\n\n          float time;\n",
       "old": "    struct Record\n    {\n          float time;\n"
+    },
+    {
+      "new": "#include \"../../../Math/Quat.h\"\n#include \"../../../Math/Vec3.h\"\n",
+      "old": "#include \"../../../Math/Quat.h\"\n"
+    },
+    {
+      "new": "            setIdentity(rotation);\n            rotation.x = 0.0f;\n            rotation.y = 0.0f;\n            rotation.z = 0.0f;\n        }\n\n        static void setIdentity(Quat& q)\n        {\n            q.x = 0.0f;\n            q.y = 0.0f;\n            q.z = 0.0f;\n            q.w = 1.0f;\n        }\n",
+      "old": "            position[0] = position[1] = position[2] = 0.0f;\n            velocity[0] = velocity[1] = velocity[2] = 0.0f;\n            rotation.x = rotation.y = rotation.z = 0.0f;\n            rotation.w = 1.0f;\n        }\n"
+    },
+    {
+      "new": "          Vec3  position;\n          Vec3  velocity;\n",
+      "old": "          float position[3];\n          float velocity[3];            \n"
     }
   ],
   "version": 1

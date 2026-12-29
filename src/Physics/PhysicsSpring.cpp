@@ -490,34 +490,34 @@ void PhysicsSpring::rotateWheel(float angularStep, float dt)
 
      
      
+    IObject* object = m_object;
     if (m_template->m_rotateUV)                                                       
         return;
 
     const float degrees = 57.295776f * m_wheelAngle;
-    const bool parented = m_object->getParent() != 0;                                 
 
     Mat4 transform;
-    for (int i = 0; i < 16; ++i) transform.m[i] = 0.0f;
-    transform = parented ? m_object->getRelativeTransformation()                      
-                         : m_object->getAbsoluteTransformation();                     
+    if (object->getParent())
+        transform = object->getRelativeTransformation();
+    else
+        transform = object->getAbsoluteTransformation();
 
     if (fabsf(degrees) > 1.19209290e-7f)
     {
-        Mat4 rotation = Mat4::getIdentity();
-        Vec3 axis;                                                                    
-        axis.x = transform.m[0];
-        axis.y = transform.m[1];
-        axis.z = transform.m[2];
-        setRotateAboutLine(rotation, degrees, axis);
+        Mat4 rotation;
+        for (int i = 0; i < 16; ++i)
+            rotation.m[i] = 0.0f;
+        rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f;
+        setRotateAboutLine(rotation, degrees, *reinterpret_cast<const Vec3*>(&transform.m[0]));
 
-        const Mat4 before = transform;
+        Mat4 before(transform);
         transform.rotMult(before, rotation);
     }
 
-    if (parented)
-        m_object->setRelativeTransformation(transform);                               
+    if (object->getParent())
+        object->setRelativeTransformation(transform);                               
     else
-        m_object->setAbsoluteTransformation(transform);                               
+        object->setAbsoluteTransformation(transform);                               
 }
 
 }  

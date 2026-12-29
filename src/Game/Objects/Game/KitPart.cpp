@@ -16,7 +16,10 @@ void KitPart::setTeam(int team)
     const __typeof__(objectTemplate->m_teamGeometry.find(team)) geometry = objectTemplate->m_teamGeometry.find(team);
      
     if (geometry == objectTemplate->m_teamGeometry.end())
+    {
+        char message[320];
         (void)objectTemplate->m_teamGeometry.find(0);
+    }
     if (geometry != objectTemplate->m_teamGeometry.end())
         setGeometry(this, geometry->second);
 }

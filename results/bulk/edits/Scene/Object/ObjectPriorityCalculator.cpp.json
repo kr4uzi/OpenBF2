@@ -31,6 +31,14 @@
     {
       "new": "    for (std::vector<IObject*>::const_iterator i = objects.begin(); i != objects.end(); ++i)\n    {\n        IObject* object = *i;\n        IBase* priority = object->queryComponent(geom::IID_IGeometry, io::IID_IResourcePriority);\n        if (!priority) continue;\n        const Vec3& absolute = object->getAbsolutePosition();\n        center.set(absolute.x - position[0], absolute.y - position[1], absolute.z - position[2]);\n        const float distance = std::sqrt(center.x * center.x + center.y * center.y + center.z * center.z);\n        if (radius > distance)\n            (*reinterpret_cast<SetPriority**>(priority))[0x10 / 4](priority, radius / distance);\n    }\n}\n#else\n",
       "old": "    for (std::vector<IObject*>::const_iterator i = objects.begin(); i != objects.end(); ++i)\n    {\n        IBase* priority = (*i)->queryComponent(geom::IID_IGeometry, io::IID_IResourcePriority);\n        if (!priority) continue;\n        const Vec3& absolute = (*i)->getAbsolutePosition();\n        const Vec3 delta(absolute.x - position[0], absolute.y - position[1], absolute.z - position[2]);\n        const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n        if (radius > distance)\n            (*reinterpret_cast<SetPriority**>(priority))[0x10 / 4](priority, radius / distance);\n    }\n}\n#else\n"
+    },
+    {
+      "new": "    const float radius = 2.0f * renderVtable[0x48 / 4](0)->getFarPlane();\n",
+      "old": "    dx9rend::IRenderView* camera = renderVtable[0x48 / 4](0);\n    const float radius = 2.0f * camera->getFarPlane();\n"
+    },
+    {
+      "new": "    const Mat4& transform = *renderVtable[0x48 / 4](0)->getViewMatrixPtr();\n    const float* position = &transform.m[12];\n    Vec3 center(transform.m[12], transform.m[13], transform.m[14]);\n",
+      "old": "    camera = renderVtable[0x48 / 4](0);\n    const Mat4& transform = *camera->getViewMatrixPtr();\n    const float* position = &transform.m[12];\n    Vec3 center(position[0], position[1], position[2]);\n"
     }
   ],
   "version": 1

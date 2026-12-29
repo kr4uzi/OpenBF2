@@ -303,6 +303,14 @@
     {
       "new": "        Vec3 absolutePosition(cameraObject->getAbsolutePosition());\n        position = absolutePosition;\n        Vec3 relativePosition(cameraObject->getRelativePosition());\n        localPosition = relativePosition;\n",
       "old": "        position = cameraObject->getAbsolutePosition();\n        localPosition = cameraObject->getRelativePosition();\n"
+    },
+    {
+      "new": "inline void transformInPlace(Vec3& p, const Mat4& m)\n{\n    p.set(p.x * m.m[0] + p.y * m.m[4] + p.z * m.m[8] + m.m[12],\n          p.x * m.m[1] + p.y * m.m[5] + p.z * m.m[9] + m.m[13],\n          p.x * m.m[2] + p.y * m.m[6] + p.z * m.m[10] + m.m[14]);\n}\n\nbool BFObjectEnvironment::objectOverlapsCombatAreas(const world::IObject* object,\n                                                   std::pair<Vec2, Vec2>& bounds) const\n{\n",
+      "old": "bool BFObjectEnvironment::objectOverlapsCombatAreas(const world::IObject* object,\n                                                   std::pair<Vec2, Vec2>& bounds) const\n{\n"
+    },
+    {
+      "new": "    Vec3 corner0(box->m_min.x, box->m_min.y, box->m_min.z);\n    transformInPlace(corner0, transform);\n    Vec3 corner1(box->m_max.x, box->m_min.y, box->m_min.z);\n    transformInPlace(corner1, transform);\n    Vec3 corner2(box->m_max.x, box->m_min.y, box->m_max.z);\n    transformInPlace(corner2, transform);\n    Vec3 corner3(box->m_min.x, box->m_min.y, box->m_max.z);\n    transformInPlace(corner3, transform);\n    points.push_back(corner0);\n    points.push_back(corner1);\n    points.push_back(corner2);\n    points.push_back(corner3);\n",
+      "old": "    const Vec3 corners[4] = {\n        transformPoint(Vec3(box->m_min.x, box->m_min.y, box->m_min.z), transform),\n        transformPoint(Vec3(box->m_max.x, box->m_min.y, box->m_min.z), transform),\n        transformPoint(Vec3(box->m_max.x, box->m_min.y, box->m_max.z), transform),\n        transformPoint(Vec3(box->m_min.x, box->m_min.y, box->m_max.z), transform)\n    };\n    for (unsigned int i = 0; i < 4; ++i)\n        points.push_back(corners[i]);\n"
     }
   ],
   "version": 1

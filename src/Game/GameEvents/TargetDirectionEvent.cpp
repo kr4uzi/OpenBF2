@@ -110,15 +110,13 @@ bool TargetDirectionEvent::executeServer(int  )
         object->queryInterface(world::IID_IPlayerControlObject));
 
      
-    world::IObject** const* weapons =
-        static_cast<world::IObject** const*>(pco->getWeapons());                   
-    world::IObject* const* begin = weapons[0];
-    world::IObject* const* end   = weapons[1];
+    const std::vector<world::IObject*>* weapons =
+        static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());
 
-    if (static_cast<unsigned int>(end - begin) <= m_weaponIndex)
+    if (weapons->size() <= m_weaponIndex)
         return true;
 
-    world::IObject* weapon = begin[m_weaponIndex];
+    world::IObject* weapon = (*weapons)[m_weaponIndex];
 
     if (pco->getActiveWeapon(0) != weapon &&                                       
         pco->getActiveWeapon(1) != weapon &&
@@ -127,12 +125,9 @@ bool TargetDirectionEvent::executeServer(int  )
 
     world::IWeaponObject* weaponObject = static_cast<world::IWeaponObject*>(
         weapon->queryInterface(world::IID_IWeaponObject));
+    BF_ASSERT(weaponObject);
 
-     
-     
-    const Vec3 a = m_field0C;
-    const Vec3 b = m_field18;
-    weaponObject->setTargetDirection(a, b);                                         
+    weaponObject->setTargetDirection(m_field0C, m_field18);
 
     return true;
 }

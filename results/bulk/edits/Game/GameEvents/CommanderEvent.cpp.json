@@ -23,6 +23,10 @@
     {
       "new": "    {\n        Debug(DEBUGTYPE_6, \"Game/GameEvents/CommanderEvent.cpp\", 197, \"\")\n            << m_commanderEventId << \" is an unknown type.\";\n        break;\n    }\n",
       "old": "        Debug(DEBUGTYPE_6, \"Game/GameEvents/CommanderEvent.cpp\", 197, \"\")\n            << m_commanderEventId << \" is an unknown type.\";\n        break;\n"
+    },
+    {
+      "new": "bool CommanderEvent::executeServer(int connectionId)\n{\n    BF_ASSERT(game);\n\n    if (!game->queryInterface(IID_IGameServer))\n",
+      "old": "bool CommanderEvent::executeServer(int connectionId)\n{\n    if (!game->queryInterface(IID_IGameServer))\n"
     }
   ],
   "version": 1

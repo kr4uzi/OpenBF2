@@ -21,6 +21,12 @@ inline float dotProduct(const Vec3& a, const Vec3& b)
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
+inline Vec3 directionStep(const Vec3& direction, float amount)
+/* RECON: unverified */ {
+    Vec3 result( direction.x * amount, direction.y * amount, direction.z * amount );
+    return result;
+}
+
 inline void assignVec3(Vec3& destination, const Vec3& source)
 /* RECON: unverified */ {
     destination.x = source.x;
@@ -39,7 +45,7 @@ bool findIntersection(const Plane3& plane, const Ray3& ray, Vec3& position)
     if (std::fabs(denominator) < FLT_EPSILON)
         return false;
     const float amount = -(dotProduct(plane.normal, ray.origin) + plane.d) / denominator;
-    assignVec3(position, vec3Sum(ray.origin, vec3Scaled(ray.direction, amount)));
+    assignVec3(position, vec3Sum(ray.origin, directionStep(ray.direction, amount)));
     return true;
 }
 

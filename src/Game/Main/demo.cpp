@@ -52,7 +52,7 @@ namespace {
         virtual void slot21() = 0;
         virtual void slot22() = 0;
         virtual void slot23() = 0;
-        virtual void slot24() = 0;
+        virtual void beginMovie(const dice::hfe::DemoConfig& config) = 0;
         virtual void endMovie() = 0;
     };
 
@@ -204,9 +204,8 @@ void Demo::beginMainLoop(BF2Render* render, BF2Console* console)
         return;
     if (demoRecorder->startRenderMovie())
     {
-         
-         
-        (void)render;
+        DemoRenderView* view = reinterpret_cast<DemoRenderView*>(render);
+        view->movieDevice->beginMovie(demoRecorder->demoConfig);
         console->setConsoleActive(false);
     }
     if (!demoRecorder || !timeDemoStats)                     

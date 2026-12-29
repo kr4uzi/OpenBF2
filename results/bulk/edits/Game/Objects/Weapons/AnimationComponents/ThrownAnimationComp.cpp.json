@@ -51,6 +51,10 @@
     {
       "new": "#include <iostream>\n#include \"ThrownAnimationComp.h\"\n",
       "old": "\n#include \"ThrownAnimationComp.h\"\n"
+    },
+    {
+      "new": "    std::ostringstream script;\n\n    if (!AnimationCompTemplate::makeScript(stream))\n        return false;\n\n    const std::string text = script.str();\n",
+      "old": "    if (!AnimationCompTemplate::makeScript(stream))\n        return false;\n\n    std::ostringstream script;\n    const std::string text = script.str();\n"
     }
   ],
   "version": 1

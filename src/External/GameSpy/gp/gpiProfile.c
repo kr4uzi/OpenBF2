@@ -652,14 +652,9 @@ gpiProcessNewProfile(
 	char buffer[16];
 	int pid;
 	GPICallback callback;
-
-	// Check for an error.
-	//////////////////////
 	if(gpiCheckForError(connection, input, GPITrue))
 		return GP_SERVER_ERROR;
 
-	// This should be \npr\.
-	////////////////////////
 	if(strncmp(input, "\\npr\\", 5) != 0)
 		CallbackFatalError(connection, GP_NETWORK_ERROR, GP_PARSE, "Unexpected data was received from the server.");
 
@@ -700,13 +695,10 @@ gpiProfileListAdd(
 /* RECON: different 33:42673 */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIProfileList * profileList = &iconnection->profileList;
-	GPIProfile profile;
 	GPIProfile * pProfile;
 
 	assert(id > 0);
 
-	// Check the parameters. 2000.02.14.JED was not checked in release build.
-	/////////////////////////////////////////////////////////////////////////
 	if(id <= 0)
 		return NULL;
 
@@ -717,9 +709,19 @@ gpiProfileListAdd(
 
 	// Setup the new profile.
 	/////////////////////////
-	memset(&profile, 0, sizeof(GPIProfile));
+	struct
+	{
+		int profileId;
+		int userId;
+		GPIBuddyStatus * buddyStatus;
+		GPIInfoCache * cache;
+		char * authSig;
+		int requestCount;
+		char * peerSig;
+	} profile;
 	profile.profileId = id;
 	profile.userId = 0;
+	profile.buddyStatus = NULL;
 	profile.cache = NULL;
 	profile.authSig = NULL;
 	profile.peerSig = NULL;
@@ -738,8 +740,6 @@ gpiProfileListAdd(
 	if(gpiGetProfile(connection, (GPProfile)id, &pProfile))
 		return pProfile;
 
-	// It wasn't added.
-	///////////////////
 	return NULL;
 }
 

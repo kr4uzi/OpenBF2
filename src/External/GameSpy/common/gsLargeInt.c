@@ -1452,8 +1452,11 @@ gsi_bool gsLargeIntPowerMod(const gsLargeInt_t *b, const gsLargeInt_t *p, const 
 ///////////////////////////////////////////////////////////////////////////////
 // Montgomery multiplication
 //    Computes (src1*src2*r^-1)%mod
+#endif
+
+#if 0
 gsi_bool gsiLargeIntMultM(gsLargeInt_t *x, gsLargeInt_t *y, const gsLargeInt_t *m, gsi_u32 modPrime, gsLargeInt_t *dest)
-/* RECON: different 33:68298 */ {
+/* RECON: unverified */ {
 	l_word tempLen = 0;
 	l_word temp[GS_LARGEINT_MAX_DIGITS*2];
 
@@ -1543,7 +1546,7 @@ gsi_bool gsiLargeIntMultM(gsLargeInt_t *x, gsLargeInt_t *y, const gsLargeInt_t *
 //    This implementation is based on HAC14.36 which has a lot of room for improvement  
 //    FLINT algorithm runs approx 30 times faster. 
 gsi_bool gsiLargeIntMultM(gsLargeInt_t *x, gsLargeInt_t *y, const gsLargeInt_t *m, gsi_u32 modPrime, gsLargeInt_t *dest)
-/* RECON: unverified */ {
+/* RECON: different 33:68298 */ {
 	int i=0;
 	l_dword xiy0;
 	l_word u = 0;

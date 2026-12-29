@@ -64,6 +64,8 @@ bool BeginRoundEvent::serialize(io::BitStream* stream)
  
 void BeginRoundEvent::executeClient()
 /* RECON: different 33:59941 */ {
+    char text[336];
+
     if (!gameLogic->isServer())
     {
         gameLogic->setBeginRoundState(static_cast<BeginRoundState>(m_beginRoundState));    

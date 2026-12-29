@@ -680,6 +680,28 @@ inline void storeTransform(IObject* object, const Mat4& m)
 }
 
  
+struct MatrixRow
+{
+    float x, y, z, w;
+
+    void set(float newX, float newY, float newZ, float newW)
+    /* RECON: unverified */ {
+        x = newX;
+        y = newY;
+        z = newZ;
+        w = newW;
+    }
+};
+
+inline void copyRows(Mat4& out, const Mat4& in)
+/* RECON: unverified */ {
+    MatrixRow* rows = reinterpret_cast<MatrixRow*>(out.m);
+    rows[0].set(in.m[0], in.m[1], in.m[2], in.m[3]);
+    rows[1].set(in.m[4], in.m[5], in.m[6], in.m[7]);
+    rows[2].set(in.m[8], in.m[9], in.m[10], in.m[11]);
+    rows[3].set(in.m[12], in.m[13], in.m[14], in.m[15]);
+}
+
 void normaliseIfNeeded(float& x, float& y, float& z)
 /* RECON: unverified */ {
     const float len2 = x * x + y * y + z * z;
@@ -881,21 +903,23 @@ const Mat4& FreeCamera::getTransformation(float deltaTime)
     if (!isDedicated() && ((deltaTime)<=(0.0f)))
         return *reinterpret_cast<const Mat4*>(m_transformation);
 #endif
-    const Mat4* transform;
-    if (m_viewMode == 6)                                      
+    Mat4* result;
+    if (m_viewMode != 6)
     {
-        if (m_followedPlayerId == -1)                         
-            transform = &getTransformationDeath(deltaTime);
-        else
-            transform = &getTransformationFollowPlayer(deltaTime);
+        result = reinterpret_cast<Mat4*>(m_transformation);
+        copyRows(*result, getAbsoluteTransformation());
+    }
+    else if (m_followedPlayerId != -1)
+    {
+        result = reinterpret_cast<Mat4*>(m_transformation);
+        copyRows(*result, getTransformationFollowPlayer(deltaTime));
     }
     else
     {
-        transform = &getAbsoluteTransformation();             
+        result = reinterpret_cast<Mat4*>(m_transformation);
+        copyRows(*result, getTransformationDeath(deltaTime));
     }
-
-    *reinterpret_cast<Mat4*>(m_transformation) = *transform;          
-    return *reinterpret_cast<const Mat4*>(m_transformation);
+    return *result;
 }
 
  

@@ -199,6 +199,14 @@
     {
       "new": "\n",
       "old": "static int stub_76(int*) /* RECON: stub 33:50653 */ { int a[40]; a[0] = 0; a[1] = 0; stub_76(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_76(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "void Object::analyseNetworkableObject() {}\n\nnamespace {\n\ninline std::ostream& writeVector(std::ostream& out, const Vec3& v)\n{\n    out << v.x << '/';\n    out << v.y << '/';\n    return out << v.z;\n}\n\ninline bool vectorsEqual(const Vec3& a, const Vec3& b)\n{\n    return std::fabs(a.x - b.x) <= FLT_EPSILON && std::fabs(a.y - b.y) <= FLT_EPSILON &&\n           std::fabs(a.z - b.z) <= FLT_EPSILON;\n}\n\n}\n\nbool Object::makeScript(io::IStream* stream)\n{\n",
+      "old": "void Object::analyseNetworkableObject() {}\n\nbool Object::makeScript(io::IStream* stream)\n{\n"
+    },
+    {
+      "new": "    writeVector(script << \"Object.absolutePosition \", getAbsolutePosition()) << std::endl;\n\n    float zDegrees;\n    float xDegrees;\n    float yDegrees;\n    getRotationZXY(getAbsoluteTransformation(), zDegrees, xDegrees, yDegrees);\n\n    const Vec3 rotation(-yDegrees, -xDegrees, -zDegrees);\n    if (!vectorsEqual(rotation, Vec3()))\n        writeVector(script << \"Object.rotation \", rotation) << std::endl;\n",
+      "old": "    const Vec3& position = getAbsolutePosition();\n    script << \"Object.absolutePosition \" << position.x << '/' << position.y << '/' << position.z\n           << std::endl;\n\n    float zDegrees = 0.0f;\n    float xDegrees = 0.0f;\n    float yDegrees = 0.0f;\n    getRotationZXY(getAbsoluteTransformation(), zDegrees, xDegrees, yDegrees);\n\n    const float rotationFirst = -yDegrees;\n    const float rotationSecond = -xDegrees;\n    const float rotationThird = -zDegrees;\n    if (!(std::fabs(rotationFirst) <= FLT_EPSILON && std::fabs(rotationSecond) <= FLT_EPSILON &&\n          std::fabs(rotationThird) <= FLT_EPSILON))\n    {\n        script << \"Object.rotation \" << rotationFirst << '/' << rotationSecond << '/'\n               << rotationThird << std::endl;\n    }\n"
     }
   ],
   "version": 1

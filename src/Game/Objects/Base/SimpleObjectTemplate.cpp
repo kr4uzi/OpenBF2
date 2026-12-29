@@ -345,57 +345,45 @@ SimpleObjectTemplate::SimpleObjectTemplate()
     , m_geometryPart(-1)
     , m_collisionPart(0)
     , m_drag(0.0f)
+    , m_dragOffset(0.0f, 0.0f, 0.0f)
+    , m_dragModifier(1.0f, 1.0f, 1.0f)
     , m_mass(1.0f)
+    , m_centerOfMassOffset(0.0f, 0.0f, 0.0f)
+    , m_centerOfCollisionOffset(0.0f, 0.0f, 0.0f)
+    , m_inertiaModifier(1.0f, 1.0f, 1.0f)
     , m_gravityModifier(1.0f)
     , m_floaterMod(1.0f)
+    , m_unknown8C(0.0f, 0.0f, 0.0f)
+    , m_unknown98(1.0f, 1.0f, 1.0f)
     , m_treeCollisionDiameter(0.0f)
     , m_otherCollisionLod(-1)
-    , m_physicsFlags(0)
+    , m_physicsFlags(m_physicsFlags & 0x80)
     , m_physicsType(0)
     , m_grip(2)
     , m_physicsFrequency(0)
     , m_collisionGroups(0)
     , m_material(-1)
     , m_isPortalPassing(0)
+    , m_portalPassingPosition(0.0f, 0.0f, 0.0f)
     , m_animatedUVTranslation(false)
+    , m_animatedUVTranslationSpeed(0.0f, 0.0f)
+    , m_animatedUVTranslationMax(0.2f, 0.0f)
+    , m_animatedUVTranslationSize(8.0f, 0.0f)
     , m_animatedUVTranslationIndex(0)
     , m_animatedUVTranslationReverse(false)
     , m_animatedUVRotation(false)
+    , m_animatedUVRotationScale(1.0f, 1.0f)
     , m_animatedUVRotationIndex(0)
     , m_animatedUVRotationRadius(0.3f)
     , m_animatedUVRotationReverse(false)
     , m_rotateAsAnimatedUV(false)
     , m_rotateAsAnimatedUVReverse(false)
+    , m_relativePositionOffset(0.0f, 0.0f, 0.0f)
     , m_handleCollisionSpeed(1.0f)
+    , m_anchor(0.0f, 0.0f, 0.0f)
+    , m_anchorOffset(0.0f, 0.0f, 0.0f)
     , _byte160(false)
 /* RECON: different 33:24164 33:25733 */ {
-     
-     
-     
-     
-    m_dragOffset.x = m_dragOffset.y = m_dragOffset.z = 0.0f;
-    m_dragModifier.x = m_dragModifier.y = m_dragModifier.z = 1.0f;
-    m_centerOfMassOffset.x = m_centerOfMassOffset.y = m_centerOfMassOffset.z = 0.0f;
-    m_centerOfCollisionOffset.x = m_centerOfCollisionOffset.y =
-        m_centerOfCollisionOffset.z = 0.0f;
-    m_inertiaModifier.x = m_inertiaModifier.y = m_inertiaModifier.z = 1.0f;
-    m_unknown8C.x = m_unknown8C.y = m_unknown8C.z = 0.0f;
-    m_unknown98.x = m_unknown98.y = m_unknown98.z = 1.0f;
-
-    m_portalPassingPosition.x = m_portalPassingPosition.y =
-        m_portalPassingPosition.z = 0.0f;
-
-    m_animatedUVTranslationSpeed.x = m_animatedUVTranslationSpeed.y = 0.0f;
-    m_animatedUVTranslationMax.x = 0.2f;
-    m_animatedUVTranslationMax.y = 0.0f;
-    m_animatedUVTranslationSize.x = 8.0f;
-    m_animatedUVTranslationSize.y = 0.0f;
-    m_animatedUVRotationScale.x = m_animatedUVRotationScale.y = 1.0f;
-
-    m_relativePositionOffset.x = m_relativePositionOffset.y =
-        m_relativePositionOffset.z = 0.0f;
-    m_anchor.x = m_anchor.y = m_anchor.z = 0.0f;
-    m_anchorOffset.x = m_anchorOffset.y = m_anchorOffset.z = 0.0f;
 }
 
 bool SimpleObjectTemplate::writeBinary(io::IStream* stream) const

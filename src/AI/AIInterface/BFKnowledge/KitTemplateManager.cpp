@@ -84,7 +84,9 @@ std::string KitTemplateManager::create(std::string name, KitType type)
 
     m_byName[name] = kit;
     m_byKitType[type] = kit;
-    m_active = m_byName.find(name);
+    std::map<std::string, KitTemplate*>::iterator found = 0;
+    found = m_byName.find(name);
+    m_active = found;
     const std::string& file = io::mainConsole->getWorkingFile();
     if (!file.empty())
         m_workingFiles[m_active->second] = file;

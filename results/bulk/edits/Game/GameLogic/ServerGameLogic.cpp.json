@@ -395,6 +395,26 @@
     {
       "new": "            triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), owner);\n            world::IObject* const weapon = proj->getLauncherWeapon();\n            if (proj->getPlayer() && weapon)\n            {\n                world::PlayerScoreData* const score = proj->getPlayer()->getScoreData();\n                if (score)\n                    score->addBulletsGivingDamage(weapon->getTemplate()->getId(), 1, projectile);\n            }\n            return true;\n        }\n    }\n    return false;\n}\n",
       "old": "    triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), gp->getPlayer());\n    world::IObject* const weapon = gp->getLauncherWeapon();\n    if (gp->getPlayer() && weapon)\n    {\n        world::PlayerScoreData* const score = gp->getPlayer()->getScoreData();\n        if (score)\n            score->addBulletsGivingDamage(weapon->getTemplate()->getId(), 1, projectile);\n    }\n    return true;\n}\n"
+    },
+    {
+      "new": "ServerGameLogic::ServerGameLogic()\n    : m_refCount(1),\n      m_roundStartTick(-1),\n      m_tickCount(0),\n      m_startDelay(0.0f),\n      m_dword204(0.0f),\n      m_defaultTimeToNextAIWave(8.0f),\n      m_timeToNextAIWave(0.0f),\n      m_roundsPlayed(0),\n      m_roundGoing(false),\n      m_ticketLossAtEndPerMin(1000.0f),\n      m_hitIndicationThreshold(0.02f),\n      m_byte268(true),\n      m_byte269(false),\n      m_unlockAll(false),\n      m_byte26B(false),\n      m_outputPlayerStats(false),\n      m_spawnObjectSpeed(0.0f),\n      m_currentLevel(0),\n      m_nextLevel(-1),\n      m_shouldUpdateTicketSystem(false),\n      m_byte28D(true)\n{\n    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x3a) = true;\n\n    reset();\n",
+      "old": "ServerGameLogic::ServerGameLogic()\n{\n    m_refCount              = 1;                      \n    m_roundStartTick              = -1;                     \n    m_tickCount             = 0;                      \n    m_startDelay            = 0.0f;                   \n    m_dword204              = 0;                      \n    m_timeToNextAIWave      = 0.0f;                   \n    m_roundsPlayed          = 0;                      \n    m_defaultTimeToNextAIWave = 8.0f;                 \n    m_roundGoing            = false;                  \n    m_ticketLossAtEndPerMin = 1000.0f;                \n     \n     \n    m_byte268               = true;                   \n    m_hitIndicationThreshold = 0.02f;                 \n    m_nextLevel             = -1;                     \n    m_spawnObjectSpeed      = 0.0f;                   \n     \n    m_currentLevel          = 0;                      \n    m_byte269               = false;                  \n    m_unlockAll             = false;                  \n    m_byte26B               = false;                  \n    m_outputPlayerStats     = false;                  \n    m_shouldUpdateTicketSystem = false;               \n    m_byte28D               = true;                   \n    m_isServer              = true;                   \n     \n    m_preGame = m_firstPlaying = m_firstEndGame = false;\n    m_endOfRoundDelay = 0.0f;\n    m_ticketChangeRemainder[0] = m_ticketChangeRemainder[1] = 0.0f;\n    m_ticketChangePerSecond[0] = m_ticketChangePerSecond[1] = 0.0f;\n    m_byte228 = m_byte229 = false;\n    m_ticketLossPerMin[0] = m_ticketLossPerMin[1] = 0.0f;\n    m_defaultNumberOfTickets[0] = m_defaultNumberOfTickets[1] = 0;\n    m_byte240 = m_byte241 = false;\n    m_previousTicketCount[0] = m_previousTicketCount[1] = 0;\n\n    reset();\n"
+    },
+    {
+      "new": "void ServerGameLogic::printCameraCoordToConsole() const\n{\n    Vec3 position(0.0f, 0.0f, 0.0f);\n    Vec3 rotation(0.0f, 0.0f, 0.0f);\n    world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();\n",
+      "old": "void ServerGameLogic::printCameraCoordToConsole() const\n{\n    world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();\n"
+    },
+    {
+      "new": "            Mat4 transform;\n            transform = camera->getAbsoluteTransformation();\n            float z, x, y;\n            getRotationZXY(transform, z, x, y);\n            rotation = Vec3(-y, -x, -z);\n            position.x = transform.m[12];\n            position.y = transform.m[13];\n            position.z = transform.m[14];\n",
+      "old": "            const Mat4 transform = camera->getAbsoluteTransformation();\n            float z, x, y;\n            getRotationZXY(transform, z, x, y);\n"
+    },
+    {
+      "new": "static inline int compareTickets(int first, int second)\n{\n    if (first > second)\n        return 1;\n    if (first < second)\n        return 2;\n    return 0;\n}\n\nvoid ServerGameLogic::uPlayingWinner()\n{\n",
+      "old": "void ServerGameLogic::uPlayingWinner()\n{\n"
+    },
+    {
+      "new": "    const int winner = compareTickets(first, second);\n    scoreBoard()->setWinner(static_cast<unsigned char>(winner));\n",
+      "old": "    unsigned char winner;\n    if (first > second)\n        winner = 1;\n    else if (first < second)\n        winner = 2;\n    else\n        winner = 0;\n    scoreBoard()->setWinner(winner);\n"
     }
   ],
   "version": 1

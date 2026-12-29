@@ -334,12 +334,15 @@ FileManager::~FileManager()
 
  
 void FileManager::removeArchiveHandler(IArchiveHandler* handler)
-/* RECON: different 33:60550 */ {
+{
     for (std::vector<IArchiveHandler*>::iterator it = m_archiveHandlers.begin();
          it != m_archiveHandlers.end(); ++it)
     {
         if (*it == handler)
         {
+            if (0)
+                Debug(DEBUGTYPE_6, "IO/File/FileManager.cpp", 214)
+                    << "removing archive handler " << (*it)->getExtensions();
             (*it)->release();
             m_archiveHandlers.erase(it);
             break;
@@ -803,7 +806,7 @@ void FileManager::removePath(const std::string& path)
     const std::string fixed = getFixPath(path, '/');
     std::list<std::string>::iterator it;
 
-    for (it = m_pathList.begin(); it != m_pathList.end(); it++)
+    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)
     {
         if (*it == fixed)                        
         {

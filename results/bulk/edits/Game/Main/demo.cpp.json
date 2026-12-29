@@ -103,6 +103,14 @@
     {
       "new": "        if (!demoRecorder)\n            return;\n        if (!demoRecorder->renderMode)\n        {\n            killDemoRecorder();\n            return;\n        }\n    }\n    game->recordDemo(demoRecorder);\n",
       "old": "    if (!demoRecorder)\n        return;\n    if (!demoRecorder->renderMode)\n    {\n        killDemoRecorder();\n        return;\n    }\n    game_->recordDemo(demoRecorder);                         \n"
+    },
+    {
+      "new": "        virtual void beginMovie(const dice::hfe::DemoConfig& config) = 0;\n        virtual void endMovie() = 0;\n",
+      "old": "        virtual void slot24() = 0;\n        virtual void endMovie() = 0;\n"
+    },
+    {
+      "new": "        DemoRenderView* view = reinterpret_cast<DemoRenderView*>(render);\n        view->movieDevice->beginMovie(demoRecorder->demoConfig);\n        console->setConsoleActive(false);\n",
+      "old": "         \n         \n        (void)render;\n        console->setConsoleActive(false);\n"
     }
   ],
   "version": 1

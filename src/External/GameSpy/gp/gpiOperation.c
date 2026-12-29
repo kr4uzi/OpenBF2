@@ -19,6 +19,10 @@ Please see the GameSpy Presence SDK documentation for more information
 
 //FUNCTIONS
 ///////////
+// Calls the callback of a failed operation.
+// The response argument is allocated here,
+// cleared, and given the operation's result.
+/////////////////////////////////////////////
 GPResult
 gpiFailedOpCallback(
   GPConnection * connection,

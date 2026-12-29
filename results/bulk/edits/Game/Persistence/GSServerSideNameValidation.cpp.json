@@ -19,6 +19,14 @@
     {
       "new": "    if (iid == IID_IBase) return const_cast<GSServerSideNameValidation*>(this);\n    return iid == IID_IGSServerSideNameValidation\n        ? const_cast<GSServerSideNameValidation*>(this) : 0;\n",
       "old": "    return iid == IID_IBase || iid == IID_IGSServerSideNameValidation\n        ? const_cast<GSServerSideNameValidation*>(this) : 0;\n"
+    },
+    {
+      "new": "    if (nick == \"\" || !profileId)\n    {\n        cancel();\n        return false;\n    }\n    if (auth == \"\" || connectionId < 0 || !server || outstandingRequests >= 200)\n    {\n        cancel();\n        return false;\n    }\n",
+      "old": "    if (nick.empty() || !profileId || auth.empty() || connectionId < 0 || !server\n        || outstandingRequests >= 200)\n    {\n        cancel();\n        return false;\n    }\n"
+    },
+    {
+      "new": "    url << getGameSpyUrl();\n    url << \"VerifyPlayer.aspx\";\n    url << \"?auth=\";\n    url << auth;\n    url << \"&SoldierNick=\";\n    url << nick;\n    url << \"&pid=\" << profileId;\n",
+      "old": "    url << getGameSpyUrl() << \"VerifyPlayer.aspx\" << \"?auth=\" << auth\n        << \"&SoldierNick=\" << nick << \"&pid=\" << profileId;\n"
     }
   ],
   "version": 1

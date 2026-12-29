@@ -681,7 +681,10 @@ void GenericFireArm::handleUpdate(float deltaTime, unsigned int flags)
  
 void GenericFireArm::handlePickup(IPlayer* player, IObject* container)
 /* RECON: different 33:47681 */ {
-    m_player = player ? player->getWeakPtr() : WeakPtr<IPlayer>();
+    if (player)
+        m_player = player->getWeakPtr();
+    else
+        m_player = WeakPtr<IPlayer>();
 
     const int index = getItemIndex();                        
 
@@ -765,7 +768,10 @@ void GenericFireArm::setPlayer(IPlayer* player)
 /* RECON: different 33:45525 */ {
     if (m_soundComp && player != m_player.get())
         m_soundComp->stop();
-    m_player = player ? player->getWeakPtr() : WeakPtr<IPlayer>();
+    if (player)
+        m_player = player->getWeakPtr();
+    else
+        m_player = WeakPtr<IPlayer>();
 }
 
  

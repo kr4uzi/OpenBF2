@@ -2029,7 +2029,7 @@ bool BF2Engine::initEngine()
 
      
      
-    const std::string modDirectory = settings->stringGet("GSModDirectory", "");    
+    const std::string& modDirectory = settings->stringGet("GSModDirectory", "");    
     if (compareIgnoreCase(modDirectory, "mods/bf2"))
         io::fileManager->addPath("mods/bf2");
     io::fileManager->addPath(modDirectory);

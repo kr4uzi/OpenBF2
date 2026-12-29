@@ -163,6 +163,18 @@
     {
       "new": "    const Vec3& position = getAbsolutePosition();\n    const Vec3 pos(position.x, position.y, position.z);\n    const Vec3 delta = vec3Minus(pos, m_lastPosition);\n    float x = 30.0f * delta.x;\n    float y = 30.0f * delta.y;\n    float z = 30.0f * delta.z;\n    if (fabsf(x) < EPS) x = 0.0f;\n    if (fabsf(y) < EPS) y = 0.0f;\n    if (fabsf(z) < EPS) z = 0.0f;\n    m_absolutePositionalSpeed.set(x, y, z);\n    m_lastPosition.set(pos.x, pos.y, pos.z);\n",
       "old": "    const Vec3 pos = getAbsolutePosition();\n    Vec3 speed = vec3Scaled(vec3Minus(pos, m_lastPosition), 30.0f);\n    snapSmall(speed);\n    m_absolutePositionalSpeed = speed;\n    m_lastPosition = pos;\n"
+    },
+    {
+      "new": "    Vec3& speed = m_positionalSpeed;\n    speed.x += v.x;\n    speed.y += v.y;\n    speed.z += v.z;\n    const float sq = speed.x * speed.x + speed.y * speed.y + speed.z * speed.z;\n    if (sq > *g_maxSpeed * *g_maxSpeed)\n",
+      "old": "    Vec3& speed = m_positionalSpeed;\n    const float x = speed.x + v.x;\n    speed.x = x;\n    const float xx = x * x;\n    const float y = speed.y + v.y;\n    speed.y = y;\n    const float yy = y * y;\n    const float z = speed.z + v.z;\n    speed.z = z;\n    const float sq = xx + yy + z * z;\n    if (sq > *g_maxSpeed * *g_maxSpeed)\n"
+    },
+    {
+      "new": "static inline Vec3 vec3Minus(const Vec3& a, const Vec3& b)\n{\n    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n}\n\nstatic inline Vec3 vec3Times(const Vec3& v, float s)\n{\n    return Vec3(v.x * s, v.y * s, v.z * s);\n}\n",
+      "old": "static inline Vec3 vec3Minus(const Vec3& a, const Vec3& b)\n{\n    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n}\n"
+    },
+    {
+      "new": "    const Vec3 relativeSpeed = vec3Minus(vec3Times(m_positionalSpeed, dragMod), physicsSystem()->getWind());\n    const Vec3 a = vec3Scaled(vec3Scaled(vec3Scaled(vec3Scaled(\n        relativeSpeed, -3.1415927f), radius * radius), m_drag), 1.0f / m_mass);\n",
+      "old": "    const Vec3 a = vec3Scaled(vec3Scaled(vec3Scaled(vec3Scaled(\n        vec3Minus(vec3Scaled(m_positionalSpeed, dragMod), physicsSystem()->getWind()),\n        -3.1415927f), radius * radius), m_drag), 1.0f / m_mass);\n"
     }
   ],
   "version": 1

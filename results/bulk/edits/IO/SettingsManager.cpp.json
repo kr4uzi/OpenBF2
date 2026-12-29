@@ -19,6 +19,34 @@
     {
       "new": "    std::set<std::string>::iterator i;\n    std::string type;\n    std::string out;\n\n    out += formatString(\"Registered SettingsManagerVariables\\n\");\n\n    for (i = m_registeredVars.begin();\n",
       "old": "    std::string out;\n    std::string type;\n\n    out += formatString(\"Registered SettingsManagerVariables\\n\");\n\n    for (std::set<std::string>::iterator i = m_registeredVars.begin();\n"
+    },
+    {
+      "new": "    std::set<std::string>& names = group->second;\n\n    if (!f.open(file, FileMode(0), FileAccess(2), 0))\n        return false;\n",
+      "old": "     \n    if (!f.open(file, FileMode(0), FileAccess(2), 0))\n        return false;\n"
+    },
+    {
+      "new": "    std::set<std::string>::iterator i = 0;\n    for (i = m_registeredVars.begin();\n         i != m_registeredVars.end();\n         ++i)\n    {\n        const std::string& name = *i;\n\n        if (names.find(name) == names.end())\n",
+      "old": "    for (std::set<std::string>::iterator i = m_registeredVars.begin();\n         i != m_registeredVars.end();\n         ++i)\n    {\n        const std::string& name = *i;\n\n        if (group->second.find(name) == group->second.end())\n"
+    },
+    {
+      "new": "            std::map<std::string, float>::iterator d = m_floatDefaults.find(name);\n            f.write(formatString(\"SettingsManager.floatSet %s %f\\n\",\n                                 name.c_str(),\n                                 settings->floatGet(name, d != m_floatDefaults.end() ? d->second : -1.0f)));\n",
+      "old": "            float def = -1.0f;                                        \n            std::map<std::string, float>::iterator d = m_floatDefaults.find(name);\n            if (d != m_floatDefaults.end())\n                def = d->second;\n            f.write(formatString(\"SettingsManager.floatSet %s %f\\n\",\n                                 name.c_str(), settings->floatGet(name, def)));\n"
+    },
+    {
+      "new": "            std::map<std::string, int>::iterator d = m_intDefaults.find(name);\n            f.write(formatString(\"SettingsManager.intSet %s %d\\n\",\n                                 name.c_str(),\n                                 settings->intGet(name, d != m_intDefaults.end() ? d->second : -1)));\n",
+      "old": "            int def = -1;\n            std::map<std::string, int>::iterator d = m_intDefaults.find(name);\n            if (d != m_intDefaults.end())\n                def = d->second;\n            f.write(formatString(\"SettingsManager.intSet %s %d\\n\",\n                                 name.c_str(), settings->intGet(name, def)));\n"
+    },
+    {
+      "new": "            std::map<std::string, unsigned int>::iterator d = m_U32Defaults.find(name);\n            f.write(formatString(\"SettingsManager.U32Set %s %d\\n\",\n                                 name.c_str(),\n                                 settings->U32Get(name, d != m_U32Defaults.end() ? d->second : 0u)));\n",
+      "old": "            unsigned int def = 0;\n            std::map<std::string, unsigned int>::iterator d = m_U32Defaults.find(name);\n            if (d != m_U32Defaults.end())\n                def = d->second;\n             \n             \n            f.write(formatString(\"SettingsManager.U32Set %s %d\\n\",\n                                 name.c_str(), settings->U32Get(name, def)));\n"
+    },
+    {
+      "new": "            std::map<std::string, std::string>::iterator d = m_stringDefaults.find(name);\n            f.write(formatString(\"SettingsManager.stringSet %s \\\"%s\\\"\\n\",\n                                 name.c_str(),\n                                 settings->stringGet(name, d != m_stringDefaults.end() ? d->second\n                                                                                       : std::string(\"UnSet\")).c_str()));\n",
+      "old": "            std::string def(\"UnSet\");\n            std::map<std::string, std::string>::iterator d = m_stringDefaults.find(name);\n            if (d != m_stringDefaults.end())\n                def = d->second;\n            f.write(formatString(\"SettingsManager.stringSet %s \\\"%s\\\"\\n\",\n                                 name.c_str(), settings->stringGet(name, def).c_str()));\n"
+    },
+    {
+      "new": "            std::map<std::string, bool>::iterator d = m_boolDefaults.find(name);\n            f.write(formatString(\"SettingsManager.boolSet %s %d\\n\",\n                                 name.c_str(),\n                                 settings->boolGet(name, d != m_boolDefaults.end() ? d->second : false)));\n",
+      "old": "            bool def = false;\n            std::map<std::string, bool>::iterator d = m_boolDefaults.find(name);\n            if (d != m_boolDefaults.end())\n                def = d->second;\n            f.write(formatString(\"SettingsManager.boolSet %s %d\\n\",\n                                 name.c_str(), settings->boolGet(name, def)));\n"
     }
   ],
   "version": 1

@@ -47,6 +47,10 @@
     {
       "new": "\tGSLINT_ENTERTIMER(GSLintTimerDiv);\n\n\t// we only support oversized sources for calculating a remainder\n",
       "old": "\tGSLINT_ENTERTIMER(GSLintTimerDiv);\n\n\tmemset(scopy, 0, sizeof(scopy));\n\n\t// we only support oversized sources for calculating a remainder\n"
+    },
+    {
+      "new": "//    Computes (src1*src2*r^-1)%mod\n#endif\n\n#if 0\ngsi_bool gsiLargeIntMultM(gsLargeInt_t *x, gsLargeInt_t *y, const gsLargeInt_t *m, gsi_u32 modPrime, gsLargeInt_t *dest)\n{\n\tl_word tempLen = 0;\n",
+      "old": "//    Computes (src1*src2*r^-1)%mod\ngsi_bool gsiLargeIntMultM(gsLargeInt_t *x, gsLargeInt_t *y, const gsLargeInt_t *m, gsi_u32 modPrime, gsLargeInt_t *dest)\n{\n\tl_word tempLen = 0;\n"
     }
   ],
   "version": 1

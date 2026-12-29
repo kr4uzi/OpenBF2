@@ -35,6 +35,14 @@
     {
       "new": "     \n     \n    memory::register_err_callback(&memoryDebugCallback);\n",
       "old": "     \n     \n\n    m_debugOutputOnlyToFile    = false;\n\n     \n     \n    memory::register_err_callback(&memoryDebugCallback);\n"
+    },
+    {
+      "new": "void memoryDebugCallback(bool ok, const char* text);\n",
+      "old": "void memoryDebugCallback(bool ok, const char* text)\n{\n    if (!ok)\n        Debug(DEBUGTYPE_7, \"Game/Main/BF2Log.cpp\", 688) << text;\n}\n"
+    },
+    {
+      "new": "    default:\n        break;\n    }\n}\n\nvoid memoryDebugCallback(bool ok, const char* text)\n{\n    if (!ok)\n        Debug(DEBUGTYPE_7, \"Game/Main/BF2Log.cpp\", 688) << text;\n}\n\n}  \n}  \n",
+      "old": "    default:\n        break;\n    }\n}\n\n}  \n}  \n"
     }
   ],
   "version": 1

@@ -183,6 +183,14 @@
     {
       "new": "                if (heightmap->intersectRayInWorldCoords(\n                        vec3Sum(b, Vec3(0.0f, 100.0f, 0.0f)),\n                        heightmapDifference(b, Vec3(0.0f, 100.0f, 0.0f)),\n                        hit, fraction, normal, material, true))\n",
       "old": "                from = vec3Sum(b, Vec3(0.0f, 100.0f, 0.0f));\n                to = heightmapDifference(b, Vec3(0.0f, 100.0f, 0.0f));\n                if (heightmap->intersectRayInWorldCoords(from, to, hit, fraction, normal, material, true))\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Physics/CollisionManager.cpp\", 91).getStream()\n            << \"Failed to register CollisionManager as event handler for ECPhysics.\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Physics/CollisionManager.cpp\", 91)\n            << \"Failed to register CollisionManager as event handler for ECPhysics.\";\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Physics/CollisionManager.cpp\", 95).getStream()\n            << \"Failed to register CollisionManager as event handler for ECCore.\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Physics/CollisionManager.cpp\", 95)\n            << \"Failed to register CollisionManager as event handler for ECCore.\";\n"
     }
   ],
   "version": 1

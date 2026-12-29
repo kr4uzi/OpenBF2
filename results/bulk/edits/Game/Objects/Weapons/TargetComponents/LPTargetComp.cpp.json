@@ -139,6 +139,10 @@
     {
       "new": "void* LPTargetComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<LPTargetComp*>(this);\n    if (iid == IID_IWeaponComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this));\n    return iid == IID_IWeaponTargetComp\n        ? static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this)) : 0;\n}\n",
       "old": "void* LPTargetComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<LPTargetComp*>(this);\n    if (iid == IID_IWeaponComp || iid == IID_IWeaponTargetComp)\n        return static_cast<IWeaponTargetComp*>(const_cast<LPTargetComp*>(this));\n    return 0;\n}\n"
+    },
+    {
+      "new": "    std::ostringstream script;\n    if (!TargetCompTemplate::makeScript(stream))\n        return false;\n\n    if (m_updateInterval != 0.0f)\n",
+      "old": "    if (!TargetCompTemplate::makeScript(stream))\n        return false;\n\n    std::ostringstream script;\n    if (m_updateInterval != 0.0f)\n"
     }
   ],
   "version": 1

@@ -539,6 +539,7 @@ void SquadManager::issueRequest(int teamId, int squadId, SquadOrder& order,
 bool SquadManager::setSquadName(int teamId, int squadId, int playerId,
                                 const std::string& name, bool suppressEvent)
 /* RECON: different 33:60013 */ {
+    char errorMessage[316];
     if (squadId == 0)
         return false;
 

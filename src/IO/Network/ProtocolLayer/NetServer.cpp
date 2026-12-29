@@ -197,20 +197,23 @@ bool NetServer::getConnectionStatus(int connectionId, ConnectionStatus& status)
     stats.unknown18 = 0.0f;
     stats.unknown1C = 0.0f;
     stats.ping = 0;
+    bool result = false;
     SWConnection* const connection = findConnection(connectionId);
-    if (!connection)
-        return false;
-    if (!connection->getConnectionStats(&stats))
-        return false;
-
-    status.bytesReceivedPerSecond = stats.bytesReceivedPerSecond;
-    status.packetsReceivedPerSecond = stats.packetsReceivedPerSecond;
-    status.bytesSentPerSecond = stats.bytesSentPerSecond;
-    status.packetsSentPerSecond = stats.packetsSentPerSecond;
-    status.packetsLostSendPerSecond = stats.packetsLostSendPerSecond;
-    status.packetsLostReceivePerSecond = stats.packetsLostReceivePerSecond;
-    status.ping = stats.ping;
-    return true;
+    if (connection)
+    {
+        if (connection->getConnectionStats(&stats))
+        {
+            status.bytesReceivedPerSecond = stats.bytesReceivedPerSecond;
+            status.packetsReceivedPerSecond = stats.packetsReceivedPerSecond;
+            status.bytesSentPerSecond = stats.bytesSentPerSecond;
+            status.packetsSentPerSecond = stats.packetsSentPerSecond;
+            status.packetsLostSendPerSecond = stats.packetsLostSendPerSecond;
+            status.packetsLostReceivePerSecond = stats.packetsLostReceivePerSecond;
+            status.ping = stats.ping;
+            result = true;
+        }
+    }
+    return result;
 }
 
 int NetServer::addRef() { return ++m_refCount; }
@@ -1387,9 +1390,10 @@ unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, 
         log.getline(line, sizeof(line));
     }
 
+    unsigned int i;
     if (m_pendingRemovalCount != 0)
     {
-        for (unsigned int i = 0; i < m_pendingRemovalCount; ++i)
+        for (i = 0; i < m_pendingRemovalCount; ++i)
             if (m_pendingRemovals[i] == connectionId)
                 return 9;
     }
@@ -1402,7 +1406,7 @@ unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, 
     if (static_cast<int>(m_dword4BC) > static_cast<int>(m_reservedPasswordSize))
         m_dword4BC = m_reservedPasswordSize;
 
-    unsigned int i = 0;
+    i = 0;
     do
     {
         sendDisconnect(reason, text);

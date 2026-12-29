@@ -27,6 +27,14 @@
     {
       "new": "    assignVec3(position, vec3Sum(ray.origin, vec3Scaled(ray.direction, amount)));\n",
       "old": "    position = vec3Sum(ray.origin, vec3Scaled(ray.direction, amount));\n"
+    },
+    {
+      "new": "inline Vec3 directionStep(const Vec3& direction, float amount)\n{\n    Vec3 result( direction.x * amount, direction.y * amount, direction.z * amount );\n    return result;\n}\n\ninline void assignVec3(Vec3& destination, const Vec3& source)\n",
+      "old": "inline void assignVec3(Vec3& destination, const Vec3& source)\n"
+    },
+    {
+      "new": "    assignVec3(position, vec3Sum(ray.origin, directionStep(ray.direction, amount)));\n",
+      "old": "    assignVec3(position, vec3Sum(ray.origin, vec3Scaled(ray.direction, amount)));\n"
     }
   ],
   "version": 1

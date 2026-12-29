@@ -87,6 +87,14 @@
     {
       "new": "        const float value = (t.m_range[i].y - t.m_range[i].x) * speedFactor * forwardFactor + t.m_range[i].x;\n",
       "old": "        const float value = (t->m_range[i].y - t->m_range[i].x) * speedFactor * forwardFactor + t->m_range[i].x;\n"
+    },
+    {
+      "new": "        m_playing = false;\n        m_currentEffect->handleMessage(static_cast<TemplateMessage>(1), 0, recursive);\n        m_currentEffect->updateFlags(1, 0);\n        m_currentEffect = 0;\n",
+      "old": "        m_playing = false;\n        m_currentEffect->handleMessage(static_cast<TemplateMessage>(1), 0, false);\n        m_currentEffect->updateFlags(1, 0);\n        m_currentEffect = 0;\n"
+    },
+    {
+      "new": "    std::map<int, EffectBundle*>::iterator i(0);\n    i = m_effects.find(m_material);\n",
+      "old": "    std::map<int, EffectBundle*>::iterator i = m_effects.find(m_material);\n"
     }
   ],
   "version": 1

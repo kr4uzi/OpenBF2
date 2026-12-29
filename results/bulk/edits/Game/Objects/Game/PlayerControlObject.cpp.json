@@ -403,6 +403,30 @@
     {
       "new": "    for (it = m_playerInputObjects.begin(); it != m_playerInputObjects.end(); ++it)\n    {\n        (*it)->handlePlayerInput(player, regulatedInput, deltaTime, flags);\n    }\n",
       "old": "    for (std::list<IObject*>::iterator it = m_playerInputObjects.begin();\n         it != m_playerInputObjects.end(); ++it)\n    {\n        (*it)->handlePlayerInput(player, regulatedInput, deltaTime, flags);\n    }\n"
+    },
+    {
+      "new": "    if (isInputDown(input, index))\n",
+      "old": "    bool inputDown = false;\n    if (index <= 63 && ((input.mappingFlags >> index) & 1ULL) != 0)\n        inputDown = input.inputs[index] > 0.5f;\n\n    if (inputDown)\n"
+    },
+    {
+      "new": "            team = player->getTeam();\n            ++occupants;\n",
+      "old": "            ++occupants;\n            team = player->getTeam();\n"
+    },
+    {
+      "new": "void GroundContactSound::updateState()\n{\n    float minimumValue = FLT_EPSILON;\n    switch (m_state)\n",
+      "old": "void GroundContactSound::updateState()\n{\n    switch (m_state)\n"
+    },
+    {
+      "new": "    if (m_controller.m_value > minimumValue && m_materialChanged)\n",
+      "old": "    if (m_controller.m_value > FLT_EPSILON && m_materialChanged)\n"
+    },
+    {
+      "new": "                ObjectSoundNodeFixed& node = m_node;\n                IObject* const owner = node.m_object;\n                ISoundTemplate* const impl = soundTemplate->impl();\n                m_sound = g_bfSound->createSound(impl, owner);\n                m_sound->setParent(&node);\n",
+      "old": "                IObject* const owner = m_node.m_object;\n                ISoundTemplate* const impl = soundTemplate->impl();\n                m_sound = g_bfSound->createSound(impl, owner);\n                m_sound->setParent(&m_node);\n"
+    },
+    {
+      "new": "    else if (m_controller.m_value <= minimumValue)\n",
+      "old": "    else if (m_controller.m_value <= FLT_EPSILON)\n"
     }
   ],
   "version": 1

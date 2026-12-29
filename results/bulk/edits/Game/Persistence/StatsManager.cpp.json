@@ -31,6 +31,10 @@
     {
       "new": "    if (SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_UPDATE) != 0) return false;\n    return true;\n",
       "old": "    return SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_UPDATE) == 0;\n"
+    },
+    {
+      "new": "    const std::string mode = game->getCurrentMapGameMode();\n    const int difference = compareIgnoreCase(mode, std::string(\"gpm_coop\"));\n    char buffer[272];\n    if (difference) return false;\n",
+      "old": "    const std::string mode = game->getCurrentMapGameMode();\n     \n    if (compareIgnoreCase(mode, std::string(\"gpm_coop\"))) return false;\n"
     }
   ],
   "version": 1

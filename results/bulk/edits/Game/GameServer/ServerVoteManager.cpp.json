@@ -199,6 +199,14 @@
     {
       "new": "    int option = event.m_voteOption;\n    if (!event.m_voteStatus)\n        option = 0;\n    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,\n                            playerId, item, (Vote::VoteOption)option, 0);\n",
       "old": "    int option = 0;\n    if (event.m_voteStatus)\n        option = event.m_voteOption;\n    getInstance()->castVote((Vote::VoteType)event.m_voteType, (Vote::VoteStatus)event.m_voteStatus,\n                            playerId, item, (Vote::VoteOption)option, 0);\n"
+    },
+    {
+      "new": "void ServerVoteManager::receiveVote(int playerId, const VoteEvent& event)\n{\n    char debugText[336];\n\n    if (serverSettings && !serverSettings->m_votingEnabled)                 \n",
+      "old": "void ServerVoteManager::receiveVote(int playerId, const VoteEvent& event)\n{\n    if (serverSettings && !serverSettings->m_votingEnabled)                 \n"
+    },
+    {
+      "new": "        std::string reason(\"KICKED\");\n        if (!world::playerManager->getPlayerFromId(*it))\n            continue;\n        IGameServer* server = (IGameServer*)game->queryInterface(IID_IGameServer);\n        if (server)\n            server->kickPlayer(*it, (io::PResult)21, std::string(\"\"));    \n",
+      "old": "        std::string reason(\"KICKED\");\n        {\n            IGameServer* server;\n            if (world::playerManager->getPlayerFromId(*it) &&\n                (server = (IGameServer*)game->queryInterface(IID_IGameServer)))\n                server->kickPlayer(*it, (io::PResult)21, std::string(\"\"));    \n        }\n"
     }
   ],
   "version": 1

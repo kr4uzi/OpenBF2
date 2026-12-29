@@ -39,6 +39,10 @@
     {
       "new": "    const double mean = static_cast<double>(sum) / average.count;\n    out << average.name << \": \" << mean << \" [l:\"\n        << minSample(average)\n        << \"/h:\" << maxSample(average)\n        << \"]\";\n",
       "old": "    const double mean = static_cast<double>(sum) / average.count;\n    out << average.name << \": \" << mean << \" [l:\"\n        << *std::min_element(average.samples.begin(), average.samples.begin() + average.count)\n        << \"/h:\" << *std::max_element(average.samples.begin(), average.samples.begin() + average.count)\n        << \"]\";\n"
+    },
+    {
+      "new": "    // the stream pointer is the only member, at offset 0\n    IStream*& stream = *reinterpret_cast<IStream**>(this);\n    if (stream)\n",
+      "old": "    // the stream pointer is the only member, at offset 0\n    IStream* stream = *reinterpret_cast<IStream**>(this);\n    if (stream)\n"
     }
   ],
   "version": 1

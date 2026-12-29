@@ -39,6 +39,10 @@
     {
       "new": "#include <iostream>\n#include \"ArmorGLCompTemplate.h\"\n",
       "old": "\n#include \"ArmorGLCompTemplate.h\"\n"
+    },
+    {
+      "new": "    std::map<int, DamageEffects*>::iterator it = NULL;\n    for (it = m_damageEffects.begin(); it != m_damageEffects.end(); ++it)\n        delete it->second;\n\n    std::map<int, DamageEffects*>::iterator wreckIt = NULL;\n    for (wreckIt = m_wreckDamageEffects.begin(); wreckIt != m_wreckDamageEffects.end(); ++wreckIt)\n        delete wreckIt->second;\n",
+      "old": "    for (std::map<int, DamageEffects*>::iterator it = m_damageEffects.begin();\n         it != m_damageEffects.end(); ++it)\n    {\n        if (it->second)\n            delete it->second;\n    }\n    for (std::map<int, DamageEffects*>::iterator it = m_wreckDamageEffects.begin();\n         it != m_wreckDamageEffects.end(); ++it)\n    {\n        if (it->second)\n            delete it->second;\n    }\n"
     }
   ],
   "version": 1

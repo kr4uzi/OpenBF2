@@ -67,6 +67,10 @@
     {
       "new": "        if (m_dirty)\n        {\n            m_dirty = false;\n            goto restart;\n        }\n    }\n}\n",
       "old": "            if (m_dirty)\n            {\n                m_dirty = false;\n                rescan  = true;       \n                break;\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "new": "    std::string full;\n    if ((full = fileManager->fileExistsEx(fileName, false)) == \"\")\n        return \"\";\n",
+      "old": "    std::string full = fileManager->fileExistsEx(fileName, false);\n    if (full == \"\")                      \n        return \"\";\n"
     }
   ],
   "version": 1

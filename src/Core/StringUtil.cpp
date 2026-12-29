@@ -210,7 +210,7 @@ std::string makeNarrow(const std::wstring& source)
     const std::size_t capacity = std::wcstombs(0, source.c_str(), 0) + 1;
     if (capacity == static_cast<std::size_t>(-1))
         return "no_conversion_exists";
-    std::vector<char> buffer(capacity, '\0');
+    std::vector<char> buffer(capacity);
     const std::size_t converted = std::wcstombs(&buffer[0], source.c_str(), capacity);
     if (converted == static_cast<std::size_t>(-1))
         return "no_conversion_exists";

@@ -375,6 +375,33 @@ IPlayer* projectileOwner(void* projectile);
  
 void toggleViewMode(ICameraObject* camera, bool forward);
 
+inline IPlayerControlObject* findCameraPco(IObject* node)
+/* RECON: unverified */ {
+    while (node)
+    {
+        IPlayerControlObject* pco =
+            static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+        node = node->getParent();
+    }
+    return 0;
+}
+
+inline void assignCameraVector(Vec3& dst, const Vec3& src)
+/* RECON: unverified */ {
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+}
+
+inline bool cameraVectorsEqual(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return fabsf(a.x - b.x) <= 1.1920929e-7f
+        && fabsf(a.y - b.y) <= 1.1920929e-7f
+        && fabsf(a.z - b.z) <= 1.1920929e-7f;
+}
+
  
 Camera::Camera(const CameraTemplate* templ)
     : RotationalBundle(templ)
@@ -524,20 +551,7 @@ void Camera::handleUpdate(float deltaTime, unsigned int flags)
     }
 
     IPlayer* const local = playerManager->getLocalHumanPlayer();
-    IPlayerControlObject* pco;
-    IObject* node = this;
-    for (;;)
-    {
-        if (!node)
-        {
-            pco = 0;
-            break;
-        }
-        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));
-        if (pco)
-            break;
-        node = node->getParent();
-    }
+    IPlayerControlObject* const pco = findCameraPco(this);
 
     if (pco && local && local == pco->getOccupingPlayer())
     {

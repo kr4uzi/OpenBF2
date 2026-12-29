@@ -196,21 +196,31 @@ void PlayerAwards::getAllAwards(AwardList& result)
 void PlayerAwards::addAward(int, int id, int level, int priority, std::string mod)
 /* RECON: different 33:36978 */ {
     Award award;
-    award.type = id > 3000000 ? 2 : (id < 2000001 ? 1 : 0);
+    if (id > 3000000)
+        award.type = 2;
+    else if (id < 2000001)
+        award.type = 1;
+    else
+        award.type = 0;
     award.id = id;
     award.level = level;
     award.priority = priority;
     award.mod = mod;
     std::string name, description;
-    if (award.type == 1)
+    switch (award.type)
     {
-        name = formatString("AWARD_NAME_%d_%d", id, level);
-        description = formatString("AWARD_DESCRIPTION_%d_%d", id, level);
-    }
-    else
-    {
-        name = formatString("AWARD_NAME_%d", id);
-        description = formatString("AWARD_DESCRIPTION_%d", id);
+    case 0:
+        name = formatString("AWARD_NAME_%d", award.id);
+        description = formatString("AWARD_DESCRIPTION_%d", award.id);
+        break;
+    case 1:
+        name = formatString("AWARD_NAME_%d_%d", award.id, award.level);
+        description = formatString("AWARD_DESCRIPTION_%d_%d", award.id, award.level);
+        break;
+    case 2:
+        name = formatString("AWARD_NAME_%d", award.id);
+        description = formatString("AWARD_DESCRIPTION_%d", award.id);
+        break;
     }
     award.name = name;
     award.description = description;

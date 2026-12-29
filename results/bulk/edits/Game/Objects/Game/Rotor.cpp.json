@@ -15,6 +15,10 @@
     {
       "new": "    Bundle::enableCachedObject();\n    Vec3& rotation = m_rotation;\n    rotation.x = 0.0f;\n    rotation.y = 0.0f;\n    rotation.z = 0.0f;\n    m_geomState = -1;\n",
       "old": "    Bundle::enableCachedObject();\n    m_rotation.x = 0.0f;\n    m_rotation.y = 0.0f;\n    m_rotation.z = 0.0f;\n    m_geomState = -1;\n"
+    },
+    {
+      "new": "    : Bundle(objectTemplate), m_geomState(-1), m_spinDownTimer(3.0f), m_spinDownSpeed(0.0f)\n{\n    m_needsEngine = true;\n    m_engine = 0;\n    updateFlags(0x1802u, 0u);\n",
+      "old": "    : Bundle(objectTemplate)\n{\n    m_geomState = -1;                                                                 \n    m_spinDownTimer = 3.0f;                                                           \n    m_spinDownSpeed = 0.0f;                                                           \n    m_rotation.x = 0.0f;                                                              \n    m_needsEngine = true;                                                             \n    m_engine = 0;                                                                     \n    m_rotation.y = 0.0f;                                                              \n    m_rotation.z = 0.0f;                                                              \n    updateFlags(0x1802u, 0u);\n"
     }
   ],
   "version": 1

@@ -103,6 +103,10 @@
     {
       "new": "        const IObjectTemplate* t = *it;\n",
       "old": "        const ObjectTemplate* t = asObjectTemplate(*it);\n"
+    },
+    {
+      "new": "    if (m_workingFolders.find(temp->getId()) == m_workingFolders.end())\n        m_workingFolders.insert(std::make_pair(temp->getId(), file));\n    else\n        m_workingFolders[temp->getId()] = file;\n    return true;\n",
+      "old": "    typedef std::map<unsigned int, std::string>::iterator Iter;\n    const unsigned int id = temp->getId();\n\n    if (m_workingFolders.find(id) == m_workingFolders.end())\n    {\n        m_workingFolders.insert(std::make_pair(id, file));\n    }\n    else\n    {\n        Iter slot = m_workingFolders.lower_bound(id);\n        if (slot == m_workingFolders.end() || id < slot->first)\n            slot = m_workingFolders.insert(slot, std::make_pair(id, std::string()));\n        slot->second.assign(file);\n    }\n    return true;\n"
     }
   ],
   "version": 1

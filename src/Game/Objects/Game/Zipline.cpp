@@ -853,6 +853,13 @@ bool Zipline::detachSoldier(ISoldier* soldier)
  
  
  
+static inline float clampState(float value, float low, float high)
+/* RECON: unverified */ {
+    if (value < low)
+        return low;
+    return value > high ? high : value;
+}
+
 float Zipline::getCurrentState(ISoldier* soldier)
 /* RECON: different 33:54038 */ {
     IObject* object = static_cast<IObject*>(soldier->queryInterface(IID_IObject));
@@ -861,8 +868,12 @@ float Zipline::getCurrentState(ISoldier* soldier)
         return 0.0f;
 
     ZiplineContainer* container = static_cast<ZiplineContainer*>(root);
-    Vec3 start = container->m_traversalStart;
-    Vec3 end = container->m_traversalEnd;
+    Vec3 start(container->m_traversalStart.x,
+               container->m_traversalStart.y,
+               container->m_traversalStart.z);
+    Vec3 end(container->m_traversalEnd.x,
+             container->m_traversalEnd.y,
+             container->m_traversalEnd.z);
     start.y -= 0.07f;
     end.y -= 0.07f;
 
@@ -877,11 +888,7 @@ float Zipline::getCurrentState(ISoldier* soldier)
     const float state = std::sqrt(
         relative.x * relative.x + relative.y * relative.y +
         relative.z * relative.z) / length;
-    if (state < 0.0f)
-        return 0.0f;
-    if (state > 1.0f)
-        return 1.0f;
-    return state;
+    return clampState(state, 0.0f, 1.0f);
 }
 
  

@@ -1484,6 +1484,13 @@ void BFObjectEnvironment::createBoundingBoxFromCombatAreas(std::pair<Vec2, Vec2>
 
  
  
+inline void transformInPlace(Vec3& p, const Mat4& m)
+/* RECON: unverified */ {
+    p.set(p.x * m.m[0] + p.y * m.m[4] + p.z * m.m[8] + m.m[12],
+          p.x * m.m[1] + p.y * m.m[5] + p.z * m.m[9] + m.m[13],
+          p.x * m.m[2] + p.y * m.m[6] + p.z * m.m[10] + m.m[14]);
+}
+
 bool BFObjectEnvironment::objectOverlapsCombatAreas(const world::IObject* object,
                                                    std::pair<Vec2, Vec2>& bounds) const
 /* RECON: different 33:16183 */ {
@@ -1495,14 +1502,18 @@ bool BFObjectEnvironment::objectOverlapsCombatAreas(const world::IObject* object
     CombatAreaManager* const manager = CombatAreaManager::getInstance();
     const Mat4& transform = object->getAbsoluteTransformation();
     std::vector<Vec3> points;
-    const Vec3 corners[4] = {
-        transformPoint(Vec3(box->m_min.x, box->m_min.y, box->m_min.z), transform),
-        transformPoint(Vec3(box->m_max.x, box->m_min.y, box->m_min.z), transform),
-        transformPoint(Vec3(box->m_max.x, box->m_min.y, box->m_max.z), transform),
-        transformPoint(Vec3(box->m_min.x, box->m_min.y, box->m_max.z), transform)
-    };
-    for (unsigned int i = 0; i < 4; ++i)
-        points.push_back(corners[i]);
+    Vec3 corner0(box->m_min.x, box->m_min.y, box->m_min.z);
+    transformInPlace(corner0, transform);
+    Vec3 corner1(box->m_max.x, box->m_min.y, box->m_min.z);
+    transformInPlace(corner1, transform);
+    Vec3 corner2(box->m_max.x, box->m_min.y, box->m_max.z);
+    transformInPlace(corner2, transform);
+    Vec3 corner3(box->m_min.x, box->m_min.y, box->m_max.z);
+    transformInPlace(corner3, transform);
+    points.push_back(corner0);
+    points.push_back(corner1);
+    points.push_back(corner2);
+    points.push_back(corner3);
     for (unsigned int i = 0; i < 4; ++i)
     {
         const Vec3& a = points[i];

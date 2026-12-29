@@ -11,6 +11,16 @@
 namespace dice {
 namespace hfe {
 
+static inline Vec3 vec3Diff(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+static inline float vec3Dot(const Vec3& n, const Vec3& v)
+/* RECON: unverified */ {
+    return n.y * v.y + n.x * v.x + n.z * v.z;
+}
+
  
  
  
@@ -53,6 +63,7 @@ void Plane3::projectVector(const Vec3& v, Vec3& out)
 #if DEDICATED && !defined(_MSC_VER)
      
     
+    Vec3 projection[3];
     const float nx=(normal.x),ny=(normal.y),nz=(normal.z);
     const float xx=(((float)(((nx)*(nx))))),yy=((ny)*(ny)),zz=((nz)*(nz));
     const float diagonalX=(((float)(((yy)+(zz))))),diagonalY=((zz)+(xx));
@@ -93,22 +104,14 @@ bool Plane3::intersectLine(const Vec3& a, const Vec3& b, Vec3& out, bool& inside
 #if DEDICATED && !defined(_MSC_VER)
      
     const Vec3 point(-d * normal.x, -d * normal.y, -d * normal.z);
-    const Vec3 delta(b.x - a.x, b.y - a.y, b.z - a.z);
-    const float denominator = normal.y * delta.y + normal.x * delta.x
-                            + normal.z * delta.z;
+    const float denominator = vec3Dot(normal, vec3Diff(b, a));
     if (denominator == 0.0f)
         return false;
 
-    const Vec3 offset(point.x - a.x, point.y - a.y, point.z - a.z);
-    const float amount = (normal.y * offset.y + normal.x * offset.x
-                        + normal.z * offset.z) / denominator;
+    const float amount = vec3Dot(normal, vec3Diff(point, a)) / denominator;
     insideSegment = amount >= 0.0f && amount <= 1.0f;
 
-    const Vec3 direction(b.x - a.x, b.y - a.y, b.z - a.z);
-    const Vec3 step(direction.x * amount, direction.y * amount,
-                    direction.z * amount);
-    const Vec3 result(a.x + step.x, a.y + step.y, a.z + step.z);
-    out = result;
+    out = vec3Sum(a, vec3Scaled(vec3Diff(b, a), amount));
     return true;
 #else
     Vec3 pointOnPlane;

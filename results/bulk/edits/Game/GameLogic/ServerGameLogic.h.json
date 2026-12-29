@@ -11,6 +11,10 @@
     {
       "new": "    bool getNewKit(world::IPlayer* player);\n",
       "old": "    void getNewKit(world::IPlayer* player);\n"
+    },
+    {
+      "new": "    float        m_dword204;                           \n",
+      "old": "    int          m_dword204;                           \n"
     }
   ],
   "version": 1

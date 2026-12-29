@@ -96,9 +96,11 @@ void PreDestinedFollowComp::updateComponent(float seconds, unsigned int)
 }
 
 void PreDestinedFollowComp::setTargetObject(IObject* target)
-/* RECON: different 33:64807 */ {
-    WeakPtr<IObject> targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();
-    m_targetObject = targetObject;
+{
+    if (target)
+        m_targetObject = target->getWeakPtr();
+    else
+        m_targetObject = WeakPtr<IObject>();
 }
 
 void PreDestinedFollowComp::setDelayTick(unsigned int tick)

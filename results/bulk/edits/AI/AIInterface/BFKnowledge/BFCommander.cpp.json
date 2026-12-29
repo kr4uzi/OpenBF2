@@ -23,6 +23,10 @@
     {
       "new": "    SquadOrder order;\n    order.flag2C = false;\n",
       "old": "    SquadOrder order;\n    for (int i = 0; i < 3; ++i)\n    {\n        order.points[i].x = 0.0f;\n        order.points[i].y = 0.0f;\n        order.points[i].z = 0.0f;\n    }\n    order.flag2C = false;\n"
+    },
+    {
+      "new": "    order.points[0].set(position.x, position.y, position.z);\n",
+      "old": "    order.points[0] = position;\n"
     }
   ],
   "version": 1

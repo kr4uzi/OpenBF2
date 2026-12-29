@@ -40,6 +40,7 @@ std::string AITemplateManager::create(std::string name)
 /* RECON: different 33:23074 */ {
     if (m_byName.find(name) != m_byName.end())
     {
+        BF_ASSERT(!"Template already exists");
         Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/AITemplateManager.cpp", 38, "")
             << "Template '" << name << "' already exists";
         m_active = 0;

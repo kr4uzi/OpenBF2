@@ -300,9 +300,25 @@ void GenericProjectileNetworkable::reset()
     io::NetworkableBase::reset();
     m_next = 0;
     m_predictTime = -1.0f;
-    world::GenericProjectile* const projectile =
-        static_cast<world::GenericProjectile*>(m_object);
-    BF2_GPN_PRIME_RECORD(m_records[m_next], projectile);
+    m_records[m_next].rotation.fromMat(L::parent(m_object)
+                                           ? m_object->getRelativeTransformation()
+                                           : m_object->getAbsoluteTransformation());
+    m_records[m_next].position = *reinterpret_cast<const Vec3*>(
+        &(L::parent(m_object) ? m_object->getRelativeTransformation()
+                              : m_object->getAbsoluteTransformation()).m[12]);
+    m_records[m_next].detonate =
+        static_cast<world::GenericProjectile*>(m_object)->getDetonate();
+    m_records[m_next].field1C4 =
+        static_cast<world::GenericProjectile*>(m_object)->m_dword1C4;
+    m_records[m_next].vector1CC =
+        static_cast<world::GenericProjectile*>(m_object)->m_vector1CC;
+    m_records[m_next].hasTargetNetworkable = 0;
+    m_records[m_next].targetNetworkableId = 0;
+    world::IArmorGLComp* const armor =
+        static_cast<world::IArmorGLComp*>(L::armorComponent(m_object));
+    if (armor)
+        m_records[m_next].hitPointsCeil =
+            object_network_arithmetic::ceiledHealth(armor->getHitPoints());
 }
 
  
@@ -1159,25 +1175,27 @@ void GenericProjectileNetworkable::predict(float time)
 
  
  
+static inline world::IPhysicsNode* physicsNodeOf(world::IObject* object)
+/* RECON: unverified */ {
+    return static_cast<world::IPhysicsNode*>(
+        world::object_detail::LayoutAccess::physicsNode(object));
+}
+
 world::GenericProjectile* GenericProjectileNetworkable::createInterpolationProxy(
     world::GenericProjectile* projectile)
 /* RECON: different 33:36138 */ {
-    typedef world::object_detail::LayoutAccess L;
-
     world::GenericProjectile* const proxy =
         static_cast<world::GenericProjectile*>(projectile->getTemplate()->createObject());    
     proxy->setLocalPredict(true);                                                   
     proxy->init();                                                                  
-    world::IPhysicsNode* node = static_cast<world::IPhysicsNode*>(L::physicsNode(proxy));
-    if (node)
-        node->setIsAwake();                                                         
+    if (world::IPhysicsNode* proxyNode = physicsNodeOf(proxy))
+        proxyNode->setIsAwake();
     proxy->setTeam(projectile->getTeam());                                          
     proxy->activate();                                                              
     proxy->stopEffects();
 
-    node = static_cast<world::IPhysicsNode*>(L::physicsNode(proxy));
-    world::IPhysicsNode* sourceNode =
-        static_cast<world::IPhysicsNode*>(L::physicsNode(projectile));
+    world::IPhysicsNode* node = physicsNodeOf(proxy);
+    world::IPhysicsNode* sourceNode = physicsNodeOf(projectile);
     if (node && sourceNode)
     {
         node->reset(true);

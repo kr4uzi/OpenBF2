@@ -59,6 +59,22 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/TargetObjectNetworkable.cpp\", 197).getStream()\n            << formatString(\"read error\");\n",
       "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/TargetObjectNetworkable.cpp\", 197)\n            << formatString(\"read error\");\n"
+    },
+    {
+      "new": "    const Vec3 zero;\n    m_baselines[0].position.set(zero.x, zero.y, zero.z);\n    m_baselines[0].targetActive = 0;\n",
+      "old": "    m_baselines[0].position = Vec3();\n    m_baselines[0].targetActive = 0;\n"
+    },
+    {
+      "new": "    position.set(transform.m[12], transform.m[13], transform.m[14]);\n",
+      "old": "    position.x = transform.m[12];\n    position.y = transform.m[13];\n    position.z = transform.m[14];\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\n    if (object_network_arithmetic::changed(next, prev))\n        *stateMask |= 0x01;\n#else\n    const float eps  = 1.1920929e-7f;\n    const bool changed = !(std::fabs(next.x - prev.x) <= eps\n                        && std::fabs(next.y - prev.y) <= eps\n                        && std::fabs(next.z - prev.z) <= eps);\n    if (changed)\n        *stateMask |= 0x01;\n#endif\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    const bool changed = !object_network_arithmetic::unchanged(next, prev);\n#else\n    const float eps  = 1.1920929e-7f;\n    const bool changed = !(std::fabs(next.x - prev.x) <= eps\n                        && std::fabs(next.y - prev.y) <= eps\n                        && std::fabs(next.z - prev.z) <= eps);\n#endif\n    if (changed)\n        *stateMask |= 0x01;\n"
+    },
+    {
+      "new": "    const unsigned char wasActive = m_baselines[m_prev].targetActive;\n    if (wasActive != m_baselines[m_next].targetActive)\n        *stateMask |= 0x02;\n\n    const int playerId = m_targetObject->m_targetPlayerId;\n    m_baselines[m_next].targetPlayerId = static_cast<unsigned char>(playerId);\n",
+      "old": "    if (m_baselines[m_next].targetActive != m_baselines[m_prev].targetActive)\n        *stateMask |= 0x02;\n\n    m_baselines[m_next].targetPlayerId = static_cast<unsigned char>(m_targetObject->m_targetPlayerId);\n"
     }
   ],
   "version": 1

@@ -3,6 +3,14 @@
     {
       "new": "    int remaining = m_refCount; --remaining; m_refCount = remaining;\n",
       "old": "    const int remaining = --m_refCount;\n"
+    },
+    {
+      "new": "unsigned int MemStream::write(const void* src, unsigned int n)\n{\n    char message[352];\n\n    if (!n)\n",
+      "old": "unsigned int MemStream::write(const void* src, unsigned int n)\n{\n    if (!n)\n"
+    },
+    {
+      "new": "        if (m_maxSize < n)\n            setMaxSize(m_maxSize + 2 * n);\n        else\n            setMaxSize(2 * m_maxSize);\n",
+      "old": "        unsigned int grown = m_maxSize + 2 * n;\n        if (m_maxSize >= n)\n            grown = 2 * m_maxSize;\n        setMaxSize(grown);\n"
     }
   ],
   "version": 1

@@ -75,16 +75,15 @@ void ChallengeEvent::executeClient()
  
  
 bool ChallengeEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:62838 */ {
+{
     memset(m_challengeString, 0, CHALLENGE_SIZE + 1);
 
     stream->readBits(m_challengeString, CHALLENGE_SIZE * 8);
 
-    int length = 0;
-    stream->readBits(&length, 8);
+    unsigned int length = stream->readUnsigned(8);
 
     m_modNameLength = length;
-    stream->readBits(m_modName, (length & 0xFF) * 8);
+    stream->readBits(m_modName, m_modNameLength * 8);
     m_modName[m_modNameLength] = '\0';
 
     if (stream->hasError())

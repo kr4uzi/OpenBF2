@@ -315,6 +315,26 @@
     {
       "new": "    m_players.push_back(player);\n    m_playersById.insert(std::pair<int, IPlayer*>(player->getId(), player));\n",
       "old": "    m_players.insert(m_players.end(), player);\n    m_playersById.insert(std::make_pair(player->getId(), player));\n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::getPlayersInSquad(int team, int squad)\n{\n    {\n        char debugText[320];\n    }\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::getPlayersInSquad(int team, int squad)\n{\n    {\n        char debugText[256];\n    }\n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::getPlayersInSquad(int team, int squad)\n{\n    {\n        char debugText[336];\n    }\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::getPlayersInSquad(int team, int squad)\n{\n    {\n        char debugText[320];\n    }\n"
+    },
+    {
+      "new": "class CPersistentExplosionEffectManager;\nextern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;\n\nnamespace {\nstruct PlayerNameNode\n{\n    PlayerNameNode(const std::string& k, IPlayer* v, PlayerNameNode* n)\n        : next(n), key(k), value(v) {}\n    PlayerNameNode* next;\n    std::string key;\n    IPlayer* value;\n};\n\nstruct PlayerNameTable\n{\n    PlayerNameNode** buckets;\n    unsigned int size;\n};\n}\n",
+      "old": "class CPersistentExplosionEffectManager;\nextern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;\n"
+    },
+    {
+      "new": "    const std::string& name = player->getName();\n    PlayerNameTable* table = reinterpret_cast<PlayerNameTable*>(&m_playerNames);\n    unsigned int bucket = calcStringHashValueNoCase(name) % table->size;\n    PlayerNameNode* node;\n    for (node = table->buckets[bucket]; node; node = node->next)\n    {\n        if (strcasecmp(node->key.c_str(), name.c_str()) == 0)\n            break;\n    }\n    if (!node)\n        table->buckets[bucket] = new PlayerNameNode(name, player, table->buckets[bucket]);\n\n    setActivePlayer(player);                                     \n}\n",
+      "old": "    const std::string& name = player->getName();\n    const unsigned int bucket = m_playerNames.bucketOf(name);\n    if (!m_playerNames.exists(name, bucket))\n        m_playerNames.insert(name, player, bucket);\n\n    setActivePlayer(player);                                     \n}\n"
+    },
+    {
+      "new": "#include <cstdlib>\n#include <strings.h>\n",
+      "old": "#include <cstdlib>\n"
     }
   ],
   "version": 1

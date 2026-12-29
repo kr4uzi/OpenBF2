@@ -183,6 +183,10 @@
     {
       "new": "    const Vec3 nodePosition = vec3Copy(node->position);\n    const Vec3 queryOrigin = vec3Copy(m_queryOrigin);\n    const Vec3 delta = vec3Difference(nodePosition, queryOrigin);\n    const float distanceSq = vec3LengthSquared(delta);\n",
       "old": "    const float distanceSq = vec3LengthSquared(\n        vec3Difference(vec3Copy(m_queryOrigin), vec3Copy(node->position)));\n"
+    },
+    {
+      "new": "    const Vec3 nodePosition = node->position;\n    const Vec3 queryOrigin = m_queryOrigin;\n    const Vec3 delta(nodePosition.x - queryOrigin.x,\n                     nodePosition.y - queryOrigin.y,\n                     nodePosition.z - queryOrigin.z);\n    const float distanceSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;\n    const float combinedRadius = node->radius + m_queryRadius;\n",
+      "old": "    const Vec3 nodePosition = vec3Copy(node->position);\n    const Vec3 queryOrigin = vec3Copy(m_queryOrigin);\n    const Vec3 delta = vec3Difference(nodePosition, queryOrigin);\n    const float distanceSq = vec3LengthSquared(delta);\n    const float combinedRadius = m_queryRadius + node->radius;\n"
     }
   ],
   "version": 1

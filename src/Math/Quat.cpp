@@ -202,21 +202,28 @@ void Quat::toMat(Mat4& out) const
 #if DEDICATED && !defined(_MSC_VER)
      
     
-    const float qx=(x),qy=(y),qz=(z),qw=(w);
-    const float s=2.0f/(qx*qx + qy*qy + qz*qz + qw*qw);
-    const float xs=((qx)*(s)),ys=((qy)*(s)),zs=((s)*(qz));
-    const float xw=((qw)*(xs)),zz=((qz)*(zs)),yw=((qw)*(ys)),zw=((qw)*(zs));
-    const float savedXw=((float)(xw)),savedYw=((float)(yw));
-    const float xx=qx*xs, xy=qx*ys, yy=ys*qy, xz=qx*zs, yz=zs*qy;
-    const float savedYy=((float)(yy));
-    out.m[0]=((float)((((1))-(((yy)+(zz))))));
-    out.m[4]=((float)(((xy)+(zw)))); out.m[1]=((float)(((xy)-(zw))));
-    out.m[5]=((float)((((1))-(((zz)+(xx))))));
-    out.m[8]=((float)(((xz)-((savedYw))))); out.m[9]=((float)((((savedXw))+(yz))));
-    out.m[2]=((float)(((xz)+((savedYw))))); out.m[6]=((float)(((yz)-((savedXw)))));
-    out.m[14]=0; out.m[13]=0; out.m[12]=0; out.m[15]=1;
-    out.m[11]=0; out.m[7]=0;
-    out.m[10]=((float)((((1))-(((xx)+((savedYy))))))); out.m[3]=0;
+    const float s = 2.0f / (x * x + y * y + z * z + w * w);
+
+    const float xs = x * s, ys = y * s, zs = z * s;
+    const float xw = w * xs, yw = w * ys, zw = w * zs;
+    const float xx = x * xs, xy = x * ys, xz = x * zs;
+    const float yy = y * ys, yz = y * zs, zz = z * zs;
+
+    out.m[0] = 1.0f - (yy + zz);
+    out.m[4] = xy + zw;
+    out.m[8] = xz - yw;
+
+    out.m[1] = xy - zw;
+    out.m[5] = 1.0f - (zz + xx);
+    out.m[9] = yz + xw;
+
+    out.m[2] = xz + yw;
+    out.m[6] = yz - xw;
+    out.m[10] = 1.0f - (xx + yy);
+
+    out.m[3] = out.m[7] = out.m[11] = 0.0f;
+    out.m[12] = out.m[13] = out.m[14] = 0.0f;
+    out.m[15] = 1.0f;
 #else
      
     const float s = 2.0f / (y * y + x * x + z * z + w * w);

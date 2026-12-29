@@ -241,9 +241,9 @@ void HeightmapCluster::addHeightmap(const std::string& name, int sectorX, int se
     base += "Editable";
 #endif
 
+    std::string className = "dice.hfe.world." + base;
     IHeightmap* heightmap = static_cast<IHeightmap*>(
-        classManager->createInstance("dice.hfe.world." + base,            
-                                     IID_IHeightmap, 0));                 
+        classManager->createInstance(className, IID_IHeightmap, 0));
 
     *slot              = heightmap;
     m_activeHeightmap  = heightmap;
@@ -252,15 +252,8 @@ void HeightmapCluster::addHeightmap(const std::string& name, int sectorX, int se
 
      
      
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const int z = ((int)((static_cast<float>(sectorZ) * m_heightmapSize)));
-    const int x = ((int)((static_cast<float>(sectorX) * m_heightmapSize)));
-    heightmap->setPos(x, z);
-#else
     heightmap->setPos(static_cast<int>(sectorX * m_heightmapSize),
-                      static_cast<int>(sectorZ * m_heightmapSize));       
-#endif
+                      static_cast<int>(sectorZ * m_heightmapSize));
 }
 
 

@@ -35,6 +35,10 @@
     {
       "new": "    }\n\n    return true;\n}\n\nbool InviteEvent::deSerialize(io::BitStream* stream)\n",
       "old": "    return true;\n}\n\nbool InviteEvent::deSerialize(io::BitStream* stream)\n"
+    },
+    {
+      "new": "    if (squadManager)\n    {\n        char message[320];\n        const int leader",
+      "old": "    if (squadManager)\n    {\n        const int leader"
     }
   ],
   "version": 1

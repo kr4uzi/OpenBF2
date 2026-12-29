@@ -497,11 +497,15 @@ bool EventManager::registerEventHandler(EventCategory category, IEventListener* 
  
  
 bool EventManager::unregisterEventHandler(EventCategory category, IEventListener* listener)
-/* RECON: different 33:63909 */ {
+{
+    BF_ASSERT(listener != 0);
     if (listener == 0 || category > 12)
         return false;
 
     Handler* head = m_handlers[category];
+    if (head == 0)
+        return false;
+
     Handler* cur  = head;
     Handler* prev = head;
     while (cur != 0 && cur->m_listener != listener)

@@ -50,6 +50,15 @@ world::GrapplingHookRopeContainer* riddenRopeContainer(world::IPlayer* player)
     return static_cast<world::GrapplingHookRopeContainer*>(
         player->getVehicle());                                                 
 }
+
+inline Vec3 readPosition(io::BitStream* stream)
+/* RECON: unverified */ {
+    Vec3 position;
+    stream->readBits(&position.x, 32);
+    stream->readBits(&position.y, 32);
+    stream->readBits(&position.z, 32);
+    return position;
+}
 }  
 
  
@@ -129,22 +138,20 @@ bool GrapplingHookContainerDetachEvent::executeServer(int  )
  
 bool GrapplingHookContainerDetachEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:28070 */ {
+    Vec3& position = m_position;
+
     int playerId = 0;
     stream->readBits(&playerId, 8);
     m_playerId = playerId;
 
-    float x = 0.0f, y = 0.0f, z = 0.0f;
-    stream->readBits(&x, 32);
-    stream->readBits(&y, 32);
-    stream->readBits(&z, 32);
-    m_position.x = x;
-    m_position.y = y;
-    m_position.z = z;
+    position = readPosition(stream);
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

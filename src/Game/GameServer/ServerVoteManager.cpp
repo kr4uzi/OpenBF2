@@ -239,12 +239,11 @@ void ServerVoteManager::updateKickPlayers()
     for (it = m_playersToKick.begin(); it != m_playersToKick.end(); ++it)
     {
         std::string reason("KICKED");
-        {
-            IGameServer* server;
-            if (world::playerManager->getPlayerFromId(*it) &&
-                (server = (IGameServer*)game->queryInterface(IID_IGameServer)))
-                server->kickPlayer(*it, (io::PResult)21, std::string(""));    
-        }
+        if (!world::playerManager->getPlayerFromId(*it))
+            continue;
+        IGameServer* server = (IGameServer*)game->queryInterface(IID_IGameServer);
+        if (server)
+            server->kickPlayer(*it, (io::PResult)21, std::string(""));    
     }
     m_playersToKick.clear();
 }
@@ -752,6 +751,8 @@ void ServerVoteManager::updateClientState(int playerId)
  
 void ServerVoteManager::receiveVote(int playerId, const VoteEvent& event)
 /* RECON: different 33:29968 */ {
+    char debugText[336];
+
     if (serverSettings && !serverSettings->m_votingEnabled)                 
         return;
     if (!world::playerManager)

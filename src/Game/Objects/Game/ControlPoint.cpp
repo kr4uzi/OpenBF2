@@ -164,11 +164,17 @@ void ControlPoint::addFlags()
         IObjectTemplate* t = objectTemplateManager->getTemplate(name);
         m_flagObjects[i] = t ? t->createObject() : 0;
 
+        if (0)
+        {
+            Debug(DEBUGTYPE_6, "Game/Objects/Game/ControlPoint.cpp", 147, "")
+                << formatString("Failed to create flag %s", name.c_str());
+        }
+
         if (m_flagObjects[i])
         {
             m_flagObjects[i]->init();
             addChild(m_flagObjects[i]);
-            Vec3 pos(0.0f, m_template->hoistMinMax.y * m_flagPoleHeight, 0.0f);
+            Vec3 pos(0.0f, m_flagPoleHeight * m_template->hoistMinMax.y, 0.0f);
             m_flagObjects[i]->setRelativePosition(pos);
         }
     }
@@ -223,15 +229,14 @@ void ControlPoint::updateFlagPosition()
     if (!m_flagObjects[m_currentFlagTeam])
         return;
 
-    const Vec2& hoistMinMax = m_template->hoistMinMax;
-    const float span = hoistMinMax.y - hoistMinMax.x;
     float t = m_takeOverCounter;
     if (t < 0.0f)
         t = 0.0f;
     else if (t > 1.0f)
         t = 1.0f;
 
-    Vec3 pos(0.0f, (t * span + hoistMinMax.x) * m_flagPoleHeight, 0.0f);
+    const Vec2& hoistMinMax = m_template->hoistMinMax;
+    Vec3 pos(0.0f, (t * (hoistMinMax.y - hoistMinMax.x) + hoistMinMax.x) * m_flagPoleHeight, 0.0f);
     m_flagObjects[m_currentFlagTeam]->setRelativePosition(pos);
 }
 

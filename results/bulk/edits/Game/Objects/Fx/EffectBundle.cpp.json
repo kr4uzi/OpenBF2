@@ -35,6 +35,18 @@
     {
       "new": "#include <iostream>\n#include \"EffectBundle.h\"\n",
       "old": "\n#include \"EffectBundle.h\"\n"
+    },
+    {
+      "new": "        Mat4 camera;\n        for (int row = 0; row < 4; ++row)\n        {\n            camera.m[row * 4 + 0] = 0.0f;\n            camera.m[row * 4 + 1] = 0.0f;\n            camera.m[row * 4 + 2] = 0.0f;\n            camera.m[row * 4 + 3] = 0.0f;\n        }\n        camera.m[0] = camera.m[5] = camera.m[10] = camera.m[15] = 1.0f;\n        float farDistance;\n        objectManager->getCameraInfo(&camera, &farDistance, 0);\n        const Vec3& position = getAbsolutePosition();\n        const Vec3 delta(position.x - camera.m[12], position.y - camera.m[13], position.z - camera.m[14]);\n        const float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;\n",
+      "old": "        Mat4 camera = Mat4::getIdentity();\n        float farDistance;\n        objectManager->getCameraInfo(&camera, &farDistance, 0);\n        const Vec3& position = getAbsolutePosition();\n        const float x = position.x - camera.m[12], y = position.y - camera.m[13], z = position.z - camera.m[14];\n"
+    },
+    {
+      "new": "                     std::sqrt(distanceSquared), farDistance,\n                     distanceSquared > farDistance * farDistance ? \"REFUSED (beyond far)\" : \"go\");\n        if (distanceSquared > farDistance * farDistance)\n            return;\n    }\n    if (m_instances.size() == 0)\n        t->addBundleInstances(this);\n",
+      "old": "                     std::sqrt(x*x + y*y + z*z), farDistance,\n                     x*x + y*y + z*z > farDistance * farDistance ? \"REFUSED (beyond far)\" : \"go\");\n#if DEDICATED\n         \n         \n        \n        const float dx = (((position.x))-((camera.m[12])));\n        const float dy = (((position.y))-((camera.m[13])));\n        const float dz = (((position.z))-((camera.m[14])));\n        if (((((((((dx)*(dx)))+(((dy)*(dy)))))+(((dz)*(dz)))))>((((farDistance))*((farDistance))))))\n#else\n        if (x*x + y*y + z*z > farDistance * farDistance)\n#endif\n            return;\n    }\n    if (m_instances.empty())\n        t->addBundleInstances(this);\n"
+    },
+    {
+      "new": "        if ((!firstPerson && (*mask & 2)) || (firstPerson && (*mask & 1)))\n",
+      "old": "        if ((firstPerson && (*mask & 1)) || (!firstPerson && (*mask & 2)))\n"
     }
   ],
   "version": 1

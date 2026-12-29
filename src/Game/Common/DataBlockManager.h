@@ -7,7 +7,7 @@
 #ifndef GAME_COMMON_DATABLOCKMANAGER_H      
 #define GAME_COMMON_DATABLOCKMANAGER_H
 
-#include <deque>
+#include <queue>
 
 #include "../../Core/EventManager.h"        
 
@@ -69,7 +69,7 @@ public:
     virtual ~DataBlockManager();
 
 public:
-      std::deque<DataBlock*> m_pending;
+      std::queue<DataBlock*> m_pending;
       DataBlock*             m_sending;
       DataBlock*             m_receiving;
       GameEventManager*      m_gameEvents;

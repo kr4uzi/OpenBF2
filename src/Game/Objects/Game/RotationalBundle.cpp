@@ -70,30 +70,17 @@ namespace world {
  
 RotationalBundle::RotationalBundle(const RotationalBundleTemplate* objectTemplate)
     : Bundle(objectTemplate)
+    , m_forwardAxis(0.0f, 0.0f, 1.0f)
+    , m_byte188(true)
+    , m_byte189(false)
+    , m_soundValue(0.0f)
+    , m_dword190(0)
+    , m_byte194(false)
+    , m_autoRotating(false)
+    , m_rotatesContinuously(false)
+    , m_inputRegulateAmount(0.5f)
+    , m_rotationSound(0)
 /* RECON: different 33:38829 33:41799 */ {
-    m_currentRotation.x = m_currentRotation.y = m_currentRotation.z = 0.0f;                     
-    m_currentRotationalSpeed.x = m_currentRotationalSpeed.y = m_currentRotationalSpeed.z = 0.0f;  
-    m_rotationInput.x = m_rotationInput.y = m_rotationInput.z = 0.0f;                                                
-    m_excessInput.x = m_excessInput.y = m_excessInput.z = 0.0f;                                                
-    m_forwardAxis.x = 0.0f;                                                                     
-    m_forwardAxis.z = 1.0f;                                                                     
-    m_forwardAxis.y = 0.0f;
-    m_restoreRotation.x = m_restoreRotation.y = m_restoreRotation.z = 0.0f;                     
-    m_inputRegulateAmount = 0.5f;                                                               
-    m_rotationSound = 0;                                                                        
-    m_soundValue = 0.0f;                                                                        
-    m_dword190 = 0;
-    m_regulate.x = 0.0f;                                                                        
-    m_byte188 = true;                                                                           
-    m_byte189 = false;
-    m_byte194 = false;
-    m_autoRotating = false;                                                                     
-    m_rotatesContinuously = false;                                                              
-    m_regulate.y = 0.0f;                                                                        
-    m_regulate.z = 0.0f;                                                                        
-     
-     
-    m_inputOwner = 0;
     const Vec3& continuous = objectTemplate->m_continousRotationSpeed;                          
     if (
 #if DEDICATED && !defined(_MSC_VER)

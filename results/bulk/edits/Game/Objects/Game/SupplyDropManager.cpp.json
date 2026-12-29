@@ -51,6 +51,14 @@
     {
       "new": "#include <iostream>\n#include \"SupplyDropManager.h\"\n",
       "old": "\n#include \"SupplyDropManager.h\"\n"
+    },
+    {
+      "new": "    Vec3 position( where.x, 500.0f, where.y );\n\n#if DEDICATED && !defined(_MSC_VER)\n    float landingHeight = ((float)(static_cast<IHeightmapCluster*>(heightmapCluster)\n        ->getHeightInWorldCoords(where.x, where.y)));  \n#else\n    float landingHeight = static_cast<IHeightmapCluster*>(heightmapCluster)\n        ->getHeightInWorldCoords(where.x, where.y);\n#endif\n    const float waterHeight = static_cast<IHeightmapCluster*>(heightmapCluster)\n        ->getWaterLevelInWorldCoords(Vec3(where.x, landingHeight, where.y));\n    if (waterHeight > landingHeight)\n        landingHeight = waterHeight;\n\n    IObject* hitObject = 0;\n    Vec3 hitPoint( 0.0f, 0.0f, 0.0f );\n    const Vec3 rayEnd = vec3Sum(position, Vec3(0.0f, -500.0f, 0.0f));\n    if (checkIfRayHitAnyObjectOrGround(position, rayEnd, 0, hitObject,\n",
+      "old": "    Vec3 position( where.x, 500.0f, where.y );\n    IHeightmapCluster* const cluster = static_cast<IHeightmapCluster*>(heightmapCluster);\n\n#if DEDICATED && !defined(_MSC_VER)\n    float landingHeight = ((float)(cluster->getHeightInWorldCoords(where.x, where.y)));  \n#else\n    float landingHeight = cluster->getHeightInWorldCoords(where.x, where.y);\n#endif\n    const float waterHeight = cluster->getWaterLevelInWorldCoords(position);\n    if (waterHeight > landingHeight)\n        landingHeight = waterHeight;\n\n    const Vec3 rayEnd( position.x, position.y - 500.0f, position.z );\n    IObject* hitObject = 0;\n    Vec3 hitPoint( 0.0f, 0.0f, 0.0f );\n    if (checkIfRayHitAnyObjectOrGround(position, rayEnd, 0, hitObject,\n"
+    },
+    {
+      "new": "    std::map<int, float>::iterator it = m_dropTimers.find(id);\n    const std::map<int, float>::iterator end = m_dropTimers.end();\n    if (it == end)\n        return false;\n    m_dropTimers.erase(it);\n",
+      "old": "    std::map<int, float>::iterator it = m_dropTimers.find(id);\n    if (it == m_dropTimers.end())\n        return false;\n    m_dropTimers.erase(it);\n"
     }
   ],
   "version": 1

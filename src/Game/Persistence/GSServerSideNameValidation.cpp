@@ -18,8 +18,12 @@ bool GSServerSideNameValidation::validateSoldierName(const std::string& nick,
     const std::string& clanTag, int profileId, const std::string& auth,
     int connectionId, GameServer* server)
 /* RECON: different 33:46686 */ {
-    if (nick.empty() || !profileId || auth.empty() || connectionId < 0 || !server
-        || outstandingRequests >= 200)
+    if (nick == "" || !profileId)
+    {
+        cancel();
+        return false;
+    }
+    if (auth == "" || connectionId < 0 || !server || outstandingRequests >= 200)
     {
         cancel();
         return false;
@@ -33,8 +37,13 @@ bool GSServerSideNameValidation::validateSoldierName(const std::string& nick,
     m_clanTag = clanTag;
     m_scratch = "";
     std::stringstream url;
-    url << getGameSpyUrl() << "VerifyPlayer.aspx" << "?auth=" << auth
-        << "&SoldierNick=" << nick << "&pid=" << profileId;
+    url << getGameSpyUrl();
+    url << "VerifyPlayer.aspx";
+    url << "?auth=";
+    url << auth;
+    url << "&SoldierNick=";
+    url << nick;
+    url << "&pid=" << profileId;
     m_requestTime = g_system->getWallClockTime();
     if (!get(url.str(), true)) return false;
     ++outstandingRequests;

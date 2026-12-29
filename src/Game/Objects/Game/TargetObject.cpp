@@ -108,6 +108,9 @@ bool TargetObject::initTargetId()
     m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;
     if (m_targetObjectId != -1)
         return true;
+
+    if (0)
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/TargetObject.cpp", 110) << "Failed to create target id";
     return false;
 }
 

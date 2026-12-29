@@ -40,7 +40,7 @@ inline File::File(const std::string& name, FileMode mode, FileAccess access, uns
 inline File::~File()
 /* RECON: unverified */ {
     // the stream pointer is the only member, at offset 0
-    IStream* stream = *reinterpret_cast<IStream**>(this);
+    IStream*& stream = *reinterpret_cast<IStream**>(this);
     if (stream)
         stream->release();
 }
@@ -72,7 +72,7 @@ HealthMonitor::HealthMonitor()
 
  
 HealthMonitor::~HealthMonitor()
-/* RECON: different 33:40627 33:50089 */ {
+{
 }
 
  

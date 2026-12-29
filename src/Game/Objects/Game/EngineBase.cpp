@@ -143,7 +143,7 @@ void EngineBase::enableCachedObject()
 }
 
 void EngineBase::reset()
-/* RECON: different 33:24551 */ {
+{
     m_float1F4 = -1.0f;                                                               
     m_heat = 0.0f; m_accumulatedInput = 0.0f; m_soundRpm = 0.0f; m_float1D4 = 0.0f;
     m_input = 0.0f; m_float1C8 = 0.0f; m_float1CC = 0.0f; m_float1D0 = 0.0f;
@@ -164,9 +164,8 @@ void EngineBase::reset()
     updateEngineSound();
     m_rotatesContinuously = true;                                                     
     updateFlags(0u, 0x800u);                                                          
-    if (!m_windAffector)
-        return;
-    windAffectorSetActive(m_windAffector, false);
+    if (IWindAffector* windAffector = static_cast<IWindAffector*>(m_windAffector))
+        windAffector->setIsActive(false);
 }
 
  
@@ -476,7 +475,7 @@ float EngineBase::getCurrentDifferentialRPM(float relativeX) const
     static float c1 = 1.0f;
     static float c2_maxSpeed = 20.0f;
 
-    const float input = m_input;
+    float rpm = m_input;
     float turn = *g_oldTurnMod;
     const IPhysicsNode* node = static_cast<const IPhysicsNode*>(
         object_detail::LayoutAccess::physicsNode(getRootParent(this)));
@@ -487,22 +486,15 @@ float EngineBase::getCurrentDifferentialRPM(float relativeX) const
         turn *= clampValue(fade, 0.0f, 1.0f);
     }
 
-    if (!(m_template->getEngineType() & 4))
-        return input;
-
-    float rpm;
-    if (relativeX < 0.0f)
-        rpm = (turn * m_float1D4 + 1.0f) * m_input;
-    else if (relativeX > 0.0f)
-        rpm = (1.0f - turn * m_float1D4) * m_input;
-    else
-        return input;
-
-    const float limit = *g_oldTurnLinit;
-    if (rpm < -limit)
-        rpm = -limit;
-    if (rpm > limit)
-        return limit;
+    if (m_template->getEngineType() & 4)
+    {
+        if (relativeX < 0.0f)
+            rpm = clampValue((turn * m_float1D4 + 1.0f) * m_input,
+                             -*g_oldTurnLinit, *g_oldTurnLinit);
+        else if (relativeX > 0.0f)
+            rpm = clampValue((1.0f - turn * m_float1D4) * m_input,
+                             -*g_oldTurnLinit, *g_oldTurnLinit);
+    }
     return rpm;
 #else
     

@@ -111,7 +111,8 @@ bool TargetObjectNetworkable::init(void* object)
     if (!m_baselines)
         return false;
 
-    m_baselines[0].position = Vec3();
+    const Vec3 zero;
+    m_baselines[0].position.set(zero.x, zero.y, zero.z);
     m_baselines[0].targetActive = 0;
     return true;
 }
@@ -127,28 +128,29 @@ void TargetObjectNetworkable::updateStateMask(unsigned int* stateMask)
     Vec3& position = m_baselines[m_next].position;
     const Mat4& transform = m_object->getParent() ? m_object->getRelativeTransformation()
                                                   : m_object->getAbsoluteTransformation();
-    position.x = transform.m[12];
-    position.y = transform.m[13];
-    position.z = transform.m[14];
+    position.set(transform.m[12], transform.m[13], transform.m[14]);
 
     const Vec3& next = m_baselines[m_next].position;
     const Vec3& prev = m_baselines[m_prev].position;
 #if DEDICATED && !defined(_MSC_VER)
-    const bool changed = !object_network_arithmetic::unchanged(next, prev);
+    if (object_network_arithmetic::changed(next, prev))
+        *stateMask |= 0x01;
 #else
     const float eps  = 1.1920929e-7f;
     const bool changed = !(std::fabs(next.x - prev.x) <= eps
                         && std::fabs(next.y - prev.y) <= eps
                         && std::fabs(next.z - prev.z) <= eps);
-#endif
     if (changed)
         *stateMask |= 0x01;
+#endif
 
     m_baselines[m_next].targetActive = m_targetObject->m_targetActive;
-    if (m_baselines[m_next].targetActive != m_baselines[m_prev].targetActive)
+    const unsigned char wasActive = m_baselines[m_prev].targetActive;
+    if (wasActive != m_baselines[m_next].targetActive)
         *stateMask |= 0x02;
 
-    m_baselines[m_next].targetPlayerId = static_cast<unsigned char>(m_targetObject->m_targetPlayerId);
+    const int playerId = m_targetObject->m_targetPlayerId;
+    m_baselines[m_next].targetPlayerId = static_cast<unsigned char>(playerId);
     if (m_baselines[m_next].targetPlayerId != m_baselines[m_prev].targetPlayerId)
         *stateMask |= 0x04;
 }

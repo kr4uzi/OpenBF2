@@ -19,11 +19,11 @@ TickCalculator::TickCalculator(int maxTicksPerFrame_, float ticksPerSecond)
  
  
 int TickCalculator::compute(double currentTime)
-/* RECON: different 33:60290 */ {
+{
     int numTicks = 0;
     double delta = currentTime - time;
 
-    if (delta >= tickLength)  
+    if (!(delta < tickLength))
     {
         while (delta - tickLength >= 0.0             
                && numTicks <= maxTicksPerFrame)      

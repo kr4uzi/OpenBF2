@@ -46,8 +46,8 @@ std::string FileChangeManager::addListener(IFileChangeListener* listener,
         return "";
 
      
-    std::string full = fileManager->fileExistsEx(fileName, false);
-    if (full == "")                      
+    std::string full;
+    if ((full = fileManager->fileExistsEx(fileName, false)) == "")
         return "";
 
     fixPathDelimiters(full, '/');

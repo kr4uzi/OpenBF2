@@ -71,6 +71,14 @@
     {
       "new": "",
       "old": "static int stub_end(int*) /* RECON: stub 33:10357 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "    IBFCollisionHandler* collisionHandler = static_cast<IBFCollisionHandler*>(CommonSingletonServer::m_iBFCollisionHandler);\n    if (collisionHandler)\n        collisionHandler->removeAllProjectiles();\n    AITemplateManager* oldTemplateManager = AITemplateManager::m_instance;\n    if (oldTemplateManager)\n        delete oldTemplateManager;\n    AITemplatePlugInManager* oldPlugInManager = AITemplatePlugInManager::m_instance;\n    if (oldPlugInManager)\n        delete oldPlugInManager;\n    WeaponTemplateManager* oldWeaponTemplates = WeaponTemplateManager::m_instance;\n    if (oldWeaponTemplates)\n        delete oldWeaponTemplates;\n    IKitTemplateManager* oldKitTemplates = KitTemplateManager::m_instance;\n    if (oldKitTemplates)\n        delete oldKitTemplates;\n",
+      "old": "    if (CommonSingletonServer::m_iBFCollisionHandler)\n        static_cast<IBFCollisionHandler*>(CommonSingletonServer::m_iBFCollisionHandler)->removeAllProjectiles();\n    if (AITemplateManager::m_instance)\n        delete AITemplateManager::m_instance;\n    if (AITemplatePlugInManager::m_instance)\n        delete AITemplatePlugInManager::m_instance;\n    if (WeaponTemplateManager::m_instance)\n        delete WeaponTemplateManager::m_instance;\n    if (KitTemplateManager::m_instance)\n        delete static_cast<IKitTemplateManager*>(KitTemplateManager::m_instance);\n"
+    },
+    {
+      "new": "    IAIGame* game = static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame);\n    if (game)\n        game->setIsPrecaching(true);\n}\n",
+      "old": "    if (CommonSingletonServer::m_iaiGame)\n        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->setIsPrecaching(true);\n}\n"
     }
   ],
   "version": 1

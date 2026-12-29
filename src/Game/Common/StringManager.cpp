@@ -47,7 +47,7 @@ StringManager::StringManager(GameEventManager* gameEvents)
     : m_sending(0)                               
     , m_receiving(0)                             
     , m_gameEvents(gameEvents)                   
-/* RECON: different 33:13076 33:56732 */ {
+{
 }
 
  
@@ -86,7 +86,7 @@ bool StringManager::enqueueString(TargetChannel channel, ChannelMessageType type
 
     std::memcpy(block->m_data, text.c_str(), text.length());
 
-    m_pending.push_back(block);
+    m_pending.push(block);
     return true;
 }
 
@@ -100,7 +100,7 @@ void StringManager::update()
         if (m_pending.empty())
             return;
         m_sending = m_pending.front();
-        m_pending.pop_front();
+        m_pending.pop();
     }
     if (!m_sending)
         return;

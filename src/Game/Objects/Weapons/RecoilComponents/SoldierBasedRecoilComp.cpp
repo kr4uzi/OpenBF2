@@ -544,21 +544,19 @@ void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
 }
 
 bool SoldierBasedRecoilCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:55544 */ {
+{
     std::ostringstream script;
     if (m_hasRecoilForce)
     {
         script << "ObjectTemplate.recoil.hasRecoilForce 1" << std::endl;
         if (!m_goBackOnRecoil)
             script << "ObjectTemplate.recoil.goBackOnRecoil 0" << std::endl;
-        if (m_recoilForceUp.distribution != CRD_NONE || m_recoilForceUp.value != 1.0f)
-            script << "ObjectTemplate.recoil.recoilForceUp " << m_recoilForceUp << std::endl;
-        if (m_recoilForceLeftRight.distribution != CRD_NONE
-            || m_recoilForceLeftRight.value != 0.0f)
-        {
-            script << "ObjectTemplate.recoil.recoilForceLeftRight "
-                   << m_recoilForceLeftRight << std::endl;
-        }
+        RandomDistribution& up = m_recoilForceUp;
+        if (up.distribution != CRD_NONE || up.value != 1.0f)
+            script << "ObjectTemplate.recoil.recoilForceUp " << up << std::endl;
+        RandomDistribution& leftRight = m_recoilForceLeftRight;
+        if (leftRight.distribution != CRD_NONE || leftRight.value != 0.0f)
+            script << "ObjectTemplate.recoil.recoilForceLeftRight " << leftRight << std::endl;
         if (m_zoomModifier != 1.0f)
             script << "ObjectTemplate.recoil.zoomModifier " << m_zoomModifier << std::endl;
         if (m_recoilGraphFrameCount != 8)

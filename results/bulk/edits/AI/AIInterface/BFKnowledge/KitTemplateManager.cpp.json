@@ -19,6 +19,10 @@
     {
       "new": "    m_byKitType.resize(13, empty);\n",
       "old": "    m_byKitType.resize(13, 0);\n"
+    },
+    {
+      "new": "    m_byKitType[type] = kit;\n    std::map<std::string, KitTemplate*>::iterator found = 0;\n    found = m_byName.find(name);\n    m_active = found;\n    const std::string& file = io::mainConsole->getWorkingFile();\n",
+      "old": "    m_byKitType[type] = kit;\n    m_active = m_byName.find(name);\n    const std::string& file = io::mainConsole->getWorkingFile();\n"
     }
   ],
   "version": 1

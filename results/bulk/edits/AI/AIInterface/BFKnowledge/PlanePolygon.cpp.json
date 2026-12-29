@@ -79,6 +79,14 @@
     {
       "new": "        if (previous >= 0.0f)\n        {\n            if (dotVec2(diff, normal) <= 0.0f)\n                return true;\n        }\n        else if (dotVec2(other, normal) >= 0.0f)\n            return true;\n        previous = dotVec2(diff, normal);\n",
       "old": "        current = dotVec2(diff, normal);\n        if (!(previous >= 0.0f))\n        {\n             \n            if (dotVec2(other, normal) >= 0.0f)\n                return true;\n        }\n        else if (current <= 0.0f)\n            return true;\n        previous = current;\n"
+    },
+    {
+      "new": "    Vec2 result;\n    result.x = lhs.x - rhs.x;\n    result.y = lhs.y - rhs.y;\n    return result;\n",
+      "old": "    Vec2 result(lhs.x - rhs.x, lhs.y - rhs.y);\n    return result;\n"
+    },
+    {
+      "new": "    int crossings = 0;\n    Vec2 point;\n    std::list<Vec2>::const_iterator it = m_vertices.begin();\n    std::list<Vec2>::const_iterator next = it;\n    while (it != --m_vertices.end())\n    {\n        ++next;\n        point.x = it->x + b.x;\n        point.y = it->y + b.y;\n        const float first = dotVec2(point, normal);\n        if (first > 0.0f)\n        {\n            point.x = next->x + b.x;\n            point.y = next->y + b.y;\n            if (dotVec2(point, normal) <= 0.0f)\n                ++crossings;\n        }\n        else if (first < 0.0f)\n        {\n            point.x = next->x + b.x;\n            point.y = next->y + b.y;\n            if (dotVec2(point, normal) >= 0.0f)\n                ++crossings;\n        }\n        else\n        {\n            point.x = next->x + b.x;\n            point.y = next->y + b.y;\n            if (dotVec2(point, normal) == 0.0f)\n                ++crossings;\n        }\n        ++it;\n    }\n    return crossings % 2 == 0;\n",
+      "old": "    int crossings = 0;\n    std::list<Vec2>::const_iterator last = m_vertices.end();\n    --last;\n    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != last; ++it)\n    {\n        std::list<Vec2>::const_iterator next = it;\n        ++next;\n         \n        const float first = (it->x + b.x) * normal.x + (it->y + b.y) * normal.y;\n        const float second = (next->x + b.x) * normal.x + (next->y + b.y) * normal.y;\n        if (first > 0.0f)\n        {\n            if (second <= 0.0f)\n                ++crossings;\n        }\n        else if (first < 0.0f)\n        {\n            if (second >= 0.0f)\n                ++crossings;\n        }\n        else if (second == 0.0f)\n            ++crossings;\n    }\n    return (crossings & 1) == 0;\n"
     }
   ],
   "version": 1

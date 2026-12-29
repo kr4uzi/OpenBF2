@@ -197,15 +197,22 @@ void ServerGameLogic::suicide()
  
 void ServerGameLogic::printCameraCoordToConsole() const
 /* RECON: different 33:24808 */ {
+    Vec3 position(0.0f, 0.0f, 0.0f);
+    Vec3 rotation(0.0f, 0.0f, 0.0f);
     world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
     if (player)
     {
         world::IObject* const camera = player->getFreeCamera();
         if (camera)
         {
-            const Mat4 transform = camera->getAbsoluteTransformation();
+            Mat4 transform;
+            transform = camera->getAbsoluteTransformation();
             float z, x, y;
             getRotationZXY(transform, z, x, y);
+            rotation = Vec3(-y, -x, -z);
+            position.x = transform.m[12];
+            position.y = transform.m[13];
+            position.z = transform.m[14];
         }
     }
 }
@@ -291,42 +298,29 @@ void ServerGameLogic::do_toggleFreeCamera(world::IPlayer* player)
  
  
 ServerGameLogic::ServerGameLogic()
+    : m_refCount(1),
+      m_roundStartTick(-1),
+      m_tickCount(0),
+      m_startDelay(0.0f),
+      m_dword204(0.0f),
+      m_defaultTimeToNextAIWave(8.0f),
+      m_timeToNextAIWave(0.0f),
+      m_roundsPlayed(0),
+      m_roundGoing(false),
+      m_ticketLossAtEndPerMin(1000.0f),
+      m_hitIndicationThreshold(0.02f),
+      m_byte268(true),
+      m_byte269(false),
+      m_unlockAll(false),
+      m_byte26B(false),
+      m_outputPlayerStats(false),
+      m_spawnObjectSpeed(0.0f),
+      m_currentLevel(0),
+      m_nextLevel(-1),
+      m_shouldUpdateTicketSystem(false),
+      m_byte28D(true)
 /* RECON: different 33:16012 33:61285 */ {
-    m_refCount              = 1;                      
-    m_roundStartTick              = -1;                     
-    m_tickCount             = 0;                      
-    m_startDelay            = 0.0f;                   
-    m_dword204              = 0;                      
-    m_timeToNextAIWave      = 0.0f;                   
-    m_roundsPlayed          = 0;                      
-    m_defaultTimeToNextAIWave = 8.0f;                 
-    m_roundGoing            = false;                  
-    m_ticketLossAtEndPerMin = 1000.0f;                
-     
-     
-    m_byte268               = true;                   
-    m_hitIndicationThreshold = 0.02f;                 
-    m_nextLevel             = -1;                     
-    m_spawnObjectSpeed      = 0.0f;                   
-     
-    m_currentLevel          = 0;                      
-    m_byte269               = false;                  
-    m_unlockAll             = false;                  
-    m_byte26B               = false;                  
-    m_outputPlayerStats     = false;                  
-    m_shouldUpdateTicketSystem = false;               
-    m_byte28D               = true;                   
-    m_isServer              = true;                   
-     
-    m_preGame = m_firstPlaying = m_firstEndGame = false;
-    m_endOfRoundDelay = 0.0f;
-    m_ticketChangeRemainder[0] = m_ticketChangeRemainder[1] = 0.0f;
-    m_ticketChangePerSecond[0] = m_ticketChangePerSecond[1] = 0.0f;
-    m_byte228 = m_byte229 = false;
-    m_ticketLossPerMin[0] = m_ticketLossPerMin[1] = 0.0f;
-    m_defaultNumberOfTickets[0] = m_defaultNumberOfTickets[1] = 0;
-    m_byte240 = m_byte241 = false;
-    m_previousTicketCount[0] = m_previousTicketCount[1] = 0;
+    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x3a) = true;
 
     reset();
 
@@ -440,6 +434,15 @@ static inline world::IScoreManager* scoreBoard()
     return static_cast<world::IScoreManager*>(world::scoreManager);
 }
 
+static inline int compareTickets(int first, int second)
+/* RECON: unverified */ {
+    if (first > second)
+        return 1;
+    if (first < second)
+        return 2;
+    return 0;
+}
+
 void ServerGameLogic::uPlayingWinner()
 /* RECON: different 33:18618 */ {
     if ((scoreBoard()->getTeamScore(1)->m_tickets > 0
@@ -450,14 +453,8 @@ void ServerGameLogic::uPlayingWinner()
     }
     const int first = scoreBoard()->getTeamScore(1)->m_tickets;
     const int second = scoreBoard()->getTeamScore(2)->m_tickets;
-    unsigned char winner;
-    if (first > second)
-        winner = 1;
-    else if (first < second)
-        winner = 2;
-    else
-        winner = 0;
-    scoreBoard()->setWinner(winner);
+    const int winner = compareTickets(first, second);
+    scoreBoard()->setWinner(static_cast<unsigned char>(winner));
     setGameStatus(static_cast<GameStatus>(2), false, 0.0f);
     if (static_cast<unsigned char>(scoreBoard()->getWinner()))
         scoreBoard()->setVictoryType(3);

@@ -287,6 +287,14 @@
     {
       "new": "",
       "old": "static int stub_end(int*) /* RECON: stub 33:2285 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "void GenericFireArm::handlePickup(IPlayer* player, IObject* container)\n{\n    if (player)\n        m_player = player->getWeakPtr();\n    else\n        m_player = WeakPtr<IPlayer>();\n",
+      "old": "void GenericFireArm::handlePickup(IPlayer* player, IObject* container)\n{\n    m_player = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n"
+    },
+    {
+      "new": "    if (m_soundComp && player != m_player.get())\n        m_soundComp->stop();\n    if (player)\n        m_player = player->getWeakPtr();\n    else\n        m_player = WeakPtr<IPlayer>();\n}\n",
+      "old": "    if (m_soundComp && player != m_player.get())\n        m_soundComp->stop();\n    m_player = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n}\n"
     }
   ],
   "version": 1

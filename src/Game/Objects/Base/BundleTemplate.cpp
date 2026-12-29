@@ -51,6 +51,25 @@ IObjectTemplate* resolveTemplate(const BundleTemplate* owner,
     return objectTemplate == owner ? 0 : objectTemplate;
 }
 
+inline bool isFirstFlagClear(const IObjectTemplate* objectTemplate)
+/* RECON: unverified */ {
+    return (objectTemplate->getFlags() & 1u) == 0;
+}
+
+inline Vec3 getRotationAngles(const Mat4& transform)
+/* RECON: unverified */ {
+    float z, x, y;
+    getRotationZXY(transform, z, x, y);
+    return Vec3(-y, -x, -z);
+}
+
+inline std::ostream& writeVector(std::ostream& out, const Vec3& v)
+/* RECON: unverified */ {
+    out << v.x << '/';
+    out << v.y << '/';
+    return out << v.z;
+}
+
 }  
 
 BundleTemplate::TemplateInfo::TemplateInfo(const std::string& templateName)
@@ -167,35 +186,25 @@ bool BundleTemplate::makeMemberScript(const TemplateInfo* info, io::IStream* str
      
      
     if ((objectTemplate->getFlags() & 0x80u) == 0 &&
-        (objectTemplate->getFlags() & 1u) == 0 &&
+        isFirstFlagClear(objectTemplate) &&
         (objectTemplate->getFlags() & 0x400u) == 0)
         return false;
 
     out << "ObjectTemplate.addTemplate " << info->m_templateName << std::endl;
-    const Mat4& transform = info->m_transformation;
-    if (transform.m[12] < -0.001f || transform.m[12] > 0.001f ||
-        transform.m[13] < -0.001f || transform.m[13] > 0.001f ||
-        transform.m[14] < -0.001f || transform.m[14] > 0.001f)
+    if (info->m_transformation.m[12] < -0.001f || info->m_transformation.m[12] > 0.001f ||
+        info->m_transformation.m[13] < -0.001f || info->m_transformation.m[13] > 0.001f ||
+        info->m_transformation.m[14] < -0.001f || info->m_transformation.m[14] > 0.001f)
     {
-        out << "ObjectTemplate.setPosition " << transform.m[12] << '/'
-            << transform.m[13] << '/' << transform.m[14] << std::endl;
+        writeVector(out << "ObjectTemplate.setPosition ",
+                    info->m_transformation.getTranslation()) << std::endl;
     }
-    float z, x, y;
-    getRotationZXY(transform, z, x, y);
-    const Vec3 rotation(-y, -x, -z);
+    const Vec3 rotation = getRotationAngles(info->m_transformation);
     if (rotation.x < -0.01f || rotation.x > 0.01f ||
         rotation.y < -0.01f || rotation.y > 0.01f ||
         rotation.z < -0.01f || rotation.z > 0.01f)
     {
-#if defined(_MSC_VER)
-         
-        getRotationZXY(transform, z, x, y);
-        out << "ObjectTemplate.setRotation ";
-#else
-        out << "ObjectTemplate.setRotation ";
-        getRotationZXY(transform, z, x, y);
-#endif
-        out << -y << '/' << -x << '/' << -z << std::endl;
+        writeVector(out << "ObjectTemplate.setRotation ",
+                    getRotationAngles(info->m_transformation)) << std::endl;
     }
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();

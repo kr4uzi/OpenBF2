@@ -145,9 +145,10 @@ void AITemplateUnit::traverseObjects(world::IObject* object)
         static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());        
     IWeapon* weapon;
     const int battleCount = settings()->getNBattleStrengths();
-    for (it = weapons->begin(); it != weapons->end(); ++it)
+    it = weapons->begin();
+    while (it != weapons->end())
     {
-        weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));
+        weapon = static_cast<IWeapon*>((*it++)->queryComponent(IID_IWeapon, IID_IWeapon));
         if (weapon)
         {
             const int ammo = weapon->getAmmo();

@@ -107,6 +107,10 @@
     {
       "new": "    std::map<std::string, Trigger*, hfe::NoCaseStringCompare>::const_iterator it = m_triggers.begin();\n    for (it = m_triggers.begin(); it != m_triggers.end(); ++it)\n        names.push_back(it->first);\n",
       "old": "    for (__typeof__(m_triggers.begin()) it = m_triggers.begin(); it != m_triggers.end(); ++it)\n        names.push_back(it->first);\n"
+    },
+    {
+      "new": "std::string TriggerManager::listTriggerTypes()\n{\n    std::stringstream output;\n    const char* types[] = { \"Trigger\", \"PoseTrigger\", \"IdleTrigger\", \"RandomTrigger\",\n        \"MessageTrigger\", \"SwitchMessageTrigger\", \"MovementTrigger\", \"ForwardTrigger\",\n        \"SideTrigger\", \"UpTrigger\", \"TurnTrigger\", \"LookAroundTrigger\", 0 };\n    for (int i = 0; types[i]; ++i) output << types[i] << \"\\n\";\n",
+      "old": "std::string TriggerManager::listTriggerTypes()\n{\n    const char* types[] = { \"Trigger\", \"PoseTrigger\", \"IdleTrigger\", \"RandomTrigger\",\n        \"MessageTrigger\", \"SwitchMessageTrigger\", \"MovementTrigger\", \"ForwardTrigger\",\n        \"SideTrigger\", \"UpTrigger\", \"TurnTrigger\", \"LookAroundTrigger\", 0 };\n    std::stringstream output;\n    for (int i = 0; types[i]; ++i) output << types[i] << \"\\n\";\n"
     }
   ],
   "version": 1

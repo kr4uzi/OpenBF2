@@ -197,6 +197,16 @@ bool geometryTemplateGetUsedOnTransparentSurface(IBase* geometryTemplate)
 
 #undef BF2_PARTICLE_GEOMETRY_CALL
 
+inline Vec3 operator+(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+inline Vec3 operator*(const Vec3& v, float scale)
+/* RECON: unverified */ {
+    return Vec3(v.x * scale, v.y * scale, v.z * scale);
+}
+
 const char* const kParticleFile = "Game/Objects/Fx/Particle.cpp";    
                                                                      
 }  
@@ -599,14 +609,7 @@ bool Particle::handleCollision(IObject* other, const Vec3&, const Vec3& normal, 
             {
                  
                 const Vec3& position = getAbsolutePosition();            
-                const Vec3 collisionPosition(position.x + contact.x,
-                                             position.y + contact.y,
-                                             position.z + contact.z);
-                const Vec3 offset(normal.x * 0.05f, normal.y * 0.05f,
-                                  normal.z * 0.05f);
-                const Vec3 soundPosition(collisionPosition.x + offset.x,
-                                         collisionPosition.y + offset.y,
-                                         collisionPosition.z + offset.z);
+                const Vec3 soundPosition = position + contact + normal * 0.05f;
                  
                 static_cast<Emitter*>(emitter)->playParticleCollisionSound(
                     soundPosition, firstMaterial, secondMaterial);
@@ -622,7 +625,7 @@ bool Particle::handleCollision(IObject* other, const Vec3&, const Vec3& normal, 
          
         const Mat4& transform = getVisualAbsoluteTransformation();
         const Vec3 direction(transform.m[8], transform.m[9], transform.m[10]);
-        const Vec3 effectNormal = normal;
+        const Vec3 effectNormal(normal.x, normal.y, normal.z);
         const IObjectTemplate* const effect = objectTemplate->getCollisionEffectTemplate();
         const Vec3& position = getAbsolutePosition();
         const Vec3 effectPosition(position.x + contact.x,

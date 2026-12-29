@@ -76,11 +76,11 @@ inline void copyMatrixRow(Mat4& m, int index, const MatrixRow& row)
     const float y = row.y;
     const float z = row.z;
     const float w = row.w;
-    MatrixRow& target = matrixRow(m, index);
-    target.x = x;
-    target.y = y;
-    target.z = z;
-    target.w = w;
+    float* target = &m.m[index * 4];
+    target[0] = x;
+    target[1] = y;
+    target[2] = z;
+    target[3] = w;
 }
 
 struct MatrixValue
@@ -151,7 +151,7 @@ void setObjectRotation(Mat4& m, const Vec3& rotation)
  
  
 const Mat4& Mat4::getIdentity()
-/* RECON: different 33:40726 */ {
+/* RECON: unverified 33:40726 */ {
     static const MatrixValue identity(
         MatrixRow(1.0f, 0.0f, 0.0f, 0.0f),
         MatrixRow(0.0f, 1.0f, 0.0f, 0.0f),
@@ -163,7 +163,7 @@ const Mat4& Mat4::getIdentity()
  
  
 const Mat4& Mat4::getZero()
-/* RECON: different 33:53784 */ {
+/* RECON: unverified 33:53784 */ {
     static const MatrixValue zero(
         MatrixRow(0.0f, 0.0f, 0.0f, 0.0f),
         MatrixRow(0.0f, 0.0f, 0.0f, 0.0f),
@@ -352,7 +352,7 @@ Mat4& Mat4::setTranspose(const Mat4& source)
  
  
 const Mat4& Mat4::getTexScaleBias()
-/* RECON: different 33:60059 */ {
+/* RECON: unverified 33:60059 */ {
     static const MatrixValue scalebias(
         MatrixRow(0.5f, 0.0f, 0.0f, 0.0f),
         MatrixRow(0.0f, -0.5f, 0.0f, 0.0f),

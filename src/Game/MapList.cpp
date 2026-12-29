@@ -355,22 +355,17 @@ bool MapList::removeEntry(int idx, bool modifiableOverride)
  
 std::string MapList::formatListForConsole(bool bare) const
 /* RECON: different 33:11279 */ {
-    std::ostringstream out;
+    std::stringstream out;
     int index = 0;
     for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
     {
-        if (bare)
-        {
-            out << it->name << " " << it->gameMode << " " << it->mapSize << "\n";
-        }
+        std::ostringstream size;
+        if (it->mapSize)
+            size << " " << it->mapSize;
+        if (!bare)
+            out << index++ << ": \"" << it->name << "\" " << it->gameMode << size.str() << '\n';
         else
-        {
-            out << index << ": \"" << it->name << "\" " << it->gameMode;
-            if (it->mapSize)
-                out << " " << it->mapSize;
-            out << "\n";
-        }
-        ++index;
+            out << it->name << " " << it->gameMode << size.str() << '\n';
     }
     return out.str();
 }

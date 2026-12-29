@@ -103,6 +103,10 @@
     {
       "new": "        foldRotation(m_records[m_next].rotation[2]);\n",
       "old": "        m_records[m_next].rotation[2] = foldRotation(m_records[m_next].rotation[2]);\n"
+    },
+    {
+      "new": "namespace {\n\nclass BaseLineWriter\n{\npublic:\n    explicit BaseLineWriter(io::BaseLineData& baseline) : m_baseline(&baseline) {}\n\n    unsigned char* position() const { return m_baseline->m_data + m_baseline->m_cursor * 2; }\n    bool hasRoom(unsigned int size) const { return m_baseline->m_cursor + size <= 0x200u; }\n    void advance(unsigned int size) { m_baseline->m_cursor += size; }\n\nprivate:\n    io::BaseLineData* m_baseline;\n    char              m_scratch[0x14C];\n};\n\n}  \n\nbool RotationalBundleNetworkable::getBaseLine(io::BaseLineData& baseline)\n{\n    BaseLineWriter writer(baseline);\n    Vec3* const out = reinterpret_cast<Vec3*>(writer.position());\n\n    if (!writer.hasRoom(0x18))\n        return false;\n\n    m_next = m_head;                                                              \n    out[0] = *reinterpret_cast<const Vec3*>(m_records[m_next].speed);\n    out[1] = *reinterpret_cast<const Vec3*>(m_records[m_next].rotation);\n\n    writer.advance(0x18);\n    return true;\n}\n",
+      "old": "bool RotationalBundleNetworkable::getBaseLine(io::BaseLineData& baseline)\n{\n    unsigned char* const base = reinterpret_cast<unsigned char*>(&baseline);\n    unsigned short& cursor = *reinterpret_cast<unsigned short*>(base + 0x400);\n\n    if (cursor + 0x18u > 0x200u)\n        return false;\n\n    float* const out = reinterpret_cast<float*>(base + cursor * 2);\n    m_next = m_head;                                                              \n    const Record& rec = m_records[m_next];\n    out[0] = rec.speed[0];\n    out[1] = rec.speed[1];\n    out[2] = rec.speed[2];\n    out[3] = rec.rotation[0];\n    out[4] = rec.rotation[1];\n    out[5] = rec.rotation[2];\n\n    cursor = static_cast<unsigned short>(cursor + 0x18);\n    return true;\n}\n"
     }
   ],
   "version": 1

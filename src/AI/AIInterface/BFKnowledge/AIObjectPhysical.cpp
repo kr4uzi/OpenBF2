@@ -249,9 +249,7 @@ float AIObjectPhysical::getSubSpheres2d(std::vector<Vec2>& out) const
         }
     }
      
-    const float x = getSphereLocalOffset().x;
-    const float z = getSphereLocalOffset().x;
-    out.push_back(Vec2(x, z));
+    out.push_back(Vec2(getSphereLocalOffset().x, getSphereLocalOffset().x));
     return getSmallestRadius();
 }
 

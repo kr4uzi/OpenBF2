@@ -7,6 +7,14 @@
     {
       "new": "#include <iostream>\n#include \"DataBlockManager.h\"\n",
       "old": " \n#include \"DataBlockManager.h\"\n"
+    },
+    {
+      "new": "    m_pending.push(block);\n",
+      "old": "    m_pending.push_back(block);\n"
+    },
+    {
+      "new": "        m_pending.pop();\n",
+      "old": "        m_pending.pop_front();\n"
     }
   ],
   "version": 1

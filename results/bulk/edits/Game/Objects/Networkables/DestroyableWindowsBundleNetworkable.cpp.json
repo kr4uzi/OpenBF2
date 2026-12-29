@@ -7,6 +7,10 @@
     {
       "new": "#include <iostream>\n#include \"Networkables.h\"\n",
       "old": " \n#include \"Networkables.h\"\n"
+    },
+    {
+      "new": "    m_baselines[m_next].paneState = stream.readUnsigned(m_bundle->getNumStates());\n    if (stream.hasError())\n    {\n        {\n            std::string msg = formatString(\"error reading data\");\n            Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/DestroyableWindowsBundleNetworkable.cpp\", 122, \"\")\n                << msg;\n        }\n        stream.clearError();\n        return;\n    }\n",
+      "old": "    unsigned int states = 0;\n    stream.readBits(&states, m_bundle->getNumStates());\n    m_baselines[m_next].paneState = states;\n    if (stream.hasError())\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/DestroyableWindowsBundleNetworkable.cpp\", 122, \"\")\n            << formatString(\"error reading data\");\n        stream.clearError();\n        return;\n    }\n"
     }
   ],
   "version": 1

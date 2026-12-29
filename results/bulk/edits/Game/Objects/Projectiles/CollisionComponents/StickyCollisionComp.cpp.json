@@ -51,6 +51,14 @@
     {
       "new": "void StickyCollisionCompTemplate::objectCreated(IObject*) {}\n\nvoid StickyCollisionCompTemplate::objectDestroyed(IObject*) {}\nvoid StickyCollisionCompTemplate::setTemplate(IObjectTemplate*) {}\nunsigned int StickyCollisionCompTemplate::getClassID() const\n{\n    return CID_StickyCollisionCompTemplate;\n}\n",
       "old": "IObjectComponent* StickyCollisionCompTemplate::createComponent()\n{\n    return new StickyCollisionComp(this);\n}\n\nvoid StickyCollisionCompTemplate::objectCreated(IObject*) {}\nvoid StickyCollisionCompTemplate::objectDestroyed(IObject*) {}\nvoid StickyCollisionCompTemplate::setTemplate(IObjectTemplate*) {}\n"
+    },
+    {
+      "new": "inline float clampFloat(float value, float minimum, float maximum)\n{\n    return value < minimum ? minimum : value > maximum ? maximum : value;\n}\n\ninline IPhysicsNode* physicsNode(IObject* object)\n{\n",
+      "old": "inline IPhysicsNode* physicsNode(IObject* object)\n{\n"
+    },
+    {
+      "new": "    if (fabsf(acosf(clampFloat(m_maxStickAngle, -1.0f, 1.0f)) * 57.295776f - -1.0f) > FLT_EPSILON)\n        script << \"ObjectTemplate.collision.maxStickAngle \"\n               << acosf(clampFloat(m_maxStickAngle, -1.0f, 1.0f)) * 57.295776f << std::endl;\n",
+      "old": "    float clamped = m_maxStickAngle;\n    if (clamped < -1.0f)\n        clamped = -1.0f;\n    else if (clamped > 1.0f)\n        clamped = 1.0f;\n#if DEDICATED && !defined(_MSC_VER)\n     \n     \n    const __typeof__((((acosf(clamped)))*((57.295776f)))) degrees = (((acosf(clamped)))*((57.295776f)));  \n    const float difference = ((float)(((degrees)-((-1)))));\n    const bool emitAngle = !(((FLT_EPSILON))>=(fabsf((difference))));\n#else\n    const float degrees = acosf(clamped) * 57.295776f;\n#endif\n\n     \n     \n#if DEDICATED && !defined(_MSC_VER)\n    if (emitAngle)\n#else\n    if (fabsf(degrees - -1.0f) > FLT_EPSILON)\n#endif\n    {\n        clamped = m_maxStickAngle;\n        if (clamped < -1.0f)\n            clamped = -1.0f;\n        else if (clamped > 1.0f)\n            clamped = 1.0f;\n        script << \"ObjectTemplate.collision.maxStickAngle \"\n#if DEDICATED && !defined(_MSC_VER)\n                \n                \n               << ((double)((((acosf(clamped)))*((57.295776f))))) << std::endl;\n#else\n               << acosf(clamped) * 57.295776f << std::endl;\n#endif\n    }\n"
     }
   ],
   "version": 1

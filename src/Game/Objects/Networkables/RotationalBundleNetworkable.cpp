@@ -733,25 +733,37 @@ void RotationalBundleNetworkable::predict(float now)
  
  
  
+namespace {
+
+class BaseLineWriter
+{
+public:
+    explicit BaseLineWriter(io::BaseLineData& baseline) : m_baseline(&baseline) /* RECON: unverified */ {}
+
+    unsigned char* position() const /* RECON: unverified */ { return m_baseline->m_data + m_baseline->m_cursor * 2; }
+    bool hasRoom(unsigned int size) const /* RECON: unverified */ { return m_baseline->m_cursor + size <= 0x200u; }
+    void advance(unsigned int size) /* RECON: unverified */ { m_baseline->m_cursor += size; }
+
+private:
+    io::BaseLineData* m_baseline;
+    char              m_scratch[0x14C];
+};
+
+}  
+
 bool RotationalBundleNetworkable::getBaseLine(io::BaseLineData& baseline)
 /* RECON: different 33:53670 */ {
-    unsigned char* const base = reinterpret_cast<unsigned char*>(&baseline);
-    unsigned short& cursor = *reinterpret_cast<unsigned short*>(base + 0x400);
+    BaseLineWriter writer(baseline);
+    Vec3* const out = reinterpret_cast<Vec3*>(writer.position());
 
-    if (cursor + 0x18u > 0x200u)
+    if (!writer.hasRoom(0x18))
         return false;
 
-    float* const out = reinterpret_cast<float*>(base + cursor * 2);
     m_next = m_head;                                                              
-    const Record& rec = m_records[m_next];
-    out[0] = rec.speed[0];
-    out[1] = rec.speed[1];
-    out[2] = rec.speed[2];
-    out[3] = rec.rotation[0];
-    out[4] = rec.rotation[1];
-    out[5] = rec.rotation[2];
+    out[0] = *reinterpret_cast<const Vec3*>(m_records[m_next].speed);
+    out[1] = *reinterpret_cast<const Vec3*>(m_records[m_next].rotation);
 
-    cursor = static_cast<unsigned short>(cursor + 0x18);
+    writer.advance(0x18);
     return true;
 }
 

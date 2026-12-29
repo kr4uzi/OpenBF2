@@ -27,8 +27,8 @@ ValueHolderManager::ValueHolderManager()
 
 
 ValueHolderManager::~ValueHolderManager()
-/* RECON: different 33:11880 33:46262 */ {
-    for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =
+{
+    for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::const_iterator it =
              m_valueHolders.begin(); it != m_valueHolders.end(); ++it)
     {
         if (it->second)
@@ -118,7 +118,7 @@ const std::string& ValueHolderManager::findName(ValueHolder* holder)
 /* RECON: different 33:33644 */ {
     if (holder)
     {
-        for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::iterator it =
+        for (std::map<std::string, ValueHolder*, hfe::NoCaseStringCompare>::const_iterator it =
                  m_valueHolders.begin(); it != m_valueHolders.end(); ++it)
         {
             if (it->second == holder)

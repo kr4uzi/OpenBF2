@@ -72,6 +72,17 @@ inline void copySpawnerRow(float* dest, const float* source)
     *reinterpret_cast<Vec3*>(dest) = *reinterpret_cast<const Vec3*>(source);
     dest[3] = source[3];
 }
+
+struct SpawnRow : public Vec3
+{
+    SpawnRow() : w(0.0f) /* RECON: unverified */ {}
+    float w;
+};
+
+struct SpawnMatrix
+{
+    SpawnRow row[4];
+};
 }
 
 ObjectSpawner::ObjectSpawner(const ObjectSpawnerTemplate* objectTemplate)
@@ -273,10 +284,10 @@ Vec3 ObjectSpawner::getSpawnOffset()    /* RECON: different 33:39564 */ { return
 
  
 void ObjectSpawner::calcSpawnDelay()
-/* RECON: different 33:66318 */ {
+{
     playerManager->getNumberOfPlayers();              
-    int maxPlayers = 16;
-    settings->intGet(std::string("GSMaxNrOfPlayers"), maxPlayers);
+    int maxPlayers;
+    settings->intGet(std::string("GSMaxNrOfPlayers"), maxPlayers = 16);
 #if DEDICATED && !defined(_MSC_VER)
     m_spawnDelay = tick_arithmetic::spawnDelay(m_template->m_minSpawnDelay, m_template->m_maxSpawnDelay);
 #else
@@ -786,28 +797,22 @@ bool ObjectSpawner::snapSpawnedObject(IObject* object)
     if (!object_detail::LayoutAccess::collisionMesh(object))
         return false;
 
-    Mat4 transform;
-    const Mat4& absolute = object->getAbsoluteTransformation();
-    for (int i = 0; i < 4; ++i)
-    {
-        transform.m[i * 4] = 0.0f;
-        transform.m[i * 4 + 1] = 0.0f;
-        transform.m[i * 4 + 2] = 0.0f;
-        transform.m[i * 4 + 3] = 0.0f;
-    }
-    copySpawnerRow(transform.m, absolute.m);
-    copySpawnerRow(transform.m + 4, absolute.m + 4);
-    copySpawnerRow(transform.m + 8, absolute.m + 8);
-    copySpawnerRow(transform.m + 12, absolute.m + 12);
+    const SpawnMatrix& absolute =
+        reinterpret_cast<const SpawnMatrix&>(object->getAbsoluteTransformation());
+    SpawnMatrix transform;
+    transform.row[0] = absolute.row[0];
+    transform.row[1] = absolute.row[1];
+    transform.row[2] = absolute.row[2];
+    transform.row[3] = absolute.row[3];
 
     const LocalBoundingBox* box = object->getFullBoundingBox();
-    const Vec3 top(transform.m[4] * box->m_max.y,
-                   transform.m[5] * box->m_max.y,
-                   transform.m[6] * box->m_max.y);
+    const Vec3 top(transform.row[1].x * box->m_max.y,
+                   transform.row[1].y * box->m_max.y,
+                   transform.row[1].z * box->m_max.y);
     box = object->getFullBoundingBox();
-    const Vec3 bottom(transform.m[4] * box->m_min.y,
-                      transform.m[5] * box->m_min.y,
-                      transform.m[6] * box->m_min.y);
+    const Vec3 bottom(transform.row[1].x * box->m_min.y,
+                      transform.row[1].y * box->m_min.y,
+                      transform.row[1].z * box->m_min.y);
 
     ObjectIgnorePredicator predicator(0x100u, object);
     IObject* hitObject = 0;
@@ -815,9 +820,9 @@ bool ObjectSpawner::snapSpawnedObject(IObject* object)
     Vec3 hitNormal;
     int hitPart;
     objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
-                                 Vec3(top.x + transform.m[12],
-                                      top.y + transform.m[13],
-                                      top.z + transform.m[14]),
+                                 Vec3(top.x + transform.row[3].x,
+                                      top.y + transform.row[3].y,
+                                      top.z + transform.row[3].z),
                                  Vec3(bottom.x - top.x,
                                       bottom.y - top.y,
                                       bottom.z - top.z),
@@ -831,13 +836,14 @@ bool ObjectSpawner::snapSpawnedObject(IObject* object)
     }
 
     const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
-                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);
-    if (!(-bottom.y > transform.m[13] - height))
-        return false;
-
-    transform.m[13] = height - bottom.y;
-    object->setAbsolutePosition(*reinterpret_cast<const Vec3*>(&transform.m[12]));
-    return true;
+                             ->getHeightInWorldCoords(transform.row[3].x, transform.row[3].z);
+    if (-bottom.y > transform.row[3].y - height)
+    {
+        transform.row[3].y = height - bottom.y;
+        object->setAbsolutePosition(transform.row[3]);
+        return true;
+    }
+    return false;
 }
 
  

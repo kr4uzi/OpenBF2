@@ -19,6 +19,10 @@
     {
       "new": "\t\tdefault:\n",
       "old": "\t\tcase GPI_REGISTER_CDKEY:\n\t\t{\n\t\t\tGPRegisterCdKeyResponseArg * arg;\n\t\t\targ = (GPRegisterCdKeyResponseArg *)gsimalloc(sizeof(GPRegisterCdKeyResponseArg));\n\t\t\tif(arg == NULL)\n\t\t\t\tError(connection, GP_MEMORY_ERROR, \"Out of memory.\");\n\t\t\tmemset(arg, 0, sizeof(GPRegisterCdKeyResponseArg));\n\t\t\targ->result = operation->result;\n\t\t\tCHECK_RESULT(gpiAddCallback(connection, callback, arg, operation, 0));\n\t\t\tbreak;\n\t\t}\n\t\tdefault:\n"
+    },
+    {
+      "new": "// Calls the callback of a failed operation.\n// The response argument is allocated here,\n// cleared, and given the operation's result.\n/////////////////////////////////////////////\nGPResult\ngpiFailedOpCallback(\n",
+      "old": "GPResult\ngpiFailedOpCallback(\n"
     }
   ],
   "version": 1

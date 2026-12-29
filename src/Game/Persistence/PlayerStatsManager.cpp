@@ -215,6 +215,7 @@ void PlayerStatsManager::disconnect()
 }
 PlayerStatKey* PlayerStatsManager::findKey(const std::string& name)
 /* RECON: different 33:32884 */ {
+    char buffer[320];
     for (unsigned int i = 0; i < m_keys.size(); ++i)
          
         if (compareIgnoreCase(m_keys[i].wireCode, name)) return &m_keys[i];
@@ -232,6 +233,7 @@ GHTTPBool cbCompleted(GHTTPRequest, GHTTPResult result, char* body, GHTTPByteCou
 }
 bool PlayerStatsManager::update()
 /* RECON: different 33:35406 */ {
+    char buffer[256];
     if (!isConnected() || isUpdating()) return false;
     const std::string url = fetchUrlPrefix + m_profile + m_query;
     if (ghttpGetA(url.c_str(), GHTTPFalse, cbCompleted, this) < 0) return false;

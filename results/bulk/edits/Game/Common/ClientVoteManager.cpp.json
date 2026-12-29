@@ -75,6 +75,26 @@
     {
       "new": "    VoteEvent* event = new VoteEvent(m_dword04);\n    event->m_voteStatus = 4;\n    event->m_voteCaster = 254;\n    event->m_voteOption = option;\n    event->setVoteItem(m_dword08);\n    if (!gameLogic->isServer()) {\n        world::IPlayer* player = world::playerManager->getLocalHumanPlayer();\n        const int playerId = player->getId();\n        game->sendGameEvent(playerId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n",
       "old": "    VoteEvent* event = new VoteEvent;\n    event->m_voteType = m_dword04;\n    event->m_voteStatus = 4;\n    event->m_voteCaster = 254;\n    event->m_voteOption = option;\n    event->setVoteItem(m_dword08);\n    if (gameLogic->isServer()) {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    } else {\n        world::IPlayer* player = world::playerManager->getLocalHumanPlayer();\n        const int playerId = player->getId();\n        game->sendGameEvent(playerId, event);\n    }\n"
+    },
+    {
+      "new": "bool ClientVoteManager::sendMutinyIssue()\n{\n    if (!participatesInVoting()) return false;\n    if (!world::playerManager) return false;\n    if (m_dword04) return false;\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        return false;\n    }\n",
+      "old": "bool ClientVoteManager::sendMutinyIssue()\n{\n    bool result = false;\n    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        result = false;\n        return result;\n    }\n"
+    },
+    {
+      "new": "    event->m_voteType = 3;\n    event->m_voteStatus = 0;\n    event->m_voteCaster = 254;\n    event->setVoteItem(commander);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (!gameLogic->isServer()) {\n        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(playerId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n    return true;\n}\n",
+      "old": "    event->m_voteType = 3;\n    event->m_voteStatus = 0;\n    event->m_voteCaster = 254;\n    event->setVoteItem(commander);\n    event->setVoteCaster(world::playerManager->getLocalHumanPlayer()->getId());\n    if (!gameLogic->isServer()) {\n        const int playerId = world::playerManager->getLocalHumanPlayer()->getId();\n        game->sendGameEvent(playerId, event);\n    } else {\n        eventManager->postEventNextUpdate(ECGameLogic, 15, event);\n    }\n    result = true;\n    return result;\n}\n"
+    },
+    {
+      "new": "bool ClientVoteManager::sendKickIssue(int playerId)\n{\n    if (!participatesInVoting()) return false;\n    if (!world::playerManager) return false;\n    if (m_dword04) return false;\n    if (playerId == world::playerManager->getLocalHumanPlayer()->getId()) {\n        displayMessage(static_cast<ClientVoteMessage>(2), false);\n        return false;\n    }\n    if (playerId == 255 || playerId == -1) {\n        displayMessage(static_cast<ClientVoteMessage>(4), false);\n        return false;\n    }\n    if (world::playerManager) {\n        world::IPlayer* const target = world::playerManager->getPlayerFromId(playerId);\n        if (target) {\n            if (target->getIsAIPlayer()) return false;\n        }\n    }\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        return false;\n    }\n",
+      "old": "bool ClientVoteManager::sendKickIssue(int playerId)\n{\n    bool result = false;\n    if (!participatesInVoting() || !world::playerManager || m_dword04) return result;\n    if (playerId == world::playerManager->getLocalHumanPlayer()->getId()) {\n        displayMessage(static_cast<ClientVoteMessage>(2), false);\n        result = false;\n        return result;\n    }\n    if (playerId == 255 || playerId == -1) {\n        displayMessage(static_cast<ClientVoteMessage>(4), false);\n        result = false;\n        return result;\n    }\n    if (world::playerManager) {\n        world::IPlayer* const target = world::playerManager->getPlayerFromId(playerId);\n        if (target) {\n            result = false;\n            if (target->getIsAIPlayer()) return result;\n        }\n    }\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n        result = false;\n        return result;\n    }\n"
+    },
+    {
+      "new": "    m_messageDisplayed = false;\n    return true;\n}\n",
+      "old": "    m_messageDisplayed = false;\n    result = true;\n    return result;\n}\n"
+    },
+    {
+      "new": "    if (!participatesInVoting()) return false;\n    if (!world::playerManager) return false;\n    if ((m_dword04 == 2 || m_dword04 == 3)\n",
+      "old": "    if (!participatesInVoting() || !world::playerManager) return false;\n    if ((m_dword04 == 2 || m_dword04 == 3)\n"
     }
   ],
   "version": 1

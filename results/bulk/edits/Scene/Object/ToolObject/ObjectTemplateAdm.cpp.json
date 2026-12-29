@@ -255,6 +255,18 @@
     {
       "new": "    const Vec3 translation(forward.x + position.x,\n                           forward.y + position.y,\n                           forward.z + position.z);\n    result.m[0] = 1.0f;\n    result.m[1] = 0.0f;\n    result.m[2] = 0.0f;\n    result.m[3] = 0.0f;\n    result.m[4] = 0.0f;\n    result.m[5] = 1.0f;\n    result.m[6] = 0.0f;\n    result.m[7] = 0.0f;\n    result.m[8] = 0.0f;\n    result.m[9] = 0.0f;\n    result.m[10] = 1.0f;\n    result.m[11] = 0.0f;\n    result.m[15] = 1.0f;\n    result.m[12] = translation.x;\n    result.m[13] = translation.y;\n    result.m[14] = translation.z;\n",
       "old": "    const Mat4 identity = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};\n    result = identity;\n    result.m[12] = forward.x + position.x;\n    result.m[13] = forward.y + position.y;\n    result.m[14] = forward.z + position.z;\n"
+    },
+    {
+      "new": "inline void clearMatrixRows(Mat4& matrix)\n{\n    float* row = matrix.m;\n    for (int i = 3; i != -1; --i, row += 4)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n    }\n}\n\ninline void setMatrixRow(Mat4& matrix, int index, float x, float y, float z, float w)\n{\n    float* row = &matrix.m[index * 4];\n    row[0] = x;\n    row[1] = y;\n    row[2] = z;\n    row[3] = w;\n}\n\ninline void scaleInPlace(Vec3& vector, float scale)\n{\n    vector.x *= scale;\n    vector.y *= scale;\n    vector.z *= scale;\n}\n\nMat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)\n{\n    Mat4 camera;\n    clearMatrixRows(camera);\n",
+      "old": "Mat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)\n{\n    Mat4 camera;\n    for (int i = 0; i < 4; ++i)\n    {\n        camera.m[i * 4] = 0.0f;\n        camera.m[i * 4 + 1] = 0.0f;\n        camera.m[i * 4 + 2] = 0.0f;\n        camera.m[i * 4 + 3] = 0.0f;\n    }\n"
+    },
+    {
+      "new": "    Mat4 result;\n    clearMatrixRows(result);\n    result.m[15] = 1.0f;\n",
+      "old": "    Mat4 result;\n    for (int i = 0; i < 4; ++i)\n    {\n        result.m[i * 4] = 0.0f;\n        result.m[i * 4 + 1] = 0.0f;\n        result.m[i * 4 + 2] = 0.0f;\n        result.m[i * 4 + 3] = 0.0f;\n    }\n    result.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "    scaleInPlace(forward, distance);\n    setMatrixRow(result, 0, 1.0f, 0.0f, 0.0f, 0.0f);\n    setMatrixRow(result, 1, 0.0f, 1.0f, 0.0f, 0.0f);\n    setMatrixRow(result, 2, 0.0f, 0.0f, 1.0f, 0.0f);\n    setMatrixRow(result, 3, forward.x + position.x,\n                 forward.y + position.y,\n                 forward.z + position.z, 1.0f);\n    return result;\n",
+      "old": "    forward.x = static_cast<float>(forward.x * distance);\n    forward.y = static_cast<float>(forward.y * distance);\n    forward.z = static_cast<float>(forward.z * distance);\n    const Vec3 translation(forward.x + position.x,\n                           forward.y + position.y,\n                           forward.z + position.z);\n    result.m[0] = 1.0f;\n    result.m[1] = 0.0f;\n    result.m[2] = 0.0f;\n    result.m[3] = 0.0f;\n    result.m[4] = 0.0f;\n    result.m[5] = 1.0f;\n    result.m[6] = 0.0f;\n    result.m[7] = 0.0f;\n    result.m[8] = 0.0f;\n    result.m[9] = 0.0f;\n    result.m[10] = 1.0f;\n    result.m[11] = 0.0f;\n    result.m[15] = 1.0f;\n    result.m[12] = translation.x;\n    result.m[13] = translation.y;\n    result.m[14] = translation.z;\n    return result;\n"
     }
   ],
   "version": 1

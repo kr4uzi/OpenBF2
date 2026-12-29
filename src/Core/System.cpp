@@ -275,8 +275,8 @@ void System::advanceExactTime()
 
      
      
-    unsigned long long acc =
-        g_simTimeFraction + timeDelta * m_simulationRate;    
+    unsigned long long rate = m_simulationRate;
+    unsigned long long acc = g_simTimeFraction + rate * timeDelta;
 
     g_simTimeTicks += acc / 100;         
     g_simTimeFraction = acc % 100;       
@@ -291,15 +291,15 @@ void System::advanceExactTime(unsigned int deltaMicroSeconds)
 /* RECON: different 33:34326 */ {
      
      
-    unsigned long long delta =
-        g_deltaFraction + g_frequency * deltaMicroSeconds;   
+    unsigned long long microSeconds = deltaMicroSeconds;
+    unsigned long long delta = g_frequency * microSeconds + g_deltaFraction;
 
     g_deltaFraction = delta % 1000000;                       
     unsigned long long deltaTicks = delta / 1000000;         
     g_oldTime += deltaTicks;                                 
 
-    unsigned long long acc =
-        g_simTimeFraction + deltaTicks * m_simulationRate;   
+    unsigned long long rate = m_simulationRate;
+    unsigned long long acc = g_simTimeFraction + deltaTicks * rate;
 
     g_simTimeTicks += acc / 100;         
     g_simTimeFraction = acc % 100;       

@@ -47,6 +47,10 @@
     {
       "new": "    int i;\n    for (i = 0; i < settings()->getNStrategicStrengths(); ++i)\n        m_strategicStrengths[i] = 0;\n    for (i = 0; i < settings()->getNBattleStrengths(); ++i)\n        m_battleStrengths[i] = 0;\n",
       "old": "    for (int i = 0; i < settings()->getNStrategicStrengths(); ++i)\n        m_strategicStrengths[i] = 0;\n    for (int i = 0; i < settings()->getNBattleStrengths(); ++i)\n        m_battleStrengths[i] = 0;\n"
+    },
+    {
+      "new": "    it = weapons->begin();\n    while (it != weapons->end())\n    {\n        weapon = static_cast<IWeapon*>((*it++)->queryComponent(IID_IWeapon, IID_IWeapon));\n",
+      "old": "    for (it = weapons->begin(); it != weapons->end(); ++it)\n    {\n        weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n"
     }
   ],
   "version": 1

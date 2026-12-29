@@ -15,7 +15,9 @@ namespace hfe {
 
 static inline Vec2 subtractVec2(const Vec2& lhs, const Vec2& rhs)
 /* RECON: unverified */ {
-    Vec2 result(lhs.x - rhs.x, lhs.y - rhs.y);
+    Vec2 result;
+    result.x = lhs.x - rhs.x;
+    result.y = lhs.y - rhs.y;
     return result;
 }
 
@@ -349,29 +351,39 @@ bool PlanePolygon::isInside(const Vec2& a, const Vec2& b) const
 /* RECON: different 33:17507 */ {
     const Vec2 normal( -a.y, a.x );
     int crossings = 0;
-    std::list<Vec2>::const_iterator last = m_vertices.end();
-    --last;
-    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != last; ++it)
+    Vec2 point;
+    std::list<Vec2>::const_iterator it = m_vertices.begin();
+    std::list<Vec2>::const_iterator next = it;
+    while (it != --m_vertices.end())
     {
-        std::list<Vec2>::const_iterator next = it;
         ++next;
-         
-        const float first = (it->x + b.x) * normal.x + (it->y + b.y) * normal.y;
-        const float second = (next->x + b.x) * normal.x + (next->y + b.y) * normal.y;
+        point.x = it->x + b.x;
+        point.y = it->y + b.y;
+        const float first = dotVec2(point, normal);
         if (first > 0.0f)
         {
-            if (second <= 0.0f)
+            point.x = next->x + b.x;
+            point.y = next->y + b.y;
+            if (dotVec2(point, normal) <= 0.0f)
                 ++crossings;
         }
         else if (first < 0.0f)
         {
-            if (second >= 0.0f)
+            point.x = next->x + b.x;
+            point.y = next->y + b.y;
+            if (dotVec2(point, normal) >= 0.0f)
                 ++crossings;
         }
-        else if (second == 0.0f)
-            ++crossings;
+        else
+        {
+            point.x = next->x + b.x;
+            point.y = next->y + b.y;
+            if (dotVec2(point, normal) == 0.0f)
+                ++crossings;
+        }
+        ++it;
     }
-    return (crossings & 1) == 0;
+    return crossings % 2 == 0;
 }
 
 }  

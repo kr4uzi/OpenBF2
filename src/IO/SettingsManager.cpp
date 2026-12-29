@@ -64,67 +64,58 @@ bool SettingsManagerBase::save(const std::string& file, VariableSet set)
     if (group == m_variableSets.end())
         return false;
 
-     
+    std::set<std::string>& names = group->second;
+
     if (!f.open(file, FileMode(0), FileAccess(2), 0))
         return false;
 
     f.write(formatString("rem\nrem Settingsfile automatically saved by bf2\nrem\n"));
 
-    for (std::set<std::string>::iterator i = m_registeredVars.begin();
+    std::set<std::string>::iterator i = 0;
+    for (i = m_registeredVars.begin();
          i != m_registeredVars.end();
          ++i)
     {
         const std::string& name = *i;
 
-        if (group->second.find(name) == group->second.end())
+        if (names.find(name) == names.end())
             continue;                                                 
 
         if (settings->floatExists(name))
         {
-            float def = -1.0f;                                        
             std::map<std::string, float>::iterator d = m_floatDefaults.find(name);
-            if (d != m_floatDefaults.end())
-                def = d->second;
             f.write(formatString("SettingsManager.floatSet %s %f\n",
-                                 name.c_str(), settings->floatGet(name, def)));
+                                 name.c_str(),
+                                 settings->floatGet(name, d != m_floatDefaults.end() ? d->second : -1.0f)));
         }
         else if (settings->intExists(name))
         {
-            int def = -1;
             std::map<std::string, int>::iterator d = m_intDefaults.find(name);
-            if (d != m_intDefaults.end())
-                def = d->second;
             f.write(formatString("SettingsManager.intSet %s %d\n",
-                                 name.c_str(), settings->intGet(name, def)));
+                                 name.c_str(),
+                                 settings->intGet(name, d != m_intDefaults.end() ? d->second : -1)));
         }
         else if (settings->U32Exists(name))
         {
-            unsigned int def = 0;
             std::map<std::string, unsigned int>::iterator d = m_U32Defaults.find(name);
-            if (d != m_U32Defaults.end())
-                def = d->second;
-             
-             
             f.write(formatString("SettingsManager.U32Set %s %d\n",
-                                 name.c_str(), settings->U32Get(name, def)));
+                                 name.c_str(),
+                                 settings->U32Get(name, d != m_U32Defaults.end() ? d->second : 0u)));
         }
         else if (settings->stringExists(name))
         {
-            std::string def("UnSet");
             std::map<std::string, std::string>::iterator d = m_stringDefaults.find(name);
-            if (d != m_stringDefaults.end())
-                def = d->second;
             f.write(formatString("SettingsManager.stringSet %s \"%s\"\n",
-                                 name.c_str(), settings->stringGet(name, def).c_str()));
+                                 name.c_str(),
+                                 settings->stringGet(name, d != m_stringDefaults.end() ? d->second
+                                                                                       : std::string("UnSet")).c_str()));
         }
         else if (settings->boolExists(name))
         {
-            bool def = false;
             std::map<std::string, bool>::iterator d = m_boolDefaults.find(name);
-            if (d != m_boolDefaults.end())
-                def = d->second;
             f.write(formatString("SettingsManager.boolSet %s %d\n",
-                                 name.c_str(), settings->boolGet(name, def)));
+                                 name.c_str(),
+                                 settings->boolGet(name, d != m_boolDefaults.end() ? d->second : false)));
         }
     }
 

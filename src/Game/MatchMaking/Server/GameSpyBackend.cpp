@@ -185,16 +185,62 @@ void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void
 /* RECON: different 33:30239 */ {
     if (keytype == key_server)
     {
-        static const int serverKeys[] = { 1,2,3,5,6,7,8,10,11,19,16,17,4,51,52,53,54,55,56,57,58,59,
-            60,61,62,63,64,65,76,66,67,68,69,70,71,72,73,74,75,77,78,79,80,81,82 };
-        for (unsigned i = 0; i < sizeof(serverKeys)/sizeof(serverKeys[0]); ++i)
-            qr2_keybuffer_add(keybuffer, serverKeys[i]);
+        qr2_keybuffer_add(keybuffer, 1);
+        qr2_keybuffer_add(keybuffer, 2);
+        qr2_keybuffer_add(keybuffer, 3);
+        qr2_keybuffer_add(keybuffer, 5);
+        qr2_keybuffer_add(keybuffer, 6);
+        qr2_keybuffer_add(keybuffer, 7);
+        qr2_keybuffer_add(keybuffer, 8);
+        qr2_keybuffer_add(keybuffer, 10);
+        qr2_keybuffer_add(keybuffer, 11);
+        qr2_keybuffer_add(keybuffer, 19);
+        qr2_keybuffer_add(keybuffer, 16);
+        qr2_keybuffer_add(keybuffer, 17);
+        qr2_keybuffer_add(keybuffer, 4);
+        qr2_keybuffer_add(keybuffer, 51);
+        qr2_keybuffer_add(keybuffer, 52);
+        qr2_keybuffer_add(keybuffer, 53);
+        qr2_keybuffer_add(keybuffer, 54);
+        qr2_keybuffer_add(keybuffer, 55);
+        qr2_keybuffer_add(keybuffer, 56);
+        qr2_keybuffer_add(keybuffer, 57);
+        qr2_keybuffer_add(keybuffer, 58);
+        qr2_keybuffer_add(keybuffer, 59);
+        qr2_keybuffer_add(keybuffer, 60);
+        qr2_keybuffer_add(keybuffer, 61);
+        qr2_keybuffer_add(keybuffer, 62);
+        qr2_keybuffer_add(keybuffer, 63);
+        qr2_keybuffer_add(keybuffer, 64);
+        qr2_keybuffer_add(keybuffer, 65);
+        qr2_keybuffer_add(keybuffer, 76);
+        qr2_keybuffer_add(keybuffer, 66);
+        qr2_keybuffer_add(keybuffer, 67);
+        qr2_keybuffer_add(keybuffer, 68);
+        qr2_keybuffer_add(keybuffer, 69);
+        qr2_keybuffer_add(keybuffer, 70);
+        qr2_keybuffer_add(keybuffer, 71);
+        qr2_keybuffer_add(keybuffer, 72);
+        qr2_keybuffer_add(keybuffer, 73);
+        qr2_keybuffer_add(keybuffer, 74);
+        qr2_keybuffer_add(keybuffer, 75);
+        qr2_keybuffer_add(keybuffer, 77);
+        qr2_keybuffer_add(keybuffer, 78);
+        qr2_keybuffer_add(keybuffer, 79);
+        qr2_keybuffer_add(keybuffer, 80);
+        qr2_keybuffer_add(keybuffer, 81);
+        qr2_keybuffer_add(keybuffer, 82);
     }
     else if (keytype == key_player)
     {
-        static const int playerKeys[] = { 21,22,24,25,26,27,23,30 };
-        for (unsigned i = 0; i < sizeof(playerKeys)/sizeof(playerKeys[0]); ++i)
-            qr2_keybuffer_add(keybuffer, playerKeys[i]);
+        qr2_keybuffer_add(keybuffer, 21);
+        qr2_keybuffer_add(keybuffer, 22);
+        qr2_keybuffer_add(keybuffer, 24);
+        qr2_keybuffer_add(keybuffer, 25);
+        qr2_keybuffer_add(keybuffer, 26);
+        qr2_keybuffer_add(keybuffer, 27);
+        qr2_keybuffer_add(keybuffer, 23);
+        qr2_keybuffer_add(keybuffer, 30);
     }
     else if (keytype == key_team)
     {

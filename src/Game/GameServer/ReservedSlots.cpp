@@ -68,14 +68,14 @@ bool ReservedSlots::load()
 
  
 bool ReservedSlots::save()
-/* RECON: different 33:52732 */ {
+{
     if (m_configFile.empty())
         return false;
     io::IStream* stream = io::fileManager->open(m_configFile,
         static_cast<io::FileMode>(0), io::FILEACCESS_2, 0);
     if (!stream)
         return false;
-    std::ostringstream script;
+    std::stringstream script;
     save(script);
     const std::string text = script.str();
     const unsigned int written = stream->write(text.c_str(), static_cast<unsigned int>(text.size()));

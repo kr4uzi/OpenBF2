@@ -258,8 +258,8 @@ CullerObject* QuadTreeCuller::updateObject(CullerObject* object,
 
     ObjectHolder* holder = static_cast<ObjectHolder*>(object);
     IObject* worldObject = holder->object;
-    const Vec3& currentPosition = worldObject->getAbsoluteTransformation().getTranslation();
     const Vec3& previousPosition = holder->position;
+    const Vec3& currentPosition = worldObject->getAbsoluteTransformation().getTranslation();
     const Vec3 delta(previousPosition.x - currentPosition.x,
                      previousPosition.y - currentPosition.y,
                      previousPosition.z - currentPosition.z);
@@ -309,17 +309,19 @@ void QuadTreeCuller::getAllObjects(std::vector<IObject*>&)
 
 void QuadTreeCuller::getPosAndRadiusObjects(Node* node)
 /* RECON: different 33:65249 */ {
-    const Vec3 delta(node->position.x - m_queryOrigin->x,
-                     node->position.y - m_queryOrigin->y,
-                     node->position.z - m_queryOrigin->z);
+    const Vec3& nodePosition = node->position;
+    const Vec3 delta(nodePosition.x - m_queryOrigin->x,
+                     nodePosition.y - m_queryOrigin->y,
+                     nodePosition.z - m_queryOrigin->z);
+    const float distanceSquared = delta.x * delta.x + delta.z * delta.z;
     const float combinedRadius = m_queryRadius + node->radius;
-    if (delta.x * delta.x + delta.z * delta.z > combinedRadius * combinedRadius)
+    if (distanceSquared > combinedRadius * combinedRadius)
         return;
 
-    for (std::list<ObjectHolder*>::iterator it = node->objects.begin();
+    for (std::list<ObjectHolder*>::const_iterator it = node->objects.begin();
          it != node->objects.end(); ++it)
     {
-        ObjectHolder* holder = *it;
+        ObjectHolder* const holder = *it;
         if (holder->generation == m_queryGeneration)
             continue;
         holder->generation = m_queryGeneration;

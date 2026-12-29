@@ -71,6 +71,26 @@
     {
       "new": "    out << \"heightmap.setModified 1\" << std::endl;\n    std::string fileName = levelPath + std::string(\"HeightmapPrimary.raw\");\n    out << \"heightmap.loadHeightData \" << fileName << std::endl;\n",
       "old": "    out << \"heightmap.setModified 1\" << std::endl;\n    std::string fileName = levelPath + \"HeightmapPrimary.raw\";\n    out << \"heightmap.loadHeightData \" << fileName << std::endl;\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Physics/HeightmapClusterEditable.cpp\", 300)\n            << \"TBM: File not found!\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Physics/HeightmapClusterEditable.cpp\", 300, __FUNCTION__)\n            << \"TBM: File not found!\";\n"
+    },
+    {
+      "new": "    Heightmap* tile = 0;\n    for (int z = -(m_clusterSize / 2); z <= half && !tile; ++z)\n        for (int x = -half; x <= half && !tile; ++x)\n            if (x || z)\n                tile = static_cast<Heightmap*>(getHeightmapInSector(x, z));\n\n    int size;\n    tile->getSize(size, size);\n",
+      "old": "    IHeightmap* first = 0;\n    for (int z = -(m_clusterSize / 2); z <= half && !first; ++z)\n        for (int x = -half; x <= half && !first; ++x)\n            if (x || z)\n                first = getHeightmapInSector(x, z);\n\n    int size;\n    first->getSize(size, size);\n"
+    },
+    {
+      "new": "    const int fileSize = file.getSize();\n    if (fileSize != expected)\n    {\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapClusterEditable.cpp\", 323)\n",
+      "old": "    const unsigned int fileSize = static_cast<unsigned int>(file.getSize());\n    if (fileSize != static_cast<unsigned int>(expected))\n    {\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapClusterEditable.cpp\", 323, __FUNCTION__)\n"
+    },
+    {
+      "new": "            tile = static_cast<Heightmap*>(getHeightmapInSector(x, z));\n            const int columnBase = (size - 1) * (half + x);\n",
+      "old": "            Heightmap* tile = static_cast<Heightmap*>(getHeightmapInSector(x, z));\n            const int columnBase = (size - 1) * (half + x);\n"
+    },
+    {
+      "new": "            for (int row = 0; row < size; ++row)\n            {\n                for (int column = 0; column < size; ++column)\n                    static_cast<unsigned char*>(tile->m_heightData)[row * size + column] =\n                        raw[(rowBase + row) * side + columnBase + column];\n            }\n",
+      "old": "            for (int row = 0; row < size; ++row)\n            {\n                const unsigned char* source = raw + columnBase + side * (row + rowBase);\n                for (int column = 0; column < size; ++column)\n                    static_cast<unsigned char*>(tile->m_heightData)[column + size * row] = source[column];\n            }\n"
     }
   ],
   "version": 1

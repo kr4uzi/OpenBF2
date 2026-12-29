@@ -43,12 +43,13 @@ void InviteEvent::executeClient()
  
  
 bool InviteEvent::executeServer(int connectionId)
-/* RECON: different 33:55340 */ {
+{
     if (!game->queryInterface(IID_IGameServer))
         return false;
 
     if (squadManager)
     {
+        char message[320];
         const int leader = static_cast<ISquadManager*>(squadManager)->getSquadLeader(
         m_team, m_squadId);                                                            
 

@@ -480,15 +480,15 @@ void RagDoll::checkCollisionCapsulesAgainstObjects()
         return;
 
     static std::vector<Vec3>  intersectNormal;
+    intersectNormal.resize(0);
     static std::vector<Vec3>  intersectionPoint;
+    intersectionPoint.resize(0);
     static std::vector<float> vecPassedByProjectedOnNormal;
-    intersectNormal.clear();
-    intersectionPoint.clear();
-    vecPassedByProjectedOnNormal.clear();
+    vecPassedByProjectedOnNormal.resize(0);
 
-    for (size_t o = 0; o < m_objects.size(); ++o)
+    for (std::vector<hfe::world::IObject*>::iterator o = m_objects.begin(); o != m_objects.end(); ++o)
     {
-        hfe::world::IObject* const object = m_objects[o];
+        hfe::world::IObject* const object = *o;
         if (!object)
             continue;
         if (!object->hasCollisionLod(2))
@@ -506,9 +506,9 @@ void RagDoll::checkCollisionCapsulesAgainstObjects()
             axis.y = b.m_position.y - a.m_position.y;
             axis.z = b.m_position.z - a.m_position.z;
 
-            intersectNormal.clear();
-            intersectionPoint.clear();
-            vecPassedByProjectedOnNormal.clear();
+            intersectNormal.resize(0);
+            intersectionPoint.resize(0);
+            vecPassedByProjectedOnNormal.resize(0);
 
             const Mat4& inv = object->getInvAbsoluteTransformation();
             const Mat4& abs = object->getAbsoluteTransformation();

@@ -39,6 +39,14 @@
     {
       "new": "\t\tif (len < 4)\n\t\t\treturn; // too small for an ip-verify query\n\n\t\t// When using query challenge option, verify that the client sent a PREQUERY_IP_VERIFY\n\t\tif ((qrec->backendoptions & QR2_OPTION_USE_QUERY_CHALLENGE) == QR2_OPTION_USE_QUERY_CHALLENGE)\n\t\t{\n\t\t\tipverify = ntohl(*(gsi_u32*)pos);\n",
       "old": "\t\t// When using query challenge option, verify that the client sent a PREQUERY_IP_VERIFY\n\t\tif ((qrec->backendoptions & QR2_OPTION_USE_QUERY_CHALLENGE) == QR2_OPTION_USE_QUERY_CHALLENGE)\n\t\t{\n\t\t\tif (len < 4)\n\t\t\t\treturn; // too small for an ip-verify query\n\n\t\t\tipverify = ntohl(*(gsi_u32*)pos);\n"
+    },
+    {
+      "new": "\tqr2_check_queries(qrec);\n\tqr2_expire_ip_verify(qrec);\n}\n",
+      "old": "\tqr2_check_queries(qrec);\n\tqr2_expire_ip_verify(qrec);\n\tNNThink();\n}\n"
+    },
+    {
+      "new": "\tfor (; i < 40; i++)\n\t{\n\t\tif (qrec->ipverify[i].addr.sin_addr.s_addr != 0 && (now - qrec->ipverify[i].createtime > QR2_IPVERIFY_TIMEOUT))\n",
+      "old": "\tfor (; i < QR2_IPVERIFY_ARRAY_SIZE; i++)\n\t{\n\t\tif (qrec->ipverify[i].addr.sin_addr.s_addr != 0 && (now - qrec->ipverify[i].createtime > QR2_IPVERIFY_TIMEOUT))\n"
     }
   ],
   "version": 1

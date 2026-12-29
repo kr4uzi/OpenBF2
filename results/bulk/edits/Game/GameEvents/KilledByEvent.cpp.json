@@ -15,6 +15,14 @@
     {
       "new": "    m_data.lastHitDirection =\n        stream->readCompressedVector(stream->getCompressionVector(),\n                                     LAST_HIT_DIRECTION_SCALE);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
       "old": "    m_data.lastHitDirection =\n        stream->readCompressedVector(stream->getCompressionVector(),\n                                     LAST_HIT_DIRECTION_SCALE);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
+    },
+    {
+      "new": "const float LAST_HIT_DIRECTION_SCALE = 1000.0f;\n\ninline void readDirection(io::BitStream* stream, Vec3& direction)\n{\n    direction = stream->readCompressedVector(stream->getCompressionVector(),\n                                             LAST_HIT_DIRECTION_SCALE);\n}\n\n}  \n",
+      "old": "const float LAST_HIT_DIRECTION_SCALE = 1000.0f;\n\n}  \n"
+    },
+    {
+      "new": "    readDirection(stream, m_data.lastHitDirection);\n",
+      "old": "    m_data.lastHitDirection =\n        stream->readCompressedVector(stream->getCompressionVector(),\n                                     LAST_HIT_DIRECTION_SCALE);\n"
     }
   ],
   "version": 1

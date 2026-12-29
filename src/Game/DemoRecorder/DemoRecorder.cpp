@@ -420,14 +420,15 @@ bool DemoRecorder::readNextFrameHeader()
  
  
 void DemoRecorder::writeData(int tick, io::BitStream* stream)
-/* RECON: different 33:23395 */ {
+{
     if (false)
         Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 588, "")
             << "Writing demo data for tick " << tick;
 
     const unsigned char* const buffer = stream->getBuffer();
     const unsigned int bits = stream->m_highWaterBits;
-    const unsigned int bytes = (bits & 7) != 0 ? (bits >> 3) + 1 : bits >> 3;
+    const unsigned int wholeBytes = bits >> 3;
+    const unsigned int bytes = (bits & 7) ? wholeBytes + 1 : wholeBytes;
     if (!bytes)
         return;
 
@@ -465,11 +466,13 @@ void DemoRecorder::restartPlayback()
  
  
 void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)
-/* RECON: different 33:59350 */ {
+{
     BF_ASSERT(stream);
     const unsigned char* const buffer = stream->getBuffer();
     const unsigned int bits = stream->m_highWaterBits;
-    const unsigned int bytes = (bits & 7) == 0 ? bits >> 3 : (bits >> 3) + 1;
+    unsigned int bytes = (bits >> 3) + 1;
+    if ((bits & 7) == 0)
+        bytes = bits >> 3;
 
     writeValue(zStreamFile, tick);
     writeValue(zStreamFile, bytes);

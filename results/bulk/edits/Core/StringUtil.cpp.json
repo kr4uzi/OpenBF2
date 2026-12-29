@@ -135,6 +135,10 @@
     {
       "new": "    const int dot = static_cast<int>(normalized.rfind(static_cast<Char>('.')));\n    if (dot != -1)\n        return normalized.substr(0, dot);\n    return normalized;\n",
       "old": "    const int dot = static_cast<int>(normalized.rfind(static_cast<Char>('.')));\n    return dot == -1 ? String(normalized) : String(normalized, 0, dot);\n"
+    },
+    {
+      "new": "    std::vector<char> buffer(capacity);\n",
+      "old": "    std::vector<char> buffer(capacity, '\\0');\n"
     }
   ],
   "version": 1

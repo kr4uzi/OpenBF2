@@ -128,9 +128,11 @@ void FixedTargetComp::activate()
  
  
 void FixedTargetComp::setTargetObject(IObject* target, bool)
-/* RECON: different 33:61025 */ {
-    WeakPtr<IObject> targetPtr = target ? target->getWeakPtr() : WeakPtr<IObject>();
-    m_targetObject = targetPtr;
+{
+    if (target)
+        m_targetObject = target->getWeakPtr();
+    else
+        m_targetObject = WeakPtr<IObject>();
 }
 
 IObject* FixedTargetComp::getTargetObject() const

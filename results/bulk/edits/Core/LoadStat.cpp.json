@@ -47,6 +47,14 @@
     {
       "new": "        m_string10 = part->name;\n        m_string0C = m_string10;\n",
       "old": "        m_string10.assign(part->name, strlen(part->name));       \n        m_string0C.assign(m_string10);                           \n"
+    },
+    {
+      "new": "void LoadStat::unregisterLoadCallback()\n",
+      "old": "void LoadStat::setNextLoadPart(NextLoadPart* part)\n{\n    systemInfo()->getMemoryUsage();           \n\n    if (!part || !part->steps)\n        return;\n\n    m_loadCounter = 0;                        \n    m_unknown24   = part->steps;              \n\n    m_unknown38   = m_unknown3C;              \n    m_unknown3C   = m_unknown3C + 0.15000001f * part->weight;    \n\n    if (part->name)\n    {\n        m_string10 = part->name;\n        m_string0C = m_string10;\n    }\n    else\n    {\n        m_string0C.clear();\n        m_string10.clear();\n    }\n\n    if (m_unknown3C > 1.0f)\n        m_unknown3C = 1.0f;\n}\n\n\n \n \nvoid LoadStat::unregisterLoadCallback()\n"
+    },
+    {
+      "new": "    m_loadCallback = 0;                       \n    if (m_unknown1C > 0.0f)\n        m_unknown1C = -1.0f;                  \n\n    resetLoadStats();\n}\n\nvoid LoadStat::setNextLoadPart(NextLoadPart* part)\n{\n    systemInfo()->getMemoryUsage();           \n\n    if (!part || !part->steps)\n        return;\n\n    m_loadCounter = 0;                        \n    m_unknown24   = part->steps;              \n\n    m_unknown38   = m_unknown3C;              \n    m_unknown3C   = m_unknown3C + 0.15000001f * part->weight;    \n\n    if (part->name)\n    {\n        m_string10 = part->name;\n        m_string0C = m_string10;\n    }\n    else\n    {\n        m_string0C.clear();\n        m_string10.clear();\n    }\n\n    if (m_unknown3C > 1.0f)\n        m_unknown3C = 1.0f;\n}\n",
+      "old": "    m_loadCallback = 0;                       \n    if (m_unknown1C > 0.0f)\n        m_unknown1C = -1.0f;                  \n\n    resetLoadStats();\n}\n"
     }
   ],
   "version": 1

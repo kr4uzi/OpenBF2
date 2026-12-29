@@ -504,45 +504,54 @@ Vec3 BitStream::readHighCompressedVector(const Vec3& ref, float scale)
 
  
 
+namespace {
+
+inline Vec3 compressionDelta(const Vec3& self, const Vec3& rhs)
+/* RECON: unverified */ {
+    Vec3 result(self.x - rhs.x, self.y - rhs.y, self.z - rhs.z);
+    return result;
+}
+
+inline void writeSignedBits(BitStream& stream, int value, unsigned int bits)
+/* RECON: unverified */ {
+    if (value < 0)
+    {
+        stream.writeUnsigned(1, 1);
+        stream.writeUnsigned(-static_cast<unsigned int>(value), bits - 1);
+    }
+    else
+    {
+        stream.writeUnsigned(0, 1);
+        stream.writeUnsigned(value, bits - 1);
+    }
+}
+
+}
+
 void BitStream::writeCompressedVector2(const Vec3& v, const Vec3& ref, float scale)
 /* RECON: different 33:55836 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    const __typeof__(vector_codec_arithmetic::values(v,ref,scale)) values = vector_codec_arithmetic::values(v,ref,scale);
-    const float invScale=values.inverse,dx=values.delta.x,dy=values.delta.y,dz=values.delta.z;
-    const float len=values.length;
-#else
+    unsigned int selector = 0;
     const float invScale = 1.0f / scale;
-
-    const float dx = v.x - ref.x;
-    const float dy = v.y - ref.y;
-    const float dz = v.z - ref.z;
-    const float len = sqrtf(dx*dx + dy*dy + dz*dz);
-#endif
+    const Vec3 delta = compressionDelta(v, ref);
+    const float len = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
 
      
     if (1.1920928955078125e-07f > len)           
     {
-        unsigned int zeroSel = 7;
-        writeBits(&zeroSel, 3);
+        writeUnsigned(7, 3);
         return;
     }
 
-#if DEDICATED && !defined(_MSC_VER)
-    const float scaledLen=((len)*((invScale)));
-#else
     const float scaledLen = len * invScale;
-#endif
 
-     
-     
-     
-    unsigned int selector = 0;
-    for (int i = 6; i >= 1; --i)                 
-    {
-        if ((float)(1 << (m_compressionVectorBitTable2[i] - 1)) > scaledLen) { selector = (unsigned int)i; break; }
-    }
+    if      ((float)(1 << (m_compressionVectorBitTable2[6] - 1)) > scaledLen) selector = 6;
+    else if ((float)(1 << (m_compressionVectorBitTable2[5] - 1)) > scaledLen) selector = 5;
+    else if ((float)(1 << (m_compressionVectorBitTable2[4] - 1)) > scaledLen) selector = 4;
+    else if ((float)(1 << (m_compressionVectorBitTable2[3] - 1)) > scaledLen) selector = 3;
+    else if ((float)(1 << (m_compressionVectorBitTable2[2] - 1)) > scaledLen) selector = 2;
+    else if ((float)(1 << (m_compressionVectorBitTable2[1] - 1)) > scaledLen) selector = 1;
 
-    writeBits(&selector, 3);                     
+    writeUnsigned(selector, 3);
 
     if (selector == 0)
     {
@@ -556,25 +565,9 @@ void BitStream::writeCompressedVector2(const Vec3& v, const Vec3& ref, float sca
     }
 
     const unsigned int width = m_compressionVectorBitTable2[selector];
-    const float        d[3]  = { dx, dy, dz };
-    for (int i = 0; i < 3; ++i)
-    {
-#if DEDICATED && !defined(_MSC_VER)
-        int q=vector_codec_arithmetic::component(d[i],invScale);
-#elif (defined(__APPLE__) || defined(BF2_NATIVE_X87))
-        int q = ((int)(d[i] * invScale));
-#else
-        int q = (int)(d[i] * invScale);
-#endif
-        unsigned int sign = 0;
-#if DEDICATED && !defined(_MSC_VER)
-        if (q < 0) { sign = 1; q = ((int)(-static_cast<int64_t>(q))); }
-#else
-        if (q < 0) { sign = 1; q = -q; }
-#endif
-        writeBits(&sign, 1);
-        writeBits(&q, width - 1);
-    }
+    writeSignedBits(*this, (int)(delta.x * invScale), width);
+    writeSignedBits(*this, (int)(delta.y * invScale), width);
+    writeSignedBits(*this, (int)(delta.z * invScale), width);
 }
 
 Vec3 BitStream::readCompressedVector2(const Vec3& ref, float scale)

@@ -50,6 +50,11 @@ inline MaterialManager* materials()
  
 float* const stickDefaultDistance = Vars::getFloat("stick-default-distance", 0.05f);
 
+inline float clampFloat(float value, float minimum, float maximum)
+/* RECON: unverified */ {
+    return value < minimum ? minimum : value > maximum ? maximum : value;
+}
+
 inline IPhysicsNode* physicsNode(IObject* object)
 /* RECON: unverified */ {
     return static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));
@@ -646,43 +651,9 @@ bool StickyCollisionCompTemplate::makeScript(io::IStream* stream)
     if (m_isBouncing)
         script << "ObjectTemplate.collision.bouncing " << m_isBouncing << std::endl;
 
-    float clamped = m_maxStickAngle;
-    if (clamped < -1.0f)
-        clamped = -1.0f;
-    else if (clamped > 1.0f)
-        clamped = 1.0f;
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    const __typeof__((((acosf(clamped)))*((57.295776f)))) degrees = (((acosf(clamped)))*((57.295776f)));  
-    const float difference = ((float)(((degrees)-((-1)))));
-    const bool emitAngle = !(((FLT_EPSILON))>=(fabsf((difference))));
-#else
-    const float degrees = acosf(clamped) * 57.295776f;
-#endif
-
-     
-     
-#if DEDICATED && !defined(_MSC_VER)
-    if (emitAngle)
-#else
-    if (fabsf(degrees - -1.0f) > FLT_EPSILON)
-#endif
-    {
-        clamped = m_maxStickAngle;
-        if (clamped < -1.0f)
-            clamped = -1.0f;
-        else if (clamped > 1.0f)
-            clamped = 1.0f;
+    if (fabsf(acosf(clampFloat(m_maxStickAngle, -1.0f, 1.0f)) * 57.295776f - -1.0f) > FLT_EPSILON)
         script << "ObjectTemplate.collision.maxStickAngle "
-#if DEDICATED && !defined(_MSC_VER)
-                
-                
-               << ((double)((((acosf(clamped)))*((57.295776f))))) << std::endl;
-#else
-               << acosf(clamped) * 57.295776f << std::endl;
-#endif
-    }
+               << acosf(clampFloat(m_maxStickAngle, -1.0f, 1.0f)) * 57.295776f << std::endl;
 
     if (m_stickToStaticObjects)
         script << "ObjectTemplate.collision.stickToStaticObjects "

@@ -3,6 +3,34 @@
     {
       "new": "        err = deflateInit2_(&zi->ci.stream, level,\n               Z_DEFLATED, windowBits, memLevel, strategy,\n               \"1.2.3.3\", (int)sizeof(z_stream));\n",
       "old": "        err = deflateInit2(&zi->ci.stream, level,\n               Z_DEFLATED, windowBits, memLevel, strategy);\n"
+    },
+    {
+      "new": "    uLong number_entry;\n} zip_internal;\n",
+      "old": "    uLong number_entry;\n#ifndef NO_ADDFILEINEXISTINGZIP\n    char *globalcomment;\n#endif\n} zip_internal;\n"
+    },
+    {
+      "new": "    if (append == APPEND_STATUS_ADDINZIP)\n",
+      "old": "    ziinit.globalcomment = NULL;\n    if (append == APPEND_STATUS_ADDINZIP)\n"
+    },
+    {
+      "new": "",
+      "old": "        if (size_comment>0)\n        {\n            ziinit.globalcomment = ALLOC(size_comment+1);\n            if (ziinit.globalcomment)\n            {\n               size_comment = ZREAD(ziinit.z_filefunc, ziinit.filestream,ziinit.globalcomment,size_comment);\n               ziinit.globalcomment[size_comment]=0;\n            }\n        }\n\n"
+    },
+    {
+      "new": "#    endif /* !NO_ADDFILEINEXISTINGZIP*/\n",
+      "old": "    if (globalcomment)\n    {\n      *globalcomment = ziinit.globalcomment;\n    }\n#    endif /* !NO_ADDFILEINEXISTINGZIP*/\n"
+    },
+    {
+      "new": "        TRYFREE(zi);\n",
+      "old": "#    ifndef NO_ADDFILEINEXISTINGZIP\n        TRYFREE(ziinit.globalcomment);\n#    endif /* !NO_ADDFILEINEXISTINGZIP*/\n        TRYFREE(zi);\n"
+    },
+    {
+      "new": "    if (global_comment==NULL)\n",
+      "old": "#ifndef NO_ADDFILEINEXISTINGZIP\n    if (global_comment==NULL)\n        global_comment = zi->globalcomment;\n#endif\n    if (global_comment==NULL)\n"
+    },
+    {
+      "new": "    TRYFREE(zi);\n",
+      "old": "#ifndef NO_ADDFILEINEXISTINGZIP\n    TRYFREE(zi->globalcomment);\n#endif\n    TRYFREE(zi);\n"
     }
   ],
   "version": 1

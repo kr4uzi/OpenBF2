@@ -65,7 +65,7 @@ std::vector<IModule*> modules;
 
  
  
-static IModule* s_lateModules[4];
+static IModule* lateModules[4];
 #if defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR
  
 static bool s_editorHud = false;
@@ -274,17 +274,19 @@ void BF2EngineSetup::shutdownSwiff()
  
 bool BF2EngineSetup::initLateModules()
 /* RECON: different 33:29965 */ {
-    for (int i = 0; s_lateModules[i]; ++i)
-        classManager->registerServer(s_lateModules[i]);
+    char errorText[336];
 
-    for (int i = 0; s_lateModules[i]; ++i)
+    for (int i = 0; lateModules[i]; ++i)
+        classManager->registerServer(lateModules[i]);
+
+    for (int i = 0; lateModules[i]; ++i)
     {
-        if (!s_lateModules[i]->init())                   
+        if (!lateModules[i]->init())
         {
-            s_lateModules[i]->close();                   
-            classManager->unregisterServer(s_lateModules[i]);
-            s_lateModules[i]->release();                 
-            s_lateModules[i] = 0;
+            lateModules[i]->close();
+            classManager->unregisterServer(lateModules[i]);
+            lateModules[i]->release();
+            lateModules[i] = 0;
         }
     }
     return true;
@@ -330,18 +332,18 @@ bool BF2EngineSetup::shutdownModules()
     }
 
     int count = 0;
-    while (s_lateModules[count])
+    while (lateModules[count])
         ++count;
 
     for (int i = count - 1; i >= 0; --i)
     {
-        if (!s_lateModules[i])
+        if (!lateModules[i])
             continue;
 
-        s_lateModules[i]->close();
-        s_lateModules[i]->release();
-        classManager->unregisterServer(s_lateModules[i]);
-        s_lateModules[i] = 0;
+        lateModules[i]->close();
+        lateModules[i]->release();
+        classManager->unregisterServer(lateModules[i]);
+        lateModules[i] = 0;
     }
 
     for (int i = (int)modules.size() - 1; i >= 0; --i)

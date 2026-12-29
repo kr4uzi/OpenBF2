@@ -59,6 +59,14 @@
     {
       "new": "        if (history && !line.empty() &&\n            (m_commandHistory.size() == 0 ||\n             m_commandHistory[m_commandHistory.size() - 1] != line))\n",
       "old": "        if (history && !line.empty() && (m_commandHistory.empty() || m_commandHistory.back() != line))\n"
+    },
+    {
+      "new": "    char line[128];\n    do\n    {\n        ++position;\n        int length = 0;\n        while (text[position] != '\\0' && text[position] != '\\n')\n        {\n            line[length++] = text[position++];\n            if (length > m_maxLineSize)\n            {\n                line[length] = '\\0';\n                if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))\n                {\n                    m_lines.pop_front();\n                    m_lines.push_back(std::string(line));\n                }\n                else\n                    m_lines.push_back(std::string(line));\n                ++m_linesWritten;\n",
+      "old": "    char line[140];\n    do\n    {\n        ++position;\n        int length = 0;\n        while (text.c_str()[position] != '\\0' && text.c_str()[position] != '\\n')\n        {\n            line[length++] = text.c_str()[position++];\n            if (length > m_maxLineSize)\n            {\n                line[length] = '\\0';\n                if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))\n                    m_lines.pop_front();\n                m_lines.push_back(std::string(line));\n                ++m_linesWritten;\n"
+    },
+    {
+      "new": "        if (length != 0)\n        {\n            if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))\n            {\n                m_lines.pop_front();\n                m_lines.push_back(std::string(line));\n            }\n            else\n                m_lines.push_back(std::string(line));\n            ++m_linesWritten;\n        }\n    } while (text[position] != '\\0');\n",
+      "old": "        if (length != 0)\n        {\n            if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))\n                m_lines.pop_front();\n            m_lines.push_back(std::string(line));\n            ++m_linesWritten;\n        }\n    } while (text.c_str()[position] != '\\0');\n"
     }
   ],
   "version": 1

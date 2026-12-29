@@ -47,6 +47,14 @@
     {
       "new": "    clampRotation(m_cameraRelativeMaxRotation.x, degrees.x * kDegToRad);\n    clampRotation(m_cameraRelativeMaxRotation.y, degrees.y * kDegToRad);\n    clampRotation(m_cameraRelativeMaxRotation.z, kDegToRad * degrees.z);\n",
       "old": "    m_cameraRelativeMaxRotation.x = clampXY(degrees.x * kDegToRad);\n    m_cameraRelativeMaxRotation.y = clampXY(degrees.y * kDegToRad);\n    m_cameraRelativeMaxRotation.z = clampZ(kDegToRad * degrees.z);\n"
+    },
+    {
+      "new": "inline void clampRotation(float& result, float radians)\n{\n    const float lowerBounded = radians < -kPi ? -kPi : radians;\n    result = lowerBounded > kPi ? kPi : lowerBounded;\n}\n\ninline void setIdentity(Mat4& mat)\n{\n    float* row = mat.m;\n    for (int i = 0; i < 4; ++i)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n        row += 4;\n    }\n    mat.m[0] = mat.m[5] = mat.m[10] = mat.m[15] = 1.0f;\n}\n\ninline void setRow(float* row, float a, float b, float c, float d)\n{\n    row[0] = a;\n    row[1] = b;\n    row[2] = c;\n    row[3] = d;\n}\n}  \n",
+      "old": "inline void clampRotation(float& result, float radians)\n{\n    const float lowerBounded = radians < -kPi ? -kPi : radians;\n    result = lowerBounded > kPi ? kPi : lowerBounded;\n}\n}  \n"
+    },
+    {
+      "new": "      m_lookHorizontalControl(io::PINone), m_lookControls(0), m_cameraRelativeDofRotationOffset(0.0f)\n{\n    m_cameraRelativeMinRotation.x = -kPi;\n    m_cameraRelativeMinRotation.y = -kPi;\n    m_cameraRelativeMinRotation.z = -kPi;\n    m_cameraRelativeMaxRotation.x = kPi;\n    m_cameraRelativeMaxRotation.y = kPi;\n    m_cameraRelativeMaxRotation.z = kPi;\n    setIdentity(m_cameraBaseTransformation);\n    setIdentity(m_unknown100);\n    m_initialized = false;\n    m_hasCameraRelativeRotationLimits = false;\n    setRow(&m_cameraBaseTransformation.m[0], 1.0f, 0.0f, 0.0f, 0.0f);\n    setRow(&m_cameraBaseTransformation.m[4], 0.0f, 1.0f, 0.0f, 0.0f);\n    setRow(&m_cameraBaseTransformation.m[8], 0.0f, 0.0f, 1.0f, 0.0f);\n    setRow(&m_cameraBaseTransformation.m[12], 0.0f, 0.0f, 0.0f, 1.0f);\n}\n",
+      "old": "      m_lookHorizontalControl(io::PINone), m_lookControls(0), m_cameraRelativeDofRotationOffset(0.0f),\n      m_cameraBaseTransformation(Mat4::getIdentity()), m_unknown100(Mat4::getIdentity()),\n      m_initialized(false),\n      m_hasCameraRelativeRotationLimits(false)\n{\n    m_cameraRelativeMinRotation.x = -kPi;\n    m_cameraRelativeMinRotation.y = -kPi;\n    m_cameraRelativeMinRotation.z = -kPi;\n    m_cameraRelativeMaxRotation.x = kPi;\n    m_cameraRelativeMaxRotation.y = kPi;\n    m_cameraRelativeMaxRotation.z = kPi;\n}\n"
     }
   ],
   "version": 1

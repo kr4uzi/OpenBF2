@@ -31,6 +31,18 @@
     {
       "new": "    if (target)\n        m_targetObject = target->getWeakPtr();\n    else\n        m_targetObject = WeakPtr<IObject>();\n",
       "old": "    m_targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();\n"
+    },
+    {
+      "new": "    bool ordinaryTargetType = true;\n    if (static_cast<int>(m_template->getTargetType()) == 3)\n        ordinaryTargetType = false;\n",
+      "old": "    const bool ordinaryTargetType =\n        static_cast<int>(m_template->getTargetType()) != 3;  \n"
+    },
+    {
+      "new": "    const Vec3& forward = *reinterpret_cast<const Vec3*>(&transformation.m[8]);\n",
+      "old": "    const Vec3 forward( transformation.m[8], transformation.m[9], transformation.m[10] );\n"
+    },
+    {
+      "new": "        if (m_reLockPending\n            && static_cast<unsigned int>(m_template->getReLockDelayTick())\n                   + m_reLockStartTick\n               < static_cast<unsigned int>(WorldPref::getTickCount()))\n",
+      "old": "        if (m_reLockPending\n            && m_reLockStartTick\n                   + static_cast<unsigned int>(m_template->getReLockDelayTick())\n               < static_cast<unsigned int>(WorldPref::getTickCount()))\n"
     }
   ],
   "version": 1

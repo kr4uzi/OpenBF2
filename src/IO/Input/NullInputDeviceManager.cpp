@@ -35,7 +35,8 @@ int NullInputDeviceManager::getRef()
  
 int NullInputDeviceManager::release()
 /* RECON: different 33:29223 */ {
-    const int count = m_refCount - 1;
+    int count = m_refCount;
+    --count;
     m_refCount = count;
 
     if (count == 0)

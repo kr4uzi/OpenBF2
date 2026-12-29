@@ -35,9 +35,10 @@ static inline void assign(Vec3& v, float x, float y, float z)
 
 static inline void clear(Vec3& v)
 /* RECON: unverified */ {
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
+    float* p = &v.x;
+    p[0] = 0.0f;
+    p[1] = 0.0f;
+    p[2] = 0.0f;
 }
 
 static inline IPhysicsSystem* physicsSystem()
@@ -181,7 +182,7 @@ void RotationalPointPhysicsNode::updatePhysics(float dt)
 }
 
 void RotationalPointPhysicsNode::reset(bool full)
-/* RECON: different 33:19407 */ {
+{
     PointPhysicsNode::reset(full);
     clear(m_rotationalSpeed);
     clear(m_angularIntegrationVelocity);

@@ -236,6 +236,21 @@ void SoundObjectTemplate::preCache() const
  
  
 
+std::string SoundObjectTemplate::getFilename() const
+/* RECON: different 33:22703 */ {
+    std::stringstream value;
+    int count = 0;
+    const char** const filenames = m_impl->getFilenames(&count);
+    for (int index = 0; index < count; ++index)
+    {
+        if (filenames[index])
+            value << filenames[index];
+        if (index != count - 1)
+            value << ',';
+    }
+    return value.str();
+}
+
 namespace {
 
 bool soundVecIsZero(const Vec3& value)
@@ -363,23 +378,6 @@ void SoundObjectTemplate::setFilename(const std::string& filenames)
 }
 
  
- 
- 
-std::string SoundObjectTemplate::getFilename() const
-/* RECON: different 33:22703 */ {
-    std::stringstream value;
-    int count = 0;
-    const char** const filenames = m_impl->getFilenames(&count);
-    for (int index = 0; index < count; ++index)
-    {
-        if (filenames[index])
-            value << filenames[index];
-        if (index != count - 1)
-            value << ',';
-    }
-    return value.str();
-}
-
  
  
  

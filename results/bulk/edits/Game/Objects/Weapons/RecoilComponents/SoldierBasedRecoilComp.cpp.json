@@ -79,6 +79,10 @@
     {
       "new": "        const float positiveScale = positiveTotal / -nonPositiveTotal;\n        for (int i = 0; i < m_recoilGraphFrameCount + extraFrames; ++i)\n        {\n            float& value = m_recoilGraphGoBack[static_cast<std::size_t>(i)];\n            if (value > 0.0f)\n                value /= positiveScale;\n        }\n",
       "old": "        const float positiveScale = ((positiveTotal)/(-nonPositiveTotal));\n        for (int i = 0; i < graphSize; ++i)\n        {\n            float& value = m_recoilGraphGoBack[static_cast<std::size_t>(i)];\n            if ((((value))>((0))))\n                value = ((float)((((value))/(positiveScale))));\n        }\n"
+    },
+    {
+      "new": "        RandomDistribution& up = m_recoilForceUp;\n        if (up.distribution != CRD_NONE || up.value != 1.0f)\n            script << \"ObjectTemplate.recoil.recoilForceUp \" << up << std::endl;\n        RandomDistribution& leftRight = m_recoilForceLeftRight;\n        if (leftRight.distribution != CRD_NONE || leftRight.value != 0.0f)\n            script << \"ObjectTemplate.recoil.recoilForceLeftRight \" << leftRight << std::endl;\n",
+      "old": "        if (m_recoilForceUp.distribution != CRD_NONE || m_recoilForceUp.value != 1.0f)\n            script << \"ObjectTemplate.recoil.recoilForceUp \" << m_recoilForceUp << std::endl;\n        if (m_recoilForceLeftRight.distribution != CRD_NONE\n            || m_recoilForceLeftRight.value != 0.0f)\n        {\n            script << \"ObjectTemplate.recoil.recoilForceLeftRight \"\n                   << m_recoilForceLeftRight << std::endl;\n        }\n"
     }
   ],
   "version": 1

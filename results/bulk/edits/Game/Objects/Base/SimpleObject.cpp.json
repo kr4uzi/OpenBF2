@@ -71,6 +71,14 @@
     {
       "new": "std::string SimpleObject::getArmorInfo()\n{\n    IObjectComponent* armor = findSimpleObjectArmor(this);\n    if (armor)\n        return formatString(\"%.2f%s\", static_cast<IArmorGLComp*>(armor)->getHitPoints(),\n                            m_physicsNode &&\n                            static_cast<IPhysicsNode*>(m_physicsNode)->getIsSleeping()\n                                ? \"*\" : \"\");\n    return std::string(\"\");\n}\n",
       "old": "std::string SimpleObject::getArmorInfo()\n{\n    IObjectComponent* armor = 0;\n    for (IObject* object = this; object; object = object->m_parent)\n    {\n        armor = object->m_armorComponent;\n        if (armor)\n            break;\n    }\n    if (!armor)\n        return std::string();\n\n    const char* suffix = \"\";\n    if (m_physicsNode && static_cast<IPhysicsNode*>(m_physicsNode)->getIsSleeping())\n        suffix = \"*\";\n    return formatString(\"%.2f%s\", static_cast<IArmorGLComp*>(armor)->getHitPoints(), suffix);\n}\n"
+    },
+    {
+      "new": "    char buffer[336];\n    (void)buffer;\n\n    if (m_aiObject)\n    {\n        setComponent(ai::IID_IAIObject, 0);\n        if (queryComponent(IID_IPortalPassing, IID_IPortalPassing))\n            reinterpret_cast<IPortalManager*>(portalManager)\n                ->unRegisterPortalPassingObject(this);\n        else if (queryComponent(IID_ISector, IID_ISector))\n",
+      "old": "    if (m_aiObject)\n    {\n        setComponent(ai::IID_IAIObject, 0);\n        if (queryComponent(IID_IPortalPassing, IID_IPortalPassing))\n            reinterpret_cast<IPortalManager*>(portalManager)\n                ->unRegisterPortalPassingObject(this);\n        if (queryComponent(IID_ISector, IID_ISector))\n"
+    },
+    {
+      "new": "        return formatString(\"%.2f%s\", static_cast<IArmorGLComp*>(armor)->getHitPoints(),\n                            m_physicsNode\n                                ? (static_cast<IPhysicsNode*>(m_physicsNode)->getIsSleeping()\n                                       ? \"*\" : \"\")\n                                : \"\");\n",
+      "old": "        return formatString(\"%.2f%s\", static_cast<IArmorGLComp*>(armor)->getHitPoints(),\n                            m_physicsNode &&\n                            static_cast<IPhysicsNode*>(m_physicsNode)->getIsSleeping()\n                                ? \"*\" : \"\");\n"
     }
   ],
   "version": 1

@@ -31,6 +31,12 @@ const unsigned int NOTIFY_KILLED_BY = 3u;
  
 const float LAST_HIT_DIRECTION_SCALE = 1000.0f;
 
+inline void readDirection(io::BitStream* stream, Vec3& direction)
+/* RECON: unverified */ {
+    direction = stream->readCompressedVector(stream->getCompressionVector(),
+                                             LAST_HIT_DIRECTION_SCALE);
+}
+
 }  
 
  
@@ -94,9 +100,7 @@ bool KilledByEvent::deSerialize(io::BitStream* stream)
     m_data.vehicleTemplateId = stream->readUnsigned(32);
     m_data.lastHitBoneIndex = stream->readUnsigned(8);
 
-    m_data.lastHitDirection =
-        stream->readCompressedVector(stream->getCompressionVector(),
-                                     LAST_HIT_DIRECTION_SCALE);
+    readDirection(stream, m_data.lastHitDirection);
 
     if (stream->hasError())
     {

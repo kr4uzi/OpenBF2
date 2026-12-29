@@ -1,6 +1,7 @@
 /* RECON: partial 33:3732 */ #line 1 "Physics/CollisionMesh.cpp"
  
  
+#include <cstdio>
 #include <iostream>
 #include "CollisionMesh.h"
 
@@ -13,6 +14,8 @@ namespace hfe {
 namespace world {
 
 extern ICollisionManager* collisionManager;    
+
+static const bool debugGeometryChanges = false;
 
  
  
@@ -86,14 +89,20 @@ void CollisionMesh::reset()
     setGeometry(false);
 }
 bool CollisionMesh::setGeometry(bool wreckGeom)
-/* RECON: different 33:42215 */ {
+{
     char message[320];
 
     if (!m_template->m_loaded)
         return true;
 
     if (getGeometryCount() <= 1 && wreckGeom == true)
+    {
+        if (debugGeometryChanges)
+            sprintf(message, "%s%s has no wreck geometry (%d, %d)",
+                    m_template->m_directory.c_str(), m_template->m_name.c_str(),
+                    m_geometry, m_requestedGeometry);
         return false;
+    }
 
     const int geometry = (wreckGeom == true);
     if (geometry == m_requestedGeometry)

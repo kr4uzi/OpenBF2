@@ -49,16 +49,10 @@ int getGeometryGeomCount(void* geometry) /* RECON: unverified */ { return geomet
  
  
 Rotor::Rotor(const RotorTemplate* objectTemplate)
-    : Bundle(objectTemplate)
+    : Bundle(objectTemplate), m_geomState(-1), m_spinDownTimer(3.0f), m_spinDownSpeed(0.0f)
 /* RECON: different 33:48656 33:55022 */ {
-    m_geomState = -1;                                                                 
-    m_spinDownTimer = 3.0f;                                                           
-    m_spinDownSpeed = 0.0f;                                                           
-    m_rotation.x = 0.0f;                                                              
-    m_needsEngine = true;                                                             
-    m_engine = 0;                                                                     
-    m_rotation.y = 0.0f;                                                              
-    m_rotation.z = 0.0f;                                                              
+    m_needsEngine = true;
+    m_engine = 0;
     updateFlags(0x1802u, 0u);
 }
 static int stub_6(int*) /* RECON: stub 33:55022 */ { int a[40]; stub_6(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_6(a); } return x+y+z; }

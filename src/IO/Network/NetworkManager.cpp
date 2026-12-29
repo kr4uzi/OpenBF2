@@ -112,7 +112,7 @@ unsigned short NetworkManager::assignId(unsigned short requested)
     {
         m_idCounter = static_cast<unsigned short>(requested + 1);
     }
-    if (m_descriptorHash.exists(newId, newId % 4096u))
+    if (m_descriptorHash.exists(newId))
     {
         Debug(DEBUGTYPE_7, "IO/Network/NetworkManager.cpp", 121)
             << "Duplicate descriptor detected error:" << newId;
@@ -315,13 +315,12 @@ unsigned short NetworkManager::regressNetworkableIds()
     for (std::map<unsigned short, NetworkableDescriptor*>::iterator it = m_descriptors.begin();
          it != m_descriptors.end(); ++it)
     {
+        BF_ASSERT(it->second);
         if (static_cast<int>(it->first) >= highest)
             highest = it->first;
     }
     unsigned int next = highest + 1;
-    if (next < 642u)
-        next = 642u;
-    m_idCounter = static_cast<unsigned short>(next);
+    m_idCounter = static_cast<unsigned short>(next > 641u ? next : 642u);
     return m_idCounter;
 }
 

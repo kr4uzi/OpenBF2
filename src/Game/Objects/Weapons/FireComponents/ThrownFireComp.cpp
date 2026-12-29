@@ -682,6 +682,13 @@ void ThrownFireCompTemplate::setTimeToReachMaxStrengthSlow(float value)
 
  
  
+static inline bool nearlyEqual(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return std::fabs(a.x - b.x) <= FLT_EPSILON
+        && std::fabs(a.y - b.y) <= FLT_EPSILON
+        && std::fabs(a.z - b.z) <= FLT_EPSILON;
+}
+
 bool ThrownFireCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:17288 */ {
     std::ostringstream script;
@@ -700,11 +707,7 @@ bool ThrownFireCompTemplate::makeScript(io::IStream* stream)
     if (m_pullbackTime != 0.2f)
         script << "ObjectTemplate.fire.pullBackTime " << m_pullbackTime << std::endl;
 
-    const bool rotationIsZero =
-        std::fabs(m_projectileStartRotation.x) <= FLT_EPSILON
-        && std::fabs(m_projectileStartRotation.y) <= FLT_EPSILON
-        && std::fabs(m_projectileStartRotation.z) <= FLT_EPSILON;
-    if (!rotationIsZero)
+    if (!nearlyEqual(m_projectileStartRotation, Vec3(0.0f, 0.0f, 0.0f)))
     {
         script << "ObjectTemplate.fire.projectileStartRotation "
                << m_projectileStartRotation.x << '/'

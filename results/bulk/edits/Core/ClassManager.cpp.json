@@ -131,6 +131,18 @@
     {
       "new": "void ClassManager::registerSimpleSingleton(const std::string& name, void* p)\n{\n    m_simpleSingletons.insert(std::make_pair(name, p));\n    char buffer[272];\n}\n",
       "old": "void ClassManager::registerSimpleSingleton(const std::string& name, void* p)\n{\n    m_simpleSingletons.insert(std::make_pair(name, p));\n    char buffer[256];\n}\n"
+    },
+    {
+      "new": "void ClassManager::registerServer(IClassServer* server)\n{\n    BF_ASSERT(server);\n\n    addServer(server);\n",
+      "old": "void ClassManager::registerServer(IClassServer* server)\n{\n    addServer(server);\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_6, \"Core/ClassManager.cpp\", 122)\n",
+      "old": "            Debug(DEBUGTYPE_6, \"Core/ClassManager.cpp\", 122, __FUNCTION__)\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_6, \"Core/ClassManager.cpp\", 126)\n",
+      "old": "            Debug(DEBUGTYPE_6, \"Core/ClassManager.cpp\", 126, __FUNCTION__)\n"
     }
   ],
   "version": 1

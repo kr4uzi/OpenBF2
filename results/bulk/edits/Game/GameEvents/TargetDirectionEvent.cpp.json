@@ -27,6 +27,14 @@
     {
       "new": "    stream->readBits(&m_field18.z, 32);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
       "old": "    stream->readBits(&m_field18.z, 32);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
+    },
+    {
+      "new": "    const std::vector<world::IObject*>* weapons =\n        static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());\n\n    if (weapons->size() <= m_weaponIndex)\n        return true;\n\n    world::IObject* weapon = (*weapons)[m_weaponIndex];\n",
+      "old": "    world::IObject** const* weapons =\n        static_cast<world::IObject** const*>(pco->getWeapons());                   \n    world::IObject* const* begin = weapons[0];\n    world::IObject* const* end   = weapons[1];\n\n    if (static_cast<unsigned int>(end - begin) <= m_weaponIndex)\n        return true;\n\n    world::IObject* weapon = begin[m_weaponIndex];\n"
+    },
+    {
+      "new": "        weapon->queryInterface(world::IID_IWeaponObject));\n    BF_ASSERT(weaponObject);\n\n    weaponObject->setTargetDirection(m_field0C, m_field18);\n",
+      "old": "        weapon->queryInterface(world::IID_IWeaponObject));\n\n     \n     \n    const Vec3 a = m_field0C;\n    const Vec3 b = m_field18;\n    weaponObject->setTargetDirection(a, b);                                         \n"
     }
   ],
   "version": 1

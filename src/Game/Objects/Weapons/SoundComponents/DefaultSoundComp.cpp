@@ -218,21 +218,21 @@ void DefaultSoundComp::reload(ReloadState state)
     if (stateValue == 2)
         return;
 
-    ISound* const sound = m_sounds[is1P() ? Reload1P : Reload3P];
-    if (sound)
+    int soundIndex = is1P() ? Reload1P : Reload3P;
+    if (m_sounds[soundIndex])
     {
         int sampleCount = 0;
-        sound->getTemplate()->getFilenames(&sampleCount);
+        m_sounds[soundIndex]->getTemplate()->getFilenames(&sampleCount);
 
         if (stateValue == 7)
         {
             if (sampleCount == 2)
-                sound->playSample(1, 1);
+                m_sounds[soundIndex]->playSample(1, 1);
         }
         else if (sampleCount == 1 || sampleCount == 2)
         {
-            if (!sound->isPlaying())
-                sound->playSample(0, 1);
+            if (!m_sounds[soundIndex]->isPlaying())
+                m_sounds[soundIndex]->playSample(0, 1);
         }
         else if (sampleCount == 3)
         {
@@ -260,7 +260,7 @@ void DefaultSoundComp::reload(ReloadState state)
             }
 
             if (sample >= 0)
-                sound->playSample(sample, 1);
+                m_sounds[soundIndex]->playSample(sample, 1);
         }
     }
 

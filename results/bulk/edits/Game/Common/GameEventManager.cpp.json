@@ -107,6 +107,14 @@
     {
       "new": "    std::map<int, std::list<SmartPtr<GameEvent> >*>::iterator it(0);\n    for (it = m_pendingRecvBlocks.begin(); it != m_pendingRecvBlocks.end(); ++it)\n",
       "old": "    for (std::map<int, std::list<SmartPtr<GameEvent> >*>::iterator it = m_pendingRecvBlocks.begin();\n         it != m_pendingRecvBlocks.end(); ++it)\n"
+    },
+    {
+      "new": "GameEventManager::~GameEventManager()\n{\n    reset();\n\n    if (false)\n    {\n        char message[256];\n        sprintf(message, \"GameEventManager: sent %d, received %d (%d)\",\n                m_sendSequence, m_recvSequence, m_recvEventCount);\n    }\n",
+      "old": "GameEventManager::~GameEventManager()\n{\n    reset();\n"
+    },
+    {
+      "new": "#include <cstdio>\n#include <iostream>\n#include \"GameEventManager.h\"\n",
+      "old": "#include <iostream>\n#include \"GameEventManager.h\"\n"
     }
   ],
   "version": 1

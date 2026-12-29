@@ -44,7 +44,7 @@ IBase* ObjectPriorityCalculator::create(unsigned int iid, IBase* outer)
  
  
 void ObjectPriorityCalculator::update()
-/* RECON: different 33:67025 */ {
+{
     std::vector<IObject*> objects;
 #if defined(_MSC_VER)
     typedef dx9rend::IRenderView* (__thiscall* GetCamera)(void*);
@@ -54,13 +54,11 @@ void ObjectPriorityCalculator::update()
     typedef void (*SetPriority)(void*, float);
 #endif
     GetCamera* renderVtable = *reinterpret_cast<GetCamera* volatile*>(0);
-    dx9rend::IRenderView* camera = renderVtable[0x48 / 4](0);
-    const float radius = 2.0f * camera->getFarPlane();
+    const float radius = 2.0f * renderVtable[0x48 / 4](0)->getFarPlane();
     renderVtable = *reinterpret_cast<GetCamera* volatile*>(0);
-    camera = renderVtable[0x48 / 4](0);
-    const Mat4& transform = *camera->getViewMatrixPtr();
+    const Mat4& transform = *renderVtable[0x48 / 4](0)->getViewMatrixPtr();
     const float* position = &transform.m[12];
-    Vec3 center(position[0], position[1], position[2]);
+    Vec3 center(transform.m[12], transform.m[13], transform.m[14]);
     objectManager->getObjectsFromGrid(center, radius, objects, 0);
     for (std::vector<IObject*>::const_iterator i = objects.begin(); i != objects.end(); ++i)
     {

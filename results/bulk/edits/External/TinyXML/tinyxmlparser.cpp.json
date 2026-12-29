@@ -63,6 +63,22 @@
     {
       "new": "",
       "old": "\tif ( !firstChild ) {\n\t\tSetError( TIXML_ERROR_DOCUMENT_EMPTY, 0, 0, encoding );\n\t\treturn 0;\n\t}\n"
+    },
+    {
+      "new": "\tClearError();\n\n\tif ( !p || !*p )\n",
+      "old": "\tClearError();\n\n\t \n\t \n\t \n\tif ( !p || !*p )\n"
+    },
+    {
+      "new": "\t}\n\n\tlocation.Clear();\n",
+      "old": "\t}\n\n\t \n\t \n\t \n\tlocation.Clear();\n"
+    },
+    {
+      "new": "\t\tconst unsigned char* pU = (const unsigned char*)p;\n\t\tif (\t*(pU+0) && *(pU+0) == TIXML_UTF_LEAD_0\n",
+      "old": "\t\t \n\t\tconst unsigned char* pU = (const unsigned char*)p;\n\t\tif (\t*(pU+0) && *(pU+0) == TIXML_UTF_LEAD_0\n"
+    },
+    {
+      "new": "\t\t\tbreak;\n\t\t}\n\t\tif (    encoding == TIXML_ENCODING_UNKNOWN\n",
+      "old": "\t\t\tbreak;\n\t\t}\n\n\t\t \n\t\tif (    encoding == TIXML_ENCODING_UNKNOWN\n"
     }
   ],
   "version": 1

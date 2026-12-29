@@ -35,6 +35,10 @@
     {
       "new": "    fd_set readfds;\n    FD_ZERO(&readfds);                                   \n\n    for (std::vector<ISocket*>::const_iterator i = sockets.begin(); i != sockets.end(); ++i)\n",
       "old": "    fd_set readfds;\n    FD_ZERO(&readfds);                                   \n\n#if !defined(_WIN64)\n    int maxFd = 0;\n#endif\n    for (std::vector<ISocket*>::const_iterator i = sockets.begin(); i != sockets.end(); ++i)\n"
+    },
+    {
+      "new": "static inline bool connectSocket(UDPSocket* socket, const std::string& address, bool blocking)\n{\n    ISocket::Address peer;\n    std::memset(&peer, 0, sizeof(peer));\n    peer.length = 16;\n    if (address.empty())\n        return false;\n    if (UDPSocket::nameToAddress(address, &peer, 0) != 0)\n        return false;\n    return socket->connect(peer, blocking);\n}\n\nISocket* SocketManager::connect(const std::string& address, bool blocking)\n{\n    UDPSocket* socket = new UDPSocket();\n    if (connectSocket(socket, address, blocking))\n        return socket;\n\n    delete socket;\n    return 0;\n}\n",
+      "old": "ISocket* SocketManager::connect(const std::string& address, bool blocking)\n{\n    UDPSocket* socket = new UDPSocket();\n    ISocket::Address peer;\n    std::memset(&peer, 0, sizeof(peer));\n    peer.length = 16;\n    bool connected = !address.empty() &&\n        UDPSocket::nameToAddress(address, &peer, 0) == 0 &&\n        socket->connect(peer, blocking);\n\n    if (!connected)\n    {\n        delete socket;\n        socket = 0;\n    }\n    return socket;\n}\n"
     }
   ],
   "version": 1

@@ -200,11 +200,11 @@ std::ostream& operator<<(std::ostream& os, const DemoConfig& c)
  
 std::istream& operator>>(std::istream& is, DemoConfig& c)
 /* RECON: different 33:49925 */ {
-    while (is.good())
+    while (is.good() && !is.eof())
     {
         std::string t;
         is >> std::ws >> t;
-        for (std::string::size_type i = 0; i < t.size(); ++i) t[i] = (char)tolower((unsigned char)t[i]);
+        for (std::string::size_type i = 0; i < t.size(); ++i) t[i] = (char)tolower(t[i]);
         if      (t == "demo.demomode")          c.demoMode          = demoGetDemoMode(is);
         else if (t == "demo.cameramode")        c.cameraMode        = demoGetCameraMode(is);
         else if (t == "demo.demofile")          c.demoFile          = demoGetPath(is);
@@ -223,7 +223,7 @@ std::istream& operator>>(std::istream& is, DemoConfig& c)
         else if (t == "demo.vtuneframe")        c.vtuneFrame        = demoGetInt(is);
         else if (t == "demo.vtunerendering")    c.vtuneRendering    = demoGetBool(is);
         else if (t == "demo.vtunerepeatcount")  c.vtuneRepeatCount  = demoGetInt(is);
-        else if (t.empty() || t == "rem")       demoGetString(is);    
+        else if (t == "" || t == "rem")         demoGetString(is);    
         else
             Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 308)    
                 << "Syntax error in demo config: " << t;

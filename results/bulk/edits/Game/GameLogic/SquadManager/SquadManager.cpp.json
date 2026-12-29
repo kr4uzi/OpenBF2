@@ -63,6 +63,10 @@
     {
       "new": "bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)\n{\n    char errorMessage[316];\n",
       "old": "bool SquadManager::addToSquad(int  , int squadId, int playerId, int teamId)\n{\n    char errorMessage[332];\n"
+    },
+    {
+      "new": "bool SquadManager::setSquadName(int teamId, int squadId, int playerId,\n                                const std::string& name, bool suppressEvent)\n{\n    char errorMessage[316];\n    if (squadId == 0)\n",
+      "old": "bool SquadManager::setSquadName(int teamId, int squadId, int playerId,\n                                const std::string& name, bool suppressEvent)\n{\n    if (squadId == 0)\n"
     }
   ],
   "version": 1

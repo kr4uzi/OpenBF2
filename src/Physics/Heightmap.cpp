@@ -732,69 +732,55 @@ void Heightmap::internalPhongGetNormal(int x, int z, Vec3& normal) const
  
  
 #if DEDICATED && !defined(_MSC_VER)
-static void interpolatePhongNormal(const Vec3& a, const Vec3& b, float t, Vec3& out, bool final)
-/* RECON: unverified */ {
-    float lanes[3];
-    for (int i=0;i<3;++i) {
-        lanes[i]=((((((&a.x)[i]))*((((1))-((t))))))+((((t))*(((&b.x)[i])))));
-        (&out.x)[i]=((float)(lanes[i]));
-    }
-    const float square=((((((lanes[0])*(lanes[0])))+(((lanes[1])*(lanes[1])))))+(((lanes[2])*(lanes[2]))));
-    const float difference=((square)-((1)));
-    if (((fabsf(final ? (((float)(difference))) : difference))<((FLT_EPSILON)))) return;
-    if (((fabsf(square))<((FLT_EPSILON)))) { out=Vec3(0,0,0); return; }
-    float root=sqrtf(square);
-    if (((root)!=(root))) root=(::sqrtf(((float)(square))));
-    const float inverse=(((1))/(root));
-    out.x=((float)((((out.x))*(inverse))));
-    out.y=((float)((((out.y))*(inverse))));
-    out.z=((float)((((out.z))*(inverse))));
-}
 #endif
+
+static inline void assignPhongNormal(Vec3& out, const Vec3& value)
+/* RECON: unverified */ {
+    out.x = value.x;
+    out.y = value.y;
+    out.z = value.z;
+}
+
+static inline void normalizePhongNormal(Vec3& value)
+/* RECON: unverified */ {
+    const float lengthSq = value.x * value.x + value.y * value.y + value.z * value.z;
+    if (fabsf(lengthSq - 1.0f) < FLT_EPSILON)
+        return;
+    if (fabsf(lengthSq) < FLT_EPSILON)
+    {
+        value.x = 0.0f;
+        value.y = 0.0f;
+        value.z = 0.0f;
+        return;
+    }
+    const float inverseLength = 1.0f / sqrtf(lengthSq);
+    value.x *= inverseLength;
+    value.y *= inverseLength;
+    value.z *= inverseLength;
+}
 
 void Heightmap::getPhongInterpolation(float x, float z, Vec3& normal) const
 /* RECON: different 33:36016 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    
-    const float gx=((float)((((m_invScale.x))*((x)))));
-    const float gz=((float)((((m_invScale.z))*((z)))));
-    const int ix=((int)(::floorf(gx))),iz=((int)(::floorf(gz)));
-    const float fx=((float)((((gx))-((static_cast<float>(ix))))));
-    const float fz=((float)((((gz))-((static_cast<float>(iz))))));
-    Vec3 corners[4]={};
-    internalPhongGetNormal(ix,iz,corners[0]);
-    internalPhongGetNormal(ix+1,iz,corners[1]);
-    internalPhongGetNormal(ix,iz+1,corners[2]);
-    internalPhongGetNormal(ix+1,iz+1,corners[3]);
-    Vec3 rows[2];
-    interpolatePhongNormal(corners[0],corners[1],fx,rows[0],false);
-    interpolatePhongNormal(corners[2],corners[3],fx,rows[1],false);
-    interpolatePhongNormal(rows[0],rows[1],fz,normal,true);
-#else
-    const float gx = x * m_invScale.x, gz = z * m_invScale.z;
-    const int ix = static_cast<int>(floorf(gx)), iz = static_cast<int>(floorf(gz));
-    const float fx = gx - static_cast<float>(ix), fz = gz - static_cast<float>(iz);
-    Vec3 corners[4] = {};
+    const float gx = m_invScale.x * x;
+    const float gz = m_invScale.z * z;
+    const int ix = static_cast<int>(floorf(gx));
+    const int iz = static_cast<int>(floorf(gz));
+    const float fx = gx - static_cast<float>(ix);
+    const float fz = gz - static_cast<float>(iz);
+
+    Vec3 corners[4];
     internalPhongGetNormal(ix, iz, corners[0]);
     internalPhongGetNormal(ix + 1, iz, corners[1]);
     internalPhongGetNormal(ix, iz + 1, corners[2]);
     internalPhongGetNormal(ix + 1, iz + 1, corners[3]);
-    Vec3 rows[2] = {};
-    rows[0] = Vec3{corners[0].x * (1.0f - fx) + corners[1].x * fx,
-                   corners[0].y * (1.0f - fx) + corners[1].y * fx,
-                   corners[0].z * (1.0f - fx) + corners[1].z * fx};
-    normalizeHeightmapQueryNormal(rows[0]);
-    rows[1] = Vec3{corners[2].x * (1.0f - fx) + corners[3].x * fx,
-                   corners[2].y * (1.0f - fx) + corners[3].y * fx,
-                   corners[2].z * (1.0f - fx) + corners[3].z * fx};
-    normalizeHeightmapQueryNormal(rows[1]);
-    normal = Vec3{rows[0].x * (1.0f - fz) + rows[1].x * fz,
-                  rows[0].y * (1.0f - fz) + rows[1].y * fz,
-                  rows[0].z * (1.0f - fz) + rows[1].z * fz};
-    normalizeHeightmapQueryNormal(normal);
-#endif
+
+    Vec3 rows[2];
+    assignPhongNormal(rows[0], vec3Sum(vec3Scaled(corners[0], 1.0f - fx), vec3Scaled(corners[1], fx)));
+    normalizePhongNormal(rows[0]);
+    assignPhongNormal(rows[1], vec3Sum(vec3Scaled(corners[2], 1.0f - fx), vec3Scaled(corners[3], fx)));
+    normalizePhongNormal(rows[1]);
+    assignPhongNormal(normal, vec3Sum(vec3Scaled(rows[0], 1.0f - fz), vec3Scaled(rows[1], fz)));
+    normalizePhongNormal(normal);
 }
 
  

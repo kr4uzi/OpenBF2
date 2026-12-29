@@ -237,17 +237,14 @@ bool GameLogic::loadInitFile(const std::string& path)
         return false;
     }
 
-    std::string out;
-    io::mainConsole->run(file, "", "", "", "", "", "", "", "", out);           
+    io::mainConsole->run(file, "", "", "", "", "", "", "", "", io::Console::ignoredString_);
 
     const int worldSize =
         reinterpret_cast<world::IHeightmapCluster*>(world::heightmapCluster)
             ->getHeightmapSize();                                              
-    const float half = worldSize * 0.5f;
-    Vec2 gridMin;  gridMin.x = -half;  gridMin.y = -half;     
-    Vec2 gridMax;  gridMax.x =  half;  gridMax.y =  half;     
-    Vec3 gridOrigin;  gridOrigin.x = 0.0f;  gridOrigin.y = 200.0f;  gridOrigin.z = 2000.0f;
-    world::objectManager->initGrid(gridMin, gridMax, 7, gridOrigin);           
+    world::objectManager->initGrid(Vec2(-worldSize * 0.5f, -worldSize * 0.5f),
+                                   Vec2(worldSize * 0.5f, worldSize * 0.5f),
+                                   7, Vec3(0.0f, 200.0f, 2000.0f));
     settings->intSet(std::string("GLSWorldSizeX"), worldSize);
     settings->intSet(std::string("GLSWorldSizeZ"), worldSize);
     return true;

@@ -115,6 +115,14 @@
     {
       "new": "    if (!equalVectorProperties(ra->m_maxRotation, rb->m_maxRotation))\n        return false;\n    if (!equalVectorProperties(ra->m_minRotation, rb->m_minRotation))\n        return false;\n    if (!equalVectorProperties(ra->m_maxSpeed, rb->m_maxSpeed))\n        return false;\n    if (!equalVectorProperties(ra->m_acceleration, rb->m_acceleration))\n        return false;\n",
       "old": "    const float eps = 1.1920929e-07f;                        \n    if (std::fabs(ra->m_maxRotation.x  - rb->m_maxRotation.x)  > eps) return false;\n    if (std::fabs(ra->m_maxRotation.y  - rb->m_maxRotation.y)  > eps) return false;\n    if (std::fabs(ra->m_maxRotation.z  - rb->m_maxRotation.z)  > eps) return false;\n    if (std::fabs(ra->m_minRotation.x  - rb->m_minRotation.x)  > eps) return false;\n    if (std::fabs(ra->m_minRotation.y  - rb->m_minRotation.y)  > eps) return false;\n    if (std::fabs(ra->m_minRotation.z  - rb->m_minRotation.z)  > eps) return false;\n    if (std::fabs(ra->m_maxSpeed.x     - rb->m_maxSpeed.x)     > eps) return false;\n    if (std::fabs(ra->m_maxSpeed.y     - rb->m_maxSpeed.y)     > eps) return false;\n    if (std::fabs(ra->m_maxSpeed.z     - rb->m_maxSpeed.z)     > eps) return false;\n    if (std::fabs(ra->m_acceleration.x - rb->m_acceleration.x) > eps) return false;\n    if (std::fabs(ra->m_acceleration.y - rb->m_acceleration.y) > eps) return false;\n    if (std::fabs(ra->m_acceleration.z - rb->m_acceleration.z) > eps) return false;\n"
+    },
+    {
+      "new": "    if (m_descriptorHash.exists(newId))\n    {\n        Debug(DEBUGTYPE_7, \"IO/Network/NetworkManager.cpp\", 121)\n",
+      "old": "    if (m_descriptorHash.exists(newId, newId % 4096u))\n    {\n        Debug(DEBUGTYPE_7, \"IO/Network/NetworkManager.cpp\", 121)\n"
+    },
+    {
+      "new": "    {\n        BF_ASSERT(it->second);\n        if (static_cast<int>(it->first) >= highest)\n            highest = it->first;\n    }\n    unsigned int next = highest + 1;\n    m_idCounter = static_cast<unsigned short>(next > 641u ? next : 642u);\n    return m_idCounter;\n",
+      "old": "    {\n        if (static_cast<int>(it->first) >= highest)\n            highest = it->first;\n    }\n    unsigned int next = highest + 1;\n    if (next < 642u)\n        next = 642u;\n    m_idCounter = static_cast<unsigned short>(next);\n    return m_idCounter;\n"
     }
   ],
   "version": 1

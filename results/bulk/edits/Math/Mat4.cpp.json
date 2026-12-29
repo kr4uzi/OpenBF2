@@ -203,6 +203,10 @@
     {
       "new": "            if (fabsf(matrix.m[8]) < FLT_EPSILON &&\n                fabsf(matrix.m[10]) < FLT_EPSILON)\n                yDegrees = 0.0f;\n            else\n                yDegrees = atan2f(-matrix.m[8], matrix.m[10]) * s_radiansToDegrees;\n        }\n        else\n        {\n            if (fabsf(matrix.m[2]) < FLT_EPSILON &&\n                fabsf(matrix.m[0]) < FLT_EPSILON)\n                zDegrees = 0.0f;\n            else\n                zDegrees = -atan2f(matrix.m[2], matrix.m[0]) * s_radiansToDegrees;\n            xDegrees = -90.0f;\n            yDegrees = 0.0f;\n        }\n    }\n    else\n    {\n        if (fabsf(matrix.m[2]) < FLT_EPSILON &&\n            fabsf(matrix.m[0]) < FLT_EPSILON)\n            zDegrees = 0.0f;\n        else\n            zDegrees = atan2f(matrix.m[2], matrix.m[0]) * s_radiansToDegrees;\n        xDegrees = 90.0f;\n        yDegrees = 0.0f;\n    }\n#else\n    const float sineX = matrix.m[9];\n",
       "old": "        yDegrees=hasAxisDirection(matrix.m[8],matrix.m[10]) ? axisAngleDegrees(-matrix.m[8],matrix.m[10],false) : 0;\n    }\n#else\n    const float sineX = matrix.m[9];\n"
+    },
+    {
+      "new": "    const float w = row.w;\n    float* target = &m.m[index * 4];\n    target[0] = x;\n    target[1] = y;\n    target[2] = z;\n    target[3] = w;\n}\n",
+      "old": "    const float w = row.w;\n    MatrixRow& target = matrixRow(m, index);\n    target.x = x;\n    target.y = y;\n    target.z = z;\n    target.w = w;\n}\n"
     }
   ],
   "version": 1

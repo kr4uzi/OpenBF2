@@ -733,10 +733,10 @@ void LPTargetCompTemplate::setUpdateInterval(float seconds)
 
 bool LPTargetCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:41877 */ {
+    std::ostringstream script;
     if (!TargetCompTemplate::makeScript(stream))
         return false;
 
-    std::ostringstream script;
     if (m_updateInterval != 0.0f)
         script << "ObjectTemplate.target.updateInterval " << m_updateInterval << std::endl;
     if (!m_targetObjectTemplateName.empty())

@@ -58,6 +58,11 @@ inline Vec3 vectorDifference(const Vec3& a, const Vec3& b)
     return result;
 }
 
+inline Vec3 offsetFrom(const Vec3& a, float x, float y, float z)
+/* RECON: unverified */ {
+    return Vec3(a.x - x, a.y - y, a.z - z);
+}
+
 inline void setVector(Vec3& v, float x, float y, float z)
 /* RECON: unverified */ {
     v.x = x;
@@ -184,13 +189,12 @@ inline unsigned int legacyFaceSides(const BspNode::Face& face, const std::vector
 
  
 void BspNode::autoSplit(const LocalBoundingBox& bounds, Bsp& bsp)
-/* RECON: different 33:55062 */ {
+{
     if (findSplitPlane(bounds, bsp))
     {
         createChildNodesFromSplitPlane(bsp);
         LocalBoundingBox left, right;
-        const SplitPlane plane = {planePoint, planeNormal};
-        splitBoundingBox(&left, &right, bounds, plane);
+        splitBoundingBox(&left, &right, bounds, *reinterpret_cast<const SplitPlane*>(&planePoint));
         if (childNode1) childNode1->autoSplit(left, bsp);
         if (childNode2) childNode2->autoSplit(right, bsp);
     }
@@ -433,9 +437,8 @@ bool BspNode::getCollidingFacesInsideSphere() const
     if (!faceCount)
     {
         bool found = false;
-        const Vec3* p0 = Bsp::m_argPosition;
         const Vec3& point = planePoint;
-        const Vec3 d(p0->x - point.x, p0->y - point.y, p0->z - point.z);
+        const Vec3 d = offsetFrom(*Bsp::m_argPosition, point.x, point.y, point.z);
         const float distance = dotProduct(d, planeNormal);
         if (Bsp::m_argRadius >= std::fabs(distance))
         {
@@ -454,13 +457,13 @@ bool BspNode::getCollidingFacesInsideSphere() const
     for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
     {
         Face* face = faces[i];
-        if (face->lastQueryStamp != globalCheckCounter)
-        {
-            face->lastQueryStamp = globalCheckCounter;
-            const float dot = dotProduct(face->normal, Bsp::m_argDirection);
-            if (!(dot >= 0.0f))
-                Bsp::m_argFaces->push_back(face);
-        }
+        if (face->lastQueryStamp == globalCheckCounter)
+            continue;
+        face->lastQueryStamp = globalCheckCounter;
+        const float dot = dotProduct(face->normal, Bsp::m_argDirection);
+        if (dot >= 0.0f)
+            continue;
+        Bsp::m_argFaces->push_back(face);
     }
     return true;
 }

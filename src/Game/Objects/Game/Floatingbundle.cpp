@@ -46,13 +46,10 @@ void FloatingBundle::handleUpdate(float dt, unsigned int)
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     PhysicsFloatingBundle* node = static_cast<PhysicsFloatingBundle*>(
         static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this)));    
-    if (!node)
+    if (node)
     {
-        Debug(DEBUGTYPE_6, "Game/Objects/Vehicle/Floatingbundle.cpp", 93) << "No physicsNodeComp!";
-        return;
-    }
-    if (m_parent)                                                                     
-    {
+      if (m_parent)                                                                   
+      {
         if (t->m_maxRotation.y > 0.0f)                                                
         {
             calculateAndClipAngle(t, 1, dt);                                          
@@ -74,8 +71,13 @@ void FloatingBundle::handleUpdate(float dt, unsigned int)
         }
         if (armor->getHitPoints() <= 0.0f)
             m_floaterAngle = -50.0f;
+      }
+      node->m_floaterValue = m_floaterAngle;                                          
     }
-    node->m_floaterValue = m_floaterAngle;                                            
+    else
+    {
+        Debug(DEBUGTYPE_6, "Game/Objects/Vehicle/Floatingbundle.cpp", 93) << "No physicsNodeComp!";
+    }
 }
 
  

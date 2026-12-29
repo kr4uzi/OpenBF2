@@ -139,11 +139,11 @@ bool FreeCameraNetworkable::init(void* object)
                                      : m_object->getAbsoluteTransformation();      
     m_records[0].rotation.fromMat(rotationSource);
 
-    Vec3& position = *reinterpret_cast<Vec3*>(m_records[0].position);
+    Vec3& position = m_records[0].position;
     const Mat4& positionSource = L::parent(m_object)
                                      ? m_object->getRelativeTransformation()
                                      : m_object->getAbsoluteTransformation();
-    position = *reinterpret_cast<const Vec3*>(&positionSource.m[12]);
+    position.set(positionSource.m[12], positionSource.m[13], positionSource.m[14]);
 
     m_records[0].followedPlayerId =
         static_cast<world::FreeCamera*>(m_object)->m_followedPlayerId;             
@@ -173,19 +173,19 @@ void FreeCameraNetworkable::updateStateMask(unsigned int* stateMask)
 
     const Mat4& forPosition = m_object->getParent() ? m_object->getRelativeTransformation()
                                                     : m_object->getAbsoluteTransformation();
-    next.position[0] = forPosition.m[12];
-    next.position[1] = forPosition.m[13];
-    next.position[2] = forPosition.m[14];
+    next.position.x = forPosition.m[12];
+    next.position.y = forPosition.m[13];
+    next.position.z = forPosition.m[14];
 
 #if DEDICATED && !defined(_MSC_VER)
     const bool same=object_network_arithmetic::unchanged(
-        Vec3(next.position[0],next.position[1],next.position[2]),
-        Vec3(prev.position[0],prev.position[1],prev.position[2]));
+        Vec3(next.position.x,next.position.y,next.position.z),
+        Vec3(prev.position.x,prev.position.y,prev.position.z));
 #else
     const float eps  = 1.1920929e-7f;
-    const bool same  = std::fabs(next.position[0] - prev.position[0]) <= eps
-                    && std::fabs(next.position[1] - prev.position[1]) <= eps
-                    && std::fabs(next.position[2] - prev.position[2]) <= eps;
+    const bool same  = std::fabs(next.position.x - prev.position.x) <= eps
+                    && std::fabs(next.position.y - prev.position.y) <= eps
+                    && std::fabs(next.position.z - prev.position.z) <= eps;
 #endif
     if (!same)
         *stateMask |= 0x02;
@@ -208,9 +208,9 @@ bool FreeCameraNetworkable::getBaseLine(io::BaseLineData& baseline)
 
     const Record& record = m_records[m_head];                     
     float* out = reinterpret_cast<float*>(baseline.m_data + 2 * cursor);
-    out[0] = record.position[0];
-    out[1] = record.position[1];
-    out[2] = record.position[2];
+    out[0] = record.position.x;
+    out[1] = record.position.y;
+    out[2] = record.position.z;
     baseline.m_cursor = static_cast<unsigned short>(cursor + 12);
     return true;
 }
@@ -232,16 +232,16 @@ bool FreeCameraNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData
         if (stream.m_hasCompressionVector)
         {
             stream.writeCompressedVector2(
-                *reinterpret_cast<const Vec3*>(record.position),
+                record.position,
                 *reinterpret_cast<const Vec3*>(stream.m_compressionVector), 0.001f);
         }
         else
         {
             unsigned int selector = 0;                
             stream.writeBits(&selector, 3);
-            stream.writeBits(&record.position[0], 32);
-            stream.writeBits(&record.position[1], 32);
-            stream.writeBits(&record.position[2], 32);
+            stream.writeBits(&record.position.x, 32);
+            stream.writeBits(&record.position.y, 32);
+            stream.writeBits(&record.position.z, 32);
         }
     }
 
@@ -298,9 +298,9 @@ void FreeCameraNetworkable::setNetUpdate(io::BitStream& stream, float updateTime
     {
         const Vec3 position =
             stream.readCompressedVector2(stream.getCompressionVector(), 0.001f);
-        record.position[0] = position.x;
-        record.position[1] = position.y;
-        record.position[2] = position.z;
+        record.position.x = position.x;
+        record.position.y = position.y;
+        record.position.z = position.z;
     }
 
     if (stateMask & 0x01)
@@ -331,9 +331,9 @@ void FreeCameraNetworkable::setNetUpdate(io::BitStream& stream, float updateTime
     {
         Mat4 transform = Mat4::getIdentity();
         record.rotation.toMat(transform);
-        transform.m[12] = record.position[0];
-        transform.m[13] = record.position[1];
-        transform.m[14] = record.position[2];
+        transform.m[12] = record.position.x;
+        transform.m[13] = record.position.y;
+        transform.m[14] = record.position.z;
 
         if (m_object->getParent())
             m_object->setRelativeTransformation(transform);
@@ -386,19 +386,19 @@ void FreeCameraNetworkable::predict(float time)
         const Record& previous=m_records[(static_cast<unsigned>(m_next)+3)&3];
         timeDelta=(((newest.time))-((previous.time)));
         const Vec3 velocity=a::velocity(
-            Vec3(newest.position[0],newest.position[1],newest.position[2]),
-            Vec3(previous.position[0],previous.position[1],previous.position[2]),timeDelta);
-        newest.velocity[0]=velocity.x; newest.velocity[1]=velocity.y; newest.velocity[2]=velocity.z;
-    } else newest.velocity[0]=newest.velocity[1]=newest.velocity[2]=0;
+            Vec3(newest.position.x,newest.position.y,newest.position.z),
+            Vec3(previous.position.x,previous.position.y,previous.position.z),timeDelta);
+        newest.velocity.x=velocity.x; newest.velocity.y=velocity.y; newest.velocity.z=velocity.z;
+    } else newest.velocity.x=newest.velocity.y=newest.velocity.z=0;
     if (((predictedTime)>((newest.time)))) {
         const float limit=(static_cast<uint64_t>(static_cast<unsigned>(io::networkManager->getExtrapolationTime())));
         if (!(limit >= predictedTime - newest.time)) {
-            applyCameraTransform(m_object,newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2])); return;
+            applyCameraTransform(m_object,newest.rotation,Vec3(newest.position.x,newest.position.y,newest.position.z)); return;
         }
         if (timeDelta==(0)) timeDelta=limit;
         const Vec3 position=a::extrapolateMotion(
-            Vec3(newest.position[0],newest.position[1],newest.position[2]),
-            Vec3(newest.velocity[0],newest.velocity[1],newest.velocity[2]),((float)(predictedTime)),newest.time,timeDelta);
+            Vec3(newest.position.x,newest.position.y,newest.position.z),
+            Vec3(newest.velocity.x,newest.velocity.y,newest.velocity.z),((float)(predictedTime)),newest.time,timeDelta);
         applyCameraTransform(m_object,newest.rotation,position); return;
     }
     const float storedTime=((float)(predictedTime));
@@ -411,13 +411,13 @@ void FreeCameraNetworkable::predict(float time)
             const float fraction = (1.0f >= span) ? 1.0f : (storedTime - first.time) / span;
             Quat rotation={0,0,0,1};
             rotation.slerp(first.rotation,second.rotation,fraction);
-            const Vec3 position(a::interpolate(first.position[0],second.position[0],fraction),
-                a::interpolate(first.position[1],second.position[1],fraction),
-                a::interpolate(first.position[2],second.position[2],fraction));
+            const Vec3 position(a::interpolate(first.position.x,second.position.x,fraction),
+                a::interpolate(first.position.y,second.position.y,fraction),
+                a::interpolate(first.position.z,second.position.z,fraction));
             applyCameraTransform(m_object,rotation,position); return;
         }
     }
-    applyCameraTransform(m_object,newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2]));
+    applyCameraTransform(m_object,newest.rotation,Vec3(newest.position.x,newest.position.y,newest.position.z));
 #else
     m_next = m_head;
     if (m_forceFullUpdate)

@@ -497,11 +497,13 @@ void BinTreeCuller::optimize()
 
 void BinTreeCuller::getObjectsByOriginAndRadius(Node* node)
 /* RECON: different 33:40828 */ {
-    const Vec3 nodePosition = vec3Copy(node->position);
-    const Vec3 queryOrigin = vec3Copy(m_queryOrigin);
-    const Vec3 delta = vec3Difference(nodePosition, queryOrigin);
-    const float distanceSq = vec3LengthSquared(delta);
-    const float combinedRadius = m_queryRadius + node->radius;
+    const Vec3 nodePosition = node->position;
+    const Vec3 queryOrigin = m_queryOrigin;
+    const Vec3 delta(nodePosition.x - queryOrigin.x,
+                     nodePosition.y - queryOrigin.y,
+                     nodePosition.z - queryOrigin.z);
+    const float distanceSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+    const float combinedRadius = node->radius + m_queryRadius;
     if (distanceSq > combinedRadius * combinedRadius)
         return;
 

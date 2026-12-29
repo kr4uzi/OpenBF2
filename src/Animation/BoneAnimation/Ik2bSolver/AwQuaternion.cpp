@@ -17,13 +17,14 @@ const AwQuaternion AwQuaternion::identity;
 
 AwQuaternion::AwQuaternion(const AwVector& from, const AwVector& to)
     : x(0.0), y(0.0), z(0.0), w(1.0)
-/* RECON: different 33:25022 33:29448 */ {
+{
     const double factor = from.length() * to.length();
     if (fabs(factor) > kFloatEpsilon)
     {
+        AwVector axis;
         const double dot = from.dotProduct(to) / factor;
         const double angle = acos(clamp(dot, -1.0, 1.0));
-        AwVector axis = from ^ to;
+        axis = from ^ to;
 
         if (dot < 0.0 && axis.length() < kFloatEpsilon)
         {

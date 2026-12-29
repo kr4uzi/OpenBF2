@@ -83,22 +83,26 @@ ISocket* SocketManager::listen(const std::string& addressAndPort, bool b)
     delete socket;
     return 0;
 }
-ISocket* SocketManager::connect(const std::string& address, bool blocking)
-/* RECON: different 33:39802 */ {
-    UDPSocket* socket = new UDPSocket();
+static inline bool connectSocket(UDPSocket* socket, const std::string& address, bool blocking)
+/* RECON: unverified */ {
     ISocket::Address peer;
     std::memset(&peer, 0, sizeof(peer));
     peer.length = 16;
-    bool connected = !address.empty() &&
-        UDPSocket::nameToAddress(address, &peer, 0) == 0 &&
-        socket->connect(peer, blocking);
+    if (address.empty())
+        return false;
+    if (UDPSocket::nameToAddress(address, &peer, 0) != 0)
+        return false;
+    return socket->connect(peer, blocking);
+}
 
-    if (!connected)
-    {
-        delete socket;
-        socket = 0;
-    }
-    return socket;
+ISocket* SocketManager::connect(const std::string& address, bool blocking)
+/* RECON: different 33:39802 */ {
+    UDPSocket* socket = new UDPSocket();
+    if (connectSocket(socket, address, blocking))
+        return socket;
+
+    delete socket;
+    return 0;
 }
 
  

@@ -267,6 +267,18 @@
     {
       "new": "    hitDirection.x = inverse * hitDirection.x;\n",
       "old": "    hitDirection.x *= inverse;\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\n    const float previous = m_previousHitPoints;\n    const int previousState = (int)(float)ceil(previous\n        / (previous >= 0.0f ? m_template->getMaxHitPoints()\n                            : m_template->getWreckHitPoints())\n        * 100.0f);\n    const float current = m_hitPoints;\n    const int currentState = (int)(float)ceil(current\n        / (current >= 0.0f ? m_template->getMaxHitPoints()\n                           : m_template->getWreckHitPoints())\n        * 100.0f);\n#else\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    const float previous=m_previousHitPoints;\n    const int previousState=active_object_arithmetic::damagePercent(previous,\n        (previous>=0 ? m_template->getMaxHitPoints() : m_template->getWreckHitPoints()));\n    const float current=m_hitPoints;\n    const int currentState=active_object_arithmetic::damagePercent(current,\n        (current>=0 ? m_template->getMaxHitPoints() : m_template->getWreckHitPoints()));\n#else\n"
+    },
+    {
+      "new": "    std::map<int, DamageEffects*>::reverse_iterator it;\n    std::map<int, DamageEffects*>::reverse_iterator found;\n    bool changed = false;\n    found = m_effects->rbegin();\n    for (it = m_effects->rbegin(); it != m_effects->rend(); ++it)\n    {\n        const int key = it->first;\n        if (currentState > key)\n        {\n            if (previousState <= key)\n                changed = true;\n            break;\n        }\n        if (previousState > key)\n            changed = true;\n        found = it;\n    }\n",
+      "old": "    bool changed = false;\n    std::map<int, DamageEffects*>::reverse_iterator found = m_effects->rbegin();\n    for (std::map<int, DamageEffects*>::reverse_iterator it = m_effects->rbegin();\n         it != m_effects->rend(); ++it)\n    {\n        if (currentState > it->first)\n        {\n            if (previousState <= it->first)                                      \n                changed = true;\n            break;\n        }\n        if (previousState > it->first)                                           \n            changed = true;\n        found = it;\n    }\n"
+    },
+    {
+      "new": "    if (found->first == 0 || found->first == -100)\n        m_byte188 = true;\n    else\n        m_byte188 = false;\n    StopAllEffects();\n",
+      "old": "    m_byte188 = found->first == 0 || found->first == -100;                      \n    StopAllEffects();\n"
     }
   ],
   "version": 1

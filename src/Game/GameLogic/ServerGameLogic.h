@@ -248,7 +248,7 @@ protected:
                                                        
     float        m_endOfRoundDelay;                    
                                                        
-    int          m_dword204;                           
+    float        m_dword204;                           
     float        m_defaultTimeToNextAIWave;            
     float        m_timeToNextAIWave;                   
     int          m_roundsPlayed;                       

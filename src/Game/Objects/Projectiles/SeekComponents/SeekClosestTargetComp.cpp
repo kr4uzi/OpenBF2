@@ -209,8 +209,9 @@ void SeekClosestTargetComp::lockVehicle(IObject* vehicle)
 
 void SeekClosestTargetComp::seekForBestTarget()
 /* RECON: different 33:46338 */ {
-    const bool ordinaryTargetType =
-        static_cast<int>(m_template->getTargetType()) != 3;  
+    bool ordinaryTargetType = true;
+    if (static_cast<int>(m_template->getTargetType()) == 3)
+        ordinaryTargetType = false;
 
     GenericProjectile* const projectile = static_cast<GenericProjectile*>(m_initObject);
 
@@ -219,7 +220,7 @@ void SeekClosestTargetComp::seekForBestTarget()
     IObject* const launcherWeapon = projectile->getLauncherWeapon();
     IObject* const launcherVehicle = projectile->getLauncherVehicle();
     const Mat4& transformation = m_initObject->getAbsoluteTransformation();
-    const Vec3 forward( transformation.m[8], transformation.m[9], transformation.m[10] );
+    const Vec3& forward = *reinterpret_cast<const Vec3*>(&transformation.m[8]);
     const Vec3& position = m_initObject->getAbsolutePosition();
 
     IObject* const candidate = gameLogic->findBestTargetObject(
@@ -257,8 +258,8 @@ void SeekClosestTargetComp::seekForBestTarget()
         }
 
         if (m_reLockPending
-            && m_reLockStartTick
-                   + static_cast<unsigned int>(m_template->getReLockDelayTick())
+            && static_cast<unsigned int>(m_template->getReLockDelayTick())
+                   + m_reLockStartTick
                < static_cast<unsigned int>(WorldPref::getTickCount()))
         {
              

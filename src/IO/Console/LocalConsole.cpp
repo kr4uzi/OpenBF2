@@ -49,26 +49,24 @@ static int stub_7(int*) /* RECON: stub 33:34449 */ { int a[40]; a[0] = 0; a[1] =
  
 int LocalConsole::autoComplete(const char* prefix, const char* type, std::list<std::string>& results)
 /* RECON: different 33:27984 */ {
-    int common = -1;
     const std::vector<Object*>* objects = manager->getObjects(type);
-    if (objects)
-    {
-        std::vector<Object*>::const_iterator it = objects->begin();
-        const int length = static_cast<int>(std::strlen(prefix));
-        for (; it != objects->end(); ++it)
-            if (compareIgnoreCase(prefix, (*it)->m_name, length) == 0)
-                results.push_back(std::string((*it)->m_name));
+    if (!objects) return -1;
 
-        if (!results.empty())
-        {
-            const char* first = results.front().c_str();
-            const int limit = static_cast<int>(results.front().size());
-            for (common = length; common < limit; ++common)
-                for (std::list<std::string>::iterator match = results.begin(); match != results.end(); ++match)
-                    if (compareIgnoreCase(first, match->c_str(), common + 1) != 0) return common;
-        }
-    }
-    return common;
+    std::vector<Object*>::const_iterator it = objects->begin();
+    const int length = static_cast<int>(std::strlen(prefix));
+    for (; it != objects->end(); ++it)
+        if (compareIgnoreCase(prefix, (*it)->m_name, length) == 0)
+            results.push_back(std::string((*it)->m_name));
+
+    if (results.empty()) return -1;
+
+    int i = length;
+    const char* first = results.front().c_str();
+    const int limit = static_cast<int>(results.front().size());
+    for (; i < limit; ++i)
+        for (std::list<std::string>::iterator match = results.begin(); match != results.end(); ++match)
+            if (compareIgnoreCase(first, match->c_str(), i + 1) != 0) return i;
+    return i;
 }
  
 Parser* LocalConsole::getParser() { return &m_parser; }

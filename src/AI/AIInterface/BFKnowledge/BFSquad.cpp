@@ -163,10 +163,10 @@ int BFSquad::issueSquadDefendOrder(const Vec3& position, int a, int b, IAIObject
  
  
 int BFSquad::issueOrder(const Vec3& position, int a, int b, IAIObject* target, SquadOrderType orderType)
-/* RECON: different 33:51310 */ {
+{
     SquadOrder order;
     order.orderId = orderType;
-    order.points[0] = position;
+    order.points[0].set(position.x, position.y, position.z);
     order.targetNetId = 0;
     if (target)
     {

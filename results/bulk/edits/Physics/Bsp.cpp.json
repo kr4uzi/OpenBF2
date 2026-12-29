@@ -383,6 +383,22 @@
     {
       "new": "    if (left.size()) childNode1 = bsp.allocateNewBspNode(left);\n    if (right.size()) childNode2 = bsp.allocateNewBspNode(right);\n",
       "old": "    if (!left.empty()) childNode1 = bsp.allocateNewBspNode(left);\n    if (!right.empty()) childNode2 = bsp.allocateNewBspNode(right);\n"
+    },
+    {
+      "new": "inline Vec3 offsetFrom(const Vec3& a, float x, float y, float z)\n{\n    return Vec3(a.x - x, a.y - y, a.z - z);\n}\n\ninline void setVector(Vec3& v, float x, float y, float z)\n",
+      "old": "inline void setVector(Vec3& v, float x, float y, float z)\n"
+    },
+    {
+      "new": "        LocalBoundingBox left, right;\n        splitBoundingBox(&left, &right, bounds, *reinterpret_cast<const SplitPlane*>(&planePoint));\n",
+      "old": "        LocalBoundingBox left, right;\n        const SplitPlane plane = {planePoint, planeNormal};\n        splitBoundingBox(&left, &right, bounds, plane);\n"
+    },
+    {
+      "new": "        const Vec3& point = planePoint;\n        const Vec3 d = offsetFrom(*Bsp::m_argPosition, point.x, point.y, point.z);\n        const float distance = dotProduct(d, planeNormal);\n",
+      "old": "        const Vec3* p0 = Bsp::m_argPosition;\n        const Vec3& point = planePoint;\n        const Vec3 d(p0->x - point.x, p0->y - point.y, p0->z - point.z);\n        const float distance = dotProduct(d, planeNormal);\n"
+    },
+    {
+      "new": "        if (child)\n            found |= child->getCollidingFacesInsideSphere();\n        return found;\n    }\n\n    for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)\n    {\n        Face* face = faces[i];\n        if (face->lastQueryStamp == globalCheckCounter)\n            continue;\n        face->lastQueryStamp = globalCheckCounter;\n        const float dot = dotProduct(face->normal, Bsp::m_argDirection);\n        if (dot >= 0.0f)\n            continue;\n        Bsp::m_argFaces->push_back(face);\n    }\n",
+      "old": "        if (child)\n            found |= child->getCollidingFacesInsideSphere();\n        return found;\n    }\n\n    for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)\n    {\n        Face* face = faces[i];\n        if (face->lastQueryStamp != globalCheckCounter)\n        {\n            face->lastQueryStamp = globalCheckCounter;\n            const float dot = dotProduct(face->normal, Bsp::m_argDirection);\n            if (!(dot >= 0.0f))\n                Bsp::m_argFaces->push_back(face);\n        }\n    }\n"
     }
   ],
   "version": 1

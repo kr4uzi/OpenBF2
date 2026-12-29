@@ -12,16 +12,24 @@ namespace dice {
 namespace hfe {
 
  
+static inline void setCorner(Vec3& corner, float x, float y, float z)
+/* RECON: unverified */ {
+    float* v = &corner.x;
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+
 void BoundingBox::initWithLocalBoundingBox(const LocalBoundingBox& box)
-/* RECON: different 33:39106 */ {
-    m_corners[0].set(box.m_min.x, box.m_min.y, box.m_min.z);
-    m_corners[1].set(box.m_min.x, box.m_min.y, box.m_max.z);
-    m_corners[2].set(box.m_min.x, box.m_max.y, box.m_min.z);
-    m_corners[3].set(box.m_min.x, box.m_max.y, box.m_max.z);
-    m_corners[4].set(box.m_max.x, box.m_min.y, box.m_min.z);
-    m_corners[5].set(box.m_max.x, box.m_min.y, box.m_max.z);
-    m_corners[6].set(box.m_max.x, box.m_max.y, box.m_min.z);
-    m_corners[7].set(box.m_max.x, box.m_max.y, box.m_max.z);
+{
+    setCorner(m_corners[0], box.m_min.x, box.m_min.y, box.m_min.z);
+    setCorner(m_corners[1], box.m_min.x, box.m_min.y, box.m_max.z);
+    setCorner(m_corners[2], box.m_min.x, box.m_max.y, box.m_min.z);
+    setCorner(m_corners[3], box.m_min.x, box.m_max.y, box.m_max.z);
+    setCorner(m_corners[4], box.m_max.x, box.m_min.y, box.m_min.z);
+    setCorner(m_corners[5], box.m_max.x, box.m_min.y, box.m_max.z);
+    setCorner(m_corners[6], box.m_max.x, box.m_max.y, box.m_min.z);
+    setCorner(m_corners[7], box.m_max.x, box.m_max.y, box.m_max.z);
 }
 
  

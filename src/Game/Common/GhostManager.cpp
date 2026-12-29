@@ -1624,63 +1624,57 @@ void GhostManager::handlePacketStatus(PacketStatus& status, bool& delivered)
  
 bool GhostManager::processReceivedPacket(io::BitStream* stream)
 /* RECON: different 33:16474 */ {
+    BF_ASSERT(stream != 0);
+
     const unsigned int startPos = (stream->m_readWriteSwitch == 1)
                                 ? stream->m_readBitPos : stream->m_bitPos;
 
-    unsigned int present = 0;
-    stream->readBits(&present, 1);
-    if (present != 1)
+    if (!stream->readBool())
         return true;                                      
 
-    unsigned int tick = 0;
-    stream->readBits(&tick, 32);
-    unsigned int count = 0;
-    stream->readBits(&count, 8);                          
-    unsigned int control = 0;
-    stream->readBits(&control, 1);
-    const bool hasControlState = (control == 1);
+    const unsigned int tick = stream->readUnsigned(32);
+    unsigned int count = stream->readUnsigned(8);         
+    const bool hasControlState = stream->readBool();
 
-    bool failed = stream->m_error;                        
-    if (!failed)
+    if (stream->m_error)
     {
-        m_tickCount   = tick;                             
-        m_timeSeconds = tick / 30.0;
-        stream->resetCompressionVector();
-        if (hasControlState)
+        stream->clearError();
+        m_error = 2;
+        return false;
+    }
+
+    m_tickCount   = tick;                             
+    m_timeSeconds = tick / 30.0;
+    stream->resetCompressionVector();
+    if (hasControlState)
+    {
+        readControlObjectState(stream);               
+        if (stream->m_error)
         {
-            readControlObjectState(stream);               
-            failed = stream->m_error;
+            stream->clearError();
+            m_error = 2;
+            return false;
         }
     }
 
-    if (!failed)
+    while (count)
     {
-        while (count)
+        --count;
+        if (!readData(*stream))
         {
-            --count;
-            if (!readData(*stream))
-            {
-                 
-                Debug(DEBUGTYPE_7, "Game/Common/GhostManager.cpp", 1658)
-                    << "Failed to receive ghostmanager";
-                m_error = 2;
-                return false;
-            }
+             
+            Debug(DEBUGTYPE_7, "Game/Common/GhostManager.cpp", 1658)
+                << "Failed to receive ghostmanager";
+            m_error = 2;
+            return false;
         }
-
-        stream->resetCompressionVector();
-        const unsigned int endPos = (stream->m_readWriteSwitch == 1)
-                                  ? stream->m_readBitPos : stream->m_bitPos;
-        m_readBits = endPos - startPos;           
-        return true;
     }
 
-     
-     
-    stream->m_errorCode = 0;
-    stream->m_error     = false;
-    m_error = 2;
-    return false;
+    stream->resetCompressionVector();
+    const unsigned int endPos = (stream->m_readWriteSwitch == 1)
+                              ? stream->m_readBitPos : stream->m_bitPos;
+    m_readBits = endPos - startPos;           
+    return true;
 }
 
  

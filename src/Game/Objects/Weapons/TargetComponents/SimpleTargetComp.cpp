@@ -154,11 +154,11 @@ void* SimpleTargetCompTemplate::queryImplementation(unsigned int classId)
 }
 
 bool SimpleTargetCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:37336 */ {
+{
+    std::ostringstream script;
     if (!TargetCompTemplate::makeScript(stream))
         return false;
 
-    std::ostringstream script;
     if (m_useDynamicVelocity)
     {
         script << "ObjectTemplate.target.useDynamicVelocity " << m_useDynamicVelocity << std::endl;

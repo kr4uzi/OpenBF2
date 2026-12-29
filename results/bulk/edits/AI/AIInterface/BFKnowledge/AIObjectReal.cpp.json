@@ -15,6 +15,10 @@
     {
       "new": "#include <iostream>\n#include \"AIObjectReal.h\"\n",
       "old": "\n#include \"AIObjectReal.h\"\n"
+    },
+    {
+      "new": "    float result;\n    if (target > current)\n    {\n        result = current + step;\n        result = result > target ? target : result;\n    }\n    else\n    {\n        result = current - step;\n        result = result > target ? result : target;\n    }\n    current = result;\n",
+      "old": "    double result;\n    if (!(static_cast<double>(target) > current))\n    {\n        result = static_cast<double>(current) - step;\n        if (!(result > target))\n            result = target;\n    }\n    else\n    {\n        result = static_cast<double>(current) + step;\n        if (result > target)\n            result = target;\n    }\n    current = static_cast<float>(result);\n"
     }
   ],
   "version": 1

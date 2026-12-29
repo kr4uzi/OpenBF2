@@ -40,7 +40,7 @@ DataBlockManager::DataBlockManager(GameEventManager* gameEvents, bool isRecordin
     , m_receiving(0)                             
     , m_gameEvents(gameEvents)                   
     , m_isRecording(isRecording)                 
-/* RECON: different 33:28031 33:39336 */ {
+{
 }
 
  
@@ -65,7 +65,7 @@ bool DataBlockManager::enqueueDataBlock(unsigned int blockEventId, const void* d
     block->m_position     = 0;
     std::memcpy(block->m_data, data, size);
 
-    m_pending.push_back(block);
+    m_pending.push(block);
 
     if (m_isRecording)
         update();                                
@@ -83,7 +83,7 @@ void DataBlockManager::update()
         if (m_pending.empty())
             return;
         m_sending = m_pending.front();
-        m_pending.pop_front();
+        m_pending.pop();
     }
     if (!m_sending)
         return;
@@ -189,4 +189,3 @@ bool DataBlockManager::addDataChunk(void* chunk, int size)
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:643 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:14770 std::__copy */

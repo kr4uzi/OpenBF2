@@ -15,6 +15,10 @@
     {
       "new": "#include <iostream>\n#include \"KitPart.h\"\n",
       "old": " \n#include \"KitPart.h\"\n"
+    },
+    {
+      "new": "    if (geometry == objectTemplate->m_teamGeometry.end())\n    {\n        char message[320];\n        (void)objectTemplate->m_teamGeometry.find(0);\n    }\n",
+      "old": "    if (geometry == objectTemplate->m_teamGeometry.end())\n        (void)objectTemplate->m_teamGeometry.find(0);\n"
     }
   ],
   "version": 1

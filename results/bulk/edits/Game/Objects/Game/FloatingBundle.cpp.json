@@ -23,6 +23,14 @@
     {
       "new": "        IArmorGLComp* armor = static_cast<IArmorGLComp*>(\n            parent->queryComponent(IID_IArmorGLComp, IID_IArmorGLComp));\n        if (!armor)\n        {\n            node->m_floaterValue = m_floaterAngle;\n            return;\n        }\n        if (armor->getHitPoints() <= 0.0f)\n            m_floaterAngle = -50.0f;\n",
       "old": "        IArmorGLComp* armor = static_cast<IArmorGLComp*>(\n            parent->queryComponent(IID_IArmorGLComp, IID_IArmorGLComp));\n        if (armor && armor->getHitPoints() <= 0.0f)                                   \n            m_floaterAngle = -50.0f;\n"
+    },
+    {
+      "new": "    if (node)\n    {\n      if (m_parent)                                                                   \n      {\n        if (t->m_maxRotation.y > 0.0f)                                                \n        {\n            calculateAndClipAngle(t, 1, dt);                                          \n            m_floaterAngle = -m_currentRotation.y;                                    \n        }\n",
+      "old": "    if (!node)\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Floatingbundle.cpp\", 93) << \"No physicsNodeComp!\";\n        return;\n    }\n    if (m_parent)                                                                     \n    {\n        if (t->m_maxRotation.y > 0.0f)                                                \n        {\n            calculateAndClipAngle(t, 1, dt);                                          \n            m_floaterAngle = -m_currentRotation.y;                                    \n        }\n"
+    },
+    {
+      "new": "        if (armor->getHitPoints() <= 0.0f)\n            m_floaterAngle = -50.0f;\n      }\n      node->m_floaterValue = m_floaterAngle;                                          \n    }\n    else\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Floatingbundle.cpp\", 93) << \"No physicsNodeComp!\";\n    }\n}\n",
+      "old": "        if (armor->getHitPoints() <= 0.0f)\n            m_floaterAngle = -50.0f;\n    }\n    node->m_floaterValue = m_floaterAngle;                                            \n}\n"
     }
   ],
   "version": 1

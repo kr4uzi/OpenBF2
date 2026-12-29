@@ -6,7 +6,7 @@
 #ifndef GAME_COMMON_STRINGMANAGER_H      
 #define GAME_COMMON_STRINGMANAGER_H
 
-#include <deque>
+#include <queue>
 #include <string>
 
 #include "../../Core/EventManager.h"        
@@ -89,7 +89,7 @@ public:
     virtual ~StringManager();
 
 public:
-      std::deque<StringDataBlock*> m_pending;
+      std::queue<StringDataBlock*> m_pending;
       StringDataBlock*             m_sending;
       StringDataBlock*             m_receiving;
       GameEventManager*            m_gameEvents;

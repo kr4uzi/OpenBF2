@@ -99,6 +99,22 @@
     {
       "new": "\t\tif (neg->state == ns_initsent || neg->state == ns_connectping)\n\t\t{\n\t\t\tif (current_time() > neg->retryTime)\n\t\t\t{\n\t\t\t\tif (neg->retryCount > neg->maxRetryCount)\n\t\t\t\t{\n\t\t\t\t\tneg->completedCallback(nr_inittimeout, INVALID_SOCKET, NULL, neg->userdata);\n\t\t\t\t\tNNCancel(neg->cookie);\n\t\t\t\t}\n\t\t\t\telse\n\t\t\t\t{\n\t\t\t\t\tneg->retryCount++;\n\t\t\t\t\tif (neg->state == ns_initsent)\n\t\t\t\t\t\tSendInitPackets(neg);\n\t\t\t\t\telse\n\t\t\t\t\t\tSendPingPacket(neg);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\n\t\tif (neg->state == ns_finished && current_time() > neg->retryTime)\n\t\t{\n\t\t\tif (neg->gameSock == INVALID_SOCKET)\n\t\t\t{\n\t\t\t\tstruct sockaddr_in saddr;\n\t\t\t\tsaddr.sin_family = AF_INET;\n\t\t\t\tsaddr.sin_port = htons(neg->guessedPort);\n\t\t\t\tsaddr.sin_addr.s_addr = neg->guessedIP;\n\t\t\t\tneg->completedCallback(nr_success, neg->negotiateSock, &saddr, neg->userdata);\n\t\t\t\tneg->negotiateSock = INVALID_SOCKET;\n\t\t\t}\n\t\t\tNNCancel(neg->cookie);\n\t\t}\n\n\t\tif (neg->state == ns_initack && current_time() > neg->retryTime)\n\t\t{\n\t\t\tneg->completedCallback(nr_deadbeatpartner, INVALID_SOCKET, NULL, neg->userdata);\n\t\t\tNNCancel(neg->cookie);\n\t\t}\n",
       "old": "\t\tNegotiateThink((NATNegotiator)ArrayNth(negotiateList, i));\n"
+    },
+    {
+      "new": "\tneg->progressCallback(ns_connectping, neg->userdata);\n\n\tSendPingPacket(neg);\t\n}\n",
+      "old": "\tneg->progressCallback(neg->state, neg->userdata);\n\n\tSendPingPacket(neg);\t\n}\n"
+    },
+    {
+      "new": "\tNATNegotiator neg;\n\tunsigned char ptype;\n\tNatNegConnectPacket connectPacket;\n\tNatNegInitPacket initPacket;\n\n\tif (!CheckMagic(data))\n\t\treturn; //invalid packet\n",
+      "old": "\tNATNegotiator neg;\n\tunsigned char ptype;\n\n\tif (!CheckMagic(data))\n\t\treturn; //invalid packet\n"
+    },
+    {
+      "new": "\t{ //it's a connect packet\n\t\tif (len < CONNECTPACKET_SIZE)\n\t\t\treturn;\n\t\tmemcpy(&connectPacket, data, CONNECTPACKET_SIZE);\t\t\n\t\tneg = FindNegotiatorForCookie((int)ntohl((unsigned int)connectPacket.cookie));\n\t\tif (neg)\n\t\t{\n\t\t\tif (ptype == NN_CONNECT)\n\t\t\t\tProcessConnectPacket(neg, (NatNegPacket *)&connectPacket, fromaddr);\n\t\t\telse\n\t\t\t\tProcessPingPacket(neg, (NatNegPacket *)&connectPacket, fromaddr);\n\t\t}\n",
+      "old": "\t{ //it's a connect packet\n\t\tNatNegConnectPacket p;\n\n\t\tif (len < CONNECTPACKET_SIZE)\n\t\t\treturn;\n\t\tmemcpy(&p, data, CONNECTPACKET_SIZE);\t\t\n\t\tneg = FindNegotiatorForCookie((int)ntohl((unsigned int)p.cookie));\n\t\tif (neg)\n\t\t{\n\t\t\tif (ptype == NN_CONNECT)\n\t\t\t\tProcessConnectPacket(neg, (NatNegPacket *)&p, fromaddr);\n\t\t\telse\n\t\t\t\tProcessPingPacket(neg, (NatNegPacket *)&p, fromaddr);\n\t\t}\n"
+    },
+    {
+      "new": "\t{\n\t\tif (len < INITPACKET_SIZE)\n\t\t\treturn;\n\t\tmemcpy(&initPacket, data, INITPACKET_SIZE);\t\t\n\t\tneg = FindNegotiatorForCookie((int)ntohl((unsigned int)initPacket.cookie));\n\t\tif (neg)\n\t\t\tProcessInitPacket(neg, (NatNegPacket *)&initPacket, fromaddr);\n\t}\n",
+      "old": "\t{\n\t\tNatNegInitPacket p;\n\n\t\tif (len < INITPACKET_SIZE)\n\t\t\treturn;\n\t\tmemcpy(&p, data, INITPACKET_SIZE);\t\t\n\t\tneg = FindNegotiatorForCookie((int)ntohl((unsigned int)p.cookie));\n\t\tif (neg)\n\t\t\tProcessInitPacket(neg, (NatNegPacket *)&p, fromaddr);\n\t}\n"
     }
   ],
   "version": 1

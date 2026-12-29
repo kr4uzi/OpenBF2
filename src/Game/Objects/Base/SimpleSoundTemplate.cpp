@@ -26,17 +26,15 @@ bool SimpleSoundTemplate::makeScript(io::IStream* stream, const std::string& tem
     std::ostringstream out;
     std::list<std::string>::const_iterator it = m_soundScripts.begin();
     const std::string& file = objectTemplateManager->getWorkingFolderAndFile(templateName);
-    const std::string directory(file, 0, file.find_last_of('/') + 1);
+    const std::string directory(file, 0, file.find_last_of("/", file.size()) + 1);
     if (m_attachToListener && it != m_soundScripts.end())
         out << "ObjectTemplate.setAttachToListener 1" << std::endl;
     while (it != m_soundScripts.end())
     {
         const std::string script(*it);
-        {
-            const std::string relative(script, directory.size(), script.size());
-            out << "ObjectTemplate.loadSoundScript " << relative << std::endl;
-        }
-        ++it;
+        if (directory.size() <= script.size())
+            out << "ObjectTemplate.loadSoundScript " << script.substr(directory.size(), script.size()) << std::endl;
+        it++;
     }
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();

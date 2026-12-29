@@ -628,12 +628,12 @@ IObjectComponent* SingleFireCompTemplate::createComponent()
 }
 
 bool SingleFireCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:57680 */ {
+{
     if (!FireCompTemplate::makeScript(stream))
         return false;
 
     std::ostringstream script;
-    if (!m_weaponTimeEvents.empty())
+    if (m_weaponTimeEvents.size() > 0)
     {
         float value = getDropWeaponAfterFiringDelay();
         if (value != -1.0f)

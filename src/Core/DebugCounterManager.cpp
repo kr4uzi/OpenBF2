@@ -142,7 +142,7 @@ DebugCounterManager::DebugCounterManager()
     m_graphMin(-100),
     m_graphMax(100),
     m_textBuffer(0)               
-/* RECON: different 33:67214 */ {
+{
      
     eventManager->registerEvent(ECCore, 5, "ECCoreCEDrawDebugCounters");
 
@@ -150,7 +150,7 @@ DebugCounterManager::DebugCounterManager()
     if (!eventManager->registerEventHandler(ECCore, this, 0))
     {
          
-        Debug(DEBUGTYPE_6, "Core/DebugCounterManager.cpp", 45)
+        Debug(DEBUGTYPE_6, "Core/DebugCounterManager.cpp", 45).getStream()
             << "Failed to register DebugCounterManager as event handler for ECCore.";
     }
 

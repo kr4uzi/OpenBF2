@@ -49,6 +49,8 @@ ClassManager::~ClassManager()
  
 void ClassManager::registerServer(IClassServer* server)
 /* RECON: different 33:51660 */ {
+    BF_ASSERT(server);
+
     addServer(server);
 
      
@@ -67,14 +69,14 @@ void ClassManager::registerServer(IClassServer* server)
         ClassInfo existing;
         if (getClassInfo(c->classId, existing))
         {
-            Debug(DEBUGTYPE_6, "Core/ClassManager.cpp", 122, __FUNCTION__)
+            Debug(DEBUGTYPE_6, "Core/ClassManager.cpp", 122)
                 << "Duplicate registration of class id " << c->classId
                 << ". Already used by:" << existing.name
                 << " tried to set new name:" << c->name;
         }
         if (getClassInfo(c->name, existing))
         {
-            Debug(DEBUGTYPE_6, "Core/ClassManager.cpp", 126, __FUNCTION__)
+            Debug(DEBUGTYPE_6, "Core/ClassManager.cpp", 126)
                 << "Duplicate registration of class name \"" << c->name << "\""
                 << " exists already as:" << existing.name;
         }

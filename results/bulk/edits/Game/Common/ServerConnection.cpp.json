@@ -171,6 +171,14 @@
     {
       "new": "        world::IPlayer* const teammate = *it;\n        if (teammate->getIsAlive() && teammate != player)\n        {\n            io::INetworkable* const networkable =\n                teammate->getVehicle()->getNetworkable();\n            if (networkable->m_ghostActive)\n            {\n                if (networkable->m_basePriority <= 0.0f)\n                    continue;\n\n                m_ghostManager->ghostObject(\n                    io::networkManager->getDescriptor(networkable->m_networkableId),\n                    0.03f, true);\n            }\n        }\n",
       "old": "        world::IPlayer* const teammate = *it;\n        if (!teammate->getIsAlive())\n            continue;\n        if (teammate == player)\n            continue;\n\n        io::INetworkable* const networkable =\n            teammate->getVehicle()->getNetworkable();\n        if (networkable->m_ghostActive)\n            continue;\n        if (networkable->m_basePriority <= 0.0f)\n            continue;\n\n        m_ghostManager->ghostObject(\n            io::networkManager->getDescriptor(networkable->m_networkableId),\n            0.03f, true);\n"
+    },
+    {
+      "new": "            rootVelocity = node->getPositionalSpeed();\n",
+      "old": "            rootVelocity = Vec3(node->getPositionalSpeed());\n"
+    },
+    {
+      "new": "                teammate->getVehicle()->getNetworkable();\n            if (!networkable->m_ghostActive)\n                continue;\n            if (networkable->m_basePriority <= 0.0f)\n                continue;\n\n            m_ghostManager->ghostObject(\n                io::networkManager->getDescriptor(networkable->m_networkableId),\n                0.03f, true);\n",
+      "old": "                teammate->getVehicle()->getNetworkable();\n            if (networkable->m_ghostActive)\n            {\n                if (networkable->m_basePriority <= 0.0f)\n                    continue;\n\n                m_ghostManager->ghostObject(\n                    io::networkManager->getDescriptor(networkable->m_networkableId),\n                    0.03f, true);\n            }\n"
     }
   ],
   "version": 1

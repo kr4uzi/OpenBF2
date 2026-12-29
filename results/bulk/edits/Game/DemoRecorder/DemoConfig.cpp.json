@@ -43,6 +43,14 @@
     {
       "new": "#include <iostream>\n#include \"DemoConfig.h\"\n",
       "old": "\n#include \"DemoConfig.h\"\n"
+    },
+    {
+      "new": "    while (is.good() && !is.eof())\n    {\n        std::string t;\n        is >> std::ws >> t;\n        for (std::string::size_type i = 0; i < t.size(); ++i) t[i] = (char)tolower(t[i]);\n",
+      "old": "    while (is.good())\n    {\n        std::string t;\n        is >> std::ws >> t;\n        for (std::string::size_type i = 0; i < t.size(); ++i) t[i] = (char)tolower((unsigned char)t[i]);\n"
+    },
+    {
+      "new": "        else if (t == \"\" || t == \"rem\")         demoGetString(is);    \n",
+      "old": "        else if (t.empty() || t == \"rem\")       demoGetString(is);    \n"
     }
   ],
   "version": 1

@@ -119,6 +119,14 @@
     {
       "new": "        for (int x = -n / 2; x <= n / 2; ++x)\n",
       "old": "        for (int x = -(n / 2); x <= n / 2; ++x)\n"
+    },
+    {
+      "new": "    std::string className = \"dice.hfe.world.\" + base;\n    IHeightmap* heightmap = static_cast<IHeightmap*>(\n        classManager->createInstance(className, IID_IHeightmap, 0));\n",
+      "old": "    IHeightmap* heightmap = static_cast<IHeightmap*>(\n        classManager->createInstance(\"dice.hfe.world.\" + base,            \n                                     IID_IHeightmap, 0));                 \n"
+    },
+    {
+      "new": "    heightmap->setPos(static_cast<int>(sectorX * m_heightmapSize),\n                      static_cast<int>(sectorZ * m_heightmapSize));\n}\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n    const int z = ((int)((static_cast<float>(sectorZ) * m_heightmapSize)));\n    const int x = ((int)((static_cast<float>(sectorX) * m_heightmapSize)));\n    heightmap->setPos(x, z);\n#else\n    heightmap->setPos(static_cast<int>(sectorX * m_heightmapSize),\n                      static_cast<int>(sectorZ * m_heightmapSize));       \n#endif\n}\n"
     }
   ],
   "version": 1

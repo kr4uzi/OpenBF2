@@ -55,6 +55,10 @@
     {
       "new": "int SimpleTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n",
       "old": "int SimpleTargetCompTemplate::release()\n{\n    const int remaining = m_leafRefCount - 1;\n    m_leafRefCount = remaining;\n"
+    },
+    {
+      "new": "    std::ostringstream script;\n    if (!TargetCompTemplate::makeScript(stream))\n        return false;\n\n    if (m_useDynamicVelocity)\n",
+      "old": "    if (!TargetCompTemplate::makeScript(stream))\n        return false;\n\n    std::ostringstream script;\n    if (m_useDynamicVelocity)\n"
     }
   ],
   "version": 1

@@ -203,7 +203,7 @@ bool VoiceMessages::finalize(ISoundEngine* engine)
         ISoundTemplate* t = engine->createTemplate();                          
         t->setLoopCount(1);                                                    
         t->setIs3dSound(false);                                                
-        t->setFilenames(names.empty() ? 0 : &names[0], static_cast<int>(names.size()));    
+        t->setFilenames(&names[0], static_cast<int>(names.size()));
         t->setReverbLevel(0.0f);                                               
         t->setGlobalEffectLevel(1.0f);                                         
         m_filterSound = t->createSound();                                      
@@ -219,35 +219,37 @@ bool VoiceMessages::finalize(ISoundEngine* engine)
         for (unsigned int i = 0; i < m_radioSamples[team].size(); ++i)
         {
             const std::string& s = m_radioSamples[team][i];
-            names.push_back(s.empty() ? 0 : s.c_str());
+            if (s.empty())
+                names.push_back(0);
+            else
+                names.push_back(s.c_str());
         }
         ISoundTemplate* t = engine->createTemplate();
         t->setLoopCount(1);
         t->setIs3dSound(false);
-        t->setFilenames(names.empty() ? 0 : &names[0], static_cast<int>(names.size()));
+        t->setFilenames(&names[0], static_cast<int>(names.size()));
         t->setReverbLevel(0.0f);
         t->setIsUsed();                                                        
         t->setGlobalEffectLevel(1.0f);
         m_radioSound[team] = t->createSound();                                 
         m_radioSound[team]->setVolumeEvaluator(&m_volumeEvaluator, &m_radioVolume);
         t->release();
-    }
 
-     
-    if (g_bfSound->engine()->getQualityLevel() != 2)                           
-    {
-        for (int team = 0; team < 2; ++team)
+        if (g_bfSound->engine()->getQualityLevel() != 2)
         {
             names.clear();
             for (unsigned int i = 0; i < m_localVO[team].size(); ++i)
             {
                 const std::string& s = m_localVO[team][i].first;
-                names.push_back(s.empty() ? 0 : s.c_str());
+                if (s.empty())
+                    names.push_back(0);
+                else
+                    names.push_back(s.c_str());
             }
             ISoundTemplate* t = engine->createTemplate();
             t->setLoopCount(1);
             t->setIs3dSound(true);
-            t->setFilenames(names.empty() ? 0 : &names[0], static_cast<int>(names.size()));
+            t->setFilenames(&names[0], static_cast<int>(names.size()));
             t->setReverbLevel(1.0f);
             t->setGlobalEffectLevel(1.0f);
             t->setMinDistance(3.0f);                                           
@@ -267,13 +269,16 @@ bool VoiceMessages::finalize(ISoundEngine* engine)
     for (unsigned int i = 0; i < m_helpSamples.size(); ++i)
     {
         const std::string& s = m_helpSamples[i];
-        names.push_back(s.empty() ? 0 : s.c_str());
+        if (s.empty())
+            names.push_back(0);
+        else
+            names.push_back(s.c_str());
     }
     {
         ISoundTemplate* t = engine->createTemplate();
         t->setLoopCount(1);
         t->setIs3dSound(false);
-        t->setFilenames(names.empty() ? 0 : &names[0], static_cast<int>(names.size()));
+        t->setFilenames(&names[0], static_cast<int>(names.size()));
         t->setReverbLevel(0.0f);
         t->setGlobalEffectLevel(0.0f);
         t->setStopType(0);

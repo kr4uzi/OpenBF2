@@ -99,6 +99,22 @@
     {
       "new": "    const float blend = yaw * 0.5f + 0.5f;\n    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n    {\n        Bundle* bundle = *it;\n        BundlePlayer* const player = system.playBundle(this, bundle, m_prio, -1.0f, speed);\n        player->setBlendAnimations(blend, 0, 1);\n",
       "old": "    const float blend = yaw * 0.5f + 0.5f;\n    for (std::vector<Bundle*>::iterator it = m_bundles.begin(); it != m_bundles.end(); ++it)\n    {\n        BundlePlayer* const player = system.playBundle(this, *it, m_prio, -1.0f, speed);\n        player->setBlendAnimations(blend, 0, 1);\n"
+    },
+    {
+      "new": "float* const anim_startRightOffset = dice::hfe::Vars::getFloat(\"anim_startRightOffset\", 0.7f);\n\ninline float clampValue(float value, float low, float high)\n{\n    return value < low ? low : (value > high ? high : value);\n}\n\ninline dice::hfe::Vec3 scaledMovement(const dice::hfe::Vec3& movement, float speed)\n{\n    return dice::hfe::Vec3(movement.x * speed, movement.y * speed, movement.z * speed);\n}\n}  \n",
+      "old": "float* const anim_startRightOffset = dice::hfe::Vars::getFloat(\"anim_startRightOffset\", 0.7f);\n}  \n"
+    },
+    {
+      "new": "            float speed = -1.0f;\n            if (now)\n                speed = 1.0f;\n            system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);\n",
+      "old": "            float speed = now ? 1.0 : -1.0;\n            system.playBundle(this, m_bundles[0], 10000, 1.0f, speed);\n"
+    },
+    {
+      "new": "    hfe::Vec3 value = scaledMovement(system.m_movement, system.m_movementSpeed);\n",
+      "old": "    const float speed = system.m_movementSpeed;\n    hfe::Vec3 value = system.m_movement;\n    value.x *= speed;\n    value.y *= speed;\n    value.z *= speed;\n"
+    },
+    {
+      "new": "    const float yaw = clampValue(system.m_look.x, -1.0f, 1.0f);\n    const float pitch = clampValue(system.m_look.y, -1.0f, 1.0f);\n",
+      "old": "    const float yaw = system.m_look.x < -1.0f ? -1.0f :\n                      system.m_look.x > 1.0f ? 1.0f : system.m_look.x;\n    const float pitch = system.m_look.y < -1.0f ? -1.0f :\n                        system.m_look.y > 1.0f ? 1.0f : system.m_look.y;\n"
     }
   ],
   "version": 1

@@ -167,6 +167,26 @@
     {
       "new": "ObjectSpawner::~ObjectSpawner()\n{\n}\n",
       "old": "ObjectSpawner::~ObjectSpawner()\n{\n    for (int i = 2; i >= 0; --i)\n    {\n        if (m_collisionMeshes[i].mesh)\n            delete m_collisionMeshes[i].mesh;\n    }\n}\n"
+    },
+    {
+      "new": "    int maxPlayers;\n    settings->intGet(std::string(\"GSMaxNrOfPlayers\"), maxPlayers = 16);\n",
+      "old": "    int maxPlayers = 16;\n    settings->intGet(std::string(\"GSMaxNrOfPlayers\"), maxPlayers);\n"
+    },
+    {
+      "new": "    *reinterpret_cast<Vec3*>(dest) = *reinterpret_cast<const Vec3*>(source);\n    dest[3] = source[3];\n}\n\nstruct SpawnRow : public Vec3\n{\n    SpawnRow() : w(0.0f) {}\n    float w;\n};\n\nstruct SpawnMatrix\n{\n    SpawnRow row[4];\n};\n}\n",
+      "old": "    *reinterpret_cast<Vec3*>(dest) = *reinterpret_cast<const Vec3*>(source);\n    dest[3] = source[3];\n}\n}\n"
+    },
+    {
+      "new": "    if (!object_detail::LayoutAccess::collisionMesh(object))\n        return false;\n\n    const SpawnMatrix& absolute =\n        reinterpret_cast<const SpawnMatrix&>(object->getAbsoluteTransformation());\n    SpawnMatrix transform;\n    transform.row[0] = absolute.row[0];\n    transform.row[1] = absolute.row[1];\n    transform.row[2] = absolute.row[2];\n    transform.row[3] = absolute.row[3];\n\n    const LocalBoundingBox* box = object->getFullBoundingBox();\n    const Vec3 top(transform.row[1].x * box->m_max.y,\n                   transform.row[1].y * box->m_max.y,\n                   transform.row[1].z * box->m_max.y);\n    box = object->getFullBoundingBox();\n    const Vec3 bottom(transform.row[1].x * box->m_min.y,\n                      transform.row[1].y * box->m_min.y,\n                      transform.row[1].z * box->m_min.y);\n",
+      "old": "    if (!object_detail::LayoutAccess::collisionMesh(object))\n        return false;\n\n    Mat4 transform;\n    const Mat4& absolute = object->getAbsoluteTransformation();\n    for (int i = 0; i < 4; ++i)\n    {\n        transform.m[i * 4] = 0.0f;\n        transform.m[i * 4 + 1] = 0.0f;\n        transform.m[i * 4 + 2] = 0.0f;\n        transform.m[i * 4 + 3] = 0.0f;\n    }\n    copySpawnerRow(transform.m, absolute.m);\n    copySpawnerRow(transform.m + 4, absolute.m + 4);\n    copySpawnerRow(transform.m + 8, absolute.m + 8);\n    copySpawnerRow(transform.m + 12, absolute.m + 12);\n\n    const LocalBoundingBox* box = object->getFullBoundingBox();\n    const Vec3 top(transform.m[4] * box->m_max.y,\n                   transform.m[5] * box->m_max.y,\n                   transform.m[6] * box->m_max.y);\n    box = object->getFullBoundingBox();\n    const Vec3 bottom(transform.m[4] * box->m_min.y,\n                      transform.m[5] * box->m_min.y,\n                      transform.m[6] * box->m_min.y);\n"
+    },
+    {
+      "new": "    objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,\n                                 Vec3(top.x + transform.row[3].x,\n                                      top.y + transform.row[3].y,\n                                      top.z + transform.row[3].z),\n                                 Vec3(bottom.x - top.x,\n                                      bottom.y - top.y,\n                                      bottom.z - top.z),\n                                 &predicator, true, false, false, true, 0);\n    if (hitObject)\n    {\n        object->setAbsolutePosition(Vec3(hitPoint.x - bottom.x,\n",
+      "old": "    objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,\n                                 Vec3(top.x + transform.m[12],\n                                      top.y + transform.m[13],\n                                      top.z + transform.m[14]),\n                                 Vec3(bottom.x - top.x,\n                                      bottom.y - top.y,\n                                      bottom.z - top.z),\n                                 &predicator, true, false, false, true, 0);\n    if (hitObject)\n    {\n        object->setAbsolutePosition(Vec3(hitPoint.x - bottom.x,\n"
+    },
+    {
+      "new": "    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n                             ->getHeightInWorldCoords(transform.row[3].x, transform.row[3].z);\n    if (-bottom.y > transform.row[3].y - height)\n    {\n        transform.row[3].y = height - bottom.y;\n        object->setAbsolutePosition(transform.row[3]);\n        return true;\n    }\n    return false;\n}\n",
+      "old": "    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);\n    if (!(-bottom.y > transform.m[13] - height))\n        return false;\n\n    transform.m[13] = height - bottom.y;\n    object->setAbsolutePosition(*reinterpret_cast<const Vec3*>(&transform.m[12]));\n    return true;\n}\n"
     }
   ],
   "version": 1

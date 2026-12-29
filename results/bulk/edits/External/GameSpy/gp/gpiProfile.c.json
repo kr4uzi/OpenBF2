@@ -23,6 +23,22 @@
     {
       "new": "\t\t// Copy the profile we've set up into the list.\n\t\t///////////////////////////////////////////////\n\t\tmemcpy(pProfile, &profile, sizeof(profile));\n",
       "old": "\t\t// Copy the profile we've set up into the list.\n\t\t///////////////////////////////////////////////\n\t\t*pProfile = profile;\n"
+    },
+    {
+      "new": "\tchar buffer[16];\n\tint pid;\n\tGPICallback callback;\n\tif(gpiCheckForError(connection, input, GPITrue))\n\t\treturn GP_SERVER_ERROR;\n\n\tif(strncmp(input, \"\\\\npr\\\\\", 5) != 0)\n",
+      "old": "\tchar buffer[16];\n\tint pid;\n\tGPICallback callback;\n\n\t// Check for an error.\n\t//////////////////////\n\tif(gpiCheckForError(connection, input, GPITrue))\n\t\treturn GP_SERVER_ERROR;\n\n\t// This should be \\npr\\.\n\t////////////////////////\n\tif(strncmp(input, \"\\\\npr\\\\\", 5) != 0)\n"
+    },
+    {
+      "new": "\tGPIProfileList * profileList = &iconnection->profileList;\n\tGPIProfile * pProfile;\n\n\tassert(id > 0);\n\n\tif(id <= 0)\n",
+      "old": "\tGPIProfileList * profileList = &iconnection->profileList;\n\tGPIProfile profile;\n\tGPIProfile * pProfile;\n\n\tassert(id > 0);\n\n\t// Check the parameters. 2000.02.14.JED was not checked in release build.\n\t/////////////////////////////////////////////////////////////////////////\n\tif(id <= 0)\n"
+    },
+    {
+      "new": "\tstruct\n\t{\n\t\tint profileId;\n\t\tint userId;\n\t\tGPIBuddyStatus * buddyStatus;\n\t\tGPIInfoCache * cache;\n\t\tchar * authSig;\n\t\tint requestCount;\n\t\tchar * peerSig;\n\t} profile;\n\tprofile.profileId = id;\n\tprofile.userId = 0;\n\tprofile.buddyStatus = NULL;\n\tprofile.cache = NULL;\n",
+      "old": "\tmemset(&profile, 0, sizeof(GPIProfile));\n\tprofile.profileId = id;\n\tprofile.userId = 0;\n\tprofile.cache = NULL;\n"
+    },
+    {
+      "new": "\tif(gpiGetProfile(connection, (GPProfile)id, &pProfile))\n\t\treturn pProfile;\n\n\treturn NULL;\n",
+      "old": "\tif(gpiGetProfile(connection, (GPProfile)id, &pProfile))\n\t\treturn pProfile;\n\n\t// It wasn't added.\n\t///////////////////\n\treturn NULL;\n"
     }
   ],
   "version": 1

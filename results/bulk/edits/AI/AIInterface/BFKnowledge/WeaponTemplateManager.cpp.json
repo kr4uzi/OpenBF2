@@ -35,6 +35,10 @@
     {
       "new": "        std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator next = it;\n        next++;\n        m_byName.erase(it);\n",
       "old": "        std::map<std::string, MgrTemplate*, NoCaseStringCompare>::iterator next = it;\n        ++next;\n        m_byName.erase(it);\n"
+    },
+    {
+      "new": "WeaponTemplateManager::WeaponTemplateManager(int kind)\n    : m_kind(kind)\n{\n    char buffer[300];\n",
+      "old": "WeaponTemplateManager::WeaponTemplateManager(int kind)\n    : m_kind(kind)\n{\n"
     }
   ],
   "version": 1

@@ -248,11 +248,10 @@ double ambientLifetimeSample(const RandomDistribution& distribution)
  
  
 AmbientEffectArea::AmbientEffectArea(const AmbientEffectAreaTemplate* objectTemplate)
-    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate)
+    : Bundle(objectTemplate), m_refCount(1), m_template(objectTemplate),
+      m_effectContainer(0), m_effectTemplate(0)
 /* RECON: different 33:21692 33:67868 */ {
     m_lastRandom = 0x759DC150;
-    m_effectContainer = 0;
-    m_effectTemplate = 0;
     m_id = areaId++;                 
 
      

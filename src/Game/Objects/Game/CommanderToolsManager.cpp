@@ -223,8 +223,7 @@ bool CommanderToolState::IsVehiclePermittedtoLand(Vec3& position)
     Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
     ObjectFlagPredicator predicator(0x100u);
     const Vec3 from( position.x, 2000.0f, position.z );
-    const Vec3 to( position.x, -2500.0f, position.z );
-    const Vec3 direction( to.x - from.x, to.y - from.y, to.z - from.z );
+    const Vec3 direction( from.x - from.x, -2500.0f - from.y, from.z - from.z );
     std::vector<IObject*> objects;
 
     objectManager->setOverrideLineTestLod(1);

@@ -35,6 +35,10 @@
     {
       "new": "namespace hfe {\n\nint GEChallenge = 1;\n",
       "old": "namespace hfe {\n"
+    },
+    {
+      "new": "    unsigned int length = stream->readUnsigned(8);\n\n    m_modNameLength = length;\n    stream->readBits(m_modName, m_modNameLength * 8);\n    m_modName[m_modNameLength] = '\\0';\n",
+      "old": "    int length = 0;\n    stream->readBits(&length, 8);\n\n    m_modNameLength = length;\n    stream->readBits(m_modName, (length & 0xFF) * 8);\n    m_modName[m_modNameLength] = '\\0';\n"
     }
   ],
   "version": 1

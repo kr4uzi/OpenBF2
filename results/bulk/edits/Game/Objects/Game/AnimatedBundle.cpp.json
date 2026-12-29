@@ -15,6 +15,18 @@
     {
       "new": "return (iid == IID_IAnimatedBundle) ?\n        static_cast<IAnimatedBundle*>(const_cast<AnimatedBundle*>(this)) : 0;\n",
       "old": "if (iid == IID_IAnimatedBundle)\n"
+    },
+    {
+      "new": "class ISkinnedGeometry : public IBase\n{\npublic:\n    virtual void slot04() = 0;\n    virtual void slot05() = 0;\n    virtual void slot06() = 0;\n    virtual void slot07() = 0;\n    virtual void slot08() = 0;\n    virtual void slot09() = 0;\n    virtual void slot10() = 0;\n    virtual void slot11() = 0;\n    virtual void slot12() = 0;\n    virtual void slot13() = 0;\n    virtual void slot14() = 0;\n    virtual void slot15() = 0;\n    virtual void slot16() = 0;\n    virtual void slot17() = 0;\n    virtual void slot18() = 0;\n    virtual void slot19() = 0;\n    virtual void slot20() = 0;\n    virtual void slot21() = 0;\n    virtual void setBoneTransforms(const Mat4* transforms, int count) = 0;\n};\n\nnamespace {\n\ninline const Mat4* getBoneTransforms(const anim::Skeleton* skeleton)\n{\n    return reinterpret_cast<const Mat4*>(skeleton->m_transforms);\n}\n\ninline int getBoneCount(const anim::Skeleton* skeleton)\n{\n    return skeleton->m_boneCount;\n}\n\n}  \n",
+      "old": "namespace {\n \n \n \n#if defined(_MSC_VER)\n#  define BF2_AB_VCALL __thiscall\nconst unsigned int kGeometryPoseSlot = 0x54;\n \ntypedef void  (BF2_AB_VCALL* GeometryPoseFn)(void*, void*, int);\ninline void* rawSlot(void* object, unsigned int byteOffset)\n{\n    return (*reinterpret_cast<void***>(object))[byteOffset / 4];\n}\n#endif\n}  \n"
+    },
+    {
+      "new": "    ISkinnedGeometry* const geometry = static_cast<ISkinnedGeometry*>(m_geometry);\n    if (!geometry)\n",
+      "old": "    void* const geometry = m_geometry;\n    if (!geometry)\n"
+    },
+    {
+      "new": "    geometry->setBoneTransforms(getBoneTransforms(m_skeleton), getBoneCount(m_skeleton));\n}\n",
+      "old": "#if defined(_MSC_VER)\n    ((GeometryPoseFn)(rawSlot(geometry, kGeometryPoseSlot)))(\n        geometry, m_skeleton->m_transforms, m_skeleton->m_boneCount);\n#else\n    geometry_part::setBoneTransforms(geometry, reinterpret_cast<const Mat4*>(m_skeleton->m_transforms),\n                                     m_skeleton->m_boneCount);                    \n#endif\n}\n"
     }
   ],
   "version": 1

@@ -907,6 +907,37 @@ void Skeleton::transform(const hfe::Mat4* parent, int maxDepth)
 
  
 
+static inline void copyMatrixRows(hfe::Mat4& destination, const hfe::Mat4& source)
+/* RECON: unverified */ {
+    MatrixRow* to = reinterpret_cast<MatrixRow*>(destination.m);
+    const MatrixRow* from = reinterpret_cast<const MatrixRow*>(source.m);
+
+    to[0] = from[0];
+    to[1] = from[1];
+    to[2] = from[2];
+    to[3] = from[3];
+}
+
+static inline void constructMatrixCopy(hfe::Mat4& destination, const hfe::Mat4& source)
+/* RECON: unverified */ {
+    new (destination.m) MatrixRow[4];
+    copyMatrixRows(destination, source);
+}
+
+static inline void invertMatrix(hfe::Mat4& matrix)
+/* RECON: unverified */ {
+    hfe::Mat4 source;
+    constructMatrixCopy(source, matrix);
+    matrix.setInverse(source);
+}
+
+static inline const hfe::Mat4& selectTransform(const hfe::Mat4* transforms, int index)
+/* RECON: unverified */ {
+    if (index < 0)
+        return hfe::Mat4::getIdentity();
+    return transforms[index];
+}
+
 void Skeleton::calculateRelativeTransforms(const hfe::Mat4& transformation)
 /* RECON: different 33:20955 */ {
     if (m_boneCount == 0)
@@ -917,23 +948,19 @@ void Skeleton::calculateRelativeTransforms(const hfe::Mat4& transformation)
     for (int i = 0; i < m_boneCount; ++i)
     {
         Bone& bone = m_bones[i];
+        const hfe::Mat4& absoluteTransform = m_transforms[i];
         const short parentIndex = m_boneTemplates[i].m_parentIndex;
 
         if (parentIndex < 0)
         {
-            bone.m_transform = m_transforms[i];
+            copyMatrixRows(bone.m_transform, absoluteTransform);
         }
         else
         {
-             
-             
-            const hfe::Mat4& selectedParent = parentIndex < 0
-                                               ? hfe::Mat4::getIdentity()
-                                               : m_transforms[parentIndex];
-            hfe::Mat4 parentTransform = selectedParent;
-            hfe::Mat4 inverseParent = parentTransform;
-            inverseParent.setInverse(parentTransform);
-            bone.m_transform.mult(m_transforms[i], inverseParent);
+            hfe::Mat4 inverseParent;
+            constructMatrixCopy(inverseParent, selectTransform(m_transforms, parentIndex));
+            invertMatrix(inverseParent);
+            bone.m_transform.mult(absoluteTransform, inverseParent);
         }
     }
 
@@ -941,7 +968,8 @@ void Skeleton::calculateRelativeTransforms(const hfe::Mat4& transformation)
     {
         if (m_boneTemplates[i].m_parentIndex < 0)
         {
-            hfe::Mat4 oldTransform = m_bones[i].m_transform;
+            hfe::Mat4 oldTransform;
+            constructMatrixCopy(oldTransform, m_bones[i].m_transform);
             m_bones[i].m_transform.mult(oldTransform, transformation);
         }
     }

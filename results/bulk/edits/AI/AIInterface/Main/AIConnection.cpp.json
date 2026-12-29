@@ -3,6 +3,10 @@
     {
       "new": "    int refs = m_refCount; --refs; m_refCount = refs;\n",
       "old": "    const int refs = --m_refCount;\n"
+    },
+    {
+      "new": "bool AIConnection::init(std::string& libraryName)\n{\n    char message[256];\n\n    m_data->m_lib = LoadLibraryBf(libraryName.c_str());\n",
+      "old": "bool AIConnection::init(std::string& libraryName)\n{\n    m_data->m_lib = LoadLibraryBf(libraryName.c_str());\n"
     }
   ],
   "version": 1

@@ -407,16 +407,7 @@ void SupplyObject::workOnVehicles()
         if (object->getParent())
             continue;
 
-        IPlayerControlObject* playerControlObject = 0;
-        for (IObject* current = object; current; current = current->getParent())
-        {
-            playerControlObject = static_cast<IPlayerControlObject*>(
-                current->queryInterface(IID_IPlayerControlObject));
-            if (playerControlObject)
-                break;
-        }
-
-        const int team = playerControlObject->getTeam();          
+        const int team = findSupplyPlayerControlObject(object)->getTeam();
         if ((team == m_team || m_team == 0)
             && object->getTemplate()->getClassID() != CID_SoldierTemplate
             && m_template->testVehicleType(object))

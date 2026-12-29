@@ -59,6 +59,18 @@
     {
       "new": "    case 3:\n        m_activeAnimationSystem->setTriggerOnceMessage(2);\n        break;\n    case 1:\n    case 2:\n    case 5:\n        return;\n    case 0:\n    case 6:\n        m_activeAnimationSystem->clearTriggerMessage(2);\n        break;\n",
       "old": "    case 0:\n    case 6:\n        m_activeAnimationSystem->clearTriggerMessage(2);\n        break;\n    case 1:\n    case 2:\n    case 5:\n        return;\n    case 3:\n        m_activeAnimationSystem->setTriggerOnceMessage(2);\n        break;\n"
+    },
+    {
+      "new": "namespace world {\n\nnamespace {\n\ninline float absoluteDifference(float a, float b)\n{\n    return std::fabs(a - b);\n}\n\n}\n\nDefaultAnimationComp::DefaultAnimationComp(DefaultAnimationCompTemplate* objectTemplate)\n",
+      "old": "namespace world {\n\nDefaultAnimationComp::DefaultAnimationComp(DefaultAnimationCompTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "    std::ostringstream script;\n    if (!AnimationCompTemplate::makeScript(stream))\n        return false;\n\n    if (m_useShiftAnimation)\n",
+      "old": "    if (!AnimationCompTemplate::makeScript(stream))\n        return false;\n\n    std::ostringstream script;\n    if (m_useShiftAnimation)\n"
+    },
+    {
+      "new": "    if (absoluteDifference(m_shiftDelay, 0.0f) > 1.1920929e-7f)\n",
+      "old": "    if (std::fabs(m_shiftDelay) > 1.1920929e-7f)\n"
     }
   ],
   "version": 1

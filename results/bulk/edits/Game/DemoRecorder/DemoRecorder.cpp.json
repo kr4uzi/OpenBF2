@@ -151,6 +151,22 @@
     {
       "new": "void DemoRecorder::handlePlayerInput(float deltaTime)\n{\n    while (playerInputs.size() != 0)\n    {\n        internalHandlePlayerInput(playerInputs.front(), deltaTime);\n        playerInputs.pop_front();\n    }\n}\n",
       "old": "void DemoRecorder::handlePlayerInput(float deltaTime)\n{\n    while (!playerInputs.empty())\n    {\n        internalHandlePlayerInput(playerInputs.front(), deltaTime);\n        playerInputs.pop_front();\n    }\n}\n"
+    },
+    {
+      "new": "    const unsigned int bits = stream->m_highWaterBits;\n    const unsigned int wholeBytes = bits >> 3;\n    const unsigned int bytes = (bits & 7) ? wholeBytes + 1 : wholeBytes;\n    if (!bytes)\n",
+      "old": "    const unsigned int bits = stream->m_highWaterBits;\n    const unsigned int bytes = (bits & 7) != 0 ? (bits >> 3) + 1 : bits >> 3;\n    if (!bytes)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\").getStream()\n            << \"Invalid special packet \" << static_cast<int>(packet);\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\")\n            << \"Invalid special packet \" << static_cast<int>(packet);\n"
+    },
+    {
+      "new": "    const unsigned int bits = stream->m_highWaterBits;\n    unsigned int bytes = (bits >> 3) + 1;\n    if ((bits & 7) == 0)\n        bytes = bits >> 3;\n\n    writeValue(zStreamFile, tick);\n",
+      "old": "    const unsigned int bits = stream->m_highWaterBits;\n    const unsigned int bytes = (bits & 7) == 0 ? bits >> 3 : (bits >> 3) + 1;\n\n    writeValue(zStreamFile, tick);\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\")\n            << \"Invalid special packet \" << static_cast<int>(packet);\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\").getStream()\n            << \"Invalid special packet \" << static_cast<int>(packet);\n"
     }
   ],
   "version": 1

@@ -295,6 +295,14 @@
     {
       "new": " \n",
       "old": "static int stub_29(int*) /* RECON: stub 33:39071 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_29(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_29(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "        if (*it == handler)\n        {\n            if (0)\n                Debug(DEBUGTYPE_6, \"IO/File/FileManager.cpp\", 214)\n                    << \"removing archive handler \" << (*it)->getExtensions();\n            (*it)->release();\n",
+      "old": "        if (*it == handler)\n        {\n            (*it)->release();\n"
+    },
+    {
+      "new": "    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        if (*it == fixed)                        \n",
+      "old": "    for (it = m_pathList.begin(); it != m_pathList.end(); it++)\n    {\n        if (*it == fixed)                        \n"
     }
   ],
   "version": 1

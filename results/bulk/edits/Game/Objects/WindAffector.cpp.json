@@ -79,6 +79,14 @@
     {
       "new": "    , m_windType()\n    , m_windDirection(0.0f, -1.0f, 0.0f)\n{\n     \n     \n    m_windSpeed = 0.0f;\n",
       "old": "    , m_windType()\n{\n     \n     \n    m_windDirection.x = 0.0f;\n    m_windDirection.y = -1.0f;\n    m_windDirection.z = 0.0f;\n    m_windSpeed = 0.0f;\n"
+    },
+    {
+      "new": "float capAtOne(float value)\n{\n    return value < 1.0f ? value : 1.0f;\n}\n\ninline std::ostream& writeVector(std::ostream& out, const Vec3& value)\n{\n    out << value.x << '/';\n    out << value.y << '/';\n    return out << value.z;\n}\n",
+      "old": "float capAtOne(float value)\n{\n    return value < 1.0f ? value : 1.0f;\n}\n"
+    },
+    {
+      "new": "    writeVector(script << \"ObjectTemplate.windDirection \", m_windDirection) << std::endl;\n",
+      "old": "    script << \"ObjectTemplate.windDirection \"\n           << m_windDirection.x << '/' << m_windDirection.y << '/' << m_windDirection.z\n           << std::endl;\n"
     }
   ],
   "version": 1

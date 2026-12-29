@@ -119,6 +119,22 @@
     {
       "new": "    const unsigned char origLast = *lastPtr;\n    const unsigned int startBit = m_bitPos & 7;\n    const unsigned int rightShift = 8 - startBit;\n",
       "old": "    const unsigned char origLast = *lastPtr;\n    const unsigned int rightShift = 8 - startBit;\n"
+    },
+    {
+      "new": "namespace {\n\ninline Vec3 compressionDelta(const Vec3& self, const Vec3& rhs)\n{\n    Vec3 result(self.x - rhs.x, self.y - rhs.y, self.z - rhs.z);\n    return result;\n}\n\ninline void writeSignedBits(BitStream& stream, int value, unsigned int bits)\n{\n    if (value < 0)\n    {\n        stream.writeUnsigned(1, 1);\n        stream.writeUnsigned(-static_cast<unsigned int>(value), bits - 1);\n    }\n    else\n    {\n        stream.writeUnsigned(0, 1);\n        stream.writeUnsigned(value, bits - 1);\n    }\n}\n\n}\n\nvoid BitStream::writeCompressedVector2(const Vec3& v, const Vec3& ref, float scale)\n{\n    unsigned int selector = 0;\n    const float invScale = 1.0f / scale;\n    const Vec3 delta = compressionDelta(v, ref);\n    const float len = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n",
+      "old": "void BitStream::writeCompressedVector2(const Vec3& v, const Vec3& ref, float scale)\n{\n#if DEDICATED && !defined(_MSC_VER)\n    const __typeof__(vector_codec_arithmetic::values(v,ref,scale)) values = vector_codec_arithmetic::values(v,ref,scale);\n    const float invScale=values.inverse,dx=values.delta.x,dy=values.delta.y,dz=values.delta.z;\n    const float len=values.length;\n#else\n    const float invScale = 1.0f / scale;\n\n    const float dx = v.x - ref.x;\n    const float dy = v.y - ref.y;\n    const float dz = v.z - ref.z;\n    const float len = sqrtf(dx*dx + dy*dy + dz*dz);\n#endif\n"
+    },
+    {
+      "new": "        writeUnsigned(7, 3);\n",
+      "old": "        unsigned int zeroSel = 7;\n        writeBits(&zeroSel, 3);\n"
+    },
+    {
+      "new": "    const float scaledLen = len * invScale;\n\n    if      ((float)(1 << (m_compressionVectorBitTable2[6] - 1)) > scaledLen) selector = 6;\n    else if ((float)(1 << (m_compressionVectorBitTable2[5] - 1)) > scaledLen) selector = 5;\n    else if ((float)(1 << (m_compressionVectorBitTable2[4] - 1)) > scaledLen) selector = 4;\n    else if ((float)(1 << (m_compressionVectorBitTable2[3] - 1)) > scaledLen) selector = 3;\n    else if ((float)(1 << (m_compressionVectorBitTable2[2] - 1)) > scaledLen) selector = 2;\n    else if ((float)(1 << (m_compressionVectorBitTable2[1] - 1)) > scaledLen) selector = 1;\n\n    writeUnsigned(selector, 3);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    const float scaledLen=((len)*((invScale)));\n#else\n    const float scaledLen = len * invScale;\n#endif\n\n     \n     \n     \n    unsigned int selector = 0;\n    for (int i = 6; i >= 1; --i)                 \n    {\n        if ((float)(1 << (m_compressionVectorBitTable2[i] - 1)) > scaledLen) { selector = (unsigned int)i; break; }\n    }\n\n    writeBits(&selector, 3);                     \n"
+    },
+    {
+      "new": "    const unsigned int width = m_compressionVectorBitTable2[selector];\n    writeSignedBits(*this, (int)(delta.x * invScale), width);\n    writeSignedBits(*this, (int)(delta.y * invScale), width);\n    writeSignedBits(*this, (int)(delta.z * invScale), width);\n",
+      "old": "    const unsigned int width = m_compressionVectorBitTable2[selector];\n    const float        d[3]  = { dx, dy, dz };\n    for (int i = 0; i < 3; ++i)\n    {\n#if DEDICATED && !defined(_MSC_VER)\n        int q=vector_codec_arithmetic::component(d[i],invScale);\n#elif (defined(__APPLE__) || defined(BF2_NATIVE_X87))\n        int q = ((int)(d[i] * invScale));\n#else\n        int q = (int)(d[i] * invScale);\n#endif\n        unsigned int sign = 0;\n#if DEDICATED && !defined(_MSC_VER)\n        if (q < 0) { sign = 1; q = ((int)(-static_cast<int64_t>(q))); }\n#else\n        if (q < 0) { sign = 1; q = -q; }\n#endif\n        writeBits(&sign, 1);\n        writeBits(&q, width - 1);\n    }\n"
     }
   ],
   "version": 1

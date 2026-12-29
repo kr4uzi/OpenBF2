@@ -35,6 +35,14 @@
     {
       "new": "    bool empty = true;\n    if (got != 0)\n        empty = false;\n    return empty;\n",
       "old": "    return got == 0;\n"
+    },
+    {
+      "new": "    m_zstream->avail_out = m_bufferSize;\n    while (m_zstream->avail_in || !m_zstream->avail_out) {\n        m_zstream->next_out = m_buffer;\n",
+      "old": "    m_zstream->avail_out = m_bufferSize;\n    if (!m_zstream->avail_in && m_zstream->avail_out)\n        return size;\n    for (;;) {\n        m_zstream->next_out = m_buffer;\n"
+    },
+    {
+      "new": "        if (produced)\n            m_stream->write(m_buffer, produced);\n    }\n    return size;\n}\n",
+      "old": "        if (produced)\n            m_stream->write(m_buffer, produced);\n        if (!m_zstream->avail_in && m_zstream->avail_out)\n            return size;\n    }\n}\n"
     }
   ],
   "version": 1

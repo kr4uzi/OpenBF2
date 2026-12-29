@@ -19,6 +19,18 @@
     {
       "new": "        const Vec3 effectPosition(position.x + contact.x,\n                                  position.y + contact.y,\n                                  position.z + contact.z);\n",
       "old": "        Vec3 effectPosition;\n        effectPosition.x = contact.x + position.x;\n        effectPosition.y = contact.y + position.y;\n        effectPosition.z = contact.z + position.z;\n"
+    },
+    {
+      "new": "inline Vec3 operator+(const Vec3& a, const Vec3& b)\n{\n    return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);\n}\n\ninline Vec3 operator*(const Vec3& v, float scale)\n{\n    return Vec3(v.x * scale, v.y * scale, v.z * scale);\n}\n\nconst char* const kParticleFile = \"Game/Objects/Fx/Particle.cpp\";    \n",
+      "old": "const char* const kParticleFile = \"Game/Objects/Fx/Particle.cpp\";    \n"
+    },
+    {
+      "new": "                const Vec3 soundPosition = position + contact + normal * 0.05f;\n",
+      "old": "                const Vec3 collisionPosition(position.x + contact.x,\n                                             position.y + contact.y,\n                                             position.z + contact.z);\n                const Vec3 offset(normal.x * 0.05f, normal.y * 0.05f,\n                                  normal.z * 0.05f);\n                const Vec3 soundPosition(collisionPosition.x + offset.x,\n                                         collisionPosition.y + offset.y,\n                                         collisionPosition.z + offset.z);\n"
+    },
+    {
+      "new": "        const Vec3 effectNormal(normal.x, normal.y, normal.z);\n",
+      "old": "        const Vec3 effectNormal = normal;\n"
     }
   ],
   "version": 1

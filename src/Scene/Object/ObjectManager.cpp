@@ -2632,71 +2632,93 @@ void ObjectManager::removeObjectFromUpdate(IObject* object)
         *(unsigned int*)((char*)object + 0x10));
 }
 
+static inline void resetToIdentity(Mat4& matrix)
+/* RECON: unverified */ {
+    float* row = matrix.m;
+    for (int i = 3; i != -1; --i)
+    {
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+        row += 4;
+    }
+    matrix.m[0] = matrix.m[5] = matrix.m[10] = matrix.m[15] = 1.0f;
+}
+
+static inline float clampToRange(float value, float low, float high)
+/* RECON: unverified */ {
+    return value < low ? low : (value > high ? high : value);
+}
+
 void ObjectManager::updateObjects(float deltaTime, UpdateFreqencyType type, unsigned int flags)
 /* RECON: different 33:56060 */ {
     typedef object_detail::LayoutAccess L;
-    m_isUpdatingObjects = true;
+    typedef std::map<unsigned int, IObject*> ObjectMap;
+    typedef std::vector<IObject*> ObjectList;
+    *(bool*)((char*)this + 0x30) = true;
     if (gameLogic && gameLogic->isServer())
     {
-        for (std::map<unsigned int, IObject*>::iterator it = m_updateObjects.begin();
-             it != m_updateObjects.end(); )
+        ObjectMap::iterator it = ((ObjectMap*)((char*)this + 0x44))->begin();
+        while (it != ((ObjectMap*)((char*)this + 0x44))->end())
         {
-            std::map<unsigned int, IObject*>::iterator next = it;
-            ++next;                                              
+            ObjectMap::iterator next = it;
+            ++next;
             IObject* object = it->second;
             if (!(L::flags(object) & 1u) && object->getUpdateFrequencyType() == type)
-                object->handleUpdate(deltaTime, flags);          
+                object->handleUpdate(deltaTime, flags);
             it = next;
         }
     }
     else
     {
         const unsigned int tick = WorldPref::getTickCount();
-        Mat4 camera = Mat4::getIdentity();
-        float viewDistance = 0.0f;
+        Mat4 camera;
+        resetToIdentity(camera);
+        float viewDistance;
         getCameraInfo(&camera, 0, &viewDistance);                
-        float radius = *g_cullHandleUpdateOnClientFactor * viewDistance;
-        if (radius >= 200.0f)
+        viewDistance *= *g_cullHandleUpdateOnClientFactor;
+        viewDistance = clampToRange(viewDistance, 200.0f, 2000.0f);
+        viewDistance *= viewDistance;
+        for (ObjectMap::iterator it = ((ObjectMap*)((char*)this + 0x44))->begin();
+             it != ((ObjectMap*)((char*)this + 0x44))->end(); ++it)
         {
-            if (radius > 2000.0f)
-                radius = 2000.0f;
-        }
-        else
-            radius = 200.0f;
-        const float radiusSq = radius * radius;
-        for (std::map<unsigned int, IObject*>::iterator it = m_updateObjects.begin();
-             it != m_updateObjects.end(); )
-        {
-            std::map<unsigned int, IObject*>::iterator next = it;
-            ++next;
             IObject* object = it->second;
-            if (!(L::flags(object) & 1u) && object->getUpdateFrequencyType() == type)
+            if (L::flags(object) & 1u)
+                continue;
+            if (object->getUpdateFrequencyType() == type)
             {
                 const unsigned int cid = object->getTemplate()->getClassID();
-                const Vec3& p = object->getAbsolutePosition();
-                const float dx = camera.m[12] - p.x;
-                const float dy = camera.m[13] - p.y;
-                const float dz = camera.m[14] - p.z;
-                if (radiusSq > dy * dy + dx * dx + dz * dz
+                const Vec3& absolutePosition = object->getAbsolutePosition();
+                Vec3 difference;
+                const Vec3 position(absolutePosition.x, absolutePosition.y,
+                                    absolutePosition.z);
+                const Vec3 cameraPosition(camera.m[12], camera.m[13], camera.m[14]);
+                difference.x = cameraPosition.x - position.x;
+                difference.y = cameraPosition.y - position.y;
+                difference.z = cameraPosition.z - position.z;
+                if (viewDistance > difference.x * difference.x
+                                   + difference.y * difference.y
+                                   + difference.z * difference.z
                     || cid == CID_EngineTemplate
                     || cid == CID_GenericFireArmTemplate
                     || cid == CID_EffectBundleTemplate
                     || cid == CID_AirDraftEffectBundleTemplate
                     || cid == CID_WheelEffectBundleTemplate
-                    || tick >= m_clientUpdateTick)
+                    || tick >= *(unsigned int*)((char*)this + 0x10c))
                 {
                     object->handleUpdate(deltaTime, flags);
                 }
             }
-            it = next;
         }
-        if (tick >= m_clientUpdateTick)
-            m_clientUpdateTick = tick + 15;
+        if (tick >= *(unsigned int*)((char*)this + 0x10c))
+            *(unsigned int*)((char*)this + 0x10c) = tick + 15;
     }
-    m_isUpdatingObjects = false;
-    for (unsigned int i = 0; i < m_removeFromUpdateList.size(); ++i)
-        removeObjectFromUpdate(m_removeFromUpdateList[i]);       
-    m_removeFromUpdateList.resize(0);
+    *(bool*)((char*)this + 0x30) = false;
+    for (ObjectList::iterator it = ((ObjectList*)((char*)this + 0x34))->begin();
+         it != ((ObjectList*)((char*)this + 0x34))->end(); ++it)
+        removeObjectFromUpdate(*it);
+    ((ObjectList*)((char*)this + 0x34))->resize(0);
     destroyObjects();                                            
     checkMessages(deltaTime);
 }

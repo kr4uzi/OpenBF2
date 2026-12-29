@@ -283,6 +283,22 @@
     {
       "new": "    if (compareIgnoreCase(name, std::string(\"listalias\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"unalias\\\" not allowed as alias.\";\n        return 2;\n    }\n",
       "old": "    if (compareIgnoreCase(name, std::string(\"listalias\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"listalias\\\" not allowed as alias.\";\n        return 2;\n    }\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(name, std::string(\"quit\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"exit\\\" not allowed as alias.\";\n        return 2;\n    }\n",
+      "old": "    if (compareIgnoreCase(name, std::string(\"quit\")) == 0)\n    {\n        result = \"Wrong syntax!: \\\"quit\\\" not allowed as alias.\";\n        return 2;\n    }\n"
+    },
+    {
+      "new": "    error = \"\";\n",
+      "old": "    error.clear();\n"
+    },
+    {
+      "new": "        if (op != \"=\" && op != \"==\" && op != \"equals\")\n        {\n            error = \"Error: Syntax error in expression!\";\n",
+      "old": "        if (op != \"=\" && op != \"==\" && op != \"equals\")\n        {\n            error = \"Condition has incomplete operands\";\n"
+    },
+    {
+      "new": "    if ((!op.empty() && rhs.empty()) || (op.empty() && !rhs.empty()))\n    {\n        error = \"Error: Syntax error in expression!\";\n",
+      "old": "    if ((!op.empty() && rhs.empty()) || (op.empty() && !rhs.empty()))\n    {\n        error = \"Condition has incomplete operands\";\n"
     }
   ],
   "version": 1

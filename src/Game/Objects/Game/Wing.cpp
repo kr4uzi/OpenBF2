@@ -134,9 +134,8 @@ void Wing::handleUpdate(float deltaTime, unsigned int)
 }
 
  
-static inline void clearWingMatrix(Mat4& matrix)
+static inline void clearWingMatrix(float* row)
 /* RECON: unverified */ {
-    float* row = matrix.m;
     for (int i = 3; i != -1; --i)
     {
         row[0] = 0.0f;
@@ -149,7 +148,7 @@ static inline void clearWingMatrix(Mat4& matrix)
 
 static inline void initWingMatrix(Mat4& matrix)
 /* RECON: unverified */ {
-    clearWingMatrix(matrix);
+    clearWingMatrix(matrix.m);
     matrix.m[0] = matrix.m[5] = matrix.m[10] = matrix.m[15] = 1.0f;
 }
 
@@ -157,8 +156,10 @@ LiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, f
 /* RECON: different 33:61533 */ {
     Mat4 frame;
     Mat4 bundled;
-    initWingMatrix(frame);
-    initWingMatrix(bundled);
+    clearWingMatrix(frame.m);
+    frame.m[0] = frame.m[5] = frame.m[10] = frame.m[15] = 1.0f;
+    clearWingMatrix(bundled.m);
+    bundled.m[0] = bundled.m[5] = bundled.m[10] = bundled.m[15] = 1.0f;
 
     frame.m[0] = 1.0f;
     frame.m[1] = 0.0f;
@@ -188,11 +189,12 @@ LiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, f
 #endif
 
     Mat4 pitch;
-    initWingMatrix(pitch);
+    clearWingMatrix(pitch.m);
+    pitch.m[0] = pitch.m[5] = pitch.m[10] = pitch.m[15] = 1.0f;
     setRotateXDeg(pitch, angle);
 
     Mat4 before;
-    clearWingMatrix(before);
+    clearWingMatrix(before.m);
     Vec4* destination = reinterpret_cast<Vec4*>(before.m);
     const Vec4* source = reinterpret_cast<const Vec4*>(frame.m);
     destination[0] = source[0];

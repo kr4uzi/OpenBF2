@@ -267,6 +267,14 @@
     {
       "new": "                const Vec3 speed = node->getPositionalSpeed();\n                if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.001f)\n",
       "old": "                const Vec3& speed = node->getPositionalSpeed();\n#if DEDICATED && !defined(_MSC_VER)\n                const Vector velocity=load(speed);\n                stored(velocity);\n                if ((((0.001f))>(((((velocity.z)*(velocity.z)))+(((((velocity.y)*(velocity.y)))+(((velocity.x)*(velocity.x)))))))))\n#else\n                if (speed.z * speed.z + speed.y * speed.y + speed.x * speed.x < 0.001f)\n#endif\n"
+    },
+    {
+      "new": "    static std::vector<Vec3>  intersectNormal;\n    intersectNormal.resize(0);\n    static std::vector<Vec3>  intersectionPoint;\n    intersectionPoint.resize(0);\n    static std::vector<float> vecPassedByProjectedOnNormal;\n    vecPassedByProjectedOnNormal.resize(0);\n\n    for (std::vector<hfe::world::IObject*>::iterator o = m_objects.begin(); o != m_objects.end(); ++o)\n    {\n        hfe::world::IObject* const object = *o;\n        if (!object)\n",
+      "old": "    static std::vector<Vec3>  intersectNormal;\n    static std::vector<Vec3>  intersectionPoint;\n    static std::vector<float> vecPassedByProjectedOnNormal;\n    intersectNormal.clear();\n    intersectionPoint.clear();\n    vecPassedByProjectedOnNormal.clear();\n\n    for (size_t o = 0; o < m_objects.size(); ++o)\n    {\n        hfe::world::IObject* const object = m_objects[o];\n        if (!object)\n"
+    },
+    {
+      "new": "            intersectNormal.resize(0);\n            intersectionPoint.resize(0);\n            vecPassedByProjectedOnNormal.resize(0);\n\n            const Mat4& inv = object->getInvAbsoluteTransformation();\n",
+      "old": "            intersectNormal.clear();\n            intersectionPoint.clear();\n            vecPassedByProjectedOnNormal.clear();\n\n            const Mat4& inv = object->getInvAbsoluteTransformation();\n"
     }
   ],
   "version": 1

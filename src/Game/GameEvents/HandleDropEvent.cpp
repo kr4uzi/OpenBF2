@@ -35,33 +35,22 @@ void HandleDropEvent::logInfo(bool, int) {}
 /* RECON_SIMILAR 33:40523 -> 33:28070 dice::hfe::GrapplingHookContainerDetachEvent::deSerialize(dice::hfe::io::BitStream*) [50/75] */
 bool HandleDropEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:40523 */ {
-    int playerId = 0;
-    stream->readBits(&playerId, 8);
-    m_playerId = static_cast<unsigned char>(playerId);
+    m_playerId = stream->readUnsigned(8);
+    m_kitNetId = stream->readUnsigned(16);
+    m_vehicleNetId = stream->readUnsigned(16);
 
-    int kitNetId = 0;
-    stream->readBits(&kitNetId, 16);
-    m_kitNetId = static_cast<unsigned short>(kitNetId);
+    Vec3 position(0.0f, 0.0f, 0.0f);
+    stream->readBits(&position.x, 32);
+    stream->readBits(&position.y, 32);
+    stream->readBits(&position.z, 32);
+    m_position = position;
 
-    int vehicleNetId = 0;
-    stream->readBits(&vehicleNetId, 16);
-    m_vehicleNetId = static_cast<unsigned short>(vehicleNetId);
-
-    float x = 0.0f;
-    float y = 0.0f;
-    float z = 0.0f;
-    stream->readBits(&x, 32);
-    stream->readBits(&y, 32);
-    stream->readBits(&z, 32);
-
-    m_position.x = x;
-    m_position.y = y;
-    m_position.z = z;
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 } 
 /* RECON_SIMILAR 33:62209 -> 33:26149 dice::hfe::TargetDirectionEvent::serialize(dice::hfe::io::BitStream*) [69/86] */
 bool HandleDropEvent::serialize(io::BitStream* stream)

@@ -127,6 +127,10 @@
     {
       "new": "    position.y = gameLogic->getVehicleDropHeight() + landingHeight;\n",
       "old": "    position.y = landingHeight + gameLogic->getVehicleDropHeight();\n"
+    },
+    {
+      "new": "    ObjectFlagPredicator predicator(0x100u);\n    const Vec3 from( position.x, 2000.0f, position.z );\n    const Vec3 direction( from.x - from.x, -2500.0f - from.y, from.z - from.z );\n    std::vector<IObject*> objects;\n",
+      "old": "    ObjectFlagPredicator predicator(0x100u);\n    const Vec3 from( position.x, 2000.0f, position.z );\n    const Vec3 to( position.x, -2500.0f, position.z );\n    const Vec3 direction( to.x - from.x, to.y - from.y, to.z - from.z );\n    std::vector<IObject*> objects;\n"
     }
   ],
   "version": 1

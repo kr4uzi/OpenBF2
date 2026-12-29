@@ -75,6 +75,18 @@
     {
       "new": "void incTickCount(unsigned int count)\n{\n    mTickCount += count;\n    const double ticks = static_cast<double>(mTickCount);\n    resetWorldTime(getTickTime() * ticks);\n}\n\n \n \n \ndouble getTickTime()\n{\n    return mTickTime;\n",
       "old": "double getTickTime()\n{\n    return mTickTime;\n}\n\n \n \n \nvoid resetTickCount(unsigned int count)\n{\n    mTickCount = count;\n    const double ticks = static_cast<double>(mTickCount);\n    resetWorldTime(getTickTime() * ticks);\n"
+    },
+    {
+      "new": "    unsigned long long rate = m_simulationRate;\n    unsigned long long acc = g_simTimeFraction + rate * timeDelta;\n",
+      "old": "    unsigned long long acc =\n        g_simTimeFraction + timeDelta * m_simulationRate;    \n"
+    },
+    {
+      "new": "    unsigned long long microSeconds = deltaMicroSeconds;\n    unsigned long long delta = g_frequency * microSeconds + g_deltaFraction;\n",
+      "old": "    unsigned long long delta =\n        g_deltaFraction + g_frequency * deltaMicroSeconds;   \n"
+    },
+    {
+      "new": "    unsigned long long rate = m_simulationRate;\n    unsigned long long acc = g_simTimeFraction + deltaTicks * rate;\n",
+      "old": "    unsigned long long acc =\n        g_simTimeFraction + deltaTicks * m_simulationRate;   \n"
     }
   ],
   "version": 1

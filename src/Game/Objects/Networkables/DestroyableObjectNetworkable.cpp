@@ -248,8 +248,7 @@ void DestroyableObjectNetworkable::setNetUpdate(io::BitStream& stream, float upd
         m_baselines[m_next] = m_baselines[m_prev];                                
     m_baselines[m_next].time = updateTime;
 
-    unsigned int mask = 0;
-    stream.readBits(&mask, 2);
+    const unsigned int mask = stream.readUnsigned(2);
 
     world::ArmorGLComp* const armor =
         static_cast<world::ArmorGLComp*>(m_object->getArmorComponent());          
@@ -262,14 +261,9 @@ void DestroyableObjectNetworkable::setNetUpdate(io::BitStream& stream, float upd
             const int range = static_cast<int>( armor->getMaxHitPoints())
                             + static_cast<int>( armor->getMaxWreckHitPoints()) - lower;
             unsigned int bits = 0;
-            if (range != -1)
-            {
-                do
-                    ++bits;
-                while (static_cast<unsigned int>(range) + 1 > (1u << (bits & 31u)) - 1);
-            }
-            unsigned int raw = 0;
-            stream.readBits(&raw, bits);
+            while (static_cast<unsigned int>(range) + 1 > (1u << bits) - 1)
+                ++bits;
+            const unsigned int raw = stream.readUnsigned(bits);
             m_baselines[m_next].hitPoints =
                 static_cast<int>(raw) + lower - static_cast<int>(armor->getMaxWreckHitPoints());
         }
@@ -289,8 +283,8 @@ void DestroyableObjectNetworkable::setNetUpdate(io::BitStream& stream, float upd
     if (stream.hasError())
     {
          
-        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/DestroyableObjectNetworkable.cpp", 176,
-              __FUNCTION__) << formatString("error reading data");
+        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/DestroyableObjectNetworkable.cpp", 176).getStream()
+            << formatString("error reading data");
         stream.clearError();
         return;
     }

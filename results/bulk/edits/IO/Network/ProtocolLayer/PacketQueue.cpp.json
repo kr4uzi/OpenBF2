@@ -31,6 +31,10 @@
     {
       "new": "        const std::string message = formatString(\"Failed to allocate memory for PacketQueue\");\n        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketQueue.cpp\", 48)\n            << message;\n",
       "old": "        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketQueue.cpp\", 48)\n            << formatString(\"Failed to allocate memory for PacketQueue\");\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < m_capacity; ++i)\n    {\n        m_packets[i].size    = 0;\n        m_packets[i].dword8  = 0;\n        m_packets[i].pvoid14 = m_payload + i * kPacketPayloadSize;\n    }\n",
+      "old": "    unsigned int offset = 0;\n    for (unsigned int i = 0; i < m_capacity; ++i)\n    {\n        m_packets[i].size    = 0;\n        m_packets[i].dword8  = 0;\n        m_packets[i].pvoid14 = m_payload + offset;       \n        offset += kPacketPayloadSize;\n    }\n"
     }
   ],
   "version": 1

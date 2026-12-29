@@ -233,21 +233,26 @@ bool MaterialManager::saveMaterials(io::IStream* stream)
 bool MaterialManager::saveCells(io::IStream* stream)
 /* RECON: different 33:33007 */ {
     std::ostringstream out;
-    for (std::map<unsigned int, IMaterial*>::const_iterator a = getMaterialMap().begin(); a != getMaterialMap().end(); ++a)
+    std::map<unsigned int, IMaterial*>::const_iterator a;
+    for (a = getMaterialMap().begin(); a != getMaterialMap().end(); a++)
     {
-        for (std::map<unsigned int, IMaterial*>::const_iterator b = getMaterialMap().begin(); b != getMaterialMap().end(); ++b)
+        std::map<unsigned int, IMaterial*>::const_iterator b;
+        for (b = getMaterialMap().begin(); b != getMaterialMap().end(); b++)
         {
             MMCell* cell = static_cast<MMCell*>(getCell(a->first, b->first));
             if (!cell)
                 continue;
-            out << "MaterialManager.createCell " << static_cast<int>(a->first) << ' ' << static_cast<int>(b->first) << std::endl;
+            out << "MaterialManager.createCell " << static_cast<int>(a->first) << " " << static_cast<int>(b->first) << std::endl;
             if (cell->m_damageMod >= 0.0f) out << "MaterialManager.damageMod " << cell->m_damageMod << std::endl;
-            for (__typeof__((cell->m_effectTemplates).begin()) ir6_5196=(cell->m_effectTemplates).begin(), er6_5196=(cell->m_effectTemplates).end(); ir6_5196!=er6_5196; ++ir6_5196) if (bool fr6_5196=false) {} else for (const __typeof__(*ir6_5196)& effect=*ir6_5196; !fr6_5196; fr6_5196=true)
-                if (effect.second) out << "MaterialManager.setEffectTemplate " << effect.first << ' ' << effect.second->getName() << std::endl;
-            for (__typeof__((cell->m_decalTemplates).begin()) ir5_5372=(cell->m_decalTemplates).begin(), er5_5372=(cell->m_decalTemplates).end(); ir5_5372!=er5_5372; ++ir5_5372) if (bool fr5_5372=false) {} else for (const __typeof__(*ir5_5372)& decal=*ir5_5372; !fr5_5372; fr5_5372=true)
-                if (decal.second) out << "MaterialManager.setDecalTemplate " << decal.first << ' ' << decal.second->getName() << std::endl;
-            for (__typeof__((cell->m_soundTemplates).begin()) ir4_5543=(cell->m_soundTemplates).begin(), er4_5543=(cell->m_soundTemplates).end(); ir4_5543!=er4_5543; ++ir4_5543) if (bool fr4_5543=false) {} else for (const __typeof__(*ir4_5543)& sound=*ir4_5543; !fr4_5543; fr4_5543=true)
-                if (sound.second.soundTemplate) out << "MaterialManager.setSoundTemplate " << sound.first << ' ' << sound.second.soundTemplate->getName() << std::endl;
+            std::map<unsigned int, IObjectTemplate*>::iterator effect;
+            for (effect = cell->m_effectTemplates.begin(); effect != cell->m_effectTemplates.end(); effect++)
+                if (effect->second) out << "MaterialManager.setEffectTemplate " << effect->first << " " << effect->second->getName() << std::endl;
+            std::map<unsigned int, IObjectTemplate*>::iterator decal;
+            for (decal = cell->m_decalTemplates.begin(); decal != cell->m_decalTemplates.end(); decal++)
+                if (decal->second) out << "MaterialManager.setDecalTemplate " << decal->first << " " << decal->second->getName() << std::endl;
+            std::map<unsigned int, MMCell::CellSound>::iterator sound;
+            for (sound = cell->m_soundTemplates.begin(); sound != cell->m_soundTemplates.end(); sound++)
+                if (sound->second.soundTemplate) out << "MaterialManager.setSoundTemplate " << sound->first << " " << sound->second.soundTemplate->getName() << std::endl;
         }
     }
     const std::string text = out.str();

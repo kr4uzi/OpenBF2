@@ -162,22 +162,22 @@ static inline IPhysicsSystem* physicsSystem()
 SoldierPhysicsNode::SoldierPhysicsNode()
 /* RECON: different 33:30007 33:68387 */ {
     m_refCount = 1;
-    m_rotationalSpeed.x = 0.0f;
-    m_rotationalSpeed.y = 0.0f;
-    m_rotationalSpeed.z = 0.0f;
-    m_positionalFriction = m_positionalAcceleration;      
+    m_rotationalSpeed.set(0.0f, 0.0f, 0.0f);
+    m_positionalFriction.set(m_positionalAcceleration.x, m_positionalAcceleration.y,
+                             m_positionalAcceleration.z);
     m_frictionCount = 0;
-    m_collidingMeshTangentSpeed.x = 0.0f;
-    m_collidingMeshTangentSpeed.y = 0.0f;
-    m_collidingMeshTangentSpeed.z = 0.0f;
+    m_collidingMeshTangentSpeed.set(0.0f, 0.0f, 0.0f);
     m_tangentSpeedTtl = 0;
     float* m = m_prevTransformation.m;
-    for (int i = 0; i < 4; ++i)
+    float* row = m;
+    int i = 4;
+    while (i--)
     {
-        m[i * 4 + 0] = 0.0f;
-        m[i * 4 + 1] = 0.0f;
-        m[i * 4 + 2] = 0.0f;
-        m[i * 4 + 3] = 0.0f;
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+        row += 4;
     }
     m[0] = m[5] = m[10] = m[15] = 1.0f;
     m_prevTransformationIsObjects = true;
@@ -586,20 +586,22 @@ void SoldierPhysicsNode::updatePhysics(float dt)
 
 void SoldierPhysicsNode::setIsAwake()          { PointPhysicsNode::setIsAwake(); }
 
+static inline void resetLatencyRotation(SoldierPhysicsNode::LatencyEntry& entry)
+/* RECON: unverified */ {
+    entry.rotation.w = 1.0f;
+    entry.rotation.x = 0.0f;
+    entry.rotation.y = 0.0f;
+    entry.rotation.z = 0.0f;
+}
+
  
 void SoldierPhysicsNode::reset(bool full)
 /* RECON: different 33:16770 */ {
     PointPhysicsNode::reset(full);
-    m_positionalFriction.x = 0.0f;
-    m_positionalFriction.y = 0.0f;
-    m_positionalFriction.z = 0.0f;
+    m_positionalFriction.set(0.0f, 0.0f, 0.0f);
     m_frictionCount = 0;
-    m_rotationalSpeed.x = 0.0f;
-    m_rotationalSpeed.y = 0.0f;
-    m_rotationalSpeed.z = 0.0f;
-    m_collidingMeshTangentSpeed.x = 0.0f;
-    m_collidingMeshTangentSpeed.y = 0.0f;
-    m_collidingMeshTangentSpeed.z = 0.0f;
+    m_rotationalSpeed.set(0.0f, 0.0f, 0.0f);
+    m_collidingMeshTangentSpeed.set(0.0f, 0.0f, 0.0f);
     m_tangentSpeedTtl = 0;
     if (full)
     {
@@ -609,12 +611,10 @@ void SoldierPhysicsNode::reset(bool full)
         {
             for (int i = 0; i < 16; ++i)
             {
-                m_latency[i].position = Vec3::getZero();
-                Quat& rotation = m_latency[i].rotation;
-                rotation.w = 1.0f;
-                rotation.x = 0.0f;
-                rotation.y = 0.0f;
-                rotation.z = 0.0f;
+                Vec3& position = m_latency[i].position;
+                const Vec3& zeroPos = Vec3::getZero();
+                position.set(zeroPos.x, zeroPos.y, zeroPos.z);
+                resetLatencyRotation(m_latency[i]);
                 m_latency[i].pose = 0;                      
             }
         }

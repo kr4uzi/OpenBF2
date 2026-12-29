@@ -3,6 +3,14 @@
     {
       "new": "#include <iostream>\n#include \"SimpleSoundTemplate.h\"\n",
       "old": " \n#include \"SimpleSoundTemplate.h\"\n"
+    },
+    {
+      "new": "    const std::string directory(file, 0, file.find_last_of(\"/\", file.size()) + 1);\n",
+      "old": "    const std::string directory(file, 0, file.find_last_of('/') + 1);\n"
+    },
+    {
+      "new": "        if (directory.size() <= script.size())\n            out << \"ObjectTemplate.loadSoundScript \" << script.substr(directory.size(), script.size()) << std::endl;\n        it++;\n",
+      "old": "        {\n            const std::string relative(script, directory.size(), script.size());\n            out << \"ObjectTemplate.loadSoundScript \" << relative << std::endl;\n        }\n        ++it;\n"
     }
   ],
   "version": 1

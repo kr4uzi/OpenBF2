@@ -170,17 +170,18 @@ void SpringNetworkable::updateStateMask(unsigned int* stateMask)
     const Vec3& prev = m_baselines[m_prev].position;
     const float eps  = 1.1920929e-7f;
 #if DEDICATED && !defined(_MSC_VER)
-    const bool changed = !spring_state_arithmetic::unchanged(next,prev);
+    if (!spring_state_arithmetic::unchanged(next, prev))
+        *stateMask |= 0x01;
 #else
-    const bool changed = !(std::fabs(next.x - prev.x) <= eps
-                        && std::fabs(next.y - prev.y) <= eps
-                        && std::fabs(next.z - prev.z) <= eps);
+    if (!(std::fabs(next.x - prev.x) <= eps
+          && std::fabs(next.y - prev.y) <= eps
+          && std::fabs(next.z - prev.z) <= eps))
+        *stateMask |= 0x01;
 #endif
-    if (changed)
-        *stateMask |= 0x01;                          
 
-     
-    m_baselines[m_next].springVector = spring->m_deflection;
+    m_baselines[m_next].springVector.set(spring->m_deflection.x,
+                                         spring->m_deflection.y,
+                                         spring->m_deflection.z);
 
     world::IResponsePhysics* const grip = static_cast<world::IResponsePhysics*>(
         world::object_detail::LayoutAccess::responsePhysics(m_object));

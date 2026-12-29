@@ -3,6 +3,18 @@
     {
       "new": "    const Vec3 point(-d * normal.x, -d * normal.y, -d * normal.z);\n    const Vec3 delta(b.x - a.x, b.y - a.y, b.z - a.z);\n    const float denominator = normal.y * delta.y + normal.x * delta.x\n                            + normal.z * delta.z;\n    if (denominator == 0.0f)\n        return false;\n\n    const Vec3 offset(point.x - a.x, point.y - a.y, point.z - a.z);\n    const float amount = (normal.y * offset.y + normal.x * offset.x\n                        + normal.z * offset.z) / denominator;\n    insideSegment = amount >= 0.0f && amount <= 1.0f;\n\n    const Vec3 direction(b.x - a.x, b.y - a.y, b.z - a.z);\n    const Vec3 step(direction.x * amount, direction.y * amount,\n                    direction.z * amount);\n    const Vec3 result(a.x + step.x, a.y + step.y, a.z + step.z);\n    out = result;\n    return true;\n",
       "old": "    using namespace world::response_arithmetic;\n    const Vec3 point=stored(times(load(normal),-(d)));\n    const Vector delta=difference(b,a);\n    stored(delta);\n    const float denominator=dot(delta,load(normal));\n    if (denominator==(0)) return false;\n    const Vector offset=difference(point,a);\n    stored(offset);\n    const float amount=((dot(load(normal),offset))/(denominator));\n    insideSegment=((amount)>=((0))) && (((1))>=(amount));\n    const Vector step=times(difference(b,a),amount);\n    stored(step);\n    const Vector result=plus(load(a),step);\n    stored(result);\n    out=stored(result);\n    return true;\n"
+    },
+    {
+      "new": "namespace dice {\nnamespace hfe {\n\nstatic inline Vec3 vec3Diff(const Vec3& a, const Vec3& b)\n{\n    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n}\n\nstatic inline float vec3Dot(const Vec3& n, const Vec3& v)\n{\n    return n.y * v.y + n.x * v.x + n.z * v.z;\n}\n\n \n \n \n \nPlane3 Plane3::transform(const Plane3& plane, const Mat4& m)\n",
+      "old": "namespace dice {\nnamespace hfe {\n\n \n \n \n \nPlane3 Plane3::transform(const Plane3& plane, const Mat4& m)\n"
+    },
+    {
+      "new": "    Vec3 projection[3];\n    const float nx=(normal.x),ny=(normal.y),nz=(normal.z);\n    const float xx=(((float)(((nx)*(nx))))),yy=((ny)*(ny)),zz=((nz)*(nz));\n",
+      "old": "    const float nx=(normal.x),ny=(normal.y),nz=(normal.z);\n    const float xx=(((float)(((nx)*(nx))))),yy=((ny)*(ny)),zz=((nz)*(nz));\n"
+    },
+    {
+      "new": "    const Vec3 point(-d * normal.x, -d * normal.y, -d * normal.z);\n    const float denominator = vec3Dot(normal, vec3Diff(b, a));\n    if (denominator == 0.0f)\n        return false;\n\n    const float amount = vec3Dot(normal, vec3Diff(point, a)) / denominator;\n    insideSegment = amount >= 0.0f && amount <= 1.0f;\n\n    out = vec3Sum(a, vec3Scaled(vec3Diff(b, a), amount));\n    return true;\n",
+      "old": "    const Vec3 point(-d * normal.x, -d * normal.y, -d * normal.z);\n    const Vec3 delta(b.x - a.x, b.y - a.y, b.z - a.z);\n    const float denominator = normal.y * delta.y + normal.x * delta.x\n                            + normal.z * delta.z;\n    if (denominator == 0.0f)\n        return false;\n\n    const Vec3 offset(point.x - a.x, point.y - a.y, point.z - a.z);\n    const float amount = (normal.y * offset.y + normal.x * offset.x\n                        + normal.z * offset.z) / denominator;\n    insideSegment = amount >= 0.0f && amount <= 1.0f;\n\n    const Vec3 direction(b.x - a.x, b.y - a.y, b.z - a.z);\n    const Vec3 step(direction.x * amount, direction.y * amount,\n                    direction.z * amount);\n    const Vec3 result(a.x + step.x, a.y + step.y, a.z + step.z);\n    out = result;\n    return true;\n"
     }
   ],
   "version": 1

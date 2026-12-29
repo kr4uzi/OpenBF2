@@ -453,31 +453,30 @@ void EffectBundle::startEffects()
     const EffectBundleTemplate* t = static_cast<const EffectBundleTemplate*>(L::objectTemplate(this));
     if (m_timeToLive > 0.0f)
     {
-        Mat4 camera = Mat4::getIdentity();
+        Mat4 camera;
+        for (int row = 0; row < 4; ++row)
+        {
+            camera.m[row * 4 + 0] = 0.0f;
+            camera.m[row * 4 + 1] = 0.0f;
+            camera.m[row * 4 + 2] = 0.0f;
+            camera.m[row * 4 + 3] = 0.0f;
+        }
+        camera.m[0] = camera.m[5] = camera.m[10] = camera.m[15] = 1.0f;
         float farDistance;
         objectManager->getCameraInfo(&camera, &farDistance, 0);
         const Vec3& position = getAbsolutePosition();
-        const float x = position.x - camera.m[12], y = position.y - camera.m[13], z = position.z - camera.m[14];
+        const Vec3 delta(position.x - camera.m[12], position.y - camera.m[13], position.z - camera.m[14]);
+        const float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
          
         BF2_FX_TRACE("startEffects: %s ttl=%.2f pos=(%.1f %.1f %.1f) camera=(%.1f %.1f %.1f) "
                      "dist=%.1f far=%.1f -> %s", t->getName().c_str(), m_timeToLive,
                      position.x, position.y, position.z, camera.m[12], camera.m[13], camera.m[14],
-                     std::sqrt(x*x + y*y + z*z), farDistance,
-                     x*x + y*y + z*z > farDistance * farDistance ? "REFUSED (beyond far)" : "go");
-#if DEDICATED
-         
-         
-        
-        const float dx = (((position.x))-((camera.m[12])));
-        const float dy = (((position.y))-((camera.m[13])));
-        const float dz = (((position.z))-((camera.m[14])));
-        if (((((((((dx)*(dx)))+(((dy)*(dy)))))+(((dz)*(dz)))))>((((farDistance))*((farDistance))))))
-#else
-        if (x*x + y*y + z*z > farDistance * farDistance)
-#endif
+                     std::sqrt(distanceSquared), farDistance,
+                     distanceSquared > farDistance * farDistance ? "REFUSED (beyond far)" : "go");
+        if (distanceSquared > farDistance * farDistance)
             return;
     }
-    if (m_instances.empty())
+    if (m_instances.size() == 0)
         t->addBundleInstances(this);
     updateEffectProperties();
     for (IObject* child = getChild(); child; child = child->getSibling())
@@ -492,7 +491,7 @@ void EffectBundle::startEffects()
     int startedInstances = 0;    
     std::vector<unsigned char>::iterator mask = m_viewMasks.begin();
     for (std::vector<geom::IParticleSystemInstance*>::iterator i = m_instances.begin(); i != m_instances.end(); ++i, ++mask)
-        if ((firstPerson && (*mask & 1)) || (!firstPerson && (*mask & 2)))
+        if ((!firstPerson && (*mask & 2)) || (firstPerson && (*mask & 1)))
         {
             (*i)->setFovOverride(fovOverride && firstPerson);
             (*i)->reserved03(firstPerson);

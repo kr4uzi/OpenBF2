@@ -68,6 +68,28 @@ inline void clampRotation(float& result, float radians)
     const float lowerBounded = radians < -kPi ? -kPi : radians;
     result = lowerBounded > kPi ? kPi : lowerBounded;
 }
+
+inline void setIdentity(Mat4& mat)
+/* RECON: unverified */ {
+    float* row = mat.m;
+    for (int i = 0; i < 4; ++i)
+    {
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+        row += 4;
+    }
+    mat.m[0] = mat.m[5] = mat.m[10] = mat.m[15] = 1.0f;
+}
+
+inline void setRow(float* row, float a, float b, float c, float d)
+/* RECON: unverified */ {
+    row[0] = a;
+    row[1] = b;
+    row[2] = c;
+    row[3] = d;
+}
 }  
 
  
@@ -83,10 +105,7 @@ AITemplateControlInfo::AITemplateControlInfo()
       m_maxSpeedBumpinessFallOff(0.002f), m_driveThrottleControl(io::PINone),
       m_driveTurnControl(io::PINone), m_driveControls(0), m_aimVerticalControl(io::PINone),
       m_aimHorizontalControl(io::PINone), m_aimControls(0), m_lookVerticalControl(io::PINone),
-      m_lookHorizontalControl(io::PINone), m_lookControls(0), m_cameraRelativeDofRotationOffset(0.0f),
-      m_cameraBaseTransformation(Mat4::getIdentity()), m_unknown100(Mat4::getIdentity()),
-      m_initialized(false),
-      m_hasCameraRelativeRotationLimits(false)
+      m_lookHorizontalControl(io::PINone), m_lookControls(0), m_cameraRelativeDofRotationOffset(0.0f)
 /* RECON: different 33:12370 33:17942 */ {
     m_cameraRelativeMinRotation.x = -kPi;
     m_cameraRelativeMinRotation.y = -kPi;
@@ -94,6 +113,14 @@ AITemplateControlInfo::AITemplateControlInfo()
     m_cameraRelativeMaxRotation.x = kPi;
     m_cameraRelativeMaxRotation.y = kPi;
     m_cameraRelativeMaxRotation.z = kPi;
+    setIdentity(m_cameraBaseTransformation);
+    setIdentity(m_unknown100);
+    m_initialized = false;
+    m_hasCameraRelativeRotationLimits = false;
+    setRow(&m_cameraBaseTransformation.m[0], 1.0f, 0.0f, 0.0f, 0.0f);
+    setRow(&m_cameraBaseTransformation.m[4], 0.0f, 1.0f, 0.0f, 0.0f);
+    setRow(&m_cameraBaseTransformation.m[8], 0.0f, 0.0f, 1.0f, 0.0f);
+    setRow(&m_cameraBaseTransformation.m[12], 0.0f, 0.0f, 0.0f, 1.0f);
 }
 
  

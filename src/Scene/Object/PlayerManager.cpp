@@ -23,6 +23,7 @@ typedef long double TeamBalanceReal;
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <strings.h>
 
 #include "../../Core/Ids.h"      
 #include "../../Core/StringUtil.h"           
@@ -85,7 +86,7 @@ PlayerManager::~PlayerManager()
 const std::list<IPlayer*>& PlayerManager::getPlayersInSquad(int team, int squad)
 /* RECON: different 33:21725 */ {
     {
-        char debugText[256];
+        char debugText[336];
     }
     m_playersByScore.resize(0);
     std::list<IPlayer*>::iterator it;
@@ -494,6 +495,23 @@ void PlayerManager::setActivePlayer(IPlayer* player)
 class CPersistentExplosionEffectManager;
 extern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;
 
+namespace {
+struct PlayerNameNode
+{
+    PlayerNameNode(const std::string& k, IPlayer* v, PlayerNameNode* n)
+        : next(n), key(k), value(v) /* RECON: unverified */ {}
+    PlayerNameNode* next;
+    std::string key;
+    IPlayer* value;
+};
+
+struct PlayerNameTable
+{
+    PlayerNameNode** buckets;
+    unsigned int size;
+};
+}
+
  
 void PlayerManager::addPlayer(IPlayer* player)
 /* RECON: different 33:54980 */ {
@@ -506,9 +524,16 @@ void PlayerManager::addPlayer(IPlayer* player)
      
      
     const std::string& name = player->getName();
-    const unsigned int bucket = m_playerNames.bucketOf(name);
-    if (!m_playerNames.exists(name, bucket))
-        m_playerNames.insert(name, player, bucket);
+    PlayerNameTable* table = reinterpret_cast<PlayerNameTable*>(&m_playerNames);
+    unsigned int bucket = calcStringHashValueNoCase(name) % table->size;
+    PlayerNameNode* node;
+    for (node = table->buckets[bucket]; node; node = node->next)
+    {
+        if (strcasecmp(node->key.c_str(), name.c_str()) == 0)
+            break;
+    }
+    if (!node)
+        table->buckets[bucket] = new PlayerNameNode(name, player, table->buckets[bucket]);
 
     setActivePlayer(player);                                     
 }

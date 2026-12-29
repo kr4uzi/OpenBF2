@@ -80,18 +80,19 @@ bool DestroyableWindowsBundleNetworkable::getNetUpdate(
 }
 void DestroyableWindowsBundleNetworkable::setNetUpdate(
     io::BitStream& stream, float updateTime, bool ghostActive, io::BaseLineData*, int)
-/* RECON: different 33:58498 */ {
+{
     m_updateStartBitPos = stream.getBitPosition();
     makeRoomForNextUpdate(ghostActive);
     if (m_prev != m_next) m_baselines[m_next] = m_baselines[m_prev];
     m_baselines[m_next].time = updateTime;
-    unsigned int states = 0;
-    stream.readBits(&states, m_bundle->getNumStates());
-    m_baselines[m_next].paneState = states;
+    m_baselines[m_next].paneState = stream.readUnsigned(m_bundle->getNumStates());
     if (stream.hasError())
     {
-        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/DestroyableWindowsBundleNetworkable.cpp", 122, "")
-            << formatString("error reading data");
+        {
+            std::string msg = formatString("error reading data");
+            Debug(DEBUGTYPE_6, "Game/Objects/Networkables/DestroyableWindowsBundleNetworkable.cpp", 122, "")
+                << msg;
+        }
         stream.clearError();
         return;
     }

@@ -127,6 +127,10 @@
     {
       "new": "    bool pressed = input.isPressed(key);\n",
       "old": "    if (!input.isMapped(key))\n    {\n        latch = false;\n        return false;\n    }\n\n    bool pressed = input.inputs[key] > 0.5f;\n"
+    },
+    {
+      "new": "    copyMatrix(rotation, identity);\n    {\n        const Vec3 angles( yaw, 0.0f, pitch );\n        setRotationZXY(rotation, -angles.z, -angles.y, -angles.x);\n    }\n",
+      "old": "    std::memcpy(&rotation.m[0], &identity.m[0], 4 * sizeof(float));\n    std::memcpy(&rotation.m[4], &identity.m[4], 4 * sizeof(float));\n    std::memcpy(&rotation.m[8], &identity.m[8], 4 * sizeof(float));\n    std::memcpy(&rotation.m[12], &identity.m[12], 4 * sizeof(float));\n    const Vec3 angles( yaw, 0.0f, pitch );\n    setRotationZXY(rotation, -angles.z, -angles.y, -angles.x);\n"
     }
   ],
   "version": 1

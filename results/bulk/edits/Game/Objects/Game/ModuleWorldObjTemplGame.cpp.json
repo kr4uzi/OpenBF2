@@ -127,6 +127,10 @@
     {
       "new": "static int stub_2(int*) /* RECON: stub 33:41732 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_2(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_2(a); } return x+y+z; }  \nstd::istream& operator>>(std::istream& stream, AmmoType& type)\n",
       "old": " \nstd::istream& operator>>(std::istream& stream, AmmoType& type)\n"
+    },
+    {
+      "new": "    { std::ostringstream error; error << \"Unknown RadiusTriggerType: \" << token; char message[64]; snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); token = message; }\n",
+      "old": "    { std::ostringstream error; error << \"Unknown RadiusTriggerType: \" << token; token = error.str(); }\n"
     }
   ],
   "version": 1

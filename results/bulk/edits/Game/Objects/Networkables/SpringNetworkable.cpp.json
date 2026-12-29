@@ -59,6 +59,10 @@
     {
       "new": "    m_baselines[m_next].springVector = spring->m_deflection;\n\n    world::IResponsePhysics* const grip = static_cast<world::IResponsePhysics*>(\n        world::object_detail::LayoutAccess::responsePhysics(m_object));\n    if (m_flag54 && grip && (grip->getPermanentGrip() & 8u) != 0)\n        m_baselines[m_next].trailing = spring->m_wheelSpin;\n    else\n        m_baselines[m_next].trailing = 0.0f;\n",
       "old": "    ring[m_next].springVector.x = spring->m_deflection.x;\n    ring[m_next].springVector.y = spring->m_deflection.y;\n    ring[m_next].springVector.z = spring->m_deflection.z;\n\n    float trailing = 0.0f;\n    world::IResponsePhysics* const grip = static_cast<world::IResponsePhysics*>(\n        world::object_detail::LayoutAccess::responsePhysics(m_object));\n    if (m_flag54 && grip && (grip->getPermanentGrip() & 8u) != 0)\n        trailing = spring->m_wheelSpin;\n    ring[m_next].trailing = trailing;\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\n    if (!spring_state_arithmetic::unchanged(next, prev))\n        *stateMask |= 0x01;\n#else\n    if (!(std::fabs(next.x - prev.x) <= eps\n          && std::fabs(next.y - prev.y) <= eps\n          && std::fabs(next.z - prev.z) <= eps))\n        *stateMask |= 0x01;\n#endif\n\n    m_baselines[m_next].springVector.set(spring->m_deflection.x,\n                                         spring->m_deflection.y,\n                                         spring->m_deflection.z);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    const bool changed = !spring_state_arithmetic::unchanged(next,prev);\n#else\n    const bool changed = !(std::fabs(next.x - prev.x) <= eps\n                        && std::fabs(next.y - prev.y) <= eps\n                        && std::fabs(next.z - prev.z) <= eps);\n#endif\n    if (changed)\n        *stateMask |= 0x01;                          \n\n     \n    m_baselines[m_next].springVector = spring->m_deflection;\n"
     }
   ],
   "version": 1

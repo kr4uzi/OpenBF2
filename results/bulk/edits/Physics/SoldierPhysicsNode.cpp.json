@@ -219,6 +219,22 @@
     {
       "new": "void SoldierPhysicsNode::setPrevTransformation(const Mat4& m)\n{\n    m_prevTransformationIsObjects = false;\n    setMatrixRow(m_prevTransformation.m, m.m[0], m.m[1], m.m[2], m.m[3]);\n    setMatrixRow(m_prevTransformation.m + 4, m.m[4], m.m[5], m.m[6], m.m[7]);\n    setMatrixRow(m_prevTransformation.m + 8, m.m[8], m.m[9], m.m[10], m.m[11]);\n    setMatrixRow(m_prevTransformation.m + 12, m.m[12], m.m[13], m.m[14], m.m[15]);\n}\n",
       "old": "void SoldierPhysicsNode::setPrevTransformation(const Mat4& m)\n{\n    m_prevTransformationIsObjects = false;\n    m_prevTransformation = m;\n}\n"
+    },
+    {
+      "new": "    m_refCount = 1;\n    m_rotationalSpeed.set(0.0f, 0.0f, 0.0f);\n    m_positionalFriction.set(m_positionalAcceleration.x, m_positionalAcceleration.y,\n                             m_positionalAcceleration.z);\n    m_frictionCount = 0;\n    m_collidingMeshTangentSpeed.set(0.0f, 0.0f, 0.0f);\n    m_tangentSpeedTtl = 0;\n    float* m = m_prevTransformation.m;\n    float* row = m;\n    int i = 4;\n    while (i--)\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n        row += 4;\n    }\n",
+      "old": "    m_refCount = 1;\n    m_rotationalSpeed.x = 0.0f;\n    m_rotationalSpeed.y = 0.0f;\n    m_rotationalSpeed.z = 0.0f;\n    m_positionalFriction = m_positionalAcceleration;      \n    m_frictionCount = 0;\n    m_collidingMeshTangentSpeed.x = 0.0f;\n    m_collidingMeshTangentSpeed.y = 0.0f;\n    m_collidingMeshTangentSpeed.z = 0.0f;\n    m_tangentSpeedTtl = 0;\n    float* m = m_prevTransformation.m;\n    for (int i = 0; i < 4; ++i)\n    {\n        m[i * 4 + 0] = 0.0f;\n        m[i * 4 + 1] = 0.0f;\n        m[i * 4 + 2] = 0.0f;\n        m[i * 4 + 3] = 0.0f;\n    }\n"
+    },
+    {
+      "new": "    PointPhysicsNode::reset(full);\n    m_positionalFriction.set(0.0f, 0.0f, 0.0f);\n    m_frictionCount = 0;\n    m_rotationalSpeed.set(0.0f, 0.0f, 0.0f);\n    m_collidingMeshTangentSpeed.set(0.0f, 0.0f, 0.0f);\n    m_tangentSpeedTtl = 0;\n",
+      "old": "    PointPhysicsNode::reset(full);\n    m_positionalFriction.x = 0.0f;\n    m_positionalFriction.y = 0.0f;\n    m_positionalFriction.z = 0.0f;\n    m_frictionCount = 0;\n    m_rotationalSpeed.x = 0.0f;\n    m_rotationalSpeed.y = 0.0f;\n    m_rotationalSpeed.z = 0.0f;\n    m_collidingMeshTangentSpeed.x = 0.0f;\n    m_collidingMeshTangentSpeed.y = 0.0f;\n    m_collidingMeshTangentSpeed.z = 0.0f;\n    m_tangentSpeedTtl = 0;\n"
+    },
+    {
+      "new": "                Vec3& position = m_latency[i].position;\n                const Vec3& zeroPos = Vec3::getZero();\n                position.set(zeroPos.x, zeroPos.y, zeroPos.z);\n                resetLatencyRotation(m_latency[i]);\n                m_latency[i].pose = 0;                      \n",
+      "old": "                m_latency[i].position = Vec3::getZero();\n                Quat& rotation = m_latency[i].rotation;\n                rotation.w = 1.0f;\n                rotation.x = 0.0f;\n                rotation.y = 0.0f;\n                rotation.z = 0.0f;\n                m_latency[i].pose = 0;                      \n"
+    },
+    {
+      "new": "void SoldierPhysicsNode::setIsAwake()          { PointPhysicsNode::setIsAwake(); }\n\nstatic inline void resetLatencyRotation(SoldierPhysicsNode::LatencyEntry& entry)\n{\n    entry.rotation.w = 1.0f;\n    entry.rotation.x = 0.0f;\n    entry.rotation.y = 0.0f;\n    entry.rotation.z = 0.0f;\n}\n",
+      "old": "void SoldierPhysicsNode::setIsAwake()          { PointPhysicsNode::setIsAwake(); }\n"
     }
   ],
   "version": 1

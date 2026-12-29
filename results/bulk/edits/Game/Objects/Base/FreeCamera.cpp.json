@@ -103,6 +103,14 @@
     {
       "new": "    m_ownCameras.insert(std::make_pair(0,\n        static_cast<ICameraObject*>(queryInterface(IID_ICameraObject))));\n\n    m_playerControlObjs.insert(std::make_pair(0,\n        static_cast<IPlayerControlObject*>(queryInterface(IID_IPlayerControlObject))));\n",
       "old": "    ICameraObject* camera =\n        static_cast<ICameraObject*>(queryInterface(IID_ICameraObject));\n    m_ownCameras.insert(std::make_pair(0, camera));\n\n    IPlayerControlObject* pco =\n        static_cast<IPlayerControlObject*>(queryInterface(IID_IPlayerControlObject));\n    m_playerControlObjs.insert(std::make_pair(0, pco));\n"
+    },
+    {
+      "new": "struct MatrixRow\n{\n    float x, y, z, w;\n\n    void set(float newX, float newY, float newZ, float newW)\n    {\n        x = newX;\n        y = newY;\n        z = newZ;\n        w = newW;\n    }\n};\n\ninline void copyRows(Mat4& out, const Mat4& in)\n{\n    MatrixRow* rows = reinterpret_cast<MatrixRow*>(out.m);\n    rows[0].set(in.m[0], in.m[1], in.m[2], in.m[3]);\n    rows[1].set(in.m[4], in.m[5], in.m[6], in.m[7]);\n    rows[2].set(in.m[8], in.m[9], in.m[10], in.m[11]);\n    rows[3].set(in.m[12], in.m[13], in.m[14], in.m[15]);\n}\n\nvoid normaliseIfNeeded(float& x, float& y, float& z)\n{\n",
+      "old": "void normaliseIfNeeded(float& x, float& y, float& z)\n{\n"
+    },
+    {
+      "new": "    Mat4* result;\n    if (m_viewMode != 6)\n    {\n        result = reinterpret_cast<Mat4*>(m_transformation);\n        copyRows(*result, getAbsoluteTransformation());\n    }\n    else if (m_followedPlayerId != -1)\n    {\n        result = reinterpret_cast<Mat4*>(m_transformation);\n        copyRows(*result, getTransformationFollowPlayer(deltaTime));\n    }\n    else\n    {\n        result = reinterpret_cast<Mat4*>(m_transformation);\n        copyRows(*result, getTransformationDeath(deltaTime));\n    }\n    return *result;\n}\n",
+      "old": "    const Mat4* transform;\n    if (m_viewMode == 6)                                      \n    {\n        if (m_followedPlayerId == -1)                         \n            transform = &getTransformationDeath(deltaTime);\n        else\n            transform = &getTransformationFollowPlayer(deltaTime);\n    }\n    else\n    {\n        transform = &getAbsoluteTransformation();             \n    }\n\n    *reinterpret_cast<Mat4*>(m_transformation) = *transform;          \n    return *reinterpret_cast<const Mat4*>(m_transformation);\n}\n"
     }
   ],
   "version": 1

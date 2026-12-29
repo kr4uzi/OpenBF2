@@ -16,20 +16,42 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+class ISkinnedGeometry : public IBase
+{
+public:
+    virtual void slot04() = 0;
+    virtual void slot05() = 0;
+    virtual void slot06() = 0;
+    virtual void slot07() = 0;
+    virtual void slot08() = 0;
+    virtual void slot09() = 0;
+    virtual void slot10() = 0;
+    virtual void slot11() = 0;
+    virtual void slot12() = 0;
+    virtual void slot13() = 0;
+    virtual void slot14() = 0;
+    virtual void slot15() = 0;
+    virtual void slot16() = 0;
+    virtual void slot17() = 0;
+    virtual void slot18() = 0;
+    virtual void slot19() = 0;
+    virtual void slot20() = 0;
+    virtual void slot21() = 0;
+    virtual void setBoneTransforms(const Mat4* transforms, int count) = 0;
+};
+
 namespace {
- 
- 
- 
-#if defined(_MSC_VER)
-#  define BF2_AB_VCALL __thiscall
-const unsigned int kGeometryPoseSlot = 0x54;
- 
-typedef void  (BF2_AB_VCALL* GeometryPoseFn)(void*, void*, int);
-inline void* rawSlot(void* object, unsigned int byteOffset)
+
+inline const Mat4* getBoneTransforms(const anim::Skeleton* skeleton)
 /* RECON: unverified */ {
-    return (*reinterpret_cast<void***>(object))[byteOffset / 4];
+    return reinterpret_cast<const Mat4*>(skeleton->m_transforms);
 }
-#endif
+
+inline int getBoneCount(const anim::Skeleton* skeleton)
+/* RECON: unverified */ {
+    return skeleton->m_boneCount;
+}
+
 }  
 
 AnimatedBundle::AnimatedBundle(const AnimatedBundleTemplate* objectTemplate)
@@ -94,7 +116,7 @@ void AnimatedBundle::handleVisualUpdate(float deltaTime, float)
     if (!m_skeleton)
         return;
      
-    void* const geometry = m_geometry;
+    ISkinnedGeometry* const geometry = static_cast<ISkinnedGeometry*>(m_geometry);
     if (!geometry)
         return;
     if (m_animationSystems[0])
@@ -104,13 +126,7 @@ void AnimatedBundle::handleVisualUpdate(float deltaTime, float)
     }
     m_skeleton->transform(0, -1);
      
-#if defined(_MSC_VER)
-    ((GeometryPoseFn)(rawSlot(geometry, kGeometryPoseSlot)))(
-        geometry, m_skeleton->m_transforms, m_skeleton->m_boneCount);
-#else
-    geometry_part::setBoneTransforms(geometry, reinterpret_cast<const Mat4*>(m_skeleton->m_transforms),
-                                     m_skeleton->m_boneCount);                    
-#endif
+    geometry->setBoneTransforms(getBoneTransforms(m_skeleton), getBoneCount(m_skeleton));
 }
 
  

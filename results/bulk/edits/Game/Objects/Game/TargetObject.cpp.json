@@ -59,6 +59,10 @@
     {
       "new": "        for (std::map<int, IPlayerControlObject*>::iterator it = pcos.begin();\n             it != pcos.end(); it++)\n        {\n            if (it->second->getOccupingPlayer()\n                && (m != 3 || it->second->getOccupingPlayer() != player))\n            {\n                occupied = true;\n                if (player)\n                    m_occupantTeam = player->getTeam();\n                break;\n            }\n        }\n",
       "old": "        std::map<int, IPlayerControlObject*>::iterator first = pcos.begin();\n        if (first != pcos.end() && first->second->getOccupingPlayer()                 \n            && (m != 3 || first->second->getOccupingPlayer() != player))\n        {\n            occupied = true;\n            if (player)\n                m_occupantTeam = player->getTeam();                                   \n        }\n"
+    },
+    {
+      "new": "    m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;\n    if (m_targetObjectId != -1)\n        return true;\n\n    if (0)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/TargetObject.cpp\", 110) << \"Failed to create target id\";\n    return false;\n",
+      "old": "    m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;\n    if (m_targetObjectId != -1)\n        return true;\n    return false;\n"
     }
   ],
   "version": 1

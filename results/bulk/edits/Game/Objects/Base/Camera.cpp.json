@@ -163,6 +163,14 @@
     {
       "new": "    const float inverseBlend = 1.0f - blend;\n    currentPosition.set(currentPosition.x * inverseBlend,\n                        currentPosition.y * inverseBlend,\n                        currentPosition.z * inverseBlend);\n    result.set(result.x * blend, result.y * blend, result.z * blend);\n    result.set(result.x + currentPosition.x,\n               result.y + currentPosition.y,\n               result.z + currentPosition.z);\n    return result;\n",
       "old": "    const float inverseBlend = 1.0f - blend;\n    Vec3 result(\n        current.position.x * inverseBlend + next->position.x * blend,\n        current.position.y * inverseBlend + next->position.y * blend,\n        current.position.z * inverseBlend + next->position.z * blend\n    );\n    return result;\n"
+    },
+    {
+      "new": "void toggleViewMode(ICameraObject* camera, bool forward);\n\ninline IPlayerControlObject* findCameraPco(IObject* node)\n{\n    while (node)\n    {\n        IPlayerControlObject* pco =\n            static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n        node = node->getParent();\n    }\n    return 0;\n}\n\ninline void assignCameraVector(Vec3& dst, const Vec3& src)\n{\n    dst.x = src.x;\n    dst.y = src.y;\n    dst.z = src.z;\n}\n\ninline bool cameraVectorsEqual(const Vec3& a, const Vec3& b)\n{\n    return fabsf(a.x - b.x) <= 1.1920929e-7f\n        && fabsf(a.y - b.y) <= 1.1920929e-7f\n        && fabsf(a.z - b.z) <= 1.1920929e-7f;\n}\n",
+      "old": "void toggleViewMode(ICameraObject* camera, bool forward);\n"
+    },
+    {
+      "new": "    IPlayer* const local = playerManager->getLocalHumanPlayer();\n    IPlayerControlObject* const pco = findCameraPco(this);\n",
+      "old": "    IPlayer* const local = playerManager->getLocalHumanPlayer();\n    IPlayerControlObject* pco;\n    IObject* node = this;\n    for (;;)\n    {\n        if (!node)\n        {\n            pco = 0;\n            break;\n        }\n        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n        node = node->getParent();\n    }\n"
     }
   ],
   "version": 1

@@ -35,6 +35,10 @@
     {
       "new": "SpawnPointTemplate::SpawnPointTemplate()\n    : m_refCount(1),\n      m_spawnPositionOffset(0.0f, 1.02f, 0.0f)\n{\n    m_spawnPreventionDelay = 0.0f;\n",
       "old": "SpawnPointTemplate::SpawnPointTemplate()\n{\n    m_refCount = 1;                               \n\n    m_spawnPositionOffset.x = 0.0f;\n    m_spawnPositionOffset.y = 1.02f;\n    m_spawnPositionOffset.z = 0.0f;\n\n    m_spawnPreventionDelay = 0.0f;\n"
+    },
+    {
+      "new": "inline bool isSameVec3(const Vec3& a, const Vec3& b)\n{\n    const float eps = 1.19209290e-7f;\n    return std::fabs(a.x - b.x) <= eps &&\n           std::fabs(a.y - b.y) <= eps &&\n           std::fabs(a.z - b.z) <= eps;\n}\n\nbool SpawnPointTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream out;\n    if (!world::ObjectTemplate::makeScript(stream)) return false;\n    if (!isSameVec3(m_spawnPositionOffset, Vec3(0.0f, 1.02f, 0.0f)))\n",
+      "old": "bool SpawnPointTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream out;\n    if (!world::ObjectTemplate::makeScript(stream)) return false;\n    const float eps = 1.19209290e-7f;\n    if (!(std::fabs(m_spawnPositionOffset.x) <= eps &&\n          std::fabs(m_spawnPositionOffset.y - 1.02f) <= eps &&\n          std::fabs(m_spawnPositionOffset.z) <= eps))\n"
     }
   ],
   "version": 1

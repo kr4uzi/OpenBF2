@@ -80,6 +80,8 @@ void* AIConnection::queryInterface(unsigned int iid) const
  
 bool AIConnection::init(std::string& libraryName)
 /* RECON: different 33:42550 */ {
+    char message[256];
+
     m_data->m_lib = LoadLibraryBf(libraryName.c_str());
 
     if (m_data->m_lib)

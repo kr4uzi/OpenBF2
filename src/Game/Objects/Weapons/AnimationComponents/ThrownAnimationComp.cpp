@@ -168,11 +168,12 @@ void* ThrownAnimationCompTemplate::queryImplementation(unsigned int classId)
 }
 
 bool ThrownAnimationCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:32366 */ {
+{
+    std::ostringstream script;
+
     if (!AnimationCompTemplate::makeScript(stream))
         return false;
 
-    std::ostringstream script;
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }

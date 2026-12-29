@@ -78,14 +78,18 @@ Token& Token::operator--()
  
  
 Token& Token::operator+=(unsigned int count)
-/* RECON: different 33:34252 */ {
-    Tokenizer* const tokenizer = owner;
-    const unsigned int target = index + count;
-    if (target >= tokenizer->m_count)
-        index = tokenizer->m_tokens[tokenizer->m_count].index;
+{
+    if (index + count >= owner->m_count)
+    {
+        if (false)
+            Debug(DebugTypeError, "IO/Tokenizer.cpp", 100, "") << "token index out of range";
+        index = owner->m_tokens[owner->m_count].index;
+    }
     else
-        index = target;
-    *this = tokenizer->m_tokens[index];
+    {
+        index += count;
+    }
+    *this = owner->m_tokens[index];
     return *this;
 }
 

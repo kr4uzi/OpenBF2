@@ -31,6 +31,10 @@
     {
       "new": "void* DefaultProjectileSoundComp::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<DefaultProjectileSoundComp*>(this);\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return result;\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this));\n    result = iid == IID_IProjectileSoundComp\n        ? static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this))\n        : 0;\n    return result;\n}\n",
       "old": "void* DefaultProjectileSoundComp::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase || iid == IID_IObjectComponent)\n        return const_cast<DefaultProjectileSoundComp*>(this);\n    if (iid == IID_IProjectileComp)\n        return static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this));\n    return iid == IID_IProjectileSoundComp\n        ? static_cast<IProjectileSoundComp*>(const_cast<DefaultProjectileSoundComp*>(this))\n        : 0;\n}\n"
+    },
+    {
+      "new": "    m_sound = static_cast<ISound*>(\n        soundTemplate->createSoundFromTemplate(kLoopingSoundName, m_initObject));\n\n    if (m_sound)\n        m_sound->setParent(static_cast<GenericProjectile*>(m_initObject));\n",
+      "old": "    const std::string name(kLoopingSoundName);\n    m_sound = static_cast<ISound*>(\n        soundTemplate->createSoundFromTemplate(name, m_initObject));\n\n    if (m_sound)\n    {\n        ISoundNode* const node = m_initObject\n            ? static_cast<ISoundNode*>(static_cast<GenericProjectile*>(m_initObject))\n            : 0;\n        m_sound->setParent(node);\n    }\n"
     }
   ],
   "version": 1

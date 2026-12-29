@@ -95,6 +95,14 @@
     {
       "new": "\n",
       "old": "static int stub_30(int*) /* RECON: stub 33:26356 */ { int a[40]; a[0] = 0; a[1] = 0; stub_30(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_30(a); } return x+y+z; }\n"
+    },
+    {
+      "new": "    if (!m_explosivesTemplate->getDetonatorObject().empty())\n    {\n        for (IObject* child = firearm()->getChild(); child; child = child->getSibling())\n        {\n            if (!compareIgnoreCase(child->getTemplate()->getName().c_str(),\n                                   m_explosivesTemplate->getDetonatorObject().c_str()))\n",
+      "old": "    const std::string& detonatorName = m_explosivesTemplate->getDetonatorObject();\n    if (!detonatorName.empty())\n    {\n        for (IObject* child = firearm()->getChild(); child; child = child->getSibling())\n        {\n            if (!compareIgnoreCase(child->getTemplate()->getName(), detonatorName))\n"
+    },
+    {
+      "new": "        if (m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks()\n                + m_explosivesReloadAtTick\n            < static_cast<unsigned int>(WorldPref::getTickCount()))\n",
+      "old": "        const unsigned int showAt =\n            m_explosivesReloadAtTick\n            + static_cast<unsigned int>(\n                m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks());\n        if (showAt < static_cast<unsigned int>(WorldPref::getTickCount()))\n"
     }
   ],
   "version": 1

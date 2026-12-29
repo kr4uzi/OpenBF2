@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    char message[192];\n    MD5_CTX md5;\n    const char* files[5];\n    files[0] = \"ClientArchives.con\";\n    files[1] = \"ServerArchives.con\";\n    files[2] = \"Init.con\";\n    files[3] = \"GameLogicInit.con\";\n    files[4] = 0;\n    memset(&md5, 0, sizeof(md5));\n    MD5Init(&md5);\n    unsigned char buffer[0x4000];\n    char text[192];\n",
+      "old": "    const char* const files[] = {\n        \"ClientArchives.con\", \"ServerArchives.con\", \"Init.con\", \"GameLogicInit.con\", 0\n    };\n    MD5_CTX md5 = {};\n    MD5Init(&md5);\n    unsigned char buffer[0x4000];\n"
+    }
+  ],
+  "version": 1
+}

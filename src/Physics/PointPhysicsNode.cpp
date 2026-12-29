@@ -56,6 +56,11 @@ static inline Vec3 vec3Minus(const Vec3& a, const Vec3& b)
     return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
+static inline Vec3 vec3Times(const Vec3& v, float s)
+/* RECON: unverified */ {
+    return Vec3(v.x * s, v.y * s, v.z * s);
+}
+
  
 PointPhysicsNode::PointPhysicsNode()
     : m_refCount(1),
@@ -130,15 +135,10 @@ void PointPhysicsNode::addPositionalSpeed(const Vec3& v)
      
     
     Vec3& speed = m_positionalSpeed;
-    const float x = speed.x + v.x;
-    speed.x = x;
-    const float xx = x * x;
-    const float y = speed.y + v.y;
-    speed.y = y;
-    const float yy = y * y;
-    const float z = speed.z + v.z;
-    speed.z = z;
-    const float sq = xx + yy + z * z;
+    speed.x += v.x;
+    speed.y += v.y;
+    speed.z += v.z;
+    const float sq = speed.x * speed.x + speed.y * speed.y + speed.z * speed.z;
     if (sq > *g_maxSpeed * *g_maxSpeed)
     {
         const float k = *g_maxSpeed / sqrtf(sq);
@@ -429,9 +429,9 @@ void PointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
 /* RECON: different 33:15775 */ {
     if (!m_enabled)
         return;
+    const Vec3 relativeSpeed = vec3Minus(vec3Times(m_positionalSpeed, dragMod), physicsSystem()->getWind());
     const Vec3 a = vec3Scaled(vec3Scaled(vec3Scaled(vec3Scaled(
-        vec3Minus(vec3Scaled(m_positionalSpeed, dragMod), physicsSystem()->getWind()),
-        -3.1415927f), radius * radius), m_drag), 1.0f / m_mass);
+        relativeSpeed, -3.1415927f), radius * radius), m_drag), 1.0f / m_mass);
     addAccelerationAtAbsolutePosition(Vec3::getZero(), a);
 }
 

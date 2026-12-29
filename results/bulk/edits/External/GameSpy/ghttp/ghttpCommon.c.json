@@ -3,6 +3,14 @@
     {
       "new": "#line 447\nstatic GHTTPBool ghiParseProxyServer\n",
       "old": "static GHTTPBool ghiParseProxyServer\n"
+    },
+    {
+      "new": "\tif (connection->encryptor.mEngine != GHTTPEncryptionEngine_None &&\n\t\tconnection->encryptor.mSessionEstablished == GHTTPTrue)\n\t{\n",
+      "old": "\tif (connection->encryptor.mEngine != GHTTPEncryptionEngine_None &&\n\t\tconnection->encryptor.mSessionEstablished == GHTTPTrue &&\n\t\tconnection->encryptor.mEncryptOnBuffer == GHTTPTrue)\n\t{\n"
+    },
+    {
+      "new": "\tif(!connection->sendBuffer.len)\n\t{\n\t\t// Try and send.\n",
+      "old": "\tif(connection->sendBuffer.pos >= connection->sendBuffer.len)\n\t{\n\t\t// Try and send.\n"
     }
   ],
   "version": 1

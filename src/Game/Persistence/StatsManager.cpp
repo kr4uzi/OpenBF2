@@ -78,8 +78,9 @@ bool StatsManager::think() { return PersistThink() != 0; }
 bool StatsManager::sendSnapshot(const std::string& snapshot)
 /* RECON: different 33:53694 */ {
     const std::string mode = game->getCurrentMapGameMode();
-     
-    if (compareIgnoreCase(mode, std::string("gpm_coop"))) return false;
+    const int difference = compareIgnoreCase(mode, std::string("gpm_coop"));
+    char buffer[272];
+    if (difference) return false;
     if (!isConnected() && InitStatsConnection(serverSettings->m_gameSpyPort)) return false;
     if (SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_UPDATE) != 0) return false;
     return true;

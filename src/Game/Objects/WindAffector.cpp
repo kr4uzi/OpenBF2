@@ -108,6 +108,13 @@ float capAtOne(float value)
     return value < 1.0f ? value : 1.0f;
 }
 
+inline std::ostream& writeVector(std::ostream& out, const Vec3& value)
+/* RECON: unverified */ {
+    out << value.x << '/';
+    out << value.y << '/';
+    return out << value.z;
+}
+
 }  
 
  
@@ -357,9 +364,7 @@ bool WindAffectorTemplate::makeScript(io::IStream* stream)
     std::ostringstream script;
     script << "ObjectTemplate.windType " << WindAffectorTypeNames[m_windTypeEnum] << std::endl;
     script << "ObjectTemplate.windIsDynamic " << m_windIsDynamic << std::endl;
-    script << "ObjectTemplate.windDirection "
-           << m_windDirection.x << '/' << m_windDirection.y << '/' << m_windDirection.z
-           << std::endl;
+    writeVector(script << "ObjectTemplate.windDirection ", m_windDirection) << std::endl;
     script << "ObjectTemplate.windSpeed " << m_windSpeed << std::endl;
     script << "ObjectTemplate.windBlowTime " << m_windBlowTime << std::endl;
     script << "ObjectTemplate.windFalloff " << m_windFalloff << std::endl;

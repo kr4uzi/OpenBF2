@@ -35,6 +35,14 @@
     {
       "new": "            std::string line(buffer);\n            mainConsole->executeLine(line, Console::ignoredString_,\n                                     false, false, false, false, false);\n",
       "old": "            mainConsole->executeLine(std::string(buffer), Console::ignoredString_,\n                                     false, false, false, false, false);\n"
+    },
+    {
+      "new": "    char buffer[1024];\n    char path[260];\n    char tag;\n",
+      "old": "    char buffer[1024];\n    char tag;\n"
+    },
+    {
+      "new": "        if (tag == 'W')\n        {\n            mainConsole->setWorkingPath(std::string(buffer));\n        }\n        else\n        {\n            mainConsole->executeLine(std::string(buffer), Console::ignoredString_,\n                                     false, false, false, false, false);\n        }\n",
+      "old": "        if (tag == 'W')\n        {\n            std::string path(buffer);\n            mainConsole->setWorkingPath(path);\n        }\n        else\n        {\n            std::string line(buffer);\n            mainConsole->executeLine(line, Console::ignoredString_,\n                                     false, false, false, false, false);\n        }\n"
     }
   ],
   "version": 1

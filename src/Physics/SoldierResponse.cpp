@@ -894,7 +894,7 @@ bool SoldierResponsePhysics::soldierPoseChangeCheckVsSoldier(const Vec3&, const 
 bool SoldierResponsePhysics::soldierPoseChangeCheckVsMesh(const Vec3& start, const Vec3& end,
                                                            float radius, IObject* other,
                                                            float  )
-/* RECON: different 33:42203 */ {
+{
     if (!m_enabled)
         return true;
 
@@ -903,25 +903,26 @@ bool SoldierResponsePhysics::soldierPoseChangeCheckVsMesh(const Vec3& start, con
     const Mat4& worldToObject = other->getInvAbsoluteTransformation();
     getObject()->getAbsoluteTransformation();                            
 
+    {
+        Mat4 debugTransformations[5];
+    }
+
     std::vector<Vec3> normals;
     std::vector<Vec3> positions;
     std::vector<float> distancesA;
     std::vector<float> distancesB;
 
-    if (other->hasCollisionLod(2))
-    {
-        ICollisionMesh* const mesh =
-            static_cast<ICollisionMesh*>(L::collisionMesh(other));
-        Vec3 velocity;
-        velocity.x = end.x - start.x;
-        velocity.y = end.y - start.y;
-        velocity.z = end.z - start.z;
-        if (mesh->getDistanceToSphere(
-                2, false, objectToWorld, worldToObject, start, velocity,
-                radius * 0.94999999f,
-                normals, positions, distancesA, distancesB, 0))
-            return false;
-    }
+    if (!other->hasCollisionLod(2))
+        return true;
+
+    ICollisionMesh* const mesh =
+        static_cast<ICollisionMesh*>(L::collisionMesh(other));
+    Vec3 velocity(end.x - start.x, end.y - start.y, end.z - start.z);
+    if (mesh->getDistanceToSphere(
+            2, false, objectToWorld, worldToObject, start, velocity,
+            radius * 0.94999999f,
+            normals, positions, distancesA, distancesB, 0))
+        return false;
     return true;
 }
 

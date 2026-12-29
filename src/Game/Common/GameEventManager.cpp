@@ -1,5 +1,6 @@
 /* RECON: partial 33:644 */ #line 1 "Game/Common/GameEventManager.cpp"
  
+#include <cstdio>
 #include <iostream>
 #include "GameEventManager.h"
 
@@ -44,6 +45,13 @@ GameEventManager::GameEventManager(bool isDemoPlayback)
 GameEventManager::~GameEventManager()
 /* RECON: different 33:17794 33:40813 33:60733 */ {
     reset();
+
+    if (false)
+    {
+        char message[256];
+        sprintf(message, "GameEventManager: sent %d, received %d (%d)",
+                m_sendSequence, m_recvSequence, m_recvEventCount);
+    }
      
 }
 

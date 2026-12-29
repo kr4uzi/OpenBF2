@@ -54,13 +54,11 @@ PacketQueue::PacketQueue(unsigned int capacity)
         return;
     }
 
-    unsigned int offset = 0;
     for (unsigned int i = 0; i < m_capacity; ++i)
     {
         m_packets[i].size    = 0;
         m_packets[i].dword8  = 0;
-        m_packets[i].pvoid14 = m_payload + offset;       
-        offset += kPacketPayloadSize;
+        m_packets[i].pvoid14 = m_payload + i * kPacketPayloadSize;
     }
 
     m_byte1C = false;                                    

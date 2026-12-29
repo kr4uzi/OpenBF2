@@ -27,6 +27,10 @@
     {
       "new": "        if (space != std::string::npos)\n            name = name.substr(space + 1, name.length());\n        if (*it == name)\n            return true;\n        ++it;\n",
       "old": "        if (space != std::string::npos)\n            name = name.substr(space + 1);                \n        if (name == *it)\n            return true;\n"
+    },
+    {
+      "new": "    std::stringstream script;\n    save(script);\n",
+      "old": "    std::ostringstream script;\n    save(script);\n"
     }
   ],
   "version": 1

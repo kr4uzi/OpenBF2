@@ -55,6 +55,14 @@
     {
       "new": "void* PlayerStatsManager::queryInterface(unsigned int iid) const\n{\n    if (iid == IID_IBase) return const_cast<PlayerStatsManager*>(this);\n    return iid == IID_IPlayerStatsManager ? const_cast<PlayerStatsManager*>(this) : 0;\n}\n",
       "old": "void* PlayerStatsManager::queryInterface(unsigned int iid) const\n{\n    return iid == IID_IBase || iid == IID_IPlayerStatsManager ? const_cast<PlayerStatsManager*>(this) : 0;\n}\n"
+    },
+    {
+      "new": "PlayerStatKey* PlayerStatsManager::findKey(const std::string& name)\n{\n    char buffer[320];\n    for (unsigned int i = 0; i < m_keys.size(); ++i)\n",
+      "old": "PlayerStatKey* PlayerStatsManager::findKey(const std::string& name)\n{\n    for (unsigned int i = 0; i < m_keys.size(); ++i)\n"
+    },
+    {
+      "new": "    char buffer[256];\n    if (!isConnected() || isUpdating()) return false;\n    const std::string url = fetchUrlPrefix + m_profile + m_query;\n",
+      "old": "    if (!isConnected() || isUpdating()) return false;\n    const std::string url = fetchUrlPrefix + m_profile + m_query;\n"
     }
   ],
   "version": 1

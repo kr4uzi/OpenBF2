@@ -44,15 +44,16 @@ bool safeWrite(IStream* stream, const std::string& value)
  
 bool safeRead(IStream* stream, std::string& value)
 /* RECON: different 33:58264 */ {
+    char buffer[320];
     int length = 0;
     if (!safeRead(stream, length) || static_cast<unsigned int>(length) >= 1000000)
         return false;
-    if (length < 1) {
-        value.clear();
-        return true;
+    if (length > 0) {
+        value.resize(length);
+        return stream->read(&value[0], length) == static_cast<unsigned int>(length);
     }
-    value.resize(length);
-    return stream->read(&value[0], length) == static_cast<unsigned int>(length);
+    value.erase();
+    return true;
 }
 
  

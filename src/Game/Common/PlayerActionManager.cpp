@@ -187,6 +187,12 @@ bool PlayerActionManager::processRcvdPlayerActions(int count)
             m_recvActionHighWater = inputIndex;
             buffer->pushBack(m_recvActions[i]);
         }
+        else if (false)
+        {
+            Debug(DebugTypeError, "Game/Common/PlayerActionManager.cpp", __LINE__)
+                << formatString("PlayerActionManager ignored old action %d highwater %d",
+                                inputIndex, highWater);
+        }
     }
     return true;
 }
