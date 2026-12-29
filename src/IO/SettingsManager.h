@@ -39,6 +39,7 @@ public:
 
     bool registerUserVar(const std::string&, bool, VariableSet);
     void registerVar(const std::string& name, const int& defaultValue, bool archive, VariableSet set);
+    void registerVar(const std::string& name, const unsigned int& defaultValue, bool archive, VariableSet set);
     void registerVar(const std::string& name, const bool& defaultValue, bool archive, VariableSet set);
     void registerVar(const std::string& name, const float& defaultValue, bool archive, VariableSet set);
     void registerVar(const std::string& name, const std::string& defaultValue, bool archive, VariableSet set);

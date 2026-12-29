@@ -83,6 +83,18 @@
     {
       "new": "    int messageId;\n    static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(&messageId, 0, 0, name, \"\", \"\");\n",
       "old": "    int messageId;\n    const std::string filter;\n    const std::string voice;\n    static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(&messageId, 0, 0, name, voice, filter);\n"
+    },
+    {
+      "new": "        if (gameLogic->getGameStatus() != 1)\n        {\n",
+      "old": "        if (gameLogic->getGameStatus() == 1)\n            result << \"Error, no active BotManager found.\";\n        else\n"
+    },
+    {
+      "new": "            result << \"Error, game must be running for this command.\";\n            return result.str();\n        }\n        result << \"Error, no active BotManager found.\";\n        return result.str();\n",
+      "old": "            result << \"Error, game must be running for this command.\";\n        return result.str();\n"
+    },
+    {
+      "new": "        IBase* const botManager = 0;\n        if (!botManager)\n        {\n            result << \"Error, no active BotManager found.\";\n            return result.str();\n        }\n        for (int i = 0; i < tickets; ++i)\n            botManager->addRef();\n",
+      "old": "        result << \"Error, no active BotManager found.\";\n        return result.str();\n"
     }
   ],
   "version": 1

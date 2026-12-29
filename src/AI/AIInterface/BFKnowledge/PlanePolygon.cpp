@@ -54,32 +54,36 @@ PlanePolygon::PlanePolygon(const std::list<Vec2>& vertices)
 
  
 PlanePolygon::PlanePolygon(BoundingBox* box, const Mat4& transformation)
-/* RECON: different 33:36508 33:63670 */ {
+{
     Vec3 point;
     Vec3 transformed;
-    IdentityMatrix storage;
-    Mat4& inverse = storage.asMat4();
-    inverse.setInverse(transformation);
+    IdentityMatrix inverse;
+    int i;
+    int j;
+    int index;
+    int* indices;
+    float* heights;
+    inverse.asMat4().setInverse(transformation);
     Vec2* outline = new Vec2[4]();
     Vec3* corners = new Vec3[8]();
-    for (int i = 0; i < 8; ++i)
+    for (i = 0; i < 8; ++i)
     {
         const Vec3& p = box->m_corners[i];
-        corners[i].set(inverse.m[0] * p.x + inverse.m[4] * p.y + inverse.m[8] * p.z + inverse.m[12],
-                       inverse.m[1] * p.x + inverse.m[5] * p.y + inverse.m[9] * p.z + inverse.m[13],
-                       inverse.m[2] * p.x + inverse.m[6] * p.y + inverse.m[10] * p.z + inverse.m[14]);
+        corners[i].set(inverse.row[0].x * p.x + inverse.row[1].x * p.y + inverse.row[2].x * p.z + inverse.row[3].x,
+                       inverse.row[0].y * p.x + inverse.row[1].y * p.y + inverse.row[2].y * p.z + inverse.row[3].y,
+                       inverse.row[0].z * p.x + inverse.row[1].z * p.y + inverse.row[2].z * p.z + inverse.row[3].z);
     }
 
-    int* indices = new int[4];
-    float* heights = new float[4];
+    indices = new int[4];
+    heights = new float[4];
     indices[0] = 0;
     heights[0] = corners[0].y;
-    for (int i = 1; i < 4; ++i)
+    for (i = 1; i < 4; ++i)
     {
         float height = corners[i].y;
-        int index = i;
-         
-        for (int j = 0; j < 3 - i; ++j)
+        index = i;
+
+        for (j = 0; j < 3 - i; ++j)
         {
             if (heights[i] > height)
             {
@@ -95,11 +99,11 @@ PlanePolygon::PlanePolygon(BoundingBox* box, const Mat4& transformation)
          
         indices[i] = i;
     }
-    for (int i = 4; i < 8; ++i)
+    for (i = 4; i < 8; ++i)
     {
         const float height = corners[i].y;
-         
-        for (int j = 0; j < 3 - i; ++j)
+
+        for (j = 0; j < 3 - i; ++j)
         {
             if (heights[i] > height)
             {
@@ -109,16 +113,34 @@ PlanePolygon::PlanePolygon(BoundingBox* box, const Mat4& transformation)
         }
     }
 
-    int mask = 0;
-    for (int i = 0; i < 4; ++i)
-        mask |= 1 << indices[i];
-    switch (mask)
+    index = 0;
+    for (i = 0; i < 4; ++i)
+        index |= 1 << indices[i];
+    switch (index)
     {
+    case 0xF0:
+        vec3ToVec2XZ(corners[4], outline[0]);
+        vec3ToVec2XZ(corners[5], outline[1]);
+        vec3ToVec2XZ(corners[7], outline[2]);
+        vec3ToVec2XZ(corners[6], outline[3]);
+        break;
     case 0x0F:
         vec3ToVec2XZ(corners[2], outline[0]);
         vec3ToVec2XZ(corners[3], outline[1]);
         vec3ToVec2XZ(corners[1], outline[2]);
         vec3ToVec2XZ(corners[0], outline[3]);
+        break;
+    case 0xCC:
+        vec3ToVec2XZ(corners[7], outline[0]);
+        vec3ToVec2XZ(corners[3], outline[1]);
+        vec3ToVec2XZ(corners[2], outline[2]);
+        vec3ToVec2XZ(corners[6], outline[3]);
+        break;
+    case 0xAA:
+        vec3ToVec2XZ(corners[7], outline[0]);
+        vec3ToVec2XZ(corners[3], outline[1]);
+        vec3ToVec2XZ(corners[1], outline[2]);
+        vec3ToVec2XZ(corners[5], outline[3]);
         break;
     case 0x33:
         vec3ToVec2XZ(corners[0], outline[0]);
@@ -132,26 +154,8 @@ PlanePolygon::PlanePolygon(BoundingBox* box, const Mat4& transformation)
         vec3ToVec2XZ(corners[6], outline[2]);
         vec3ToVec2XZ(corners[2], outline[3]);
         break;
-    case 0xAA:
-        vec3ToVec2XZ(corners[7], outline[0]);
-        vec3ToVec2XZ(corners[3], outline[1]);
-        vec3ToVec2XZ(corners[1], outline[2]);
-        vec3ToVec2XZ(corners[5], outline[3]);
-        break;
-    case 0xCC:
-        vec3ToVec2XZ(corners[7], outline[0]);
-        vec3ToVec2XZ(corners[3], outline[1]);
-        vec3ToVec2XZ(corners[2], outline[2]);
-        vec3ToVec2XZ(corners[6], outline[3]);
-        break;
-    case 0xF0:
-        vec3ToVec2XZ(corners[4], outline[0]);
-        vec3ToVec2XZ(corners[5], outline[1]);
-        vec3ToVec2XZ(corners[7], outline[2]);
-        vec3ToVec2XZ(corners[6], outline[3]);
-        break;
     }
-    for (int i = 0; i < 4; ++i)
+    for (i = 0; i < 4; ++i)
         m_vertices.push_back(outline[i]);
 
      

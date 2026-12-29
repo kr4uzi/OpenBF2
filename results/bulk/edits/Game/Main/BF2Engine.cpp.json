@@ -191,6 +191,30 @@
     {
       "new": "            io::PlayerInput input;\n            memcpy(&input, static_cast<io::IInputManager*>(io::inputManager)->getNewPlayerInputSample(), 273);\n",
       "old": "            io::PlayerInput input;\n            input = *static_cast<io::IInputManager*>(io::inputManager)->getNewPlayerInputSample();\n"
+    },
+    {
+      "new": "\ninline void SettingsManagerBase::registerVar(const std::string& name, const unsigned int& defaultValue,\n                                             bool archive, VariableSet set)\n{\n    if (registerUserVar(name, archive, set))\n    {\n        if (!settings->U32Exists(name))\n            settings->U32Set(name, defaultValue);\n        m_U32Defaults.insert(std::make_pair(name, defaultValue));\n        m_U32Unknown.insert(name);\n    }\n}\n\ninline void SettingsManagerBase::registerVar(const std::string& name, const bool& defaultValue,\n",
+      "old": "\ninline void SettingsManagerBase::registerVar(const std::string& name, const bool& defaultValue,\n"
+    },
+    {
+      "new": "    io::settingsManager->registerVar(\"GSPerfLogAtPlayerCount\",       30u,   true,  io::VariableSet(0));\n",
+      "old": "    io::settingsManager->registerVar(\"GSPerfLogAtPlayerCount\",       30,    true,  io::VariableSet(0));\n"
+    },
+    {
+      "new": "    io::settingsManager->registerVar(\"GSInterpolationTime\",          100u,  true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSExtrapolationTime\",          1200u, true,  io::VariableSet(0));\n",
+      "old": "    io::settingsManager->registerVar(\"GSInterpolationTime\",          100,   true,  io::VariableSet(0));\n    io::settingsManager->registerVar(\"GSExtrapolationTime\",          1200,  true,  io::VariableSet(0));\n"
+    },
+    {
+      "new": "    io::settingsManager->registerVar(\"GSPlayerName\",                 std::string(\"DefaultPlayerName\"), true, io::VariableSet(0));\n",
+      "old": "    io::settingsManager->registerVar(\"GSPlayerName\",                 std::string(\"\"), true, io::VariableSet(0));\n"
+    },
+    {
+      "new": "    io::settingsManager->registerVar(\"GSExtrapolateFrame\",           false, true,  io::VariableSet(0));\n",
+      "old": "    io::settingsManager->registerVar(\"GSExtrapolateFrame\",           true,  true,  io::VariableSet(0));\n"
+    },
+    {
+      "new": "    io::settingsManager->registerVar(\"GSClPunkBuster\",               false, true,  io::VariableSet(0));\n",
+      "old": "    io::settingsManager->registerVar(\"GSClPunkBuster\",               true,  true,  io::VariableSet(0));\n"
     }
   ],
   "version": 1

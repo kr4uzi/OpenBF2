@@ -100,15 +100,15 @@
 <rect x="887.8" y="120" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 28 · 127 symbol starts · 5,843 of 32,348 bytes exact</title></rect>
 <rect x="887.8" y="135" width="4.87699" height="8" rx="0" fill="#53dfb6"/>
 <rect x="892.677" y="135" width="4.68418" height="8" rx="0" fill="#ffbf69"/>
-<rect x="919.2" y="120" width="27" height="23" rx="3" fill="#5089b6"><title>Region 29 · 59 symbol starts · 3,660 of 32,348 bytes exact</title></rect>
-<rect x="919.2" y="135" width="3.0549" height="8" rx="0" fill="#53dfb6"/>
-<rect x="922.255" y="135" width="1.0592" height="8" rx="0" fill="#ffbf69"/>
-<rect x="950.6" y="120" width="27" height="23" rx="3" fill="#5089b6"><title>Region 30 · 103 symbol starts · 12,400 of 32,348 bytes exact</title></rect>
-<rect x="950.6" y="135" width="10.3499" height="8" rx="0" fill="#53dfb6"/>
-<rect x="960.95" y="135" width="10.1546" height="8" rx="0" fill="#ffbf69"/>
-<rect x="982" y="120" width="27" height="23" rx="3" fill="#5089b6"><title>Region 31 · 63 symbol starts · 5,922 of 32,349 bytes exact</title></rect>
-<rect x="982" y="135" width="4.94278" height="8" rx="0" fill="#53dfb6"/>
-<rect x="986.943" y="135" width="21.7092" height="8" rx="0" fill="#ffbf69"/>
+<rect x="919.2" y="120" width="27" height="23" rx="3" fill="#5089b6"><title>Region 29 · 59 symbol starts · 4,462 of 32,348 bytes exact</title></rect>
+<rect x="919.2" y="135" width="3.72431" height="8" rx="0" fill="#53dfb6"/>
+<rect x="922.924" y="135" width="1.0592" height="8" rx="0" fill="#ffbf69"/>
+<rect x="950.6" y="120" width="27" height="23" rx="3" fill="#5089b6"><title>Region 30 · 103 symbol starts · 13,017 of 32,348 bytes exact</title></rect>
+<rect x="950.6" y="135" width="10.8649" height="8" rx="0" fill="#53dfb6"/>
+<rect x="961.465" y="135" width="9.63964" height="8" rx="0" fill="#ffbf69"/>
+<rect x="982" y="120" width="27" height="23" rx="3" fill="#5089b6"><title>Region 31 · 63 symbol starts · 11,177 of 32,349 bytes exact</title></rect>
+<rect x="982" y="135" width="9.32885" height="8" rx="0" fill="#53dfb6"/>
+<rect x="991.329" y="135" width="17.3231" height="8" rx="0" fill="#ffbf69"/>
 <rect x="1013.4" y="120" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 32 · 135 symbol starts · 11,128 of 32,348 bytes exact</title></rect>
 <rect x="1013.4" y="135" width="9.28824" height="8" rx="0" fill="#53dfb6"/>
 <rect x="1022.69" y="135" width="17.1717" height="8" rx="0" fill="#ffbf69"/>
@@ -347,9 +347,9 @@
 <rect x="573.8" y="204" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 114 · 197 symbol starts · 7,330 of 32,348 bytes exact</title></rect>
 <rect x="573.8" y="219" width="6.11815" height="8" rx="0" fill="#53dfb6"/>
 <rect x="579.918" y="219" width="7.82756" height="8" rx="0" fill="#ffbf69"/>
-<rect x="605.2" y="204" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 115 · 236 symbol starts · 7,548 of 32,348 bytes exact</title></rect>
-<rect x="605.2" y="219" width="6.30011" height="8" rx="0" fill="#53dfb6"/>
-<rect x="611.5" y="219" width="14.1894" height="8" rx="0" fill="#ffbf69"/>
+<rect x="605.2" y="204" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 115 · 236 symbol starts · 10,656 of 32,348 bytes exact</title></rect>
+<rect x="605.2" y="219" width="8.89427" height="8" rx="0" fill="#53dfb6"/>
+<rect x="614.094" y="219" width="11.5953" height="8" rx="0" fill="#ffbf69"/>
 <rect x="636.6" y="204" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 116 · 123 symbol starts · 8,823 of 32,348 bytes exact</title></rect>
 <rect x="636.6" y="219" width="7.36432" height="8" rx="0" fill="#53dfb6"/>
 <rect x="643.964" y="219" width="19.6357" height="8" rx="0" fill="#ffbf69"/>
@@ -728,9 +728,9 @@
 <rect x="919.2" y="316" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 253 · 277 symbol starts · 0 of 32,348 bytes exact</title></rect>
 <rect x="950.6" y="316" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 254 · 253 symbol starts · 0 of 32,348 bytes exact</title></rect>
 <rect x="982" y="316" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 255 · 240 symbol starts · 0 of 32,348 bytes exact</title></rect>
-<rect x="1013.4" y="316" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 256 · 136 symbol starts · 7,871 of 32,348 bytes exact</title></rect>
-<rect x="1013.4" y="331" width="6.56971" height="8" rx="0" fill="#53dfb6"/>
-<rect x="1019.97" y="331" width="10.41" height="8" rx="0" fill="#ffbf69"/>
+<rect x="1013.4" y="316" width="27" height="23" rx="3" fill="#66a5d8"><title>Region 256 · 136 symbol starts · 12,337 of 32,348 bytes exact</title></rect>
+<rect x="1013.4" y="331" width="10.2974" height="8" rx="0" fill="#53dfb6"/>
+<rect x="1023.7" y="331" width="6.68239" height="8" rx="0" fill="#ffbf69"/>
 <text x="40" y="378" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Low address</text>
 <text x="679" y="378" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#8da7bc" text-anchor="end" letter-spacing="0">Read across each row, then down</text>
 <text x="1040" y="378" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">High address</text>

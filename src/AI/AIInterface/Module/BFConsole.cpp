@@ -1033,7 +1033,7 @@ bool BFConsole::getVoiceFromAiMessageType(AIRadioMessageType type, int& voice)
 
  
 std::string BFConsole::code(const std::string& command)
-/* RECON: different 33:46624 */ {
+{
     std::stringstream result;
     world::IScoreManager* const scores = static_cast<world::IScoreManager*>(world::scoreManager);
     world::IPlayer* const player = world::playerManager->getLocalHumanPlayer();
@@ -1057,11 +1057,19 @@ std::string BFConsole::code(const std::string& command)
     }
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("Jonathan.Gustavsson")))
     {
-        if (gameLogic->getGameStatus() == 1)
-            result << "Error, no active BotManager found.";
-        else
+        if (gameLogic->getGameStatus() != 1)
+        {
             result << "Error, game must be running for this command.";
-        return result.str();
+            return result.str();
+        }
+        IBase* const botManager = 0;
+        if (!botManager)
+        {
+            result << "Error, no active BotManager found.";
+            return result.str();
+        }
+        for (int i = 0; i < tickets; ++i)
+            botManager->addRef();
     }
     else if (equalsIgnoreCase(std::string(command.c_str()), std::string("Thomas.Skoldenborg")) ||
              equalsIgnoreCase(std::string(command.c_str()), std::string("Thomas.Sk\xF6ldenborg")))

@@ -1149,6 +1149,18 @@ inline void SettingsManagerBase::registerVar(const std::string& name, const int&
     }
 }
 
+inline void SettingsManagerBase::registerVar(const std::string& name, const unsigned int& defaultValue,
+                                             bool archive, VariableSet set)
+/* RECON: unverified */ {
+    if (registerUserVar(name, archive, set))
+    {
+        if (!settings->U32Exists(name))
+            settings->U32Set(name, defaultValue);
+        m_U32Defaults.insert(std::make_pair(name, defaultValue));
+        m_U32Unknown.insert(name);
+    }
+}
+
 inline void SettingsManagerBase::registerVar(const std::string& name, const bool& defaultValue,
                                              bool archive, VariableSet set)
 /* RECON: unverified */ {
@@ -1197,15 +1209,15 @@ void BF2Engine::initDefaultSettings()
     settings->stringSet("GSLevelDirectory", "Levels/");     
 
      
-    io::settingsManager->registerVar("GSPerfLogAtPlayerCount",       30,    true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSPerfLogAtPlayerCount",       30u,   true,  io::VariableSet(0));
     io::settingsManager->registerVar("GSUseObjectCache",             true,  true,  io::VariableSet(0));
-    io::settingsManager->registerVar("GSInterpolationTime",          100,   true,  io::VariableSet(0));
-    io::settingsManager->registerVar("GSExtrapolationTime",          1200,  true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSInterpolationTime",          100u,  true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSExtrapolationTime",          1200u, true,  io::VariableSet(0));
     io::settingsManager->registerVar("GSDefaultLatencyCompensation", 0.1f,  true,  io::VariableSet(0));
     io::settingsManager->registerVar("GSUseLatencyCompensation",     false, false, io::VariableSet(0));
     io::settingsManager->registerVar("GSUseClientSidePrediction",    true,  false, io::VariableSet(0));
     io::settingsManager->registerVar("GSDebugBitStream",             false, false, io::VariableSet(0));
-    io::settingsManager->registerVar("GSPlayerName",                 std::string(""), true, io::VariableSet(0));
+    io::settingsManager->registerVar("GSPlayerName",                 std::string("DefaultPlayerName"), true, io::VariableSet(0));
 
      
      
@@ -1221,9 +1233,9 @@ void BF2Engine::initDefaultSettings()
      
      
     io::settingsManager->registerVar("GSFullScreen",                 true,  false, io::VariableSet(0));
-    io::settingsManager->registerVar("GSExtrapolateFrame",           true,  true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSExtrapolateFrame",           false, true,  io::VariableSet(0));
     io::settingsManager->registerVar("GSShowNetGraph",               false, true,  io::VariableSet(0));
-    io::settingsManager->registerVar("GSClPunkBuster",               true,  true,  io::VariableSet(0));
+    io::settingsManager->registerVar("GSClPunkBuster",               false, true,  io::VariableSet(0));
 
      
      
@@ -3658,7 +3670,5 @@ IBase* g_gameServerSettings = 0;
 }  
 }  
 static int stub_end(int*) /* RECON: stub 33:1040 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }
-/* RECON: missing 33:34825 std::_Rb_tree::insert_unique */
 /* RECON: missing 33:35383 dice::hfe::PerformanceLogging::handleEvent */
-/* RECON: missing 33:55213 std::_Rb_tree::_M_insert */
 /* RECON: missing 33:57054 std::_Rb_tree::_Rb_tree */

@@ -63,6 +63,26 @@
     {
       "new": "    const int objects = static_cast<int>(world::objectManager->getAllRegisteredObjects().size());\n    m_objects.sample(objects);\n",
       "old": "    m_objects.sample(static_cast<int>(world::objectManager->getAllRegisteredObjects().size()));\n"
+    },
+    {
+      "new": "    io::IStream* stream = logStream(m_log);\n    if (stream) {\n",
+      "old": "    if (m_log.isOpen()) {\n"
+    },
+    {
+      "new": "        const std::string value = text.str();\n        stream->write(value.c_str(), static_cast<unsigned int>(value.length()));\n",
+      "old": "        m_log.write(text);\n"
+    },
+    {
+      "new": "}\n\n// Collects formatted text and writes it to the stream at the end of its scope.\nstruct LogWriter\n{\n    explicit LogWriter(io::IStream* stream) : stream(stream) {}\n\n    ~LogWriter()\n    {\n        if (stream) {\n            const std::string value = text.str();\n            stream->write(value.c_str(), static_cast<unsigned int>(value.length()));\n        }\n    }\n\n    io::IStream* stream;\n    std::ostringstream text;\n};\n\n \nHealthMonitor::HealthMonitor()\n",
+      "old": "}\n\n \nHealthMonitor::HealthMonitor()\n"
+    },
+    {
+      "new": "    if (!logStream(m_log)) {\n        Debug(DebugTypeError, \"Game/Main/HealthMonitor.cpp\", 70, \"\").getStream()\n            << \"failed to create health monitor log\";\n",
+      "old": "    io::IStream* stream = logStream(m_log);\n    if (stream) {\n        std::ostringstream text;\n        text << \"# Health log generated at \" << systemInfo()->getDateTimeString() << std::endl;\n        const std::string value = text.str();\n        stream->write(value.c_str(), static_cast<unsigned int>(value.length()));\n"
+    },
+    {
+      "new": "        LogWriter writer(logStream(m_log));\n        writer.text << \"# Health log generated at \" << systemInfo()->getDateTimeString() << std::endl;\n",
+      "old": "        Debug(DebugTypeError, \"Game/Main/HealthMonitor.cpp\", 70, \"\")\n            << \"failed to create health monitor log\";\n"
     }
   ],
   "version": 1

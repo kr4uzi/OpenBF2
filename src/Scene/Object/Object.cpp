@@ -1779,6 +1779,65 @@ char Object::getLayerId() const { return m_layerId; }
 void Object::setLayerId(char value) { m_layerId = value; }
 void Object::setIsOvergrowth(bool value) { m_isOvergrowth = value; }
 bool Object::getIsOvergrowth() { return m_isOvergrowth; }
+
+namespace {
+
+inline std::ostream& writeVector(std::ostream& out, const Vec3& v)
+/* RECON: unverified */ {
+    out << v.x << '/';
+    out << v.y << '/';
+    return out << v.z;
+}
+
+inline bool vectorsEqual(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return std::fabs(a.x - b.x) <= FLT_EPSILON && std::fabs(a.y - b.y) <= FLT_EPSILON &&
+           std::fabs(a.z - b.z) <= FLT_EPSILON;
+}
+
+inline bool vectorsDiffer(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return !vectorsEqual(a, b);
+}
+
+}
+
+bool Object::makeScript(io::IStream* stream)
+/* RECON: different 33:50855 */ {
+    std::ostringstream script;
+
+    script << "Object.create " << m_template->getName() << " " << std::endl;
+
+    if (!getName().empty())
+        script << "Object.name " << getName() << std::endl;
+
+    writeVector(script << "Object.absolutePosition ", getAbsolutePosition()) << std::endl;
+
+    float zDegrees;
+    float xDegrees;
+    float yDegrees;
+    getRotationZXY(getAbsoluteTransformation(), zDegrees, xDegrees, yDegrees);
+
+    const Vec3 rotation(-yDegrees, -xDegrees, -zDegrees);
+    if (vectorsDiffer(rotation, Vec3()))
+        writeVector(script << "Object.rotation ", rotation) << std::endl;
+
+
+    const std::string text = script.str();
+    stream->write(text.c_str(), static_cast<unsigned int>(text.length()));
+
+
+    if (m_geometry)
+    {
+        void* saveable =
+            reinterpret_cast<IBase*>(m_geometry)->queryInterface(io::IID_IConsoleSaveable);
+        if (saveable)
+            static_cast<io::IConsoleSaveable*>(saveable)->makeScript(stream);
+    }
+
+    return true;
+}
+
 void Object::setNotInAI(bool notInAI)
 /* RECON: different 33:46767 */ {
     std::string gameMode("gpm_cq");
@@ -1850,60 +1909,6 @@ void Object::initNetworkableComp() {}
  
 void Object::analyseNetworkableObject() {}
 
-namespace {
-
-inline std::ostream& writeVector(std::ostream& out, const Vec3& v)
-/* RECON: unverified */ {
-    out << v.x << '/';
-    out << v.y << '/';
-    return out << v.z;
-}
-
-inline bool vectorsEqual(const Vec3& a, const Vec3& b)
-/* RECON: unverified */ {
-    return std::fabs(a.x - b.x) <= FLT_EPSILON && std::fabs(a.y - b.y) <= FLT_EPSILON &&
-           std::fabs(a.z - b.z) <= FLT_EPSILON;
-}
-
-}
-
-bool Object::makeScript(io::IStream* stream)
-/* RECON: different 33:50855 */ {
-    std::ostringstream script;
-
-    script << "Object.create " << m_template->getName() << " " << std::endl;
-
-    if (!getName().empty())
-        script << "Object.name " << getName() << std::endl;
-
-    writeVector(script << "Object.absolutePosition ", getAbsolutePosition()) << std::endl;
-
-    float zDegrees;
-    float xDegrees;
-    float yDegrees;
-    getRotationZXY(getAbsoluteTransformation(), zDegrees, xDegrees, yDegrees);
-
-    const Vec3 rotation(-yDegrees, -xDegrees, -zDegrees);
-    if (!vectorsEqual(rotation, Vec3()))
-        writeVector(script << "Object.rotation ", rotation) << std::endl;
-
-     
-    const std::string text = script.str();
-    stream->write(text.c_str(), static_cast<unsigned int>(text.length()));
-
-     
-    if (m_geometry)
-    {
-        void* saveable =
-            reinterpret_cast<IBase*>(m_geometry)->queryInterface(io::IID_IConsoleSaveable);
-        if (saveable)
-            static_cast<io::IConsoleSaveable*>(saveable)->makeScript(stream);
-    }
-
-    return true;
-}
-
- 
 void Object::internalDestroyObject(IObject* object)
 /* RECON: different 33:44922 */ {
     if (object_detail::LayoutAccess::parent(object))

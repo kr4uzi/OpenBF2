@@ -127,6 +127,58 @@
     {
       "new": "    for (i = 4; i < 8; ++i)\n    {\n        candidate.set(box->m_corners[i].x, box->m_corners[i].y, box->m_corners[i].z);\n",
       "old": "    for (i = 4; i < 8; ++i)\n    {\n        candidate.x = box->m_corners[i].x;\n        candidate.y = box->m_corners[i].y;\n        candidate.z = box->m_corners[i].z;\n"
+    },
+    {
+      "new": "    IdentityMatrix inverse;\n    int i;\n    int j;\n    int index;\n    int* indices;\n    float* heights;\n    inverse.asMat4().setInverse(transformation);\n",
+      "old": "    IdentityMatrix storage;\n    Mat4& inverse = storage.asMat4();\n    inverse.setInverse(transformation);\n"
+    },
+    {
+      "new": "    for (i = 0; i < 8; ++i)\n",
+      "old": "    for (int i = 0; i < 8; ++i)\n"
+    },
+    {
+      "new": "        corners[i].set(inverse.row[0].x * p.x + inverse.row[1].x * p.y + inverse.row[2].x * p.z + inverse.row[3].x,\n                       inverse.row[0].y * p.x + inverse.row[1].y * p.y + inverse.row[2].y * p.z + inverse.row[3].y,\n                       inverse.row[0].z * p.x + inverse.row[1].z * p.y + inverse.row[2].z * p.z + inverse.row[3].z);\n",
+      "old": "        corners[i].set(inverse.m[0] * p.x + inverse.m[4] * p.y + inverse.m[8] * p.z + inverse.m[12],\n                       inverse.m[1] * p.x + inverse.m[5] * p.y + inverse.m[9] * p.z + inverse.m[13],\n                       inverse.m[2] * p.x + inverse.m[6] * p.y + inverse.m[10] * p.z + inverse.m[14]);\n"
+    },
+    {
+      "new": "    indices = new int[4];\n    heights = new float[4];\n",
+      "old": "    int* indices = new int[4];\n    float* heights = new float[4];\n"
+    },
+    {
+      "new": "    for (i = 1; i < 4; ++i)\n",
+      "old": "    for (int i = 1; i < 4; ++i)\n"
+    },
+    {
+      "new": "        index = i;\n\n        for (j = 0; j < 3 - i; ++j)\n",
+      "old": "        int index = i;\n         \n        for (int j = 0; j < 3 - i; ++j)\n"
+    },
+    {
+      "new": "    for (i = 4; i < 8; ++i)\n",
+      "old": "    for (int i = 4; i < 8; ++i)\n"
+    },
+    {
+      "new": "        const float height = corners[i].y;\n\n        for (j = 0; j < 3 - i; ++j)\n        {\n",
+      "old": "        const float height = corners[i].y;\n         \n        for (int j = 0; j < 3 - i; ++j)\n        {\n"
+    },
+    {
+      "new": "    index = 0;\n    for (i = 0; i < 4; ++i)\n        index |= 1 << indices[i];\n    switch (index)\n",
+      "old": "    int mask = 0;\n    for (int i = 0; i < 4; ++i)\n        mask |= 1 << indices[i];\n    switch (mask)\n"
+    },
+    {
+      "new": "    {\n    case 0xF0:\n        vec3ToVec2XZ(corners[4], outline[0]);\n        vec3ToVec2XZ(corners[5], outline[1]);\n        vec3ToVec2XZ(corners[7], outline[2]);\n        vec3ToVec2XZ(corners[6], outline[3]);\n        break;\n    case 0x0F:\n",
+      "old": "    {\n    case 0x0F:\n"
+    },
+    {
+      "new": "        vec3ToVec2XZ(corners[0], outline[3]);\n        break;\n    case 0xCC:\n        vec3ToVec2XZ(corners[7], outline[0]);\n        vec3ToVec2XZ(corners[3], outline[1]);\n        vec3ToVec2XZ(corners[2], outline[2]);\n        vec3ToVec2XZ(corners[6], outline[3]);\n        break;\n    case 0xAA:\n        vec3ToVec2XZ(corners[7], outline[0]);\n        vec3ToVec2XZ(corners[3], outline[1]);\n        vec3ToVec2XZ(corners[1], outline[2]);\n        vec3ToVec2XZ(corners[5], outline[3]);\n        break;\n",
+      "old": "        vec3ToVec2XZ(corners[0], outline[3]);\n        break;\n"
+    },
+    {
+      "new": "",
+      "old": "    case 0xAA:\n        vec3ToVec2XZ(corners[7], outline[0]);\n        vec3ToVec2XZ(corners[3], outline[1]);\n        vec3ToVec2XZ(corners[1], outline[2]);\n        vec3ToVec2XZ(corners[5], outline[3]);\n        break;\n    case 0xCC:\n        vec3ToVec2XZ(corners[7], outline[0]);\n        vec3ToVec2XZ(corners[3], outline[1]);\n        vec3ToVec2XZ(corners[2], outline[2]);\n        vec3ToVec2XZ(corners[6], outline[3]);\n        break;\n    case 0xF0:\n        vec3ToVec2XZ(corners[4], outline[0]);\n        vec3ToVec2XZ(corners[5], outline[1]);\n        vec3ToVec2XZ(corners[7], outline[2]);\n        vec3ToVec2XZ(corners[6], outline[3]);\n        break;\n"
+    },
+    {
+      "new": "    }\n    for (i = 0; i < 4; ++i)\n        m_vertices.push_back(outline[i]);\n",
+      "old": "    }\n    for (int i = 0; i < 4; ++i)\n        m_vertices.push_back(outline[i]);\n"
     }
   ],
   "version": 1

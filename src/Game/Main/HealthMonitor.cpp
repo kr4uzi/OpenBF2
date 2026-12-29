@@ -52,6 +52,23 @@ static inline io::IStream* logStream(io::File& file)
     return *reinterpret_cast<io::IStream**>(&file);
 }
 
+// Collects formatted text and writes it to the stream at the end of its scope.
+struct LogWriter
+{
+    explicit LogWriter(io::IStream* stream) : stream(stream) /* RECON: unverified */ {}
+
+    ~LogWriter()
+    /* RECON: unverified */ {
+        if (stream) {
+            const std::string value = text.str();
+            stream->write(value.c_str(), static_cast<unsigned int>(value.length()));
+        }
+    }
+
+    io::IStream* stream;
+    std::ostringstream text;
+};
+
  
 HealthMonitor::HealthMonitor()
     : m_log("@ROOT@/health_log.txt", static_cast<io::FileMode>(0), io::FILEACCESS_2, 0),
@@ -59,14 +76,13 @@ HealthMonitor::HealthMonitor()
       m_fps("fps", 128), m_players("players", 128), m_ghosts("ghosts", 128),
       m_soldiers("soldiers", 128), m_alive("alive", 128), m_objects("objects", 128),
       m_netwobj("netwobj", 128), m_dframe("dframe", 128), m_oframe("oframe", 128)
-/* RECON: different 33:22048 33:25908 */ {
-    if (m_log.isOpen()) {
-        std::ostringstream text;
-        text << "# Health log generated at " << systemInfo()->getDateTimeString() << std::endl;
-        m_log.write(text);
-    } else {
-        Debug(DebugTypeError, "Game/Main/HealthMonitor.cpp", 70, "")
+{
+    if (!logStream(m_log)) {
+        Debug(DebugTypeError, "Game/Main/HealthMonitor.cpp", 70, "").getStream()
             << "failed to create health monitor log";
+    } else {
+        LogWriter writer(logStream(m_log));
+        writer.text << "# Health log generated at " << systemInfo()->getDateTimeString() << std::endl;
     }
 }
 
