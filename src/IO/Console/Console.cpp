@@ -952,11 +952,8 @@ void OldConsole::executeLine(const std::string& command, std::string& out,
         std::string result;
         ls >> firstToken;
 
-        int status;
-        if (fullAccess || (m_access & 2))
-            status = handleCommand(line, result, static_cast<AccessType>(7));
-        else
-            status = handleCommand(line, result, static_cast<AccessType>(1));
+        const int status = handleCommand(line, result,
+            static_cast<AccessType>((fullAccess || (m_access & 2)) ? 7 : 1));
 
         switch (status)
         {

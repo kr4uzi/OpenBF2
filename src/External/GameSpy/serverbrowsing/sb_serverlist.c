@@ -251,7 +251,7 @@ SBServer SBServerListNth(SBServerList *slist, int i)
 
 
 void SBFreeDeadList(SBServerList *slist)
-/* RECON: different 33:30054 */ {
+{
 	SBServer server, next;
 	if (slist->deadlist == NULL)
 		return;
@@ -441,52 +441,6 @@ static int StringHash(const char *s, int numbuckets)
 
 
 
-// [CHOSEN, not recovered] OpenBF2 local change (LOCAL_CHANGES.md): the master-list connect gives
-// up after this many milliseconds. The SDK's blocking connect waits for the operating system's TCP
-// timeout (75 s on macOS, about 21 s on Windows) when the list server's name resolves to an address
-// that never answers, and the game's menu is frozen for that time.
-#define SB_CONNECT_TIMEOUT 5000
-
-// [CHOSEN, not recovered] OpenBF2 local change: connect with SB_CONNECT_TIMEOUT. Returns 0 when
-// connected; the socket is blocking again afterwards, as after the SDK's connect.
-static int ServerListConnectWithTimeout(SOCKET sock, struct sockaddr_in *saddr)
-/* RECON: unverified */ {
-	fd_set writeSet;
-	fd_set exceptSet;
-	struct timeval timeout;
-	int error = 0;
-#if defined(_WIN32)
-	int errorLen = (int)sizeof(error);
-#else
-	socklen_t errorLen = (socklen_t)sizeof(error);
-#endif
-	int rcode;
-
-	if (!SetSockBlocking(sock, 0))
-		return connect(sock, (struct sockaddr *)saddr, sizeof(*saddr));
-	rcode = connect(sock, (struct sockaddr *)saddr, sizeof(*saddr));
-	if (gsiSocketIsError(rcode))
-	{
-		error = GOAGetLastError(sock);
-		if (error != WSAEWOULDBLOCK && error != WSAEINPROGRESS)
-			return -1;
-		FD_ZERO(&writeSet);
-		FD_SET(sock, &writeSet);
-		FD_ZERO(&exceptSet);
-		FD_SET(sock, &exceptSet);
-		timeout.tv_sec = SB_CONNECT_TIMEOUT / 1000;
-		timeout.tv_usec = (SB_CONNECT_TIMEOUT % 1000) * 1000;
-		rcode = select(FD_SETSIZE, NULL, &writeSet, &exceptSet, &timeout);
-		if (rcode <= 0 || FD_ISSET(sock, &exceptSet))
-			return -1;	// timed out, select failed, or (Windows) the connect failed
-		error = 0;
-		if (getsockopt(sock, SOL_SOCKET, SO_ERROR, (char *)&error, &errorLen) != 0 || error != 0)
-			return -1;	// (POSIX) the connect failed
-	}
-	SetSockBlocking(sock, 1);
-	return 0;
-}
-
 static SBError ServerListConnect(SBServerList *slist)
 /* RECON: unverified */ {
 	struct   sockaddr_in saddr;
@@ -505,7 +459,7 @@ static SBError ServerListConnect(SBServerList *slist)
 	saddr.sin_addr.s_addr = inet_addr(masterHostname);
 	if (saddr.sin_addr.s_addr == INADDR_NONE)
 	{
-		hent = gsiGetHostByName(masterHostname); // [CHOSEN, not recovered] OpenBF2 resolver seam
+		hent = gethostbyname(masterHostname);
 		if (!hent)
 			return sbe_dnserror; 
 		memcpy(&saddr.sin_addr.s_addr,hent->h_addr_list[0], sizeof(saddr.sin_addr.s_addr));
@@ -517,8 +471,7 @@ static SBError ServerListConnect(SBServerList *slist)
 		if (slist->slsocket == INVALID_SOCKET)
 			return sbe_socketerror;
 	}
-	// [CHOSEN, not recovered] OpenBF2 local change: a bounded connect (SB_CONNECT_TIMEOUT).
-	if (ServerListConnectWithTimeout(slist->slsocket, &saddr) != 0)
+	if (connect ( slist->slsocket, (struct sockaddr *) &saddr, sizeof(saddr) ) != 0)
 	{
 		closesocket(slist->slsocket);
 		slist->slsocket = INVALID_SOCKET;
@@ -597,7 +550,7 @@ static void SetupListChallenge(SBServerList *slist)
 }
 
 static SBError SendWithRetry(SBServerList *slist, char *data, int len)
-/* RECON: different 33:5274 */ {
+{
 	SBError err;
 	int ret = 0;
 	
@@ -732,15 +685,11 @@ SBError SBServerListConnectAndQuery(SBServerList *slist, const char *fieldList, 
 }
 
 SBError SBServerListGetLANList(SBServerList *slist, unsigned short startport, unsigned short endport, int queryversion)
-/* RECON: different 33:22618 */ {
+{
 	struct   sockaddr_in saddr;
 	unsigned short i;
 	unsigned char qr2_echo_request[] = {QR2_MAGIC_1, QR2_MAGIC_2, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00};
 	int qr2requestlen = sizeof(qr2_echo_request) / sizeof(qr2_echo_request[0]);
-#if !defined(_WIN32)
-	int sendFailure = 0;
-	slist->lansenderror = 0;
-#endif
 	if (slist->state != sl_disconnected)
 		SBServerListDisconnect(slist);
 
@@ -775,34 +724,12 @@ SBError SBServerListGetLANList(SBServerList *slist, unsigned short startport, un
 		endport = (unsigned short)(startport + 500);
 	for (i = startport ; i <= endport ; i += 1)
 	{
-#if !defined(_WIN32)
-		int sent;
-#endif
 		saddr.sin_port = htons(i);
-#if !defined(_WIN32)
-		if (queryversion == QVERSION_QR2) //send a QR2 echo request
-			sent = (int)sendto(slist->slsocket, (char*)qr2_echo_request,qr2requestlen,0,(struct sockaddr *)&saddr,sizeof(saddr));
-		else //send a GOA echo request
-			sent = (int)sendto(slist->slsocket, "\\echo\\test",10,0,(struct sockaddr *)&saddr,sizeof(saddr));
-		// [CHOSEN, not recovered] the browse itself is unchanged (a failed send is not an error).
-		// A denied macOS Local Network permission (or a firewall) fails the broadcast sendto and
-		// the LAN list stays silently empty; the first failure is logged once per browse and kept
-		// in lansenderror, from which the menu's ServerBrowser raises a message.
-		if (sent < 0 && sendFailure == 0)
-			sendFailure = errno;
-#else
 		if (queryversion == QVERSION_QR2) //send a QR2 echo request
 			sendto(slist->slsocket, (char*)qr2_echo_request,qr2requestlen,0,(struct sockaddr *)&saddr,sizeof(saddr));
 		else //send a GOA echo request
 			sendto(slist->slsocket, "\\echo\\test",10,0,(struct sockaddr *)&saddr,sizeof(saddr));
-#endif
 	}
-#if !defined(_WIN32)
-	slist->lansenderror = sendFailure;
-	if (sendFailure != 0)
-		fprintf(stderr, "LAN server search: sending the broadcast failed (%s); on macOS allow Local Network "
-			"access for OpenBF2 in System Settings > Privacy & Security > Local Network\n", strerror(sendFailure));
-#endif
 	slist->state = sl_lanbrowse;
 	slist->lanstarttime = current_time();
 	return sbe_noerror;
@@ -846,7 +773,7 @@ void SBServerListDisconnect(SBServerList *slist)
 }
 
 void SBServerListCleanup(SBServerList *slist)
-/* RECON: different 33:56500 */ {
+{
 	SBServerListDisconnect(slist);
 	SBServerListClear(slist);
 	SBRefStrHashCleanup(slist);
@@ -988,8 +915,6 @@ static void ParseServerIPPort(SBServerList *slist, char *buf, int len, goa_uint3
 	} else
 		*port = slist->defaultport;
 }
-
-
 
 
 //parse a server buffer
@@ -1686,7 +1611,7 @@ static SBError ProcessIncomingData(SBServerList *slist)
 }
 
 SBError SBGetServerRulesFromMaster(SBServerList *slist, goa_uint32 ip, unsigned short port)
-/* RECON: different 33:64498 */ {
+{
 	char requestBuffer[16];
 	unsigned short tmp;
 	unsigned short msgLen = 9;
@@ -1708,7 +1633,7 @@ SBError SBGetServerRulesFromMaster(SBServerList *slist, goa_uint32 ip, unsigned 
 }
 
 SBError SBSendMessageToServer(SBServerList *slist, goa_uint32 ip, unsigned short port, const char *data, int len)
-/* RECON: different 33:26684 */ {
+{
 	char requestBuffer[16];
 	unsigned short tmp;
 	unsigned short msgLen = 9;
@@ -1739,7 +1664,7 @@ SBError SBSendMessageToServer(SBServerList *slist, goa_uint32 ip, unsigned short
 }
 
 SBError SBSendPlayerSearchRequest(SBServerList *slist, char *searchName, int searchOptions, int maxResults, SBPlayerSearchCallbackFn callback)
-/* RECON: different 33:68018 */ {
+{
 	char requestBuffer[256];
 	unsigned short msgLen = 11;
 	int namelen;
@@ -1773,7 +1698,7 @@ SBError SBSendPlayerSearchRequest(SBServerList *slist, char *searchName, int sea
 
 
 SBError SBSendMaploopRequest(SBServerList *slist, SBServer server, SBMaploopCallbackFn callback)
-/* RECON: different 33:66578 */ {
+{
 	char requestBuffer[16];
 	unsigned short tmp;
 	unsigned short msgLen = 9;

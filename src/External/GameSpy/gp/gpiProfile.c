@@ -21,6 +21,21 @@ Please see the GameSpy Presence SDK documentation for more information
 #define GPI_PROFILE_GROW_SIZE        16
 #define GPI_PROFILE_CACHE_VERSION    2
 
+//TYPES
+///////
+// The leading fields of a GPIProfile, as set up for a new entry in the list.
+/////////////////////////////////////////////////////////////////////////////
+typedef struct
+{
+	int profileId;
+	int userId;
+	GPIBuddyStatus * buddyStatus;
+	GPIInfoCache * cache;
+	char * authSig;
+	int requestCount;
+	char * peerSig;
+} GPIProfileEntry;
+
 // GLOBALS
 //////////
 static char GPIInfoCacheFilename[FILENAME_MAX + 1] = "gp.info";
@@ -220,16 +235,7 @@ gpiReadDiskProfile(
 /* RECON: unverified */ {
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	FILE * fp;
-	struct
-	{
-		int profileId;
-		int userId;
-		GPIBuddyStatus * buddyStatus;
-		GPIInfoCache * cache;
-		char * authSig;
-		int requestCount;
-		char * peerSig;
-	} profile;
+	GPIProfileEntry profile;
 	int c;
 	int rcode;
 	GPIBool failed;
@@ -434,7 +440,7 @@ gpiReadDiskProfile(
 	{
 		// Copy the profile we've set up into the list.
 		///////////////////////////////////////////////
-		memcpy(pProfile, &profile, sizeof(profile));
+		*(GPIProfileEntry *)pProfile = profile;
 
 		// Copy the info if valid.
 		//////////////////////////
@@ -697,8 +703,6 @@ gpiProfileListAdd(
 	GPIProfileList * profileList = &iconnection->profileList;
 	GPIProfile * pProfile;
 
-	assert(id > 0);
-
 	if(id <= 0)
 		return NULL;
 
@@ -709,16 +713,7 @@ gpiProfileListAdd(
 
 	// Setup the new profile.
 	/////////////////////////
-	struct
-	{
-		int profileId;
-		int userId;
-		GPIBuddyStatus * buddyStatus;
-		GPIInfoCache * cache;
-		char * authSig;
-		int requestCount;
-		char * peerSig;
-	} profile;
+	GPIProfileEntry profile;
 	profile.profileId = id;
 	profile.userId = 0;
 	profile.buddyStatus = NULL;

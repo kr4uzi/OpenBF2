@@ -142,13 +142,12 @@ void HealthMonitor::sampleFrame()
 
  
 void HealthMonitor::flushAndClear()
-/* RECON: different 33:52320 */ {
-    io::IStream* stream = logStream(m_log);
-    std::ostringstream text;
-    text << static_cast<unsigned int>(WorldPref::getTickCount()) << " - ";
-    text << m_fps << " " << m_players << " " << m_ghosts << " " << m_soldiers << " "
-         << m_alive << " " << m_objects << " " << m_netwobj << " " << m_dframe << " "
-         << m_oframe << std::endl;
+{
+    LogWriter writer(logStream(m_log));
+    writer.text << static_cast<unsigned int>(WorldPref::getTickCount()) << " - ";
+    writer.text << m_fps << " " << m_players << " " << m_ghosts << " " << m_soldiers << " "
+                << m_alive << " " << m_objects << " " << m_netwobj << " " << m_dframe << " "
+                << m_oframe << std::endl;
 
     m_fps.clear();
     m_players.clear();
@@ -159,10 +158,6 @@ void HealthMonitor::flushAndClear()
     m_netwobj.clear();
     m_oframe.clear();
     m_dframe.clear();
-    if (stream) {
-        const std::string value = text.str();
-        stream->write(value.c_str(), static_cast<unsigned int>(value.length()));
-    }
 }
 
  

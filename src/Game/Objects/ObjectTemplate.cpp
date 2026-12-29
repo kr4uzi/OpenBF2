@@ -309,13 +309,13 @@ bool ObjectTemplate::makeScript(io::IStream* stream)
      
     if ((getFlags() & 0x80) && !(getFlags() & 1))
     {
-        script << "ObjectTemplate.activeSafe "
+        script << "ObjectTemplate.create "
                << objectTemplateManager->getClassNameFromTemplateClassID(getClassID())
                << " " << getName() << std::endl;
     }
     else
     {
-        script << "ObjectTemplate.create "
+        script << "ObjectTemplate.activeSafe "
                << objectTemplateManager->getClassNameFromTemplateClassID(getClassID())
                << " " << getName() << std::endl;
     }
@@ -343,8 +343,8 @@ bool ObjectTemplate::makeScript(io::IStream* stream)
         IBase* component = reinterpret_cast<IBase*>(it->second.get());
 
         IObjectTemplateComponent* templateComponent =
-            static_cast<IObjectTemplateComponent*>(
-                component->queryInterface(IID_IObjectTemplateComponent));
+            static_cast<IObjectTemplateComponent*>(static_cast<IBase*>(
+                component->queryInterface(IID_IObjectTemplateComponent)));
         if (!templateComponent)
             continue;
 
@@ -370,7 +370,7 @@ bool ObjectTemplate::makeScript(io::IStream* stream)
         if (!saveable->makeScript(stream))
             return false;
 
-        static const char endMarker[] = "rem ---EndComp ---\n";
+        const char* endMarker = "rem ---EndComp ---\n";
         stream->write(endMarker, static_cast<unsigned int>(std::strlen(endMarker)));
     }
 

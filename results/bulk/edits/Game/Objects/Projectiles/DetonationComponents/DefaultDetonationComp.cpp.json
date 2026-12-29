@@ -111,6 +111,10 @@
     {
       "new": "bool DefaultDetonationComp::hasUpdate() const\n{\n    const DefaultDetonationCompTemplate* t = m_template;\n    return t->m_detonateDistanceToTarget > 0.0f\n        || t->m_triggerRadius > 0.0f\n        || t->m_timeUntilCanDetonate > 0.0f;\n}\n",
       "old": "bool DefaultDetonationComp::hasUpdate() const\n{\n    if (m_template->getDetonateDistanceToTarget() > 0.0f)\n        return true;\n    if (m_template->m_triggerRadius > 0.0f)\n        return true;\n    return m_template->m_timeUntilCanDetonate > 0.0f;\n}\n"
+    },
+    {
+      "new": "        std::ostream& out = script << \"ObjectTemplate.detonation.effectRotation \";\n        out << m_effectRotation[0] << '/';\n        out << m_effectRotation[1] << '/';\n        out << m_effectRotation[2] << std::endl;\n",
+      "old": "        script << \"ObjectTemplate.detonation.effectRotation \"\n               << m_effectRotation[0] << '/' << m_effectRotation[1] << '/' << m_effectRotation[2]\n               << std::endl;\n"
     }
   ],
   "version": 1

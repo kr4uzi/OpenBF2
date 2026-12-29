@@ -47,6 +47,38 @@
     {
       "new": "\tfor (; i < 40; i++)\n\t{\n\t\tif (qrec->ipverify[i].addr.sin_addr.s_addr != 0 && (now - qrec->ipverify[i].createtime > QR2_IPVERIFY_TIMEOUT))\n",
       "old": "\tfor (; i < QR2_IPVERIFY_ARRAY_SIZE; i++)\n\t{\n\t\tif (qrec->ipverify[i].addr.sin_addr.s_addr != 0 && (now - qrec->ipverify[i].createtime > QR2_IPVERIFY_TIMEOUT))\n"
+    },
+    {
+      "new": "\n",
+      "old": "\t// ELF qr2_parse_queryA 0x084CA5A0 rejects len <= 3; the dedicated PE\n\t// (0x61C683/0x61C69F) and BF2.exe (0x66A793/0x66A7AF) reject len < 3.\n\t// [PLATFORM] These objects are built once per platform for client and server,\n\t// so Windows follows both PE images and POSIX builds follow the Linux server.\n#if defined(_WIN32)\n"
+    },
+    {
+      "new": "",
+      "old": "#else\n\tif (len <= 3)\n#endif\n"
+    },
+    {
+      "new": "",
+      "old": "\tint firstFreeIndex = -1;\n\tint numDuplicates = 0;\n"
+    },
+    {
+      "new": "\t// find the first free index\n",
+      "old": "\t// check if this ip/port combo is already in the list\n"
+    },
+    {
+      "new": "\t\tif (qrec->ipverify[i].addr.sin_addr.s_addr == 0)\n",
+      "old": "\t\t// Mark the first free index when/if found\n\t\tif (firstFreeIndex == -1 && qrec->ipverify[i].addr.sin_addr.s_addr == 0)\n\t\t\tfirstFreeIndex = i;\n\t\t// Count any indexes that match this IP/port\n\t\tif (qrec->ipverify[i].addr.sin_addr.s_addr == sender->sin_addr.s_addr &&\n\t\t\tqrec->ipverify[i].addr.sin_port == sender->sin_port)\n"
+    },
+    {
+      "new": "\t\t\t// create a random challenge for this ip/port combo\n\t\t\tqrec->ipverify[i].addr = *sender;\n\t\t\tqrec->ipverify[i].challenge = htonl( (rand() << 16) | rand() );\n\t\t\tqrec->ipverify[i].createtime = now;\n\n\t\t\tqr2_buffer_add_int(buf, (int)qrec->ipverify[i].challenge);\n\t\t\treturn gsi_true; // buffer ready to be sent\n",
+      "old": "\t\t\tnumDuplicates++;\n"
+    },
+    {
+      "new": "\treturn gsi_false; // no free indexes\n",
+      "old": "\t// discard if too many duplicates or no index found\n\tif (numDuplicates > QR2_IPVERIFY_MAXDUPLICATES)\n\t\treturn gsi_false;\n\tif (firstFreeIndex == -1)\n\t\treturn gsi_false; // no free indexes\n\n\t\n\t// create a random challenge for this ip/port combo\n\tqrec->ipverify[firstFreeIndex].addr = *sender;\n\tqrec->ipverify[firstFreeIndex].challenge = htonl( (rand() << 16) | rand() );\n\tqrec->ipverify[firstFreeIndex].createtime = now;\n\n\tqr2_buffer_add_int(buf, (int)qrec->ipverify[firstFreeIndex].challenge);\n\treturn gsi_true; // buffer ready to be sent\n"
+    },
+    {
+      "new": "\t\t\treturn gsi_false; // wrong challenge for this ip/port combo\n",
+      "old": "\t\t\t//else\n\t\t\t//   keep searching...a single IP may have multiple outstanding challenges.\n"
     }
   ],
   "version": 1

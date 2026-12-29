@@ -11,6 +11,42 @@
     {
       "new": "\tif ((flags & (HAS_FULL_RULES_FLAG|HAS_KEYS_FLAG)) == 0 && ((server->state & STATE_BASICKEYS) | (server->state & STATE_FULLKEYS)))\n\t{\n\t\tserver->state &= ~(STATE_BASICKEYS|STATE_FULLKEYS);\n\t}\n",
       "old": "\t{\n\t\tunsigned char state = SBServerGetState(server);\n\t\tif ((flags & (HAS_FULL_RULES_FLAG|HAS_KEYS_FLAG)) == 0 && ((state & STATE_BASICKEYS) | (state & STATE_FULLKEYS)))\n\t\t{\n\t\t\tstate &= (unsigned char)~(STATE_BASICKEYS|STATE_FULLKEYS);\n\t\t\tSBServerSetState(server, state);\n\t\t}\n\t}\n"
+    },
+    {
+      "new": "",
+      "old": "// [CHOSEN, not recovered] OpenBF2 local change (LOCAL_CHANGES.md): the master-list connect gives\n// up after this many milliseconds. The SDK's blocking connect waits for the operating system's TCP\n// timeout (75 s on macOS, about 21 s on Windows) when the list server's name resolves to an address\n// that never answers, and the game's menu is frozen for that time.\n#define SB_CONNECT_TIMEOUT 5000\n\n// [CHOSEN, not recovered] OpenBF2 local change: connect with SB_CONNECT_TIMEOUT. Returns 0 when\n// connected; the socket is blocking again afterwards, as after the SDK's connect.\nstatic int ServerListConnectWithTimeout(SOCKET sock, struct sockaddr_in *saddr)\n{\n\tfd_set writeSet;\n\tfd_set exceptSet;\n\tstruct timeval timeout;\n\tint error = 0;\n#if defined(_WIN32)\n\tint errorLen = (int)sizeof(error);\n#else\n\tsocklen_t errorLen = (socklen_t)sizeof(error);\n#endif\n\tint rcode;\n\n\tif (!SetSockBlocking(sock, 0))\n\t\treturn connect(sock, (struct sockaddr *)saddr, sizeof(*saddr));\n\trcode = connect(sock, (struct sockaddr *)saddr, sizeof(*saddr));\n\tif (gsiSocketIsError(rcode))\n\t{\n\t\terror = GOAGetLastError(sock);\n\t\tif (error != WSAEWOULDBLOCK && error != WSAEINPROGRESS)\n\t\t\treturn -1;\n\t\tFD_ZERO(&writeSet);\n\t\tFD_SET(sock, &writeSet);\n\t\tFD_ZERO(&exceptSet);\n\t\tFD_SET(sock, &exceptSet);\n\t\ttimeout.tv_sec = SB_CONNECT_TIMEOUT / 1000;\n\t\ttimeout.tv_usec = (SB_CONNECT_TIMEOUT % 1000) * 1000;\n\t\trcode = select(FD_SETSIZE, NULL, &writeSet, &exceptSet, &timeout);\n\t\tif (rcode <= 0 || FD_ISSET(sock, &exceptSet))\n\t\t\treturn -1;\t// timed out, select failed, or (Windows) the connect failed\n\t\terror = 0;\n\t\tif (getsockopt(sock, SOL_SOCKET, SO_ERROR, (char *)&error, &errorLen) != 0 || error != 0)\n\t\t\treturn -1;\t// (POSIX) the connect failed\n\t}\n\tSetSockBlocking(sock, 1);\n\treturn 0;\n}\n\n"
+    },
+    {
+      "new": "\t\thent = gethostbyname(masterHostname);\n",
+      "old": "\t\thent = gsiGetHostByName(masterHostname); // [CHOSEN, not recovered] OpenBF2 resolver seam\n"
+    },
+    {
+      "new": "\tif (connect ( slist->slsocket, (struct sockaddr *) &saddr, sizeof(saddr) ) != 0)\n",
+      "old": "\t// [CHOSEN, not recovered] OpenBF2 local change: a bounded connect (SB_CONNECT_TIMEOUT).\n\tif (ServerListConnectWithTimeout(slist->slsocket, &saddr) != 0)\n"
+    },
+    {
+      "new": "",
+      "old": "#if !defined(_WIN32)\n\tint sendFailure = 0;\n\tslist->lansenderror = 0;\n#endif\n"
+    },
+    {
+      "new": "",
+      "old": "#if !defined(_WIN32)\n\t\tint sent;\n#endif\n"
+    },
+    {
+      "new": "",
+      "old": "#if !defined(_WIN32)\n\t\tif (queryversion == QVERSION_QR2) //send a QR2 echo request\n\t\t\tsent = (int)sendto(slist->slsocket, (char*)qr2_echo_request,qr2requestlen,0,(struct sockaddr *)&saddr,sizeof(saddr));\n\t\telse //send a GOA echo request\n\t\t\tsent = (int)sendto(slist->slsocket, \"\\\\echo\\\\test\",10,0,(struct sockaddr *)&saddr,sizeof(saddr));\n\t\t// [CHOSEN, not recovered] the browse itself is unchanged (a failed send is not an error).\n\t\t// A denied macOS Local Network permission (or a firewall) fails the broadcast sendto and\n\t\t// the LAN list stays silently empty; the first failure is logged once per browse and kept\n\t\t// in lansenderror, from which the menu's ServerBrowser raises a message.\n\t\tif (sent < 0 && sendFailure == 0)\n\t\t\tsendFailure = errno;\n#else\n"
+    },
+    {
+      "new": "\t\t\tsendto(slist->slsocket, \"\\\\echo\\\\test\",10,0,(struct sockaddr *)&saddr,sizeof(saddr));\n\t}\n",
+      "old": "\t\t\tsendto(slist->slsocket, \"\\\\echo\\\\test\",10,0,(struct sockaddr *)&saddr,sizeof(saddr));\n#endif\n\t}\n"
+    },
+    {
+      "new": "",
+      "old": "#if !defined(_WIN32)\n\tslist->lansenderror = sendFailure;\n\tif (sendFailure != 0)\n\t\tfprintf(stderr, \"LAN server search: sending the broadcast failed (%s); on macOS allow Local Network \"\n\t\t\t\"access for OpenBF2 in System Settings > Privacy & Security > Local Network\\n\", strerror(sendFailure));\n#endif\n"
+    },
+    {
+      "new": "\t\t*port = slist->defaultport;\n}\n\n\n",
+      "old": "\t\t*port = slist->defaultport;\n}\n\n\n\n\n"
     }
   ],
   "version": 1

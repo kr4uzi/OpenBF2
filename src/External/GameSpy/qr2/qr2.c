@@ -1052,15 +1052,8 @@ static void qr_process_query(qr2_t qrec, qr2_buffer_t buf, uchar *qdata, int len
 	uchar *serverkeys = NULL;
 	uchar *playerkeys = NULL;
 	uchar *teamkeys = NULL;
-	// ELF qr2_parse_queryA 0x084CA5A0 rejects len <= 3; the dedicated PE
-	// (0x61C683/0x61C69F) and BF2.exe (0x66A793/0x66A7AF) reject len < 3.
-	// [PLATFORM] These objects are built once per platform for client and server,
-	// so Windows follows both PE images and POSIX builds follow the Linux server.
-#if defined(_WIN32)
+
 	if (len < 3)
-#else
-	if (len <= 3)
-#endif
 	{
 		gsDebugFormat(GSIDebugCat_QR2, GSIDebugType_Network, GSIDebugLevel_WarmError,
 			"Discarding invalid query (too short#1: %d bytes total)\r\n", len);
@@ -1291,8 +1284,6 @@ static gsi_bool qr2_process_ip_verify(qr2_t qrec, struct qr2_buffer_s* buf, stru
 /* RECON: unverified */ {
 	int i=0;
 	gsi_time now = current_time();
-	int firstFreeIndex = -1;
-	int numDuplicates = 0;
 
 	// if the query challenge is disabled, return 0 as the challenge
 	if ((qrec->backendoptions & QR2_OPTION_USE_QUERY_CHALLENGE) == 0)
@@ -1301,34 +1292,22 @@ static gsi_bool qr2_process_ip_verify(qr2_t qrec, struct qr2_buffer_s* buf, stru
 		return gsi_true;
 	}
 
-	// check if this ip/port combo is already in the list
+	// find the first free index
 	for (; i < QR2_IPVERIFY_ARRAY_SIZE; i++)
 	{
-		// Mark the first free index when/if found
-		if (firstFreeIndex == -1 && qrec->ipverify[i].addr.sin_addr.s_addr == 0)
-			firstFreeIndex = i;
-		// Count any indexes that match this IP/port
-		if (qrec->ipverify[i].addr.sin_addr.s_addr == sender->sin_addr.s_addr &&
-			qrec->ipverify[i].addr.sin_port == sender->sin_port)
+		if (qrec->ipverify[i].addr.sin_addr.s_addr == 0)
 		{
-			numDuplicates++;
+			// create a random challenge for this ip/port combo
+			qrec->ipverify[i].addr = *sender;
+			qrec->ipverify[i].challenge = htonl( (rand() << 16) | rand() );
+			qrec->ipverify[i].createtime = now;
+
+			qr2_buffer_add_int(buf, (int)qrec->ipverify[i].challenge);
+			return gsi_true; // buffer ready to be sent
 		}
 	}
 
-	// discard if too many duplicates or no index found
-	if (numDuplicates > QR2_IPVERIFY_MAXDUPLICATES)
-		return gsi_false;
-	if (firstFreeIndex == -1)
-		return gsi_false; // no free indexes
-
-	
-	// create a random challenge for this ip/port combo
-	qrec->ipverify[firstFreeIndex].addr = *sender;
-	qrec->ipverify[firstFreeIndex].challenge = htonl( (rand() << 16) | rand() );
-	qrec->ipverify[firstFreeIndex].createtime = now;
-
-	qr2_buffer_add_int(buf, (int)qrec->ipverify[firstFreeIndex].challenge);
-	return gsi_true; // buffer ready to be sent
+	return gsi_false; // no free indexes
 }
 
 // Check if the returned ipverify value matches the random we sent earlier
@@ -1348,8 +1327,7 @@ static gsi_bool qr2_check_ip_verify(qr2_t qrec, struct sockaddr_in* sender, gsi_
 				qrec->ipverify[i].addr.sin_port = 0;
 				return gsi_true;
 			}
-			//else
-			//   keep searching...a single IP may have multiple outstanding challenges.
+			return gsi_false; // wrong challenge for this ip/port combo
 		}
 	}
 	return gsi_false;
@@ -1370,7 +1348,7 @@ static void qr2_expire_ip_verify(qr2_t qrec)
 
 /* parse_query: parse an incoming query and reply to each query */
 void qr2_parse_queryA(qr2_t qrec, char *query, int len, struct sockaddr *sender)
-/* RECON: different 33:41407 */ {
+{
 	struct qr2_buffer_s buf;
 	char ptype;
 	char *reqkey;
@@ -1628,7 +1606,7 @@ static void send_keepalive(qr2_t qrec)
 /* send_heartbeat: Sends a heartbeat to the gamemaster,
 adds \statechanged\ if statechanged != 0 */
 static void send_heartbeat(qr2_t qrec, int statechanged)
-/* RECON: different 33:5230 */ {
+{
 	struct qr2_buffer_s buf;
 	//int ret;
 	int i;

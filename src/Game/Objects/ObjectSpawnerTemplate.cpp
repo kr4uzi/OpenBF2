@@ -85,8 +85,25 @@ IObject* ObjectSpawnerTemplate::createObject() const
 }
 
  
+std::string ObjectSpawnerTemplate::getObjectTemplate() const
+/* RECON: different 33:61209 */ {
+    std::stringstream out;
+    for (unsigned int i = 0; i < 3; ++i)
+        if (!m_objectTemplates[i].name.empty()) out << m_objectTemplates[i].name << std::endl;
+    return out.str();
+}
+
+ 
+std::string ObjectSpawnerTemplate::getObjectTemplate(unsigned int index) const
+{
+    std::stringstream out;
+    if (!m_objectTemplates[index].name.empty()) out << m_objectTemplates[index].name;
+    return out.str();
+}
+
+
 bool ObjectSpawnerTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:52995 */ {
+{
     std::ostringstream out;
     if (!SimpleObjectTemplate::makeScript(stream)) return false;
     for (unsigned int i = 0; i < 3; ++i)
@@ -112,23 +129,6 @@ bool ObjectSpawnerTemplate::makeScript(io::IStream* stream)
     if (m_teamOnVehicle) out << "ObjectTemplate.teamOnVehicle " << m_teamOnVehicle << std::endl;
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
-}
-
- 
-std::string ObjectSpawnerTemplate::getObjectTemplate() const
-/* RECON: different 33:61209 */ {
-    std::stringstream out;
-    for (unsigned int i = 0; i < 3; ++i)
-        if (!m_objectTemplates[i].name.empty()) out << m_objectTemplates[i].name << std::endl;
-    return out.str();
-}
-
- 
-std::string ObjectSpawnerTemplate::getObjectTemplate(unsigned int index) const
-{
-    std::stringstream out;
-    if (!m_objectTemplates[index].name.empty()) out << m_objectTemplates[index].name;
-    return out.str();
 }
 
  
@@ -190,8 +190,8 @@ bool  ObjectSpawnerTemplate::getHoldObject()             { return m_holdObject; 
 void  ObjectSpawnerTemplate::setTeamOnVehicle(bool v)    { m_teamOnVehicle = v; }
 bool  ObjectSpawnerTemplate::getTeamOnVehicle()          { return m_teamOnVehicle; }
 
- 
- 
+
+
 void ObjectSpawnerTemplate::preCache() const
 {
     const_cast<ObjectSpawnerTemplate*>(this)->updateFlags(0x20, 0);

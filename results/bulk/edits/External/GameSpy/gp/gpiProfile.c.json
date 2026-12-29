@@ -39,6 +39,26 @@
     {
       "new": "\tif(gpiGetProfile(connection, (GPProfile)id, &pProfile))\n\t\treturn pProfile;\n\n\treturn NULL;\n",
       "old": "\tif(gpiGetProfile(connection, (GPProfile)id, &pProfile))\n\t\treturn pProfile;\n\n\t// It wasn't added.\n\t///////////////////\n\treturn NULL;\n"
+    },
+    {
+      "new": "#define GPI_PROFILE_CACHE_VERSION    2\n\n//TYPES\n///////\n// The leading fields of a GPIProfile, as set up for a new entry in the list.\n/////////////////////////////////////////////////////////////////////////////\ntypedef struct\n{\n\tint profileId;\n\tint userId;\n\tGPIBuddyStatus * buddyStatus;\n\tGPIInfoCache * cache;\n\tchar * authSig;\n\tint requestCount;\n\tchar * peerSig;\n} GPIProfileEntry;\n\n",
+      "old": "#define GPI_PROFILE_CACHE_VERSION    2\n\n"
+    },
+    {
+      "new": "\tFILE * fp;\n\tGPIProfileEntry profile;\n\tint c;\n",
+      "old": "\tFILE * fp;\n\tstruct\n\t{\n\t\tint profileId;\n\t\tint userId;\n\t\tGPIBuddyStatus * buddyStatus;\n\t\tGPIInfoCache * cache;\n\t\tchar * authSig;\n\t\tint requestCount;\n\t\tchar * peerSig;\n\t} profile;\n\tint c;\n"
+    },
+    {
+      "new": "\t\t*(GPIProfileEntry *)pProfile = profile;\n",
+      "old": "\t\tmemcpy(pProfile, &profile, sizeof(profile));\n"
+    },
+    {
+      "new": "",
+      "old": "\tassert(id > 0);\n\n"
+    },
+    {
+      "new": "\t/////////////////////////\n\tGPIProfileEntry profile;\n\tprofile.profileId = id;\n",
+      "old": "\t/////////////////////////\n\tstruct\n\t{\n\t\tint profileId;\n\t\tint userId;\n\t\tGPIBuddyStatus * buddyStatus;\n\t\tGPIInfoCache * cache;\n\t\tchar * authSig;\n\t\tint requestCount;\n\t\tchar * peerSig;\n\t} profile;\n\tprofile.profileId = id;\n"
     }
   ],
   "version": 1

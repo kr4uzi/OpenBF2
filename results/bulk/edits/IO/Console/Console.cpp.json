@@ -327,6 +327,10 @@
     {
       "new": "std::string OldConsole::listVariables(const std::string& filter)\n{\n    std::string out = \"\";\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator it = NULL;\n\n    for (int level = 0; level <= m_depth; ++level)      \n    {\n        for (it = m_levels[level].m_variables.begin();\n             it != m_levels[level].m_variables.end(); ++it)\n        {\n             \n            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),\n                                  static_cast<int>(filter.length())) != 0)\n                continue;\n\n            std::stringstream line;\n",
       "old": "std::string OldConsole::listVariables(const std::string& filter)\n{\n    std::string out;\n\n    for (int level = 0; level <= m_depth; ++level)      \n    {\n        const std::map<std::string, std::string, NoCaseStringCompare>& table =\n            m_levels[level].m_variables;\n\n        for (std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =\n                 table.begin(); it != table.end(); ++it)\n        {\n             \n            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),\n                                  static_cast<int>(filter.length())) != 0)\n                continue;\n\n            std::ostringstream line;\n"
+    },
+    {
+      "new": "        const int status = handleCommand(line, result,\n            static_cast<AccessType>((fullAccess || (m_access & 2)) ? 7 : 1));\n",
+      "old": "        int status;\n        if (fullAccess || (m_access & 2))\n            status = handleCommand(line, result, static_cast<AccessType>(7));\n        else\n            status = handleCommand(line, result, static_cast<AccessType>(1));\n"
     }
   ],
   "version": 1

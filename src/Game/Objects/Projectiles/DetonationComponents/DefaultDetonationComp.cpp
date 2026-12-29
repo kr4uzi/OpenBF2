@@ -1175,9 +1175,10 @@ bool DefaultDetonationCompTemplate::makeScript(io::IStream* stream)
 
     if (vectorLength(m_effectRotation) > 0.0f)
     {
-        script << "ObjectTemplate.detonation.effectRotation "
-               << m_effectRotation[0] << '/' << m_effectRotation[1] << '/' << m_effectRotation[2]
-               << std::endl;
+        std::ostream& out = script << "ObjectTemplate.detonation.effectRotation ";
+        out << m_effectRotation[0] << '/';
+        out << m_effectRotation[1] << '/';
+        out << m_effectRotation[2] << std::endl;
     }
 
     if (!m_useCollisionNormal)
