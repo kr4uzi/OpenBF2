@@ -162,8 +162,7 @@ bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
     m_updateStartBitPos = stream.getBitPosition();                                
     m_next = m_head;                                                              
 
-    unsigned int mask = stateMask;
-    stream.writeBits(&mask, 2);                                                   
+    stream.writeUnsigned(stateMask, 2);                                           
 
     world::ArmorGLComp* const armor =
         static_cast<world::ArmorGLComp*>(m_object->getArmorComponent());          
@@ -180,20 +179,7 @@ bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
             const unsigned int upper = static_cast<unsigned int>(
                   static_cast<int>( armor->getMaxHitPoints())
                 + static_cast<int>( armor->getMaxWreckHitPoints()));
-            if (value >= lower && value <= upper)
-            {
-                const unsigned int range = upper - lower;
-                unsigned int bits = 0;
-                if (range != 0xFFFFFFFFu)
-                {
-                    do
-                        ++bits;
-                    while (range + 1 > (1u << (bits & 31u)) - 1);
-                }
-                unsigned int scratch = value - lower;
-                stream.writeBits(&scratch, bits);
-            }
-            else
+            if (value < lower || value > upper)
             {
                 stream.setError(4);                   
                 Debug(DEBUGTYPE_7, "IO/BitStream.inl", 59, "")
@@ -201,30 +187,38 @@ bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
                     << " lower " << lower
                     << " upper: " << upper;
             }
+            else
+            {
+                const unsigned int range = upper - lower;
+                unsigned int bits = 0;
+                while (range + 1 > (1u << bits) - 1)
+                    ++bits;
+                stream.writeUnsigned(value - lower, bits);
+            }
         }
         if (stateMask & 0x2)
         {
-            const BaseLine& rec = m_baselines[m_next];
+            const Vec3& direction = m_baselines[m_next].lastHitDirection;
             if (stream.hasCompressionVector())
             {
-                stream.writeCompressedVector(rec.lastHitDirection, stream.getCompressionVector(),
+                stream.writeCompressedVector(direction, stream.getCompressionVector(),
                                              0.0099999998f);
             }
             else
             {
                 unsigned int selector = 0;            
                 stream.writeBits(&selector, 2);
-                stream.writeBits(&rec.lastHitDirection.x, 32);
-                stream.writeBits(&rec.lastHitDirection.y, 32);
-                stream.writeBits(&rec.lastHitDirection.z, 32);
+                stream.writeBits(&direction.x, 32);
+                stream.writeBits(&direction.y, 32);
+                stream.writeBits(&direction.z, 32);
             }
         }
     }
     else
     {
          
-        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/DestroyableObjectNetworkable.cpp", 110,
-              __FUNCTION__) << "must have armor comp";
+        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/DestroyableObjectNetworkable.cpp", 110)
+            << "must have armor comp";
     }
 
     if (stream.hasError())

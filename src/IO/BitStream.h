@@ -72,6 +72,18 @@ public:
         value = static_cast<unsigned short>(readUnsigned(16));
     }
 
+    void readVector(Vec3& out)
+    /* RECON: unverified */ {
+        Vec3 value;
+        value.x = 0.0f;
+        value.y = 0.0f;
+        value.z = 0.0f;
+        readBits(&value.x, 32);
+        readBits(&value.y, 32);
+        readBits(&value.z, 32);
+        out = value;
+    }
+
     void readString(std::string& out)
     /* RECON: unverified */ {
         unsigned short n;

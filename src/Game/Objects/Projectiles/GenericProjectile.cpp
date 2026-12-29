@@ -248,6 +248,11 @@ bool projectileAcceleration(const Vec3& input, const Vec3& forward, float maximu
  
  
  
+inline int GenericProjectile::getTemplatePhysicsType() const
+/* RECON: unverified */ {
+    return m_template->m_physicsType;
+}
+
 GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemplate)
     : Bundle(objectTemplate),
       m_refCount(1),
@@ -256,7 +261,7 @@ GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemp
       m_isActive(false),
       m_byte181(false),
       m_dword198(-1),
-      m_dword1B4(0),
+      m_dword1B4(0.0f),
       m_dword1B8(0),
       m_dword1BC(0),
       m_damage(objectTemplate->m_projectileDamage),
@@ -295,7 +300,7 @@ GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemp
     m_soundComp = 0;
 
      
-    if (m_template->m_physicsType == 3 || m_template->m_physicsType == 4)
+    if (getTemplatePhysicsType() == 3 || getTemplatePhysicsType() == 4)
     {
         PointPhysicsNode* const node = static_cast<PointPhysicsNode*>(L::physicsNode(this));
         if (node)

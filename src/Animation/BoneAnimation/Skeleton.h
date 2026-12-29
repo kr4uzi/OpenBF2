@@ -28,10 +28,11 @@ struct MatrixRow
 
     void set(float newX, float newY, float newZ, float newW)
     /* RECON: unverified */ {
-        x = newX;
-        y = newY;
-        z = newZ;
-        w = newW;
+        float* values = &x;
+        values[0] = newX;
+        values[1] = newY;
+        values[2] = newZ;
+        values[3] = newW;
     }
 
     static void* operator new[](std::size_t, void* place) /* RECON: unverified */ { return place; }

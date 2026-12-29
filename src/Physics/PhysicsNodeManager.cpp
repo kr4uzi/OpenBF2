@@ -101,7 +101,7 @@ void PhysicsNodeManager::addPhysicsNode(IPhysicsNode* node)
 /* RECON: different 33:12731 */ {
     if (!node)
         return;
-    if (node->m_listPosition != m_physicsNodeList.end())     
+    if (node->isListed(m_physicsNodeList))
         return;
     if (!node->getIsMobile())                                
         return;

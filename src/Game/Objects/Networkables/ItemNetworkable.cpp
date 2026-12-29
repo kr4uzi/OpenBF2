@@ -14,9 +14,9 @@
 namespace dice {
 namespace hfe {
 namespace {
-inline Vec3 itemPosition(const Mat4& transform)
+inline const Vec3& itemPosition(const Mat4& transform)
 /* RECON: unverified */ {
-    return Vec3(transform.m[12], transform.m[13], transform.m[14]);
+    return *reinterpret_cast<const Vec3*>(&transform.m[12]);
 }
 
 Vec3 itemStatsColour()

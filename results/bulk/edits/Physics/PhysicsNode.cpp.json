@@ -383,6 +383,22 @@
     {
       "new": "    Vec3 drag = vecScale(m_rotationalSpeed, k);\n",
       "old": "    Vec3 drag(m_rotationalSpeed.x * k, m_rotationalSpeed.y * k, m_rotationalSpeed.z * k);\n"
+    },
+    {
+      "new": "static inline void setComponents(Vec3& v, float x, float y, float z)\n{\n    float* dst = &v.x;\n    dst[0] = x;\n    dst[1] = y;\n    dst[2] = z;\n}\n\nstatic inline void copyComponents(Vec3& dst, const Vec3& src)\n{\n    dst.x = src.x;\n    dst.y = src.y;\n    dst.z = src.z;\n}\n\nvoid PhysicsNode::reset(bool full)\n{\n    PointPhysicsNode::reset(full);\n    setComponents(m_rotationalSpeed, 0.0f, 0.0f, 0.0f);\n    setComponents(m_angularIntegrationVelocity, 0.0f, 0.0f, 0.0f);\n    setComponents(m_rotationalAcceleration, 0.0f, 0.0f, 0.0f);\n    setComponents(m_positionalFriction, 0.0f, 0.0f, 0.0f);\n    setComponents(m_rotationalFriction, 0.0f, 0.0f, 0.0f);\n    m_dwordF4 = 0;\n    setComponents(m_localAngularSpeed, 0.0f, 0.0f, 0.0f);\n",
+      "old": "void PhysicsNode::reset(bool full)\n{\n    PointPhysicsNode::reset(full);\n    m_rotationalSpeed.set(0.0f, 0.0f, 0.0f);\n    m_angularIntegrationVelocity.set(0.0f, 0.0f, 0.0f);\n    m_rotationalAcceleration.set(0.0f, 0.0f, 0.0f);\n    m_positionalFriction.set(0.0f, 0.0f, 0.0f);\n    m_rotationalFriction.set(0.0f, 0.0f, 0.0f);\n    m_dwordF4 = 0;\n    m_localAngularSpeed.set(0.0f, 0.0f, 0.0f);\n"
+    },
+    {
+      "new": "                copyComponents(position, Vec3::getZero());\n",
+      "old": "                position = Vec3::getZero();\n"
+    },
+    {
+      "new": "    Mat4 result;\n    float* m = result.m;\n    float* row = m;\n    unsigned int count = 4;\n    while (count--) {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n        row += 4;\n    }\n    m[0] = m[5] = m[10] = m[15] = 1.0f;\n    return result;\n",
+      "old": "    Mat4 result;\n    float* row = result.m;\n    unsigned int count = 4;\n    while (count--) {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n        row += 4;\n    }\n    result.m[0] = result.m[5] = result.m[10] = result.m[15] = 1.0f;\n    return result;\n"
+    },
+    {
+      "new": "    : m_refCount(1),\n      m_rotationalSpeed(0.0f, 0.0f, 0.0f),\n      m_rotationalAcceleration(0.0f, 0.0f, 0.0f),\n      m_localAngularSpeed(0.0f, 0.0f, 0.0f),\n      m_angularIntegrationVelocity(0.0f, 0.0f, 0.0f),\n      m_positionalFriction(0.0f, 0.0f, 0.0f),\n      m_rotationalFriction(0.0f, 0.0f, 0.0f),\n      m_dragOffset(0.0f, 0.0f, 0.0f),\n      m_dragModifier(0.0f, 0.0f, 0.0f),\n      m_dwordF4(0),\n      m_centerOfMassOffset(0.0f, 0.0f, 0.0f),\n      m_centerOfCollisionOffset(0.0f, 0.0f, 0.0f),\n      m_inertiaModifier(1.0f, 1.0f, 1.0f),\n      m_fixToParent(true),\n      m_latencyPositions(0),\n      m_latencyRotations(0),\n      m_latencyIndex(0),\n      m_vec12C(0.0f, 0.0f, 0.0f),\n      m_vec138(0.0f, 0.0f, 0.0f),\n      m_byte144(false),\n      m_oldPosition(0.0f, 0.0f, 0.0f),\n      m_vec154(0.0f, 0.0f, 0.0f),\n      m_dword19C(0),\n",
+      "old": "    : m_refCount(1),\n      m_dwordF4(0),\n      m_inertiaModifier(1.0f, 1.0f, 1.0f),\n      m_fixToParent(true),\n      m_latencyPositions(0),\n      m_latencyRotations(0),\n      m_latencyIndex(0),\n      m_byte144(false),\n      m_dword19C(0),\n"
     }
   ],
   "version": 1

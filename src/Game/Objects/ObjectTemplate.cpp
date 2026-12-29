@@ -27,6 +27,19 @@
 
 namespace dice {
 namespace hfe {
+namespace Vars {
+int getInt(const char* name, int defaultValue);
+}
+}
+}
+
+namespace {
+int g_listPhysicsNodes = dice::hfe::Vars::getInt("phy-list-physics-nodes", 0);
+int g_listResponsePhysics = dice::hfe::Vars::getInt("phy-list-response-physics", 0);
+}
+
+namespace dice {
+namespace hfe {
 
 extern ClassManager* classManager;       
 
@@ -109,9 +122,12 @@ unsigned int ObjectTemplate::updateFlags(unsigned int set, unsigned int clear)
  
 void ObjectTemplate::setComponent(unsigned int classId, IBase* component)
 /* RECON: different 33:44003 */ {
+    {
+        FrameScratch scratch;
+    }
     if (!component)
     {
-        m_componentMap.erase(classId);                  
+        m_componentMap.erase(classId);
         return;
     }
 
@@ -120,12 +136,7 @@ void ObjectTemplate::setComponent(unsigned int classId, IBase* component)
 
     comp->setTemplate(this);                             
 
-    ComponentMap::iterator slot = m_componentMap.lower_bound(classId);
-    if (slot == m_componentMap.end() || classId < slot->first)
-        slot = m_componentMap.insert(slot,
-                   std::make_pair(classId, SmartPtr<IObjectTemplateComponent>()));
-
-    slot->second.assignQueriedInterface(comp, component);
+    m_componentMap[classId].replaceQueriedInterface(comp, component);
                                                          
 }
 

@@ -243,16 +243,19 @@ bool PlayerStatsManager::update()
 void PlayerStatsManager::downloadCallback(const char* body)
 /* RECON: different 33:34104 */ {
     m_updating = false;
+    char buffer[256];
     const std::string text(body);
     std::string unused;
     std::string::size_type end = text.find(',', 0);
     if (end == std::string::npos) return;
     std::string::size_type start = 0;
     for (unsigned int i = 0; i < m_keys.size(); ++i) {
-        m_keys[i].set(text.substr(start, end - start));
+        PlayerStatKey& key = m_keys[i];
+        key.set(text.substr(start, end - start));
         start = end + 1;
         end = text.find(',', end + 1);
     }
+    (void)buffer;
 }
 void PlayerStatsManager::downloadFailed() /* RECON: different 33:29279 */ { m_updating = false; }
 void PlayerStatKey::set(const std::string& value)

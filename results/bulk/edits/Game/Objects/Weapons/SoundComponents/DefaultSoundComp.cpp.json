@@ -75,6 +75,18 @@
     {
       "new": "            if (sample >= 0)\n                m_sounds[soundIndex]->playSample(sample, 1);\n",
       "old": "            if (sample >= 0)\n                sound->playSample(sample, 1);\n"
+    },
+    {
+      "new": "    IObject* const owner = m_initObject;\n    m_soundNode = std::auto_ptr<ObjectSoundNode>(new ObjectSoundNode(owner));\n    m_lowRoundsPerMinute = event.roundsPerMinute <= 300;\n\n    m_sounds[Fire1P] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"Fire1P\", owner));\n    m_sounds[Fire1POutdoor] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"Fire1P_Outdoor\", owner));\n    m_sounds[Fire3P] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"Fire3P\", owner));\n    m_sounds[BoltClick] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"BoltClick\", owner));\n    m_sounds[TriggerClick] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"TriggerClick\", owner));\n    m_sounds[SwitchFireRate] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"SwitchFireRate\", owner));\n    m_sounds[Reload1P] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"Reload1P\", owner));\n    m_sounds[Reload3P] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"Reload3P\", owner));\n    m_sounds[Deploy1P] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"Deploy1P\", owner));\n    m_sounds[Deploy3P] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"Deploy3P\", owner));\n    m_sounds[Zoom] = static_cast<ISound*>(\n        event.firearmTemplate->createSoundFromTemplate(\"Zoom\", owner));\n",
+      "old": "    delete m_soundNode;\n    m_soundNode = new ObjectSoundNode(m_initObject);\n    m_lowRoundsPerMinute = event.roundsPerMinute <= 300;\n\n    const SimpleObjectTemplate* const objectTemplate = event.firearmTemplate;\n    for (int i = 0; i < SoundCount; ++i)\n    {\n        m_sounds[i] = static_cast<ISound*>(objectTemplate->createSoundFromTemplate(\n            std::string(kSoundNames[i]), m_initObject));\n    }\n"
+    },
+    {
+      "new": "            m_sounds[i]->setParent(m_soundNode.get());\n",
+      "old": "            m_sounds[i]->setParent(m_soundNode);\n"
+    },
+    {
+      "new": "        if (m_sounds[i])\n            m_sounds[i]->release();\n    }\n}\n",
+      "old": "        if (m_sounds[i])\n            m_sounds[i]->release();\n    }\n    ::operator delete(m_soundNode);\n}\n"
     }
   ],
   "version": 1

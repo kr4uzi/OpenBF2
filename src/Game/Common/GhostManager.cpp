@@ -345,8 +345,7 @@ void GhostManager::ghostObject(io::NetworkableDescriptor* descriptor, float prio
 /* RECON: different 33:30605 */ {
      
      
-    io::INetworkable* const networkable = descriptor->properties[0].networkables[0];
-    const unsigned short netId = networkable->m_networkableId;
+    const unsigned short netId = descriptor->properties[0].networkables[0]->m_networkableId;
 
     if (priority >= 10000.0f)                             
         priority = 10000.0f;                              
@@ -360,23 +359,20 @@ void GhostManager::ghostObject(io::NetworkableDescriptor* descriptor, float prio
                 << "Replacing descriptor for ghost (Removal of a ghost and adding a new with the "
                    "same id during the same update may trigger this): " << netId;
             existing->m_descriptor = descriptor;
-            for (int i = 0; i < 12; ++i)
-                existing->m_stateMask[i] = -1;
+            existing->setAllStateChanges();
         }
 
         existing->m_ghostableState = 1;                   
 
         if (priority < 0.0f)                              
         {
-            for (int i = 0; i < 12; ++i)
-                existing->m_stateMask[i] = -1;
+            existing->setAllStateChanges();
         }
 
          
         if (keepHigher && existing->m_priority < 10000.0f)
         {
-            if (existing->m_priority <= priority)
-                existing->m_priority = priority;
+            existing->m_priority = existing->m_priority > priority ? existing->m_priority : priority;
         }
         else
         {
@@ -393,18 +389,18 @@ void GhostManager::ghostObject(io::NetworkableDescriptor* descriptor, float prio
     ghost->m_priority       = 10000.0f;                   
     ghost->m_networkableId  = netId;
     ghost->m_accumulatedPriority = 0.0f;                  
-    for (int i = 0; i < 12; ++i)
-        ghost->m_stateMask[i] = -1;
+    ghost->setAllStateChanges();
     ghost->m_descriptor     = descriptor;
     ghost->m_ghostablePending = true;
     ghost->m_isStaticGhost  = (priority < 0.0f);          
 
      
-    if (networkable->m_networkableObject)                                  
+    if (descriptor->properties[0].networkables[0]->m_networkableObject)
     {
         if (!m_ghostables.exists(netId))                                   
         {
-            io::INetworkableInfo* const info = networkable->m_networkableInfo;    
+            io::INetworkableInfo* const info =
+                descriptor->properties[0].networkables[0]->m_networkableInfo;
             if (!info || !info->getForceNetworkableId())                   
                 ghost->m_ghostablePending = false;
         }
@@ -413,7 +409,7 @@ void GhostManager::ghostObject(io::NetworkableDescriptor* descriptor, float prio
     if (m_ghostObjects[ghost->m_ghostId])                 
     {
         Debug(DEBUGTYPE_6, "Game/Common/GhostManager.cpp", 477)
-            << "GhostId already assigned " << ghost->m_ghostId;
+            << "GhostId already assigned " << static_cast<int>(ghost->m_ghostId);
     }
 
     m_ghostObjects[ghost->m_ghostId] = ghost;             
@@ -2055,7 +2051,7 @@ bool io::NetworkManager::setNetUpdate(io::BitStream& stream, io::NetworkableDesc
 
     typedef std::vector<UniqueNetProperty>::iterator PropIter;
     for (PropIter it = descriptor->properties.begin();
-         it != descriptor->properties.end(); ++it)
+         it != descriptor->properties.end(); it++)
     {
         io::BSPosition mark;
         if (stream.m_readWriteSwitch == 1)
@@ -2084,6 +2080,9 @@ bool io::NetworkManager::getBaseLine(io::BaseLineData& baseLine,
 
     if (resetBaseLineCursor)
         baseLine.m_cursor = 0;
+
+    char debugText[352];
+    (void)debugText;
 
     typedef std::vector<UniqueNetProperty>::iterator PropIter;
     for (PropIter it = descriptor->properties.begin();

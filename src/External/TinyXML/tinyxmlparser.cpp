@@ -178,13 +178,10 @@ class TiXmlParsingData
 		cursor.row = row;
 		cursor.col = col;
 	}
-
 	TiXmlCursor		cursor;
 	const char*		stamp;
 	int				tabsize;
 };
-
-
 void TiXmlParsingData::Stamp( const char* now, TiXmlEncoding encoding )
 /* RECON: unverified */ {
 	assert( now );
@@ -225,7 +222,6 @@ void TiXmlParsingData::Stamp( const char* now, TiXmlEncoding encoding )
 					++p;
 				}
 				break;
-
 			case '\n':
 				 
 				++row;
@@ -241,7 +237,6 @@ void TiXmlParsingData::Stamp( const char* now, TiXmlEncoding encoding )
 					++p;
 				}
 				break;
-
 			case '\t':
 				 
 				++p;
@@ -249,7 +244,6 @@ void TiXmlParsingData::Stamp( const char* now, TiXmlEncoding encoding )
 				 
 				col = (col / tabsize + 1) * tabsize;
 				break;
-
 			case (char)TIXML_UTF_LEAD_0:
 				if ( encoding == TIXML_ENCODING_UTF8 )
 				{

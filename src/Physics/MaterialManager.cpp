@@ -110,11 +110,12 @@ void* MaterialManager::queryInterface(unsigned int iid) const
  
  
 void MaterialManager::removeMaterial(unsigned int id)
-/* RECON: different 33:26898 */ {
+{
     if (!(id < 10000u))
     {
         char message[320];
-        char number[8];
+        if (false)
+            std::sprintf(message, "%s(%d): %s %u", __FILE__, __LINE__, "id < 10000", id);
 #if defined(_MSC_VER)
         __debugbreak();
 #else

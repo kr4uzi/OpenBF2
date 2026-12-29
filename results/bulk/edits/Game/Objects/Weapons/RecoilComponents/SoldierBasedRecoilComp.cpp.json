@@ -83,6 +83,18 @@
     {
       "new": "        RandomDistribution& up = m_recoilForceUp;\n        if (up.distribution != CRD_NONE || up.value != 1.0f)\n            script << \"ObjectTemplate.recoil.recoilForceUp \" << up << std::endl;\n        RandomDistribution& leftRight = m_recoilForceLeftRight;\n        if (leftRight.distribution != CRD_NONE || leftRight.value != 0.0f)\n            script << \"ObjectTemplate.recoil.recoilForceLeftRight \" << leftRight << std::endl;\n",
       "old": "        if (m_recoilForceUp.distribution != CRD_NONE || m_recoilForceUp.value != 1.0f)\n            script << \"ObjectTemplate.recoil.recoilForceUp \" << m_recoilForceUp << std::endl;\n        if (m_recoilForceLeftRight.distribution != CRD_NONE\n            || m_recoilForceLeftRight.value != 0.0f)\n        {\n            script << \"ObjectTemplate.recoil.recoilForceLeftRight \"\n                   << m_recoilForceLeftRight << std::endl;\n        }\n"
+    },
+    {
+      "new": "        total += std::pow(static_cast<float>(i) + 1.0f, m_recoilGraphExponent);\n    }\n",
+      "old": "        total += powf(static_cast<float>(i) + 1.0f, m_recoilGraphExponent);\n    }\n"
+    },
+    {
+      "new": "            -std::pow(static_cast<float>(i) + 1.0f, m_recoilGraphExponent) / divisor;\n    }\n     \n     \n    if (m_goBackOnRecoil)\n",
+      "old": "            -powf(static_cast<float>(i) + 1.0f, m_recoilGraphExponent) / divisor;\n    }\n     \n     \n    if (m_goBackOnRecoil)\n"
+    },
+    {
+      "new": "{\n}\n",
+      "old": "{\n    m_recoilForceLeftRight.value = 0.0f;\n     \n}\n"
     }
   ],
   "version": 1

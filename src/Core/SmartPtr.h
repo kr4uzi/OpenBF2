@@ -53,6 +53,18 @@ public:
         if (originalOwner) originalOwner->addRef();
     }
 
+    template <typename Owner>
+    void replaceQueriedInterface(T* storedInterface, Owner* originalOwner)
+    /* RECON: unverified */ {
+        if (m_ptr)
+        {
+            m_ptr->release();
+            m_ptr = 0;
+        }
+        m_ptr = storedInterface;
+        if (originalOwner) originalOwner->addRef();
+    }
+
     T* get() const        /* RECON: unverified */ { return m_ptr; }
     T* operator->() const /* RECON: unverified */ { return m_ptr; }
     operator T*() const   /* RECON: unverified */ { return m_ptr; }

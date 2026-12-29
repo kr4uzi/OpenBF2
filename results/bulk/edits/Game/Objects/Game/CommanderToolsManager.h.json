@@ -7,6 +7,10 @@
     {
       "new": "            ",
       "old": "extern CommanderToolsManager* commanderToolsManager;            "
+    },
+    {
+      "new": "struct CommanderToolNotification\n{\n    CommanderToolNotification() {}\n    CommanderToolNotification(Vec3 notificationPosition, int notificationId)\n        : position(notificationPosition), id(notificationId) {}\n\n    Vec3 position;\n",
+      "old": "struct CommanderToolNotification\n{\n    Vec3 position;\n"
     }
   ],
   "version": 1

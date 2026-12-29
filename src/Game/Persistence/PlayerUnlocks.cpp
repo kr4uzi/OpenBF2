@@ -150,15 +150,16 @@ void PlayerUnlocks::setPlayerUnlocks(world::IPlayer* player, std::vector<int>* u
     static_cast<ServerGameLogic*>(gameLogic)->setUnlocks(player, kits);
 }
  
+namespace python {
+inline PyRef::~PyRef() { Py_XDECREF(m_obj); }
+}
+
 void PlayerUnlocks::onGetFailure(const std::string& error)
 /* RECON: different 33:55205 */ {
     HTTPRequest::onGetFailure(error);
-    {
-        world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);
-        int success = 0;
-        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(success, player, error);
-        python::pythonHost()->handleEvent(static_cast<ScriptEvent>(18), args.get());
-    }
+    world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);
+    python::pythonHost()->handleEvent(static_cast<ScriptEvent>(18),
+        python::buildArgs<int, world::IPlayer*, std::string>(0, player, error).get());
     if (m_asynchronous)
         delete m_unlocks;
 }
@@ -175,7 +176,10 @@ bool PlayerUnlocks::getUnlocks(int profileId, UnlockCache& cache)
     m_parser.clear();
     std::string url = getGameSpyUrl() + "getunlocksinfo.aspx?pid=";
     url += formatString("%d", profileId);
-    return get(url, false);
+    char buffer[260];
+    if (!get(url, false))
+        return false;
+    return true;
 }
  
 bool PlayerUnlocks::setUnlocks(int profileId, int unlock)

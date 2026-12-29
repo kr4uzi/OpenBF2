@@ -464,9 +464,10 @@ NetworkableDescriptor* NetworkManager::getDescriptor(unsigned short netId)
     return descriptor;
 }
 void NetworkManager::_analyseObject(world::IObject* object, std::vector<OBJECTINFO>& out)
-/* RECON: different 33:50583 */ {
+{
     const world::IObjectTemplate* objTemplate = world::object_detail::LayoutAccess::objectTemplate(object);
-    if (object->getNetworkable())
+    INetworkable* networkable = object->getNetworkable();
+    if (networkable)
     {
         OBJECTINFO info;
         info.classId = objTemplate->getClassID();
@@ -507,19 +508,14 @@ bool NetworkManager::compareProperties(OBJECTINFO& a, OBJECTINFO& b)
         static_cast<const world::RotationalBundleTemplate*>(L::objectTemplate(a.object));
     const world::RotationalBundleTemplate* rb =
         static_cast<const world::RotationalBundleTemplate*>(L::objectTemplate(b.object));
-    if (rb->m_automaticReset != ra->m_automaticReset)     return false;
-    if (ra->getInputToYaw()   != rb->getInputToYaw())     return false;
-    if (ra->getInputToPitch() != rb->getInputToPitch())   return false;
-    if (ra->getInputToRoll()  != rb->getInputToRoll())    return false;
-    if (!equalVectorProperties(ra->m_maxRotation, rb->m_maxRotation))
-        return false;
-    if (!equalVectorProperties(ra->m_minRotation, rb->m_minRotation))
-        return false;
-    if (!equalVectorProperties(ra->m_maxSpeed, rb->m_maxSpeed))
-        return false;
-    if (!equalVectorProperties(ra->m_acceleration, rb->m_acceleration))
-        return false;
-    return true;
+    return ra->m_automaticReset == rb->m_automaticReset
+        && ra->getInputToYaw()   == rb->getInputToYaw()
+        && ra->getInputToPitch() == rb->getInputToPitch()
+        && ra->getInputToRoll()  == rb->getInputToRoll()
+        && equalVectorProperties(ra->m_maxRotation, rb->m_maxRotation)
+        && equalVectorProperties(ra->m_minRotation, rb->m_minRotation)
+        && equalVectorProperties(ra->m_maxSpeed, rb->m_maxSpeed)
+        && equalVectorProperties(ra->m_acceleration, rb->m_acceleration);
 }
 unsigned short NetworkManager::analyseObject(world::IObject* object, unsigned short netId)
 /* RECON: different 33:21671 */ {

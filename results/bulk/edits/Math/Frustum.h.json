@@ -11,6 +11,10 @@
     {
       "new": "    const Vec3& getCenter() const { return m_center; }\n    float getBoundingRadius() const { return m_boundingRadius; }\n    float getFov() { return m_fov; }                   \n",
       "old": "    float getFov() { return m_fov; }                   \n"
+    },
+    {
+      "new": "    FrustumMatrix& operator=(const Mat4& other)\n    {\n        Vec4* rows = reinterpret_cast<Vec4*>(m);\n        const Vec4* source = reinterpret_cast<const Vec4*>(other.m);\n        vec4Assign(rows[0], source[0]);\n        vec4Assign(rows[1], source[1]);\n        vec4Assign(rows[2], source[2]);\n        vec4Assign(rows[3], source[3]);\n        return *this;\n    }\n",
+      "old": "    FrustumMatrix& operator=(const Mat4& other)\n    {\n        Mat4::operator=(other);\n        return *this;\n    }\n"
     }
   ],
   "version": 1

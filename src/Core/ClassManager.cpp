@@ -29,10 +29,10 @@ ClassManager::ClassManager()
  
  
 ClassManager::~ClassManager()
-/* RECON: different 33:26585 33:42831 33:66220 */ {
+{
     if (!m_classServerTree.empty())
     {
-        Debug(DebugTypeError, "Core/ClassManager.cpp", 32, "")
+        Debug(DebugTypeError, "Core/ClassManager.cpp", 32, "").getStream()
             << m_classServerTree.size()
             << " Server(s) not released, please run DEBUG build and check result again to find out location!";
     }
@@ -310,6 +310,7 @@ void ClassManager::unregisterServer(IClassServer* server)
 /* RECON: different 33:28213 */ {
     findServer(server);
 
+    char buffer[304];
      
     std::vector<SingletonRegInfo> singletons;
     server->getSingletonList(singletons);         

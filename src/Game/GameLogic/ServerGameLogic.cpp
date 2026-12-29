@@ -2950,10 +2950,10 @@ PyObject* sgl_getModDirectory(PyObject*, PyObject*)
 
  
 PyObject* sgl_getMapName(PyObject*, PyObject*)
-/* RECON: different 33:63347 */ {
+{
     std::string value = game->getCurrentMapName();
     if (value.empty())
-        value = settings->stringGet(std::string("GSLoadLevel"), std::string());
+        value = settings->stringGet(std::string("GSLoadLevel"), std::string(""));
     return PyString_FromString(value.c_str());
 }
 

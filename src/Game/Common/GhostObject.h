@@ -53,6 +53,23 @@ public:
       unsigned char  m_byte51;
       unsigned char  m_pad52[2];
 
+      void setAllStateChanges()
+      /* RECON: unverified */ {
+          int* const m = m_stateMask;
+          m[0] = -1;
+          m[1] = -1;
+          m[2] = -1;
+          m[3] = -1;
+          m[4] = -1;
+          m[5] = -1;
+          m[6] = -1;
+          m[7] = -1;
+          m[8] = -1;
+          m[9] = -1;
+          m[10] = -1;
+          m[11] = -1;
+      }
+
       bool hasStateChanges() const
       /* RECON: unverified */ {
           const int* const m = m_stateMask;

@@ -218,6 +218,7 @@ void ServerConnection::addStaticGhosts()
     std::map<unsigned short, io::NetworkableDescriptor*>::iterator it;
     for (it = statics.begin(); it != statics.end(); ++it)
     {
+        char buffer[320];
         m_ghostManager->ghostObject(it->second, -1.0f, false);            
     }
 }
@@ -402,10 +403,11 @@ void ServerConnection::updateGhostable(world::IObject* object, bool add)
  
 void ServerConnection::clientSendPlayerDatabase()
 /* RECON: different 33:11240 */ {
-    char buffer[320];
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); it++)
+    std::list<world::IPlayer*>::const_iterator it;
+    for (it = players.begin(); it != players.end(); it++)
     {
+        char buffer[320];
         world::IPlayer* const player = *it;
         if (player->getId() != m_connectionId)                           
         {
@@ -737,7 +739,7 @@ float ServerConnection::calculateObjectPriority(io::NetworkableDescriptor* descr
  
  
 bool ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
-/* RECON: different 33:25111 */ {
+{
     world::IPlayer* const player = getPlayer();
     if (!player)
         return false;
@@ -756,6 +758,7 @@ bool ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
         return false;
     }
 
+    io::INetworkable* networkable;
     float radiusSq = -1.0f;
     if (radius > 0.0f)
         radiusSq = radius * radius;
@@ -768,25 +771,23 @@ bool ServerConnection::getRelevantEnemyObjects(const Vec3& centre, float radius)
         world::IPlayer* const enemy = *it;
         if (enemy->getIsAlive() && enemy != player)
         {
-            io::INetworkable* const networkable =
-                enemy->getVehicle()->getNetworkable();
-            if (networkable->m_ghostActive)
-            {
-                if (networkable->m_basePriority <= 0.0f)
-                    continue;
+            networkable = enemy->getVehicle()->getNetworkable();
+            if (!networkable->m_ghostActive)
+                continue;
+            if (networkable->m_basePriority <= 0.0f)
+                continue;
 
-                if (radiusSq > 0.0f)
-                {
-                    const Vec3& position =
-                        enemy->getVehicle()->getAbsolutePosition();
-                    const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);
-                    if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)
-                        continue;
-                }
-                m_ghostManager->ghostObject(
-                    io::networkManager->getDescriptor(networkable->m_networkableId),
-                    0.5f, true);
+            if (radiusSq > 0.0f)
+            {
+                const Vec3& position =
+                    enemy->getVehicle()->getAbsolutePosition();
+                const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);
+                if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)
+                    continue;
             }
+            m_ghostManager->ghostObject(
+                io::networkManager->getDescriptor(networkable->m_networkableId),
+                0.5f, true);
         }
     }
     return true;

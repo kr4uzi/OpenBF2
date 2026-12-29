@@ -444,7 +444,7 @@ static gsi_bool gsiLargeIntMult(const l_word *data1, l_word length1, const l_wor
 ///////////////////////////////////////////////////////////////////////////////
 // divide src1 by divisor
 gsi_bool gsLargeIntDiv(const gsLargeInt_t *src1, const gsLargeInt_t *divisor, gsLargeInt_t *dest, gsLargeInt_t *remainder)
-/* RECON: different 33:12965 */ {
+{
 	// call the free-buffer version
 	return gsiLargeIntDiv(src1->mData, src1->mLength, divisor, dest, remainder);
 }
@@ -456,8 +456,8 @@ static gsi_bool gsiLargeIntDiv(const l_word *src, l_word len, const gsLargeInt_t
 	gsi_i32 divisorHighBit = GS_LARGEINT_DIGIT_SIZE_BITS-1; // pre-calculate this
 
 	// Bytes used from src1
-	int readIndex = 0;
 	int readLength = 0;
+	int readIndex = 0;
 
 	// setup scratch copies 
 	gsLargeInt_t quotient;
@@ -860,7 +860,7 @@ static gsi_bool gsiLargeIntKMult(const l_word *data1, const l_word *data2, l_wor
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 gsi_bool gsLargeIntSquareMod(const gsLargeInt_t *lint, const gsLargeInt_t *mod, gsLargeInt_t *dest)
-/* RECON: different 33:10653 */ {
+{
 	int len = (int)lint->mLength; // signed version
 	int i = 0;
 	int k = 0;

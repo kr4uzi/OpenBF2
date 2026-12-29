@@ -64,6 +64,12 @@ inline ISquadManager* squadManagerIface()
     return static_cast<ISquadManager*>(squadManager);
 }
 
+inline void postTeamNotification(Vec3 position, unsigned char team)
+/* RECON: unverified */ {
+    world::CommanderToolNotification notification(position, team);
+    eventManager->postEvent(ECGameLogic, NOTIFY_UAV_TEAM, &notification, 0.0f);
+}
+
 }  
 
  
@@ -103,6 +109,8 @@ void UAVEvent::executeClient()
  
 bool UAVEvent::executeServer(int connectionId)
 /* RECON: different 33:36601 */ {
+    Vec3 position(m_positionX, 0.0f, m_positionZ);
+
     if (!squadManager)
         return true;
 
@@ -110,20 +118,14 @@ bool UAVEvent::executeServer(int connectionId)
             != static_cast<unsigned char>(connectionId))                      
         return true;
 
-    world::CommanderToolNotification notification;
-    notification.position.x = m_positionX;
-    notification.position.y = 0.0f;                                           
-    notification.position.z = m_positionZ;
-
     if (m_isScan)
     {
-        notification.id = connectionId;
-        eventManager->postEvent(ECGameLogic, NOTIFY_UAV_PLAYER, &notification, 0.0f);    
+        world::CommanderToolNotification notification(position, connectionId);
+        eventManager->postEvent(ECGameLogic, NOTIFY_UAV_PLAYER, &notification, 0.0f);
     }
     else
     {
-        notification.id = m_team;
-        eventManager->postEvent(ECGameLogic, NOTIFY_UAV_TEAM, &notification, 0.0f);      
+        postTeamNotification(position, m_team);
     }
 
     return true;

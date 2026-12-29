@@ -42,7 +42,12 @@ struct FrustumMatrix : public Mat4
 
     FrustumMatrix& operator=(const Mat4& other)
     /* RECON: unverified */ {
-        Mat4::operator=(other);
+        Vec4* rows = reinterpret_cast<Vec4*>(m);
+        const Vec4* source = reinterpret_cast<const Vec4*>(other.m);
+        vec4Assign(rows[0], source[0]);
+        vec4Assign(rows[1], source[1]);
+        vec4Assign(rows[2], source[2]);
+        vec4Assign(rows[3], source[3]);
         return *this;
     }
 };

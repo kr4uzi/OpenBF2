@@ -41,6 +41,19 @@ inline void gettimeofdayInto(Stamp& stamp)
     stamp.tv_sec  = now.tv_sec;
     stamp.tv_usec = now.tv_usec;
 }
+
+struct ServerClock
+{
+    struct timeval m_start;
+    struct timeval m_last;
+    unsigned int   m_ticks;
+
+    void reset()
+    /* RECON: unverified */ {
+        m_ticks = 0;
+        gettimeofday(&m_start, 0);
+    }
+};
 #endif
 
  
@@ -48,7 +61,8 @@ inline void gettimeofdayInto(Stamp& stamp)
 NetServer::NetServer()
     : m_refCount(1)                                      
      
-    , m_receiveCursor(m_connections.end())                        
+    , m_receiveCursor(0)
+    , m_freeConnectionIds(std::deque<int>())
     , m_pendingRemovalCount(0)                                      
     , m_maxNumberOfConnections(64)                       
     , m_port(16567)                                      
@@ -275,6 +289,9 @@ int NetServer::init(const std::string& address, unsigned int port, bool
 /* RECON: different 33:39142 */ {
      
      
+    char hostName[256];
+    char portName[32];
+
     FilteringAgent* agent = new PunkBusterFilterAgent();
     if (!agent)
         return 7;
@@ -287,8 +304,8 @@ int NetServer::init(const std::string& address, unsigned int port, bool
         return 6;
 
      
-    m_time = 0;
 #if defined(_WIN32)
+    m_time = 0;
     {
         FILETIME ft;
         GetSystemTimeAsFileTime(&ft);
@@ -298,7 +315,7 @@ int NetServer::init(const std::string& address, unsigned int port, bool
         m_initTime.tv_usec = (long)((ticks % 10000000ULL) / 10ULL);
     }
 #else
-    gettimeofdayInto(m_initTime);
+    reinterpret_cast<ServerClock*>(&m_initTime)->reset();
 #endif
 
      

@@ -1952,16 +1952,15 @@ void Soldier::removeFromLadder()                 { }
 
  
 void SoldierTemplate::initAnimation()
-/* RECON: different 33:40539 */ {
+{
     m_skeleton1P = 0;
     m_animationSystem1P = 0;
     m_animationSystem3P = 0;
     m_skeleton3P = 0;
 
-    IObjectTemplate* weapon = objectTemplateManager->getTemplate(std::string("fallingWeapon"));
-    m_weapObjTemplate = weapon;
-    if (weapon)
-        weapon->updateFlags(0x40u, 0u);           
+    m_weapObjTemplate = objectTemplateManager->getTemplate(std::string("fallingWeapon"));
+    if (m_weapObjTemplate)
+        m_weapObjTemplate->updateFlags(0x40u, 0u);
 }
 
  
@@ -2750,19 +2749,24 @@ int Soldier::addItem(const std::string& templateName, int  )
  
  
 void Soldier::removeWeapon(IObject* weapon)
-/* RECON: different 33:54849 */ {
-    std::vector<IObject*>::iterator flat =
-        std::find(m_weaponVec.begin(), m_weaponVec.end(), weapon);
-    if (flat != m_weaponVec.end())
-        m_weaponVec.erase(flat);
+{
+    for (unsigned int i = 0; i < m_weaponVec.size(); ++i)
+    {
+        if (m_weaponVec[i] == weapon)
+        {
+            m_weaponVec.erase(m_weaponVec.begin() + i);
+            break;
+        }
+    }
 
     for (int slot = 0; slot <= 2; ++slot)
     {
+        std::vector<IObject*>& weapons = m_weapons[slot];
         m_activeWeapons[slot] = 0;
         std::vector<IObject*>::iterator found =
-            std::find(m_weapons[slot].begin(), m_weapons[slot].end(), weapon);
-        if (found != m_weapons[slot].end())
-            m_weapons[slot].erase(found);
+            std::find(weapons.begin(), weapons.end(), weapon);
+        if (found != weapons.end())
+            weapons.erase(found);
     }
 }
 
@@ -2785,12 +2789,17 @@ namespace
     /* RECON: unverified */ {
         return (item->getFlags() & 1u) == 0;
     }
+
+    inline bool isItemFlagSet(IObject* item)
+    /* RECON: unverified */ {
+        return item->getFlags() & 1u;
+    }
 }
 
 anim::Skeleton* Soldier::getCollisionSkeleton(int pose)
 /* RECON: different 33:38710 */ {
-    const int savedPose = m_pose;
     ScopedFlag guard(m_byte27F[1]);
+    const int savedPose = m_pose;
     if (static_cast<unsigned int>(pose) < 4u)
         m_pose = pose;
 
@@ -2813,7 +2822,7 @@ anim::Skeleton* Soldier::getCollisionSkeleton(int pose)
     m_pose = savedPose;
 
     IObject* const item = getItem(m_activeItemIndex);
-    if (item && isItemFlagClear(item))
+    if (item && !isItemFlagSet(item))
     {
         IAnimatedBundle* const animated = static_cast<IAnimatedBundle*>(
             item->queryInterface(IID_IAnimatedBundle));

@@ -257,22 +257,20 @@ bool OldConsole::exchangeVariable(const std::string& name, std::string& out)
  
 std::string OldConsole::listVariables(const std::string& filter)
 /* RECON: different 33:23073 */ {
-    std::string out;
+    std::string out = "";
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator it = NULL;
 
     for (int level = 0; level <= m_depth; ++level)      
     {
-        const std::map<std::string, std::string, NoCaseStringCompare>& table =
-            m_levels[level].m_variables;
-
-        for (std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =
-                 table.begin(); it != table.end(); ++it)
+        for (it = m_levels[level].m_variables.begin();
+             it != m_levels[level].m_variables.end(); ++it)
         {
              
             if (compareIgnoreCase(filter.c_str(), it->first.c_str(),
                                   static_cast<int>(filter.length())) != 0)
                 continue;
 
-            std::ostringstream line;
+            std::stringstream line;
             line << it->first << " " << it->second;
             if (level)
                 line << " (" << level << ")";
@@ -327,20 +325,24 @@ bool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& ou
     {
         if (exchangeVariable(token, out))
             return true;
-        error = "Variable is undeclared: " + token;
+        std::stringstream msg;
+        msg << "Unknown variable " << token << "!";
+        error = msg.str();
         return false;
     }
 
-    if (compareIgnoreCase(token.c_str(), "c_", 2) != 0)
+    if (compareIgnoreCase(token.c_str(), "c_", 2) == 0)
     {
-        out = token;                                     
-        return true;
+        if (exchangeConstant(token, out))
+            return true;
+        std::stringstream msg;
+        msg << "Unknown constant " << token << "!";
+        error = msg.str();
+        return false;
     }
 
-    if (exchangeConstant(token, out))
-        return true;
-    error = "Constant is undeclared: " + token;
-    return false;
+    out = token;
+    return true;
 }
 
 
@@ -377,13 +379,11 @@ int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* r
     while (!in.eof() && count < maxArgs)
     {
         bool inQuotes = false;
-        std::string token;
+        std::string token("_");
 
         in >> std::ws;                                   
-        if (in.eof())
-            break;
 
-        for (;;)
+        while (!in.eof())
         {
             int c = in.get();
             if (c == EOF)
@@ -399,9 +399,12 @@ int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* r
             }
             else
             {
-                token += static_cast<char>(c);           
+                raw[count] += static_cast<char>(c);
             }
         }
+
+        if (raw[count].empty())
+            break;
 
         if (in.eof() && inQuotes)
         {
@@ -410,8 +413,7 @@ int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* r
         }
 
          
-        raw[count] = token;
-        out[count] = token;
+        out[count] = raw[count];
 
         if (count >= expandFrom)
         {
@@ -420,8 +422,8 @@ int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* r
         }
         else if (inQuotes)
         {
-            std::ostringstream os;
-            os << "Argument " << count << " must be unquoted";
+            std::stringstream os;
+            os << "'\"' not allowed in arg " << count << "!";
             error = os.str();
             return -1;
         }

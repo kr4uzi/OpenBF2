@@ -262,12 +262,16 @@ void BspNode::createChildNodesFromSplitPlane(Bsp& bsp)
  
 void BspNode::splitBoundingBox(LocalBoundingBox* left, LocalBoundingBox* right,
     const LocalBoundingBox& bounds, const SplitPlane& plane)
-/* RECON: different 33:21307 */ {
-    setVector(left->m_min, bounds.m_min.x, bounds.m_min.y, bounds.m_min.z);
-    setVector(left->m_max, bounds.m_max.x, bounds.m_max.y, bounds.m_max.z);
+{
+    setVector(left->m_min, component(bounds.m_min, 0), component(bounds.m_min, 1),
+              component(bounds.m_min, 2));
+    setVector(left->m_max, component(bounds.m_max, 0), component(bounds.m_max, 1),
+              component(bounds.m_max, 2));
     left->m_derivedDataDirty = true;
-    setVector(right->m_min, bounds.m_min.x, bounds.m_min.y, bounds.m_min.z);
-    setVector(right->m_max, bounds.m_max.x, bounds.m_max.y, bounds.m_max.z);
+    setVector(right->m_min, component(bounds.m_min, 0), component(bounds.m_min, 1),
+              component(bounds.m_min, 2));
+    setVector(right->m_max, component(bounds.m_max, 0), component(bounds.m_max, 1),
+              component(bounds.m_max, 2));
     right->m_derivedDataDirty = true;
     const int axis = bounds.getMajorAxis();
     component(left->m_max, axis) = component(plane.point, axis);
@@ -279,76 +283,58 @@ void BspNode::autoAddSplitPlane(const std::vector<Vec3>& vertices, const Vec3& m
     const Vec3& maximum, const Vec3& normal, float step, Bsp& bsp)
 /* RECON: different 33:14211 */ {
     const unsigned int count = static_cast<unsigned int>(faceCount);
-    if (count - 1 <= 8) return;
-    if (count)
+    if (count != 0 && count < 10) return;
+    if (!count)
     {
-        Vec3 point = minimum;
-        for (int axis = 0; axis < 3; ++axis)
-            if ((&normal.x)[axis] == 0.0f) (&point.x)[axis] = 0.0f;
-        SplitPlane best = {};
-        Vec3 candidateNormal = normal;
-        const Vec3 increment(normal.x * step, normal.y * step, step * normal.z);
-        float bestCost = 10.0f;
-        for (;;)
-        {
-            planePoint = point;
-            planeNormal = candidateNormal;
-            int leftCount = 0, rightCount = 0;
-            for (unsigned int i = 0; i < count; ++i)
-            {
-#if DEDICATED && !defined(_MSC_VER)
-                 
-                using namespace response_arithmetic;
-                const Face& face=*faces[i];
-                const unsigned short indices[]={face.v0,face.v1,face.v2};
-                unsigned int sides=0;
-                for (int vertex=0;vertex<3;++vertex) {
-                    const Vector delta=difference(vertices[indices[vertex]],point);
-                    stored(delta);
-                    const unsigned int side=1+!(((0))>(dot(delta,response_arithmetic::load(candidateNormal))));
-                    if (vertex && sides!=side) { sides=3; break; }
-                    sides=side;
-                }
-#else
-                const unsigned int sides = legacyFaceSides(*faces[i], vertices, point, candidateNormal);
-#endif
-                leftCount += sides & 1;
-                if (sides & 2) ++rightCount;
-            }
-#if DEDICATED && !defined(_MSC_VER)
-             
-             
-            
-            float cost=fabsf(static_cast<float>(leftCount)/static_cast<unsigned int>(faceCount)-.5f);
-            if (cost<bestCost) { best.point=point; best.normal=candidateNormal; bestCost=cost; }
-            cost=fabsf(static_cast<float>(rightCount)/static_cast<unsigned int>(faceCount)-.5f);
-            if (cost<bestCost) { best.point=point; best.normal=candidateNormal; bestCost=cost; }
-             
-            const float px=(((point.x))+((increment.x))),py=(((point.y))+((increment.y))),
-                       pz=(((point.z))+((increment.z)));
-            point=Vec3(((float)(px)),((float)(py)),((float)(pz)));
-            if (((px)>((maximum.x))) || ((py)>((maximum.y))) || ((pz)>((maximum.z))))
-#else
-            float cost = std::fabs(static_cast<float>(leftCount) / static_cast<float>(faceCount) - 0.5f);
-            if (cost < bestCost) { best.point = point; best.normal = candidateNormal; bestCost = cost; }
-            cost = std::fabs(static_cast<float>(rightCount) / static_cast<float>(faceCount) - 0.5f);
-            if (cost < bestCost) { best.point = point; best.normal = candidateNormal; bestCost = cost; }
-            point.x += increment.x; point.y += increment.y; point.z += increment.z;
-            if (maximum.x < point.x || maximum.y < point.y || maximum.z < point.z)
-#endif
-            {
-                if (bestCost == 10.0f)
-                    Debug(DebugTypeError, "Physics/Bsp.cpp", 0x304, "") << "no splitplane found";
-                planePoint = best.point;
-                planeNormal = best.normal;
-                createChildNodesFromSplitPlane(bsp);
-                return;
-            }
-            candidateNormal = normal;
-        }
+        if (childNode1) childNode1->autoAddSplitPlane(vertices, minimum, maximum, normal, step, bsp);
+        if (childNode2) childNode2->autoAddSplitPlane(vertices, minimum, maximum, normal, step, bsp);
+        return;
     }
-    if (childNode1) childNode1->autoAddSplitPlane(vertices, minimum, maximum, normal, step, bsp);
-    if (childNode2) childNode2->autoAddSplitPlane(vertices, minimum, maximum, normal, step, bsp);
+
+    Vec3 point = minimum;
+    for (int i = 0; i < 3; ++i)
+        if (component(normal, i) == 0.0f) component(point, i) = 0.0f;
+    SplitPlane best;
+    const Vec3 increment(normal.x * step, normal.y * step, normal.z * step);
+    float bestCost = 10.0f;
+    for (;;)
+    {
+        const Vec3 currentPoint(point.x, point.y, point.z);
+        const Vec3 currentNormal(normal.x, normal.y, normal.z);
+        planePoint.set(currentPoint.x, currentPoint.y, currentPoint.z);
+        planeNormal.set(currentNormal.x, currentNormal.y, currentNormal.z);
+        int leftCount = 0, rightCount = 0;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            const unsigned int sides = legacyFaceSides(*faces[i], vertices, currentPoint, currentNormal);
+            leftCount += sides & 1;
+            if (sides & 2) ++rightCount;
+        }
+        float cost = fabsf(static_cast<float>(leftCount) / count - 0.5f);
+        if (cost < bestCost)
+        {
+            best.point = currentPoint;
+            best.normal = currentNormal;
+            bestCost = cost;
+        }
+        cost = fabsf(static_cast<float>(rightCount) / count - 0.5f);
+        if (cost < bestCost)
+        {
+            best.point = currentPoint;
+            best.normal = currentNormal;
+            bestCost = cost;
+        }
+        point.x += increment.x;
+        point.y += increment.y;
+        point.z += increment.z;
+        if (point.x > maximum.x || point.y > maximum.y || point.z > maximum.z)
+            break;
+    }
+    if (bestCost == 10.0f)
+        Debug(DebugTypeError, "Physics/Bsp.cpp", 0x304, "") << "no splitplane found";
+    planePoint = best.point;
+    planeNormal = best.normal;
+    createChildNodesFromSplitPlane(bsp);
 }
 
  
@@ -585,9 +571,10 @@ bool Bsp::getCollidingFacesInsideCapsule(std::vector<const BspNode::Face*>& out,
     m_argPosition = &p0;
     m_argPositionAndDirection = &p1;
     m_argFaces = &out;
-    m_argDirection.x = p1.x - p0.x;
-    m_argDirection.y = p1.y - p0.y;
-    m_argDirection.z = p1.z - p0.z;
+    const Vec3 direction(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z);
+    m_argDirection.x = direction.x;
+    m_argDirection.y = direction.y;
+    m_argDirection.z = direction.z;
     m_argRadius = radius;
     bspNode.getCollidingFacesInsideCapsule();
     m_totalCheckedFaces += static_cast<int>(out.size());
@@ -608,13 +595,13 @@ void BspNode::printInfo(int depth)
 /* RECON: different 33:61224 */ {
     static char str[2048];
     char buffer[332];
-    if (faceCount)
+    if (!faceCount)
     {
-        std::sprintf(str, "%*d leafSz ", 2 * depth, faceCount);
+        std::sprintf(str, "%*d splitPlane", 2 * depth, depth);
     }
     else
     {
-        std::sprintf(str, "%*d splitPlane", 2 * depth, depth);
+        std::sprintf(str, "%*d leafSz ", 2 * depth, faceCount);
     }
     if (childNode1)
         childNode1->printInfo(depth + 1);

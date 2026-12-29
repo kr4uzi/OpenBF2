@@ -397,16 +397,21 @@ void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,
             continue;
         }
 
-        const unsigned int hudId =
-            (player->getId() == squad->m_leaderPlayerId) ? 28u : 23u;
-        if (player->getId() == 255)
+        if (player->getId() == squad->m_leaderPlayerId)
         {
-            eventManager->postEvent(ECHud, hudId, &squadId, 0.0f);
+            if (player->getId() == 255)
+                eventManager->postEvent(ECHud, 28, &squadId, 0.0f);
+            else
+                game->sendGameEventIfConnected(player->getId(),
+                    new PostRemoteEvent(ECHud, 28, false, &squadId, 4, 0.0f));
         }
         else
         {
-            game->sendGameEventIfConnected(player->getId(),
-                new PostRemoteEvent(ECHud, hudId, false, &squadId, 4, 0.0f));
+            if (player->getId() == 255)
+                eventManager->postEvent(ECHud, 23, &squadId, 0.0f);
+            else
+                game->sendGameEventIfConnected(player->getId(),
+                    new PostRemoteEvent(ECHud, 23, false, &squadId, 4, 0.0f));
         }
     }
 }

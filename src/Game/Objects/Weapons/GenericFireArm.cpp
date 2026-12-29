@@ -1372,8 +1372,12 @@ bool GenericFireArm::checkAreaToFireZipline(Soldier* soldier,
             object_detail::LayoutAccess::responsePhysics(soldier));
     }
 
-    const bool currentGroundContact = responsePhysics ? responsePhysics->m_byteFA : false;
-    const bool previousGroundContact = responsePhysics ? responsePhysics->m_byteF9 : false;
+    bool currentGroundContact = false;
+    if (responsePhysics)
+        currentGroundContact = responsePhysics->m_byteFA;
+    bool previousGroundContact = false;
+    if (responsePhysics)
+        previousGroundContact = responsePhysics->m_byteF9;
     if (!currentGroundContact &&
         (!previousGroundContact ||
          (m_fireComp && m_fireComp->isFireLaunchDelay())))
@@ -1415,8 +1419,8 @@ bool GenericFireArm::checkAreaToFireZipline(Soldier* soldier,
 
     ObjectFlagPredicator downwardPredicator(0x100u);
     IObject* hitObject = 0;
-    Vec3 hitPoint = Vec3::getZero();
-    Vec3 hitNormal = Vec3::getZero();
+    Vec3 hitPoint(0.0f, 0.0f, 0.0f);
+    Vec3 hitNormal(0.0f, 0.0f, 0.0f);
     int hitPart;  
     const Vec3 downward( 0.0f, -2.0f, 0.0f );
     objectManager->intersectLine(
@@ -1431,35 +1435,21 @@ bool GenericFireArm::checkAreaToFireZipline(Soldier* soldier,
     std::vector<IObject*> nearbyObjects;
     ObjectFlagPredicator nearbyPredicator(0x200u);
     const Vec3 centre = soldier->getAbsolutePosition();
-    const float radius = ziplineTemplate->m_entryRadius;
-    objectManager->getObjectsFromGrid(centre, radius, nearbyObjects, &nearbyPredicator);
+    objectManager->getObjectsFromGrid(centre, ziplineTemplate->m_entryRadius,
+                                      nearbyObjects, &nearbyPredicator);
 
-    for (std::vector<IObject*>::const_iterator it = nearbyObjects.begin();
+    for (std::vector<IObject*>::iterator it = nearbyObjects.begin();
          it != nearbyObjects.end(); ++it)
     {
-        IObject* const object = *it;
-        if (object->getTemplate()->getClassID() == CID_ZiplineTemplate)
+        if ((*it)->getTemplate()->getClassID() == CID_ZiplineTemplate)
         {
-            const Vec3& position = object->getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-             
-             
-            const __typeof__((((position.x))-((centre.x)))) x = (((position.x))-((centre.x)));
-            const __typeof__((((position.y))-((centre.y)))) y = (((position.y))-((centre.y)));
-            const __typeof__((((position.z))-((centre.z)))) z = (((position.z))-((centre.z)));
-            const __typeof__(((((z)*(z)))+(((((x)*(x)))+(((y)*(y))))))) length = ((((z)*(z)))+(((((x)*(x)))+(((y)*(y))))));
-            __typeof__(sqrtf(length)) distance = sqrtf(length);
-            if (((distance)!=(distance)))
-                distance = (std::sqrt(((float)(length))));
-            if ((((ziplineTemplate->m_entryRadius))>=(distance)))
+            const Vec3& position = (*it)->getAbsolutePosition();
+            const Vec3 delta(position.x - centre.x,
+                             position.y - centre.y,
+                             position.z - centre.z);
+            if (std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z)
+                <= ziplineTemplate->m_entryRadius)
                 return false;
-#else
-            const float x = position.x - centre.x;
-            const float y = position.y - centre.y;
-            const float z = position.z - centre.z;
-            if (radius >= std::sqrt(x * x + y * y + z * z))
-                return false;
-#endif
         }
     }
     return true;

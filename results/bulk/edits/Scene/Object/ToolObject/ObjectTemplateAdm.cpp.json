@@ -267,6 +267,10 @@
     {
       "new": "    scaleInPlace(forward, distance);\n    setMatrixRow(result, 0, 1.0f, 0.0f, 0.0f, 0.0f);\n    setMatrixRow(result, 1, 0.0f, 1.0f, 0.0f, 0.0f);\n    setMatrixRow(result, 2, 0.0f, 0.0f, 1.0f, 0.0f);\n    setMatrixRow(result, 3, forward.x + position.x,\n                 forward.y + position.y,\n                 forward.z + position.z, 1.0f);\n    return result;\n",
       "old": "    forward.x = static_cast<float>(forward.x * distance);\n    forward.y = static_cast<float>(forward.y * distance);\n    forward.z = static_cast<float>(forward.z * distance);\n    const Vec3 translation(forward.x + position.x,\n                           forward.y + position.y,\n                           forward.z + position.z);\n    result.m[0] = 1.0f;\n    result.m[1] = 0.0f;\n    result.m[2] = 0.0f;\n    result.m[3] = 0.0f;\n    result.m[4] = 0.0f;\n    result.m[5] = 1.0f;\n    result.m[6] = 0.0f;\n    result.m[7] = 0.0f;\n    result.m[8] = 0.0f;\n    result.m[9] = 0.0f;\n    result.m[10] = 1.0f;\n    result.m[11] = 0.0f;\n    result.m[15] = 1.0f;\n    result.m[12] = translation.x;\n    result.m[13] = translation.y;\n    result.m[14] = translation.z;\n    return result;\n"
+    },
+    {
+      "new": "std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)\n{\n    std::stringstream out;\n",
+      "old": "std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)\n{\n    std::ostringstream out;\n"
     }
   ],
   "version": 1

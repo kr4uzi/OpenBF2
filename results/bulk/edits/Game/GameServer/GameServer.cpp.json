@@ -355,6 +355,34 @@
     {
       "new": "    switch (id)\n    {\n    case 18:\n        {\n            const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);\n            if (connectionId != 255)\n                game->sendGameEventIfConnected(connectionId,\n                                               new PostRemoteEvent(ECHud, 18, false, 0, 0, 0.0f));\n        }\n        break;\n    case 19:\n        {\n            const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);\n            if (connectionId != 255)\n                game->sendGameEventIfConnected(connectionId,\n                                               new PostRemoteEvent(ECHud, 19, false, 0, 0, 0.0f));\n        }\n        break;\n    case 63:\n        m_mapInfo.setCommanderEnabled(*reinterpret_cast<int*>(data) != 0);\n        break;\n    }\n",
       "old": "    if (id == 19)\n    {\n        const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);\n        if (connectionId != 255)                             \n        {\n             \n            game->sendGameEventIfConnected(connectionId,\n                                           new PostRemoteEvent(ECHud, 19, false, 0, 0, 0.0f));\n        }\n    }\n    else if (id > 19)\n    {\n        if (id == 63)\n            m_mapInfo.setCommanderEnabled(*reinterpret_cast<int*>(data) != 0);    \n    }\n    else if (id == 18)\n    {\n        const unsigned int connectionId = *reinterpret_cast<unsigned int*>(data);\n        if (connectionId != 255)\n        {\n            game->sendGameEventIfConnected(connectionId,\n                                           new PostRemoteEvent(ECHud, 18, false, 0, 0, 0.0f));\n        }\n    }\n"
+    },
+    {
+      "new": "    typedef std::map<unsigned char, IClientConnection*>::iterator ConnIt;\n\n    if (false)\n        Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n            << \"Choking bandwidth.\";\n\n    ConnIt it = 0;\n",
+      "old": "    typedef std::map<unsigned char, IClientConnection*>::iterator ConnIt;\n\n    ConnIt it = 0;\n"
+    },
+    {
+      "new": "    IClientConnection* const connection = getClient(connectionId);\n    if (!connection)\n    {\n        if (false)\n            Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n                << \"Failed to close client connection.\";\n        return;\n    }\n",
+      "old": "    IClientConnection* const connection = getClient(connectionId);\n    if (!connection)\n        return;\n"
+    },
+    {
+      "new": "    if (false)\n        Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n            << \"Creating ai player.\";\n\n    const std::list<int>& groups =\n        static_cast<SpawnManager*>(spawnManager)->getGroupsForTeam(teamId);\n",
+      "old": "    const std::list<int>& groups =\n        static_cast<SpawnManager*>(spawnManager)->getGroupsForTeam(teamId);\n"
+    },
+    {
+      "new": "    if (!player)\n        return -1;\n",
+      "old": "    if (!player)\n    {\n        if (false)\n            Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n                << \"Failed to create ai player.\";\n        return -1;\n    }\n"
+    },
+    {
+      "new": "        std::map<unsigned char, IClientConnection*>::iterator it = 0;\n        for (it = m_connections.begin(); it != m_connections.end(); it++)\n",
+      "old": "        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n             it != m_connections.end(); it++)\n"
+    },
+    {
+      "new": "struct AIRadioMessage\n{\n    AIRadioMessage(int message, int sender, int receiver)\n        : messageId(message), senderId(sender), receiverId(receiver) {}\n\n    int messageId;\n    int senderId;\n    int receiverId;\n};\n\nvoid GameServer::sendRadioMessageToAI(IEventWrapper& wrapper, int messageId)\n{\n",
+      "old": "void GameServer::sendRadioMessageToAI(IEventWrapper& wrapper, int messageId)\n{\n"
+    },
+    {
+      "new": "        AIRadioMessage payload(messageId, sender->getId(), receiver->getId());\n",
+      "old": "        struct { int messageId; int senderId; int receiverId; } payload;           \n        const int senderId = sender->getId();                                      \n        payload.receiverId = receiver->getId();\n        payload.messageId = messageId;\n        payload.senderId = senderId;\n"
     }
   ],
   "version": 1

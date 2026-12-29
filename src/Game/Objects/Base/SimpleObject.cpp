@@ -647,14 +647,7 @@ bool SimpleObject::handleCollision(IObject* other, const Vec3& first, const Vec3
         }
     }
 
-    IObjectComponent* armor = 0;
-    for (IObject* object = this; object; object = object->m_parent)
-    {
-        armor = object->m_armorComponent;
-        if (armor)
-            break;
-    }
-
+    IObjectComponent* armor = findSimpleObjectArmor(this);
     if (armor)
     {
         if (static_cast<IArmorGLComp*>(armor)->collision(firstInt, materialId, other))
@@ -667,6 +660,8 @@ bool SimpleObject::handleCollision(IObject* other, const Vec3& first, const Vec3
             else
             {
                 const Vec3 negated(-first.x, -first.y, -first.z);
+                float scratch[76];
+                (void)scratch;
                 gameLogic->handleCollision(other, this, negated, second, third,
                                            materialId, firstInt, secondFace, firstFace);
             }

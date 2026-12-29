@@ -106,14 +106,14 @@ public:
     virtual bool getBulletInChamber() const;
     virtual float getReloadTime() const;
     virtual int getMag0Size() const;
-    virtual ReloadState getReloadState() const;
+    virtual std::vector<int>* getAmmo();
     virtual bool getIsReloading() const;
     virtual int getMagSize() const;
     virtual int getMaxNrOfMags() const;
     virtual bool getAutoReload() const;
     virtual int getMagVectorSize() const;
     virtual bool needsReload() const;
-    virtual std::vector<int>* getAmmo();
+    virtual ReloadState getReloadState() const;
 
      
      

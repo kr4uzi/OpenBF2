@@ -59,6 +59,26 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/DestroyableObjectNetworkable.cpp\", 176).getStream()\n            << formatString(\"error reading data\");\n",
       "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/DestroyableObjectNetworkable.cpp\", 176,\n              __FUNCTION__) << formatString(\"error reading data\");\n"
+    },
+    {
+      "new": "    stream.writeUnsigned(stateMask, 2);                                           \n\n    world::ArmorGLComp* const armor =\n",
+      "old": "    unsigned int mask = stateMask;\n    stream.writeBits(&mask, 2);                                                   \n\n    world::ArmorGLComp* const armor =\n"
+    },
+    {
+      "new": "            if (value < lower || value > upper)\n            {\n                stream.setError(4);                   \n                Debug(DEBUGTYPE_7, \"IO/BitStream.inl\", 59, \"\")\n                    << \"(fatal error) Value out of bounds val: \" << value\n                    << \" lower \" << lower\n                    << \" upper: \" << upper;\n            }\n            else\n            {\n                const unsigned int range = upper - lower;\n                unsigned int bits = 0;\n                while (range + 1 > (1u << bits) - 1)\n                    ++bits;\n                stream.writeUnsigned(value - lower, bits);\n            }\n",
+      "old": "            if (value >= lower && value <= upper)\n            {\n                const unsigned int range = upper - lower;\n                unsigned int bits = 0;\n                if (range != 0xFFFFFFFFu)\n                {\n                    do\n                        ++bits;\n                    while (range + 1 > (1u << (bits & 31u)) - 1);\n                }\n                unsigned int scratch = value - lower;\n                stream.writeBits(&scratch, bits);\n            }\n            else\n            {\n                stream.setError(4);                   \n                Debug(DEBUGTYPE_7, \"IO/BitStream.inl\", 59, \"\")\n                    << \"(fatal error) Value out of bounds val: \" << value\n                    << \" lower \" << lower\n                    << \" upper: \" << upper;\n            }\n"
+    },
+    {
+      "new": "            const Vec3& direction = m_baselines[m_next].lastHitDirection;\n            if (stream.hasCompressionVector())\n            {\n                stream.writeCompressedVector(direction, stream.getCompressionVector(),\n                                             0.0099999998f);\n            }\n",
+      "old": "            const BaseLine& rec = m_baselines[m_next];\n            if (stream.hasCompressionVector())\n            {\n                stream.writeCompressedVector(rec.lastHitDirection, stream.getCompressionVector(),\n                                             0.0099999998f);\n            }\n"
+    },
+    {
+      "new": "                stream.writeBits(&direction.x, 32);\n                stream.writeBits(&direction.y, 32);\n                stream.writeBits(&direction.z, 32);\n",
+      "old": "                stream.writeBits(&rec.lastHitDirection.x, 32);\n                stream.writeBits(&rec.lastHitDirection.y, 32);\n                stream.writeBits(&rec.lastHitDirection.z, 32);\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/DestroyableObjectNetworkable.cpp\", 110)\n            << \"must have armor comp\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/DestroyableObjectNetworkable.cpp\", 110,\n              __FUNCTION__) << \"must have armor comp\";\n"
     }
   ],
   "version": 1

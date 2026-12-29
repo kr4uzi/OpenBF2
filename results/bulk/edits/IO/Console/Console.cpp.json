@@ -299,6 +299,34 @@
     {
       "new": "    if ((!op.empty() && rhs.empty()) || (op.empty() && !rhs.empty()))\n    {\n        error = \"Error: Syntax error in expression!\";\n",
       "old": "    if ((!op.empty() && rhs.empty()) || (op.empty() && !rhs.empty()))\n    {\n        error = \"Condition has incomplete operands\";\n"
+    },
+    {
+      "new": "        if (exchangeVariable(token, out))\n            return true;\n        std::stringstream msg;\n        msg << \"Unknown variable \" << token << \"!\";\n        error = msg.str();\n        return false;\n    }\n\n    if (compareIgnoreCase(token.c_str(), \"c_\", 2) == 0)\n    {\n        if (exchangeConstant(token, out))\n            return true;\n        std::stringstream msg;\n        msg << \"Unknown constant \" << token << \"!\";\n        error = msg.str();\n        return false;\n    }\n\n    out = token;\n    return true;\n}\n",
+      "old": "        if (exchangeVariable(token, out))\n            return true;\n        error = \"Variable is undeclared: \" + token;\n        return false;\n    }\n\n    if (compareIgnoreCase(token.c_str(), \"c_\", 2) != 0)\n    {\n        out = token;                                     \n        return true;\n    }\n\n    if (exchangeConstant(token, out))\n        return true;\n    error = \"Constant is undeclared: \" + token;\n    return false;\n}\n"
+    },
+    {
+      "new": "        bool inQuotes = false;\n        std::string token(\"_\");\n\n        in >> std::ws;                                   \n\n        while (!in.eof())\n        {\n",
+      "old": "        bool inQuotes = false;\n        std::string token;\n\n        in >> std::ws;                                   \n        if (in.eof())\n            break;\n\n        for (;;)\n        {\n"
+    },
+    {
+      "new": "                raw[count] += static_cast<char>(c);\n",
+      "old": "                token += static_cast<char>(c);           \n"
+    },
+    {
+      "new": "        if (raw[count].empty())\n            break;\n\n        if (in.eof() && inQuotes)\n        {\n",
+      "old": "        if (in.eof() && inQuotes)\n        {\n"
+    },
+    {
+      "new": "        out[count] = raw[count];\n",
+      "old": "        raw[count] = token;\n        out[count] = token;\n"
+    },
+    {
+      "new": "            std::stringstream os;\n            os << \"'\\\"' not allowed in arg \" << count << \"!\";\n",
+      "old": "            std::ostringstream os;\n            os << \"Argument \" << count << \" must be unquoted\";\n"
+    },
+    {
+      "new": "std::string OldConsole::listVariables(const std::string& filter)\n{\n    std::string out = \"\";\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator it = NULL;\n\n    for (int level = 0; level <= m_depth; ++level)      \n    {\n        for (it = m_levels[level].m_variables.begin();\n             it != m_levels[level].m_variables.end(); ++it)\n        {\n             \n            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),\n                                  static_cast<int>(filter.length())) != 0)\n                continue;\n\n            std::stringstream line;\n",
+      "old": "std::string OldConsole::listVariables(const std::string& filter)\n{\n    std::string out;\n\n    for (int level = 0; level <= m_depth; ++level)      \n    {\n        const std::map<std::string, std::string, NoCaseStringCompare>& table =\n            m_levels[level].m_variables;\n\n        for (std::map<std::string, std::string, NoCaseStringCompare>::const_iterator it =\n                 table.begin(); it != table.end(); ++it)\n        {\n             \n            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),\n                                  static_cast<int>(filter.length())) != 0)\n                continue;\n\n            std::ostringstream line;\n"
     }
   ],
   "version": 1

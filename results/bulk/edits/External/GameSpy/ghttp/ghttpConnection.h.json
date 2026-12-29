@@ -3,6 +3,14 @@
     {
       "new": "\n\tstruct GHIEncryptor encryptor;\n\n\tgsi_time connectStartTime;    // [CHOSEN, not recovered] OpenBF2 local change, see GHI_CONNECT_TIMEOUT\n\tchar * proxyOverrideServer;\t  // Allows use of a different proxy than the global proxy\n\tunsigned short proxyOverridePort;\n",
       "old": "\tgsi_time connectStartTime;    // [CHOSEN, not recovered] OpenBF2 local change, see GHI_CONNECT_TIMEOUT\n\tchar * proxyOverrideServer;\t  // Allows use of a different proxy than the global proxy\n\tunsigned short proxyOverridePort;\n\n\tstruct GHIEncryptor encryptor;\n"
+    },
+    {
+      "new": "\tchar * proxyOverrideServer;\t  // Allows use of a different proxy than the global proxy\n",
+      "old": "\tgsi_time connectStartTime;    // [CHOSEN, not recovered] OpenBF2 local change, see GHI_CONNECT_TIMEOUT\n\tchar * proxyOverrideServer;\t  // Allows use of a different proxy than the global proxy\n"
+    },
+    {
+      "new": "\tGSIResolveHostnameHandle handle; //handle used for asychronous DNS lookups\n#endif\n\n\tgsi_time connectStartTime;    // [CHOSEN, not recovered] OpenBF2 local change, see GHI_CONNECT_TIMEOUT\n\t\n} GHIConnection;\n",
+      "old": "\tGSIResolveHostnameHandle handle; //handle used for asychronous DNS lookups\n#endif\n\t\n} GHIConnection;\n"
     }
   ],
   "version": 1

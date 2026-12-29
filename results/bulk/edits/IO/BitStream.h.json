@@ -27,6 +27,10 @@
     {
       "new": "    int          m_readWriteSwitch;    \n\n    void set(unsigned int position, int readWriteSwitch)\n    {\n        m_readWriteSwitch = readWriteSwitch;\n        m_position = position;\n    }\n};\n",
       "old": "    int          m_readWriteSwitch;    \n};\n"
+    },
+    {
+      "new": "    void readShort(unsigned short& value)\n    {\n        value = static_cast<unsigned short>(readUnsigned(16));\n    }\n\n    void readVector(Vec3& out)\n    {\n        Vec3 value;\n        value.x = 0.0f;\n        value.y = 0.0f;\n        value.z = 0.0f;\n        readBits(&value.x, 32);\n        readBits(&value.y, 32);\n        readBits(&value.z, 32);\n        out = value;\n    }\n",
+      "old": "    void readShort(unsigned short& value)\n    {\n        value = static_cast<unsigned short>(readUnsigned(16));\n    }\n"
     }
   ],
   "version": 1

@@ -2973,7 +2973,7 @@ void BF2Engine::updateInput(int renderTicks, float renderDt)
  
  
 void BF2Engine::updateMenuInput(int renderTicks, float renderDt)
-/* RECON: different 33:13298 */ {
+{
     if (renderTicks >= 1)
     {
         static_cast<io::IInputManager*>(io::inputManager)->update(renderTicks, renderDt);
@@ -2982,7 +2982,7 @@ void BF2Engine::updateMenuInput(int renderTicks, float renderDt)
         {
             static_cast<io::IInputManager*>(io::inputManager)->getNewGameInputSample();
             io::PlayerInput input;
-            input = *static_cast<io::IInputManager*>(io::inputManager)->getNewPlayerInputSample();
+            memcpy(&input, static_cast<io::IInputManager*>(io::inputManager)->getNewPlayerInputSample(), 273);
             static_cast<io::IInputManager*>(io::inputManager)->advanceNextUnread();
         }
     }

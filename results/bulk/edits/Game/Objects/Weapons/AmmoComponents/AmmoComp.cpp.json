@@ -155,6 +155,10 @@
     {
       "new": "    if (!m_template->getReloadAmount())\n        m_magazines[0] = m_template->getMagSize();\n    else\n        ++m_magazines[0];\n",
       "old": "    if (m_template->getReloadAmount())\n        ++m_magazines[0];\n    else\n        m_magazines[0] = m_template->getMagSize();\n"
+    },
+    {
+      "new": "    if (m_template->getMagSize() == m_magazines[0])\n        m_outOfAmmoNotified = false;\n",
+      "old": "    if (m_magazines[0] == m_template->getMagSize())\n        m_outOfAmmoNotified = false;\n"
     }
   ],
   "version": 1

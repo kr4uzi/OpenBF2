@@ -82,8 +82,23 @@ static int* g_testCountStartBackAt =
     Vars::getInt("coll-soldier-collision-test-count-start-backAt", 3);
 static float* g_impMod            = Vars::getFloat("phy-imp-mod", 1.0f);
 static int*   const g_drawSoldier         = Vars::getInt("coll-draw-soldier", 0);                        
-static float* const g_crouchHeight        = Vars::getFloat("coll-soldier-crouch-height", 1.39999998f);  
-static float* const g_proneHeight         = Vars::getFloat("coll-soldier-prone-height", 0.80000001f);   
+}
+}
+}
+
+namespace {
+using namespace dice::hfe;
+using namespace dice::hfe::world;
+float* const g_soldierCrouchHeight = Vars::getFloat("coll-soldier-crouch-height", 1.39999998f);
+float* const g_soldierProneHeight  = Vars::getFloat("coll-soldier-prone-height", 0.80000001f);
+}
+
+namespace dice {
+namespace hfe {
+namespace world {
+
+static float* const& g_crouchHeight = g_soldierCrouchHeight;
+static float* const& g_proneHeight  = g_soldierProneHeight;
 static float* const g_pivotHeight         = Vars::getFloat("coll-soldier-pivot-height", 1.0f);          
 static float* const g_startFloat          = Vars::getFloat("phy-soldier-start-float", 0.99000001f);     
 static float* const g_stopFloat           = Vars::getFloat("phy-soldier-stop-float", 0.89999998f);      
@@ -945,39 +960,26 @@ float SoldierResponsePhysics::getSoldierHeight(int* countOut, float* stepOut)
     const SoldierPose pose = soldier->getPose();                           
     const float radius = soldier->getSoldierRadius();                      
 
-    if (pose == 1)
+    switch (pose)
     {
-        height = *g_crouchHeight;
+    case SoldierPose_Crouch:
+    case SoldierPose_Swim:
+        height = *g_soldierCrouchHeight;
         if (countOut)
             *countOut = 3;
-    }
-    else if (pose < 1)
-    {
-        if (pose != 0)
-        {
-            Debug(DEBUGTYPE_6, "Physics/SoldierResponse.cpp", 597) << "Pose does not exist";
-            return height;
-        }
-        if (countOut)
-            *countOut = 5;
-    }
-    else if (pose == 2)
-    {
-        height = *g_proneHeight;
+        break;
+    case SoldierPose_Prone:
+        height = *g_soldierProneHeight;
         if (countOut)
             *countOut = 1;
         if (stepOut && countOut)
             *stepOut = 0.0f;
         return height;
-    }
-    else if (pose == 3)
-    {
-        height = *g_crouchHeight;
+    case SoldierPose_Stand:
         if (countOut)
-            *countOut = 3;
-    }
-    else
-    {
+            *countOut = 5;
+        break;
+    default:
         Debug(DEBUGTYPE_6, "Physics/SoldierResponse.cpp", 597) << "Pose does not exist";
         return height;
     }

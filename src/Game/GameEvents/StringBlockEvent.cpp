@@ -38,10 +38,10 @@ void dispatchToStringManager(IClientConnection* connection, bool newString,
 static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }
 StringBlockEvent::StringBlockEvent(void* data, unsigned char size)
     : GameEvent()
-/* RECON: different 33:42293 */ {
+{
     if (size > MAX_CHUNK_SIZE)
     {
-        Debug(DEBUGTYPE_6, "Game/GameEvents/StringBlockEvent.cpp", 26, "")
+        Debug(DEBUGTYPE_6, "Game/GameEvents/StringBlockEvent.cpp", 26, "").getStream()
             << " Data out of range";
     }
 

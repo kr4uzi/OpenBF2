@@ -55,6 +55,13 @@ namespace {
         return ((input.mappingFlags >> index) & 1ull) ? input.inputs[index] : 0.0f;
     }
 
+    inline void setVector(Vec3& v, float x, float y, float z)
+    /* RECON: unverified */ {
+        v.x = x;
+        v.y = y;
+        v.z = z;
+    }
+
     inline float clampValue(float value, float low, float high)
     /* RECON: unverified */ {
         return value < low ? low : (value > high ? high : value);
@@ -287,9 +294,10 @@ void EngineBase::handlePlayerInput(IPlayer* player, const io::PlayerInput& input
 /* RECON: different 33:58260 */ {
     if (m_engineRunning == true && !m_wrecked)
     {
-        m_rotationInput.x = readEngineMappedInput(input, m_template->getInputToYaw());
-        m_rotationInput.y = readEngineMappedInput(input, m_template->getInputToPitch());
-        m_rotationInput.z = readEngineMappedInput(input, m_template->getInputToRoll());
+        setVector(m_rotationInput,
+                  readEngineMappedInput(input, m_template->getInputToYaw()),
+                  readEngineMappedInput(input, m_template->getInputToPitch()),
+                  readEngineMappedInput(input, m_template->getInputToRoll()));
 
         if (m_template->m_remoteEngineInput != io::PINone)
             m_rotationInput.x = readEngineMappedInput(input, m_template->m_remoteEngineInput);
@@ -299,24 +307,16 @@ void EngineBase::handlePlayerInput(IPlayer* player, const io::PlayerInput& input
     }
     else
     {
-        m_rotationInput.x = 0.0f;
-        m_rotationInput.y = 0.0f;
-        m_rotationInput.z = 0.0f;
+        setVector(m_rotationInput, 0.0f, 0.0f, 0.0f);
     }
 
     if (!m_template->m_canReverse)
     {
-        float* const mapped = &m_rotationInput.x;
-        const float* const acceleration = &m_template->m_acceleration.x;
         for (int axis = 0; axis < 3; ++axis)
         {
-#if DEDICATED && !defined(_MSC_VER)
-             
-            if ((((0))>((((acceleration[axis]))*((mapped[axis]))))))
-#else
-            if (acceleration[axis] * mapped[axis] < 0.0f)
-#endif
-                mapped[axis] = 0.0f;
+            float& mapped = (&m_rotationInput.x)[axis];
+            if ((&m_template->m_acceleration.x)[axis] * mapped < 0.0f)
+                mapped = 0.0f;
         }
     }
 }

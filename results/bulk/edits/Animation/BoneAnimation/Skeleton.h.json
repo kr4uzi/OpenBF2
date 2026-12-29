@@ -19,6 +19,10 @@
     {
       "new": "              MatrixRow* rows = new (m_transform.m) MatrixRow[4];\n              rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f;\n",
       "old": "              new (m_transform.m) MatrixRow[4];\n              m_transform.m[0] = m_transform.m[5] = m_transform.m[10] = m_transform.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "        float* values = &x;\n        values[0] = newX;\n        values[1] = newY;\n        values[2] = newZ;\n        values[3] = newW;\n",
+      "old": "        x = newX;\n        y = newY;\n        z = newZ;\n        w = newW;\n"
     }
   ],
   "version": 1

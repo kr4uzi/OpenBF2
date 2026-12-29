@@ -11,6 +11,14 @@
     {
       "new": "    int nodeId = *reinterpret_cast<int*>(node);\n    game->confirmGhost(nodeId, m_netId);\n",
       "old": "    game->confirmGhost(*reinterpret_cast<int*>(node), m_netId);    \n"
+    },
+    {
+      "new": "    stream->readVector(m_min);\n    stream->readVector(m_max);\n",
+      "old": "    float x = 0.0f;\n    float y = 0.0f;\n    float z = 0.0f;\n\n    stream->readBits(&x, 32);\n    stream->readBits(&y, 32);\n    stream->readBits(&z, 32);\n    m_min.x = x; m_min.y = y; m_min.z = z;\n\n    x = 0.0f; y = 0.0f; z = 0.0f;\n    stream->readBits(&x, 32);\n    stream->readBits(&y, 32);\n    stream->readBits(&z, 32);\n    m_max.x = x; m_max.y = y; m_max.z = z;\n"
+    },
+    {
+      "new": "    m_field2C = field2C;\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
+      "old": "    m_field2C = field2C;\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
     }
   ],
   "version": 1

@@ -302,21 +302,22 @@ bool VoiceMessages::namesToIds(int* messageId, int* voiceId, int* filterId,
                                const std::string& message, const std::string& voice,
                                const std::string& filter)
 /* RECON: different 33:33235 */ {
+    std::map<std::string, int>::iterator it;
     if (messageId)
     {
-        std::map<std::string, int>::iterator it = m_messages.find(message);
+        it = m_messages.find(message);
         *messageId = (it == m_messages.end()) ? -1 : it->second;
     }
     if (voiceId)
     {
-        std::map<std::string, int>::iterator it = m_voices.find(voice);
+        it = m_voices.find(voice);
         *voiceId = (it == m_voices.end()) ? -1 : it->second;
     }
     if (filterId)
     {
         if (!filter.empty())
         {
-            std::map<std::string, int>::iterator it = m_radioFilters.find(filter);
+            it = m_radioFilters.find(filter);
             *filterId = (it == m_radioFilters.end()) ? -1 : it->second;
         }
         else
@@ -342,13 +343,13 @@ int VoiceMessages::getDefaultFilter() const
  
  
 int VoiceMessages::playRadioMessage(int team, int message, int voice, int filter)
-/* RECON: different 33:20983 */ {
+{
     const int teamIndex = teamToIndex(team);
     if (teamIndex < 0)
         return -1;
 
     const int speechId = getSpeechId(message, voice);
-    if (m_radioSound[teamIndex]->playSample(speechId, 1) && filter >= 0)
+    if (static_cast<char>(m_radioSound[teamIndex]->playSample(speechId, 1)) && filter >= 0)
     {
         const float* const radioInfo =
             static_cast<const float*>(m_radioSound[teamIndex]->getSampleInfo(speechId));

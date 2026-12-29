@@ -452,7 +452,8 @@ bool FileManager::removePathOverload(const std::string& from, const std::string&
 
     const std::string t = getFixPath(to, '/');
 
-    for (OverloadMap::iterator it = m_pathOverloads.begin(); it != m_pathOverloads.end(); ++it)
+    OverloadMap::iterator it(0);
+    for (it = m_pathOverloads.begin(); it != m_pathOverloads.end(); it++)
     {
         if (equalsIgnoreCase(it->first, f) && equalsIgnoreCase(it->second, t))
         {

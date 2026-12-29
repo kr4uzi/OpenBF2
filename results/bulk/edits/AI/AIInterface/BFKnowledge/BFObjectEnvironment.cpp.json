@@ -311,6 +311,10 @@
     {
       "new": "    Vec3 corner0(box->m_min.x, box->m_min.y, box->m_min.z);\n    transformInPlace(corner0, transform);\n    Vec3 corner1(box->m_max.x, box->m_min.y, box->m_min.z);\n    transformInPlace(corner1, transform);\n    Vec3 corner2(box->m_max.x, box->m_min.y, box->m_max.z);\n    transformInPlace(corner2, transform);\n    Vec3 corner3(box->m_min.x, box->m_min.y, box->m_max.z);\n    transformInPlace(corner3, transform);\n    points.push_back(corner0);\n    points.push_back(corner1);\n    points.push_back(corner2);\n    points.push_back(corner3);\n",
       "old": "    const Vec3 corners[4] = {\n        transformPoint(Vec3(box->m_min.x, box->m_min.y, box->m_min.z), transform),\n        transformPoint(Vec3(box->m_max.x, box->m_min.y, box->m_min.z), transform),\n        transformPoint(Vec3(box->m_max.x, box->m_min.y, box->m_max.z), transform),\n        transformPoint(Vec3(box->m_min.x, box->m_min.y, box->m_max.z), transform)\n    };\n    for (unsigned int i = 0; i < 4; ++i)\n        points.push_back(corners[i]);\n"
+    },
+    {
+      "new": "                    const unsigned int materialId = (*materials)[i].second;\n                    world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)\n                        ->getMaterialPtr(materialId);\n",
+      "old": "                    world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)\n                        ->getMaterialPtr((*materials)[i].second);\n"
     }
   ],
   "version": 1

@@ -534,7 +534,9 @@ void IdleTrigger::makeScript(hfe::io::IStream* stream)
 /* RECON: different 33:58023 */ {
     Trigger::makeScript(stream);
     std::ostringstream output;
-    output << "animationTrigger.idleTime " << m_idleTimeMin << '/' << m_idleTimeMax << std::endl;
+    std::ostream& line = output << "animationTrigger.idleTime ";
+    line << m_idleTimeMin << '/';
+    line << m_idleTimeMax << std::endl;
     const std::string text = output.str();
     stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
 }

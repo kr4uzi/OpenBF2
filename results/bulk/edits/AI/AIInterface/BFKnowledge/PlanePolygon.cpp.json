@@ -87,6 +87,46 @@
     {
       "new": "    int crossings = 0;\n    Vec2 point;\n    std::list<Vec2>::const_iterator it = m_vertices.begin();\n    std::list<Vec2>::const_iterator next = it;\n    while (it != --m_vertices.end())\n    {\n        ++next;\n        point.x = it->x + b.x;\n        point.y = it->y + b.y;\n        const float first = dotVec2(point, normal);\n        if (first > 0.0f)\n        {\n            point.x = next->x + b.x;\n            point.y = next->y + b.y;\n            if (dotVec2(point, normal) <= 0.0f)\n                ++crossings;\n        }\n        else if (first < 0.0f)\n        {\n            point.x = next->x + b.x;\n            point.y = next->y + b.y;\n            if (dotVec2(point, normal) >= 0.0f)\n                ++crossings;\n        }\n        else\n        {\n            point.x = next->x + b.x;\n            point.y = next->y + b.y;\n            if (dotVec2(point, normal) == 0.0f)\n                ++crossings;\n        }\n        ++it;\n    }\n    return crossings % 2 == 0;\n",
       "old": "    int crossings = 0;\n    std::list<Vec2>::const_iterator last = m_vertices.end();\n    --last;\n    for (std::list<Vec2>::const_iterator it = m_vertices.begin(); it != last; ++it)\n    {\n        std::list<Vec2>::const_iterator next = it;\n        ++next;\n         \n        const float first = (it->x + b.x) * normal.x + (it->y + b.y) * normal.y;\n        const float second = (next->x + b.x) * normal.x + (next->y + b.y) * normal.y;\n        if (first > 0.0f)\n        {\n            if (second <= 0.0f)\n                ++crossings;\n        }\n        else if (first < 0.0f)\n        {\n            if (second >= 0.0f)\n                ++crossings;\n        }\n        else if (second == 0.0f)\n            ++crossings;\n    }\n    return (crossings & 1) == 0;\n"
+    },
+    {
+      "new": "static inline float dotVec2(const Vec2& lhs, const Vec2& rhs)\n{\n    return lhs.x * rhs.x + lhs.y * rhs.y;\n}\n\nstruct IdentityMatrix\n{\n    Vec4 row[4];\n\n    IdentityMatrix()\n    {\n        row[0].x = row[1].y = row[2].z = row[3].w = 1.0f;\n    }\n\n    Mat4& asMat4()\n    {\n        return *reinterpret_cast<Mat4*>(row);\n    }\n};\n",
+      "old": "static inline float dotVec2(const Vec2& lhs, const Vec2& rhs)\n{\n    return lhs.x * rhs.x + lhs.y * rhs.y;\n}\n"
+    },
+    {
+      "new": "    Vec3 point;\n    Vec3 transformed;\n    IdentityMatrix storage;\n    Mat4& inverse = storage.asMat4();\n    inverse.setInverse(transformation);\n",
+      "old": "    Mat4 inverse = {};\n    inverse.m[0] = inverse.m[5] = inverse.m[10] = inverse.m[15] = 1.0f;\n    inverse.setInverse(transformation);\n"
+    },
+    {
+      "new": "        corners[i].set(inverse.m[0] * p.x + inverse.m[4] * p.y + inverse.m[8] * p.z + inverse.m[12],\n                       inverse.m[1] * p.x + inverse.m[5] * p.y + inverse.m[9] * p.z + inverse.m[13],\n                       inverse.m[2] * p.x + inverse.m[6] * p.y + inverse.m[10] * p.z + inverse.m[14]);\n",
+      "old": "        corners[i].x = inverse.m[0] * p.x + inverse.m[4] * p.y + inverse.m[8] * p.z + inverse.m[12];\n        corners[i].y = inverse.m[1] * p.x + inverse.m[5] * p.y + inverse.m[9] * p.z + inverse.m[13];\n        corners[i].z = p.x * inverse.m[2] + p.y * inverse.m[6] + p.z * inverse.m[10] + inverse.m[14];\n"
+    },
+    {
+      "new": "            if (heights[i] > height)\n            {\n                const float lowerHeight = heights[j];\n                const int lowerIndex = indices[j];\n                heights[j] = height;\n                indices[j] = index;\n                height = lowerHeight;\n                index = lowerIndex;\n            }\n",
+      "old": "            if (heights[i] > height)\n            {\n                std::swap(height, heights[j]);\n                std::swap(index, indices[j]);\n            }\n"
+    },
+    {
+      "new": "    int mask = 0;\n    for (int i = 0; i < 4; ++i)\n        mask |= 1 << indices[i];\n",
+      "old": "    unsigned int mask = 0;\n    for (int i = 0; i < 4; ++i)\n        mask |= 1U << indices[i];\n"
+    },
+    {
+      "new": "    Vec3 displaced;\n    int i;\n    int j;\n    int minIndex = 0;\n    int maxIndex = 0;\n    Vec2 normal;\n",
+      "old": "    Vec3 displaced;\n    Vec2 normal;\n    int i;\n    int j;\n    int minIndex = 0;\n    int maxIndex = 0;\n"
+    },
+    {
+      "new": "    candidate.set(box->m_corners[0].x, box->m_corners[0].y, box->m_corners[0].z);\n    highest[0].set(candidate.x, candidate.y, candidate.z);\n",
+      "old": "    candidate.x = box->m_corners[0].x;\n    candidate.y = box->m_corners[0].y;\n    candidate.z = box->m_corners[0].z;\n    highest[0].x = candidate.x;\n    highest[0].y = candidate.y;\n    highest[0].z = candidate.z;\n"
+    },
+    {
+      "new": "            lowest = box->m_corners[i].y;\n            candidate.set(box->m_corners[i].x, box->m_corners[i].y, box->m_corners[i].z);\n            for (j = 0; j < 4; ++j)\n            {\n                if (i == j)\n                {\n                    highest[i].set(candidate.x, candidate.y, candidate.z);\n                    break;\n",
+      "old": "            lowest = box->m_corners[i].y;\n            candidate.x = box->m_corners[i].x;\n            candidate.y = box->m_corners[i].y;\n            candidate.z = box->m_corners[i].z;\n            for (j = 0; j < 4; ++j)\n            {\n                if (i == j)\n                {\n                    highest[i].x = candidate.x;\n                    highest[i].y = candidate.y;\n                    highest[i].z = candidate.z;\n                    break;\n"
+    },
+    {
+      "new": "                    displaced.set(box->m_corners[j].x, box->m_corners[j].y, box->m_corners[j].z);\n                    highest[j].set(candidate.x, candidate.y, candidate.z);\n                    candidate = displaced;\n",
+      "old": "                    displaced.x = box->m_corners[j].x;\n                    displaced.y = box->m_corners[j].y;\n                    displaced.z = box->m_corners[j].z;\n                    highest[j].x = candidate.x;\n                    highest[j].y = candidate.y;\n                    highest[j].z = candidate.z;\n                    candidate.x = displaced.x;\n                    candidate.y = displaced.y;\n                    candidate.z = displaced.z;\n"
+    },
+    {
+      "new": "    for (i = 4; i < 8; ++i)\n    {\n        candidate.set(box->m_corners[i].x, box->m_corners[i].y, box->m_corners[i].z);\n",
+      "old": "    for (i = 4; i < 8; ++i)\n    {\n        candidate.x = box->m_corners[i].x;\n        candidate.y = box->m_corners[i].y;\n        candidate.z = box->m_corners[i].z;\n"
     }
   ],
   "version": 1

@@ -16,6 +16,11 @@ namespace world {
 
 class SoldierBasedRecoilCompTemplate;
 
+struct ZeroRandomDistribution : public RandomDistribution
+{
+    ZeroRandomDistribution() /* RECON: unverified */ { value = 0.0f; }
+};
+
 class SoldierBasedRecoilComp : public RecoilComp
 {
 public:
@@ -91,7 +96,7 @@ public:
     const RandomDistribution& getRecoilForceUp() const /* RECON: unverified */ { return m_recoilForceUp; }
     void setRecoilForceLeftRight(const RandomDistribution& value)
     /* RECON: unverified */ {
-        m_recoilForceLeftRight = value;
+        static_cast<RandomDistribution&>(m_recoilForceLeftRight) = value;
     }
     const RandomDistribution& getRecoilForceLeftRight() const
     /* RECON: unverified */ {
@@ -113,7 +118,7 @@ private:
 
       volatile int m_soldierRefCount;
       RandomDistribution m_recoilForceUp;
-      RandomDistribution m_recoilForceLeftRight;
+      ZeroRandomDistribution m_recoilForceLeftRight;
       bool m_hasRecoilForce;
       bool m_goBackOnRecoil;
       unsigned char m_padding36[2];

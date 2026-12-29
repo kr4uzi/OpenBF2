@@ -51,6 +51,10 @@
     {
       "new": "//    Computes (src1*src2*r^-1)%mod\n#endif\n\n#if 0\ngsi_bool gsiLargeIntMultM(gsLargeInt_t *x, gsLargeInt_t *y, const gsLargeInt_t *m, gsi_u32 modPrime, gsLargeInt_t *dest)\n{\n\tl_word tempLen = 0;\n",
       "old": "//    Computes (src1*src2*r^-1)%mod\ngsi_bool gsiLargeIntMultM(gsLargeInt_t *x, gsLargeInt_t *y, const gsLargeInt_t *m, gsi_u32 modPrime, gsLargeInt_t *dest)\n{\n\tl_word tempLen = 0;\n"
+    },
+    {
+      "new": "\t// Bytes used from src1\n\tint readLength = 0;\n\tint readIndex = 0;\n",
+      "old": "\t// Bytes used from src1\n\tint readIndex = 0;\n\tint readLength = 0;\n"
     }
   ],
   "version": 1

@@ -949,11 +949,12 @@ void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts&
     geometry->m_float2C = fade;
     geometry->setOpacity(opacity);
 #else
-    const Vec3& absolutePosition = object->getAbsolutePosition();
     Vec3 difference;
+    const Vec3& absolutePosition = object->getAbsolutePosition();
     const Vec3 position(absolutePosition.x, absolutePosition.y, absolutePosition.z);
 
-    const Vec3 camera(consts.cameraX, consts.cameraY, consts.cameraZ);
+    const Vec3& cameraPosition = *reinterpret_cast<const Vec3*>(&consts.cameraX);
+    const Vec3 camera(cameraPosition.x, cameraPosition.y, cameraPosition.z);
     difference.x = camera.x - position.x;
     difference.y = camera.y - position.y;
     difference.z = camera.z - position.z;
@@ -974,7 +975,7 @@ void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts&
      
     const float areaTerm = radiusSq * 3.1415927f * consts.distanceCullConst;
     float threshold = consts.minCullDistance;
-    if (threshold <= areaTerm)
+    if (!(threshold > areaTerm))
         threshold = areaTerm;
 
     const float outer   = radius + consts.radiusBias;
@@ -982,8 +983,12 @@ void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts&
 
     float fade = 0.0f;
 
-    if (!(distanceSq > outerSq) &&
-        !(distanceSq > (fadeDist + 1.0f) * threshold))
+    if (distanceSq > outerSq ||
+        distanceSq > (fadeDist + 1.0f) * threshold)
+    {
+        fade = 0.0f;
+    }
+    else
     {
         const float inner = (1.0f - fadeDist) * threshold;
 
@@ -995,31 +1000,31 @@ void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts&
             return;
         }
 
-        if (!(distanceSq > threshold))
-        {
-             
-            const float current = geometry->m_float2C;
-            if (!(current < 1.0f))
-                return;
-
-            const float rateLimited = current + fadeRate * consts.fadeStep;
-            float target = 1.0f - (distanceSq - inner) / (fadeDist * distanceSq);
-            if (!(target > rateLimited))
-                target = rateLimited;
-            fade = target > 1.0f ? 1.0f : target;
-        }
-        else
+        if (distanceSq > threshold)
         {
              
             const float current = geometry->m_float2C;
             if (!(current > 0.0f))
                 return;
 
-            const float rateLimited = current - fadeRate * consts.fadeStep;
             float target = 1.0f - (distanceSq - threshold) / (fadeDist * distanceSq);
+            const float rateLimited = current - fadeRate * consts.fadeStep;
             if (target > rateLimited)
                 target = rateLimited;
             fade = target > 0.0f ? target : 0.0f;
+        }
+        else
+        {
+             
+            const float current = geometry->m_float2C;
+            if (!(current < 1.0f))
+                return;
+
+            float target = 1.0f - (distanceSq - inner) / (fadeDist * distanceSq);
+            const float rateLimited = current + fadeRate * consts.fadeStep;
+            if (!(target > rateLimited))
+                target = rateLimited;
+            fade = target > 1.0f ? 1.0f : target;
         }
     }
 

@@ -204,10 +204,11 @@ const LocalBoundingBox* CollisionMesh::getBoundingBox(int lod)
 void CollisionMesh::drawDebugMesh(bool wreckGeom, int lod, const Mat4& transform,
                                   bool a, bool b, bool c)
 /* RECON: different 33:52069 */ {
-    if (getGeometryCount() <= 1 && wreckGeom == true)
-        return;
-
-    m_template->drawDebugMesh(wreckGeom == true, lod, transform, a, b, c);
+    if (getGeometryCount() > 1 || wreckGeom != true)
+    {
+        const int geometry = (wreckGeom == true);
+        m_template->drawDebugMesh(geometry, lod, transform, a, b, c);
+    }
 }
 
  

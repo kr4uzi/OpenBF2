@@ -237,7 +237,8 @@ void ObjectTemplateManager::registerTemplateClass(unsigned int classId, const st
 /* RECON: different 33:39431 */ {
      
     typedef std::map<unsigned int, std::string>::iterator Iter;
-    for (Iter it = m_tempClasses.begin(); it != m_tempClasses.end(); )
+    Iter it(0);
+    for (it = m_tempClasses.begin(); it != m_tempClasses.end(); )
     {
         if (compareIgnoreCase(name.c_str(), it->second.c_str()) == 0)
         {
@@ -248,11 +249,7 @@ void ObjectTemplateManager::registerTemplateClass(unsigned int classId, const st
     }
 
      
-    Iter slot = m_tempClasses.lower_bound(classId);
-    if (slot == m_tempClasses.end() || classId < slot->first)
-        slot = m_tempClasses.insert(slot, std::make_pair(classId, std::string()));
-
-    slot->second.assign(name);
+    m_tempClasses[classId] = name;
 }
 
 

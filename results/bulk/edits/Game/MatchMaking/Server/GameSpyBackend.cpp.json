@@ -119,6 +119,14 @@
     {
       "new": "        qr2_keybuffer_add(keybuffer, 21);\n        qr2_keybuffer_add(keybuffer, 22);\n        qr2_keybuffer_add(keybuffer, 24);\n        qr2_keybuffer_add(keybuffer, 25);\n        qr2_keybuffer_add(keybuffer, 26);\n        qr2_keybuffer_add(keybuffer, 27);\n        qr2_keybuffer_add(keybuffer, 23);\n        qr2_keybuffer_add(keybuffer, 30);\n    }\n",
       "old": "        static const int playerKeys[] = { 21,22,24,25,26,27,23,30 };\n        for (unsigned i = 0; i < sizeof(playerKeys)/sizeof(playerKeys[0]); ++i)\n            qr2_keybuffer_add(keybuffer, playerKeys[i]);\n    }\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_8, \"Game/MatchMaking/Server/GameSpyBackend.cpp\", 196).getStream()\n            << \"GameSpy query failed: Please check your firewall configuration.\";\n",
+      "old": "        Debug(DEBUGTYPE_8, \"Game/MatchMaking/Server/GameSpyBackend.cpp\", 196)\n            << \"GameSpy query failed: Please check your firewall configuration.\";\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_8, \"Game/MatchMaking/Server/GameSpyBackend.cpp\", 201).getStream()\n            << \"dep: gamespy QR2 failed: add_error_cb: \" << static_cast<int>(error)\n",
+      "old": "        Debug(DEBUGTYPE_8, \"Game/MatchMaking/Server/GameSpyBackend.cpp\", 201)\n            << \"dep: gamespy QR2 failed: add_error_cb: \" << static_cast<int>(error)\n"
     }
   ],
   "version": 1

@@ -392,6 +392,7 @@ public:
     float getDetonateAfterProjectileStoppedMinSpeed() const;
      
     float getProjectileDamage() const;
+    int getTemplatePhysicsType() const;
 
      
      
@@ -436,7 +437,7 @@ private:
       int   m_dword198;                    
       Vec3  m_vec19C;                      
       Vec3  m_startPos;                    
-      int   m_dword1B4;                    
+      float m_dword1B4;                    
       int   m_dword1B8;                    
       int   m_dword1BC;                    
       float m_damage;                      

@@ -191,6 +191,18 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"Physics/CollisionManager.cpp\", 95).getStream()\n            << \"Failed to register CollisionManager as event handler for ECCore.\";\n",
       "old": "        Debug(DEBUGTYPE_6, \"Physics/CollisionManager.cpp\", 95)\n            << \"Failed to register CollisionManager as event handler for ECCore.\";\n"
+    },
+    {
+      "new": "ICollisionManager::~ICollisionManager() {}\nCollisionManager::~CollisionManager()\n{\n",
+      "old": " \nCollisionManager::~CollisionManager()\n{\n"
+    },
+    {
+      "new": "        for (int i = 0, count = static_cast<int>(it->second.size()); i < count; ++i)\n            delete it->second[i];                                    \n",
+      "old": "        for (int i = 0; i < static_cast<int>(it->second.size()); ++i)\n            delete it->second[i];                                    \n"
+    },
+    {
+      "new": "namespace {\nstruct RowMatrix\n{\n    Vec4 rows[4];\n};\n}\n\nvoid CollisionManager::rotateObjectAroundVector(IObject* object, const Vec3& axis, float degrees)\n{\n    RowMatrix transformation;\n    transformation = reinterpret_cast<const RowMatrix&>(object->getAbsoluteTransformation());\n    if (std::fabs(degrees) > FLT_EPSILON)\n    {\n        RowMatrix rotation;\n        rotation.rows[0].x = 1.0f;\n        rotation.rows[1].y = 1.0f;\n        rotation.rows[2].z = 1.0f;\n        rotation.rows[3].w = 1.0f;\n        setRotateAboutLine(reinterpret_cast<Mat4&>(rotation), degrees, axis);\n        RowMatrix original;\n        original = transformation;\n        reinterpret_cast<Mat4&>(transformation).rotMult(reinterpret_cast<const Mat4&>(original),\n                                                        reinterpret_cast<const Mat4&>(rotation));\n    }\n     \n    object->setAbsoluteTransformation(reinterpret_cast<const Mat4&>(transformation));\n}\n",
+      "old": "void CollisionManager::rotateObjectAroundVector(IObject* object, const Vec3& axis, float degrees)\n{\n    Mat4 transformation = object->getAbsoluteTransformation();\n    if (std::fabs(degrees) > FLT_EPSILON)\n    {\n        Mat4 rotation = Mat4::getIdentity();  \n        setRotateAboutLine(rotation, degrees, axis);\n        const Mat4 original = transformation;\n        transformation.rotMult(original, rotation);\n    }\n     \n    object->setAbsoluteTransformation(transformation);\n}\n"
     }
   ],
   "version": 1

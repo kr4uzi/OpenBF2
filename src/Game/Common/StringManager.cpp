@@ -2,6 +2,7 @@
 #include <iostream>
 #include "StringManager.h"
 
+#include <cstdio>
 #include <cstring>                               
 
 #include "GameEventManager.h"                    
@@ -141,7 +142,7 @@ void StringManager::update()
  
  
 bool StringManager::newStringDataBlock(unsigned int size)
-/* RECON: different 33:34598 */ {
+{
     if (m_receiving)
         return false;                            
 
@@ -151,6 +152,14 @@ bool StringManager::newStringDataBlock(unsigned int size)
     block->m_data     = new unsigned char[size];
     block->m_position = 0;
     block->m_header   = block->m_data + size - 12;
+
+    const bool traceBlocks = false;
+    if (traceBlocks)
+    {
+        char text[320];
+        std::snprintf(text, sizeof(text), "string block %u: %p %p %d %d",
+                      size, block->m_data, block->m_header, block->m_size, block->m_position);
+    }
 
     m_receiving = block;
     return true;

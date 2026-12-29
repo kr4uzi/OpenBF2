@@ -27,6 +27,10 @@
     {
       "new": "\t} while(dataLen > pos);\n",
       "old": "\t} while(pos < dataLen);\n"
+    },
+    {
+      "new": "\tint pos = 0;\n\tint bufSpace = 0;\n\tGHIEncryptionResult result;\n",
+      "old": "\tGHIEncryptionResult result;\n\tint bufSpace = 0;\n\tint pos = 0;\n"
     }
   ],
   "version": 1

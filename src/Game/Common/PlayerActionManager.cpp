@@ -200,41 +200,31 @@ bool PlayerActionManager::processReceivedPacket(io::BitStream* stream)
 /* RECON: different 33:16328 */ {
     const unsigned int bitsBefore = stream->getBitPosition();
 
-    unsigned int present = 0;
-    stream->readBits(&present, 1);
-    if (present != 1)
-        return true;                                      
+    if (!stream->readBool())
+        return true;
 
-    unsigned int count = 0;
-    stream->readBits(&count, 4);                          
+    const int count = static_cast<int>(stream->readUnsigned(4));
 
-    unsigned int interpolationTime = 0;
-    stream->readBits(&interpolationTime, 9);
-    m_playerInterpolationTime = static_cast<int>(interpolationTime);    
+    const int interpolationTime = static_cast<int>(stream->readUnsigned(9));
+    m_playerInterpolationTime = interpolationTime;
     if (m_player)
-        m_player->setInterpolationTime(static_cast<int>(interpolationTime));
+        m_player->setInterpolationTime(interpolationTime);
 
     int baseIndex = 0;
     if (count > 0)
-    {
-        unsigned int sign = 0;
-        stream->readBits(&sign, 1);
-        unsigned int magnitude = 0;
-        stream->readBits(&magnitude, 31);                 
-        baseIndex = (sign == 1) ? -static_cast<int>(magnitude) : static_cast<int>(magnitude);
-    }
+        stream->readSigned(baseIndex);
 
-    for (unsigned int i = 0; i < count; ++i)              
+    for (int i = 0; i < count; ++i)
     {
         if (!m_recvActions[i].readFromStream(stream))
         {
             m_error = 2;
-            return false;                                 
+            return false;
         }
-        m_recvActions[i].m_inputIndex = static_cast<int>(i) + baseIndex;
+        m_recvActions[i].m_inputIndex = baseIndex + i;
     }
 
-    processRcvdPlayerActions(static_cast<int>(count));
+    processRcvdPlayerActions(count);
     m_readBits = stream->getBitPosition() - bitsBefore;           
     return true;
 }

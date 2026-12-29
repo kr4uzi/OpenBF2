@@ -45,8 +45,6 @@ template<class T> struct running_average
  
  
 template<class T> std::ostream& operator<<(std::ostream&, const running_average<T>&);
-template<> std::ostream& operator<<(std::ostream&, const running_average<float>&);
-template<> std::ostream& operator<<(std::ostream&, const running_average<int>&);
 
 class HealthMonitor
 {

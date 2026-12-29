@@ -307,7 +307,7 @@ GHTTPBool ghiPostAddString
 
 	// Are there any invalid characters?
 	////////////////////////////////////
-	if(strspn(string, GHI_LEGAL_URLENCODED_CHARS) != strlen(string))
+	if((int)strspn(string, GHI_LEGAL_URLENCODED_CHARS) != data.data.string.len)
 	{
 		int i;
 		int count = 0;

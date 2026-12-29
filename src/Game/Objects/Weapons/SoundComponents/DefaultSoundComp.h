@@ -10,6 +10,8 @@
 #ifndef GAME_OBJECTS_WEAPONS_SOUNDCOMPONENTS_DEFAULTSOUNDCOMP_H
 #define GAME_OBJECTS_WEAPONS_SOUNDCOMPONENTS_DEFAULTSOUNDCOMP_H
 
+#include <memory>
+
 #include "../FireComponents/FireComp.h"
 #include "../../CompTemplateInterfaces.h"
 #include "../../../../IO/Console/IConsoleSaveable.h"
@@ -105,7 +107,7 @@ private:
       DefaultSoundCompTemplate* m_template;
       GenericFireArm* m_alternateParent;
       ISound* m_sounds[SoundCount];
-      ObjectSoundNode* m_soundNode;
+      std::auto_ptr<ObjectSoundNode> m_soundNode;
       int m_soundsUntilNextPlay;
       unsigned char m_reloadSampleState;
       bool m_playBoltClick;

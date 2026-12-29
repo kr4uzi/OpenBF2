@@ -108,7 +108,7 @@ CollisionManager::CollisionManager()
 
  
  
- 
+ICollisionManager::~ICollisionManager() {}
 CollisionManager::~CollisionManager()
 /* RECON: different 33:13349 33:15309 33:58612 */ {
     eventManager->unregisterEvent(ECPhysics, 0);
@@ -120,7 +120,7 @@ CollisionManager::~CollisionManager()
                   NoCaseStringCompare>::iterator it = m_collisionMeshTemplates.begin();
          it != m_collisionMeshTemplates.end(); ++it)
     {
-        for (int i = 0; i < static_cast<int>(it->second.size()); ++i)
+        for (int i = 0, count = static_cast<int>(it->second.size()); i < count; ++i)
             delete it->second[i];                                    
     }
 }
@@ -1070,18 +1070,32 @@ IObject* CollisionManager::getObjectInFocus()
  
  
  
+namespace {
+struct RowMatrix
+{
+    Vec4 rows[4];
+};
+}
+
 void CollisionManager::rotateObjectAroundVector(IObject* object, const Vec3& axis, float degrees)
 /* RECON: different 33:64368 */ {
-    Mat4 transformation = object->getAbsoluteTransformation();
+    RowMatrix transformation;
+    transformation = reinterpret_cast<const RowMatrix&>(object->getAbsoluteTransformation());
     if (std::fabs(degrees) > FLT_EPSILON)
     {
-        Mat4 rotation = Mat4::getIdentity();  
-        setRotateAboutLine(rotation, degrees, axis);
-        const Mat4 original = transformation;
-        transformation.rotMult(original, rotation);
+        RowMatrix rotation;
+        rotation.rows[0].x = 1.0f;
+        rotation.rows[1].y = 1.0f;
+        rotation.rows[2].z = 1.0f;
+        rotation.rows[3].w = 1.0f;
+        setRotateAboutLine(reinterpret_cast<Mat4&>(rotation), degrees, axis);
+        RowMatrix original;
+        original = transformation;
+        reinterpret_cast<Mat4&>(transformation).rotMult(reinterpret_cast<const Mat4&>(original),
+                                                        reinterpret_cast<const Mat4&>(rotation));
     }
      
-    object->setAbsoluteTransformation(transformation);
+    object->setAbsoluteTransformation(reinterpret_cast<const Mat4&>(transformation));
 }
 
  

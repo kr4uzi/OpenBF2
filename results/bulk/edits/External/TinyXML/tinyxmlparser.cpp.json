@@ -79,6 +79,26 @@
     {
       "new": "\t\t\tbreak;\n\t\t}\n\t\tif (    encoding == TIXML_ENCODING_UNKNOWN\n",
       "old": "\t\t\tbreak;\n\t\t}\n\n\t\t \n\t\tif (    encoding == TIXML_ENCODING_UNKNOWN\n"
+    },
+    {
+      "new": "\t\tcursor.col = col;\n\t}\n\tTiXmlCursor\t\tcursor;\n",
+      "old": "\t\tcursor.col = col;\n\t}\n\n\tTiXmlCursor\t\tcursor;\n"
+    },
+    {
+      "new": "};\nvoid TiXmlParsingData::Stamp( const char* now, TiXmlEncoding encoding )\n",
+      "old": "};\n\n\nvoid TiXmlParsingData::Stamp( const char* now, TiXmlEncoding encoding )\n"
+    },
+    {
+      "new": "\t\t\t\tbreak;\n\t\t\tcase '\\n':\n",
+      "old": "\t\t\t\tbreak;\n\n\t\t\tcase '\\n':\n"
+    },
+    {
+      "new": "\t\t\t\tbreak;\n\t\t\tcase '\\t':\n",
+      "old": "\t\t\t\tbreak;\n\n\t\t\tcase '\\t':\n"
+    },
+    {
+      "new": "\t\t\t\tbreak;\n\t\t\tcase (char)TIXML_UTF_LEAD_0:\n",
+      "old": "\t\t\t\tbreak;\n\n\t\t\tcase (char)TIXML_UTF_LEAD_0:\n"
     }
   ],
   "version": 1

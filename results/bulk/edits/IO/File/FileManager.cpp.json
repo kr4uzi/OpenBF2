@@ -303,6 +303,10 @@
     {
       "new": "    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        if (*it == fixed)                        \n",
       "old": "    for (it = m_pathList.begin(); it != m_pathList.end(); it++)\n    {\n        if (*it == fixed)                        \n"
+    },
+    {
+      "new": "    OverloadMap::iterator it(0);\n    for (it = m_pathOverloads.begin(); it != m_pathOverloads.end(); it++)\n    {\n",
+      "old": "    for (OverloadMap::iterator it = m_pathOverloads.begin(); it != m_pathOverloads.end(); ++it)\n    {\n"
     }
   ],
   "version": 1

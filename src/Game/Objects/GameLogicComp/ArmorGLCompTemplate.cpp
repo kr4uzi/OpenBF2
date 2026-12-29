@@ -280,9 +280,8 @@ void ArmorGLCompTemplate::addWreckEffect(std::string name, Vec3 vec, int damageS
 void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name,
                                          const Vec3& position, const Vec3& direction)
 /* RECON: different 33:62568 */ {
-    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
-    if (effectTemplate)
-        turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);
+    if (objectTemplateManager->getTemplate(name))
+        turnOffPreCacheOnTemplateAndAllChildren(objectTemplateManager->getTemplate(name));
 
     m_queuedEffectNames.push_back(name);
     m_queuedEffectPos.push_back(position);

@@ -179,6 +179,22 @@
     {
       "new": "                teammate->getVehicle()->getNetworkable();\n            if (!networkable->m_ghostActive)\n                continue;\n            if (networkable->m_basePriority <= 0.0f)\n                continue;\n\n            m_ghostManager->ghostObject(\n                io::networkManager->getDescriptor(networkable->m_networkableId),\n                0.03f, true);\n",
       "old": "                teammate->getVehicle()->getNetworkable();\n            if (networkable->m_ghostActive)\n            {\n                if (networkable->m_basePriority <= 0.0f)\n                    continue;\n\n                m_ghostManager->ghostObject(\n                    io::networkManager->getDescriptor(networkable->m_networkableId),\n                    0.03f, true);\n            }\n"
+    },
+    {
+      "new": "    for (it = statics.begin(); it != statics.end(); ++it)\n    {\n        char buffer[320];\n        m_ghostManager->ghostObject(it->second, -1.0f, false);            \n",
+      "old": "    for (it = statics.begin(); it != statics.end(); ++it)\n    {\n        m_ghostManager->ghostObject(it->second, -1.0f, false);            \n"
+    },
+    {
+      "new": "    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    std::list<world::IPlayer*>::const_iterator it;\n    for (it = players.begin(); it != players.end(); it++)\n    {\n        char buffer[320];\n        world::IPlayer* const player = *it;\n",
+      "old": "    char buffer[320];\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); it++)\n    {\n        world::IPlayer* const player = *it;\n"
+    },
+    {
+      "new": "    io::INetworkable* networkable;\n    float radiusSq = -1.0f;\n    if (radius > 0.0f)\n",
+      "old": "    float radiusSq = -1.0f;\n    if (radius > 0.0f)\n"
+    },
+    {
+      "new": "        if (enemy->getIsAlive() && enemy != player)\n        {\n            networkable = enemy->getVehicle()->getNetworkable();\n            if (!networkable->m_ghostActive)\n                continue;\n            if (networkable->m_basePriority <= 0.0f)\n                continue;\n\n            if (radiusSq > 0.0f)\n            {\n                const Vec3& position =\n                    enemy->getVehicle()->getAbsolutePosition();\n                const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);\n                if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)\n                    continue;\n            }\n            m_ghostManager->ghostObject(\n                io::networkManager->getDescriptor(networkable->m_networkableId),\n                0.5f, true);\n        }\n",
+      "old": "        if (enemy->getIsAlive() && enemy != player)\n        {\n            io::INetworkable* const networkable =\n                enemy->getVehicle()->getNetworkable();\n            if (networkable->m_ghostActive)\n            {\n                if (networkable->m_basePriority <= 0.0f)\n                    continue;\n\n                if (radiusSq > 0.0f)\n                {\n                    const Vec3& position =\n                        enemy->getVehicle()->getAbsolutePosition();\n                    const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);\n                    if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > radiusSq)\n                        continue;\n                }\n                m_ghostManager->ghostObject(\n                    io::networkManager->getDescriptor(networkable->m_networkableId),\n                    0.5f, true);\n            }\n        }\n"
     }
   ],
   "version": 1

@@ -400,9 +400,10 @@ bool GameEventManager::writeGameEvent(io::BitStream* stream, const SmartPtr<Game
 
      
     stream->m_byte38 = true;
-    stream->m_positionCache = (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos
-                                                               : stream->m_bitPos;
-    stream->m_rwSwitchCache = stream->m_readWriteSwitch;
+    io::BSPosition& cache = *reinterpret_cast<io::BSPosition*>(&stream->m_dword3C);
+    cache.m_position = (stream->m_readWriteSwitch == 1) ? stream->m_readBitPos
+                                                        : stream->m_bitPos;
+    cache.m_readWriteSwitch = stream->m_readWriteSwitch;
     stream->m_lengthCache   = stream->m_highWaterBits;
 
     if (!event->serialize(stream))

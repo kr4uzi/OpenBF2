@@ -11,6 +11,14 @@
     {
       "new": "    virtual ~IWeaponAmmoComp() {}\n",
       "old": "    virtual ~IWeaponAmmoComp();\n"
+    },
+    {
+      "new": "    virtual int getMag0Size() const;\n    virtual std::vector<int>* getAmmo();\n    virtual bool getIsReloading() const;\n",
+      "old": "    virtual int getMag0Size() const;\n    virtual ReloadState getReloadState() const;\n    virtual bool getIsReloading() const;\n"
+    },
+    {
+      "new": "    virtual bool needsReload() const;\n    virtual ReloadState getReloadState() const;\n",
+      "old": "    virtual bool needsReload() const;\n    virtual std::vector<int>* getAmmo();\n"
     }
   ],
   "version": 1

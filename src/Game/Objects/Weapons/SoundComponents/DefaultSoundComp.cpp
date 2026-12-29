@@ -79,16 +79,32 @@ DefaultSoundComp::DefaultSoundComp(DefaultSoundCompTemplate* objectTemplate)
 
 void DefaultSoundComp::initComponent(WeaponInitEvent& event)
 /* RECON: different 33:21814 */ {
-    delete m_soundNode;
-    m_soundNode = new ObjectSoundNode(m_initObject);
+    IObject* const owner = m_initObject;
+    m_soundNode = std::auto_ptr<ObjectSoundNode>(new ObjectSoundNode(owner));
     m_lowRoundsPerMinute = event.roundsPerMinute <= 300;
 
-    const SimpleObjectTemplate* const objectTemplate = event.firearmTemplate;
-    for (int i = 0; i < SoundCount; ++i)
-    {
-        m_sounds[i] = static_cast<ISound*>(objectTemplate->createSoundFromTemplate(
-            std::string(kSoundNames[i]), m_initObject));
-    }
+    m_sounds[Fire1P] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("Fire1P", owner));
+    m_sounds[Fire1POutdoor] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("Fire1P_Outdoor", owner));
+    m_sounds[Fire3P] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("Fire3P", owner));
+    m_sounds[BoltClick] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("BoltClick", owner));
+    m_sounds[TriggerClick] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("TriggerClick", owner));
+    m_sounds[SwitchFireRate] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("SwitchFireRate", owner));
+    m_sounds[Reload1P] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("Reload1P", owner));
+    m_sounds[Reload3P] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("Reload3P", owner));
+    m_sounds[Deploy1P] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("Deploy1P", owner));
+    m_sounds[Deploy3P] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("Deploy3P", owner));
+    m_sounds[Zoom] = static_cast<ISound*>(
+        event.firearmTemplate->createSoundFromTemplate("Zoom", owner));
 
      
      
@@ -101,7 +117,7 @@ void DefaultSoundComp::initComponent(WeaponInitEvent& event)
     for (int i = 0; i < SoundCount; ++i)
     {
         if (m_sounds[i])
-            m_sounds[i]->setParent(m_soundNode);
+            m_sounds[i]->setParent(m_soundNode.get());
     }
 }
 
@@ -112,7 +128,6 @@ DefaultSoundComp::~DefaultSoundComp()
         if (m_sounds[i])
             m_sounds[i]->release();
     }
-    ::operator delete(m_soundNode);
 }
 void DefaultSoundComp::updateComponent(float, unsigned int) {}
 

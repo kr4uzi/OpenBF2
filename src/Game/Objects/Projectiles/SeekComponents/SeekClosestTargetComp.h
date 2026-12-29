@@ -45,7 +45,7 @@ public:
 
 private:
     void lockVehicle(IObject* vehicle);
-    int getTargetObjectNetworkId() const;
+    virtual int getTargetObjectNetworkId() const;
     void seekForBestTarget();
     void checkTarget();
 

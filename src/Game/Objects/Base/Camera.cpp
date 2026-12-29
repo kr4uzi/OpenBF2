@@ -1554,13 +1554,12 @@ Vec3 Camera::readFrame()
 
     currentPosition.set(frame->position.x, frame->position.y, frame->position.z);
     const float currentTime = frame->time;
-    std::list<Frame>::iterator next = frame;
-    ++next;
-    if (next == m_traceBuffer.end())
-        return currentPosition;
+    ++frame;
+    if (frame == m_traceBuffer.end())
+        return Vec3(currentPosition.x, currentPosition.y, currentPosition.z);
 
-    result.set(next->position.x, next->position.y, next->position.z);
-    float blend = (m_frameTime - currentTime) / (next->time - currentTime);
+    result.set(frame->position.x, frame->position.y, frame->position.z);
+    float blend = (m_frameTime - currentTime) / (frame->time - currentTime);
     if (blend < 0.0f)
         blend = 0.0f;                                          
     const float inverseBlend = 1.0f - blend;
@@ -1571,7 +1570,7 @@ Vec3 Camera::readFrame()
     result.set(result.x + currentPosition.x,
                result.y + currentPosition.y,
                result.z + currentPosition.z);
-    return result;
+    return Vec3(result.x, result.y, result.z);
 }
 
  

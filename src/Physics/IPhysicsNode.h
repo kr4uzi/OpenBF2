@@ -1,4 +1,4 @@
-#line 1 "Physics/IPhysicsNode.h"
+/* RECON: partial */ #line 1 "Physics/IPhysicsNode.h"
  
  
  
@@ -145,6 +145,7 @@ protected:
      
      
     friend class PhysicsNodeManager;
+    bool isListed(const std::list<IPhysicsNode*>& list) const /* RECON: unverified */ { return m_listPosition != list.end(); }
       std::list<IPhysicsNode*>::iterator m_listPosition;
 };
 

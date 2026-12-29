@@ -16,6 +16,10 @@ namespace world {
  
 struct CommanderToolNotification
 {
+    CommanderToolNotification() /* RECON: unverified */ {}
+    CommanderToolNotification(Vec3 notificationPosition, int notificationId)
+        : position(notificationPosition), id(notificationId) /* RECON: unverified */ {}
+
     Vec3 position;
     int id;
 };

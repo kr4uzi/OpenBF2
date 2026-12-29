@@ -155,30 +155,60 @@ bool SettingsManagerBase::registerDevVar(const std::string&, bool, VariableSet)
 
  
  
+static inline bool isRegisteredFloat(const std::string& name)
+/* RECON: unverified */ {
+    SettingsManagerBase* sm = settingsManager;
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->floatExists(name);
+}
+
+static inline bool isRegisteredInt(const std::string& name)
+/* RECON: unverified */ {
+    SettingsManagerBase* sm = settingsManager;
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->intExists(name);
+}
+
+static inline bool isRegisteredU32(const std::string& name)
+/* RECON: unverified */ {
+    SettingsManagerBase* sm = settingsManager;
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->U32Exists(name);
+}
+
+static inline bool isRegisteredString(const std::string& name)
+/* RECON: unverified */ {
+    SettingsManagerBase* sm = settingsManager;
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->stringExists(name);
+}
+
+static inline bool isRegisteredVec3(const std::string& name)
+/* RECON: unverified */ {
+    SettingsManagerBase* sm = settingsManager;
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->Vec3Exists(name);
+}
+
+static inline bool isRegisteredBool(const std::string& name)
+/* RECON: unverified */ {
+    SettingsManagerBase* sm = settingsManager;
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->boolExists(name);
+}
+
 std::string getType(const std::string& name)
 /* RECON: different 33:11758 */ {
-    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()
-        && settings->floatExists(name))
+    if (isRegisteredFloat(name))
         return "float";
 
-    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()
-        && settings->intExists(name))
+    if (isRegisteredInt(name))
         return "int";
 
-    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()
-        && settings->U32Exists(name))
+    if (isRegisteredU32(name))
         return "U32";
 
-    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()
-        && settings->stringExists(name))
+    if (isRegisteredString(name))
         return "string";
 
-    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()
-        && settings->Vec3Exists(name))
+    if (isRegisteredVec3(name))
         return "Vec3";
 
-    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()
-        && settings->boolExists(name))
+    if (isRegisteredBool(name))
         return "bool";
 
     return "";

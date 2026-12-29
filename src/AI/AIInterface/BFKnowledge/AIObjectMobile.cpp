@@ -241,6 +241,11 @@ void AIObjectMobile::PortalEventCallback::handleEvent(world::PortalEvent* event)
             << "Unwanted event sent to callback";
 }
 
+IAIObjectMobile::IAIObjectMobile(IAIObject* object)
+    : m_object(object)
+/* RECON: different 33:58329 33:66368 */ {
+}
+
 IAIObjectMobile::~IAIObjectMobile()
 {
 }

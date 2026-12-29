@@ -996,9 +996,7 @@ void BFConsole::addAIRadioMessage(const std::string& name, float modifier, float
                                   float receiveTimeToLive)
 /* RECON: different 33:24977 */ {
     int messageId;
-    const std::string filter;
-    const std::string voice;
-    static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(&messageId, 0, 0, name, voice, filter);
+    static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(&messageId, 0, 0, name, "", "");
     const AIRadioMessageType type = m_radioMessageTypes.find(name)->second;
     AIRadioMessageSettings settings;
     const int typeWord = static_cast<int>(type);

@@ -170,22 +170,23 @@ int SeekClosestTargetComp::getTargetObjectNetworkId() const
  
 void SeekClosestTargetComp::lockVehicle(IObject* vehicle)
 /* RECON: different 33:20685 */ {
-    IObject* const oldVehicle = m_lockedVehicle.get();
-    if ((!vehicle && !oldVehicle) || vehicle == oldVehicle)
+    if (!vehicle && !m_lockedVehicle.get())
+        return;
+    if (vehicle == m_lockedVehicle.get())
         return;
 
     MissileLockMessage message;
     unsigned char* const bytes = reinterpret_cast<unsigned char*>(&message);
     bytes[1] = 1;
-    bytes[2] = 1;
     message.field08 = m_initObject->getObjectId();
     bytes[12] = static_cast<unsigned char>(getTargetType());
+    bytes[2] = 1;
 
-    if (oldVehicle && oldVehicle != vehicle)
+    if (m_lockedVehicle.get() && m_lockedVehicle.get() != vehicle)
     {
         bytes[0] = 1;
         message.field04 = -1;
-        game->sendMissileMessageToOccupyingPlayers(oldVehicle, message);
+        game->sendMissileMessageToOccupyingPlayers(m_lockedVehicle.get(), message);
 
         if (SingletonServer::m_iNametagManager)
         {

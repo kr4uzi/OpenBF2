@@ -455,7 +455,7 @@ void AmmoComp::reloadMag()
 
      
      
-    if (m_magazines[0] == m_template->getMagSize())
+    if (m_template->getMagSize() == m_magazines[0])
         m_outOfAmmoNotified = false;
 }
 void AmmoComp::queueReload() { ++m_reloadStepsLeft; }

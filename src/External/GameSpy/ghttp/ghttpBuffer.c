@@ -286,9 +286,9 @@ GHTTPBool ghiEncryptDataToBuffer
 	int dataLen
 )
 /* RECON: different 33:44165 */ {
-	GHIEncryptionResult result;
-	int bufSpace = 0;
 	int pos = 0;
+	int bufSpace = 0;
+	GHIEncryptionResult result;
 
 	assert(buffer);
 	assert(data);

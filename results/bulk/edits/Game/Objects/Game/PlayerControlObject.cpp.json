@@ -427,6 +427,14 @@
     {
       "new": "    else if (m_controller.m_value <= minimumValue)\n",
       "old": "    else if (m_controller.m_value <= FLT_EPSILON)\n"
+    },
+    {
+      "new": "        IWeaponObject* weapon =\n            static_cast<IWeaponObject*>((*it)->queryInterface(world::IID_IWeaponObject));\n        if (weapon)\n        {\n            weapon->setPlayer(0);\n            weapon->disableWeapon();\n        }\n",
+      "old": "        void* weapon = (*it)->queryInterface(world::IID_IWeaponObject);\n        if (weapon)\n        {\n            weaponObjectSetPlayer(weapon, 0);             \n            weaponObjectDisableWeapon(weapon);            \n        }\n"
+    },
+    {
+      "new": "    if (IObject* root = getRootParent(this))\n    {\n        IPlayerControlObject* rootPco =\n            static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));\n        if (rootPco)\n        {\n            for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();\n                 it._M_node != rootPco->getPcos()->end()._M_node; ++it)\n            {\n                IPlayer* occupant = it->second->getOccupingPlayer();\n                if (!occupant)\n                    continue;\n                team = occupant->getTeam();\n                break;\n            }\n        }\n    }\n    return team;\n",
+      "old": "    IPlayerControlObject* rootPco = 0;\n    if (IObject* root = getRootParent(this))\n        rootPco = static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));\n    if (rootPco)\n    {\n        for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();\n             !(it == rootPco->getPcos()->end()); ++it)\n        {\n            IPlayer* occupant = it->second->getOccupingPlayer();\n            if (!occupant)\n                continue;\n            team = occupant->getTeam();\n            break;\n        }\n    }\n    return team;\n"
     }
   ],
   "version": 1

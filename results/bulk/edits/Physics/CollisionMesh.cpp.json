@@ -67,6 +67,10 @@
     {
       "new": "    if (getGeometryCount() <= 1 && wreckGeom == true)\n    {\n        if (debugGeometryChanges)\n            sprintf(message, \"%s%s has no wreck geometry (%d, %d)\",\n                    m_template->m_directory.c_str(), m_template->m_name.c_str(),\n                    m_geometry, m_requestedGeometry);\n        return false;\n    }\n\n    const int geometry = (wreckGeom == true);\n",
       "old": "    if (getGeometryCount() <= 1 && wreckGeom == true)\n        return false;\n\n    const int geometry = (wreckGeom == true);\n"
+    },
+    {
+      "new": "    if (getGeometryCount() > 1 || wreckGeom != true)\n    {\n        const int geometry = (wreckGeom == true);\n        m_template->drawDebugMesh(geometry, lod, transform, a, b, c);\n    }\n",
+      "old": "    if (getGeometryCount() <= 1 && wreckGeom == true)\n        return;\n\n    m_template->drawDebugMesh(wreckGeom == true, lod, transform, a, b, c);\n"
     }
   ],
   "version": 1

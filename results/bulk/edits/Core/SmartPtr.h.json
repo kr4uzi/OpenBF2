@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    template <typename Owner>\n    void replaceQueriedInterface(T* storedInterface, Owner* originalOwner)\n    {\n        if (m_ptr)\n        {\n            m_ptr->release();\n            m_ptr = 0;\n        }\n        m_ptr = storedInterface;\n        if (originalOwner) originalOwner->addRef();\n    }\n\n    T* get() const        { return m_ptr; }\n",
+      "old": "    T* get() const        { return m_ptr; }\n"
+    }
+  ],
+  "version": 1
+}

@@ -209,12 +209,24 @@ Skeleton& Skeleton::operator=(Skeleton& other)
 }
 
  
+static inline hfe::Vec3 vec3Difference(const hfe::Vec3& a, const hfe::Vec3& b)
+/* RECON: unverified */ {
+    return hfe::Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+static inline void vec3Add(hfe::Vec3& self, const hfe::Vec3& rhs)
+/* RECON: unverified */ {
+    self.x += rhs.x;
+    self.y += rhs.y;
+    self.z += rhs.z;
+}
+
 void Skeleton::setRelativeBoneTransform(int boneIndex, const hfe::Quat& rotation,
                                         const hfe::Vec3* position, float weight)
 /* RECON: different 33:13846 */ {
     hfe::Mat4& transform = m_bones[boneIndex].m_transform;
     hfe::Vec3& translation = *reinterpret_cast<hfe::Vec3*>(&transform.m[12]);
-    const hfe::Vec3 previous(translation.x, translation.y, translation.z);
+    const hfe::Vec3 previous(transform.m[12], transform.m[13], transform.m[14]);
 
     if (weight >= 1.0f)
     {
@@ -241,14 +253,8 @@ void Skeleton::setRelativeBoneTransform(int boneIndex, const hfe::Quat& rotation
         if (position)
         {
             translation.set(previous.x, previous.y, previous.z);
-            const hfe::Vec3 delta(position->x - translation.x,
-                                  position->y - translation.y,
-                                  position->z - translation.z);
-            const hfe::Vec3 scaled(delta.x * weight, delta.y * weight,
-                                   delta.z * weight);
-            translation.x += scaled.x;
-            translation.y += scaled.y;
-            translation.z += scaled.z;
+            vec3Add(translation,
+                    hfe::vec3Scaled(vec3Difference(*position, translation), weight));
         }
         else
             translation.set(previous.x, previous.y, previous.z);
@@ -491,7 +497,7 @@ Skeleton::BoneTemplate::BoneTemplate()
  
 
 Skeleton::Bone::Bone()
-/* RECON: different 33:40620 33:66649 */ {
+{
     MatrixRow* rows = new (m_transform.m) MatrixRow[4];
 
     m_override = 0;

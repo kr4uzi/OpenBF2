@@ -57,10 +57,13 @@ bool MapList::save() const
         return false;
     std::stringstream script(std::ios::in | std::ios::out);
     for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
-        script << "maplist.append \"" << it->name << "\" \"" << it->gameMode << "\" " << it->mapSize
+    {
+        const Entry& entry = *it;
+        script << "maplist.append \"" << entry.name << "\" \"" << entry.gameMode << "\" " << entry.mapSize
                << std::endl;
+    }
     std::string text = script.str();
-    const unsigned int written = stream->write(text.data(), (unsigned int)text.size());
+    const unsigned int written = stream->write(text.c_str(), (unsigned int)text.size());
     stream->release();
     return written == text.size();
 }

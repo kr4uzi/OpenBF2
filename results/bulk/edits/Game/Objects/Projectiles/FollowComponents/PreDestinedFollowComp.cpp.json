@@ -59,6 +59,22 @@
     {
       "new": "    if (target)\n        m_targetObject = target->getWeakPtr();\n    else\n        m_targetObject = WeakPtr<IObject>();\n",
       "old": "    WeakPtr<IObject> targetObject = target ? target->getWeakPtr() : WeakPtr<IObject>();\n    m_targetObject = targetObject;\n"
+    },
+    {
+      "new": "extern int g_debugMissiles;\n\nnamespace world {\n\n \n \n \nPreDestinedFollowComp::PreDestinedFollowComp(PreDestinedFollowCompTemplate* objectTemplate)\n",
+      "old": "namespace world {\n\n \n \n \nPreDestinedFollowComp::PreDestinedFollowComp(PreDestinedFollowCompTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "    if (!m_firstFollow)\n    {\n        if (g_debugMissiles)\n        {\n        if (++m_debugPointCounter > 5)\n",
+      "old": "    if (m_firstFollow)\n    {\n        m_firstFollow = false;\n        m_launchWorldTime = static_cast<float>(WorldPref::getWorldTime());\n\n         \n         \n        (void)projectile->getLauncherWeapon();\n\n        IPhysicsNode* const node = static_cast<IPhysicsNode*>(\n            object_detail::LayoutAccess::physicsNode(m_initObject));\n        m_launchSpeed = node->getPositionalSpeed();\n\n         \n         \n        if (!gameLogic->getDebugMissiles())\n            return true;\n        m_debugPoints.clear();\n    }\n    else\n    {\n        if (!gameLogic->getDebugMissiles())\n            return true;\n\n        if (++m_debugPointCounter > 5)\n"
+    },
+    {
+      "new": "                renderer->queueGeometry(geom::CID_DebugSphereMeshTemplate, transform, \"\");\n            }\n        }\n#endif\n        }\n    }\n    else\n    {\n        m_firstFollow = false;\n        m_launchWorldTime = static_cast<float>(WorldPref::getWorldTime());\n\n        (void)projectile->getLauncherWeapon();\n\n        IPhysicsNode* const node = static_cast<IPhysicsNode*>(\n            object_detail::LayoutAccess::physicsNode(m_initObject));\n        m_launchSpeed = node->getPositionalSpeed();\n\n        if (g_debugMissiles)\n            m_debugPoints.clear();\n    }\n\n    if (g_debugMissiles)\n    {\n",
+      "old": "                renderer->queueGeometry(geom::CID_DebugSphereMeshTemplate, transform, \"\");\n            }\n        }\n#endif\n    }\n\n    if (gameLogic->getDebugMissiles())\n    {\n"
+    },
+    {
+      "new": "        const float elapsed = static_cast<float>(WorldPref::getWorldTime()) - m_launchWorldTime;\n        const Vec3 predictedSpeed(m_launchSpeed.x,\n                                  gravity * elapsed + m_launchSpeed.y,\n                                  m_launchSpeed.z);\n        const Vec3 predictedTravel(m_launchSpeed.x * elapsed,\n                                   m_launchSpeed.y * elapsed + elapsed * elapsed * gravity * 0.5f,\n                                   m_launchSpeed.z * elapsed);\n",
+      "old": "        const __typeof__((((static_cast<float>(WorldPref::getWorldTime())))-((m_launchWorldTime)))) elapsed = (((static_cast<float>(WorldPref::getWorldTime())))-((m_launchWorldTime)));\n        const Vec3 predictedSpeed(m_launchSpeed.x,\n            ((float)((((((gravity))*(elapsed)))+((m_launchSpeed.y))))),m_launchSpeed.z);\n        const Vec3 predictedTravel(\n            ((float)((((m_launchSpeed.x))*(elapsed)))),\n            ((float)((((((m_launchSpeed.y))*(elapsed)))+(((((((elapsed)*(elapsed)))*((gravity))))*((0.5f))))))),\n            ((float)((((m_launchSpeed.z))*(elapsed)))));\n"
     }
   ],
   "version": 1

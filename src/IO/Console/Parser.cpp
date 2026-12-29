@@ -132,17 +132,18 @@ std::string Parser::listVariables(const std::string& filter)
 
  
 std::string Parser::listConstants(const std::string& filter)
-/* RECON: different 33:18315 */ {
+{
     std::string result("");
+    std::map<std::string, std::string, NoCaseStringCompare>::iterator it(0);
     for (int i = 0; i <= m_depth; ++i)
     {
-        for (__typeof__((m_levels[i].m_constants).begin()) ir5_2659=(m_levels[i].m_constants).begin(), er5_2659=(m_levels[i].m_constants).end(); ir5_2659!=er5_2659; ++ir5_2659) if (bool fr5_2659=false) {} else for (const __typeof__(*ir5_2659)& entry=*ir5_2659; !fr5_2659; fr5_2659=true)
+        for (it = m_levels[i].m_constants.begin(); it != m_levels[i].m_constants.end(); ++it)
         {
-            if (compareIgnoreCase(filter.c_str(), entry.first.c_str(),
+            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),
                                   static_cast<int>(filter.length())) == 0)
             {
                 std::stringstream line;
-                line << entry.first << " " << entry.second;
+                line << it->first << " " << it->second;
                 if (i != 0)
                     line << " (" << i << ")";
                 line << std::endl;
@@ -233,8 +234,10 @@ int Parser::getArgs(std::istringstream& in, std::string* expanded, std::string* 
         if (in.peek() == '"')
         {
             in.get();
-            while (!in.eof())
+            for (;;)
             {
+                if (in.eof())
+                    break;
                 const char c = static_cast<char>(in.get());
                 if (c == '"')
                     break;
@@ -245,7 +248,7 @@ int Parser::getArgs(std::istringstream& in, std::string* expanded, std::string* 
                 error.assign("no closing '\"'!");
                 return -1;
             }
-            expanded[count].assign(raw[count]);
+            raw[count].assign(expanded[count]);
             if (count < expandFrom)
             {
                 std::stringstream message;

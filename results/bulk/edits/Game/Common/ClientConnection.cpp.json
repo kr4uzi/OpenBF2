@@ -23,6 +23,26 @@
     {
       "new": "    if (managerId >= 0 && managerId > static_cast<int>(m_streamManagers.size()))\n",
       "old": "    if (managerId >= 0 && managerId <= static_cast<int>(m_streamManagers.size()))\n"
+    },
+    {
+      "new": "    bool ranAnEvent  = false;\n    bool ok          = true;\n",
+      "old": "    bool ok          = true;\n    bool ranAnEvent  = false;\n"
+    },
+    {
+      "new": "        if (!m_playerActionManager->processReceivedPacket(stream))\n            ok = false;\n        if (!m_gameEventManager->processReceivedPacket(stream))                    \n",
+      "old": "        ok = m_playerActionManager->processReceivedPacket(stream);                 \n        if (!m_gameEventManager->processReceivedPacket(stream))                    \n"
+    },
+    {
+      "new": "        __typeof__(m_gameEventManager->getNextRcvdEvent()) event =\n            m_gameEventManager->getNextRcvdEvent();\n        if (!event)\n",
+      "old": "        GameEvent* const event = m_gameEventManager->getNextRcvdEvent();          \n        if (!event)\n"
+    },
+    {
+      "new": "        ranAnEvent = true;\n    }\n",
+      "old": "        ranAnEvent = true;\n        event->release();\n    }\n"
+    },
+    {
+      "new": "    StreamManagerStats total;\n    g_system->getExactTime();                             \n    outputStreamManagerStats();\n",
+      "old": "    g_system->getExactTime();                             \n    outputStreamManagerStats();\n"
     }
   ],
   "version": 1

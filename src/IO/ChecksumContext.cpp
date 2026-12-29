@@ -69,9 +69,9 @@ void ChecksumContext::runArchiveChecksum()
 /* RECON: different 33:57441 */ {
     g_system->getWallClockTime();
 
-    std::vector<IArchive*> archives;
-    fileManager->getAllArchives(archives);                                      
     std::vector<std::string> names;
+    std::vector<IArchive*> archives;
+    fileManager->getAllArchives(archives);
     for (std::vector<IArchive*>::const_iterator it = archives.begin(); it != archives.end(); ++it)
         names.push_back(getLowerCase((*it)->getFilename()));                   
     std::sort(names.begin(), names.end());
@@ -82,7 +82,7 @@ void ChecksumContext::runArchiveChecksum()
         MD5Init(&md5);
         for (std::vector<std::string>::const_iterator name = names.begin(); name != names.end(); ++name)
         {
-            const bool isLevel = name->find("/levels/", 0, 8) != std::string::npos;
+            const bool isLevel = name->find("/levels/") != std::string::npos;
             if (isLevel ? (pass == 1) : (pass == 2))
                 continue;
 
@@ -105,11 +105,14 @@ void ChecksumContext::runArchiveChecksum()
                     MD5Update(&md5, buffer, count);
             }
             std::string sizeText = formatString("%d", fileSize);                        
-            MD5Update(&md5, reinterpret_cast<unsigned char*>(&sizeText[0]),
-                      static_cast<unsigned int>(sizeText.size()));
+            MD5Update(&md5, reinterpret_cast<unsigned char*>(const_cast<char*>(sizeText.c_str())),
+                      sizeText.size());
             stream->release();                                                          
         }
-        MD5Final(pass == 1 ? m_archiveHash : m_levelHash, &md5);
+        if (pass == 1)
+            MD5Final(m_archiveHash, &md5);
+        else
+            MD5Final(m_levelHash, &md5);
     }
 
     g_system->getWallClockTime();

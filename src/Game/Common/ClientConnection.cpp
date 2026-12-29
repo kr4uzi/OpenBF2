@@ -173,7 +173,8 @@ ClientConnection::ClientConnection(ConnectionDemoMode demoMode)
  
  
 ClientConnection::~ClientConnection()
-/* RECON: different 33:18135 33:30619 33:32217 */ {
+/* RECON: different 33:18135 33:30619 */ {
+    StreamManagerStats total;
     g_system->getExactTime();                             
     outputStreamManagerStats();
     if (m_bitStream)
@@ -407,20 +408,22 @@ void ClientConnection::setConnectionType(ConnectionType type)
  
 bool ClientConnection::processReceivedPacket(io::BitStream* stream)
 /* RECON: different 33:43392 */ {
-    bool ok          = true;
     bool ranAnEvent  = false;
+    bool ok          = true;
 
     if (stream)
     {
          
-        ok = m_playerActionManager->processReceivedPacket(stream);                 
+        if (!m_playerActionManager->processReceivedPacket(stream))
+            ok = false;
         if (!m_gameEventManager->processReceivedPacket(stream))                    
             ok = false;
     }
 
     for (;;)
     {
-        GameEvent* const event = m_gameEventManager->getNextRcvdEvent();          
+        __typeof__(m_gameEventManager->getNextRcvdEvent()) event =
+            m_gameEventManager->getNextRcvdEvent();
         if (!event)
             break;
 
@@ -430,7 +433,6 @@ bool ClientConnection::processReceivedPacket(io::BitStream* stream)
         else
             event->executeClient();
         ranAnEvent = true;
-        event->release();
     }
 
     if (stream)

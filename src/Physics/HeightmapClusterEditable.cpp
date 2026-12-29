@@ -371,38 +371,15 @@ void HeightmapClusterEditable::addWorldScaledHeightInWorldCoords(float x, float 
 void HeightmapClusterEditable::_setHeight(float x, float z, float height)
 /* RECON: different 33:57736 */ {
     const int half = m_clusterSize / 2;
+    Heightmap* tile;
     for (int sectorZ = -(m_clusterSize / 2); sectorZ <= half; ++sectorZ)
     {
         for (int sectorX = -half; sectorX <= half; ++sectorX)
         {
-            Heightmap* tile = static_cast<Heightmap*>(getHeightmapInSector(sectorX, sectorZ));
+            tile = static_cast<Heightmap*>(getHeightmapInSector(sectorX, sectorZ));
             const Vec3 scale = tile->getScale();
             int sizeX, sizeZ;
             tile->getSize(sizeX, sizeZ);
-#if DEDICATED && !defined(_MSC_VER)
-             
-             
-            
-            const int cellsX=((int)(static_cast<int64_t>(sizeX)-1));
-            const int cellsZ=((int)(static_cast<int64_t>(sizeZ)-1));
-            const int width=((int)((((float)((((static_cast<float>(cellsX)))*((scale.x))))))));
-            const int depth=((int)((((float)((((static_cast<float>(cellsZ)))*((scale.z))))))));
-            int posX,posZ; tile->getPos(posX,posZ);
-            const float u=(((((((static_cast<float>(width/2)))+((x))))-((static_cast<float>(posX)))))/((static_cast<float>(width))));
-            const float v=(((((((static_cast<float>(depth/2)))+((z))))-((static_cast<float>(posZ)))))/((static_cast<float>(depth))));
-            if (((u)>=((0))) && ((u)<=((1))) && ((v)>=((0))) && ((v)<=((1)))) {
-                const float savedU=((float)(u));
-                const int row=((int)((static_cast<float>(std::floor(((double)((((((static_cast<float>(cellsZ)))*(v)))+((0.5f))))))))));
-                const int column=((int)((static_cast<float>(std::floor(((double)((((((static_cast<float>(cellsX)))*((savedU))))+((0.5f))))))))));
-                const int index=((int)(static_cast<int64_t>(column)+static_cast<int64_t>(sizeX)*row));
-                if (tile->m_bitResolution==8)
-                    static_cast<unsigned char*>(tile->m_heightData)[index]=static_cast<unsigned char>(((int)((((float)((((height))/((scale.y)))))))));
-                else if (tile->m_bitResolution==16)
-                    static_cast<unsigned short*>(tile->m_heightData)[index]=static_cast<unsigned short>(((int)((((float)((((height))/((scale.y)))))))));
-                else Debug(DEBUGTYPE_6,"Physics/HeightmapClusterEditable.cpp",445,__FUNCTION__)
-                    << "Heightmap bit depth of " << tile->m_bitResolution << " is not supported.";
-            }
-#else
             const int width = static_cast<int>(static_cast<float>(sizeX - 1) * scale.x);
             const int depth = static_cast<int>(static_cast<float>(sizeZ - 1) * scale.z);
             const int halfWidth = width / 2;
@@ -418,9 +395,10 @@ void HeightmapClusterEditable::_setHeight(float x, float z, float height)
             {
                 const int row = static_cast<int>(static_cast<float>(
                     std::floor(static_cast<double>(v * static_cast<float>(sizeZ - 1)) + 0.5)));
+                const int rowStart = row * sizeX;
                 const int column = static_cast<int>(static_cast<float>(
                     std::floor(static_cast<double>(u * static_cast<float>(sizeX - 1)) + 0.5)));
-                const int index = column + sizeX * row;
+                const int index = column + rowStart;
                 if (tile->m_bitResolution == 8)
                     static_cast<unsigned char*>(tile->m_heightData)[index] =
                         static_cast<unsigned char>(static_cast<int>(height / scale.y));
@@ -428,10 +406,9 @@ void HeightmapClusterEditable::_setHeight(float x, float z, float height)
                     static_cast<unsigned short*>(tile->m_heightData)[index] =
                         static_cast<unsigned short>(static_cast<int>(height / scale.y));
                 else
-                    Debug(DEBUGTYPE_6, "Physics/HeightmapClusterEditable.cpp", 445, __FUNCTION__)
+                    Debug(DEBUGTYPE_6, "Physics/HeightmapClusterEditable.cpp", 445)
                         << "Heightmap bit depth of " << tile->m_bitResolution << " is not supported.";
             }
-#endif
         }
     }
 }

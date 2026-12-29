@@ -176,8 +176,7 @@ bool Heightmap::loadHeightData(const std::string& name)
     if (m_bitResolution == 16)
     {
         unsigned short* samples = static_cast<unsigned short*>(m_heightData);
-        const int count = bytes / 2;
-        for (int i = 0; i < count; ++i)
+        for (int i = 0; i < bytes / 2; ++i)
             if (samples[i] > 0xFF00u)
                 samples[i] = 0xFF00u;
     }
@@ -186,7 +185,7 @@ bool Heightmap::loadHeightData(const std::string& name)
 
     if (!m_materialData)
     {
-        const unsigned int matBytes = m_sizeX * m_sizeZ * m_materialScale * m_materialScale;
+        const unsigned int matBytes = m_sizeZ * m_sizeX * m_materialScale * m_materialScale;
         m_materialData = new unsigned char[matBytes];
         memset(m_materialData, 0, matBytes);
     }

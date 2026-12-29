@@ -413,21 +413,21 @@ void BFGame::getControlPointPositions(std::vector<Vec3>& out, unsigned char) con
  
  
  
-bool BFGame::isEligibleSpawnpoint(int team, int groupId) const
-/* RECON: different 33:60039 */ {
+int BFGame::isEligibleSpawnpoint(int team, int groupId) const
+{
     if (groupId == 0)
-        return false;
+        return 0;
 
     ISpawnGroup* const group = static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(groupId);
     if (!group)
-        return false;
+        return 0;
 
     const int groupTeam = group->getTeam();
     const bool active = group->getActive(true);
     int eligible = 0;
     if (groupTeam == team && !group->getOnlyForHuman() && active)
         eligible = 1;
-    return eligible != 0;
+    return eligible;
 }
 
  

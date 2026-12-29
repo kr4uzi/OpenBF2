@@ -359,6 +359,46 @@
     {
       "new": "bool GhostManager::processReceivedPacket(io::BitStream* stream)\n{\n    BF_ASSERT(stream != 0);\n\n    const unsigned int startPos = (stream->m_readWriteSwitch == 1)\n                                ? stream->m_readBitPos : stream->m_bitPos;\n\n    if (!stream->readBool())\n        return true;                                      \n\n    const unsigned int tick = stream->readUnsigned(32);\n    unsigned int count = stream->readUnsigned(8);         \n    const bool hasControlState = stream->readBool();\n\n    if (stream->m_error)\n    {\n        stream->clearError();\n        m_error = 2;\n        return false;\n    }\n\n    m_tickCount   = tick;                             \n    m_timeSeconds = tick / 30.0;\n    stream->resetCompressionVector();\n    if (hasControlState)\n    {\n        readControlObjectState(stream);               \n        if (stream->m_error)\n        {\n            stream->clearError();\n            m_error = 2;\n            return false;\n        }\n    }\n\n    while (count)\n    {\n        --count;\n        if (!readData(*stream))\n        {\n             \n            Debug(DEBUGTYPE_7, \"Game/Common/GhostManager.cpp\", 1658)\n                << \"Failed to receive ghostmanager\";\n            m_error = 2;\n            return false;\n        }\n    }\n\n    stream->resetCompressionVector();\n    const unsigned int endPos = (stream->m_readWriteSwitch == 1)\n                              ? stream->m_readBitPos : stream->m_bitPos;\n    m_readBits = endPos - startPos;           \n    return true;\n}\n",
       "old": "bool GhostManager::processReceivedPacket(io::BitStream* stream)\n{\n    const unsigned int startPos = (stream->m_readWriteSwitch == 1)\n                                ? stream->m_readBitPos : stream->m_bitPos;\n\n    unsigned int present = 0;\n    stream->readBits(&present, 1);\n    if (present != 1)\n        return true;                                      \n\n    unsigned int tick = 0;\n    stream->readBits(&tick, 32);\n    unsigned int count = 0;\n    stream->readBits(&count, 8);                          \n    unsigned int control = 0;\n    stream->readBits(&control, 1);\n    const bool hasControlState = (control == 1);\n\n    bool failed = stream->m_error;                        \n    if (!failed)\n    {\n        m_tickCount   = tick;                             \n        m_timeSeconds = tick / 30.0;\n        stream->resetCompressionVector();\n        if (hasControlState)\n        {\n            readControlObjectState(stream);               \n            failed = stream->m_error;\n        }\n    }\n\n    if (!failed)\n    {\n        while (count)\n        {\n            --count;\n            if (!readData(*stream))\n            {\n                 \n                Debug(DEBUGTYPE_7, \"Game/Common/GhostManager.cpp\", 1658)\n                    << \"Failed to receive ghostmanager\";\n                m_error = 2;\n                return false;\n            }\n        }\n\n        stream->resetCompressionVector();\n        const unsigned int endPos = (stream->m_readWriteSwitch == 1)\n                                  ? stream->m_readBitPos : stream->m_bitPos;\n        m_readBits = endPos - startPos;           \n        return true;\n    }\n\n     \n     \n    stream->m_errorCode = 0;\n    stream->m_error     = false;\n    m_error = 2;\n    return false;\n}\n"
+    },
+    {
+      "new": "    const unsigned short netId = descriptor->properties[0].networkables[0]->m_networkableId;\n",
+      "old": "    io::INetworkable* const networkable = descriptor->properties[0].networkables[0];\n    const unsigned short netId = networkable->m_networkableId;\n"
+    },
+    {
+      "new": "            existing->m_descriptor = descriptor;\n            existing->setAllStateChanges();\n",
+      "old": "            existing->m_descriptor = descriptor;\n            for (int i = 0; i < 12; ++i)\n                existing->m_stateMask[i] = -1;\n"
+    },
+    {
+      "new": "        {\n            existing->setAllStateChanges();\n        }\n",
+      "old": "        {\n            for (int i = 0; i < 12; ++i)\n                existing->m_stateMask[i] = -1;\n        }\n"
+    },
+    {
+      "new": "            existing->m_priority = existing->m_priority > priority ? existing->m_priority : priority;\n",
+      "old": "            if (existing->m_priority <= priority)\n                existing->m_priority = priority;\n"
+    },
+    {
+      "new": "    ghost->setAllStateChanges();\n",
+      "old": "    for (int i = 0; i < 12; ++i)\n        ghost->m_stateMask[i] = -1;\n"
+    },
+    {
+      "new": "    if (descriptor->properties[0].networkables[0]->m_networkableObject)\n",
+      "old": "    if (networkable->m_networkableObject)                                  \n"
+    },
+    {
+      "new": "            io::INetworkableInfo* const info =\n                descriptor->properties[0].networkables[0]->m_networkableInfo;\n",
+      "old": "            io::INetworkableInfo* const info = networkable->m_networkableInfo;    \n"
+    },
+    {
+      "new": "            << \"GhostId already assigned \" << static_cast<int>(ghost->m_ghostId);\n",
+      "old": "            << \"GhostId already assigned \" << ghost->m_ghostId;\n"
+    },
+    {
+      "new": "    if (resetBaseLineCursor)\n        baseLine.m_cursor = 0;\n\n    char debugText[352];\n    (void)debugText;\n\n    typedef std::vector<UniqueNetProperty>::iterator PropIter;\n    for (PropIter it = descriptor->properties.begin();\n         it != descriptor->properties.end(); ++it)\n    {\n        UniqueNetProperty& property = *it;\n        if (property.networkables.empty())\n",
+      "old": "    if (resetBaseLineCursor)\n        baseLine.m_cursor = 0;\n\n    typedef std::vector<UniqueNetProperty>::iterator PropIter;\n    for (PropIter it = descriptor->properties.begin();\n         it != descriptor->properties.end(); ++it)\n    {\n        UniqueNetProperty& property = *it;\n        if (property.networkables.empty())\n"
+    },
+    {
+      "new": "         it != descriptor->properties.end(); it++)\n    {\n        io::BSPosition mark;\n        if (stream.m_readWriteSwitch == 1)\n            mark.set(stream.m_readBitPos, 1);\n        else\n            mark.set(stream.m_bitPos, stream.m_readWriteSwitch);\n\n        for (std::vector<INetworkable*>::iterator n = it->networkables.begin();\n             n != it->networkables.end(); ++n)\n        {\n            stream.setPosition(mark);                     \n            (*n)->setNetUpdate(stream, timeMs, ghostActive, 0, precision);    \n",
+      "old": "         it != descriptor->properties.end(); ++it)\n    {\n        io::BSPosition mark;\n        if (stream.m_readWriteSwitch == 1)\n            mark.set(stream.m_readBitPos, 1);\n        else\n            mark.set(stream.m_bitPos, stream.m_readWriteSwitch);\n\n        for (std::vector<INetworkable*>::iterator n = it->networkables.begin();\n             n != it->networkables.end(); ++n)\n        {\n            stream.setPosition(mark);                     \n            (*n)->setNetUpdate(stream, timeMs, ghostActive, 0, precision);    \n"
     }
   ],
   "version": 1

@@ -3,6 +3,22 @@
     {
       "new": "    char message[192];\n    MD5_CTX md5;\n    const char* files[5];\n    files[0] = \"ClientArchives.con\";\n    files[1] = \"ServerArchives.con\";\n    files[2] = \"Init.con\";\n    files[3] = \"GameLogicInit.con\";\n    files[4] = 0;\n    memset(&md5, 0, sizeof(md5));\n    MD5Init(&md5);\n    unsigned char buffer[0x4000];\n    char text[192];\n",
       "old": "    const char* const files[] = {\n        \"ClientArchives.con\", \"ServerArchives.con\", \"Init.con\", \"GameLogicInit.con\", 0\n    };\n    MD5_CTX md5 = {};\n    MD5Init(&md5);\n    unsigned char buffer[0x4000];\n"
+    },
+    {
+      "new": "    std::vector<std::string> names;\n    std::vector<IArchive*> archives;\n    fileManager->getAllArchives(archives);\n",
+      "old": "    std::vector<IArchive*> archives;\n    fileManager->getAllArchives(archives);                                      \n    std::vector<std::string> names;\n"
+    },
+    {
+      "new": "            const bool isLevel = name->find(\"/levels/\") != std::string::npos;\n",
+      "old": "            const bool isLevel = name->find(\"/levels/\", 0, 8) != std::string::npos;\n"
+    },
+    {
+      "new": "            MD5Update(&md5, reinterpret_cast<unsigned char*>(const_cast<char*>(sizeText.c_str())),\n                      sizeText.size());\n",
+      "old": "            MD5Update(&md5, reinterpret_cast<unsigned char*>(&sizeText[0]),\n                      static_cast<unsigned int>(sizeText.size()));\n"
+    },
+    {
+      "new": "        if (pass == 1)\n            MD5Final(m_archiveHash, &md5);\n        else\n            MD5Final(m_levelHash, &md5);\n",
+      "old": "        MD5Final(pass == 1 ? m_archiveHash : m_levelHash, &md5);\n"
     }
   ],
   "version": 1

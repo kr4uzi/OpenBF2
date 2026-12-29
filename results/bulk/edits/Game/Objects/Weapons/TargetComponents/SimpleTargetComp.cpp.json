@@ -59,6 +59,14 @@
     {
       "new": "    std::ostringstream script;\n    if (!TargetCompTemplate::makeScript(stream))\n        return false;\n\n    if (m_useDynamicVelocity)\n",
       "old": "    if (!TargetCompTemplate::makeScript(stream))\n        return false;\n\n    std::ostringstream script;\n    if (m_useDynamicVelocity)\n"
+    },
+    {
+      "new": "    return value > maximum ? maximum\n        : (m_simpleTemplate->getMinVelocity() > value ? m_simpleTemplate->getMinVelocity() : value);\n",
+      "old": "    if (!(value > maximum))\n    {\n        const float minimum = m_simpleTemplate->getMinVelocity();\n        return minimum > value ? minimum : value;\n    }\n    return maximum;\n"
+    },
+    {
+      "new": "int SimpleTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount;\n    m_leafRefCount = --remaining;\n",
+      "old": "int SimpleTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n"
     }
   ],
   "version": 1

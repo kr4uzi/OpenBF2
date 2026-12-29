@@ -3,6 +3,10 @@
     {
       "new": "        : name(name), capacity(capacity), next(0), count(0), samples(capacity) {}\n",
       "old": "        : name(name), capacity(capacity), next(0), count(0), samples(capacity, T()) {}\n"
+    },
+    {
+      "new": "template<class T> std::ostream& operator<<(std::ostream&, const running_average<T>&);\n",
+      "old": "template<class T> std::ostream& operator<<(std::ostream&, const running_average<T>&);\ntemplate<> std::ostream& operator<<(std::ostream&, const running_average<float>&);\ntemplate<> std::ostream& operator<<(std::ostream&, const running_average<int>&);\n"
     }
   ],
   "version": 1

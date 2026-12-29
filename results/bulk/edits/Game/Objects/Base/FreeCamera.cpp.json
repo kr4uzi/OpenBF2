@@ -111,6 +111,22 @@
     {
       "new": "    Mat4* result;\n    if (m_viewMode != 6)\n    {\n        result = reinterpret_cast<Mat4*>(m_transformation);\n        copyRows(*result, getAbsoluteTransformation());\n    }\n    else if (m_followedPlayerId != -1)\n    {\n        result = reinterpret_cast<Mat4*>(m_transformation);\n        copyRows(*result, getTransformationFollowPlayer(deltaTime));\n    }\n    else\n    {\n        result = reinterpret_cast<Mat4*>(m_transformation);\n        copyRows(*result, getTransformationDeath(deltaTime));\n    }\n    return *result;\n}\n",
       "old": "    const Mat4* transform;\n    if (m_viewMode == 6)                                      \n    {\n        if (m_followedPlayerId == -1)                         \n            transform = &getTransformationDeath(deltaTime);\n        else\n            transform = &getTransformationFollowPlayer(deltaTime);\n    }\n    else\n    {\n        transform = &getAbsoluteTransformation();             \n    }\n\n    *reinterpret_cast<Mat4*>(m_transformation) = *transform;          \n    return *reinterpret_cast<const Mat4*>(m_transformation);\n}\n"
+    },
+    {
+      "new": "namespace {\n\ninline IPlayerControlObject* findPlayerControlObject(IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\n}\n\nvoid FreeCamera::resetCameraView(bool update)\n{\n    if (!update)\n        return;\n\n    IPlayerControlObject* pco = findPlayerControlObject(this);\n\n    if (pco)\n",
+      "old": " \nvoid FreeCamera::resetCameraView(bool update)\n{\n    if (!update)\n        return;\n\n    IPlayerControlObject* pco = 0;\n    for (IObject* node = static_cast<IObject*>(this);\n         node;\n         node = object_detail::LayoutAccess::parent(node))           \n    {\n        pco = static_cast<IPlayerControlObject*>(\n                  node->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n\n    if (pco)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Base/FreeCamera.cpp\", 760, \"\")\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Base/FreeCamera.cpp\", 760, __FILE__)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Base/FreeCamera.cpp\", 765, \"\")\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Base/FreeCamera.cpp\", 765, __FILE__)\n"
+    },
+    {
+      "new": "namespace {\n\ninline bool inputPressed(",
+      "old": "namespace {\n\ninline IPlayerControlObject* findPlayerControlObject(IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\ninline bool inputPressed("
     }
   ],
   "version": 1

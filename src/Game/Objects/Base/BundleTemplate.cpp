@@ -29,6 +29,14 @@ namespace {
 
 const unsigned int IID_ISoundObjectTemplate = 0x00985FD2u;
 
+inline void setRow(float* row, float x, float y, float z, float w)
+/* RECON: unverified */ {
+    row[0] = x;
+    row[1] = y;
+    row[2] = z;
+    row[3] = w;
+}
+
 template <class T>
 inline void readValue(io::IStream* stream, T& value)
 /* RECON: unverified */ {
@@ -150,28 +158,31 @@ unsigned int BundleTemplate::getClassID() const
  
 bool BundleTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:60364 */ {
-    if (!SimpleObjectTemplate::makeScript(stream))
-        return false;
-
-    const bool hasMembers = !m_templateInfos.empty();
-
-    std::ostringstream separator;
-    separator << "rem -------------------------------------" << std::endl;
-    const std::string text = separator.str();
-
-    if (hasMembers)
-        stream->write(text.c_str(), static_cast<unsigned int>(text.length()));
-
-    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
-         it != m_templateInfos.end(); ++it)
+    if (SimpleObjectTemplate::makeScript(stream))
     {
-        makeMemberScript(*it, stream);
+        bool hasMembers = false;
+        if (!m_templateInfos.empty())
+            hasMembers = true;
+
+        std::ostringstream separator;
+        separator << "rem -------------------------------------" << std::endl;
+        const std::string text = separator.str();
+
+        if (hasMembers)
+            stream->write(text.c_str(), static_cast<unsigned int>(text.length()));
+
+        for (std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();
+             it != m_templateInfos.end(); ++it)
+        {
+            makeMemberScript(*it, stream);
+        }
+
+        if (hasMembers)
+            stream->write(text.c_str(), static_cast<unsigned int>(text.length()));
+
+        return true;
     }
-
-    if (hasMembers)
-        stream->write(text.c_str(), static_cast<unsigned int>(text.length()));
-
-    return true;
+    return false;
 }
 
  
@@ -430,10 +441,15 @@ int BundleTemplate::getNoTemplates() const
 }
 
 void BundleTemplate::setTransformation(const Mat4& transformation, int index)
-/* RECON: different 33:13436 */ {
+{
     if (index < 0 || index >= static_cast<int>(m_templateInfos.size()))
         return;
-    m_templateInfos[index]->m_transformation = transformation;
+    TemplateInfo* info = m_templateInfos[index];
+    const float* source = transformation.m;
+    setRow(info->m_transformation.m, source[0], source[1], source[2], source[3]);
+    setRow(info->m_transformation.m + 4, source[4], source[5], source[6], source[7]);
+    setRow(info->m_transformation.m + 8, source[8], source[9], source[10], source[11]);
+    setRow(info->m_transformation.m + 12, source[12], source[13], source[14], source[15]);
 }
 
 const Mat4& BundleTemplate::getTransformation(int index) const

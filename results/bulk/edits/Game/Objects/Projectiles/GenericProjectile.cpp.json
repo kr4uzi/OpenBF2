@@ -275,6 +275,18 @@
     {
       "new": "            int lod = m_template->m_otherCollisionLod;\n",
       "old": "            int lod = tpl->m_otherCollisionLod;\n"
+    },
+    {
+      "new": "inline int GenericProjectile::getTemplatePhysicsType() const\n{\n    return m_template->m_physicsType;\n}\n\nGenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemplate)\n    : Bundle(objectTemplate),\n",
+      "old": "GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemplate)\n    : Bundle(objectTemplate),\n"
+    },
+    {
+      "new": "      m_dword1B4(0.0f),\n",
+      "old": "      m_dword1B4(0),\n"
+    },
+    {
+      "new": "    if (getTemplatePhysicsType() == 3 || getTemplatePhysicsType() == 4)\n",
+      "old": "    if (m_template->m_physicsType == 3 || m_template->m_physicsType == 4)\n"
     }
   ],
   "version": 1

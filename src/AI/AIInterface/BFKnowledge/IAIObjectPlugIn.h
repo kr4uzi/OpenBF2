@@ -165,7 +165,7 @@ protected:
 class IAIObjectMobile : public IAIObjectPlugIn
 {
 public:
-    explicit IAIObjectMobile(IAIObject* object) : m_object(object) /* RECON: unverified */ {}
+    explicit IAIObjectMobile(IAIObject* object);
     virtual ~IAIObjectMobile();
 
     virtual const Vec3& getSpeed() = 0;                                          

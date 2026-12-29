@@ -83,6 +83,18 @@
     {
       "new": "        const std::string name =\n            qualifiedName.substr(qualifiedName.rfind(\".\") + 1);\n\n        std::ostringstream header;\n        header << \"rem ---BeginComp:\" << name << \" ---\" << std::endl;\n        header << \"ObjectTemplate.createComponent \" << name << std::endl;\n\n        const std::string headerText = header.str();\n        stream->write(headerText.c_str(), static_cast<unsigned int>(headerText.length()));\n\n        if (!saveable->makeScript(stream))\n            return false;\n\n        static const char endMarker[] = \"rem ---EndComp ---\\n\";\n        stream->write(endMarker, static_cast<unsigned int>(std::strlen(endMarker)));\n",
       "old": "                    const std::string name =\n                        qualifiedName.substr(qualifiedName.rfind(\".\") + 1);\n\n                    std::ostringstream header;\n                    header << \"rem ---BeginComp:\" << name << \" ---\" << std::endl;\n                    header << \"ObjectTemplate.createComponent \" << name << std::endl;\n\n                    const std::string headerText = header.str();\n                    stream->write(headerText.c_str(), static_cast<unsigned int>(headerText.length()));\n\n                    if (!saveable->makeScript(stream))\n                        return false;\n\n                    static const char endMarker[] = \"rem ---EndComp ---\\n\";\n                    stream->write(endMarker, static_cast<unsigned int>(std::strlen(endMarker)));\n                }\n            }\n        }\n"
+    },
+    {
+      "new": "#include <cstring>\n#include <sstream>\n\nnamespace dice {\nnamespace hfe {\nnamespace Vars {\nint getInt(const char* name, int defaultValue);\n}\n}\n}\n\nnamespace {\nint g_listPhysicsNodes = dice::hfe::Vars::getInt(\"phy-list-physics-nodes\", 0);\nint g_listResponsePhysics = dice::hfe::Vars::getInt(\"phy-list-response-physics\", 0);\n}\n",
+      "old": "#include <cstring>\n#include <sstream>\n"
+    },
+    {
+      "new": "    {\n        FrameScratch scratch;\n    }\n    if (!component)\n    {\n        m_componentMap.erase(classId);\n        return;\n    }\n",
+      "old": "    if (!component)\n    {\n        m_componentMap.erase(classId);                  \n        return;\n    }\n"
+    },
+    {
+      "new": "    m_componentMap[classId].replaceQueriedInterface(comp, component);\n",
+      "old": "    ComponentMap::iterator slot = m_componentMap.lower_bound(classId);\n    if (slot == m_componentMap.end() || classId < slot->first)\n        slot = m_componentMap.insert(slot,\n                   std::make_pair(classId, SmartPtr<IObjectTemplateComponent>()));\n\n    slot->second.assignQueriedInterface(comp, component);\n"
     }
   ],
   "version": 1

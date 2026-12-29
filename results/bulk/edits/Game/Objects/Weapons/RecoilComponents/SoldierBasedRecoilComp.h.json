@@ -7,6 +7,18 @@
     {
       "new": "    void calcRecoilVectors();\n\n      volatile int m_soldierRefCount;\n",
       "old": "    void calcRecoilVectors();\n\n      int m_soldierRefCount;\n"
+    },
+    {
+      "new": "class SoldierBasedRecoilCompTemplate;\n\nstruct ZeroRandomDistribution : public RandomDistribution\n{\n    ZeroRandomDistribution() { value = 0.0f; }\n};\n\nclass SoldierBasedRecoilComp : public RecoilComp\n",
+      "old": "class SoldierBasedRecoilCompTemplate;\n\nclass SoldierBasedRecoilComp : public RecoilComp\n"
+    },
+    {
+      "new": "        static_cast<RandomDistribution&>(m_recoilForceLeftRight) = value;\n",
+      "old": "        m_recoilForceLeftRight = value;\n"
+    },
+    {
+      "new": "      ZeroRandomDistribution m_recoilForceLeftRight;\n",
+      "old": "      RandomDistribution m_recoilForceLeftRight;\n"
     }
   ],
   "version": 1

@@ -382,8 +382,8 @@ std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplat
  
  
 std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:42848 */ {
-    std::ostringstream out;
+{
+    std::stringstream out;
     if (objectTemplate)
         out << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
     else

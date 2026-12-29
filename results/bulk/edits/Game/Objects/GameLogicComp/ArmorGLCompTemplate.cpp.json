@@ -43,6 +43,10 @@
     {
       "new": "    std::map<int, DamageEffects*>::iterator it = NULL;\n    for (it = m_damageEffects.begin(); it != m_damageEffects.end(); ++it)\n        delete it->second;\n\n    std::map<int, DamageEffects*>::iterator wreckIt = NULL;\n    for (wreckIt = m_wreckDamageEffects.begin(); wreckIt != m_wreckDamageEffects.end(); ++wreckIt)\n        delete wreckIt->second;\n",
       "old": "    for (std::map<int, DamageEffects*>::iterator it = m_damageEffects.begin();\n         it != m_damageEffects.end(); ++it)\n    {\n        if (it->second)\n            delete it->second;\n    }\n    for (std::map<int, DamageEffects*>::iterator it = m_wreckDamageEffects.begin();\n         it != m_wreckDamageEffects.end(); ++it)\n    {\n        if (it->second)\n            delete it->second;\n    }\n"
+    },
+    {
+      "new": "void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name,\n                                         const Vec3& position, const Vec3& direction)\n{\n    if (objectTemplateManager->getTemplate(name))\n        turnOffPreCacheOnTemplateAndAllChildren(objectTemplateManager->getTemplate(name));\n",
+      "old": "void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name,\n                                         const Vec3& position, const Vec3& direction)\n{\n    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);\n    if (effectTemplate)\n        turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);\n"
     }
   ],
   "version": 1

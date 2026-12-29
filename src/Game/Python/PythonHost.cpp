@@ -2378,6 +2378,7 @@ bool PythonHost::shutdown()
  
 bool PythonHost::reinitialize()
 /* RECON: different 33:49326 */ {
+    BF_ASSERT(m_data);
     gameLogic->reset();
     if (!shutdown())
     {
@@ -2401,45 +2402,41 @@ bool PythonHost::reinitialize()
  
 bool PythonHost::initializeAdminMod(const std::string& moduleName)
 /* RECON: different 33:45708 */ {
-    PyObject* module = PyImport_ImportModule(const_cast<char*>(moduleName.c_str()));
-    if (!module)
+    PyAutoRef module(PyImport_ImportModule(const_cast<char*>(moduleName.c_str())));
+    if (!module.get())
     {
+        std::string exceptionText = getExceptionText();
         Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 302)
-            << "admin: failed to import " << moduleName << ": " << getExceptionText();
+            << "admin: failed to import " << moduleName << ": " << exceptionText;
         return false;
     }
-    PyObject* dict = PyModule_GetDict(module);
-    bool success = false;
+    PyObject* dict = PyModule_GetDict(module.get());
+    PyRef init(PyDict_GetItemString(dict, const_cast<char*>("init")));
+    PyRef shutdown(PyDict_GetItemString(dict, const_cast<char*>("shutdown")));
+    PyRef update(PyDict_GetItemString(dict, const_cast<char*>("update")));
+    if (!init || !shutdown || !update || !PyCallable_Check(init)
+        || !PyCallable_Check(shutdown) || !PyCallable_Check(update))
     {
-        PyRef init(PyDict_GetItemString(dict, const_cast<char*>("init")));
-        PyRef shutdown(PyDict_GetItemString(dict, const_cast<char*>("shutdown")));
-        PyRef update(PyDict_GetItemString(dict, const_cast<char*>("update")));
-        if (!init || !shutdown || !update || !PyCallable_Check(init)
-            || !PyCallable_Check(shutdown) || !PyCallable_Check(update))
-            Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 314)
-                << "admin: " << moduleName
-                << ": you must provide the functions init, shutdown and update -- can't enable admin";
-        else
-        {
-            PyObject* result = PyObject_CallFunction(init, 0);
-            if (!result)
-                Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 320)
-                    << "admin: " << moduleName << ": init function failed: " << getExceptionText();
-            else
-            {
-                Py_XDECREF(m_data->m_adminScriptUpdate);
-                m_data->m_adminScriptUpdate = update.get();
-                Py_XINCREF(m_data->m_adminScriptUpdate);
-                Py_XDECREF(m_data->m_dword44);
-                m_data->m_dword44 = shutdown.get();
-                Py_XINCREF(m_data->m_dword44);
-                success = true;
-            }
-            Py_XDECREF(result);
-        }
-    }  
-    Py_DECREF(module);
-    return success;
+        Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 314)
+            << "admin: " << moduleName
+            << ": you must provide the functions init, shutdown and update -- can't enable admin";
+        return false;
+    }
+    PyAutoRef result(PyObject_CallFunction(init, 0));
+    if (!result.get())
+    {
+        std::string exceptionText = getExceptionText();
+        Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 320)
+            << "admin: " << moduleName << ": init function failed: " << exceptionText;
+        return false;
+    }
+    Py_XDECREF(m_data->m_adminScriptUpdate);
+    m_data->m_adminScriptUpdate = update.get();
+    Py_XINCREF(m_data->m_adminScriptUpdate);
+    Py_XDECREF(m_data->m_dword44);
+    m_data->m_dword44 = shutdown.get();
+    Py_XINCREF(m_data->m_dword44);
+    return true;
 }
 
 void PythonHost::update()

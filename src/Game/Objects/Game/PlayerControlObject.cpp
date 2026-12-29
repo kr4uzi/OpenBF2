@@ -880,11 +880,12 @@ void PlayerControlObject::disableWeapons()
 /* RECON: different 33:46774 */ {
     for (std::vector<IObject*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
     {
-        void* weapon = (*it)->queryInterface(world::IID_IWeaponObject);
+        IWeaponObject* weapon =
+            static_cast<IWeaponObject*>((*it)->queryInterface(world::IID_IWeaponObject));
         if (weapon)
         {
-            weaponObjectSetPlayer(weapon, 0);             
-            weaponObjectDisableWeapon(weapon);            
+            weapon->setPlayer(0);
+            weapon->disableWeapon();
         }
     }
     for (int i = 0; i < 3; ++i)
@@ -2926,19 +2927,21 @@ int PlayerControlObject::getTeam()
     if (gameLogic->isServer())                                                  
         return m_team;                                                          
     int team = m_defaultTeam;
-    IPlayerControlObject* rootPco = 0;
     if (IObject* root = getRootParent(this))
-        rootPco = static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));
-    if (rootPco)
     {
-        for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();
-             !(it == rootPco->getPcos()->end()); ++it)
+        IPlayerControlObject* rootPco =
+            static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));
+        if (rootPco)
         {
-            IPlayer* occupant = it->second->getOccupingPlayer();
-            if (!occupant)
-                continue;
-            team = occupant->getTeam();
-            break;
+            for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();
+                 it._M_node != rootPco->getPcos()->end()._M_node; ++it)
+            {
+                IPlayer* occupant = it->second->getOccupingPlayer();
+                if (!occupant)
+                    continue;
+                team = occupant->getTeam();
+                break;
+            }
         }
     }
     return team;

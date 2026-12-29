@@ -23,6 +23,18 @@
     {
       "new": "#line 852\n\tassert(len);\n#line 1137\n",
       "old": "\tassert(len);\n"
+    },
+    {
+      "new": "\t\t\t\tconnection->socketError = socketError;\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\t}\n",
+      "old": "\t\t\t\tconnection->socketError = socketError;\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\t\tconnection->connectStartTime = current_time(); // [CHOSEN, not recovered] GHI_CONNECT_TIMEOUT\n\t}\n"
+    },
+    {
+      "new": "\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n} \n",
+      "old": "\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n\t// [CHOSEN, not recovered] OpenBF2 local change (LOCAL_CHANGES.md): see GHI_CONNECT_TIMEOUT. A\n\t// socket handed in by ghttpSetRequestSocket starts its clock here.\n\telse if(connection->connectStartTime == 0)\n\t\tconnection->connectStartTime = current_time();\n\telse if((current_time() - connection->connectStartTime) > GHI_CONNECT_TIMEOUT)\n\t{\n\t\tconnection->completed = GHTTPTrue;\n\t\tconnection->result = GHTTPConnectFailed;\n\t\tconnection->socketError = WSAETIMEDOUT;\n\t}\n} \n"
+    },
+    {
+      "new": "\t\t\t\tconnection->result = GHTTPFileIncomplete;\n\t\t\treturn;\n\t\t}\n\n\t\t// Check for encryption.\n\t\t////////////////////////\n\t\tif (connection->encryptor.mEngine != GHTTPEncryptionEngine_None)\n\t\t{\n",
+      "old": "\t\t\t\tconnection->result = GHTTPFileIncomplete;\n\t\t\treturn;\n\t\t}\n\n\t\t// Check for encryption.\n\t\t////////////////////////\n\t\tif (connection->encryptor.mEngine != GHTTPEncryptionEngine_None &&\n\t\t\tconnection->encryptor.mEncryptOnBuffer == GHTTPTrue)\n\t\t{\n"
     }
   ],
   "version": 1

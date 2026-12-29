@@ -201,7 +201,7 @@ void Frustum::setOrtho(float width, float height, float nearDist, float farDist,
         m_planeOutcodes[i] = static_cast<int>((bits[0] >> 31)
             | ((bits[1] >> 30) & 2u) | ((bits[2] >> 29) & 4u));
     }
-    m_transformation = m;
+    m_transformation.Mat4::operator=(m);
      
      
      
@@ -291,11 +291,11 @@ void Frustum::updateSecondarySizes()
 /* RECON: different 33:65696 */ {
     recalcCorners();
     m_boundingRadiusSq = 0.0f;
-    const Vec3 center = m_center;
+    const Vec3& center = m_center;
     float best = 0.0f;
     for (unsigned int i = 0; i < 8; ++i)
     {
-        const Vec3& corner = m_corners[i];
+        const Vec3 corner(m_corners[i].x, m_corners[i].y, m_corners[i].z);
         const Vec3 diff(center.x - corner.x, center.y - corner.y, center.z - corner.z);
         const float d = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
         if (d > best)
@@ -306,7 +306,7 @@ void Frustum::updateSecondarySizes()
     }
     m_boundingRadius = std::sqrt(best);                           
     for (int i = 0; i < 8; ++i)
-        m_prevCorners[i] = m_corners[i];
+        m_prevCorners[i].set(m_corners[i].x, m_corners[i].y, m_corners[i].z);
     m_cornersDirty = false;                                       
 }
 

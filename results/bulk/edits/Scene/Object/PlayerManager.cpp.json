@@ -335,6 +335,10 @@
     {
       "new": "#include <cstdlib>\n#include <strings.h>\n",
       "old": "#include <cstdlib>\n"
+    },
+    {
+      "new": "    m_players.clear();\n    m_playerNames.clear();\n    m_playersById.clear();\n\n    delete g_pPersistentExplosionEffectManager;            \n",
+      "old": "    m_players.clear();\n    m_playerNames.clear();\n\n    delete g_pPersistentExplosionEffectManager;            \n"
     }
   ],
   "version": 1

@@ -27,6 +27,10 @@
     {
       "new": "    m_records[m_next].position = itemPosition(\n        m_object->getParent() ? m_object->getRelativeTransformation()\n                              : m_object->getAbsoluteTransformation());\n",
       "old": "    m_records[m_next].position = *reinterpret_cast<const Vec3*>(\n        &(m_object->getParent() ? m_object->getRelativeTransformation()\n                                : m_object->getAbsoluteTransformation()).m[12]);\n"
+    },
+    {
+      "new": "inline const Vec3& itemPosition(const Mat4& transform)\n{\n    return *reinterpret_cast<const Vec3*>(&transform.m[12]);\n}\n",
+      "old": "inline Vec3 itemPosition(const Mat4& transform)\n{\n    return Vec3(transform.m[12], transform.m[13], transform.m[14]);\n}\n"
     }
   ],
   "version": 1

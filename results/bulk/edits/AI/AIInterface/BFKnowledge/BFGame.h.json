@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    virtual int isEligibleSpawnpoint(int team, int groupId) const = 0;\n",
+      "old": "    virtual bool isEligibleSpawnpoint(int team, int groupId) const = 0;\n"
+    },
+    {
+      "new": "    virtual int isEligibleSpawnpoint(int team, int groupId) const;\n",
+      "old": "    virtual bool isEligibleSpawnpoint(int team, int groupId) const;\n"
+    }
+  ],
+  "version": 1
+}

@@ -1143,8 +1143,9 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
                 bool hasWater = false;
                 for (int i = 0; i < count; ++i)
                 {
+                    const unsigned int materialId = (*materials)[i].second;
                     world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)
-                        ->getMaterialPtr((*materials)[i].second);
+                        ->getMaterialPtr(materialId);
                     if (material->getHasWaterPhysics() == true)
                     {
                         hasWater = true;

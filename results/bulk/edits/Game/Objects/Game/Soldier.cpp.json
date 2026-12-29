@@ -399,6 +399,30 @@
     {
       "new": "    if (!skeleton)\n    {\n        const Vec3& position = getAbsolutePosition();\n        return Vec3(position.x, position.y, position.z);\n    }\n",
       "old": "    if (!skeleton)\n        return getAbsolutePosition();\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < m_weaponVec.size(); ++i)\n    {\n        if (m_weaponVec[i] == weapon)\n        {\n            m_weaponVec.erase(m_weaponVec.begin() + i);\n            break;\n        }\n    }\n",
+      "old": "    std::vector<IObject*>::iterator flat =\n        std::find(m_weaponVec.begin(), m_weaponVec.end(), weapon);\n    if (flat != m_weaponVec.end())\n        m_weaponVec.erase(flat);\n"
+    },
+    {
+      "new": "        std::vector<IObject*>& weapons = m_weapons[slot];\n        m_activeWeapons[slot] = 0;\n        std::vector<IObject*>::iterator found =\n            std::find(weapons.begin(), weapons.end(), weapon);\n        if (found != weapons.end())\n            weapons.erase(found);\n",
+      "old": "        m_activeWeapons[slot] = 0;\n        std::vector<IObject*>::iterator found =\n            std::find(m_weapons[slot].begin(), m_weapons[slot].end(), weapon);\n        if (found != m_weapons[slot].end())\n            m_weapons[slot].erase(found);\n"
+    },
+    {
+      "new": "    m_weapObjTemplate = objectTemplateManager->getTemplate(std::string(\"fallingWeapon\"));\n    if (m_weapObjTemplate)\n        m_weapObjTemplate->updateFlags(0x40u, 0u);\n",
+      "old": "    IObjectTemplate* weapon = objectTemplateManager->getTemplate(std::string(\"fallingWeapon\"));\n    m_weapObjTemplate = weapon;\n    if (weapon)\n        weapon->updateFlags(0x40u, 0u);           \n"
+    },
+    {
+      "new": "    inline bool isItemFlagClear(IObject* item)\n    {\n        return (item->getFlags() & 1u) == 0;\n    }\n\n    inline bool isItemFlagSet(IObject* item)\n    {\n        return item->getFlags() & 1u;\n    }\n",
+      "old": "    inline bool isItemFlagClear(IObject* item)\n    {\n        return (item->getFlags() & 1u) == 0;\n    }\n"
+    },
+    {
+      "new": "    ScopedFlag guard(m_byte27F[1]);\n    const int savedPose = m_pose;\n",
+      "old": "    const int savedPose = m_pose;\n    ScopedFlag guard(m_byte27F[1]);\n"
+    },
+    {
+      "new": "    if (item && !isItemFlagSet(item))\n    {\n        IAnimatedBundle* const animated = static_cast<IAnimatedBundle*>(\n",
+      "old": "    if (item && isItemFlagClear(item))\n    {\n        IAnimatedBundle* const animated = static_cast<IAnimatedBundle*>(\n"
     }
   ],
   "version": 1

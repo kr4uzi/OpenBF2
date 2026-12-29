@@ -3,6 +3,14 @@
     {
       "new": "      volatile int   m_refCount;                    \n",
       "old": "      int   m_refCount;                    \n"
+    },
+    {
+      "new": "    float getProjectileDamage() const;\n    int getTemplatePhysicsType() const;\n",
+      "old": "    float getProjectileDamage() const;\n"
+    },
+    {
+      "new": "      float m_dword1B4;                    \n",
+      "old": "      int   m_dword1B4;                    \n"
     }
   ],
   "version": 1

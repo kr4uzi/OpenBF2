@@ -71,9 +71,10 @@ PlayerManager::PlayerManager()
  
  
 PlayerManager::~PlayerManager()
-/* RECON: different 33:31797 33:36729 33:46246 */ {
+{
     m_players.clear();
     m_playerNames.clear();
+    m_playersById.clear();
 
     delete g_pPersistentExplosionEffectManager;            
     g_pPersistentExplosionEffectManager = 0;

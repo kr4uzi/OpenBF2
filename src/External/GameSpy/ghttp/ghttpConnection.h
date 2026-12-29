@@ -157,13 +157,14 @@ typedef struct GHIConnection
 
 	struct GHIEncryptor encryptor;
 
-	gsi_time connectStartTime;    // [CHOSEN, not recovered] OpenBF2 local change, see GHI_CONNECT_TIMEOUT
 	char * proxyOverrideServer;	  // Allows use of a different proxy than the global proxy
 	unsigned short proxyOverridePort;
 
 #if !defined(GSI_NO_THREADS)
 	GSIResolveHostnameHandle handle; //handle used for asychronous DNS lookups
 #endif
+
+	gsi_time connectStartTime;    // [CHOSEN, not recovered] OpenBF2 local change, see GHI_CONNECT_TIMEOUT
 	
 } GHIConnection;
 

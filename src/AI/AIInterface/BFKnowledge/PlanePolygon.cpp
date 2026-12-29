@@ -26,6 +26,21 @@ static inline float dotVec2(const Vec2& lhs, const Vec2& rhs)
     return lhs.x * rhs.x + lhs.y * rhs.y;
 }
 
+struct IdentityMatrix
+{
+    Vec4 row[4];
+
+    IdentityMatrix()
+    /* RECON: unverified */ {
+        row[0].x = row[1].y = row[2].z = row[3].w = 1.0f;
+    }
+
+    Mat4& asMat4()
+    /* RECON: unverified */ {
+        return *reinterpret_cast<Mat4*>(row);
+    }
+};
+
  
 PlanePolygon::PlanePolygon()
 {
@@ -40,17 +55,19 @@ PlanePolygon::PlanePolygon(const std::list<Vec2>& vertices)
  
 PlanePolygon::PlanePolygon(BoundingBox* box, const Mat4& transformation)
 /* RECON: different 33:36508 33:63670 */ {
-    Mat4 inverse = {};
-    inverse.m[0] = inverse.m[5] = inverse.m[10] = inverse.m[15] = 1.0f;
+    Vec3 point;
+    Vec3 transformed;
+    IdentityMatrix storage;
+    Mat4& inverse = storage.asMat4();
     inverse.setInverse(transformation);
     Vec2* outline = new Vec2[4]();
     Vec3* corners = new Vec3[8]();
     for (int i = 0; i < 8; ++i)
     {
         const Vec3& p = box->m_corners[i];
-        corners[i].x = inverse.m[0] * p.x + inverse.m[4] * p.y + inverse.m[8] * p.z + inverse.m[12];
-        corners[i].y = inverse.m[1] * p.x + inverse.m[5] * p.y + inverse.m[9] * p.z + inverse.m[13];
-        corners[i].z = p.x * inverse.m[2] + p.y * inverse.m[6] + p.z * inverse.m[10] + inverse.m[14];
+        corners[i].set(inverse.m[0] * p.x + inverse.m[4] * p.y + inverse.m[8] * p.z + inverse.m[12],
+                       inverse.m[1] * p.x + inverse.m[5] * p.y + inverse.m[9] * p.z + inverse.m[13],
+                       inverse.m[2] * p.x + inverse.m[6] * p.y + inverse.m[10] * p.z + inverse.m[14]);
     }
 
     int* indices = new int[4];
@@ -66,8 +83,12 @@ PlanePolygon::PlanePolygon(BoundingBox* box, const Mat4& transformation)
         {
             if (heights[i] > height)
             {
-                std::swap(height, heights[j]);
-                std::swap(index, indices[j]);
+                const float lowerHeight = heights[j];
+                const int lowerIndex = indices[j];
+                heights[j] = height;
+                indices[j] = index;
+                height = lowerHeight;
+                index = lowerIndex;
             }
         }
         heights[i] = height;
@@ -88,9 +109,9 @@ PlanePolygon::PlanePolygon(BoundingBox* box, const Mat4& transformation)
         }
     }
 
-    unsigned int mask = 0;
+    int mask = 0;
     for (int i = 0; i < 4; ++i)
-        mask |= 1U << indices[i];
+        mask |= 1 << indices[i];
     switch (mask)
     {
     case 0x0F:
@@ -144,57 +165,41 @@ PlanePolygon::PlanePolygon(const Vec3& direction, BoundingBox* box)
 /* RECON: different 33:45785 33:57008 */ {
     Vec3 candidate;
     Vec3 displaced;
-    Vec2 normal;
     int i;
     int j;
     int minIndex = 0;
     int maxIndex = 0;
+    Vec2 normal;
     Vec3* highest = new Vec3[4]();
     Vec2* outline = new Vec2[4]();
-    candidate.x = box->m_corners[0].x;
-    candidate.y = box->m_corners[0].y;
-    candidate.z = box->m_corners[0].z;
-    highest[0].x = candidate.x;
-    highest[0].y = candidate.y;
-    highest[0].z = candidate.z;
+    candidate.set(box->m_corners[0].x, box->m_corners[0].y, box->m_corners[0].z);
+    highest[0].set(candidate.x, candidate.y, candidate.z);
     float lowest = highest[0].y;
     for (i = 1; i < 4; ++i)
     {
         if (lowest > box->m_corners[i].y)
         {
             lowest = box->m_corners[i].y;
-            candidate.x = box->m_corners[i].x;
-            candidate.y = box->m_corners[i].y;
-            candidate.z = box->m_corners[i].z;
+            candidate.set(box->m_corners[i].x, box->m_corners[i].y, box->m_corners[i].z);
             for (j = 0; j < 4; ++j)
             {
                 if (i == j)
                 {
-                    highest[i].x = candidate.x;
-                    highest[i].y = candidate.y;
-                    highest[i].z = candidate.z;
+                    highest[i].set(candidate.x, candidate.y, candidate.z);
                     break;
                 }
                 if (highest[j].y < candidate.y)
                 {
-                    displaced.x = box->m_corners[j].x;
-                    displaced.y = box->m_corners[j].y;
-                    displaced.z = box->m_corners[j].z;
-                    highest[j].x = candidate.x;
-                    highest[j].y = candidate.y;
-                    highest[j].z = candidate.z;
-                    candidate.x = displaced.x;
-                    candidate.y = displaced.y;
-                    candidate.z = displaced.z;
+                    displaced.set(box->m_corners[j].x, box->m_corners[j].y, box->m_corners[j].z);
+                    highest[j].set(candidate.x, candidate.y, candidate.z);
+                    candidate = displaced;
                 }
             }
         }
     }
     for (i = 4; i < 8; ++i)
     {
-        candidate.x = box->m_corners[i].x;
-        candidate.y = box->m_corners[i].y;
-        candidate.z = box->m_corners[i].z;
+        candidate.set(box->m_corners[i].x, box->m_corners[i].y, box->m_corners[i].z);
         for (j = 0; j < 4; ++j)
         {
             if (highest[j].y < candidate.y)

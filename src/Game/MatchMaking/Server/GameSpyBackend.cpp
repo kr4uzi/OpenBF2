@@ -269,12 +269,12 @@ void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )
     BF_ASSERT(error != e_qrnoerror);
     if (error == e_qrconnerror)
     {
-        Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 196)
+        Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 196).getStream()
             << "GameSpy query failed: Please check your firewall configuration.";
     }
     else
     {
-        Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 201)
+        Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 201).getStream()
             << "dep: gamespy QR2 failed: add_error_cb: " << static_cast<int>(error)
             << ": " << (errmsg ? errmsg : "(unknown)");
     }

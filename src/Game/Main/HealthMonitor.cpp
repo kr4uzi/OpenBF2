@@ -77,8 +77,8 @@ HealthMonitor::~HealthMonitor()
 
  
 void HealthMonitor::sampleFrame()
-/* RECON: different 33:65912 */ {
-    if (!m_log.isOpen() || !game)
+{
+    if (!logStream(m_log) || !game)
         return;
     IGameServer* server = static_cast<IGameServer*>(game->queryInterface(IID_IGameServer));
     if (!server)
@@ -110,10 +110,11 @@ void HealthMonitor::sampleFrame()
 
     if (++m_frames == 128) {
         flushAndClear();
-        m_log.getStream()->flushWrite();
+        logStream(m_log)->flushWrite();
         m_frames = 0;
     }
-    m_objects.sample(static_cast<int>(world::objectManager->getAllRegisteredObjects().size()));
+    const int objects = static_cast<int>(world::objectManager->getAllRegisteredObjects().size());
+    m_objects.sample(objects);
     m_netwobj.sample(static_cast<int>(io::networkManager->getObjectMap().size()));
     const int overshot = server->getNumOvershotFrames();
     const int dropped = server->getNumDroppedFrames();
@@ -162,32 +163,9 @@ static inline const T& maxSample(const running_average<T>& average)
     return *std::max_element(average.samples.begin(), average.samples.begin() + average.count);
 }
 
-template<> std::ostream& operator<<(std::ostream& out, const running_average<float>& average)
-/* RECON: different 33:46241 */ {
-#if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)
-     
-    typedef float Sum;
-#else
-    typedef long double Sum;
-#endif
-    const Sum sum = std::accumulate(average.samples.begin(),
-        average.samples.begin() + average.count, Sum(0.0L));
-#if !defined(_MSC_VER)
-    const double mean = static_cast<double>(sum) / average.count;
-#else
-    const double mean = static_cast<double>(sum / Sum(average.count));
-#endif
-    out << average.name << ": " << mean << " [l:"
-        << minSample(average)
-        << "/h:" << maxSample(average)
-        << "]";
-    return out;
-}
-
- 
-template<> std::ostream& operator<<(std::ostream& out, const running_average<int>& average)
-/* RECON: different 33:21589 */ {
-    const int sum = std::accumulate(average.samples.begin(), average.samples.begin() + average.count, 0);
+template<class T> std::ostream& operator<<(std::ostream& out, const running_average<T>& average)
+{
+    const T sum = std::accumulate(average.samples.begin(), average.samples.begin() + average.count, T());
     const double mean = static_cast<double>(sum) / average.count;
     out << average.name << ": " << mean << " [l:"
         << minSample(average)

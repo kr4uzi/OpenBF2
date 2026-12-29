@@ -66,10 +66,10 @@ private:
 
     struct Unknown08
     {
-        Unknown08() : m_a(0), m_b(0), m_c(0) /* RECON: unverified */ {}
-        int m_a;
-        int m_b;
-        int m_c;
+        Unknown08() : m_a(0.0f), m_b(0.0f), m_c(0.0f) /* RECON: unverified */ {}
+        float m_a;
+        float m_b;
+        float m_c;
     };
 
       Unknown08 m_unknown08;                           

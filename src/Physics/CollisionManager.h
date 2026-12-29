@@ -37,7 +37,7 @@ class ICollisionManager : public IBase
 public:
      
      
-    virtual ~ICollisionManager() {}
+    virtual ~ICollisionManager();
 
     virtual void init()                                             = 0;    
     virtual void setUseDeferredLoading(bool on)                     = 0;    

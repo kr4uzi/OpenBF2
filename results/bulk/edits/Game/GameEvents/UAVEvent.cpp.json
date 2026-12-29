@@ -23,6 +23,18 @@
     {
       "new": "namespace dice {\nnamespace hfe {\n\nnamespace world {\nconst Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n}\n\nconst std::string defaultSquadNames[] = {\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\nextern IBase* squadManager;\n",
       "old": "namespace dice {\nnamespace hfe {\n\nextern IBase* squadManager;                       \n"
+    },
+    {
+      "new": "inline ISquadManager* squadManagerIface()\n{\n    return static_cast<ISquadManager*>(squadManager);\n}\n\ninline void postTeamNotification(Vec3 position, unsigned char team)\n{\n    world::CommanderToolNotification notification(position, team);\n    eventManager->postEvent(ECGameLogic, NOTIFY_UAV_TEAM, &notification, 0.0f);\n}\n",
+      "old": "inline ISquadManager* squadManagerIface()\n{\n    return static_cast<ISquadManager*>(squadManager);\n}\n"
+    },
+    {
+      "new": "    Vec3 position(m_positionX, 0.0f, m_positionZ);\n\n    if (!squadManager)\n        return true;\n",
+      "old": "    if (!squadManager)\n        return true;\n"
+    },
+    {
+      "new": "    if (m_isScan)\n    {\n        world::CommanderToolNotification notification(position, connectionId);\n        eventManager->postEvent(ECGameLogic, NOTIFY_UAV_PLAYER, &notification, 0.0f);\n    }\n    else\n    {\n        postTeamNotification(position, m_team);\n    }\n",
+      "old": "    world::CommanderToolNotification notification;\n    notification.position.x = m_positionX;\n    notification.position.y = 0.0f;                                           \n    notification.position.z = m_positionZ;\n\n    if (m_isScan)\n    {\n        notification.id = connectionId;\n        eventManager->postEvent(ECGameLogic, NOTIFY_UAV_PLAYER, &notification, 0.0f);    \n    }\n    else\n    {\n        notification.id = m_team;\n        eventManager->postEvent(ECGameLogic, NOTIFY_UAV_TEAM, &notification, 0.0f);      \n    }\n"
     }
   ],
   "version": 1

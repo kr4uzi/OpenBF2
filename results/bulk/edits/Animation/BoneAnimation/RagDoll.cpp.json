@@ -275,6 +275,14 @@
     {
       "new": "            intersectNormal.resize(0);\n            intersectionPoint.resize(0);\n            vecPassedByProjectedOnNormal.resize(0);\n\n            const Mat4& inv = object->getInvAbsoluteTransformation();\n",
       "old": "            intersectNormal.clear();\n            intersectionPoint.clear();\n            vecPassedByProjectedOnNormal.clear();\n\n            const Mat4& inv = object->getInvAbsoluteTransformation();\n"
+    },
+    {
+      "new": "template <class T>\ninline T tweakValue(T* const& value)\n{\n    return *value;\n}\n\nRagDoll::RagDoll(RagDollTemplate& templ)\n    : m_byte00(false),\n",
+      "old": "RagDoll::RagDoll(RagDollTemplate& templ)\n    : m_byte00(false),\n"
+    },
+    {
+      "new": "      m_gravityOverTime(tweakValue(rd_gravityOverTime)),\n",
+      "old": "      m_gravityOverTime(*rd_gravityOverTime),\n"
     }
   ],
   "version": 1

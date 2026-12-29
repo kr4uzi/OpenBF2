@@ -31,6 +31,10 @@
     {
       "new": "    std::list<IPhysicsNode*>::iterator it(0);\n    for (it = m_physicsNodeList.begin();\n         it != m_physicsNodeList.end(); ++it)\n",
       "old": "    for (std::list<IPhysicsNode*>::iterator it = m_physicsNodeList.begin();\n         it != m_physicsNodeList.end(); ++it)\n"
+    },
+    {
+      "new": "    if (!node)\n        return;\n    if (node->isListed(m_physicsNodeList))\n        return;\n    if (!node->getIsMobile())                                \n",
+      "old": "    if (!node)\n        return;\n    if (node->m_listPosition != m_physicsNodeList.end())     \n        return;\n    if (!node->getIsMobile())                                \n"
     }
   ],
   "version": 1

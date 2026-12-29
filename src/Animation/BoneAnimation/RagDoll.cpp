@@ -147,6 +147,12 @@ std::vector<hfe::world::IObject*> RagDoll::m_objects;
  
  
 
+template <class T>
+inline T tweakValue(T* const& value)
+/* RECON: unverified */ {
+    return *value;
+}
+
 RagDoll::RagDoll(RagDollTemplate& templ)
     : m_byte00(false),
       m_template(&templ),
@@ -155,7 +161,7 @@ RagDoll::RagDoll(RagDollTemplate& templ)
       m_hasCollision(false),
       m_collisionTimer(2.0f * templ.m_particleCollisionCriteria2),
       m_stepAccumulator(0.0f),
-      m_gravityOverTime(*rd_gravityOverTime),
+      m_gravityOverTime(tweakValue(rd_gravityOverTime)),
       m_gravityTime(0.0f),
       m_updateMode(0),
       m_clientTimer(0.0f),

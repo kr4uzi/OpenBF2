@@ -757,11 +757,12 @@ void EngineNetworkable::predict(float)
  
  
 bool EngineNetworkable::getBaseLine(io::BaseLineData& baseline)
-/* RECON: different 33:40741 */ {
+{
     unsigned char* const base = reinterpret_cast<unsigned char*>(&baseline);
     unsigned short& cursor = *reinterpret_cast<unsigned short*>(base + 0x400);
 
     float* const out = reinterpret_cast<float*>(base + cursor * 2);
+    char message[320];
     if (cursor + 0x10u > 0x200u)
         return false;
 

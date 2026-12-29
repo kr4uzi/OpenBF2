@@ -134,13 +134,13 @@ bool CommanderToolState::startScan()
 Vec3 CommanderToolState::CalculateRandomDropVehicleDeviation(int maximum, int minimum)
 /* RECON: different 33:66119 */ {
     const int distance = minimum + bf2crt::rand() % (maximum - minimum);
-    const double angle = static_cast<float>(bf2crt::rand() % 360) / 360.0f * 6.28f;
+    const double angle = static_cast<double>(bf2crt::rand() % 360) / 360.0f * 6.28;
     const double storedDistance = distance;
-    const double cosine = std::cos(angle);
+    const double cosine = cos(angle);
     const double firstProduct = storedDistance * cosine;
-    const double xValue = firstProduct - std::sin(angle) * storedDistance;
-    const double secondProduct = std::sin(angle) * storedDistance;
-    const double zValue = std::cos(angle) * storedDistance + secondProduct;
+    const double xValue = firstProduct - sin(angle) * storedDistance;
+    const double secondProduct = sin(angle) * storedDistance;
+    const double zValue = cos(angle) * storedDistance + secondProduct;
 
     return Vec3(static_cast<float>(xValue), 0.0f, static_cast<float>(zValue));
 }
@@ -492,7 +492,7 @@ void CommanderToolsManager::handleUAVEvent(const Vec3& position, int team)
 }
 
 void CommanderToolsManager::handleSatelliteEvent(int playerId)
-/* RECON: different 33:35665 */ {
+{
     IPlayer* player = playerId == -1
         ? playerManager->getLocalHumanPlayer()
         : playerManager->getPlayerFromId(playerId);
@@ -510,11 +510,12 @@ void CommanderToolsManager::handleSatelliteEvent(int playerId)
             new PostRemoteEvent(ECHud, 41u, false, 0, 0u, 0.0f);
         game->sendGameEventIfPlaying(playerId, event);
     }
-#if !DEDICATED
-     
     else if (!isDedicated())
-        eventManager->postEvent(ECHud, 41u, 0, 0.0f);
-#endif
+    {
+        char scanInfo[320];
+        scanInfo[0] = 0;
+        eventManager->postEvent(ECHud, 41u, scanInfo, 0.0f);
+    }
 }
 
 void CommanderToolsManager::handleDropVehicleEvent(const Vec3& position, int team)

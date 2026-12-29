@@ -115,6 +115,10 @@
     {
       "new": "    std::stringstream out;\n    int index = 0;\n    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)\n    {\n        std::ostringstream size;\n        if (it->mapSize)\n            size << \" \" << it->mapSize;\n        if (!bare)\n            out << index++ << \": \\\"\" << it->name << \"\\\" \" << it->gameMode << size.str() << '\\n';\n        else\n            out << it->name << \" \" << it->gameMode << size.str() << '\\n';\n    }\n    return out.str();\n",
       "old": "    std::ostringstream out;\n    int index = 0;\n    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)\n    {\n        if (bare)\n        {\n            out << it->name << \" \" << it->gameMode << \" \" << it->mapSize << \"\\n\";\n        }\n        else\n        {\n            out << index << \": \\\"\" << it->name << \"\\\" \" << it->gameMode;\n            if (it->mapSize)\n                out << \" \" << it->mapSize;\n            out << \"\\n\";\n        }\n        ++index;\n    }\n    return out.str();\n"
+    },
+    {
+      "new": "    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)\n    {\n        const Entry& entry = *it;\n        script << \"maplist.append \\\"\" << entry.name << \"\\\" \\\"\" << entry.gameMode << \"\\\" \" << entry.mapSize\n               << std::endl;\n    }\n    std::string text = script.str();\n    const unsigned int written = stream->write(text.c_str(), (unsigned int)text.size());\n",
+      "old": "    for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)\n        script << \"maplist.append \\\"\" << it->name << \"\\\" \\\"\" << it->gameMode << \"\\\" \" << it->mapSize\n               << std::endl;\n    std::string text = script.str();\n    const unsigned int written = stream->write(text.data(), (unsigned int)text.size());\n"
     }
   ],
   "version": 1

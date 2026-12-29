@@ -3,6 +3,10 @@
     {
       "new": "      volatile int m_refCount;\n",
       "old": "      int m_refCount;\n"
+    },
+    {
+      "new": "    virtual int getTargetObjectNetworkId() const;\n",
+      "old": "    int getTargetObjectNetworkId() const;\n"
     }
   ],
   "version": 1

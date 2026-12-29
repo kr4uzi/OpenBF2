@@ -65,7 +65,7 @@ void UpdateTriggerEvent::eventReceivedByRemote(void* node)
 
  
 bool UpdateTriggerEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:40645 */ {
+{
     int field0C = 0;
     stream->readBits(&field0C, 32);
     m_field0C = static_cast<unsigned int>(field0C);
@@ -74,20 +74,8 @@ bool UpdateTriggerEvent::deSerialize(io::BitStream* stream)
     stream->readBits(&netId, 16);
     m_netId = static_cast<unsigned short>(netId);
 
-    float x = 0.0f;
-    float y = 0.0f;
-    float z = 0.0f;
-
-    stream->readBits(&x, 32);
-    stream->readBits(&y, 32);
-    stream->readBits(&z, 32);
-    m_min.x = x; m_min.y = y; m_min.z = z;
-
-    x = 0.0f; y = 0.0f; z = 0.0f;
-    stream->readBits(&x, 32);
-    stream->readBits(&y, 32);
-    stream->readBits(&z, 32);
-    m_max.x = x; m_max.y = y; m_max.z = z;
+    stream->readVector(m_min);
+    stream->readVector(m_max);
 
     int field30 = 0;
     stream->readBits(&field30, 8);
@@ -97,10 +85,12 @@ bool UpdateTriggerEvent::deSerialize(io::BitStream* stream)
     stream->readBits(&field2C, 8);
     m_field2C = field2C;
 
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

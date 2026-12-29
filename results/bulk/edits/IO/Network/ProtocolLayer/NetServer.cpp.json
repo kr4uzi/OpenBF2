@@ -355,6 +355,26 @@
     {
       "new": "    i = 0;\n    do\n    {\n        sendDisconnect(reason, text);\n",
       "old": "    unsigned int i = 0;\n    do\n    {\n        sendDisconnect(reason, text);\n"
+    },
+    {
+      "new": "    , m_receiveCursor(0)\n    , m_freeConnectionIds(std::deque<int>())\n",
+      "old": "    , m_receiveCursor(m_connections.end())                        \n"
+    },
+    {
+      "new": "    stamp.tv_usec = now.tv_usec;\n}\n\nstruct ServerClock\n{\n    struct timeval m_start;\n    struct timeval m_last;\n    unsigned int   m_ticks;\n\n    void reset()\n    {\n        m_ticks = 0;\n        gettimeofday(&m_start, 0);\n    }\n};\n",
+      "old": "    stamp.tv_usec = now.tv_usec;\n}\n"
+    },
+    {
+      "new": "    char hostName[256];\n    char portName[32];\n\n    FilteringAgent* agent = new PunkBusterFilterAgent();\n",
+      "old": "    FilteringAgent* agent = new PunkBusterFilterAgent();\n"
+    },
+    {
+      "new": "#if defined(_WIN32)\n    m_time = 0;\n",
+      "old": "    m_time = 0;\n#if defined(_WIN32)\n"
+    },
+    {
+      "new": "#else\n    reinterpret_cast<ServerClock*>(&m_initTime)->reset();\n#endif\n\n     \n    const std::string name = formatString(\"%s:%d\", address.c_str(), port);\n",
+      "old": "#else\n    gettimeofdayInto(m_initTime);\n#endif\n\n     \n    const std::string name = formatString(\"%s:%d\", address.c_str(), port);\n"
     }
   ],
   "version": 1

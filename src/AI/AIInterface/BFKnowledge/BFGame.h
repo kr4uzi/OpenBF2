@@ -47,7 +47,7 @@ public:
     virtual int getControlPointId(int index) const = 0;
     virtual int getSpawnPointPositions(std::vector<Vec3>& out, unsigned char team) const = 0;
     virtual void getControlPointPositions(std::vector<Vec3>& out, unsigned char team) const = 0;
-    virtual bool isEligibleSpawnpoint(int team, int groupId) const = 0;
+    virtual int isEligibleSpawnpoint(int team, int groupId) const = 0;
     virtual bool isEnterOnSpawnSpawnpoint(int index) const = 0;
     virtual int getEnterOnSpawnSpawnpointObject(int a, int b) const = 0;
     virtual std::string getLevelPath() const = 0;
@@ -81,7 +81,7 @@ public:
     virtual int getControlPointId(int index) const;
     virtual int getSpawnPointPositions(std::vector<Vec3>& out, unsigned char team) const;
     virtual void getControlPointPositions(std::vector<Vec3>& out, unsigned char team) const;
-    virtual bool isEligibleSpawnpoint(int team, int groupId) const;
+    virtual int isEligibleSpawnpoint(int team, int groupId) const;
     virtual bool isEnterOnSpawnSpawnpoint(int index) const;
     virtual int getEnterOnSpawnSpawnpointObject(int a, int b) const;
     virtual std::string getLevelPath() const;

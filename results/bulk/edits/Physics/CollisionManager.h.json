@@ -11,6 +11,10 @@
     {
       "new": "    IObject* getObjectInFocus();\n",
       "old": "    static IObject* getObjectInFocus();\n"
+    },
+    {
+      "new": "    virtual ~ICollisionManager();\n",
+      "old": "    virtual ~ICollisionManager() {}\n"
     }
   ],
   "version": 1

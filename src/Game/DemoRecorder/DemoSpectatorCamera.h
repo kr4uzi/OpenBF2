@@ -1,4 +1,4 @@
-#line 1 "Game/DemoRecorder/DemoSpectatorCamera.h"
+/* RECON: partial */ #line 1 "Game/DemoRecorder/DemoSpectatorCamera.h"
  
  
  
@@ -125,6 +125,24 @@ private:
 struct CameraUpdate
 {
     CameraUpdate();                                       
+    CameraUpdate& operator=(const CameraUpdate& other)
+    /* RECON: unverified */ {
+        mode           = other.mode;
+        tick           = other.tick;
+        playerId       = other.playerId;
+        yaw            = other.yaw;
+        pitch          = other.pitch;
+        followDistance = other.followDistance;
+        heightOffset   = other.heightOffset;
+        copyRotation(rotation, other.rotation);
+        position       = other.position;
+        return *this;
+    }
+    static void copyRotation(Quat& to, const Quat& from)
+    /* RECON: unverified */ {
+        reinterpret_cast<Vec3&>(to) = reinterpret_cast<const Vec3&>(from);
+        to.w = from.w;
+    }
     void writeToStream(io::IStream* stream) const;        
     void readFromStream(io::IStream* stream);             
 

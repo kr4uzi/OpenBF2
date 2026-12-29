@@ -485,6 +485,9 @@ void ServerVoteManager::receiveMapVote(int playerId, const VoteEvent& event)
 /* RECON: different 33:35984 */ {
     if (!mapList->getEntry(event.m_voteItem))
         return;
+    const int mapIndex = event.m_voteItem;
+    if (mapIndex == -1)
+        return;
 
     int currentMap = mapList->getCurrentMap();
     int item = event.m_voteItem;

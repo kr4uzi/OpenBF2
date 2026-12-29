@@ -79,6 +79,10 @@
     {
       "new": "    IAIGame* game = static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame);\n    if (game)\n        game->setIsPrecaching(true);\n}\n",
       "old": "    if (CommonSingletonServer::m_iaiGame)\n        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->setIsPrecaching(true);\n}\n"
+    },
+    {
+      "new": "    int messageId;\n    static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(&messageId, 0, 0, name, \"\", \"\");\n",
+      "old": "    int messageId;\n    const std::string filter;\n    const std::string voice;\n    static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(&messageId, 0, 0, name, voice, filter);\n"
     }
   ],
   "version": 1

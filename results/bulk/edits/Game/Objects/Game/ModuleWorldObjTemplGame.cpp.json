@@ -131,6 +131,10 @@
     {
       "new": "    { std::ostringstream error; error << \"Unknown RadiusTriggerType: \" << token; char message[64]; snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); token = message; }\n",
       "old": "    { std::ostringstream error; error << \"Unknown RadiusTriggerType: \" << token; token = error.str(); }\n"
+    },
+    {
+      "new": "        type = static_cast<VehicleType>(26); if (false) { std::ostringstream error; error << \"Unknown VehicleType: \" << token; char message[64]; snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); token = message; }\n    }\n",
+      "old": "        type = static_cast<VehicleType>(26);\n    }\n"
     }
   ],
   "version": 1

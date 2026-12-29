@@ -143,6 +143,14 @@
     {
       "new": "            Debug(DEBUGTYPE_6, \"Core/ClassManager.cpp\", 126)\n",
       "old": "            Debug(DEBUGTYPE_6, \"Core/ClassManager.cpp\", 126, __FUNCTION__)\n"
+    },
+    {
+      "new": "        Debug(DebugTypeError, \"Core/ClassManager.cpp\", 32, \"\").getStream()\n            << m_classServerTree.size()\n            << \" Server(s) not released, please run DEBUG build and check result again to find out location!\";\n",
+      "old": "        Debug(DebugTypeError, \"Core/ClassManager.cpp\", 32, \"\")\n            << m_classServerTree.size()\n            << \" Server(s) not released, please run DEBUG build and check result again to find out location!\";\n"
+    },
+    {
+      "new": "    findServer(server);\n\n    char buffer[304];\n     \n    std::vector<SingletonRegInfo> singletons;\n    server->getSingletonList(singletons);         \n\n    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();\n",
+      "old": "    findServer(server);\n\n     \n    std::vector<SingletonRegInfo> singletons;\n    server->getSingletonList(singletons);         \n\n    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();\n"
     }
   ],
   "version": 1

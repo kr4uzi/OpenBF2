@@ -67,6 +67,10 @@
     {
       "new": "bool SquadManager::setSquadName(int teamId, int squadId, int playerId,\n                                const std::string& name, bool suppressEvent)\n{\n    char errorMessage[316];\n    if (squadId == 0)\n",
       "old": "bool SquadManager::setSquadName(int teamId, int squadId, int playerId,\n                                const std::string& name, bool suppressEvent)\n{\n    if (squadId == 0)\n"
+    },
+    {
+      "new": "        if (player->getId() == squad->m_leaderPlayerId)\n        {\n            if (player->getId() == 255)\n                eventManager->postEvent(ECHud, 28, &squadId, 0.0f);\n            else\n                game->sendGameEventIfConnected(player->getId(),\n                    new PostRemoteEvent(ECHud, 28, false, &squadId, 4, 0.0f));\n        }\n        else\n        {\n            if (player->getId() == 255)\n                eventManager->postEvent(ECHud, 23, &squadId, 0.0f);\n            else\n                game->sendGameEventIfConnected(player->getId(),\n                    new PostRemoteEvent(ECHud, 23, false, &squadId, 4, 0.0f));\n        }\n    }\n}\n",
+      "old": "        const unsigned int hudId =\n            (player->getId() == squad->m_leaderPlayerId) ? 28u : 23u;\n        if (player->getId() == 255)\n        {\n            eventManager->postEvent(ECHud, hudId, &squadId, 0.0f);\n        }\n        else\n        {\n            game->sendGameEventIfConnected(player->getId(),\n                new PostRemoteEvent(ECHud, hudId, false, &squadId, 4, 0.0f));\n        }\n    }\n}\n"
     }
   ],
   "version": 1

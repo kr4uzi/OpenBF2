@@ -190,12 +190,19 @@ class ItemNetworkable : public io::NetworkableBase, public io::NetworkableObject
      
     struct Record
     {
+          static void setIdentity(Quat& q)
+          /* RECON: unverified */ {
+              q.y = 0.0f;
+              q.z = 0.0f;
+              q.w = 1.0f;
+              q.x = 0.0f;
+          }
+
           Record() : time(0.0f), byte04(false)
           /* RECON: unverified */ {
+              setIdentity(rotation);
               rotation.y = 0.0f;
               rotation.z = 0.0f;
-              rotation.w = 1.0f;
-              rotation.x = 0.0f;
           }
 
           float time;                      

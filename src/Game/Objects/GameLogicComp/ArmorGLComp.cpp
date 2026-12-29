@@ -624,9 +624,7 @@ void ArmorGLComp::UpdateInWaterStatus()
  
 void ArmorGLComp::UpdateWaterDamage(float deltaTime)
 /* RECON: different 33:13967 */ {
-    const ArmorGLCompTemplate* t = m_template;
-
-    if (m_collisionWithWater && t->m_hpLostWhileInWater > 0.0f)
+    if (m_collisionWithWater && m_template->m_hpLostWhileInWater > 0.0f)
     {
 #if DEDICATED && !defined(_MSC_VER)
         if ((((0))>(active_object_arithmetic::decay(m_waterDamageTimer,deltaTime))))
@@ -635,22 +633,19 @@ void ArmorGLComp::UpdateWaterDamage(float deltaTime)
         if (m_waterDamageTimer < 0.0f)
 #endif
         {
-            Vec3 position; position.x = position.y = position.z = 0.0f;
+            Vec3 position(0.0f, 0.0f, 0.0f);
             Vec3 direction = m_lastHitDirection;
-            gameLogic->giveDamage(m_object, t->m_hpLostWhileInWater, 0, 0, 0, -1, 0, 0,
+            gameLogic->giveDamage(m_object, m_template->m_hpLostWhileInWater, 0, 0, 0, -1, 0, 0,
                                   position, direction, -1, false, true, false);
             m_waterDamageTimer = 1.0f;
-#if DEDICATED && !defined(_MSC_VER)
-            t=m_template;
-#endif
         }
     }
     else
     {
-        m_waterDamageTimer = t->m_waterDamageDelay;
+        m_waterDamageTimer = m_template->m_waterDamageDelay;
     }
 
-    if (m_inDeepWater && t->m_hpLostWhileInDeepWater > 0.0f)
+    if (m_inDeepWater && m_template->m_hpLostWhileInDeepWater > 0.0f)
     {
 #if DEDICATED && !defined(_MSC_VER)
         if (!(((0))>(active_object_arithmetic::decay(m_deepWaterDamageTimer,deltaTime))))
@@ -659,15 +654,15 @@ void ArmorGLComp::UpdateWaterDamage(float deltaTime)
         if (m_deepWaterDamageTimer >= 0.0f)
 #endif
             return;
-        Vec3 position; position.x = position.y = position.z = 0.0f;
+        Vec3 position(0.0f, 0.0f, 0.0f);
         Vec3 direction = m_lastHitDirection;
-        gameLogic->giveDamage(m_object, t->m_hpLostWhileInDeepWater, 0, 0, 0, -1, 0, 0,
+        gameLogic->giveDamage(m_object, m_template->m_hpLostWhileInDeepWater, 0, 0, 0, -1, 0, 0,
                               position, direction, -1, false, true, false);
         m_deepWaterDamageTimer = 1.0f;
     }
     else
     {
-        m_deepWaterDamageTimer = t->m_deepWaterDamageDelay;
+        m_deepWaterDamageTimer = m_template->m_deepWaterDamageDelay;
     }
 }
 

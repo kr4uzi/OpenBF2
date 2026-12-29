@@ -415,6 +415,10 @@
     {
       "new": "    const int winner = compareTickets(first, second);\n    scoreBoard()->setWinner(static_cast<unsigned char>(winner));\n",
       "old": "    unsigned char winner;\n    if (first > second)\n        winner = 1;\n    else if (first < second)\n        winner = 2;\n    else\n        winner = 0;\n    scoreBoard()->setWinner(winner);\n"
+    },
+    {
+      "new": "        value = settings->stringGet(std::string(\"GSLoadLevel\"), std::string(\"\"));\n",
+      "old": "        value = settings->stringGet(std::string(\"GSLoadLevel\"), std::string());\n"
     }
   ],
   "version": 1

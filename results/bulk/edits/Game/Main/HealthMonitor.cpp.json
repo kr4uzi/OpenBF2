@@ -43,6 +43,26 @@
     {
       "new": "    // the stream pointer is the only member, at offset 0\n    IStream*& stream = *reinterpret_cast<IStream**>(this);\n    if (stream)\n",
       "old": "    // the stream pointer is the only member, at offset 0\n    IStream* stream = *reinterpret_cast<IStream**>(this);\n    if (stream)\n"
+    },
+    {
+      "new": "template<class T> std::ostream& operator<<(std::ostream& out, const running_average<T>& average)\n{\n    const T sum = std::accumulate(average.samples.begin(), average.samples.begin() + average.count, T());\n    const double mean = static_cast<double>(sum) / average.count;\n    out << average.name << \": \" << mean << \" [l:\"\n",
+      "old": "template<> std::ostream& operator<<(std::ostream& out, const running_average<float>& average)\n{\n#if !defined(_MSC_VER) || defined(BF2X87_CLIENT_FLOAT)\n     \n    typedef float Sum;\n#else\n    typedef long double Sum;\n#endif\n    const Sum sum = std::accumulate(average.samples.begin(),\n        average.samples.begin() + average.count, Sum(0.0L));\n#if !defined(_MSC_VER)\n    const double mean = static_cast<double>(sum) / average.count;\n#else\n    const double mean = static_cast<double>(sum / Sum(average.count));\n#endif\n    out << average.name << \": \" << mean << \" [l:\"\n"
+    },
+    {
+      "new": "} }\n",
+      "old": "\n \ntemplate<> std::ostream& operator<<(std::ostream& out, const running_average<int>& average)\n{\n    const int sum = std::accumulate(average.samples.begin(), average.samples.begin() + average.count, 0);\n    const double mean = static_cast<double>(sum) / average.count;\n    out << average.name << \": \" << mean << \" [l:\"\n        << minSample(average)\n        << \"/h:\" << maxSample(average)\n        << \"]\";\n    return out;\n}\n} }\n"
+    },
+    {
+      "new": "    if (!logStream(m_log) || !game)\n        return;\n",
+      "old": "    if (!m_log.isOpen() || !game)\n        return;\n"
+    },
+    {
+      "new": "        logStream(m_log)->flushWrite();\n",
+      "old": "        m_log.getStream()->flushWrite();\n"
+    },
+    {
+      "new": "    const int objects = static_cast<int>(world::objectManager->getAllRegisteredObjects().size());\n    m_objects.sample(objects);\n",
+      "old": "    m_objects.sample(static_cast<int>(world::objectManager->getAllRegisteredObjects().size()));\n"
     }
   ],
   "version": 1

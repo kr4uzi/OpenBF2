@@ -91,6 +91,26 @@
     {
       "new": "            for (int row = 0; row < size; ++row)\n            {\n                for (int column = 0; column < size; ++column)\n                    static_cast<unsigned char*>(tile->m_heightData)[row * size + column] =\n                        raw[(rowBase + row) * side + columnBase + column];\n            }\n",
       "old": "            for (int row = 0; row < size; ++row)\n            {\n                const unsigned char* source = raw + columnBase + side * (row + rowBase);\n                for (int column = 0; column < size; ++column)\n                    static_cast<unsigned char*>(tile->m_heightData)[column + size * row] = source[column];\n            }\n"
+    },
+    {
+      "new": "    const int half = m_clusterSize / 2;\n    Heightmap* tile;\n    for (int sectorZ = -(m_clusterSize / 2); sectorZ <= half; ++sectorZ)\n",
+      "old": "    const int half = m_clusterSize / 2;\n    for (int sectorZ = -(m_clusterSize / 2); sectorZ <= half; ++sectorZ)\n"
+    },
+    {
+      "new": "            tile = static_cast<Heightmap*>(getHeightmapInSector(sectorX, sectorZ));\n            const Vec3 scale = tile->getScale();\n",
+      "old": "            Heightmap* tile = static_cast<Heightmap*>(getHeightmapInSector(sectorX, sectorZ));\n            const Vec3 scale = tile->getScale();\n"
+    },
+    {
+      "new": "            const int width = static_cast<int>(static_cast<float>(sizeX - 1) * scale.x);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n             \n             \n            \n            const int cellsX=((int)(static_cast<int64_t>(sizeX)-1));\n            const int cellsZ=((int)(static_cast<int64_t>(sizeZ)-1));\n            const int width=((int)((((float)((((static_cast<float>(cellsX)))*((scale.x))))))));\n            const int depth=((int)((((float)((((static_cast<float>(cellsZ)))*((scale.z))))))));\n            int posX,posZ; tile->getPos(posX,posZ);\n            const float u=(((((((static_cast<float>(width/2)))+((x))))-((static_cast<float>(posX)))))/((static_cast<float>(width))));\n            const float v=(((((((static_cast<float>(depth/2)))+((z))))-((static_cast<float>(posZ)))))/((static_cast<float>(depth))));\n            if (((u)>=((0))) && ((u)<=((1))) && ((v)>=((0))) && ((v)<=((1)))) {\n                const float savedU=((float)(u));\n                const int row=((int)((static_cast<float>(std::floor(((double)((((((static_cast<float>(cellsZ)))*(v)))+((0.5f))))))))));\n                const int column=((int)((static_cast<float>(std::floor(((double)((((((static_cast<float>(cellsX)))*((savedU))))+((0.5f))))))))));\n                const int index=((int)(static_cast<int64_t>(column)+static_cast<int64_t>(sizeX)*row));\n                if (tile->m_bitResolution==8)\n                    static_cast<unsigned char*>(tile->m_heightData)[index]=static_cast<unsigned char>(((int)((((float)((((height))/((scale.y)))))))));\n                else if (tile->m_bitResolution==16)\n                    static_cast<unsigned short*>(tile->m_heightData)[index]=static_cast<unsigned short>(((int)((((float)((((height))/((scale.y)))))))));\n                else Debug(DEBUGTYPE_6,\"Physics/HeightmapClusterEditable.cpp\",445,__FUNCTION__)\n                    << \"Heightmap bit depth of \" << tile->m_bitResolution << \" is not supported.\";\n            }\n#else\n            const int width = static_cast<int>(static_cast<float>(sizeX - 1) * scale.x);\n"
+    },
+    {
+      "new": "                const int rowStart = row * sizeX;\n                const int column = static_cast<int>(static_cast<float>(\n                    std::floor(static_cast<double>(u * static_cast<float>(sizeX - 1)) + 0.5)));\n                const int index = column + rowStart;\n",
+      "old": "                const int column = static_cast<int>(static_cast<float>(\n                    std::floor(static_cast<double>(u * static_cast<float>(sizeX - 1)) + 0.5)));\n                const int index = column + sizeX * row;\n"
+    },
+    {
+      "new": "                else\n                    Debug(DEBUGTYPE_6, \"Physics/HeightmapClusterEditable.cpp\", 445)\n                        << \"Heightmap bit depth of \" << tile->m_bitResolution << \" is not supported.\";\n            }\n",
+      "old": "                else\n                    Debug(DEBUGTYPE_6, \"Physics/HeightmapClusterEditable.cpp\", 445, __FUNCTION__)\n                        << \"Heightmap bit depth of \" << tile->m_bitResolution << \" is not supported.\";\n            }\n#endif\n"
     }
   ],
   "version": 1

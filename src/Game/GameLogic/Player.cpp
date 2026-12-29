@@ -2227,34 +2227,16 @@ void Player::handleGasClouds(float deltaTime)
          
         const Vec3& cloud = system->getPosition();
         const Vec3& here = vehicle->getAbsolutePosition();           
-#if DEDICATED && !defined(_MSC_VER)
-        const float dx = ((float)((((cloud.x))-((here.x)))));
-        const float dy = ((float)((((cloud.y))-((here.y)))));
-        const float dz = ((float)((((cloud.z))-((here.z)))));
-        const float radius = (system->getGasCloudRadius());
-        const float radiusSquared = ((radius)*(radius));
-        const float distanceSquared = active_object_arithmetic::gasDistanceSquared(dx,dy,dz);
-        if (active_object_arithmetic::gasNear(radiusSquared,distanceSquared))
-            m_isNearGasCloud = true;
-        if (!active_object_arithmetic::gasInside(radiusSquared,active_object_arithmetic::gasDistanceSquared(dx,dy,dz)))
-            continue;
-#else
-        const float dx = cloud.x - here.x;
-        const float dy = cloud.y - here.y;
-        const float dz = cloud.z - here.z;
+        const Vec3 delta(cloud.x - here.x, cloud.y - here.y, cloud.z - here.z);
 
         const float radius = system->getGasCloudRadius();
-        const float distanceSquared = dx * dx + dy * dy + dz * dz;
         const float radiusSquared = radius * radius;
 
-         
-         
-        if (distanceSquared < radiusSquared * 5.0f)
+        if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < radiusSquared * 5.0f)
             m_isNearGasCloud = true;
 
-        if (distanceSquared >= radiusSquared)
+        if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z >= radiusSquared)
             continue;
-#endif
 
          
          

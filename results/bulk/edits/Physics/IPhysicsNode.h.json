@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    friend class PhysicsNodeManager;\n    bool isListed(const std::list<IPhysicsNode*>& list) const { return m_listPosition != list.end(); }\n      std::list<IPhysicsNode*>::iterator m_listPosition;\n",
+      "old": "    friend class PhysicsNodeManager;\n      std::list<IPhysicsNode*>::iterator m_listPosition;\n"
+    }
+  ],
+  "version": 1
+}

@@ -31,6 +31,14 @@
     {
       "new": "void* PlayerUnlocks::queryInterface(unsigned int iid) const\n{\n    return iid == IID_IBase ? (void*)this :\n        iid == IID_IPlayerUnlocks ? (void*)this : 0;\n}\n",
       "old": "void* PlayerUnlocks::queryInterface(unsigned int iid) const\n{\n    return iid == IID_IBase || iid == IID_IPlayerUnlocks\n        ? const_cast<PlayerUnlocks*>(this) : 0;\n}\n"
+    },
+    {
+      "new": "namespace python {\ninline PyRef::~PyRef() { Py_XDECREF(m_obj); }\n}\n\nvoid PlayerUnlocks::onGetFailure(const std::string& error)\n{\n    HTTPRequest::onGetFailure(error);\n    world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);\n    python::pythonHost()->handleEvent(static_cast<ScriptEvent>(18),\n        python::buildArgs<int, world::IPlayer*, std::string>(0, player, error).get());\n",
+      "old": "void PlayerUnlocks::onGetFailure(const std::string& error)\n{\n    HTTPRequest::onGetFailure(error);\n    {\n        world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);\n        int success = 0;\n        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(success, player, error);\n        python::pythonHost()->handleEvent(static_cast<ScriptEvent>(18), args.get());\n    }\n"
+    },
+    {
+      "new": "    m_cacheMode = true;\n    m_parser.clear();\n    std::string url = getGameSpyUrl() + \"getunlocksinfo.aspx?pid=\";\n    url += formatString(\"%d\", profileId);\n    char buffer[260];\n    if (!get(url, false))\n        return false;\n    return true;\n}\n",
+      "old": "    m_cacheMode = true;\n    m_parser.clear();\n    std::string url = getGameSpyUrl() + \"getunlocksinfo.aspx?pid=\";\n    url += formatString(\"%d\", profileId);\n    return get(url, false);\n}\n"
     }
   ],
   "version": 1

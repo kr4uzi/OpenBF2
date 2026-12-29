@@ -354,8 +354,6 @@ SoldierBasedRecoilCompTemplate::SoldierBasedRecoilCompTemplate()
     , m_recoilGraph()
     , m_recoilGraphGoBack()
 /* RECON: different 33:14086 33:59346 */ {
-    m_recoilForceLeftRight.value = 0.0f;
-     
 }
 
  
@@ -438,13 +436,13 @@ void SoldierBasedRecoilCompTemplate::calcRecoilVectors()
     float total = 0.0f;
     for (int i = 0; i < m_recoilGraphFrameCount; ++i)
     {
-        total += powf(static_cast<float>(i) + 1.0f, m_recoilGraphExponent);
+        total += std::pow(static_cast<float>(i) + 1.0f, m_recoilGraphExponent);
     }
     const float divisor = total / m_recoilGraphTotalMovement;
     for (int i = 0; i < m_recoilGraphFrameCount; ++i)
     {
         m_recoilGraph[static_cast<std::size_t>(i)] =
-            -powf(static_cast<float>(i) + 1.0f, m_recoilGraphExponent) / divisor;
+            -std::pow(static_cast<float>(i) + 1.0f, m_recoilGraphExponent) / divisor;
     }
      
      

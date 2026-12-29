@@ -187,6 +187,10 @@
     {
       "new": "    const std::string& modDirectory = settings->stringGet(\"GSModDirectory\", \"\");    \n",
       "old": "    const std::string modDirectory = settings->stringGet(\"GSModDirectory\", \"\");    \n"
+    },
+    {
+      "new": "            io::PlayerInput input;\n            memcpy(&input, static_cast<io::IInputManager*>(io::inputManager)->getNewPlayerInputSample(), 273);\n",
+      "old": "            io::PlayerInput input;\n            input = *static_cast<io::IInputManager*>(io::inputManager)->getNewPlayerInputSample();\n"
     }
   ],
   "version": 1

@@ -115,6 +115,10 @@
     {
       "new": "#line 723\nGHTTPBool ghiPostInitState\n",
       "old": "GHTTPBool ghiPostInitState\n"
+    },
+    {
+      "new": "\tif((int)strspn(string, GHI_LEGAL_URLENCODED_CHARS) != data.data.string.len)\n",
+      "old": "\tif(strspn(string, GHI_LEGAL_URLENCODED_CHARS) != strlen(string))\n"
     }
   ],
   "version": 1

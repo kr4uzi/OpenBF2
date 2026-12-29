@@ -131,6 +131,14 @@
     {
       "new": "    ObjectFlagPredicator predicator(0x100u);\n    const Vec3 from( position.x, 2000.0f, position.z );\n    const Vec3 direction( from.x - from.x, -2500.0f - from.y, from.z - from.z );\n    std::vector<IObject*> objects;\n",
       "old": "    ObjectFlagPredicator predicator(0x100u);\n    const Vec3 from( position.x, 2000.0f, position.z );\n    const Vec3 to( position.x, -2500.0f, position.z );\n    const Vec3 direction( to.x - from.x, to.y - from.y, to.z - from.z );\n    std::vector<IObject*> objects;\n"
+    },
+    {
+      "new": "    const double angle = static_cast<double>(bf2crt::rand() % 360) / 360.0f * 6.28;\n    const double storedDistance = distance;\n    const double cosine = cos(angle);\n    const double firstProduct = storedDistance * cosine;\n    const double xValue = firstProduct - sin(angle) * storedDistance;\n    const double secondProduct = sin(angle) * storedDistance;\n    const double zValue = cos(angle) * storedDistance + secondProduct;\n",
+      "old": "    const double angle = static_cast<float>(bf2crt::rand() % 360) / 360.0f * 6.28f;\n    const double storedDistance = distance;\n    const double cosine = std::cos(angle);\n    const double firstProduct = storedDistance * cosine;\n    const double xValue = firstProduct - std::sin(angle) * storedDistance;\n    const double secondProduct = std::sin(angle) * storedDistance;\n    const double zValue = std::cos(angle) * storedDistance + secondProduct;\n"
+    },
+    {
+      "new": "        game->sendGameEventIfPlaying(playerId, event);\n    }\n    else if (!isDedicated())\n    {\n        char scanInfo[320];\n        scanInfo[0] = 0;\n        eventManager->postEvent(ECHud, 41u, scanInfo, 0.0f);\n    }\n}\n",
+      "old": "        game->sendGameEventIfPlaying(playerId, event);\n    }\n#if !DEDICATED\n     \n    else if (!isDedicated())\n        eventManager->postEvent(ECHud, 41u, 0, 0.0f);\n#endif\n}\n"
     }
   ],
   "version": 1

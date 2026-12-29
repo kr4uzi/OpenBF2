@@ -63,6 +63,10 @@
     {
       "new": "    char buffer[256];\n    if (!isConnected() || isUpdating()) return false;\n    const std::string url = fetchUrlPrefix + m_profile + m_query;\n",
       "old": "    if (!isConnected() || isUpdating()) return false;\n    const std::string url = fetchUrlPrefix + m_profile + m_query;\n"
+    },
+    {
+      "new": "    m_updating = false;\n    char buffer[256];\n    const std::string text(body);\n    std::string unused;\n    std::string::size_type end = text.find(',', 0);\n    if (end == std::string::npos) return;\n    std::string::size_type start = 0;\n    for (unsigned int i = 0; i < m_keys.size(); ++i) {\n        PlayerStatKey& key = m_keys[i];\n        key.set(text.substr(start, end - start));\n        start = end + 1;\n        end = text.find(',', end + 1);\n    }\n    (void)buffer;\n",
+      "old": "    m_updating = false;\n    const std::string text(body);\n    std::string unused;\n    std::string::size_type end = text.find(',', 0);\n    if (end == std::string::npos) return;\n    std::string::size_type start = 0;\n    for (unsigned int i = 0; i < m_keys.size(); ++i) {\n        m_keys[i].set(text.substr(start, end - start));\n        start = end + 1;\n        end = text.find(',', end + 1);\n    }\n"
     }
   ],
   "version": 1

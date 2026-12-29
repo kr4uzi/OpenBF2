@@ -295,6 +295,18 @@
     {
       "new": "    if (m_soundComp && player != m_player.get())\n        m_soundComp->stop();\n    if (player)\n        m_player = player->getWeakPtr();\n    else\n        m_player = WeakPtr<IPlayer>();\n}\n",
       "old": "    if (m_soundComp && player != m_player.get())\n        m_soundComp->stop();\n    m_player = player ? player->getWeakPtr() : WeakPtr<IPlayer>();\n}\n"
+    },
+    {
+      "new": "    bool currentGroundContact = false;\n    if (responsePhysics)\n        currentGroundContact = responsePhysics->m_byteFA;\n    bool previousGroundContact = false;\n    if (responsePhysics)\n        previousGroundContact = responsePhysics->m_byteF9;\n",
+      "old": "    const bool currentGroundContact = responsePhysics ? responsePhysics->m_byteFA : false;\n    const bool previousGroundContact = responsePhysics ? responsePhysics->m_byteF9 : false;\n"
+    },
+    {
+      "new": "    Vec3 hitPoint(0.0f, 0.0f, 0.0f);\n    Vec3 hitNormal(0.0f, 0.0f, 0.0f);\n",
+      "old": "    Vec3 hitPoint = Vec3::getZero();\n    Vec3 hitNormal = Vec3::getZero();\n"
+    },
+    {
+      "new": "    objectManager->getObjectsFromGrid(centre, ziplineTemplate->m_entryRadius,\n                                      nearbyObjects, &nearbyPredicator);\n\n    for (std::vector<IObject*>::iterator it = nearbyObjects.begin();\n         it != nearbyObjects.end(); ++it)\n    {\n        if ((*it)->getTemplate()->getClassID() == CID_ZiplineTemplate)\n        {\n            const Vec3& position = (*it)->getAbsolutePosition();\n            const Vec3 delta(position.x - centre.x,\n                             position.y - centre.y,\n                             position.z - centre.z);\n            if (std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z)\n                <= ziplineTemplate->m_entryRadius)\n                return false;\n        }\n    }\n",
+      "old": "    const float radius = ziplineTemplate->m_entryRadius;\n    objectManager->getObjectsFromGrid(centre, radius, nearbyObjects, &nearbyPredicator);\n\n    for (std::vector<IObject*>::const_iterator it = nearbyObjects.begin();\n         it != nearbyObjects.end(); ++it)\n    {\n        IObject* const object = *it;\n        if (object->getTemplate()->getClassID() == CID_ZiplineTemplate)\n        {\n            const Vec3& position = object->getAbsolutePosition();\n#if DEDICATED && !defined(_MSC_VER)\n             \n             \n            const __typeof__((((position.x))-((centre.x)))) x = (((position.x))-((centre.x)));\n            const __typeof__((((position.y))-((centre.y)))) y = (((position.y))-((centre.y)));\n            const __typeof__((((position.z))-((centre.z)))) z = (((position.z))-((centre.z)));\n            const __typeof__(((((z)*(z)))+(((((x)*(x)))+(((y)*(y))))))) length = ((((z)*(z)))+(((((x)*(x)))+(((y)*(y))))));\n            __typeof__(sqrtf(length)) distance = sqrtf(length);\n            if (((distance)!=(distance)))\n                distance = (std::sqrt(((float)(length))));\n            if ((((ziplineTemplate->m_entryRadius))>=(distance)))\n                return false;\n#else\n            const float x = position.x - centre.x;\n            const float y = position.y - centre.y;\n            const float z = position.z - centre.z;\n            if (radius >= std::sqrt(x * x + y * y + z * z))\n                return false;\n#endif\n        }\n    }\n"
     }
   ],
   "version": 1

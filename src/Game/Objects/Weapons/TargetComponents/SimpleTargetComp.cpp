@@ -98,12 +98,8 @@ float SimpleTargetComp::getDynamicVelocity() const
     const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
     const float value = std::sqrt(distance) * m_simpleTemplate->getVelocityModifier();
     const float maximum = m_simpleTemplate->getMaxVelocity();
-    if (!(value > maximum))
-    {
-        const float minimum = m_simpleTemplate->getMinVelocity();
-        return minimum > value ? minimum : value;
-    }
-    return maximum;
+    return value > maximum ? maximum
+        : (m_simpleTemplate->getMinVelocity() > value ? m_simpleTemplate->getMinVelocity() : value);
 }
 
 SimpleTargetCompTemplate::SimpleTargetCompTemplate()
@@ -121,7 +117,8 @@ int SimpleTargetCompTemplate::getRef() { return m_leafRefCount; }
 
 int SimpleTargetCompTemplate::release()
 /* RECON: different 33:59489 */ {
-    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;
+    int remaining = m_leafRefCount;
+    m_leafRefCount = --remaining;
     if (remaining == 0 && this)
         delete this;
     return remaining;

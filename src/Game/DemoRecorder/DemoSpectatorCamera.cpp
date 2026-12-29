@@ -25,6 +25,15 @@
 #include <cstring>
 #include <string>
 
+namespace dice { namespace hfe {
+const std::string defaultSquadNames[] = {
+    "Unassigned",
+    "Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Gamma", "Hotel", "India",
+    "Juliet", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa", "Quebec", "Romeo",
+    "Sierra", "Tango", "Uniform", "Victor", "Whiskey", "Xray", "Yankee", "Zulu"
+};
+} }
+
 namespace {
 float* g_freeCamSpeed      = dice::hfe::Vars::getFloat("demo-fspeed", 100.0f);
 int*   g_useOffset         = dice::hfe::Vars::getInt("demo-cam-offset", 1);
@@ -558,9 +567,7 @@ void DemoSpectatorCamera::updateTicks(int ticks)
                 if (camera)
                 {
                     const Mat4 transform = camera->getTransformation(m_visualTime);
-                    update.position.x = transform.m[12];
-                    update.position.y = transform.m[13];
-                    update.position.z = transform.m[14];
+                    update.position = transform.getTranslation();
                     update.rotation.fromMat(transform);
                 }
             }
@@ -574,9 +581,7 @@ void DemoSpectatorCamera::updateTicks(int ticks)
         update.followDistance = m_followDistance;
         update.heightOffset   = m_heightOffset;
         update.mode           = m_mode;
-        update.position.x     = m_matrix.m[12];
-        update.position.y     = m_matrix.m[13];
-        update.position.z     = m_matrix.m[14];
+        update.position       = m_matrix.getTranslation();
         update.rotation.fromMat(m_matrix);
     }
 
@@ -584,23 +589,27 @@ void DemoSpectatorCamera::updateTicks(int ticks)
         m_updates[i - 1] = m_updates[i];
     m_updates[m_maxUpdates - 1] = update;
 
-    Vec3 sum( 0.0f, 0.0f, 0.0f );
+    update.position.set(0.0f, 0.0f, 0.0f);
     for (int i = 0; i < m_maxUpdates; ++i)
     {
-        sum.x += m_updates[i].position.x;
-        sum.y += m_updates[i].position.y;
-        sum.z += m_updates[i].position.z;
+        update.position.x += m_updates[i].position.x;
+        update.position.y += m_updates[i].position.y;
+        update.position.z += m_updates[i].position.z;
     }
     const float scale = 1.0f / static_cast<float>(m_maxUpdates);
-    update.position.x = sum.x * scale;
-    update.position.y = sum.y * scale;
-    update.position.z = sum.z * scale;
+    update.position.x *= scale;
+    update.position.y *= scale;
+    update.position.z *= scale;
 
+    const Quat& rotation0 = m_updates[0].rotation;
+    const Quat& rotation1 = m_updates[1].rotation;
+    const Quat& rotation2 = m_updates[2].rotation;
+    const Quat& rotation3 = m_updates[3].rotation;
     Quat first  = { 0.0f, 0.0f, 0.0f, 1.0f };
     Quat second = { 0.0f, 0.0f, 0.0f, 1.0f };
-    first.slerp(m_updates[0].rotation, m_updates[1].rotation, 0.5f);
-    second.slerp(first, m_updates[2].rotation, 0.5f);
-    update.rotation.slerp(second, m_updates[3].rotation, 0.5f);
+    first.slerp(rotation0, rotation1, 0.5f);
+    second.slerp(first, rotation2, 0.5f);
+    update.rotation.slerp(second, rotation3, 0.5f);
 
     for (int i = 0; i < ticks; ++i)
     {

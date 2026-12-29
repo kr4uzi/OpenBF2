@@ -279,6 +279,18 @@
     {
       "new": "    if (found->first == 0 || found->first == -100)\n        m_byte188 = true;\n    else\n        m_byte188 = false;\n    StopAllEffects();\n",
       "old": "    m_byte188 = found->first == 0 || found->first == -100;                      \n    StopAllEffects();\n"
+    },
+    {
+      "new": "void ArmorGLComp::UpdateWaterDamage(float deltaTime)\n{\n    if (m_collisionWithWater && m_template->m_hpLostWhileInWater > 0.0f)\n    {\n",
+      "old": "void ArmorGLComp::UpdateWaterDamage(float deltaTime)\n{\n    const ArmorGLCompTemplate* t = m_template;\n\n    if (m_collisionWithWater && t->m_hpLostWhileInWater > 0.0f)\n    {\n"
+    },
+    {
+      "new": "        {\n            Vec3 position(0.0f, 0.0f, 0.0f);\n            Vec3 direction = m_lastHitDirection;\n            gameLogic->giveDamage(m_object, m_template->m_hpLostWhileInWater, 0, 0, 0, -1, 0, 0,\n                                  position, direction, -1, false, true, false);\n            m_waterDamageTimer = 1.0f;\n        }\n    }\n    else\n    {\n        m_waterDamageTimer = m_template->m_waterDamageDelay;\n    }\n\n    if (m_inDeepWater && m_template->m_hpLostWhileInDeepWater > 0.0f)\n    {\n",
+      "old": "        {\n            Vec3 position; position.x = position.y = position.z = 0.0f;\n            Vec3 direction = m_lastHitDirection;\n            gameLogic->giveDamage(m_object, t->m_hpLostWhileInWater, 0, 0, 0, -1, 0, 0,\n                                  position, direction, -1, false, true, false);\n            m_waterDamageTimer = 1.0f;\n#if DEDICATED && !defined(_MSC_VER)\n            t=m_template;\n#endif\n        }\n    }\n    else\n    {\n        m_waterDamageTimer = t->m_waterDamageDelay;\n    }\n\n    if (m_inDeepWater && t->m_hpLostWhileInDeepWater > 0.0f)\n    {\n"
+    },
+    {
+      "new": "            return;\n        Vec3 position(0.0f, 0.0f, 0.0f);\n        Vec3 direction = m_lastHitDirection;\n        gameLogic->giveDamage(m_object, m_template->m_hpLostWhileInDeepWater, 0, 0, 0, -1, 0, 0,\n                              position, direction, -1, false, true, false);\n        m_deepWaterDamageTimer = 1.0f;\n    }\n    else\n    {\n        m_deepWaterDamageTimer = m_template->m_deepWaterDamageDelay;\n    }\n",
+      "old": "            return;\n        Vec3 position; position.x = position.y = position.z = 0.0f;\n        Vec3 direction = m_lastHitDirection;\n        gameLogic->giveDamage(m_object, t->m_hpLostWhileInDeepWater, 0, 0, 0, -1, 0, 0,\n                              position, direction, -1, false, true, false);\n        m_deepWaterDamageTimer = 1.0f;\n    }\n    else\n    {\n        m_deepWaterDamageTimer = t->m_deepWaterDamageDelay;\n    }\n"
     }
   ],
   "version": 1

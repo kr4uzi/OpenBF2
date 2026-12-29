@@ -115,6 +115,10 @@
     {
       "new": "    const float yaw = clampValue(system.m_look.x, -1.0f, 1.0f);\n    const float pitch = clampValue(system.m_look.y, -1.0f, 1.0f);\n",
       "old": "    const float yaw = system.m_look.x < -1.0f ? -1.0f :\n                      system.m_look.x > 1.0f ? 1.0f : system.m_look.x;\n    const float pitch = system.m_look.y < -1.0f ? -1.0f :\n                        system.m_look.y > 1.0f ? 1.0f : system.m_look.y;\n"
+    },
+    {
+      "new": "    std::ostream& line = output << \"animationTrigger.idleTime \";\n    line << m_idleTimeMin << '/';\n    line << m_idleTimeMax << std::endl;\n",
+      "old": "    output << \"animationTrigger.idleTime \" << m_idleTimeMin << '/' << m_idleTimeMax << std::endl;\n"
     }
   ],
   "version": 1

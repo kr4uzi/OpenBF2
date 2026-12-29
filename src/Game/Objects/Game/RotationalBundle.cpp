@@ -713,14 +713,7 @@ bool RotationalBundle::goToSleep(float deltaTime)
     if (m_rotatesContinuously)                                       
         return false;
 
-    IPlayerControlObject* pco = 0;
-    for (IObject* node = this; node; node = node->getParent())
-    {
-        pco = static_cast<IPlayerControlObject*>(
-            node->queryInterface(IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
+    IPlayerControlObject* pco = findRotationalInputController(this);
     if (pco && pco->isOccupied())                                    
         return false;
 
@@ -736,40 +729,24 @@ bool RotationalBundle::goToSleep(float deltaTime)
         && std::fabs(m_rotationInput.y) <= 1.1920929e-07f
         && std::fabs(m_rotationInput.z) <= 1.1920929e-07f)
     {
-         
-         
-#if !DEDICATED || defined(_MSC_VER)
-        const float x = std::fabs(t->m_continousRotationSpeed.x) + std::fabs(m_currentRotationalSpeed.x);
-        const float y = std::fabs(m_currentRotationalSpeed.y) + std::fabs(t->m_continousRotationSpeed.y);
-        const float z = std::fabs(t->m_continousRotationSpeed.z) + std::fabs(m_currentRotationalSpeed.z);
-#endif
-        if (
-#if DEDICATED && !defined(_MSC_VER)
-            !((rotation_arithmetic::coastingSquared(t->m_continousRotationSpeed,m_currentRotationalSpeed))>=((0.0000000099999991f))))
-#else
-            y * y + x * x + z * z < 0.0000000099999991f)
-#endif
-        {
-#if DEDICATED && !defined(_MSC_VER)
-            const float countdown=(((m_inputRegulateAmount))-((deltaTime)));
-            m_inputRegulateAmount=((float)(countdown));
-            if ((((0))>=(countdown)))
-#else
-            m_inputRegulateAmount -= deltaTime;                      
-            if (m_inputRegulateAmount <= 0.0f)
-#endif
-            {
-                m_inputRegulateAmount = 0.0f;
-                if ((getFlags() & 0x800u) != 0)
-                {
-                    updateFlags(0, 0x800u);                          
-                    return true;
-                }
-            }
-        }
-        else
+        Vec3 coast;
+        coast.x = std::fabs(m_currentRotationalSpeed.x) + std::fabs(t->m_continousRotationSpeed.x);
+        coast.y = std::fabs(m_currentRotationalSpeed.y) + std::fabs(t->m_continousRotationSpeed.y);
+        coast.z = std::fabs(m_currentRotationalSpeed.z) + std::fabs(t->m_continousRotationSpeed.z);
+        if (coast.x * coast.x + coast.y * coast.y + coast.z * coast.z >= 0.0000000099999991f)
         {
             m_inputRegulateAmount = 0.5f;
+            return false;
+        }
+        m_inputRegulateAmount -= deltaTime;                      
+        if (m_inputRegulateAmount <= 0.0f)
+        {
+            m_inputRegulateAmount = 0.0f;
+            if ((getFlags() & 0x800u) != 0)
+            {
+                updateFlags(0, 0x800u);                          
+                return true;
+            }
         }
         return false;
     }

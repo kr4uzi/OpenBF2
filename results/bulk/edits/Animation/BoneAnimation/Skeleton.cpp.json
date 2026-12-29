@@ -151,6 +151,18 @@
     {
       "new": "            hfe::Mat4 oldTransform;\n            constructMatrixCopy(oldTransform, m_bones[i].m_transform);\n            m_bones[i].m_transform.mult(oldTransform, transformation);\n",
       "old": "            hfe::Mat4 oldTransform = m_bones[i].m_transform;\n            m_bones[i].m_transform.mult(oldTransform, transformation);\n"
+    },
+    {
+      "new": "static inline hfe::Vec3 vec3Difference(const hfe::Vec3& a, const hfe::Vec3& b)\n{\n    return hfe::Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n}\n\nstatic inline void vec3Add(hfe::Vec3& self, const hfe::Vec3& rhs)\n{\n    self.x += rhs.x;\n    self.y += rhs.y;\n    self.z += rhs.z;\n}\n\nvoid Skeleton::setRelativeBoneTransform(int boneIndex, const hfe::Quat& rotation,\n                                        const hfe::Vec3* position, float weight)\n{\n",
+      "old": "void Skeleton::setRelativeBoneTransform(int boneIndex, const hfe::Quat& rotation,\n                                        const hfe::Vec3* position, float weight)\n{\n"
+    },
+    {
+      "new": "    const hfe::Vec3 previous(transform.m[12], transform.m[13], transform.m[14]);\n",
+      "old": "    const hfe::Vec3 previous(translation.x, translation.y, translation.z);\n"
+    },
+    {
+      "new": "            vec3Add(translation,\n                    hfe::vec3Scaled(vec3Difference(*position, translation), weight));\n",
+      "old": "            const hfe::Vec3 delta(position->x - translation.x,\n                                  position->y - translation.y,\n                                  position->z - translation.z);\n            const hfe::Vec3 scaled(delta.x * weight, delta.y * weight,\n                                   delta.z * weight);\n            translation.x += scaled.x;\n            translation.y += scaled.y;\n            translation.z += scaled.z;\n"
     }
   ],
   "version": 1

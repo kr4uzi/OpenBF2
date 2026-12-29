@@ -171,6 +171,14 @@
     {
       "new": "    IPlayer* const local = playerManager->getLocalHumanPlayer();\n    IPlayerControlObject* const pco = findCameraPco(this);\n",
       "old": "    IPlayer* const local = playerManager->getLocalHumanPlayer();\n    IPlayerControlObject* pco;\n    IObject* node = this;\n    for (;;)\n    {\n        if (!node)\n        {\n            pco = 0;\n            break;\n        }\n        pco = static_cast<IPlayerControlObject*>(node->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n        node = node->getParent();\n    }\n"
+    },
+    {
+      "new": "    const float currentTime = frame->time;\n    ++frame;\n    if (frame == m_traceBuffer.end())\n        return Vec3(currentPosition.x, currentPosition.y, currentPosition.z);\n\n    result.set(frame->position.x, frame->position.y, frame->position.z);\n    float blend = (m_frameTime - currentTime) / (frame->time - currentTime);\n",
+      "old": "    const float currentTime = frame->time;\n    std::list<Frame>::iterator next = frame;\n    ++next;\n    if (next == m_traceBuffer.end())\n        return currentPosition;\n\n    result.set(next->position.x, next->position.y, next->position.z);\n    float blend = (m_frameTime - currentTime) / (next->time - currentTime);\n"
+    },
+    {
+      "new": "    result.set(result.x + currentPosition.x,\n               result.y + currentPosition.y,\n               result.z + currentPosition.z);\n    return Vec3(result.x, result.y, result.z);\n}\n",
+      "old": "    result.set(result.x + currentPosition.x,\n               result.y + currentPosition.y,\n               result.z + currentPosition.z);\n    return result;\n}\n"
     }
   ],
   "version": 1

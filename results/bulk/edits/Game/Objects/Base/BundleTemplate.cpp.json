@@ -115,6 +115,18 @@
     {
       "new": "        writeVector(out << \"ObjectTemplate.setRotation \",\n                    getRotationAngles(info->m_transformation)) << std::endl;\n",
       "old": "#if defined(_MSC_VER)\n         \n        getRotationZXY(transform, z, x, y);\n        out << \"ObjectTemplate.setRotation \";\n#else\n        out << \"ObjectTemplate.setRotation \";\n        getRotationZXY(transform, z, x, y);\n#endif\n        out << -y << '/' << -x << '/' << -z << std::endl;\n"
+    },
+    {
+      "new": "    if (SimpleObjectTemplate::makeScript(stream))\n    {\n        bool hasMembers = false;\n        if (!m_templateInfos.empty())\n            hasMembers = true;\n\n        std::ostringstream separator;\n        separator << \"rem -------------------------------------\" << std::endl;\n        const std::string text = separator.str();\n\n        if (hasMembers)\n            stream->write(text.c_str(), static_cast<unsigned int>(text.length()));\n\n        for (std::vector<TemplateInfo*>::iterator it = m_templateInfos.begin();\n             it != m_templateInfos.end(); ++it)\n        {\n            makeMemberScript(*it, stream);\n        }\n\n        if (hasMembers)\n            stream->write(text.c_str(), static_cast<unsigned int>(text.length()));\n\n        return true;\n    }\n    return false;\n}\n",
+      "old": "    if (!SimpleObjectTemplate::makeScript(stream))\n        return false;\n\n    const bool hasMembers = !m_templateInfos.empty();\n\n    std::ostringstream separator;\n    separator << \"rem -------------------------------------\" << std::endl;\n    const std::string text = separator.str();\n\n    if (hasMembers)\n        stream->write(text.c_str(), static_cast<unsigned int>(text.length()));\n\n    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();\n         it != m_templateInfos.end(); ++it)\n    {\n        makeMemberScript(*it, stream);\n    }\n\n    if (hasMembers)\n        stream->write(text.c_str(), static_cast<unsigned int>(text.length()));\n\n    return true;\n}\n"
+    },
+    {
+      "new": "inline void setRow(float* row, float x, float y, float z, float w)\n{\n    row[0] = x;\n    row[1] = y;\n    row[2] = z;\n    row[3] = w;\n}\n\ntemplate <class T>\ninline void readValue(io::IStream* stream, T& value)\n",
+      "old": "template <class T>\ninline void readValue(io::IStream* stream, T& value)\n"
+    },
+    {
+      "new": "    TemplateInfo* info = m_templateInfos[index];\n    const float* source = transformation.m;\n    setRow(info->m_transformation.m, source[0], source[1], source[2], source[3]);\n    setRow(info->m_transformation.m + 4, source[4], source[5], source[6], source[7]);\n    setRow(info->m_transformation.m + 8, source[8], source[9], source[10], source[11]);\n    setRow(info->m_transformation.m + 12, source[12], source[13], source[14], source[15]);\n}\n",
+      "old": "    m_templateInfos[index]->m_transformation = transformation;\n}\n"
     }
   ],
   "version": 1

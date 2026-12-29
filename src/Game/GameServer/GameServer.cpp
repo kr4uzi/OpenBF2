@@ -441,6 +441,10 @@ int GameServer::createAndSpawnAIPlayer(const std::string& name, int teamId, int 
 /* RECON: different 33:45454 */ {
      
      
+    if (false)
+        Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0, "")
+            << "Creating ai player.";
+
     const std::list<int>& groups =
         static_cast<SpawnManager*>(spawnManager)->getGroupsForTeam(teamId);
 
@@ -457,12 +461,7 @@ int GameServer::createAndSpawnAIPlayer(const std::string& name, int teamId, int 
     const int id = createPlayer(name, true);
     world::IPlayer* player = world::playerManager->getPlayerFromId(id);
     if (!player)
-    {
-        if (false)
-            Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0, "")
-                << "Failed to create ai player.";
         return -1;
-    }
 
     player->setTeam(teamId, false);      
     player->setKit(kitId);               
@@ -923,8 +922,8 @@ void GameServer::sendClientMapInfo(int connectionId)
         int         size = m_mapInfo.getNetBufferSize();     
         const void* data = m_mapInfo.getNetBuffer();
         sendDataBlockToAll(2, data, (unsigned int)size, false);
-        for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
-             it != m_connections.end(); it++)
+        std::map<unsigned char, IClientConnection*>::iterator it = 0;
+        for (it = m_connections.begin(); it != m_connections.end(); it++)
         {
             ClientConnection* conn = (ClientConnection*)it->second;
             ++asServerConnection(it->second)->m_loadUnload;   
@@ -3308,6 +3307,10 @@ void GameServer::chokeBandwidth()
 /* RECON: different 33:54172 */ {
     typedef std::map<unsigned char, IClientConnection*>::iterator ConnIt;
 
+    if (false)
+        Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0, "")
+            << "Choking bandwidth.";
+
     ConnIt it = 0;
      
     if (*g_connPacketSizeOverride)
@@ -4018,7 +4021,12 @@ void GameServer::closeClientConnection(int connectionId, unsigned int reason, co
 /* RECON: different 33:61703 */ {
     IClientConnection* const connection = getClient(connectionId);
     if (!connection)
+    {
+        if (false)
+            Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0, "")
+                << "Failed to close client connection.";
         return;
+    }
 
     const int gameId = static_cast<ServerConnection*>(connection)->m_gameId;    
     m_connections.erase(static_cast<unsigned char>(connectionId));             
@@ -4089,6 +4097,16 @@ void GameServer::simulatePlayerCollisions(world::IPlayer* player, float dt)
  
  
  
+struct AIRadioMessage
+{
+    AIRadioMessage(int message, int sender, int receiver)
+        : messageId(message), senderId(sender), receiverId(receiver) /* RECON: unverified */ {}
+
+    int messageId;
+    int senderId;
+    int receiverId;
+};
+
 void GameServer::sendRadioMessageToAI(IEventWrapper& wrapper, int messageId)
 /* RECON: different 33:43871 */ {
     world::IPlayer* sender = wrapper.getSenderId() == -1                           
@@ -4104,11 +4122,7 @@ void GameServer::sendRadioMessageToAI(IEventWrapper& wrapper, int messageId)
             continue;
         if (!filterMessage(wrapper, sender, receiver))                             
             continue;
-        struct { int messageId; int senderId; int receiverId; } payload;           
-        const int senderId = sender->getId();                                      
-        payload.receiverId = receiver->getId();
-        payload.messageId = messageId;
-        payload.senderId = senderId;
+        AIRadioMessage payload(messageId, sender->getId(), receiver->getId());
         eventManager->postEvent(ECAI, 10, &payload, 0.0f);                         
     }
 }

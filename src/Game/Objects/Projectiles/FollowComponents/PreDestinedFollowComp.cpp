@@ -57,6 +57,8 @@ const std::string defaultSquadNames[] = {
     "Zulu"
 };
 
+extern int g_debugMissiles;
+
 namespace world {
 
  
@@ -163,30 +165,10 @@ bool PreDestinedFollowComp::followTarget(IObject* target, float)
               ->m_gravityModifier;
     GenericProjectile* const projectile = static_cast<GenericProjectile*>(m_initObject);
 
-    if (m_firstFollow)
+    if (!m_firstFollow)
     {
-        m_firstFollow = false;
-        m_launchWorldTime = static_cast<float>(WorldPref::getWorldTime());
-
-         
-         
-        (void)projectile->getLauncherWeapon();
-
-        IPhysicsNode* const node = static_cast<IPhysicsNode*>(
-            object_detail::LayoutAccess::physicsNode(m_initObject));
-        m_launchSpeed = node->getPositionalSpeed();
-
-         
-         
-        if (!gameLogic->getDebugMissiles())
-            return true;
-        m_debugPoints.clear();
-    }
-    else
-    {
-        if (!gameLogic->getDebugMissiles())
-            return true;
-
+        if (g_debugMissiles)
+        {
         if (++m_debugPointCounter > 5)
         {
             m_debugPointCounter = 0;
@@ -213,9 +195,24 @@ bool PreDestinedFollowComp::followTarget(IObject* target, float)
             }
         }
 #endif
+        }
+    }
+    else
+    {
+        m_firstFollow = false;
+        m_launchWorldTime = static_cast<float>(WorldPref::getWorldTime());
+
+        (void)projectile->getLauncherWeapon();
+
+        IPhysicsNode* const node = static_cast<IPhysicsNode*>(
+            object_detail::LayoutAccess::physicsNode(m_initObject));
+        m_launchSpeed = node->getPositionalSpeed();
+
+        if (g_debugMissiles)
+            m_debugPoints.clear();
     }
 
-    if (gameLogic->getDebugMissiles())
+    if (g_debugMissiles)
     {
         IPhysicsNode* const node = static_cast<IPhysicsNode*>(
             object_detail::LayoutAccess::physicsNode(m_initObject));
@@ -229,13 +226,13 @@ bool PreDestinedFollowComp::followTarget(IObject* target, float)
 
          
          
-        const __typeof__((((static_cast<float>(WorldPref::getWorldTime())))-((m_launchWorldTime)))) elapsed = (((static_cast<float>(WorldPref::getWorldTime())))-((m_launchWorldTime)));
+        const float elapsed = static_cast<float>(WorldPref::getWorldTime()) - m_launchWorldTime;
         const Vec3 predictedSpeed(m_launchSpeed.x,
-            ((float)((((((gravity))*(elapsed)))+((m_launchSpeed.y))))),m_launchSpeed.z);
-        const Vec3 predictedTravel(
-            ((float)((((m_launchSpeed.x))*(elapsed)))),
-            ((float)((((((m_launchSpeed.y))*(elapsed)))+(((((((elapsed)*(elapsed)))*((gravity))))*((0.5f))))))),
-            ((float)((((m_launchSpeed.z))*(elapsed)))));
+                                  gravity * elapsed + m_launchSpeed.y,
+                                  m_launchSpeed.z);
+        const Vec3 predictedTravel(m_launchSpeed.x * elapsed,
+                                   m_launchSpeed.y * elapsed + elapsed * elapsed * gravity * 0.5f,
+                                   m_launchSpeed.z * elapsed);
         (void)currentSpeed;
         (void)travelled;
         (void)predictedSpeed;

@@ -43,6 +43,18 @@
     {
       "new": "std::string Parser::listVariables(const std::string& filter)\n{\n    std::string result(\"\");\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator entry = 0;\n    for (int i = 0; i <= m_depth; ++i)\n    {\n        for (entry = m_levels[i].m_variables.begin(); entry != m_levels[i].m_variables.end(); ++entry)\n        {\n            if (compareIgnoreCase(filter.c_str(), entry->first.c_str(),\n                                  static_cast<int>(filter.length())) == 0)\n            {\n                std::stringstream line;\n                line << entry->first << \" \" << entry->second;\n",
       "old": "std::string Parser::listVariables(const std::string& filter)\n{\n    std::string result(\"\");\n    for (int i = 0; i <= m_depth; ++i)\n    {\n        for (__typeof__((m_levels[i].m_variables).begin()) ir7_1985=(m_levels[i].m_variables).begin(), er7_1985=(m_levels[i].m_variables).end(); ir7_1985!=er7_1985; ++ir7_1985) if (bool fr7_1985=false) {} else for (const __typeof__(*ir7_1985)& entry=*ir7_1985; !fr7_1985; fr7_1985=true)\n        {\n            if (compareIgnoreCase(filter.c_str(), entry.first.c_str(),\n                                  static_cast<int>(filter.length())) == 0)\n            {\n                std::stringstream line;\n                line << entry.first << \" \" << entry.second;\n"
+    },
+    {
+      "new": "            in.get();\n            for (;;)\n            {\n                if (in.eof())\n                    break;\n                const char c = static_cast<char>(in.get());\n",
+      "old": "            in.get();\n            while (!in.eof())\n            {\n                const char c = static_cast<char>(in.get());\n"
+    },
+    {
+      "new": "                error.assign(\"no closing '\\\"'!\");\n                return -1;\n            }\n            raw[count].assign(expanded[count]);\n",
+      "old": "                error.assign(\"no closing '\\\"'!\");\n                return -1;\n            }\n            expanded[count].assign(raw[count]);\n"
+    },
+    {
+      "new": "std::string Parser::listConstants(const std::string& filter)\n{\n    std::string result(\"\");\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator it(0);\n    for (int i = 0; i <= m_depth; ++i)\n    {\n        for (it = m_levels[i].m_constants.begin(); it != m_levels[i].m_constants.end(); ++it)\n        {\n            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),\n                                  static_cast<int>(filter.length())) == 0)\n            {\n                std::stringstream line;\n                line << it->first << \" \" << it->second;\n",
+      "old": "std::string Parser::listConstants(const std::string& filter)\n{\n    std::string result(\"\");\n    for (int i = 0; i <= m_depth; ++i)\n    {\n        for (__typeof__((m_levels[i].m_constants).begin()) ir5_2659=(m_levels[i].m_constants).begin(), er5_2659=(m_levels[i].m_constants).end(); ir5_2659!=er5_2659; ++ir5_2659) if (bool fr5_2659=false) {} else for (const __typeof__(*ir5_2659)& entry=*ir5_2659; !fr5_2659; fr5_2659=true)\n        {\n            if (compareIgnoreCase(filter.c_str(), entry.first.c_str(),\n                                  static_cast<int>(filter.length())) == 0)\n            {\n                std::stringstream line;\n                line << entry.first << \" \" << entry.second;\n"
     }
   ],
   "version": 1

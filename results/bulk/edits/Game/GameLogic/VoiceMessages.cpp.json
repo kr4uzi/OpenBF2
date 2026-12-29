@@ -83,6 +83,18 @@
     {
       "new": "        const std::string& s = m_helpSamples[i];\n        if (s.empty())\n            names.push_back(0);\n        else\n            names.push_back(s.c_str());\n    }\n    {\n        ISoundTemplate* t = engine->createTemplate();\n        t->setLoopCount(1);\n        t->setIs3dSound(false);\n        t->setFilenames(&names[0], static_cast<int>(names.size()));\n",
       "old": "        const std::string& s = m_helpSamples[i];\n        names.push_back(s.empty() ? 0 : s.c_str());\n    }\n    {\n        ISoundTemplate* t = engine->createTemplate();\n        t->setLoopCount(1);\n        t->setIs3dSound(false);\n        t->setFilenames(names.empty() ? 0 : &names[0], static_cast<int>(names.size()));\n"
+    },
+    {
+      "new": "    std::map<std::string, int>::iterator it;\n    if (messageId)\n    {\n        it = m_messages.find(message);\n        *messageId = (it == m_messages.end()) ? -1 : it->second;\n    }\n    if (voiceId)\n    {\n        it = m_voices.find(voice);\n        *voiceId = (it == m_voices.end()) ? -1 : it->second;\n    }\n",
+      "old": "    if (messageId)\n    {\n        std::map<std::string, int>::iterator it = m_messages.find(message);\n        *messageId = (it == m_messages.end()) ? -1 : it->second;\n    }\n    if (voiceId)\n    {\n        std::map<std::string, int>::iterator it = m_voices.find(voice);\n        *voiceId = (it == m_voices.end()) ? -1 : it->second;\n    }\n"
+    },
+    {
+      "new": "            it = m_radioFilters.find(filter);\n            *filterId = (it == m_radioFilters.end()) ? -1 : it->second;\n",
+      "old": "            std::map<std::string, int>::iterator it = m_radioFilters.find(filter);\n            *filterId = (it == m_radioFilters.end()) ? -1 : it->second;\n"
+    },
+    {
+      "new": "    if (static_cast<char>(m_radioSound[teamIndex]->playSample(speechId, 1)) && filter >= 0)\n",
+      "old": "    if (m_radioSound[teamIndex]->playSample(speechId, 1) && filter >= 0)\n"
     }
   ],
   "version": 1

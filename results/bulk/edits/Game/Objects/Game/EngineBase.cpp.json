@@ -215,6 +215,22 @@
     {
       "new": "    if (m_template->getEngineType() & 4)\n    {\n        if (relativeX < 0.0f)\n            rpm = clampValue((turn * m_float1D4 + 1.0f) * m_input,\n                             -*g_oldTurnLinit, *g_oldTurnLinit);\n        else if (relativeX > 0.0f)\n            rpm = clampValue((1.0f - turn * m_float1D4) * m_input,\n                             -*g_oldTurnLinit, *g_oldTurnLinit);\n    }\n    return rpm;\n",
       "old": "    if (!(m_template->getEngineType() & 4))\n        return input;\n\n    float rpm;\n    if (relativeX < 0.0f)\n        rpm = (turn * m_float1D4 + 1.0f) * m_input;\n    else if (relativeX > 0.0f)\n        rpm = (1.0f - turn * m_float1D4) * m_input;\n    else\n        return input;\n\n    const float limit = *g_oldTurnLinit;\n    if (rpm < -limit)\n        rpm = -limit;\n    if (rpm > limit)\n        return limit;\n    return rpm;\n"
+    },
+    {
+      "new": "    inline void setVector(Vec3& v, float x, float y, float z)\n    {\n        v.x = x;\n        v.y = y;\n        v.z = z;\n    }\n\n    inline float clampValue(float value, float low, float high)\n",
+      "old": "    inline float clampValue(float value, float low, float high)\n"
+    },
+    {
+      "new": "        setVector(m_rotationInput,\n                  readEngineMappedInput(input, m_template->getInputToYaw()),\n                  readEngineMappedInput(input, m_template->getInputToPitch()),\n                  readEngineMappedInput(input, m_template->getInputToRoll()));\n",
+      "old": "        m_rotationInput.x = readEngineMappedInput(input, m_template->getInputToYaw());\n        m_rotationInput.y = readEngineMappedInput(input, m_template->getInputToPitch());\n        m_rotationInput.z = readEngineMappedInput(input, m_template->getInputToRoll());\n"
+    },
+    {
+      "new": "        setVector(m_rotationInput, 0.0f, 0.0f, 0.0f);\n",
+      "old": "        m_rotationInput.x = 0.0f;\n        m_rotationInput.y = 0.0f;\n        m_rotationInput.z = 0.0f;\n"
+    },
+    {
+      "new": "        for (int axis = 0; axis < 3; ++axis)\n        {\n            float& mapped = (&m_rotationInput.x)[axis];\n            if ((&m_template->m_acceleration.x)[axis] * mapped < 0.0f)\n                mapped = 0.0f;\n        }\n",
+      "old": "        float* const mapped = &m_rotationInput.x;\n        const float* const acceleration = &m_template->m_acceleration.x;\n        for (int axis = 0; axis < 3; ++axis)\n        {\n#if DEDICATED && !defined(_MSC_VER)\n             \n            if ((((0))>((((acceleration[axis]))*((mapped[axis]))))))\n#else\n            if (acceleration[axis] * mapped[axis] < 0.0f)\n#endif\n                mapped[axis] = 0.0f;\n        }\n"
     }
   ],
   "version": 1

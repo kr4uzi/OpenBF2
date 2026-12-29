@@ -11,6 +11,14 @@
     {
       "new": "      bool m_enabled;\n      unsigned int m_lastEnableTick;\n",
       "old": "      bool m_enabled;\n      int m_lastEnableTick;\n"
+    },
+    {
+      "new": "#include <memory>\n\n#include \"../FireComponents/FireComp.h\"\n#include \"../../CompTemplateInterfaces.h\"\n",
+      "old": "#include \"../FireComponents/FireComp.h\"\n#include \"../../CompTemplateInterfaces.h\"\n"
+    },
+    {
+      "new": "      std::auto_ptr<ObjectSoundNode> m_soundNode;\n",
+      "old": "      ObjectSoundNode* m_soundNode;\n"
     }
   ],
   "version": 1

@@ -102,7 +102,8 @@ static inline void zero(Vec3& v) /* RECON: unverified */ { v.x = v.y = v.z = 0.0
 static inline Mat4 physicsNodeIdentity()
 /* RECON: unverified */ {
     Mat4 result;
-    float* row = result.m;
+    float* m = result.m;
+    float* row = m;
     unsigned int count = 4;
     while (count--) {
         row[0] = 0.0f;
@@ -111,7 +112,7 @@ static inline Mat4 physicsNodeIdentity()
         row[3] = 0.0f;
         row += 4;
     }
-    result.m[0] = result.m[5] = result.m[10] = result.m[15] = 1.0f;
+    m[0] = m[5] = m[10] = m[15] = 1.0f;
     return result;
 }
 
@@ -222,13 +223,27 @@ void PhysicsNode::setPrevTransformation(const Mat4& m)
 
 PhysicsNode::PhysicsNode()
     : m_refCount(1),
+      m_rotationalSpeed(0.0f, 0.0f, 0.0f),
+      m_rotationalAcceleration(0.0f, 0.0f, 0.0f),
+      m_localAngularSpeed(0.0f, 0.0f, 0.0f),
+      m_angularIntegrationVelocity(0.0f, 0.0f, 0.0f),
+      m_positionalFriction(0.0f, 0.0f, 0.0f),
+      m_rotationalFriction(0.0f, 0.0f, 0.0f),
+      m_dragOffset(0.0f, 0.0f, 0.0f),
+      m_dragModifier(0.0f, 0.0f, 0.0f),
       m_dwordF4(0),
+      m_centerOfMassOffset(0.0f, 0.0f, 0.0f),
+      m_centerOfCollisionOffset(0.0f, 0.0f, 0.0f),
       m_inertiaModifier(1.0f, 1.0f, 1.0f),
       m_fixToParent(true),
       m_latencyPositions(0),
       m_latencyRotations(0),
       m_latencyIndex(0),
+      m_vec12C(0.0f, 0.0f, 0.0f),
+      m_vec138(0.0f, 0.0f, 0.0f),
       m_byte144(false),
+      m_oldPosition(0.0f, 0.0f, 0.0f),
+      m_vec154(0.0f, 0.0f, 0.0f),
       m_dword19C(0),
       m_dword1D0(0),
       m_prevTransformation(physicsNodeIdentity()),
@@ -819,16 +834,31 @@ void PhysicsNode::updateLatencyState()
         m_latencyIndex = 0;
 }
 
+static inline void setComponents(Vec3& v, float x, float y, float z)
+/* RECON: unverified */ {
+    float* dst = &v.x;
+    dst[0] = x;
+    dst[1] = y;
+    dst[2] = z;
+}
+
+static inline void copyComponents(Vec3& dst, const Vec3& src)
+/* RECON: unverified */ {
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+}
+
 void PhysicsNode::reset(bool full)
 /* RECON: different 33:39643 */ {
     PointPhysicsNode::reset(full);
-    m_rotationalSpeed.set(0.0f, 0.0f, 0.0f);
-    m_angularIntegrationVelocity.set(0.0f, 0.0f, 0.0f);
-    m_rotationalAcceleration.set(0.0f, 0.0f, 0.0f);
-    m_positionalFriction.set(0.0f, 0.0f, 0.0f);
-    m_rotationalFriction.set(0.0f, 0.0f, 0.0f);
+    setComponents(m_rotationalSpeed, 0.0f, 0.0f, 0.0f);
+    setComponents(m_angularIntegrationVelocity, 0.0f, 0.0f, 0.0f);
+    setComponents(m_rotationalAcceleration, 0.0f, 0.0f, 0.0f);
+    setComponents(m_positionalFriction, 0.0f, 0.0f, 0.0f);
+    setComponents(m_rotationalFriction, 0.0f, 0.0f, 0.0f);
     m_dwordF4 = 0;
-    m_localAngularSpeed.set(0.0f, 0.0f, 0.0f);
+    setComponents(m_localAngularSpeed, 0.0f, 0.0f, 0.0f);
     m_hasContact = false;
     m_isInAir = true;
     if (full)
@@ -840,7 +870,7 @@ void PhysicsNode::reset(bool full)
             for (int i = 0; i < 16; ++i)
             {
                 Vec3& position = m_latencyPositions[i];
-                position = Vec3::getZero();
+                copyComponents(position, Vec3::getZero());
                 Quat& rotation = m_latencyRotations[i];
                 rotation.w = 1.0f;
                 rotation.x = 0.0f;

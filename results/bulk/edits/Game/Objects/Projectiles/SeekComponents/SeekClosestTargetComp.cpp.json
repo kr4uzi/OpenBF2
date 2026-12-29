@@ -43,6 +43,10 @@
     {
       "new": "        if (m_reLockPending\n            && static_cast<unsigned int>(m_template->getReLockDelayTick())\n                   + m_reLockStartTick\n               < static_cast<unsigned int>(WorldPref::getTickCount()))\n",
       "old": "        if (m_reLockPending\n            && m_reLockStartTick\n                   + static_cast<unsigned int>(m_template->getReLockDelayTick())\n               < static_cast<unsigned int>(WorldPref::getTickCount()))\n"
+    },
+    {
+      "new": "    if (!vehicle && !m_lockedVehicle.get())\n        return;\n    if (vehicle == m_lockedVehicle.get())\n        return;\n\n    MissileLockMessage message;\n    unsigned char* const bytes = reinterpret_cast<unsigned char*>(&message);\n    bytes[1] = 1;\n    message.field08 = m_initObject->getObjectId();\n    bytes[12] = static_cast<unsigned char>(getTargetType());\n    bytes[2] = 1;\n\n    if (m_lockedVehicle.get() && m_lockedVehicle.get() != vehicle)\n    {\n        bytes[0] = 1;\n        message.field04 = -1;\n        game->sendMissileMessageToOccupyingPlayers(m_lockedVehicle.get(), message);\n",
+      "old": "    IObject* const oldVehicle = m_lockedVehicle.get();\n    if ((!vehicle && !oldVehicle) || vehicle == oldVehicle)\n        return;\n\n    MissileLockMessage message;\n    unsigned char* const bytes = reinterpret_cast<unsigned char*>(&message);\n    bytes[1] = 1;\n    bytes[2] = 1;\n    message.field08 = m_initObject->getObjectId();\n    bytes[12] = static_cast<unsigned char>(getTargetType());\n\n    if (oldVehicle && oldVehicle != vehicle)\n    {\n        bytes[0] = 1;\n        message.field04 = -1;\n        game->sendMissileMessageToOccupyingPlayers(oldVehicle, message);\n"
     }
   ],
   "version": 1

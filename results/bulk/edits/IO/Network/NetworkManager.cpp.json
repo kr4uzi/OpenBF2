@@ -123,6 +123,14 @@
     {
       "new": "    {\n        BF_ASSERT(it->second);\n        if (static_cast<int>(it->first) >= highest)\n            highest = it->first;\n    }\n    unsigned int next = highest + 1;\n    m_idCounter = static_cast<unsigned short>(next > 641u ? next : 642u);\n    return m_idCounter;\n",
       "old": "    {\n        if (static_cast<int>(it->first) >= highest)\n            highest = it->first;\n    }\n    unsigned int next = highest + 1;\n    if (next < 642u)\n        next = 642u;\n    m_idCounter = static_cast<unsigned short>(next);\n    return m_idCounter;\n"
+    },
+    {
+      "new": "    const world::IObjectTemplate* objTemplate = world::object_detail::LayoutAccess::objectTemplate(object);\n    INetworkable* networkable = object->getNetworkable();\n    if (networkable)\n    {\n        OBJECTINFO info;\n",
+      "old": "    const world::IObjectTemplate* objTemplate = world::object_detail::LayoutAccess::objectTemplate(object);\n    if (object->getNetworkable())\n    {\n        OBJECTINFO info;\n"
+    },
+    {
+      "new": "    return ra->m_automaticReset == rb->m_automaticReset\n        && ra->getInputToYaw()   == rb->getInputToYaw()\n        && ra->getInputToPitch() == rb->getInputToPitch()\n        && ra->getInputToRoll()  == rb->getInputToRoll()\n        && equalVectorProperties(ra->m_maxRotation, rb->m_maxRotation)\n        && equalVectorProperties(ra->m_minRotation, rb->m_minRotation)\n        && equalVectorProperties(ra->m_maxSpeed, rb->m_maxSpeed)\n        && equalVectorProperties(ra->m_acceleration, rb->m_acceleration);\n}\n",
+      "old": "    if (rb->m_automaticReset != ra->m_automaticReset)     return false;\n    if (ra->getInputToYaw()   != rb->getInputToYaw())     return false;\n    if (ra->getInputToPitch() != rb->getInputToPitch())   return false;\n    if (ra->getInputToRoll()  != rb->getInputToRoll())    return false;\n    if (!equalVectorProperties(ra->m_maxRotation, rb->m_maxRotation))\n        return false;\n    if (!equalVectorProperties(ra->m_minRotation, rb->m_minRotation))\n        return false;\n    if (!equalVectorProperties(ra->m_maxSpeed, rb->m_maxSpeed))\n        return false;\n    if (!equalVectorProperties(ra->m_acceleration, rb->m_acceleration))\n        return false;\n    return true;\n}\n"
     }
   ],
   "version": 1

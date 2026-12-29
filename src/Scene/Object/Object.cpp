@@ -978,36 +978,24 @@ bool checkIfRayHitAnyObjectOrGround(const Vec3& from, const Vec3& to, const IObj
                                     bool terrainTwoSided, bool ignoreSoldiers,
                                     Vec3* hitPoint)
 /* RECON: different 33:49087 */ {
-    IObject* root = object ? getRootParent(object) : 0;
-    LineTestPredicator predicator(0x100, root, ignoreSoldiers);
-
-    Vec3 delta;
-    delta.x = to.x - from.x;
-    delta.y = to.y - from.y;
-    delta.z = to.z - from.z;
-
-    IObject* found = 0;
+    LineTestPredicator predicator(0x100, getRootParent(object), ignoreSoldiers);
     Vec3 localHitPoint;
-    localHitPoint.x = 0.0f;
-    localHitPoint.y = 0.0f;
-    localHitPoint.z = 0.0f;
     Vec3 hitNormal;
-    hitNormal.x = 0.0f;
-    hitNormal.y = 0.0f;
-    hitNormal.z = 0.0f;
-    int hitPart = 0;
+    Vec3 delta(to.x - from.x, to.y - from.y, to.z - from.z);
+    int hitPart;
+    IObject* found = 0;
 
     Vec3& point = hitPoint ? *hitPoint : localHitPoint;
-    const bool hit = objectManager->intersectLine(found, point, hitNormal, hitPart, from, delta,
-                                                   &predicator, true, false, includeTerrain,
-                                                   terrainTwoSided, 0);
+    bool hit = objectManager->intersectLine(found, point, hitNormal, hitPart, from, delta,
+                                             &predicator, true, false, includeTerrain,
+                                             terrainTwoSided, 0);
 
     if (found && ignoreSoldiers
         && object_detail::LayoutAccess::objectTemplate(found)->getClassID()
                == CID_SoldierTemplate)
     {
-        hitObject = 0;
-        return false;
+        found = 0;
+        hit = false;
     }
 
     hitObject = found;
@@ -1022,22 +1010,22 @@ IObject* findObjectWithName(IObject* object, const std::string& name)
     if (object->getTemplate()->getName() == name)
         return object;
 
-    IObject* found = 0;
+    IObject* found;
     IObject* sibling = object_detail::LayoutAccess::sibling(object);
     if (sibling)
-        found = findObjectWithName(sibling, name);
-
-    if (!found)
     {
-        if (!object->getChild())
-            return 0;
-
-        found = findObjectWithName(object->getChild(), name);
-        if (!found)
-            return 0;
+        found = findObjectWithName(sibling, name);
+        if (found)
+            return found;
     }
 
-    return found;
+    if (!object->getChild())
+        return 0;
+
+    found = findObjectWithName(object->getChild(), name);
+    if (found)
+        return found;
+    return 0;
 }
 
  
@@ -1742,7 +1730,7 @@ static int stub_91(int*) /* RECON: stub 33:57727 */ { int a[40]; a[0] = 0; a[1] 
 }
 void Object::setParent(IObject* parent)
 /* RECON: different 33:10757 */ {
-    if (m_parent == parent)
+    if (parent == m_parent)
         return;
     if (m_parent && parent)
         m_parent->removeChild(this);
@@ -1751,8 +1739,19 @@ void Object::setParent(IObject* parent)
     m_sibling = 0;
     if (parent)
     {
-        m_relativeTransformation = new Mat4(Mat4::getIdentity());
+        Mat4* relative = new Mat4;
+        float* p = relative->m;
+        for (int i = 3; i >= 0; --i)
+        {
+            p[0] = 0.0f;
+            p[1] = 0.0f;
+            p[2] = 0.0f;
+            p[3] = 0.0f;
+            p += 4;
+        }
+        relative->m[0] = relative->m[5] = relative->m[10] = relative->m[15] = 1.0f;
         m_flags &= ~0x01000000u;
+        m_relativeTransformation = relative;
     }
     else
     {

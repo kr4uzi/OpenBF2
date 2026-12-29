@@ -368,22 +368,28 @@ float FreeCamera::getActiveFOV() const
     return (m_viewMode == 1) ? t->m_activeFoV : t->m_defaultFoV;
 }
 
- 
+namespace {
+
+inline IPlayerControlObject* findPlayerControlObject(IObject* object)
+/* RECON: unverified */ {
+    for (; object; object = object->getParent())
+    {
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
+            object->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
+}
+
 void FreeCamera::resetCameraView(bool update)
 /* RECON: different 33:55001 */ {
     if (!update)
         return;
 
-    IPlayerControlObject* pco = 0;
-    for (IObject* node = static_cast<IObject*>(this);
-         node;
-         node = object_detail::LayoutAccess::parent(node))           
-    {
-        pco = static_cast<IPlayerControlObject*>(
-                  node->queryInterface(IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
+    IPlayerControlObject* pco = findPlayerControlObject(this);
 
     if (pco)
     {
@@ -395,14 +401,14 @@ void FreeCamera::resetCameraView(bool update)
         }
 
          
-        Debug(DEBUGTYPE_6, "Game/Objects/Base/FreeCamera.cpp", 760, __FILE__)
+        Debug(DEBUGTYPE_6, "Game/Objects/Base/FreeCamera.cpp", 760, "")
             << "tl: Wanted to update fov for camera " << this
             << " but no occupying player found";
     }
     else
     {
          
-        Debug(DEBUGTYPE_6, "Game/Objects/Base/FreeCamera.cpp", 765, __FILE__)
+        Debug(DEBUGTYPE_6, "Game/Objects/Base/FreeCamera.cpp", 765, "")
             << "tl: Wanted to update fov for camera " << this
             << " but no pco found.";
     }
@@ -639,18 +645,6 @@ namespace hfe {
 namespace world {
 
 namespace {
-
-inline IPlayerControlObject* findPlayerControlObject(IObject* object)
-/* RECON: unverified */ {
-    for (; object; object = object->getParent())
-    {
-        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
-            object->queryInterface(IID_IPlayerControlObject));
-        if (pco)
-            return pco;
-    }
-    return 0;
-}
 
 inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
 /* RECON: unverified */ {

@@ -27,6 +27,10 @@
     {
       "new": "    virtual ~IAIObjectMobile();\n",
       "old": "    virtual ~IAIObjectMobile() {}\n"
+    },
+    {
+      "new": "    explicit IAIObjectMobile(IAIObject* object);\n    virtual ~IAIObjectMobile();\n",
+      "old": "    explicit IAIObjectMobile(IAIObject* object) : m_object(object) {}\n    virtual ~IAIObjectMobile();\n"
     }
   ],
   "version": 1
