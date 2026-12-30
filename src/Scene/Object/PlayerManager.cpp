@@ -47,6 +47,20 @@ template <>
 bool Hash<std::string, world::IPlayer*, StringHashNoCaseHashFunc>::exists(
     const std::string& name, unsigned int bucket) const;
 
+// The table keeps the address of the hash functor it was constructed with.
+template <>
+inline Hash<std::string, world::IPlayer*, StringHashNoCaseHashFunc>::Hash(unsigned int maxSize)
+/* RECON: unverified */ {
+    const StringHashNoCaseHashFunc& hashFunc = StringHashNoCaseHashFunc();
+
+    m_maxSize = maxSize;
+    m_hashFunc = &hashFunc;
+
+    m_buckets = new Node*[m_maxSize];
+    for (unsigned int i = 0; i < m_maxSize; ++i)
+        m_buckets[i] = 0;
+}
+
 namespace world {
 
 extern CPersistentExplosionEffectManager* g_pPersistentExplosionEffectManager;
@@ -63,8 +77,8 @@ PlayerManager::PlayerManager()
     , m_inactivePlayers()
     , m_localHumanPlayer(0)
     , m_unknown4C(0)
-/* RECON: different 33:17535 33:26350 */ {
-     
+{
+    BF_ASSERT(!g_pPersistentExplosionEffectManager);
     g_pPersistentExplosionEffectManager = new CPersistentExplosionEffectManager();
 }
 
@@ -542,13 +556,35 @@ void PlayerManager::addPlayer(IPlayer* player)
  
  
 void PlayerManager::removePlayer(IPlayer* player)
-/* RECON: different 33:40933 */ {
+{
+    typedef Hash<std::string, IPlayer*, StringHashNoCaseHashFunc> PlayerNames;
+
     {
-        char debugText[320];
+        char debugText[336];
     }
-    SingletonServer::m_iNametagManager->removeItem(0, player);        
+    BF_ASSERT(player);
+    SingletonServer::m_iNametagManager->removeItem(0, player);
     std::map<int, IPlayer*>::iterator byId;
-    m_playerNames.remove(player->getName());
+
+    PlayerNames& names = m_playerNames;
+    const std::string& name = player->getName();
+    const unsigned int bucket = names.bucketOf(name);
+    PlayerNames::Node* node = names.m_buckets[bucket];
+    PlayerNames::Node* prev = 0;
+    for (; node; node = node->next)
+    {
+        if (strcasecmp(node->key.c_str(), name.c_str()) == 0)
+        {
+            if (prev)
+                prev->next = node->next;
+            else
+                names.m_buckets[bucket] = node->next;
+            delete node;
+            break;
+        }
+        prev = node;
+    }
+
     m_players.remove(player);
 
     byId = m_playersById.find(player->getId());
@@ -1006,5 +1042,6 @@ IBase* PlayerManager::create(unsigned int iid, IBase* outer)
 }  
 }  
 }  
+/* RECON: missing 33:15784 dice::hfe::Hash::remove */
 /* RECON: missing 33:35026 dice::hfe::Hash::exists */
 /* RECON: missing 33:64141 dice::hfe::calcStringHashValueNoCase */

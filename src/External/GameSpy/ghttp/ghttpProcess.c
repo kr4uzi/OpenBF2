@@ -428,12 +428,12 @@ void ghiDoConnecting
 		// Progress.
 		////////////
 		if (connection->encryptor.mEngine == GHTTPEncryptionEngine_None)
-			connection->state = GHTTPSendingRequest;
+			connection->state = (GHTTPState)3;
 		else
-			connection->state = GHTTPSecuringSession;
+			connection->state = (GHTTPState)2;
 		ghiCallProgressCallback(connection, NULL, 0);
 	}
-} 
+}
 
 /******************
 ** SSL HANDSHAKE **

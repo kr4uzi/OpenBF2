@@ -11,6 +11,10 @@
     {
       "new": "    float m[16];\n\n    const Vec3& getTranslation() const\n    {\n        return *reinterpret_cast<const Vec3*>(&m[12]);\n    }\n\n    static const Mat4& getIdentity();\n",
       "old": "    float m[16];\n\n    static const Mat4& getIdentity();\n"
+    },
+    {
+      "new": "    Mat4& fullMult(const Mat4& lhs, const Mat4& rhs);\n",
+      "old": "    void fullMult(const Mat4& lhs, const Mat4& rhs);\n"
     }
   ],
   "version": 1

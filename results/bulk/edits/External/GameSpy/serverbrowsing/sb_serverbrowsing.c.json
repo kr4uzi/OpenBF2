@@ -11,6 +11,14 @@
     {
       "new": "\tcase qe_challengereceived:\n\t\tsb->BrowserCallback(sb, sbc_serverchallengereceived, server, sb->instance);\n\t\tbreak;\n",
       "old": "\tcase qe_challengereceived:\n\t\tsb->BrowserCallback(sb, sbc_serverchallengereceived, server, sb->instance);\n\t\t//challenge received will return instead of break - since the game has not yet been updated\n\t\treturn;\n"
+    },
+    {
+      "new": "\t}\n\n\tsb = (ServerBrowser)gsimalloc(sizeof(struct _ServerBrowser));\n",
+      "old": "\t}\n\t\n\tsb = (ServerBrowser)gsimalloc(sizeof(struct _ServerBrowser));\n"
+    },
+    {
+      "new": "\tsb->BrowserCallback = callback;\n\tsb->instance = instance;\n",
+      "old": "\tsb->BrowserCallback = callback;\n\tsb->ConnectCallback = NULL;\n\tsb->instance = instance;\n"
     }
   ],
   "version": 1

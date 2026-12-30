@@ -51,6 +51,14 @@
     {
       "new": "        else if (t == \"\" || t == \"rem\")         demoGetString(is);    \n",
       "old": "        else if (t.empty() || t == \"rem\")       demoGetString(is);    \n"
+    },
+    {
+      "new": "    for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower(s[i]);\n",
+      "old": "    for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = tolower(s[i]);\n"
+    },
+    {
+      "new": "    Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoConfig.cpp\", 140).getStream()\n",
+      "old": "    Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoConfig.cpp\", 140)         \n"
     }
   ],
   "version": 1

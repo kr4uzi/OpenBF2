@@ -205,6 +205,7 @@ bool  s_keepAINav     = false;
 
 inline void readU32(io::INonlinearStream* s, unsigned int& out) /* RECON: unverified */ { s->read(&out, 4); }
 inline void skip(io::INonlinearStream* s, int bytes)            /* RECON: unverified */ { s->seek(static_cast<io::SeekOrigin>(1), bytes); }
+inline void writeData(io::INonlinearStream* s, const void* data, unsigned int size) /* RECON: unverified */ { s->write(data, size); }
 }  
 
 bool CollisionMeshTemplate::load(io::INonlinearStream* stream, const IObjectTemplate*  ,
@@ -1103,6 +1104,41 @@ bool CollisionMeshTemplate::getBoundingBoxMinMax(Vec3& outMin, Vec3& outMax) con
 }
  
  
+bool CollisionMeshTemplate::save(io::INonlinearStream* stream)
+{
+    BF_ASSERT(stream);
+    if (!m_loaded)
+        return false;
+    const unsigned int geomCount = static_cast<unsigned int>(m_lods.size());
+    io::write(stream, geomCount);
+    for (unsigned int geom = 0; geom < geomCount; ++geom)
+    {
+        CollisionGeom& geometry = m_lods[geom];
+        const unsigned int lodCount = static_cast<unsigned int>(geometry.lods.size());
+        io::write(stream, lodCount);
+        for (unsigned int lod = 0; lod < lodCount; ++lod)
+        {
+            CollisionLod* data = geometry.lods[lod];
+            io::write(stream, data->faces);
+            const unsigned int vertexCount = static_cast<unsigned int>(data->vertices.size());
+            io::write(stream, vertexCount);
+            writeData(stream, &data->vertices[0], vertexCount * sizeof(Vec3));
+            writeData(stream, &data->materials[0], vertexCount * sizeof(unsigned short));
+            writeData(stream, &data->boundingBox, 24);
+            if (data->bsp.build(&data->vertices, &data->faces, static_cast<int>(lod)))
+            {
+                stream->write("1", 1);
+                data->bsp.save(stream);
+            }
+            else
+                stream->write("0", 1);
+        }
+    }
+    return true;
+}
+
+
+
 bool CollisionMeshTemplate::verify() const
 /* RECON: different 33:60101 */ {
     for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
@@ -1282,41 +1318,6 @@ bool CollisionMeshTemplate::getDistance(int geom, int lod, bool noFacingFilter,
 #endif
 }
 
- 
-bool CollisionMeshTemplate::save(io::INonlinearStream* stream)
-/* RECON: different 33:20666 */ {
-    char buffer[332];
-    if (!m_loaded)
-        return false;
-    const unsigned int geomCount = static_cast<unsigned int>(m_lods.size());
-    io::write(stream, geomCount);
-    for (unsigned int geom = 0; geom < geomCount; ++geom)
-    {
-        CollisionGeom& geometry = m_lods[geom];
-        const unsigned int lodCount = static_cast<unsigned int>(geometry.lods.size());
-        io::write(stream, lodCount);
-        for (unsigned int lod = 0; lod < lodCount; ++lod)
-        {
-            CollisionLod* data = geometry.lods[lod];
-            io::write(stream, data->faces);
-            const unsigned int vertexCount = static_cast<unsigned int>(data->vertices.size());
-            io::write(stream, data->vertices);
-            stream->write(&data->materials[0], vertexCount * 2);
-            stream->write(&data->boundingBox, 24);
-            if (data->bsp.build(&data->vertices, &data->faces, static_cast<int>(lod)))
-            {
-                stream->write("1", 1);
-                data->bsp.save(stream);
-            }
-            else
-                stream->write("0", 1);
-        }
-    }
-    return true;
-}
-
- 
- 
  
 #if DEDICATED && !defined(_MSC_VER)
 static inline Vec3 rotateCapsuleVector(const float* o2w, const Vec3& value)

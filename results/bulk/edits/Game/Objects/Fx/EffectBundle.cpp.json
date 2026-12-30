@@ -47,6 +47,38 @@
     {
       "new": "        if ((!firstPerson && (*mask & 2)) || (firstPerson && (*mask & 1)))\n",
       "old": "        if ((firstPerson && (*mask & 1)) || (!firstPerson && (*mask & 2)))\n"
+    },
+    {
+      "new": "    return geometry_part::slot<Function>(geometry, 0x14, 0x18)(geometry);\n}\nstruct CameraMatrix\n{\n    Vec4 rows[4];\n    CameraMatrix() { rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; }\n};\n}\n\n",
+      "old": "    return geometry_part::slot<Function>(geometry, 0x14, 0x18)(geometry);\n}\n}\n\n"
+    },
+    {
+      "new": "        CameraMatrix camera;\n",
+      "old": "        Mat4 camera;\n        for (int row = 0; row < 4; ++row)\n        {\n            camera.m[row * 4 + 0] = 0.0f;\n            camera.m[row * 4 + 1] = 0.0f;\n            camera.m[row * 4 + 2] = 0.0f;\n            camera.m[row * 4 + 3] = 0.0f;\n        }\n        camera.m[0] = camera.m[5] = camera.m[10] = camera.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "        objectManager->getCameraInfo(reinterpret_cast<Mat4*>(&camera), &farDistance, 0);\n",
+      "old": "        objectManager->getCameraInfo(&camera, &farDistance, 0);\n"
+    },
+    {
+      "new": "        const Vec3 delta(position.x - camera.rows[3].x, position.y - camera.rows[3].y, position.z - camera.rows[3].z);\n",
+      "old": "        const Vec3 delta(position.x - camera.m[12], position.y - camera.m[13], position.z - camera.m[14]);\n"
+    },
+    {
+      "new": "                     position.x, position.y, position.z, camera.rows[3].x, camera.rows[3].y, camera.rows[3].z,\n",
+      "old": "                     position.x, position.y, position.z, camera.m[12], camera.m[13], camera.m[14],\n"
+    },
+    {
+      "new": "#if !DEDICATED\n    int startedInstances = 0;\n#endif\n    std::vector<geom::IParticleSystemInstance*>::iterator i;\n    std::vector<unsigned char>::iterator mask;\n    for (i = m_instances.begin(), mask = m_viewMasks.begin(); i != m_instances.end(); ++i, ++mask)\n",
+      "old": "    int startedInstances = 0;    \n    std::vector<unsigned char>::iterator mask = m_viewMasks.begin();\n    for (std::vector<geom::IParticleSystemInstance*>::iterator i = m_instances.begin(); i != m_instances.end(); ++i, ++mask)\n"
+    },
+    {
+      "new": "        }\n\n#if !DEDICATED\n    if (m_timeToLive > 0.0f)\n",
+      "old": "        }\n     \n    if (m_timeToLive > 0.0f)\n"
+    },
+    {
+      "new": "                     m_startSound ? 1 : 0);\n#endif\n}\n",
+      "old": "                     m_startSound ? 1 : 0);\n}\n"
     }
   ],
   "version": 1

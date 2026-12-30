@@ -11,6 +11,26 @@
     {
       "new": "      float m_dword1B4;                    \n",
       "old": "      int   m_dword1B4;                    \n"
+    },
+    {
+      "new": "    virtual TargetType getTargetType() const = 0;             \n};\n\n// A vector member that is cleared through its components when it is constructed.\nstruct ClearedVec3 : public Vec3\n{\n    ClearedVec3() { clear(&x); }\n\n    using Vec3::operator=;\n\nprivate:\n    static void clear(float* v)\n    {\n        v[0] = 0.0f;\n        v[1] = 0.0f;\n        v[2] = 0.0f;\n    }\n};\n",
+      "old": "    virtual TargetType getTargetType() const = 0;             \n};\n"
+    },
+    {
+      "new": "      ClearedVec3 m_vec19C;                     \n      ClearedVec3 m_startPos;                   \n",
+      "old": "      Vec3  m_vec19C;                      \n      Vec3  m_startPos;                    \n"
+    },
+    {
+      "new": "      ClearedVec3 m_vector1CC;                  \n      ClearedVec3 m_vec1D8;                     \n",
+      "old": "      Vec3  m_vector1CC;                   \n      Vec3  m_vec1D8;                      \n"
+    },
+    {
+      "new": "      ClearedVec3 m_vec210;                     \n",
+      "old": "      Vec3  m_vec210;                      \n"
+    },
+    {
+      "new": "      ClearedVec3 m_vec22C;                     \n",
+      "old": "      Vec3  m_vec22C;                      \n"
     }
   ],
   "version": 1

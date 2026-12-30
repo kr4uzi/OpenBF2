@@ -295,8 +295,6 @@ void FreeCamera::initNetworkableComp()
         setNetworkableComp(this, CID_FreeCameraNetworkable);
 }
 
- 
- 
 void FreeCamera::resetTraceCamera()
 {
     m_followedPlayerId = -1;
@@ -310,6 +308,54 @@ void FreeCamera::resetTraceCamera()
     _float194 = 0.0f;
 }
 
+namespace {
+
+inline IPlayerControlObject* findPlayerControlObject(IObject* object)
+/* RECON: unverified */ {
+    for (; object; object = object->getParent())
+    {
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
+            object->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
+}
+
+void FreeCamera::resetCameraView(bool update)
+{
+    if (!update)
+        return;
+
+    IPlayerControlObject* pco = findPlayerControlObject(this);
+
+    if (pco)
+    {
+        IPlayer* player = pco->getOccupingPlayer();
+        if (player)
+        {
+            player->setFov(0.0f, 0.0f);
+            return;
+        }
+
+
+        Debug(DEBUGTYPE_6, "Game/Objects/Base/FreeCamera.cpp", 760, "")
+            << "tl: Wanted to update fov for camera " << this
+            << " but no occupying player found";
+    }
+    else
+    {
+
+        Debug(DEBUGTYPE_6, "Game/Objects/Base/FreeCamera.cpp", 765, "")
+            << "tl: Wanted to update fov for camera " << this
+            << " but no pco found.";
+    }
+}
+
+ 
+ 
  
  
 bool FreeCamera::setViewMode(CameraViewMode mode, IObject* object, bool  )
@@ -366,52 +412,6 @@ float FreeCamera::getActiveFOV() const
 {
     const FreeCameraTemplate* t = static_cast<const FreeCameraTemplate*>(m_template);
     return (m_viewMode == 1) ? t->m_activeFoV : t->m_defaultFoV;
-}
-
-namespace {
-
-inline IPlayerControlObject* findPlayerControlObject(IObject* object)
-/* RECON: unverified */ {
-    for (; object; object = object->getParent())
-    {
-        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
-            object->queryInterface(IID_IPlayerControlObject));
-        if (pco)
-            return pco;
-    }
-    return 0;
-}
-
-}
-
-void FreeCamera::resetCameraView(bool update)
-/* RECON: different 33:55001 */ {
-    if (!update)
-        return;
-
-    IPlayerControlObject* pco = findPlayerControlObject(this);
-
-    if (pco)
-    {
-        IPlayer* player = pco->getOccupingPlayer();                  
-        if (player)
-        {
-            player->setFov(0.0f, 0.0f);                              
-            return;
-        }
-
-         
-        Debug(DEBUGTYPE_6, "Game/Objects/Base/FreeCamera.cpp", 760, "")
-            << "tl: Wanted to update fov for camera " << this
-            << " but no occupying player found";
-    }
-    else
-    {
-         
-        Debug(DEBUGTYPE_6, "Game/Objects/Base/FreeCamera.cpp", 765, "")
-            << "tl: Wanted to update fov for camera " << this
-            << " but no pco found.";
-    }
 }
 
  

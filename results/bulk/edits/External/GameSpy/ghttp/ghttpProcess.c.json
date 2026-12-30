@@ -35,6 +35,18 @@
     {
       "new": "\t\t\t\tconnection->result = GHTTPFileIncomplete;\n\t\t\treturn;\n\t\t}\n\n\t\t// Check for encryption.\n\t\t////////////////////////\n\t\tif (connection->encryptor.mEngine != GHTTPEncryptionEngine_None)\n\t\t{\n",
       "old": "\t\t\t\tconnection->result = GHTTPFileIncomplete;\n\t\t\treturn;\n\t\t}\n\n\t\t// Check for encryption.\n\t\t////////////////////////\n\t\tif (connection->encryptor.mEngine != GHTTPEncryptionEngine_None &&\n\t\t\tconnection->encryptor.mEncryptOnBuffer == GHTTPTrue)\n\t\t{\n"
+    },
+    {
+      "new": "\t\tif (connection->encryptor.mEngine == GHTTPEncryptionEngine_None)\n\t\t\tconnection->state = (GHTTPState)3;\n\t\telse\n",
+      "old": "\t\tif (connection->encryptor.mEngine == GHTTPEncryptionEngine_None)\n\t\t\tconnection->state = GHTTPSendingRequest;\n\t\telse\n"
+    },
+    {
+      "new": "\t\t\tconnection->state = (GHTTPState)2;\n",
+      "old": "\t\t\tconnection->state = GHTTPSecuringSession;\n"
+    },
+    {
+      "new": "}\n",
+      "old": "} \n"
     }
   ],
   "version": 1

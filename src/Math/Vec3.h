@@ -26,7 +26,12 @@ struct Vec3
 
     void set(float x_, float y_, float z_) /* RECON: unverified */ { x = x_; y = y_; z = z_; }
 
-     
+    Vec3(const Vec3& v, float scale) : x(v.x * scale), y(v.y * scale), z(v.z * scale) /* RECON: unverified */ {}
+
+    Vec3 scaledBy(float scale) const /* RECON: unverified */ { return Vec3(*this, scale); }
+    Vec3 plus(const Vec3& rhs) const /* RECON: unverified */ { return Vec3(x + rhs.x, y + rhs.y, z + rhs.z); }
+
+
     static const Vec3& getZero();
     static const Vec3& getIdentity();
 
@@ -68,7 +73,11 @@ struct Vec4
 struct Vec2
 {
     float x, y; Vec2() : x(0), y(0) /* RECON: unverified */ {} Vec2(float x_, float y_) : x(x_), y(y_) /* RECON: unverified */ {}
-    Vec2(const Vec2& other) : x(other.x), y(other.y) /* RECON: unverified */ {}
+    Vec2(const Vec2& other) /* RECON: unverified */ { set(&other.x); }
+
+    void set(float x_, float y_) /* RECON: unverified */ { x = x_; y = y_; }
+    void set(const float* v) /* RECON: unverified */ { set(v[0], v[1]); }
+
     Vec2& operator=(const Vec2& other)
     /* RECON: unverified */ {
         x = other.x;

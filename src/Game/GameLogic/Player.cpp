@@ -2166,7 +2166,7 @@ bool Player::hasGasCloudImmunity() const
 
         if (defaultVehicle)
         {
-             
+
             defaultVehicle = defaultBlock
                 ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(defaultBlock)->target
                 : 0;
@@ -2190,161 +2190,6 @@ bool Player::hasGasCloudImmunity() const
 }
 
  
- 
-void Player::handleGasClouds(float deltaTime)
-/* RECON: different 33:63103 */ {
-    handleBlurryVision(deltaTime);
-
-    if (hasGasCloudImmunity())
-        return;
-
-    geom::IParticleSystemManager* const particleSystemManager =
-        geom::asParticleSystemManager(
-            classManager->getSingleton(std::string("ParticleSystemManager")));
-    if (!particleSystemManager)
-        return;
-
-     
-    const geom::ParticleSystemInstanceList* const systems = particleSystemManager->getInstances();
-     
-     
-    for (unsigned int i = 0; i < static_cast<unsigned int>(systems->size()); ++i)
-    {
-        geom::IParticleSystemInstance* const system = (*systems)[i];
-        if (!system->getTemplate()->getGasCloudType())
-            continue;
-
-         
-         
-        unsigned char* const defaultBlock = static_cast<unsigned char*>(m_defaultVehicleWeak);
-        world::IObject* const vehicle = defaultBlock
-            ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(defaultBlock)->target
-            : 0;
-        if (!vehicle)
-            return;
-
-         
-         
-        const Vec3& cloud = system->getPosition();
-        const Vec3& here = vehicle->getAbsolutePosition();           
-        const Vec3 delta(cloud.x - here.x, cloud.y - here.y, cloud.z - here.z);
-
-        const float radius = system->getGasCloudRadius();
-        const float radiusSquared = radius * radius;
-
-        if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < radiusSquared * 5.0f)
-            m_isNearGasCloud = true;
-
-        if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z >= radiusSquared)
-            continue;
-
-         
-         
-        if (system->getTemplate()->getGasCloudType() != 1)
-            continue;
-
-        geom::IParticleSystemTemplate* const forDamage = system->getTemplate();
-        const float damage = forDamage->getGasCloudDamage();
-        geom::IParticleSystemTemplate* const forHold = system->getTemplate();
-        const float holdTime = forHold->getBlurryVisionHoldTime();
-        geom::IParticleSystemTemplate* const forBlur = system->getTemplate();
-        const float blurryTime = forBlur->getBlurryVisionTime();
-         
-         
-        setBlurryVision(blurryTime, holdTime, damage);               
-    }
-}
-
- 
-void Player::handleBlurryVision(float deltaTime)
-/* RECON: different 33:33470 */ {
-    if (getIsGasMaskOn()
-        && !m_isInTearGas
-        && this == world::playerManager->getLocalHumanPlayer())
-    {
-        ISound* transition = static_cast<ISound*>(
-            g_bfSound->getSound(std::string("S_GasMaskTearGasTransition")));
-        if (transition && !transition->isPlaying() && !m_byte330)
-        {
-            g_bfSound->playSound(std::string("S_HeavyBreathing"));
-            m_byte330 = true;
-        }
-    }
-
-     
-    world::IObject* defaultVehicle = getDefaultVehicle();
-
-    if (m_gasDamage > 0.0f)
-    {
-#if DEDICATED && !defined(_MSC_VER)
-        m_gasDamage = ((float)((((m_gasDamage))-((deltaTime)))));
-#else
-        m_gasDamage -= deltaTime;
-#endif
-
-        if (this == world::playerManager->getLocalHumanPlayer()
-            && defaultVehicle
-            && defaultVehicle->getTemplate()->getClassID() == world::CID_SoldierTemplate
-            && m_field2E4 > 0.0f)
-        {
-            const Vec3 up( 0.0f, 1.0f, 0.0f );
-            const Vec3 position = defaultVehicle->getAbsolutePosition();
-            const float damage = deltaTime * m_field2E4;
-            gameLogic->giveDamage(defaultVehicle, damage,
-                                  0, 0, 0, -1, 0, 0,
-                                  position, up, -1, false, true, false);
-        }
-
-        m_blurValue = 1.0f;
-    }
-    else
-    {
-#if DEDICATED && !defined(_MSC_VER)
-        const float remaining = active_object_arithmetic::decay(m_field2F4,deltaTime);
-        if (((remaining)>((0))))
-        {
-            m_blurValue = active_object_arithmetic::blur(remaining,m_field2F8);
-        }
-#else
-        m_field2F4 -= deltaTime;
-        if (m_field2F4 > 0.0f)
-        {
-            m_blurValue = m_field2F4 / m_field2F8;
-        }
-#endif
-        else
-        {
-            m_blurValue = 0.0f;
-            m_field2F4 = 0.0f;
-            m_gasDamage = 0.0f;
-
-            if (this == world::playerManager->getLocalHumanPlayer())
-            {
-                if (m_byte32E)
-                {
-                    g_bfSound->stopSound(std::string("S_TearGas"));
-                    m_byte32E = false;
-                }
-
-                if (m_isInTearGas)
-                {
-                    g_bfSound->stopSound(std::string("S_GasMaskTearGas"));
-                    m_isInTearGas = false;
-                    g_bfSound->playSound(std::string("S_GasMaskTearGasTransition"));
-                }
-            }
-        }
-    }
-
-#if !DEDICATED
-     
-     
-    if (g_bf2Render && postProductionFrameWork()
-        && world::playerManager->getLocalHumanPlayer() == this)
-        postSetGasMaskBlend(postProductionFrameWork(), m_blurValue);
-#endif
-}
-
 #if !DEDICATED
  
  
@@ -2451,6 +2296,144 @@ void Player::handleNightVision(float deltaTime)
 #endif
 
  
+void Player::handleBlurryVision(float deltaTime)
+/* RECON: different 33:33470 */ {
+    if (getIsGasMaskOn()
+        && !m_isInTearGas
+        && this == world::playerManager->getLocalHumanPlayer())
+    {
+        ISound* transition = static_cast<ISound*>(
+            g_bfSound->getSound(std::string("S_GasMaskTearGasTransition")));
+        if (transition && !transition->isPlaying() && !m_byte330)
+        {
+            g_bfSound->playSound(std::string("S_HeavyBreathing"));
+            m_byte330 = true;
+        }
+    }
+
+    world::IObject* defaultVehicle = getDefaultVehicle();
+
+    if (m_gasDamage > 0.0f)
+    {
+#if DEDICATED && !defined(_MSC_VER)
+        m_gasDamage = ((float)((((m_gasDamage))-((deltaTime)))));
+#else
+        m_gasDamage -= deltaTime;
+#endif
+
+        if (this == world::playerManager->getLocalHumanPlayer()
+            && defaultVehicle
+            && defaultVehicle->getTemplate()->getClassID() == world::CID_SoldierTemplate
+            && m_field2E4 > 0.0f)
+        {
+            const Vec3 up( 0.0f, 1.0f, 0.0f );
+            const Vec3 position = defaultVehicle->getAbsolutePosition();
+            const float damage = deltaTime * m_field2E4;
+            gameLogic->giveDamage(defaultVehicle, damage,
+                                  0, 0, 0, -1, 0, 0,
+                                  position, up, -1, false, true, false);
+        }
+
+        m_blurValue = 1.0f;
+    }
+    else
+    {
+#if DEDICATED && !defined(_MSC_VER)
+        const float remaining = active_object_arithmetic::decay(m_field2F4,deltaTime);
+        if (((remaining)>((0))))
+        {
+            m_blurValue = active_object_arithmetic::blur(remaining,m_field2F8);
+        }
+#else
+        m_field2F4 -= deltaTime;
+        if (m_field2F4 > 0.0f)
+        {
+            m_blurValue = m_field2F4 / m_field2F8;
+        }
+#endif
+        else
+        {
+            m_blurValue = 0.0f;
+            m_field2F4 = 0.0f;
+            m_gasDamage = 0.0f;
+
+            if (this == world::playerManager->getLocalHumanPlayer())
+            {
+                if (m_byte32E)
+                {
+                    g_bfSound->stopSound(std::string("S_TearGas"));
+                    m_byte32E = false;
+                }
+
+                if (m_isInTearGas)
+                {
+                    g_bfSound->stopSound(std::string("S_GasMaskTearGas"));
+                    m_isInTearGas = false;
+                    g_bfSound->playSound(std::string("S_GasMaskTearGasTransition"));
+                }
+            }
+        }
+    }
+
+#if !DEDICATED
+    if (g_bf2Render && postProductionFrameWork()
+        && world::playerManager->getLocalHumanPlayer() == this)
+        postSetGasMaskBlend(postProductionFrameWork(), m_blurValue);
+#endif
+}
+
+void Player::handleGasClouds(float deltaTime)
+{
+    handleBlurryVision(deltaTime);
+
+    if (hasGasCloudImmunity())
+        return;
+
+    geom::IParticleSystemManager* const particleSystemManager =
+        geom::asParticleSystemManager(
+            classManager->getSingleton(std::string("ParticleSystemManager")));
+    if (!particleSystemManager)
+        return;
+
+    const geom::ParticleSystemInstanceList* const systems = particleSystemManager->getInstances();
+    for (unsigned int i = 0; i < static_cast<unsigned int>(systems->size()); ++i)
+    {
+        geom::IParticleSystemInstance* const system = (*systems)[i];
+        if (!system->getTemplate()->getGasCloudType())
+            continue;
+
+        unsigned char* const defaultBlock = static_cast<unsigned char*>(m_defaultVehicleWeak);
+        world::IObject* const vehicle = defaultBlock
+            ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(defaultBlock)->target
+            : 0;
+        if (!vehicle)
+            return;
+
+        const Vec3& cloud = system->getPosition();
+        const Vec3& here = vehicle->getAbsolutePosition();
+        const Vec3 delta(cloud.x - here.x, cloud.y - here.y, cloud.z - here.z);
+
+        const float radius = system->getGasCloudRadius();
+
+        if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < radius * radius * 5.0f)
+            m_isNearGasCloud = true;
+
+        if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < radius * radius)
+        {
+            if (system->getTemplate()->getGasCloudType() == 1)
+            {
+                geom::IParticleSystemTemplate* const forDamage = system->getTemplate();
+                const float damage = forDamage->getGasCloudDamage();
+                geom::IParticleSystemTemplate* const forHold = system->getTemplate();
+                const float holdTime = forHold->getBlurryVisionHoldTime();
+                geom::IParticleSystemTemplate* const forBlur = system->getTemplate();
+                const float blurryTime = forBlur->getBlurryVisionTime();
+                setBlurryVision(blurryTime, holdTime, damage);
+            }
+        }
+    }
+}
+
 void Player::setNightVision(bool enabled, bool force)
 /* RECON: different 33:57906 */ {
 #if !DEDICATED

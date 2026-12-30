@@ -63,6 +63,27 @@ inline void readDirection(io::BitStream& stream, Vec3& direction)
         reinterpret_cast<const Vec3&>(stream.m_compressionVector), 0.0099999998f);
     setComponents(&direction.x, value.x, value.y, value.z);
 }
+
+inline void writeFloat(io::BitStream& stream, const float& value)
+/* RECON: unverified */ {
+    stream.writeBits(&value, 32);
+}
+
+inline void writeDirection(io::BitStream& stream, const Vec3& direction, float precision)
+/* RECON: unverified */ {
+    if (stream.m_hasCompressionVector)
+    {
+        stream.writeCompressedVector(direction,
+            reinterpret_cast<const Vec3&>(stream.m_compressionVector), precision);
+    }
+    else
+    {
+        stream.writeUnsigned(0, 2);
+        writeFloat(stream, direction.x);
+        writeFloat(stream, direction.y);
+        writeFloat(stream, direction.z);
+    }
+}
 }
 io::RegistredNetworkStats DestroyableObjectNetworkable::m_stats("DestroyableObjectNetworkable",
                                                                 destroyableStatsColour());
@@ -181,7 +202,7 @@ bool DestroyableObjectNetworkable::init(void* object)
  
 bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
                                                 unsigned int stateMask, int  )
-/* RECON: different 33:43801 */ {
+{
     m_updateStartBitPos = stream.getBitPosition();                                
     m_next = m_head;                                                              
 
@@ -221,20 +242,7 @@ bool DestroyableObjectNetworkable::getNetUpdate(io::BitStream& stream, io::BaseL
         }
         if (stateMask & 0x2)
         {
-            const Vec3& direction = m_baselines[m_next].lastHitDirection;
-            if (stream.hasCompressionVector())
-            {
-                stream.writeCompressedVector(direction, stream.getCompressionVector(),
-                                             0.0099999998f);
-            }
-            else
-            {
-                unsigned int selector = 0;            
-                stream.writeBits(&selector, 2);
-                stream.writeBits(&direction.x, 32);
-                stream.writeBits(&direction.y, 32);
-                stream.writeBits(&direction.z, 32);
-            }
+            writeDirection(stream, m_baselines[m_next].lastHitDirection, 0.0099999998f);
         }
     }
     else

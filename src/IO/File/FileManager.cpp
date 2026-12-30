@@ -275,9 +275,10 @@ std::string FileManager::stripModPath(const std::string& path)
 
  
  
+ 
 std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
 {
-     
+
     if (m_archives.empty() || dir.empty())
         return 0;
 
@@ -290,7 +291,7 @@ std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
     std::vector<IArchive*>* found = 0;
     for (it = m_archives.begin(); it != m_archives.end(); ++it)
     {
-         
+
         if (compareIgnoreCase(name, it->first, it->first.size()) != 0)
             continue;
 
@@ -304,7 +305,7 @@ std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
     return found;
 }
 
- 
+
 static int stub_10(int*) /* RECON: stub 33:10633 */ { int a[40]; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  
 FileManager::FileManager()
     : m_refCount(1)
@@ -423,53 +424,6 @@ IBase* FileManager::create(unsigned int iid, IBase* outer)
 
  
  
-IArchive* FileManager::openArchive(const std::string& file, int  , bool flag)
-/* RECON: unverified */ {
-    const std::string ext = getUpperCase(extractFileExt(file));
-
-    for (std::vector<IArchiveHandler*>::const_iterator h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)
-    {
-        const std::string exts = getUpperCase((*h)->getExtensions());
-
-        if (exts.find_first_of(ext) != std::string::npos)
-        {
-            IArchive* a = (*h)->open(file, m_fileSystem, flag);
-            if (a)
-                return a;
-        }
-    }
-    return 0;
-}
-
- 
-bool FileManager::removePathOverload(const std::string& from, const std::string& to)
-/* RECON: different 33:23186 */ {
-    typedef std::multimap<std::string, std::string, NoCaseStringCompare> OverloadMap;
-
-    std::string f = getFixPath(from, '/');
-    if (f.compare("/") == 0)
-        f.assign(kRootOverloadReplacement);
-
-    const std::string t = getFixPath(to, '/');
-
-    OverloadMap::iterator it(0);
-    for (it = m_pathOverloads.begin(); it != m_pathOverloads.end(); it++)
-    {
-        if (equalsIgnoreCase(it->first, f) && equalsIgnoreCase(it->second, t))
-        {
-            m_pathOverloads.erase(it);
-            return true;
-        }
-    }
-    return false;
-}
-
- 
-void FileManager::addPath(const std::string& path)
-{
-    const std::string fixed = getFixPath(path, '/');
-    m_pathList.push_front(fixed);
-}
 
 static int stub_19(int*) /* RECON: stub 33:60550 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }  
 bool FileManager::addPathOverload(const std::string& from, const std::string& to)
@@ -485,11 +439,81 @@ bool FileManager::addPathOverload(const std::string& from, const std::string& to
     return true;
 }
 
- 
 bool FileManager::addMergeDirectory(const std::string&, const std::string&)
 {
     Debug(DEBUGTYPE_6, "IO/File/FileManager.cpp", 873) << "Not used";
     return true;
+}
+
+
+IStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode mode,
+                              IFileSystem::FileAccess access, unsigned int a6)
+/* RECON: different 33:59721 */ {
+    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)
+    {
+        std::string wp;
+        getWritePath(name, wp);
+        loadStat->incLoadCounter(1);
+        return m_fileSystem->open(wp, mode, access, a6);
+    }
+
+    for (std::list<std::string>::const_iterator it = m_pathList.begin();
+         it != m_pathList.end(); ++it)
+    {
+        std::string full;
+        std::string p = name;
+        expandPath(p, *it, &full, m_fileSystem);
+
+        m_isLastFileOpenedFromArchive = false;
+        IStream* f = m_fileSystem->open(full, IFileSystem::FILEMODE_READ, access, a6);
+        if (f)
+        {
+            loadStat->setCurrentFile(name);
+            loadStat->incLoadCounter(1);
+            return f;
+        }
+    }
+    return 0;
+}
+
+
+IArchive* FileManager::openArchive(const std::string& file, int, bool flag)
+/* RECON: unverified */ {
+    const std::string fileExt = getUpperCase(extractFileExt(file));
+
+    for (std::vector<IArchiveHandler*>::const_iterator it = m_archiveHandlers.begin();
+         it != m_archiveHandlers.end(); ++it)
+    {
+        const std::string handlerExts = getUpperCase((*it)->getExtensions());
+
+        if (handlerExts.find_first_of(fileExt) != std::string::npos)
+        {
+            IArchive* archive = (*it)->open(file, m_fileSystem, flag);
+            if (archive)
+                return archive;
+        }
+    }
+    return 0;
+}
+
+
+bool FileManager::removePathOverload(const std::string& from, const std::string& to)
+{
+    typedef std::multimap<std::string, std::string, NoCaseStringCompare> PathOverloads;
+    std::string fixedFrom = getFixPath(from, '/');
+    if (fixedFrom.compare("/") == 0)
+        fixedFrom.assign(kRootOverloadReplacement);
+    const std::string fixedTo = getFixPath(to, '/');
+    PathOverloads::iterator i(0);
+    for (i = m_pathOverloads.begin(); i != m_pathOverloads.end(); i++)
+    {
+        if (equalsIgnoreCase(i->first, fixedFrom) && equalsIgnoreCase(i->second, fixedTo))
+        {
+            m_pathOverloads.erase(i);
+            return true;
+        }
+    }
+    return false;
 }
 
  
@@ -730,6 +754,13 @@ bool FileManager::readFile(const std::string& name, void* buffer, unsigned int s
 }
 
  
+void FileManager::addPath(const std::string& path)
+{
+    const std::string fixed = getFixPath(path, '/');
+    m_pathList.push_front(fixed);
+}
+
+
 void FileManager::setBaseSystem(IFileSystem* fs)
 {
     if (m_fileSystem)
@@ -789,7 +820,7 @@ void FileManager::addArchiveHandler(IArchiveHandler* h)
     updateArchiveExts();
 }
 
- 
+
 void FileManager::updateArchiveExts()
 {
     std::vector<IArchiveHandler*>::const_iterator h;
@@ -817,7 +848,7 @@ void FileManager::removePath(const std::string& path)
     }
 }
 
- 
+
 void FileManager::destroyArchive(IArchive* archive)
 /* RECON: unverified */ {
     delete archive;
@@ -915,12 +946,12 @@ bool FileManager::compareFileTime(const std::string& a, const std::string& b)
     return ta >= tb;
 }
 
- 
+
 bool FileManager::getFullFileName(std::string&  )
 {
     Debug(DEBUGTYPE_7, "IO/File/FileManager.cpp", 723)
         << "getFullFileName not impl";
-    return false;               
+    return false;
 }
 
  
@@ -960,7 +991,7 @@ bool FileManager::writeFile(const std::string& name, const void* buffer, unsigne
     return fs->writeFile(wp, buffer, size, append);
 }
 
- 
+
 bool FileManager::getFileInfo(const std::string& name, FileInfo& out)
 {
     {
@@ -972,7 +1003,6 @@ bool FileManager::getFileInfo(const std::string& name, FileInfo& out)
 
         loadStat->setCurrentFile(stripped);
 
-     
         std::vector<IArchive*>* arcs = findArchives(dir);
         if (arcs)
         {
@@ -988,7 +1018,6 @@ bool FileManager::getFileInfo(const std::string& name, FileInfo& out)
         }
     }
 
-     
     std::list<std::string>::const_iterator it(0);
     for (it = m_pathList.begin(); it != m_pathList.end(); ++it)
     {
@@ -1003,38 +1032,6 @@ bool FileManager::getFileInfo(const std::string& name, FileInfo& out)
     return false;
 }
 
- 
-IStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode mode,
-                              IFileSystem::FileAccess access, unsigned int a6)
-/* RECON: different 33:59721 */ {
-    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)
-    {
-        std::string wp;
-        getWritePath(name, wp);
-        loadStat->incLoadCounter(1);
-        return m_fileSystem->open(wp, mode, access, a6);
-    }
-
-    for (std::list<std::string>::const_iterator it = m_pathList.begin();
-         it != m_pathList.end(); ++it)
-    {
-        std::string full;
-        std::string p = name;
-        expandPath(p, *it, &full, m_fileSystem);
-
-        m_isLastFileOpenedFromArchive = false;
-        IStream* f = m_fileSystem->open(full, IFileSystem::FILEMODE_READ, access, a6);
-        if (f)
-        {
-            loadStat->setCurrentFile(name);
-            loadStat->incLoadCounter(1);
-            return f;
-        }
-    }
-    return 0;
-}
-
- 
  
 int FileManager::findFiles(const std::string& pattern, bool recursive,
                            std::list<FileInfo>& out)

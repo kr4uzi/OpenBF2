@@ -3,6 +3,7 @@
 
  
 #include "PlayerStatsManager.h"
+#include "../../Core/Debug.h"
 #include "../../Core/Ids.h"
 #include "../../Core/StringUtil.h"
 #include "../../External/GameSpy/ghttp/ghttp.h"
@@ -241,9 +242,9 @@ bool PlayerStatsManager::update()
     return true;
 }
 void PlayerStatsManager::downloadCallback(const char* body)
-/* RECON: different 33:34104 */ {
+{
     m_updating = false;
-    char buffer[256];
+    BF_ASSERT(body);
     const std::string text(body);
     std::string unused;
     std::string::size_type end = text.find(',', 0);
@@ -255,7 +256,6 @@ void PlayerStatsManager::downloadCallback(const char* body)
         start = end + 1;
         end = text.find(',', end + 1);
     }
-    (void)buffer;
 }
 void PlayerStatsManager::downloadFailed() /* RECON: different 33:29279 */ { m_updating = false; }
 void PlayerStatKey::set(const std::string& value)

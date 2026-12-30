@@ -434,6 +434,20 @@ std::string BundleTemplate::getTemplate(int index) const
     return m_templateInfos[index]->m_templateName;
 }
 
+std::string BundleTemplate::listTemplates() const
+{
+    std::string result;
+    std::vector<TemplateInfo*>::const_iterator it;
+    int i = 0;
+    for (it = m_templateInfos.begin(); it != m_templateInfos.end(); ++it, ++i)
+    {
+        std::ostringstream line;
+        line << i << " " << (*it)->m_templateName << std::endl;
+        result += line.str();
+    }
+    return result;
+}
+
 int BundleTemplate::getNoTemplates() const
 {
     return static_cast<int>(m_templateInfos.size());
@@ -500,20 +514,6 @@ void BundleTemplate::setRotation(const Vec3& rotation, int index)
         -rotation.z,
         -rotation.y,
         -rotation.x);
-}
-
-std::string BundleTemplate::listTemplates() const
-/* RECON: different 33:31906 */ {
-    std::string result;
-    int i = 0;
-    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
-         it != m_templateInfos.end(); ++it, ++i)
-    {
-        std::ostringstream line;
-        line << i << " " << (*it)->m_templateName << std::endl;
-        result += line.str();
-    }
-    return result;
 }
 
 void BundleTemplate::clearTemplateList()

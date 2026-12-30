@@ -286,14 +286,7 @@ std::string ObjectTemplateAdm::printObjectCreationScript(world::IObject* object)
     return getAsString(m_memStream);
 }
 
- 
- 
-void ObjectTemplateAdm::setActiveObject(world::IObject* object)
-{
-    activateObject(object, false);
-}
 
- 
 bool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)
 {
     if (object && !object->getTemplate())
@@ -368,30 +361,6 @@ std::string ObjectTemplateAdm::getObjectInfo(const world::IObject* object)
  
  
  
-std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:47060 */ {
-    std::stringstream out;
-    if (objectTemplate)
-        out << "\"" << objectTemplate->getName() << "\" of primitive "
-            << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
-    else
-        out << "No object template";
-    return out.str();
-}
-
- 
- 
-std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)
-{
-    std::stringstream out;
-    if (objectTemplate)
-        out << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
-    else
-        out << "No object template";
-    return out.str();
-}
-
- 
 std::string ObjectTemplateAdm::mActiveLayer = "None";
 int ObjectTemplateAdm::mActiveLayerId = -1;
 std::string ObjectTemplateAdm::mDefaultSaveObjectFile = "level/Objects.con";
@@ -434,6 +403,39 @@ std::string ObjectTemplateAdm::listObjects()
     for (__typeof__(objects.begin()) it = objects.begin(); it != objects.end(); ++it)
         if (it->second->getTemplate())
             out << static_cast<const void*>(it->second) << "\n";
+    return out.str();
+}
+
+
+
+void ObjectTemplateAdm::setActiveObject(world::IObject* object)
+{
+    activateObject(object, false);
+}
+
+
+
+
+std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)
+{
+    std::stringstream out;
+    if (objectTemplate)
+        out << "\"" << objectTemplate->getName() << "\" of primitive "
+            << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
+    else
+        out << "No object template";
+    return out.str();
+}
+
+
+
+std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)
+{
+    std::stringstream out;
+    if (objectTemplate)
+        out << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
+    else
+        out << "No object template";
     return out.str();
 }
 

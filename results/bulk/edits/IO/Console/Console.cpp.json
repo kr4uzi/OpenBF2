@@ -343,6 +343,30 @@
     {
       "new": "            std::stringstream line;\n",
       "old": "            std::ostringstream line;\n"
+    },
+    {
+      "new": "\n\n \n \n \nvoid OldConsole::setPrompt(const std::string& prompt)\n",
+      "old": "\nvoid OldConsole::setPrompt(const std::string& prompt)\n"
+    },
+    {
+      "new": "\nint OldConsole::addAlias(std::string& name, std::string& command, std::string& result)\n",
+      "old": "\n \n \n \nint OldConsole::addAlias(std::string& name, std::string& command, std::string& result)\n"
+    },
+    {
+      "new": "    return true;\n}\n\n\n \n \nstatic int stub_33(int*) /* RECON: stub 33:57230 */ { int a[40]; stub_33(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_33(a); } return x+y+z; }  \n",
+      "old": "    return true;\n}\n\n \n \nstatic int stub_33(int*) /* RECON: stub 33:57230 */ { int a[40]; stub_33(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_33(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "void OldConsole::setAccess(int v)                 { m_access = v; }\n",
+      "old": "void OldConsole::setAccess(int v)                 { m_access = v; }                  \n"
+    },
+    {
+      "new": "",
+      "old": "\n \n \n \nvoid OldConsole::getLines(int rows, std::vector<std::string>& out) const\n{\n    int scrollOffset = 0;\n    const int total = static_cast<int>(m_lines.size());\n\n     \n    std::string currentLine = m_prompt;\n\n    int count        = total;\n\n    if (total > rows - 1)\n    {\n        count        = rows - 1;\n        scrollOffset = total - count - m_scrollPage * m_scrollPageSize;\n        if (scrollOffset < 0)\n            scrollOffset = 0;\n    }\n\n    if (m_scrollPage)\n        --count;                         \n\n    for (int i = 0; i < count; ++i)\n        out.push_back(m_lines[scrollOffset + i]);\n\n    if (m_scrollPage)\n    {\n         \n        out.push_back(std::string(\n            \"++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\"));\n    }\n\n    currentLine.append(m_currentLineBuffer);\n    out.push_back(currentLine);\n}\n"
+    },
+    {
+      "new": "    }\n}\n\nvoid OldConsole::getLines(int rows, std::vector<std::string>& out) const\n{\n    int scrollOffset = 0;\n    const int total = static_cast<int>(m_lines.size());\n    int count        = total;\n\n    std::string currentLine = m_prompt;\n\n    if (total > rows - 1)\n    {\n        count        = rows - 1;\n        scrollOffset = total - count - m_scrollPage * m_scrollPageSize;\n        if (scrollOffset < 0)\n            scrollOffset = 0;\n    }\n\n    if (m_scrollPage)\n        --count;\n\n    for (int i = 0; i < count; ++i)\n        out.push_back(m_lines[scrollOffset + i]);\n\n    if (m_scrollPage)\n    {\n        out.push_back(std::string(\n            \"++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\"));\n    }\n\n    currentLine.append(m_currentLineBuffer);\n    out.push_back(currentLine);\n}\n}  \n}  \n",
+      "old": "    }\n}\n}  \n}  \n"
     }
   ],
   "version": 1

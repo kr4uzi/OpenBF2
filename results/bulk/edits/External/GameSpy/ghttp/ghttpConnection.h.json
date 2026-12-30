@@ -11,6 +11,10 @@
     {
       "new": "\tGSIResolveHostnameHandle handle; //handle used for asychronous DNS lookups\n#endif\n\n\tgsi_time connectStartTime;    // [CHOSEN, not recovered] OpenBF2 local change, see GHI_CONNECT_TIMEOUT\n\t\n} GHIConnection;\n",
       "old": "\tGSIResolveHostnameHandle handle; //handle used for asychronous DNS lookups\n#endif\n\t\n} GHIConnection;\n"
+    },
+    {
+      "new": "\n\tGHTTPPost post;               // If not NULL, a reference to a post object to upload with the request.\n\tGHIPostingState postingState; // If posting, the state of the upload.\n\n\tchar * proxyOverrideServer;\t  // Allows use of a different proxy than the global proxy\n\tunsigned short proxyOverridePort;\n\n\tstruct GHIEncryptor encryptor;\n\n\tgsi_time lastThrottleRecv;  // The last time we received on a throttled connection.\n\tgsi_time maxRecvTime;         // Max time spent receiving per call to \"Think\" - Prevents blocking on ultrafast connections\n",
+      "old": "\tgsi_time lastThrottleRecv;  // The last time we received on a throttled connection.\n\n\tGHTTPPost post;               // If not NULL, a reference to a post object to upload with the request.\n\tGHIPostingState postingState; // If posting, the state of the upload.\n\t\n\tgsi_time maxRecvTime;         // Max time spent receiving per call to \"Think\" - Prevents blocking on ultrafast connections\n\n\tstruct GHIEncryptor encryptor;\n\n\tchar * proxyOverrideServer;\t  // Allows use of a different proxy than the global proxy\n\tunsigned short proxyOverridePort;\n"
     }
   ],
   "version": 1

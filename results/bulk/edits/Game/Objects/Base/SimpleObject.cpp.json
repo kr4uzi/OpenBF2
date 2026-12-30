@@ -87,6 +87,34 @@
     {
       "new": "                const Vec3 negated(-first.x, -first.y, -first.z);\n                float scratch[76];\n                (void)scratch;\n                gameLogic->handleCollision(other, this, negated, second, third,\n",
       "old": "                const Vec3 negated(-first.x, -first.y, -first.z);\n                gameLogic->handleCollision(other, this, negated, second, third,\n"
+    },
+    {
+      "new": "",
+      "old": "bool SimpleObject::handleCollision(IObject* other, const Vec3& first, const Vec3& second,\n                                   const Vec3& third, int firstInt, int materialId,\n                                   CollisionFaceInfo* firstFace, CollisionFaceInfo* secondFace)\n{\n    getRootParent(this);\n\n    bool result = true;\n    if (other)\n    {\n        Material* material = reinterpret_cast<MaterialManager*>(materialManager)\n                                 ->getMaterialPtr(static_cast<unsigned int>(materialId));\n        if (material && material->getIsBarbwire())\n        {\n            other->handleMessage(static_cast<TemplateMessage>(0), 0, false);\n            result = false;\n        }\n    }\n\n    IObjectComponent* armor = findSimpleObjectArmor(this);\n    if (armor)\n    {\n        if (static_cast<IArmorGLComp*>(armor)->collision(firstInt, materialId, other))\n        {\n            if (queryInterface(IID_IProjectileObject))\n            {\n                gameLogic->handleCollisionForProjectile(this, other, first, second, third,\n                                                        firstInt, materialId, firstFace, secondFace);\n            }\n            else\n            {\n                const Vec3 negated(-first.x, -first.y, -first.z);\n                float scratch[76];\n                (void)scratch;\n                gameLogic->handleCollision(other, this, negated, second, third,\n                                           materialId, firstInt, secondFace, firstFace);\n            }\n        }\n\n        const Vec3& position = getAbsolutePosition();\n        static_cast<IArmorGLComp*>(armor)->setLastCollisionHeight(position.y);\n    }\n    else if (queryInterface(IID_IProjectileObject))\n    {\n        gameLogic->handleCollisionForProjectile(this, other, first, second, third,\n                                                firstInt, materialId, firstFace, secondFace);\n    }\n\n    return result;\n}\n\n"
+    },
+    {
+      "new": "            ->registerPortalPassingObject(this, objectTemplate->m_portalPassingPosition);\n",
+      "old": "            ->registerPortalPassingObject(this, objectTemplate->m_portalPassingPosition);    \n"
+    },
+    {
+      "new": "}\n\n\n\nvoid SimpleObject::initAiObjectAndPortal()\n",
+      "old": "}\n\n \n\nvoid SimpleObject::initAiObjectAndPortal()\n"
+    },
+    {
+      "new": "            static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();\n",
+      "old": "            static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();                     \n"
+    },
+    {
+      "new": "\n    if (!m_parent)\n    {\n        IBase* const portalMesh = getPortalMesh(this, 0);\n        if (portalMesh && static_cast<geom::IPortalMesh*>(portalMesh)->getPortalCount())\n        {\n            reinterpret_cast<IPortalManager*>(portalManager)->registerSectorObject(this);\n        }\n    }\n}\n",
+      "old": "     \n    if (!m_parent)\n    {\n        IBase* const portalMesh = getPortalMesh(this, 0);\n        if (portalMesh && static_cast<geom::IPortalMesh*>(portalMesh)->getPortalCount())\n        {\n            reinterpret_cast<IPortalManager*>(portalManager)->registerSectorObject(this);   \n        }\n    }\n}\n\n \nvoid SimpleObject::enableAiObjectAndPortal()\n{\n    if (m_aiObject)\n        static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();                         \n\n    if (!m_parent)\n    {\n        IBase* const portalMesh = getPortalMesh(this, 0);\n        if (portalMesh && static_cast<geom::IPortalMesh*>(portalMesh)->getPortalCount())\n        {\n            reinterpret_cast<IPortalManager*>(portalManager)->registerSectorObject(this);   \n        }\n    }\n}\n"
+    },
+    {
+      "new": "\n\nvoid SimpleObject::enableAiObjectAndPortal()\n{\n    if (m_aiObject)\n        static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();\n\n    if (!m_parent)\n    {\n        IBase* const portalMesh = getPortalMesh(this, 0);\n        if (portalMesh && static_cast<geom::IPortalMesh*>(portalMesh)->getPortalCount())\n        {\n            reinterpret_cast<IPortalManager*>(portalManager)->registerSectorObject(this);\n        }\n    }\n}\n\nvoid SimpleObject::initNetworkableComp()\n",
+      "old": "void SimpleObject::initNetworkableComp()\n"
+    },
+    {
+      "new": "}\n\nbool SimpleObject::handleCollision(IObject* other, const Vec3& first, const Vec3& second,\n                                   const Vec3& third, int firstInt, int materialId,\n                                   CollisionFaceInfo* firstFace, CollisionFaceInfo* secondFace)\n{\n    getRootParent(this);\n\n    bool result = true;\n    if (other)\n    {\n        Material* material = reinterpret_cast<MaterialManager*>(materialManager)\n                                 ->getMaterialPtr(static_cast<unsigned int>(materialId));\n        if (material && material->getIsBarbwire())\n        {\n            other->handleMessage(static_cast<TemplateMessage>(0), 0, false);\n            result = false;\n        }\n    }\n\n    IObjectComponent* armor = findSimpleObjectArmor(this);\n    if (armor)\n    {\n        if (static_cast<IArmorGLComp*>(armor)->collision(firstInt, materialId, other))\n        {\n            if (queryInterface(IID_IProjectileObject))\n            {\n                gameLogic->handleCollisionForProjectile(this, other, first, second, third,\n                                                        firstInt, materialId, firstFace, secondFace);\n            }\n            else\n            {\n                const Vec3 negated(-first.x, -first.y, -first.z);\n                float scratch[76];\n                (void)scratch;\n                gameLogic->handleCollision(other, this, negated, second, third,\n                                           materialId, firstInt, secondFace, firstFace);\n            }\n        }\n\n        const Vec3& position = getAbsolutePosition();\n        static_cast<IArmorGLComp*>(armor)->setLastCollisionHeight(position.y);\n    }\n    else if (queryInterface(IID_IProjectileObject))\n    {\n        gameLogic->handleCollisionForProjectile(this, other, first, second, third,\n                                                firstInt, materialId, firstFace, secondFace);\n    }\n\n    return result;\n}\n\n \nvoid SimpleObject::purgePortalPassingObject()\n",
+      "old": "}\n\n \nvoid SimpleObject::purgePortalPassingObject()\n"
     }
   ],
   "version": 1

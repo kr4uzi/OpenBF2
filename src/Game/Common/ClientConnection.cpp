@@ -91,10 +91,10 @@ const int* connectionTypeRow(int type) /* RECON: unverified */ { return g_connec
  
 bool ClientConnection::m_useAutoPingAdjust = false;
 
- 
- 
- 
- 
+
+
+
+
 ClientConnection::ClientConnection(ConnectionDemoMode demoMode)
     : m_player(0)                                         
     , m_connectionState(0)                                
@@ -172,27 +172,6 @@ ClientConnection::ClientConnection(ConnectionDemoMode demoMode)
 
  
  
-ClientConnection::~ClientConnection()
-/* RECON: different 33:18135 33:30619 */ {
-    StreamManagerStats total;
-    g_system->getExactTime();                             
-    outputStreamManagerStats();
-    if (m_bitStream)
-    {
-        delete m_bitStream;                               
-        m_bitStream = 0;
-    }
-    if (m_playerActionManager) { delete m_playerActionManager;   m_playerActionManager = 0; }
-    if (m_dataBlockManager)    { deleteDataBlockManager(m_dataBlockManager);       m_dataBlockManager = 0; }
-    if (m_gameEventManager)    { delete m_gameEventManager;      m_gameEventManager = 0; }
-    if (m_ghostManager)        { delete m_ghostManager;                            m_ghostManager = 0; }
-    if (m_stringManager)       { deleteStringManager(m_stringManager);             m_stringManager = 0; }
-
-     
-}
-
- 
- 
  
 void ClientConnection::addStreamManager(IStreamManager* manager)
 /* RECON: different 33:54705 */ {
@@ -215,6 +194,27 @@ void ClientConnection::addStreamManager(IStreamManager* manager)
     StreamManagerStats zero;
     zero.m_opaque[0] = zero.m_opaque[1] = zero.m_opaque[2] = zero.m_opaque[3] = 0;
     m_streamManagerStats.push_back(zero);
+}
+
+
+
+ClientConnection::~ClientConnection()
+{
+    StreamManagerStats total;
+    g_system->getExactTime();
+    outputStreamManagerStats();
+    if (m_bitStream)
+    {
+        delete m_bitStream;
+        m_bitStream = 0;
+    }
+    if (m_playerActionManager) { delete m_playerActionManager;   m_playerActionManager = 0; }
+    if (m_dataBlockManager)    { deleteDataBlockManager(m_dataBlockManager);       m_dataBlockManager = 0; }
+    if (m_gameEventManager)    { delete m_gameEventManager;      m_gameEventManager = 0; }
+    if (m_ghostManager)        { delete m_ghostManager;                            m_ghostManager = 0; }
+    if (m_stringManager)       { deleteStringManager(m_stringManager);             m_stringManager = 0; }
+
+
 }
 
  

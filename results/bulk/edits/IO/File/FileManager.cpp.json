@@ -315,6 +315,70 @@
     {
       "new": "",
       "old": "        expandPath(name, *it, &full, fs);\n\n        fs = m_fileSystem;\n"
+    },
+    {
+      "new": " \n \nstd::vector<IArchive*>* FileManager::findArchives(const std::string& dir)\n",
+      "old": " \nstd::vector<IArchive*>* FileManager::findArchives(const std::string& dir)\n"
+    },
+    {
+      "new": "{\n\n    if (m_archives.empty() || dir.empty())\n",
+      "old": "{\n     \n    if (m_archives.empty() || dir.empty())\n"
+    },
+    {
+      "new": "    {\n\n        if (compareIgnoreCase(name, it->first, it->first.size()) != 0)\n",
+      "old": "    {\n         \n        if (compareIgnoreCase(name, it->first, it->first.size()) != 0)\n"
+    },
+    {
+      "new": "\n\nstatic int stub_10(int*) /* RECON: stub 33:10633 */ { int a[40]; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  \n",
+      "old": "\n \nstatic int stub_10(int*) /* RECON: stub 33:10633 */ { int a[40]; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "",
+      "old": "IArchive* FileManager::openArchive(const std::string& file, int  , bool flag)\n{\n    const std::string ext = getUpperCase(extractFileExt(file));\n\n    for (std::vector<IArchiveHandler*>::const_iterator h = m_archiveHandlers.begin(); h != m_archiveHandlers.end(); ++h)\n    {\n        const std::string exts = getUpperCase((*h)->getExtensions());\n\n        if (exts.find_first_of(ext) != std::string::npos)\n        {\n            IArchive* a = (*h)->open(file, m_fileSystem, flag);\n            if (a)\n                return a;\n        }\n    }\n    return 0;\n}\n\n \nbool FileManager::removePathOverload(const std::string& from, const std::string& to)\n{\n    typedef std::multimap<std::string, std::string, NoCaseStringCompare> OverloadMap;\n\n    std::string f = getFixPath(from, '/');\n    if (f.compare(\"/\") == 0)\n        f.assign(kRootOverloadReplacement);\n\n    const std::string t = getFixPath(to, '/');\n\n    OverloadMap::iterator it(0);\n    for (it = m_pathOverloads.begin(); it != m_pathOverloads.end(); it++)\n    {\n        if (equalsIgnoreCase(it->first, f) && equalsIgnoreCase(it->second, t))\n        {\n            m_pathOverloads.erase(it);\n            return true;\n        }\n    }\n    return false;\n}\n\n \nvoid FileManager::addPath(const std::string& path)\n{\n    const std::string fixed = getFixPath(path, '/');\n    m_pathList.push_front(fixed);\n}\n"
+    },
+    {
+      "new": "\nbool FileManager::addMergeDirectory(const std::string&, const std::string&)\n",
+      "old": "\n \nbool FileManager::addMergeDirectory(const std::string&, const std::string&)\n"
+    },
+    {
+      "new": "    Debug(DEBUGTYPE_6, \"IO/File/FileManager.cpp\", 873) << \"Not used\";\n    return true;\n}\n\n\nIStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode mode,\n                              IFileSystem::FileAccess access, unsigned int a6)\n{\n    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)\n    {\n        std::string wp;\n        getWritePath(name, wp);\n        loadStat->incLoadCounter(1);\n        return m_fileSystem->open(wp, mode, access, a6);\n    }\n\n    for (std::list<std::string>::const_iterator it = m_pathList.begin();\n         it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        std::string p = name;\n        expandPath(p, *it, &full, m_fileSystem);\n\n        m_isLastFileOpenedFromArchive = false;\n        IStream* f = m_fileSystem->open(full, IFileSystem::FILEMODE_READ, access, a6);\n        if (f)\n        {\n            loadStat->setCurrentFile(name);\n            loadStat->incLoadCounter(1);\n            return f;\n        }\n    }\n    return 0;\n}\n\n\nIArchive* FileManager::openArchive(const std::string& file, int, bool flag)\n{\n    const std::string fileExt = getUpperCase(extractFileExt(file));\n\n    for (std::vector<IArchiveHandler*>::const_iterator it = m_archiveHandlers.begin();\n         it != m_archiveHandlers.end(); ++it)\n    {\n        const std::string handlerExts = getUpperCase((*it)->getExtensions());\n\n        if (handlerExts.find_first_of(fileExt) != std::string::npos)\n        {\n            IArchive* archive = (*it)->open(file, m_fileSystem, flag);\n            if (archive)\n                return archive;\n        }\n    }\n    return 0;\n}\n\n\nbool FileManager::removePathOverload(const std::string& from, const std::string& to)\n{\n    typedef std::multimap<std::string, std::string, NoCaseStringCompare> PathOverloads;\n    std::string fixedFrom = getFixPath(from, '/');\n    if (fixedFrom.compare(\"/\") == 0)\n        fixedFrom.assign(kRootOverloadReplacement);\n    const std::string fixedTo = getFixPath(to, '/');\n    PathOverloads::iterator i(0);\n    for (i = m_pathOverloads.begin(); i != m_pathOverloads.end(); i++)\n    {\n        if (equalsIgnoreCase(i->first, fixedFrom) && equalsIgnoreCase(i->second, fixedTo))\n        {\n            m_pathOverloads.erase(i);\n            return true;\n        }\n    }\n    return false;\n}\n\n",
+      "old": "    Debug(DEBUGTYPE_6, \"IO/File/FileManager.cpp\", 873) << \"Not used\";\n    return true;\n}\n\n"
+    },
+    {
+      "new": " \nvoid FileManager::addPath(const std::string& path)\n{\n    const std::string fixed = getFixPath(path, '/');\n    m_pathList.push_front(fixed);\n}\n\n\nvoid FileManager::setBaseSystem(IFileSystem* fs)\n",
+      "old": " \nvoid FileManager::setBaseSystem(IFileSystem* fs)\n"
+    },
+    {
+      "new": "\n\nvoid FileManager::updateArchiveExts()\n",
+      "old": "\n \nvoid FileManager::updateArchiveExts()\n"
+    },
+    {
+      "new": "\n\nvoid FileManager::destroyArchive(IArchive* archive)\n",
+      "old": "\n \nvoid FileManager::destroyArchive(IArchive* archive)\n"
+    },
+    {
+      "new": "\n\nbool FileManager::getFullFileName(std::string&  )\n",
+      "old": "\n \nbool FileManager::getFullFileName(std::string&  )\n"
+    },
+    {
+      "new": "    return false;\n",
+      "old": "    return false;               \n"
+    },
+    {
+      "new": "\n\nbool FileManager::getFileInfo(const std::string& name, FileInfo& out)\n",
+      "old": "\n \nbool FileManager::getFileInfo(const std::string& name, FileInfo& out)\n"
+    },
+    {
+      "new": "\n        std::vector<IArchive*>* arcs = findArchives(dir);\n",
+      "old": "\n     \n        std::vector<IArchive*>* arcs = findArchives(dir);\n"
+    },
+    {
+      "new": "                }\n            }\n        }\n    }\n\n    std::list<std::string>::const_iterator it(0);\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        IFileSystem* baseSystem = m_fileSystem;\n",
+      "old": "                }\n            }\n        }\n    }\n\n     \n    std::list<std::string>::const_iterator it(0);\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        IFileSystem* baseSystem = m_fileSystem;\n"
+    },
+    {
+      "new": "",
+      "old": " \nIStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode mode,\n                              IFileSystem::FileAccess access, unsigned int a6)\n{\n    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)\n    {\n        std::string wp;\n        getWritePath(name, wp);\n        loadStat->incLoadCounter(1);\n        return m_fileSystem->open(wp, mode, access, a6);\n    }\n\n    for (std::list<std::string>::const_iterator it = m_pathList.begin();\n         it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        std::string p = name;\n        expandPath(p, *it, &full, m_fileSystem);\n\n        m_isLastFileOpenedFromArchive = false;\n        IStream* f = m_fileSystem->open(full, IFileSystem::FILEMODE_READ, access, a6);\n        if (f)\n        {\n            loadStat->setCurrentFile(name);\n            loadStat->incLoadCounter(1);\n            return f;\n        }\n    }\n    return 0;\n}\n\n \n"
     }
   ],
   "version": 1

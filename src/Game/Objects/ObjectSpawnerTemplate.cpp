@@ -84,7 +84,22 @@ IObject* ObjectSpawnerTemplate::createObject() const
     return new ObjectSpawner(this);
 }
 
- 
+
+
+void ObjectSpawnerTemplate::setObjectTemplate(unsigned int index, std::string name)
+/* RECON: different 33:52238 */ {
+    if (serverSettings->getNoVehicles() || gameLogic->getNoVehiclesMode())
+    {
+        if (gameLogic->isOmitted(name))
+            name.assign("dummy");
+    }
+
+    m_objectTemplates[index].name = name;
+    if (!m_objectTemplates[index].name.empty())
+        m_objectTemplates[index].resolved = objectTemplateManager->getTemplate(m_objectTemplates[index].name);
+}
+
+
 std::string ObjectSpawnerTemplate::getObjectTemplate() const
 /* RECON: different 33:61209 */ {
     std::stringstream out;
@@ -93,7 +108,7 @@ std::string ObjectSpawnerTemplate::getObjectTemplate() const
     return out.str();
 }
 
- 
+
 std::string ObjectSpawnerTemplate::getObjectTemplate(unsigned int index) const
 {
     std::stringstream out;
@@ -102,6 +117,8 @@ std::string ObjectSpawnerTemplate::getObjectTemplate(unsigned int index) const
 }
 
 
+
+ 
 bool ObjectSpawnerTemplate::makeScript(io::IStream* stream)
 {
     std::ostringstream out;
@@ -131,29 +148,13 @@ bool ObjectSpawnerTemplate::makeScript(io::IStream* stream)
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
 
- 
- 
-void ObjectSpawnerTemplate::setObjectTemplate(unsigned int index, std::string name)
-/* RECON: different 33:52238 */ {
-    if (serverSettings->getNoVehicles() || gameLogic->getNoVehiclesMode())
-    {
-        if (gameLogic->isOmitted(name))
-            name.assign("dummy");
-    }
 
-    SpawnSlot& slot = m_objectTemplates[index];
-    slot.name.assign(name);
-    if (!slot.name.empty())
-        slot.resolved = objectTemplateManager->getTemplate(slot.name);
-}
-
- 
 void ObjectSpawnerTemplate::setObjectTemplate(std::string name)
 {
     setObjectTemplate(0u, name);
 }
 
-void  ObjectSpawnerTemplate::setSpawnDelay(float v)      { m_minSpawnDelay = v; m_maxSpawnDelay = v; }
+void  ObjectSpawnerTemplate::setSpawnDelay(float v)    { m_minSpawnDelay = v; m_maxSpawnDelay = v; }
  
  
 void  ObjectSpawnerTemplate::spawnDelay(float v)         { m_minSpawnDelay = v; m_maxSpawnDelay = v; }

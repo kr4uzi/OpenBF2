@@ -157,7 +157,7 @@ void ZWriter::close()
  
  
 unsigned int ZWriter::write(const void* buffer, unsigned int size)
-/* RECON: different 33:28979 */ {
+{
     m_zstream->next_in = static_cast<Bytef*>(const_cast<void*>(buffer));
     m_zstream->avail_in = size;
     m_zstream->next_out = m_buffer;
@@ -167,11 +167,11 @@ unsigned int ZWriter::write(const void* buffer, unsigned int size)
         m_zstream->avail_out = m_bufferSize;
         const int result = deflate(m_zstream, Z_NO_FLUSH);
         if (result == Z_BUF_ERROR) {
-            Debug(DEBUGTYPE_6, "IO/ZUtil.cpp", 168, "") << "zlib buffer error, compression failed";
+            Debug(DEBUGTYPE_6, "IO/ZUtil.cpp", 168, "").getStream() << "zlib buffer error, compression failed";
             return 0;
         }
         if (result == Z_STREAM_ERROR) {
-            Debug(DEBUGTYPE_6, "IO/ZUtil.cpp", 172, "") << "zlib buffer error, inconsistent stream state";
+            Debug(DEBUGTYPE_6, "IO/ZUtil.cpp", 172, "").getStream() <<"zlib buffer error, inconsistent stream state";
             return 0;
         }
         const unsigned int produced = m_bufferSize - m_zstream->avail_out;
@@ -183,7 +183,7 @@ unsigned int ZWriter::write(const void* buffer, unsigned int size)
 
  
 void ZWriter::flushData()
-/* RECON: different 33:64414 */ {
+{
     int result;
     do {
         m_zstream->avail_in = 0;
@@ -192,11 +192,11 @@ void ZWriter::flushData()
         m_zstream->next_out = m_buffer;
         result = deflate(m_zstream, Z_FINISH);
         if (result == Z_BUF_ERROR) {
-            Debug(DEBUGTYPE_6, "IO/ZUtil.cpp", 196, "") << "zlib buffer error, compression failed";
+            Debug(DEBUGTYPE_6, "IO/ZUtil.cpp", 196, "").getStream() <<"zlib buffer error, compression failed";
             return;
         }
         if (result == Z_STREAM_ERROR) {
-            Debug(DEBUGTYPE_6, "IO/ZUtil.cpp", 200, "") << "zlib buffer error, inconsistent stream state";
+            Debug(DEBUGTYPE_6, "IO/ZUtil.cpp", 200, "").getStream() <<"zlib buffer error, inconsistent stream state";
             return;
         }
         m_stream->write(m_buffer, m_bufferSize - m_zstream->avail_out);

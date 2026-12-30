@@ -283,6 +283,50 @@
     {
       "new": "      m_gravityOverTime(tweakValue(rd_gravityOverTime)),\n",
       "old": "      m_gravityOverTime(*rd_gravityOverTime),\n"
+    },
+    {
+      "new": "\nnamespace std {\n\n// Vector elements are copied by component, like every other Vec3 copy of the rag doll.\ntemplate <>\ninline void _Construct(dice::hfe::Vec3* p, const dice::hfe::Vec3& value)\n{\n    new (static_cast<void*>(p)) dice::hfe::Vec3(value.x, value.y, value.z);\n}\n\n}\n\nnamespace {\n\nusing dice::hfe::Vars;\n\n\n\n\nfloat* rd_maxInheritSpeed     = Vars::getFloat(\"ragdoll-max-inherit-speed\", 40.0f);\nint*   rd_netDebug             = Vars::getInt  (\"ragdoll_net_debug\", 0);\nint*   rd_netBoneEnable        = Vars::getInt  (\"ragdoll_net_boneEnable\", 15);\nfloat* rd_netInterpolate       = Vars::getFloat(\"ragdoll_net_interpolate\", 0.1f);\nfloat* rd_gravityOverTime      = Vars::getFloat(\"ragdoll_gravityOverTime\", 0.5f);\nfloat* rd_dT                   = Vars::getFloat(\"ragdoll_dT\", 0.011111111f);\n \nfloat* rd_slowMotion           = Vars::getFloat(\"ragdoll_slowMotion\", 1.0f);\nint*   rd_enableForce          = Vars::getInt  (\"ragdoll_enableForce\", 1);\nint*   rd_iterations           = Vars::getInt  (\"ragdoll_iterations\", 2);\nfloat* rd_clientMaxUpdateTime  = Vars::getFloat(\"ragdoll_clientMaxUpdateTime\", 0.002f);\nfloat* rd_sleep                = Vars::getFloat(\"ragdoll_sleep\", 2.5f);\nfloat* rd_sleepDelta           = Vars::getFloat(\"ragdoll_sleepDelta\", 0.02f);\nint*   rd_useObjectCollision   = Vars::getInt  (\"ragdoll_useObjectCollision\", 1);\nint*   rd_useCapsuleCollision  = Vars::getInt  (\"ragdoll_useCapsuleCollision\", 1);\nfloat* rd_completeCollRadius   = Vars::getFloat(\"ragdoll_completeCollRadius\", 1.5f);\nint*   rd_useLandCollision     = Vars::getInt  (\"ragdoll_useLandCollision\", 1);\nint*   rd_useConstraints       = Vars::getInt  (\"ragdoll_useConstraints\", 1);\nint*   rd_useAngularConstraints= Vars::getInt  (\"ragdoll_useAngularConstraints\", 1);\nfloat* rd_expRotateForce       = Vars::getFloat(\"ragdoll_expRotateForce\", 13.0f);\nfloat* rd_boneSize             = Vars::getFloat(\"ragdoll_boneSize\", 0.1f);\nfloat* rd_kneeBoneSize         = Vars::getFloat(\"ragdoll_kneeBoneSize\", 0.05f);\nfloat* rd_bodyBoneSize         = Vars::getFloat(\"ragdoll_bodyBoneSize\", 0.12f);\nfloat* rd_collMid              = Vars::getFloat(\"ragdoll_collMid\", 0.9999f);\nfloat* rd_legBackAngle         = Vars::getFloat(\"ragdoll_legBackAngle\", -0.1f);\nfloat* rd_legForwardAngle      = Vars::getFloat(\"ragdoll_legForwardAngle\", 10.0f);\nfloat* rd_legForwardFactor     = Vars::getFloat(\"ragdoll_legForwardFactor\", 0.0f);\nfloat* rd_legPointForwardAngle = Vars::getFloat(\"ragdoll_legPointForwardAngle\", 0.5f);\nfloat* rd_legPointForwardFactor= Vars::getFloat(\"ragdoll_legPointForwardFactor\", 0.01f);\n\n}\n\nnamespace dice {\n",
+      "old": "\nnamespace dice {\n"
+    },
+    {
+      "new": "\n\nnamespace hfe { namespace world { extern IBase* heightmapCluster; } }\n",
+      "old": "\n \nnamespace hfe { namespace world { extern IBase* heightmapCluster; } }\n"
+    },
+    {
+      "new": "\n\n\n\nclass RagDollObjectPredicator : public hfe::world::ObjectFlagPredicator\n",
+      "old": "\n\n \n\nclass RagDollObjectPredicator : public hfe::world::ObjectFlagPredicator\n"
+    },
+    {
+      "new": "        static_cast<hfe::world::IResponsePhysics*>(L::responsePhysics(object));\n",
+      "old": "        static_cast<hfe::world::IResponsePhysics*>(L::responsePhysics(object));       \n"
+    },
+    {
+      "new": "",
+      "old": "using hfe::Vars;\n"
+    },
+    {
+      "new": "",
+      "old": " \n\nfloat* const rd_maxInheritSpeed      = Vars::getFloat(\"ragdoll-max-inherit-speed\", 40.0f);\nint*   const rd_netDebug             = Vars::getInt  (\"ragdoll_net_debug\", 0);\nint*   const rd_netBoneEnable        = Vars::getInt  (\"ragdoll_net_boneEnable\", 15);\nfloat* const rd_netInterpolate       = Vars::getFloat(\"ragdoll_net_interpolate\", 0.1f);\nfloat* const rd_gravityOverTime      = Vars::getFloat(\"ragdoll_gravityOverTime\", 0.5f);\nfloat* const rd_dT                   = Vars::getFloat(\"ragdoll_dT\", 0.011111111f);\n \nfloat* const rd_slowMotion           = Vars::getFloat(\"ragdoll_slowMotion\", 1.0f);\nint*   const rd_enableForce          = Vars::getInt  (\"ragdoll_enableForce\", 1);\nint*   const rd_iterations           = Vars::getInt  (\"ragdoll_iterations\", 2);\nfloat* const rd_clientMaxUpdateTime  = Vars::getFloat(\"ragdoll_clientMaxUpdateTime\", 0.002f);\nfloat* const rd_sleep                = Vars::getFloat(\"ragdoll_sleep\", 2.5f);\nfloat* const rd_sleepDelta           = Vars::getFloat(\"ragdoll_sleepDelta\", 0.02f);\nint*   const rd_useObjectCollision   = Vars::getInt  (\"ragdoll_useObjectCollision\", 1);\nint*   const rd_useCapsuleCollision  = Vars::getInt  (\"ragdoll_useCapsuleCollision\", 1);\nfloat* const rd_completeCollRadius   = Vars::getFloat(\"ragdoll_completeCollRadius\", 1.5f);\nint*   const rd_useLandCollision     = Vars::getInt  (\"ragdoll_useLandCollision\", 1);\nint*   const rd_useConstraints       = Vars::getInt  (\"ragdoll_useConstraints\", 1);\nint*   const rd_useAngularConstraints= Vars::getInt  (\"ragdoll_useAngularConstraints\", 1);\nfloat* const rd_expRotateForce       = Vars::getFloat(\"ragdoll_expRotateForce\", 13.0f);\nfloat* const rd_boneSize             = Vars::getFloat(\"ragdoll_boneSize\", 0.1f);\nfloat* const rd_kneeBoneSize         = Vars::getFloat(\"ragdoll_kneeBoneSize\", 0.05f);\nfloat* const rd_bodyBoneSize         = Vars::getFloat(\"ragdoll_bodyBoneSize\", 0.12f);\nfloat* const rd_collMid              = Vars::getFloat(\"ragdoll_collMid\", 0.9999f);\nfloat* const rd_legBackAngle         = Vars::getFloat(\"ragdoll_legBackAngle\", -0.1f);\nfloat* const rd_legForwardAngle      = Vars::getFloat(\"ragdoll_legForwardAngle\", 10.0f);\nfloat* const rd_legForwardFactor     = Vars::getFloat(\"ragdoll_legForwardFactor\", 0.0f);\nfloat* const rd_legPointForwardAngle = Vars::getFloat(\"ragdoll_legPointForwardAngle\", 0.5f);\nfloat* const rd_legPointForwardFactor= Vars::getFloat(\"ragdoll_legPointForwardFactor\", 0.01f);\n \n"
+    },
+    {
+      "new": "inline void setVec(Vec3& v, float x, float y, float z) { v.x = x; v.y = y; v.z = z; }\ninline void setComponents(float* v, float x, float y, float z) { v[0] = x; v[1] = y; v[2] = z; }\ninline Vec3 vecTimes(const Vec3& v, float s) { return Vec3(v.x * s, v.y * s, v.z * s); }\n",
+      "old": "inline void setVec(Vec3& v, float x, float y, float z) { v.x = x; v.y = y; v.z = z; }\ninline Vec3 vecTimes(const Vec3& v, float s) { return Vec3(v.x * s, v.y * s, v.z * s); }\n"
+    },
+    {
+      "new": "",
+      "old": " \n \nvoid RagDoll::drawConstraints()\n{\n    hfe::geom::IDebugRenderer* renderer = debugRenderer();\n    hfe::Vec4 red;\n    red.x = 1.0f; red.y = 0.0f; red.z = 0.0f; red.w = 1.0f;\n    for (std::list<RagDollTemplate::Constraint>::iterator it = m_template->m_distanceConstraints.begin();\n         it != m_template->m_distanceConstraints.end(); ++it)\n        queueSegment(renderer, m_particles[it->m_a].m_position, m_particles[it->m_b].m_position, red, true);\n}\n\n"
+    },
+    {
+      "new": "        {\n            const Particle& p = m_particles[i];\n            if (!p.m_netControlled)\n                continue;\n            netPositions.push_back(p.m_position);\n        }\n",
+      "old": "            if (m_particles[i].m_netControlled)\n                netPositions.push_back(m_particles[i].m_position);\n"
+    },
+    {
+      "new": "                if (!p.m_netControlled)\n                    continue;\n                const Vec3& net = netPositions[k++];\n                const float x = net.x;\n                const float y = net.y;\n                const float z = net.z;\n                setComponents(&p.m_position.x, x, y, z);\n                setComponents(&p.m_oldPosition.x, x, y, z);\n",
+      "old": "                if (p.m_netControlled)\n                {\n                    const Vec3& net = netPositions[k++];\n                    const float x = net.x;\n                    const float y = net.y;\n                    const float z = net.z;\n                    setVec(p.m_position, x, y, z);\n                    setVec(p.m_oldPosition, x, y, z);\n                }\n"
+    },
+    {
+      "new": "\n\n\n\nvoid RagDoll::drawConstraints()\n{\n    hfe::geom::IDebugRenderer* renderer = debugRenderer();\n    hfe::Vec4 red;\n    red.x = 1.0f; red.y = 0.0f; red.z = 0.0f; red.w = 1.0f;\n    for (std::list<RagDollTemplate::Constraint>::iterator it = m_template->m_distanceConstraints.begin();\n         it != m_template->m_distanceConstraints.end(); ++it)\n        queueSegment(renderer, m_particles[it->m_a].m_position, m_particles[it->m_b].m_position, red, true);\n}\n\n\n\n\n\n\n\nVec3 RagDoll::getForward()\n",
+      "old": "\n\n \n \n \n \n\nVec3 RagDoll::getForward()\n"
     }
   ],
   "version": 1

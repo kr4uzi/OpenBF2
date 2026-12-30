@@ -993,14 +993,15 @@ void OldConsole::executeLine(const std::string& command, std::string& out,
     }
 }
 
+
+ 
+ 
+ 
 void OldConsole::setPrompt(const std::string& prompt)
 {
     m_prompt = prompt + " ";
 }
 
- 
- 
- 
 int OldConsole::addAlias(std::string& name, std::string& command, std::string& result)
 /* RECON: different 33:62605 */ {
     Debug(DebugTypeError, "IO/Console/Console.cpp", 0x811, "").getStream()
@@ -1370,6 +1371,7 @@ bool OldConsole::addConstant(const std::string& name, const std::string& value)
     return true;
 }
 
+
  
  
 static int stub_33(int*) /* RECON: stub 33:57230 */ { int a[40]; stub_33(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_33(a); } return x+y+z; }  
@@ -1677,7 +1679,7 @@ void OldConsole::autoCompletion()
  
  
  
-void OldConsole::setAccess(int v)                 { m_access = v; }                  
+void OldConsole::setAccess(int v)                 { m_access = v; }
 
  
  
@@ -1718,44 +1720,6 @@ void OldConsole::updateKeyMacros(const GameInput&) { }
  
  
  
-
- 
- 
- 
-void OldConsole::getLines(int rows, std::vector<std::string>& out) const
-/* RECON: different 33:44443 */ {
-    int scrollOffset = 0;
-    const int total = static_cast<int>(m_lines.size());
-
-     
-    std::string currentLine = m_prompt;
-
-    int count        = total;
-
-    if (total > rows - 1)
-    {
-        count        = rows - 1;
-        scrollOffset = total - count - m_scrollPage * m_scrollPageSize;
-        if (scrollOffset < 0)
-            scrollOffset = 0;
-    }
-
-    if (m_scrollPage)
-        --count;                         
-
-    for (int i = 0; i < count; ++i)
-        out.push_back(m_lines[scrollOffset + i]);
-
-    if (m_scrollPage)
-    {
-         
-        out.push_back(std::string(
-            "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"));
-    }
-
-    currentLine.append(m_currentLineBuffer);
-    out.push_back(currentLine);
-}
 
  
  
@@ -2257,6 +2221,38 @@ void OldConsole::executeLines(const std::list<std::string>& lines, std::list<std
 
         results.insert(results.end(), result);
     }
+}
+
+void OldConsole::getLines(int rows, std::vector<std::string>& out) const
+/* RECON: different 33:44443 */ {
+    int scrollOffset = 0;
+    const int total = static_cast<int>(m_lines.size());
+    int count        = total;
+
+    std::string currentLine = m_prompt;
+
+    if (total > rows - 1)
+    {
+        count        = rows - 1;
+        scrollOffset = total - count - m_scrollPage * m_scrollPageSize;
+        if (scrollOffset < 0)
+            scrollOffset = 0;
+    }
+
+    if (m_scrollPage)
+        --count;
+
+    for (int i = 0; i < count; ++i)
+        out.push_back(m_lines[scrollOffset + i]);
+
+    if (m_scrollPage)
+    {
+        out.push_back(std::string(
+            "++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"));
+    }
+
+    currentLine.append(m_currentLineBuffer);
+    out.push_back(currentLine);
 }
 }  
 }  

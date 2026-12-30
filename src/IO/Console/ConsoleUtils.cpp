@@ -27,7 +27,7 @@ int console_mathExprI(int lhs, const std::string& operation, int rhs)
 
  
 Vec2 console_mathExprV2(Vec2 lhs, const std::string& operation, Vec2 rhs)
-/* RECON: different 33:57480 */ {
+{
     Vec2 left(lhs);
     Vec2 right(rhs);
 

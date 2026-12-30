@@ -24,8 +24,25 @@ struct BaseTemplateConsoleAccess;
 
 void turnOffChildFloaters(IObject* object);
 
- 
- 
+// A Vec3 which is filled as an array of its three components.
+struct TemplateVec3 : public Vec3
+{
+    TemplateVec3(float x_, float y_, float z_)
+    /* RECON: unverified */ {
+        float* v = &x;
+        v[0] = x_;
+        v[1] = y_;
+        v[2] = z_;
+    }
+    TemplateVec3& operator=(const Vec3& other)
+    /* RECON: unverified */ {
+        Vec3::operator=(other);
+        return *this;
+    }
+};
+
+
+
 class ISimpleObjectTemplate : public IBase
 {
 public:
@@ -204,18 +221,18 @@ protected:
 
      
       float        m_drag;
-      Vec3   m_dragOffset;                  
-      Vec3   m_dragModifier;                
+      TemplateVec3 m_dragOffset;
+      TemplateVec3 m_dragModifier;
 
       float        m_mass;
-      Vec3   m_centerOfMassOffset;          
-      Vec3   m_centerOfCollisionOffset;     
-      Vec3   m_inertiaModifier;             
+      TemplateVec3 m_centerOfMassOffset;
+      TemplateVec3 m_centerOfCollisionOffset;
+      TemplateVec3 m_inertiaModifier;
       float        m_gravityModifier;
       float        m_floaterMod;
 
-      Vec3   m_unknown8C;                   
-      Vec3   m_unknown98;                   
+      TemplateVec3 m_unknown8C;
+      TemplateVec3 m_unknown98;
 
      
       float        m_treeCollisionDiameter;
@@ -239,7 +256,7 @@ protected:
       int          m_material;
       unsigned char m_isPortalPassing;            
       char         _padC9[3];
-      Vec3   m_portalPassingPosition;       
+      TemplateVec3 m_portalPassingPosition;
 
      
      
@@ -272,10 +289,10 @@ protected:
       std::string  m_unknown130;                  
 
      
-      Vec3   m_relativePositionOffset;      
+      TemplateVec3 m_relativePositionOffset;
       float        m_handleCollisionSpeed;
-      Vec3   m_anchor;                      
-      Vec3   m_anchorOffset;                
+      TemplateVec3 m_anchor;
+      TemplateVec3 m_anchorOffset;
       char         _pad15C[4];                    
 
       bool         _byte160;                      

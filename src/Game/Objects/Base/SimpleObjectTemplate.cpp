@@ -383,7 +383,7 @@ SimpleObjectTemplate::SimpleObjectTemplate()
     , m_anchor(0.0f, 0.0f, 0.0f)
     , m_anchorOffset(0.0f, 0.0f, 0.0f)
     , _byte160(false)
-/* RECON: different 33:24164 33:25733 */ {
+{
 }
 
 bool SimpleObjectTemplate::writeBinary(io::IStream* stream) const

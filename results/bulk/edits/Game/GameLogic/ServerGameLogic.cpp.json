@@ -419,6 +419,14 @@
     {
       "new": "        value = settings->stringGet(std::string(\"GSLoadLevel\"), std::string(\"\"));\n",
       "old": "        value = settings->stringGet(std::string(\"GSLoadLevel\"), std::string());\n"
+    },
+    {
+      "new": " \nServerGameLogic::ServerGameLogic()\n    : m_refCount(1),\n      m_roundStartTick(-1),\n      m_tickCount(0),\n      m_startDelay(0.0f),\n      m_dword204(0.0f),\n      m_defaultTimeToNextAIWave(8.0f),\n      m_timeToNextAIWave(0.0f),\n      m_roundsPlayed(0),\n      m_roundGoing(false),\n      m_ticketLossAtEndPerMin(1000.0f),\n      m_hitIndicationThreshold(0.02f),\n      m_byte268(true),\n      m_byte269(false),\n      m_unlockAll(false),\n      m_byte26B(false),\n      m_outputPlayerStats(false),\n      m_spawnObjectSpeed(0.0f),\n      m_currentLevel(0),\n      m_nextLevel(-1),\n      m_shouldUpdateTicketSystem(false),\n      m_byte28D(true)\n{\n    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x3a) = true;\n\n    reset();\n\n    new world::ArtilleryManager();\n    new world::CommanderToolsManager();\n    new world::UAVVehicleManager();\n}\n\n\n\nbool ServerGameLogic::init()\n",
+      "old": " \nbool ServerGameLogic::init()\n"
+    },
+    {
+      "new": "",
+      "old": "}\n\n \n \nServerGameLogic::ServerGameLogic()\n    : m_refCount(1),\n      m_roundStartTick(-1),\n      m_tickCount(0),\n      m_startDelay(0.0f),\n      m_dword204(0.0f),\n      m_defaultTimeToNextAIWave(8.0f),\n      m_timeToNextAIWave(0.0f),\n      m_roundsPlayed(0),\n      m_roundGoing(false),\n      m_ticketLossAtEndPerMin(1000.0f),\n      m_hitIndicationThreshold(0.02f),\n      m_byte268(true),\n      m_byte269(false),\n      m_unlockAll(false),\n      m_byte26B(false),\n      m_outputPlayerStats(false),\n      m_spawnObjectSpeed(0.0f),\n      m_currentLevel(0),\n      m_nextLevel(-1),\n      m_shouldUpdateTicketSystem(false),\n      m_byte28D(true)\n{\n    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x3a) = true;\n\n    reset();\n\n    new world::ArtilleryManager();                    \n    new world::CommanderToolsManager();               \n    new world::UAVVehicleManager();                   \n"
     }
   ],
   "version": 1

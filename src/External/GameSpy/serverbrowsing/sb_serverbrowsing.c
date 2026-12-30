@@ -9,7 +9,7 @@
 
 //internal callback proxy for server list
 static void ListCallback(SBServerList *serverlist, SBListCallbackReason reason, SBServer server, void *instance)
-/* RECON: different 33:5260 */ {
+{
 	ServerBrowser sb = (ServerBrowser)instance;
 	switch (reason)
 	{
@@ -109,12 +109,11 @@ ServerBrowser ServerBrowserNewA(const char *queryForGamename, const char *queryF
 		if(__GSIACResult != GSIACAvailable)
 			return NULL;
 	}
-	
+
 	sb = (ServerBrowser)gsimalloc(sizeof(struct _ServerBrowser));
 	if (sb == NULL)
 		return NULL;
 	sb->BrowserCallback = callback;
-	sb->ConnectCallback = NULL;
 	sb->instance = instance;
 	sb->dontUpdate = SBFalse;
 	SBServerListInit(&sb->list, queryForGamename, queryFromGamename, queryFromKey, queryFromVersion, lanBrowse, ListCallback, sb);

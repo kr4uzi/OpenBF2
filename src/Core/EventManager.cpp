@@ -248,7 +248,7 @@ void EventManager::removePendingEvents()
  
  
 bool EventManager::registerEvent(EventCategory category, unsigned int id, const std::string& name)
-/* RECON: different 33:38281 */ {
+{
     std::map<int, std::string>& names = m_eventNames[category];
 
     std::map<int, std::string>::iterator it = names.find(id);
@@ -261,8 +261,12 @@ bool EventManager::registerEvent(EventCategory category, unsigned int id, const 
             << "Event " << id << " in cat " << category << " already registed as " << it->second;
         return false;
     }
+    else
+    {
+        names.insert(std::make_pair(id, std::string(name)));
+    }
 
-    names.insert(std::make_pair(id, std::string(name)));
+    BF_ASSERT(names.find(id) != names.end());
     return true;
 }
 

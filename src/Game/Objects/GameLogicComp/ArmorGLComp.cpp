@@ -308,7 +308,7 @@ bool ArmorGLComp::collision(int first, int materialId, IObject* other)
 
  
  
-void  ArmorGLComp::ClearEffects()                     { m_effects = 0; }                     
+void  ArmorGLComp::ClearEffects()                     { m_effects = 0; }
 
 void ArmorGLComp::handleUpdate(float deltaTime)
 /* RECON: different 33:27534 */ {
@@ -543,7 +543,7 @@ std::list<DamageFromPlayer>*  ArmorGLComp::getVehicleDamageFromPlayers() { retur
 std::list<WeakPtr<IPlayer> >* ArmorGLComp::getTeamDamagePlayers()        { return &m_teamDamagePlayers; }
 void  ArmorGLComp::accumulateDamageNorm(float amount) { m_accumulatedDamageNorm += amount; }
 float ArmorGLComp::getAccumulatedDamageNorm() const   { return m_accumulatedDamageNorm; }
-void  ArmorGLComp::resetAccumulatedDamageNorm()       { m_accumulatedDamageNorm = 0.0f; }    
+void  ArmorGLComp::resetAccumulatedDamageNorm()       { m_accumulatedDamageNorm = 0.0f; }
 
  
  
@@ -611,10 +611,73 @@ void ArmorGLComp::UpdateInWaterStatus()
             if (water > pos.y + m_template->m_deepWaterLevel)                 
 #endif
                 m_inDeepWater = true;
-            node->setSleepiness(40);                                          
+            node->setSleepiness(40);
             m_wasInWater = true;
         }
     }
+}
+
+DamageEffects* ArmorGLComp::getEffect(int  )
+{
+    if (!m_effects || m_effects->empty())
+        return 0;
+
+#if DEDICATED && !defined(_MSC_VER)
+    const float previous = m_previousHitPoints;
+    const int previousState = (int)(float)ceil(previous
+        / (previous >= 0.0f ? m_template->getMaxHitPoints()
+                            : m_template->getWreckHitPoints())
+        * 100.0f);
+    const float current = m_hitPoints;
+    const int currentState = (int)(float)ceil(current
+        / (current >= 0.0f ? m_template->getMaxHitPoints()
+                           : m_template->getWreckHitPoints())
+        * 100.0f);
+#else
+    const int previousState = static_cast<int>(ceilf(m_previousHitPoints
+        / (m_previousHitPoints >= 0.0f ? m_template->getMaxHitPoints()
+                                       : m_template->getWreckHitPoints())
+        * 100.0f));
+    const int currentState = static_cast<int>(ceilf(m_hitPoints
+        / (m_hitPoints >= 0.0f ? m_template->getMaxHitPoints()
+                               : m_template->getWreckHitPoints())
+        * 100.0f));
+#endif
+
+    if (m_effects->rbegin()->first < currentState)
+    {
+        StopAllEffects();
+        return 0;
+    }
+
+    std::map<int, DamageEffects*>::reverse_iterator it;
+    std::map<int, DamageEffects*>::reverse_iterator found;
+    bool changed = false;
+    for (found = it = m_effects->rbegin(); it != m_effects->rend(); it++)
+    {
+        const int key = it->first;
+        if (currentState > key)
+        {
+            if (previousState <= key)
+                changed = true;
+            break;
+        }
+        if (previousState > key)
+            changed = true;
+        found = it;
+    }
+
+    if (previousState < currentState && (found->first == 0 || found->first == -100))
+        changed = false;
+    if (!changed)
+        return 0;
+
+    if (found->first == 0 || found->first == -100)
+        m_byte188 = true;
+    else
+        m_byte188 = false;
+    StopAllEffects();
+    return found->second;
 }
 
  
@@ -932,7 +995,7 @@ void ArmorGLComp::StopAllEffects()
             }
         }
         if (found)
-            found->destroy(true);                                         
+            found->destroy(true);
     }
 }
 
@@ -1806,72 +1869,6 @@ void ArmorGLComp::setLastHitWeapon(IObject* weapon)
  
  
  
-DamageEffects* ArmorGLComp::getEffect(int  )
-/* RECON: different 33:25755 */ {
-    if (!m_effects || m_effects->empty())                                        
-        return 0;
-
-#if DEDICATED && !defined(_MSC_VER)
-    const float previous = m_previousHitPoints;
-    const int previousState = (int)(float)ceil(previous
-        / (previous >= 0.0f ? m_template->getMaxHitPoints()
-                            : m_template->getWreckHitPoints())
-        * 100.0f);
-    const float current = m_hitPoints;
-    const int currentState = (int)(float)ceil(current
-        / (current >= 0.0f ? m_template->getMaxHitPoints()
-                           : m_template->getWreckHitPoints())
-        * 100.0f);
-#else
-    const int previousState = static_cast<int>(ceilf(m_previousHitPoints        
-        / (m_previousHitPoints >= 0.0f ? m_template->getMaxHitPoints()           
-                                       : m_template->getWreckHitPoints())        
-        * 100.0f));
-    const int currentState = static_cast<int>(ceilf(m_hitPoints                 
-        / (m_hitPoints >= 0.0f ? m_template->getMaxHitPoints()
-                               : m_template->getWreckHitPoints())
-        * 100.0f));
-#endif
-
-    if (m_effects->rbegin()->first < currentState)                               
-    {
-        StopAllEffects();
-        return 0;
-    }
-
-    std::map<int, DamageEffects*>::reverse_iterator it;
-    std::map<int, DamageEffects*>::reverse_iterator found;
-    bool changed = false;
-    found = m_effects->rbegin();
-    for (it = m_effects->rbegin(); it != m_effects->rend(); ++it)
-    {
-        const int key = it->first;
-        if (currentState > key)
-        {
-            if (previousState <= key)
-                changed = true;
-            break;
-        }
-        if (previousState > key)
-            changed = true;
-        found = it;
-    }
-
-     
-     
-    if (previousState < currentState && (found->first == 0 || found->first == -100))
-        changed = false;
-    if (!changed)
-        return 0;
-
-    if (found->first == 0 || found->first == -100)
-        m_byte188 = true;
-    else
-        m_byte188 = false;
-    StopAllEffects();
-    return found->second;
-}
-
 static int stub_100(int*) /* RECON: stub 33:55612 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_100(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_100(a); } return x+y+z; }  
 DamageEffects* ArmorGLComp::getWreckEffect(int state)
 {

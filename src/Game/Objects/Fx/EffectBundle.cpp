@@ -191,6 +191,11 @@ float geometryFov(void* geometry)
      
     return geometry_part::slot<Function>(geometry, 0x14, 0x18)(geometry);
 }
+struct CameraMatrix
+{
+    Vec4 rows[4];
+    CameraMatrix() /* RECON: unverified */ { rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; }
+};
 }
 
  
@@ -449,28 +454,20 @@ void EffectBundle::updateFirstPerson(bool forceThirdPerson)
     }
 }
 void EffectBundle::startEffects()
-/* RECON: different 33:36811 */ {
+{
     const EffectBundleTemplate* t = static_cast<const EffectBundleTemplate*>(L::objectTemplate(this));
     if (m_timeToLive > 0.0f)
     {
-        Mat4 camera;
-        for (int row = 0; row < 4; ++row)
-        {
-            camera.m[row * 4 + 0] = 0.0f;
-            camera.m[row * 4 + 1] = 0.0f;
-            camera.m[row * 4 + 2] = 0.0f;
-            camera.m[row * 4 + 3] = 0.0f;
-        }
-        camera.m[0] = camera.m[5] = camera.m[10] = camera.m[15] = 1.0f;
+        CameraMatrix camera;
         float farDistance;
-        objectManager->getCameraInfo(&camera, &farDistance, 0);
+        objectManager->getCameraInfo(reinterpret_cast<Mat4*>(&camera), &farDistance, 0);
         const Vec3& position = getAbsolutePosition();
-        const Vec3 delta(position.x - camera.m[12], position.y - camera.m[13], position.z - camera.m[14]);
+        const Vec3 delta(position.x - camera.rows[3].x, position.y - camera.rows[3].y, position.z - camera.rows[3].z);
         const float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
          
         BF2_FX_TRACE("startEffects: %s ttl=%.2f pos=(%.1f %.1f %.1f) camera=(%.1f %.1f %.1f) "
                      "dist=%.1f far=%.1f -> %s", t->getName().c_str(), m_timeToLive,
-                     position.x, position.y, position.z, camera.m[12], camera.m[13], camera.m[14],
+                     position.x, position.y, position.z, camera.rows[3].x, camera.rows[3].y, camera.rows[3].z,
                      std::sqrt(distanceSquared), farDistance,
                      distanceSquared > farDistance * farDistance ? "REFUSED (beyond far)" : "go");
         if (distanceSquared > farDistance * farDistance)
@@ -488,9 +485,12 @@ void EffectBundle::startEffects()
     if (m_startSound) m_startSound->play();
     bool fovOverride = false;
     const bool firstPerson = getIsFirstPerson(&fovOverride);
-    int startedInstances = 0;    
-    std::vector<unsigned char>::iterator mask = m_viewMasks.begin();
-    for (std::vector<geom::IParticleSystemInstance*>::iterator i = m_instances.begin(); i != m_instances.end(); ++i, ++mask)
+#if !DEDICATED
+    int startedInstances = 0;
+#endif
+    std::vector<geom::IParticleSystemInstance*>::iterator i;
+    std::vector<unsigned char>::iterator mask;
+    for (i = m_instances.begin(), mask = m_viewMasks.begin(); i != m_instances.end(); ++i, ++mask)
         if ((!firstPerson && (*mask & 2)) || (firstPerson && (*mask & 1)))
         {
             (*i)->setFovOverride(fovOverride && firstPerson);
@@ -500,12 +500,14 @@ void EffectBundle::startEffects()
                 ++startedInstances;
 #endif
         }
-     
+
+#if !DEDICATED
     if (m_timeToLive > 0.0f)
         BF2_FX_TRACE("startEffects: %s children=%d instances=%d started=%d firstPerson=%d sound=%d",
                      t->getName().c_str(), static_cast<int>(t->m_templateInfos.size()),
                      static_cast<int>(m_instances.size()), startedInstances, firstPerson ? 1 : 0,
                      m_startSound ? 1 : 0);
+#endif
 }
 void EffectBundle::stopEffects()
 {

@@ -147,6 +147,14 @@
     {
       "new": "#include <string>\n\nnamespace dice { namespace hfe {\nconst std::string defaultSquadNames[] = {\n    \"Unassigned\",\n    \"Alpha\", \"Bravo\", \"Charlie\", \"Delta\", \"Echo\", \"Foxtrot\", \"Gamma\", \"Hotel\", \"India\",\n    \"Juliet\", \"Kilo\", \"Lima\", \"Mike\", \"November\", \"Oscar\", \"Papa\", \"Quebec\", \"Romeo\",\n    \"Sierra\", \"Tango\", \"Uniform\", \"Victor\", \"Whiskey\", \"Xray\", \"Yankee\", \"Zulu\"\n};\n} }\n\nnamespace {\nfloat* g_freeCamSpeed      = dice::hfe::Vars::getFloat(\"demo-fspeed\", 100.0f);\n",
       "old": "#include <string>\n\nnamespace {\nfloat* g_freeCamSpeed      = dice::hfe::Vars::getFloat(\"demo-fspeed\", 100.0f);\n"
+    },
+    {
+      "new": "    copyRow(&dst.m[12], &src.m[12]);\n}\n\nstatic inline const DemoConfig& getDemoConfig(const DemoRecorder* recorder)\n{\n    return recorder->demoConfig;\n}\n",
+      "old": "    copyRow(&dst.m[12], &src.m[12]);\n}\n"
+    },
+    {
+      "new": "        if (!m_tickOffsetSet && !getDemoConfig(m_owner).syncCameraAndDemo)\n",
+      "old": "        if (!m_tickOffsetSet && !m_owner->demoConfig.syncCameraAndDemo)\n"
     }
   ],
   "version": 1

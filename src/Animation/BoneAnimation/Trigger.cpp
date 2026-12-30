@@ -182,12 +182,6 @@ std::string Trigger::getTypeName() const     { return std::string("Trigger"); }
 
  
 void Trigger::activate() { }
-Trigger::TriggerType PoseTrigger::getType() const   { return TRIGGERTYPE_POSE; }
-std::string PoseTrigger::getTypeName() const        { return std::string("PoseTrigger"); }
-Trigger::TriggerType RandomTrigger::getType() const { return TRIGGERTYPE_RANDOM; }
-
- 
-std::string RandomTrigger::getTypeName() const      { return std::string("RandomTrigger"); }
 Trigger::TriggerType IdleTrigger::getType() const { return TRIGGERTYPE_IDLE; }
 #if !DEDICATED
  
@@ -219,48 +213,6 @@ bool Trigger::update(AnimationSystem& system)
     return true;
 }
 
-bool PoseTrigger::update(AnimationSystem& system)
-{
-    if (!m_children.empty())
-    {
-        unsigned int index = system.m_triggerPose;                           
-        const unsigned int count = static_cast<unsigned int>(m_children.size());
-        if (index >= count)
-            index = count - 1;
-        if (!m_children[index]->update(system))
-            return false;
-    }
-    Trigger::applyAnimations(system);
-    return true;
-}
-void RandomTrigger::applyAnimations(AnimationSystem& system)
-{
-    if (m_bundles.empty())
-        return;
-    const unsigned int pick = static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());
-    system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);
-}
-bool IdleTrigger::update(AnimationSystem& system)
-/* RECON: different 33:11431 */ {
-    const float idle = system.getIdleTime();
-    if (idle == 0.0f || m_idleTimeMin >= m_idleTimeMax)
-        return true;
-
-    if (m_nextIdleTime > system.getIdleTime() || system.getIdleTime() > m_idleTimeMax)
-        return true;
-
-    m_nextIdleTime = static_cast<float>(bf2crt::rand() % 100) / 100.0f * (m_idleTimeMax - m_idleTimeMin)
-                   + m_idleTimeMin;
-    if (!m_bundles.empty())
-    {
-        const unsigned int pick =
-            static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());
-        system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);
-    }
-    return Trigger::update(system);
-}
-
- 
 MessageTrigger::MessageTrigger()
     : m_message(0)
 {
@@ -530,8 +482,57 @@ std::string Trigger::listBundles() const
 
  
  
+Trigger::TriggerType PoseTrigger::getType() const   { return TRIGGERTYPE_POSE; }
+std::string PoseTrigger::getTypeName() const        { return std::string("PoseTrigger"); }
+
+bool PoseTrigger::update(AnimationSystem& system)
+{
+    if (!m_children.empty())
+    {
+        unsigned int index = system.m_triggerPose;
+        const unsigned int count = static_cast<unsigned int>(m_children.size());
+        if (index >= count)
+            index = count - 1;
+        if (!m_children[index]->update(system))
+            return false;
+    }
+    Trigger::applyAnimations(system);
+    return true;
+}
+
+Trigger::TriggerType RandomTrigger::getType() const { return TRIGGERTYPE_RANDOM; }
+std::string RandomTrigger::getTypeName() const      { return std::string("RandomTrigger"); }
+
+void RandomTrigger::applyAnimations(AnimationSystem& system)
+{
+    if (m_bundles.empty())
+        return;
+    const unsigned int pick = static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());
+    system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);
+}
+
+bool IdleTrigger::update(AnimationSystem& system)
+/* RECON: different 33:11431 */ {
+    const float idle = system.getIdleTime();
+    if (idle == 0.0f || m_idleTimeMin >= m_idleTimeMax)
+        return true;
+
+    if (m_nextIdleTime > system.getIdleTime() || system.getIdleTime() > m_idleTimeMax)
+        return true;
+
+    m_nextIdleTime = static_cast<float>(bf2crt::rand() % 100) / 100.0f * (m_idleTimeMax - m_idleTimeMin)
+                   + m_idleTimeMin;
+    if (!m_bundles.empty())
+    {
+        const unsigned int pick =
+            static_cast<unsigned int>(bf2crt::rand()) % static_cast<unsigned int>(m_bundles.size());
+        system.playBundle(this, m_bundles[pick], m_prio, -1.0f, 1.0f);
+    }
+    return Trigger::update(system);
+}
+
 void IdleTrigger::makeScript(hfe::io::IStream* stream)
-/* RECON: different 33:58023 */ {
+{
     Trigger::makeScript(stream);
     std::ostringstream output;
     std::ostream& line = output << "animationTrigger.idleTime ";

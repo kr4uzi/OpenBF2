@@ -1411,13 +1411,13 @@ gsi_bool B64EncodeStream(B64StreamData *data, char output[4])
 
 	if(data->len <= 0)
 		return gsi_false;
-	
+
 	// 10-31-2004 : Added by Saad Nader
 	// now supports URL safe encoding
 	////////////////////////////////////////////////
 	switch(data->encodingType)
-	{	
-		case 1: 
+	{
+		case 1:
 			encoding = alternateEncoding;
 			break;
 		case 2:
@@ -1454,6 +1454,108 @@ gsi_bool B64EncodeStream(B64StreamData *data, char output[4])
 
 	return gsi_true;
 }
+
+///////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+#if ((defined(_WIN32) && !defined(_XBOX)) || defined(_UNIX))
+
+static void GenerateID(char *keyval)
+/* RECON: unverified */ {
+	int i;
+	const char crypttab[63] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+#ifdef _WIN32
+	LARGE_INTEGER l1;
+	UINT seed;
+	if (QueryPerformanceCounter(&l1))
+		seed = (l1.LowPart ^ l1.HighPart);
+	else
+		seed = 0;
+	Util_RandSeed(seed ^ GetTickCount() ^ (unsigned long)time(NULL) ^ clock());
+#else
+	Util_RandSeed(time(NULL) ^ clock());
+#endif
+	for (i = 0; i < 19; i++)
+		if (i == 4 || i == 9 || i == 14)
+			keyval[i] = '-';
+	else
+		keyval[i] = crypttab[Util_RandInt(0, 62)];
+	keyval[19] = 0;
+}
+
+#ifndef PATH_MAX
+#define PATH_MAX MAX_PATH
+#endif
+
+#ifdef _WIN32
+#define REG_KEY	  "Software\\GameSpy\\GameSpy 3D\\Registration"
+#endif
+
+const char * GOAGetUniqueID_Internal(void)
+/* RECON: different 33:14706 */ {
+	static char keyval[PATH_MAX] = "";
+	unsigned int ret;
+
+#ifdef _WIN32
+	int docreate;
+	HKEY thekey;
+	DWORD thetype = REG_SZ;
+	DWORD len = MAX_PATH;
+	DWORD disp;
+
+	if (RegOpenKeyExA(HKEY_CURRENT_USER, REG_KEY, 0, KEY_ALL_ACCESS, &thekey) != ERROR_SUCCESS)
+		docreate = 1;
+	else
+		docreate = 0;
+	ret = RegQueryValueExA(thekey, (LPCSTR)"Crypt", 0, &thetype, (LPBYTE)keyval, &len);
+#else
+	FILE *f;
+	f = fopen("id.bin","r");
+	if (!f)
+		ret = 0;
+	else
+	{
+		ret = fread(keyval,1,19,f);
+		keyval[ret] = 0;
+		fclose(f);
+	}
+#endif
+
+	if (ret != 0 || strlen(keyval) != 19)//need to generate a new key
+	{
+		GenerateID(keyval);
+#ifdef _WIN32
+		if (docreate)
+		{
+			ret = RegCreateKeyExA(HKEY_CURRENT_USER, REG_KEY, 0, NULL, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &thekey, &disp);
+		}
+		RegSetValueExA(thekey, (LPCSTR)"Crypt", 0, REG_SZ, (const LPBYTE)keyval, strlen(keyval)+1);
+#else
+		f = fopen("id.bin","w");
+		if (f)
+		{
+			fwrite(keyval,1,19,f);
+			fclose(f);
+		} else
+			keyval[0] = 0; //don't generate one each time!!
+#endif
+	}
+
+#ifdef _WIN32
+	RegCloseKey(thekey);
+#endif
+
+	// Strip out the -'s.
+	/////////////////////
+	memmove(keyval + 4, keyval + 5, 4);
+	memmove(keyval + 8, keyval + 10, 4);
+	memmove(keyval + 12, keyval + 15, 4);
+	keyval[16] = '\0';
+
+	return keyval;
+}
+
+#endif
+
 
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
@@ -1806,105 +1908,6 @@ static const char * GOAGetUniqueID_Internal(void)
 #endif // UNIQUEID
 #endif // _PS2
 
-
-#if ((defined(_WIN32) && !defined(_XBOX)) || defined(_UNIX))
-
-static void GenerateID(char *keyval)
-/* RECON: unverified */ {
-	int i;
-	const char crypttab[63] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-#ifdef _WIN32
-	LARGE_INTEGER l1;
-	UINT seed;
-	if (QueryPerformanceCounter(&l1))
-		seed = (l1.LowPart ^ l1.HighPart);
-	else
-		seed = 0;
-	Util_RandSeed(seed ^ GetTickCount() ^ (unsigned long)time(NULL) ^ clock());
-#else
-	Util_RandSeed(time(NULL) ^ clock());
-#endif
-	for (i = 0; i < 19; i++)
-		if (i == 4 || i == 9 || i == 14)
-			keyval[i] = '-';
-	else
-		keyval[i] = crypttab[Util_RandInt(0, 62)];
-	keyval[19] = 0;
-}
-
-#ifndef PATH_MAX
-#define PATH_MAX MAX_PATH
-#endif
-
-#ifdef _WIN32
-#define REG_KEY	  "Software\\GameSpy\\GameSpy 3D\\Registration"
-#endif
-
-const char * GOAGetUniqueID_Internal(void)
-/* RECON: different 33:14706 */ {
-	static char keyval[PATH_MAX] = "";
-	unsigned int ret;
-
-#ifdef _WIN32
-	int docreate;
-	HKEY thekey;
-	DWORD thetype = REG_SZ;
-	DWORD len = MAX_PATH;
-	DWORD disp;
-
-	if (RegOpenKeyExA(HKEY_CURRENT_USER, REG_KEY, 0, KEY_ALL_ACCESS, &thekey) != ERROR_SUCCESS)
-		docreate = 1;
-	else
-		docreate = 0;
-	ret = RegQueryValueExA(thekey, (LPCSTR)"Crypt", 0, &thetype, (LPBYTE)keyval, &len);
-#else
-	FILE *f;
-	f = fopen("id.bin","r");
-	if (!f)
-		ret = 0;
-	else
-	{
-		ret = fread(keyval,1,19,f);
-		keyval[ret] = 0;
-		fclose(f);
-	}
-#endif
-
-	if (ret != 0 || strlen(keyval) != 19)//need to generate a new key
-	{
-		GenerateID(keyval);
-#ifdef _WIN32
-		if (docreate)
-		{
-			ret = RegCreateKeyExA(HKEY_CURRENT_USER, REG_KEY, 0, NULL, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &thekey, &disp);
-		}
-		RegSetValueExA(thekey, (LPCSTR)"Crypt", 0, REG_SZ, (const LPBYTE)keyval, strlen(keyval)+1);
-#else
-		f = fopen("id.bin","w");
-		if (f)
-		{
-			fwrite(keyval,1,19,f);
-			fclose(f);
-		} else
-			keyval[0] = 0; //don't generate one each time!!
-#endif
-	}
-
-#ifdef _WIN32
-	RegCloseKey(thekey);
-#endif
-
-	// Strip out the -'s.
-	/////////////////////
-	memmove(keyval + 4, keyval + 5, 4);
-	memmove(keyval + 8, keyval + 10, 4);
-	memmove(keyval + 12, keyval + 15, 4);
-	keyval[16] = '\0';
-	
-	return keyval;
-}
-
-#endif
 
 #ifdef _PSP
 // Included here so that the implementation can appear in gsPlatformPSP.c

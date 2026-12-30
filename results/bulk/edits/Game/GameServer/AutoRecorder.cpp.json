@@ -31,6 +31,14 @@
     {
       "new": "    return settings->stringGet(std::string(\"GSModDirectory\"), std::string(\"mods/bf2\"))\n        + \"/\" + std::string(\"demos/auto_\") + stamp + \".bf2demo\";\n",
       "old": "    std::string modDir = settings->stringGet(std::string(\"GSModDirectory\"), std::string(\"mods/bf2\"));\n    modDir.append(\"/\");\n\n    std::string name = modDir + std::string(\"demos/auto_\") + stamp;\n    name.append(\".bf2demo\");\n    return name;\n"
+    },
+    {
+      "new": "",
+      "old": "std::string AutoRecorder::makeFilename()\n{\n    std::string stamp = systemInfo()->getDateTimeString();\n\n    for (;;)\n    {\n        const std::string::size_type bad = stamp.find_first_not_of(\"0123456789_\");\n        if (bad == std::string::npos)\n            break;\n        stamp[bad] = '_';\n    }\n\n    return settings->stringGet(std::string(\"GSModDirectory\"), std::string(\"mods/bf2\"))\n        + \"/\" + std::string(\"demos/auto_\") + stamp + \".bf2demo\";\n}\n\n \n \n \n"
+    },
+    {
+      "new": "\n\nstd::string AutoRecorder::makeFilename()\n{\n    std::string stamp = systemInfo()->getDateTimeString();\n\n    for (;;)\n    {\n        const std::string::size_type bad = stamp.find_first_not_of(\"0123456789_\");\n        if (bad == std::string::npos)\n            break;\n        stamp[bad] = '_';\n    }\n\n    return settings->stringGet(std::string(\"GSModDirectory\"), std::string(\"mods/bf2\"))\n        + \"/\" + std::string(\"demos/auto_\") + stamp + \".bf2demo\";\n}\n\n\n\n\nclass AutoRecorderLock\n",
+      "old": "\n \n \n \nclass AutoRecorderLock\n"
     }
   ],
   "version": 1

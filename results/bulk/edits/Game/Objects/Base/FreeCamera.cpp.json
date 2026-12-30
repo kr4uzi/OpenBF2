@@ -127,6 +127,18 @@
     {
       "new": "namespace {\n\ninline bool inputPressed(",
       "old": "namespace {\n\ninline IPlayerControlObject* findPlayerControlObject(IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\ninline bool inputPressed("
+    },
+    {
+      "new": "\nvoid FreeCamera::resetTraceCamera()\n",
+      "old": "\n \n \nvoid FreeCamera::resetTraceCamera()\n"
+    },
+    {
+      "new": "    _float194 = 0.0f;\n}\n\nnamespace {\n\ninline IPlayerControlObject* findPlayerControlObject(IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\n}\n\nvoid FreeCamera::resetCameraView(bool update)\n{\n    if (!update)\n        return;\n\n    IPlayerControlObject* pco = findPlayerControlObject(this);\n\n    if (pco)\n    {\n        IPlayer* player = pco->getOccupingPlayer();\n        if (player)\n        {\n            player->setFov(0.0f, 0.0f);\n            return;\n        }\n\n\n        Debug(DEBUGTYPE_6, \"Game/Objects/Base/FreeCamera.cpp\", 760, \"\")\n            << \"tl: Wanted to update fov for camera \" << this\n            << \" but no occupying player found\";\n    }\n    else\n    {\n\n        Debug(DEBUGTYPE_6, \"Game/Objects/Base/FreeCamera.cpp\", 765, \"\")\n            << \"tl: Wanted to update fov for camera \" << this\n            << \" but no pco found.\";\n    }\n}\n\n \n \n \n \nbool FreeCamera::setViewMode(CameraViewMode mode, IObject* object, bool  )\n",
+      "old": "    _float194 = 0.0f;\n}\n\n \n \nbool FreeCamera::setViewMode(CameraViewMode mode, IObject* object, bool  )\n"
+    },
+    {
+      "new": "",
+      "old": "}\n\nnamespace {\n\ninline IPlayerControlObject* findPlayerControlObject(IObject* object)\n{\n    for (; object; object = object->getParent())\n    {\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n    }\n    return 0;\n}\n\n}\n\nvoid FreeCamera::resetCameraView(bool update)\n{\n    if (!update)\n        return;\n\n    IPlayerControlObject* pco = findPlayerControlObject(this);\n\n    if (pco)\n    {\n        IPlayer* player = pco->getOccupingPlayer();                  \n        if (player)\n        {\n            player->setFov(0.0f, 0.0f);                              \n            return;\n        }\n\n         \n        Debug(DEBUGTYPE_6, \"Game/Objects/Base/FreeCamera.cpp\", 760, \"\")\n            << \"tl: Wanted to update fov for camera \" << this\n            << \" but no occupying player found\";\n    }\n    else\n    {\n         \n        Debug(DEBUGTYPE_6, \"Game/Objects/Base/FreeCamera.cpp\", 765, \"\")\n            << \"tl: Wanted to update fov for camera \" << this\n            << \" but no pco found.\";\n    }\n"
     }
   ],
   "version": 1

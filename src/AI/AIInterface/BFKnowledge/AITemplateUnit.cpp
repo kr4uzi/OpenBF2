@@ -31,7 +31,18 @@ inline IAISettings* settings()
     return static_cast<IAISettings*>(CommonSingletonServer::m_iaiSettings);
 }
 
- 
+// Local form of checkPointer.h for the strength tables. It reports the position in that header,
+// but writes through Debug::getStream(). Belongs into the header once its other users allow it.
+inline int* checkPointer(int* p)
+/* RECON: unverified */ {
+    if (!p)
+        Debug(DebugTypeError, "AI/AIDLL/AI/AIUtils/checkPointer.h", 46, "").getStream()
+            << "AI::Allocation failed";
+
+    return p;
+}
+
+
 static int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  
 io::PlayerInputMap pcoIdToPositionSelect(int pcoId)
 {
@@ -72,7 +83,7 @@ AITemplateUnit::AITemplateUnit()
       m_equipmentType(777), m_initialized(false), m_useNoPathfindingToGetToObject(false),
       m_hasExposedSoldier(false), m_alwaysTargetSoldier(false), m_cullDistance(1000.0f),
       m_cullDistanceSquared(1000000.0f), m_selectKey(io::PIPositionSelect1)
-/* RECON: different 33:57748 33:63317 */ {
+{
     int i;
     for (i = 0; i < settings()->getNStrategicStrengths(); ++i)
         m_strategicStrengths[i] = 0;

@@ -190,6 +190,22 @@ public:
     virtual TargetType getTargetType() const = 0;             
 };
 
+// A vector member that is cleared through its components when it is constructed.
+struct ClearedVec3 : public Vec3
+{
+    ClearedVec3() /* RECON: unverified */ { clear(&x); }
+
+    using Vec3::operator=;
+
+private:
+    static void clear(float* v)
+    /* RECON: unverified */ {
+        v[0] = 0.0f;
+        v[1] = 0.0f;
+        v[2] = 0.0f;
+    }
+};
+
 class GenericProjectile : public Bundle,
                           public IProjectileObject,
                           public ISoundNode
@@ -435,16 +451,16 @@ private:
       float m_worldLaunchTime;              
       int   m_dword194;                    
       int   m_dword198;                    
-      Vec3  m_vec19C;                      
-      Vec3  m_startPos;                    
+      ClearedVec3 m_vec19C;                     
+      ClearedVec3 m_startPos;                   
       float m_dword1B4;                    
       int   m_dword1B8;                    
       int   m_dword1BC;                    
       float m_damage;                      
       int   m_dword1C4;                    
       int   m_tick1C8;                     
-      Vec3  m_vector1CC;                   
-      Vec3  m_vec1D8;                      
+      ClearedVec3 m_vector1CC;                  
+      ClearedVec3 m_vec1D8;                     
       void* m_targetObjectWeak;            
                                                       
       ICameraObject* m_projectileCamera;   
@@ -467,14 +483,14 @@ private:
                                                       
       unsigned int m_playedImpactEffectAtTick;
       bool  m_byte20C;                     
-      Vec3  m_vec210;                      
+      ClearedVec3 m_vec210;                     
       IObject* m_trailEffectObject;         
       int   m_explosionType;               
                                                       
                                                       
       IBase* m_geometrySwap224;            
       IBase* m_geometrySwap228;            
-      Vec3  m_vec22C;                      
+      ClearedVec3 m_vec22C;                     
 
      
      

@@ -183,71 +183,8 @@ void normaliseVec3(Vec3& v)
     v.x *= inverse; v.y *= inverse; v.z *= inverse;
 }
 
-#if DEDICATED && !defined(_MSC_VER)
- 
- 
-bool projectileTracerBasis(Vec3& direction, Vec3& right, Vec3& up)
-/* RECON: unverified */ {
-    const __typeof__(projectile_frame::load(direction)) v = projectile_frame::load(direction);
-    const __typeof__(((((((v.y)*(v.y)))+(((v.x)*(v.x)))))+(((v.z)*(v.z))))) squared = ((((((v.y)*(v.y)))+(((v.x)*(v.x)))))+(((v.z)*(v.z))));
-    if (!((squared)>((0.025f))))
-        return false;
-    projectile_frame::normalise(direction,squared,false);
-    if (std::fabs(direction.x) < 0.000099999997f && std::fabs(direction.z) < 0.000099999997f)
-    {
-        right=Vec3(1,0,0);
-        if (direction.y > 0.0f)
-        {
-            direction=Vec3(0,1,0);
-            up=Vec3(0,0,-1);
-        }
-        else
-        {
-            direction=Vec3(0,-1,0);
-            up=Vec3(0,0,1);
-        }
-    }
-    else
-    {
-        const __typeof__(projectile_frame::load(direction)) d = projectile_frame::load(direction);
-        const __typeof__(projectile_frame::cross(projectile_frame::load(Vec3(0,1,0)),d)) r = projectile_frame::cross(projectile_frame::load(Vec3(0,1,0)),d);
-        right = projectile_frame::stored(r);
-        up = projectile_frame::stored(projectile_frame::cross(d,r));
-    }
-    return true;
 }
 
- 
- 
-bool projectileAcceleration(const Vec3& input, const Vec3& forward, float maximum,
-                            float force, Vec3& acceleration)
-/* RECON: unverified */ {
-    const __typeof__(projectile_frame::load(input)) v = projectile_frame::load(input);
-    const __typeof__(((((((v.x)*(v.x)))+(((v.y)*(v.y)))))+(((v.z)*(v.z))))) squared = ((((((v.x)*(v.x)))+(((v.y)*(v.y)))))+(((v.z)*(v.z))));
-    __typeof__(sqrtf(squared)) speed = sqrtf(squared);
-    if (((speed)!=(speed)))
-        speed = (std::sqrt(((float)(squared))));
-    Vec3 direction = input;
-    projectile_frame::normalise(direction,squared,true,&speed);
-    const __typeof__(projectile_frame::load(direction)) d = projectile_frame::load(direction);
-    const __typeof__(projectile_frame::load(forward)) f = projectile_frame::load(forward);
-    const __typeof__(((speed)*(((((((d.x)*(f.x)))+(((d.y)*(f.y)))))+(((d.z)*(f.z))))))) along = ((speed)*(((((((d.x)*(f.x)))+(((d.y)*(f.y)))))+(((d.z)*(f.z))))));
-    if (!(((maximum))>=(along)))
-        return false;
-    __typeof__(projectile_frame::load(forward)) scaled = f;
-    scaled.x = ((f.x)*((force)));
-    scaled.y = ((f.y)*((force)));
-    scaled.z = ((f.z)*((force)));
-    acceleration = projectile_frame::stored(scaled);
-    return true;
-}
-#endif
-
-}  
-
- 
- 
- 
 inline int GenericProjectile::getTemplatePhysicsType() const
 /* RECON: unverified */ {
     return m_template->m_physicsType;
@@ -283,7 +220,7 @@ GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemp
       m_trailEffectObject(0),
       m_geometrySwap224(0),
       m_geometrySwap228(0)
-/* RECON: different 33:36486 33:57408 */ {
+{
     typedef object_detail::LayoutAccess L;
 
     GenericProjectileTemplate* tpl = const_cast<GenericProjectileTemplate*>(m_template);
@@ -291,7 +228,7 @@ GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemp
         tpl->m_field198 = static_cast<MaterialManager*>(materialManager)
                               ->getMaterialPtr(static_cast<unsigned int>(tpl->m_material));
 
-    m_collisionComp = 0;                              
+    m_collisionComp = 0;
     m_detonationComp = 0;
     m_seekComp = 0;
     m_followComp = 0;
@@ -299,7 +236,6 @@ GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemp
     m_penetrateComp = 0;
     m_soundComp = 0;
 
-     
     if (getTemplatePhysicsType() == 3 || getTemplatePhysicsType() == 4)
     {
         PointPhysicsNode* const node = static_cast<PointPhysicsNode*>(L::physicsNode(this));
@@ -312,6 +248,72 @@ GenericProjectile::GenericProjectile(const GenericProjectileTemplate* objectTemp
         }
     }
 }
+
+namespace {
+
+#if DEDICATED && !defined(_MSC_VER)
+ 
+ 
+bool projectileTracerBasis(Vec3& direction, Vec3& right, Vec3& up)
+/* RECON: unverified */ {
+    const __typeof__(projectile_frame::load(direction)) v = projectile_frame::load(direction);
+    const __typeof__(((((((v.y)*(v.y)))+(((v.x)*(v.x)))))+(((v.z)*(v.z))))) squared = ((((((v.y)*(v.y)))+(((v.x)*(v.x)))))+(((v.z)*(v.z))));
+    if (!((squared)>((0.025f))))
+        return false;
+    projectile_frame::normalise(direction,squared,false);
+    if (std::fabs(direction.x) < 0.000099999997f && std::fabs(direction.z) < 0.000099999997f)
+    {
+        right=Vec3(1,0,0);
+        if (direction.y > 0.0f)
+        {
+            direction=Vec3(0,1,0);
+            up=Vec3(0,0,-1);
+        }
+        else
+        {
+            direction=Vec3(0,-1,0);
+            up=Vec3(0,0,1);
+        }
+    }
+    else
+    {
+        const __typeof__(projectile_frame::load(direction)) d = projectile_frame::load(direction);
+        const __typeof__(projectile_frame::cross(projectile_frame::load(Vec3(0,1,0)),d)) r = projectile_frame::cross(projectile_frame::load(Vec3(0,1,0)),d);
+        right = projectile_frame::stored(r);
+        up = projectile_frame::stored(projectile_frame::cross(d,r));
+    }
+    return true;
+}
+
+bool projectileAcceleration(const Vec3& input, const Vec3& forward, float maximum,
+                            float force, Vec3& acceleration)
+/* RECON: unverified */ {
+    const __typeof__(projectile_frame::load(input)) v = projectile_frame::load(input);
+    const __typeof__(((((((v.x)*(v.x)))+(((v.y)*(v.y)))))+(((v.z)*(v.z))))) squared = ((((((v.x)*(v.x)))+(((v.y)*(v.y)))))+(((v.z)*(v.z))));
+    __typeof__(sqrtf(squared)) speed = sqrtf(squared);
+    if (((speed)!=(speed)))
+        speed = (std::sqrt(((float)(squared))));
+    Vec3 direction = input;
+    projectile_frame::normalise(direction,squared,true,&speed);
+    const __typeof__(projectile_frame::load(direction)) d = projectile_frame::load(direction);
+    const __typeof__(projectile_frame::load(forward)) f = projectile_frame::load(forward);
+    const __typeof__(((speed)*(((((((d.x)*(f.x)))+(((d.y)*(f.y)))))+(((d.z)*(f.z))))))) along = ((speed)*(((((((d.x)*(f.x)))+(((d.y)*(f.y)))))+(((d.z)*(f.z))))));
+    if (!(((maximum))>=(along)))
+        return false;
+    __typeof__(projectile_frame::load(forward)) scaled = f;
+    scaled.x = ((f.x)*((force)));
+    scaled.y = ((f.y)*((force)));
+    scaled.z = ((f.z)*((force)));
+    acceleration = projectile_frame::stored(scaled);
+    return true;
+}
+#endif
+
+}
+
+ 
+ 
+ 
 
  
  
@@ -1538,13 +1540,14 @@ void GenericProjectile::initOnLaunch()
 }
 
  
+
+ 
+ 
 void GenericProjectile::setPlayer(IPlayer* player)
 /* RECON: different 33:65738 */ {
     m_player = player ? player->getWeakPtr() : WeakPtr<IPlayer>();
 }
 
- 
- 
 IPlayer* GenericProjectile::getPlayer() const
 {
     return m_player.get();
@@ -1772,10 +1775,6 @@ void GenericProjectile::turnIntoTracer(bool tracer)
     m_byte1FC = tracer;
 }
 
- 
- 
- 
- 
 void GenericProjectile::setAssociatedTracer(IProjectileObject* tracer)
 /* RECON: different 33:21906 */ {
     WeakPtr<IProjectileObject> weak = tracer->getWeakPtr();

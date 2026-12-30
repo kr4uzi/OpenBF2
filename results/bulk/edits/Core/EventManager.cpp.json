@@ -51,6 +51,10 @@
     {
       "new": "bool EventManager::unregisterEventHandler(EventCategory category, IEventListener* listener)\n{\n    BF_ASSERT(listener != 0);\n    if (listener == 0 || category > 12)\n        return false;\n\n    Handler* head = m_handlers[category];\n    if (head == 0)\n        return false;\n\n    Handler* cur  = head;\n",
       "old": "bool EventManager::unregisterEventHandler(EventCategory category, IEventListener* listener)\n{\n    if (listener == 0 || category > 12)\n        return false;\n\n    Handler* head = m_handlers[category];\n    Handler* cur  = head;\n"
+    },
+    {
+      "new": "    else\n    {\n        names.insert(std::make_pair(id, std::string(name)));\n    }\n\n    BF_ASSERT(names.find(id) != names.end());\n",
+      "old": "\n    names.insert(std::make_pair(id, std::string(name)));\n"
     }
   ],
   "version": 1

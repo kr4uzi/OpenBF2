@@ -87,6 +87,10 @@
     {
       "new": "        if (m_sounds[i])\n            m_sounds[i]->release();\n    }\n}\n",
       "old": "        if (m_sounds[i])\n            m_sounds[i]->release();\n    }\n    ::operator delete(m_soundNode);\n}\n"
+    },
+    {
+      "new": "                      \"Game/Objects/Weapons/SoundComponents/DefaultSoundComp.cpp\", 265, \"\").getStream()\n",
+      "old": "                      \"Game/Objects/Weapons/SoundComponents/DefaultSoundComp.cpp\", 265, \"\")\n"
     }
   ],
   "version": 1

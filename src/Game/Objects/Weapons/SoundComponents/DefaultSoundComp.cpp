@@ -228,7 +228,7 @@ bool DefaultSoundComp::requestFire(bool, bool alternate)
 }
 
 void DefaultSoundComp::reload(ReloadState state)
-/* RECON: different 33:21322 */ {
+{
     const int stateValue = static_cast<int>(state);
     if (stateValue == 2)
         return;
@@ -269,7 +269,7 @@ void DefaultSoundComp::reload(ReloadState state)
                 break;
             default:
                 Debug(DEBUGTYPE_6,
-                      "Game/Objects/Weapons/SoundComponents/DefaultSoundComp.cpp", 265, "")
+                      "Game/Objects/Weapons/SoundComponents/DefaultSoundComp.cpp", 265, "").getStream()
                     << "Unhandled reload state";
                 break;
             }

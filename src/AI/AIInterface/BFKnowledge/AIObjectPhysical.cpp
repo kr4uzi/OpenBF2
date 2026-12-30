@@ -208,7 +208,7 @@ bool AIObjectPhysical::hasPhysicsEnabled()
  
  
 float AIObjectPhysical::getSubSpheres2d(std::vector<Vec2>& out) const
-/* RECON: different 33:26392 */ {
+{
     const LocalBoundingBox* const minimum = getLocalBoundingBox();
     const LocalBoundingBox* const maximum = getLocalBoundingBox();
     const float minX = minimum->m_min.x;

@@ -557,7 +557,7 @@ GHTTPBool ghiSetRequestProxy
 	GHTTPRequest request,
 	const char * server
 )
-/* RECON: different 33:67723 */ {
+{
 	// Obtain the connection for this request
 	GHIConnection* connection = ghiRequestToConnection(request);
 	if (connection == NULL)

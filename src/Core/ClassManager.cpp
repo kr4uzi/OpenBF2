@@ -47,32 +47,45 @@ ClassManager::~ClassManager()
  
  
  
-void ClassManager::unregisterServer(IClassServer* server)
-/* RECON: different 33:28213 */ {
-    findServer(server);
+void ClassManager::createSingleton(const std::string& name, SingletonInfo& info)
+/* RECON: different 33:56549 */ {
+    if (*info.instance)
+        (*info.instance)->release();
+
+    *info.instance = createInstance(info.classId, info.iid, 0);
+
 
     char buffer[304];
+    std::string className;
+    if (!getClassName(info.classId, className))
+        className = formatString("Unknown ID %d", info.classId);
+}
 
-    std::vector<SingletonRegInfo> singletons;
-    server->getSingletonList(singletons);
-
-    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();
-         s != singletons.rend(); ++s)
-        unregisterSingleton(s->name);
+void ClassManager::registerSingleton(const SingletonRegInfo& info)
+/* RECON: different 33:46050 */ {
+    char buffer[256];
 
 
-    std::vector<ClassRegInfo> classes;
-    server->getClassList(classes);
 
-    for (std::vector<ClassRegInfo>::reverse_iterator c = classes.rbegin();
-         c != classes.rend(); ++c)
-    {
-        std::vector<ClassInfo>::iterator it =
-            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);
-        m_classInfos.erase(it);
-    }
+    SingletonInfo si;
+    si.instance = info.instance;
+    si.iid      = info.iid;
+    si.classId  = info.classId;
+    si.flags    = info.flags;
 
-    removeServer(server);
+    m_normalSingletons[info.name] = si;
+
+
+
+
+    if (si.flags & 2)
+        createSingleton(info.name, si);
+
+
+
+    std::string className;
+    if (!getClassName(si.classId, className))
+        className = formatString("Unknown ID %d", si.classId);
 }
 
 void ClassManager::setDefaultClass(unsigned int iid, unsigned int classId)
@@ -86,9 +99,9 @@ void ClassManager::registerServer(IClassServer* server)
 
     addServer(server);
 
-     
+
     std::vector<ClassRegInfo> classes;
-    server->getClassList(classes);                
+    server->getClassList(classes);
 
     for (std::vector<ClassRegInfo>::iterator c = classes.begin(); c != classes.end(); ++c)
     {
@@ -118,12 +131,40 @@ void ClassManager::registerServer(IClassServer* server)
         m_classInfos.push_back(info);
     }
 
-     
+
     std::vector<SingletonRegInfo> singletons;
-    server->getSingletonList(singletons);         
+    server->getSingletonList(singletons);
 
     for (std::vector<SingletonRegInfo>::iterator s = singletons.begin(); s != singletons.end(); ++s)
-        registerSingleton(*s);                    
+        registerSingleton(*s);
+}
+
+void ClassManager::unregisterServer(IClassServer* server)
+{
+    bool found = findServer(server);
+    BF_ASSERT(found);
+
+    std::vector<SingletonRegInfo> singletons;
+    server->getSingletonList(singletons);
+
+    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();
+         s != singletons.rend(); ++s)
+        unregisterSingleton(s->name);
+
+
+    std::vector<ClassRegInfo> classes;
+    server->getClassList(classes);
+
+    for (std::vector<ClassRegInfo>::reverse_iterator c = classes.rbegin();
+         c != classes.rend(); ++c)
+    {
+        std::vector<ClassInfo>::iterator it =
+            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);
+        BF_ASSERT(it != m_classInfos.end());
+        m_classInfos.erase(it);
+    }
+
+    removeServer(server);
 }
 
  
@@ -151,19 +192,6 @@ void ClassManager::initSingletons()
  
  
  
-void ClassManager::createSingleton(const std::string& name, SingletonInfo& info)
-/* RECON: different 33:56549 */ {
-    if (*info.instance)
-        (*info.instance)->release();
-
-    *info.instance = createInstance(info.classId, info.iid, 0);    
-
-     
-    char buffer[304];
-    std::string className;
-    if (!getClassName(info.classId, className))
-        className = formatString("Unknown ID %d", info.classId);
-}
 
 
  
@@ -209,32 +237,6 @@ IBase* ClassManager::createInstance(std::string name, unsigned int iid, IBase* o
  
  
  
-void ClassManager::registerSingleton(const SingletonRegInfo& info)
-/* RECON: different 33:46050 */ {
-    char buffer[256];
-     
-     
-     
-    SingletonInfo si;
-    si.instance = info.instance;
-    si.iid      = info.iid;
-    si.classId  = info.classId;
-    si.flags    = info.flags;
-
-    m_normalSingletons[info.name] = si;
-
-     
-     
-     
-    if (si.flags & 2)
-        createSingleton(info.name, si);
-
-     
-     
-    std::string className;
-    if (!getClassName(si.classId, className))
-        className = formatString("Unknown ID %d", si.classId);
-}
 
  
  

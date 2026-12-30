@@ -148,17 +148,17 @@ typedef struct GHIConnection
 	GHTTPBool connectionClosed;   // If true, the connection has been closed (orderly or abortive)
 
 	GHTTPBool throttle;           // If true, throttle this connection.
-	gsi_time lastThrottleRecv;  // The last time we received on a throttled connection.
 
 	GHTTPPost post;               // If not NULL, a reference to a post object to upload with the request.
 	GHIPostingState postingState; // If posting, the state of the upload.
-	
-	gsi_time maxRecvTime;         // Max time spent receiving per call to "Think" - Prevents blocking on ultrafast connections
-
-	struct GHIEncryptor encryptor;
 
 	char * proxyOverrideServer;	  // Allows use of a different proxy than the global proxy
 	unsigned short proxyOverridePort;
+
+	struct GHIEncryptor encryptor;
+
+	gsi_time lastThrottleRecv;  // The last time we received on a throttled connection.
+	gsi_time maxRecvTime;         // Max time spent receiving per call to "Think" - Prevents blocking on ultrafast connections
 
 #if !defined(GSI_NO_THREADS)
 	GSIResolveHostnameHandle handle; //handle used for asychronous DNS lookups

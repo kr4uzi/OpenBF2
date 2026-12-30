@@ -629,56 +629,6 @@ void SimpleObject::handleMessage(TemplateMessage message, IPlayer* player, bool 
  
  
  
-bool SimpleObject::handleCollision(IObject* other, const Vec3& first, const Vec3& second,
-                                   const Vec3& third, int firstInt, int materialId,
-                                   CollisionFaceInfo* firstFace, CollisionFaceInfo* secondFace)
-/* RECON: different 33:20238 */ {
-    getRootParent(this);
-
-    bool result = true;
-    if (other)
-    {
-        Material* material = reinterpret_cast<MaterialManager*>(materialManager)
-                                 ->getMaterialPtr(static_cast<unsigned int>(materialId));
-        if (material && material->getIsBarbwire())
-        {
-            other->handleMessage(static_cast<TemplateMessage>(0), 0, false);
-            result = false;
-        }
-    }
-
-    IObjectComponent* armor = findSimpleObjectArmor(this);
-    if (armor)
-    {
-        if (static_cast<IArmorGLComp*>(armor)->collision(firstInt, materialId, other))
-        {
-            if (queryInterface(IID_IProjectileObject))
-            {
-                gameLogic->handleCollisionForProjectile(this, other, first, second, third,
-                                                        firstInt, materialId, firstFace, secondFace);
-            }
-            else
-            {
-                const Vec3 negated(-first.x, -first.y, -first.z);
-                float scratch[76];
-                (void)scratch;
-                gameLogic->handleCollision(other, this, negated, second, third,
-                                           materialId, firstInt, secondFace, firstFace);
-            }
-        }
-
-        const Vec3& position = getAbsolutePosition();
-        static_cast<IArmorGLComp*>(armor)->setLastCollisionHeight(position.y);
-    }
-    else if (queryInterface(IID_IProjectileObject))
-    {
-        gameLogic->handleCollisionForProjectile(this, other, first, second, third,
-                                                firstInt, materialId, firstFace, secondFace);
-    }
-
-    return result;
-}
-
 std::string SimpleObject::getArmorInfo()
 /* RECON: different 33:24517 */ {
     IObjectComponent* armor = findSimpleObjectArmor(this);
@@ -765,11 +715,11 @@ void SimpleObject::aiObjectCreateWithInstance()
     if (objectTemplate->m_isPortalPassing)
     {
         reinterpret_cast<IPortalManager*>(portalManager)
-            ->registerPortalPassingObject(this, objectTemplate->m_portalPassingPosition);    
+            ->registerPortalPassingObject(this, objectTemplate->m_portalPassingPosition);
     }
 }
 
- 
+
 
 void SimpleObject::initAiObjectAndPortal()
 /* RECON: unverified */ {
@@ -778,35 +728,36 @@ void SimpleObject::initAiObjectAndPortal()
         aiObjectCreate();
 
         if (m_aiObject)
-            static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();                     
+            static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();
     }
 
-     
+
     if (!m_parent)
     {
         IBase* const portalMesh = getPortalMesh(this, 0);
         if (portalMesh && static_cast<geom::IPortalMesh*>(portalMesh)->getPortalCount())
         {
-            reinterpret_cast<IPortalManager*>(portalManager)->registerSectorObject(this);   
+            reinterpret_cast<IPortalManager*>(portalManager)->registerSectorObject(this);
         }
     }
 }
 
- 
+
 void SimpleObject::enableAiObjectAndPortal()
 /* RECON: unverified */ {
     if (m_aiObject)
-        static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();                         
+        static_cast<hfe::ai::IAIObject*>(m_aiObject)->init();
 
     if (!m_parent)
     {
         IBase* const portalMesh = getPortalMesh(this, 0);
         if (portalMesh && static_cast<geom::IPortalMesh*>(portalMesh)->getPortalCount())
         {
-            reinterpret_cast<IPortalManager*>(portalManager)->registerSectorObject(this);   
+            reinterpret_cast<IPortalManager*>(portalManager)->registerSectorObject(this);
         }
     }
 }
+
 void SimpleObject::initNetworkableComp()
 /* RECON: different 33:18206 */ {
     const SimpleObjectTemplate* objectTemplate =
@@ -817,6 +768,56 @@ void SimpleObject::initNetworkableComp()
     const std::string& networkableInfo = objectTemplate->getNetworkableInfo();
     if (networkableInfo.compare("") != 0)
         setNetworkableComp(this, CID_SimpleObjectNetworkable);
+}
+
+bool SimpleObject::handleCollision(IObject* other, const Vec3& first, const Vec3& second,
+                                   const Vec3& third, int firstInt, int materialId,
+                                   CollisionFaceInfo* firstFace, CollisionFaceInfo* secondFace)
+{
+    getRootParent(this);
+
+    bool result = true;
+    if (other)
+    {
+        Material* material = reinterpret_cast<MaterialManager*>(materialManager)
+                                 ->getMaterialPtr(static_cast<unsigned int>(materialId));
+        if (material && material->getIsBarbwire())
+        {
+            other->handleMessage(static_cast<TemplateMessage>(0), 0, false);
+            result = false;
+        }
+    }
+
+    IObjectComponent* armor = findSimpleObjectArmor(this);
+    if (armor)
+    {
+        if (static_cast<IArmorGLComp*>(armor)->collision(firstInt, materialId, other))
+        {
+            if (queryInterface(IID_IProjectileObject))
+            {
+                gameLogic->handleCollisionForProjectile(this, other, first, second, third,
+                                                        firstInt, materialId, firstFace, secondFace);
+            }
+            else
+            {
+                const Vec3 negated(-first.x, -first.y, -first.z);
+                float scratch[76];
+                (void)scratch;
+                gameLogic->handleCollision(other, this, negated, second, third,
+                                           materialId, firstInt, secondFace, firstFace);
+            }
+        }
+
+        const Vec3& position = getAbsolutePosition();
+        static_cast<IArmorGLComp*>(armor)->setLastCollisionHeight(position.y);
+    }
+    else if (queryInterface(IID_IProjectileObject))
+    {
+        gameLogic->handleCollisionForProjectile(this, other, first, second, third,
+                                                firstInt, materialId, firstFace, secondFace);
+    }
+
+    return result;
 }
 
  

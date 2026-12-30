@@ -191,6 +191,66 @@
     {
       "new": "    server->release();\n",
       "old": "    server->release();                   \n}\n\n \n \n \n \nvoid ClassManager::unregisterServer(IClassServer* server)\n{\n    findServer(server);\n\n    char buffer[304];\n     \n    std::vector<SingletonRegInfo> singletons;\n    server->getSingletonList(singletons);         \n\n    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();\n         s != singletons.rend(); ++s)\n        unregisterSingleton(s->name);             \n\n     \n    std::vector<ClassRegInfo> classes;\n    server->getClassList(classes);                \n\n    for (std::vector<ClassRegInfo>::reverse_iterator c = classes.rbegin();\n         c != classes.rend(); ++c)\n    {\n        std::vector<ClassInfo>::iterator it =\n            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);\n        m_classInfos.erase(it);                   \n    }\n\n    removeServer(server);\n}\n\n \n \nvoid ClassManager::setDefaultClass(unsigned int iid, unsigned int classId)\n{\n    m_defaultClasses[iid] = classId;\n"
+    },
+    {
+      "new": "    bool found = findServer(server);\n    BF_ASSERT(found);\n",
+      "old": "    findServer(server);\n\n    char buffer[304];\n"
+    },
+    {
+      "new": "            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);\n        BF_ASSERT(it != m_classInfos.end());\n        m_classInfos.erase(it);\n",
+      "old": "            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);\n        m_classInfos.erase(it);\n"
+    },
+    {
+      "new": "void ClassManager::createSingleton(const std::string& name, SingletonInfo& info)\n",
+      "old": "void ClassManager::unregisterServer(IClassServer* server)\n"
+    },
+    {
+      "new": "    if (*info.instance)\n        (*info.instance)->release();\n",
+      "old": "    bool found = findServer(server);\n    BF_ASSERT(found);\n"
+    },
+    {
+      "new": "    *info.instance = createInstance(info.classId, info.iid, 0);\n",
+      "old": "    std::vector<SingletonRegInfo> singletons;\n    server->getSingletonList(singletons);\n\n    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();\n         s != singletons.rend(); ++s)\n        unregisterSingleton(s->name);\n"
+    },
+    {
+      "new": "    char buffer[304];\n    std::string className;\n    if (!getClassName(info.classId, className))\n        className = formatString(\"Unknown ID %d\", info.classId);\n}\n",
+      "old": "    std::vector<ClassRegInfo> classes;\n    server->getClassList(classes);\n"
+    },
+    {
+      "new": "void ClassManager::registerSingleton(const SingletonRegInfo& info)\n{\n    char buffer[256];\n",
+      "old": "    for (std::vector<ClassRegInfo>::reverse_iterator c = classes.rbegin();\n         c != classes.rend(); ++c)\n    {\n        std::vector<ClassInfo>::iterator it =\n            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);\n        BF_ASSERT(it != m_classInfos.end());\n        m_classInfos.erase(it);\n    }\n"
+    },
+    {
+      "new": "\n\n    SingletonInfo si;\n    si.instance = info.instance;\n    si.iid      = info.iid;\n    si.classId  = info.classId;\n    si.flags    = info.flags;\n\n    m_normalSingletons[info.name] = si;\n\n\n\n\n    if (si.flags & 2)\n        createSingleton(info.name, si);\n\n\n\n    std::string className;\n    if (!getClassName(si.classId, className))\n        className = formatString(\"Unknown ID %d\", si.classId);\n",
+      "old": "    removeServer(server);\n"
+    },
+    {
+      "new": "\n\n    std::vector<ClassRegInfo> classes;\n",
+      "old": "\n     \n    std::vector<ClassRegInfo> classes;\n"
+    },
+    {
+      "new": "    server->getClassList(classes);\n",
+      "old": "    server->getClassList(classes);                \n"
+    },
+    {
+      "new": "\n\n    std::vector<SingletonRegInfo> singletons;\n",
+      "old": "\n     \n    std::vector<SingletonRegInfo> singletons;\n"
+    },
+    {
+      "new": "    server->getSingletonList(singletons);\n",
+      "old": "    server->getSingletonList(singletons);         \n"
+    },
+    {
+      "new": "        registerSingleton(*s);\n}\n\nvoid ClassManager::unregisterServer(IClassServer* server)\n{\n    bool found = findServer(server);\n    BF_ASSERT(found);\n\n    std::vector<SingletonRegInfo> singletons;\n    server->getSingletonList(singletons);\n\n    for (std::vector<SingletonRegInfo>::reverse_iterator s = singletons.rbegin();\n         s != singletons.rend(); ++s)\n        unregisterSingleton(s->name);\n\n\n    std::vector<ClassRegInfo> classes;\n    server->getClassList(classes);\n\n    for (std::vector<ClassRegInfo>::reverse_iterator c = classes.rbegin();\n         c != classes.rend(); ++c)\n    {\n        std::vector<ClassInfo>::iterator it =\n            std::find(m_classInfos.begin(), m_classInfos.end(), c->name);\n        BF_ASSERT(it != m_classInfos.end());\n        m_classInfos.erase(it);\n    }\n\n    removeServer(server);\n",
+      "old": "        registerSingleton(*s);                    \n"
+    },
+    {
+      "new": "",
+      "old": "void ClassManager::createSingleton(const std::string& name, SingletonInfo& info)\n{\n    if (*info.instance)\n        (*info.instance)->release();\n\n    *info.instance = createInstance(info.classId, info.iid, 0);    \n\n     \n    char buffer[304];\n    std::string className;\n    if (!getClassName(info.classId, className))\n        className = formatString(\"Unknown ID %d\", info.classId);\n}\n"
+    },
+    {
+      "new": "",
+      "old": "void ClassManager::registerSingleton(const SingletonRegInfo& info)\n{\n    char buffer[256];\n     \n     \n     \n    SingletonInfo si;\n    si.instance = info.instance;\n    si.iid      = info.iid;\n    si.classId  = info.classId;\n    si.flags    = info.flags;\n\n    m_normalSingletons[info.name] = si;\n\n     \n     \n     \n    if (si.flags & 2)\n        createSingleton(info.name, si);\n\n     \n     \n    std::string className;\n    if (!getClassName(si.classId, className))\n        className = formatString(\"Unknown ID %d\", si.classId);\n}\n"
     }
   ],
   "version": 1

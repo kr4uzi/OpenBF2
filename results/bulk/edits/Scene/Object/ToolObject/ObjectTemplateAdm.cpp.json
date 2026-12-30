@@ -271,6 +271,22 @@
     {
       "new": "std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)\n{\n    std::stringstream out;\n",
       "old": "std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)\n{\n    std::ostringstream out;\n"
+    },
+    {
+      "new": "",
+      "old": " \n \nvoid ObjectTemplateAdm::setActiveObject(world::IObject* object)\n{\n    activateObject(object, false);\n}\n"
+    },
+    {
+      "new": "\nbool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)\n",
+      "old": "\n \nbool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)\n"
+    },
+    {
+      "new": "",
+      "old": "std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)\n{\n    std::stringstream out;\n    if (objectTemplate)\n        out << \"\\\"\" << objectTemplate->getName() << \"\\\" of primitive \"\n            << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());\n    else\n        out << \"No object template\";\n    return out.str();\n}\n\n \n \nstd::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)\n{\n    std::stringstream out;\n    if (objectTemplate)\n        out << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());\n    else\n        out << \"No object template\";\n    return out.str();\n}\n\n \n"
+    },
+    {
+      "new": "            out << static_cast<const void*>(it->second) << \"\\n\";\n    return out.str();\n}\n\n\n\nvoid ObjectTemplateAdm::setActiveObject(world::IObject* object)\n{\n    activateObject(object, false);\n}\n\n\n\n\nstd::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)\n{\n    std::stringstream out;\n    if (objectTemplate)\n        out << \"\\\"\" << objectTemplate->getName() << \"\\\" of primitive \"\n            << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());\n    else\n        out << \"No object template\";\n    return out.str();\n}\n\n\n\nstd::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)\n{\n    std::stringstream out;\n    if (objectTemplate)\n        out << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());\n    else\n        out << \"No object template\";\n    return out.str();\n",
+      "old": "            out << static_cast<const void*>(it->second) << \"\\n\";\n    return out.str();\n"
     }
   ],
   "version": 1

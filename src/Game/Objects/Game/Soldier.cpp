@@ -1261,48 +1261,6 @@ IObject* Soldier::getItem(int index)
 }
 
  
-IObject* Soldier::removeItem(int index)
-/* RECON: different 33:11329 */ {
-    if (index <= 0 && index >= static_cast<int>(m_itemObjects.size()))
-    {
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2513)
-            << "TBM: removeItem() wrong index:" << index;
-        return 0;                                                     
-    }
-
-    IObject* const item = m_itemObjects[index];
-    if (!item)
-        return 0;
-
-    if (item->getParent() == this)                                    
-        removeChild(item);
-    else if (item->getParent())
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2525) << "TBM: Item have wrong parent";
-
-    m_itemObjects[index] = 0;
-    static_cast<IItemObject*>(item->queryInterface(IID_IItemObject))
-        ->disableItem();                                              
-    reenablePhysics(item, false);
-    if (item->queryInterface(IID_IWeaponObject))
-        removeWeapon(item);
-    return item;
-}
-
- 
- 
- 
-IObject* Soldier::removeItem(IObject* item)
-{
-    for (size_t i = 1; i < m_itemObjects.size(); ++i)
-    {
-        if (m_itemObjects[i] == item)
-            return removeItem(static_cast<int>(i));
-    }
-    return 0;
-}
-
- 
- 
 void Soldier::handlePickupOnItem(IPlayer* player, IObject* item)
 {
     if (item->getTemplate()->getClassID() == CID_KitTemplate)
@@ -2610,7 +2568,7 @@ bool Soldier::hasRagdollLanded() const
  
  
 bool Soldier::enableItem(char index)
-/* RECON: different 33:49207 */ {
+{
     if (m_ragDoll)                                                   
         return false;
     const int itemIndex = index;
@@ -2636,7 +2594,7 @@ bool Soldier::enableItem(char index)
     }
     else
     {
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2615)
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2615).getStream()
             << "enableItem(), wrong index:" << itemIndex;
     }
 
@@ -2746,30 +2704,42 @@ bool Soldier::addItem(IObject* item, int index)
     return true;
 }
 
- 
- 
- 
- 
-void Soldier::removeWeapon(IObject* weapon)
+IObject* Soldier::removeItem(int index)
 {
-    for (unsigned int i = 0; i < m_weaponVec.size(); ++i)
+    if (index <= 0 && index >= static_cast<int>(m_itemObjects.size()))
     {
-        if (m_weaponVec[i] == weapon)
-        {
-            m_weaponVec.erase(m_weaponVec.begin() + i);
-            break;
-        }
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2513).getStream()
+            << "TBM: removeItem() wrong index:" << index;
+        return 0;
     }
 
-    for (int slot = 0; slot <= 2; ++slot)
+    IObject* const item = m_itemObjects[index];
+    if (!item)
+        return 0;
+
+    if (item->getParent() == this)
+        removeChild(item);
+    else if (item->getParent())
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 2525).getStream()
+            << "TBM: Item have wrong parent";
+
+    m_itemObjects[index] = 0;
+    static_cast<IItemObject*>(item->queryInterface(IID_IItemObject))
+        ->disableItem();
+    reenablePhysics(item, false);
+    if (item->queryInterface(IID_IWeaponObject))
+        removeWeapon(item);
+    return item;
+}
+
+IObject* Soldier::removeItem(IObject* item)
+{
+    for (size_t i = 1; i < m_itemObjects.size(); ++i)
     {
-        std::vector<IObject*>& weapons = m_weapons[slot];
-        m_activeWeapons[slot] = 0;
-        std::vector<IObject*>::iterator found =
-            std::find(weapons.begin(), weapons.end(), weapon);
-        if (found != weapons.end())
-            weapons.erase(found);
+        if (m_itemObjects[i] == item)
+            return removeItem(static_cast<int>(i));
     }
+    return 0;
 }
 
  
@@ -2984,7 +2954,29 @@ void Soldier::addWeapon(IObject* weapon)
     }
     Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 3323)
         << "Unknown weapon fire button for weapon, button : "
-        << weaponObjectGetFireInput(weaponObject);                     
+        << weaponObjectGetFireInput(weaponObject);
+}
+
+void Soldier::removeWeapon(IObject* weapon)
+{
+    for (unsigned int i = 0; i < m_weaponVec.size(); ++i)
+    {
+        if (m_weaponVec[i] == weapon)
+        {
+            m_weaponVec.erase(m_weaponVec.begin() + i);
+            break;
+        }
+    }
+
+    for (int slot = 0; slot <= 2; ++slot)
+    {
+        std::vector<IObject*>& weapons = m_weapons[slot];
+        m_activeWeapons[slot] = 0;
+        std::vector<IObject*>::iterator found =
+            std::find(weapons.begin(), weapons.end(), weapon);
+        if (found != weapons.end())
+            weapons.erase(found);
+    }
 }
 
  

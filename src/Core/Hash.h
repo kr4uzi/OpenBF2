@@ -171,7 +171,7 @@ public:
      
      
     bool remove(const K& key)
-    /* RECON: different 33:15784 */ {
+    /* RECON: unverified */ {
         const unsigned int bucket = bucketOf(key);
 
         Node* n = m_buckets[bucket];

@@ -43,6 +43,18 @@
     {
       "new": "    StreamManagerStats total;\n    g_system->getExactTime();                             \n    outputStreamManagerStats();\n",
       "old": "    g_system->getExactTime();                             \n    outputStreamManagerStats();\n"
+    },
+    {
+      "new": "\n\n\n\n\nClientConnection::ClientConnection(ConnectionDemoMode demoMode)\n",
+      "old": "\n \n \n \n \nClientConnection::ClientConnection(ConnectionDemoMode demoMode)\n"
+    },
+    {
+      "new": "",
+      "old": "ClientConnection::~ClientConnection()\n{\n    StreamManagerStats total;\n    g_system->getExactTime();                             \n    outputStreamManagerStats();\n    if (m_bitStream)\n    {\n        delete m_bitStream;                               \n        m_bitStream = 0;\n    }\n    if (m_playerActionManager) { delete m_playerActionManager;   m_playerActionManager = 0; }\n    if (m_dataBlockManager)    { deleteDataBlockManager(m_dataBlockManager);       m_dataBlockManager = 0; }\n    if (m_gameEventManager)    { delete m_gameEventManager;      m_gameEventManager = 0; }\n    if (m_ghostManager)        { delete m_ghostManager;                            m_ghostManager = 0; }\n    if (m_stringManager)       { deleteStringManager(m_stringManager);             m_stringManager = 0; }\n\n     \n}\n\n \n \n"
+    },
+    {
+      "new": "    m_streamManagerStats.push_back(zero);\n}\n\n\n\nClientConnection::~ClientConnection()\n{\n    StreamManagerStats total;\n    g_system->getExactTime();\n    outputStreamManagerStats();\n    if (m_bitStream)\n    {\n        delete m_bitStream;\n        m_bitStream = 0;\n    }\n    if (m_playerActionManager) { delete m_playerActionManager;   m_playerActionManager = 0; }\n    if (m_dataBlockManager)    { deleteDataBlockManager(m_dataBlockManager);       m_dataBlockManager = 0; }\n    if (m_gameEventManager)    { delete m_gameEventManager;      m_gameEventManager = 0; }\n    if (m_ghostManager)        { delete m_ghostManager;                            m_ghostManager = 0; }\n    if (m_stringManager)       { deleteStringManager(m_stringManager);             m_stringManager = 0; }\n\n\n}\n",
+      "old": "    m_streamManagerStats.push_back(zero);\n}\n"
     }
   ],
   "version": 1

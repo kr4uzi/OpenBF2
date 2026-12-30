@@ -271,6 +271,38 @@
     {
       "new": "        const unsigned int matBytes = m_sizeZ * m_sizeX * m_materialScale * m_materialScale;\n",
       "old": "        const unsigned int matBytes = m_sizeX * m_sizeZ * m_materialScale * m_materialScale;\n"
+    },
+    {
+      "new": "    float* components = &out.x;\n    components[0] = value.x;\n    components[1] = value.y;\n    components[2] = value.z;\n",
+      "old": "    out.x = value.x;\n    out.y = value.y;\n    out.z = value.z;\n"
+    },
+    {
+      "new": "static inline void normalizePhongNormal(Vec3& value)\n{\n    float length = value.x * value.x + value.y * value.y + value.z * value.z;\n    if (fabsf(length - 1.0f) < FLT_EPSILON)\n        return;\n",
+      "old": "static inline void normalizePhongNormal(Vec3& value)\n{\n    const float lengthSq = value.x * value.x + value.y * value.y + value.z * value.z;\n    if (fabsf(lengthSq - 1.0f) < FLT_EPSILON)\n        return;\n"
+    },
+    {
+      "new": "    if (fabsf(length) < FLT_EPSILON)\n    {\n        value.x = 0.0f;\n",
+      "old": "    if (fabsf(lengthSq) < FLT_EPSILON)\n    {\n        value.x = 0.0f;\n"
+    },
+    {
+      "new": "        value.z = 0.0f;\n        return;\n    }\n    length = 1.0f / sqrtf(length);\n    value.x *= length;\n    value.y *= length;\n    value.z *= length;\n}\n\nvoid Heightmap::getPhongInterpolation(float x, float z, Vec3& normal) const\n",
+      "old": "        value.z = 0.0f;\n        return;\n    }\n    const float inverseLength = 1.0f / sqrtf(lengthSq);\n    value.x *= inverseLength;\n    value.y *= inverseLength;\n    value.z *= inverseLength;\n}\n\nvoid Heightmap::getPhongInterpolation(float x, float z, Vec3& normal) const\n"
+    },
+    {
+      "new": "{\n    float fx = m_invScale.x * x;\n    float fz = m_invScale.z * z;\n    const int ix = static_cast<int>(floorf(fx));\n    const int iz = static_cast<int>(floorf(fz));\n    fx -= static_cast<float>(ix);\n    fz -= static_cast<float>(iz);\n\n",
+      "old": "{\n    const float gx = m_invScale.x * x;\n    const float gz = m_invScale.z * z;\n    const int ix = static_cast<int>(floorf(gx));\n    const int iz = static_cast<int>(floorf(gz));\n    const float fx = gx - static_cast<float>(ix);\n    const float fz = gz - static_cast<float>(iz);\n\n"
+    },
+    {
+      "new": "    assignPhongNormal(rows[0], corners[0].scaledBy(1.0f - fx).plus(corners[1].scaledBy(fx)));\n",
+      "old": "    assignPhongNormal(rows[0], vec3Sum(vec3Scaled(corners[0], 1.0f - fx), vec3Scaled(corners[1], fx)));\n"
+    },
+    {
+      "new": "    assignPhongNormal(rows[1], corners[2].scaledBy(1.0f - fx).plus(corners[3].scaledBy(fx)));\n",
+      "old": "    assignPhongNormal(rows[1], vec3Sum(vec3Scaled(corners[2], 1.0f - fx), vec3Scaled(corners[3], fx)));\n"
+    },
+    {
+      "new": "    assignPhongNormal(normal, rows[0].scaledBy(1.0f - fz).plus(rows[1].scaledBy(fz)));\n",
+      "old": "    assignPhongNormal(normal, vec3Sum(vec3Scaled(rows[0], 1.0f - fz), vec3Scaled(rows[1], fz)));\n"
     }
   ],
   "version": 1

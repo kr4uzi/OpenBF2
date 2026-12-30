@@ -435,6 +435,42 @@
     {
       "new": "    return itemObject->getItemIndex();\n}\n\n\n\nbool Soldier::addItem(IObject* item, int index)\n{\n    if (!item)\n        return false;\n\n    IItemObject* const itemFace =\n        static_cast<IItemObject*>(item->queryInterface(IID_IItemObject));\n    if (!itemFace)\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2453).getStream()\n            << \"TBM: addItem(), not an item: \" << item->getTemplate()->getName();\n        return false;\n    }\n\n    if (index == -1)\n        index = itemFace->getItemIndex();\n\n    if (index <= 0 || index >= static_cast<int>(m_itemObjects.size()))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2462).getStream()\n            << \"illegal item index, item->getItemIndex() = \" << index;\n        return false;\n    }\n    if (m_itemObjects[index])\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2469).getStream()\n            << \"TBM: force remove item! check that the Kits are correct!!\";\n        return false;\n    }\n\n    m_itemObjects[index] = item;\n\n\n    if (isPhysicsDisabled(this))\n        disablePhysics(item, true);\n    if (item->queryInterface(IID_IWeaponObject))\n        addWeapon(item);\n    item->updateFlags(0, 256);\n    ::dice::hfe::world::updateFlagsRecursive(item, 0, 0x100u);\n    return true;\n}\n",
       "old": "    return itemObject->getItemIndex();\n}\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2615).getStream()\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2615)\n"
+    },
+    {
+      "new": "",
+      "old": " \nIObject* Soldier::removeItem(int index)\n{\n    if (index <= 0 && index >= static_cast<int>(m_itemObjects.size()))\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2513)\n            << \"TBM: removeItem() wrong index:\" << index;\n        return 0;                                                     \n    }\n\n    IObject* const item = m_itemObjects[index];\n    if (!item)\n        return 0;\n\n    if (item->getParent() == this)                                    \n        removeChild(item);\n    else if (item->getParent())\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2525) << \"TBM: Item have wrong parent\";\n\n    m_itemObjects[index] = 0;\n    static_cast<IItemObject*>(item->queryInterface(IID_IItemObject))\n        ->disableItem();                                              \n    reenablePhysics(item, false);\n    if (item->queryInterface(IID_IWeaponObject))\n        removeWeapon(item);\n    return item;\n}\n\n \n \n \nIObject* Soldier::removeItem(IObject* item)\n{\n    for (size_t i = 1; i < m_itemObjects.size(); ++i)\n    {\n        if (m_itemObjects[i] == item)\n            return removeItem(static_cast<int>(i));\n    }\n    return 0;\n}\n\n \n"
+    },
+    {
+      "new": "IObject* Soldier::removeItem(int index)\n",
+      "old": " \n \n \n \nvoid Soldier::removeWeapon(IObject* weapon)\n"
+    },
+    {
+      "new": "    if (index <= 0 && index >= static_cast<int>(m_itemObjects.size()))\n",
+      "old": "    for (unsigned int i = 0; i < m_weaponVec.size(); ++i)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2513).getStream()\n            << \"TBM: removeItem() wrong index:\" << index;\n        return 0;\n",
+      "old": "        if (m_weaponVec[i] == weapon)\n        {\n            m_weaponVec.erase(m_weaponVec.begin() + i);\n            break;\n        }\n"
+    },
+    {
+      "new": "    IObject* const item = m_itemObjects[index];\n    if (!item)\n        return 0;\n\n    if (item->getParent() == this)\n        removeChild(item);\n    else if (item->getParent())\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 2525).getStream()\n            << \"TBM: Item have wrong parent\";\n\n    m_itemObjects[index] = 0;\n    static_cast<IItemObject*>(item->queryInterface(IID_IItemObject))\n        ->disableItem();\n    reenablePhysics(item, false);\n    if (item->queryInterface(IID_IWeaponObject))\n        removeWeapon(item);\n    return item;\n}\n\nIObject* Soldier::removeItem(IObject* item)\n{\n    for (size_t i = 1; i < m_itemObjects.size(); ++i)\n",
+      "old": "    for (int slot = 0; slot <= 2; ++slot)\n"
+    },
+    {
+      "new": "        if (m_itemObjects[i] == item)\n            return removeItem(static_cast<int>(i));\n",
+      "old": "        std::vector<IObject*>& weapons = m_weapons[slot];\n        m_activeWeapons[slot] = 0;\n        std::vector<IObject*>::iterator found =\n            std::find(weapons.begin(), weapons.end(), weapon);\n        if (found != weapons.end())\n            weapons.erase(found);\n"
+    },
+    {
+      "new": "    }\n    return 0;\n}\n\n \n \n \nnamespace\n",
+      "old": "    }\n}\n\n \n \n \nnamespace\n"
+    },
+    {
+      "new": "        << weaponObjectGetFireInput(weaponObject);\n}\n\nvoid Soldier::removeWeapon(IObject* weapon)\n{\n    for (unsigned int i = 0; i < m_weaponVec.size(); ++i)\n    {\n        if (m_weaponVec[i] == weapon)\n        {\n            m_weaponVec.erase(m_weaponVec.begin() + i);\n            break;\n        }\n    }\n\n    for (int slot = 0; slot <= 2; ++slot)\n    {\n        std::vector<IObject*>& weapons = m_weapons[slot];\n        m_activeWeapons[slot] = 0;\n        std::vector<IObject*>::iterator found =\n            std::find(weapons.begin(), weapons.end(), weapon);\n        if (found != weapons.end())\n            weapons.erase(found);\n    }\n",
+      "old": "        << weaponObjectGetFireInput(weaponObject);                     \n"
     }
   ],
   "version": 1

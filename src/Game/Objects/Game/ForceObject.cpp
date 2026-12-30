@@ -269,31 +269,32 @@ void ForceObject::handleUpdate(float, unsigned int)
  
  
 void ForceObject::addRotationalAcceleration(const Vec3& acceleration)
-/* RECON: different 33:36079 */ {
+{
     IObject* const root = getRootParent(this);
     IPhysicsNode* const node = static_cast<IPhysicsNode*>(
         object_detail::LayoutAccess::physicsNode(root));
     const float radius = root->getPhysicBoundingRadius();
-    if (acceleration.x != 0.0f)
+    float* const axis = (float*)&acceleration;
+    if (axis[0] != 0.0f)
     {
         node->addAccelerationAtAbsolutePosition(Vec3(radius, 0.0f, 0.0f),
-                                                Vec3(0.0f, 0.0f, -acceleration.x));
+                                                Vec3(0.0f, 0.0f, -axis[0]));
         node->addAccelerationAtAbsolutePosition(Vec3(-radius, 0.0f, 0.0f),
-                                                Vec3(0.0f, 0.0f, acceleration.x));
+                                                Vec3(0.0f, 0.0f, axis[0]));
     }
-    if (acceleration.y != 0.0f)
+    if (axis[1] != 0.0f)
     {
         node->addAccelerationAtAbsolutePosition(Vec3(0.0f, radius, 0.0f),
-                                                Vec3(0.0f, 0.0f, -acceleration.y));
+                                                Vec3(0.0f, 0.0f, -axis[1]));
         node->addAccelerationAtAbsolutePosition(Vec3(0.0f, -radius, 0.0f),
-                                                Vec3(0.0f, 0.0f, acceleration.y));
+                                                Vec3(0.0f, 0.0f, axis[1]));
     }
-    if (acceleration.z != 0.0f)
+    if (axis[2] != 0.0f)
     {
         node->addAccelerationAtAbsolutePosition(Vec3(radius, 0.0f, 0.0f),
-                                                Vec3(0.0f, -acceleration.z, 0.0f));
+                                                Vec3(0.0f, -axis[2], 0.0f));
         node->addAccelerationAtAbsolutePosition(Vec3(-radius, 0.0f, 0.0f),
-                                                Vec3(0.0f, acceleration.z, 0.0f));
+                                                Vec3(0.0f, axis[2], 0.0f));
     }
 }
 

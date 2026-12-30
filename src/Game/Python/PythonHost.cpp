@@ -950,6 +950,27 @@ void PythonHost::removePlayer(world::IPlayer* player)
     Py_XDECREF(args);
 }
 
+bool PythonHost::reinitialize()
+{
+    BF_ASSERT(m_data);
+    gameLogic->reset();
+    if (!shutdown())
+    {
+        Debug(DEBUGTYPE_6, "Game/Python/PythonHost.cpp", 414, "")
+            << "failed to shut down python host; undefined behaviour";
+        return false;
+    }
+    if (!initialize(m_data->m_byte01))
+        return false;
+    const std::string gameMode = mapList->getEntry(mapList->getCurrentMap())->gameMode;
+    if (!initializeGameMode(gameMode))
+        return false;
+    const std::string adminScript = serverSettings->m_adminScript;
+    if (!initializeAdminMod(adminScript))
+        return false;
+    return true;
+}
+
  
  
  
@@ -2341,7 +2362,7 @@ static inline void clearPythonObject(PyObject*& object)
 
 bool PythonHost::shutdown()
 /* RECON: different 33:60223 */ {
-    if (m_data->m_dword44)                                    
+    if (m_data->m_dword44)
     {
         PyObject* result = PyObject_CallFunction(m_data->m_dword44, 0);
         if (!result)
@@ -2353,53 +2374,27 @@ bool PythonHost::shutdown()
         Py_XDECREF(result);
     }
 
-    m_data->m_timers.clear();                                 
+    m_data->m_timers.clear();
     m_data->m_vector28.clear();
 
     clearPythonObject(m_data->m_bf2Module);
     clearPythonObject(m_data->m_hostModule);
     clearPythonObject(m_data->m_playerConvFunc);
 
-    m_data->m_list14.resize(0, PyRef());                      
-    m_data->m_triggers.clear();                               
-    m_data->m_triggerCursor = m_data->m_triggers.begin();     
-    m_data->m_initialized = false;                            
+    m_data->m_list14.resize(0, PyRef());
+    m_data->m_triggers.clear();
+    m_data->m_triggerCursor = m_data->m_triggers.begin();
+    m_data->m_initialized = false;
 
     clearPythonObject(m_data->m_adminScriptUpdate);
     clearPythonObject(m_data->m_dword44);
 
-    eventManager->unregisterEventHandler(static_cast<EventCategory>(0), this);    
+    eventManager->unregisterEventHandler(static_cast<EventCategory>(0), this);
     if (Py_IsInitialized())
         Py_Finalize();
-    return true;                                              
-}
-
- 
- 
-bool PythonHost::reinitialize()
-/* RECON: different 33:49326 */ {
-    BF_ASSERT(m_data);
-    gameLogic->reset();
-    if (!shutdown())
-    {
-        Debug(DEBUGTYPE_6, "Game/Python/PythonHost.cpp", 414, "")
-            << "failed to shut down python host; undefined behaviour";
-        return false;
-    }
-    if (!initialize(m_data->m_byte01))
-        return false;
-    const std::string gameMode = mapList->getEntry(mapList->getCurrentMap())->gameMode;
-    if (!initializeGameMode(gameMode))
-        return false;
-    const std::string adminScript = serverSettings->m_adminScript;
-    if (!initializeAdminMod(adminScript))
-        return false;
     return true;
 }
 
- 
- 
- 
 bool PythonHost::initializeAdminMod(const std::string& moduleName)
 /* RECON: different 33:45708 */ {
     PyAutoRef module(PyImport_ImportModule(const_cast<char*>(moduleName.c_str())));
@@ -2881,10 +2876,10 @@ void PythonHost::updateTriggersFromObject(world::IObject* object)
 
 bool PythonHost::initializeGameMode(const std::string& gameMode)
 /* RECON: different 33:20042 */ {
-    if (gameMode.empty())                                     
+    if (gameMode.empty())
         return false;
 
-     
+
     std::string mode = getLowerCase(gameMode);
     std::string charset("abcdefghijklmnopqrstuvwxyz0123456789_");
     for (unsigned int i = 0; i < mode.length(); ++i)
@@ -2893,8 +2888,8 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
             return false;
     }
 
-     
-     
+
+
     std::string modeName;
     std::ostringstream pathStream;
     pathStream << "python/game/gamemodes/" << mode << ".py";
@@ -2903,8 +2898,8 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
     else
         modeName = mode;
 
-     
-     
+
+
     std::ostringstream deadScript;
     deadScript << "import game.gamemodes." << modeName << "\n";
     deadScript << "game.gamemodes." << modeName << ".init()\n";
@@ -2918,9 +2913,9 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
         return false;
     }
 
-    PyObject* dict = PyModule_GetDict(module);                
-    PyObject* init = PyDict_GetItemString(dict, "init");      
-    Py_XINCREF(init);                                         
+    PyObject* dict = PyModule_GetDict(module);
+    PyObject* init = PyDict_GetItemString(dict, "init");
+    Py_XINCREF(init);
     if (!init)
     {
         Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 377)
@@ -2939,10 +2934,10 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
         return false;
     }
 
-     
-     
+
+
     {
-        PyObject* deinit = PyDict_GetItemString(dict, "deinit");    
+        PyObject* deinit = PyDict_GetItemString(dict, "deinit");
         Py_XINCREF(deinit);
         PyObject* old = m_data->m_gameModeDeinit;
         m_data->m_gameModeDeinit = deinit;
@@ -2955,8 +2950,8 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
     return true;
 }
 
- 
- 
+
+
 void PythonHost::uninitializeGameMode()
 /* RECON: different 33:24988 */ {
     if (!g_pyHostData->m_gameModeDeinit)
@@ -2976,7 +2971,7 @@ void PythonHost::uninitializeGameMode()
     }
 }
 
- 
+
 std::string PythonHost::execute(const std::string&)
 {
     return "tl: This was only a debug feature!";

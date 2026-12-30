@@ -85,13 +85,13 @@ std::ostream& operator<<(std::ostream& os, DemoConfig::CameraMode m)
 }
 
 DemoConfig::CameraMode demoGetCameraMode(std::istream& is)
-/* RECON: different 33:44998 */ {
+{
     std::string s = demoGetString(is);
-    for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = tolower(s[i]);
+    for (std::string::size_type i = 0; i < s.size(); ++i) s[i] = (char)tolower(s[i]);
     if (s == "playback") return DemoConfig::CAMERA_PLAYBACK;
     if (s == "record")   return DemoConfig::CAMERA_RECORD;
     if (s == "user")     return DemoConfig::USER;
-    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 140)         
+    Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 140).getStream()
         << "Invalid cameraMode: " << s;
     return DemoConfig::CAMERA_PLAYBACK;    
 }

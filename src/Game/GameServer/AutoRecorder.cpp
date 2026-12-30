@@ -197,25 +197,6 @@ void AutoRecorder::hookCompleted(const char* error)
 }
 
  
-std::string AutoRecorder::makeFilename()
-/* RECON: different 33:40727 */ {
-    std::string stamp = systemInfo()->getDateTimeString();
-
-    for (;;)
-    {
-        const std::string::size_type bad = stamp.find_first_not_of("0123456789_");
-        if (bad == std::string::npos)
-            break;
-        stamp[bad] = '_';
-    }
-
-    return settings->stringGet(std::string("GSModDirectory"), std::string("mods/bf2"))
-        + "/" + std::string("demos/auto_") + stamp + ".bf2demo";
-}
-
- 
- 
- 
 void AutoRecorder::roundStarted()
 /* RECON: different 33:57468 */ {
     m_mutex.lock();
@@ -270,9 +251,26 @@ void AutoRecorder::roundFinished()
     m_mutex.unlock();
 }
 
- 
- 
- 
+
+std::string AutoRecorder::makeFilename()
+{
+    std::string stamp = systemInfo()->getDateTimeString();
+
+    for (;;)
+    {
+        const std::string::size_type bad = stamp.find_first_not_of("0123456789_");
+        if (bad == std::string::npos)
+            break;
+        stamp[bad] = '_';
+    }
+
+    return settings->stringGet(std::string("GSModDirectory"), std::string("mods/bf2"))
+        + "/" + std::string("demos/auto_") + stamp + ".bf2demo";
+}
+
+
+
+
 class AutoRecorderLock
 {
 public:

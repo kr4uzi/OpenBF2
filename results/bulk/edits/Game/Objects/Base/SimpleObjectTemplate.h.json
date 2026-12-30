@@ -7,6 +7,34 @@
     {
       "new": "    virtual bool getHasMobilePhysics() const = 0;\n};\n",
       "old": "    virtual bool getHasMobilePhysics() const = 0;\n\nprotected:\n    ~ISimpleObjectTemplate() {}\n};\n"
+    },
+    {
+      "new": "\n// A Vec3 which is filled as an array of its three components.\nstruct TemplateVec3 : public Vec3\n{\n    TemplateVec3(float x_, float y_, float z_)\n    {\n        float* v = &x;\n        v[0] = x_;\n        v[1] = y_;\n        v[2] = z_;\n    }\n    TemplateVec3& operator=(const Vec3& other)\n    {\n        Vec3::operator=(other);\n        return *this;\n    }\n};\n\n\n\nclass ISimpleObjectTemplate : public IBase\n",
+      "old": "\n \n \nclass ISimpleObjectTemplate : public IBase\n"
+    },
+    {
+      "new": "      TemplateVec3 m_dragOffset;\n      TemplateVec3 m_dragModifier;\n",
+      "old": "      Vec3   m_dragOffset;                  \n      Vec3   m_dragModifier;                \n"
+    },
+    {
+      "new": "      TemplateVec3 m_centerOfMassOffset;\n      TemplateVec3 m_centerOfCollisionOffset;\n      TemplateVec3 m_inertiaModifier;\n",
+      "old": "      Vec3   m_centerOfMassOffset;          \n      Vec3   m_centerOfCollisionOffset;     \n      Vec3   m_inertiaModifier;             \n"
+    },
+    {
+      "new": "      TemplateVec3 m_unknown8C;\n      TemplateVec3 m_unknown98;\n",
+      "old": "      Vec3   m_unknown8C;                   \n      Vec3   m_unknown98;                   \n"
+    },
+    {
+      "new": "      TemplateVec3 m_portalPassingPosition;\n",
+      "old": "      Vec3   m_portalPassingPosition;       \n"
+    },
+    {
+      "new": "      TemplateVec3 m_relativePositionOffset;\n",
+      "old": "      Vec3   m_relativePositionOffset;      \n"
+    },
+    {
+      "new": "      TemplateVec3 m_anchor;\n      TemplateVec3 m_anchorOffset;\n",
+      "old": "      Vec3   m_anchor;                      \n      Vec3   m_anchorOffset;                \n"
     }
   ],
   "version": 1

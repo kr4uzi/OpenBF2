@@ -15,6 +15,42 @@
     {
       "new": "#include <iostream>\n#line 1\n#if defined(_MSC_VER) && !defined(_M_IX86)\n",
       "old": "#if defined(_MSC_VER) && !defined(_M_IX86)\n"
+    },
+    {
+      "new": "    float* const axis = (float*)&acceleration;\n    if (axis[0] != 0.0f)\n",
+      "old": "    if (acceleration.x != 0.0f)\n"
+    },
+    {
+      "new": "                                                Vec3(0.0f, 0.0f, -axis[0]));\n",
+      "old": "                                                Vec3(0.0f, 0.0f, -acceleration.x));\n"
+    },
+    {
+      "new": "                                                Vec3(0.0f, 0.0f, axis[0]));\n",
+      "old": "                                                Vec3(0.0f, 0.0f, acceleration.x));\n"
+    },
+    {
+      "new": "    if (axis[1] != 0.0f)\n",
+      "old": "    if (acceleration.y != 0.0f)\n"
+    },
+    {
+      "new": "                                                Vec3(0.0f, 0.0f, -axis[1]));\n",
+      "old": "                                                Vec3(0.0f, 0.0f, -acceleration.y));\n"
+    },
+    {
+      "new": "                                                Vec3(0.0f, 0.0f, axis[1]));\n",
+      "old": "                                                Vec3(0.0f, 0.0f, acceleration.y));\n"
+    },
+    {
+      "new": "    if (axis[2] != 0.0f)\n",
+      "old": "    if (acceleration.z != 0.0f)\n"
+    },
+    {
+      "new": "                                                Vec3(0.0f, -axis[2], 0.0f));\n",
+      "old": "                                                Vec3(0.0f, -acceleration.z, 0.0f));\n"
+    },
+    {
+      "new": "                                                Vec3(0.0f, axis[2], 0.0f));\n",
+      "old": "                                                Vec3(0.0f, acceleration.z, 0.0f));\n"
     }
   ],
   "version": 1

@@ -492,30 +492,34 @@ inline bool equalVectorProperties(const Vec3& a, const Vec3& b)
 }
 
 bool NetworkManager::compareProperties(OBJECTINFO& a, OBJECTINFO& b)
-/* RECON: different 33:36631 */ {
+{
     typedef world::object_detail::LayoutAccess L;
     if (L::objectTemplate(a.object) == L::objectTemplate(b.object))
         return true;
-    if (a.classId != b.classId &&
-        !(a.classId == world::CID_RotationalBundleTemplate &&
-          b.classId == world::CID_CameraTemplate) &&
-        !(a.classId == world::CID_CameraTemplate &&
-          b.classId == world::CID_RotationalBundleTemplate))
-        return false;
-    if (!const_cast<world::IObjectTemplate*>(L::objectTemplate(a.object))->queryImplementation(world::CID_RotationalBundleTemplate))
-        return false;
-    const world::RotationalBundleTemplate* ra =
-        static_cast<const world::RotationalBundleTemplate*>(L::objectTemplate(a.object));
-    const world::RotationalBundleTemplate* rb =
-        static_cast<const world::RotationalBundleTemplate*>(L::objectTemplate(b.object));
-    return ra->m_automaticReset == rb->m_automaticReset
-        && ra->getInputToYaw()   == rb->getInputToYaw()
-        && ra->getInputToPitch() == rb->getInputToPitch()
-        && ra->getInputToRoll()  == rb->getInputToRoll()
-        && equalVectorProperties(ra->m_maxRotation, rb->m_maxRotation)
-        && equalVectorProperties(ra->m_minRotation, rb->m_minRotation)
-        && equalVectorProperties(ra->m_maxSpeed, rb->m_maxSpeed)
-        && equalVectorProperties(ra->m_acceleration, rb->m_acceleration);
+    if (a.classId == b.classId ||
+        (a.classId == world::CID_RotationalBundleTemplate &&
+         b.classId == world::CID_CameraTemplate) ||
+        (a.classId == world::CID_CameraTemplate &&
+         b.classId == world::CID_RotationalBundleTemplate))
+    {
+        if (const_cast<world::IObjectTemplate*>(L::objectTemplate(a.object))->queryImplementation(world::CID_RotationalBundleTemplate))
+        {
+            const world::RotationalBundleTemplate* ra =
+                static_cast<const world::RotationalBundleTemplate*>(L::objectTemplate(a.object));
+            const world::RotationalBundleTemplate* rb =
+                static_cast<const world::RotationalBundleTemplate*>(L::objectTemplate(b.object));
+            if (ra->m_automaticReset == rb->m_automaticReset
+                && ra->getInputToYaw()   == rb->getInputToYaw()
+                && ra->getInputToPitch() == rb->getInputToPitch()
+                && ra->getInputToRoll()  == rb->getInputToRoll()
+                && equalVectorProperties(ra->m_maxRotation, rb->m_maxRotation)
+                && equalVectorProperties(ra->m_minRotation, rb->m_minRotation)
+                && equalVectorProperties(ra->m_maxSpeed, rb->m_maxSpeed)
+                && equalVectorProperties(ra->m_acceleration, rb->m_acceleration))
+                return true;
+        }
+    }
+    return false;
 }
 unsigned short NetworkManager::analyseObject(world::IObject* object, unsigned short netId)
 /* RECON: different 33:21671 */ {

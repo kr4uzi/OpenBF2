@@ -136,7 +136,7 @@ void EffectProperties::setProperty(EffectProperty p, EffectAffector a, Vec2 v)
     Vec2& dst = m_property[p][a];
     dst = v;
 }
-Vec2 EffectProperties::getProperty(EffectProperty p, EffectAffector a) const   /* RECON: different 33:15151 */ { return m_property[p][a]; }
+Vec2 EffectProperties::getProperty(EffectProperty p, EffectAffector a) const   { return m_property[p][a]; }
 const char* EffectProperties::getEffectPropertyName(EffectProperty p) { return EffectPropertyNames[p]; }
 const char* EffectProperties::getEffectAffectorName(EffectAffector a) { return EffectAffectorNames[a]; }
 

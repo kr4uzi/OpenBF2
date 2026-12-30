@@ -3,6 +3,18 @@
     {
       "new": "    CameraUpdate();                                       \n    CameraUpdate& operator=(const CameraUpdate& other)\n    {\n        mode           = other.mode;\n        tick           = other.tick;\n        playerId       = other.playerId;\n        yaw            = other.yaw;\n        pitch          = other.pitch;\n        followDistance = other.followDistance;\n        heightOffset   = other.heightOffset;\n        copyRotation(rotation, other.rotation);\n        position       = other.position;\n        return *this;\n    }\n    static void copyRotation(Quat& to, const Quat& from)\n    {\n        reinterpret_cast<Vec3&>(to) = reinterpret_cast<const Vec3&>(from);\n        to.w = from.w;\n    }\n    void writeToStream(io::IStream* stream) const;        \n",
       "old": "    CameraUpdate();                                       \n    void writeToStream(io::IStream* stream) const;        \n"
+    },
+    {
+      "new": "        copyVector(position, other.position);\n",
+      "old": "        position       = other.position;\n"
+    },
+    {
+      "new": "        return *this;\n    }\n    static const float& component(const Vec3& v, int index)\n    {\n        return (&v.x)[index];\n    }\n    static void copyVector(Vec3& to, const Vec3& from)\n    {\n        float* target = &to.x;\n        const float x = component(from, 0);\n        const float y = component(from, 1);\n        const float z = component(from, 2);\n        target[0] = x;\n        target[1] = y;\n        target[2] = z;\n    }\n",
+      "old": "        return *this;\n    }\n"
+    },
+    {
+      "new": "        copyVector(reinterpret_cast<Vec3&>(to), reinterpret_cast<const Vec3&>(from));\n",
+      "old": "        reinterpret_cast<Vec3&>(to) = reinterpret_cast<const Vec3&>(from);\n"
     }
   ],
   "version": 1

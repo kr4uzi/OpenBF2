@@ -11,6 +11,14 @@
     {
       "new": "    Vec2(const Vec2& other) : x(other.x), y(other.y) {}\n    Vec2& operator=(const Vec2& other)\n    {\n        x = other.x;\n        y = other.y;\n        return *this;\n    }\n#if !DEDICATED\n",
       "old": "    Vec2(const Vec2& other) : x(other.x), y(other.y) {}\n#if !DEDICATED\n"
+    },
+    {
+      "new": "    Vec2(const Vec2& other) { set(&other.x); }\n\n    void set(float x_, float y_) { x = x_; y = y_; }\n    void set(const float* v) { set(v[0], v[1]); }\n\n",
+      "old": "    Vec2(const Vec2& other) : x(other.x), y(other.y) {}\n"
+    },
+    {
+      "new": "\n    Vec3(const Vec3& v, float scale) : x(v.x * scale), y(v.y * scale), z(v.z * scale) {}\n\n    Vec3 scaledBy(float scale) const { return Vec3(*this, scale); }\n    Vec3 plus(const Vec3& rhs) const { return Vec3(x + rhs.x, y + rhs.y, z + rhs.z); }\n\n\n    static const Vec3& getZero();\n",
+      "old": "\n     \n    static const Vec3& getZero();\n"
     }
   ],
   "version": 1

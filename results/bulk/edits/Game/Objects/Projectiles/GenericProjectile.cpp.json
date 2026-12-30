@@ -287,6 +287,38 @@
     {
       "new": "    if (getTemplatePhysicsType() == 3 || getTemplatePhysicsType() == 4)\n",
       "old": "    if (m_template->m_physicsType == 3 || m_template->m_physicsType == 4)\n"
+    },
+    {
+      "new": "",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n \n \nbool projectileTracerBasis(Vec3& direction, Vec3& right, Vec3& up)\n{\n    const __typeof__(projectile_frame::load(direction)) v = projectile_frame::load(direction);\n    const __typeof__(((((((v.y)*(v.y)))+(((v.x)*(v.x)))))+(((v.z)*(v.z))))) squared = ((((((v.y)*(v.y)))+(((v.x)*(v.x)))))+(((v.z)*(v.z))));\n    if (!((squared)>((0.025f))))\n        return false;\n    projectile_frame::normalise(direction,squared,false);\n    if (std::fabs(direction.x) < 0.000099999997f && std::fabs(direction.z) < 0.000099999997f)\n    {\n        right=Vec3(1,0,0);\n        if (direction.y > 0.0f)\n        {\n            direction=Vec3(0,1,0);\n            up=Vec3(0,0,-1);\n        }\n        else\n        {\n            direction=Vec3(0,-1,0);\n            up=Vec3(0,0,1);\n        }\n    }\n    else\n    {\n        const __typeof__(projectile_frame::load(direction)) d = projectile_frame::load(direction);\n        const __typeof__(projectile_frame::cross(projectile_frame::load(Vec3(0,1,0)),d)) r = projectile_frame::cross(projectile_frame::load(Vec3(0,1,0)),d);\n        right = projectile_frame::stored(r);\n        up = projectile_frame::stored(projectile_frame::cross(d,r));\n    }\n    return true;\n"
+    },
+    {
+      "new": "",
+      "old": " \n \nbool projectileAcceleration(const Vec3& input, const Vec3& forward, float maximum,\n                            float force, Vec3& acceleration)\n{\n    const __typeof__(projectile_frame::load(input)) v = projectile_frame::load(input);\n    const __typeof__(((((((v.x)*(v.x)))+(((v.y)*(v.y)))))+(((v.z)*(v.z))))) squared = ((((((v.x)*(v.x)))+(((v.y)*(v.y)))))+(((v.z)*(v.z))));\n    __typeof__(sqrtf(squared)) speed = sqrtf(squared);\n    if (((speed)!=(speed)))\n        speed = (std::sqrt(((float)(squared))));\n    Vec3 direction = input;\n    projectile_frame::normalise(direction,squared,true,&speed);\n    const __typeof__(projectile_frame::load(direction)) d = projectile_frame::load(direction);\n    const __typeof__(projectile_frame::load(forward)) f = projectile_frame::load(forward);\n    const __typeof__(((speed)*(((((((d.x)*(f.x)))+(((d.y)*(f.y)))))+(((d.z)*(f.z))))))) along = ((speed)*(((((((d.x)*(f.x)))+(((d.y)*(f.y)))))+(((d.z)*(f.z))))));\n    if (!(((maximum))>=(along)))\n        return false;\n    __typeof__(projectile_frame::load(forward)) scaled = f;\n    scaled.x = ((f.x)*((force)));\n    scaled.y = ((f.y)*((force)));\n    scaled.z = ((f.z)*((force)));\n    acceleration = projectile_frame::stored(scaled);\n    return true;\n}\n#endif\n\n}  \n\n \n \n \n"
+    },
+    {
+      "new": "    m_collisionComp = 0;\n",
+      "old": "    m_collisionComp = 0;                              \n"
+    },
+    {
+      "new": "\n    if (getTemplatePhysicsType() == 3 || getTemplatePhysicsType() == 4)\n",
+      "old": "\n     \n    if (getTemplatePhysicsType() == 3 || getTemplatePhysicsType() == 4)\n"
+    },
+    {
+      "new": "            node->setOtherCollisionLod(lod);\n        }\n    }\n}\n\nnamespace {\n\n#if DEDICATED && !defined(_MSC_VER)\n \n \nbool projectileTracerBasis(Vec3& direction, Vec3& right, Vec3& up)\n{\n    const __typeof__(projectile_frame::load(direction)) v = projectile_frame::load(direction);\n    const __typeof__(((((((v.y)*(v.y)))+(((v.x)*(v.x)))))+(((v.z)*(v.z))))) squared = ((((((v.y)*(v.y)))+(((v.x)*(v.x)))))+(((v.z)*(v.z))));\n    if (!((squared)>((0.025f))))\n        return false;\n    projectile_frame::normalise(direction,squared,false);\n    if (std::fabs(direction.x) < 0.000099999997f && std::fabs(direction.z) < 0.000099999997f)\n    {\n        right=Vec3(1,0,0);\n        if (direction.y > 0.0f)\n        {\n            direction=Vec3(0,1,0);\n            up=Vec3(0,0,-1);\n        }\n        else\n        {\n            direction=Vec3(0,-1,0);\n            up=Vec3(0,0,1);\n        }\n    }\n    else\n    {\n        const __typeof__(projectile_frame::load(direction)) d = projectile_frame::load(direction);\n        const __typeof__(projectile_frame::cross(projectile_frame::load(Vec3(0,1,0)),d)) r = projectile_frame::cross(projectile_frame::load(Vec3(0,1,0)),d);\n        right = projectile_frame::stored(r);\n        up = projectile_frame::stored(projectile_frame::cross(d,r));\n    }\n    return true;\n}\n\nbool projectileAcceleration(const Vec3& input, const Vec3& forward, float maximum,\n                            float force, Vec3& acceleration)\n{\n    const __typeof__(projectile_frame::load(input)) v = projectile_frame::load(input);\n    const __typeof__(((((((v.x)*(v.x)))+(((v.y)*(v.y)))))+(((v.z)*(v.z))))) squared = ((((((v.x)*(v.x)))+(((v.y)*(v.y)))))+(((v.z)*(v.z))));\n    __typeof__(sqrtf(squared)) speed = sqrtf(squared);\n    if (((speed)!=(speed)))\n        speed = (std::sqrt(((float)(squared))));\n    Vec3 direction = input;\n    projectile_frame::normalise(direction,squared,true,&speed);\n    const __typeof__(projectile_frame::load(direction)) d = projectile_frame::load(direction);\n    const __typeof__(projectile_frame::load(forward)) f = projectile_frame::load(forward);\n    const __typeof__(((speed)*(((((((d.x)*(f.x)))+(((d.y)*(f.y)))))+(((d.z)*(f.z))))))) along = ((speed)*(((((((d.x)*(f.x)))+(((d.y)*(f.y)))))+(((d.z)*(f.z))))));\n    if (!(((maximum))>=(along)))\n        return false;\n    __typeof__(projectile_frame::load(forward)) scaled = f;\n    scaled.x = ((f.x)*((force)));\n    scaled.y = ((f.y)*((force)));\n    scaled.z = ((f.z)*((force)));\n    acceleration = projectile_frame::stored(scaled);\n    return true;\n}\n#endif\n\n}\n\n \n \n \n\n \n \n \n",
+      "old": "            node->setOtherCollisionLod(lod);\n        }\n    }\n}\n\n \n \n \n"
+    },
+    {
+      "new": " \n\n \n \nvoid GenericProjectile::setPlayer(IPlayer* player)\n",
+      "old": " \nvoid GenericProjectile::setPlayer(IPlayer* player)\n"
+    },
+    {
+      "new": "\nIPlayer* GenericProjectile::getPlayer() const\n",
+      "old": "\n \n \nIPlayer* GenericProjectile::getPlayer() const\n"
+    },
+    {
+      "new": "\nvoid GenericProjectile::setAssociatedTracer(IProjectileObject* tracer)\n",
+      "old": "\n \n \n \n \nvoid GenericProjectile::setAssociatedTracer(IProjectileObject* tracer)\n"
     }
   ],
   "version": 1

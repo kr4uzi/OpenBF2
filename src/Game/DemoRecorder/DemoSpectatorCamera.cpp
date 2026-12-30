@@ -123,6 +123,11 @@ static inline void copyMatrix(Mat4& dst, const Mat4& src)
     copyRow(&dst.m[12], &src.m[12]);
 }
 
+static inline const DemoConfig& getDemoConfig(const DemoRecorder* recorder)
+/* RECON: unverified */ {
+    return recorder->demoConfig;
+}
+
 DemoSpectatorCamera::DemoSpectatorCamera(DemoRecorder* owner)
     : m_owner(owner),
       m_keyLatches(new KeyLatches),
@@ -619,7 +624,7 @@ void DemoSpectatorCamera::updateTicks(int ticks)
 } 
 
 bool DemoSpectatorCamera::readCameraUpdates()
-/* RECON: different 33:22969 */ {
+{
     if (!m_playbackStream || !m_playbackStream->getAvailableBytes())
     {
         m_eof = true;
@@ -648,7 +653,7 @@ bool DemoSpectatorCamera::readCameraUpdates()
             break;
 
         m_updates[index].readFromStream(m_playbackStream);
-        if (!m_tickOffsetSet && !m_owner->demoConfig.syncCameraAndDemo)
+        if (!m_tickOffsetSet && !getDemoConfig(m_owner).syncCameraAndDemo)
             m_tickOffset = static_cast<int>(now - m_updates[index].tick);
         m_tickOffsetSet = true;
 

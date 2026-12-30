@@ -37,7 +37,7 @@ struct Mat4
     void mult(const Mat4& lhs, const Mat4& rhs);
 
      
-    void fullMult(const Mat4& lhs, const Mat4& rhs);
+    Mat4& fullMult(const Mat4& lhs, const Mat4& rhs);
 
     void setInverse(const Mat4& source);
 

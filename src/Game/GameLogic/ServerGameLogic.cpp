@@ -158,6 +158,40 @@ struct AiPlayerVehiclePayload
 
  
  
+ServerGameLogic::ServerGameLogic()
+    : m_refCount(1),
+      m_roundStartTick(-1),
+      m_tickCount(0),
+      m_startDelay(0.0f),
+      m_dword204(0.0f),
+      m_defaultTimeToNextAIWave(8.0f),
+      m_timeToNextAIWave(0.0f),
+      m_roundsPlayed(0),
+      m_roundGoing(false),
+      m_ticketLossAtEndPerMin(1000.0f),
+      m_hitIndicationThreshold(0.02f),
+      m_byte268(true),
+      m_byte269(false),
+      m_unlockAll(false),
+      m_byte26B(false),
+      m_outputPlayerStats(false),
+      m_spawnObjectSpeed(0.0f),
+      m_currentLevel(0),
+      m_nextLevel(-1),
+      m_shouldUpdateTicketSystem(false),
+      m_byte28D(true)
+{
+    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x3a) = true;
+
+    reset();
+
+    new world::ArtilleryManager();
+    new world::CommanderToolsManager();
+    new world::UAVVehicleManager();
+}
+
+
+
 bool ServerGameLogic::init()
 {
     io::networkManager->clear();
@@ -293,40 +327,6 @@ void ServerGameLogic::do_toggleFreeCamera(world::IPlayer* player)
 #endif
     camera->setAbsoluteTransformation(transformation);
     player->toggleFreeCameraEnabled();
-}
-
- 
- 
-ServerGameLogic::ServerGameLogic()
-    : m_refCount(1),
-      m_roundStartTick(-1),
-      m_tickCount(0),
-      m_startDelay(0.0f),
-      m_dword204(0.0f),
-      m_defaultTimeToNextAIWave(8.0f),
-      m_timeToNextAIWave(0.0f),
-      m_roundsPlayed(0),
-      m_roundGoing(false),
-      m_ticketLossAtEndPerMin(1000.0f),
-      m_hitIndicationThreshold(0.02f),
-      m_byte268(true),
-      m_byte269(false),
-      m_unlockAll(false),
-      m_byte26B(false),
-      m_outputPlayerStats(false),
-      m_spawnObjectSpeed(0.0f),
-      m_currentLevel(0),
-      m_nextLevel(-1),
-      m_shouldUpdateTicketSystem(false),
-      m_byte28D(true)
-/* RECON: different 33:16012 33:61285 */ {
-    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x3a) = true;
-
-    reset();
-
-    new world::ArtilleryManager();                    
-    new world::CommanderToolsManager();               
-    new world::UAVVehicleManager();                   
 }
 
  

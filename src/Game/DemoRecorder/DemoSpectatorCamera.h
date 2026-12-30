@@ -135,12 +135,26 @@ struct CameraUpdate
         followDistance = other.followDistance;
         heightOffset   = other.heightOffset;
         copyRotation(rotation, other.rotation);
-        position       = other.position;
+        copyVector(position, other.position);
         return *this;
+    }
+    static const float& component(const Vec3& v, int index)
+    /* RECON: unverified */ {
+        return (&v.x)[index];
+    }
+    static void copyVector(Vec3& to, const Vec3& from)
+    /* RECON: unverified */ {
+        float* target = &to.x;
+        const float x = component(from, 0);
+        const float y = component(from, 1);
+        const float z = component(from, 2);
+        target[0] = x;
+        target[1] = y;
+        target[2] = z;
     }
     static void copyRotation(Quat& to, const Quat& from)
     /* RECON: unverified */ {
-        reinterpret_cast<Vec3&>(to) = reinterpret_cast<const Vec3&>(from);
+        copyVector(reinterpret_cast<Vec3&>(to), reinterpret_cast<const Vec3&>(from));
         to.w = from.w;
     }
     void writeToStream(io::IStream* stream) const;        

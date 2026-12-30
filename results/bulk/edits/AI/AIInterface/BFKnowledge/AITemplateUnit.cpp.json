@@ -51,6 +51,10 @@
     {
       "new": "    it = weapons->begin();\n    while (it != weapons->end())\n    {\n        weapon = static_cast<IWeapon*>((*it++)->queryComponent(IID_IWeapon, IID_IWeapon));\n",
       "old": "    for (it = weapons->begin(); it != weapons->end(); ++it)\n    {\n        weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n"
+    },
+    {
+      "new": "\n// Local form of checkPointer.h for the strength tables. It reports the position in that header,\n// but writes through Debug::getStream(). Belongs into the header once its other users allow it.\ninline int* checkPointer(int* p)\n{\n    if (!p)\n        Debug(DebugTypeError, \"AI/AIDLL/AI/AIUtils/checkPointer.h\", 46, \"\").getStream()\n            << \"AI::Allocation failed\";\n\n    return p;\n}\n\n\nstatic int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  \n",
+      "old": "\n \nstatic int stub_1(int*) /* RECON: stub */ { int a[40]; a[0] = 0; stub_1(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_1(a); } return x+y+z; }  \n"
     }
   ],
   "version": 1

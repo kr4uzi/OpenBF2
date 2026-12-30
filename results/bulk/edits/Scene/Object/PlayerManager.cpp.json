@@ -359,6 +359,26 @@
     {
       "new": "\n        m_playersByRank.insert(m_playersByRank.end(), bestPlayer);\n    }\n\n    BF_ASSERT(m_playersByRank.size() == players.size());\n    return m_playersByRank;\n}\n\nstatic int stub_11(int*) /* RECON: stub 33:60934 */ { int a[40]; a[0] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  \n",
       "old": "\n        m_playersByRank.insert(m_playersByRank.end(), bestPlayer);\n    }\n\n    {\n        char debugText[256];\n    }\n    return m_playersByRank;\n}\n\nstatic int stub_11(int*) /* RECON: stub 33:60934 */ { int a[40]; a[0] = 0; stub_11(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_11(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "void PlayerManager::removePlayer(IPlayer* player)\n{\n    typedef Hash<std::string, IPlayer*, StringHashNoCaseHashFunc> PlayerNames;\n\n    {\n        char debugText[336];\n    }\n",
+      "old": "void PlayerManager::removePlayer(IPlayer* player)\n{\n    {\n        char debugText[320];\n    }\n"
+    },
+    {
+      "new": "    BF_ASSERT(player);\n    SingletonServer::m_iNametagManager->removeItem(0, player);\n",
+      "old": "    SingletonServer::m_iNametagManager->removeItem(0, player);        \n"
+    },
+    {
+      "new": "\n    PlayerNames& names = m_playerNames;\n    const std::string& name = player->getName();\n    const unsigned int bucket = names.bucketOf(name);\n    PlayerNames::Node* node = names.m_buckets[bucket];\n    PlayerNames::Node* prev = 0;\n    for (; node; node = node->next)\n    {\n        if (strcasecmp(node->key.c_str(), name.c_str()) == 0)\n        {\n            if (prev)\n                prev->next = node->next;\n            else\n                names.m_buckets[bucket] = node->next;\n            delete node;\n            break;\n        }\n        prev = node;\n    }\n\n",
+      "old": "    m_playerNames.remove(player->getName());\n"
+    },
+    {
+      "new": "\n// The table keeps the address of the hash functor it was constructed with.\ntemplate <>\ninline Hash<std::string, world::IPlayer*, StringHashNoCaseHashFunc>::Hash(unsigned int maxSize)\n{\n    const StringHashNoCaseHashFunc& hashFunc = StringHashNoCaseHashFunc();\n\n    m_maxSize = maxSize;\n    m_hashFunc = &hashFunc;\n\n    m_buckets = new Node*[m_maxSize];\n    for (unsigned int i = 0; i < m_maxSize; ++i)\n        m_buckets[i] = 0;\n}\n\nnamespace world {\n",
+      "old": "\nnamespace world {\n"
+    },
+    {
+      "new": "{\n    BF_ASSERT(!g_pPersistentExplosionEffectManager);\n    g_pPersistentExplosionEffectManager = new CPersistentExplosionEffectManager();\n",
+      "old": "{\n     \n    g_pPersistentExplosionEffectManager = new CPersistentExplosionEffectManager();\n"
     }
   ],
   "version": 1

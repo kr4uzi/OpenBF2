@@ -195,6 +195,70 @@
     {
       "new": "bool PythonHost::reinitialize()\n{\n    BF_ASSERT(m_data);\n    gameLogic->reset();\n",
       "old": "bool PythonHost::reinitialize()\n{\n    gameLogic->reset();\n"
+    },
+    {
+      "new": "    Py_XDECREF(args);\n}\n\nbool PythonHost::reinitialize()\n{\n    BF_ASSERT(m_data);\n    gameLogic->reset();\n    if (!shutdown())\n    {\n        Debug(DEBUGTYPE_6, \"Game/Python/PythonHost.cpp\", 414, \"\")\n            << \"failed to shut down python host; undefined behaviour\";\n        return false;\n    }\n    if (!initialize(m_data->m_byte01))\n        return false;\n    const std::string gameMode = mapList->getEntry(mapList->getCurrentMap())->gameMode;\n    if (!initializeGameMode(gameMode))\n        return false;\n    const std::string adminScript = serverSettings->m_adminScript;\n    if (!initializeAdminMod(adminScript))\n        return false;\n    return true;\n}\n",
+      "old": "    Py_XDECREF(args);\n}\n"
+    },
+    {
+      "new": "    if (m_data->m_dword44)\n",
+      "old": "    if (m_data->m_dword44)                                    \n"
+    },
+    {
+      "new": "    m_data->m_timers.clear();\n",
+      "old": "    m_data->m_timers.clear();                                 \n"
+    },
+    {
+      "new": "    m_data->m_list14.resize(0, PyRef());\n    m_data->m_triggers.clear();\n    m_data->m_triggerCursor = m_data->m_triggers.begin();\n    m_data->m_initialized = false;\n",
+      "old": "    m_data->m_list14.resize(0, PyRef());                      \n    m_data->m_triggers.clear();                               \n    m_data->m_triggerCursor = m_data->m_triggers.begin();     \n    m_data->m_initialized = false;                            \n"
+    },
+    {
+      "new": "    eventManager->unregisterEventHandler(static_cast<EventCategory>(0), this);\n",
+      "old": "    eventManager->unregisterEventHandler(static_cast<EventCategory>(0), this);    \n"
+    },
+    {
+      "new": "",
+      "old": "    return true;                                              \n}\n\n \n \nbool PythonHost::reinitialize()\n{\n    BF_ASSERT(m_data);\n    gameLogic->reset();\n    if (!shutdown())\n    {\n        Debug(DEBUGTYPE_6, \"Game/Python/PythonHost.cpp\", 414, \"\")\n            << \"failed to shut down python host; undefined behaviour\";\n        return false;\n    }\n    if (!initialize(m_data->m_byte01))\n        return false;\n    const std::string gameMode = mapList->getEntry(mapList->getCurrentMap())->gameMode;\n    if (!initializeGameMode(gameMode))\n        return false;\n    const std::string adminScript = serverSettings->m_adminScript;\n    if (!initializeAdminMod(adminScript))\n        return false;\n"
+    },
+    {
+      "new": "\nbool PythonHost::initializeAdminMod(const std::string& moduleName)\n",
+      "old": "\n \n \n \nbool PythonHost::initializeAdminMod(const std::string& moduleName)\n"
+    },
+    {
+      "new": "    if (gameMode.empty())\n",
+      "old": "    if (gameMode.empty())                                     \n"
+    },
+    {
+      "new": "\n\n    std::string mode = getLowerCase(gameMode);\n",
+      "old": "\n     \n    std::string mode = getLowerCase(gameMode);\n"
+    },
+    {
+      "new": "\n\n\n    std::string modeName;\n",
+      "old": "\n     \n     \n    std::string modeName;\n"
+    },
+    {
+      "new": "\n\n\n    std::ostringstream deadScript;\n",
+      "old": "\n     \n     \n    std::ostringstream deadScript;\n"
+    },
+    {
+      "new": "    PyObject* dict = PyModule_GetDict(module);\n    PyObject* init = PyDict_GetItemString(dict, \"init\");\n    Py_XINCREF(init);\n",
+      "old": "    PyObject* dict = PyModule_GetDict(module);                \n    PyObject* init = PyDict_GetItemString(dict, \"init\");      \n    Py_XINCREF(init);                                         \n"
+    },
+    {
+      "new": "    }\n\n\n\n    {\n",
+      "old": "    }\n\n     \n     \n    {\n"
+    },
+    {
+      "new": "        PyObject* deinit = PyDict_GetItemString(dict, \"deinit\");\n",
+      "old": "        PyObject* deinit = PyDict_GetItemString(dict, \"deinit\");    \n"
+    },
+    {
+      "new": "\n\n\nvoid PythonHost::uninitializeGameMode()\n",
+      "old": "\n \n \nvoid PythonHost::uninitializeGameMode()\n"
+    },
+    {
+      "new": "\n\nstd::string PythonHost::execute(const std::string&)\n",
+      "old": "\n \nstd::string PythonHost::execute(const std::string&)\n"
     }
   ],
   "version": 1
