@@ -11,6 +11,10 @@
     {
       "new": "        std::string               spStartupMap;   \n    };\n\n    ~IModInfo() {}\n\n     \n",
       "old": "        std::string               spStartupMap;   \n    };\n\n     \n"
+    },
+    {
+      "new": "        int          players;\n",
+      "old": "        MapType() : players(0), ai(false) {}             \n                                                         \n        int          players;         \n"
     }
   ],
   "version": 1

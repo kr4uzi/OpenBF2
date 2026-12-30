@@ -163,7 +163,7 @@ inline void readString(io::BitStream& stream, std::string& out)
 }  
 
 void ServerInfo::generateDataBlock(bool full)
-/* RECON: different 33:17175 */ {
+{
     m_dataBlock.resize(895);                          
 
      
@@ -240,21 +240,18 @@ void ServerInfo::generateDataBlock(bool full)
     stream.writeSigned(m_block.coopBotDifficulty);
 
      
-    const unsigned int bytes = (stream.getWriteBitPosition() + 7) >> 3;    
-    m_dataBlock.resize(bytes);                         
-
-     
-     
-     
-     
-    m_dirty = false;                                   
+    const unsigned int bytes = (stream.getBitPosition() + 7) / 8;
+    m_dataBlock.resize(bytes);
 }
 
  
  
  
 void ServerInfo::updateFromDataBlock(const unsigned char* data, unsigned int size)
-/* RECON: different 33:11453 */ {
+{
+    {
+        char text[320];
+    }
     io::BitStream stream(const_cast<unsigned char*>(data), size);
     stream.setReadMode();                             
     stream.setBitSize(8 * size);
@@ -300,7 +297,10 @@ void ServerInfo::updateFromDataBlock(const unsigned char* data, unsigned int siz
     stream.readSigned(m_block.coopBotCount);
     stream.readSigned(m_block.coopBotDifficulty);
 
-    gameLogic->storeVoipServerInfo(m_block.voipEnabled != 0, m_block.voipServerAddress,
+    {
+        char text[240];
+    }
+    gameLogic->storeVoipServerInfo(m_block.voipEnabled, m_block.voipServerAddress,
                                    m_block.voipServerPort, m_block.voipBFClientPort,
                                    m_block.voipQuality);                     
 }

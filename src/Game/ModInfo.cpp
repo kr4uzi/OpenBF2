@@ -4,7 +4,8 @@
 #include <iostream>
 #include "ModInfo.h"
 
-#include <cstring>                        
+#include <cstdio>
+#include <cstring>
 #include <list>
 
 #include "../Core/IBase.h"
@@ -225,6 +226,18 @@ bool ModInfo::parseModDesc(Mod* mod)
 
  
  
+// Stand-in for a debug report which is compiled out of this build. The original shows only its
+// stack space (a text buffer, a 16 byte temporary, a call with five to eight argument words);
+// the wording and the use at these two places are not proven.
+#define MODINFO_REPORT(text, name) \
+    while (false) \
+    { \
+        char buffer[300]; \
+        char number[16]; \
+        sprintf(number, "%d", __LINE__); \
+        snprintf(buffer, sizeof(buffer), "%s: %s (%s)", text, name, number); \
+    }
+
 bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
 /* RECON: different 33:43725 */ {
     if (!map || !mod)                                        
@@ -240,16 +253,18 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
     const std::string file = levelsPath + map->path + "/Info/" + map->path + ".desc";
 
     XMLDocument doc;
-    char buffer[256];
-    if (!doc.parse(file))                                    
-        return false;                                        
+    if (!doc.parse(file))
+    {
+        MODINFO_REPORT("Unable to read map description", file.c_str());
+        return false;
+    }
 
-     
+
     for (unsigned int i = 0; i < doc.attributes.size(); ++i)
     {
-        if (doc.attributes[i]->name.compare("gsid") == 0)
+        if (doc.attributes[i]->name == "gsid")
             map->gameSpyId = atoi(doc.getAttribute("gsid").c_str());
-        else if (doc.attributes[i]->name.compare("plasma") == 0)
+        else if (doc.attributes[i]->name == "plasma")
             map->plasma = (atoi(doc.getAttribute("plasma").c_str()) == 1);    
     }
 
@@ -274,59 +289,59 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
         else if (!compareIgnoreCase(node->name.c_str(), "isnightmap"))
         {
              
-            if (compareIgnoreCase(node->value.c_str(), "true")
-                && compareIgnoreCase(node->value.c_str(), "yes"))
-                map->isNightMap = (atoi(node->value.c_str()) != 0);
-            else
+            if (!compareIgnoreCase(node->value.c_str(), "true")
+                || !compareIgnoreCase(node->value.c_str(), "yes"))
                 map->isNightMap = true;
+            else
+                map->isNightMap = (atoi(node->value.c_str()) != 0);
         }
         else if (!compareIgnoreCase(node->name.c_str(), "modes"))
         {
             for (unsigned int k = 0; k < node->nodes.size(); ++k)
             {
                 const XMLNode* modeNode = node->nodes[k];
-                if (compareIgnoreCase(modeNode->name.c_str(), "mode"))
-                    continue;
-
-                GameMode gameMode;
-                gameMode.name = modeNode->getAttribute("type");
-
-                 
-                bool known = false;
-                for (unsigned int m = 0; m < mod->gameModes.size(); ++m)
+                if (!compareIgnoreCase(modeNode->name.c_str(), "mode"))
                 {
-                    if (!compareIgnoreCase(mod->gameModes[m].c_str(), gameMode.name.c_str()))
+                    GameMode gameMode;
+                    gameMode.name = modeNode->getAttribute("type");
+
+                    bool known = false;
+                    for (unsigned int m = 0; m < mod->gameModes.size(); ++m)
                     {
-                        known = true;
-                        break;
+                        if (!compareIgnoreCase(mod->gameModes[m].c_str(), gameMode.name.c_str()))
+                        {
+                            known = true;
+                            break;
+                        }
                     }
+                    if (!known)
+                    {
+                        MODINFO_REPORT("New game mode", gameMode.name.c_str());
+                        mod->gameModes.push_back(gameMode.name);
+                    }
+
+                    for (unsigned int n = 0; n < modeNode->nodes.size(); ++n)
+                    {
+                        const XMLNode* typeNode = modeNode->nodes[n];
+                        if (!compareIgnoreCase(typeNode->name.c_str(), "maptype"))
+                        {
+                            MapType mapType;
+                            mapType.players = atoi(typeNode->getAttribute("players").c_str());
+                            mapType.type = typeNode->getAttribute("type");
+                            mapType.locId = typeNode->getAttribute("locid");
+
+                            if (typeNode->getAttribute("ai") != "")
+                                mapType.ai = (atoi(typeNode->getAttribute("ai").c_str()) != 0);
+                            else
+                                mapType.ai = false;
+
+                            mapType.description = typeNode->value;
+                            gameMode.mapTypes.push_back(mapType);
+                        }
+                    }
+
+                    map->gameModes.push_back(gameMode);
                 }
-                if (!known)
-                    mod->gameModes.push_back(gameMode.name);
-
-                 
-                for (unsigned int n = 0; n < modeNode->nodes.size(); ++n)
-                {
-                    const XMLNode* typeNode = modeNode->nodes[n];
-                    if (compareIgnoreCase(typeNode->name.c_str(), "maptype"))
-                        continue;
-
-                    MapType mapType;
-                    mapType.players = atoi(typeNode->getAttribute("players").c_str());
-                    mapType.type = typeNode->getAttribute("type");
-                    mapType.locId = typeNode->getAttribute("locid");
-
-                     
-                    if (typeNode->getAttribute("ai").compare("") != 0)
-                        mapType.ai = (atoi(typeNode->getAttribute("ai").c_str()) != 0);
-                    else
-                        mapType.ai = false;
-
-                    mapType.description = typeNode->value;
-                    gameMode.mapTypes.push_back(mapType);
-                }
-
-                map->gameModes.push_back(gameMode);
             }
         }
     }

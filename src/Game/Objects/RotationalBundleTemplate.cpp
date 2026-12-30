@@ -155,29 +155,76 @@ inline bool isDifferentVector(const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
     return !isSameVector(a, b);
 }
+inline bool isSameVector(const Vec2& a, const Vec2& b)
+/* RECON: unverified */ {
+    return std::fabs(a.x - b.x) + std::fabs(a.y - b.y) <= 1.1920929e-7f;
+}
+inline bool isSameScalar(float a, float b)
+/* RECON: unverified */ {
+    return std::fabs(a - b) <= 1.1920929e-7f;
+}
 }
 
 bool RotationalBundleTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:63414 */ {
+{
     if (!BundleTemplate::makeScript(stream)) return false;
     std::ostringstream out;
-    const float epsilon = 1.1920929e-7f;
-    if (isDifferentVector(m_minRotation, Vec3(0.0f, 0.0f, 0.0f)))
-        out << "ObjectTemplate.setMinRotation " << m_minRotation.x << '/' << m_minRotation.y << '/' << m_minRotation.z << std::endl;
-    if (isDifferentVector(m_maxRotation, Vec3(0.0f, 0.0f, 0.0f)))
-        out << "ObjectTemplate.setMaxRotation " << m_maxRotation.x << '/' << m_maxRotation.y << '/' << m_maxRotation.z << std::endl;
-    if (isDifferentVector(m_pivotPosition, Vec3(0.0f, 0.0f, 0.0f)))
-        out << "ObjectTemplate.setPivotPosition " << m_pivotPosition.x << '/' << m_pivotPosition.y << '/' << m_pivotPosition.z << std::endl;
-    if (isDifferentVector(m_maxSpeed, Vec3(0.0f, 0.0f, 0.0f)))
-        out << "ObjectTemplate.setMaxSpeed " << m_maxSpeed.x << '/' << m_maxSpeed.y << '/' << m_maxSpeed.z << std::endl;
-    if (isDifferentVector(m_maxResetSpeed, Vec3(0.0f, 0.0f, 0.0f)))
-        out << "ObjectTemplate.setMaxResetSpeed " << m_maxResetSpeed.x << '/' << m_maxResetSpeed.y << '/' << m_maxResetSpeed.z << std::endl;
-    if (isDifferentVector(m_acceleration, Vec3(0.0f, 0.0f, 0.0f)))
-        out << "ObjectTemplate.setAcceleration " << m_acceleration.x << '/' << m_acceleration.y << '/' << m_acceleration.z << std::endl;
-    if (isDifferentVector(m_deAcceleration, Vec3(0.0f, 0.0f, 0.0f)))
-        out << "ObjectTemplate.setDeAcceleration " << m_deAcceleration.x << '/' << m_deAcceleration.y << '/' << m_deAcceleration.z << std::endl;
-    if (isDifferentVector(m_continousRotationSpeed, Vec3(0.0f, 0.0f, 0.0f)))
-        out << "ObjectTemplate.setContinousRotationSpeed " << m_continousRotationSpeed.x << '/' << m_continousRotationSpeed.y << '/' << m_continousRotationSpeed.z << std::endl;
+    if (isDifferentVector(m_minRotation, TemplateVec3(0.0f, 0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.setMinRotation ";
+        line << m_minRotation.x << '/';
+        line << m_minRotation.y << '/';
+        line << m_minRotation.z << std::endl;
+    }
+    if (isDifferentVector(m_maxRotation, TemplateVec3(0.0f, 0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.setMaxRotation ";
+        line << m_maxRotation.x << '/';
+        line << m_maxRotation.y << '/';
+        line << m_maxRotation.z << std::endl;
+    }
+    if (isDifferentVector(m_pivotPosition, TemplateVec3(0.0f, 0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.setPivotPosition ";
+        line << m_pivotPosition.x << '/';
+        line << m_pivotPosition.y << '/';
+        line << m_pivotPosition.z << std::endl;
+    }
+    if (isDifferentVector(m_maxSpeed, TemplateVec3(0.0f, 0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.setMaxSpeed ";
+        line << m_maxSpeed.x << '/';
+        line << m_maxSpeed.y << '/';
+        line << m_maxSpeed.z << std::endl;
+    }
+    if (isDifferentVector(m_maxResetSpeed, TemplateVec3(0.0f, 0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.setMaxResetSpeed ";
+        line << m_maxResetSpeed.x << '/';
+        line << m_maxResetSpeed.y << '/';
+        line << m_maxResetSpeed.z << std::endl;
+    }
+    if (isDifferentVector(m_acceleration, TemplateVec3(0.0f, 0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.setAcceleration ";
+        line << m_acceleration.x << '/';
+        line << m_acceleration.y << '/';
+        line << m_acceleration.z << std::endl;
+    }
+    if (isDifferentVector(m_deAcceleration, TemplateVec3(0.0f, 0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.setDeAcceleration ";
+        line << m_deAcceleration.x << '/';
+        line << m_deAcceleration.y << '/';
+        line << m_deAcceleration.z << std::endl;
+    }
+    if (isDifferentVector(m_continousRotationSpeed, TemplateVec3(0.0f, 0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.setContinousRotationSpeed ";
+        line << m_continousRotationSpeed.x << '/';
+        line << m_continousRotationSpeed.y << '/';
+        line << m_continousRotationSpeed.z << std::endl;
+    }
     if (m_inputToYaw != io::PINone) out << "ObjectTemplate.setInputToYaw " << m_inputToYaw << std::endl;
     if (m_inputToPitch != io::PINone) out << "ObjectTemplate.setInputToPitch " << m_inputToPitch << std::endl;
     if (m_inputToRoll != io::PINone) out << "ObjectTemplate.setInputToRoll " << m_inputToRoll << std::endl;
@@ -186,20 +233,31 @@ bool RotationalBundleTemplate::makeScript(io::IStream* stream)
     if (m_useDeAcceleration) out << "ObjectTemplate.setUseDeAcceleration " << m_useDeAcceleration << std::endl;
     if (m_automaticYawStabilization) out << "ObjectTemplate.automaticYawStabilization " << m_automaticYawStabilization << std::endl;
     if (m_automaticPitchStabilization) out << "ObjectTemplate.automaticPitchStabilization " << m_automaticPitchStabilization << std::endl;
-    if (std::fabs(m_lesserYawAtSpeed) > epsilon)
+    if (!isSameScalar(m_lesserYawAtSpeed, 0.0f))
         out << "ObjectTemplate.setLesserYawAtSpeed " << m_lesserYawAtSpeed << std::endl;
     if (m_rememberExcessInput) out << "ObjectTemplate.rememberExcessInput " << m_rememberExcessInput << std::endl;
     if (m_startAutoRotateOnEnter) out << "ObjectTemplate.startAutoRotateOnEnter 1" << std::endl;
-    if (std::fabs(m_regulateYaw.x) + std::fabs(m_regulateYaw.y) > epsilon)
-        out << "ObjectTemplate.regulateYaw " << m_regulateYaw.x << '/' << m_regulateYaw.y << std::endl;
-    if (std::fabs(m_regulatePitch.x) + std::fabs(m_regulatePitch.y) > epsilon)
-        out << "ObjectTemplate.regulatePitch " << m_regulatePitch.x << '/' << m_regulatePitch.y << std::endl;
-    if (std::fabs(m_regulateRoll.x) + std::fabs(m_regulateRoll.y) > epsilon)
-        out << "ObjectTemplate.regulateRoll " << m_regulateRoll.x << '/' << m_regulateRoll.y << std::endl;
+    if (!isSameVector(m_regulateYaw, Vec2(0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.regulateYaw ";
+        line << m_regulateYaw.x << '/';
+        line << m_regulateYaw.y << std::endl;
+    }
+    if (!isSameVector(m_regulatePitch, Vec2(0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.regulatePitch ";
+        line << m_regulatePitch.x << '/';
+        line << m_regulatePitch.y << std::endl;
+    }
+    if (!isSameVector(m_regulateRoll, Vec2(0.0f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.regulateRoll ";
+        line << m_regulateRoll.x << '/';
+        line << m_regulateRoll.y << std::endl;
+    }
     if (m_restoreRotationOnExit) out << "ObjectTemplate.restoreRotationOnExit " << m_restoreRotationOnExit << std::endl;
     const std::string text = out.str();
-    stream->write(text.c_str(), text.length());
-    return true;
+    return stream->write(text.c_str(), text.length()) == text.length();
 }
 
  

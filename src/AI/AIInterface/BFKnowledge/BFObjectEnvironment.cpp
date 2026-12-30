@@ -1088,7 +1088,8 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
 
     for (std::vector<world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)
     {
-        world::IObject* const object = *it;
+        world::IObject* object = *it;
+        BF_ASSERT(object);
         world::IObjectTemplate* const objectTemplate = static_cast<world::IObjectTemplate*>(
             object->getTemplate()->queryInterface(world::IID_IObjectTemplate));
         if (!objectTemplate)
@@ -1097,12 +1098,113 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
         objectTemplate->getClassID();  
         if (object->getNotInAI())
             continue;
-        if (object->getTemplate()->getClassID() != world::CID_ObjectSpawnerTemplate)
+        if (object->getTemplate()->getClassID() == world::CID_ObjectSpawnerTemplate)
+        {
+            const world::ObjectSpawnerTemplate* const spawner =
+                static_cast<const world::ObjectSpawnerTemplate*>(object->getTemplate());
+            bool valid[3] = {false, false, false};
+            Mesh slotMeshes[3];
+            bool rejected = false;
+            world::IObject* const spawnerObject = object;
+            for (unsigned int slot = 0; slot <= 2; ++slot)
+            {
+                std::string templateName = spawner->getObjectTemplate(slot);
+                world::IObjectTemplate* const spawnedTemplate = world::objectTemplateManager->getTemplate(templateName);
+                if (!spawnedTemplate)
+                    continue;
+                object = gameLogic->spawnObject(spawnedTemplate, Vec3::getZero(), Vec3::getZero(), 0);
+                BF_ASSERT(object);
+                if (object->queryInterface(world::IID_IPlayerControlObject))
+                {
+                    world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
+                        world::object_detail::LayoutAccess::physicsNode(object));
+                    if (node && node->getIsMobile())
+                    {
+                        game->destroyObject(object);
+                        rejected = true;
+                        break;
+                    }
+                }
+                world::IObjectTemplate* const spawnedObjectTemplate = static_cast<world::IObjectTemplate*>(
+                    object->getTemplate()->queryInterface(world::IID_IObjectTemplate));
+                if (spawnedObjectTemplate->getClassID() == world::CID_DestroyableObjectTemplate
+                    && static_cast<world::DestroyableObjectTemplate*>(spawnedObjectTemplate)->usedByAi)
+                {
+                    game->destroyObject(object);
+                    rejected = true;
+                    break;
+                }
+                const Mat4& transform = spawnerObject->getAbsoluteTransformation();
+                if (!object->hasCollisionLod(3))
+                    game->destroyObject(object);
+                else
+                {
+                    world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
+                        world::object_detail::LayoutAccess::collisionMesh(object));
+                    const LocalBoundingBox* const box = collision->getBoundingBox(3);
+                    createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, slotMeshes[slot]);
+                    game->destroyObject(object);
+                    valid[slot] = true;
+                }
+            }
+            if (rejected || (!valid[0] && !valid[1] && !valid[2]))
+                continue;
+            meshes.push_back(MeshAndBoundingBox(name));
+            MeshAndBoundingBox& entry = meshes.back();
+            entry.object = 0;
+            Vec3 low(100000.0f, 100000.0f, 100000.0f);
+            Vec3 high(-100000.0f, -100000.0f, -100000.0f);
+            for (unsigned int slot = 0; slot <= 2; ++slot)
+            {
+                if (!valid[slot])
+                    continue;
+                for (unsigned int i = 0; i < slotMeshes[slot].vertices.size(); ++i)
+                {
+                    if (low.x > slotMeshes[slot].vertices[i].x) low.x = slotMeshes[slot].vertices[i].x;
+                    if (low.y > slotMeshes[slot].vertices[i].y) low.y = slotMeshes[slot].vertices[i].y;
+                    if (low.z > slotMeshes[slot].vertices[i].z) low.z = slotMeshes[slot].vertices[i].z;
+                    if (slotMeshes[slot].vertices[i].x > high.x) high.x = slotMeshes[slot].vertices[i].x;
+                    if (slotMeshes[slot].vertices[i].y > high.y) high.y = slotMeshes[slot].vertices[i].y;
+                    if (slotMeshes[slot].vertices[i].z > high.z) high.z = slotMeshes[slot].vertices[i].z;
+                }
+            }
+            createBoundingBoxFromWorldCoordinates(low, high, entry.boundingBox);
+            createBoundingBoxFromWorldCoordinates(low, high, entry.mesh);
+        }
+        else
         {
             if (hasOnlyInfantryCollMesh(object) || !objectOverlapsCombatAreas(object, bounds))
                 continue;
             const Mat4& transform = object->getAbsoluteTransformation();
-            if (object->hasCollisionLod(3) == true)
+            if (object->hasCollisionLod(3) != true)
+            {
+                if (object->hasCollisionLod(0))
+                {
+                    world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
+                        world::object_detail::LayoutAccess::collisionMesh(object));
+                    std::vector<std::pair<std::string, unsigned int> >* const materials = objectTemplate->getMaterialVector();
+                    const int count = static_cast<int>(materials->size());
+                    bool hasWater = false;
+                    for (int i = 0; i < count; ++i)
+                    {
+                        const unsigned int materialId = (*materials)[i].second;
+                        world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)
+                            ->getMaterialPtr(materialId);
+                        if (material->getHasWaterPhysics() == true)
+                        {
+                            hasWater = true;
+                            break;
+                        }
+                    }
+                    if (hasWater == true)
+                    {
+                        WaterMesh entry;
+                        createMeshFromObject(collision, 0, transform, entry.mesh);
+                        water.push_back(entry);
+                    }
+                }
+            }
+            else
             {
                 world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
                     world::object_detail::LayoutAccess::collisionMesh(object));
@@ -1115,128 +1217,29 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
                         DestroyableAddOnMesh entry;
                         entry.name = object->getTemplate()->getName();
                         entry.initiallyWalkable = destroyable->initiallyWalkable;
-                        const Vec3 low(destroyable->minCorner[0], destroyable->minCorner[1], destroyable->minCorner[2]);
-                        const Vec3 high(destroyable->maxCorner[0], destroyable->maxCorner[1], destroyable->maxCorner[2]);
-                        createBoundingBoxFromLocalCoordinates(low, high, transform, entry.mesh);
+                        createBoundingBoxFromLocalCoordinates(*reinterpret_cast<const Vec3*>(destroyable->minCorner),
+                                                              *reinterpret_cast<const Vec3*>(destroyable->maxCorner),
+                                                              transform, entry.mesh);
                         const IAIObject* const aiObject = static_cast<IAIObject*>(object->getAIComponent());
                         addOns.insert(std::make_pair(aiObject, entry));
                     }
                     if (!destroyable->initiallyWalkable)
                         continue;
                 }
+                BF_ASSERT(collision);
                 const bool ladder = objectTemplate->getClassID() == world::CID_LadderTemplate;
-                MeshAndBoundingBox entry;
-                entry.name = name;
-                     
+                if (!ladder)
+                    meshes.push_back(MeshAndBoundingBox(name));
+                else
+                    more.push_back(MeshAndBoundingBox(name));
+                MeshAndBoundingBox& entry = ladder ? more.back() : meshes.back();
                 entry.object = static_cast<IAIObject*>(object->getAIComponent());
                 createMeshFromObject(collision, 3, transform, entry.mesh);
                 const LocalBoundingBox* const box = collision->getBoundingBox(3);
                 createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, entry.boundingBox);
-                if (ladder)
-                    more.push_back(entry);
-                else
-                    meshes.push_back(entry);
             }
-            else if (object->hasCollisionLod(0))
-            {
-                world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
-                    world::object_detail::LayoutAccess::collisionMesh(object));
-                std::vector<std::pair<std::string, unsigned int> >* const materials = objectTemplate->getMaterialVector();
-                const int count = static_cast<int>(materials->size());
-                bool hasWater = false;
-                for (int i = 0; i < count; ++i)
-                {
-                    const unsigned int materialId = (*materials)[i].second;
-                    world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)
-                        ->getMaterialPtr(materialId);
-                    if (material->getHasWaterPhysics() == true)
-                    {
-                        hasWater = true;
-                        break;
-                    }
-                }
-                if (hasWater == true)
-                {
-                    WaterMesh entry;  
-                    createMeshFromObject(collision, 0, transform, entry.mesh);
-                    water.push_back(entry);
-                }
-            }
-            continue;
+  
         }
-
-        const world::ObjectSpawnerTemplate* const spawner =
-            static_cast<const world::ObjectSpawnerTemplate*>(object->getTemplate());
-        bool valid[3] = {false, false, false};
-        Mesh slotMeshes[3];
-        bool rejected = false;
-        for (unsigned int slot = 0; slot <= 2; ++slot)
-        {
-            const std::string templateName = spawner->getObjectTemplate(slot);
-            world::IObjectTemplate* const spawnedTemplate = world::objectTemplateManager->getTemplate(templateName);
-            if (!spawnedTemplate)
-                continue;
-            const Vec3 rotation = Vec3::getZero();
-            const Vec3 position = Vec3::getZero();
-            world::IObject* const spawned = gameLogic->spawnObject(spawnedTemplate, position, rotation, 0);
-            if (spawned->queryInterface(world::IID_IPlayerControlObject))
-            {
-                world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
-                    world::object_detail::LayoutAccess::physicsNode(spawned));
-                if (node && node->getIsMobile())
-                {
-                    game->destroyObject(spawned);
-                    rejected = true;
-                    break;
-                }
-            }
-            world::IObjectTemplate* const spawnedObjectTemplate = static_cast<world::IObjectTemplate*>(
-                spawned->getTemplate()->queryInterface(world::IID_IObjectTemplate));
-            if (spawnedObjectTemplate->getClassID() == world::CID_DestroyableObjectTemplate
-                && static_cast<world::DestroyableObjectTemplate*>(spawnedObjectTemplate)->usedByAi)
-            {
-                game->destroyObject(spawned);
-                rejected = true;
-                break;
-            }
-            const Mat4& transform = object->getAbsoluteTransformation();
-            if (spawned->hasCollisionLod(3))
-            {
-                world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
-                    world::object_detail::LayoutAccess::collisionMesh(spawned));
-                const LocalBoundingBox* const box = collision->getBoundingBox(3);
-                createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, slotMeshes[slot]);
-                game->destroyObject(spawned);
-                valid[slot] = true;
-            }
-            else
-                game->destroyObject(spawned);
-        }
-        if (rejected || (!valid[0] && !valid[1] && !valid[2]))
-            continue;
-        MeshAndBoundingBox entry;
-        entry.name = name;
-        entry.object = 0;
-        Vec3 low(100000.0f, 100000.0f, 100000.0f);
-        Vec3 high(-100000.0f, -100000.0f, -100000.0f);
-        for (unsigned int slot = 0; slot <= 2; ++slot)
-        {
-            if (!valid[slot])
-                continue;
-            for (unsigned int i = 0; i < slotMeshes[slot].vertices.size(); ++i)
-            {
-                const Vec3& p = slotMeshes[slot].vertices[i];
-                if (low.x > p.x) low.x = p.x;
-                if (low.y > p.y) low.y = p.y;
-                if (low.z > p.z) low.z = p.z;
-                if (p.x > high.x) high.x = p.x;
-                if (p.y > high.y) high.y = p.y;
-                if (p.z > high.z) high.z = p.z;
-            }
-        }
-        createBoundingBoxFromWorldCoordinates(low, high, entry.boundingBox);
-        createBoundingBoxFromWorldCoordinates(low, high, entry.mesh);
-        meshes.push_back(entry);
     }
     bounds.first.x -= 3.0f;
     bounds.first.y -= 3.0f;

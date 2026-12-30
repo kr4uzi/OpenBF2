@@ -2103,73 +2103,82 @@ void ServerGameLogic::toggleEntryPoint(world::IPlayer* playerArg, bool enter)
  
  
  
-void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec3>* at)
+static inline bool vec3NearlyEqual(Vec3 a, Vec3 b)
+/* RECON: unverified */ {
+    const Vec3 d(b.x - a.x, b.y - a.y, b.z - a.z);
+    return d.x * d.x + d.y * d.y + d.z * d.z < 0.001f;
+}
+
+static inline world::IArmorGLComp* findArmorComponent(world::IObject* object)
+/* RECON: unverified */ {
+    for (world::IObject* node = object; node; node = node->getParent())
+    {
+        world::IArmorGLComp* armor = static_cast<world::IArmorGLComp*>(
+            world::object_detail::LayoutAccess::armorComponent(node));
+        if (armor)
+            return armor;
+    }
+    return 0;
+}
+
+bool ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec3>* at)
 /* RECON: different 33:45554 */ {
     if (!m_roundGoing)                                                   
-        return;
+        return false;
 
     world::IPlayer* player = getPlayer(playerArg);
-    if (!player || getGameStatus() != 1)
-        return;
+    if (!player)
+        return false;
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34) != 1)
+        return false;
 
      
-    bool refuseBecauseAI = false;
-    if (!m_shouldUpdateTicketSystem)                                     
-    {
-        if (settings->boolGet(std::string("UseAI"), false) == 1)
-            refuseBecauseAI = (player->getIsAIPlayer() == 1);            
-#if !defined(_WIN32)
-         
-         
-         
-         
-        if (refuseBecauseAI && std::getenv("BF2_AI_SPAWN_WITHOUT_HUMAN"))
-            refuseBecauseAI = false;
-#endif
-    }
-    if (refuseBecauseAI)
-        return;
+    if (!m_shouldUpdateTicketSystem &&
+        settings->boolGet(std::string("UseAI"), false) == 1 &&
+        player->getIsAIPlayer() == 1)
+        return false;
 
     m_shouldUpdateTicketSystem = true;
 
     if (!player->getSpawnGroup() && !at)                                 
-        return;
+        return false;
     if (!player->getTeam())                                              
-        return;
+        return false;
 
-     
     world::TeamScore* teamScore =
         reinterpret_cast<world::ScoreManager*>(world::scoreManager)->getTeamScore(player->getTeam());    
     if (teamScore->m_tickets <= 0)
-        return;
+        return false;
 
     player->allocateFreeCamera();                                        
 
     world::IObject* localCamera = 0;
+    world::IObject* body;
     if (m_byte26B)                                                       
     {
         world::IPlayer* local = world::playerManager->getLocalHumanPlayer();
         if (!local)
         {
             player->setSpawnGroup(0);                                    
-            return;
+            return false;
         }
         localCamera = local->getVehicle();                               
     }
 
      
     std::string objectName;
+    std::map<int, std::string>::iterator kt;
     objectName.append(player->getName());                                
 
-    const int kitKey = (player->getTeam() << 8) + player->getKit();      
+      
 
     const world::IObjectTemplate* soldierTemplate = 0;
-    std::map<int, std::string>::iterator kt = m_soldierSkins.find(kitKey);
+    kt = m_soldierSkins.find((player->getTeam() << 8) + player->getKit());
     if (kt == m_soldierSkins.end())
     {
          
         soldierTemplate = world::objectTemplateManager->getTemplate(std::string("us_light_soldier"));
-        objectName.append("US_soldier", strlen("US_soldier"));
+        objectName.append("US_soldier");
     }
     else
     {
@@ -2178,58 +2187,56 @@ void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
     }
 
      
+    ISpawnGroup* group;
     ISpawnPoint* spawnPoint = 0;
     if (!at)
     {
-        ISpawnGroup* group = static_cast<SpawnManager*>(spawnManager)
-                                 ->getSpawnGroup(player->getSpawnGroup());    
-        if (!group)                                    { player->setSpawnGroup(0); return; }
-        if (!group->getActive(player->getIsAIPlayer())) { player->setSpawnGroup(0); return; }    
-        if (group->getTeam() != player->getTeam())      { player->setSpawnGroup(0); return; }    
+        group = static_cast<SpawnManager*>(spawnManager)
+                                 ->getSpawnGroup(player->getSpawnGroup());
+        if (!group)                                    { player->setSpawnGroup(0); return false; }
+        if (!group->getActive(player->getIsAIPlayer())) { player->setSpawnGroup(0); return false; }    
+        if (group->getTeam() != player->getTeam())      { player->setSpawnGroup(0); return false; }    
         if (group->getSquad() > 0 &&                                                             
-            group->getSquad() != player->getSquadId())  { player->setSpawnGroup(0); return; }    
+            group->getSquad() != player->getSquadId())  { player->setSpawnGroup(0); return false; }    
         spawnPoint = group->getSpawnPoint(player->getIsAIPlayer());                               
-        if (!spawnPoint)                               { player->setSpawnGroup(0); return; }
+        if (!spawnPoint)                               { player->setSpawnGroup(0); return false; }
     }
 
-    Vec3 rotation; rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f;
-    Vec3 position; position.x = 0.0f; position.y = 0.0f; position.z = 0.0f;
-    Vec3 tangentSpeed; tangentSpeed.x = 0.0f; tangentSpeed.y = 0.0f; tangentSpeed.z = 0.0f;
+    Vec3 rotation;
+    Vec3 position;
+    Vec3 tangentSpeed;
 
     if (at)
     {
-        position = at->first;
-        rotation = at->second;
+        rotation.set(at->second.x, at->second.y, at->second.z);
+        position.set(at->first.x, at->first.y, at->first.z);
     }
     else if (m_byte26B)
     {
          
         float zDeg, xDeg, yDeg;
         getRotationZXY(localCamera->getAbsoluteTransformation(), zDeg, xDeg, yDeg);
-        rotation.x = -yDeg;
-        rotation.y = -xDeg;
-        rotation.z = -zDeg;
+        const Vec3 cameraRot(-yDeg, -xDeg, -zDeg);
+        rotation.set(cameraRot.x, cameraRot.y, cameraRot.z);
 
         const Vec3& cameraPos = localCamera->getAbsolutePosition();
         const Mat4& cameraXf  = localCamera->getAbsoluteTransformation();
-        position.x = cameraPos.x + cameraXf.m[8]  * 2.0f;
-        position.y = cameraPos.y + cameraXf.m[9]  * 2.0f;
-        position.z = cameraPos.z + cameraXf.m[10] * 2.0f;
+        const Vec3& cameraDir = *reinterpret_cast<const Vec3*>(&cameraXf.m[8]);
+        const Vec3 ahead = vec3Sum(vec3Scaled(cameraDir, 2.0f), cameraPos);
+        position.set(ahead.x, ahead.y, ahead.z);
     }
     else
     {
         world::IObject* spawnObject =
             static_cast<world::IObject*>(spawnPoint->queryInterface(world::IID_IObject));
-        if (!spawnObject)                                                 { player->setSpawnGroup(0); return; }
+        if (!spawnObject)                                                 { player->setSpawnGroup(0); return false; }
 
         ISpawnPoint* point = getSpawnPoint(spawnObject);
-        point->getSpawnPosition(position, player->getIsAIPlayer());        
+        if (!point->getSpawnPosition(position, player->getIsAIPlayer()))
+        { player->setSpawnGroup(0); return false; }        
 
          
-        const float dx = -4000.0f - position.x;
-        const float dy = -4000.0f - position.y;
-        const float dz = -4000.0f - position.z;
-        if (dx * dx + dy * dy + dz * dz < 0.001f)                         { player->setSpawnGroup(0); return; }
+        if (vec3NearlyEqual(position, Vec3(-4000.0f, -4000.0f, -4000.0f)))                   { player->setSpawnGroup(0); return false; }
 
         rotation = point->getSpawnRotation();                              
 
@@ -2240,14 +2247,17 @@ void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
             world::IPhysicsNode* node = static_cast<world::IPhysicsNode*>(
                 world::object_detail::LayoutAccess::physicsNode(root));     
             if (node)
-                tangentSpeed = node->getTangentSpeed(spawnObject->getAbsolutePosition());    
+            {
+                const Vec3& speed = node->getTangentSpeed(spawnObject->getAbsolutePosition());
+                tangentSpeed.set(speed.x, speed.y, speed.z);
+            }    
         }
     }
 
      
-    world::IObject* body = game->createObjectOnAllClients(soldierTemplate, position, rotation,
+    body = game->createObjectOnAllClients(soldierTemplate, position, rotation,
                                                          true, 0, 0);      
-    if (!body)                                                            { player->setSpawnGroup(0); return; }
+    if (!body)                                                            { player->setSpawnGroup(0); return false; }
 
     body->setName(objectName);
     player->setFreeCameraEnabled(false);                                   
@@ -2255,14 +2265,13 @@ void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
     player->setIsAlive(true);                                              
 
      
-    const int kitKey2 = player->getKit() + (player->getTeam() << 8);
-    std::map<int, std::string>::iterator ki = m_kits.find(kitKey2);
+    std::map<int, std::string>::iterator ki = m_kits.find((player->getTeam() << 8) + player->getKit());
     if (ki == m_kits.end())
     {
          
-        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 2056, __FILE__)
+        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 2056)
             << "TBM: Unable to create the requested kit!";
-        return;
+        return false;
     }
 
     const world::IObjectTemplate* kitOwner = world::objectTemplateManager->getTemplate(ki->second);
@@ -2273,20 +2282,21 @@ void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
     {
          
          
-        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 2063, __FILE__)
+        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 2063)
             << "TBM: Unable to create the requested kit! " << ki->second;
-        return;
+        return false;
     }
 
     world::IObject* kitObject = game->createObjectOnAllClients(
         static_cast<const world::IObjectTemplate*>(kitTemplate), position, rotation, true, 0, 0);
-    if (!kitObject)
+    if (!kitObject &&
+        world::object_detail::LayoutAccess::objectTemplate(kitObject)->getClassID() != world::CID_KitTemplate)
     {
          
          
-        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 2073, __FILE__)
+        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 2073)
             << "TBM: Unable to create the requested kit!";
-        return;
+        return false;
     }
 
     handlePickup(kitObject, player, player->getVehicle(), true);           
@@ -2311,9 +2321,11 @@ void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
              
              
             if (body->queryInterface(world::IID_ISoldier))
-                static_cast<world::Soldier*>(static_cast<world::ISoldier*>(
-                    body->queryInterface(world::IID_ISoldier)))
-                    ->setRequestedPose(world::SoldierPose_Prone);
+            {
+                world::Soldier* soldier = static_cast<world::Soldier*>(static_cast<world::ISoldier*>(
+                    body->queryInterface(world::IID_ISoldier)));
+                soldier->setRequestedPose(world::SoldierPose_Prone);
+            }
         }
     }
 
@@ -2325,14 +2337,7 @@ void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
     eventManager->postEvent(ECGame, 6, player, 0.0f);                                  
 
      
-    world::IArmorGLComp* armor = 0;
-    for (world::IObject* node = body; node; node = node->getParent())
-    {
-        armor = static_cast<world::IArmorGLComp*>(
-            world::object_detail::LayoutAccess::armorComponent(node));                  
-        if (armor)
-            break;
-    }
+    world::IArmorGLComp* armor = findArmorComponent(body);
     if (armor)
         armor->setLastCollisionHeight(position.y);                                      
 
@@ -2345,6 +2350,7 @@ void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
     }
 
     m_shouldUpdateTicketSystem = true;
+    return true;
 }
 
  

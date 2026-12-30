@@ -212,11 +212,46 @@ static Vec3 normalizedLikeEngine(const Vec3& value)
     return result;
 }
 
+static inline Vec3 soldierVecSub(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+static inline Vec3 soldierVecCopy(const Vec3& v)
+/* RECON: unverified */ {
+    return Vec3(v.x, v.y, v.z);
+}
+
+static inline void soldierVecAssign(Vec3& target, const Vec3& source)
+/* RECON: unverified */ {
+    target.x = source.x;
+    target.y = source.y;
+    target.z = source.z;
+}
+
+static inline void soldierVecNormalize(Vec3& v)
+/* RECON: unverified */ {
+    const float lengthSq = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (FLT_EPSILON > fabsf(lengthSq - 1.0f))
+        return;
+    if (FLT_EPSILON > fabsf(lengthSq))
+    {
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = 0.0f;
+        return;
+    }
+    const float inverse = 1.0f / sqrtf(lengthSq);
+    v.x = v.x * inverse;
+    v.y = v.y * inverse;
+    v.z = v.z * inverse;
+}
+
 namespace {
 
- 
- 
- 
+
+
+
 bool checkRayEntersSphere(Vec3* outPosition, Vec3* outNormal,
                           const Vec3& start, const Vec3& end,
                           const Vec3& center, float radius)
@@ -1135,6 +1170,7 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
     
     namespace arithmetic = soldier_contact_arithmetic;
 #endif
+    BF_ASSERT(soldierObject != 0);
     if (!m_enabled)
         return 0.0f;
     if (L::parent(soldierObject))
@@ -1179,7 +1215,6 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
 #endif
 
     Vec3 surfaceMotion;
-    zero(surfaceMotion);
     if (otherResponse->getClassID() == CID_ResponsePhysics)
     {
         Mat4 inversePreviousOther = Mat4::getIdentity();
@@ -1199,26 +1234,18 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
 #endif
     }
 
-    const Vec3& currentForTravel = soldierObject->getAbsolutePosition();
     Vec3 relativeTravel;
-#if DEDICATED && !defined(_MSC_VER)
-    relativeTravel=Vec3(((float)((((((currentForTravel.x))-((previousPosition.x))))-((surfaceMotion.x))))),
-        ((float)((((((currentForTravel.y))-((previousPosition.y))))-((surfaceMotion.y))))),
-        ((float)((((((currentForTravel.z))-((previousPosition.z))))-((surfaceMotion.z))))));
-     
-    const Vec3 currentPosition=soldierObject->getAbsolutePosition();
-    const Vec3 sampleBase=arithmetic::stored(arithmetic::difference(currentPosition,relativeTravel));
-#else
-    relativeTravel.x = currentForTravel.x - previousPosition.x - surfaceMotion.x;
-    relativeTravel.y = currentForTravel.y - previousPosition.y - surfaceMotion.y;
-    relativeTravel.z = currentForTravel.z - previousPosition.z - surfaceMotion.z;
+    soldierVecAssign(relativeTravel, soldierVecSub(
+        soldierVecSub(soldierObject->getAbsolutePosition(), previousPosition), surfaceMotion));
 
-    const Vec3& currentPosition = soldierObject->getAbsolutePosition();        
-    Vec3 sampleBase;
-    sampleBase.x = currentPosition.x - relativeTravel.x;
-    sampleBase.y = currentPosition.y - relativeTravel.y;
-    sampleBase.z = currentPosition.z - relativeTravel.z;
-#endif
+    const Vec3 currentPosition = soldierVecCopy(soldierObject->getAbsolutePosition());
+    const Vec3 sampleBase = soldierVecSub(currentPosition, relativeTravel);
+
+    std::vector<Vec3> normals;
+    std::vector<Vec3> positions;
+    std::vector<float> primaryDistances;
+    std::vector<float> secondaryDistances;
+    std::vector<int> materials;
 
     int sampleCount = 0;
     float sampleStep = 0.0f;
@@ -1228,7 +1255,8 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
     const float baseVerticalOffset = radius - *g_pivotHeight;
 
 #if DEDICATED && !defined(_MSC_VER)
-    const Vec3 travelDirection=arithmetic::travelDirection(relativeTravel);
+    Vec3 travelDirection = soldierVecCopy(relativeTravel);
+    soldierVecNormalize(travelDirection);
     const float extensionScale=(((((((radius))*((0.5f))))*((scale))))*((*g_extendRay)));
     const arithmetic::Vector extension={(((travelDirection.x))*(extensionScale)),
         (((travelDirection.y))*(extensionScale)),((extensionScale)*((travelDirection.z)))};
@@ -1243,12 +1271,6 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
     halfExtension.y = travelDirection.y * extensionScale;
     halfExtension.z = travelDirection.z * extensionScale;
 #endif
-
-    std::vector<Vec3> normals;
-    std::vector<Vec3> positions;
-    std::vector<float> primaryDistances;
-    std::vector<float> secondaryDistances;
-    std::vector<int> materials;
 
     for (int sampleIndex = 0; sampleIndex < sampleCount; ++sampleIndex)
     {

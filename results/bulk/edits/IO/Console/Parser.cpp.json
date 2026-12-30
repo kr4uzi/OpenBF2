@@ -55,6 +55,318 @@
     {
       "new": "std::string Parser::listConstants(const std::string& filter)\n{\n    std::string result(\"\");\n    std::map<std::string, std::string, NoCaseStringCompare>::iterator it(0);\n    for (int i = 0; i <= m_depth; ++i)\n    {\n        for (it = m_levels[i].m_constants.begin(); it != m_levels[i].m_constants.end(); ++it)\n        {\n            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),\n                                  static_cast<int>(filter.length())) == 0)\n            {\n                std::stringstream line;\n                line << it->first << \" \" << it->second;\n",
       "old": "std::string Parser::listConstants(const std::string& filter)\n{\n    std::string result(\"\");\n    for (int i = 0; i <= m_depth; ++i)\n    {\n        for (__typeof__((m_levels[i].m_constants).begin()) ir5_2659=(m_levels[i].m_constants).begin(), er5_2659=(m_levels[i].m_constants).end(); ir5_2659!=er5_2659; ++ir5_2659) if (bool fr5_2659=false) {} else for (const __typeof__(*ir5_2659)& entry=*ir5_2659; !fr5_2659; fr5_2659=true)\n        {\n            if (compareIgnoreCase(filter.c_str(), entry.first.c_str(),\n                                  static_cast<int>(filter.length())) == 0)\n            {\n                std::stringstream line;\n                line << entry.first << \" \" << entry.second;\n"
+    },
+    {
+      "new": "        if (m_depth != 0)\n        {\n            if (m_currentLevel->m_remDepth < 10) { ++m_currentLevel->m_remDepth; return 1; }\n            result = \"\\\"beginRem\\\" max depth has been reached!\";\n            return 2;\n        }\n        result = \"\\\"beginRem\\\" not allowed on the highest level!\";\n",
+      "old": "        if (m_depth == 0) { result = \"\\\"beginRem\\\" not allowed on the highest level!\"; return 2; }\n        if (m_currentLevel->m_remDepth < 10) { ++m_currentLevel->m_remDepth; return 1; }\n        result = \"\\\"beginRem\\\" max depth has been reached!\";\n"
+    },
+    {
+      "new": "        if (m_currentLevel->m_remDepth > 0)\n        {\n            --m_currentLevel->m_remDepth;\n            return 1;\n        }\n        result = \"Can not have a \\\"endRem\\\" without a \\\"beginRem\\\"!\";\n        return 2;\n",
+      "old": "        if (m_currentLevel->m_remDepth < 1)\n        { result = \"Can not have a \\\"endRem\\\" without a \\\"beginRem\\\"!\"; return 2; }\n        --m_currentLevel->m_remDepth;\n        return 1;\n"
+    },
+    {
+      "new": "        if (compareIgnoreCase(token.c_str(), \"elseIf\") == 0 ||\n            compareIgnoreCase(token.c_str(), \"else\") == 0 ||\n            compareIgnoreCase(token.c_str(), \"endIf\") == 0)\n        {\n            if (m_currentLevel->m_noExecutionDepth > 0)\n            { --m_currentLevel->m_noExecutionDepth; return 1; }\n        }\n        else\n            return 1;\n",
+      "old": "        if (compareIgnoreCase(token.c_str(), \"elseIf\") != 0 &&\n            compareIgnoreCase(token.c_str(), \"else\") != 0 &&\n            compareIgnoreCase(token.c_str(), \"endIf\") != 0) return 1;\n        if (m_currentLevel->m_noExecutionDepth > 0)\n        { --m_currentLevel->m_noExecutionDepth; return 1; }\n"
+    },
+    {
+      "new": "        if (m_depth != 0)\n        {\n            m_currentLevel->m_returning = true;\n            return 1;\n        }\n        result = \"\\\"return\\\" not allowed on the highest level!\";\n        return 2;\n",
+      "old": "        if (m_depth == 0) { result = \"\\\"return\\\" not allowed on the highest level!\"; return 2; }\n        m_currentLevel->m_returning = true;\n        return 1;\n"
+    },
+    {
+      "new": "    bool echo = false;\n    if (compareIgnoreCase(token.c_str(), \"echo\") == 0)\n        echo = true;\n",
+      "old": "    const bool echo = compareIgnoreCase(token.c_str(), \"echo\") == 0;\n"
+    },
+    {
+      "new": "        if (m_depth != 0)\n        {\n            if (count != 0)\n            {\n                if (count <= 3)\n                {\n                    m_currentLevel->m_lhs = raw[0];\n                    m_currentLevel->m_op = raw[1];\n                    m_currentLevel->m_rhs = raw[2];\n                    bool value;\n                    if (calcBooleanExpr(m_currentLevel->m_lhs, m_currentLevel->m_op, m_currentLevel->m_rhs, value, result))\n                    {\n                        m_currentLevel->m_loopLines.clear();\n                        m_currentLevel->m_recordingLoop = true;\n                        return 1;\n                    }\n                    return 2;\n                }\n                result = \"Syntax error in boolean expression!\";\n                return 2;\n            }\n            result = \"\\\"while\\\" requires a expression!\";\n            return 2;\n        }\n        result = \"\\\"while\\\" not allowed on the highest level!\";\n        return 2;\n",
+      "old": "        if (m_depth == 0) { result = \"\\\"while\\\" not allowed on the highest level!\"; return 2; }\n        if (count == 0) { result = \"\\\"while\\\" requires a expression!\"; return 2; }\n        if (count >= 4) { result = \"Syntax error in boolean expression!\"; return 2; }\n        m_currentLevel->m_lhs = raw[0];\n        m_currentLevel->m_op = raw[1];\n        m_currentLevel->m_rhs = raw[2];\n        bool value;\n        if (!calcBooleanExpr(m_currentLevel->m_lhs, m_currentLevel->m_op, m_currentLevel->m_rhs, value, result)) return 2;\n        m_currentLevel->m_loopLines.clear();\n        m_currentLevel->m_recordingLoop = true;\n        return 1;\n"
+    },
+    {
+      "new": "        if (count <= 0)\n",
+      "old": "        if (count > 0) { result = \"\\\"endWhile\\\" takes no arguments!\"; return 2; }\n        Level* level = m_currentLevel;\n        if (!level->m_recordingLoop)\n        { result = \"Can not have a \\\"endWhile\\\" without a \\\"while\\\"!\"; return 2; }\n        level->m_recordingLoop = false;\n        level->m_loopLines.erase(--level->m_loopLines.end());\n        int remaining = 1000;\n        do\n"
+    },
+    {
+      "new": "            Level* level = m_currentLevel;\n            if (level->m_recordingLoop)\n",
+      "old": "            std::string lhs, op, rhs;\n            if (!exchangeVarsAndConsts(level->m_lhs, lhs, result)) return 2;\n            if (!exchangeVarsAndConsts(level->m_op, op, result)) return 2;\n            if (!exchangeVarsAndConsts(level->m_rhs, rhs, result)) return 2;\n            bool value;\n            if (!calcBooleanExpr(lhs, op, rhs, value, result)) return 2;\n            if (!value) return 1;\n            incDepth();\n            for (__typeof__(level->m_loopLines.begin()) it = level->m_loopLines.begin(); it != level->m_loopLines.end(); ++it)\n"
+    },
+    {
+      "new": "                level->m_recordingLoop = false;\n                level->m_loopLines.erase(--level->m_loopLines.end());\n                int remaining = 1000;\n                while (remaining != 0)\n                {\n                    std::string lhs, op, rhs;\n                    if (!exchangeVarsAndConsts(level->m_lhs, lhs, result)) return 2;\n                    if (!exchangeVarsAndConsts(level->m_op, op, result)) return 2;\n                    if (!exchangeVarsAndConsts(level->m_rhs, rhs, result)) return 2;\n                    bool value;\n                    if (!calcBooleanExpr(lhs, op, rhs, value, result)) return 2;\n                    if (!value) break;\n                    std::list<std::string>::iterator it;\n                    incDepth();\n                    for (it = level->m_loopLines.begin(); it != level->m_loopLines.end(); ++it)\n                    {\n                        std::string ignored;\n                        handleCommand(*it + '\\n', ignored, static_cast<AccessType>(2));\n                    }\n                    decDepth();\n                    --remaining;\n                }\n                if (remaining == 0)\n                {\n                    result = \"Number of loops in while loop exceeded 1000, breaking!!\";\n                    return 2;\n                }\n                return 1;\n",
+      "old": "                std::string ignored;\n                handleCommand(*it + \"\\n\", ignored, static_cast<AccessType>(2));\n"
+    },
+    {
+      "new": "            result = \"Can not have a \\\"endWhile\\\" without a \\\"while\\\"!\";\n            return 2;\n        }\n        result = \"\\\"endWhile\\\" takes no arguments!\";\n",
+      "old": "            decDepth();\n        } while (--remaining != 0);\n        result = \"Number of loops in while loop exceeded 1000, breaking!!\";\n"
+    },
+    {
+      "new": "        if (count == 1 || (count == 3 && raw[1] == \"=\"))\n        {\n            if (compareIgnoreCase(raw[0].c_str(), \"v_\", 2) == 0)\n            {\n                if (addVariable(raw[0], args[2])) return 1;\n                std::stringstream message;\n                message << \"Variable redefinition \\\"\" << raw[0] << \"\\\"!\";\n                result = message.str();\n                return 2;\n            }\n            result = \"The variable name must begin with \\\"v_\\\"!\";\n            return 2;\n        }\n        result = \"\\\"var\\\" syntax: (variableName [= initValue])!\";\n",
+      "old": "        if (!(count == 1 || (count == 3 && raw[1] == \"=\")))\n        { result = \"\\\"var\\\" syntax: (variableName [= initValue])!\"; return 2; }\n        if (compareIgnoreCase(raw[0].c_str(), \"v_\", 2) != 0)\n        { result = \"The variable name must begin with \\\"v_\\\"!\"; return 2; }\n        if (addVariable(raw[0], args[2])) return 1;\n        result = \"Variable redefinition \\\"\" + raw[0] + \"\\\"!\";\n"
+    },
+    {
+      "new": "        if (count == 3 && raw[1] == \"=\")\n        {\n            if (compareIgnoreCase(raw[0].c_str(), \"c_\", 2) == 0)\n            {\n                if (addConstant(raw[0], args[2])) return 1;\n                std::stringstream message;\n                message << \"Constant redefinition \\\"\" << raw[0] << \"\\\"!\";\n                result = message.str();\n                return 2;\n            }\n            result = \"The constant name must begin with \\\"c_\\\"!\";\n            return 2;\n        }\n        result = \"\\\"const\\\" syntax: (constName = value)!\";\n",
+      "old": "        if (!(count == 3 && raw[1] == \"=\"))\n        { result = \"\\\"const\\\" syntax: (constName = value)!\"; return 2; }\n        if (compareIgnoreCase(raw[0].c_str(), \"c_\", 2) != 0)\n        { result = \"The constant name must begin with \\\"c_\\\"!\"; return 2; }\n        if (addConstant(raw[0], args[2])) return 1;\n        result = \"Constant redefinition \\\"\" + raw[0] + \"\\\"!\";\n"
+    },
+    {
+      "new": "        if (m_depth != 0)\n        {\n            if (count != 0)\n            {\n                if (count <= 3)\n                {\n                    bool value;\n                    if (calcBooleanExpr(args[0], args[1], args[2], value, result))\n                    {\n                        incDepth();\n                        m_currentLevel->m_executing = value;\n                        m_currentLevel->m_ifOpen = true;\n                        m_currentLevel->m_branchTaken = value;\n                        return 1;\n                    }\n                    return 2;\n                }\n                result = \"Syntax error in boolean expression!\";\n                return 2;\n            }\n            result = \"\\\"if\\\" requires a expression!\";\n            return 2;\n        }\n        result = \"\\\"if\\\" not allowed on the highest level!\";\n        return 2;\n",
+      "old": "        if (m_depth == 0) { result = \"\\\"if\\\" not allowed on the highest level!\"; return 2; }\n        if (count == 0) { result = \"\\\"if\\\" requires a expression!\"; return 2; }\n        if (count >= 4) { result = \"Syntax error in boolean expression!\"; return 2; }\n        bool value;\n        if (!calcBooleanExpr(args[0], args[1], args[2], value, result)) return 2;\n        incDepth();\n        m_currentLevel->m_executing = value;\n        m_currentLevel->m_ifOpen = true;\n        m_currentLevel->m_branchTaken = value;\n        return 1;\n"
+    },
+    {
+      "new": "        if (count <= 0)\n        {\n            if (m_currentLevel->m_ifOpen)\n            {\n                decDepth();\n                return 1;\n            }\n            result = \"Can not have an \\\"endIf\\\" without an \\\"if\\\"!\";\n            return 2;\n        }\n        result = \"\\\"endIf\\\" takes no arguments!\";\n        return 2;\n",
+      "old": "        if (count > 0) { result = \"\\\"endIf\\\" takes no arguments!\"; return 2; }\n        if (!m_currentLevel->m_ifOpen)\n        { result = \"Can not have an \\\"endIf\\\" without an \\\"if\\\"!\"; return 2; }\n        decDepth();\n        return 1;\n"
+    },
+    {
+      "new": "        if (count <= 0)\n        {\n            if (m_currentLevel->m_ifOpen)\n            {\n                if (!m_currentLevel->m_elseSeen)\n                {\n                    m_currentLevel->m_executing = !m_currentLevel->m_branchTaken;\n                    m_currentLevel->m_elseSeen = true;\n                    return 1;\n                }\n                result = \"Can not have an \\\"else\\\" after an \\\"else\\\"!\";\n                return 2;\n            }\n            result = \"Can not have an \\\"else\\\" without an \\\"if\\\"!\";\n            return 2;\n        }\n        result = \"\\\"else\\\" takes no arguments!\";\n        return 2;\n",
+      "old": "        if (count > 0) { result = \"\\\"else\\\" takes no arguments!\"; return 2; }\n        if (!m_currentLevel->m_ifOpen)\n        { result = \"Can not have an \\\"else\\\" without an \\\"if\\\"!\"; return 2; }\n        if (m_currentLevel->m_elseSeen)\n        { result = \"Can not have an \\\"else\\\" after an \\\"else\\\"!\"; return 2; }\n        m_currentLevel->m_executing = !m_currentLevel->m_branchTaken;\n        m_currentLevel->m_elseSeen = true;\n        return 1;\n"
+    },
+    {
+      "new": "        if (m_currentLevel->m_ifOpen)\n",
+      "old": "        if (!m_currentLevel->m_ifOpen)\n        { result = \"Can not have an \\\"elseIf\\\" without an \\\"if\\\"!\"; return 2; }\n        if (m_currentLevel->m_elseSeen)\n        { result = \"Can not have an \\\"elseIf\\\" after an \\\"else\\\"!\"; return 2; }\n        if (count == 0) { result = \"\\\"elseIf\\\" requires a expression!\"; return 2; }\n        if (count >= 4) { result = \"Syntax error in boolean expression!\"; return 2; }\n        if (!m_currentLevel->m_branchTaken)\n"
+    },
+    {
+      "new": "            if (!m_currentLevel->m_elseSeen)\n            {\n                if (count != 0)\n                {\n                    if (count <= 3)\n                    {\n                        if (m_currentLevel->m_branchTaken)\n                        {\n                            m_currentLevel->m_executing = false;\n                            return 1;\n                        }\n                        bool value;\n                        if (calcBooleanExpr(args[0], args[1], args[2], value, result))\n                        {\n                            m_currentLevel->m_executing = value;\n                            m_currentLevel->m_branchTaken = value;\n                            return 1;\n                        }\n                        return 2;\n                    }\n                    result = \"Syntax error in boolean expression!\";\n                    return 2;\n                }\n                result = \"\\\"elseIf\\\" requires a expression!\";\n                return 2;\n            }\n            result = \"Can not have an \\\"elseIf\\\" after an \\\"else\\\"!\";\n            return 2;\n",
+      "old": "            bool value;\n            if (!calcBooleanExpr(args[0], args[1], args[2], value, result)) return 2;\n            m_currentLevel->m_executing = value;\n            m_currentLevel->m_branchTaken = value;\n"
+    },
+    {
+      "new": "        result = \"Can not have an \\\"elseIf\\\" without an \\\"if\\\"!\";\n        return 2;\n",
+      "old": "        else m_currentLevel->m_executing = false;\n        return 1;\n"
+    },
+    {
+      "new": "        if (exchangeVarsAndConsts(token, result, error))\n",
+      "old": "        if (!exchangeVarsAndConsts(token, result, error)) { result = error; return 2; }\n        if (!args[0].empty())\n"
+    },
+    {
+      "new": "            if (args[0].empty()) return 0;\n            if (count == 2 && args[0] == \"=\")\n            {\n                setVariable(token, args[1]);\n                return 1;\n            }\n",
+      "old": "            if (count == 2 && args[0] == \"=\") { setVariable(token, args[1]); return 1; }\n"
+    },
+    {
+      "new": "        }\n        result = error;\n        return 2;\n    }\n",
+      "old": "        }\n        return 0;\n    }\n"
+    },
+    {
+      "new": "        if (count == 0)\n        {\n            std::string error;\n            if (exchangeVarsAndConsts(token, result, error)) return 0;\n            result = error;\n            return 2;\n        }\n        result = \"Wrong syntax!\";\n        return 2;\n",
+      "old": "        if (count != 0) { result = \"Wrong syntax!\"; return 2; }\n        std::string error;\n        if (!exchangeVarsAndConsts(token, result, error)) { result = error; return 2; }\n        return 0;\n"
+    },
+    {
+      "new": "    }\n    {\n    std::string::size_type dot = 0;\n",
+      "old": "    }\n    std::string::size_type dot = 0;\n"
+    },
+    {
+      "new": "    while (token[dot] != '\\0' && token[dot] != '.') ++dot;\n",
+      "old": "    while (token.c_str()[dot] != '\\0' && token[dot] != '.') ++dot;\n"
+    },
+    {
+      "new": "    for (int i = 0; i < count; ++i)\n    {\n        if (compareIgnoreCase(raw[i].c_str(), \"->\") == 0)\n",
+      "old": "    for (int i = 0; i < count; ++i)\n        if (compareIgnoreCase(raw[i].c_str(), \"->\") == 0)\n"
+    },
+    {
+      "new": "            if (count >= i + 2)\n            {\n                if (count <= i + 3)\n                {\n                    if (compareIgnoreCase(raw[i + 1].c_str(), \"v_\", 2) == 0)\n                    {\n                        count = i;\n                        assign = true;\n                        variable = raw[i + 1];\n                        break;\n                    }\n                    result = \"The variable after \\\"->\\\" must have a name that begins with \\\"v_\\\"!\";\n                    return 2;\n                }\n                result = \"There can only be one variable after \\\"->\\\"!\";\n                return 2;\n            }\n            result = \"A variable is required after \\\"->\\\"!\";\n            return 2;\n",
+      "old": "            if (count < i + 2) { result = \"A variable is required after \\\"->\\\"!\"; return 2; }\n            if (count > i + 3) { result = \"There can only be one variable after \\\"->\\\"!\"; return 2; }\n            if (compareIgnoreCase(raw[i + 1].c_str(), \"v_\", 2) != 0)\n            { result = \"The variable after \\\"->\\\" must have a name that begins with \\\"v_\\\"!\"; return 2; }\n            assign = true;\n            variable = raw[i + 1];\n            count = i;\n            break;\n"
+    },
+    {
+      "new": "    }\n    if (!echo)\n",
+      "old": "    if (echo)\n"
+    },
+    {
+      "new": "        if (token[dot] == '.')\n        {\n            ++dot;\n            std::string::size_type start = dot;\n            while (token[dot] != '\\0') ++dot;\n            methodName = token.substr(start, token.length());\n        }\n        else\n            methodName = \"\";\n",
+      "old": "        result.assign(\"\");\n        for (int i = 0; i < count; ++i) result.append(args[i]);\n        if (!assign) return 3;\n    }\n    else\n    {\n        if (token.c_str()[dot] == '.') methodName = token.substr(dot + 1);\n        else methodName.assign(\"\");\n"
+    },
+    {
+      "new": "            if (object->getFlags() & 1)\n",
+      "old": "            if (!(object->getFlags() & 1)) result = object->execute(args, count, 0);\n            else\n"
+    },
+    {
+      "new": "                if (property)\n                {\n                    if (!(property->getFlags() & 1))\n                    {\n                        void* receiver = property->getReturnObjectPtr(0);\n                        if (object->applyConverter(receiver) || receiver)\n                        {\n                            result = object->execute(args, count, receiver);\n                        }\n                        else\n                        {\n                            result = \"Method is not active (3)!\";\n                            return 2;\n                        }\n                    }\n                    else\n                    {\n                        result = \"Do not support MethodObjectProperty yet!\";\n                        return 2;\n                    }\n                }\n                else\n                {\n                    result = \"Method is not active (2)!\";\n                    return 2;\n                }\n            }\n            else\n                result = object->execute(args, count, 0);\n        }\n    }\n",
+      "old": "                if (!property) { result = \"Method is not active (2)!\"; return 2; }\n                if (property->getFlags() & 1) { result = \"Do not support MethodObjectProperty yet!\"; return 2; }\n                void* receiver = property->getReturnObjectPtr(0);\n                void* converted = object->applyConverter(receiver);\n                if (!converted && !receiver) { result = \"Method is not active (3)!\"; return 2; }\n                result = object->execute(args, count, receiver);\n            }\n        }\n    }\n"
+    },
+    {
+      "new": "    if (echo)\n    {\n        result = \"\";\n        for (int i = 0; i < count; ++i) result.append(args[i]);\n        if (!assign) return 3;\n    }\n    if (assign)\n    {\n        if (!setVariable(variable, result)) addVariable(variable, result);\n    }\n    }\n",
+      "old": "    if (assign && !setVariable(variable, result)) addVariable(variable, result);\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(token.c_str(), \"beginRem\") == 0)\n    {\n        if (m_depth == 0)\n        {\n",
+      "old": "    if (compareIgnoreCase(token.c_str(), \"beginRem\") == 0)\n    {\n        if (m_depth != 0)\n        {\n"
+    },
+    {
+      "new": "            result = \"\\\"beginRem\\\" not allowed on the highest level!\";\n            return 2;\n        }\n        if (m_currentLevel->m_remDepth >= 10)\n        {\n",
+      "old": "            if (m_currentLevel->m_remDepth < 10) { ++m_currentLevel->m_remDepth; return 1; }\n"
+    },
+    {
+      "new": "        ++m_currentLevel->m_remDepth;\n        return 1;\n",
+      "old": "        result = \"\\\"beginRem\\\" not allowed on the highest level!\";\n        return 2;\n"
+    },
+    {
+      "new": "        if (m_currentLevel->m_remDepth <= 0)\n",
+      "old": "        if (m_currentLevel->m_remDepth > 0)\n"
+    },
+    {
+      "new": "            result = \"Can not have a \\\"endRem\\\" without a \\\"beginRem\\\"!\";\n            return 2;\n",
+      "old": "            --m_currentLevel->m_remDepth;\n            return 1;\n"
+    },
+    {
+      "new": "        --m_currentLevel->m_remDepth;\n        return 1;\n",
+      "old": "        result = \"Can not have a \\\"endRem\\\" without a \\\"beginRem\\\"!\";\n        return 2;\n"
+    },
+    {
+      "new": "        if (compareIgnoreCase(token.c_str(), \"endWhile\") == 0)\n        {\n            if (m_currentLevel->m_whileDepth > 0)\n            { --m_currentLevel->m_whileDepth; return 1; }\n        }\n        else\n            return 1;\n",
+      "old": "        if (compareIgnoreCase(token.c_str(), \"endWhile\") != 0) return 1;\n        if (m_currentLevel->m_whileDepth > 0)\n        { --m_currentLevel->m_whileDepth; return 1; }\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(token.c_str(), \"return\") == 0)\n    {\n        if (m_depth == 0)\n        {\n",
+      "old": "    if (compareIgnoreCase(token.c_str(), \"return\") == 0)\n    {\n        if (m_depth != 0)\n        {\n"
+    },
+    {
+      "new": "            result = \"\\\"return\\\" not allowed on the highest level!\";\n            return 2;\n",
+      "old": "            m_currentLevel->m_returning = true;\n            return 1;\n"
+    },
+    {
+      "new": "        m_currentLevel->m_returning = true;\n        return 1;\n",
+      "old": "        result = \"\\\"return\\\" not allowed on the highest level!\";\n        return 2;\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(token.c_str(), \"var\") == 0 || compareIgnoreCase(token.c_str(), \"const\") == 0)\n        expandFrom = 1;\n",
+      "old": "    if (compareIgnoreCase(token.c_str(), \"var\") == 0) expandFrom = 1;\n    else if (compareIgnoreCase(token.c_str(), \"const\") == 0) expandFrom = 1;\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(token.c_str(), \"while\") == 0)\n    {\n        if (m_depth == 0)\n        {\n",
+      "old": "    if (compareIgnoreCase(token.c_str(), \"while\") == 0)\n    {\n        if (m_depth != 0)\n        {\n"
+    },
+    {
+      "new": "            result = \"\\\"while\\\" not allowed on the highest level!\";\n            return 2;\n        }\n        if (count == 0)\n        {\n",
+      "old": "            if (count != 0)\n            {\n                if (count <= 3)\n                {\n                    m_currentLevel->m_lhs = raw[0];\n                    m_currentLevel->m_op = raw[1];\n                    m_currentLevel->m_rhs = raw[2];\n                    bool value;\n                    if (calcBooleanExpr(m_currentLevel->m_lhs, m_currentLevel->m_op, m_currentLevel->m_rhs, value, result))\n                    {\n                        m_currentLevel->m_loopLines.clear();\n                        m_currentLevel->m_recordingLoop = true;\n                        return 1;\n                    }\n                    return 2;\n                }\n                result = \"Syntax error in boolean expression!\";\n                return 2;\n            }\n"
+    },
+    {
+      "new": "        if (count > 3)\n        {\n            result = \"Syntax error in boolean expression!\";\n            return 2;\n        }\n        m_currentLevel->m_lhs = raw[0];\n        m_currentLevel->m_op = raw[1];\n        m_currentLevel->m_rhs = raw[2];\n        bool value;\n        if (!calcBooleanExpr(m_currentLevel->m_lhs, m_currentLevel->m_op, m_currentLevel->m_rhs, value, result))\n            return 2;\n        m_currentLevel->m_loopLines.clear();\n        m_currentLevel->m_recordingLoop = true;\n        return 1;\n",
+      "old": "        result = \"\\\"while\\\" not allowed on the highest level!\";\n        return 2;\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(token.c_str(), \"endWhile\") == 0)\n    {\n        if (count > 0)\n        {\n",
+      "old": "    if (compareIgnoreCase(token.c_str(), \"endWhile\") == 0)\n    {\n        if (count <= 0)\n        {\n"
+    },
+    {
+      "new": "            result = \"\\\"endWhile\\\" takes no arguments!\";\n            return 2;\n        }\n        Level* level = m_currentLevel;\n        if (!level->m_recordingLoop)\n        {\n",
+      "old": "            Level* level = m_currentLevel;\n            if (level->m_recordingLoop)\n            {\n                level->m_recordingLoop = false;\n                level->m_loopLines.erase(--level->m_loopLines.end());\n                int remaining = 1000;\n                while (remaining != 0)\n                {\n                    std::string lhs, op, rhs;\n                    if (!exchangeVarsAndConsts(level->m_lhs, lhs, result)) return 2;\n                    if (!exchangeVarsAndConsts(level->m_op, op, result)) return 2;\n                    if (!exchangeVarsAndConsts(level->m_rhs, rhs, result)) return 2;\n                    bool value;\n                    if (!calcBooleanExpr(lhs, op, rhs, value, result)) return 2;\n                    if (!value) break;\n                    std::list<std::string>::iterator it;\n                    incDepth();\n                    for (it = level->m_loopLines.begin(); it != level->m_loopLines.end(); ++it)\n                    {\n                        std::string ignored;\n                        handleCommand(*it + '\\n', ignored, static_cast<AccessType>(2));\n                    }\n                    decDepth();\n                    --remaining;\n                }\n                if (remaining == 0)\n                {\n                    result = \"Number of loops in while loop exceeded 1000, breaking!!\";\n                    return 2;\n                }\n                return 1;\n            }\n"
+    },
+    {
+      "new": "        level->m_recordingLoop = false;\n        level->m_loopLines.pop_back();\n        int remaining = 1000;\n        while (remaining != 0)\n        {\n            std::string lhs, op, rhs;\n            if (!exchangeVarsAndConsts(level->m_lhs, lhs, result)) return 2;\n            if (!exchangeVarsAndConsts(level->m_op, op, result)) return 2;\n            if (!exchangeVarsAndConsts(level->m_rhs, rhs, result)) return 2;\n            bool value;\n            if (!calcBooleanExpr(lhs, op, rhs, value, result)) return 2;\n            if (!value) break;\n            std::list<std::string>::iterator it;\n            incDepth();\n            for (it = level->m_loopLines.begin(); it != level->m_loopLines.end(); ++it)\n            {\n                std::string ignored;\n                handleCommand(*it + '\\n', ignored, static_cast<AccessType>(2));\n            }\n            decDepth();\n            --remaining;\n        }\n        if (remaining == 0)\n        {\n            result = \"Number of loops in while loop exceeded 1000, breaking!!\";\n            return 2;\n        }\n        return 1;\n",
+      "old": "        result = \"\\\"endWhile\\\" takes no arguments!\";\n        return 2;\n"
+    },
+    {
+      "new": "        if (count != 1 && (count != 3 || raw[1] != \"=\"))\n",
+      "old": "        if (count == 1 || (count == 3 && raw[1] == \"=\"))\n"
+    },
+    {
+      "new": "            result = \"\\\"var\\\" syntax: (variableName [= initValue])!\";\n            return 2;\n        }\n        if (compareIgnoreCase(raw[0].c_str(), \"v_\", 2) != 0)\n        {\n",
+      "old": "            if (compareIgnoreCase(raw[0].c_str(), \"v_\", 2) == 0)\n            {\n                if (addVariable(raw[0], args[2])) return 1;\n                std::stringstream message;\n                message << \"Variable redefinition \\\"\" << raw[0] << \"\\\"!\";\n                result = message.str();\n                return 2;\n            }\n"
+    },
+    {
+      "new": "        if (!addVariable(raw[0], args[2]))\n        {\n            std::stringstream message;\n            message << \"Variable redefinition \\\"\" << raw[0] << \"\\\"!\";\n            result = message.str();\n            return 2;\n        }\n        return 1;\n",
+      "old": "        result = \"\\\"var\\\" syntax: (variableName [= initValue])!\";\n        return 2;\n"
+    },
+    {
+      "new": "        if (count != 3 || raw[1] != \"=\")\n",
+      "old": "        if (count == 3 && raw[1] == \"=\")\n"
+    },
+    {
+      "new": "            result = \"\\\"const\\\" syntax: (constName = value)!\";\n            return 2;\n        }\n        if (compareIgnoreCase(raw[0].c_str(), \"c_\", 2) != 0)\n        {\n",
+      "old": "            if (compareIgnoreCase(raw[0].c_str(), \"c_\", 2) == 0)\n            {\n                if (addConstant(raw[0], args[2])) return 1;\n                std::stringstream message;\n                message << \"Constant redefinition \\\"\" << raw[0] << \"\\\"!\";\n                result = message.str();\n                return 2;\n            }\n"
+    },
+    {
+      "new": "        if (!addConstant(raw[0], args[2]))\n        {\n            std::stringstream message;\n            message << \"Constant redefinition \\\"\" << raw[0] << \"\\\"!\";\n            result = message.str();\n            return 2;\n        }\n        return 1;\n",
+      "old": "        result = \"\\\"const\\\" syntax: (constName = value)!\";\n        return 2;\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(token.c_str(), \"if\") == 0)\n    {\n        if (m_depth == 0)\n        {\n",
+      "old": "    if (compareIgnoreCase(token.c_str(), \"if\") == 0)\n    {\n        if (m_depth != 0)\n        {\n"
+    },
+    {
+      "new": "            result = \"\\\"if\\\" not allowed on the highest level!\";\n            return 2;\n        }\n        if (count == 0)\n        {\n",
+      "old": "            if (count != 0)\n            {\n                if (count <= 3)\n                {\n                    bool value;\n                    if (calcBooleanExpr(args[0], args[1], args[2], value, result))\n                    {\n                        incDepth();\n                        m_currentLevel->m_executing = value;\n                        m_currentLevel->m_ifOpen = true;\n                        m_currentLevel->m_branchTaken = value;\n                        return 1;\n                    }\n                    return 2;\n                }\n                result = \"Syntax error in boolean expression!\";\n                return 2;\n            }\n"
+    },
+    {
+      "new": "        if (count > 3)\n        {\n            result = \"Syntax error in boolean expression!\";\n            return 2;\n        }\n        bool value;\n        if (!calcBooleanExpr(args[0], args[1], args[2], value, result))\n            return 2;\n        incDepth();\n        m_currentLevel->m_executing = value;\n        m_currentLevel->m_ifOpen = true;\n        m_currentLevel->m_branchTaken = value;\n        return 1;\n",
+      "old": "        result = \"\\\"if\\\" not allowed on the highest level!\";\n        return 2;\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(token.c_str(), \"endIf\") == 0)\n    {\n        if (count > 0)\n        {\n",
+      "old": "    if (compareIgnoreCase(token.c_str(), \"endIf\") == 0)\n    {\n        if (count <= 0)\n        {\n"
+    },
+    {
+      "new": "            result = \"\\\"endIf\\\" takes no arguments!\";\n            return 2;\n        }\n        if (!m_currentLevel->m_ifOpen)\n        {\n",
+      "old": "            if (m_currentLevel->m_ifOpen)\n            {\n                decDepth();\n                return 1;\n            }\n"
+    },
+    {
+      "new": "        decDepth();\n        return 1;\n",
+      "old": "        result = \"\\\"endIf\\\" takes no arguments!\";\n        return 2;\n"
+    },
+    {
+      "new": "    if (compareIgnoreCase(token.c_str(), \"else\") == 0)\n    {\n        if (count > 0)\n        {\n",
+      "old": "    if (compareIgnoreCase(token.c_str(), \"else\") == 0)\n    {\n        if (count <= 0)\n        {\n"
+    },
+    {
+      "new": "            result = \"\\\"else\\\" takes no arguments!\";\n            return 2;\n        }\n        if (!m_currentLevel->m_ifOpen)\n        {\n",
+      "old": "            if (m_currentLevel->m_ifOpen)\n            {\n                if (!m_currentLevel->m_elseSeen)\n                {\n                    m_currentLevel->m_executing = !m_currentLevel->m_branchTaken;\n                    m_currentLevel->m_elseSeen = true;\n                    return 1;\n                }\n                result = \"Can not have an \\\"else\\\" after an \\\"else\\\"!\";\n                return 2;\n            }\n"
+    },
+    {
+      "new": "        if (m_currentLevel->m_elseSeen)\n        {\n            result = \"Can not have an \\\"else\\\" after an \\\"else\\\"!\";\n            return 2;\n        }\n        m_currentLevel->m_executing = !m_currentLevel->m_branchTaken;\n        m_currentLevel->m_elseSeen = true;\n        return 1;\n",
+      "old": "        result = \"\\\"else\\\" takes no arguments!\";\n        return 2;\n"
+    },
+    {
+      "new": "    {\n        if (!m_currentLevel->m_ifOpen)\n        {\n",
+      "old": "    {\n        if (m_currentLevel->m_ifOpen)\n        {\n"
+    },
+    {
+      "new": "            result = \"Can not have an \\\"elseIf\\\" without an \\\"if\\\"!\";\n            return 2;\n        }\n        if (m_currentLevel->m_elseSeen)\n        {\n",
+      "old": "            if (!m_currentLevel->m_elseSeen)\n            {\n                if (count != 0)\n                {\n                    if (count <= 3)\n                    {\n                        if (m_currentLevel->m_branchTaken)\n                        {\n                            m_currentLevel->m_executing = false;\n                            return 1;\n                        }\n                        bool value;\n                        if (calcBooleanExpr(args[0], args[1], args[2], value, result))\n                        {\n                            m_currentLevel->m_executing = value;\n                            m_currentLevel->m_branchTaken = value;\n                            return 1;\n                        }\n                        return 2;\n                    }\n                    result = \"Syntax error in boolean expression!\";\n                    return 2;\n                }\n                result = \"\\\"elseIf\\\" requires a expression!\";\n                return 2;\n            }\n"
+    },
+    {
+      "new": "        if (count == 0)\n        {\n            result = \"\\\"elseIf\\\" requires a expression!\";\n            return 2;\n        }\n        if (count > 3)\n        {\n            result = \"Syntax error in boolean expression!\";\n            return 2;\n        }\n        if (m_currentLevel->m_branchTaken)\n        {\n            m_currentLevel->m_executing = false;\n            return 1;\n        }\n        bool value;\n        if (!calcBooleanExpr(args[0], args[1], args[2], value, result))\n            return 2;\n        m_currentLevel->m_executing = value;\n        m_currentLevel->m_branchTaken = value;\n        return 1;\n",
+      "old": "        result = \"Can not have an \\\"elseIf\\\" without an \\\"if\\\"!\";\n        return 2;\n"
+    },
+    {
+      "new": "        if (!exchangeVarsAndConsts(token, result, error))\n",
+      "old": "        if (exchangeVarsAndConsts(token, result, error))\n"
+    },
+    {
+      "new": "            result = error;\n            return 2;\n        }\n        if (args[0].empty()) return 0;\n        if (count != 2 || args[0] != \"=\")\n        {\n",
+      "old": "            if (args[0].empty()) return 0;\n            if (count == 2 && args[0] == \"=\")\n            {\n                setVariable(token, args[1]);\n                return 1;\n            }\n"
+    },
+    {
+      "new": "        setVariable(token, args[1]);\n        return 1;\n",
+      "old": "        result = error;\n        return 2;\n"
+    },
+    {
+      "new": "            if (!exchangeVarsAndConsts(token, result, error))\n            {\n                result = error;\n                return 2;\n            }\n            return 0;\n",
+      "old": "            if (exchangeVarsAndConsts(token, result, error)) return 0;\n            result = error;\n            return 2;\n"
+    },
+    {
+      "new": "            if (count < i + 2)\n",
+      "old": "            if (count >= i + 2)\n"
+    },
+    {
+      "new": "                result = \"A variable is required after \\\"->\\\"!\";\n                return 2;\n            }\n            if (count > i + 3)\n            {\n",
+      "old": "                if (count <= i + 3)\n                {\n                    if (compareIgnoreCase(raw[i + 1].c_str(), \"v_\", 2) == 0)\n                    {\n                        count = i;\n                        assign = true;\n                        variable = raw[i + 1];\n                        break;\n                    }\n                    result = \"The variable after \\\"->\\\" must have a name that begins with \\\"v_\\\"!\";\n                    return 2;\n                }\n"
+    },
+    {
+      "new": "            if (compareIgnoreCase(raw[i + 1].c_str(), \"v_\", 2) != 0)\n            {\n                result = \"The variable after \\\"->\\\" must have a name that begins with \\\"v_\\\"!\";\n                return 2;\n            }\n            count = i;\n            assign = true;\n            variable = raw[i + 1];\n            break;\n",
+      "old": "            result = \"A variable is required after \\\"->\\\"!\";\n            return 2;\n"
+    },
+    {
+      "new": "        Object* object;\n        if (methodName.empty())\n            object = manager->getObject(objectName.c_str(), 0);\n        else\n            object = manager->getObject(methodName.c_str(), objectName.c_str());\n",
+      "old": "        Object* object = methodName.empty() ? manager->getObject(objectName.c_str(), 0)\n                                            : manager->getObject(methodName.c_str(), objectName.c_str());\n"
+    },
+    {
+      "new": "                if (!property)\n",
+      "old": "                if (property)\n                {\n                    if (!(property->getFlags() & 1))\n                    {\n                        void* receiver = property->getReturnObjectPtr(0);\n                        if (object->applyConverter(receiver) || receiver)\n                        {\n                            result = object->execute(args, count, receiver);\n                        }\n                        else\n                        {\n                            result = \"Method is not active (3)!\";\n                            return 2;\n                        }\n                    }\n                    else\n                    {\n                        result = \"Do not support MethodObjectProperty yet!\";\n                        return 2;\n                    }\n                }\n                else\n"
+    },
+    {
+      "new": "                    return 2;\n                }\n                if (property->getFlags() & 1)\n                {\n                    result = \"Do not support MethodObjectProperty yet!\";\n                    return 2;\n                }\n                void* receiver = property->getReturnObjectPtr(0);\n                if (!object->applyConverter(receiver) && !receiver)\n                {\n                    result = \"Method is not active (3)!\";\n                    return 2;\n                }\n                result = object->execute(args, count, receiver);\n            }\n            else\n",
+      "old": "                    return 2;\n                }\n            }\n            else\n"
+    },
+    {
+      "new": "    }\n    int i = 0;\n    if (echo)\n",
+      "old": "    }\n    if (echo)\n"
+    },
+    {
+      "new": "        for (; i < count; ++i) result.append(args[i]);\n",
+      "old": "        for (int i = 0; i < count; ++i) result.append(args[i]);\n"
     }
   ],
   "version": 1

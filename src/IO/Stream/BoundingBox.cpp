@@ -118,87 +118,201 @@ Vec3 BoundingBox::getCentre() const
  
  
  
+static inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs)
+/* RECON: unverified */ {
+    const float* a = &self.x;
+    const float* b = &rhs.x;
+    return Vec3(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+static inline Vec3 vec3Product(const Vec3& self, float scale)
+/* RECON: unverified */ {
+    return Vec3(self.x * scale, self.y * scale, self.z * scale);
+}
+
+static inline void vec3Scale(Vec3& self, float scale)
+/* RECON: unverified */ {
+    self.x *= scale;
+    self.y *= scale;
+    self.z *= scale;
+}
+
+static inline float vec3Dot(const Vec3& self, const Vec3& rhs)
+/* RECON: unverified */ {
+    return self.x * rhs.x + self.y * rhs.y + self.z * rhs.z;
+}
+
 bool BoundingBox::intersect(const BoundingBox& other) const
-/* RECON: different 33:26445 */ {
+{
     Vec3 a[3] = {
-        vec3Scaled(Vec3(m_corners[4].x - m_corners[0].x,
-                        m_corners[4].y - m_corners[0].y,
-                        m_corners[4].z - m_corners[0].z), 0.5f),
-        vec3Scaled(Vec3(m_corners[2].x - m_corners[0].x,
-                        m_corners[2].y - m_corners[0].y,
-                        m_corners[2].z - m_corners[0].z), 0.5f),
-        vec3Scaled(Vec3(m_corners[1].x - m_corners[0].x,
-                        m_corners[1].y - m_corners[0].y,
-                        m_corners[1].z - m_corners[0].z), 0.5f)
+        vec3Product(vec3Difference(m_corners[4], m_corners[0]), 0.5f),
+        vec3Product(vec3Difference(m_corners[2], m_corners[0]), 0.5f),
+        vec3Product(vec3Difference(m_corners[1], m_corners[0]), 0.5f)
     };
     float ah[3] = {
         std::sqrt(a[0].x * a[0].x + a[0].y * a[0].y + a[0].z * a[0].z),
         std::sqrt(a[1].x * a[1].x + a[1].y * a[1].y + a[1].z * a[1].z),
         std::sqrt(a[2].x * a[2].x + a[2].y * a[2].y + a[2].z * a[2].z)
     };
-    a[0] = vec3Scaled(a[0], 1.0f / ah[0]);
-    a[1] = vec3Scaled(a[1], 1.0f / ah[1]);
-    a[2] = vec3Scaled(a[2], 1.0f / ah[2]);
+    vec3Scale(a[0], 1.0f / ah[0]);
+    vec3Scale(a[1], 1.0f / ah[1]);
+    vec3Scale(a[2], 1.0f / ah[2]);
     Vec3 b[3] = {
-        vec3Scaled(Vec3(other.m_corners[4].x - other.m_corners[0].x,
-                        other.m_corners[4].y - other.m_corners[0].y,
-                        other.m_corners[4].z - other.m_corners[0].z), 0.5f),
-        vec3Scaled(Vec3(other.m_corners[2].x - other.m_corners[0].x,
-                        other.m_corners[2].y - other.m_corners[0].y,
-                        other.m_corners[2].z - other.m_corners[0].z), 0.5f),
-        vec3Scaled(Vec3(other.m_corners[1].x - other.m_corners[0].x,
-                        other.m_corners[1].y - other.m_corners[0].y,
-                        other.m_corners[1].z - other.m_corners[0].z), 0.5f)
+        vec3Product(vec3Difference(other.m_corners[4], other.m_corners[0]), 0.5f),
+        vec3Product(vec3Difference(other.m_corners[2], other.m_corners[0]), 0.5f),
+        vec3Product(vec3Difference(other.m_corners[1], other.m_corners[0]), 0.5f)
     };
     float bh[3] = {
         std::sqrt(b[0].x * b[0].x + b[0].y * b[0].y + b[0].z * b[0].z),
         std::sqrt(b[1].x * b[1].x + b[1].y * b[1].y + b[1].z * b[1].z),
         std::sqrt(b[2].x * b[2].x + b[2].y * b[2].y + b[2].z * b[2].z)
     };
-    b[0] = vec3Scaled(b[0], 1.0f / bh[0]);
-    b[1] = vec3Scaled(b[1], 1.0f / bh[1]);
-    b[2] = vec3Scaled(b[2], 1.0f / bh[2]);
-    const Vec3 otherCentre = other.getCentre();
-    const Vec3 centre = getCentre();
-    const Vec3 delta(otherCentre.x - centre.x, otherCentre.y - centre.y,
-                        otherCentre.z - centre.z);
-    float r[3][3], absolute[3][3], t[3];
-    for (int i = 0; i < 3; ++i)
-    {
-        for (int j = 0; j < 3; ++j)
-        {
-            r[i][j] = a[i].x * b[j].x + a[i].y * b[j].y + a[i].z * b[j].z;
-            absolute[i][j] = std::fabs(r[i][j]);
-        }
-        t[i] = a[i].x * delta.x + a[i].y * delta.y + a[i].z * delta.z;
-        if (std::fabs(t[i]) > bh[0] * absolute[i][0] + bh[1] * absolute[i][1]
-                             + bh[2] * absolute[i][2] + ah[i])
-            return false;
-    }
-    for (int j = 0; j < 3; ++j)
-    {
-        if (std::fabs(b[j].x * delta.x + b[j].y * delta.y + b[j].z * delta.z)
-            > ah[0] * absolute[0][j] + ah[1] * absolute[1][j]
-            + ah[2] * absolute[2][j] + bh[j])
-            return false;
-    }
-    for (int i = 0; i < 3; ++i)
-    {
-        const int next = (i + 1) % 3, last = (i + 2) % 3;
-        const int firstA = i == 0 ? 1 : 0;
-        const int secondA = i == 2 ? 1 : 2;
-        for (int j = 0; j < 3; ++j)
-        {
-            const int firstB = j == 0 ? 1 : 0;
-            const int secondB = j == 2 ? 1 : 2;
-            const float distance = std::fabs(r[next][j] * t[last] - t[next] * r[last][j]);
-            const float radiusA = ah[firstA] * absolute[secondA][j] + ah[secondA] * absolute[firstA][j];
-            const float radiusB = bh[firstB] * absolute[i][secondB] + bh[secondB] * absolute[i][firstB];
-             
-            if (distance > radiusA + radiusB)
-                return false;
-        }
-    }
+    vec3Scale(b[0], 1.0f / bh[0]);
+    vec3Scale(b[1], 1.0f / bh[1]);
+    vec3Scale(b[2], 1.0f / bh[2]);
+
+    Vec3 delta = vec3Difference(other.getCentre(), getCentre());
+
+    float c[3][3];
+    float absC[3][3];
+    float ad[3];
+    float r, r0, r1, r01;
+
+    // axis A0
+    c[0][0] = vec3Dot(a[0], b[0]);
+    c[0][1] = vec3Dot(a[0], b[1]);
+    c[0][2] = vec3Dot(a[0], b[2]);
+    ad[0] = vec3Dot(a[0], delta);
+    absC[0][0] = std::fabs(c[0][0]);
+    absC[0][1] = std::fabs(c[0][1]);
+    absC[0][2] = std::fabs(c[0][2]);
+    r = std::fabs(ad[0]);
+    r1 = bh[0] * absC[0][0] + bh[1] * absC[0][1] + bh[2] * absC[0][2];
+    r01 = ah[0] + r1;
+    if (r > r01)
+        return false;
+
+    // axis A1
+    c[1][0] = vec3Dot(a[1], b[0]);
+    c[1][1] = vec3Dot(a[1], b[1]);
+    c[1][2] = vec3Dot(a[1], b[2]);
+    ad[1] = vec3Dot(a[1], delta);
+    absC[1][0] = std::fabs(c[1][0]);
+    absC[1][1] = std::fabs(c[1][1]);
+    absC[1][2] = std::fabs(c[1][2]);
+    r = std::fabs(ad[1]);
+    r1 = bh[0] * absC[1][0] + bh[1] * absC[1][1] + bh[2] * absC[1][2];
+    r01 = ah[1] + r1;
+    if (r > r01)
+        return false;
+
+    // axis A2
+    c[2][0] = vec3Dot(a[2], b[0]);
+    c[2][1] = vec3Dot(a[2], b[1]);
+    c[2][2] = vec3Dot(a[2], b[2]);
+    ad[2] = vec3Dot(a[2], delta);
+    absC[2][0] = std::fabs(c[2][0]);
+    absC[2][1] = std::fabs(c[2][1]);
+    absC[2][2] = std::fabs(c[2][2]);
+    r = std::fabs(ad[2]);
+    r1 = bh[0] * absC[2][0] + bh[1] * absC[2][1] + bh[2] * absC[2][2];
+    r01 = ah[2] + r1;
+    if (r > r01)
+        return false;
+
+    // axis B0
+    r = std::fabs(vec3Dot(b[0], delta));
+    r0 = ah[0] * absC[0][0] + ah[1] * absC[1][0] + ah[2] * absC[2][0];
+    r01 = r0 + bh[0];
+    if (r > r01)
+        return false;
+
+    // axis B1
+    r = std::fabs(vec3Dot(b[1], delta));
+    r0 = ah[0] * absC[0][1] + ah[1] * absC[1][1] + ah[2] * absC[2][1];
+    r01 = r0 + bh[1];
+    if (r > r01)
+        return false;
+
+    // axis B2
+    r = std::fabs(vec3Dot(b[2], delta));
+    r0 = ah[0] * absC[0][2] + ah[1] * absC[1][2] + ah[2] * absC[2][2];
+    r01 = r0 + bh[2];
+    if (r > r01)
+        return false;
+
+    // axis A0xB0
+    r = std::fabs(ad[2] * c[1][0] - ad[1] * c[2][0]);
+    r0 = ah[1] * absC[2][0] + ah[2] * absC[1][0];
+    r1 = bh[1] * absC[0][2] + bh[2] * absC[0][1];
+    r01 = r0 + r1;
+    if (r > r01)
+        return false;
+
+    // axis A0xB1
+    r = std::fabs(ad[2] * c[1][1] - ad[1] * c[2][1]);
+    r0 = ah[1] * absC[2][1] + ah[2] * absC[1][1];
+    r1 = bh[0] * absC[0][2] + bh[2] * absC[0][0];
+    r01 = r0 + r1;
+    if (r > r01)
+        return false;
+
+    // axis A0xB2
+    r = std::fabs(ad[2] * c[1][2] - ad[1] * c[2][2]);
+    r0 = ah[1] * absC[2][2] + ah[2] * absC[1][2];
+    r1 = bh[0] * absC[0][1] + bh[1] * absC[0][0];
+    r01 = r0 + r1;
+    if (r > r01)
+        return false;
+
+    // axis A1xB0
+    r = std::fabs(ad[0] * c[2][0] - ad[2] * c[0][0]);
+    r0 = ah[0] * absC[2][0] + ah[2] * absC[0][0];
+    r1 = bh[1] * absC[1][2] + bh[2] * absC[1][1];
+    r01 = r0 + r1;
+    if (r > r01)
+        return false;
+
+    // axis A1xB1
+    r = std::fabs(ad[0] * c[2][1] - ad[2] * c[0][1]);
+    r0 = ah[0] * absC[2][1] + ah[2] * absC[0][1];
+    r1 = bh[0] * absC[1][2] + bh[2] * absC[1][0];
+    r01 = r0 + r1;
+    if (r > r01)
+        return false;
+
+    // axis A1xB2
+    r = std::fabs(ad[0] * c[2][2] - ad[2] * c[0][2]);
+    r0 = ah[0] * absC[2][2] + ah[2] * absC[0][2];
+    r1 = bh[0] * absC[1][1] + bh[1] * absC[1][0];
+    r01 = r0 + r1;
+    if (r > r01)
+        return false;
+
+    // axis A2xB0
+    r = std::fabs(ad[1] * c[0][0] - ad[0] * c[1][0]);
+    r0 = ah[0] * absC[1][0] + ah[1] * absC[0][0];
+    r1 = bh[1] * absC[2][2] + bh[2] * absC[2][1];
+    r01 = r0 + r1;
+    if (r > r01)
+        return false;
+
+    // axis A2xB1
+    r = std::fabs(ad[1] * c[0][1] - ad[0] * c[1][1]);
+    r0 = ah[0] * absC[1][1] + ah[1] * absC[0][1];
+    r1 = bh[0] * absC[2][2] + bh[2] * absC[2][0];
+    r01 = r0 + r1;
+    if (r > r01)
+        return false;
+
+    // axis A2xB2
+    r = std::fabs(ad[1] * c[0][2] - ad[0] * c[1][2]);
+    r0 = ah[0] * absC[1][2] + ah[1] * absC[0][2];
+    r1 = bh[0] * absC[2][1] + bh[1] * absC[2][0];
+    r01 = r0 + r1;
+    if (r > r01)
+        return false;
+
     return true;
 }
 

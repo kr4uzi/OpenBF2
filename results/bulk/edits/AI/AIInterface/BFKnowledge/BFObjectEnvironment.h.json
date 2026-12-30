@@ -15,6 +15,10 @@
     {
       "new": "      mutable std::vector<int> m_activePlayerIds;             \n",
       "old": "      std::vector<int> m_activePlayerIds;             \n"
+    },
+    {
+      "new": "    struct MeshAndBoundingBox\n    {\n        MeshAndBoundingBox() {}\n        MeshAndBoundingBox(const std::string& n) : name(n) {}\n        std::string name;\n        IAIObject* object;  \n",
+      "old": "    struct MeshAndBoundingBox\n    {\n        std::string name;\n        IAIObject* object;  \n"
     }
   ],
   "version": 1

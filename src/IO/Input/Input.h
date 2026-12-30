@@ -247,6 +247,13 @@ public:
  
 struct DuplicateKeyVector
 {
+    void push_back(int id, bool isNegative, bool isAlternate)
+    /* RECON: unverified */ {
+        ids.push_back(id);
+        negative.push_back(isNegative);
+        alternate.push_back(isAlternate);
+    }
+
     std::vector<int>  ids;           
     std::vector<bool> negative;      
     std::vector<bool> alternate;     

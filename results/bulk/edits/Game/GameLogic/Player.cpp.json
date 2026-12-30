@@ -455,6 +455,134 @@
     {
       "new": "",
       "old": "    if (vehicle && current &&\n        current->getTemplate()->getClassID() == world::CID_FreeCameraTemplate)\n        game->exitVehicle(this, true, true);                           \n\n    if (!_setVehicle(vehicle, seat))                                   \n        return false;\n\n    m_inputId = seat;                                                  \n    clearObjectList();\n\n     \n    world::IObject* now = 0;\n    if (m_vehicleWeak)\n        now = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;\n    if (now)\n    {\n         \n         \n         \n        buildObjectList(static_cast<world::IObject*>(\n                            now->queryInterface(world::IID_IObject)), m_inputId);\n    }\n    return true;\n}\n\n \n \n"
+    },
+    {
+      "new": "inline int clampScore(int v, const int lo, const int hi) { return v < lo ? lo : (v <= hi ? v : hi); }\ninline int minValue(int a, int b) { return a < b ? a : b; }\ninline int maxValue(int a, int b) { return a > b ? a : b; }\n\nstruct NetFireState\n{\n    bool          firing;\n    int           ammo;\n    int           magazines;\n    unsigned char flag;\n    float         heat;\n    int           value;\n};\n\nstruct NetUpdateState\n{\n    int            someVal;\n    unsigned char  unk04;\n    bool           isAlive;\n    int            score10;\n    int            score14;\n    int            score04;\n    int            score18;\n    int            score;\n    int            team;\n    int            field54;\n    int            field58;\n    int            field5C;\n    int            viewMode;\n    int            spawnGroup;\n    int            squadId;\n    int            rank;\n    bool           isSquadLeader;\n    bool           isCommander;\n    bool           uavIsReady;\n    bool           satelliteIsReady;\n    bool           fieldF8;\n    bool           fieldF9;\n    bool           fieldFA;\n    float          fieldFC;\n    float          field100;\n    float          field104;\n    bool           flagHolder;\n    bool           callForMedic;\n    int            firePressCount;\n    NetFireState   fire[3];\n    bool           sprint;\n    bool           sprintLastTick;\n    int            spawnAtTick;\n    bool           isManDown;\n    unsigned short ping;\n    unsigned char  timeOutSideWorld;\n    unsigned char  kitAndUnlockLevel;\n    bool           viewModeFlag;\n    bool           freeCameraEnabled;\n    bool           overheadCameraEnabled;\n    unsigned char  squadInviteMask;\n    int            tracePlayerId;\n    int            maskSetting;\n};\n}\n",
+      "old": "inline int clampScore(int v, int lo) { if (v < lo) return lo; if (v >= 2048) return 2047; return v; }\n}  \n"
+    },
+    {
+      "new": "#define NET_STATE(index) (reinterpret_cast<NetUpdateState*>(m_netUpdateBuffer)[index])\n    m_prev = m_head;\n    m_head = (m_head + 1) & 1;\n    m_next = m_head;\n",
+      "old": "    const int prev = m_head;                      \n    m_prev = prev;\n    const int cur = (m_head + 1) & 1;\n    m_head = cur;                                  \n    m_next = cur;                                  \n"
+    },
+    {
+      "new": "",
+      "old": "    NetUpdateSlot* const c = &m_netUpdateBuffer[cur];     \n    NetUpdateSlot* const p = &m_netUpdateBuffer[prev];    \n"
+    },
+    {
+      "new": "    NET_STATE(m_next).isAlive = getIsAlive();\n    if (NET_STATE(m_next).isAlive != NET_STATE(m_prev).isAlive)\n",
+      "old": "     \n    c->isAlive = static_cast<unsigned char>(getIsAlive());\n    if (p->isAlive != c->isAlive)\n    {\n"
+    },
+    {
+      "new": "        *mask |= 0x1u;\n\n\n",
+      "old": "        *mask |= 0x1u;\n\n    }\n\n"
+    },
+    {
+      "new": "    NET_STATE(m_next).spawnGroup = getSpawnGroup();\n    if (NET_STATE(m_next).spawnGroup != NET_STATE(m_prev).spawnGroup)\n",
+      "old": "     \n    slotDword(c, 36) = getSpawnGroup();\n    if (slotDword(c, 36) != slotDword(p, 36))\n"
+    },
+    {
+      "new": "        NET_STATE(m_next).spawnGroup = 0;\n",
+      "old": "        slotDword(c, 36) = 0;\n"
+    },
+    {
+      "new": "",
+      "old": "     \n    slotDword(c, 12) = clampScore(m_scoreData->m_score,   -2047);    \n    if (slotDword(c, 12) != slotDword(p, 12)) *mask |= 0x8u;\n    c->someScore2    = clampScore(m_scoreData->m_field10,  0);        \n    if (c->someScore2 != p->someScore2)       *mask |= 0x8u;\n    slotDword(c, 0)  = clampScore(m_scoreData->m_field14,  0);        \n    if (slotDword(c, 0)  != slotDword(p, 0))  *mask |= 0x8u;\n    slotDword(c, 4)  = clampScore(m_scoreData->m_field04, -2047);     \n    if (slotDword(c, 4)  != slotDword(p, 4))  *mask |= 0x8u;\n    slotDword(c, 8)  = clampScore(m_scoreData->m_field18,  0);        \n    if (slotDword(c, 8)  != slotDword(p, 8))  *mask |= 0x8u;\n"
+    },
+    {
+      "new": "    NET_STATE(m_next).score = clampScore(m_scoreData->m_score, -2047, 2047);\n    if (NET_STATE(m_next).score != NET_STATE(m_prev).score)\n        *mask |= 0x8u;\n    NET_STATE(m_next).score10 = clampScore(m_scoreData->m_field10, 0, 2047);\n    if (NET_STATE(m_next).score10 != NET_STATE(m_prev).score10)\n        *mask |= 0x8u;\n    NET_STATE(m_next).score14 = clampScore(m_scoreData->m_field14, 0, 2047);\n    if (NET_STATE(m_next).score14 != NET_STATE(m_prev).score14)\n        *mask |= 0x8u;\n    NET_STATE(m_next).score04 = clampScore(m_scoreData->m_field04, -2047, 2047);\n    if (NET_STATE(m_next).score04 != NET_STATE(m_prev).score04)\n        *mask |= 0x8u;\n    NET_STATE(m_next).score18 = clampScore(m_scoreData->m_field18, 0, 2047);\n    if (NET_STATE(m_next).score18 != NET_STATE(m_prev).score18)\n        *mask |= 0x8u;\n",
+      "old": "     \n    c->buff[68] = static_cast<unsigned char>(m_flagHolder);\n    if (p->buff[68] != c->buff[68]) *mask |= 0x200000u;\n"
+    },
+    {
+      "new": "\n    NET_STATE(m_next).flagHolder = m_flagHolder;\n    if (NET_STATE(m_next).flagHolder != NET_STATE(m_prev).flagHolder)\n        *mask |= 0x200000u;\n\n\n    NET_STATE(m_next).callForMedic = m_field160[7];\n    if (NET_STATE(m_next).callForMedic != NET_STATE(m_prev).callForMedic)\n        *mask |= 0x10u;\n",
+      "old": "     \n    c->buff[69] = static_cast<unsigned char>(m_field160[7]);\n    if (p->buff[69] != c->buff[69]) *mask |= 0x10u;\n"
+    },
+    {
+      "new": "    NET_STATE(m_next).firePressCount = m_firePressCount;\n    if (NET_STATE(m_next).firePressCount != NET_STATE(m_prev).firePressCount)\n        *mask |= 0x2000000u;\n",
+      "old": "    slotDword(c, 72) = m_firePressCount;\n    if (slotDword(c, 72) != slotDword(p, 72)) *mask |= 0x2000000u;\n"
+    },
+    {
+      "new": "\n    unsigned int firingBits[3] = { 0x40u, 0x80u, 0x20000u };\n    int firing[3] = { m_field160[0], m_field160[1], m_field160[2] };\n",
+      "old": "     \n    static const unsigned int firingBits[3] = { 0x40u, 0x80u, 0x20000u };\n    const unsigned char firing[3] =\n        { m_field160[0], m_field160[1], m_field160[2] };    \n"
+    },
+    {
+      "new": "        NET_STATE(m_next).fire[w].firing = firing[w] != 0;\n\n        if (NET_STATE(m_next).fire[w].firing != NET_STATE(m_prev).fire[w].firing || (*mask & 0x10000u) != 0)\n",
+      "old": "        c->buff[24 * w + 76] = firing[w] != 0;\n         \n        if (p->buff[24*w+76] != c->buff[24*w+76] || (*mask & 0x10000u) != 0)\n"
+    },
+    {
+      "new": "        NET_STATE(m_next).fire[w].ammo = maxValue(minValue(m_ghostFire20C[w], 62), -1);\n        NET_STATE(m_next).fire[w].magazines = m_ghostFire218[w];\n        NET_STATE(m_next).fire[w].heat = m_ghostFire228[w];\n        NET_STATE(m_next).fire[w].flag = m_ghostFire224[w];\n        NET_STATE(m_next).fire[w].value = m_ghostFire234[w];\n",
+      "old": "        int dev = m_ghostFire20C[w];                        \n        if (dev >= 62) dev = 62;\n        if (dev < -1)  dev = -1;\n        slotDword(c, 24*w + 80) = dev;\n        slotDword(c, 24*w + 84) = m_ghostFire218[w];\n        slotDword(c, 24*w + 92) = *reinterpret_cast<const int*>(&m_ghostFire228[w]);    \n        c->buff[24*w + 88]      = m_ghostFire224[w];\n        slotDword(c, 24*w + 96) = m_ghostFire234[w];\n"
+    },
+    {
+      "new": "",
+      "old": "     \n    c->buff[148] = static_cast<unsigned char>(m_field160[3]);\n    if (p->buff[148] != c->buff[148]) *mask |= 0x40000u;\n    if ((mask[2] & 4u) != 0)\n        c->buff[149] = static_cast<unsigned char>(m_field160[4]);\n"
+    },
+    {
+      "new": "    NET_STATE(m_next).sprint = m_field160[3];\n    if (NET_STATE(m_next).sprint != NET_STATE(m_prev).sprint)\n        *mask |= 0x40000u;\n    if ((*mask & 0x40000u) != 0)\n        NET_STATE(m_next).sprintLastTick = m_field160[4];\n",
+      "old": "     \n    const unsigned int tick = static_cast<unsigned int>(WorldPref::getTickCount());\n    if (static_cast<unsigned int>(m_healRepairedAtTick + 10) > tick) *mask |= 0x80000u;\n    if (static_cast<unsigned int>(m_gaveAmmoAtTick + 10) > tick) *mask |= 0x100000u;\n"
+    },
+    {
+      "new": "\n    if (m_healRepairedAtTick + 10 > static_cast<unsigned int>(WorldPref::getTickCount()))\n        *mask |= 0x80000u;\n    if (m_gaveAmmoAtTick + 10 > static_cast<unsigned int>(WorldPref::getTickCount()))\n        *mask |= 0x100000u;\n\n\n    NET_STATE(m_next).team = m_team;\n    if (NET_STATE(m_next).team != NET_STATE(m_prev).team)\n        *mask |= 0x200u;\n    if ((*mask & 0x200u) != 0)\n",
+      "old": "     \n    slotDword(c, 16) = m_team;\n    if (slotDword(c, 16) != slotDword(p, 16)) *mask |= 0x200u;\n    if ((mask[1] & 2u) != 0)\n"
+    },
+    {
+      "new": "        static int frameDelayCount = 20;\n",
+      "old": "        const int frameDelayCount = 20;           \n"
+    },
+    {
+      "new": "        *mask -= 0x200u;\n",
+      "old": "        *mask -= 0x200u;                           \n"
+    },
+    {
+      "new": "    NET_STATE(m_next).ping = static_cast<unsigned short>(getPing());\n    if (NET_STATE(m_next).ping != NET_STATE(m_prev).ping)\n        *mask |= 0x100u;\n",
+      "old": "    slotWord(c, 158) = static_cast<unsigned short>(getPing());\n    if (slotWord(c, 158) != slotWord(p, 158)) *mask |= 0x100u;\n"
+    },
+    {
+      "new": "",
+      "old": "     \n    slotDword(c, 152) = m_spawnAtTick;\n    if (slotDword(c, 152) != slotDword(p, 152)) *mask |= 0x20u;\n"
+    },
+    {
+      "new": "    NET_STATE(m_next).spawnAtTick = m_spawnAtTick;\n    if (NET_STATE(m_next).spawnAtTick != NET_STATE(m_prev).spawnAtTick)\n        *mask |= 0x20u;\n\n\n    NET_STATE(m_next).isManDown = m_isManDown;\n    if (NET_STATE(m_next).isManDown != NET_STATE(m_prev).isManDown)\n        *mask |= 0x20u;\n",
+      "old": "     \n    c->buff[156] = static_cast<unsigned char>(m_isManDown);\n    if (p->buff[156] != c->buff[156]) *mask |= 0x20u;\n"
+    },
+    {
+      "new": "        NET_STATE(m_next).viewMode = static_cast<int>(getCamera()->getViewMode());\n        if (NET_STATE(m_next).viewMode != NET_STATE(m_prev).viewMode)\n            *mask |= 0x400u;\n        NET_STATE(m_next).viewModeFlag = false;\n",
+      "old": "        slotDword(c, 32) = static_cast<int>(getCamera()->getViewMode());    \n        if (slotDword(c, 32) != slotDword(p, 32)) *mask |= 0x400u;\n        c->buff[162] = 0;\n"
+    },
+    {
+      "new": "",
+      "old": "     \n    c->buff[160] = static_cast<unsigned char>(static_cast<int>(std::floor(m_timeOutSideWorld)));\n    if (p->buff[160] != c->buff[160]) *mask |= 0x800u;\n"
+    },
+    {
+      "new": "    NET_STATE(m_next).timeOutSideWorld =\n        static_cast<unsigned char>(static_cast<int>(static_cast<float>(::floor(static_cast<double>(m_timeOutSideWorld)))));\n    if (NET_STATE(m_next).timeOutSideWorld != NET_STATE(m_prev).timeOutSideWorld)\n        *mask |= 0x800u;\n",
+      "old": "     \n    slotDword(c, 44) = m_scoreData->m_rank;\n    if (slotDword(c, 44) != slotDword(p, 44)) *mask |= 0x4000u;\n    slotDword(c, 20) = m_scoreData->m_field54;\n    if (slotDword(c, 20) != slotDword(p, 20)) *mask |= 0x4000u;\n    slotDword(c, 24) = m_scoreData->m_field58;\n    if (slotDword(c, 24) != slotDword(p, 24)) *mask |= 0x4000u;\n    slotDword(c, 28) = m_scoreData->m_field5C;\n    if (slotDword(c, 28) != slotDword(p, 28)) *mask |= 0x4000u;\n"
+    },
+    {
+      "new": "",
+      "old": "     \n    c->buff[161] = static_cast<unsigned char>(\n        (16 * getChosenUnlockLevel(getKit(), getTeam())) | (getKit() & 0xF));\n    if (c->buff[161] != p->buff[161]) *mask |= 0x1000u;\n"
+    },
+    {
+      "new": "    NET_STATE(m_next).rank = m_scoreData->m_rank;\n    if (NET_STATE(m_next).rank != NET_STATE(m_prev).rank)\n        *mask |= 0x4000u;\n    NET_STATE(m_next).field54 = m_scoreData->m_field54;\n    if (NET_STATE(m_next).field54 != NET_STATE(m_prev).field54)\n        *mask |= 0x4000u;\n    NET_STATE(m_next).field58 = m_scoreData->m_field58;\n    if (NET_STATE(m_next).field58 != NET_STATE(m_prev).field58)\n        *mask |= 0x4000u;\n    NET_STATE(m_next).field5C = m_scoreData->m_field5C;\n    if (NET_STATE(m_next).field5C != NET_STATE(m_prev).field5C)\n        *mask |= 0x4000u;\n",
+      "old": "     \n    slotDword(c, 40) = m_squadId;\n    if (slotDword(c, 40) != slotDword(p, 40)) *mask |= 0x2000u;\n"
+    },
+    {
+      "new": "",
+      "old": "     \n    c->buff[163] = static_cast<unsigned char>(m_freeCameraEnabled);\n    if (p->buff[163] != c->buff[163]) *mask |= 0x8000u;\n    c->buff[164] = static_cast<unsigned char>(m_overheadCameraEnabled);\n    if (p->buff[164] != c->buff[164]) *mask |= 0x400000u;\n"
+    },
+    {
+      "new": "    NET_STATE(m_next).kitAndUnlockLevel = static_cast<unsigned char>(\n        (getKit() & 0xF) | ((getChosenUnlockLevel(getKit(), getTeam()) << 4) & 0xF0));\n    if (NET_STATE(m_next).kitAndUnlockLevel != NET_STATE(m_prev).kitAndUnlockLevel)\n        *mask |= 0x1000u;\n",
+      "old": "     \n    c->buff[165] = static_cast<unsigned char>(m_squadInviteMask);\n    if (c->buff[165] != p->buff[165]) *mask |= 0x800000u;\n"
+    },
+    {
+      "new": "",
+      "old": "     \n    slotDword(c, 168) = m_tracePlayerId;\n    if (slotDword(c, 168) != slotDword(p, 168)) *mask |= 0x1000000u;\n"
+    },
+    {
+      "new": "    NET_STATE(m_next).squadId = m_squadId;\n    if (NET_STATE(m_next).squadId != NET_STATE(m_prev).squadId)\n        *mask |= 0x2000u;\n",
+      "old": "     \n    c->buff[48] = static_cast<unsigned char>(m_isSquadLeader);             \n    c->buff[49] = static_cast<unsigned char>(m_isCommander);\n    if (p->buff[49] != c->buff[49]) *mask |= 0x4000000u;\n    c->buff[50] = static_cast<unsigned char>(getUAVIsReady());\n    if (p->buff[50] != c->buff[50]) *mask |= 0x4000000u;\n    c->buff[51] = static_cast<unsigned char>(getSatelliteIsReady());\n    if (p->buff[51] != c->buff[51]) *mask |= 0x4000000u;\n    c->buff[52] = static_cast<unsigned char>(m_fieldF8);                   \n    if (p->buff[52] != c->buff[52]) *mask |= 0x4000000u;\n    c->buff[53] = static_cast<unsigned char>(m_fieldF9);\n    if (p->buff[53] != c->buff[53]) *mask |= 0x4000000u;\n    c->buff[54] = static_cast<unsigned char>(m_fieldFA);\n    if (p->buff[54] != c->buff[54]) *mask |= 0x4000000u;\n    slotDword(c, 56) = m_fieldFC;                                          \n    if (slotDword(c, 56) != slotDword(p, 56)) *mask |= 0x4000000u;\n    slotDword(c, 60) = m_field100;                                         \n    if (slotDword(c, 60) != slotDword(p, 60)) *mask |= 0x4000000u;\n    slotDword(c, 64) = m_field104;                                         \n    if (slotDword(c, 64) != slotDword(p, 64)) *mask |= 0x4000000u;\n"
+    },
+    {
+      "new": "\n    NET_STATE(m_next).freeCameraEnabled = m_freeCameraEnabled;\n    if (NET_STATE(m_next).freeCameraEnabled != NET_STATE(m_prev).freeCameraEnabled)\n        *mask |= 0x8000u;\n    NET_STATE(m_next).overheadCameraEnabled = m_overheadCameraEnabled;\n    if (NET_STATE(m_next).overheadCameraEnabled != NET_STATE(m_prev).overheadCameraEnabled)\n        *mask |= 0x400000u;\n\n\n    NET_STATE(m_next).squadInviteMask = static_cast<unsigned char>(m_squadInviteMask);\n    if (NET_STATE(m_next).squadInviteMask != NET_STATE(m_prev).squadInviteMask)\n        *mask |= 0x800000u;\n\n\n    NET_STATE(m_next).tracePlayerId = m_tracePlayerId;\n    if (NET_STATE(m_next).tracePlayerId != NET_STATE(m_prev).tracePlayerId)\n        *mask |= 0x1000000u;\n\n\n    NET_STATE(m_next).isSquadLeader = m_isSquadLeader;\n    NET_STATE(m_next).isCommander = m_isCommander;\n    if (NET_STATE(m_next).isCommander != NET_STATE(m_prev).isCommander)\n        *mask |= 0x4000000u;\n    NET_STATE(m_next).uavIsReady = getUAVIsReady();\n    if (NET_STATE(m_next).uavIsReady != NET_STATE(m_prev).uavIsReady)\n        *mask |= 0x4000000u;\n    NET_STATE(m_next).satelliteIsReady = getSatelliteIsReady();\n    if (NET_STATE(m_next).satelliteIsReady != NET_STATE(m_prev).satelliteIsReady)\n        *mask |= 0x4000000u;\n    NET_STATE(m_next).fieldF8 = m_fieldF8;\n    if (NET_STATE(m_next).fieldF8 != NET_STATE(m_prev).fieldF8)\n        *mask |= 0x4000000u;\n    NET_STATE(m_next).fieldF9 = m_fieldF9;\n    if (NET_STATE(m_next).fieldF9 != NET_STATE(m_prev).fieldF9)\n        *mask |= 0x4000000u;\n    NET_STATE(m_next).fieldFA = m_fieldFA;\n    if (NET_STATE(m_next).fieldFA != NET_STATE(m_prev).fieldFA)\n        *mask |= 0x4000000u;\n    NET_STATE(m_next).fieldFC = reinterpret_cast<const float&>(m_fieldFC);\n    if (NET_STATE(m_next).fieldFC != NET_STATE(m_prev).fieldFC)\n        *mask |= 0x4000000u;\n    NET_STATE(m_next).field100 = reinterpret_cast<const float&>(m_field100);\n    if (NET_STATE(m_next).field100 != NET_STATE(m_prev).field100)\n        *mask |= 0x4000000u;\n    NET_STATE(m_next).field104 = reinterpret_cast<const float&>(m_field104);\n    if (NET_STATE(m_next).field104 != NET_STATE(m_prev).field104)\n        *mask |= 0x4000000u;\n\n\n    NET_STATE(m_next).maskSetting = getMaskSetting();\n    if (NET_STATE(m_next).maskSetting != NET_STATE(m_prev).maskSetting)\n        *mask |= 0x8000000u;\n#undef NET_STATE\n",
+      "old": "     \n    slotDword(c, 172) = getMaskSetting();\n    if (slotDword(c, 172) != slotDword(p, 172)) *mask |= 0x8000000u;\n"
     }
   ],
   "version": 1

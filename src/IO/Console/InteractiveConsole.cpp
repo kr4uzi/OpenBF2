@@ -143,48 +143,59 @@ void InteractiveConsole::autoCompletion()
 void InteractiveConsole::executeLine(const std::string& text, std::string& result,
                                      bool echo, bool showResult, bool history,
                                      bool interactive, bool countLines)
-/* RECON: different 33:35150 */ {
+{
     char buffer[128];
     std::string line;
     std::istringstream input(text);
     while (!input.getline(buffer, 128).eof())
     {
         line.assign(buffer);
-        if (echo) output(m_prompt + line);
+        if (echo) output(std::string(m_prompt) += line);
         if (history && !line.empty() &&
             (m_commandHistory.size() == 0 ||
              m_commandHistory[m_commandHistory.size() - 1] != line))
         {
             if (m_commandHistory.size() >= static_cast<unsigned int>(m_maxCommandHistorySize))
-                m_commandHistory.pop_front();
-            m_commandHistory.push_back(line);
-        }
-        if (line.empty()) continue;
-        std::istringstream command(line);
-        std::string token, value;
-        command >> token;
-        const console::Console::ResultType status = m_console->executeLine(line, value);
-        if (status == console::Console::Result && showResult) output(value);
-        else if (status == console::Console::Error)
-        {
-            if (interactive || !m_echoErrors)
             {
-                if (showResult) output("Error: " + value);
+                m_commandHistory.pop_front();
+                m_commandHistory.push_back(line);
             }
             else
-            {
-                std::stringstream message;
-                message << "Error " << m_parser->m_currentScript << " (" << m_parser->m_currentScriptLine << "): " << line;
-                output(message.str());
-                output("Error " + m_parser->m_currentScript + ": " + value);
-            }
+                m_commandHistory.push_back(line);
         }
-        else if (status == console::Console::Echo)
+        if (!line.empty())
         {
-            if ((!interactive && m_echo) || showResult) output("Echo: " + value);
+            std::istringstream command(line);
+            std::string token, value;
+            command >> token;
+            switch (m_console->executeLine(line, value))
+            {
+            case console::Console::Result:
+                if (showResult) output(value);
+                break;
+            case console::Console::Silent:
+                break;
+            case console::Console::Error:
+                if (!interactive && m_echoErrors)
+                {
+                    std::stringstream message;
+                    message << "Error " << m_parser->m_currentScript << " (" << m_parser->m_currentScriptLine << "): " << line;
+                    output(message.str());
+                    output(std::string("Error ") + m_parser->m_currentScript + ": " + value);
+                }
+                else if (showResult)
+                    output(std::string("Error: ") + value);
+                break;
+            case console::Console::Echo:
+                if (!interactive && m_echo)
+                    output(std::string("Echo: ") + value);
+                else if (showResult)
+                    output(std::string("Echo: ") + value);
+                break;
+            }
+            if (countLines) ++m_parser->m_currentScriptLine;
+            result.append(value);
         }
-        if (countLines) ++m_parser->m_currentScriptLine;
-        result.append(value);
     }
 }
 

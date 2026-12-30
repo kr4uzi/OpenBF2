@@ -91,6 +91,30 @@
     {
       "new": "        for (std::list<std::string>::iterator it = candidates.begin(); it != candidates.end(); ++it)\n        {\n            std::string line(*it);\n            if (!prefix.empty())\n                line = prefix + '.' + line;\n            output(line);\n        }\n",
       "old": "        for (__typeof__(candidates.begin()) it = candidates.begin(); it != candidates.end(); ++it)\n            output(prefix.empty() ? *it : prefix + \".\" + *it);\n"
+    },
+    {
+      "new": "        if (echo) output(std::string(m_prompt) += line);\n",
+      "old": "        if (echo) output(m_prompt + line);\n"
+    },
+    {
+      "new": "            if (m_commandHistory.size() >= static_cast<unsigned int>(m_maxCommandHistorySize))\n            {\n                m_commandHistory.pop_front();\n",
+      "old": "            if (m_commandHistory.size() >= static_cast<unsigned int>(m_maxCommandHistorySize))\n                m_commandHistory.pop_front();\n"
+    },
+    {
+      "new": "                m_commandHistory.push_back(line);\n",
+      "old": "            m_commandHistory.push_back(line);\n        }\n        if (line.empty()) continue;\n        std::istringstream command(line);\n        std::string token, value;\n        command >> token;\n        const console::Console::ResultType status = m_console->executeLine(line, value);\n        if (status == console::Console::Result && showResult) output(value);\n        else if (status == console::Console::Error)\n        {\n            if (interactive || !m_echoErrors)\n            {\n                if (showResult) output(\"Error: \" + value);\n"
+    },
+    {
+      "new": "            else\n                m_commandHistory.push_back(line);\n        }\n        if (!line.empty())\n        {\n            std::istringstream command(line);\n            std::string token, value;\n            command >> token;\n            switch (m_console->executeLine(line, value))\n            {\n",
+      "old": "            else\n            {\n"
+    },
+    {
+      "new": "            case console::Console::Result:\n                if (showResult) output(value);\n                break;\n            case console::Console::Silent:\n                break;\n            case console::Console::Error:\n                if (!interactive && m_echoErrors)\n                {\n                    std::stringstream message;\n                    message << \"Error \" << m_parser->m_currentScript << \" (\" << m_parser->m_currentScriptLine << \"): \" << line;\n                    output(message.str());\n                    output(std::string(\"Error \") + m_parser->m_currentScript + \": \" + value);\n                }\n                else if (showResult)\n                    output(std::string(\"Error: \") + value);\n                break;\n            case console::Console::Echo:\n                if (!interactive && m_echo)\n                    output(std::string(\"Echo: \") + value);\n                else if (showResult)\n                    output(std::string(\"Echo: \") + value);\n                break;\n            }\n            if (countLines) ++m_parser->m_currentScriptLine;\n            result.append(value);\n        }\n",
+      "old": "                std::stringstream message;\n                message << \"Error \" << m_parser->m_currentScript << \" (\" << m_parser->m_currentScriptLine << \"): \" << line;\n                output(message.str());\n                output(\"Error \" + m_parser->m_currentScript + \": \" + value);\n            }\n        }\n"
+    },
+    {
+      "new": "",
+      "old": "        else if (status == console::Console::Echo)\n        {\n            if ((!interactive && m_echo) || showResult) output(\"Echo: \" + value);\n        }\n        if (countLines) ++m_parser->m_currentScriptLine;\n        result.append(value);\n"
     }
   ],
   "version": 1

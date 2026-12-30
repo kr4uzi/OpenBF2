@@ -21,9 +21,7 @@ public:
      
     struct MapType
     {
-        MapType() : players(0), ai(false) /* RECON: unverified */ {}             
-                                                         
-        int          players;         
+        int          players;
         std::string  type;            
         std::string  locId;           
         std::string  description;     

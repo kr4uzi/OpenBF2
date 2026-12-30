@@ -997,11 +997,6 @@ void OldConsole::executeLine(const std::string& command, std::string& out,
  
  
  
-void OldConsole::setPrompt(const std::string& prompt)
-{
-    m_prompt = prompt + " ";
-}
-
 int OldConsole::addAlias(std::string& name, std::string& command, std::string& result)
 /* RECON: different 33:62605 */ {
     Debug(DebugTypeError, "IO/Console/Console.cpp", 0x811, "").getStream()
@@ -1284,6 +1279,121 @@ void OldConsole::updateAsciiKey(char key)
     m_scrollPage    = m_scrollPage    * ((key == 2  || key == 6)  ? 1 : 0);
 }
 
+bool OldConsole::include(const std::string& file,
+                         const std::string& arg1, const std::string& arg2,
+                         const std::string& arg3, const std::string& arg4,
+                         const std::string& arg5, const std::string& arg6,
+                         const std::string& arg7, const std::string& arg8,
+                         std::string& result)
+{
+    File f;
+    std::string fileName = file;
+
+    if (file.find('.') == std::string::npos)
+        fileName = file + ".inc";
+
+    if (m_useRelativePaths)
+    {
+        if (fileName.c_str()[0] == '/' || fileName.c_str()[0] == '\\')
+            fileName = std::string(fileName.c_str() + 1);
+        else
+            fileName = m_workingPath + fileName;
+    }
+
+    fixPathDelimiters(fileName, '/');
+
+    if (!f.open(fileName, static_cast<IFileSystem::FileMode>(2),
+                static_cast<IFileSystem::FileAccess>(0), 2))
+    {
+        if (compareIgnoreCase(extractFileExt(file).c_str(), "tweak") != 0)
+        {
+            result = "Could not open file: " + fileName + "!";
+            BF_ASSERT(false);
+            return false;
+        }
+        return true;
+    }
+
+    const int fileSize = f.getSize();
+    if (fileSize > 0)
+    {
+        char* text = new char[fileSize + 2];
+
+        const unsigned int bytesRead = f.read(text, fileSize);
+        if (bytesRead != static_cast<unsigned int>(fileSize))
+        {
+            result = "Could not read file: " + fileName + "!";
+            return false;
+        }
+
+        text[bytesRead]     = '\n';
+        text[bytesRead + 1] = '\0';
+
+        const std::string savedScript     = m_currentScript;
+        const int         savedScriptLine = m_currentScriptLine;
+        m_currentScript     = fileName;
+        m_currentScriptLine = 0;
+
+        const std::string savedWorkingPath = m_workingPath;
+        const std::string savedWorkingFile = m_workingFile;
+
+        if (m_useRelativePaths)
+        {
+            std::string::size_type slash = fileName.rfind('/');
+            if (slash == std::string::npos)
+                slash = fileName.rfind('\\');
+
+            m_workingPath = fileName.substr(0, slash + 1);
+        }
+        m_workingFile = fileName;
+
+        if (m_consoleCompiler)
+            m_consoleCompiler->setWorkingDir(m_workingPath);
+
+        int argCount;
+        if      (!arg8.empty()) argCount = 8;
+        else if (!arg7.empty()) argCount = 7;
+        else if (!arg6.empty()) argCount = 6;
+        else if (!arg5.empty()) argCount = 5;
+        else if (!arg4.empty()) argCount = 4;
+        else if (!arg3.empty()) argCount = 3;
+        else if (!arg2.empty()) argCount = 2;
+        else if (!arg1.empty()) argCount = 1;
+        else                    argCount = 0;
+
+        std::stringstream count;
+        count << argCount;
+
+        addVariable("v_noArg", count.str());
+        addVariable("v_arg1", arg1);
+        addVariable("v_arg2", arg2);
+        addVariable("v_arg3", arg3);
+        addVariable("v_arg4", arg4);
+        addVariable("v_arg5", arg5);
+        addVariable("v_arg6", arg6);
+        addVariable("v_arg7", arg7);
+        addVariable("v_arg8", arg8);
+        addVariable("v_result", "");
+
+        std::string discarded;
+        executeLine(std::string(text), discarded, false, false, false, false, true);
+
+        exchangeVariable("v_result", result);
+
+        m_workingPath = savedWorkingPath;
+        m_workingFile = savedWorkingFile;
+        if (m_consoleCompiler)
+            m_consoleCompiler->setWorkingDir(m_workingPath);
+
+        m_currentScript     = savedScript;
+        m_currentScriptLine = savedScriptLine;
+
+        delete[] text;
+    }
+
+    return true;
+}
+
  
  
  
@@ -1377,14 +1487,14 @@ bool OldConsole::addConstant(const std::string& name, const std::string& value)
 static int stub_33(int*) /* RECON: stub 33:57230 */ { int a[40]; stub_33(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_33(a); } return x+y+z; }  
 void OldConsole::setCurrentLine(std::string& line)
 {
-    std::strncpy(m_currentLineBuffer, line.c_str(), 256);    
+    std::strncpy(m_currentLineBuffer, line.c_str(), 256);
     m_currentLineLength = static_cast<int>(std::strlen(m_currentLineBuffer));
 }
 
- 
- 
- 
- 
+
+
+
+
 void OldConsole::autoCompletion()
 /* RECON: different 33:49702 */ {
     char* const line = m_currentLineBuffer;
@@ -1735,28 +1845,45 @@ bool OldConsole::runFullAccess(const std::string& file,
 
     const bool ok = run(file, a1, a2, a3, a4, a5, a6, a7, a8, result);    
 
-    m_fullAccess = false;       
+    m_fullAccess = false;
     return ok;
 }
-
-
  
  
+void OldConsole::setPrompt(const std::string& prompt)
+{
+    m_prompt = prompt + " ";
+}
+
+namespace {
+// Sets the access of the main console and restores the previous one at the end of the scope.
+class ConsoleAccessScope
+{
+public:
+    explicit ConsoleAccessScope(int access)
+        : m_previous(mainConsole->getAccess())
+    /* RECON: unverified */ {
+        mainConsole->setAccess(access);
+    }
+    ~ConsoleAccessScope() /* RECON: unverified */ { mainConsole->setAccess(m_previous); }
+private:
+    const int m_previous;
+};
+}
+
 bool OldConsole::run(const std::string& filePath,
                      const std::string& arg1, const std::string& arg2,
                      const std::string& arg3, const std::string& arg4,
                      const std::string& arg5, const std::string& arg6,
                      const std::string& arg7, const std::string& arg8,
                      std::string& result)
-/* RECON: different 33:16777 */ {
+{
     File file;
     std::string fileName = filePath;
 
-     
     if (filePath.find('.') == std::string::npos)
         fileName = filePath + ".con";
 
-     
     if (m_useRelativePaths)
     {
         if (fileName.c_str()[0] == '/' || fileName.c_str()[0] == '\\')
@@ -1766,48 +1893,41 @@ bool OldConsole::run(const std::string& filePath,
     }
     fixPathDelimiters(fileName, '/');
 
-     
-     
     if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),
                    static_cast<IFileSystem::FileAccess>(0), 2))
     {
-        result = "Script could not be opened: " + fileName;
+        char buffer[256];
+        result = "Could not open file: " + fileName + "!";
         return false;
     }
 
-     
-    m_fromArchive = fileManager ? fileManager->isLastFileOpenedFromArchive() : false;
+    m_fromArchive = fileManager && fileManager->isLastFileOpenedFromArchive();
 
-     
-     
     int access = getAccess();
     if (!m_fullAccess && !m_fromArchive && fileManager->hasMountedArchives())
         access = 1;
 
-    const int savedAccess = mainConsole->getAccess();
-    mainConsole->setAccess(access);
+    const ConsoleAccessScope accessScope(access);
 
     const int fileSize = file.getSize();
     if (fileSize > 0)
     {
-         
         char* text = new char[fileSize + 2];
 
         const unsigned int bytesRead = file.read(text, fileSize);
         if (bytesRead != static_cast<unsigned int>(fileSize))
         {
             result = "Could not read file: " + fileName + "!";
-            mainConsole->setAccess(savedAccess);
             return false;
         }
 
-         
-         
         text[bytesRead]     = '\n';
         text[bytesRead + 1] = '\0';
 
+        BF_ASSERT(m_depth >= 0);
+
         const int savedDepth = m_depth;
-        incDepth();                             
+        incDepth();
 
         const std::string savedScript     = m_currentScript;
         const int         savedScriptLine = m_currentScriptLine;
@@ -1819,7 +1939,6 @@ bool OldConsole::run(const std::string& filePath,
 
         if (m_useRelativePaths)
         {
-             
             std::string::size_type slash = fileName.rfind('/');
             if (slash == std::string::npos)
                 slash = fileName.rfind('\\');
@@ -1830,8 +1949,7 @@ bool OldConsole::run(const std::string& filePath,
         }
         m_workingFile = fileName;
 
-         
-        int argCount = 0;
+        int argCount;
         if      (!arg8.empty()) argCount = 8;
         else if (!arg7.empty()) argCount = 7;
         else if (!arg6.empty()) argCount = 6;
@@ -1840,11 +1958,12 @@ bool OldConsole::run(const std::string& filePath,
         else if (!arg3.empty()) argCount = 3;
         else if (!arg2.empty()) argCount = 2;
         else if (!arg1.empty()) argCount = 1;
+        else                    argCount = 0;
 
-        std::ostringstream count;
+        std::stringstream count;
         count << argCount;
 
-        addVariable("v_noArg", count.str());    
+        addVariable("v_noArg", count.str());
         addVariable("v_arg1", arg1);
         addVariable("v_arg2", arg2);
         addVariable("v_arg3", arg3);
@@ -1853,13 +1972,11 @@ bool OldConsole::run(const std::string& filePath,
         addVariable("v_arg6", arg6);
         addVariable("v_arg7", arg7);
         addVariable("v_arg8", arg8);
-        addVariable("v_result", "");            
+        addVariable("v_result", "");
 
-         
         std::string discarded;
         executeLine(std::string(text), discarded, false, false, false, false, true);
 
-         
         exchangeVariable("v_result", result);
 
         m_workingPath = savedWorkingPath;
@@ -1870,157 +1987,15 @@ bool OldConsole::run(const std::string& filePath,
         m_currentScript     = savedScript;
         m_currentScriptLine = savedScriptLine;
 
-         
-         
-         
-         
         while (savedDepth < m_depth)
             decDepth();
 
         delete[] text;
     }
 
-    mainConsole->setAccess(savedAccess);
     return true;
 }
- 
- 
-bool OldConsole::include(const std::string& file,
-                         const std::string& arg1, const std::string& arg2,
-                         const std::string& arg3, const std::string& arg4,
-                         const std::string& arg5, const std::string& arg6,
-                         const std::string& arg7, const std::string& arg8,
-                         std::string& result)
-/* RECON: different 33:30186 */ {
-    File f;
-    std::string fileName = file;
 
-     
-     
-    if (file.find('.') == std::string::npos)
-        fileName = file + ".inc";
-
-     
-    if (m_useRelativePaths)
-    {
-        const char first = fileName.c_str()[0];
-        if (first == '/' || first == '\\')
-            fileName = std::string(fileName.c_str() + 1);
-        else
-            fileName = m_workingPath + fileName;
-    }
-
-    fixPathDelimiters(fileName, '/');
-
-     
-     
-    if (!f.open(fileName, static_cast<IFileSystem::FileMode>(2),
-                static_cast<IFileSystem::FileAccess>(0), 2))
-    {
-         
-         
-        if (compareIgnoreCase(extractFileExt(file).c_str(), "tweak") == 0)
-            return true;
-
-        result = "Script could not be opened: " + fileName;
-        return false;
-    }
-
-    const int fileSize = f.getSize();
-    if (fileSize > 0)
-    {
-        char* text = new char[fileSize + 2];         
-
-        const unsigned int bytesRead = f.read(text, fileSize);
-        if (bytesRead != static_cast<unsigned int>(fileSize))
-        {
-            result = "Script could not be read: " + fileName;
-            delete[] text;                           
-            return false;
-        }
-
-         
-         
-        text[bytesRead]     = '\n';
-        text[bytesRead + 1] = '\0';
-
-        const std::string savedScript     = m_currentScript;
-        const int         savedScriptLine = m_currentScriptLine;
-        m_currentScript     = fileName;
-        m_currentScriptLine = 0;
-
-        const std::string savedWorkingPath = m_workingPath;
-        const std::string savedWorkingFile = m_workingFile;
-
-        if (m_useRelativePaths)
-        {
-             
-            std::string::size_type slash = fileName.rfind('/');
-            if (slash == std::string::npos)
-                slash = fileName.rfind('\\');
-
-            m_workingPath = fileName.substr(0, slash + 1);
-        }
-        m_workingFile = fileName;
-
-         
-         
-        if (m_consoleCompiler)
-            m_consoleCompiler->setWorkingDir(m_workingPath);
-
-         
-         
-        int argCount = 0;
-        if      (!arg8.empty()) argCount = 8;
-        else if (!arg7.empty()) argCount = 7;
-        else if (!arg6.empty()) argCount = 6;
-        else if (!arg5.empty()) argCount = 5;
-        else if (!arg4.empty()) argCount = 4;
-        else if (!arg3.empty()) argCount = 3;
-        else if (!arg2.empty()) argCount = 2;
-        else if (!arg1.empty()) argCount = 1;
-
-        std::ostringstream count;
-        count << argCount;
-
-        addVariable("v_noArg", count.str());         
-        addVariable("v_arg1", arg1);
-        addVariable("v_arg2", arg2);
-        addVariable("v_arg3", arg3);
-        addVariable("v_arg4", arg4);
-        addVariable("v_arg5", arg5);
-        addVariable("v_arg6", arg6);
-        addVariable("v_arg7", arg7);
-        addVariable("v_arg8", arg8);
-        addVariable("v_result", "");                 
-
-         
-         
-        std::string discarded;
-        executeLine(std::string(text), discarded, false, false, false, false, true);
-
-        exchangeVariable("v_result", result);
-
-        m_workingPath = savedWorkingPath;
-        m_workingFile = savedWorkingFile;
-        if (m_consoleCompiler)
-            m_consoleCompiler->setWorkingDir(m_workingPath);
-
-        m_currentScript     = savedScript;
-        m_currentScriptLine = savedScriptLine;
-
-         
-         
-         
-         
-        delete[] text;
-    }
-
-     
-    return true;
-}
- 
- 
 bool OldConsole::bindKeyToConsoleScript(int key, const std::string& script)
 {
     if (static_cast<unsigned int>(key - 1) > 11u)
@@ -2254,7 +2229,7 @@ void OldConsole::getLines(int rows, std::vector<std::string>& out) const
     currentLine.append(m_currentLineBuffer);
     out.push_back(currentLine);
 }
-}  
+}
 }  
 }  
 /* RECON: missing 33:15182 std::list::insert */

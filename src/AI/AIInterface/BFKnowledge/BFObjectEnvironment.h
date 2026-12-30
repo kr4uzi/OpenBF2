@@ -1,4 +1,4 @@
-#line 1 "AI/AIInterface/BFKnowledge/BFObjectEnvironment.h"
+/* RECON: partial */ #line 1 "AI/AIInterface/BFKnowledge/BFObjectEnvironment.h"
  
  
 
@@ -51,6 +51,8 @@ public:
     };
     struct MeshAndBoundingBox
     {
+        MeshAndBoundingBox() {}
+        MeshAndBoundingBox(const std::string& n) : name(n) /* RECON: unverified */ {}
         std::string name;
         IAIObject* object;  
         Mesh boundingBox;

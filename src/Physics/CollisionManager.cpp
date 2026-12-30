@@ -36,7 +36,17 @@
 #include "../Scene/Object/ObjectUtil.h"          
 #include "../Scene/Object/ObjectPredicator.h"    
 #include "../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"   
-#include "../Scene/Object/PlayerManager.h"       
+#include "../Scene/Object/PlayerManager.h"
+
+namespace std {
+// A vertex enters a vertex list component by component.
+template <>
+inline void _Construct(dice::hfe::Vec3* p, const dice::hfe::Vec3& value)
+/* RECON: unverified */ {
+    const float* const v = &value.x;
+    new (static_cast<void*>(p)) dice::hfe::Vec3(v[0], v[1], v[2]);
+}
+}
 
 namespace {
 
@@ -58,17 +68,9 @@ namespace world {
 
 extern IBase* heightmapCluster;                   
 
- 
- 
- 
 extern std::vector<Vec3> testedFaces;
 extern std::vector<Vec3> intersectFaces;
 
-
-
- 
- 
- 
 CollisionManager::CollisionManager()
     : m_refCount(1)                      
     , m_useDeferredLoading(true)         
@@ -125,9 +127,7 @@ CollisionManager::~CollisionManager()
     }
 }
 
- 
- 
- 
+
 void CollisionManager::init()
 {
     m_geometry           = false;
@@ -318,14 +318,14 @@ void CollisionManager::handleEvent(EventCategory category, unsigned int id,
 }
 
 void CollisionManager::drawLine(const Vec3& a, const Vec3& b, unsigned int color)
-/* RECON: different 33:46647 */ {
+{
     m_lineVertices.push_back(a);
     m_lineVertices.push_back(b);
     m_lineColors.push_back(color);
 }
 
 void CollisionManager::drawTriangle(const Vec3& a, const Vec3& b, const Vec3& c, unsigned int color)
-/* RECON: different 33:24903 */ {
+{
     m_triangleVertices.push_back(a);
     m_triangleVertices.push_back(b);
     m_triangleVertices.push_back(c);
@@ -1099,6 +1099,18 @@ void CollisionManager::rotateObjectAroundVector(IObject* object, const Vec3& axi
 }
 
  
+void CollisionManager::postFrameUpdate()
+{
+    const unsigned int count = static_cast<unsigned int>(m_postFrameUpdate.size());
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        ICollisionMesh* mesh = m_postFrameUpdate[i].get();
+        if (mesh)
+            mesh->executeSetGeometry(false);
+    }
+    m_postFrameUpdate.resize(0);
+}
+
 namespace {
 inline int heightmapIndex(float value)
 /* RECON: unverified */ {
@@ -1116,7 +1128,7 @@ inline Vec3 heightmapDifference(const Vec3& a, const Vec3& b)
 }
 
 void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
-/* RECON: different 33:51417 */ {
+{
     PlayerManager* players = reinterpret_cast<PlayerManager*>(
         classManager->getSingleton(std::string("PlayerManager")));
     if (!players)
@@ -1140,13 +1152,13 @@ void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
     for (int x = -mode / 2; x < mode / 2; x += static_cast<int>(step))
         for (int z = -mode / 2; z < mode / 2; z += static_cast<int>(step))
         {
-            const float cellX = static_cast<float>(centerX + x);
-            const float cellZ = static_cast<float>(centerZ + z);
             Vec3 normal(0.0f, 0.0f, 0.0f);
-            Vec3 a(cellX + oneThird, 0.0f, cellZ + oneThird);
-            Vec3 b(cellX + twoThirds, 0.0f, cellZ + twoThirds);
+            Vec3 a(centerX + x + oneThird, 0.0f, centerZ + z + oneThird);
+            Vec3 b(centerX + x + twoThirds, 0.0f, centerZ + z + twoThirds);
             unsigned char material;
+
             const int mask = *Vars::getInt("hc_mask", 1);
+
             if (mask & 1)
             {
 #if DEDICATED && !defined(_MSC_VER)
@@ -1164,46 +1176,46 @@ void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
                 out.push_back(b);
                 out.push_back(Vec3(b.x + normal.x, b.y + normal.y, b.z + normal.z));
                  
-                Vec3 point(cellX, 0.0f, cellZ);
+                Vec3 point(centerX + x, 0.0f, centerZ + z);
                 point.y = heightmap->getHeightAndNormalInWorldCoords(
                     point.x, point.z, normal, material);
                 out.push_back(point);
 
-                point.set(cellX + step, 0.0f, cellZ);
-                point.y = heightmap->getHeightAndNormalInWorldCoords(
-                    point.x, point.z, normal, material);
-                out.push_back(point);
-                out.push_back(point);
-
-                point.set(cellX, 0.0f, cellZ + step);
+                point.set(centerX + x + step, 0.0f, centerZ + z);
                 point.y = heightmap->getHeightAndNormalInWorldCoords(
                     point.x, point.z, normal, material);
                 out.push_back(point);
                 out.push_back(point);
 
-                point.set(cellX, 0.0f, cellZ);
-                point.y = heightmap->getHeightAndNormalInWorldCoords(
-                    point.x, point.z, normal, material);
-                out.push_back(point);
-
-                point.set(cellX + step, 0.0f, cellZ);
-                point.y = heightmap->getHeightAndNormalInWorldCoords(
-                    point.x, point.z, normal, material);
-                out.push_back(point);
-
-                point.set(cellX, 0.0f, cellZ + step);
+                point.set(centerX + x, 0.0f, centerZ + z + step);
                 point.y = heightmap->getHeightAndNormalInWorldCoords(
                     point.x, point.z, normal, material);
                 out.push_back(point);
                 out.push_back(point);
 
-                point.set(cellX + step, 0.0f, cellZ + step);
+                point.set(centerX + x, 0.0f, centerZ + z);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
+
+                point.set(centerX + x + step, 0.0f, centerZ + z);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
+
+                point.set(centerX + x, 0.0f, centerZ + z + step);
                 point.y = heightmap->getHeightAndNormalInWorldCoords(
                     point.x, point.z, normal, material);
                 out.push_back(point);
                 out.push_back(point);
 
-                point.set(cellX + step, 0.0f, cellZ);
+                point.set(centerX + x + step, 0.0f, centerZ + z + step);
+                point.y = heightmap->getHeightAndNormalInWorldCoords(
+                    point.x, point.z, normal, material);
+                out.push_back(point);
+                out.push_back(point);
+
+                point.set(centerX + x + step, 0.0f, centerZ + z);
                 point.y = heightmap->getHeightAndNormalInWorldCoords(
                     point.x, point.z, normal, material);
                 out.push_back(point);
@@ -1235,18 +1247,6 @@ void CollisionManager::debugHeightmap(std::vector<Vec3>& out, int mode) const
 
  
  
-void CollisionManager::postFrameUpdate()
-{
-    const unsigned int count = static_cast<unsigned int>(m_postFrameUpdate.size());
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        ICollisionMesh* mesh = m_postFrameUpdate[i].get();
-        if (mesh)
-            mesh->executeSetGeometry(false);             
-    }
-    m_postFrameUpdate.resize(0);
-}
-
 void CollisionManager::addToPostFrameUpdate(ICollisionMesh* mesh)
 {
     m_postFrameUpdate.push_back(mesh->getWeakPtr());     

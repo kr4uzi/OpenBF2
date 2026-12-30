@@ -100,7 +100,7 @@ public:
      
      
     virtual bool killPlayer(world::IPlayer* player, bool a, bool b);
-    void  spawnPlayer(world::IPlayer* player,
+    bool  spawnPlayer(world::IPlayer* player,
                       std::pair<Vec3, Vec3>* at);
                        
     virtual void handleEvent(EventCategory category, unsigned int id,

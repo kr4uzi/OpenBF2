@@ -227,30 +227,35 @@ bool ControlMapManager::allowDuplicate(int id, bool playerMap)
  
  
  
+static inline void clearDuplicates(DuplicateKeyVector& dups)
+/* RECON: unverified */ {
+    dups.ids.resize(0);
+    dups.negative.resize(0);
+    dups.alternate.resize(0);
+}
+
 int ControlMapManager::mapNextInput(IControlMap* map, int id, bool alternate, bool isAxis,
                                     bool negative, bool playerMap, std::string& out)
 /* RECON: different 33:54561 */ {
     if (map == 0)
         return 2;
 
-    IInputDeviceManager* devices = static_cast<IInputDeviceManager*>(static_cast<void*>(inputDeviceManager));
-    const float start = static_cast<float>(g_system->getWallClockTime());            
-    for (;;)
+    const float start = static_cast<float>(g_system->getWallClockTime());
+    while (start + 10.0f > static_cast<float>(g_system->getWallClockTime()))
     {
-        const float now = static_cast<float>(g_system->getWallClockTime());
-        if (start + 10.0f <= now)
-            return 2;
 #if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
-         
-         
-         
+
+
+
         (void) host::ClientHost::instance().pumpEvents();
 #endif
-        devices->update(0.1f);                                                        
-        devices->update(-1.0f);
+        static_cast<IInputDeviceManager*>(inputDeviceManager)->update(0.1f);
+        static_cast<IInputDeviceManager*>(inputDeviceManager)->update(-1.0f);
         std::map<InputDeviceFlags, IInputDevice*>& all =
-            *static_cast<std::map<InputDeviceFlags, IInputDevice*>*>(devices->getAllDevices());  
-        for (std::map<InputDeviceFlags, IInputDevice*>::iterator it = all.begin(); it != all.end(); ++it)
+            *static_cast<std::map<InputDeviceFlags, IInputDevice*>*>(
+                static_cast<IInputDeviceManager*>(inputDeviceManager)->getAllDevices());
+        std::map<InputDeviceFlags, IInputDevice*>::iterator it;
+        for (it = all.begin(); it != all.end(); it++)
         {
             InputDeviceAxes axis;
             InputDeviceButtons button;
@@ -275,44 +280,42 @@ int ControlMapManager::mapNextInput(IControlMap* map, int id, bool alternate, bo
             IControlMap* gameDefault = this->getControlMap(std::string("_defaultGameControlMap"));
             InputDeviceFlags device = it->first;
 
-            if (map->findDuplicate(device, axis, button, key, dups))                  
+            if (map->findDuplicate(device, axis, button, key, dups))
             {
                 for (unsigned int i = 0; i < dups.ids.size(); ++i)
                 {
-                    if (dups.ids[i] == id && dups.negative[i] == negative && dups.alternate[i] == alternate)
-                        continue;                
+                    if (dups.ids[i] == id && dups.negative[i] == negative
+                        && dups.alternate[i] == alternate)
+                        return 0;
                     if (!allowDuplicate(dups.ids[i], playerMap))
                     {
-                        out = map->getName();                                         
+                        out = map->getName();
                         return 1;
                     }
                 }
-                dups.ids.resize(0);
-                dups.negative.resize(0);
-                dups.alternate.resize(0);
+                clearDuplicates(dups);
             }
-
             if (map == gameDefault || map == playerDefault)
             {
-                 
-                for (std::map<int, IControlMap*>::iterator m = m_byId.begin(); m != m_byId.end(); ++m)
+                std::map<int, IControlMap*>::const_iterator mi;
+                for (mi = m_byId.begin(); mi != m_byId.end(); ++mi)
                 {
-                    IControlMap* other = m->second;
-                    if (other == map || other->getName()[0] != '_')
-                        continue;
-                    if (!other->findDuplicate(device, axis, button, key, dups))
-                        continue;
-                    for (unsigned int i = 0; i < dups.ids.size(); ++i)
+                    if (mi->second != map && mi->second->getName()[0] == '_')
                     {
-                        if (!allowDuplicate(dups.ids[i], other != gameDefault))
+                        if (mi->second->findDuplicate(device, axis, button, key, dups))
                         {
-                            out = other->getName();
-                            return 1;
+                            bool otherIsPlayerMap = mi->second != gameDefault;
+                            for (unsigned int i = 0; i < dups.ids.size(); ++i)
+                            {
+                                if (!allowDuplicate(dups.ids[i], otherIsPlayerMap))
+                                {
+                                    out = mi->second->getName();
+                                    return 1;
+                                }
+                            }
+                            clearDuplicates(dups);
                         }
                     }
-                    dups.ids.resize(0);
-                    dups.negative.resize(0);
-                    dups.alternate.resize(0);
                 }
             }
             else
@@ -327,9 +330,7 @@ int ControlMapManager::mapNextInput(IControlMap* map, int id, bool alternate, bo
                             return 1;
                         }
                     }
-                    dups.ids.resize(0);
-                    dups.negative.resize(0);
-                    dups.alternate.resize(0);
+                    clearDuplicates(dups);
                 }
                 if (playerDefault && playerDefault->findDuplicate(device, axis, button, key, dups))
                 {
@@ -337,55 +338,55 @@ int ControlMapManager::mapNextInput(IControlMap* map, int id, bool alternate, bo
                     {
                         if (!allowDuplicate(dups.ids[i], playerMap))
                         {
-                             
-                             
                             out = gameDefault->getName();
                             return 1;
                         }
                     }
-                    dups.ids.resize(0);
-                    dups.negative.resize(0);
-                    dups.alternate.resize(0);
+                    clearDuplicates(dups);
                 }
             }
 
-            if (key == 0)
+            if (key != 0)
             {
-                if (button == 0)
+                if (isAxis)
                 {
-                    if (isAxis && axis != 15)
-                        map->addAxisMapping(id, device, axis, inverted != negative, alternate);        
-                }
-                else if (isAxis)
-                {
-                    map->addAxisMapping(id, device,
-                                        negative ? static_cast<InputDeviceButtons>(0) : button,
-                                        negative ? button : static_cast<InputDeviceButtons>(0),
-                                        alternate);                                                    
+                    map->addAxisMapping(id, it->first,
+                                        negative ? static_cast<InputDeviceKeys>(0) : key,
+                                        negative ? key : static_cast<InputDeviceKeys>(0),
+                                        alternate);
                 }
                 else
                 {
-                    map->addTriggerMapping(id, device, button, this->getRepeatRate(id, playerMap),
-                                           alternate);                                                 
+                    map->addTriggerMapping(id, it->first, key, this->getRepeatRate(id, playerMap),
+                                           alternate);
                 }
             }
-            else if (isAxis)
+            else if (button != 0)
             {
-                map->addAxisMapping(id, device,
-                                    negative ? static_cast<InputDeviceKeys>(0) : key,
-                                    negative ? key : static_cast<InputDeviceKeys>(0),
-                                    alternate);                                                        
+                if (isAxis)
+                {
+                    map->addAxisMapping(id, it->first,
+                                        negative ? static_cast<InputDeviceButtons>(0) : button,
+                                        negative ? button : static_cast<InputDeviceButtons>(0),
+                                        alternate);
+                }
+                else
+                {
+                    map->addTriggerMapping(id, it->first, button, this->getRepeatRate(id, playerMap),
+                                           alternate);
+                }
             }
-            else
+            else if (isAxis && axis != 15)
             {
-                map->addTriggerMapping(id, device, key, this->getRepeatRate(id, playerMap), alternate);  
+                map->addAxisMapping(id, it->first, axis, inverted != negative, alternate);
             }
-             
+
             if (playerMap && id == PIThrottle && !negative && !alternate && key != 0)
-                map->addTriggerMapping(PIAltSprint, device, key, 1000.0f, false);                     
+                map->addTriggerMapping(PIAltSprint, it->first, key, 1000.0f, false);
             return 0;
         }
     }
+    return 2;
 }
 
  

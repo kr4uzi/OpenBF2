@@ -323,6 +323,106 @@
     {
       "new": "                if (aiTemplate->m_types & 4)\n                    break;\n                if (aiTemplate->isMobile())\n                    out.push_back(object->getAbsolutePosition());\n",
       "old": "                const std::string aiName = simple->m_aiTemplate;\n                if (!aiName.empty())\n                {\n                    AITemplate* const aiTemplate = AITemplateManager::m_instance->getTemplate(aiName);\n                    if (aiTemplate && !(aiTemplate->m_types & 4) && aiTemplate->isMobile())\n                        out.push_back(object->getAbsolutePosition());\n                }\n"
+    },
+    {
+      "new": "        if (object->getTemplate()->getClassID() == world::CID_ObjectSpawnerTemplate)\n        {\n            const world::ObjectSpawnerTemplate* const spawner =\n                static_cast<const world::ObjectSpawnerTemplate*>(object->getTemplate());\n            bool valid[3] = {false, false, false};\n            Mesh slotMeshes[3];\n            bool rejected = false;\n            for (unsigned int slot = 0; slot <= 2; ++slot)\n            {\n                const std::string templateName = spawner->getObjectTemplate(slot);\n                world::IObjectTemplate* const spawnedTemplate = world::objectTemplateManager->getTemplate(templateName);\n                if (!spawnedTemplate)\n                    continue;\n                const Vec3 rotation = Vec3::getZero();\n                const Vec3 position = Vec3::getZero();\n                world::IObject* const spawned = gameLogic->spawnObject(spawnedTemplate, position, rotation, 0);\n                if (spawned->queryInterface(world::IID_IPlayerControlObject))\n                {\n                    world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(\n                        world::object_detail::LayoutAccess::physicsNode(spawned));\n                    if (node && node->getIsMobile())\n                    {\n                        game->destroyObject(spawned);\n                        rejected = true;\n                        break;\n                    }\n                }\n                world::IObjectTemplate* const spawnedObjectTemplate = static_cast<world::IObjectTemplate*>(\n                    spawned->getTemplate()->queryInterface(world::IID_IObjectTemplate));\n                if (spawnedObjectTemplate->getClassID() == world::CID_DestroyableObjectTemplate\n                    && static_cast<world::DestroyableObjectTemplate*>(spawnedObjectTemplate)->usedByAi)\n                {\n                    game->destroyObject(spawned);\n                    rejected = true;\n                    break;\n                }\n                const Mat4& transform = object->getAbsoluteTransformation();\n                if (spawned->hasCollisionLod(3))\n                {\n                    world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(\n                        world::object_detail::LayoutAccess::collisionMesh(spawned));\n                    const LocalBoundingBox* const box = collision->getBoundingBox(3);\n                    createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, slotMeshes[slot]);\n                    game->destroyObject(spawned);\n                    valid[slot] = true;\n                }\n                else\n                    game->destroyObject(spawned);\n            }\n            if (rejected || (!valid[0] && !valid[1] && !valid[2]))\n                continue;\n            MeshAndBoundingBox entry;\n            entry.name = name;\n            entry.object = 0;\n            Vec3 low(100000.0f, 100000.0f, 100000.0f);\n            Vec3 high(-100000.0f, -100000.0f, -100000.0f);\n            for (unsigned int slot = 0; slot <= 2; ++slot)\n            {\n                if (!valid[slot])\n                    continue;\n                for (unsigned int i = 0; i < slotMeshes[slot].vertices.size(); ++i)\n                {\n                    const Vec3& p = slotMeshes[slot].vertices[i];\n                    if (low.x > p.x) low.x = p.x;\n                    if (low.y > p.y) low.y = p.y;\n                    if (low.z > p.z) low.z = p.z;\n                    if (p.x > high.x) high.x = p.x;\n                    if (p.y > high.y) high.y = p.y;\n                    if (p.z > high.z) high.z = p.z;\n                }\n            }\n            createBoundingBoxFromWorldCoordinates(low, high, entry.boundingBox);\n            createBoundingBoxFromWorldCoordinates(low, high, entry.mesh);\n            meshes.push_back(entry);\n        }\n        else\n",
+      "old": "        if (object->getTemplate()->getClassID() != world::CID_ObjectSpawnerTemplate)\n"
+    },
+    {
+      "new": "            if (object->hasCollisionLod(3) != true)\n            {\n                if (object->hasCollisionLod(0))\n                {\n                    world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(\n                        world::object_detail::LayoutAccess::collisionMesh(object));\n                    std::vector<std::pair<std::string, unsigned int> >* const materials = objectTemplate->getMaterialVector();\n                    const int count = static_cast<int>(materials->size());\n                    bool hasWater = false;\n                    for (int i = 0; i < count; ++i)\n                    {\n                        const unsigned int materialId = (*materials)[i].second;\n                        world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)\n                            ->getMaterialPtr(materialId);\n                        if (material->getHasWaterPhysics() == true)\n                        {\n                            hasWater = true;\n                            break;\n                        }\n                    }\n                    if (hasWater == true)\n                    {\n                        WaterMesh entry;\n                        createMeshFromObject(collision, 0, transform, entry.mesh);\n                        water.push_back(entry);\n                    }\n                }\n            }\n            else\n",
+      "old": "            if (object->hasCollisionLod(3) == true)\n"
+    },
+    {
+      "new": "  \n",
+      "old": "            else if (object->hasCollisionLod(0))\n            {\n                world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(\n                    world::object_detail::LayoutAccess::collisionMesh(object));\n                std::vector<std::pair<std::string, unsigned int> >* const materials = objectTemplate->getMaterialVector();\n                const int count = static_cast<int>(materials->size());\n                bool hasWater = false;\n                for (int i = 0; i < count; ++i)\n                {\n                    const unsigned int materialId = (*materials)[i].second;\n                    world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)\n                        ->getMaterialPtr(materialId);\n                    if (material->getHasWaterPhysics() == true)\n                    {\n                        hasWater = true;\n                        break;\n                    }\n                }\n                if (hasWater == true)\n                {\n                    WaterMesh entry;  \n                    createMeshFromObject(collision, 0, transform, entry.mesh);\n                    water.push_back(entry);\n                }\n            }\n            continue;\n"
+    },
+    {
+      "new": "",
+      "old": "\n        const world::ObjectSpawnerTemplate* const spawner =\n            static_cast<const world::ObjectSpawnerTemplate*>(object->getTemplate());\n        bool valid[3] = {false, false, false};\n        Mesh slotMeshes[3];\n        bool rejected = false;\n        for (unsigned int slot = 0; slot <= 2; ++slot)\n        {\n            const std::string templateName = spawner->getObjectTemplate(slot);\n            world::IObjectTemplate* const spawnedTemplate = world::objectTemplateManager->getTemplate(templateName);\n            if (!spawnedTemplate)\n                continue;\n            const Vec3 rotation = Vec3::getZero();\n            const Vec3 position = Vec3::getZero();\n            world::IObject* const spawned = gameLogic->spawnObject(spawnedTemplate, position, rotation, 0);\n            if (spawned->queryInterface(world::IID_IPlayerControlObject))\n            {\n                world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(\n                    world::object_detail::LayoutAccess::physicsNode(spawned));\n                if (node && node->getIsMobile())\n                {\n                    game->destroyObject(spawned);\n                    rejected = true;\n                    break;\n                }\n            }\n            world::IObjectTemplate* const spawnedObjectTemplate = static_cast<world::IObjectTemplate*>(\n                spawned->getTemplate()->queryInterface(world::IID_IObjectTemplate));\n            if (spawnedObjectTemplate->getClassID() == world::CID_DestroyableObjectTemplate\n                && static_cast<world::DestroyableObjectTemplate*>(spawnedObjectTemplate)->usedByAi)\n            {\n                game->destroyObject(spawned);\n                rejected = true;\n                break;\n            }\n            const Mat4& transform = object->getAbsoluteTransformation();\n            if (spawned->hasCollisionLod(3))\n            {\n                world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(\n                    world::object_detail::LayoutAccess::collisionMesh(spawned));\n                const LocalBoundingBox* const box = collision->getBoundingBox(3);\n                createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, slotMeshes[slot]);\n                game->destroyObject(spawned);\n                valid[slot] = true;\n            }\n            else\n                game->destroyObject(spawned);\n        }\n        if (rejected || (!valid[0] && !valid[1] && !valid[2]))\n            continue;\n        MeshAndBoundingBox entry;\n        entry.name = name;\n        entry.object = 0;\n        Vec3 low(100000.0f, 100000.0f, 100000.0f);\n        Vec3 high(-100000.0f, -100000.0f, -100000.0f);\n        for (unsigned int slot = 0; slot <= 2; ++slot)\n        {\n            if (!valid[slot])\n                continue;\n            for (unsigned int i = 0; i < slotMeshes[slot].vertices.size(); ++i)\n            {\n                const Vec3& p = slotMeshes[slot].vertices[i];\n                if (low.x > p.x) low.x = p.x;\n                if (low.y > p.y) low.y = p.y;\n                if (low.z > p.z) low.z = p.z;\n                if (p.x > high.x) high.x = p.x;\n                if (p.y > high.y) high.y = p.y;\n                if (p.z > high.z) high.z = p.z;\n            }\n        }\n        createBoundingBoxFromWorldCoordinates(low, high, entry.boundingBox);\n        createBoundingBoxFromWorldCoordinates(low, high, entry.mesh);\n        meshes.push_back(entry);\n"
+    },
+    {
+      "new": "        world::IObject* object = *it;\n",
+      "old": "        world::IObject* const object = *it;\n"
+    },
+    {
+      "new": "            bool rejected = false;\n            world::IObject* const spawnerObject = object;\n            for (unsigned int slot = 0; slot <= 2; ++slot)\n",
+      "old": "            bool rejected = false;\n            for (unsigned int slot = 0; slot <= 2; ++slot)\n"
+    },
+    {
+      "new": "                object = gameLogic->spawnObject(spawnedTemplate, position, rotation, 0);\n                if (object->queryInterface(world::IID_IPlayerControlObject))\n",
+      "old": "                world::IObject* const spawned = gameLogic->spawnObject(spawnedTemplate, position, rotation, 0);\n                if (spawned->queryInterface(world::IID_IPlayerControlObject))\n"
+    },
+    {
+      "new": "                        world::object_detail::LayoutAccess::physicsNode(object));\n",
+      "old": "                        world::object_detail::LayoutAccess::physicsNode(spawned));\n"
+    },
+    {
+      "new": "                        game->destroyObject(object);\n",
+      "old": "                        game->destroyObject(spawned);\n"
+    },
+    {
+      "new": "                    object->getTemplate()->queryInterface(world::IID_IObjectTemplate));\n",
+      "old": "                    spawned->getTemplate()->queryInterface(world::IID_IObjectTemplate));\n"
+    },
+    {
+      "new": "                {\n                    game->destroyObject(object);\n                    rejected = true;\n",
+      "old": "                {\n                    game->destroyObject(spawned);\n                    rejected = true;\n"
+    },
+    {
+      "new": "                const Mat4& transform = spawnerObject->getAbsoluteTransformation();\n                if (!object->hasCollisionLod(3))\n                    game->destroyObject(object);\n                else\n",
+      "old": "                const Mat4& transform = object->getAbsoluteTransformation();\n                if (spawned->hasCollisionLod(3))\n"
+    },
+    {
+      "new": "                        world::object_detail::LayoutAccess::collisionMesh(object));\n",
+      "old": "                        world::object_detail::LayoutAccess::collisionMesh(spawned));\n"
+    },
+    {
+      "new": "                    createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, slotMeshes[slot]);\n                    game->destroyObject(object);\n                    valid[slot] = true;\n",
+      "old": "                    createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, slotMeshes[slot]);\n                    game->destroyObject(spawned);\n                    valid[slot] = true;\n"
+    },
+    {
+      "new": "",
+      "old": "                else\n                    game->destroyObject(spawned);\n"
+    },
+    {
+      "new": "            meshes.push_back(MeshAndBoundingBox(name));\n            MeshAndBoundingBox& entry = meshes.back();\n",
+      "old": "            MeshAndBoundingBox entry;\n            entry.name = name;\n"
+    },
+    {
+      "new": "                    if (low.x > slotMeshes[slot].vertices[i].x) low.x = slotMeshes[slot].vertices[i].x;\n                    if (low.y > slotMeshes[slot].vertices[i].y) low.y = slotMeshes[slot].vertices[i].y;\n                    if (low.z > slotMeshes[slot].vertices[i].z) low.z = slotMeshes[slot].vertices[i].z;\n                    if (slotMeshes[slot].vertices[i].x > high.x) high.x = slotMeshes[slot].vertices[i].x;\n                    if (slotMeshes[slot].vertices[i].y > high.y) high.y = slotMeshes[slot].vertices[i].y;\n                    if (slotMeshes[slot].vertices[i].z > high.z) high.z = slotMeshes[slot].vertices[i].z;\n",
+      "old": "                    const Vec3& p = slotMeshes[slot].vertices[i];\n                    if (low.x > p.x) low.x = p.x;\n                    if (low.y > p.y) low.y = p.y;\n                    if (low.z > p.z) low.z = p.z;\n                    if (p.x > high.x) high.x = p.x;\n                    if (p.y > high.y) high.y = p.y;\n                    if (p.z > high.z) high.z = p.z;\n"
+    },
+    {
+      "new": "            createBoundingBoxFromWorldCoordinates(low, high, entry.mesh);\n        }\n",
+      "old": "            createBoundingBoxFromWorldCoordinates(low, high, entry.mesh);\n            meshes.push_back(entry);\n        }\n"
+    },
+    {
+      "new": "                        createBoundingBoxFromLocalCoordinates(*reinterpret_cast<const Vec3*>(destroyable->minCorner),\n                                                              *reinterpret_cast<const Vec3*>(destroyable->maxCorner),\n                                                              transform, entry.mesh);\n",
+      "old": "                        const Vec3 low(destroyable->minCorner[0], destroyable->minCorner[1], destroyable->minCorner[2]);\n                        const Vec3 high(destroyable->maxCorner[0], destroyable->maxCorner[1], destroyable->maxCorner[2]);\n                        createBoundingBoxFromLocalCoordinates(low, high, transform, entry.mesh);\n"
+    },
+    {
+      "new": "                if (!ladder)\n                    meshes.push_back(MeshAndBoundingBox(name));\n                else\n                    more.push_back(MeshAndBoundingBox(name));\n                MeshAndBoundingBox& entry = ladder ? more.back() : meshes.back();\n",
+      "old": "                MeshAndBoundingBox entry;\n                entry.name = name;\n                     \n"
+    },
+    {
+      "new": "",
+      "old": "                if (ladder)\n                    more.push_back(entry);\n                else\n                    meshes.push_back(entry);\n"
+    },
+    {
+      "new": "        world::IObject* object = *it;\n        BF_ASSERT(object);\n        world::IObjectTemplate* const objectTemplate = static_cast<world::IObjectTemplate*>(\n",
+      "old": "        world::IObject* object = *it;\n        world::IObjectTemplate* const objectTemplate = static_cast<world::IObjectTemplate*>(\n"
+    },
+    {
+      "new": "                std::string templateName = spawner->getObjectTemplate(slot);\n",
+      "old": "                const std::string templateName = spawner->getObjectTemplate(slot);\n"
+    },
+    {
+      "new": "                object = gameLogic->spawnObject(spawnedTemplate, Vec3::getZero(), Vec3::getZero(), 0);\n                BF_ASSERT(object);\n",
+      "old": "                const Vec3 rotation = Vec3::getZero();\n                const Vec3 position = Vec3::getZero();\n                object = gameLogic->spawnObject(spawnedTemplate, position, rotation, 0);\n"
+    },
+    {
+      "new": "                }\n                BF_ASSERT(collision);\n                const bool ladder = objectTemplate->getClassID() == world::CID_LadderTemplate;\n",
+      "old": "                }\n                const bool ladder = objectTemplate->getClassID() == world::CID_LadderTemplate;\n"
     }
   ],
   "version": 1

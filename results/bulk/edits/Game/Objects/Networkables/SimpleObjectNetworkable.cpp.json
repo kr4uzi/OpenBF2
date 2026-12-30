@@ -283,6 +283,134 @@
     {
       "new": "        }\n    }\n\n    world::IArmorGLComp* const armor =\n        static_cast<world::IArmorGLComp*>(m_object->getArmorComponent());\n    if (armor)\n    {\n        m_records[m_next].hitPoints =\n",
       "old": "        }\n    }\n\n    world::IArmorGLComp* const armor = armorCompOf(m_object);\n    if (armor)\n    {\n        m_records[m_next].hitPoints =\n"
+    },
+    {
+      "new": "",
+      "old": "}\n\ntemplate<class Interface>\ninline Interface* findObjectInterface(world::IObject* object, unsigned int iid)\n{\n    while (object)\n    {\n        Interface* result =\n            static_cast<Interface*>(object->queryInterface(iid));\n        if (result)\n            return result;\n        object = object->getParent();\n    }\n    return 0;\n"
+    },
+    {
+      "new": "\n\n\nnamespace {\ninline world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)\n{\n    while (object)\n    {\n        world::IPlayerControlObject* result = static_cast<world::IPlayerControlObject*>(\n            object->queryInterface(world::IID_IPlayerControlObject));\n        if (result)\n            return result;\n        object = object->getParent();\n    }\n    return 0;\n}\n\ninline float squaredLength(const Quat& q)\n{\n    const float* axis = &q.x;\n    float sum = q.w * q.w;\n    sum += *axis * *axis;\n    ++axis;\n    sum += *axis * *axis;\n    ++axis;\n    sum += *axis * *axis;\n    return sum;\n}\n\ninline void normalizeRotation(Quat& q)\n{\n    const float length = std::sqrt(squaredLength(q));\n    if (length < 1.1920929e-7f)\n    {\n        q.w = 1.0f;\n        q.x = 0.0f;\n        q.y = 0.0f;\n        q.z = 0.0f;\n    }\n    else\n    {\n        q.w /= length;\n        q.x /= length;\n        q.y /= length;\n        q.z /= length;\n    }\n}\n}\n\nvoid SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)\n",
+      "old": "\n \n \nvoid SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)\n"
+    },
+    {
+      "new": "    normalizeRotation(m_records[m_next].rotation);\n    if (std::memcmp(&m_records[m_next].rotation, &m_records[m_prev].rotation, sizeof(Quat)) != 0)\n",
+      "old": "    object_network_arithmetic::normalize(m_records[m_next].rotation);\n    if (m_records[m_next].rotation != m_records[m_prev].rotation)\n"
+    },
+    {
+      "new": "",
+      "old": "     \n    {\n        m_records[m_next].position = Vec3(snapshotTransformOf(m_object).getTranslation());\n        if (object_network_arithmetic::changed(\n                m_records[m_next].position, m_records[m_prev].position))\n            *stateMask |= 0x2u;\n    }\n"
+    },
+    {
+      "new": "\n    setTranslationOf(m_records[m_next].position, snapshotTransformOf(m_object));\n    if (object_network_arithmetic::changed(\n            m_records[m_next].position, m_records[m_prev].position))\n        *stateMask |= 0x2u;\n\n\n    world::IPhysicsNode* const node = physicsNodeOf(m_object);\n",
+      "old": "\n     \n    world::IPhysicsNode* const node = physicsNodeOf(m_object);\n"
+    },
+    {
+      "new": "        setVec3(m_records[m_next].vec38, node->getPositionalSpeed());\n",
+      "old": "        m_records[m_next].vec38 = node->getPositionalSpeed();\n"
+    },
+    {
+      "new": "        setVec3(m_records[m_next].vec44, node->getPositionalAcceleration());\n",
+      "old": "        m_records[m_next].vec44 = node->getPositionalAcceleration();\n"
+    },
+    {
+      "new": "        setVec3(m_records[m_next].vec5C, node->getRotationalSpeed());\n",
+      "old": "        m_records[m_next].vec5C = node->getRotationalSpeed();\n"
+    },
+    {
+      "new": "        setVec3(m_records[m_next].vec68, node->getRotationalAcceleration());\n",
+      "old": "        m_records[m_next].vec68 = node->getRotationalAcceleration();\n"
+    },
+    {
+      "new": "        setVec3(m_records[m_next].vec50, node->getPositionalFriction());\n",
+      "old": "        m_records[m_next].vec50 = node->getPositionalFriction();\n"
+    },
+    {
+      "new": "        setVec3(m_records[m_next].vec74, node->getRotationalFriction());\n",
+      "old": "        m_records[m_next].vec74 = node->getRotationalFriction();\n"
+    },
+    {
+      "new": "        setVec3(m_records[m_next].vec80, node->getLocalLinearSpeed());\n",
+      "old": "        m_records[m_next].vec80 = node->getLocalLinearSpeed();\n"
+    },
+    {
+      "new": "        setVec3(m_records[m_next].vec8C, node->getLocalAngularSpeed());\n",
+      "old": "        m_records[m_next].vec8C = node->getLocalAngularSpeed();\n"
+    },
+    {
+      "new": "        if (m_records[m_next].byte9C != m_records[m_prev].byte9C)\n",
+      "old": "        if (m_records[m_prev].byte9C != m_records[m_next].byte9C)\n"
+    },
+    {
+      "new": "            if (m_records[m_next].supplyB0 != m_records[m_prev].supplyB0)\n",
+      "old": "            if (m_records[m_prev].supplyB0 != m_records[m_next].supplyB0)\n"
+    },
+    {
+      "new": "\n    world::IArmorGLComp* const armor =\n        static_cast<world::IArmorGLComp*>(m_object->getArmorComponent());\n",
+      "old": "     \n    world::IArmorGLComp* const armor = armorCompOf(m_object);\n"
+    },
+    {
+      "new": "        m_records[m_next].hitPoints =\n            static_cast<int>(static_cast<float>(std::ceil(static_cast<double>(armor->getHitPoints()))));\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n        m_records[m_next].hitPoints = object_network_arithmetic::ceiledHealth(armor->getHitPoints());\n#else\n        m_records[m_next].hitPoints = static_cast<int>(std::ceil(armor->getHitPoints()));\n#endif\n"
+    },
+    {
+      "new": "    world::IPlayerControlObject* const pco = findPlayerControlObject(m_object);\n",
+      "old": "    world::IPlayerControlObject* pco = 0;\n    if (m_object)\n        pco = findObjectInterface<world::IPlayerControlObject>(\n            m_object, world::IID_IPlayerControlObject);\n"
+    },
+    {
+      "new": "                != world::CID_ParachuteTemplate)\n",
+      "old": "                == world::CID_ParachuteTemplate)\n        {\n            m_records[m_next].parachuteAC = static_cast<world::Parachute*>(m_object)->m_triggerMessage;\n            if (m_records[m_next].parachuteAC != m_records[m_prev].parachuteAC)\n                *stateMask |= 0x2000u;\n        }\n        else\n"
+    },
+    {
+      "new": "            if (pco->getActiveWeapon(0))\n            {\n                m_records[m_next].weaponIndex[0] = getWeaponIndex(\n",
+      "old": "            if (pco->getActiveWeapon(0))\n                m_records[m_next].weaponIndex[0] = getWeaponIndex(\n"
+    },
+    {
+      "new": "                    pco->getActiveWeapon(0));\n                if (m_records[m_next].weaponIndex[0] != m_records[m_prev].weaponIndex[0])\n                    *stateMask |= 0x800u;\n            }\n            else\n",
+      "old": "                    pco->getActiveWeapon(0));\n            else\n"
+    },
+    {
+      "new": "            {\n                m_records[m_next].weaponIndex[0] = -1;\n",
+      "old": "                m_records[m_next].weaponIndex[0] = -1;\n"
+    },
+    {
+      "new": "                if (m_records[m_next].weaponIndex[0] != m_records[m_prev].weaponIndex[0])\n                    *stateMask |= 0x800u;\n            }\n",
+      "old": "            if (m_records[m_next].weaponIndex[0] != m_records[m_prev].weaponIndex[0])\n                *stateMask |= 0x800u;\n"
+    },
+    {
+      "new": "            if (pco->getActiveWeapon(1))\n            {\n                m_records[m_next].weaponIndex[1] = getWeaponIndex(\n",
+      "old": "            if (pco->getActiveWeapon(1))\n                m_records[m_next].weaponIndex[1] = getWeaponIndex(\n"
+    },
+    {
+      "new": "                    pco->getActiveWeapon(1));\n                if (m_records[m_next].weaponIndex[1] != m_records[m_prev].weaponIndex[1])\n                    *stateMask |= 0x1000u;\n            }\n            else\n",
+      "old": "                    pco->getActiveWeapon(1));\n            else\n"
+    },
+    {
+      "new": "            {\n                m_records[m_next].weaponIndex[1] = -1;\n",
+      "old": "                m_records[m_next].weaponIndex[1] = -1;\n"
+    },
+    {
+      "new": "                if (m_records[m_next].weaponIndex[1] != m_records[m_prev].weaponIndex[1])\n                    *stateMask |= 0x1000u;\n            }\n",
+      "old": "            if (m_records[m_next].weaponIndex[1] != m_records[m_prev].weaponIndex[1])\n                *stateMask |= 0x1000u;\n"
+    },
+    {
+      "new": "            if (pco->getActiveWeapon(2))\n            {\n                m_records[m_next].weaponIndex[2] = getWeaponIndex(\n",
+      "old": "            if (pco->getActiveWeapon(2))\n                m_records[m_next].weaponIndex[2] = getWeaponIndex(\n"
+    },
+    {
+      "new": "                    pco->getActiveWeapon(2));\n                if (m_records[m_next].weaponIndex[2] != m_records[m_prev].weaponIndex[2])\n                    *stateMask |= 0x20000u;\n            }\n            else\n",
+      "old": "                    pco->getActiveWeapon(2));\n            else\n"
+    },
+    {
+      "new": "            {\n                m_records[m_next].weaponIndex[2] = -1;\n",
+      "old": "                m_records[m_next].weaponIndex[2] = -1;\n"
+    },
+    {
+      "new": "                if (m_records[m_next].weaponIndex[2] != m_records[m_prev].weaponIndex[2])\n                    *stateMask |= 0x20000u;\n            }\n",
+      "old": "            if (m_records[m_next].weaponIndex[2] != m_records[m_prev].weaponIndex[2])\n                *stateMask |= 0x20000u;\n"
+    },
+    {
+      "new": "                *stateMask |= 0x40000u;\n        }\n        else\n        {\n            world::Parachute* const parachute = static_cast<world::Parachute*>(m_object);\n            m_records[m_next].parachuteAC = parachute->m_triggerMessage;\n            if (m_records[m_next].parachuteAC != m_records[m_prev].parachuteAC)\n                *stateMask |= 0x2000u;\n        }\n",
+      "old": "                *stateMask |= 0x40000u;\n        }\n"
     }
   ],
   "version": 1

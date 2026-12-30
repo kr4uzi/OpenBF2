@@ -292,15 +292,26 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
     if (compareIgnoreCase(token.c_str(), "rem") == 0) return 1;
     if (compareIgnoreCase(token.c_str(), "beginRem") == 0)
     {
-        if (m_depth == 0) { result = "\"beginRem\" not allowed on the highest level!"; return 2; }
-        if (m_currentLevel->m_remDepth < 10) { ++m_currentLevel->m_remDepth; return 1; }
-        result = "\"beginRem\" max depth has been reached!";
-        return 2;
+        if (m_depth == 0)
+        {
+            result = "\"beginRem\" not allowed on the highest level!";
+            return 2;
+        }
+        if (m_currentLevel->m_remDepth >= 10)
+        {
+            result = "\"beginRem\" max depth has been reached!";
+            return 2;
+        }
+        ++m_currentLevel->m_remDepth;
+        return 1;
     }
     if (compareIgnoreCase(token.c_str(), "endRem") == 0)
     {
-        if (m_currentLevel->m_remDepth < 1)
-        { result = "Can not have a \"endRem\" without a \"beginRem\"!"; return 2; }
+        if (m_currentLevel->m_remDepth <= 0)
+        {
+            result = "Can not have a \"endRem\" without a \"beginRem\"!";
+            return 2;
+        }
         --m_currentLevel->m_remDepth;
         return 1;
     }
@@ -309,24 +320,36 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
     {
         if (compareIgnoreCase(token.c_str(), "if") == 0)
         { ++m_currentLevel->m_noExecutionDepth; return 1; }
-        if (compareIgnoreCase(token.c_str(), "elseIf") != 0 &&
-            compareIgnoreCase(token.c_str(), "else") != 0 &&
-            compareIgnoreCase(token.c_str(), "endIf") != 0) return 1;
-        if (m_currentLevel->m_noExecutionDepth > 0)
-        { --m_currentLevel->m_noExecutionDepth; return 1; }
+        if (compareIgnoreCase(token.c_str(), "elseIf") == 0 ||
+            compareIgnoreCase(token.c_str(), "else") == 0 ||
+            compareIgnoreCase(token.c_str(), "endIf") == 0)
+        {
+            if (m_currentLevel->m_noExecutionDepth > 0)
+            { --m_currentLevel->m_noExecutionDepth; return 1; }
+        }
+        else
+            return 1;
     }
     if (m_currentLevel->m_recordingLoop)
     {
         m_currentLevel->m_loopLines.push_back(line);
         if (compareIgnoreCase(token.c_str(), "while") == 0)
         { ++m_currentLevel->m_whileDepth; return 1; }
-        if (compareIgnoreCase(token.c_str(), "endWhile") != 0) return 1;
-        if (m_currentLevel->m_whileDepth > 0)
-        { --m_currentLevel->m_whileDepth; return 1; }
+        if (compareIgnoreCase(token.c_str(), "endWhile") == 0)
+        {
+            if (m_currentLevel->m_whileDepth > 0)
+            { --m_currentLevel->m_whileDepth; return 1; }
+        }
+        else
+            return 1;
     }
     if (compareIgnoreCase(token.c_str(), "return") == 0)
     {
-        if (m_depth == 0) { result = "\"return\" not allowed on the highest level!"; return 2; }
+        if (m_depth == 0)
+        {
+            result = "\"return\" not allowed on the highest level!";
+            return 2;
+        }
         m_currentLevel->m_returning = true;
         return 1;
     }
@@ -337,36 +360,58 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
         return 0;
     }
     int expandFrom = 0;
-    if (compareIgnoreCase(token.c_str(), "var") == 0) expandFrom = 1;
-    else if (compareIgnoreCase(token.c_str(), "const") == 0) expandFrom = 1;
+    if (compareIgnoreCase(token.c_str(), "var") == 0 || compareIgnoreCase(token.c_str(), "const") == 0)
+        expandFrom = 1;
     int count = getArgs(input, args, raw, 13, result,
                         expandFrom + static_cast<int>(m_currentLevel->m_recordingLoop) * 10);
     if (count < 0) return 2;
-    const bool echo = compareIgnoreCase(token.c_str(), "echo") == 0;
+    bool echo = false;
+    if (compareIgnoreCase(token.c_str(), "echo") == 0)
+        echo = true;
     if (compareIgnoreCase(token.c_str(), "while") == 0)
     {
-        if (m_depth == 0) { result = "\"while\" not allowed on the highest level!"; return 2; }
-        if (count == 0) { result = "\"while\" requires a expression!"; return 2; }
-        if (count >= 4) { result = "Syntax error in boolean expression!"; return 2; }
+        if (m_depth == 0)
+        {
+            result = "\"while\" not allowed on the highest level!";
+            return 2;
+        }
+        if (count == 0)
+        {
+            result = "\"while\" requires a expression!";
+            return 2;
+        }
+        if (count > 3)
+        {
+            result = "Syntax error in boolean expression!";
+            return 2;
+        }
         m_currentLevel->m_lhs = raw[0];
         m_currentLevel->m_op = raw[1];
         m_currentLevel->m_rhs = raw[2];
         bool value;
-        if (!calcBooleanExpr(m_currentLevel->m_lhs, m_currentLevel->m_op, m_currentLevel->m_rhs, value, result)) return 2;
+        if (!calcBooleanExpr(m_currentLevel->m_lhs, m_currentLevel->m_op, m_currentLevel->m_rhs, value, result))
+            return 2;
         m_currentLevel->m_loopLines.clear();
         m_currentLevel->m_recordingLoop = true;
         return 1;
     }
     if (compareIgnoreCase(token.c_str(), "endWhile") == 0)
     {
-        if (count > 0) { result = "\"endWhile\" takes no arguments!"; return 2; }
+        if (count > 0)
+        {
+            result = "\"endWhile\" takes no arguments!";
+            return 2;
+        }
         Level* level = m_currentLevel;
         if (!level->m_recordingLoop)
-        { result = "Can not have a \"endWhile\" without a \"while\"!"; return 2; }
+        {
+            result = "Can not have a \"endWhile\" without a \"while\"!";
+            return 2;
+        }
         level->m_recordingLoop = false;
-        level->m_loopLines.erase(--level->m_loopLines.end());
+        level->m_loopLines.pop_back();
         int remaining = 1000;
-        do
+        while (remaining != 0)
         {
             std::string lhs, op, rhs;
             if (!exchangeVarsAndConsts(level->m_lhs, lhs, result)) return 2;
@@ -374,45 +419,86 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
             if (!exchangeVarsAndConsts(level->m_rhs, rhs, result)) return 2;
             bool value;
             if (!calcBooleanExpr(lhs, op, rhs, value, result)) return 2;
-            if (!value) return 1;
+            if (!value) break;
+            std::list<std::string>::iterator it;
             incDepth();
-            for (__typeof__(level->m_loopLines.begin()) it = level->m_loopLines.begin(); it != level->m_loopLines.end(); ++it)
+            for (it = level->m_loopLines.begin(); it != level->m_loopLines.end(); ++it)
             {
                 std::string ignored;
-                handleCommand(*it + "\n", ignored, static_cast<AccessType>(2));
+                handleCommand(*it + '\n', ignored, static_cast<AccessType>(2));
             }
             decDepth();
-        } while (--remaining != 0);
-        result = "Number of loops in while loop exceeded 1000, breaking!!";
-        return 2;
+            --remaining;
+        }
+        if (remaining == 0)
+        {
+            result = "Number of loops in while loop exceeded 1000, breaking!!";
+            return 2;
+        }
+        return 1;
     }
     if (compareIgnoreCase(token.c_str(), "var") == 0)
     {
-        if (!(count == 1 || (count == 3 && raw[1] == "=")))
-        { result = "\"var\" syntax: (variableName [= initValue])!"; return 2; }
+        if (count != 1 && (count != 3 || raw[1] != "="))
+        {
+            result = "\"var\" syntax: (variableName [= initValue])!";
+            return 2;
+        }
         if (compareIgnoreCase(raw[0].c_str(), "v_", 2) != 0)
-        { result = "The variable name must begin with \"v_\"!"; return 2; }
-        if (addVariable(raw[0], args[2])) return 1;
-        result = "Variable redefinition \"" + raw[0] + "\"!";
-        return 2;
+        {
+            result = "The variable name must begin with \"v_\"!";
+            return 2;
+        }
+        if (!addVariable(raw[0], args[2]))
+        {
+            std::stringstream message;
+            message << "Variable redefinition \"" << raw[0] << "\"!";
+            result = message.str();
+            return 2;
+        }
+        return 1;
     }
     if (compareIgnoreCase(token.c_str(), "const") == 0)
     {
-        if (!(count == 3 && raw[1] == "="))
-        { result = "\"const\" syntax: (constName = value)!"; return 2; }
+        if (count != 3 || raw[1] != "=")
+        {
+            result = "\"const\" syntax: (constName = value)!";
+            return 2;
+        }
         if (compareIgnoreCase(raw[0].c_str(), "c_", 2) != 0)
-        { result = "The constant name must begin with \"c_\"!"; return 2; }
-        if (addConstant(raw[0], args[2])) return 1;
-        result = "Constant redefinition \"" + raw[0] + "\"!";
-        return 2;
+        {
+            result = "The constant name must begin with \"c_\"!";
+            return 2;
+        }
+        if (!addConstant(raw[0], args[2]))
+        {
+            std::stringstream message;
+            message << "Constant redefinition \"" << raw[0] << "\"!";
+            result = message.str();
+            return 2;
+        }
+        return 1;
     }
     if (compareIgnoreCase(token.c_str(), "if") == 0)
     {
-        if (m_depth == 0) { result = "\"if\" not allowed on the highest level!"; return 2; }
-        if (count == 0) { result = "\"if\" requires a expression!"; return 2; }
-        if (count >= 4) { result = "Syntax error in boolean expression!"; return 2; }
+        if (m_depth == 0)
+        {
+            result = "\"if\" not allowed on the highest level!";
+            return 2;
+        }
+        if (count == 0)
+        {
+            result = "\"if\" requires a expression!";
+            return 2;
+        }
+        if (count > 3)
+        {
+            result = "Syntax error in boolean expression!";
+            return 2;
+        }
         bool value;
-        if (!calcBooleanExpr(args[0], args[1], args[2], value, result)) return 2;
+        if (!calcBooleanExpr(args[0], args[1], args[2], value, result))
+            return 2;
         incDepth();
         m_currentLevel->m_executing = value;
         m_currentLevel->m_ifOpen = true;
@@ -421,19 +507,36 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
     }
     if (compareIgnoreCase(token.c_str(), "endIf") == 0)
     {
-        if (count > 0) { result = "\"endIf\" takes no arguments!"; return 2; }
+        if (count > 0)
+        {
+            result = "\"endIf\" takes no arguments!";
+            return 2;
+        }
         if (!m_currentLevel->m_ifOpen)
-        { result = "Can not have an \"endIf\" without an \"if\"!"; return 2; }
+        {
+            result = "Can not have an \"endIf\" without an \"if\"!";
+            return 2;
+        }
         decDepth();
         return 1;
     }
     if (compareIgnoreCase(token.c_str(), "else") == 0)
     {
-        if (count > 0) { result = "\"else\" takes no arguments!"; return 2; }
+        if (count > 0)
+        {
+            result = "\"else\" takes no arguments!";
+            return 2;
+        }
         if (!m_currentLevel->m_ifOpen)
-        { result = "Can not have an \"else\" without an \"if\"!"; return 2; }
+        {
+            result = "Can not have an \"else\" without an \"if\"!";
+            return 2;
+        }
         if (m_currentLevel->m_elseSeen)
-        { result = "Can not have an \"else\" after an \"else\"!"; return 2; }
+        {
+            result = "Can not have an \"else\" after an \"else\"!";
+            return 2;
+        }
         m_currentLevel->m_executing = !m_currentLevel->m_branchTaken;
         m_currentLevel->m_elseSeen = true;
         return 1;
@@ -441,85 +544,155 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
     if (compareIgnoreCase(token.c_str(), "elseIf") == 0)
     {
         if (!m_currentLevel->m_ifOpen)
-        { result = "Can not have an \"elseIf\" without an \"if\"!"; return 2; }
-        if (m_currentLevel->m_elseSeen)
-        { result = "Can not have an \"elseIf\" after an \"else\"!"; return 2; }
-        if (count == 0) { result = "\"elseIf\" requires a expression!"; return 2; }
-        if (count >= 4) { result = "Syntax error in boolean expression!"; return 2; }
-        if (!m_currentLevel->m_branchTaken)
         {
-            bool value;
-            if (!calcBooleanExpr(args[0], args[1], args[2], value, result)) return 2;
-            m_currentLevel->m_executing = value;
-            m_currentLevel->m_branchTaken = value;
+            result = "Can not have an \"elseIf\" without an \"if\"!";
+            return 2;
         }
-        else m_currentLevel->m_executing = false;
+        if (m_currentLevel->m_elseSeen)
+        {
+            result = "Can not have an \"elseIf\" after an \"else\"!";
+            return 2;
+        }
+        if (count == 0)
+        {
+            result = "\"elseIf\" requires a expression!";
+            return 2;
+        }
+        if (count > 3)
+        {
+            result = "Syntax error in boolean expression!";
+            return 2;
+        }
+        if (m_currentLevel->m_branchTaken)
+        {
+            m_currentLevel->m_executing = false;
+            return 1;
+        }
+        bool value;
+        if (!calcBooleanExpr(args[0], args[1], args[2], value, result))
+            return 2;
+        m_currentLevel->m_executing = value;
+        m_currentLevel->m_branchTaken = value;
         return 1;
     }
     if (compareIgnoreCase(token.c_str(), "v_", 2) == 0)
     {
         std::string error;
-        if (!exchangeVarsAndConsts(token, result, error)) { result = error; return 2; }
-        if (!args[0].empty())
+        if (!exchangeVarsAndConsts(token, result, error))
         {
-            if (count == 2 && args[0] == "=") { setVariable(token, args[1]); return 1; }
+            result = error;
+            return 2;
+        }
+        if (args[0].empty()) return 0;
+        if (count != 2 || args[0] != "=")
+        {
             result = "Wrong syntax!";
             return 2;
         }
-        return 0;
+        setVariable(token, args[1]);
+        return 1;
     }
     if (compareIgnoreCase(token.c_str(), "c_", 2) == 0)
     {
-        if (count != 0) { result = "Wrong syntax!"; return 2; }
-        std::string error;
-        if (!exchangeVarsAndConsts(token, result, error)) { result = error; return 2; }
-        return 0;
+        if (count == 0)
+        {
+            std::string error;
+            if (!exchangeVarsAndConsts(token, result, error))
+            {
+                result = error;
+                return 2;
+            }
+            return 0;
+        }
+        result = "Wrong syntax!";
+        return 2;
     }
+    {
     std::string::size_type dot = 0;
-    while (token.c_str()[dot] != '\0' && token[dot] != '.') ++dot;
+    while (token[dot] != '\0' && token[dot] != '.') ++dot;
     objectName = token.substr(0, dot);
     bool assign = false;
     std::string variable;
     for (int i = 0; i < count; ++i)
+    {
         if (compareIgnoreCase(raw[i].c_str(), "->") == 0)
         {
-            if (count < i + 2) { result = "A variable is required after \"->\"!"; return 2; }
-            if (count > i + 3) { result = "There can only be one variable after \"->\"!"; return 2; }
+            if (count < i + 2)
+            {
+                result = "A variable is required after \"->\"!";
+                return 2;
+            }
+            if (count > i + 3)
+            {
+                result = "There can only be one variable after \"->\"!";
+                return 2;
+            }
             if (compareIgnoreCase(raw[i + 1].c_str(), "v_", 2) != 0)
-            { result = "The variable after \"->\" must have a name that begins with \"v_\"!"; return 2; }
+            {
+                result = "The variable after \"->\" must have a name that begins with \"v_\"!";
+                return 2;
+            }
+            count = i;
             assign = true;
             variable = raw[i + 1];
-            count = i;
             break;
         }
-    if (echo)
-    {
-        result.assign("");
-        for (int i = 0; i < count; ++i) result.append(args[i]);
-        if (!assign) return 3;
     }
-    else
+    if (!echo)
     {
-        if (token.c_str()[dot] == '.') methodName = token.substr(dot + 1);
-        else methodName.assign("");
-        Object* object = methodName.empty() ? manager->getObject(objectName.c_str(), 0)
-                                            : manager->getObject(methodName.c_str(), objectName.c_str());
+        if (token[dot] == '.')
+        {
+            ++dot;
+            std::string::size_type start = dot;
+            while (token[dot] != '\0') ++dot;
+            methodName = token.substr(start, token.length());
+        }
+        else
+            methodName = "";
+        Object* object;
+        if (methodName.empty())
+            object = manager->getObject(objectName.c_str(), 0);
+        else
+            object = manager->getObject(methodName.c_str(), objectName.c_str());
         if (object)
         {
-            if (!(object->getFlags() & 1)) result = object->execute(args, count, 0);
-            else
+            if (object->getFlags() & 1)
             {
                 Object* property = manager->getObjectProperty(object->m_type);
-                if (!property) { result = "Method is not active (2)!"; return 2; }
-                if (property->getFlags() & 1) { result = "Do not support MethodObjectProperty yet!"; return 2; }
+                if (!property)
+                {
+                    result = "Method is not active (2)!";
+                    return 2;
+                }
+                if (property->getFlags() & 1)
+                {
+                    result = "Do not support MethodObjectProperty yet!";
+                    return 2;
+                }
                 void* receiver = property->getReturnObjectPtr(0);
-                void* converted = object->applyConverter(receiver);
-                if (!converted && !receiver) { result = "Method is not active (3)!"; return 2; }
+                if (!object->applyConverter(receiver) && !receiver)
+                {
+                    result = "Method is not active (3)!";
+                    return 2;
+                }
                 result = object->execute(args, count, receiver);
             }
+            else
+                result = object->execute(args, count, 0);
         }
     }
-    if (assign && !setVariable(variable, result)) addVariable(variable, result);
+    int i = 0;
+    if (echo)
+    {
+        result = "";
+        for (; i < count; ++i) result.append(args[i]);
+        if (!assign) return 3;
+    }
+    if (assign)
+    {
+        if (!setVariable(variable, result)) addVariable(variable, result);
+    }
+    }
     return 0;
 }
 

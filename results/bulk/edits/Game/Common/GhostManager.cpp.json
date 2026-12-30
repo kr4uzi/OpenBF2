@@ -439,6 +439,70 @@
     {
       "new": "\n\nGhostObject* GhostManager::findGhostObjectInHash(unsigned short netId)\n",
       "old": "\n \nGhostObject* GhostManager::findGhostObjectInHash(unsigned short netId)\n"
+    },
+    {
+      "new": " \nstd::string formatString(const char* format, ...);\n\nstatic inline void resetWritePosition(io::BitStream* stream)\n{\n    if (!stream->m_canResetWritePosition)\n    {\n        Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341).getStream()\n            << formatString(\"Call to resetWritePosition without prior call to setPosition\");\n    }\n    else\n    {\n        stream->m_canResetWritePosition = false;\n        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword24));\n    }\n}\n\nstatic inline bool getBaseLineOf(io::NetworkManager* manager, io::BaseLineData& baseLine,\n                                 unsigned short netId, bool first)\n{\n    return manager->getBaseLine(baseLine, manager->getDescriptor(netId), first);\n}\n\nstatic inline bool getNetUpdateOf(io::NetworkManager* manager, io::BitStream& stream,\n                                  unsigned short netId, int precision)\n{\n    return manager->getNetUpdate(stream, manager->getDescriptor(netId), 0, precision, false);\n}\n\nstatic inline bool getNetUpdateDeltaOf(io::NetworkManager* manager, io::BitStream& stream,\n                                       unsigned short netId, io::BaseLineData& baseLine,\n                                       int precision, bool first)\n{\n    return manager->getNetUpdateDelta(stream, manager->getDescriptor(netId), baseLine, 0,\n                                      precision, false, first);\n}\n\nbool GhostManager::writeControlObjectState(io::BitStream* stream)\n",
+      "old": " \nbool GhostManager::writeControlObjectState(io::BitStream* stream)\n"
+    },
+    {
+      "new": "    if (m_ghostables.exists(m_controlObjectNetworkableId) != true)\n        return false;\n",
+      "old": "    {\n        const unsigned int netId = m_controlObjectNetworkableId;\n        const unsigned int bucket = netId % m_ghostables.m_maxSize;\n        if (m_ghostables.exists(netId, bucket) != true)\n        {\n            return false;\n        }\n    }\n"
+    },
+    {
+      "new": "    if (stream->m_readWriteSwitch == 1)\n    {\n        savedPosition.m_position = stream->m_readBitPos;\n        savedPosition.m_readWriteSwitch = stream->m_readWriteSwitch;\n    }\n    else\n    {\n        savedPosition.m_position = stream->m_bitPos;\n        savedPosition.m_readWriteSwitch = stream->m_readWriteSwitch;\n    }\n",
+      "old": "    savedPosition.m_position = stream->getBitPosition();\n    savedPosition.m_readWriteSwitch = stream->m_readWriteSwitch;\n"
+    },
+    {
+      "new": "            stream->writeUnsigned(1, 1);\n",
+      "old": "            const unsigned int flag = 1;\n            stream->writeBits(&flag, 1);\n"
+    },
+    {
+      "new": "            stream->writeUnsigned(0, 1);\n",
+      "old": "            const unsigned int flag = 0;\n            stream->writeBits(&flag, 1);\n"
+    },
+    {
+      "new": "    if (m_baseLineIndex == -1 || m_deltasUntilBaseLine <= 0)\n",
+      "old": "    if (m_baseLineIndex != -1 && m_deltasUntilBaseLine > 0)\n"
+    },
+    {
+      "new": "        stream->writeUnsigned(0, 1);\n",
+      "old": "        const unsigned int flag = 1;\n        stream->writeBits(&flag, 1);\n        const unsigned int ackedSlot = static_cast<unsigned int>(m_baseLineIndex);\n        stream->writeBits(&ackedSlot, 3);\n"
+    },
+    {
+      "new": "        const int slot = (m_currentBaseLineSlot + 1) % 8;\n",
+      "old": "        io::BaseLineData& baseLine = *reinterpret_cast<io::BaseLineData*>(\n            m_baseLineData + 1026 * m_baseLineIndex);\n"
+    },
+    {
+      "new": "        if (!getBaseLineOf(io::networkManager,\n                           reinterpret_cast<io::BaseLineData*>(m_baseLineData)[slot],\n                           m_controlObjectNetworkableId, true))\n",
+      "old": "        bool failed = !io::networkManager->getNetUpdateDelta(\n            *stream, io::networkManager->getDescriptor(m_controlObjectNetworkableId),\n            baseLine, 0, io::StatePrecisionFull, false, true);    \n        if (!failed && hasParachuteSoldier)\n"
+    },
+    {
+      "new": "            stream->setPosition(savedPosition);\n            stream->m_byte38 = false;\n            stream->m_errorCode = 0;\n            stream->m_error = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1045)\n                << \"Failed to get baseLine\";\n            stream->resetCompressionVector();\n            return false;\n        }\n        if (hasParachuteSoldier\n            && !getBaseLineOf(io::networkManager,\n                              reinterpret_cast<io::BaseLineData*>(m_baseLineData)[slot],\n                              m_parachuteSoldierNetId, false))\n        {\n",
+      "old": "            failed = !io::networkManager->getNetUpdateDelta(\n                *stream, io::networkManager->getDescriptor(m_parachuteSoldierNetId),\n                baseLine, 0, io::StatePrecisionFull, false, false);    \n        }\n        if (failed)\n        {\n"
+    },
+    {
+      "new": "            stream->setPosition(savedPosition);\n",
+      "old": "             \n            stream->setPosition(savedPosition);\n"
+    },
+    {
+      "new": "            stream->m_byte38 = false;\n            stream->m_errorCode = 0;\n            stream->m_error = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1055)\n                << \"Failed to get baseLine\";\n            stream->resetCompressionVector();\n            return false;\n        }\n\n        stream->writeUnsigned(slot, 3);\n\n        io::BSPosition updateMark;\n        if (stream->m_readWriteSwitch == 1)\n        {\n            updateMark.m_readWriteSwitch = 1;\n            updateMark.m_position = stream->m_readBitPos;\n        }\n        else\n        {\n            updateMark.m_readWriteSwitch = stream->m_readWriteSwitch;\n            updateMark.m_position = stream->m_bitPos;\n        }\n\n        const int precision = io::StatePrecisionFull;\n        if (!getNetUpdateOf(io::networkManager, *stream, m_controlObjectNetworkableId, precision)\n            || (hasParachuteSoldier\n                && !getNetUpdateOf(io::networkManager, *stream, m_parachuteSoldierNetId,\n                                   precision)))\n        {\n            stream->setPosition(savedPosition);\n            stream->m_byte38 = false;\n            stream->m_errorCode = 0;\n            stream->m_error = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            stream->resetCompressionVector();\n            return false;\n        }\n\n        m_currentBaseLineSlot = slot;\n        m_baseLineSlotThisPacket = slot;\n        m_deltasUntilBaseLine = m_numDeltasPerBaseLine;\n    }\n    else\n    {\n        stream->writeUnsigned(1, 1);\n        stream->writeUnsigned(m_baseLineIndex, 3);\n\n        io::BSPosition deltaMark;\n        if (stream->m_readWriteSwitch == 1)\n        {\n            deltaMark.m_readWriteSwitch = 1;\n            deltaMark.m_position = stream->m_readBitPos;\n        }\n        else\n        {\n            deltaMark.m_readWriteSwitch = stream->m_readWriteSwitch;\n            deltaMark.m_position = stream->m_bitPos;\n        }\n\n        const int precision = io::StatePrecisionFull;\n        if (!getNetUpdateDeltaOf(io::networkManager, *stream, m_controlObjectNetworkableId,\n                                 reinterpret_cast<io::BaseLineData*>(m_baseLineData)[m_baseLineIndex],\n                                 precision, true)\n            || (hasParachuteSoldier\n                && !getNetUpdateDeltaOf(io::networkManager, *stream, m_parachuteSoldierNetId,\n                                        reinterpret_cast<io::BaseLineData*>(m_baseLineData)[m_baseLineIndex],\n                                        precision, false)))\n        {\n            stream->setPosition(savedPosition);\n            stream->m_byte38 = false;\n            stream->m_errorCode = 0;\n            stream->m_error = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            stream->resetCompressionVector();\n            return false;\n        }\n\n        --m_deltasUntilBaseLine;\n",
+      "old": "            stream->m_byte38        = false;\n            stream->m_errorCode     = 0;\n            stream->m_error         = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            stream->resetCompressionVector();\n            return false;\n        }\n\n        --m_deltasUntilBaseLine;\n"
+    },
+    {
+      "new": "",
+      "old": "    else\n    {\n        const unsigned int flag = 0;\n        stream->writeBits(&flag, 1);\n"
+    },
+    {
+      "new": "",
+      "old": "        const int slot = (m_currentBaseLineSlot + 1) % 8;    \n        io::BaseLineData& baseLine = *reinterpret_cast<io::BaseLineData*>(\n            m_baseLineData + 1026 * slot);\n\n         \n        if (!io::networkManager->getBaseLine(\n                baseLine, io::networkManager->getDescriptor(m_controlObjectNetworkableId), true))\n        {\n            stream->setPosition(savedPosition);\n            stream->m_byte38        = false;\n            stream->m_errorCode     = 0;\n            stream->m_error         = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1045)\n                << \"Failed to get baseLine\";\n             \n            stream->resetCompressionVector();\n            return false;\n        }\n        if (hasParachuteSoldier\n            && !io::networkManager->getBaseLine(\n                   baseLine, io::networkManager->getDescriptor(m_parachuteSoldierNetId), false))\n        {\n            stream->setPosition(savedPosition);\n            stream->m_byte38        = false;\n            stream->m_errorCode     = 0;\n            stream->m_error         = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            Debug(DEBUGTYPE_6, \"Game/Common/GhostManager.cpp\", 1055)\n                << \"Failed to get baseLine\";\n            stream->resetCompressionVector();\n            return false;\n        }\n\n        const unsigned int newSlot = static_cast<unsigned int>(slot);\n        stream->writeBits(&newSlot, 3);\n\n        bool failed = !io::networkManager->getNetUpdate(\n            *stream, io::networkManager->getDescriptor(m_controlObjectNetworkableId),\n            0, io::StatePrecisionFull, false);            \n        if (!failed && hasParachuteSoldier)\n        {\n            failed = !io::networkManager->getNetUpdate(\n                *stream, io::networkManager->getDescriptor(m_parachuteSoldierNetId),\n                0, io::StatePrecisionFull, false);\n        }\n        if (failed)\n        {\n            stream->setPosition(savedPosition);\n            stream->m_byte38        = false;\n            stream->m_errorCode     = 0;\n            stream->m_error         = false;\n            stream->m_highWaterBits = stream->m_lengthCache;\n            stream->resetCompressionVector();\n            return false;\n        }\n\n         \n        m_currentBaseLineSlot    = slot;\n        m_baseLineSlotThisPacket = slot;\n        m_deltasUntilBaseLine    = m_numDeltasPerBaseLine;\n    }\n\n     \n"
+    },
+    {
+      "new": "    stream->setWritePosition(syncMark);\n    stream->writeUnsigned(syncBits, 10);\n    resetWritePosition(stream);\n",
+      "old": "    {\n        stream->setWritePosition(syncMark);\n        stream->writeBits(&syncBits, 10);\n    }\n    if (stream->m_canResetWritePosition)\n    {\n        stream->m_canResetWritePosition = false;\n        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword24));\n    }\n    else\n    {\n        Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341)\n            << \"Call to resetWritePosition without prior call to setPosition\";\n    }\n"
+    },
+    {
+      "new": "    stream->writeUnsigned(totalBits, 12);\n    resetWritePosition(stream);\n",
+      "old": "    stream->writeBits(&totalBits, 12);\n    if (stream->m_canResetWritePosition)\n    {\n        stream->m_canResetWritePosition = false;\n        stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword24));\n    }\n    else\n    {\n        Debug(DEBUGTYPE_6, \"IO/BitStream.inl\", 341)\n            << \"Call to resetWritePosition without prior call to setPosition\";\n    }\n"
     }
   ],
   "version": 1

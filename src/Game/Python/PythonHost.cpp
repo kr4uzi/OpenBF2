@@ -878,6 +878,7 @@ public:
     ~PyObjectHolder() /* RECON: unverified */ { Py_XDECREF(m_object); }
 
     PyObject* get() const /* RECON: unverified */ { return m_object; }
+    bool operator!() const /* RECON: unverified */ { return m_object == 0; }
 
 private:
     PyObject* m_object;
@@ -2881,6 +2882,8 @@ void PythonHost::updateTriggersFromObject(world::IObject* object)
 
 bool PythonHost::initializeGameMode(const std::string& gameMode)
 /* RECON: different 33:20042 */ {
+    BF_ASSERT(isInitialized());
+
     if (gameMode.empty())
         return false;
 
@@ -2890,7 +2893,10 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
     for (unsigned int i = 0; i < mode.length(); ++i)
     {
         if (charset.find(mode[i], 0) == std::string::npos)
+        {
+            BF_ASSERT(false);
             return false;
+        }
     }
 
 
@@ -2909,8 +2915,8 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
     deadScript << "import game.gamemodes." << modeName << "\n";
     deadScript << "game.gamemodes." << modeName << ".init()\n";
 
-    std::string moduleName = std::string("game.gamemodes.") + modeName;
-    PyObject* module = PyImport_ImportModule(const_cast<char*>(moduleName.c_str()));
+    PyObjectHolder module(PyImport_ImportModule(
+        const_cast<char*>((std::string("game.gamemodes.") + modeName).c_str())));
     if (!module)
     {
         Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 369)
@@ -2918,41 +2924,28 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
         return false;
     }
 
-    PyObject* dict = PyModule_GetDict(module);
-    PyObject* init = PyDict_GetItemString(dict, "init");
-    Py_XINCREF(init);
+    PyObject* dict = PyModule_GetDict(module.get());
+    PyRef init(PyDict_GetItemString(dict, "init"));
     if (!init)
     {
         Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 377)
             << "python game mode " << modeName << " doesn't have an init function";
-        Py_XDECREF(module);
         return false;
     }
 
-    PyObject* result = PyObject_CallFunction(init, 0);
+    PyObjectHolder result(PyObject_CallFunction(init.get(), 0));
     if (!result)
     {
         Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 383)
             << "python game mode " << modeName << " failed to initialize: " << getExceptionText();
-        Py_XDECREF(init);
-        Py_XDECREF(module);
-        return false;
     }
-
-
-
+    else
     {
-        PyObject* deinit = PyDict_GetItemString(dict, "deinit");
-        Py_XINCREF(deinit);
-        PyObject* old = m_data->m_gameModeDeinit;
-        m_data->m_gameModeDeinit = deinit;
-        Py_XDECREF(old);
+        PyRef deinit(PyDict_GetItemString(dict, "deinit"));
+        *reinterpret_cast<PyRef*>(&g_pyHostData->m_gameModeDeinit) = deinit;
+        return true;
     }
-
-    Py_XDECREF(result);
-    Py_XDECREF(init);
-    Py_XDECREF(module);
-    return true;
+    return false;
 }
 
 

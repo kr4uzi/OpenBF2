@@ -283,6 +283,54 @@
     {
       "new": "    m_data->m_list14.resize(0);\n",
       "old": "    m_data->m_list14.resize(0, PyRef());\n"
+    },
+    {
+      "new": "    PyObject* get() const { return m_object; }\n    bool operator!() const { return m_object == 0; }\n\n",
+      "old": "    PyObject* get() const { return m_object; }\n\n"
+    },
+    {
+      "new": "{\n    BF_ASSERT(isInitialized());\n\n    if (gameMode.empty())\n",
+      "old": "{\n    if (gameMode.empty())\n"
+    },
+    {
+      "new": "        if (charset.find(mode[i], 0) == std::string::npos)\n        {\n            BF_ASSERT(false);\n            return false;\n",
+      "old": "        if (charset.find(mode[i], 0) == std::string::npos)\n            return false;\n"
+    },
+    {
+      "new": "        }\n    }\n\n\n\n    std::string modeName;\n",
+      "old": "    }\n\n\n\n    std::string modeName;\n"
+    },
+    {
+      "new": "    PyObjectHolder module(PyImport_ImportModule(\n        const_cast<char*>((std::string(\"game.gamemodes.\") + modeName).c_str())));\n",
+      "old": "    std::string moduleName = std::string(\"game.gamemodes.\") + modeName;\n    PyObject* module = PyImport_ImportModule(const_cast<char*>(moduleName.c_str()));\n"
+    },
+    {
+      "new": "    PyObject* dict = PyModule_GetDict(module.get());\n    PyRef init(PyDict_GetItemString(dict, \"init\"));\n",
+      "old": "    PyObject* dict = PyModule_GetDict(module);\n    PyObject* init = PyDict_GetItemString(dict, \"init\");\n    Py_XINCREF(init);\n"
+    },
+    {
+      "new": "            << \"python game mode \" << modeName << \" doesn't have an init function\";\n        return false;\n",
+      "old": "            << \"python game mode \" << modeName << \" doesn't have an init function\";\n        Py_XDECREF(module);\n        return false;\n"
+    },
+    {
+      "new": "    PyObjectHolder result(PyObject_CallFunction(init.get(), 0));\n",
+      "old": "    PyObject* result = PyObject_CallFunction(init, 0);\n"
+    },
+    {
+      "new": "",
+      "old": "        Py_XDECREF(init);\n        Py_XDECREF(module);\n        return false;\n"
+    },
+    {
+      "new": "    }\n    else\n    {\n",
+      "old": "    }\n\n\n\n    {\n"
+    },
+    {
+      "new": "        PyRef deinit(PyDict_GetItemString(dict, \"deinit\"));\n        *reinterpret_cast<PyRef*>(&g_pyHostData->m_gameModeDeinit) = deinit;\n        return true;\n",
+      "old": "        PyObject* deinit = PyDict_GetItemString(dict, \"deinit\");\n        Py_XINCREF(deinit);\n        PyObject* old = m_data->m_gameModeDeinit;\n        m_data->m_gameModeDeinit = deinit;\n        Py_XDECREF(old);\n"
+    },
+    {
+      "new": "    return false;\n",
+      "old": "\n    Py_XDECREF(result);\n    Py_XDECREF(init);\n    Py_XDECREF(module);\n    return true;\n"
     }
   ],
   "version": 1

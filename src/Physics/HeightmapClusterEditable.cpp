@@ -558,6 +558,113 @@ void HeightmapClusterEditable::modifyHeight(int x, int z, float radius, float st
  
  
  
+bool HeightmapClusterEditable::save(const std::string& path)
+/* RECON: different 33:42299 */ {
+    std::string levelPath(path);
+    if (levelPath.length() != 0)
+    {
+        if (levelPath[levelPath.length() - 1] != '/' &&
+            levelPath[levelPath.length() - 1] != '\\')
+            levelPath.append(std::string("/"));
+    }
+    std::string conName(levelPath);
+    conName.append(std::string("Heightdata.con"));
+
+    std::string saveRoot(settings->stringGet(std::string("Editor_LevelSavePath"), std::string(" ERROR ")) + "/");
+
+    std::ostringstream out;
+    out << "heightmapcluster.create HeighmapCluster" << std::endl;
+    out << "heightmapcluster.setClusterSize " << getUsedGridSize() << std::endl;
+
+#if DEDICATED && !defined(_MSC_VER)
+    out << "heightmapcluster.setHeightmapSize " << ((int)(m_heightmapSize)) << std::endl;
+#else
+    out << "heightmapcluster.setHeightmapSize " << static_cast<int>(m_heightmapSize) << std::endl;
+#endif
+    out << std::endl;
+
+    do {
+        if (assertionsEnabled && !m_primaryHeightmap)
+            Debug(DebugTypeAssert, __FILE__, __LINE__, "m_primaryHeightmap").getStream()
+                << "No primary heightmap in " + levelPath;
+    } while (false);
+    int sizeX, sizeZ;
+    m_primaryHeightmap->getSize(sizeX, sizeZ);
+    out << "rem --- primary ---" << std::endl;
+    out << "heightmapcluster.addHeightmap Heightmap 0 0" << std::endl;
+    out << "heightmap.setSize " << sizeX << " " << sizeZ << std::endl;
+    std::ostream& primaryLine = out << "heightmap.setScale ";
+    const Vec3& primaryScale = getPrimaryScale();
+    primaryLine << primaryScale.x << '/';
+    primaryLine << primaryScale.y << '/';
+    primaryLine << primaryScale.z << std::endl;
+    out << "heightmap.setBitResolution " << m_primaryHeightmap->getBitResolution() << std::endl;
+    out << "heightmap.setModified 1" << std::endl;
+    std::string fileName = levelPath + std::string("HeightmapPrimary.raw");
+    out << "heightmap.loadHeightData " << fileName << std::endl;
+    m_primaryHeightmap->saveHeightData(saveRoot + fileName);
+    out << "heightmap.setMaterialScale " << m_primaryHeightmap->getMaterialScale() << std::endl;
+    fileName.assign(levelPath + std::string("HeightmapPrimary.mat"));
+    out << "heightmap.loadMaterialData " << fileName << std::endl;
+    m_primaryHeightmap->saveMaterialData(saveRoot + fileName);
+
+    const int used = getUsedGridSize() / 2;
+    if (used > 0)
+        out << std::endl << "rem --- secondary ---";
+    for (int sectorZ = -used; sectorZ <= used; ++sectorZ)
+    {
+        out << std::endl;
+        for (int sectorX = -used; sectorX <= used; ++sectorX)
+        {
+            if ((sectorX == 0 && sectorZ == 0) || !getHeightmapInSector(sectorX, sectorZ))
+                continue;
+
+            std::string name = levelPath + std::string("HeightmapSecondary_");
+            char digit[2] = "X";
+            digit[0] = '0' + std::abs(sectorX);
+            if (sectorX < 0)
+                name.append(std::string("L") + std::string(digit));
+            else if (sectorX > 0)
+                name.append(std::string("R") + std::string(digit));
+            digit[0] = '0' + std::abs(sectorZ);
+            if (sectorZ < 0)
+                name.append(std::string("U") + std::string(digit));
+            else if (sectorZ > 0)
+                name.append(std::string("D") + std::string(digit));
+
+            bool modified;
+            IHeightmap* tile = getHeightmapInSector(sectorX, sectorZ);
+            int tileX, tileZ;
+            tile->getSize(tileX, tileZ);
+            modified = tile->getModified();
+            out << "heightmapcluster.addHeightmap Heightmap " << sectorX << " " << sectorZ << std::endl;
+            out << "heightmap.setSize " << tileX << " " << tileZ << std::endl;
+            std::ostream& secondaryLine = out << "heightmap.setScale ";
+            const Vec3& secondaryScale = getSecondaryScale();
+            secondaryLine << secondaryScale.x << '/';
+            secondaryLine << secondaryScale.y << '/';
+            secondaryLine << secondaryScale.z << std::endl;
+            out << "heightmap.setBitResolution "
+                << getHeightmapInSector(sectorX, sectorZ)->getBitResolution() << std::endl;
+            out << "heightmap.setModified " << modified << std::endl;
+            out << "heightmap.loadHeightData " << name << std::string(".raw") << std::endl;
+            tile->saveHeightData(saveRoot + name + std::string(".raw"));
+        }
+    }
+    out << std::endl << "heightmapcluster.setSeaWaterLevel " << getSeaWaterLevel() << std::endl;
+
+    do {
+        if (assertionsEnabled && conName.empty())
+            Debug(DebugTypeAssert, __FILE__, __LINE__, "!conName.empty()").getStream()
+                << std::string("Could not open ") + conName;
+    } while (false);
+    io::IStream* file = io::fileManager->open(saveRoot + conName, (io::IFileSystem::FileMode)0,
+                                              (io::IFileSystem::FileAccess)2, 0);
+    const bool ok = file->write(out.str().c_str(), out.str().length()) == out.str().length();
+    file->release();
+    return ok;
+}
+
 void HeightmapClusterEditable::setHeight(int x, int z, float radius, float strength, float height,
                                          int flags)
 /* RECON: different 33:14000 */ {
@@ -1171,95 +1278,7 @@ void HeightmapClusterEditable::smoothEdges(int width, float amplitude, float fal
  
  
  
-bool HeightmapClusterEditable::save(const std::string& path)
-/* RECON: different 33:42299 */ {
-    std::string levelPath(path);
-    if (levelPath.length() != 0)
-    {
-        if (levelPath[levelPath.length() - 1] != '/' &&
-            levelPath[levelPath.length() - 1] != '\\')
-            levelPath.append(std::string("/"));
-    }
-    std::string conName(levelPath);
-    conName.append(std::string("Heightdata.con"));
-
-    std::string saveRoot(settings->stringGet(std::string("Editor_LevelSavePath"), std::string(" ERROR ")) + "/");
-
-    std::ostringstream out;
-    out << "heightmapcluster.create HeighmapCluster" << std::endl;
-    out << "heightmapcluster.setClusterSize " << getUsedGridSize() << std::endl;
      
-#if DEDICATED && !defined(_MSC_VER)
-    out << "heightmapcluster.setHeightmapSize " << ((int)(m_heightmapSize)) << std::endl;
-#else
-    out << "heightmapcluster.setHeightmapSize " << static_cast<int>(m_heightmapSize) << std::endl;
-#endif
-    out << std::endl;
-
-    int sizeX, sizeZ;
-    m_primaryHeightmap->getSize(sizeX, sizeZ);
-    out << "rem --- primary ---" << std::endl;
-    out << "heightmapcluster.addHeightmap Heightmap 0 0" << std::endl;
-    out << "heightmap.setSize " << sizeX << " " << sizeZ << std::endl;
-    const Vec3& primaryScale = getPrimaryScale();
-    out << "heightmap.setScale " << primaryScale.x << '/' << primaryScale.y << '/' << primaryScale.z
-        << std::endl;
-    out << "heightmap.setBitResolution " << m_primaryHeightmap->getBitResolution() << std::endl;
-    out << "heightmap.setModified 1" << std::endl;
-    std::string fileName = levelPath + std::string("HeightmapPrimary.raw");
-    out << "heightmap.loadHeightData " << fileName << std::endl;
-    m_primaryHeightmap->saveHeightData(saveRoot + fileName);
-    out << "heightmap.setMaterialScale " << m_primaryHeightmap->getMaterialScale() << std::endl;
-    fileName.assign(levelPath + std::string("HeightmapPrimary.mat"));
-    out << "heightmap.loadMaterialData " << fileName << std::endl;
-    m_primaryHeightmap->saveMaterialData(saveRoot + fileName);
-
-    const int used = getUsedGridSize() / 2;
-    if (used > 0)
-        out << std::endl << "rem --- secondary ---";
-    for (int sectorZ = -used; sectorZ <= used; ++sectorZ)
-    {
-        out << std::endl;
-        for (int sectorX = -used; sectorX <= used; ++sectorX)
-        {
-            if ((sectorX == 0 && sectorZ == 0) || !getHeightmapInSector(sectorX, sectorZ))
-                continue;
-
-            std::string name = levelPath + std::string("HeightmapSecondary_");
-            char digit[256];
-            sprintf(digit, "%d", std::abs(sectorX));
-            if (sectorX < 0)
-                name.append(std::string("L") + std::string(digit));
-            else if (sectorX > 0)
-                name.append(std::string("R") + std::string(digit));
-            sprintf(digit, "%d", std::abs(sectorZ));
-            if (sectorZ < 0)
-                name.append(std::string("U") + std::string(digit));
-            else if (sectorZ > 0)
-                name.append(std::string("D") + std::string(digit));
-
-            IHeightmap* tile = getHeightmapInSector(sectorX, sectorZ);
-            int tileX, tileZ;
-            tile->getSize(tileX, tileZ);
-            const bool modified = tile->getModified();
-            out << "heightmapcluster.addHeightmap Heightmap " << sectorX << " " << sectorZ << std::endl;
-            out << "heightmap.setSize " << tileX << " " << tileZ << std::endl;
-            const Vec3& secondaryScale = getSecondaryScale();
-            out << "heightmap.setScale " << secondaryScale.x << '/' << secondaryScale.y << '/'
-                << secondaryScale.z << std::endl;
-            out << "heightmap.setBitResolution "
-                << getHeightmapInSector(sectorX, sectorZ)->getBitResolution() << std::endl;
-            out << "heightmap.setModified " << modified << std::endl;
-            out << "heightmap.loadHeightData " << name << std::string(".raw") << std::endl;
-            tile->saveHeightData(saveRoot + name + std::string(".raw"));
-        }
-    }
-    out << std::endl << "heightmapcluster.setSeaWaterLevel " << getSeaWaterLevel() << std::endl;
-
-    io::File file(saveRoot + conName, (io::IFileSystem::FileMode)0,
-                  (io::IFileSystem::FileAccess)2, 0);
-    return file.write(out) == out.str().length();
-}
 
 }  
 }  

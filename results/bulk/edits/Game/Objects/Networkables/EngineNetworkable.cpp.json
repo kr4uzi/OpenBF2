@@ -203,6 +203,118 @@
     {
       "new": "\n    engineOf(m_engine)->m_input =m_records[m_next].field1C4;\n    engineOf(m_engine)->m_float1D4 = m_records[m_next].field1D4;\n",
       "old": "\n    engineOf(m_engine)->m_input = m_records[m_next].field1C4;\n    engineOf(m_engine)->m_float1D4 = m_records[m_next].field1D4;\n"
+    },
+    {
+      "new": "inline float largest(float a, float b)\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\ninline float readScaled(io::BitStream& stream, unsigned bits, float scale, bool storedMagnitude)\n"
+    },
+    {
+      "new": "    return a < b ? b : a;\n}\n\n// A value from 0 to 1.\ninline float readFraction(io::BitStream& stream, unsigned int bits)\n{\n    return static_cast<float>(static_cast<double>(stream.readUnsigned(bits)) /\n                              static_cast<double>((1u << bits) - 1u));\n}\n\ninline float readRange(io::BitStream& stream, float lower, float upper, unsigned int bits)\n{\n    const float span = upper - lower;\n    return readFraction(stream, bits) * span + lower;\n}\n\n// A value from -scale to scale; the step next to zero reads as zero.\ninline float readScaled(io::BitStream& stream, float scale, unsigned int bits)\n{\n    float centre = readFraction(stream, bits) * 2.0f - 1.0f;\n",
+      "old": "    unsigned q = 0;\n    stream.readBits(&q, bits);\n    const unsigned maximum = (1u << bits) - 1u;\n    const float fraction = static_cast<float>(q) / static_cast<float>(maximum);\n    float centre = fraction + fraction - 1.0f;\n    const float magnitude = std::fabs(storedMagnitude ? static_cast<float>(centre) : centre);\n"
+    },
+    {
+      "new": "    if (std::fabs(centre) <= threshold)\n",
+      "old": "    if (magnitude <= threshold)\n"
+    },
+    {
+      "new": "}\n",
+      "old": "#endif\n}  \n"
+    },
+    {
+      "new": "\n    const float fwdScale = largest(std::fabs(templ->m_maxRotation.z),\n                                   std::fabs(templ->m_minRotation.z));\n    if (mask & 0x004)\n",
+      "old": "\n    const float fwdScale = (std::fabs(templ->m_minRotation.z) <=\n                            std::fabs(templ->m_maxRotation.z))\n                               ? std::fabs(templ->m_maxRotation.z)\n                               : std::fabs(templ->m_minRotation.z);\n    if (mask & 0x004)\n"
+    },
+    {
+      "new": "        m_records[m_next].forwardSpeed = readScaled(stream, fwdScale * 1.25f, 16);\n",
+      "old": "        m_records[m_next].forwardSpeed = readScaled(stream, 16, fwdScale * 1.25f, false);\n"
+    },
+    {
+      "new": "\n    const float latScale = largest(std::fabs(templ->m_maxRotation.x),\n                                   std::fabs(templ->m_minRotation.x));\n    if (mask & 0x008)\n",
+      "old": "\n    const float latScale = (std::fabs(templ->m_minRotation.x) <=\n                            std::fabs(templ->m_maxRotation.x))\n                               ? std::fabs(templ->m_maxRotation.x)\n                               : std::fabs(templ->m_minRotation.x);\n    if (mask & 0x008)\n"
+    },
+    {
+      "new": "        m_records[m_next].lateralSpeed = readScaled(stream, latScale * 1.25f, 16);\n",
+      "old": "        m_records[m_next].lateralSpeed = readScaled(stream, 16, latScale * 1.25f, false);\n"
+    },
+    {
+      "new": "    const float angScale = largest(std::fabs(templ->m_maxRotation.z),\n                                   std::fabs(templ->m_minRotation.z));\n",
+      "old": "    const float angScale = (std::fabs(templ->m_minRotation.z) <=\n                            std::fabs(templ->m_maxRotation.z))\n                               ? std::fabs(templ->m_maxRotation.z)\n                               : std::fabs(templ->m_minRotation.z);\n"
+    },
+    {
+      "new": "        m_records[m_next].angularRate = readScaled(stream, angScale * 1.25f, 16);\n",
+      "old": "        m_records[m_next].angularRate = readScaled(stream, 16, angScale * 1.25f, true);\n"
+    },
+    {
+      "new": "        m_records[m_next].field1C4 = readScaled(stream, 1.25f, 12);\n",
+      "old": "        m_records[m_next].field1C4 = readScaled(stream, 12, 1.25f, true);\n"
+    },
+    {
+      "new": "        m_records[m_next].field1D4 = readScaled(stream, 1.25f, 12);\n",
+      "old": "        m_records[m_next].field1D4 = readScaled(stream, 12, 1.25f, true);\n"
+    },
+    {
+      "new": "        m_records[m_next].throttle = readScaled(stream, 1.25f, 12);\n",
+      "old": "        m_records[m_next].throttle = readScaled(stream, 12, 1.25f, true);\n"
+    },
+    {
+      "new": "\n    if (engineState(m_engine) & 0x20)\n    {\n        if (mask & 0x100)\n",
+      "old": "\n    if ((engineState(m_engine) & 0x20) != 0)\n    {\n        if (mask & 0x100)\n"
+    },
+    {
+      "new": "            m_records[m_next].field1D8 =\n                readScaled(stream, std::fabs(templ->getMaxAngleOfAttack()) * 1.25f, 16);\n",
+      "old": "        {\n            const float scale = std::fabs(templ->getMaxAngleOfAttack());\n            m_records[m_next].field1D8 = readScaled(stream, 16, scale * 1.25f, true);\n        }\n"
+    },
+    {
+      "new": "        m_records[m_next].aboveThreshold = stream.readUnsigned(1) == 1;\n",
+      "old": "        m_records[m_next].aboveThreshold = stream.readBool();\n"
+    },
+    {
+      "new": "        m_records[m_next].isNegative = stream.readUnsigned(1) == 1;\n",
+      "old": "        m_records[m_next].isNegative = stream.readBool();\n"
+    },
+    {
+      "new": "    if ((engineState(m_engine) & 0x80) && (mask & 0x400))\n",
+      "old": "    if (signedLowByteIsNegative(engineState(m_engine)) && (mask & 0x400))\n"
+    },
+    {
+      "new": "        if (stream.readUnsigned(1) == 1)\n            m_records[m_next].excessRpm = -readRange(stream, lower, upper, 16);\n        else\n            m_records[m_next].excessRpm = readRange(stream, lower, upper, 16);\n",
+      "old": "        unsigned int negativeBit = 0;\n        stream.readBits(&negativeBit, 1);\n        const float span = upper - lower;\n        unsigned int q16 = 0;\n        stream.readBits(&q16, 16);\n        const float fraction = static_cast<float>(q16) / 65535.0f;\n        float rpm = fraction * span + lower;\n        if (negativeBit == 1)\n            rpm = -rpm;\n        m_records[m_next].excessRpm = rpm;\n"
+    },
+    {
+      "new": "        world::EngineBase* engine = engineOf(m_engine);\n        engine->m_dword1EC = 0.0f;\n        engine->m_dword1F0 = 0;\n",
+      "old": "        engineOf(m_engine)->m_dword1EC = 0.0f;\n        engineOf(m_engine)->m_dword1F0 = 0;\n"
+    },
+    {
+      "new": "            engine = engineOf(m_engine);\n            engine->m_dword1EC += m_records[m_next].excessRpm;\n            ++engine->m_dword1F0;\n",
+      "old": "            engineOf(m_engine)->m_dword1EC += m_records[m_next].excessRpm;\n            ++engineOf(m_engine)->m_dword1F0;\n"
+    },
+    {
+      "new": "        m_records[m_next].field1E4 = readFraction(stream, 8);\n",
+      "old": "        unsigned int q8 = 0;\n        stream.readBits(&q8, 8);\n        m_records[m_next].field1E4 = static_cast<float>(q8) / 255.0f;\n"
+    },
+    {
+      "new": "",
+      "old": "        unsigned int sign = 0;\n        stream.readBits(&sign, 1);\n"
+    },
+    {
+      "new": "        if (stream.readUnsigned(1) == 1)\n            gearChange = -static_cast<int>(stream.readUnsigned(2));\n",
+      "old": "        if (sign == 1)\n        {\n            unsigned int magnitude = 0;\n            stream.readBits(&magnitude, 2);\n            gearChange = -static_cast<int>(magnitude);\n        }\n"
+    },
+    {
+      "new": "            gearChange = static_cast<int>(stream.readUnsigned(2));\n        static_cast<world::EngineBase*>(m_engine)->setGearChange(gearChange);\n",
+      "old": "        {\n            unsigned int magnitude = 0;\n            stream.readBits(&magnitude, 2);\n            gearChange = static_cast<int>(magnitude);\n        }\n        engineOf(m_engine)->setGearChange(gearChange);\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/EngineNetworkable.cpp\", 383).getStream()\n            << formatString(\"error reading data\");\n",
+      "old": "         \n        const std::string text = formatString(\"error reading data\");\n        Debug(DEBUGTYPE_6, \"Game/Objects/Networkables/EngineNetworkable.cpp\", 383)\n            << text;\n"
+    },
+    {
+      "new": "        static_cast<world::EngineBase*>(m_engine)->setCurrentRotation(\n            Vec3(m_records[m_next].lateralSpeed, 0.0f, m_records[m_next].forwardSpeed));\n",
+      "old": "    {\n        Vec3 v(m_records[m_next].lateralSpeed, 0.0f, m_records[m_next].forwardSpeed);\n        engineOf(m_engine)->setCurrentRotation(v);\n    }\n"
+    },
+    {
+      "new": "        static_cast<world::EngineBase*>(m_engine)->setCurrentRotationalSpeed(\n            Vec3(0.0f, 0.0f, m_records[m_next].angularRate));\n",
+      "old": "    {\n        Vec3 w(0.0f, 0.0f, m_records[m_next].angularRate);\n        engineOf(m_engine)->setCurrentRotationalSpeed(w);\n    }\n"
     }
   ],
   "version": 1

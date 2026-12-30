@@ -455,6 +455,158 @@
     {
       "new": "",
       "old": "}\n\nvoid ServerGameLogic::uPlayingSpawning(float)                                         \n{\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();   \n\n     \n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n    {\n        world::IPlayer* player = *it;\n        if (player->getIsAlive() || player->getSpawnGroup() <= 0)                     \n            continue;\n\n        ISpawnGroup* group = static_cast<SpawnManager*>(spawnManager)\n                                 ->getSpawnGroup(player->getSpawnGroup());    \n        const bool stale = !group\n                        || !group->getActive(player->getIsAIPlayer())                 \n                        || group->getTeam() != player->getTeam()                      \n                        || !group->getSpawnPoint(player->getIsAIPlayer());            \n        if (stale)\n        {\n            player->setSpawnGroup(0);                                                 \n             \n            PostRemoteEvent* event = new PostRemoteEvent(static_cast<EventCategory>(6), 6u,\n                                                         false, 0, 0, 0.0f);\n            game->sendGameEventIfPlaying(player->getId(), event);                     \n        }\n    }\n\n     \n    static int spawnDelay = 2;                                                        \n    if (spawnDelay)\n    {\n        --spawnDelay;\n        return;\n    }\n\n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n    {\n        world::IPlayer* player = *it;\n\n        if (player->getIsAlive() && !player->getIsManDown())                          \n            continue;\n        if (player->getSpawnAtTick() > static_cast<unsigned int>(WorldPref::getTickCount()))    \n            continue;\n\n        bool ready = !player->getIsAlive();\n        if (!ready)\n        {\n             \n            killPlayer(player, true, false);\n            ready = player->getSpawnAtTick()\n                        <= static_cast<unsigned int>(WorldPref::getTickCount()) + 1;\n        }\n        if (ready && player->getSpawnGroup())\n            spawnPlayer(player, 0);\n    }\n    spawnDelay = 2;\n"
+    },
+    {
+      "new": "static inline bool vec3NearlyEqual(Vec3 a, Vec3 b)\n{\n    const Vec3 d(b.x - a.x, b.y - a.y, b.z - a.z);\n    return d.x * d.x + d.y * d.y + d.z * d.z < 0.001f;\n}\n\nstatic inline world::IArmorGLComp* findArmorComponent(world::IObject* object)\n{\n    for (world::IObject* node = object; node; node = node->getParent())\n    {\n        world::IArmorGLComp* armor = static_cast<world::IArmorGLComp*>(\n            world::object_detail::LayoutAccess::armorComponent(node));\n        if (armor)\n            return armor;\n    }\n    return 0;\n}\n\nbool ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec3>* at)\n",
+      "old": "void ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec3>* at)\n"
+    },
+    {
+      "new": "    if (!m_roundGoing)                                                   \n        return false;\n\n",
+      "old": "    if (!m_roundGoing)                                                   \n        return;\n\n"
+    },
+    {
+      "new": "    if (!player)\n        return false;\n    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34) != 1)\n        return false;\n",
+      "old": "    if (!player || getGameStatus() != 1)\n        return;\n"
+    },
+    {
+      "new": "    if (!m_shouldUpdateTicketSystem &&\n        settings->boolGet(std::string(\"UseAI\"), false) == 1 &&\n        player->getIsAIPlayer() == 1)\n        return false;\n",
+      "old": "    bool refuseBecauseAI = false;\n    if (!m_shouldUpdateTicketSystem)                                     \n    {\n        if (settings->boolGet(std::string(\"UseAI\"), false) == 1)\n            refuseBecauseAI = (player->getIsAIPlayer() == 1);            \n#if !defined(_WIN32)\n         \n         \n         \n         \n        if (refuseBecauseAI && std::getenv(\"BF2_AI_SPAWN_WITHOUT_HUMAN\"))\n            refuseBecauseAI = false;\n#endif\n    }\n    if (refuseBecauseAI)\n        return;\n"
+    },
+    {
+      "new": "    if (!player->getSpawnGroup() && !at)                                 \n        return false;\n    if (!player->getTeam())                                              \n        return false;\n\n",
+      "old": "    if (!player->getSpawnGroup() && !at)                                 \n        return;\n    if (!player->getTeam())                                              \n        return;\n\n"
+    },
+    {
+      "new": "    world::TeamScore* teamScore =\n",
+      "old": "     \n    world::TeamScore* teamScore =\n"
+    },
+    {
+      "new": "    if (teamScore->m_tickets <= 0)\n        return false;\n\n",
+      "old": "    if (teamScore->m_tickets <= 0)\n        return;\n\n"
+    },
+    {
+      "new": "    world::IObject* localCamera = 0;\n    world::IObject* body;\n    if (m_byte26B)                                                       \n",
+      "old": "    world::IObject* localCamera = 0;\n    if (m_byte26B)                                                       \n"
+    },
+    {
+      "new": "            player->setSpawnGroup(0);                                    \n            return false;\n        }\n",
+      "old": "            player->setSpawnGroup(0);                                    \n            return;\n        }\n"
+    },
+    {
+      "new": "    std::string objectName;\n    std::map<int, std::string>::iterator kt;\n    objectName.append(player->getName());                                \n",
+      "old": "    std::string objectName;\n    objectName.append(player->getName());                                \n"
+    },
+    {
+      "new": "      \n",
+      "old": "    const int kitKey = (player->getTeam() << 8) + player->getKit();      \n"
+    },
+    {
+      "new": "    kt = m_soldierSkins.find((player->getTeam() << 8) + player->getKit());\n",
+      "old": "    std::map<int, std::string>::iterator kt = m_soldierSkins.find(kitKey);\n"
+    },
+    {
+      "new": "        objectName.append(\"US_soldier\");\n",
+      "old": "        objectName.append(\"US_soldier\", strlen(\"US_soldier\"));\n"
+    },
+    {
+      "new": "     \n    ISpawnGroup* group;\n    ISpawnPoint* spawnPoint = 0;\n",
+      "old": "     \n    ISpawnPoint* spawnPoint = 0;\n"
+    },
+    {
+      "new": "        group = static_cast<SpawnManager*>(spawnManager)\n                                 ->getSpawnGroup(player->getSpawnGroup());\n        if (!group)                                    { player->setSpawnGroup(0); return false; }\n        if (!group->getActive(player->getIsAIPlayer())) { player->setSpawnGroup(0); return false; }    \n        if (group->getTeam() != player->getTeam())      { player->setSpawnGroup(0); return false; }    \n",
+      "old": "        ISpawnGroup* group = static_cast<SpawnManager*>(spawnManager)\n                                 ->getSpawnGroup(player->getSpawnGroup());    \n        if (!group)                                    { player->setSpawnGroup(0); return; }\n        if (!group->getActive(player->getIsAIPlayer())) { player->setSpawnGroup(0); return; }    \n        if (group->getTeam() != player->getTeam())      { player->setSpawnGroup(0); return; }    \n"
+    },
+    {
+      "new": "            group->getSquad() != player->getSquadId())  { player->setSpawnGroup(0); return false; }    \n",
+      "old": "            group->getSquad() != player->getSquadId())  { player->setSpawnGroup(0); return; }    \n"
+    },
+    {
+      "new": "        if (!spawnPoint)                               { player->setSpawnGroup(0); return false; }\n",
+      "old": "        if (!spawnPoint)                               { player->setSpawnGroup(0); return; }\n"
+    },
+    {
+      "new": "    Vec3 rotation;\n    Vec3 position;\n    Vec3 tangentSpeed;\n",
+      "old": "    Vec3 rotation; rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f;\n    Vec3 position; position.x = 0.0f; position.y = 0.0f; position.z = 0.0f;\n    Vec3 tangentSpeed; tangentSpeed.x = 0.0f; tangentSpeed.y = 0.0f; tangentSpeed.z = 0.0f;\n"
+    },
+    {
+      "new": "        rotation.set(at->second.x, at->second.y, at->second.z);\n        position.set(at->first.x, at->first.y, at->first.z);\n",
+      "old": "        position = at->first;\n        rotation = at->second;\n"
+    },
+    {
+      "new": "        const Vec3 cameraRot(-yDeg, -xDeg, -zDeg);\n        rotation.set(cameraRot.x, cameraRot.y, cameraRot.z);\n",
+      "old": "        rotation.x = -yDeg;\n        rotation.y = -xDeg;\n        rotation.z = -zDeg;\n"
+    },
+    {
+      "new": "        const Vec3& cameraDir = *reinterpret_cast<const Vec3*>(&cameraXf.m[8]);\n        const Vec3 ahead = vec3Sum(vec3Scaled(cameraDir, 2.0f), cameraPos);\n        position.set(ahead.x, ahead.y, ahead.z);\n",
+      "old": "        position.x = cameraPos.x + cameraXf.m[8]  * 2.0f;\n        position.y = cameraPos.y + cameraXf.m[9]  * 2.0f;\n        position.z = cameraPos.z + cameraXf.m[10] * 2.0f;\n"
+    },
+    {
+      "new": "        if (!spawnObject)                                                 { player->setSpawnGroup(0); return false; }\n",
+      "old": "        if (!spawnObject)                                                 { player->setSpawnGroup(0); return; }\n"
+    },
+    {
+      "new": "        if (!point->getSpawnPosition(position, player->getIsAIPlayer()))\n        { player->setSpawnGroup(0); return false; }        \n",
+      "old": "        point->getSpawnPosition(position, player->getIsAIPlayer());        \n"
+    },
+    {
+      "new": "        if (vec3NearlyEqual(position, Vec3(-4000.0f, -4000.0f, -4000.0f)))                   { player->setSpawnGroup(0); return false; }\n",
+      "old": "        const float dx = -4000.0f - position.x;\n        const float dy = -4000.0f - position.y;\n        const float dz = -4000.0f - position.z;\n        if (dx * dx + dy * dy + dz * dz < 0.001f)                         { player->setSpawnGroup(0); return; }\n"
+    },
+    {
+      "new": "            {\n                const Vec3& speed = node->getTangentSpeed(spawnObject->getAbsolutePosition());\n                tangentSpeed.set(speed.x, speed.y, speed.z);\n            }    \n",
+      "old": "                tangentSpeed = node->getTangentSpeed(spawnObject->getAbsolutePosition());    \n"
+    },
+    {
+      "new": "    body = game->createObjectOnAllClients(soldierTemplate, position, rotation,\n",
+      "old": "    world::IObject* body = game->createObjectOnAllClients(soldierTemplate, position, rotation,\n"
+    },
+    {
+      "new": "    if (!body)                                                            { player->setSpawnGroup(0); return false; }\n",
+      "old": "    if (!body)                                                            { player->setSpawnGroup(0); return; }\n"
+    },
+    {
+      "new": "    std::map<int, std::string>::iterator ki = m_kits.find((player->getTeam() << 8) + player->getKit());\n",
+      "old": "    const int kitKey2 = player->getKit() + (player->getTeam() << 8);\n    std::map<int, std::string>::iterator ki = m_kits.find(kitKey2);\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 2056)\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 2056, __FILE__)\n"
+    },
+    {
+      "new": "            << \"TBM: Unable to create the requested kit!\";\n        return false;\n    }\n\n    const world::IObjectTemplate* kitOwner = world::objectTemplateManager->getTemplate(ki->second);\n",
+      "old": "            << \"TBM: Unable to create the requested kit!\";\n        return;\n    }\n\n    const world::IObjectTemplate* kitOwner = world::objectTemplateManager->getTemplate(ki->second);\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 2063)\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 2063, __FILE__)\n"
+    },
+    {
+      "new": "            << \"TBM: Unable to create the requested kit! \" << ki->second;\n        return false;\n    }\n",
+      "old": "            << \"TBM: Unable to create the requested kit! \" << ki->second;\n        return;\n    }\n"
+    },
+    {
+      "new": "    if (!kitObject &&\n        world::object_detail::LayoutAccess::objectTemplate(kitObject)->getClassID() != world::CID_KitTemplate)\n",
+      "old": "    if (!kitObject)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 2073)\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 2073, __FILE__)\n"
+    },
+    {
+      "new": "            << \"TBM: Unable to create the requested kit!\";\n        return false;\n    }\n\n    handlePickup(kitObject, player, player->getVehicle(), true);           \n",
+      "old": "            << \"TBM: Unable to create the requested kit!\";\n        return;\n    }\n\n    handlePickup(kitObject, player, player->getVehicle(), true);           \n"
+    },
+    {
+      "new": "            {\n                world::Soldier* soldier = static_cast<world::Soldier*>(static_cast<world::ISoldier*>(\n                    body->queryInterface(world::IID_ISoldier)));\n                soldier->setRequestedPose(world::SoldierPose_Prone);\n            }\n",
+      "old": "                static_cast<world::Soldier*>(static_cast<world::ISoldier*>(\n                    body->queryInterface(world::IID_ISoldier)))\n                    ->setRequestedPose(world::SoldierPose_Prone);\n"
+    },
+    {
+      "new": "    world::IArmorGLComp* armor = findArmorComponent(body);\n",
+      "old": "    world::IArmorGLComp* armor = 0;\n    for (world::IObject* node = body; node; node = node->getParent())\n    {\n        armor = static_cast<world::IArmorGLComp*>(\n            world::object_detail::LayoutAccess::armorComponent(node));                  \n        if (armor)\n            break;\n    }\n"
+    },
+    {
+      "new": "    m_shouldUpdateTicketSystem = true;\n    return true;\n}\n",
+      "old": "    m_shouldUpdateTicketSystem = true;\n}\n"
     }
   ],
   "version": 1

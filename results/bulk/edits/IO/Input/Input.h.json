@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "{\n    void push_back(int id, bool isNegative, bool isAlternate)\n    {\n        ids.push_back(id);\n        negative.push_back(isNegative);\n        alternate.push_back(isAlternate);\n    }\n\n    std::vector<int>  ids;           \n",
+      "old": "{\n    std::vector<int>  ids;           \n"
+    }
+  ],
+  "version": 1
+}

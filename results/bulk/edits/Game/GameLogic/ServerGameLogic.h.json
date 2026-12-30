@@ -15,6 +15,10 @@
     {
       "new": "    float        m_dword204;                           \n",
       "old": "    int          m_dword204;                           \n"
+    },
+    {
+      "new": "    bool  spawnPlayer(world::IPlayer* player,\n",
+      "old": "    void  spawnPlayer(world::IPlayer* player,\n"
     }
   ],
   "version": 1

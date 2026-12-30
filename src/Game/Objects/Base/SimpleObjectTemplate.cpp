@@ -129,19 +129,37 @@ namespace {
  
 inline bool equals(const Vec3& value, const Vec3& reference)
 /* RECON: unverified */ {
-    return FLT_EPSILON >= fabsf((float)(value.x - reference.x)) &&
-           FLT_EPSILON >= fabsf(value.y - reference.y) &&
-           FLT_EPSILON >= fabsf(value.z - reference.z);
+    return fabsf((float)(value.x - reference.x)) <= FLT_EPSILON &&
+           fabsf(value.y - reference.y) <= FLT_EPSILON &&
+           fabsf(value.z - reference.z) <= FLT_EPSILON;
 }
 
-}  
+// The single bits of SimpleObjectTemplate::m_physicsFlags.
+struct PhysicsFlags
+{
+    bool isSleeping : 1;
+    bool hasMobilePhysics : 1;
+    bool hasCollisionPhysics : 1;
+};
+
+inline bool notEquals(const Vec3& value, const Vec3& reference)
+/* RECON: unverified */ {
+    return !equals(value, reference);
+}
+
+inline float lengthSquared(const Vec3& value)
+/* RECON: unverified */ {
+    return value.x * value.x + value.y * value.y + value.z * value.z;
+}
+
+}
 
  
  
  
  
 bool SimpleObjectTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:66886 */ {
+{
 #if !DEDICATED
      
      
@@ -159,6 +177,8 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
         }
     }
 #endif
+    BF_ASSERT(stream);
+
     if (!ObjectTemplate::makeScript(stream))
         return false;
 
@@ -173,7 +193,7 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
         script << "ObjectTemplate.setCollisionMesh " << extractFileNameWithoutExt(m_collisionMesh)
                << std::endl;
 
-        for (std::size_t i = 0; i != m_materialVector.size(); ++i)
+        for (std::size_t i = 0; i < m_materialVector.size(); ++i)
         {
             script << "ObjectTemplate.mapMaterial " << i << " " << m_materialVector[i].first << " "
                    << m_materialVector[i].second << std::endl;
@@ -185,8 +205,10 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
         script << prefix << ".drag " << m_drag << std::endl;
         if (m_dragOffset.x != 0.0f || m_dragOffset.y != 0.0f || m_dragOffset.z != 0.0f)
         {
-            script << prefix << ".dragOffset " << m_dragOffset.x << '/' << m_dragOffset.y << '/'
-                   << m_dragOffset.z << std::endl;
+            std::ostream& out = script << prefix << ".dragOffset ";
+            out << m_dragOffset.x << '/';
+            out << m_dragOffset.y << '/';
+            out << m_dragOffset.z << std::endl;
         }
     }
 
@@ -201,10 +223,12 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
     if (1.0f > m_mass || m_mass > 1.0f)
         script << "ObjectTemplate.mass " << m_mass << std::endl;
 
-    if (!equals(m_inertiaModifier, Vec3(1.0f, 1.0f, 1.0f)))
+    if (notEquals(m_inertiaModifier, TemplateVec3(1.0f, 1.0f, 1.0f)))
     {
-        script << "ObjectTemplate.inertiaModifier " << m_inertiaModifier.x << '/'
-               << m_inertiaModifier.y << '/' << m_inertiaModifier.z << std::endl;
+        std::ostream& out = script << "ObjectTemplate.inertiaModifier ";
+        out << m_inertiaModifier.x << '/';
+        out << m_inertiaModifier.y << '/';
+        out << m_inertiaModifier.z << std::endl;
     }
 
     if (m_gravityModifier != 1.0f)
@@ -216,41 +240,43 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
     if (m_treeCollisionDiameter != 0.0f)
         script << "ObjectTemplate.treeCollisionDiameter " << m_treeCollisionDiameter << std::endl;
 
-#if DEDICATED && !defined(_MSC_VER)
-    if (template_arithmetic::nonzeroOffset(m_centerOfCollisionOffset.x,m_centerOfCollisionOffset.y,m_centerOfCollisionOffset.z))
-#else
-    if (m_centerOfCollisionOffset.x * m_centerOfCollisionOffset.x +
-            m_centerOfCollisionOffset.y * m_centerOfCollisionOffset.y +
-            m_centerOfCollisionOffset.z * m_centerOfCollisionOffset.z != 0.0f)
-#endif
+    if (lengthSquared(m_centerOfCollisionOffset) != 0.0f)
     {
-        script << "ObjectTemplate.centerOfCollisionOffset " << m_centerOfCollisionOffset.x << '/'
-               << m_centerOfCollisionOffset.y << '/' << m_centerOfCollisionOffset.z << std::endl;
+        std::ostream& out = script << "ObjectTemplate.centerOfCollisionOffset ";
+        out << m_centerOfCollisionOffset.x << '/';
+        out << m_centerOfCollisionOffset.y << '/';
+        out << m_centerOfCollisionOffset.z << std::endl;
     }
 
-    script << "ObjectTemplate.hasMobilePhysics " << ((m_physicsFlags & 0x02u) != 0) << std::endl;
+    script << "ObjectTemplate.hasMobilePhysics "
+           << reinterpret_cast<const PhysicsFlags&>(m_physicsFlags).hasMobilePhysics << std::endl;
 
-    if (m_physicsFlags & 0x04u)
-        script << "ObjectTemplate.hasCollisionPhysics " << true << std::endl;
+    if (reinterpret_cast<const PhysicsFlags&>(m_physicsFlags).hasCollisionPhysics)
+        script << "ObjectTemplate.hasCollisionPhysics "
+               << reinterpret_cast<const PhysicsFlags&>(m_physicsFlags).hasCollisionPhysics
+               << std::endl;
 
     if (m_physicsType)
         script << "ObjectTemplate.physicsType " << static_cast<PhysicsType>(m_physicsType)
                << std::endl;
 
-    if (m_physicsFlags & 0x01u)
-        script << "ObjectTemplate.isSleeping " << (m_physicsFlags & 0x01u) << std::endl;
+    if (reinterpret_cast<const PhysicsFlags&>(m_physicsFlags).isSleeping)
+        script << "ObjectTemplate.isSleeping "
+               << reinterpret_cast<const PhysicsFlags&>(m_physicsFlags).isSleeping << std::endl;
 
     if (m_handleCollisionSpeed != 1.0f)
         script << "ObjectTemplate.handleCollisionSpeed " << m_handleCollisionSpeed << std::endl;
 
-    if (!equals(m_relativePositionOffset, Vec3(0.0f, 0.0f, 0.0f)))
+    if (notEquals(m_relativePositionOffset, TemplateVec3(0.0f, 0.0f, 0.0f)))
     {
-        script << "ObjectTemplate.relativePositionOffset " << m_relativePositionOffset.x << '/'
-               << m_relativePositionOffset.y << '/' << m_relativePositionOffset.z << std::endl;
+        std::ostream& out = script << "ObjectTemplate.relativePositionOffset ";
+        out << m_relativePositionOffset.x << '/';
+        out << m_relativePositionOffset.y << '/';
+        out << m_relativePositionOffset.z << std::endl;
     }
 
     if (m_grip != 2)
-        script << "ObjectTemplate.grip " << m_grip << std::endl;
+        script << "ObjectTemplate.grip " << static_cast<int>(m_grip) << std::endl;
 
     if (m_collisionGroups)
         script << "ObjectTemplate.collisionGroups " << m_collisionGroups << std::endl;
@@ -264,12 +290,15 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
     if (m_animatedUVTranslation)
     {
         script << "ObjectTemplate.animatedUVTranslation " << m_animatedUVTranslation << std::endl;
-        script << "ObjectTemplate.animatedUVTranslationSpeed " << m_animatedUVTranslationSpeed.x
-               << '/' << m_animatedUVTranslationSpeed.y << std::endl;
-        script << "ObjectTemplate.animatedUVTranslationMax " << m_animatedUVTranslationMax.x << '/'
-               << m_animatedUVTranslationMax.y << std::endl;
-        script << "ObjectTemplate.animatedUVTranslationSize " << m_animatedUVTranslationSize.x
-               << '/' << m_animatedUVTranslationSize.y << std::endl;
+        std::ostream& speed = script << "ObjectTemplate.animatedUVTranslationSpeed ";
+        speed << m_animatedUVTranslationSpeed.x << '/';
+        speed << m_animatedUVTranslationSpeed.y << std::endl;
+        std::ostream& maximum = script << "ObjectTemplate.animatedUVTranslationMax ";
+        maximum << m_animatedUVTranslationMax.x << '/';
+        maximum << m_animatedUVTranslationMax.y << std::endl;
+        std::ostream& size = script << "ObjectTemplate.animatedUVTranslationSize ";
+        size << m_animatedUVTranslationSize.x << '/';
+        size << m_animatedUVTranslationSize.y << std::endl;
         script << "ObjectTemplate.animatedUVTranslationReverse " << m_animatedUVTranslationReverse
                << std::endl;
         script << "ObjectTemplate.animatedUVTranslationIndex " << m_animatedUVTranslationIndex
@@ -281,8 +310,9 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
         script << "ObjectTemplate.animatedUVRotation " << m_animatedUVRotation << std::endl;
         script << "ObjectTemplate.animatedUVRotationRadius " << m_animatedUVRotationRadius
                << std::endl;
-        script << "ObjectTemplate.animatedUVRotationScale " << m_animatedUVRotationScale.x << '/'
-               << m_animatedUVRotationScale.y << std::endl;
+        std::ostream& scale = script << "ObjectTemplate.animatedUVRotationScale ";
+        scale << m_animatedUVRotationScale.x << '/';
+        scale << m_animatedUVRotationScale.y << std::endl;
         script << "ObjectTemplate.animatedUVRotationIndex " << m_animatedUVRotationIndex
                << std::endl;
         script << "ObjectTemplate.animatedUVRotationReverse " << m_animatedUVRotationReverse

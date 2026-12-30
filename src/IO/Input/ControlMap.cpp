@@ -1366,95 +1366,87 @@ void ControlMap::dump(bool playerMap)
 bool ControlMap::findDuplicate(InputDeviceFlags& device, InputDeviceAxes& axis,
                                InputDeviceButtons& button, InputDeviceKeys& key,
                                DuplicateKeyVector& out)
-/* RECON: different 33:43642 */ {
-    if (device == 2)                                     
+{
+    std::map<int, AxisRemap*>::iterator axisIt;
+    std::map<int, TriggerRemap*>::iterator triggerIt;
+
+    if (device == 2)
     {
         for (unsigned int i = 0; i < m_unassignedTriggerMappings.size(); ++i)
             if (m_unassignedTriggerMappings[i]->key == key)
                 return true;
     }
 
-    for (std::map<int, AxisRemap*>::iterator it = m_axisMappings.begin(); it != m_axisMappings.end(); ++it)
+    for (axisIt = m_axisMappings.begin(); axisIt != m_axisMappings.end(); axisIt++)
     {
+        AxisRemap* remap = axisIt->second;
         for (int slot = 0; slot < 2; ++slot)
         {
-            const AxisMapping& m = slot != 0 ? it->second->alternate : it->second->primary;
-            if (m.device == 0)
-                continue;
-            if (m.device == 2)
+            const AxisMapping& m = slot != 0 ? remap->alternate : remap->primary;
+            if (m.device != 0)
             {
-                if (key == 0)
-                    continue;
-                if (key == m.positiveKey)
+                if (m.device == 2)
                 {
-                    out.ids.push_back(it->first);
-                    out.negative.push_back(false);
-                    out.alternate.push_back(slot > 0);
-                }
-                else if (key == m.negativeKey)
-                {
-                    out.ids.push_back(it->first);
-                    out.negative.push_back(true);
-                    out.alternate.push_back(slot > 0);
-                }
-            }
-            else if (device == m.device)
-            {
-                if (axis != 15 && axis == m.axis)
-                {
-                    out.ids.push_back(it->first);
-                    out.negative.push_back(false);
-                    out.alternate.push_back(slot > 0);
-                }
-                else if (button != 0)
-                {
-                    if (button == m.positiveButton)
+                    if (key != 0)
                     {
-                        out.ids.push_back(it->first);
-                        out.negative.push_back(false);
-                        out.alternate.push_back(slot > 0);
+                        if (key == m.positiveKey)
+                        {
+                            out.push_back(axisIt->first, false, slot > 0);
+                        }
+                        else if (key == m.negativeKey)
+                        {
+                            out.push_back(axisIt->first, true, slot > 0);
+                        }
                     }
-                    else if (button == m.negativeButton)
+                }
+                else if (device == m.device)
+                {
+                    if (axis != 15 && axis == m.axis)
                     {
-                        out.ids.push_back(it->first);
-                        out.negative.push_back(true);
-                        out.alternate.push_back(slot > 0);
+                        out.push_back(axisIt->first, false, slot > 0);
+                    }
+                    else if (button != 0)
+                    {
+                        if (button == m.positiveButton)
+                        {
+                            out.push_back(axisIt->first, false, slot > 0);
+                        }
+                        else if (button == m.negativeButton)
+                        {
+                            out.push_back(axisIt->first, true, slot > 0);
+                        }
                     }
                 }
             }
         }
     }
 
-    for (std::map<int, TriggerRemap*>::iterator it = m_triggerMappings.begin(); it != m_triggerMappings.end(); ++it)
+    for (triggerIt = m_triggerMappings.begin(); triggerIt != m_triggerMappings.end(); triggerIt++)
     {
+        TriggerRemap* remap = triggerIt->second;
         for (int slot = 0; slot < 2; ++slot)
         {
-            const TriggerMapping& m = slot != 0 ? it->second->alternate : it->second->primary;
-            if (m.device == 0)
-                continue;
-            if (m.device == 2)
+            const TriggerMapping& m = slot != 0 ? remap->alternate : remap->primary;
+            if (m.device != 0)
             {
-                if (key != 0 && key == m.key && m.threshold != 1000.0f)
+                if (m.device == 2)
                 {
-                    out.ids.push_back(it->first);
-                    out.negative.push_back(false);
-                    out.alternate.push_back(slot > 0);
+                    if (key != 0 && key == m.key && m.threshold != 1000.0f)
+                    {
+                        out.push_back(triggerIt->first, false, slot > 0);
+                    }
                 }
-            }
-            else if (m.type == 1)
-            {
-                if (device == m.device && axis != 15 && axis == m.axis)
+                else if (m.type == 1)
                 {
-                    out.ids.push_back(it->first);
-                    out.negative.push_back(false);
-                    out.alternate.push_back(slot > 0);
+                    if (device == m.device && axis != 15 && axis == m.axis)
+                    {
+                        out.push_back(triggerIt->first, false, slot > 0);
+                    }
                 }
-            }
-            else if (device == m.device && button != 0 && button == m.button)
-            {
-                out.ids.push_back(it->first);
-                out.negative.push_back(false);
-                out.alternate.push_back(slot > 0);
+                else if (device == m.device && button != 0 && button == m.button)
+                {
+                    out.push_back(triggerIt->first, false, slot > 0);
+                }
             }
         }
     }
