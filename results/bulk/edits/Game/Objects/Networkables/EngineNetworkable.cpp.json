@@ -191,6 +191,18 @@
     {
       "new": "    m_records[m_next].isNegative = 0.0f > engineOf(m_engine)->m_rotationInput.z;\n",
       "old": "    m_records[m_next].isNegative = (0.0f > engineOf(m_engine)->m_rotationInput.z) ? 1 : 0;\n"
+    },
+    {
+      "new": "    static_cast<world::EngineBase*>(m_engine)->setCurrentRotation(\n",
+      "old": "    engineOf(m_engine)->setCurrentRotation(\n"
+    },
+    {
+      "new": "    static_cast<world::EngineBase*>(m_engine)->setCurrentRotationalSpeed(\n",
+      "old": "    engineOf(m_engine)->setCurrentRotationalSpeed(\n"
+    },
+    {
+      "new": "\n    engineOf(m_engine)->m_input =m_records[m_next].field1C4;\n    engineOf(m_engine)->m_float1D4 = m_records[m_next].field1D4;\n",
+      "old": "\n    engineOf(m_engine)->m_input = m_records[m_next].field1C4;\n    engineOf(m_engine)->m_float1D4 = m_records[m_next].field1D4;\n"
     }
   ],
   "version": 1

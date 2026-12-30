@@ -24,6 +24,12 @@ struct WheelMatrix
     WheelMatrixRow row[4];
 };
 
+struct WheelContactOffset
+{
+    WheelContactOffset(float x, float y, float z) /* RECON: unverified */ { v[0] = x; v[1] = y; v[2] = z; }
+    float v[3];
+};
+
 class WheelEffectBundle : public SimpleObject
 {
 public:
@@ -55,7 +61,7 @@ protected:
     std::map<int, EffectBundle*> m_effects;  
     int m_material;                        
     unsigned int m_unknown;                
-    Vec3 m_contactOffset;                  
+    WheelContactOffset m_contactOffset;
     WheelMatrix m_matrix;                  
     const Mat4* m_rotationMatrix;          
     EffectBundle* m_currentEffect;         

@@ -87,6 +87,18 @@
     {
       "new": "        relative.z * relative.z) / length;\n    return clampState(state, 0.0f, 1.0f);\n",
       "old": "        relative.z * relative.z) / length;\n    if (state < 0.0f)\n        return 0.0f;\n    if (state > 1.0f)\n        return 1.0f;\n    return state;\n"
+    },
+    {
+      "new": "\nstatic inline float coordinate(const float& value) { return value; }\n\nfloat Zipline::getCurrentState(ISoldier* soldier)\n",
+      "old": "\nfloat Zipline::getCurrentState(ISoldier* soldier)\n"
+    },
+    {
+      "new": "    Vec3 start(coordinate(container->m_traversalStart.x),\n               coordinate(container->m_traversalStart.y),\n               coordinate(container->m_traversalStart.z));\n    Vec3 end(coordinate(container->m_traversalEnd.x),\n             coordinate(container->m_traversalEnd.y),\n             coordinate(container->m_traversalEnd.z));\n",
+      "old": "    Vec3 start(container->m_traversalStart.x,\n               container->m_traversalStart.y,\n               container->m_traversalStart.z);\n    Vec3 end(container->m_traversalEnd.x,\n             container->m_traversalEnd.y,\n             container->m_traversalEnd.z);\n"
+    },
+    {
+      "new": "        line.x * line.x + line.y * line.y + line.z * line.z);\n",
+      "old": "        line.y * line.y + line.x * line.x + line.z * line.z);\n"
     }
   ],
   "version": 1

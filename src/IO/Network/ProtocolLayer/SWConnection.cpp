@@ -565,7 +565,9 @@ unsigned int SWConnection::send(ISocket* socket)
  
  
 int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* length)
-/* RECON: different 33:32327 */ {
+{
+    BF_ASSERT(dest && length);
+
     Packet* const front = m_recvBuffer->getFront();
     if (!front)
         return 8;
@@ -582,12 +584,8 @@ int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* leng
         if (len == 0)
         {
              
-            {
-                std::string func("");
-                std::string file("IO/Network/ProtocolLayer/SWConnection.cpp");
-                Debug debug(DEBUGTYPE_6, file, 574, func);
-                debug << "how did we end up here?";
-            }
+            Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/SWConnection.cpp", 574)
+                << "how did we end up here?";
             m_recvBuffer->popFront();
             return 9;
         }

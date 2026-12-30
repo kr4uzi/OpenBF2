@@ -217,23 +217,20 @@ gsi_bool gsLargeIntAdd(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLar
 /* RECON: different 33:32741 */ {
 	gsi_bool result = gsiLargeIntAdd(src1->mData, src1->mLength, src2->mData, src2->mLength, dest->mData, &dest->mLength, GS_LARGEINT_MAX_DIGITS);
 	if (gsi_is_false(result))
-	{
-		gsi_u32 size = sizeof(gsLargeInt_t);
-		memset(dest, 0, size); // overflow
-	}
+		memset(dest, 0, sizeof(gsLargeInt_t)); // overflow
 	return result;
 }
 
 // len: In value = maxsize
 //      Out value = actual size
 static gsi_bool gsiLargeIntAdd(const l_word *data1, l_word length1, const l_word *data2, l_word length2, l_word *dest, l_word *lenout, l_word maxlen)
-/* RECON: different 33:5412 */ {
+{
 	gsi_u32 i=0;
 	l_dword carry = 0; // to hold overflow
 
 	gsi_u32 shorterLen = 0;
 	gsi_u32 longerLen = 0;
-	//const gsi_u32 *shorterSrc = NULL;
+	const l_word *shorterSrc = NULL;
 	const l_word *longerSrc = NULL;
 
 	GSLINT_ENTERTIMER(GSLintTimerAdd);
@@ -244,14 +241,14 @@ static gsi_bool gsiLargeIntAdd(const l_word *data1, l_word length1, const l_word
 	if (length1 < length2)
 	{
 		shorterLen = length1;
-		//shorterSrc = data1;
+		shorterSrc = data1;
 		longerLen = length2;
 		longerSrc = data2;
 	}
 	else
 	{
 		shorterLen = length2;
-		//shorterSrc = data2;
+		shorterSrc = data2;
 		longerLen = length1;
 		longerSrc = data1;
 	}

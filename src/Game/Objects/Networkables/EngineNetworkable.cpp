@@ -737,7 +737,7 @@ void EngineNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bo
  
  
 void EngineNetworkable::predict(float)
-/* RECON: different 33:34982 */ {
+{
     Vec3 zero;
     if (m_forceFullUpdate)
         return;
@@ -747,12 +747,12 @@ void EngineNetworkable::predict(float)
     engineOf(m_engine)->m_wrecked = m_records[m_next].byte06;
     engineOf(m_engine)->m_gear = m_records[m_next].currentGear;
 
-    engineOf(m_engine)->setCurrentRotation(
+    static_cast<world::EngineBase*>(m_engine)->setCurrentRotation(
         Vec3(m_records[m_next].lateralSpeed, 0.0f, m_records[m_next].forwardSpeed));
-    engineOf(m_engine)->setCurrentRotationalSpeed(
+    static_cast<world::EngineBase*>(m_engine)->setCurrentRotationalSpeed(
         Vec3(0.0f, 0.0f, m_records[m_next].angularRate));
 
-    engineOf(m_engine)->m_input = m_records[m_next].field1C4;
+    engineOf(m_engine)->m_input =m_records[m_next].field1C4;
     engineOf(m_engine)->m_float1D4 = m_records[m_next].field1D4;
     engineOf(m_engine)->m_currentAngle = m_records[m_next].field1D8;
 }

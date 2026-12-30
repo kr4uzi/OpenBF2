@@ -20,11 +20,13 @@ const unsigned char* ChecksumContext::getMiscHash() const { return m_miscHash; }
  
  
 void ChecksumContext::runMiscChecksum()
-/* RECON: different 33:61040 */ {
+{
     g_system->getWallClockTime();
-    char message[192];
-    MD5_CTX md5;
+    {
+        char message[320];
+    }
     const char* files[5];
+    MD5_CTX md5;
     files[0] = "ClientArchives.con";
     files[1] = "ServerArchives.con";
     files[2] = "Init.con";
@@ -33,7 +35,6 @@ void ChecksumContext::runMiscChecksum()
     memset(&md5, 0, sizeof(md5));
     MD5Init(&md5);
     unsigned char buffer[0x4000];
-    char text[192];
     for (const char* const* path = files; *path; ++path)
     {
         IStream* stream = fileManager->open(std::string(*path),
@@ -47,6 +48,10 @@ void ChecksumContext::runMiscChecksum()
                     MD5Update(&md5, buffer, count);
             }
             stream->release();
+        }
+        else
+        {
+            char message[240];
         }
     }
     MD5Final(m_miscHash, &md5);

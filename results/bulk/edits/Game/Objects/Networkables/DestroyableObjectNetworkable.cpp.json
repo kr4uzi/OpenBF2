@@ -91,6 +91,18 @@
     {
       "new": "            writeDirection(stream, m_baselines[m_next].lastHitDirection, 0.0099999998f);\n",
       "old": "            const Vec3& direction = m_baselines[m_next].lastHitDirection;\n            if (stream.hasCompressionVector())\n            {\n                stream.writeCompressedVector(direction, stream.getCompressionVector(),\n                                             0.0099999998f);\n            }\n            else\n            {\n                unsigned int selector = 0;            \n                stream.writeBits(&selector, 2);\n                stream.writeBits(&direction.x, 32);\n                stream.writeBits(&direction.y, 32);\n                stream.writeBits(&direction.z, 32);\n            }\n"
+    },
+    {
+      "new": "        && std::fabs(next.z - prev.z) <= eps;\n}\n\ninline bool differentDirection(const Vec3& next, const Vec3& prev)\n{\n    return !sameDirection(next, prev);\n}\n\ninline void copyDirection(Vec3& to, const Vec3& from)\n{\n    to.set(from.x, from.y, from.z);\n}\n",
+      "old": "        && std::fabs(next.z - prev.z) <= eps;\n}\n"
+    },
+    {
+      "new": "    copyDirection(m_baselines[m_next].lastHitDirection, armorComp->getLastHitDirection());\n",
+      "old": "    m_baselines[m_next].lastHitDirection = armorComp->getLastHitDirection();\n"
+    },
+    {
+      "new": "    if (differentDirection(m_baselines[m_next].lastHitDirection, m_baselines[m_prev].lastHitDirection))\n",
+      "old": "    const Vec3& next = m_baselines[m_next].lastHitDirection;\n    const Vec3& prev = m_baselines[m_prev].lastHitDirection;\n    if (!sameDirection(next, prev))\n"
     }
   ],
   "version": 1

@@ -55,6 +55,30 @@
     {
       "new": "    else\n    {\n        names.insert(std::make_pair(id, std::string(name)));\n    }\n\n    BF_ASSERT(names.find(id) != names.end());\n",
       "old": "\n    names.insert(std::make_pair(id, std::string(name)));\n"
+    },
+    {
+      "new": "        popEvent();\n}\n\n\n",
+      "old": "        popEvent();\n}\n\n \n\n"
+    },
+    {
+      "new": "bool EventManager::registerEvent(EventCategory category, unsigned int id, const std::string& name)\n",
+      "old": "\n \n \n \n \nbool EventManager::registerEvent(EventCategory category, unsigned int id, const std::string& name)\n"
+    },
+    {
+      "new": "    {\n        Debug(DEBUGTYPE_6, \"Core/EventManager.cpp\", 73)\n",
+      "old": "    {\n\n     \n     \n        Debug(DEBUGTYPE_6, \"Core/EventManager.cpp\", 73)\n"
+    },
+    {
+      "new": "\nIBase* EventManager::create(unsigned int iid, IBase* outer)\n{\n    if (outer != 0)\n        return 0;\n\n    EventManager* self = new EventManager();\n    void* itf = self->queryInterface(iid);\n    if (itf == 0)\n        self->release();\n    return static_cast<IBase*>(itf);\n}\n\n\nbool EventManager::unregisterEvent(EventCategory category, unsigned int id)\n",
+      "old": "\n \n \nbool EventManager::unregisterEvent(EventCategory category, unsigned int id)\n"
+    },
+    {
+      "new": "    names.erase(id);\n    return true;\n}\n\n\n \n \n",
+      "old": "    names.erase(id);\n    return true;\n}\n\n \n \n"
+    },
+    {
+      "new": "",
+      "old": " \n\n\n \nIBase* EventManager::create(unsigned int iid, IBase* outer)\n{\n    if (outer != 0)\n        return 0;\n\n    EventManager* self = new EventManager();         \n    void* itf = self->queryInterface(iid);\n    if (itf == 0)\n        self->release();\n    return static_cast<IBase*>(itf);\n}\n\n"
     }
   ],
   "version": 1

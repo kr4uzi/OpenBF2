@@ -93,9 +93,9 @@ namespace {
 inline void readPosition(io::BitStream* stream, Vec3& position)
 /* RECON: unverified */ {
     Vec3 value;
-    stream->readBits(&value.x, 32);
-    stream->readBits(&value.y, 32);
-    stream->readBits(&value.z, 32);
+    stream->readValue(value.x, 32);
+    stream->readValue(value.y, 32);
+    stream->readValue(value.z, 32);
     position = value;
 }
 
@@ -127,7 +127,7 @@ void applyDefaultTeamToControlObject(unsigned short networkableId, int defaultTe
 
 void CreateKitEvent::logInfo(bool, int)    {}         
 bool CreateKitEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:62237 */ {
+{
     unsigned int kitTemplateId = 0;
     stream->readBits(&kitTemplateId, 32);
     m_kitTemplateId = kitTemplateId;

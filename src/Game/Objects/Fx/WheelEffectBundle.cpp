@@ -54,7 +54,7 @@ unsigned int getCurrentFrame()
 WheelEffectBundle::WheelEffectBundle(const WheelEffectBundleTemplate* objectTemplate)
     : SimpleObject(objectTemplate), m_material(-1), m_contactOffset(0, 0, 0),
       m_rotationMatrix(0), m_currentEffect(0), m_playing(false), m_expiryFrame(0)
-/* RECON: different 33:61877 33:66289 */ {
+{
 }
  
  
@@ -132,7 +132,7 @@ void WheelEffectBundle::updateCurrentState()
     {
         if (m_rotationMatrix) m_currentEffect->setAbsoluteTransformation(*m_rotationMatrix);
         const Vec3& position = getAbsolutePosition();
-        const Vec3& offset = m_contactOffset;
+        const Vec3& offset = reinterpret_cast<const Vec3&>(m_contactOffset);
         const Vec3 effectPosition(position.x + offset.x,
             position.y + offset.y, position.z + offset.z);
         m_currentEffect->setAbsolutePosition(effectPosition);
@@ -223,7 +223,7 @@ void WheelEffectBundle::updateEffectProperties()
 void WheelEffectBundle::setCurrentMaterial(int material, const Vec3& contactOffset, bool recursive)
 /* RECON: different 33:40317 */ {
     if (recursive) return;
-    m_contactOffset = contactOffset;
+    reinterpret_cast<Vec3&>(m_contactOffset) = contactOffset;
     if (material == m_material) return;
     if (m_currentEffect)
     {

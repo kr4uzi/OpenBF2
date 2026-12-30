@@ -31,6 +31,26 @@
     {
       "new": "    std::stringstream script;\n    save(script);\n",
       "old": "    std::ostringstream script;\n    save(script);\n"
+    },
+    {
+      "new": " \nvoid ReservedSlots::addNick(const std::string& nick)\n{\n    std::string name = nick;\n    const std::string::size_type space = name.find(\" \");\n    if (space != std::string::npos)\n        name = name.substr(space + 1, name.length());\n    if (std::find(m_nicks.begin(), m_nicks.end(), name) == m_nicks.end())\n        m_nicks.push_back(name);\n}\n\n\nvoid ReservedSlots::removeNick(const std::string& nick)\n{\n    const std::vector<std::string>::iterator it = std::find(m_nicks.begin(), m_nicks.end(), nick);\n    if (it != m_nicks.end())\n        m_nicks.erase(it);\n}\n\n\nbool ReservedSlots::isNickReserved(const std::string& nick) const\n{\n    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); )\n    {\n        std::string name = nick;\n        const std::string::size_type space = name.find(\" \");\n        if (space != std::string::npos)\n            name = name.substr(space + 1, name.length());\n        if (*it == name)\n            return true;\n        ++it;\n    }\n    return false;\n}\n\n\nbool ReservedSlots::load()\n",
+      "old": " \nbool ReservedSlots::load()\n"
+    },
+    {
+      "new": "\n\nvoid ReservedSlots::save(std::ostream& stream)\n",
+      "old": "\n \nvoid ReservedSlots::save(std::ostream& stream)\n"
+    },
+    {
+      "new": "\n\nvoid ReservedSlots::clear()\n",
+      "old": "\n \nvoid ReservedSlots::clear()\n"
+    },
+    {
+      "new": "\n\nstd::string ReservedSlots::list()\n",
+      "old": "\n \nstd::string ReservedSlots::list()\n"
+    },
+    {
+      "new": "",
+      "old": "void ReservedSlots::addNick(const std::string& nick)\n{\n    std::string name = nick;\n    const std::string::size_type space = name.find(\" \");\n    if (space != std::string::npos)\n        name = name.substr(space + 1);\n    if (std::find(m_nicks.begin(), m_nicks.end(), name) == m_nicks.end())\n        m_nicks.push_back(name);\n}\n\n \nvoid ReservedSlots::removeNick(const std::string& nick)\n{\n    const std::vector<std::string>::iterator it = std::find(m_nicks.begin(), m_nicks.end(), nick);\n    if (it != m_nicks.end())\n        m_nicks.erase(it);\n}\n\n \nbool ReservedSlots::isNickReserved(const std::string& nick) const\n{\n    for (std::vector<std::string>::const_iterator it = m_nicks.begin(); it != m_nicks.end(); )\n    {\n        std::string name = nick;\n        const std::string::size_type space = name.find(\" \");\n        if (space != std::string::npos)\n            name = name.substr(space + 1, name.length());\n        if (*it == name)\n            return true;\n        ++it;\n    }\n    return false;\n}\n\n \n"
     }
   ],
   "version": 1

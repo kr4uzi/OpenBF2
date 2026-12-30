@@ -2,6 +2,7 @@
  
 #include "PlayerUnlockInfo.h"
 #include "../../Core/Ids.h"
+#include "../../Core/Debug.h"
 #include <cstdlib>
 namespace dice { namespace hfe {
 PlayerUnlockInfo::PlayerUnlockInfo() : m_refCount(1) {}
@@ -18,26 +19,18 @@ void* PlayerUnlockInfo::queryInterface(unsigned int iid) const
 {
     return iid == IID_IBase ? const_cast<PlayerUnlockInfo*>(this) : (iid == IID_IPlayerUnlockInfo ? const_cast<PlayerUnlockInfo*>(this) : 0);
 }
-IBase* PlayerUnlockInfo::create(unsigned int iid, IBase* outer)
-{
-    if (outer) return 0;
-    PlayerUnlockInfo* object = new PlayerUnlockInfo();
-    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
-    if (!result) object->release();
-    return result;
-}
 bool PlayerUnlockInfo::init()
-/* RECON: different 33:52826 */ {
+{
     if (isUpdating()) cancel();
 #if defined(_WIN32)
-     
+
     std::vector<Item>().swap(m_items);
 #else
     m_items.erase(m_items.begin(), m_items.end());
 #endif
     m_parser.clear();
     std::string url = getGameSpyUrl() + "getbackendinfo.aspx";
-    char path[260];
+    BF_ASSERT(!url.empty());
     if (!get(url, false)) return false;
     return true;
 }
@@ -97,4 +90,12 @@ float PlayerUnlockInfo::getVersion() { return m_version; }
 void PlayerUnlockInfo::setVersion(float value) { m_version = value; }
 bool PlayerUnlockInfo::getRanked() { return m_ranked; }
 void PlayerUnlockInfo::setRanked(bool value) { m_ranked = value; }
+IBase* PlayerUnlockInfo::create(unsigned int iid, IBase* outer)
+{
+    if (outer) return 0;
+    PlayerUnlockInfo* object = new PlayerUnlockInfo();
+    IBase* result = static_cast<IBase*>(object->queryInterface(iid));
+    if (!result) object->release();
+    return result;
+}
 } }

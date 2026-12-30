@@ -29,8 +29,8 @@ inline T* checkAllocation(T* pointer)
 /* RECON: unverified */ {
     if (!pointer)
     {
-        (Debug(static_cast<DebugType>(6), std::string("AI/AIDLL/AI/AIUtils/checkPointer.h"), 46,
-               std::string("")) << "AI::Allocation failed");
+        Debug(DebugTypeError, std::string("AI/AIDLL/AI/AIUtils/checkPointer.h"), 46,
+              std::string("")).getStream() << "AI::Allocation failed";
     }
     return pointer;
 }
@@ -50,7 +50,7 @@ AITemplateCover::AITemplateCover(float coverValue, IPlanePolygon* polygon)
 AITemplateCover::AITemplateCover(float coverValue, BoundingBox* box, Mat4& transformation)
     : m_polygon(0), m_coverValue(coverValue), m_height(0.0f), m_initialized(false),
       m_transparency(0.0f), m_portals(0), m_pathfindingPlaneCount(0), m_pathfindingPlaneCorners(0)
-/* RECON: different 33:58359 */ {
+{
     m_polygon = checkAllocation(new PlanePolygon(box, transformation));
 }
 

@@ -204,20 +204,6 @@ bool DemoRecorder::initPlayback()
  
  
  
-bool DemoRecorder::initRender()
-/* RECON: different 33:16274 */ {
-    demoSpectatorCamera = new DemoSpectatorCamera(this);              
-    renderType = 1;
-    if (!openPlaybackStream(demoConfig.demoFile))
-        return false;
-    if (!playCameraFromStream(demoConfig.cameraFile))
-        return false;
-    runDemoCameraConfig("Settings/demo-playcam.con");
-    return true;
-}
-
- 
- 
 bool DemoRecorder::initRenderSound()
 /* RECON: different 33:43994 */ {
     demoSpectatorCamera = new DemoSpectatorCamera(this);              
@@ -417,8 +403,35 @@ bool DemoRecorder::readNextFrameHeader()
     return frameHeaderRead;
 }
 
- 
- 
+
+
+bool DemoRecorder::initRender()
+/* RECON: different 33:16274 */ {
+    demoSpectatorCamera = new DemoSpectatorCamera(this);
+    renderType = 1;
+    if (!openPlaybackStream(demoConfig.demoFile))
+        return false;
+    if (!playCameraFromStream(demoConfig.cameraFile))
+        return false;
+    runDemoCameraConfig("Settings/demo-playcam.con");
+    return true;
+}
+
+void DemoRecorder::handleSpecialPacket(DemoRecorderSpecialPacket packet)
+{
+    switch (packet)
+    {
+    case DemoRecorderSpecialPacket_InitialState:
+        if (renderType == 1)
+            renderType = 2;
+        break;
+    default:
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 563, "")
+            << "Invalid special packet " << static_cast<int>(packet);
+        break;
+    }
+}
+
 void DemoRecorder::writeData(int tick, io::BitStream* stream)
 {
     if (false)
@@ -438,21 +451,6 @@ void DemoRecorder::writeData(int tick, io::BitStream* stream)
 }
 
  
- 
- 
-void DemoRecorder::handleSpecialPacket(DemoRecorderSpecialPacket packet)
-/* RECON: different 33:13229 */ {
-    if (packet != DemoRecorderSpecialPacket_InitialState)
-    {
-        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 563, "")
-            << "Invalid special packet " << static_cast<int>(packet);
-        return;
-    }
-    if (renderType == 1)
-        renderType = 2;
-}
-
- 
 void DemoRecorder::restartPlayback()
 {
     if (!isOpenForPlayback())
@@ -462,9 +460,6 @@ void DemoRecorder::restartPlayback()
     playbackPlaying = true;
 }
 
- 
- 
- 
 void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)
 {
     BF_ASSERT(stream);
@@ -478,6 +473,10 @@ void DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)
     writeValue(zStreamFile, bytes);
     zStreamFile->write(buffer, bytes);
 }
+
+ 
+ 
+ 
 
  
  
@@ -618,14 +617,14 @@ void DemoRecorder::handlePlayerInput(float deltaTime)
     }
 }
 
- 
+
 void DemoRecorder::internalHandlePlayerInput(const io::PlayerInput& input, float deltaTime)
 {
     if (demoSpectatorCamera && !byte54)
         demoSpectatorCamera->handlePlayerInput(input, deltaTime);
 }
 
- 
+
 void DemoRecorder::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov)
 {
     if (demoSpectatorCamera)

@@ -153,37 +153,6 @@ void ControlPoint::init()
  
  
  
-void ControlPoint::addFlags()
-/* RECON: different 33:56667 */ {
-    for (int i = 0; i <= 2; ++i)
-    {
-        std::string name = m_template->m_flagTemplateTeam[i].empty()
-                         ? gameLogic->getTeamFlag(i)
-                         : m_template->m_flagTemplateTeam[i];
-
-        IObjectTemplate* t = objectTemplateManager->getTemplate(name);
-        m_flagObjects[i] = t ? t->createObject() : 0;
-
-        if (0)
-        {
-            Debug(DEBUGTYPE_6, "Game/Objects/Game/ControlPoint.cpp", 147, "")
-                << formatString("Failed to create flag %s", name.c_str());
-        }
-
-        if (m_flagObjects[i])
-        {
-            m_flagObjects[i]->init();
-            addChild(m_flagObjects[i]);
-            Vec3 pos(0.0f, m_flagPoleHeight * m_template->hoistMinMax.y, 0.0f);
-            m_flagObjects[i]->setRelativePosition(pos);
-        }
-    }
-
-    setFlag(m_team, true);
-}
-
-
-
 void ControlPoint::setFlag(int team, bool raise)
 /* RECON: different 33:11887 */ {
     if (team == m_currentFlagTeam && !raise)
@@ -474,6 +443,34 @@ void ControlPoint::refreshFlags()
 {
     removeFlags();
     addFlags();
+}
+
+void ControlPoint::addFlags()
+{
+    for (int i = 0; i <= 2; ++i)
+    {
+        std::string name = m_template->m_flagTemplateTeam[i].empty()
+                         ? gameLogic->getTeamFlag(i)
+                         : m_template->m_flagTemplateTeam[i];
+
+        IObjectTemplate* t = objectTemplateManager->getTemplate(name);
+        m_flagObjects[i] = t ? t->createObject() : 0;
+
+        if (m_flagObjects[i])
+        {
+            m_flagObjects[i]->init();
+            addChild(m_flagObjects[i]);
+            Vec3 pos(0.0f, m_flagPoleHeight * m_template->hoistMinMax.y, 0.0f);
+            m_flagObjects[i]->setRelativePosition(pos);
+        }
+        else if (0)
+        {
+            Debug(DEBUGTYPE_6, "Game/Objects/Game/ControlPoint.cpp", 147, "")
+                << "Failed to create flag " << name;
+        }
+    }
+
+    setFlag(m_team, true);
 }
 
 

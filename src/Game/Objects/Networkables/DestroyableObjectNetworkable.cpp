@@ -41,6 +41,16 @@ inline bool sameDirection(const Vec3& next, const Vec3& prev)
         && std::fabs(next.z - prev.z) <= eps;
 }
 
+inline bool differentDirection(const Vec3& next, const Vec3& prev)
+/* RECON: unverified */ {
+    return !sameDirection(next, prev);
+}
+
+inline void copyDirection(Vec3& to, const Vec3& from)
+/* RECON: unverified */ {
+    to.set(from.x, from.y, from.z);
+}
+
 inline int readRangedInt(io::BitStream& stream, int lower, int upper)
 /* RECON: unverified */ {
     const unsigned int range = static_cast<unsigned int>(upper - lower);
@@ -95,7 +105,7 @@ io::RegistredNetworkStats DestroyableObjectNetworkable::m_stats("DestroyableObje
  
  
 void DestroyableObjectNetworkable::updateStateMask(unsigned int* stateMask)
-/* RECON: different 33:22971 */ {
+{
     m_prev = m_head;
     m_head = (m_head + 1) & 3;
     m_next = m_head;
@@ -109,11 +119,9 @@ void DestroyableObjectNetworkable::updateStateMask(unsigned int* stateMask)
     if (m_baselines[m_next].hitPoints != m_baselines[m_prev].hitPoints)
         *stateMask |= 0x01;
 
-    m_baselines[m_next].lastHitDirection = armorComp->getLastHitDirection();
+    copyDirection(m_baselines[m_next].lastHitDirection, armorComp->getLastHitDirection());
 
-    const Vec3& next = m_baselines[m_next].lastHitDirection;
-    const Vec3& prev = m_baselines[m_prev].lastHitDirection;
-    if (!sameDirection(next, prev))
+    if (differentDirection(m_baselines[m_next].lastHitDirection, m_baselines[m_prev].lastHitDirection))
         *stateMask |= 0x02;
 }
 

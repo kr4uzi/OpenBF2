@@ -31,6 +31,18 @@
     {
       "new": "inline const Vec3& itemPosition(const Mat4& transform)\n{\n    return *reinterpret_cast<const Vec3*>(&transform.m[12]);\n}\n",
       "old": "inline Vec3 itemPosition(const Mat4& transform)\n{\n    return Vec3(transform.m[12], transform.m[13], transform.m[14]);\n}\n"
+    },
+    {
+      "new": "    return *reinterpret_cast<const Vec3*>(&transform.m[12]);\n}\n\ninline const Mat4& itemTransformation(const world::IObject* object)\n{\n    if (object->getParent())\n        return object->getRelativeTransformation();\n    return object->getAbsoluteTransformation();\n}\n",
+      "old": "    return *reinterpret_cast<const Vec3*>(&transform.m[12]);\n}\n"
+    },
+    {
+      "new": "",
+      "old": "bool ItemNetworkable::init(void* object)\n{\n    m_object = static_cast<world::IObject*>(object);\n    m_networkableObject =\n        static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));\n    m_records = new Record[4];\n    m_next = 0;\n    m_records[m_next].position = itemPosition(\n        m_object->getParent() ? m_object->getRelativeTransformation()\n                              : m_object->getAbsoluteTransformation());\n    m_records[m_next].ownerId = static_cast<world::Item*>(m_object)->getOwnerId();\n    m_records[m_next].itemType = static_cast<world::Item*>(m_object)->getItemType();\n    m_records[m_next].enabled = static_cast<world::Item*>(m_object)->isEnabled();\n    m_records[m_next].team = static_cast<world::Item*>(m_object)->getTeam();\n    return m_records != 0;\n}\n"
+    },
+    {
+      "new": "unsigned int ItemNetworkable::getMinimumBitSize() const { return 36; }\n\nbool ItemNetworkable::init(void* object)\n{\n    m_object = static_cast<world::IObject*>(object);\n    m_networkableObject =\n        static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));\n    m_records = new Record[4];\n    m_next = 0;\n    Vec3& position = m_records[m_next].position;\n    const Mat4& transform = itemTransformation(m_object);\n    position.set(transform.m[12], transform.m[13], transform.m[14]);\n    m_records[m_next].ownerId = static_cast<world::Item*>(m_object)->getOwnerId();\n    m_records[m_next].itemType = static_cast<world::Item*>(m_object)->getItemType();\n    m_records[m_next].enabled = static_cast<world::Item*>(m_object)->isEnabled();\n    m_records[m_next].team = static_cast<world::Item*>(m_object)->getTeam();\n    return m_records != 0;\n}\n\n\n#if defined(_WIN64) || defined(__LP64__)\n",
+      "old": "unsigned int ItemNetworkable::getMinimumBitSize() const { return 36; }\n\n\n#if defined(_WIN64) || defined(__LP64__)\n"
     }
   ],
   "version": 1

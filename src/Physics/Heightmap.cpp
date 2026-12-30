@@ -158,56 +158,6 @@ Heightmap::~Heightmap()
 }
 
  
-bool Heightmap::loadHeightData(const std::string& name)
-/* RECON: different 33:42298 */ {
-    char message[320];
-
-    if (m_heightData)
-        delete[] static_cast<unsigned char*>(m_heightData);
-    m_name.assign(name);
-
-    io::IStream* f = io::fileManager->open(name, (io::IFileSystem::FileMode)2,
-                                           (io::IFileSystem::FileAccess)0, 0);
-    const int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;
-    m_heightData = new unsigned char[bytes];
-    f->read(m_heightData, bytes);                 
-    f->release();                                 
-
-    if (m_bitResolution == 16)
-    {
-        unsigned short* samples = static_cast<unsigned short*>(m_heightData);
-        for (int i = 0; i < bytes / 2; ++i)
-            if (samples[i] > 0xFF00u)
-                samples[i] = 0xFF00u;
-    }
-
-    createQuadTree(m_sizeX);
-
-    if (!m_materialData)
-    {
-        const unsigned int matBytes = m_sizeZ * m_sizeX * m_materialScale * m_materialScale;
-        m_materialData = new unsigned char[matBytes];
-        memset(m_materialData, 0, matBytes);
-    }
-}
-
-bool Heightmap::saveHeightData(const std::string&) const { return false; }    
-bool Heightmap::createEmpty(const std::string& name)
-/* RECON: different 33:59900 */ {
-    if (m_heightData)
-        delete[] static_cast<unsigned char*>(m_heightData);
-    m_name.assign(name);
-
-    const int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;
-    m_heightData = new unsigned char[bytes];
-    memset(m_heightData, 0, bytes);
-
-    if (m_materialData)
-    {
-        delete[] m_materialData;
-        m_materialData = 0;
-    }
-}
 void Heightmap::setUsePhongNormalInterpolation(bool on) { m_usePhongNormalInterpolation = on; }
 
 bool Heightmap::getUsePhongNormalInterpolation() const  { return m_usePhongNormalInterpolation; }
@@ -2081,7 +2031,59 @@ bool Heightmap::loadMaterialData(const std::string& name)
     f->release();
 }
 
-bool Heightmap::saveMaterialData(const std::string&) const { return false; }    
+bool Heightmap::saveMaterialData(const std::string&) const { return false; }
+
+
+bool Heightmap::loadHeightData(const std::string& name)
+{
+    char message[320];
+
+    if (m_heightData)
+        delete[] static_cast<unsigned char*>(m_heightData);
+    m_name.assign(name);
+
+    io::IStream* f = io::fileManager->open(name, (io::IFileSystem::FileMode)2,
+                                           (io::IFileSystem::FileAccess)0, 0);
+    const int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;
+    m_heightData = new unsigned char[bytes];
+    f->read(m_heightData, bytes);
+    f->release();
+
+    if (m_bitResolution == 16)
+    {
+        unsigned short* samples = static_cast<unsigned short*>(m_heightData);
+        for (int i = 0; i < bytes / 2; ++i)
+            if (samples[i] > 0xFF00u)
+                samples[i] = 0xFF00u;
+    }
+
+    createQuadTree(m_sizeX);
+
+    if (!m_materialData)
+    {
+        const unsigned int matBytes = m_sizeX * m_sizeZ * m_materialScale * m_materialScale;
+        m_materialData = new unsigned char[matBytes];
+        memset(m_materialData, 0, matBytes);
+    }
+}
+
+bool Heightmap::saveHeightData(const std::string&) const { return false; }
+bool Heightmap::createEmpty(const std::string& name)
+/* RECON: different 33:59900 */ {
+    if (m_heightData)
+        delete[] static_cast<unsigned char*>(m_heightData);
+    m_name.assign(name);
+
+    const int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;
+    m_heightData = new unsigned char[bytes];
+    memset(m_heightData, 0, bytes);
+
+    if (m_materialData)
+    {
+        delete[] m_materialData;
+        m_materialData = 0;
+    }
+}
 
  
  

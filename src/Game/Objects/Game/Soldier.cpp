@@ -2662,6 +2662,70 @@ int Soldier::addItem(const std::string& templateName, int  )
 
 
 
+namespace
+{
+    class ScopedFlag
+    {
+    public:
+        explicit ScopedFlag(bool& flag) : m_flag(flag) /* RECON: unverified */ { m_flag = true; }
+        ~ScopedFlag() /* RECON: unverified */ { m_flag = false; }
+
+    private:
+        bool& m_flag;
+    };
+
+    inline bool isItemFlagClear(IObject* item)
+    /* RECON: unverified */ {
+        return (item->getFlags() & 1u) == 0;
+    }
+
+    inline bool isItemFlagSet(IObject* item)
+    /* RECON: unverified */ {
+        return item->getFlags() & 1u;
+    }
+}
+
+anim::Skeleton* Soldier::getCollisionSkeleton(int pose)
+{
+    ScopedFlag guard(m_byte27F[1]);
+    const int savedPose = m_pose;
+    if (static_cast<unsigned int>(pose) < 4u)
+        m_pose = pose;
+
+    const int savedCharacterMode = m_characterMode;
+    if (savedCharacterMode != 1)
+    {
+        m_characterMode = 1;
+        updateAnimationSystems(0.033333335f);
+    }
+
+    anim::Skeleton* const skeleton = m_collisionSkeleton;
+    if (gameLogic && gameLogic->isServer()
+        && (m_dword26C != static_cast<int>(WorldPref::getTickCount())
+            || m_dword270 != m_pose))
+    {
+        applyAnimationsOnSkeleton(0.033333335f, false);
+    }
+
+    m_characterMode = savedCharacterMode;
+    m_pose = savedPose;
+
+    IObject* const item = getItem(m_activeItemIndex);
+    if (item)
+    {
+        const bool enabled = (item->getFlags() & 1u) == 0;
+        if (enabled)
+        {
+            IAnimatedBundle* const animated = static_cast<IAnimatedBundle*>(
+                item->queryInterface(IID_IAnimatedBundle));
+            if (animated)
+                animated->setActiveAnimationSystem(m_characterMode);
+        }
+    }
+
+    return skeleton;
+}
+
 bool Soldier::addItem(IObject* item, int index)
 /* RECON: different 33:65119 */ {
     if (!item)
@@ -2745,65 +2809,6 @@ IObject* Soldier::removeItem(IObject* item)
  
  
  
-namespace
-{
-    class ScopedFlag
-    {
-    public:
-        explicit ScopedFlag(bool& flag) : m_flag(flag) /* RECON: unverified */ { m_flag = true; }
-        ~ScopedFlag() /* RECON: unverified */ { m_flag = false; }
-
-    private:
-        bool& m_flag;
-    };
-
-    inline bool isItemFlagClear(IObject* item)
-    /* RECON: unverified */ {
-        return (item->getFlags() & 1u) == 0;
-    }
-
-    inline bool isItemFlagSet(IObject* item)
-    /* RECON: unverified */ {
-        return item->getFlags() & 1u;
-    }
-}
-
-anim::Skeleton* Soldier::getCollisionSkeleton(int pose)
-/* RECON: different 33:38710 */ {
-    ScopedFlag guard(m_byte27F[1]);
-    const int savedPose = m_pose;
-    if (static_cast<unsigned int>(pose) < 4u)
-        m_pose = pose;
-
-    const int savedCharacterMode = m_characterMode;
-    if (savedCharacterMode != 1)
-    {
-        m_characterMode = 1;
-        updateAnimationSystems(0.033333335f);
-    }
-
-    anim::Skeleton* const skeleton = m_collisionSkeleton;
-    if (gameLogic && gameLogic->isServer()
-        && (m_dword26C != static_cast<int>(WorldPref::getTickCount())
-            || m_dword270 != m_pose))
-    {
-        applyAnimationsOnSkeleton(0.033333335f, false);
-    }
-
-    m_characterMode = savedCharacterMode;
-    m_pose = savedPose;
-
-    IObject* const item = getItem(m_activeItemIndex);
-    if (item && !isItemFlagSet(item))
-    {
-        IAnimatedBundle* const animated = static_cast<IAnimatedBundle*>(
-            item->queryInterface(IID_IAnimatedBundle));
-        if (animated)
-            animated->setActiveAnimationSystem(m_characterMode);
-    }
-
-    return skeleton;
-}
 
  
  

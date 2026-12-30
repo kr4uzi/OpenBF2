@@ -19,6 +19,13 @@ inline const Vec3& itemPosition(const Mat4& transform)
     return *reinterpret_cast<const Vec3*>(&transform.m[12]);
 }
 
+inline const Mat4& itemTransformation(const world::IObject* object)
+/* RECON: unverified */ {
+    if (object->getParent())
+        return object->getRelativeTransformation();
+    return object->getAbsoluteTransformation();
+}
+
 Vec3 itemStatsColour()
 /* RECON: unverified */ {
     Vec3 colour; colour.x = 140.0f; colour.y = 140.0f; colour.z = 190.0f;
@@ -96,22 +103,6 @@ void* ItemNetworkable::queryInterface(unsigned int iid) const
 
  
  
-bool ItemNetworkable::init(void* object)
-/* RECON: different 33:63017 */ {
-    m_object = static_cast<world::IObject*>(object);
-    m_networkableObject =
-        static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));
-    m_records = new Record[4];
-    m_next = 0;
-    m_records[m_next].position = itemPosition(
-        m_object->getParent() ? m_object->getRelativeTransformation()
-                              : m_object->getAbsoluteTransformation());
-    m_records[m_next].ownerId = static_cast<world::Item*>(m_object)->getOwnerId();
-    m_records[m_next].itemType = static_cast<world::Item*>(m_object)->getItemType();
-    m_records[m_next].enabled = static_cast<world::Item*>(m_object)->isEnabled();
-    m_records[m_next].team = static_cast<world::Item*>(m_object)->getTeam();
-    return m_records != 0;
-}
 
  
 void ItemNetworkable::updateStateMask(unsigned int* stateMask)
@@ -264,6 +255,23 @@ void ItemNetworkable::predict(float) {}
  
  
 unsigned int ItemNetworkable::getMinimumBitSize() const { return 36; }
+
+bool ItemNetworkable::init(void* object)
+/* RECON: different 33:63017 */ {
+    m_object = static_cast<world::IObject*>(object);
+    m_networkableObject =
+        static_cast<io::INetworkableObject*>(queryInterface(io::IID_INetworkableObject));
+    m_records = new Record[4];
+    m_next = 0;
+    Vec3& position = m_records[m_next].position;
+    const Mat4& transform = itemTransformation(m_object);
+    position.set(transform.m[12], transform.m[13], transform.m[14]);
+    m_records[m_next].ownerId = static_cast<world::Item*>(m_object)->getOwnerId();
+    m_records[m_next].itemType = static_cast<world::Item*>(m_object)->getItemType();
+    m_records[m_next].enabled = static_cast<world::Item*>(m_object)->isEnabled();
+    m_records[m_next].team = static_cast<world::Item*>(m_object)->getTeam();
+    return m_records != 0;
+}
 
 
 #if defined(_WIN64) || defined(__LP64__)

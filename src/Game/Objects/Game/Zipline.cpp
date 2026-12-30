@@ -860,26 +860,28 @@ static inline float clampState(float value, float low, float high)
     return value > high ? high : value;
 }
 
+static inline float coordinate(const float& value) /* RECON: unverified */ { return value; }
+
 float Zipline::getCurrentState(ISoldier* soldier)
-/* RECON: different 33:54038 */ {
+{
     IObject* object = static_cast<IObject*>(soldier->queryInterface(IID_IObject));
     IObject* root = getRootParent(object);
     if (!root)
         return 0.0f;
 
     ZiplineContainer* container = static_cast<ZiplineContainer*>(root);
-    Vec3 start(container->m_traversalStart.x,
-               container->m_traversalStart.y,
-               container->m_traversalStart.z);
-    Vec3 end(container->m_traversalEnd.x,
-             container->m_traversalEnd.y,
-             container->m_traversalEnd.z);
+    Vec3 start(coordinate(container->m_traversalStart.x),
+               coordinate(container->m_traversalStart.y),
+               coordinate(container->m_traversalStart.z));
+    Vec3 end(coordinate(container->m_traversalEnd.x),
+             coordinate(container->m_traversalEnd.y),
+             coordinate(container->m_traversalEnd.z));
     start.y -= 0.07f;
     end.y -= 0.07f;
 
     const Vec3 line(end.x - start.x, end.y - start.y, end.z - start.z);
     const float length = std::sqrt(
-        line.y * line.y + line.x * line.x + line.z * line.z);
+        line.x * line.x + line.y * line.y + line.z * line.z);
 
     const Vec3& position = root->getAbsolutePosition();
     const Vec3 relative(position.x - start.x,

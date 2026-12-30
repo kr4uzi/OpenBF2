@@ -55,6 +55,10 @@
     {
       "new": "    if (m_playerInputDelay > 0)\n    {\n        for (unsigned int i = 0; i < 64; ++i)\n            sample->inputs[i] = 0.0f;\n    }\n\n    return sample;\n",
       "old": "    if (m_playerInputDelay > 0)\n        std::memset(sample->inputs, 0, sizeof(sample->inputs));\n\n    return sample;\n"
+    },
+    {
+      "new": "        Debug(DebugTypeError, \"IO/Input/InputManager.cpp\", 225, \"\").getStream() << \"no buffer\";\n",
+      "old": "        Debug(DebugTypeError, \"IO/Input/InputManager.cpp\", 225, \"\") << \"no buffer\";\n"
     }
   ],
   "version": 1

@@ -258,6 +258,62 @@ bool BundleTemplate::makeMemberScript(const TemplateInfo* info, io::IStream* str
 
 IObject* BundleTemplate::createObject() const { return new Bundle(this); }
 
+bool BundleTemplate::readBinary(io::IStream* stream)
+/* RECON: unverified 33:30038 */ {
+    if (!SimpleObjectTemplate::readBinary(stream))
+        return false;
+
+
+
+    char buffer[304];
+    if (false)
+        printf("%s %d %d %d\n", "readBinary", 0, 0, 0);
+    readValue(stream, m_explodePartAtDestroy);
+
+    int count;
+    stream->read(&count, 4);
+    for (int i = 0; i < count; ++i)
+    {
+        std::string name;
+        io::read(stream, name);
+        addTemplate(name);
+
+        TemplateInfo* info = m_templateInfos[mActiveMemberId];
+        stream->read(&info->m_inputId, 4);
+        stream->read(&info->m_transformation, 64);
+    }
+    return true;
+}
+
+bool BundleTemplate::writeBinary(io::IStream* stream) const
+{
+    if (!SimpleObjectTemplate::writeBinary(stream))
+        return false;
+
+
+    char buffer[320];
+    if (false)
+        printf("%s %d %d %d\n", "writeBinary", 0, 0, 0);
+    bool explode = m_explodePartAtDestroy;
+    stream->write(&explode, 1);
+
+    int count = static_cast<int>(m_templateInfos.size());
+    stream->write(&count, 4);
+    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
+         it != m_templateInfos.end(); ++it)
+    {
+        const TemplateInfo* info = *it;
+        const unsigned int length = info->m_templateName.length();
+        int lengthValue = static_cast<int>(length);
+        stream->write(&lengthValue, 4);
+        stream->write(info->m_templateName.data(), length);
+        int inputId = info->m_inputId;
+        stream->write(&inputId, 4);
+        stream->write(&info->m_transformation, 64);
+    }
+    return true;
+}
+
 void BundleTemplate::addBundleChilds(IObject* object) const
 /* RECON: different 33:48436 */ {
     char childId = 0;
@@ -314,62 +370,6 @@ void BundleTemplate::addBundleChilds(IObject* object) const
     }
 }
 
-bool BundleTemplate::readBinary(io::IStream* stream)
-/* RECON: different 33:30038 */ {
-    if (!SimpleObjectTemplate::readBinary(stream))
-        return false;
-
-     
-     
-    char buffer[304];
-    if (false)
-        printf("%s %d %d %d\n", "readBinary", 0, 0, 0);
-    readValue(stream, m_explodePartAtDestroy);
-
-    int count;
-    stream->read(&count, 4);
-    for (int i = 0; i < count; ++i)
-    {
-        std::string name;
-        io::read(stream, name);
-        addTemplate(name);
-
-        TemplateInfo* info = m_templateInfos[mActiveMemberId];
-        stream->read(&info->m_inputId, 4);
-        stream->read(&info->m_transformation, 64);
-    }
-    return true;
-}
-
-bool BundleTemplate::writeBinary(io::IStream* stream) const
-{
-    if (!SimpleObjectTemplate::writeBinary(stream))
-        return false;
-
-
-    char buffer[320];
-    if (false)
-        printf("%s %d %d %d\n", "writeBinary", 0, 0, 0);
-    bool explode = m_explodePartAtDestroy;
-    stream->write(&explode, 1);
-
-    int count = static_cast<int>(m_templateInfos.size());
-    stream->write(&count, 4);
-    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();
-         it != m_templateInfos.end(); ++it)
-    {
-        const TemplateInfo* info = *it;
-        const unsigned int length = info->m_templateName.length();
-        int lengthValue = static_cast<int>(length);
-        stream->write(&lengthValue, 4);
-        stream->write(info->m_templateName.data(), length);
-        int inputId = info->m_inputId;
-        stream->write(&inputId, 4);
-        stream->write(&info->m_transformation, 64);
-    }
-    return true;
-}
-
 void* BundleTemplate::queryImplementation(unsigned int classId)
 {
     void* self = this;
@@ -387,7 +387,7 @@ BundleTemplate::createTemplateInfo(const std::string& templateName)
 }
 
 void BundleTemplate::addTemplate(const std::string& templateName)
-/* RECON: different 33:32734 */ {
+/* RECON: unverified 33:32734 */ {
     if (templateName.substr(0, 2) == "S_")
     {
         char buffer[288];

@@ -221,6 +221,13 @@ static inline void vec3Add(hfe::Vec3& self, const hfe::Vec3& rhs)
     self.z += rhs.z;
 }
 
+static inline void vec3Assign(float* values, float x, float y, float z)
+/* RECON: unverified */ {
+    values[0] = x;
+    values[1] = y;
+    values[2] = z;
+}
+
 void Skeleton::setRelativeBoneTransform(int boneIndex, const hfe::Quat& rotation,
                                         const hfe::Vec3* position, float weight)
 /* RECON: different 33:13846 */ {
@@ -262,7 +269,37 @@ void Skeleton::setRelativeBoneTransform(int boneIndex, const hfe::Quat& rotation
 }
 
 
- 
+
+void Skeleton::setSkeletonCollisionBone(short nameId, int material, const hfe::Vec3& offset,
+                                         float radius, float length)
+{
+    const int boneIndex = getBoneIndex(nameId);
+    if (boneIndex < 0 || m_boneTemplates[boneIndex].m_parentIndex < 0)
+    {
+        hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/Skeleton.cpp", 462, "")
+            << "setSkeletonCollisionBone, bone not found.";
+        return;
+    }
+
+    BoneTemplate& bone = m_boneTemplates[boneIndex];
+    vec3Assign(&bone.m_collisionOffset.x, offset.x, offset.y, offset.z);
+    bone.m_float18 = length;
+    bone.m_float1C = radius;
+    bone.m_dword20 = material;
+    m_vector24.push_back(boneIndex);
+}
+
+
+void Skeleton::setSkeletonCollisionBone(const std::string& name, int material,
+                                         const hfe::Vec3& offset, float radius, float length)
+/* RECON: different 33:22531 */ {
+    const short nameId = static_cast<short>(
+        BoneManager::getInstance().getBoneNameIndex(name));
+    setSkeletonCollisionBone(nameId, material, offset, radius, length);
+}
+
+
+
 Skeleton::Skeleton()
     : m_float00(1.0f)
     , m_bones(0)
@@ -447,36 +484,6 @@ short Skeleton::getBoneIndex(short nameId) const
 
  
 
-void Skeleton::setSkeletonCollisionBone(short nameId, int material, const hfe::Vec3& offset,
-                                         float radius, float length)
-/* RECON: different 33:30310 */ {
-    const int boneIndex = getBoneIndex(nameId);
-    if (boneIndex < 0 || m_boneTemplates[boneIndex].m_parentIndex < 0)
-    {
-        hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/Skeleton.cpp", 462, "")
-            << "setSkeletonCollisionBone, bone not found.";
-        return;
-    }
-
-    BoneTemplate& bone = m_boneTemplates[boneIndex];
-    bone.m_collisionOffset.set(offset.x, offset.y, offset.z);
-    bone.m_float18 = length;
-    bone.m_float1C = radius;
-    bone.m_dword20 = material;
-    m_vector24.push_back(boneIndex);
-}
-
- 
-void Skeleton::setSkeletonCollisionBone(const std::string& name, int material,
-                                         const hfe::Vec3& offset, float radius, float length)
-/* RECON: different 33:22531 */ {
-    const short nameId = static_cast<short>(
-        BoneManager::getInstance().getBoneNameIndex(name));
-    setSkeletonCollisionBone(nameId, material, offset, radius, length);
-}
-
-
- 
 
 Skeleton::BoneTemplate::BoneTemplate()
     : m_index(-1)

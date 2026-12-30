@@ -83,6 +83,10 @@
     {
       "new": "    readPosition(stream, m_position);\n",
       "old": "    Vec3 position;\n    stream->readBits(&position.x, 32);\n    stream->readBits(&position.y, 32);\n    stream->readBits(&position.z, 32);\n    m_position = position;\n"
+    },
+    {
+      "new": "    stream->readValue(value.x, 32);\n    stream->readValue(value.y, 32);\n    stream->readValue(value.z, 32);\n",
+      "old": "    stream->readBits(&value.x, 32);\n    stream->readBits(&value.y, 32);\n    stream->readBits(&value.z, 32);\n"
     }
   ],
   "version": 1

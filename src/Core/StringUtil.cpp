@@ -529,7 +529,7 @@ void removeDoubleSlashes(std::string& path)
 namespace {
  
 void goUpInPath_worker(std::string& path)
-/* RECON: different 33:61221 */ {
+{
     removeDoubleSlashes(path);
 
     if (!path.empty() && path[0] == '/')
@@ -539,8 +539,8 @@ void goUpInPath_worker(std::string& path)
     if (found == std::string::npos)
         return;
 
-    const std::string::size_type end = found + 3;
     std::string::size_type start = path.rfind("/", found - 1);
+    const std::string::size_type end = found + 3;
     if (start == std::string::npos)
         start = 0;
 

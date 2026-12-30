@@ -298,6 +298,21 @@ bool UnixFileSystem::compareFileTime(const std::string&, const std::string&)
 }
 
 
+const std::string& UnixFileSystem::getHomeSubstitution() const
+/* RECON: different 33:22191 */ {
+#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
+
+    return macos::clientDataDirectory();
+#else
+    Debug(DEBUGTYPE_6, __FILE__, 435).getStream()
+        << "dep: dedicated servers aren't allowed to write to @HOME@";
+
+    static const std::string hd("/tmp");
+    return hd;
+#endif
+}
+
+
  
  
 bool UnixFileSystem::getFullFileName(std::string& path)
@@ -362,6 +377,8 @@ bool UnixFileSystem::moveFile(const std::string& from, const std::string& to)
 
  
  
+
+ 
 bool UnixFileSystem::copyFile(const std::string& from, const std::string& to, bool failIfExists)
 {
     std::string f(from), t(to);
@@ -379,7 +396,7 @@ bool UnixFileSystem::copyFile(const std::string& from, const std::string& to, bo
     return true;
 }
 
- 
+
 bool UnixFileSystem::readFile(const std::string& name, void* buffer, unsigned int size,
                               unsigned int& bytesRead)
 {
@@ -484,21 +501,6 @@ int UnixFileSystem::findFiles(const std::string& path, bool recursive, std::list
 
 
 
-
-
-const std::string& UnixFileSystem::getHomeSubstitution() const
-/* RECON: different 33:22191 */ {
-#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
-
-    return macos::clientDataDirectory();
-#else
-    Debug(DEBUGTYPE_6, __FILE__, 435)
-        << "dep: dedicated servers aren't allowed to write to @HOME@";
-
-    static const std::string hd("/tmp");
-    return hd;
-#endif
-}
 
 
 void IFileSystem::init()

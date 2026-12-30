@@ -867,6 +867,55 @@ GPResult gpiProcessDeleteProfle
 	return GP_NO_ERROR;
 }
 
+static GPIBool
+gpiFixBlockIndices(
+  GPConnection * connection,
+  GPIProfile * profile,
+  void * data
+);
+
+GPResult
+gpiRemoveFromBlockedList(
+  GPConnection * connection,
+  int profileid
+)
+/* RECON: unverified */ {
+    GPIConnection * iconnection = (GPIConnection*)*connection;
+    GPIProfile * profile;
+    int index;
+
+    // Grab the profile if already in list
+    //////////////////////////////////////
+    if(gpiGetProfile(connection, profileid, &profile) && profile->blocked)
+    {
+        // Set profile as non-blocked
+        /////////////////////////////
+        profile->blocked = gsi_false;
+
+        iconnection->profileList.numBlocked--;
+        index = profile->blockIndex;
+
+#ifndef _PS2
+        gpiProfileMap(connection, gpiFixBlockIndices, (void *)(unsigned long)index);
+#else
+        gpiProfileMap(connection, gpiFixBlockIndices, (void *)index);
+#endif
+    }
+
+    // NOTE: There is no callback for this function simply in order to remain consistent
+    // with the existing GP structure. If an error occurs, it gets passed to the error callback
+    // else its considered the request was processed correctly.
+
+    // Add to outgoing buffer - have server handle error check if block already removed (consistency)
+    /////////////////////////////////////////////////////////////////////////////////////////////////
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\removeblock\\\\sesskey\\");
+    gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->sessKey);
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\profileid\\");
+    gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, profileid);
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\final\\");
+
+    return GP_NO_ERROR;
+}
 
 GPResult
 gpiDeleteProfile(
@@ -874,7 +923,7 @@ gpiDeleteProfile(
   GPCallback callback,
   void *param
 )
-/* RECON: different 33:49073 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIOperation * operation;
 	GPResult result;
@@ -1224,49 +1273,6 @@ gpiFixBlockIndices(
     if(profile->blocked && (profile->blockIndex > baseIndex))
         profile->blockIndex--;
     return GPITrue;
-}
-
-GPResult
-gpiRemoveFromBlockedList(
-  GPConnection * connection,
-  int profileid
-)
-/* RECON: unverified */ {
-    GPIConnection * iconnection = (GPIConnection*)*connection;
-    GPIProfile * profile;
-    int index;
-
-    // Grab the profile if already in list
-    //////////////////////////////////////
-    if(gpiGetProfile(connection, profileid, &profile) && profile->blocked)
-    {
-        // Set profile as non-blocked 
-        /////////////////////////////
-        profile->blocked = gsi_false;
-
-        iconnection->profileList.numBlocked--;
-        index = profile->blockIndex;
-
-#ifndef _PS2
-        gpiProfileMap(connection, gpiFixBlockIndices, (void *)(unsigned long)index);
-#else
-        gpiProfileMap(connection, gpiFixBlockIndices, (void *)index);
-#endif
-    }
-   
-    // NOTE: There is no callback for this function simply in order to remain consistent
-    // with the existing GP structure. If an error occurs, it gets passed to the error callback
-    // else its considered the request was processed correctly.
-
-    // Add to outgoing buffer - have server handle error check if block already removed (consistency)
-    /////////////////////////////////////////////////////////////////////////////////////////////////
-    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\removeblock\\\\sesskey\\");
-    gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->sessKey);
-    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\profileid\\");
-    gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, profileid);
-    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\final\\");
-
-    return GP_NO_ERROR;
 }
 
 static GPIBool

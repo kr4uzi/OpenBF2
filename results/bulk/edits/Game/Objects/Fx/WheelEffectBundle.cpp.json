@@ -95,6 +95,14 @@
     {
       "new": "    std::map<int, EffectBundle*>::iterator i(0);\n    i = m_effects.find(m_material);\n",
       "old": "    std::map<int, EffectBundle*>::iterator i = m_effects.find(m_material);\n"
+    },
+    {
+      "new": "        const Vec3& offset = reinterpret_cast<const Vec3&>(m_contactOffset);\n",
+      "old": "        const Vec3& offset = m_contactOffset;\n"
+    },
+    {
+      "new": "    reinterpret_cast<Vec3&>(m_contactOffset) = contactOffset;\n",
+      "old": "    m_contactOffset = contactOffset;\n"
     }
   ],
   "version": 1

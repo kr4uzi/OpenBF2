@@ -235,9 +235,9 @@ std::string InputManager::getPlayerControlMap()
  
  
 PlayerInput* InputManager::getNewPlayerInputSample()
-/* RECON: different 33:28258 */ {
+{
     if (m_playerSamples == 0)
-        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 225, "") << "no buffer";
+        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 225, "").getStream() << "no buffer";
 
     PlayerInput* sample = &m_playerSamples[m_nextUnread % m_maxEntries];
     InputFilterNode* node = m_filterHead;

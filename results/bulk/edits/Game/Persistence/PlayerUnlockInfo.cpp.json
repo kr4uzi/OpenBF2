@@ -31,6 +31,26 @@
     {
       "new": "    std::string url = getGameSpyUrl() + \"getbackendinfo.aspx\";\n    char path[260];\n    if (!get(url, false)) return false;\n    return true;\n",
       "old": "    std::string url = getGameSpyUrl() + \"getbackendinfo.aspx\";\n    return get(url, false);\n"
+    },
+    {
+      "new": "#include \"../../Core/Ids.h\"\n#include \"../../Core/Debug.h\"\n#include <cstdlib>\n",
+      "old": "#include \"../../Core/Ids.h\"\n#include <cstdlib>\n"
+    },
+    {
+      "new": "",
+      "old": "IBase* PlayerUnlockInfo::create(unsigned int iid, IBase* outer)\n{\n    if (outer) return 0;\n    PlayerUnlockInfo* object = new PlayerUnlockInfo();\n    IBase* result = static_cast<IBase*>(object->queryInterface(iid));\n    if (!result) object->release();\n    return result;\n}\n"
+    },
+    {
+      "new": "#if defined(_WIN32)\n\n    std::vector<Item>().swap(m_items);\n",
+      "old": "#if defined(_WIN32)\n     \n    std::vector<Item>().swap(m_items);\n"
+    },
+    {
+      "new": "    BF_ASSERT(!url.empty());\n",
+      "old": "    char path[260];\n"
+    },
+    {
+      "new": "void PlayerUnlockInfo::setRanked(bool value) { m_ranked = value; }\nIBase* PlayerUnlockInfo::create(unsigned int iid, IBase* outer)\n{\n    if (outer) return 0;\n    PlayerUnlockInfo* object = new PlayerUnlockInfo();\n    IBase* result = static_cast<IBase*>(object->queryInterface(iid));\n    if (!result) object->release();\n    return result;\n}\n} }\n",
+      "old": "void PlayerUnlockInfo::setRanked(bool value) { m_ranked = value; }\n} }\n"
     }
   ],
   "version": 1

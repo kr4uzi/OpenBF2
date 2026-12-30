@@ -4,6 +4,7 @@
 #include "NetServerThread.h"
 
 #include "NetServer.h"
+#include "../../../Core/Debug.h"
 #include "../SocketManager.h"                 
 #include "../NetworkLayer/Socket/UDPSocket.h"    
                                                
@@ -15,7 +16,20 @@ namespace dice {
 namespace hfe {
 namespace io {
 
- 
+class ScopedLock
+{
+public:
+    explicit ScopedLock(Mutex* mutex) : m_mutex(mutex) /* RECON: unverified */ { m_mutex->lock(); }
+    ~ScopedLock() /* RECON: unverified */ { m_mutex->unlock(); }
+
+private:
+    Mutex* m_mutex;
+
+    ScopedLock(const ScopedLock&);
+    ScopedLock& operator=(const ScopedLock&);
+};
+
+
 NetServerThread::NetServerThread(NetServer* server)
     : m_netServer(server)                                
 {
@@ -32,45 +46,40 @@ NetServerThread::~NetServerThread()
  
  
 void NetServerThread::run()
-/* RECON: different 33:37139 */ {
+{
      
     std::vector<ISocket*> sockets;
     sockets.push_back(reinterpret_cast<ISocket*&>(m_netServer->m_listenSocket));
 
-    Mutex* stopMutex;
     for (;;)
     {
-        stopMutex = &m_netServer->m_stopMutex;
-        stopMutex->lock();
-        if (m_netServer->m_stopRequested)
-            break;
-        stopMutex->unlock();
+        {
+            ScopedLock lock(&m_netServer->m_stopMutex);
+            if (m_netServer->m_stopRequested)
+                break;
+        }
 
         socketManager->sleep(sockets, 3.0f);
 
-        m_netServer->m_mutex.lock();                     
+        m_netServer->m_mutex.lock();
 
-        int status[76];
-        m_netServer->_updateConnections(status);
+        int connectionId;
+        m_netServer->_updateConnections(&connectionId);
 
         int result;
         do
         {
-            result = m_netServer->_update(status);
+            result = m_netServer->_update(&connectionId);
         }
-        while (result != 8 && result != 14);             
+        while (result != PResult_8 && result != PResult_14);
+        BF_ASSERT(result == PResult_8);
 
-        const bool leaving = m_netServer->m_shuttingDown;     
+        const bool leaving = m_netServer->m_shuttingDown;
         m_netServer->m_mutex.unlock();
 
         if (leaving)
-            return;                                      
+            break;
     }
-
-     
-     
-     
-    stopMutex->unlock();
 }
 
 }  

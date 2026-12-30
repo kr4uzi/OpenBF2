@@ -23,6 +23,18 @@
     {
       "new": "    readDirection(stream, m_data.lastHitDirection);\n",
       "old": "    m_data.lastHitDirection =\n        stream->readCompressedVector(stream->getCompressionVector(),\n                                     LAST_HIT_DIRECTION_SCALE);\n"
+    },
+    {
+      "new": "    direction = stream->readCompressedVector(\n        *reinterpret_cast<const Vec3*>(stream->m_compressionVector), LAST_HIT_DIRECTION_SCALE);\n",
+      "old": "    direction = stream->readCompressedVector(stream->getCompressionVector(),\n                                             LAST_HIT_DIRECTION_SCALE);\n"
+    },
+    {
+      "new": "",
+      "old": " \nvoid KilledByEvent::executeClient()\n{\n    eventManager->postEvent(ECGameLogic, NOTIFY_KILLED_BY, &m_data, 0.0f);         \n\n    world::IPlayer* found =\n        world::playerManager->getPlayerFromId(m_data.victimPlayerId);              \n    world::IPlayer* victim = getPlayer(found);                                     \n    if (!victim)\n        return;\n\n    world::IObject* vehicle = victim->getVehicle();                                \n    if (!vehicle)\n        return;\n\n    if (vehicle->getTemplate()->getClassID() != world::CID_SoldierTemplate)\n        return;\n\n     \n    world::IArmorGLComp* armor = static_cast<world::IArmorGLComp*>(\n        world::object_detail::LayoutAccess::armorComponent(vehicle));              \n\n    armor->setLastHitBoneIndex(m_data.lastHitBoneIndex, true);                     \n    armor->setLastHitDirection(m_data.lastHitDirection, true);                     \n}\n\n \n \nbool KilledByEvent::executeServer(int  )\n{\n    return game->queryInterface(IID_IGameServer) != 0;\n}\n\n"
+    },
+    {
+      "new": "}\n\n\n\n\nvoid KilledByEvent::executeClient()\n{\n    eventManager->postEvent(ECGameLogic, NOTIFY_KILLED_BY, &m_data, 0.0f);\n\n    world::IPlayer* found =\n        world::playerManager->getPlayerFromId(m_data.victimPlayerId);\n    world::IPlayer* victim = getPlayer(found);\n    if (!victim)\n        return;\n\n    world::IObject* vehicle = victim->getVehicle();\n    if (!vehicle)\n        return;\n\n    if (vehicle->getTemplate()->getClassID() != world::CID_SoldierTemplate)\n        return;\n\n\n    world::IArmorGLComp* armor = static_cast<world::IArmorGLComp*>(\n        world::object_detail::LayoutAccess::armorComponent(vehicle));\n\n    armor->setLastHitBoneIndex(m_data.lastHitBoneIndex, true);\n    armor->setLastHitDirection(m_data.lastHitDirection, true);\n}\n\n\n\nbool KilledByEvent::executeServer(int  )\n{\n    return game->queryInterface(IID_IGameServer) != 0;\n}\n\n}  \n}  \n",
+      "old": "}\n\n}  \n}  \n"
     }
   ],
   "version": 1

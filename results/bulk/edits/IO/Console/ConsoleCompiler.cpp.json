@@ -43,6 +43,14 @@
     {
       "new": "        if (tag == 'W')\n        {\n            mainConsole->setWorkingPath(std::string(buffer));\n        }\n        else\n        {\n            mainConsole->executeLine(std::string(buffer), Console::ignoredString_,\n                                     false, false, false, false, false);\n        }\n",
       "old": "        if (tag == 'W')\n        {\n            std::string path(buffer);\n            mainConsole->setWorkingPath(path);\n        }\n        else\n        {\n            std::string line(buffer);\n            mainConsole->executeLine(line, Console::ignoredString_,\n                                     false, false, false, false, false);\n        }\n"
+    },
+    {
+      "new": "",
+      "old": "    char path[260];\n"
+    },
+    {
+      "new": "        m_file->read(size);\n        {\n            char text[320];\n        }\n        m_file->read(buffer, static_cast<unsigned int>(size));\n",
+      "old": "        m_file->read(size);\n        m_file->read(buffer, static_cast<unsigned int>(size));\n"
     }
   ],
   "version": 1

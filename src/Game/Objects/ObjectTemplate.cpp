@@ -121,9 +121,9 @@ unsigned int ObjectTemplate::updateFlags(unsigned int set, unsigned int clear)
 
  
 void ObjectTemplate::setComponent(unsigned int classId, IBase* component)
-/* RECON: different 33:44003 */ {
+{
     {
-        FrameScratch scratch;
+        unsigned char scratch[320];
     }
     if (!component)
     {
@@ -134,10 +134,12 @@ void ObjectTemplate::setComponent(unsigned int classId, IBase* component)
     IObjectTemplateComponent* comp = static_cast<IObjectTemplateComponent*>(
         component->queryInterface(IID_IObjectTemplateComponent));
 
-    comp->setTemplate(this);                             
+    comp->setTemplate(this);
 
     m_componentMap[classId].replaceQueriedInterface(comp, component);
-                                                         
+    {
+        unsigned char scratch[16];
+    }
 }
 
  

@@ -33,8 +33,8 @@ const float LAST_HIT_DIRECTION_SCALE = 1000.0f;
 
 inline void readDirection(io::BitStream* stream, Vec3& direction)
 /* RECON: unverified */ {
-    direction = stream->readCompressedVector(stream->getCompressionVector(),
-                                             LAST_HIT_DIRECTION_SCALE);
+    direction = stream->readCompressedVector(
+        *reinterpret_cast<const Vec3*>(stream->m_compressionVector), LAST_HIT_DIRECTION_SCALE);
 }
 
 }  
@@ -56,41 +56,8 @@ int KilledByEvent::getType() const
  
  
  
-void KilledByEvent::executeClient()
-/* RECON: different 33:17189 */ {
-    eventManager->postEvent(ECGameLogic, NOTIFY_KILLED_BY, &m_data, 0.0f);         
-
-    world::IPlayer* found =
-        world::playerManager->getPlayerFromId(m_data.victimPlayerId);              
-    world::IPlayer* victim = getPlayer(found);                                     
-    if (!victim)
-        return;
-
-    world::IObject* vehicle = victim->getVehicle();                                
-    if (!vehicle)
-        return;
-
-    if (vehicle->getTemplate()->getClassID() != world::CID_SoldierTemplate)
-        return;
-
-     
-    world::IArmorGLComp* armor = static_cast<world::IArmorGLComp*>(
-        world::object_detail::LayoutAccess::armorComponent(vehicle));              
-
-    armor->setLastHitBoneIndex(m_data.lastHitBoneIndex, true);                     
-    armor->setLastHitDirection(m_data.lastHitDirection, true);                     
-}
-
- 
- 
-bool KilledByEvent::executeServer(int  )
-{
-    return game->queryInterface(IID_IGameServer) != 0;
-}
-
- 
 bool KilledByEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:13031 */ {
+{
     m_data.killerPlayerId = stream->readUnsigned(8);
     m_data.victimPlayerId = stream->readUnsigned(8);
     m_data.isKillerPlayerAlive = stream->readBool();
@@ -157,6 +124,41 @@ bool KilledByEvent::serialize(io::BitStream* stream)
         return true;
     stream->clearError();
     return false;
+}
+
+
+
+
+void KilledByEvent::executeClient()
+/* RECON: different 33:17189 */ {
+    eventManager->postEvent(ECGameLogic, NOTIFY_KILLED_BY, &m_data, 0.0f);
+
+    world::IPlayer* found =
+        world::playerManager->getPlayerFromId(m_data.victimPlayerId);
+    world::IPlayer* victim = getPlayer(found);
+    if (!victim)
+        return;
+
+    world::IObject* vehicle = victim->getVehicle();
+    if (!vehicle)
+        return;
+
+    if (vehicle->getTemplate()->getClassID() != world::CID_SoldierTemplate)
+        return;
+
+
+    world::IArmorGLComp* armor = static_cast<world::IArmorGLComp*>(
+        world::object_detail::LayoutAccess::armorComponent(vehicle));
+
+    armor->setLastHitBoneIndex(m_data.lastHitBoneIndex, true);
+    armor->setLastHitDirection(m_data.lastHitDirection, true);
+}
+
+
+
+bool KilledByEvent::executeServer(int  )
+{
+    return game->queryInterface(IID_IGameServer) != 0;
 }
 
 }  

@@ -64,10 +64,12 @@ std::string AITemplateManager::create(std::string name)
  
  
 std::string AITemplateManager::addPlugIn(std::string name)
-/* RECON: different 33:14155 */ {
-    char buffer[300];
+{
     if (!m_active)
+    {
+        BF_ASSERT(!"No active template");
         return "Error: No active template";
+    }
 
     AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);
     if (plugIn)

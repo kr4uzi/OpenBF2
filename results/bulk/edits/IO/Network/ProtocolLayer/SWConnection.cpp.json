@@ -143,6 +143,14 @@
     {
       "new": "            {\n                std::string func(\"\");\n                std::string file(\"IO/Network/ProtocolLayer/SWConnection.cpp\");\n                Debug debug(DEBUGTYPE_6, file, 574, func);\n                debug << \"how did we end up here?\";\n            }\n",
       "old": "            Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/SWConnection.cpp\", 574)\n                << \"how did we end up here?\";\n"
+    },
+    {
+      "new": "int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* length)\n{\n    BF_ASSERT(dest && length);\n\n    Packet* const front = m_recvBuffer->getFront();\n    if (!front)\n",
+      "old": "int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* length)\n{\n    Packet* const front = m_recvBuffer->getFront();\n    if (!front)\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/SWConnection.cpp\", 574)\n                << \"how did we end up here?\";\n",
+      "old": "            {\n                std::string func(\"\");\n                std::string file(\"IO/Network/ProtocolLayer/SWConnection.cpp\");\n                Debug debug(DEBUGTYPE_6, file, 574, func);\n                debug << \"how did we end up here?\";\n            }\n"
     }
   ],
   "version": 1

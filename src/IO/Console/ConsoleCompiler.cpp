@@ -52,15 +52,17 @@ void ConsoleCompiler::addLine(const std::string& line)
  
  
 void ConsoleCompiler::executeCompiled()
-/* RECON: different 33:53042 */ {
+{
     char buffer[1024];
-    char path[260];
     char tag;
     int size;
     while (m_file->getAvailableBytes() != 0)
     {
         m_file->read(&tag, 1);
         m_file->read(size);
+        {
+            char text[320];
+        }
         m_file->read(buffer, static_cast<unsigned int>(size));
         buffer[size] = '\0';
         if (tag == 'W')

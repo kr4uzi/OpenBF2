@@ -155,6 +155,22 @@
     {
       "new": "",
       "old": "\n \n \nint UnixFileSystem::findFiles(const std::string& path, bool recursive, std::list<FileInfo>& out)\n{\n    std::string p(path);\n    fixUnixPath(p);\n\n    return findFiles_recursionHelper(p, recursive, out, (unsigned int)p.size());\n}\n\n \n\n\n \n \nconst std::string& UnixFileSystem::getHomeSubstitution() const\n{\n#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED\n     \n    return macos::clientDataDirectory();\n#else\n    Debug(DEBUGTYPE_6, __FILE__, 435)\n        << \"dep: dedicated servers aren't allowed to write to @HOME@\";\n\n    static const std::string hd(\"/tmp\");\n    return hd;\n#endif\n}\n\n \nvoid IFileSystem::init()\n{\n}\n\n \n \nbool IFileSystem::isLastFileOpenedFromArchive() const\n{\n    return false;\n}\n\n \n \n \nvoid UnixFileSystem::update()\n{\n}\n\n \nvoid UnixFileSystem::logError(const char*, const std::string&)\n{\n    char buffer[320];\n    (void)buffer;\n}\n\n \nconst std::string& UnixFileSystem::getRootSubstitution() const\n{\n    static std::string cwd(\".\");\n    return cwd;\n}\n\n}  \n"
+    },
+    {
+      "new": "}\n\n\nconst std::string& UnixFileSystem::getHomeSubstitution() const\n{\n#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED\n\n    return macos::clientDataDirectory();\n#else\n    Debug(DEBUGTYPE_6, __FILE__, 435).getStream()\n        << \"dep: dedicated servers aren't allowed to write to @HOME@\";\n\n    static const std::string hd(\"/tmp\");\n    return hd;\n#endif\n}\n\n\n \n \nbool UnixFileSystem::getFullFileName(std::string& path)\n",
+      "old": "}\n\n\n \n \nbool UnixFileSystem::getFullFileName(std::string& path)\n"
+    },
+    {
+      "new": " \n\n \nbool UnixFileSystem::copyFile(const std::string& from, const std::string& to, bool failIfExists)\n",
+      "old": " \nbool UnixFileSystem::copyFile(const std::string& from, const std::string& to, bool failIfExists)\n"
+    },
+    {
+      "new": "\n\nbool UnixFileSystem::readFile(const std::string& name, void* buffer, unsigned int size,\n",
+      "old": "\n \nbool UnixFileSystem::readFile(const std::string& name, void* buffer, unsigned int size,\n"
+    },
+    {
+      "new": "",
+      "old": "const std::string& UnixFileSystem::getHomeSubstitution() const\n{\n#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED\n\n    return macos::clientDataDirectory();\n#else\n    Debug(DEBUGTYPE_6, __FILE__, 435)\n        << \"dep: dedicated servers aren't allowed to write to @HOME@\";\n\n    static const std::string hd(\"/tmp\");\n    return hd;\n#endif\n}\n\n\n"
     }
   ],
   "version": 1

@@ -7,6 +7,14 @@
     {
       "new": "    WheelMatrix m_matrix;                  \n",
       "old": "    Mat4 m_matrix;                         \n"
+    },
+    {
+      "new": "    WheelMatrixRow row[4];\n};\n\nstruct WheelContactOffset\n{\n    WheelContactOffset(float x, float y, float z) { v[0] = x; v[1] = y; v[2] = z; }\n    float v[3];\n};\n",
+      "old": "    WheelMatrixRow row[4];\n};\n"
+    },
+    {
+      "new": "    WheelContactOffset m_contactOffset;\n",
+      "old": "    Vec3 m_contactOffset;                  \n"
     }
   ],
   "version": 1

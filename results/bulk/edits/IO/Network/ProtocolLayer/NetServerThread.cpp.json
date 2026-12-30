@@ -27,6 +27,50 @@
     {
       "new": "    stopMutex->unlock();\n}\n",
       "old": "    m_netServer->m_stopMutex.unlock();\n}\n"
+    },
+    {
+      "new": "#include \"NetServer.h\"\n#include \"../../../Core/Debug.h\"\n#include \"../SocketManager.h\"                 \n",
+      "old": "#include \"NetServer.h\"\n#include \"../SocketManager.h\"                 \n"
+    },
+    {
+      "new": "\nclass ScopedLock\n{\npublic:\n    explicit ScopedLock(Mutex* mutex) : m_mutex(mutex) { m_mutex->lock(); }\n    ~ScopedLock() { m_mutex->unlock(); }\n\nprivate:\n    Mutex* m_mutex;\n\n    ScopedLock(const ScopedLock&);\n    ScopedLock& operator=(const ScopedLock&);\n};\n\n\nNetServerThread::NetServerThread(NetServer* server)\n",
+      "old": "\n \nNetServerThread::NetServerThread(NetServer* server)\n"
+    },
+    {
+      "new": "",
+      "old": "    Mutex* stopMutex;\n"
+    },
+    {
+      "new": "        {\n            ScopedLock lock(&m_netServer->m_stopMutex);\n            if (m_netServer->m_stopRequested)\n                break;\n        }\n",
+      "old": "        stopMutex = &m_netServer->m_stopMutex;\n        stopMutex->lock();\n        if (m_netServer->m_stopRequested)\n            break;\n        stopMutex->unlock();\n"
+    },
+    {
+      "new": "        m_netServer->m_mutex.lock();\n",
+      "old": "        m_netServer->m_mutex.lock();                     \n"
+    },
+    {
+      "new": "        int connectionId;\n        m_netServer->_updateConnections(&connectionId);\n",
+      "old": "        int status[76];\n        m_netServer->_updateConnections(status);\n"
+    },
+    {
+      "new": "            result = m_netServer->_update(&connectionId);\n",
+      "old": "            result = m_netServer->_update(status);\n"
+    },
+    {
+      "new": "        while (result != PResult_8 && result != PResult_14);\n        BF_ASSERT(result == PResult_8);\n",
+      "old": "        while (result != 8 && result != 14);             \n"
+    },
+    {
+      "new": "        const bool leaving = m_netServer->m_shuttingDown;\n",
+      "old": "        const bool leaving = m_netServer->m_shuttingDown;     \n"
+    },
+    {
+      "new": "            break;\n",
+      "old": "            return;                                      \n"
+    },
+    {
+      "new": "",
+      "old": "\n     \n     \n     \n    stopMutex->unlock();\n"
     }
   ],
   "version": 1

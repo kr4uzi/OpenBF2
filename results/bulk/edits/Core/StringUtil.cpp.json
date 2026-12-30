@@ -139,6 +139,10 @@
     {
       "new": "    std::vector<char> buffer(capacity);\n",
       "old": "    std::vector<char> buffer(capacity, '\\0');\n"
+    },
+    {
+      "new": "    std::string::size_type start = path.rfind(\"/\", found - 1);\n    const std::string::size_type end = found + 3;\n",
+      "old": "    const std::string::size_type end = found + 3;\n    std::string::size_type start = path.rfind(\"/\", found - 1);\n"
     }
   ],
   "version": 1

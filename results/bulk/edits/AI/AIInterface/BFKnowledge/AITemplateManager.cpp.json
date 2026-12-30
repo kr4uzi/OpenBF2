@@ -67,6 +67,18 @@
     {
       "new": "    if (m_byName.find(name) != m_byName.end())\n    {\n        BF_ASSERT(!\"Template already exists\");\n        Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/AITemplateManager.cpp\", 38, \"\")\n",
       "old": "    if (m_byName.find(name) != m_byName.end())\n    {\n        Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/AITemplateManager.cpp\", 38, \"\")\n"
+    },
+    {
+      "new": "{\n    if (!m_active)\n",
+      "old": "{\n    char buffer[300];\n    if (!m_active)\n"
+    },
+    {
+      "new": "    {\n        BF_ASSERT(!\"No active template\");\n        return \"Error: No active template\";\n",
+      "old": "        return \"Error: No active template\";\n"
+    },
+    {
+      "new": "    }\n\n    AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);\n",
+      "old": "\n    AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);\n"
     }
   ],
   "version": 1

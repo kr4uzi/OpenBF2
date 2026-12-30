@@ -51,6 +51,10 @@
     {
       "new": "",
       "old": "            unsigned char buffer[0x4000];\n"
+    },
+    {
+      "new": "    {\n        char message[320];\n    }\n    const char* files[5];\n    MD5_CTX md5;\n    files[0] = \"ClientArchives.con\";\n    files[1] = \"ServerArchives.con\";\n    files[2] = \"Init.con\";\n    files[3] = \"GameLogicInit.con\";\n    files[4] = 0;\n    memset(&md5, 0, sizeof(md5));\n    MD5Init(&md5);\n    unsigned char buffer[0x4000];\n    for (const char* const* path = files; *path; ++path)\n    {\n        IStream* stream = fileManager->open(std::string(*path),\n            static_cast<IFileSystem::FileMode>(2), static_cast<IFileSystem::FileAccess>(0), 0);\n        if (stream)\n        {\n            while (static_cast<unsigned int>(stream->getAvailableBytes()) > 0)\n            {\n                const unsigned int count = stream->read(buffer, sizeof(buffer));\n                if (count)\n                    MD5Update(&md5, buffer, count);\n            }\n            stream->release();\n        }\n        else\n        {\n            char message[240];\n",
+      "old": "    char message[192];\n    MD5_CTX md5;\n    const char* files[5];\n    files[0] = \"ClientArchives.con\";\n    files[1] = \"ServerArchives.con\";\n    files[2] = \"Init.con\";\n    files[3] = \"GameLogicInit.con\";\n    files[4] = 0;\n    memset(&md5, 0, sizeof(md5));\n    MD5Init(&md5);\n    unsigned char buffer[0x4000];\n    char text[192];\n    for (const char* const* path = files; *path; ++path)\n    {\n        IStream* stream = fileManager->open(std::string(*path),\n            static_cast<IFileSystem::FileMode>(2), static_cast<IFileSystem::FileAccess>(0), 0);\n        if (stream)\n        {\n            while (static_cast<unsigned int>(stream->getAvailableBytes()) > 0)\n            {\n                const unsigned int count = stream->read(buffer, sizeof(buffer));\n                if (count)\n                    MD5Update(&md5, buffer, count);\n            }\n            stream->release();\n"
     }
   ],
   "version": 1

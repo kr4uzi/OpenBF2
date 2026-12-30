@@ -56,6 +56,18 @@ inline Vec3 vec3Copy(const Vec3& v)
     return Vec3(v.x, v.y, v.z);
 }
 
+inline Vec3 vec3FromFloats(const float* v)
+/* RECON: unverified */ {
+    return Vec3(v[0], v[1], v[2]);
+}
+
+inline Vec3 vec3FromTo(const Vec3& from, const Vec3& to)
+/* RECON: unverified */ {
+    const Vec3 start = vec3FromFloats(&from.x);
+    const Vec3 end = vec3FromFloats(&to.x);
+    return Vec3(end.x - start.x, end.y - start.y, end.z - start.z);
+}
+
 inline Vec3 vec3Difference(const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
     return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -496,13 +508,9 @@ void BinTreeCuller::optimize()
 }
 
 void BinTreeCuller::getObjectsByOriginAndRadius(Node* node)
-/* RECON: different 33:40828 */ {
-    const Vec3 nodePosition = node->position;
-    const Vec3 queryOrigin = m_queryOrigin;
-    const Vec3 delta(nodePosition.x - queryOrigin.x,
-                     nodePosition.y - queryOrigin.y,
-                     nodePosition.z - queryOrigin.z);
-    const float distanceSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+{
+    const Vec3 delta = vec3FromTo(node->position, m_queryOrigin);
+    const float distanceSq = vec3LengthSquared(delta);
     const float combinedRadius = node->radius + m_queryRadius;
     if (distanceSq > combinedRadius * combinedRadius)
         return;

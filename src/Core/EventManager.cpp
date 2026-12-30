@@ -240,13 +240,7 @@ void EventManager::removePendingEvents()
         popEvent();
 }
 
- 
 
-
- 
- 
- 
- 
 bool EventManager::registerEvent(EventCategory category, unsigned int id, const std::string& name)
 {
     std::map<int, std::string>& names = m_eventNames[category];
@@ -254,9 +248,6 @@ bool EventManager::registerEvent(EventCategory category, unsigned int id, const 
     std::map<int, std::string>::iterator it = names.find(id);
     if (it != names.end())
     {
-
-     
-     
         Debug(DEBUGTYPE_6, "Core/EventManager.cpp", 73)
             << "Event " << id << " in cat " << category << " already registed as " << it->second;
         return false;
@@ -271,10 +262,21 @@ bool EventManager::registerEvent(EventCategory category, unsigned int id, const 
 }
 
 
- 
- 
+IBase* EventManager::create(unsigned int iid, IBase* outer)
+{
+    if (outer != 0)
+        return 0;
+
+    EventManager* self = new EventManager();
+    void* itf = self->queryInterface(iid);
+    if (itf == 0)
+        self->release();
+    return static_cast<IBase*>(itf);
+}
+
+
 bool EventManager::unregisterEvent(EventCategory category, unsigned int id)
-/* RECON: different 33:47643 */ {
+{
     std::map<int, std::string>& names = m_eventNames[category];
 
     if (names.find(id) == names.end())
@@ -287,6 +289,7 @@ bool EventManager::unregisterEvent(EventCategory category, unsigned int id)
     names.erase(id);
     return true;
 }
+
 
  
  
@@ -545,22 +548,6 @@ void EventManager::unregisterAllHandlers()
             delete node;
         }
     }
-}
-
- 
-
-
- 
-IBase* EventManager::create(unsigned int iid, IBase* outer)
-{
-    if (outer != 0)
-        return 0;
-
-    EventManager* self = new EventManager();         
-    void* itf = self->queryInterface(iid);
-    if (itf == 0)
-        self->release();
-    return static_cast<IBase*>(itf);
 }
 
 }  

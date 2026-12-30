@@ -175,6 +175,34 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 133, \"\").getStream()\n",
       "old": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 133, \"\")\n"
+    },
+    {
+      "new": "",
+      "old": "bool DemoRecorder::initRender()\n{\n    demoSpectatorCamera = new DemoSpectatorCamera(this);              \n    renderType = 1;\n    if (!openPlaybackStream(demoConfig.demoFile))\n        return false;\n    if (!playCameraFromStream(demoConfig.cameraFile))\n        return false;\n    runDemoCameraConfig(\"Settings/demo-playcam.con\");\n    return true;\n}\n\n \n \n"
+    },
+    {
+      "new": "\n\n\nbool DemoRecorder::initRender()\n{\n    demoSpectatorCamera = new DemoSpectatorCamera(this);\n    renderType = 1;\n    if (!openPlaybackStream(demoConfig.demoFile))\n        return false;\n    if (!playCameraFromStream(demoConfig.cameraFile))\n        return false;\n    runDemoCameraConfig(\"Settings/demo-playcam.con\");\n    return true;\n}\n\nvoid DemoRecorder::handleSpecialPacket(DemoRecorderSpecialPacket packet)\n{\n    switch (packet)\n    {\n    case DemoRecorderSpecialPacket_InitialState:\n        if (renderType == 1)\n            renderType = 2;\n        break;\n    default:\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\")\n            << \"Invalid special packet \" << static_cast<int>(packet);\n        break;\n    }\n}\n\nvoid DemoRecorder::writeData(int tick, io::BitStream* stream)\n",
+      "old": "\n \n \nvoid DemoRecorder::writeData(int tick, io::BitStream* stream)\n"
+    },
+    {
+      "new": "",
+      "old": " \n \nvoid DemoRecorder::handleSpecialPacket(DemoRecorderSpecialPacket packet)\n{\n    if (packet != DemoRecorderSpecialPacket_InitialState)\n    {\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\")\n            << \"Invalid special packet \" << static_cast<int>(packet);\n        return;\n    }\n    if (renderType == 1)\n        renderType = 2;\n}\n\n \n"
+    },
+    {
+      "new": "\nvoid DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)\n",
+      "old": "\n \n \n \nvoid DemoRecorder::writeFakePacketData(io::BitStream* stream, int tick)\n"
+    },
+    {
+      "new": "    writeValue(zStreamFile, tick);\n    writeValue(zStreamFile, bytes);\n    zStreamFile->write(buffer, bytes);\n}\n\n \n \n \n\n \n \nDemoRecorder::~DemoRecorder()\n",
+      "old": "    writeValue(zStreamFile, tick);\n    writeValue(zStreamFile, bytes);\n    zStreamFile->write(buffer, bytes);\n}\n\n \n \nDemoRecorder::~DemoRecorder()\n"
+    },
+    {
+      "new": "\n\nvoid DemoRecorder::internalHandlePlayerInput(const io::PlayerInput& input, float deltaTime)\n",
+      "old": "\n \nvoid DemoRecorder::internalHandlePlayerInput(const io::PlayerInput& input, float deltaTime)\n"
+    },
+    {
+      "new": "\n\nvoid DemoRecorder::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov)\n",
+      "old": "\n \nvoid DemoRecorder::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov)\n"
     }
   ],
   "version": 1
