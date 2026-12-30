@@ -147,6 +147,10 @@
     {
       "new": "    IPlayerControlObject* control = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));\n    if (control)\n        goto addPlayer;\n\nvisitChildren:\n    for (IObject* child = object->getChild(); child; child = object_detail::LayoutAccess::sibling(child))\n        getAllPlayers(child, players);\n    return;\n\naddPlayer:\n    addOccupingPlayer(control, players);\n    goto visitChildren;\n",
       "old": "    addOccupingPlayer(static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject)), players);\n    for (IObject* child = object->getChild(); child; child = object_detail::LayoutAccess::sibling(child))\n        getAllPlayers(child, players);\n"
+    },
+    {
+      "new": "    const int modulus = 2147483647;\n    const unsigned int seed = (WorldPref::getTickCount() & 0x3FF) + 3793797;\n    int lowprd = (seed & 65535) * 24112;\n    int hi31 = (seed >> 16) * 24112 + (lowprd >> 16);\n    int zi = ((lowprd & 65535) - modulus) + ((hi31 & 32767) << 16) + (hi31 >> 15);\n    if (zi < 0)\n        zi += modulus;\n    lowprd = (zi & 65535) * 26143;\n    hi31 = (zi >> 16) * 26143 + (lowprd >> 16);\n    zi = ((lowprd & 65535) - modulus) + ((hi31 & 32767) << 16) + (hi31 >> 15);\n    if (zi < 0)\n        zi += modulus;\n    m_lastRandom = zi;\n    const int value = ((zi >> 7) | 1) + 1;\n",
+      "old": "    const unsigned int seed = (static_cast<unsigned int>(WorldPref::getTickCount()) & 0x3FFu) + 3793797u;\n    int lo = static_cast<int>(seed & 0xFFFFu) * 24112;\n    int hi = static_cast<int>(seed >> 16) * 24112;\n    int carry = (lo >> 16) + hi;\n    int r = (lo & 0xFFFF) + ((carry & 0x7FFF) << 16) + (carry >> 15);\n    int x = r - 0x7FFFFFFF;\n    if (x < 0)\n        x = r;\n    lo = (x & 0xFFFF) * 26143;\n    hi = (x >> 16) * 26143;\n    carry = (lo >> 16) + hi;\n    r = (lo & 0xFFFF) + ((carry & 0x7FFF) << 16) + (carry >> 15);\n    x = r - 0x7FFFFFFF;\n    if (x < 0)\n        x = r;\n    m_lastRandom = x;\n    const int value = ((x >> 7) | 1) + 1;\n"
     }
   ],
   "version": 1

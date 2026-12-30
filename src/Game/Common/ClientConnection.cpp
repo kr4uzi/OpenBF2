@@ -407,7 +407,7 @@ void ClientConnection::setConnectionType(ConnectionType type)
  
  
 bool ClientConnection::processReceivedPacket(io::BitStream* stream)
-/* RECON: different 33:43392 */ {
+{
     bool ranAnEvent  = false;
     bool ok          = true;
 
@@ -437,7 +437,7 @@ bool ClientConnection::processReceivedPacket(io::BitStream* stream)
 
     if (stream)
     {
-        if (!asStream(m_ghostManager)->processReceivedPacket(stream))      
+        if (!m_ghostManager->processReceivedPacket(stream))
             ok = false;
     }
     else if (!ranAnEvent)

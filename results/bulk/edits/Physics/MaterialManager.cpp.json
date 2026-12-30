@@ -203,6 +203,10 @@
     {
       "new": "void MaterialManager::removeMaterial(unsigned int id)\n{\n    if (!(id < 10000u))\n    {\n        char message[320];\n        if (false)\n            std::sprintf(message, \"%s(%d): %s %u\", __FILE__, __LINE__, \"id < 10000\", id);\n#if defined(_MSC_VER)\n",
       "old": "void MaterialManager::removeMaterial(unsigned int id)\n{\n    if (!(id < 10000u))\n    {\n        char message[320];\n        char number[8];\n#if defined(_MSC_VER)\n"
+    },
+    {
+      "new": "namespace hfe {\n\n// The cell table keeps the address of the hash functor its constructor was given (a temporary).\ntemplate <>\ninline Hash<unsigned int, world::IMMCell*, UIntHashFunc>::Hash(unsigned int maxSize)\n{\n    const UIntHashFunc& hashFunc = UIntHashFunc();\n    m_maxSize = maxSize;\n    m_hashFunc = &hashFunc;\n\n    m_buckets = new Node*[m_maxSize];\n    for (unsigned int i = 0; i < m_maxSize; ++i)\n        m_buckets[i] = 0;\n}\n\nnamespace world {\n",
+      "old": "namespace hfe {\nnamespace world {\n"
     }
   ],
   "version": 1

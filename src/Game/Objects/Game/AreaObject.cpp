@@ -24,11 +24,12 @@ static inline void setRow(float* row, float x, float y, float z, float w)
     row[3] = w;
 }
 
-static inline Vec3 addPosition(const Vec3& offset, const Vec3& position)
+static inline Vec3 addPosition(const Vec3& position, const Vec3& offset)
 /* RECON: unverified */ {
-    return Vec3(offset.x + position.x,
-                offset.y + position.y,
-                offset.z + position.z);
+    const float* p = &position.x;
+    return Vec3(offset.x + p[0],
+                offset.y + p[1],
+                offset.z + p[2]);
 }
 
 AreaObject::AreaObject(const AreaObjectTemplate* objectTemplate)
@@ -189,7 +190,7 @@ void AreaObject::handleFrameUpdate(float)
 
  
 void AreaObject::addAbsolutePoint()
-/* RECON: different 33:50668 */ {
+{
     const Vec3 origin;
     const Vec3& position = getAbsolutePosition();
     const Vec3 relative(origin.x - position.x,
@@ -203,7 +204,7 @@ void AreaObject::addAbsolutePoint()
         IObject* arrow = arrowTemplate->createObject();
         arrow->init();
         arrow->setAbsolutePosition(
-            addPosition(Vec3(relative.x, 0.0f, relative.z), getAbsolutePosition()));
+            addPosition(getAbsolutePosition(), Vec3(relative.x, 0.0f, relative.z)));
     }
 }
  

@@ -59,6 +59,34 @@
     {
       "new": "            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n        if (!entry)\n            return 0;\n    }\n    else if (objectTemplate->m_aiEnterOnSpawn && isAI)\n    {\n        entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                        team, 0, false, false, true);\n        if (!entry)\n            return 0;\n    }\n",
       "old": "            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n        if (!entry)\n            return 0;\n    }\n"
+    },
+    {
+      "new": "SpawnPoint::~SpawnPoint() {}\n\n\n",
+      "old": "SpawnPoint::~SpawnPoint() {}\n\n"
+    },
+    {
+      "new": "    return world::BFfindEntryPoint(getAbsolutePosition(), isAI ? 15.0f : 5.0f, team, 0,\n",
+      "old": "    const float radius = isAI ? 15.0f : 5.0f;\n    return world::BFfindEntryPoint(getAbsolutePosition(), radius, team, 0,\n"
+    },
+    {
+      "new": "                                   false, false, true) != 0;\n}\n\nworld::IObject* SpawnPoint::getObjectToEnter(bool isAI, int team)\n{\n    const SpawnPointTemplate* objectTemplate =\n        static_cast<const SpawnPointTemplate*>(m_template);\n    world::IPlayerControlObject* entry = 0;\n    if (getEnterOnSpawn())\n    {\n        if (isAI)\n        {\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                            team, 0, false, false, true);\n            if (!entry)\n                return 0;\n        }\n        else\n        {\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n            if (!entry)\n                return 0;\n        }\n    }\n    else if (objectTemplate->m_aiEnterOnSpawn && isAI)\n    {\n        entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                        team, 0, false, false, true);\n        if (!entry)\n            return 0;\n    }\n    return world::getRootParent(reinterpret_cast<world::IObject*>(entry));\n}\n\n",
+      "old": "                                   false, false, true) != 0;\n}\n\n\n"
+    },
+    {
+      "new": "\n\nISpawnPoint* getSpawnPoint(world::IObject* object)\n",
+      "old": " \nISpawnPoint* getSpawnPoint(world::IObject* object)\n"
+    },
+    {
+      "new": "        if (attempt >= 4)\n",
+      "old": "        if (attempt >= 4)                                            \n"
+    },
+    {
+      "new": "",
+      "old": "world::IObject* SpawnPoint::getObjectToEnter(bool isAI, int team)\n{\n    const SpawnPointTemplate* const objectTemplate =\n        static_cast<const SpawnPointTemplate*>(m_template);\n    world::IPlayerControlObject* entry = 0;\n    if (getEnterOnSpawn())\n    {\n        if (isAI)\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                            team, 0, false, false, true);\n        else\n            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,\n                                            team, 0, false, false, true);\n        if (!entry)\n            return 0;\n    }\n    else if (objectTemplate->m_aiEnterOnSpawn && isAI)\n    {\n        entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,\n                                        team, 0, false, false, true);\n        if (!entry)\n            return 0;\n    }\n     \n     \n     \n    return world::getRootParent(reinterpret_cast<world::IObject*>(entry));\n"
+    },
+    {
+      "new": "}\n",
+      "old": "\n}  \n}  \n"
     }
   ],
   "version": 1

@@ -71,6 +71,18 @@
     {
       "new": "        }\n    }\n\n    return false;                        \n",
       "old": "            break;\n        }\n    }\n\n    return false;                        \n"
+    },
+    {
+      "new": "",
+      "old": "    IAsyncResult* result;\n"
+    },
+    {
+      "new": "        entry.result.replaceQueriedInterface(\n            m_stream->beginRead(entry.buffer, entry.offset, entry.size),\n            static_cast<IAsyncResult*>(0));\n",
+      "old": "        result = m_stream->beginRead(entry.buffer, entry.offset, entry.size);\n"
+    },
+    {
+      "new": "        entry.result.replaceQueriedInterface(\n            m_stream->beginWrite(entry.buffer, entry.offset, entry.size),\n            static_cast<IAsyncResult*>(0));\n",
+      "old": "        result = m_stream->beginWrite(entry.buffer, entry.offset, entry.size);\n    entry.result.assignQueriedInterface(result, static_cast<IAsyncResult*>(0));\n"
     }
   ],
   "version": 1

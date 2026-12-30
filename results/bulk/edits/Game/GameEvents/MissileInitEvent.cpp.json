@@ -19,6 +19,22 @@
     {
       "new": "    m_useDefaultVehicle = stream->readBool();\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n",
       "old": "    int useDefaultVehicle = 0;\n    stream->readBits(&useDefaultVehicle, 1);\n    m_useDefaultVehicle = (useDefaultVehicle == 1);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
+    },
+    {
+      "new": "    return GEMissileInit;\n}\n\n\n\nbool MissileInitEvent::deSerialize(io::BitStream* stream)\n{\n    m_projectileNetId = stream->readUnsigned(16);\n    m_playerId = stream->readUnsigned(8);\n    m_weaponSlot = stream->readUnsigned(4);\n\n    m_useDefaultVehicle = stream->readBool();\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\n\n\nbool MissileInitEvent::serialize(io::BitStream* stream)\n{\n    int type = getType();\n    stream->writeBits(&type, gameEventTypeIdBitCount());\n\n    int projectileNetId = m_projectileNetId;\n    stream->writeBits(&projectileNetId, 16);\n\n    int playerId = m_playerId;\n    stream->writeBits(&playerId, 8);\n\n    int weaponSlot = m_weaponSlot;\n    stream->writeBits(&weaponSlot, 4);\n\n    int useDefaultVehicle = m_useDefaultVehicle ? 1 : 0;\n    stream->writeBits(&useDefaultVehicle, 1);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n",
+      "old": "    return GEMissileInit;\n}\n"
+    },
+    {
+      "new": "",
+      "old": " \n \nbool MissileInitEvent::deSerialize(io::BitStream* stream)\n{\n    m_projectileNetId = stream->readUnsigned(16);\n    m_playerId = stream->readUnsigned(8);\n    m_weaponSlot = stream->readUnsigned(4);\n\n    m_useDefaultVehicle = stream->readBool();\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n"
+    },
+    {
+      "new": "",
+      "old": "\n \n \nbool MissileInitEvent::serialize(io::BitStream* stream)\n{\n    int type = getType();\n    stream->writeBits(&type, gameEventTypeIdBitCount());\n\n    int projectileNetId = m_projectileNetId;\n    stream->writeBits(&projectileNetId, 16);\n\n    int playerId = m_playerId;\n    stream->writeBits(&playerId, 8);\n\n    int weaponSlot = m_weaponSlot;\n    stream->writeBits(&weaponSlot, 4);\n\n    int useDefaultVehicle = m_useDefaultVehicle ? 1 : 0;\n    stream->writeBits(&useDefaultVehicle, 1);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
+    },
+    {
+      "new": "",
+      "old": "\n}  \n}  \n"
     }
   ],
   "version": 1

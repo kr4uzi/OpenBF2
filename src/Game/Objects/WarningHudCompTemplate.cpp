@@ -17,6 +17,20 @@ namespace world {
  
  
  
+
+ 
+
+ 
+ 
+
+ 
+
+ 
+
+ 
+ 
+ 
+ 
 WarningHudComp::WarningHudComp(WarningHudCompTemplate* componentTemplate)
     : m_refCount(1)
     , m_componentTemplate(componentTemplate)
@@ -53,7 +67,6 @@ void* WarningHudComp::queryInterface(unsigned int iid) const
     return 0;
 }
 
- 
 unsigned int WarningHudComp::getInterfaceID() const
 {
     return IID_IWarningHudComp;
@@ -83,24 +96,19 @@ void WarningHudComp::handleUpdate(float)
 {
 }
 
- 
- 
-void WarningHudComp::setWarningState(WarningState state)
-/* RECON: different 33:28802 */ {
-    const int next = static_cast<int>(state);
-    const int current = static_cast<int>(m_warningState);
-
-    if (next == 0 && current != 0)
+inline void WarningHudComp::setWarningState(WarningState state)
+{
+    if (state == 0 && m_warningState != 0)
     {
         g_bfSound->stopSound(m_componentTemplate->m_hudInfo.firstWarningSound);
         g_bfSound->stopSound(m_componentTemplate->m_hudInfo.secondWarningSound);
     }
-    else if (next == 2 && current != 2)
+    else if (state == 2 && m_warningState != 2)
     {
         g_bfSound->stopSound(m_componentTemplate->m_hudInfo.firstWarningSound);
         g_bfSound->playSound(m_componentTemplate->m_hudInfo.secondWarningSound);
     }
-    else if (next == 1 && current != 1)
+    else if (state == 1 && m_warningState != 1)
     {
         g_bfSound->stopSound(m_componentTemplate->m_hudInfo.secondWarningSound);
         g_bfSound->playSound(m_componentTemplate->m_hudInfo.firstWarningSound);
@@ -114,22 +122,16 @@ WarningState WarningHudComp::getWarningState()
     return m_warningState;
 }
 
- 
 WarningHudInfo* WarningHudComp::getHudInfo()
 {
     return &m_componentTemplate->m_hudInfo;
 }
 
- 
 std::string* WarningHudComp::getHudIcons()
 {
     return &m_componentTemplate->m_warningIcon;
 }
 
- 
- 
- 
- 
 WarningHudCompTemplate::WarningHudCompTemplate()
     : m_refCount(1)
     , m_firstComponentPending(true)
@@ -270,6 +272,7 @@ bool WarningHudCompTemplate::makeScript(io::IStream* stream)
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
+
 
 #if defined(_MSC_VER) && defined(_M_IX86)
  

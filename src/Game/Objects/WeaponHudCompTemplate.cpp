@@ -110,18 +110,7 @@ public:
         return m_template->getGuiIndex();
     }
 
-    virtual std::string getCrossHairIcon()
-    /* RECON: different 33:36325 */ {
-        if (m_object)
-        {
-            IWeaponObject* weapon = static_cast<IWeaponObject*>(
-                m_object->queryInterface(IID_IWeaponObject));
-            if (weapon && weapon->isFiring() &&
-                !m_template->getAltCrosshairIcon().empty())
-                return m_template->getAltCrosshairIcon();
-        }
-        return m_template->getCrosshairIcon();
-    }
+    virtual std::string getCrossHairIcon();
 
     virtual void setLockState(WarningState state)
     /* RECON: different 33:23550 */ {
@@ -487,6 +476,19 @@ bool WeaponHudCompTemplate::makeScript(io::IStream* stream)
 
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
+}
+
+std::string WeaponHudComp::getCrossHairIcon()
+{
+    if (m_object)
+    {
+        IWeaponObject* weapon = static_cast<IWeaponObject*>(
+            m_object->queryInterface(IID_IWeaponObject));
+        if (weapon && weapon->isFiring() &&
+            !m_template->getAltCrosshairIcon().empty())
+            return m_template->getAltCrosshairIcon();
+    }
+    return m_template->getCrosshairIcon();
 }
 
 #if defined(_M_IX86)

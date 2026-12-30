@@ -99,6 +99,7 @@ SpawnPoint::SpawnPoint(const SpawnPointTemplate* objectTemplate)
 
 SpawnPoint::~SpawnPoint() /* RECON: unverified */ {}
 
+
 void SpawnPoint::addRef()  { ++m_refCount; }
 int  SpawnPoint::getRef()  { return m_refCount; }
 int  SpawnPoint::release()
@@ -360,13 +361,44 @@ bool SpawnPoint::getActive(bool isAI, int team)
     }
 
      
-    const float radius = isAI ? 15.0f : 5.0f;
-    return world::BFfindEntryPoint(getAbsolutePosition(), radius, team, 0,
+    return world::BFfindEntryPoint(getAbsolutePosition(), isAI ? 15.0f : 5.0f, team, 0,
                                    false, false, true) != 0;
 }
 
+world::IObject* SpawnPoint::getObjectToEnter(bool isAI, int team)
+{
+    const SpawnPointTemplate* objectTemplate =
+        static_cast<const SpawnPointTemplate*>(m_template);
+    world::IPlayerControlObject* entry = 0;
+    if (getEnterOnSpawn())
+    {
+        if (isAI)
+        {
+            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,
+                                            team, 0, false, false, true);
+            if (!entry)
+                return 0;
+        }
+        else
+        {
+            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,
+                                            team, 0, false, false, true);
+            if (!entry)
+                return 0;
+        }
+    }
+    else if (objectTemplate->m_aiEnterOnSpawn && isAI)
+    {
+        entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,
+                                        team, 0, false, false, true);
+        if (!entry)
+            return 0;
+    }
+    return world::getRootParent(reinterpret_cast<world::IObject*>(entry));
+}
 
- 
+
+
 ISpawnPoint* getSpawnPoint(world::IObject* object)
 {
     return static_cast<ISpawnPoint*>(object->queryInterface(IID_ISpawnPoint));    
@@ -458,7 +490,7 @@ bool SpawnPoint::getSpawnPosition(Vec3& out, bool checkAI)
             }
         }
 
-        if (attempt >= 4)                                            
+        if (attempt >= 4)
             return false;
     }
 }
@@ -636,37 +668,8 @@ const Vec3& SpawnPoint::getSpawnRotation()
  
  
  
-world::IObject* SpawnPoint::getObjectToEnter(bool isAI, int team)
-/* RECON: different 33:50983 */ {
-    const SpawnPointTemplate* const objectTemplate =
-        static_cast<const SpawnPointTemplate*>(m_template);
-    world::IPlayerControlObject* entry = 0;
-    if (getEnterOnSpawn())
-    {
-        if (isAI)
-            entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,
-                                            team, 0, false, false, true);
-        else
-            entry = world::BFfindEntryPoint(getAbsolutePosition(), 5.0f,
-                                            team, 0, false, false, true);
-        if (!entry)
-            return 0;
-    }
-    else if (objectTemplate->m_aiEnterOnSpawn && isAI)
-    {
-        entry = world::BFfindEntryPoint(getAbsolutePosition(), 15.0f,
-                                        team, 0, false, false, true);
-        if (!entry)
-            return 0;
-    }
-     
-     
-     
-    return world::getRootParent(reinterpret_cast<world::IObject*>(entry));
 }
-
-}  
-}  
+}
 /* RECON: missing 33:14985 dice::hfe::world::Object::setRotationSecondary */
 /* RECON: missing 33:15427 dice::hfe::world::Object::getObjectInDestroyList */
 /* RECON: missing 33:21470 dice::hfe::world::Object::getRotationSecondary */

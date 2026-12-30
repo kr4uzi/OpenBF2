@@ -108,6 +108,11 @@ public:
                            const Vec3&, const Vec3&, int, bool, bool, bool) = 0;
 };
 
+inline void setVec3(Vec3& out, const float* v)
+/* RECON: unverified */ {
+    out.set(v[0], v[1], v[2]);
+}
+
 }
 
  
@@ -218,12 +223,12 @@ int BFGameEffector::respawnBot(IAIPlayer* player)
  
  
 void BFGameEffector::forceSpawnBot(IAIPlayer* player, const Vec3& position, const Vec3& rotation)
-/* RECON: different 33:37977 */ {
+{
     if (!settings->boolGet(std::string("GSIsServer"), false))
         return;
     std::pair<Vec3, Vec3> at;
-    at.first = position;
-    at.second = rotation;
+    setVec3(at.first, &position.x);
+    setVec3(at.second, &rotation.x);
     static_cast<ServerGameLogic*>(gameLogic)->spawnPlayer(player->getPlayer(), &at);
 }
 

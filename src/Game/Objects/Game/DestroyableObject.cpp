@@ -109,7 +109,7 @@ static inline IArmorGLComp* findArmor(IObject* object)
 bool DestroyableObject::handleCollision(IObject* other, const Vec3& position, const Vec3& normal,
                                         const Vec3& velocity, int material, int otherMaterial,
                                         CollisionFaceInfo* faceA, CollisionFaceInfo* faceB)
-/* RECON: different 33:62112 */ {
+{
     const bool r = Bundle::handleCollision(other, position, normal, velocity, material, otherMaterial,
                                            faceA, faceB);
     IArmorGLComp* const armor = findArmor(this);
@@ -119,13 +119,11 @@ bool DestroyableObject::handleCollision(IObject* other, const Vec3& position, co
         static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(this));    
     if (!mesh)
         return r;
-    if (gameLogic->isServer() || mesh->hasWreckGeom())                   
-    {
-        if (armor->isDestroyed() == true)                                
-            return mesh ? mesh->hasWreckGeom() : false;
-        return r;
-    }
-    return false;
+    if (!gameLogic->isServer() && !mesh->hasWreckGeom())
+        return false;
+    if (armor->isDestroyed() == true && mesh)
+        return mesh->hasWreckGeom();
+    return r;
 }
 
 

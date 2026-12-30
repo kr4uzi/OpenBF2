@@ -11,6 +11,46 @@
     {
       "new": "#include <iostream>\n#include \"WarningHudCompTemplate.h\"\n",
       "old": "\n#include \"WarningHudCompTemplate.h\"\n"
+    },
+    {
+      "new": "namespace world {\n\n\n \n \n \n\n \n\n \n \n\n \n\n \n\n \n \n \n \n",
+      "old": "namespace world {\n\n\n \n \n \n"
+    },
+    {
+      "new": "\nunsigned int WarningHudComp::getInterfaceID() const\n",
+      "old": "\n \nunsigned int WarningHudComp::getInterfaceID() const\n"
+    },
+    {
+      "new": "inline void WarningHudComp::setWarningState(WarningState state)\n",
+      "old": " \n \nvoid WarningHudComp::setWarningState(WarningState state)\n"
+    },
+    {
+      "new": "    if (state == 0 && m_warningState != 0)\n",
+      "old": "    const int next = static_cast<int>(state);\n    const int current = static_cast<int>(m_warningState);\n\n    if (next == 0 && current != 0)\n"
+    },
+    {
+      "new": "    else if (state == 2 && m_warningState != 2)\n",
+      "old": "    else if (next == 2 && current != 2)\n"
+    },
+    {
+      "new": "    else if (state == 1 && m_warningState != 1)\n",
+      "old": "    else if (next == 1 && current != 1)\n"
+    },
+    {
+      "new": "\nWarningHudInfo* WarningHudComp::getHudInfo()\n",
+      "old": "\n \nWarningHudInfo* WarningHudComp::getHudInfo()\n"
+    },
+    {
+      "new": "\nstd::string* WarningHudComp::getHudIcons()\n",
+      "old": "\n \nstd::string* WarningHudComp::getHudIcons()\n"
+    },
+    {
+      "new": "\nWarningHudCompTemplate::WarningHudCompTemplate()\n",
+      "old": "\n \n \n \n \nWarningHudCompTemplate::WarningHudCompTemplate()\n"
+    },
+    {
+      "new": "\n\n#if defined(_MSC_VER) && defined(_M_IX86)\n",
+      "old": "\n#if defined(_MSC_VER) && defined(_M_IX86)\n"
     }
   ],
   "version": 1

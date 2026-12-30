@@ -327,6 +327,14 @@
     {
       "new": "\n\n\n\nvoid RagDoll::drawConstraints()\n{\n    hfe::geom::IDebugRenderer* renderer = debugRenderer();\n    hfe::Vec4 red;\n    red.x = 1.0f; red.y = 0.0f; red.z = 0.0f; red.w = 1.0f;\n    for (std::list<RagDollTemplate::Constraint>::iterator it = m_template->m_distanceConstraints.begin();\n         it != m_template->m_distanceConstraints.end(); ++it)\n        queueSegment(renderer, m_particles[it->m_a].m_position, m_particles[it->m_b].m_position, red, true);\n}\n\n\n\n\n\n\n\nVec3 RagDoll::getForward()\n",
       "old": "\n\n \n \n \n \n\nVec3 RagDoll::getForward()\n"
+    },
+    {
+      "new": "inline void vecAddTo(Vec3& a, const Vec3& b) { a.x += b.x; a.y += b.y; a.z += b.z; }\ninline void addComponents(float* a, const Vec3& b) { a[0] += b.x; a[1] += b.y; a[2] += b.z; }\ninline Vec3 vecDelta(const Vec3& a, const Vec3& b) { return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); }\n",
+      "old": "inline void vecAddTo(Vec3& a, const Vec3& b) { a.x += b.x; a.y += b.y; a.z += b.z; }\ninline Vec3 vecDelta(const Vec3& a, const Vec3& b) { return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); }\n"
+    },
+    {
+      "new": "        addComponents(&p.m_acceleration.x, vecTimes(p.m_force, invMass));\n",
+      "old": "        vecAddTo(p.m_acceleration, vecTimes(p.m_force, invMass));\n"
     }
   ],
   "version": 1

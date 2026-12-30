@@ -198,7 +198,7 @@ void Quat::fromMat(const Mat4& m)
  
 
 void Quat::toMat(Mat4& out) const
-/* RECON: different 33:54524 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -221,9 +221,9 @@ void Quat::toMat(Mat4& out) const
     out.m[6] = yz - xw;
     out.m[10] = 1.0f - (xx + yy);
 
-    out.m[3] = out.m[7] = out.m[11] = 0.0f;
     out.m[12] = out.m[13] = out.m[14] = 0.0f;
     out.m[15] = 1.0f;
+    out.m[3] = out.m[7] = out.m[11] = 0.0f;
 #else
      
     const float s = 2.0f / (y * y + x * x + z * z + w * w);

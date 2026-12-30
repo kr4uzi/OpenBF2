@@ -7,6 +7,26 @@
     {
       "new": "bool AIConnection::init(std::string& libraryName)\n{\n    char message[256];\n\n    m_data->m_lib = LoadLibraryBf(libraryName.c_str());\n",
       "old": "bool AIConnection::init(std::string& libraryName)\n{\n    m_data->m_lib = LoadLibraryBf(libraryName.c_str());\n"
+    },
+    {
+      "new": "#include <cstdlib>\n\n#include \"../../../Core/Debug.h\"\n",
+      "old": "#include <cstdlib>                                   \n"
+    },
+    {
+      "new": "",
+      "old": "    char message[256];\n\n"
+    },
+    {
+      "new": "    {\n        BF_ASSERT(classManager);\n        m_data->m_ai = classManager->getSimpleSingleton(std::string(\"AI\"));\n",
+      "old": "    {\n         \n         \n         \n        m_data->m_ai = classManager->getSimpleSingleton(std::string(\"AI\"));\n"
+    },
+    {
+      "new": "        abort();\n",
+      "old": "        abort();                                 \n"
+    },
+    {
+      "new": "    const AIConnectionData* data = m_data;\n    return data->m_lib != 0 && data->m_ai != 0;\n",
+      "old": "    return m_data->m_lib != 0 && m_data->m_ai != 0;\n"
     }
   ],
   "version": 1

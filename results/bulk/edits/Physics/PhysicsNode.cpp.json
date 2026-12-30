@@ -427,6 +427,14 @@
     {
       "new": "      m_inverseInertiaValid(false),\n      m_inverseInertia(makeZeroVec3()),\n      m_gravityCompensateOnContact(-1),\n",
       "old": "      m_inverseInertiaValid(false),\n      m_gravityCompensateOnContact(-1),\n"
+    },
+    {
+      "new": "",
+      "old": "static inline void copyComponents(Vec3& dst, const Vec3& src)\n{\n    dst.x = src.x;\n    dst.y = src.y;\n    dst.z = src.z;\n}\n\n"
+    },
+    {
+      "new": "                const Vec3& zero = Vec3::getZero();\n                position.set(zero.x, zero.y, zero.z);\n",
+      "old": "                copyComponents(position, Vec3::getZero());\n"
     }
   ],
   "version": 1

@@ -145,7 +145,7 @@ bool LocalBoundingBox::inside(const Frustum& frustum) const
  
 bool LocalBoundingBox::isInside(const Vec3& point, const Vec3& ownerPosition,
                                const Mat4& ownerInverse) const
-/* RECON: different 33:59203 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -153,12 +153,16 @@ bool LocalBoundingBox::isInside(const Vec3& point, const Vec3& ownerPosition,
     const float dy = point.y - ownerPosition.y;
     const float dz = point.z - ownerPosition.z;
     const float* m = ownerInverse.m;
-    const Vec3 local(m[0] * dx + m[4] * dy + m[8] * dz,
-                     m[1] * dx + m[5] * dy + m[9] * dz,
-                     m[2] * dx + m[6] * dy + m[10] * dz);
-    if (local.x >= m_min.x && m_max.x >= local.x &&
-        local.y >= m_min.y && m_max.y >= local.y &&
-        local.z >= m_min.z && m_max.z >= local.z)
+    const float x = m[0] * dx + m[4] * dy + m[8] * dz;
+    const float y = m[1] * dx + m[5] * dy + m[9] * dz;
+    const float z = m[2] * dx + m[6] * dy + m[10] * dz;
+    float local[3];
+    local[0] = x;
+    local[1] = y;
+    local[2] = z;
+    if (local[0] >= m_min.x && m_max.x >= local[0] &&
+        local[1] >= m_min.y && m_max.y >= local[1] &&
+        local[2] >= m_min.z && m_max.z >= local[2])
         return true;
     return false;
 #else

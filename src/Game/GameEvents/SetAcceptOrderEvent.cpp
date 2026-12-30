@@ -61,46 +61,10 @@ SetAcceptOrderEvent::SetAcceptOrderEvent(int team, int squadId, bool isAccepted,
 }
 
 int  SetAcceptOrderEvent::getType() const { return GESetAcceptOrder; }
-void SetAcceptOrderEvent::logInfo(bool, int) {}
 
- 
-void SetAcceptOrderEvent::executeClient()
-/* RECON: different 33:53455 */ {
-    if (squadManager)
-        static_cast<ISquadManager*>(squadManager)->setIsAccepted(
-            m_team, m_squadId, m_isAccepted,
-            static_cast<OrderType>(m_orderType),
-            static_cast<SquadOrderType>(m_squadOrderType), true);                  
-}
 
- 
- 
- 
-bool SetAcceptOrderEvent::executeServer(int connectionId)
-/* RECON: different 33:56037 */ {
-    if (!squadManager)
-        return true;
-
-    const int squadLeader =
-        static_cast<ISquadManager*>(squadManager)->getSquadLeader(m_team, m_squadId);
-    const int sender = static_cast<unsigned char>(connectionId);
-
-    const bool isSquadLeader = (squadLeader == sender);
-    const bool isCommander =
-        (static_cast<ISquadManager*>(squadManager)->getCommander(m_team) == sender);
-
-    if (isSquadLeader || isCommander)
-        static_cast<ISquadManager*>(squadManager)->setIsAccepted(
-            m_team, m_squadId, m_isAccepted,
-            static_cast<OrderType>(m_orderType),
-            static_cast<SquadOrderType>(m_squadOrderType), false);                 
-
-    return true;
-}
-
- 
 bool SetAcceptOrderEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:17295 */ {
+{
     m_squadId = stream->readUnsigned(8);
     m_team = stream->readUnsigned(8);
     m_isAccepted = stream->readBool();
@@ -115,7 +79,7 @@ bool SetAcceptOrderEvent::deSerialize(io::BitStream* stream)
     return true;
 }
 
- 
+
 bool SetAcceptOrderEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:45667 */ {
     int type = getType();
@@ -142,5 +106,42 @@ bool SetAcceptOrderEvent::serialize(io::BitStream* stream)
     return false;
 }
 
-}  
-}  
+void SetAcceptOrderEvent::logInfo(bool, int) {}
+
+ 
+void SetAcceptOrderEvent::executeClient()
+/* RECON: different 33:53455 */ {
+    if (squadManager)
+        static_cast<ISquadManager*>(squadManager)->setIsAccepted(
+            m_team, m_squadId, m_isAccepted,
+            static_cast<OrderType>(m_orderType),
+            static_cast<SquadOrderType>(m_squadOrderType), true);                  
+}
+
+ 
+ 
+ 
+bool SetAcceptOrderEvent::executeServer(int connectionId)
+{
+    if (!squadManager)
+        return true;
+
+    const int squadLeader =
+        static_cast<ISquadManager*>(squadManager)->getSquadLeader(m_team, m_squadId);
+    const int sender = static_cast<unsigned char>(connectionId);
+
+    const bool isSquadLeader = (squadLeader == sender);
+    const bool isCommander =
+        (static_cast<ISquadManager*>(squadManager)->getCommander(m_team) == sender);
+
+    if (isSquadLeader || isCommander)
+        static_cast<ISquadManager*>(squadManager)->setIsAccepted(
+            m_team, m_squadId, m_isAccepted,
+            static_cast<OrderType>(m_orderType),
+            static_cast<SquadOrderType>(m_squadOrderType), false);                 
+
+    return true;
+}
+
+}
+}

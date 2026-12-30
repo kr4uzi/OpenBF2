@@ -31,6 +31,42 @@
     {
       "new": "    Vec3& position = m_position;\n\n    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = playerId;\n\n    position = readPosition(stream);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n",
       "old": "    int playerId = 0;\n    stream->readBits(&playerId, 8);\n    m_playerId = playerId;\n\n    float x = 0.0f, y = 0.0f, z = 0.0f;\n    stream->readBits(&x, 32);\n    stream->readBits(&y, 32);\n    stream->readBits(&z, 32);\n    m_position.x = x;\n    m_position.y = y;\n    m_position.z = z;\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n"
+    },
+    {
+      "new": "    stream->readValue(position.x, 32);\n    stream->readValue(position.y, 32);\n    stream->readValue(position.z, 32);\n",
+      "old": "    stream->readBits(&position.x, 32);\n    stream->readBits(&position.y, 32);\n    stream->readBits(&position.z, 32);\n"
+    },
+    {
+      "new": "\n\nvoid GrapplingHookContainerDetachEvent::executeClient()\n",
+      "old": "\n \nvoid GrapplingHookContainerDetachEvent::executeClient()\n"
+    },
+    {
+      "new": "    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);\n",
+      "old": "    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);    \n"
+    },
+    {
+      "new": "    world::GrapplingHookRope* rope = container->m_rope;\n",
+      "old": "    world::GrapplingHookRope* rope = container->m_rope;                            \n"
+    },
+    {
+      "new": "\n    container->setAbsolutePosition(m_position);\n    rope->detachSoldier(soldierInterfaceOf(player->getDefaultVehicle()));\n",
+      "old": "\n    container->setAbsolutePosition(m_position);                                   \n    rope->detachSoldier(soldierInterfaceOf(player->getDefaultVehicle()));\n"
+    },
+    {
+      "new": "    container->destroy(true);\n",
+      "old": "    container->destroy(true);                                                      \n"
+    },
+    {
+      "new": "}\n\n\n \n \nbool GrapplingHookContainerDetachEvent::executeServer(int  )\n",
+      "old": "}\n\n \n \nbool GrapplingHookContainerDetachEvent::executeServer(int  )\n"
+    },
+    {
+      "new": "\n\nbool GrapplingHookContainerDetachEvent::deSerialize(io::BitStream* stream)\n",
+      "old": "\n \nbool GrapplingHookContainerDetachEvent::deSerialize(io::BitStream* stream)\n"
+    },
+    {
+      "new": "\n\nbool GrapplingHookContainerDetachEvent::serialize(io::BitStream* stream)\n",
+      "old": "\n \nbool GrapplingHookContainerDetachEvent::serialize(io::BitStream* stream)\n"
     }
   ],
   "version": 1

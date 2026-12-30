@@ -83,23 +83,23 @@ void SimpleTargetComp::postFire(WeaponFireEvent& event)
 }
 
 float SimpleTargetComp::getDynamicVelocity() const
-/* RECON: different 33:24329 */ {
-    if (!m_simpleTemplate->getUseDynamicVelocity())
-        return -1.0f;
-
-    if (!m_targetObject.get())
-        return -1.0f;
-
-    const Vec3& targetPosition = m_targetObject.get()->getAbsolutePosition();
-    const Vec3& weaponPosition = firearm()->getAbsolutePosition();
-    const Vec3 delta(targetPosition.x - weaponPosition.x,
-                     targetPosition.y - weaponPosition.y,
-                     targetPosition.z - weaponPosition.z);
-    const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
-    const float value = std::sqrt(distance) * m_simpleTemplate->getVelocityModifier();
-    const float maximum = m_simpleTemplate->getMaxVelocity();
-    return value > maximum ? maximum
-        : (m_simpleTemplate->getMinVelocity() > value ? m_simpleTemplate->getMinVelocity() : value);
+{
+    if (m_simpleTemplate->getUseDynamicVelocity() && m_targetObject.get())
+    {
+        const Vec3& targetPosition = m_targetObject.get()->getAbsolutePosition();
+        const Vec3& weaponPosition = firearm()->getAbsolutePosition();
+        const Vec3 delta(targetPosition.x - weaponPosition.x,
+                         targetPosition.y - weaponPosition.y,
+                         targetPosition.z - weaponPosition.z);
+        const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+        float velocity = std::sqrt(distance) * m_simpleTemplate->getVelocityModifier();
+        if (velocity > m_simpleTemplate->getMaxVelocity())
+            velocity = m_simpleTemplate->getMaxVelocity();
+        else if (velocity < m_simpleTemplate->getMinVelocity())
+            velocity = m_simpleTemplate->getMinVelocity();
+        return velocity;
+    }
+    return -1.0f;
 }
 
 SimpleTargetCompTemplate::SimpleTargetCompTemplate()

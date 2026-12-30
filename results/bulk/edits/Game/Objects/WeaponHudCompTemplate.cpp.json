@@ -47,6 +47,14 @@
     {
       "new": "    m_hudInfo.showOnCamModes.resize(0);\n    m_hudInfo.showOnCamModes.push_back(mode);\n",
       "old": "    m_hudInfo.showOnCamModes.clear();\n    m_hudInfo.showOnCamModes.push_back(mode);\n"
+    },
+    {
+      "new": "    virtual std::string getCrossHairIcon();\n",
+      "old": "    virtual std::string getCrossHairIcon()\n    {\n        if (m_object)\n        {\n            IWeaponObject* weapon = static_cast<IWeaponObject*>(\n                m_object->queryInterface(IID_IWeaponObject));\n            if (weapon && weapon->isFiring() &&\n                !m_template->getAltCrosshairIcon().empty())\n                return m_template->getAltCrosshairIcon();\n        }\n        return m_template->getCrosshairIcon();\n    }\n"
+    },
+    {
+      "new": "\nstd::string WeaponHudComp::getCrossHairIcon()\n{\n    if (m_object)\n    {\n        IWeaponObject* weapon = static_cast<IWeaponObject*>(\n            m_object->queryInterface(IID_IWeaponObject));\n        if (weapon && weapon->isFiring() &&\n            !m_template->getAltCrosshairIcon().empty())\n            return m_template->getAltCrosshairIcon();\n    }\n    return m_template->getCrosshairIcon();\n}\n\n#if defined(_M_IX86)\n",
+      "old": "\n#if defined(_M_IX86)\n"
     }
   ],
   "version": 1

@@ -75,6 +75,14 @@
     {
       "new": "        const int team = findSupplyPlayerControlObject(object)->getTeam();\n",
       "old": "        IPlayerControlObject* playerControlObject = 0;\n        for (IObject* current = object; current; current = current->getParent())\n        {\n            playerControlObject = static_cast<IPlayerControlObject*>(\n                current->queryInterface(IID_IPlayerControlObject));\n            if (playerControlObject)\n                break;\n        }\n\n        const int team = playerControlObject->getTeam();          \n"
+    },
+    {
+      "new": "            healAndReload(soldier);\n    }\n}\n\nvoid SupplyObject::workOnVehicles()\n{\n    const std::map<unsigned int, IObject*>* const objects = gameLogic->getPcoMap();\n\n    std::map<unsigned int, IObject*>::const_iterator it;\n    for (it = objects->begin(); it != objects->end(); ++it)\n    {\n        IObject* const object = it->second;\n        if (object->getParent())\n            continue;\n\n        const int team = findSupplyPlayerControlObject(object)->getTeam();\n        if ((team == m_team || m_team == 0)\n            && object->getTemplate()->getClassID() != CID_SoldierTemplate\n            && m_template->testVehicleType(object))\n        {\n            healAndReload(object);\n        }\n    }\n}\n\n \n \n \nvoid SupplyObject::heal(IObject* object)\n",
+      "old": "            healAndReload(soldier);\n    }\n}\n\n \n \n \nvoid SupplyObject::heal(IObject* object)\n"
+    },
+    {
+      "new": "",
+      "old": "void SupplyObject::workOnVehicles()\n{\n    std::map<unsigned int, IObject*>* const objects = gameLogic->getPcoMap();\n\n    std::map<unsigned int, IObject*>::iterator it;\n    for (it = objects->begin(); it != objects->end(); ++it)\n    {\n        IObject* const object = it->second;\n        if (object->getParent())\n            continue;\n\n        const int team = findSupplyPlayerControlObject(object)->getTeam();\n        if ((team == m_team || m_team == 0)\n            && object->getTemplate()->getClassID() != CID_SoldierTemplate\n            && m_template->testVehicleType(object))\n        {\n            healAndReload(object);\n        }\n    }\n}\n\n"
     }
   ],
   "version": 1

@@ -7,6 +7,26 @@
     {
       "new": "namespace dice {\nnamespace hfe {\nnamespace world {\n\nVec3 zeroVec;\n\n}\n}\n}\n\nnamespace dice {\nnamespace hfe {\nnamespace ai {\n",
       "old": "namespace dice {\nnamespace hfe {\nnamespace ai {\n"
+    },
+    {
+      "new": "}\n\n// Same report as checkPointer(), written to the stream of the Debug object.\ntemplate <class T>\ninline T* checkAllocation(T* p)\n{\n    if (!p)\n        Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/../../AIDLL/AI/AIUtils/checkPointer.h\", 46, \"\").getStream()\n            << \"AI::Allocation failed\";\n    return p;\n}\n\n",
+      "old": "}\n\n}  \n\n"
+    },
+    {
+      "new": "}\n\n\n\nAIObjectUnit::AIObjectUnit(IAIObject* object, AITemplateUnit* aiTemplate)\n",
+      "old": " \n \nAIObjectUnit::AIObjectUnit(IAIObject* object, AITemplateUnit* aiTemplate)\n"
+    },
+    {
+      "new": "    m_battleStrengths = checkAllocation(new int[battleCount]);\n    m_strategicStrengths = checkAllocation(new int[aiSettings->getNStrategicStrengths()]);\n",
+      "old": "    m_battleStrengths = checkPointer(new int[battleCount]);\n    m_strategicStrengths = checkPointer(new int[aiSettings->getNStrategicStrengths()]);    \n"
+    },
+    {
+      "new": "}\n}\n}\n",
+      "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "\n#include \"AIObjectUnit.inl\"\n",
+      "old": "\n \n#include \"AIObjectUnit.inl\"\n"
     }
   ],
   "version": 1

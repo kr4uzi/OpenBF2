@@ -310,6 +310,27 @@ void SupplyObject::workOnSoldiers()
     }
 }
 
+void SupplyObject::workOnVehicles()
+{
+    const std::map<unsigned int, IObject*>* const objects = gameLogic->getPcoMap();
+
+    std::map<unsigned int, IObject*>::const_iterator it;
+    for (it = objects->begin(); it != objects->end(); ++it)
+    {
+        IObject* const object = it->second;
+        if (object->getParent())
+            continue;
+
+        const int team = findSupplyPlayerControlObject(object)->getTeam();
+        if ((team == m_team || m_team == 0)
+            && object->getTemplate()->getClassID() != CID_SoldierTemplate
+            && m_template->testVehicleType(object))
+        {
+            healAndReload(object);
+        }
+    }
+}
+
  
  
  
@@ -396,27 +417,6 @@ bool SupplyObject::getWorkOnSoldiers() { return m_template->workOnSoldiers; }
 
  
  
-void SupplyObject::workOnVehicles()
-/* RECON: different 33:39041 */ {
-    std::map<unsigned int, IObject*>* const objects = gameLogic->getPcoMap();
-
-    std::map<unsigned int, IObject*>::iterator it;
-    for (it = objects->begin(); it != objects->end(); ++it)
-    {
-        IObject* const object = it->second;
-        if (object->getParent())
-            continue;
-
-        const int team = findSupplyPlayerControlObject(object)->getTeam();
-        if ((team == m_team || m_team == 0)
-            && object->getTemplate()->getClassID() != CID_SoldierTemplate
-            && m_template->testVehicleType(object))
-        {
-            healAndReload(object);
-        }
-    }
-}
-
 void SupplyObject::healAndReload(IObject* object)
 /* RECON: different 33:46467 */ {
     const Vec3& supplyPosition = getAbsolutePosition();

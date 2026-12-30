@@ -61,6 +61,49 @@ int MissileInitEvent::getType() const
     return GEMissileInit;
 }
 
+
+
+bool MissileInitEvent::deSerialize(io::BitStream* stream)
+{
+    m_projectileNetId = stream->readUnsigned(16);
+    m_playerId = stream->readUnsigned(8);
+    m_weaponSlot = stream->readUnsigned(4);
+
+    m_useDefaultVehicle = stream->readBool();
+
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
+}
+
+
+
+bool MissileInitEvent::serialize(io::BitStream* stream)
+/* RECON: different 33:16222 */ {
+    int type = getType();
+    stream->writeBits(&type, gameEventTypeIdBitCount());
+
+    int projectileNetId = m_projectileNetId;
+    stream->writeBits(&projectileNetId, 16);
+
+    int playerId = m_playerId;
+    stream->writeBits(&playerId, 8);
+
+    int weaponSlot = m_weaponSlot;
+    stream->writeBits(&weaponSlot, 4);
+
+    int useDefaultVehicle = m_useDefaultVehicle ? 1 : 0;
+    stream->writeBits(&useDefaultVehicle, 1);
+
+    if (!stream->hasError())
+        return true;
+    stream->clearError();
+    return false;
+}
+
  
 void MissileInitEvent::logInfo(bool, int)
 {
@@ -175,48 +218,5 @@ bool MissileInitEvent::executeServer(int  )
     return true;
 }
 
- 
- 
-bool MissileInitEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:36152 */ {
-    m_projectileNetId = stream->readUnsigned(16);
-    m_playerId = stream->readUnsigned(8);
-    m_weaponSlot = stream->readUnsigned(4);
-
-    m_useDefaultVehicle = stream->readBool();
-
-    if (stream->hasError())
-    {
-        stream->clearError();
-        return false;
-    }
-    return true;
 }
-
- 
- 
-bool MissileInitEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:16222 */ {
-    int type = getType();
-    stream->writeBits(&type, gameEventTypeIdBitCount());
-
-    int projectileNetId = m_projectileNetId;
-    stream->writeBits(&projectileNetId, 16);
-
-    int playerId = m_playerId;
-    stream->writeBits(&playerId, 8);
-
-    int weaponSlot = m_weaponSlot;
-    stream->writeBits(&weaponSlot, 4);
-
-    int useDefaultVehicle = m_useDefaultVehicle ? 1 : 0;
-    stream->writeBits(&useDefaultVehicle, 1);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
 }
-
-}  
-}  

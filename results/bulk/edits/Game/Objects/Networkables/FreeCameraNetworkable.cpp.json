@@ -115,6 +115,74 @@
     {
       "new": "    applyCameraTransform(m_object,newest.rotation,Vec3(newest.position.x,newest.position.y,newest.position.z));\n#else\n",
       "old": "    applyCameraTransform(m_object,newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2]));\n#else\n"
+    },
+    {
+      "new": "",
+      "old": "IBase* FreeCameraNetworkable::create(unsigned int iid, IBase* outer)\n{\n    if (outer)\n        return 0;\n\n    FreeCameraNetworkable* self = new FreeCameraNetworkable();        \n    IBase* result = static_cast<IBase*>(self->queryInterface(iid));\n    if (!result)\n        self->release();\n    return result;\n}\n\n"
+    },
+    {
+      "new": "    Vec3& position = *reinterpret_cast<Vec3*>(m_records[0].position);\n",
+      "old": "    Vec3& position = m_records[0].position;\n"
+    },
+    {
+      "new": "        static_cast<world::FreeCamera*>(m_object)->m_followedPlayerId;\n",
+      "old": "        static_cast<world::FreeCamera*>(m_object)->m_followedPlayerId;             \n"
+    },
+    {
+      "new": "}\n\nIBase* FreeCameraNetworkable::create(unsigned int iid, IBase* outer)\n{\n    if (outer)\n        return 0;\n\n    FreeCameraNetworkable* self = new FreeCameraNetworkable();\n    IBase* result = static_cast<IBase*>(self->queryInterface(iid));\n    if (!result)\n        self->release();\n    return result;\n}\n\n \n",
+      "old": "}\n\n\n \n"
+    },
+    {
+      "new": "    next.position[0] = forPosition.m[12];\n    next.position[1] = forPosition.m[13];\n    next.position[2] = forPosition.m[14];\n",
+      "old": "    next.position.x = forPosition.m[12];\n    next.position.y = forPosition.m[13];\n    next.position.z = forPosition.m[14];\n"
+    },
+    {
+      "new": "        Vec3(next.position[0],next.position[1],next.position[2]),\n        Vec3(prev.position[0],prev.position[1],prev.position[2]));\n",
+      "old": "        Vec3(next.position.x,next.position.y,next.position.z),\n        Vec3(prev.position.x,prev.position.y,prev.position.z));\n"
+    },
+    {
+      "new": "    const bool same  = std::fabs(next.position[0] - prev.position[0]) <= eps\n                    && std::fabs(next.position[1] - prev.position[1]) <= eps\n                    && std::fabs(next.position[2] - prev.position[2]) <= eps;\n",
+      "old": "    const bool same  = std::fabs(next.position.x - prev.position.x) <= eps\n                    && std::fabs(next.position.y - prev.position.y) <= eps\n                    && std::fabs(next.position.z - prev.position.z) <= eps;\n"
+    },
+    {
+      "new": "    out[0] = record.position[0];\n    out[1] = record.position[1];\n    out[2] = record.position[2];\n",
+      "old": "    out[0] = record.position.x;\n    out[1] = record.position.y;\n    out[2] = record.position.z;\n"
+    },
+    {
+      "new": "                *reinterpret_cast<const Vec3*>(record.position),\n",
+      "old": "                record.position,\n"
+    },
+    {
+      "new": "            stream.writeBits(&record.position[0], 32);\n            stream.writeBits(&record.position[1], 32);\n            stream.writeBits(&record.position[2], 32);\n",
+      "old": "            stream.writeBits(&record.position.x, 32);\n            stream.writeBits(&record.position.y, 32);\n            stream.writeBits(&record.position.z, 32);\n"
+    },
+    {
+      "new": "        record.position[0] = position.x;\n        record.position[1] = position.y;\n        record.position[2] = position.z;\n",
+      "old": "        record.position.x = position.x;\n        record.position.y = position.y;\n        record.position.z = position.z;\n"
+    },
+    {
+      "new": "        transform.m[12] = record.position[0];\n        transform.m[13] = record.position[1];\n        transform.m[14] = record.position[2];\n",
+      "old": "        transform.m[12] = record.position.x;\n        transform.m[13] = record.position.y;\n        transform.m[14] = record.position.z;\n"
+    },
+    {
+      "new": "            Vec3(newest.position[0],newest.position[1],newest.position[2]),\n            Vec3(previous.position[0],previous.position[1],previous.position[2]),timeDelta);\n        newest.velocity[0]=velocity.x; newest.velocity[1]=velocity.y; newest.velocity[2]=velocity.z;\n    } else newest.velocity[0]=newest.velocity[1]=newest.velocity[2]=0;\n",
+      "old": "            Vec3(newest.position.x,newest.position.y,newest.position.z),\n            Vec3(previous.position.x,previous.position.y,previous.position.z),timeDelta);\n        newest.velocity.x=velocity.x; newest.velocity.y=velocity.y; newest.velocity.z=velocity.z;\n    } else newest.velocity.x=newest.velocity.y=newest.velocity.z=0;\n"
+    },
+    {
+      "new": "            applyCameraTransform(m_object,newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2])); return;\n",
+      "old": "            applyCameraTransform(m_object,newest.rotation,Vec3(newest.position.x,newest.position.y,newest.position.z)); return;\n"
+    },
+    {
+      "new": "            Vec3(newest.position[0],newest.position[1],newest.position[2]),\n            Vec3(newest.velocity[0],newest.velocity[1],newest.velocity[2]),((float)(predictedTime)),newest.time,timeDelta);\n",
+      "old": "            Vec3(newest.position.x,newest.position.y,newest.position.z),\n            Vec3(newest.velocity.x,newest.velocity.y,newest.velocity.z),((float)(predictedTime)),newest.time,timeDelta);\n"
+    },
+    {
+      "new": "            const Vec3 position(a::interpolate(first.position[0],second.position[0],fraction),\n                a::interpolate(first.position[1],second.position[1],fraction),\n                a::interpolate(first.position[2],second.position[2],fraction));\n",
+      "old": "            const Vec3 position(a::interpolate(first.position.x,second.position.x,fraction),\n                a::interpolate(first.position.y,second.position.y,fraction),\n                a::interpolate(first.position.z,second.position.z,fraction));\n"
+    },
+    {
+      "new": "    applyCameraTransform(m_object,newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2]));\n",
+      "old": "    applyCameraTransform(m_object,newest.rotation,Vec3(newest.position.x,newest.position.y,newest.position.z));\n"
     }
   ],
   "version": 1

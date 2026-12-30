@@ -5,7 +5,9 @@
 #include "../AIInstance.h"                          
 #include "../../../Core/PluginDll.h"
 
-#include <cstdlib>                                   
+#include <cstdlib>
+
+#include "../../../Core/Debug.h"
 
 #include "../../../Core/ClassManager.h"              
 #include "../../../Core/Ids.h"                       
@@ -79,24 +81,21 @@ void* AIConnection::queryInterface(unsigned int iid) const
  
  
 bool AIConnection::init(std::string& libraryName)
-/* RECON: different 33:42550 */ {
-    char message[256];
-
+{
     m_data->m_lib = LoadLibraryBf(libraryName.c_str());
 
     if (m_data->m_lib)
     {
-         
-         
-         
+        BF_ASSERT(classManager);
         m_data->m_ai = classManager->getSimpleSingleton(std::string("AI"));
     }
     else if (libraryName.compare("") != 0)
     {
-        abort();                                 
+        abort();
     }
 
-    return m_data->m_lib != 0 && m_data->m_ai != 0;
+    const AIConnectionData* data = m_data;
+    return data->m_lib != 0 && data->m_ai != 0;
 }
 
  

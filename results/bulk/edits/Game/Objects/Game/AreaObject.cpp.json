@@ -91,6 +91,18 @@
     {
       "new": "        arrow->setAbsolutePosition(\n            addPosition(Vec3(relative.x, 0.0f, relative.z), getAbsolutePosition()));\n",
       "old": "        const Vec3& updatedPosition = getAbsolutePosition();\n        const Vec3 offset(relative.x, 0.0f, relative.z);\n        const Vec3 arrowPosition(offset.x + updatedPosition.x,\n                                 offset.y + updatedPosition.y,\n                                 offset.z + updatedPosition.z);\n        arrow->setAbsolutePosition(arrowPosition);\n"
+    },
+    {
+      "new": "static inline Vec3 addPosition(const Vec3& position, const Vec3& offset)\n",
+      "old": "static inline Vec3 addPosition(const Vec3& offset, const Vec3& position)\n"
+    },
+    {
+      "new": "    const float* p = &position.x;\n    return Vec3(offset.x + p[0],\n                offset.y + p[1],\n                offset.z + p[2]);\n",
+      "old": "    return Vec3(offset.x + position.x,\n                offset.y + position.y,\n                offset.z + position.z);\n"
+    },
+    {
+      "new": "            addPosition(getAbsolutePosition(), Vec3(relative.x, 0.0f, relative.z)));\n",
+      "old": "            addPosition(Vec3(relative.x, 0.0f, relative.z), getAbsolutePosition()));\n"
     }
   ],
   "version": 1

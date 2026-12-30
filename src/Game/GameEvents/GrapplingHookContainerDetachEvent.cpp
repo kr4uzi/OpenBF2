@@ -54,9 +54,9 @@ world::GrapplingHookRopeContainer* riddenRopeContainer(world::IPlayer* player)
 inline Vec3 readPosition(io::BitStream* stream)
 /* RECON: unverified */ {
     Vec3 position;
-    stream->readBits(&position.x, 32);
-    stream->readBits(&position.y, 32);
-    stream->readBits(&position.z, 32);
+    stream->readValue(position.x, 32);
+    stream->readValue(position.y, 32);
+    stream->readValue(position.z, 32);
     return position;
 }
 }  
@@ -90,10 +90,10 @@ int GrapplingHookContainerDetachEvent::getType() const
     return GEGrapplingHookContainerDetachEvent;
 }
 
- 
+
 void GrapplingHookContainerDetachEvent::executeClient()
 /* RECON: different 33:65113 */ {
-    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);    
+    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);
     if (!player)
         return;
 
@@ -101,14 +101,15 @@ void GrapplingHookContainerDetachEvent::executeClient()
     if (!container)
         return;
 
-    world::GrapplingHookRope* rope = container->m_rope;                            
+    world::GrapplingHookRope* rope = container->m_rope;
     if (!rope)
         return;
 
-    container->setAbsolutePosition(m_position);                                   
+    container->setAbsolutePosition(m_position);
     rope->detachSoldier(soldierInterfaceOf(player->getDefaultVehicle()));
-    container->destroy(true);                                                      
+    container->destroy(true);
 }
+
 
  
  
@@ -135,9 +136,9 @@ bool GrapplingHookContainerDetachEvent::executeServer(int  )
     return true;
 }
 
- 
+
 bool GrapplingHookContainerDetachEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:28070 */ {
+{
     Vec3& position = m_position;
 
     int playerId = 0;
@@ -154,7 +155,7 @@ bool GrapplingHookContainerDetachEvent::deSerialize(io::BitStream* stream)
     return true;
 }
 
- 
+
 bool GrapplingHookContainerDetachEvent::serialize(io::BitStream* stream)
 /* RECON: different 33:46205 */ {
     int type = getType();

@@ -17,8 +17,8 @@ extern ICollisionManager* collisionManager;
 
 static const bool debugGeometryChanges = false;
 
- 
- 
+
+
 ICollisionMesh::ICollisionMesh()
 {
     m_weakControl = 0;
@@ -58,18 +58,18 @@ WeakPtr<ICollisionMesh> ICollisionMesh::getWeakPtr()
     return handle;
 }
 
- 
- 
+
+
+
 CollisionMesh::CollisionMesh()
-/* RECON: different 33:60000 */ {
+{
     m_refCount = 1;
-    Debug(DEBUGTYPE_6, "Physics/CollisionMesh.cpp", 31)
+    Debug(DEBUGTYPE_6, "Physics/CollisionMesh.cpp", 31).getStream()
         << "Need collsion mesh template as argument";
 }
 
- 
- 
- 
+
+
 CollisionMesh::CollisionMesh(CollisionMeshTemplate* meshTemplate)
 {
     m_refCount = 1;                               

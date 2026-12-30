@@ -171,6 +171,18 @@
     {
       "new": "",
       "old": "static inline int maxValue(int a, int b)\n{\n    return a > b ? a : b;\n}\n\nstatic inline int minValue(int a, int b)\n{\n    return a > b ? b : a;\n}\n\nvoid HeightmapEditable::addHeight(int x, int z, int delta, int flags)\n{\n    BF_ASSERT(m_heightData);\n    int value = getHeightFromGrid(x, z);\n    value += delta;\n    int ceiling = 0;\n    switch (m_bitResolution)\n    {\n    case 8:\n        ceiling = 255;\n        break;\n    case 16:\n        ceiling = 0xFF00;\n        break;\n    default:\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 135)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n        break;\n    }\n\n    value = maxValue(value, 0);\n    value = minValue(value, ceiling);\n    setHeight(x, z, static_cast<unsigned short>(value), flags);\n    m_modified = true;\n}\n\n"
+    },
+    {
+      "new": "",
+      "old": "void HeightmapEditable::setHeightRaw(int x, int z, unsigned short height)\n{\n    setHeight(x, z, height, 3);\n}\n\n \n \n \n \n \n \n \n \n \n"
+    },
+    {
+      "new": "    height += (1 << shift) - 1;\n    unsigned char value = height >> shift;\n",
+      "old": "    const unsigned short rounded = static_cast<unsigned short>(height + (1 << shift) - 1);\n    unsigned char value = rounded >> shift;\n"
+    },
+    {
+      "new": "\n\nvoid HeightmapEditable::setHeightRaw(int x, int z, unsigned short height)\n{\n    setHeight(x, z, height, 3);\n}\n\n\n\nvoid HeightmapEditable::setHeightInWorldCoords(float x, float z, float height)\n",
+      "old": "\n \n \nvoid HeightmapEditable::setHeightInWorldCoords(float x, float z, float height)\n"
     }
   ],
   "version": 1

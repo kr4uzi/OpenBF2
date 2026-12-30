@@ -222,30 +222,27 @@ bool Trigger::isValid()
  
  
 bool Trigger::tryRandomTrigger(float chance)
-/* RECON: different 33:30136 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
     if (chance >= 1.0f)  
 #else
     if (!(chance < 1.0f))
 #endif
         return true;
-    const unsigned int seed = (static_cast<unsigned int>(WorldPref::getTickCount()) & 0x3FFu) + 3793797u;
-    int lo = static_cast<int>(seed & 0xFFFFu) * 24112;
-    int hi = static_cast<int>(seed >> 16) * 24112;
-    int carry = (lo >> 16) + hi;
-    int r = (lo & 0xFFFF) + ((carry & 0x7FFF) << 16) + (carry >> 15);
-    int x = r - 0x7FFFFFFF;
-    if (x < 0)
-        x = r;
-    lo = (x & 0xFFFF) * 26143;
-    hi = (x >> 16) * 26143;
-    carry = (lo >> 16) + hi;
-    r = (lo & 0xFFFF) + ((carry & 0x7FFF) << 16) + (carry >> 15);
-    x = r - 0x7FFFFFFF;
-    if (x < 0)
-        x = r;
-    m_lastRandom = x;
-    const int value = ((x >> 7) | 1) + 1;
+    const int modulus = 2147483647;
+    const unsigned int seed = (WorldPref::getTickCount() & 0x3FF) + 3793797;
+    int lowprd = (seed & 65535) * 24112;
+    int hi31 = (seed >> 16) * 24112 + (lowprd >> 16);
+    int zi = ((lowprd & 65535) - modulus) + ((hi31 & 32767) << 16) + (hi31 >> 15);
+    if (zi < 0)
+        zi += modulus;
+    lowprd = (zi & 65535) * 26143;
+    hi31 = (zi >> 16) * 26143 + (lowprd >> 16);
+    zi = ((lowprd & 65535) - modulus) + ((hi31 & 32767) << 16) + (hi31 >> 15);
+    if (zi < 0)
+        zi += modulus;
+    m_lastRandom = zi;
+    const int value = ((zi >> 7) | 1) + 1;
     const float f = static_cast<float>(value) * 5.9604645e-08f + 0.0f;    
     return chance > f;
 }

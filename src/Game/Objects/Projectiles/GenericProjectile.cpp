@@ -454,6 +454,19 @@ void GenericProjectile::initComponents()
         m_soundComp->initSoundComp(m_template);
 }
 
+void GenericProjectile::determineExplosionType()
+{
+    const std::string& name = m_template->getName();
+    if (std::strstr(name.c_str(), "teargas"))
+        m_explosionType = 3;
+    else if (std::strstr(name.c_str(), "flashbang"))
+        m_explosionType = 1;
+    else if (std::strstr(name.c_str(), "molotovcocktail"))
+        m_explosionType = 2;
+    else
+        m_explosionType = 0;
+}
+
  
  
  
@@ -1502,19 +1515,6 @@ void GenericProjectile::updateTracer()
 
  
  
-void GenericProjectile::determineExplosionType()
-/* RECON: different 33:60893 */ {
-    const std::string& name = m_template->getName();
-    if (std::strstr(name.c_str(), "teargas"))
-        m_explosionType = 3;
-    else if (std::strstr(name.c_str(), "flashbang"))
-        m_explosionType = 1;
-    else if (std::strstr(name.c_str(), "molotovcocktail"))
-        m_explosionType = 2;
-    else
-        m_explosionType = 0;
-}
-
  
  
  

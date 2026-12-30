@@ -71,6 +71,22 @@
     {
       "new": "    if (getGeometryCount() > 1 || wreckGeom != true)\n    {\n        const int geometry = (wreckGeom == true);\n        m_template->drawDebugMesh(geometry, lod, transform, a, b, c);\n    }\n",
       "old": "    if (getGeometryCount() <= 1 && wreckGeom == true)\n        return;\n\n    m_template->drawDebugMesh(wreckGeom == true, lod, transform, a, b, c);\n"
+    },
+    {
+      "new": "\n\n\nICollisionMesh::ICollisionMesh()\n",
+      "old": "\n \n \nICollisionMesh::ICollisionMesh()\n"
+    },
+    {
+      "new": "\n\n\n\nCollisionMesh::CollisionMesh()\n",
+      "old": "\n \n \nCollisionMesh::CollisionMesh()\n"
+    },
+    {
+      "new": "    Debug(DEBUGTYPE_6, \"Physics/CollisionMesh.cpp\", 31).getStream()\n",
+      "old": "    Debug(DEBUGTYPE_6, \"Physics/CollisionMesh.cpp\", 31)\n"
+    },
+    {
+      "new": "\n\n\nCollisionMesh::CollisionMesh(CollisionMeshTemplate* meshTemplate)\n",
+      "old": "\n \n \n \nCollisionMesh::CollisionMesh(CollisionMeshTemplate* meshTemplate)\n"
     }
   ],
   "version": 1

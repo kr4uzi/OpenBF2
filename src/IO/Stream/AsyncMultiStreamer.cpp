@@ -133,16 +133,18 @@ void AsyncMultiStream::update()
 
  
 bool AsyncMultiStream::start(int index)
-/* RECON: different 33:66181 */ {
+{
     char debugBuf[336];
     (void)debugBuf;
     Entry& entry = m_entries[index];
-    IAsyncResult* result;
     if (entry.read)
-        result = m_stream->beginRead(entry.buffer, entry.offset, entry.size);
+        entry.result.replaceQueriedInterface(
+            m_stream->beginRead(entry.buffer, entry.offset, entry.size),
+            static_cast<IAsyncResult*>(0));
     else
-        result = m_stream->beginWrite(entry.buffer, entry.offset, entry.size);
-    entry.result.assignQueriedInterface(result, static_cast<IAsyncResult*>(0));
+        entry.result.replaceQueriedInterface(
+            m_stream->beginWrite(entry.buffer, entry.offset, entry.size),
+            static_cast<IAsyncResult*>(0));
     if (!entry.result)
     {
         m_current = -1;

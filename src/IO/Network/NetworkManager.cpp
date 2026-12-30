@@ -423,11 +423,11 @@ void NetworkManager::removeActiveDescriptor(unsigned short netId)
  
  
 void NetworkManager::removeActiveDescriptor(NetworkableDescriptor* descriptor)
-/* RECON: different 33:38471 */ {
+{
     if (descriptor)
         removeActiveDescriptor(descriptor->descId);
     else
-        Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 512)
+        Debug(DEBUGTYPE_6, "IO/Network/NetworkManager.cpp", 512).getStream()
             << "Trying to deactivate nonexisting desc";
 }
 

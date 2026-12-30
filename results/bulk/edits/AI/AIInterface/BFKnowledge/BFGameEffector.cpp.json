@@ -43,6 +43,14 @@
     {
       "new": "    const Vec3 point(position.x, position.y, position.z);\n    reinterpret_cast<IGameLogicEffectDamage*>(gameLogic)->playEffect(point, effect, up);\n",
       "old": "    const Vec3 point = position;\n    reinterpret_cast<IGameLogicEffectDamage*>(gameLogic)->playEffect(point, effect, up);\n"
+    },
+    {
+      "new": "                           const Vec3&, const Vec3&, int, bool, bool, bool) = 0;\n};\n\ninline void setVec3(Vec3& out, const float* v)\n{\n    out.set(v[0], v[1], v[2]);\n}\n\n}\n",
+      "old": "                           const Vec3&, const Vec3&, int, bool, bool, bool) = 0;\n};\n\n}\n"
+    },
+    {
+      "new": "    setVec3(at.first, &position.x);\n    setVec3(at.second, &rotation.x);\n",
+      "old": "    at.first = position;\n    at.second = rotation;\n"
     }
   ],
   "version": 1

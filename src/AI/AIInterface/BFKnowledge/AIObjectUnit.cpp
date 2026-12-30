@@ -60,10 +60,20 @@ world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)
     return 0;
 }
 
-}  
+// Same report as checkPointer(), written to the stream of the Debug object.
+template <class T>
+inline T* checkAllocation(T* p)
+/* RECON: unverified */ {
+    if (!p)
+        Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/../../AIDLL/AI/AIUtils/checkPointer.h", 46, "").getStream()
+            << "AI::Allocation failed";
+    return p;
+}
 
- 
- 
+}
+
+
+
 AIObjectUnit::AIObjectUnit(IAIObject* object, AITemplateUnit* aiTemplate)
     : IAIObjectUnit(object), m_template(aiTemplate), m_lastPlayerPossesionTime(-1000.0),
       m_missileLockStatus(0)
@@ -74,8 +84,8 @@ AIObjectUnit::AIObjectUnit(IAIObject* object, AITemplateUnit* aiTemplate)
 
     IAISettings* const aiSettings = settings();
     const int battleCount = aiSettings->getNBattleStrengths();                       
-    m_battleStrengths = checkPointer(new int[battleCount]);
-    m_strategicStrengths = checkPointer(new int[aiSettings->getNStrategicStrengths()]);    
+    m_battleStrengths = checkAllocation(new int[battleCount]);
+    m_strategicStrengths = checkAllocation(new int[aiSettings->getNStrategicStrengths()]);
     for (int i = 0; i < battleCount; ++i)
         m_battleStrengths[i] = 0;
 }
@@ -380,9 +390,8 @@ const Vec3& AIObjectUnit::getEntryPositionOfNonMobile() const
     return m_entryPositionOfNonMobile;
 }
 
-}  
-}  
-}  
+}
+}
+}
 
- 
 #include "AIObjectUnit.inl"

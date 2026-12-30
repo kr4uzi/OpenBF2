@@ -67,6 +67,10 @@
     {
       "new": "int SimpleTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount;\n    m_leafRefCount = --remaining;\n",
       "old": "int SimpleTargetCompTemplate::release()\n{\n    int remaining = m_leafRefCount; --remaining; m_leafRefCount = remaining;\n"
+    },
+    {
+      "new": "    if (m_simpleTemplate->getUseDynamicVelocity() && m_targetObject.get())\n    {\n        const Vec3& targetPosition = m_targetObject.get()->getAbsolutePosition();\n        const Vec3& weaponPosition = firearm()->getAbsolutePosition();\n        const Vec3 delta(targetPosition.x - weaponPosition.x,\n                         targetPosition.y - weaponPosition.y,\n                         targetPosition.z - weaponPosition.z);\n        const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n        float velocity = std::sqrt(distance) * m_simpleTemplate->getVelocityModifier();\n        if (velocity > m_simpleTemplate->getMaxVelocity())\n            velocity = m_simpleTemplate->getMaxVelocity();\n        else if (velocity < m_simpleTemplate->getMinVelocity())\n            velocity = m_simpleTemplate->getMinVelocity();\n        return velocity;\n    }\n    return -1.0f;\n",
+      "old": "    if (!m_simpleTemplate->getUseDynamicVelocity())\n        return -1.0f;\n\n    if (!m_targetObject.get())\n        return -1.0f;\n\n    const Vec3& targetPosition = m_targetObject.get()->getAbsolutePosition();\n    const Vec3& weaponPosition = firearm()->getAbsolutePosition();\n    const Vec3 delta(targetPosition.x - weaponPosition.x,\n                     targetPosition.y - weaponPosition.y,\n                     targetPosition.z - weaponPosition.z);\n    const float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);\n    const float value = std::sqrt(distance) * m_simpleTemplate->getVelocityModifier();\n    const float maximum = m_simpleTemplate->getMaxVelocity();\n    return value > maximum ? maximum\n        : (m_simpleTemplate->getMinVelocity() > value ? m_simpleTemplate->getMinVelocity() : value);\n"
     }
   ],
   "version": 1

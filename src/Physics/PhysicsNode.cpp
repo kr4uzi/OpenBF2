@@ -863,15 +863,8 @@ static inline void setComponents(Vec3& v, float x, float y, float z)
     dst[2] = z;
 }
 
-static inline void copyComponents(Vec3& dst, const Vec3& src)
-/* RECON: unverified */ {
-    dst.x = src.x;
-    dst.y = src.y;
-    dst.z = src.z;
-}
-
 void PhysicsNode::reset(bool full)
-/* RECON: different 33:39643 */ {
+{
     PointPhysicsNode::reset(full);
     setComponents(m_rotationalSpeed, 0.0f, 0.0f, 0.0f);
     setComponents(m_angularIntegrationVelocity, 0.0f, 0.0f, 0.0f);
@@ -891,7 +884,8 @@ void PhysicsNode::reset(bool full)
             for (int i = 0; i < 16; ++i)
             {
                 Vec3& position = m_latencyPositions[i];
-                copyComponents(position, Vec3::getZero());
+                const Vec3& zero = Vec3::getZero();
+                position.set(zero.x, zero.y, zero.z);
                 Quat& rotation = m_latencyRotations[i];
                 rotation.w = 1.0f;
                 rotation.x = 0.0f;

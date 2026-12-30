@@ -151,6 +151,7 @@ inline void setVec(Vec3& v, float x, float y, float z) /* RECON: unverified */ {
 inline void setComponents(float* v, float x, float y, float z) /* RECON: unverified */ { v[0] = x; v[1] = y; v[2] = z; }
 inline Vec3 vecTimes(const Vec3& v, float s) /* RECON: unverified */ { return Vec3(v.x * s, v.y * s, v.z * s); }
 inline void vecAddTo(Vec3& a, const Vec3& b) /* RECON: unverified */ { a.x += b.x; a.y += b.y; a.z += b.z; }
+inline void addComponents(float* a, const Vec3& b) /* RECON: unverified */ { a[0] += b.x; a[1] += b.y; a[2] += b.z; }
 inline Vec3 vecDelta(const Vec3& a, const Vec3& b) /* RECON: unverified */ { return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); }
 inline void vecCopy(Vec3& a, const Vec3& b) /* RECON: unverified */ { a.x = b.x; a.y = b.y; a.z = b.z; }
 inline float vecDot3(const Vec3& a, const Vec3& b) /* RECON: unverified */ { return a.x * b.x + a.y * b.y + a.z * b.z; }
@@ -366,7 +367,7 @@ void RagDoll::verlet(float dt)
  
  
 void RagDoll::accumulateForces()
-/* RECON: different 33:62953 */ {
+{
     float gravityFraction = 1.0f;
     if (m_gravityOverTime > 0.0f)
         gravityFraction = m_gravityTime / m_gravityOverTime;
@@ -375,7 +376,7 @@ void RagDoll::accumulateForces()
     {
         Particle& p = m_particles[i];
         const float invMass = 1.0f / p.m_mass;
-        vecAddTo(p.m_acceleration, vecTimes(p.m_force, invMass));
+        addComponents(&p.m_acceleration.x, vecTimes(p.m_force, invMass));
         p.m_acceleration.y += m_template->m_gravity * gravityFraction;
     }
 }

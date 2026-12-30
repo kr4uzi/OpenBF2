@@ -15,6 +15,22 @@
     {
       "new": "          Vec3  position;\n          Vec3  velocity;\n",
       "old": "          float position[3];\n          float velocity[3];            \n"
+    },
+    {
+      "new": "        {\n            setZero(position);\n            setZero(velocity);\n            setIdentity(rotation);\n",
+      "old": "        {\n            setIdentity(rotation);\n"
+    },
+    {
+      "new": "\n        static void setZero(float* v)\n        {\n            v[0] = 0.0f;\n            v[1] = 0.0f;\n            v[2] = 0.0f;\n        }\n\n        static void setIdentity(Quat& q)\n",
+      "old": "\n        static void setIdentity(Quat& q)\n"
+    },
+    {
+      "new": "            float* v = &q.x;\n            v[0] = 0.0f;\n            v[1] = 0.0f;\n            v[2] = 0.0f;\n            v[3] = 1.0f;\n",
+      "old": "            q.x = 0.0f;\n            q.y = 0.0f;\n            q.z = 0.0f;\n            q.w = 1.0f;\n"
+    },
+    {
+      "new": "          float position[3];\n          float velocity[3];\n",
+      "old": "          Vec3  position;\n          Vec3  velocity;\n"
     }
   ],
   "version": 1

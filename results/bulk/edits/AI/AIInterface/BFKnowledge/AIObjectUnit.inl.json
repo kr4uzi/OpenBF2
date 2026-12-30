@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "inline int AIObjectUnit::getAmmo() const\n",
+      "old": "int AIObjectUnit::getAmmo() const\n"
+    }
+  ],
+  "version": 1
+}

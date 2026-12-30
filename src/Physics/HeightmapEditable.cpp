@@ -347,26 +347,12 @@ void HeightmapEditable::setHeight(int x, int z, unsigned short height, int flags
 }
 
  
-void HeightmapEditable::setHeightRaw(int x, int z, unsigned short height)
-{
-    setHeight(x, z, height, 3);
-}
-
- 
- 
- 
- 
- 
- 
- 
- 
- 
 void HeightmapEditable::updateQuadtreeAt(int x, int z, unsigned short height)
-/* RECON: different 33:57456 */ {
+{
     BF_ASSERT(m_quadTree);
     const int shift = m_bitResolution - 8;
-    const unsigned short rounded = static_cast<unsigned short>(height + (1 << shift) - 1);
-    unsigned char value = rounded >> shift;
+    height += (1 << shift) - 1;
+    unsigned char value = height >> shift;
     for (int level = 0; level < m_quadTreeLevels; ++level)
     {
         int cellX = (x + m_halfSizeX) / (1 << (m_quadTreeLevels - level));
@@ -378,8 +364,14 @@ void HeightmapEditable::updateQuadtreeAt(int x, int z, unsigned short height)
     }
 }
 
- 
- 
+
+void HeightmapEditable::setHeightRaw(int x, int z, unsigned short height)
+{
+    setHeight(x, z, height, 3);
+}
+
+
+
 void HeightmapEditable::setHeightInWorldCoords(float x, float z, float height)
 {
     setHeightInLocalCoords(x - static_cast<float>(m_posX), z - static_cast<float>(m_posZ), height, 3);

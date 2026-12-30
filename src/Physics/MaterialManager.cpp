@@ -17,6 +17,20 @@
 
 namespace dice {
 namespace hfe {
+
+// The cell table keeps the address of the hash functor its constructor was given (a temporary).
+template <>
+inline Hash<unsigned int, world::IMMCell*, UIntHashFunc>::Hash(unsigned int maxSize)
+/* RECON: unverified */ {
+    const UIntHashFunc& hashFunc = UIntHashFunc();
+    m_maxSize = maxSize;
+    m_hashFunc = &hashFunc;
+
+    m_buckets = new Node*[m_maxSize];
+    for (unsigned int i = 0; i < m_maxSize; ++i)
+        m_buckets[i] = 0;
+}
+
 namespace world {
 
 IMaterial::~IMaterial()
@@ -39,7 +53,7 @@ MaterialManager::MaterialManager()
     , m_speedDamage(0.1f)
     , m_defaultDamage(1.0f)
     , m_cells(10000)             
-/* RECON: different 33:13580 33:36787 */ {
+/* RECON: different 33:36787 */ {
      
      
 }

@@ -31,6 +31,22 @@
     {
       "new": "namespace dice {\nnamespace hfe {\n\nstd::string defaultSquadNames[] =\n{\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\n",
       "old": "namespace dice {\nnamespace hfe {\n\n"
+    },
+    {
+      "new": "int  SetAcceptOrderEvent::getType() const { return GESetAcceptOrder; }\n\n\nbool SetAcceptOrderEvent::deSerialize(io::BitStream* stream)\n{\n    m_squadId = stream->readUnsigned(8);\n    m_team = stream->readUnsigned(8);\n    m_isAccepted = stream->readBool();\n    m_orderType = stream->readUnsigned(8);\n    m_squadOrderType = stream->readUnsigned(8);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\n\nbool SetAcceptOrderEvent::serialize(io::BitStream* stream)\n{\n    int type = getType();\n    stream->writeBits(&type, gameEventTypeIdBitCount());\n\n    int squadId = m_squadId;\n    stream->writeBits(&squadId, 8);\n\n    int team = m_team;\n    stream->writeBits(&team, 8);\n\n    int isAccepted = m_isAccepted ? 1 : 0;\n    stream->writeBits(&isAccepted, 1);\n\n    int orderType = m_orderType;\n    stream->writeBits(&orderType, 8);\n\n    int squadOrderType = m_squadOrderType;\n    stream->writeBits(&squadOrderType, 8);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n}\n\nvoid SetAcceptOrderEvent::logInfo(bool, int) {}\n",
+      "old": "int  SetAcceptOrderEvent::getType() const { return GESetAcceptOrder; }\nvoid SetAcceptOrderEvent::logInfo(bool, int) {}\n"
+    },
+    {
+      "new": "",
+      "old": " \nbool SetAcceptOrderEvent::deSerialize(io::BitStream* stream)\n{\n    m_squadId = stream->readUnsigned(8);\n    m_team = stream->readUnsigned(8);\n    m_isAccepted = stream->readBool();\n    m_orderType = stream->readUnsigned(8);\n    m_squadOrderType = stream->readUnsigned(8);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n"
+    },
+    {
+      "new": "",
+      "old": "\n \nbool SetAcceptOrderEvent::serialize(io::BitStream* stream)\n{\n    int type = getType();\n    stream->writeBits(&type, gameEventTypeIdBitCount());\n\n    int squadId = m_squadId;\n    stream->writeBits(&squadId, 8);\n\n    int team = m_team;\n    stream->writeBits(&team, 8);\n\n    int isAccepted = m_isAccepted ? 1 : 0;\n    stream->writeBits(&isAccepted, 1);\n\n    int orderType = m_orderType;\n    stream->writeBits(&orderType, 8);\n\n    int squadOrderType = m_squadOrderType;\n    stream->writeBits(&squadOrderType, 8);\n\n    if (!stream->hasError())\n        return true;\n    stream->clearError();\n    return false;\n"
+    },
+    {
+      "new": "",
+      "old": "\n}  \n}  \n"
     }
   ],
   "version": 1

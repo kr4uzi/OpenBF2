@@ -122,7 +122,7 @@ void AmmoComp::initComponent(WeaponInitEvent&)
     }
 }
 void AmmoComp::updateComponent(float, unsigned int)
-/* RECON: different 33:43876 */ {
+{
     if (m_reloadState > kReloadRequested)
     {
         if (!m_magSwapped &&
@@ -145,7 +145,7 @@ void AmmoComp::updateComponent(float, unsigned int)
     if (m_template->getAutoReload() &&
         m_acceptFireAtTick < static_cast<unsigned int>(WorldPref::getTickCount()) &&
         m_reloadState <= kReloadCooldown &&
-        !firearm()->busy(false) &&
+        !reinterpret_cast<GenericFireArm*>(m_initObject)->busy(false) &&
         needsReload() &&
         canReload())
     {
@@ -175,6 +175,78 @@ bool AmmoComp::requestFire(bool, bool)
 
  
  
+float AmmoComp::refillPercent(float percent, bool testOnly)
+/* RECON: different 33:15289 */ {
+    float carry = m_refillCarry;
+
+    if (!needsRefill())
+        return percent;
+
+    if (m_lastRefillTick + kRefillCarryTicks <
+        static_cast<unsigned int>(WorldPref::getTickCount()))
+    {
+        carry = 0.0f;
+    }
+
+#if DEDICATED && !defined(_MSC_VER)
+
+
+    const float fraction = ((float)((((percent))*((0.01f)))));
+    const float amount = ((float)((((static_cast<unsigned int>(getMaxRefillAmount())))*((fraction)))));
+    float total = ((float)((((((amount))-((0))))+((carry)))));
+#else
+    const float amount = static_cast<float>(getMaxRefillAmount()) * (percent * 0.01f);
+    float total = amount + carry;
+#endif
+
+    int whole = 0;
+    if (total > 1.0f)
+    {
+#if DEDICATED && !defined(_MSC_VER)
+
+        whole = ((int)((total)));
+#else
+        whole = static_cast<int>(total);
+#endif
+        total -= static_cast<float>(whole);
+        if (whole)
+            percent = static_cast<float>(refillInternal(static_cast<unsigned int>(whole), testOnly));
+    }
+
+#if DEDICATED && !defined(_MSC_VER)
+
+    if (total > m_refillCarry || (((static_cast<unsigned int>(whole)))>((percent))))
+#else
+    if (total > m_refillCarry || static_cast<float>(whole) > percent)
+#endif
+        percent = 0.0f;
+
+    if (testOnly)
+    {
+        if (amount > 0.0f)
+            return 0.0f;
+        return percent;
+    }
+
+
+
+    if (whole)
+    {
+        IPlayer* const player = firearm()->getPlayer();
+        if (player && gameLogic->isServer())
+        {
+            player->setGaveAmmoAtTick(
+                static_cast<unsigned int>(WorldPref::getTickCount()), false);
+        }
+    }
+
+    m_refillCarry = total;
+    if (amount > 0.0f)
+        m_lastRefillTick = static_cast<unsigned int>(WorldPref::getTickCount());
+
+    return percent;
+}
+
 unsigned int AmmoComp::refillAbsolute(unsigned int amount, bool testOnly)
 {
     if (needsRefill())
@@ -632,78 +704,6 @@ bool AmmoComp::getSignalReloadComplete()
  
  
  
-float AmmoComp::refillPercent(float percent, bool testOnly)
-/* RECON: different 33:15289 */ {
-    float carry = m_refillCarry;
-
-    if (!needsRefill())
-        return percent;
-
-    if (m_lastRefillTick + kRefillCarryTicks <
-        static_cast<unsigned int>(WorldPref::getTickCount()))
-    {
-        carry = 0.0f;
-    }
-
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    const float fraction = ((float)((((percent))*((0.01f)))));
-    const float amount = ((float)((((static_cast<unsigned int>(getMaxRefillAmount())))*((fraction)))));
-    float total = ((float)((((((amount))-((0))))+((carry)))));
-#else
-    const float amount = static_cast<float>(getMaxRefillAmount()) * (percent * 0.01f);
-    float total = amount + carry;
-#endif
-
-    int whole = 0;
-    if (total > 1.0f)
-    {
-#if DEDICATED && !defined(_MSC_VER)
-         
-        whole = ((int)((total)));
-#else
-        whole = static_cast<int>(total);
-#endif
-        total -= static_cast<float>(whole);
-        if (whole)
-            percent = static_cast<float>(refillInternal(static_cast<unsigned int>(whole), testOnly));
-    }
-
-#if DEDICATED && !defined(_MSC_VER)
-     
-    if (total > m_refillCarry || (((static_cast<unsigned int>(whole)))>((percent))))
-#else
-    if (total > m_refillCarry || static_cast<float>(whole) > percent)
-#endif
-        percent = 0.0f;
-
-    if (testOnly)
-    {
-        if (amount > 0.0f)
-            return 0.0f;
-        return percent;
-    }
-
-     
-     
-    if (whole)
-    {
-        IPlayer* const player = firearm()->getPlayer();
-        if (player && gameLogic->isServer())
-        {
-            player->setGaveAmmoAtTick(
-                static_cast<unsigned int>(WorldPref::getTickCount()), false);
-        }
-    }
-
-    m_refillCarry = total;
-    if (amount > 0.0f)
-        m_lastRefillTick = static_cast<unsigned int>(WorldPref::getTickCount());
-
-    return percent;
-}
-
  
  
  

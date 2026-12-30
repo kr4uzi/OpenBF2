@@ -53,25 +53,35 @@ public:
     {
         Record() : time(0.0f), byte04(false)
         /* RECON: unverified */ {
+            setZero(position);
+            setZero(velocity);
             setIdentity(rotation);
             rotation.x = 0.0f;
             rotation.y = 0.0f;
             rotation.z = 0.0f;
         }
 
+        static void setZero(float* v)
+        /* RECON: unverified */ {
+            v[0] = 0.0f;
+            v[1] = 0.0f;
+            v[2] = 0.0f;
+        }
+
         static void setIdentity(Quat& q)
         /* RECON: unverified */ {
-            q.x = 0.0f;
-            q.y = 0.0f;
-            q.z = 0.0f;
-            q.w = 1.0f;
+            float* v = &q.x;
+            v[0] = 0.0f;
+            v[1] = 0.0f;
+            v[2] = 0.0f;
+            v[3] = 1.0f;
         }
 
           float time;
           bool  byte04;
           int   dword08;                
-          Vec3  position;
-          Vec3  velocity;
+          float position[3];
+          float velocity[3];
           Quat  rotation;               
           int   followedPlayerId;
     };

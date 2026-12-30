@@ -79,6 +79,10 @@
     {
       "new": "    if (local.x >= m_min.x && m_max.x >= local.x &&\n        local.y >= m_min.y && m_max.y >= local.y &&\n        local.z >= m_min.z && m_max.z >= local.z)\n        return true;\n    return false;\n",
       "old": "    if (!(local.x >= m_min.x)) return false;\n    if (!(m_max.x >= local.x)) return false;\n    if (!(local.y >= m_min.y)) return false;\n    if (!(m_max.y >= local.y)) return false;\n    if (!(local.z >= m_min.z)) return false;\n    if (!(m_max.z >= local.z)) return false;\n    return true;\n"
+    },
+    {
+      "new": "    const float x = m[0] * dx + m[4] * dy + m[8] * dz;\n    const float y = m[1] * dx + m[5] * dy + m[9] * dz;\n    const float z = m[2] * dx + m[6] * dy + m[10] * dz;\n    float local[3];\n    local[0] = x;\n    local[1] = y;\n    local[2] = z;\n    if (local[0] >= m_min.x && m_max.x >= local[0] &&\n        local[1] >= m_min.y && m_max.y >= local[1] &&\n        local[2] >= m_min.z && m_max.z >= local[2])\n",
+      "old": "    const Vec3 local(m[0] * dx + m[4] * dy + m[8] * dz,\n                     m[1] * dx + m[5] * dy + m[9] * dz,\n                     m[2] * dx + m[6] * dy + m[10] * dz);\n    if (local.x >= m_min.x && m_max.x >= local.x &&\n        local.y >= m_min.y && m_max.y >= local.y &&\n        local.z >= m_min.z && m_max.z >= local.z)\n"
     }
   ],
   "version": 1
