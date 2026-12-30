@@ -119,6 +119,9 @@ public:
         m_report << std::endl;
     }
 
+    virtual void beginReport() { m_report.str(std::string("")); }
+    virtual void endReport() {}
+
     virtual void beginHeader(const std::string& name, const std::string& value)
     {
         m_report << std::endl << name;
@@ -140,8 +143,6 @@ public:
     }
     virtual void endThreads() {}
 
-    virtual void beginReport() /* RECON: different 33:66545 */ { m_report.str(std::string("")); }
-    virtual void endReport() {}
     virtual std::string getReport() const { return m_report.str(); }
 
 private:

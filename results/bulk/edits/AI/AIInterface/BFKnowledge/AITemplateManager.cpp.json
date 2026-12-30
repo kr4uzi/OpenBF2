@@ -79,6 +79,10 @@
     {
       "new": "    }\n\n    AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);\n",
       "old": "\n    AITemplatePlugIn* const plugIn = AITemplatePlugInManager::m_instance->getTemplatePlugIn(name);\n"
+    },
+    {
+      "new": "    BF_ASSERT(!m_instance);\n",
+      "old": "    char buffer[300];\n     \n"
     }
   ],
   "version": 1

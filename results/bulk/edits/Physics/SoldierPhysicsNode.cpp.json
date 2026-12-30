@@ -235,6 +235,18 @@
     {
       "new": "void SoldierPhysicsNode::setIsAwake()          { PointPhysicsNode::setIsAwake(); }\n\nstatic inline void resetLatencyRotation(SoldierPhysicsNode::LatencyEntry& entry)\n{\n    entry.rotation.w = 1.0f;\n    entry.rotation.x = 0.0f;\n    entry.rotation.y = 0.0f;\n    entry.rotation.z = 0.0f;\n}\n",
       "old": "void SoldierPhysicsNode::setIsAwake()          { PointPhysicsNode::setIsAwake(); }\n"
+    },
+    {
+      "new": "    v.z = z;\n}\n\nstatic inline Vec3 scaledFloats(const Vec3& self, float scale)\n{\n    const float* v = &self.x;\n    return Vec3(v[0] * scale, v[1] * scale, v[2] * scale);\n}\n\nstatic inline Vec3 summedFloats(const Vec3& self, const Vec3& rhs)\n{\n    const float* a = &self.x;\n    const float* b = &rhs.x;\n    return Vec3(a[0] + b[0], a[1] + b[1], a[2] + b[2]);\n}\n\nstatic inline void setFloats(float* v, float x, float y, float z)\n{\n    v[0] = x;\n    v[1] = y;\n    v[2] = z;\n}\n",
+      "old": "    v.z = z;\n}\n"
+    },
+    {
+      "new": "    const Vec3 result = scaledFloats(\n        summedFloats(scaledFloats(m_positionalFriction, static_cast<float>(m_frictionCount)), f),\n",
+      "old": "    const Vec3 result = componentScaled(\n        componentSum(componentScaled(m_positionalFriction, static_cast<float>(m_frictionCount)), f),\n"
+    },
+    {
+      "new": "    setFloats(&m_positionalFriction.x, result.x, result.y, result.z);\n",
+      "old": "    setComponents(m_positionalFriction, result.x, result.y, result.z);\n"
     }
   ],
   "version": 1

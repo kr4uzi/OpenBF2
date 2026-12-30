@@ -89,7 +89,7 @@ void PacketQueue::clear()
  
  
 bool PacketQueue::insert(dice::hfe::io::Packet& packet)
-/* RECON: different 33:20554 */ {
+{
     const unsigned int count = m_count;
     unsigned int tail;
 
@@ -108,21 +108,22 @@ bool PacketQueue::insert(dice::hfe::io::Packet& packet)
     }
     m_count = count + 1;
 
-    Packet& slot = m_packets[tail];
-    slot.connectionEventType = packet.connectionEventType;       
+    const unsigned int offset = tail * sizeof(Packet);
+    Packet* slot = m_packets;
+    slot = reinterpret_cast<Packet*>(reinterpret_cast<char*>(slot) + offset);
+    slot->connectionEventType = packet.connectionEventType;
 
-    if (packet.connectionEventType == 0)                         
+    if (packet.connectionEventType == 0)
     {
-        void* const buffer = const_cast<void*>(slot.pvoid14);    
-        slot.dword8                   = packet.dword8;
-        slot.size                     = packet.size;
-        slot.currBytePositionBitStream = packet.currBytePositionBitStream;
-        slot.dword10                  = packet.dword10;
+        slot->dword8                   = packet.dword8;
+        slot->size                     = packet.size;
+        slot->currBytePositionBitStream = packet.currBytePositionBitStream;
+        slot->dword10                  = packet.dword10;
 
          
          
          
-        memcpy(buffer, packet.pvoid14, packet.size);
+        memcpy(const_cast<void*>(slot->pvoid14), packet.pvoid14, packet.size);
     }
     return true;
 }

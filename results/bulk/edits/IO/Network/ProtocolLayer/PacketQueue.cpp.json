@@ -43,6 +43,22 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketQueue.cpp\", 48).getStream()\n            << formatString(\"Failed to allocate memory for PacketQueue\");\n",
       "old": "        const std::string message = formatString(\"Failed to allocate memory for PacketQueue\");\n        Debug(DEBUGTYPE_6, \"IO/Network/ProtocolLayer/PacketQueue.cpp\", 48)\n            << message;\n"
+    },
+    {
+      "new": "    const unsigned int offset = tail * sizeof(Packet);\n    Packet* slot = m_packets;\n    slot = reinterpret_cast<Packet*>(reinterpret_cast<char*>(slot) + offset);\n    slot->connectionEventType = packet.connectionEventType;\n",
+      "old": "    Packet& slot = m_packets[tail];\n    slot.connectionEventType = packet.connectionEventType;       \n"
+    },
+    {
+      "new": "    if (packet.connectionEventType == 0)\n",
+      "old": "    if (packet.connectionEventType == 0)                         \n"
+    },
+    {
+      "new": "        slot->dword8                   = packet.dword8;\n        slot->size                     = packet.size;\n        slot->currBytePositionBitStream = packet.currBytePositionBitStream;\n        slot->dword10                  = packet.dword10;\n",
+      "old": "        void* const buffer = const_cast<void*>(slot.pvoid14);    \n        slot.dword8                   = packet.dword8;\n        slot.size                     = packet.size;\n        slot.currBytePositionBitStream = packet.currBytePositionBitStream;\n        slot.dword10                  = packet.dword10;\n"
+    },
+    {
+      "new": "        memcpy(const_cast<void*>(slot->pvoid14), packet.pvoid14, packet.size);\n",
+      "old": "        memcpy(buffer, packet.pvoid14, packet.size);\n"
     }
   ],
   "version": 1

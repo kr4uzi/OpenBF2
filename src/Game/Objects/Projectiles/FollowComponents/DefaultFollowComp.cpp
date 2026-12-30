@@ -332,10 +332,13 @@ DefaultFollowComp::DefaultFollowComp(DefaultFollowCompTemplate* objectTemplate)
 DefaultFollowComp::~DefaultFollowComp() /* RECON: different 33:43577 33:58464 33:67322 */ {}
 
 void DefaultFollowComp::activate()
-/* RECON: different 33:60481 */ {
+{
     m_targetObject = WeakPtr<IObject>();
     m_terminal = false;
-    m_previousSpeed.set(0.0f, 0.0f, 0.0f);
+    float* const previousSpeed = &m_previousSpeed.x;
+    previousSpeed[0] = 0.0f;
+    previousSpeed[1] = 0.0f;
+    previousSpeed[2] = 0.0f;
     m_firstFollow = true;
     m_initialSpeedMagnitude = 0.0f;
 }

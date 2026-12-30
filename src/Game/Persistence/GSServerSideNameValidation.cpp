@@ -86,9 +86,11 @@ int GSServerSideNameValidation::getNumKeys()
 }
 KeyMap* GSServerSideNameValidation::getKeyMap(unsigned int index) { return m_parser.getKeyMap(index); }
 std::string GSServerSideNameValidation::getKeyValue(unsigned int index, const std::string& name)
-/* RECON: different 33:66096 */ {
+{
     KeyMap* map = getKeyMap(index);
-    if (!map || !map->findKey(name)) return "";
+    if (!map) return "";
+    KeyMap::Key* key = map->findKey(name);
+    if (!key) return "";
     return map->findKey(name)->value;
 }
 bool GSServerSideNameValidation::getKey(unsigned int mapIndex, int keyIndex,

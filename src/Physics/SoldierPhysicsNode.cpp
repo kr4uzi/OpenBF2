@@ -91,6 +91,26 @@ static inline void setComponents(Vec3& v, float x, float y, float z)
     v.z = z;
 }
 
+static inline Vec3 scaledFloats(const Vec3& self, float scale)
+/* RECON: unverified */ {
+    const float* v = &self.x;
+    return Vec3(v[0] * scale, v[1] * scale, v[2] * scale);
+}
+
+static inline Vec3 summedFloats(const Vec3& self, const Vec3& rhs)
+/* RECON: unverified */ {
+    const float* a = &self.x;
+    const float* b = &rhs.x;
+    return Vec3(a[0] + b[0], a[1] + b[1], a[2] + b[2]);
+}
+
+static inline void setFloats(float* v, float x, float y, float z)
+/* RECON: unverified */ {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+
 static inline void setMatrixRow(float* row, float x, float y, float z, float w)
 /* RECON: unverified */ {
     row[0] = x;
@@ -276,13 +296,13 @@ void SoldierPhysicsNode::setPrevTransformation(const Mat4& m)
 
  
 void SoldierPhysicsNode::addFrictionAtAbsolutePosition(const Vec3&, const Vec3& f)
-/* RECON: different 33:17364 */ {
+{
     if (!m_enabled)
         return;
-    const Vec3 result = componentScaled(
-        componentSum(componentScaled(m_positionalFriction, static_cast<float>(m_frictionCount)), f),
+    const Vec3 result = scaledFloats(
+        summedFloats(scaledFloats(m_positionalFriction, static_cast<float>(m_frictionCount)), f),
         1.0f / static_cast<float>(m_frictionCount + 1));
-    setComponents(m_positionalFriction, result.x, result.y, result.z);
+    setFloats(&m_positionalFriction.x, result.x, result.y, result.z);
     ++m_frictionCount;
 }
 

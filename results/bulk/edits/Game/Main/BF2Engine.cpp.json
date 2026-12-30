@@ -235,6 +235,10 @@
     {
       "new": "            if (qword94 > 0)\n            {\n                const double elapsed = g_system->getWallClockTime() - double7C;\n                const double average = qword94 / elapsed;\n                (void)average;\n            }\n",
       "old": "            if (dword98 || dword94)                          \n                g_system->getWallClockTime();                \n"
+    },
+    {
+      "new": "    if (useAI)\n    {\n        if (!bf2EngineSetup->initAI())\n            return false;\n        return true;\n    }\n    return false;\n",
+      "old": "    return useAI ? bf2EngineSetup->initAI() : false;\n"
     }
   ],
   "version": 1

@@ -3285,10 +3285,16 @@ void BF2Engine::handleEvent(EventCategory category, unsigned int id, EventNode* 
  
  
 bool BF2Engine::loadAI()
-/* RECON: different 33:14634 */ {
+{
     const bool useAI = settings->boolGet(std::string("UseAI"), false);
 
-    return useAI ? bf2EngineSetup->initAI() : false;
+    if (useAI)
+    {
+        if (!bf2EngineSetup->initAI())
+            return false;
+        return true;
+    }
+    return false;
 }
 
 void BF2Engine::shutdownAI()

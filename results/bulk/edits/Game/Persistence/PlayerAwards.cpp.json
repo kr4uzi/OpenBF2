@@ -99,6 +99,14 @@
     {
       "new": "    uint64_t key = getId(award);\n    m_awards[key] = award;\n",
       "old": "    m_awards[getId(award)] = award;\n"
+    },
+    {
+      "new": "namespace python {\ninline PyRef::~PyRef() { Py_XDECREF(m_obj); }\n\ntemplate<class A, class B, class C>\n",
+      "old": "namespace python {\ntemplate<class A, class B, class C>\n"
+    },
+    {
+      "new": "        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(\n            0, world::playerManager->getPlayerFromProfileId(m_profileId), error);\n",
+      "old": "        world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);\n        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(0, player, error);\n"
     }
   ],
   "version": 1

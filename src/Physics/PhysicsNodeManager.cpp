@@ -103,7 +103,7 @@ void PhysicsNodeManager::addPhysicsNode(IPhysicsNode* node)
         return;
     if (node->isListed(m_physicsNodeList))
         return;
-    if (!node->getIsMobile())                                
+    if (!node->getIsMobile())
         return;
 
     m_physicsNodeList.push_front(node);

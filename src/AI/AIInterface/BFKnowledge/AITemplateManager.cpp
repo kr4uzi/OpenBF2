@@ -20,9 +20,8 @@ namespace ai {
 AITemplateManager* AITemplateManager::m_instance = 0;
 
 AITemplateManager::AITemplateManager()
-/* RECON: different 33:65668 */ {
-    char buffer[300];
-     
+{
+    BF_ASSERT(!m_instance);
     m_instance = this;
     m_active = 0;
 }

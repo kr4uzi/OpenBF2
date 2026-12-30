@@ -31,6 +31,10 @@
     {
       "new": "    explicit IAIObjectMobile(IAIObject* object);\n    virtual ~IAIObjectMobile();\n",
       "old": "    explicit IAIObjectMobile(IAIObject* object) : m_object(object) {}\n    virtual ~IAIObjectMobile();\n"
+    },
+    {
+      "new": "",
+      "old": "\ninline IAIObjectArmament::~IAIObjectArmament() {}\n"
     }
   ],
   "version": 1

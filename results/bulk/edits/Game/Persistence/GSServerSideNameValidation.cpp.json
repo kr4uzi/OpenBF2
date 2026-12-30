@@ -27,6 +27,10 @@
     {
       "new": "    url << getGameSpyUrl();\n    url << \"VerifyPlayer.aspx\";\n    url << \"?auth=\";\n    url << auth;\n    url << \"&SoldierNick=\";\n    url << nick;\n    url << \"&pid=\" << profileId;\n",
       "old": "    url << getGameSpyUrl() << \"VerifyPlayer.aspx\" << \"?auth=\" << auth\n        << \"&SoldierNick=\" << nick << \"&pid=\" << profileId;\n"
+    },
+    {
+      "new": "    if (!map) return \"\";\n    KeyMap::Key* key = map->findKey(name);\n    if (!key) return \"\";\n",
+      "old": "    if (!map || !map->findKey(name)) return \"\";\n"
     }
   ],
   "version": 1

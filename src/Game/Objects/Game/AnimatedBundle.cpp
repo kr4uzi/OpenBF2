@@ -112,7 +112,7 @@ void* AnimatedBundle::queryInterface(unsigned int iid) const
 
  
 void AnimatedBundle::handleVisualUpdate(float deltaTime, float)
-/* RECON: different 33:57817 */ {
+{
     if (!m_skeleton)
         return;
      
@@ -126,7 +126,9 @@ void AnimatedBundle::handleVisualUpdate(float deltaTime, float)
     }
     m_skeleton->transform(0, -1);
      
-    geometry->setBoneTransforms(getBoneTransforms(m_skeleton), getBoneCount(m_skeleton));
+    const Mat4* const transforms = getBoneTransforms(m_skeleton);
+    const int boneCount = getBoneCount(m_skeleton);
+    geometry->setBoneTransforms(transforms, boneCount);
 }
 
  

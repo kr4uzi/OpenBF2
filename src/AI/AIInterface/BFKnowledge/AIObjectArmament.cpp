@@ -38,7 +38,7 @@ AIObjectArmament::AIObjectArmament(IAIObject* object, AITemplateArmament* aiTemp
 }
 
 AIObjectArmament::~AIObjectArmament()
-/* RECON: different 33:39415 33:44422 33:49177 */ {
+{
 }
 
  
@@ -74,7 +74,7 @@ void AIObjectArmament::init()
 }
 
 IAIObjectArmament::~IAIObjectArmament()
-/* RECON: unverified */ {
+{
 }
 
 void AIObjectArmament::update()

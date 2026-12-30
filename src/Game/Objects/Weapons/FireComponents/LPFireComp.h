@@ -12,6 +12,19 @@ namespace world {
 
 class LPFireCompTemplate;
 
+struct LPFirePosition
+{
+    float x, y, z;
+
+    LPFirePosition(float x_, float y_, float z_)
+    /* RECON: unverified */ {
+        float* v = &x;
+        v[0] = x_;
+        v[1] = y_;
+        v[2] = z_;
+    }
+};
+
 class LPFireComp : public FireComp
 {
 public:
@@ -46,9 +59,9 @@ private:
       unsigned int m_radioMessageStartedAtTick;
       bool m_radioMessagePending;
                   
-      Vec3 m_unusedPosition;        
-      Vec3 m_startPosition;
-      Vec3 m_endPosition;
+      LPFirePosition m_unusedPosition;
+      LPFirePosition m_startPosition;
+      LPFirePosition m_endPosition;
       LPFireCompTemplate* m_lpTemplate;
 };
 

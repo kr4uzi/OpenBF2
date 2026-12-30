@@ -39,6 +39,10 @@
     {
       "new": "static inline bool connectSocket(UDPSocket* socket, const std::string& address, bool blocking)\n{\n    ISocket::Address peer;\n    std::memset(&peer, 0, sizeof(peer));\n    peer.length = 16;\n    if (address.empty())\n        return false;\n    if (UDPSocket::nameToAddress(address, &peer, 0) != 0)\n        return false;\n    return socket->connect(peer, blocking);\n}\n\nISocket* SocketManager::connect(const std::string& address, bool blocking)\n{\n    UDPSocket* socket = new UDPSocket();\n    if (connectSocket(socket, address, blocking))\n        return socket;\n\n    delete socket;\n    return 0;\n}\n",
       "old": "ISocket* SocketManager::connect(const std::string& address, bool blocking)\n{\n    UDPSocket* socket = new UDPSocket();\n    ISocket::Address peer;\n    std::memset(&peer, 0, sizeof(peer));\n    peer.length = 16;\n    bool connected = !address.empty() &&\n        UDPSocket::nameToAddress(address, &peer, 0) == 0 &&\n        socket->connect(peer, blocking);\n\n    if (!connected)\n    {\n        delete socket;\n        socket = 0;\n    }\n    return socket;\n}\n"
+    },
+    {
+      "new": "    bool result;\n    if (address.empty() || UDPSocket::nameToAddress(address, &peer, 0) != 0)\n        result = false;\n    else\n        result = socket->connect(peer, blocking);\n    return result;\n",
+      "old": "    if (address.empty())\n        return false;\n    if (UDPSocket::nameToAddress(address, &peer, 0) != 0)\n        return false;\n    return socket->connect(peer, blocking);\n"
     }
   ],
   "version": 1

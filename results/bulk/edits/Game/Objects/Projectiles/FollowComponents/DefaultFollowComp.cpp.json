@@ -99,6 +99,10 @@
     {
       "new": "#endif\n\nfloat length(const Vec3& value)\n",
       "old": "#endif\n\nfloat* const g_predictionFactor =\n    Vars::getFloat(\"follow-component-prediction-factor\", 0.1f);\n \nfloat* const g_targetYOffset = Vars::getFloat(\"targetYOffset\", 0.0f);\nfloat* const g_maxDistKillMissile = Vars::getFloat(\"maxDistKillMissile\", 15.0f);\n\nfloat length(const Vec3& value)\n"
+    },
+    {
+      "new": "    float* const previousSpeed = &m_previousSpeed.x;\n    previousSpeed[0] = 0.0f;\n    previousSpeed[1] = 0.0f;\n    previousSpeed[2] = 0.0f;\n",
+      "old": "    m_previousSpeed.set(0.0f, 0.0f, 0.0f);\n"
     }
   ],
   "version": 1

@@ -880,12 +880,13 @@ void PlayerControlObject::disableWeapons()
 /* RECON: different 33:46774 */ {
     for (std::vector<IObject*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
     {
-        IWeaponObject* weapon =
+        struct { IWeaponObject* object; } weapon;
+        weapon.object =
             static_cast<IWeaponObject*>((*it)->queryInterface(world::IID_IWeaponObject));
-        if (weapon)
+        if (weapon.object)
         {
-            weapon->setPlayer(0);
-            weapon->disableWeapon();
+            weapon.object->setPlayer(0);
+            weapon.object->disableWeapon();
         }
     }
     for (int i = 0; i < 3; ++i)

@@ -71,12 +71,10 @@ int PlayerRankInfo::getNumKeys()
 KeyMap* PlayerRankInfo::getKeyMap(unsigned int index) { return m_parser.getKeyMap(index); }
  
 std::string PlayerRankInfo::getKeyValue(unsigned int index, const std::string& name)
-/* RECON: different 33:38197 */ {
+{
     KeyMap* map = getKeyMap(index);
-    if (map)
-    {
-        if (map->findKey(name)) return map->findKey(name)->value;
-    }
+    if (!map) return "";
+    if (map->findKey(name)) return map->findKey(name)->value;
     return "";
 }
  

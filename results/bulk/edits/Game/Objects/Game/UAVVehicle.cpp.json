@@ -51,6 +51,14 @@
     {
       "new": "    IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(\n        object_detail::LayoutAccess::physicsNode(this));\n    Vec3 speed(0.0f, m_turnRate, 0.0f);\n    physicsNode->setRotationalSpeed(speed);\n",
       "old": "    Vec3 speed(0.0f, m_turnRate, 0.0f);\n\n    IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(\n        object_detail::LayoutAccess::physicsNode(this));\n    physicsNode->setRotationalSpeed(speed);\n"
+    },
+    {
+      "new": "",
+      "old": "static inline void showHitIndicator(IProjectileObject* projectile, bool show)\n{\n    projectile->getPlayer()->setHitIndicator(show);\n}\n\n"
+    },
+    {
+      "new": "    if (object && static_cast<const ObjectTemplate*>(L::objectTemplate(object))->getClassID()\n                      == CID_GenericProjectileTemplate)\n    {\n        IProjectileObject* const projectile =\n            static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject));\n        if (projectile->isCreatedByLocalPlayer())\n            projectile->getPlayer()->setHitIndicator(true);\n        return false;\n    }\n    return Bundle::handleCollision(object, a, b, c, d, e, 0, 0);\n",
+      "old": "    if (!object || static_cast<const ObjectTemplate*>(L::objectTemplate(object))->getClassID()\n                       != CID_GenericProjectileTemplate)\n        return Bundle::handleCollision(object, a, b, c, d, e, 0, 0);\n\n    IProjectileObject* const projectile =\n        static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject));\n    if (projectile->isCreatedByLocalPlayer())\n        showHitIndicator(projectile, true);\n    return false;\n"
     }
   ],
   "version": 1

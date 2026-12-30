@@ -7,6 +7,14 @@
     {
       "new": "     \n    volatile int m_refCount;\n",
       "old": "     \n    int m_refCount;\n"
+    },
+    {
+      "new": "class LPFireCompTemplate;\n\nstruct LPFirePosition\n{\n    float x, y, z;\n\n    LPFirePosition(float x_, float y_, float z_)\n    {\n        float* v = &x;\n        v[0] = x_;\n        v[1] = y_;\n        v[2] = z_;\n    }\n};\n\n",
+      "old": "class LPFireCompTemplate;\n\n"
+    },
+    {
+      "new": "      LPFirePosition m_unusedPosition;\n      LPFirePosition m_startPosition;\n      LPFirePosition m_endPosition;\n",
+      "old": "      Vec3 m_unusedPosition;        \n      Vec3 m_startPosition;\n      Vec3 m_endPosition;\n"
     }
   ],
   "version": 1

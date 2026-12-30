@@ -145,7 +145,7 @@ protected:
      
      
     friend class PhysicsNodeManager;
-    bool isListed(const std::list<IPhysicsNode*>& list) const /* RECON: unverified */ { return m_listPosition != list.end(); }
+    bool isListed(const std::list<IPhysicsNode*>& list) const /* RECON: unverified */ { return list.end() != m_listPosition; }
       std::list<IPhysicsNode*>::iterator m_listPosition;
 };
 

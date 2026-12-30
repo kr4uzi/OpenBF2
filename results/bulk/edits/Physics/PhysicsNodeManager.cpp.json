@@ -35,6 +35,10 @@
     {
       "new": "    if (!node)\n        return;\n    if (node->isListed(m_physicsNodeList))\n        return;\n    if (!node->getIsMobile())                                \n",
       "old": "    if (!node)\n        return;\n    if (node->m_listPosition != m_physicsNodeList.end())     \n        return;\n    if (!node->getIsMobile())                                \n"
+    },
+    {
+      "new": "    if (!node->getIsMobile())\n",
+      "old": "    if (!node->getIsMobile())                                \n"
     }
   ],
   "version": 1

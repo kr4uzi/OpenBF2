@@ -2,6 +2,7 @@
  
 
 #include "MemStream.h"
+#include "../../Core/Debug.h"
 
 #include <cstring>       
 #include <iostream>
@@ -112,11 +113,22 @@ unsigned int MemStream::read(void* dest, unsigned int n)
     return count;
 }
 
- 
- 
+
+
+int MemStream::skip(unsigned int n)
+{
+    if (!getAvailableBytes())
+        return 0;
+
+    m_position += n;
+    if (m_position > m_size)
+        m_position = m_size;
+    return 1;
+}
+
 unsigned int MemStream::write(const void* src, unsigned int n)
-/* RECON: different 33:32759 */ {
-    char message[352];
+{
+    BF_ASSERT(src);
 
     if (!n)
         return 0;
@@ -137,19 +149,6 @@ unsigned int MemStream::write(const void* src, unsigned int n)
         m_size = m_position + n;
     m_position += n;
     return n;
-}
-
- 
- 
-int MemStream::skip(unsigned int n)
-{
-    if (!getAvailableBytes())
-        return 0;
-
-    m_position += n;
-    if (m_position > m_size)
-        m_position = m_size;
-    return 1;
 }
 
 int MemStream::getAvailableBytes() { return static_cast<int>(m_size - m_position); }

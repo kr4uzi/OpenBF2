@@ -610,12 +610,13 @@ void Heightmap::getSquareInLocalCoords(float x, float z, Vec3* corners, bool& fl
 
  
 void Heightmap::getSquareInWorldCoords(float x, float z, Vec3* corners, bool& flipped) const
-/* RECON: different 33:33517 */ {
+{
     getSquareInLocalCoords(x - static_cast<float>(m_posX), z - static_cast<float>(m_posZ), corners, flipped);
     for (unsigned int i = 0; i < 4; ++i)
     {
-        corners[i].x += static_cast<float>(m_posX);
-        corners[i].z += static_cast<float>(m_posZ);
+        Vec3& corner = corners[i];
+        corner.x += static_cast<float>(m_posX);
+        corner.z += static_cast<float>(m_posZ);
     }
 }
 

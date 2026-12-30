@@ -11,8 +11,8 @@ namespace dice { namespace hfe { namespace world {
 KitPart::KitPart(const KitPartTemplate* objectTemplate) : Bundle(objectTemplate), m_refCount(1) {}
 void KitPart::setTeam(int team)
 /* RECON: different 33:25709 */ {
-    m_team = team;
     const KitPartTemplate* objectTemplate = static_cast<const KitPartTemplate*>(m_template);
+    m_team = team;
     const __typeof__(objectTemplate->m_teamGeometry.find(team)) geometry = objectTemplate->m_teamGeometry.find(team);
      
     if (geometry == objectTemplate->m_teamGeometry.end())

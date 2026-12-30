@@ -119,6 +119,14 @@
     {
       "new": "\tif((int)strspn(string, GHI_LEGAL_URLENCODED_CHARS) != data.data.string.len)\n",
       "old": "\tif(strspn(string, GHI_LEGAL_URLENCODED_CHARS) != strlen(string))\n"
+    },
+    {
+      "new": "",
+      "old": "}\n\nvoid ghiFreePost\n(\n\tGHTTPPost _post\n)\n{\n\tGHIPost * post = (GHIPost *)_post;\n\n\t// Free the array of data objects.\n\t//////////////////////////////////\n\tArrayFree(post->data);\n\n\t// Free the post object.\n\t////////////////////////\n\tgsifree(post);\n"
+    },
+    {
+      "new": "\treturn GHIPostingDone;\n}\n\nvoid ghiFreePost\n(\n\tGHTTPPost _post\n)\n{\n\tGHIPost * post = (GHIPost *)_post;\n\n\t// Free the array of data objects.\n\t//////////////////////////////////\n\tArrayFree(post->data);\n\n\t// Free the post object.\n\t////////////////////////\n\tgsifree(post);\n}\n",
+      "old": "\treturn GHIPostingDone;\n}\n"
     }
   ],
   "version": 1

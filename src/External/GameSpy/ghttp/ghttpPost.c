@@ -259,22 +259,6 @@ GHTTPBool ghiIsPostAutoFree
 	return post->autoFree;
 }
 
-void ghiFreePost
-(
-	GHTTPPost _post
-)
-/* RECON: different 33:51942 */ {
-	GHIPost * post = (GHIPost *)_post;
-
-	// Free the array of data objects.
-	//////////////////////////////////
-	ArrayFree(post->data);
-
-	// Free the post object.
-	////////////////////////
-	gsifree(post);
-}
-
 GHTTPBool ghiPostAddString
 (
 	GHTTPPost _post,
@@ -1417,4 +1401,20 @@ GHIPostingResult ghiPostDoPosting
 		return GHIPostingPosting;
 
 	return GHIPostingDone;
+}
+
+void ghiFreePost
+(
+	GHTTPPost _post
+)
+{
+	GHIPost * post = (GHIPost *)_post;
+
+	// Free the array of data objects.
+	//////////////////////////////////
+	ArrayFree(post->data);
+
+	// Free the post object.
+	////////////////////////
+	gsifree(post);
 }

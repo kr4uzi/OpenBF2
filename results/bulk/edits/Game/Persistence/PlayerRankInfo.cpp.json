@@ -19,6 +19,10 @@
     {
       "new": "void* PlayerRankInfo::queryInterface(unsigned int iid) const\n{\n    void* result = const_cast<PlayerRankInfo*>(this);\n    if (iid == IID_IBase) return result;\n    return iid == IID_IPlayerRankInfo ? result : 0;\n}\n",
       "old": "void* PlayerRankInfo::queryInterface(unsigned int iid) const\n{\n    return iid == IID_IBase || iid == IID_IPlayerRankInfo ? const_cast<PlayerRankInfo*>(this) : 0;\n}\n"
+    },
+    {
+      "new": "    if (!map) return \"\";\n    if (map->findKey(name)) return map->findKey(name)->value;\n",
+      "old": "    if (map)\n    {\n        if (map->findKey(name)) return map->findKey(name)->value;\n    }\n"
     }
   ],
   "version": 1

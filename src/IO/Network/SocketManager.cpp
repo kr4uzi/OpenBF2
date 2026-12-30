@@ -88,11 +88,12 @@ static inline bool connectSocket(UDPSocket* socket, const std::string& address, 
     ISocket::Address peer;
     std::memset(&peer, 0, sizeof(peer));
     peer.length = 16;
-    if (address.empty())
-        return false;
-    if (UDPSocket::nameToAddress(address, &peer, 0) != 0)
-        return false;
-    return socket->connect(peer, blocking);
+    bool result;
+    if (address.empty() || UDPSocket::nameToAddress(address, &peer, 0) != 0)
+        result = false;
+    else
+        result = socket->connect(peer, blocking);
+    return result;
 }
 
 ISocket* SocketManager::connect(const std::string& address, bool blocking)

@@ -11,6 +11,22 @@
     {
       "new": "        if (m_maxSize < n)\n            setMaxSize(m_maxSize + 2 * n);\n        else\n            setMaxSize(2 * m_maxSize);\n",
       "old": "        unsigned int grown = m_maxSize + 2 * n;\n        if (m_maxSize >= n)\n            grown = 2 * m_maxSize;\n        setMaxSize(grown);\n"
+    },
+    {
+      "new": "#include \"MemStream.h\"\n#include \"../../Core/Debug.h\"\n\n",
+      "old": "#include \"MemStream.h\"\n\n"
+    },
+    {
+      "new": "\n\n\nint MemStream::skip(unsigned int n)\n{\n    if (!getAvailableBytes())\n        return 0;\n\n    m_position += n;\n    if (m_position > m_size)\n        m_position = m_size;\n    return 1;\n}\n\nunsigned int MemStream::write(const void* src, unsigned int n)\n",
+      "old": "\n \n \nunsigned int MemStream::write(const void* src, unsigned int n)\n"
+    },
+    {
+      "new": "    BF_ASSERT(src);\n",
+      "old": "    char message[352];\n"
+    },
+    {
+      "new": "",
+      "old": "}\n\n \n \nint MemStream::skip(unsigned int n)\n{\n    if (!getAvailableBytes())\n        return 0;\n\n    m_position += n;\n    if (m_position > m_size)\n        m_position = m_size;\n    return 1;\n"
     }
   ],
   "version": 1

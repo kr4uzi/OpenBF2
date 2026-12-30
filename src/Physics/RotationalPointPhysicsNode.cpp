@@ -71,9 +71,10 @@ static inline void operator+=(Vec3& a, const Vec3& b)
 
 static inline void operator-=(Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
-    a.x -= b.x;
-    a.y -= b.y;
-    a.z -= b.z;
+    float* p = &a.x;
+    p[0] -= b.x;
+    p[1] -= b.y;
+    p[2] -= b.z;
 }
 
 static inline float lerp(float a, float b, float t)
@@ -192,7 +193,7 @@ void RotationalPointPhysicsNode::reset(bool full)
     m_dwordD0 = 0;
 }
 void RotationalPointPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
-/* RECON: different 33:37866 */ {
+{
     if (!m_enabled)
         return;
     const Vec3 relative = m_positionalSpeed * dragMod - physicsSystem()->getWind();
@@ -202,7 +203,7 @@ void RotationalPointPhysicsNode::updatePositionalDragSimple(float radius, float 
 
  
 void RotationalPointPhysicsNode::updateRotationalDragSimple(float radius, float dragMod)
-/* RECON: different 33:36384 */ {
+{
     if (!m_enabled)
         return;
     m_rotationalAcceleration -= m_rotationalSpeed * (3.1415927f * radius * radius * m_drag * dragMod) / m_mass;

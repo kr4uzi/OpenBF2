@@ -3,6 +3,10 @@
     {
       "new": "    friend class PhysicsNodeManager;\n    bool isListed(const std::list<IPhysicsNode*>& list) const { return m_listPosition != list.end(); }\n      std::list<IPhysicsNode*>::iterator m_listPosition;\n",
       "old": "    friend class PhysicsNodeManager;\n      std::list<IPhysicsNode*>::iterator m_listPosition;\n"
+    },
+    {
+      "new": "    bool isListed(const std::list<IPhysicsNode*>& list) const { return list.end() != m_listPosition; }\n",
+      "old": "    bool isListed(const std::list<IPhysicsNode*>& list) const { return m_listPosition != list.end(); }\n"
     }
   ],
   "version": 1

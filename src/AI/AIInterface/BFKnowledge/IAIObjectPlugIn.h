@@ -63,8 +63,6 @@ protected:
       IAIObject* m_object;
 };
 
-inline IAIObjectArmament::~IAIObjectArmament() /* RECON: unverified */ {}
-
  
  
  

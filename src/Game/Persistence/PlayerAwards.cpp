@@ -15,6 +15,8 @@
 #include <ctime>
 namespace dice { namespace hfe {
 namespace python {
+inline PyRef::~PyRef() /* RECON: unverified */ { Py_XDECREF(m_obj); }
+
 template<class A, class B, class C>
 PyRef buildArgs(const A& a, const B& b, const C& c);
 }
@@ -127,12 +129,12 @@ void PlayerAwards::onGetComplete(const std::string& response)
 }
  
 void PlayerAwards::onGetFailure(const std::string& error)
-/* RECON: different 33:25309 */ {
+{
     HTTPRequest::onGetFailure(error);
     if (m_notifyPython)
     {
-        world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);
-        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(0, player, error);
+        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(
+            0, world::playerManager->getPlayerFromProfileId(m_profileId), error);
         python::pythonHost()->handleEvent(static_cast<ScriptEvent>(20), args.get());
     }
 }

@@ -33,11 +33,6 @@ namespace world {
 
  
  
-static inline void showHitIndicator(IProjectileObject* projectile, bool show)
-/* RECON: unverified */ {
-    projectile->getPlayer()->setHitIndicator(show);
-}
-
 UAVVehicle::UAVVehicle(const UAVVehicleTemplate* objectTemplate)
     : Bundle(objectTemplate)
 {
@@ -102,17 +97,18 @@ void UAVVehicle::handleMessage(TemplateMessage message, IPlayer*, bool)
  
 bool UAVVehicle::handleCollision(IObject* object, const Vec3& a, const Vec3& b, const Vec3& c,
                                  int d, int e, CollisionFaceInfo* f1, CollisionFaceInfo* f2)
-/* RECON: different 33:45684 */ {
+{
     typedef object_detail::LayoutAccess L;
-    if (!object || static_cast<const ObjectTemplate*>(L::objectTemplate(object))->getClassID()
-                       != CID_GenericProjectileTemplate)
-        return Bundle::handleCollision(object, a, b, c, d, e, 0, 0);
-
-    IProjectileObject* const projectile =
-        static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject));
-    if (projectile->isCreatedByLocalPlayer())
-        showHitIndicator(projectile, true);
-    return false;
+    if (object && static_cast<const ObjectTemplate*>(L::objectTemplate(object))->getClassID()
+                      == CID_GenericProjectileTemplate)
+    {
+        IProjectileObject* const projectile =
+            static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject));
+        if (projectile->isCreatedByLocalPlayer())
+            projectile->getPlayer()->setHitIndicator(true);
+        return false;
+    }
+    return Bundle::handleCollision(object, a, b, c, d, e, 0, 0);
 }
 
  

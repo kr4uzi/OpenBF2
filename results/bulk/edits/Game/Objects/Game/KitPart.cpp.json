@@ -19,6 +19,10 @@
     {
       "new": "    if (geometry == objectTemplate->m_teamGeometry.end())\n    {\n        char message[320];\n        (void)objectTemplate->m_teamGeometry.find(0);\n    }\n",
       "old": "    if (geometry == objectTemplate->m_teamGeometry.end())\n        (void)objectTemplate->m_teamGeometry.find(0);\n"
+    },
+    {
+      "new": "    const KitPartTemplate* objectTemplate = static_cast<const KitPartTemplate*>(m_template);\n    m_team = team;\n",
+      "old": "    m_team = team;\n    const KitPartTemplate* objectTemplate = static_cast<const KitPartTemplate*>(m_template);\n"
     }
   ],
   "version": 1

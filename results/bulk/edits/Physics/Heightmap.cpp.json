@@ -311,6 +311,10 @@
     {
       "new": "bool Heightmap::saveMaterialData(const std::string&) const { return false; }\n\n\nbool Heightmap::loadHeightData(const std::string& name)\n{\n    char message[320];\n\n    if (m_heightData)\n        delete[] static_cast<unsigned char*>(m_heightData);\n    m_name.assign(name);\n\n    io::IStream* f = io::fileManager->open(name, (io::IFileSystem::FileMode)2,\n                                           (io::IFileSystem::FileAccess)0, 0);\n    const int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;\n    m_heightData = new unsigned char[bytes];\n    f->read(m_heightData, bytes);\n    f->release();\n\n    if (m_bitResolution == 16)\n    {\n        unsigned short* samples = static_cast<unsigned short*>(m_heightData);\n        for (int i = 0; i < bytes / 2; ++i)\n            if (samples[i] > 0xFF00u)\n                samples[i] = 0xFF00u;\n    }\n\n    createQuadTree(m_sizeX);\n\n    if (!m_materialData)\n    {\n        const unsigned int matBytes = m_sizeX * m_sizeZ * m_materialScale * m_materialScale;\n        m_materialData = new unsigned char[matBytes];\n        memset(m_materialData, 0, matBytes);\n    }\n}\n\nbool Heightmap::saveHeightData(const std::string&) const { return false; }\nbool Heightmap::createEmpty(const std::string& name)\n{\n    if (m_heightData)\n        delete[] static_cast<unsigned char*>(m_heightData);\n    m_name.assign(name);\n\n    const int bytes = m_sizeX * m_sizeZ * m_bitResolution / 8;\n    m_heightData = new unsigned char[bytes];\n    memset(m_heightData, 0, bytes);\n\n    if (m_materialData)\n    {\n        delete[] m_materialData;\n        m_materialData = 0;\n    }\n}\n",
       "old": "bool Heightmap::saveMaterialData(const std::string&) const { return false; }    \n"
+    },
+    {
+      "new": "        Vec3& corner = corners[i];\n        corner.x += static_cast<float>(m_posX);\n        corner.z += static_cast<float>(m_posZ);\n",
+      "old": "        corners[i].x += static_cast<float>(m_posX);\n        corners[i].z += static_cast<float>(m_posZ);\n"
     }
   ],
   "version": 1

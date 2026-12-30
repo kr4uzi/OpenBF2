@@ -35,7 +35,7 @@ LPFireComp::LPFireComp(LPFireCompTemplate* objectTemplate)
     , m_startPosition(0.0f, 0.0f, 0.0f)
     , m_endPosition(0.0f, 0.0f, 0.0f)
     , m_lpTemplate(objectTemplate)
-/* RECON: different 33:26211 33:67435 */ {
+{
 }
 
  

@@ -27,6 +27,10 @@
     {
       "new": "    geometry->setBoneTransforms(getBoneTransforms(m_skeleton), getBoneCount(m_skeleton));\n}\n",
       "old": "#if defined(_MSC_VER)\n    ((GeometryPoseFn)(rawSlot(geometry, kGeometryPoseSlot)))(\n        geometry, m_skeleton->m_transforms, m_skeleton->m_boneCount);\n#else\n    geometry_part::setBoneTransforms(geometry, reinterpret_cast<const Mat4*>(m_skeleton->m_transforms),\n                                     m_skeleton->m_boneCount);                    \n#endif\n}\n"
+    },
+    {
+      "new": "    const Mat4* const transforms = getBoneTransforms(m_skeleton);\n    const int boneCount = getBoneCount(m_skeleton);\n    geometry->setBoneTransforms(transforms, boneCount);\n",
+      "old": "    geometry->setBoneTransforms(getBoneTransforms(m_skeleton), getBoneCount(m_skeleton));\n"
     }
   ],
   "version": 1
