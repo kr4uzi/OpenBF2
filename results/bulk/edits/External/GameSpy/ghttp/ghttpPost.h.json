@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "\t// [CHOSEN, not recovered] The original has room for only one word here (proxyOverrideServer\n\t// follows at 0x180 of GHIConnection), so the two GHTTPBool flags share it.\n\tunsigned short waitPostContinue; // does DIME need to wait for continue?\n\tunsigned short completed; // prevent re-post in the event of a redirect.\n",
+      "old": "\tGHTTPBool waitPostContinue; // does DIME need to wait for continue?\n\tGHTTPBool completed; // prevent re-post in the event of a redirect.\n"
+    }
+  ],
+  "version": 1
+}

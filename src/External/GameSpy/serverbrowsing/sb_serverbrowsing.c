@@ -102,7 +102,7 @@ static void EngineCallback(SBQueryEnginePtr engine, SBQueryEngineCallbackReason 
 
 
 ServerBrowser ServerBrowserNewA(const char *queryForGamename, const char *queryFromGamename, const char *queryFromKey, int queryFromVersion, int maxConcUpdates, int queryVersion, SBBool lanBrowse, ServerBrowserCallback callback, void *instance)
-/* RECON: different 33:12721 */ {
+{
 	ServerBrowser sb;
 	if(lanBrowse == SBFalse)
 	{
@@ -289,6 +289,12 @@ SBError ServerBrowserSendNatNegotiateCookieToServerW(ServerBrowser sb, const uns
 }
 #endif
 
+// [CHOSEN, not recovered] callback of the connect attempt in progress, NULL when none.
+// The original struct _ServerBrowser is 0x840 bytes and ends with `instance`
+// (ServerBrowserNewA allocates 0x840 and stores nothing behind it), so this
+// cannot be a member of the browser object.
+static SBConnectToServerCallback sbConnectCallback = NULL;
+
 static void NatNegProgressCallback(NegotiateState state, void *userdata)
 /* RECON: unverified */ {
 	// we don't do anything here
@@ -302,14 +308,14 @@ static void NatNegCompletedCallback(NegotiateResult result, SOCKET gamesocket, s
 
 	if(result == nr_success)
 	{
-		sb->ConnectCallback(sb, sbcs_succeeded, gamesocket, remoteaddr, sb->instance);
+		sbConnectCallback(sb, sbcs_succeeded, gamesocket, remoteaddr, sb->instance);
 	}
 	else
 	{
-		sb->ConnectCallback(sb, sbcs_failed, INVALID_SOCKET, NULL, sb->instance);
+		sbConnectCallback(sb, sbcs_failed, INVALID_SOCKET, NULL, sb->instance);
 	}
 
-	sb->ConnectCallback = NULL;
+	sbConnectCallback = NULL;
 
 	GSI_UNUSED(remoteaddr);
 }
@@ -323,7 +329,7 @@ SBError ServerBrowserConnectToServer(ServerBrowser sb, SBServer server, SBConnec
 	if((sb == NULL) || (server == NULL) || (callback == NULL))
 		return sbe_paramerror;
 
-	if(sb->ConnectCallback != NULL)
+	if(sbConnectCallback != NULL)
 		return sbe_connecterror;
 
 	// for now, always do natneg
@@ -340,7 +346,7 @@ SBError ServerBrowserConnectToServer(ServerBrowser sb, SBServer server, SBConnec
 	if(nnError != ne_noerror)
 		return sbe_connecterror;
 
-	sb->ConnectCallback = callback;
+	sbConnectCallback = callback;
 
 	return sbe_noerror;
 }

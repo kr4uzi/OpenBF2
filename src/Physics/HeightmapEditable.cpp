@@ -27,6 +27,16 @@ namespace world {
 
  
  
+static inline int maxValue(int a, int b)
+/* RECON: unverified */ {
+    return a > b ? a : b;
+}
+
+static inline int minValue(int a, int b)
+/* RECON: unverified */ {
+    return a > b ? b : a;
+}
+
 HeightmapEditable::HeightmapEditable()
     : m_editBuffer(0)
     , m_modified(false)
@@ -206,6 +216,32 @@ bool HeightmapEditable::createMaterialData(int material)
     return true;
 }
 
+void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
+{
+    BF_ASSERT(m_heightData);
+    int value = getHeightFromGrid(x, z);
+    value += delta;
+    int ceiling = 0;
+    switch (m_bitResolution)
+    {
+    case 8:
+        ceiling = 255;
+        break;
+    case 16:
+        ceiling = 0xFF00;
+        break;
+    default:
+        Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 135)
+            << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
+        break;
+    }
+
+    value = maxValue(value, 0);
+    value = minValue(value, ceiling);
+    setHeight(x, z, static_cast<unsigned short>(value), flags);
+    m_modified = true;
+}
+
  
 bool HeightmapEditable::makeScript(io::IStream*)
 {
@@ -242,42 +278,6 @@ void HeightmapEditable::setHeightData(void* data)
 
  
  
-static inline int maxValue(int a, int b)
-/* RECON: unverified */ {
-    return a > b ? a : b;
-}
-
-static inline int minValue(int a, int b)
-/* RECON: unverified */ {
-    return a > b ? b : a;
-}
-
-void HeightmapEditable::addHeight(int x, int z, int delta, int flags)
-/* RECON: different 33:63727 */ {
-    BF_ASSERT(m_heightData);
-    int value = getHeightFromGrid(x, z);
-    value += delta;
-    int ceiling = 0;
-    switch (m_bitResolution)
-    {
-    case 8:
-        ceiling = 255;
-        break;
-    case 16:
-        ceiling = 0xFF00;
-        break;
-    default:
-        Debug(DEBUGTYPE_6, "Physics/HeightmapEditable.cpp", 135)
-            << "Heightmap bit depth of " << m_bitResolution << " is not supported.";
-        break;
-    }
-
-    value = maxValue(value, 0);
-    value = minValue(value, ceiling);
-    setHeight(x, z, static_cast<unsigned short>(value), flags);
-    m_modified = true;
-}
-
  
 static int stub_21(int*) /* RECON: stub 33:63727 */ { int a[40]; stub_21(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_21(a); } return x+y+z; }  
 int HeightmapEditable::getHeightFromGrid(int x, int z) const

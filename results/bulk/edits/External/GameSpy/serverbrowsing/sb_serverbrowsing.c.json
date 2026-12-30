@@ -19,6 +19,30 @@
     {
       "new": "\tsb->BrowserCallback = callback;\n\tsb->instance = instance;\n",
       "old": "\tsb->BrowserCallback = callback;\n\tsb->ConnectCallback = NULL;\n\tsb->instance = instance;\n"
+    },
+    {
+      "new": "\n// [CHOSEN, not recovered] callback of the connect attempt in progress, NULL when none.\n// The original struct _ServerBrowser is 0x840 bytes and ends with `instance`\n// (ServerBrowserNewA allocates 0x840 and stores nothing behind it), so this\n// cannot be a member of the browser object.\nstatic SBConnectToServerCallback sbConnectCallback = NULL;\n\nstatic void NatNegProgressCallback(NegotiateState state, void *userdata)\n",
+      "old": "\nstatic void NatNegProgressCallback(NegotiateState state, void *userdata)\n"
+    },
+    {
+      "new": "\t\tsbConnectCallback(sb, sbcs_succeeded, gamesocket, remoteaddr, sb->instance);\n",
+      "old": "\t\tsb->ConnectCallback(sb, sbcs_succeeded, gamesocket, remoteaddr, sb->instance);\n"
+    },
+    {
+      "new": "\t\tsbConnectCallback(sb, sbcs_failed, INVALID_SOCKET, NULL, sb->instance);\n",
+      "old": "\t\tsb->ConnectCallback(sb, sbcs_failed, INVALID_SOCKET, NULL, sb->instance);\n"
+    },
+    {
+      "new": "\tsbConnectCallback = NULL;\n",
+      "old": "\tsb->ConnectCallback = NULL;\n"
+    },
+    {
+      "new": "\tif(sbConnectCallback != NULL)\n",
+      "old": "\tif(sb->ConnectCallback != NULL)\n"
+    },
+    {
+      "new": "\tsbConnectCallback = callback;\n",
+      "old": "\tsb->ConnectCallback = callback;\n"
     }
   ],
   "version": 1

@@ -1122,6 +1122,35 @@ gpiSendGetInfo(
 }
 
 GPResult
+gpiGetInfoNoWait(
+  GPConnection * connection,
+  GPProfile profile,
+  GPGetInfoResponseArg * arg
+)
+/* RECON: unverified */ {
+	GPIProfile * pProfile;
+	GPIConnection * iconnection = (GPIConnection*)*connection;
+
+	// Check the info cache state.
+	//////////////////////////////
+	if(!iconnection->infoCaching)
+		return GP_NETWORK_ERROR;
+
+	// Check to see if we have the info cached.
+	///////////////////////////////////////////
+	if(!gpiGetProfile(connection, profile, &pProfile) || !pProfile->cache)
+		return GP_NETWORK_ERROR;
+
+	// Fill in the arg.
+	///////////////////
+	gpiInfoCacheToArg(pProfile->cache, arg);
+	arg->result = GP_NO_ERROR;
+	arg->profile = profile;
+
+	return GP_NO_ERROR;
+}
+
+GPResult
 gpiGetInfo(
   GPConnection * connection,
   GPProfile profile, 
@@ -1130,7 +1159,7 @@ gpiGetInfo(
   GPCallback callback,
   void * param
 )
-/* RECON: different 33:12573 */ {
+{
 	GPIProfile * pProfile;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPIOperation * operation = NULL;
@@ -1198,35 +1227,6 @@ gpiGetInfo(
 		result = gpiProcess(connection, id);
 		CHECK_RESULT(result);
 	}
-
-	return GP_NO_ERROR;
-}
-
-GPResult
-gpiGetInfoNoWait(
-  GPConnection * connection,
-  GPProfile profile,
-  GPGetInfoResponseArg * arg
-)
-/* RECON: unverified */ {
-	GPIProfile * pProfile;
-	GPIConnection * iconnection = (GPIConnection*)*connection;
-
-	// Check the info cache state.
-	//////////////////////////////
-	if(!iconnection->infoCaching)
-		return GP_NETWORK_ERROR;
-
-	// Check to see if we have the info cached.
-	///////////////////////////////////////////
-	if(!gpiGetProfile(connection, profile, &pProfile) || !pProfile->cache)
-		return GP_NETWORK_ERROR;
-
-	// Fill in the arg.
-	///////////////////
-	gpiInfoCacheToArg(pProfile->cache, arg);
-	arg->result = GP_NO_ERROR;
-	arg->profile = profile;
 
 	return GP_NO_ERROR;
 }

@@ -103,6 +103,18 @@
     {
       "new": "        if (m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks()\n                + m_explosivesReloadAtTick\n            < static_cast<unsigned int>(WorldPref::getTickCount()))\n",
       "old": "        const unsigned int showAt =\n            m_explosivesReloadAtTick\n            + static_cast<unsigned int>(\n                m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks());\n        if (showAt < static_cast<unsigned int>(WorldPref::getTickCount()))\n"
+    },
+    {
+      "new": "        unsigned int launchAt = m_fireLaunchDelayStartedAtTick;\n        launchAt += m_explosivesTemplate->getFireLaunchDelayInTicks();\n",
+      "old": "        const unsigned int launchAt =\n            static_cast<unsigned int>(m_explosivesTemplate->getFireLaunchDelayInTicks())\n            + m_fireLaunchDelayStartedAtTick;\n"
+    },
+    {
+      "new": "{\n    BF_ASSERT(m_explosivesTemplate);\n\n    if (static_cast<int>(getFireState()) > 3\n",
+      "old": "{\n    if (static_cast<int>(getFireState()) > 3\n"
+    },
+    {
+      "new": "        unsigned int showAt = m_explosivesReloadAtTick;\n        showAt += m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks();\n        if (showAt < static_cast<unsigned int>(WorldPref::getTickCount()))\n",
+      "old": "        if (m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks()\n                + m_explosivesReloadAtTick\n            < static_cast<unsigned int>(WorldPref::getTickCount()))\n"
     }
   ],
   "version": 1

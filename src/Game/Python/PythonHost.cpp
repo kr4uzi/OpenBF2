@@ -853,6 +853,11 @@ class PyAutoRef
 {
 public:
     explicit PyAutoRef(PyObject* o) : m_obj(o) /* RECON: unverified */ {}
+    PyAutoRef(PyObject* o, bool addRef) : m_obj(o)
+    /* RECON: unverified */ {
+        if (addRef)
+            Py_XINCREF(m_obj);
+    }
     ~PyAutoRef()          /* RECON: unverified */ { Py_XDECREF(m_obj); }
     PyObject* get() const /* RECON: unverified */ { return m_obj; }
 
@@ -2361,17 +2366,17 @@ static inline void clearPythonObject(PyObject*& object)
 }
 
 bool PythonHost::shutdown()
-/* RECON: different 33:60223 */ {
+{
+    BF_ASSERT(m_data);
     if (m_data->m_dword44)
     {
-        PyObject* result = PyObject_CallFunction(m_data->m_dword44, 0);
-        if (!result)
+        PyObject* adminShutdown = m_data->m_dword44;
+        PyAutoRef result(PyObject_CallFunction(adminShutdown, 0), false);
+        if (!result.get())
         {
-            std::string exceptionText = getExceptionText();
-            Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 491)
-                << "failed to shut down admin module: " << exceptionText;
+            Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 491).getStream()
+                << "failed to shut down admin module: " << getExceptionText();
         }
-        Py_XDECREF(result);
     }
 
     m_data->m_timers.clear();
@@ -2381,7 +2386,7 @@ bool PythonHost::shutdown()
     clearPythonObject(m_data->m_hostModule);
     clearPythonObject(m_data->m_playerConvFunc);
 
-    m_data->m_list14.resize(0, PyRef());
+    m_data->m_list14.resize(0);
     m_data->m_triggers.clear();
     m_data->m_triggerCursor = m_data->m_triggers.begin();
     m_data->m_initialized = false;

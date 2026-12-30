@@ -11,6 +11,10 @@
     {
       "new": "\tServerBrowserCallback BrowserCallback;\n\tvoid *instance;\n\tSBConnectToServerCallback ConnectCallback;\n};\n",
       "old": "\tServerBrowserCallback BrowserCallback;\n\tSBConnectToServerCallback ConnectCallback;\n\tvoid *instance;\n};\n"
+    },
+    {
+      "new": "",
+      "old": "\tSBConnectToServerCallback ConnectCallback;\n"
     }
   ],
   "version": 1

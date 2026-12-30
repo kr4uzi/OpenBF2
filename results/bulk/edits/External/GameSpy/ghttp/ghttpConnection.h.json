@@ -15,6 +15,18 @@
     {
       "new": "\n\tGHTTPPost post;               // If not NULL, a reference to a post object to upload with the request.\n\tGHIPostingState postingState; // If posting, the state of the upload.\n\n\tchar * proxyOverrideServer;\t  // Allows use of a different proxy than the global proxy\n\tunsigned short proxyOverridePort;\n\n\tstruct GHIEncryptor encryptor;\n\n\tgsi_time lastThrottleRecv;  // The last time we received on a throttled connection.\n\tgsi_time maxRecvTime;         // Max time spent receiving per call to \"Think\" - Prevents blocking on ultrafast connections\n",
       "old": "\tgsi_time lastThrottleRecv;  // The last time we received on a throttled connection.\n\n\tGHTTPPost post;               // If not NULL, a reference to a post object to upload with the request.\n\tGHIPostingState postingState; // If posting, the state of the upload.\n\t\n\tgsi_time maxRecvTime;         // Max time spent receiving per call to \"Think\" - Prevents blocking on ultrafast connections\n\n\tstruct GHIEncryptor encryptor;\n\n\tchar * proxyOverrideServer;\t  // Allows use of a different proxy than the global proxy\n\tunsigned short proxyOverridePort;\n"
+    },
+    {
+      "new": "\tGHTTPBool throttle;           // If true, throttle this connection.\n\tgsi_time lastThrottleRecv;    // The last time we received on a throttled connection.\n\n",
+      "old": "\tGHTTPBool throttle;           // If true, throttle this connection.\n\n"
+    },
+    {
+      "new": "\tGHTTPPost post;              // If not NULL, a reference to a post object to upload with the request.\n",
+      "old": "\tGHTTPPost post;               // If not NULL, a reference to a post object to upload with the request.\n"
+    },
+    {
+      "new": "\tgsi_time maxRecvTime;        // Max time spent receiving per call to \"Think\" - Prevents blocking on ultrafast connections\n",
+      "old": "\tgsi_time lastThrottleRecv;  // The last time we received on a throttled connection.\n\tgsi_time maxRecvTime;         // Max time spent receiving per call to \"Think\" - Prevents blocking on ultrafast connections\n"
     }
   ],
   "version": 1

@@ -18,7 +18,7 @@ namespace world {
  
 FloatingBundle::FloatingBundle(const FloatingBundleTemplate* objectTemplate)
     : RotationalBundle(objectTemplate)
-    , m_floaterAngle(0.0f)                                                            
+    , m_floaterAngle(0.0f)
 {
 }
 
@@ -42,25 +42,24 @@ void FloatingBundle::disableCachedObject()
 }
 
 void FloatingBundle::handleUpdate(float dt, unsigned int)
-/* RECON: different 33:23660 */ {
+{
     const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
     PhysicsFloatingBundle* node = static_cast<PhysicsFloatingBundle*>(
         static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this)));    
-    if (node)
+    if (!node)
     {
-      if (m_parent)                                                                   
-      {
-        if (t->m_maxRotation.y > 0.0f)                                                
+        Debug(DEBUGTYPE_6, "Game/Objects/Vehicle/Floatingbundle.cpp", 93).getStream()
+            << "No physicsNodeComp!";
+        return;
+    }
+    if (m_parent)
+    {
+        if (t->m_maxRotation.y > 0.0f)
         {
-            calculateAndClipAngle(t, 1, dt);                                          
-            m_floaterAngle = -m_currentRotation.y;                                    
+            calculateAndClipAngle(t, 1, dt);
+            m_floaterAngle = -m_currentRotation.y;
         }
-         
-         
-         
-         
-         
-         
+
         IObject* parent = m_parent;
         IArmorGLComp* armor = static_cast<IArmorGLComp*>(
             parent->queryComponent(IID_IArmorGLComp, IID_IArmorGLComp));
@@ -71,13 +70,8 @@ void FloatingBundle::handleUpdate(float dt, unsigned int)
         }
         if (armor->getHitPoints() <= 0.0f)
             m_floaterAngle = -50.0f;
-      }
-      node->m_floaterValue = m_floaterAngle;                                          
     }
-    else
-    {
-        Debug(DEBUGTYPE_6, "Game/Objects/Vehicle/Floatingbundle.cpp", 93) << "No physicsNodeComp!";
-    }
+    node->m_floaterValue = m_floaterAngle;
 }
 
  
@@ -85,12 +79,12 @@ static int stub_5(int*) /* RECON: stub 33:23660 */ { int a[40]; a[0] = 0; stub_5
 void FloatingBundle::handleMessage(TemplateMessage, IPlayer*, bool)
 {
     if (!object_detail::LayoutAccess::physicsNode(this))
-        Debug(DEBUGTYPE_6, "Game/Objects/Vehicle/Floatingbundle.cpp", 129) << "No pshyicsNodeComp!";
+        Debug(DEBUGTYPE_6, "Game/Objects/Vehicle/Floatingbundle.cpp", 129).getStream()
+            << "No pshyicsNodeComp!";
 }
 
- 
-FloatingBundle::~FloatingBundle() /* RECON: unverified */ {}                                                  
+FloatingBundle::~FloatingBundle() /* RECON: unverified */ {}
 
-}  
+}
 }  
 }  

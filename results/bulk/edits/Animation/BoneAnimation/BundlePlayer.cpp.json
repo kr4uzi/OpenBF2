@@ -75,6 +75,38 @@
     {
       "new": "            BoneAnimation* const animation = it->second;\n            const float end = start + animation->length;\n            if (m_time >= end && !bundle->playForever)\n            {\n                if (!(m_time > end && animation->looping))\n                    continue;\n                start += m_timeOffset;\n            }\n\n            Bundle::AnimationList::iterator next = it;\n            ++next;\n            if (next != bundle->m_animations.end()\n                && m_time > next->first + next->second->m_blendInTime)\n                continue;\n\n            float weight = 1.0f;\n            const float blendIn = animation->m_blendInTime;\n            const float elapsed = m_time - start;\n            if (blendIn > 0.0f && blendIn > elapsed)\n                weight = elapsed / blendIn;\n            applyAnimationOnSkeleton(skeleton, animation, start, weight);\n            bundle = m_bundle;\n        }\n",
       "old": "            BoneAnimation* const animation = it->second;\n            const float now = m_time;\n            const float end = start + animation->length;\n\n            bool apply;\n            if (now < end || bundle->playForever)\n                apply = true;\n            else if (now > end && animation->looping)\n            {\n                start = start + m_timeOffset;\n                apply = true;\n            }\n            else\n                apply = false;\n\n            if (apply)\n            {\n                Bundle::AnimationList::iterator next = it;\n                ++next;\n                if (next != bundle->m_animations.end()\n                    && m_time > next->first + next->second->m_invLength)\n                    continue;\n\n                float weight;\n                const float blendIn = animation->m_invLength;\n                const float elapsed = m_time - start;\n                if (blendIn <= 0.0f || blendIn <= elapsed)\n                    weight = 1.0f;\n                else\n                    weight = elapsed / blendIn;\n                applyAnimationOnSkeleton(skeleton, animation, start, weight);\n                bundle = m_bundle;\n            }\n        }\n"
+    },
+    {
+      "new": "    if (m_blendIndexA >= 0)\n",
+      "old": "    const int indexA = m_blendIndexA;\n    if (indexA < 0)\n"
+    },
+    {
+      "new": "        char info[320];\n        if (m_blendIndexA < static_cast<int>(m_bundle->m_animations.size())\n            && m_blendIndexB >= 0\n            && m_blendIndexB < static_cast<int>(m_bundle->m_animations.size()))\n        {\n            BoneAnimation* const animationA = m_bundle->getAnimation(m_blendIndexA);\n            BoneAnimation* const animationB = m_bundle->getAnimation(m_blendIndexB);\n            float offset = 0.0f;\n            if (!m_bundle->useSpeedAsTime && m_blendIndexB == 1)\n                offset = animationA->length * *anim_offsetBackwardTime;\n            applyAnimationsOnSkeleton(skeleton, animationA, animationB, m_blendFactor, offset);\n        }\n    }\n    else\n    {\n        for (Bundle::AnimationList::const_iterator it = m_animIt;\n             it != m_bundle->m_animations.end(); ++it)\n",
+      "old": "        char info[256];\n        Bundle* bundle = m_bundle;\n        for (Bundle::AnimationList::iterator it = m_animIt;\n             it != bundle->m_animations.end(); ++it)\n"
+    },
+    {
+      "new": "                break;\n",
+      "old": "                return;\n"
+    },
+    {
+      "new": "            if (m_time >= end && !m_bundle->playForever)\n",
+      "old": "            if (m_time >= end && !bundle->playForever)\n"
+    },
+    {
+      "new": "                if (m_time > end && !animation->looping)\n",
+      "old": "                if (!(m_time > end && animation->looping))\n"
+    },
+    {
+      "new": "            Bundle::AnimationList::const_iterator next = it;\n",
+      "old": "            Bundle::AnimationList::iterator next = it;\n"
+    },
+    {
+      "new": "            if (next != m_bundle->m_animations.end())\n            {\n                if (m_time > next->second->m_blendInTime + next->first)\n                    continue;\n            }\n",
+      "old": "            if (next != bundle->m_animations.end()\n                && m_time > next->first + next->second->m_blendInTime)\n                continue;\n"
+    },
+    {
+      "new": "",
+      "old": "            bundle = m_bundle;\n        }\n        return;\n    }\n\n    Bundle* const bundle = m_bundle;\n    if (indexA < static_cast<int>(bundle->m_animations.size()) && m_blendIndexB >= 0)\n    {\n        if (m_blendIndexB < static_cast<int>(bundle->m_animations.size()))\n        {\n            BoneAnimation* const animationA = bundle->getAnimation(indexA);\n            BoneAnimation* const animationB = m_bundle->getAnimation(m_blendIndexB);\n            float offset = 0.0f;\n            if (!m_bundle->useSpeedAsTime && m_blendIndexB == 1)\n                offset = animationA->length * *anim_offsetBackwardTime;\n            applyAnimationsOnSkeleton(skeleton, animationA, animationB, m_blendFactor, offset);\n"
     }
   ],
   "version": 1

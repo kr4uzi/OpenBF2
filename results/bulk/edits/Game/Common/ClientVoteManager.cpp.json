@@ -95,6 +95,14 @@
     {
       "new": "    if (!participatesInVoting()) return false;\n    if (!world::playerManager) return false;\n    if ((m_dword04 == 2 || m_dword04 == 3)\n",
       "old": "    if (!participatesInVoting() || !world::playerManager) return false;\n    if ((m_dword04 == 2 || m_dword04 == 3)\n"
+    },
+    {
+      "new": "    if (playerId != 255 && playerId != -1) {\n        if (world::playerManager) {\n            world::IPlayer* const target = world::playerManager->getPlayerFromId(playerId);\n            if (target) {\n                if (target->getIsAIPlayer()) return false;\n            }\n        }\n        if (getDisallowedForTimePeriod()) {\n            displayMessage(static_cast<ClientVoteMessage>(0), false);\n            return false;\n        }\n    } else {\n",
+      "old": "    if (playerId == 255 || playerId == -1) {\n"
+    },
+    {
+      "new": "",
+      "old": "        return false;\n    }\n    if (world::playerManager) {\n        world::IPlayer* const target = world::playerManager->getPlayerFromId(playerId);\n        if (target) {\n            if (target->getIsAIPlayer()) return false;\n        }\n    }\n    if (getDisallowedForTimePeriod()) {\n        displayMessage(static_cast<ClientVoteMessage>(0), false);\n"
     }
   ],
   "version": 1

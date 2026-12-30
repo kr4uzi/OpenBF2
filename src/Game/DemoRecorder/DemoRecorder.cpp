@@ -83,7 +83,7 @@ DemoRecorder::DemoRecorder(const DemoConfig& config)
 
  
 void DemoRecorder::init(const DemoConfig& config)
-/* RECON: different 33:56299 */ {
+{
      
     byte84          = false;
     playbackPlaying = false;
@@ -114,7 +114,7 @@ void DemoRecorder::init(const DemoConfig& config)
 
     if (!demoConfig.sanityCheck())
     {
-        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 123, "")
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 123, "").getStream()
             << "Invalid demo configuration.";
         return;
     }
@@ -127,7 +127,7 @@ void DemoRecorder::init(const DemoConfig& config)
     case 2:  inited = initRender();      break;
     case 3:  inited = initRenderSound(); break;
     default:
-        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 133, "")
+        Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 133, "").getStream()
             << "Invalid demo mode" << static_cast<int>(demoConfig.demoMode);
         return;
     }

@@ -36,8 +36,10 @@ typedef struct GHIPostingState
 	int totalBytes;
 	ghttpPostCallback callback;
 	void * param;
-	GHTTPBool waitPostContinue; // does DIME need to wait for continue?
-	GHTTPBool completed; // prevent re-post in the event of a redirect.
+	// [CHOSEN, not recovered] The original has room for only one word here (proxyOverrideServer
+	// follows at 0x180 of GHIConnection), so the two GHTTPBool flags share it.
+	unsigned short waitPostContinue; // does DIME need to wait for continue?
+	unsigned short completed; // prevent re-post in the event of a redirect.
 } GHIPostingState;
 
 GHTTPPost ghiNewPost

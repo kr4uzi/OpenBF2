@@ -9,6 +9,12 @@
 
 namespace dice { namespace hfe { namespace console {
 
+template <class T>
+inline T max(T a, T b)
+/* RECON: unverified */ {
+    return a < b ? b : a;
+}
+
  
 InteractiveConsole::InteractiveConsole(::dice::hfe::console::Console* backend)
     : m_maxHistorySize(1024), m_maxCommandHistorySize(10), m_linesWritten(0),
@@ -299,7 +305,7 @@ bool InteractiveConsole::bindKeyToConsoleScript(int key, const std::string& scri
 
  
 void InteractiveConsole::update(char key, std::string& current, std::vector<std::string>& out)
-/* RECON: different 33:13663 */ {
+{
     if (m_pendingExtendedKey)
     {
         if (key == 'H') key = '\x10';
@@ -313,7 +319,7 @@ void InteractiveConsole::update(char key, std::string& current, std::vector<std:
         updateAsciiKey(key);
         current.assign(m_currentLineBuffer);
         int start = static_cast<int>(m_lines.size()) - m_linesWritten;
-        for (unsigned int i = start > 0 ? start : 0; i < m_lines.size(); ++i)
+        for (unsigned int i = max(0, start); i < m_lines.size(); ++i)
             out.push_back(m_lines[i]);
         m_linesWritten = 0;
     }

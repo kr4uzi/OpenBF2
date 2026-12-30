@@ -1211,20 +1211,18 @@ void GenericFireArm::internalHandleMessage(TemplateMessage message, IPlayer* pla
  
  
 bool GenericFireArm::requestFire(bool continuing, bool alternate)
-/* RECON: different 33:53798 */ {
+{
     bool accepted = true;
     if (m_ammoComp && !m_ammoComp->requestFire(continuing, alternate))
     {
-        if (m_fireComp && m_fireComp->launchesProjectiles(alternate ? 1 : 0))
+        if (!m_fireComp || m_fireComp->launchesProjectiles(alternate ? 1 : 0))
         {
-            IWeaponFireComp* fireComp = m_fireComp;
-            fireStop(alternate ? fireComp->getAltFireInput() : fireComp->getFireInput());
+            fireStop(alternate ? m_fireComp->getAltFireInput() : m_fireComp->getFireInput());
             if (m_soundComp)
                 m_soundComp->outOfAmmo(!continuing);
-            if (m_radioGLComponent)
-            {
-                static_cast<IRadioGLComp*>(m_radioGLComponent)->playFailMessage(!continuing);
-            }
+            IRadioGLComp* radio = static_cast<IRadioGLComp*>(m_radioGLComponent);
+            if (radio)
+                radio->playFailMessage(!continuing);
             accepted = false;
         }
     }

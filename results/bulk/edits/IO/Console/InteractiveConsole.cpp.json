@@ -79,6 +79,14 @@
     {
       "new": "    m_historyCursor = (key == '\\x10' || key == '\\x0e') * m_historyCursor;\n    m_scrollPage = (key == '\\x02' || key == '\\x06') * m_scrollPage;\n",
       "old": "    m_historyCursor *= key == '\\x10' || key == '\\x0e';\n    m_scrollPage *= key == '\\x02' || key == '\\x06';\n"
+    },
+    {
+      "new": "namespace dice { namespace hfe { namespace console {\n\ntemplate <class T>\ninline T max(T a, T b)\n{\n    return a < b ? b : a;\n}\n\n",
+      "old": "namespace dice { namespace hfe { namespace console {\n\n"
+    },
+    {
+      "new": "        for (unsigned int i = max(0, start); i < m_lines.size(); ++i)\n",
+      "old": "        for (unsigned int i = start > 0 ? start : 0; i < m_lines.size(); ++i)\n"
     }
   ],
   "version": 1

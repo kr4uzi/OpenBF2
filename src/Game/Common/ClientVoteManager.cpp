@@ -724,7 +724,7 @@ bool ClientVoteManager::sendMutinyIssue()
  
  
 bool ClientVoteManager::sendKickIssue(int playerId)
-/* RECON: different 33:66253 */ {
+{
     if (!participatesInVoting()) return false;
     if (!world::playerManager) return false;
     if (m_dword04) return false;
@@ -732,18 +732,19 @@ bool ClientVoteManager::sendKickIssue(int playerId)
         displayMessage(static_cast<ClientVoteMessage>(2), false);
         return false;
     }
-    if (playerId == 255 || playerId == -1) {
-        displayMessage(static_cast<ClientVoteMessage>(4), false);
-        return false;
-    }
-    if (world::playerManager) {
-        world::IPlayer* const target = world::playerManager->getPlayerFromId(playerId);
-        if (target) {
-            if (target->getIsAIPlayer()) return false;
+    if (playerId != 255 && playerId != -1) {
+        if (world::playerManager) {
+            world::IPlayer* const target = world::playerManager->getPlayerFromId(playerId);
+            if (target) {
+                if (target->getIsAIPlayer()) return false;
+            }
         }
-    }
-    if (getDisallowedForTimePeriod()) {
-        displayMessage(static_cast<ClientVoteMessage>(0), false);
+        if (getDisallowedForTimePeriod()) {
+            displayMessage(static_cast<ClientVoteMessage>(0), false);
+            return false;
+        }
+    } else {
+        displayMessage(static_cast<ClientVoteMessage>(4), false);
         return false;
     }
     VoteEvent* event = new VoteEvent;

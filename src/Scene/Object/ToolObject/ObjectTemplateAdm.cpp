@@ -1457,6 +1457,18 @@ inline void setMatrixRow(Mat4& matrix, int index, float x, float y, float z, flo
     row[3] = w;
 }
 
+inline void setTranslationMatrix(Mat4& matrix, float x, float y, float z)
+/* RECON: unverified */ {
+    setMatrixRow(matrix, 0, 1.0f, 0.0f, 0.0f, 0.0f);
+    setMatrixRow(matrix, 1, 0.0f, 1.0f, 0.0f, 0.0f);
+    setMatrixRow(matrix, 2, 0.0f, 0.0f, 1.0f, 0.0f);
+    float* translation = &matrix.m[12];
+    translation[3] = 1.0f;
+    translation[0] = x;
+    translation[1] = y;
+    translation[2] = z;
+}
+
 inline void scaleInPlace(Vec3& vector, float scale)
 /* RECON: unverified */ {
     vector.x *= scale;
@@ -1493,20 +1505,20 @@ Mat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)
     result.m[0] = 1.0f;
     Vec3 position(camera.m[12], camera.m[13], camera.m[14]);
     Vec3 forward(camera.m[8], camera.m[9], camera.m[10]);
-    if (!object->queryComponent(geom::IID_IGeometry, geom::IID_IGeometry))
+    IBase* geometry = object->queryComponent(geom::IID_IGeometry, geom::IID_IGeometry);
+    if (geometry)
+        scaleInPlace(forward, object->getVisualBoundingRadius() * 3.0f);
+    else
     {
         world::IObject* face = static_cast<world::IObject*>(object->queryInterface(world::IID_IObject));
         if (face && face->getChild() && world::object_detail::LayoutAccess::geometry(face))
-            object = 0;
+            scaleInPlace(forward, static_cast<world::IObject*>(0)->getVisualBoundingRadius() * 3.0f);
+        else
+            scaleInPlace(forward, object->getVisualBoundingRadius() * 3.0f);
     }
-    const float distance = static_cast<float>(object->getVisualBoundingRadius()) * 3.0f;
-    scaleInPlace(forward, distance);
-    setMatrixRow(result, 0, 1.0f, 0.0f, 0.0f, 0.0f);
-    setMatrixRow(result, 1, 0.0f, 1.0f, 0.0f, 0.0f);
-    setMatrixRow(result, 2, 0.0f, 0.0f, 1.0f, 0.0f);
-    setMatrixRow(result, 3, forward.x + position.x,
-                 forward.y + position.y,
-                 forward.z + position.z, 1.0f);
+    setTranslationMatrix(result, position.x + forward.x,
+                         position.y + forward.y,
+                         position.z + forward.z);
     return result;
 }
 

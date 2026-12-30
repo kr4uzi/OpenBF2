@@ -105,15 +105,14 @@ IObject* ExplosivesFireComp::getAlternateObject() const
 }
 
 bool ExplosivesFireComp::preUpdate()
-/* RECON: different 33:33274 */ {
+{
     if (FireComp::preUpdate())
         return true;
 
     if (m_waitingForFireLaunchDelay)
     {
-        const unsigned int launchAt =
-            static_cast<unsigned int>(m_explosivesTemplate->getFireLaunchDelayInTicks())
-            + m_fireLaunchDelayStartedAtTick;
+        unsigned int launchAt = m_fireLaunchDelayStartedAtTick;
+        launchAt += m_explosivesTemplate->getFireLaunchDelayInTicks();
         if (launchAt < static_cast<unsigned int>(WorldPref::getTickCount()))
         {
             m_fireLaunchDelayPending = false;
@@ -126,7 +125,9 @@ bool ExplosivesFireComp::preUpdate()
 }
 
 void ExplosivesFireComp::updateComponent(float, unsigned int)
-/* RECON: different 33:53153 */ {
+{
+    BF_ASSERT(m_explosivesTemplate);
+
     if (static_cast<int>(getFireState()) > 3
         && m_fireCompleteAtTick <= static_cast<unsigned int>(WorldPref::getTickCount())
         && !m_triggerChargesPending)
@@ -164,9 +165,9 @@ void ExplosivesFireComp::updateComponent(float, unsigned int)
 
     if (static_cast<int>(m_weaponState) == 1 && m_reloading)
     {
-        if (m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks()
-                + m_explosivesReloadAtTick
-            < static_cast<unsigned int>(WorldPref::getTickCount()))
+        unsigned int showAt = m_explosivesReloadAtTick;
+        showAt += m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks();
+        if (showAt < static_cast<unsigned int>(WorldPref::getTickCount()))
         {
             reinterpret_cast<GenericFireArm*>(m_initObject)->updateFlags(2, 0);
             m_reloading = false;

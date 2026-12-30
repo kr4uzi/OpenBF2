@@ -346,36 +346,50 @@ bool BundlePlayer::update(hfe::world::IObject* object, float dt)
  
 
 void BundlePlayer::applyAnimations(Skeleton* skeleton)
-/* RECON: different 33:19861 */ {
+{
     if (getSlerpFactor() <= 0.0f)
         return;
 
-    const int indexA = m_blendIndexA;
-    if (indexA < 0)
+    if (m_blendIndexA >= 0)
     {
-        char info[256];
-        Bundle* bundle = m_bundle;
-        for (Bundle::AnimationList::iterator it = m_animIt;
-             it != bundle->m_animations.end(); ++it)
+        char info[320];
+        if (m_blendIndexA < static_cast<int>(m_bundle->m_animations.size())
+            && m_blendIndexB >= 0
+            && m_blendIndexB < static_cast<int>(m_bundle->m_animations.size()))
+        {
+            BoneAnimation* const animationA = m_bundle->getAnimation(m_blendIndexA);
+            BoneAnimation* const animationB = m_bundle->getAnimation(m_blendIndexB);
+            float offset = 0.0f;
+            if (!m_bundle->useSpeedAsTime && m_blendIndexB == 1)
+                offset = animationA->length * *anim_offsetBackwardTime;
+            applyAnimationsOnSkeleton(skeleton, animationA, animationB, m_blendFactor, offset);
+        }
+    }
+    else
+    {
+        for (Bundle::AnimationList::const_iterator it = m_animIt;
+             it != m_bundle->m_animations.end(); ++it)
         {
             float start = it->first;
             if (start > m_time)
-                return;
+                break;
 
             BoneAnimation* const animation = it->second;
             const float end = start + animation->length;
-            if (m_time >= end && !bundle->playForever)
+            if (m_time >= end && !m_bundle->playForever)
             {
-                if (!(m_time > end && animation->looping))
+                if (m_time > end && !animation->looping)
                     continue;
                 start += m_timeOffset;
             }
 
-            Bundle::AnimationList::iterator next = it;
+            Bundle::AnimationList::const_iterator next = it;
             ++next;
-            if (next != bundle->m_animations.end()
-                && m_time > next->first + next->second->m_blendInTime)
-                continue;
+            if (next != m_bundle->m_animations.end())
+            {
+                if (m_time > next->second->m_blendInTime + next->first)
+                    continue;
+            }
 
             float weight = 1.0f;
             const float blendIn = animation->m_blendInTime;
@@ -383,22 +397,6 @@ void BundlePlayer::applyAnimations(Skeleton* skeleton)
             if (blendIn > 0.0f && blendIn > elapsed)
                 weight = elapsed / blendIn;
             applyAnimationOnSkeleton(skeleton, animation, start, weight);
-            bundle = m_bundle;
-        }
-        return;
-    }
-
-    Bundle* const bundle = m_bundle;
-    if (indexA < static_cast<int>(bundle->m_animations.size()) && m_blendIndexB >= 0)
-    {
-        if (m_blendIndexB < static_cast<int>(bundle->m_animations.size()))
-        {
-            BoneAnimation* const animationA = bundle->getAnimation(indexA);
-            BoneAnimation* const animationB = m_bundle->getAnimation(m_blendIndexB);
-            float offset = 0.0f;
-            if (!m_bundle->useSpeedAsTime && m_blendIndexB == 1)
-                offset = animationA->length * *anim_offsetBackwardTime;
-            applyAnimationsOnSkeleton(skeleton, animationA, animationB, m_blendFactor, offset);
         }
     }
 }

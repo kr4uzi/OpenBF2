@@ -56,15 +56,6 @@ inline MatrixRow& matrixRow(Mat4& m, int index)
     return reinterpret_cast<MatrixRow*>(m.m)[index];
 }
 
-inline void setMatrixRows(Mat4& m, const MatrixRow& row0, const MatrixRow& row1,
-                          const MatrixRow& row2, const MatrixRow& row3)
-/* RECON: unverified */ {
-    matrixRow(m, 0) = row0;
-    matrixRow(m, 1) = row1;
-    matrixRow(m, 2) = row2;
-    matrixRow(m, 3) = row3;
-}
-
 struct MatrixRowData
 {
     float values[4];
@@ -81,6 +72,15 @@ inline void copyMatrixRow(Mat4& m, int index, const MatrixRow& row)
     target[1] = y;
     target[2] = z;
     target[3] = w;
+}
+
+inline void setMatrixRows(Mat4& m, const MatrixRow& row0, const MatrixRow& row1,
+                          const MatrixRow& row2, const MatrixRow& row3)
+/* RECON: unverified */ {
+    copyMatrixRow(m, 0, row0);
+    copyMatrixRow(m, 1, row1);
+    copyMatrixRow(m, 2, row2);
+    copyMatrixRow(m, 3, row3);
 }
 
 struct MatrixValue
@@ -379,7 +379,7 @@ const Mat4& Mat4::getTexScaleBias()
  
 int calcProjectionMatrix(Mat4& m, float fov, float aspectScale,
                          float nearDistance, float farDistance)
-/* RECON: different 33:49906 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     

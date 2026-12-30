@@ -223,6 +223,14 @@
     {
       "new": "    matrixarith::full4(m, lhs.m, rhs.m);\n#endif\n    return *this;\n}\n\n",
       "old": "    matrixarith::full4(m, lhs.m, rhs.m);\n#endif\n}\n\n"
+    },
+    {
+      "new": "",
+      "old": "inline void setMatrixRows(Mat4& m, const MatrixRow& row0, const MatrixRow& row1,\n                          const MatrixRow& row2, const MatrixRow& row3)\n{\n    matrixRow(m, 0) = row0;\n    matrixRow(m, 1) = row1;\n    matrixRow(m, 2) = row2;\n    matrixRow(m, 3) = row3;\n}\n\n"
+    },
+    {
+      "new": "    target[3] = w;\n}\n\ninline void setMatrixRows(Mat4& m, const MatrixRow& row0, const MatrixRow& row1,\n                          const MatrixRow& row2, const MatrixRow& row3)\n{\n    copyMatrixRow(m, 0, row0);\n    copyMatrixRow(m, 1, row1);\n    copyMatrixRow(m, 2, row2);\n    copyMatrixRow(m, 3, row3);\n}\n",
+      "old": "    target[3] = w;\n}\n"
     }
   ],
   "version": 1

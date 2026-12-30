@@ -31,6 +31,42 @@
     {
       "new": "        if (armor->getHitPoints() <= 0.0f)\n            m_floaterAngle = -50.0f;\n      }\n      node->m_floaterValue = m_floaterAngle;                                          \n    }\n    else\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Floatingbundle.cpp\", 93) << \"No physicsNodeComp!\";\n    }\n}\n",
       "old": "        if (armor->getHitPoints() <= 0.0f)\n            m_floaterAngle = -50.0f;\n    }\n    node->m_floaterValue = m_floaterAngle;                                            \n}\n"
+    },
+    {
+      "new": "    , m_floaterAngle(0.0f)\n",
+      "old": "    , m_floaterAngle(0.0f)                                                            \n"
+    },
+    {
+      "new": "    if (!node)\n",
+      "old": "    if (node)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Floatingbundle.cpp\", 93).getStream()\n            << \"No physicsNodeComp!\";\n        return;\n    }\n    if (m_parent)\n    {\n        if (t->m_maxRotation.y > 0.0f)\n",
+      "old": "      if (m_parent)                                                                   \n      {\n        if (t->m_maxRotation.y > 0.0f)                                                \n"
+    },
+    {
+      "new": "            calculateAndClipAngle(t, 1, dt);\n            m_floaterAngle = -m_currentRotation.y;\n",
+      "old": "            calculateAndClipAngle(t, 1, dt);                                          \n            m_floaterAngle = -m_currentRotation.y;                                    \n"
+    },
+    {
+      "new": "        }\n\n        IObject* parent = m_parent;\n",
+      "old": "        }\n         \n         \n         \n         \n         \n         \n        IObject* parent = m_parent;\n"
+    },
+    {
+      "new": "",
+      "old": "      }\n      node->m_floaterValue = m_floaterAngle;                                          \n"
+    },
+    {
+      "new": "    node->m_floaterValue = m_floaterAngle;\n",
+      "old": "    else\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Floatingbundle.cpp\", 93) << \"No physicsNodeComp!\";\n    }\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Floatingbundle.cpp\", 129).getStream()\n            << \"No pshyicsNodeComp!\";\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Floatingbundle.cpp\", 129) << \"No pshyicsNodeComp!\";\n"
+    },
+    {
+      "new": "FloatingBundle::~FloatingBundle() {}\n\n}\n}  \n}  \n",
+      "old": " \nFloatingBundle::~FloatingBundle() {}                                                  \n\n}  \n}  \n}  \n"
     }
   ],
   "version": 1

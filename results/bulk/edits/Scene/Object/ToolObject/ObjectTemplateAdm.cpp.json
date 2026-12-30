@@ -287,6 +287,22 @@
     {
       "new": "            out << static_cast<const void*>(it->second) << \"\\n\";\n    return out.str();\n}\n\n\n\nvoid ObjectTemplateAdm::setActiveObject(world::IObject* object)\n{\n    activateObject(object, false);\n}\n\n\n\n\nstd::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)\n{\n    std::stringstream out;\n    if (objectTemplate)\n        out << \"\\\"\" << objectTemplate->getName() << \"\\\" of primitive \"\n            << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());\n    else\n        out << \"No object template\";\n    return out.str();\n}\n\n\n\nstd::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)\n{\n    std::stringstream out;\n    if (objectTemplate)\n        out << world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());\n    else\n        out << \"No object template\";\n    return out.str();\n",
       "old": "            out << static_cast<const void*>(it->second) << \"\\n\";\n    return out.str();\n"
+    },
+    {
+      "new": "\ninline void setTranslationMatrix(Mat4& matrix, float x, float y, float z)\n{\n    setMatrixRow(matrix, 0, 1.0f, 0.0f, 0.0f, 0.0f);\n    setMatrixRow(matrix, 1, 0.0f, 1.0f, 0.0f, 0.0f);\n    setMatrixRow(matrix, 2, 0.0f, 0.0f, 1.0f, 0.0f);\n    float* translation = &matrix.m[12];\n    translation[3] = 1.0f;\n    translation[0] = x;\n    translation[1] = y;\n    translation[2] = z;\n}\n\ninline void scaleInPlace(Vec3& vector, float scale)\n",
+      "old": "\ninline void scaleInPlace(Vec3& vector, float scale)\n"
+    },
+    {
+      "new": "    IBase* geometry = object->queryComponent(geom::IID_IGeometry, geom::IID_IGeometry);\n    if (geometry)\n        scaleInPlace(forward, object->getVisualBoundingRadius() * 3.0f);\n    else\n",
+      "old": "    if (!object->queryComponent(geom::IID_IGeometry, geom::IID_IGeometry))\n"
+    },
+    {
+      "new": "            scaleInPlace(forward, static_cast<world::IObject*>(0)->getVisualBoundingRadius() * 3.0f);\n        else\n            scaleInPlace(forward, object->getVisualBoundingRadius() * 3.0f);\n",
+      "old": "            object = 0;\n"
+    },
+    {
+      "new": "    setTranslationMatrix(result, position.x + forward.x,\n                         position.y + forward.y,\n                         position.z + forward.z);\n",
+      "old": "    const float distance = static_cast<float>(object->getVisualBoundingRadius()) * 3.0f;\n    scaleInPlace(forward, distance);\n    setMatrixRow(result, 0, 1.0f, 0.0f, 0.0f, 0.0f);\n    setMatrixRow(result, 1, 0.0f, 1.0f, 0.0f, 0.0f);\n    setMatrixRow(result, 2, 0.0f, 0.0f, 1.0f, 0.0f);\n    setMatrixRow(result, 3, forward.x + position.x,\n                 forward.y + position.y,\n                 forward.z + position.z, 1.0f);\n"
     }
   ],
   "version": 1

@@ -1113,7 +1113,7 @@ float ControlMap::buttonsToAxis(IInputDevice* device, AxisMapping& mapping, floa
 
  
 bool ControlMap::buttonsToTrigger(IInputDevice* device, TriggerMapping& mapping, float deltaTime)
-/* RECON: different 33:39087 */ {
+{
     bool state;
     if (mapping.threshold <= 0.0f)
     {
@@ -1143,7 +1143,10 @@ bool ControlMap::buttonsToTrigger(IInputDevice* device, TriggerMapping& mapping,
         {
             if (static_cast<IKeyboardDevice*>(device)->keyPressed(static_cast<InputDeviceKeys>(static_cast<unsigned char>(mapping.key))))
             {
-                state = mapping.timer <= m_doubleTapTime;
+                if (mapping.timer <= m_doubleTapTime)
+                    state = true;
+                else
+                    state = false;
                 mapping.timer = 0.0;
             }
             else
@@ -1153,7 +1156,10 @@ bool ControlMap::buttonsToTrigger(IInputDevice* device, TriggerMapping& mapping,
         {
             if (static_cast<IAdvancedInputDevice*>(device)->buttonPressed(static_cast<InputDeviceButtons>(mapping.button)))
             {
-                state = mapping.timer <= 0.1f;
+                if (mapping.timer <= 0.1f)
+                    state = true;
+                else
+                    state = false;
                 mapping.timer = 0.0;
             }
             else

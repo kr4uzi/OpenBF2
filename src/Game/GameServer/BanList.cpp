@@ -78,18 +78,19 @@ BanList::~BanList()
  
  
 bool BanList::update(float)
-/* RECON: different 33:11502 */ {
-    const int now = (int)time(0);
-    if (!m_bannedAddresses.empty())
+{
+    std::time_t currentTime;
+    const int now = static_cast<int>(std::time(&currentTime));
+    if (m_bannedAddresses.size() > 0)
     {
         if (m_addressCursor == m_bannedAddresses.end())
             m_addressCursor = m_bannedAddresses.begin();
-        for (int visited = 0; ; )
+        for (int visited = 0; visited < 10 && m_bannedAddresses.size() > 0; ++visited)
         {
             if (m_addressCursor == m_bannedAddresses.end())
                 m_addressCursor = m_bannedAddresses.begin();
-            const BanInfo& ban = m_addressCursor->second;
-            if (ban.banType == 0 && ban.expireTime != 0 && ban.expireTime <= now)
+            const BanMap::value_type& ban = *m_addressCursor;
+            if (ban.second.banType == 0 && ban.second.expireTime != 0 && ban.second.expireTime <= now)
             {
                 BanMap::iterator next = m_addressCursor;
                 ++next;
@@ -98,20 +99,18 @@ bool BanList::update(float)
             }
             else
                 ++m_addressCursor;
-            if (++visited > 9 || m_bannedAddresses.empty())
-                break;
         }
     }
-    if (!m_bannedKeys.empty())
+    if (m_bannedKeys.size() > 0)
     {
         if (m_keyCursor == m_bannedKeys.end())
             m_keyCursor = m_bannedKeys.begin();
-        for (int visited = 0; ; )
+        for (int visited = 0; visited < 10 && m_bannedKeys.size() > 0; ++visited)
         {
             if (m_keyCursor == m_bannedKeys.end())
                 m_keyCursor = m_bannedKeys.begin();
-            const BanInfo& ban = m_keyCursor->second;
-            if (ban.banType == 0 && ban.expireTime != 0 && ban.expireTime <= now)
+            const BanMap::value_type& ban = *m_keyCursor;
+            if (ban.second.banType == 0 && ban.second.expireTime != 0 && ban.second.expireTime <= now)
             {
                 BanMap::iterator next = m_keyCursor;
                 ++next;
@@ -120,8 +119,6 @@ bool BanList::update(float)
             }
             else
                 ++m_keyCursor;
-            if (++visited > 9 || m_bannedKeys.empty())
-                break;
         }
     }
     return true;

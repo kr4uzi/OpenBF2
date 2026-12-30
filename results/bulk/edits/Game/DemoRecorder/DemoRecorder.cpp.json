@@ -167,6 +167,14 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\")\n            << \"Invalid special packet \" << static_cast<int>(packet);\n",
       "old": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 563, \"\").getStream()\n            << \"Invalid special packet \" << static_cast<int>(packet);\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 123, \"\").getStream()\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 123, \"\")\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 133, \"\").getStream()\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 133, \"\")\n"
     }
   ],
   "version": 1

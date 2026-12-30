@@ -259,6 +259,30 @@
     {
       "new": "\n\nstd::string PythonHost::execute(const std::string&)\n",
       "old": "\n \nstd::string PythonHost::execute(const std::string&)\n"
+    },
+    {
+      "new": "    explicit PyAutoRef(PyObject* o) : m_obj(o) {}\n    PyAutoRef(PyObject* o, bool addRef) : m_obj(o)\n    {\n        if (addRef)\n            Py_XINCREF(m_obj);\n    }\n    ~PyAutoRef()          { Py_XDECREF(m_obj); }\n",
+      "old": "    explicit PyAutoRef(PyObject* o) : m_obj(o) {}\n    ~PyAutoRef()          { Py_XDECREF(m_obj); }\n"
+    },
+    {
+      "new": "{\n    BF_ASSERT(m_data);\n    if (m_data->m_dword44)\n",
+      "old": "{\n    if (m_data->m_dword44)\n"
+    },
+    {
+      "new": "        PyObject* adminShutdown = m_data->m_dword44;\n        PyAutoRef result(PyObject_CallFunction(adminShutdown, 0), false);\n        if (!result.get())\n",
+      "old": "        PyObject* result = PyObject_CallFunction(m_data->m_dword44, 0);\n        if (!result)\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_8, \"Game/Python/PythonHost.cpp\", 491).getStream()\n                << \"failed to shut down admin module: \" << getExceptionText();\n",
+      "old": "            std::string exceptionText = getExceptionText();\n            Debug(DEBUGTYPE_8, \"Game/Python/PythonHost.cpp\", 491)\n                << \"failed to shut down admin module: \" << exceptionText;\n"
+    },
+    {
+      "new": "        }\n    }\n",
+      "old": "        }\n        Py_XDECREF(result);\n    }\n"
+    },
+    {
+      "new": "    m_data->m_list14.resize(0);\n",
+      "old": "    m_data->m_list14.resize(0, PyRef());\n"
     }
   ],
   "version": 1

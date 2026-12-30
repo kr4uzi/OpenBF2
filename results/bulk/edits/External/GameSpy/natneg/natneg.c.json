@@ -119,6 +119,18 @@
     {
       "new": "\tneg->guessedIP = p->Packet.Connect.remoteIP;\n\tneg->state = ns_connectping;\n\tneg->retryCount = 0;\n",
       "old": "\tneg->state = ns_connectping;\n\tneg->retryCount = 0;\n\tneg->guessedIP = p->Packet.Connect.remoteIP;\n"
+    },
+    {
+      "new": "static unsigned int matchup1ip = 0;\nstatic unsigned int matchup2ip = 0;\n",
+      "old": "unsigned int matchup1ip = 0;\nunsigned int matchup2ip = 0;\n"
+    },
+    {
+      "new": "\n// only the first two matchup servers are needed for a negotiation\nstatic int ResolveNegotiationServers()\n{\n\tif (matchup1ip == 0)\n\t{\n\t\tmatchup1ip = ResolveServer(Matchup1Hostname, MATCHUP1_HOSTNAME);\n\t}\n\n\tif (matchup2ip == 0)\n\t{\n\t\tmatchup2ip = ResolveServer(Matchup2Hostname, MATCHUP2_HOSTNAME);\n\t}\n\n\tif (matchup1ip == 0 || matchup2ip == 0)\n\t\treturn 0;\n\n\treturn 1;\n}\n\nNegotiateError NNBeginNegotiationWithSocket(SOCKET gamesocket, int cookie, int clientindex, NegotiateProgressFunc progresscallback, NegotiateCompletedFunc completedcallback, void *userdata)\n",
+      "old": "\nNegotiateError NNBeginNegotiationWithSocket(SOCKET gamesocket, int cookie, int clientindex, NegotiateProgressFunc progresscallback, NegotiateCompletedFunc completedcallback, void *userdata)\n"
+    },
+    {
+      "new": "\n\tif (!ResolveNegotiationServers())\n",
+      "old": "\tif (matchup1ip == 0)\n\t\tmatchup1ip = ResolveServer(Matchup1Hostname, MATCHUP1_HOSTNAME);\n\tif (matchup2ip == 0)\n\t\tmatchup2ip = ResolveServer(Matchup2Hostname, MATCHUP2_HOSTNAME);\n\tif (matchup1ip == 0 || matchup2ip == 0)\n"
     }
   ],
   "version": 1

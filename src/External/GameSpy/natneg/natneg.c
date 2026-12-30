@@ -38,8 +38,8 @@ char *Matchup1Hostname;
 char *Matchup2Hostname;
 char *Matchup3Hostname;
 
-unsigned int matchup1ip = 0;
-unsigned int matchup2ip = 0;
+static unsigned int matchup1ip = 0;
+static unsigned int matchup2ip = 0;
 unsigned int matchup3ip = 0;
 
 NAT nat;
@@ -226,7 +226,7 @@ static void StartReport(NATNegotiator neg, NegotiateResult result, SOCKET socket
 }
 
 static void SendInitPackets(NATNegotiator neg)
-/* RECON: different 33:5153 */ {
+{
 	char buffer[INITPACKET_SIZE + sizeof(__GSIACGamename)];
 
 	NatNegPacket * p = (NatNegPacket *)buffer;
@@ -458,8 +458,27 @@ NegotiateError NNStartNatDetection(NatDetectionResultsFunc resultscallback)
 	return ne_noerror;
 }
 
+// only the first two matchup servers are needed for a negotiation
+static int ResolveNegotiationServers()
+/* RECON: unverified */ {
+	if (matchup1ip == 0)
+	{
+		matchup1ip = ResolveServer(Matchup1Hostname, MATCHUP1_HOSTNAME);
+	}
+
+	if (matchup2ip == 0)
+	{
+		matchup2ip = ResolveServer(Matchup2Hostname, MATCHUP2_HOSTNAME);
+	}
+
+	if (matchup1ip == 0 || matchup2ip == 0)
+		return 0;
+
+	return 1;
+}
+
 NegotiateError NNBeginNegotiationWithSocket(SOCKET gamesocket, int cookie, int clientindex, NegotiateProgressFunc progresscallback, NegotiateCompletedFunc completedcallback, void *userdata)
-/* RECON: different 33:22274 */ {
+{
 	NATNegotiator neg;
 
 	// check if the backend is available
@@ -467,11 +486,8 @@ NegotiateError NNBeginNegotiationWithSocket(SOCKET gamesocket, int cookie, int c
 		return ne_socketerror;
 
 	neg = AddNegotiator();
-	if (matchup1ip == 0)
-		matchup1ip = ResolveServer(Matchup1Hostname, MATCHUP1_HOSTNAME);
-	if (matchup2ip == 0)
-		matchup2ip = ResolveServer(Matchup2Hostname, MATCHUP2_HOSTNAME);
-	if (matchup1ip == 0 || matchup2ip == 0)
+
+	if (!ResolveNegotiationServers())
 		return ne_dnserror;
 
 	if (neg == NULL)

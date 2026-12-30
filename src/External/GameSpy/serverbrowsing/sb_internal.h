@@ -328,7 +328,6 @@ struct _ServerBrowser
 	unsigned short triggerPort;
 	ServerBrowserCallback BrowserCallback;
 	void *instance;
-	SBConnectToServerCallback ConnectCallback;
 };
 
 #define SB_ICMP_ECHO 8

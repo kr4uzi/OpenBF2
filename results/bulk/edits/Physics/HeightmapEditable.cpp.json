@@ -159,6 +159,18 @@
     {
       "new": "    unsigned char value = rounded >> shift;\n    for (int level = 0; level < m_quadTreeLevels; ++level)\n    {\n        int cellX = (x + m_halfSizeX) / (1 << (m_quadTreeLevels - level));\n        int cellZ = (z + m_halfSizeZ) / (1 << (m_quadTreeLevels - level));\n        int width = 1 << level;\n        int index = cellZ * width + cellX;\n",
       "old": "    const unsigned char value = static_cast<unsigned char>(rounded >> shift);\n    for (int level = 0; level < m_quadTreeLevels; ++level)\n    {\n        const int cellX = (x + m_halfSizeX) / (1 << (m_quadTreeLevels - level));\n        const int cellZ = (z + m_halfSizeZ) / (1 << (m_quadTreeLevels - level));\n        const int index = cellZ * (1 << level) + cellX;\n"
+    },
+    {
+      "new": " \nstatic inline int maxValue(int a, int b)\n{\n    return a > b ? a : b;\n}\n\nstatic inline int minValue(int a, int b)\n{\n    return a > b ? b : a;\n}\n\nHeightmapEditable::HeightmapEditable()\n",
+      "old": " \nHeightmapEditable::HeightmapEditable()\n"
+    },
+    {
+      "new": "}\n\nvoid HeightmapEditable::addHeight(int x, int z, int delta, int flags)\n{\n    BF_ASSERT(m_heightData);\n    int value = getHeightFromGrid(x, z);\n    value += delta;\n    int ceiling = 0;\n    switch (m_bitResolution)\n    {\n    case 8:\n        ceiling = 255;\n        break;\n    case 16:\n        ceiling = 0xFF00;\n        break;\n    default:\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 135)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n        break;\n    }\n\n    value = maxValue(value, 0);\n    value = minValue(value, ceiling);\n    setHeight(x, z, static_cast<unsigned short>(value), flags);\n    m_modified = true;\n}\n\n \nbool HeightmapEditable::makeScript(io::IStream*)\n",
+      "old": "}\n\n \nbool HeightmapEditable::makeScript(io::IStream*)\n"
+    },
+    {
+      "new": "",
+      "old": "static inline int maxValue(int a, int b)\n{\n    return a > b ? a : b;\n}\n\nstatic inline int minValue(int a, int b)\n{\n    return a > b ? b : a;\n}\n\nvoid HeightmapEditable::addHeight(int x, int z, int delta, int flags)\n{\n    BF_ASSERT(m_heightData);\n    int value = getHeightFromGrid(x, z);\n    value += delta;\n    int ceiling = 0;\n    switch (m_bitResolution)\n    {\n    case 8:\n        ceiling = 255;\n        break;\n    case 16:\n        ceiling = 0xFF00;\n        break;\n    default:\n        Debug(DEBUGTYPE_6, \"Physics/HeightmapEditable.cpp\", 135)\n            << \"Heightmap bit depth of \" << m_bitResolution << \" is not supported.\";\n        break;\n    }\n\n    value = maxValue(value, 0);\n    value = minValue(value, ceiling);\n    setHeight(x, z, static_cast<unsigned short>(value), flags);\n    m_modified = true;\n}\n\n"
     }
   ],
   "version": 1

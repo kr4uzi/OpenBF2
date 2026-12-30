@@ -399,6 +399,14 @@
     {
       "new": "static int stub_54(int*) /* RECON: stub */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_54(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_54(a); } return x+y+z; }  \nvoid ControlMap::save(std::ostream& out, bool playerMap)\n",
       "old": " \nvoid ControlMap::save(std::ostream& out, bool playerMap)\n"
+    },
+    {
+      "new": "                if (mapping.timer <= m_doubleTapTime)\n                    state = true;\n                else\n                    state = false;\n",
+      "old": "                state = mapping.timer <= m_doubleTapTime;\n"
+    },
+    {
+      "new": "                if (mapping.timer <= 0.1f)\n                    state = true;\n                else\n                    state = false;\n",
+      "old": "                state = mapping.timer <= 0.1f;\n"
     }
   ],
   "version": 1

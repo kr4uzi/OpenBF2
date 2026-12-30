@@ -167,6 +167,38 @@
     {
       "new": "    if (isNumeric(text))\n    {\n        if (text[0] == ':')\n            out.expireTime = std::atoi(text.substr(1).c_str());\n        else\n            out.expireTime = now + std::atoi(text.c_str());\n        out.banType = 0;\n        return true;\n    }\n    return false;\n}\n",
       "old": "    if (!isNumeric(text))\n        return false;\n\n    if (!text.empty() && text[0] == ':')\n        out.expireTime = std::atoi(text.substr(1).c_str());\n    else\n        out.expireTime = now + std::atoi(text.c_str());\n    out.banType = 0;\n    return true;\n}\n"
+    },
+    {
+      "new": "    std::time_t currentTime;\n    const int now = static_cast<int>(std::time(&currentTime));\n    if (m_bannedAddresses.size() > 0)\n",
+      "old": "    const int now = (int)time(0);\n    if (!m_bannedAddresses.empty())\n"
+    },
+    {
+      "new": "            m_addressCursor = m_bannedAddresses.begin();\n        for (int visited = 0; visited < 10 && m_bannedAddresses.size() > 0; ++visited)\n        {\n",
+      "old": "            m_addressCursor = m_bannedAddresses.begin();\n        for (int visited = 0; ; )\n        {\n"
+    },
+    {
+      "new": "            const BanMap::value_type& ban = *m_addressCursor;\n            if (ban.second.banType == 0 && ban.second.expireTime != 0 && ban.second.expireTime <= now)\n",
+      "old": "            const BanInfo& ban = m_addressCursor->second;\n            if (ban.banType == 0 && ban.expireTime != 0 && ban.expireTime <= now)\n"
+    },
+    {
+      "new": "",
+      "old": "            if (++visited > 9 || m_bannedAddresses.empty())\n                break;\n"
+    },
+    {
+      "new": "    if (m_bannedKeys.size() > 0)\n",
+      "old": "    if (!m_bannedKeys.empty())\n"
+    },
+    {
+      "new": "            m_keyCursor = m_bannedKeys.begin();\n        for (int visited = 0; visited < 10 && m_bannedKeys.size() > 0; ++visited)\n        {\n",
+      "old": "            m_keyCursor = m_bannedKeys.begin();\n        for (int visited = 0; ; )\n        {\n"
+    },
+    {
+      "new": "            const BanMap::value_type& ban = *m_keyCursor;\n            if (ban.second.banType == 0 && ban.second.expireTime != 0 && ban.second.expireTime <= now)\n",
+      "old": "            const BanInfo& ban = m_keyCursor->second;\n            if (ban.banType == 0 && ban.expireTime != 0 && ban.expireTime <= now)\n"
+    },
+    {
+      "new": "",
+      "old": "            if (++visited > 9 || m_bannedKeys.empty())\n                break;\n"
     }
   ],
   "version": 1
