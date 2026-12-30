@@ -7,6 +7,10 @@
     {
       "new": "    bool simulatePlayersPhysics(float dt);                     \n",
       "old": "    void simulatePlayersPhysics(float dt);                     \n"
+    },
+    {
+      "new": "    DisconnectType() {}\n",
+      "old": "    DisconnectType() : connectionId(0), reason(0), text() {}\n"
     }
   ],
   "version": 1

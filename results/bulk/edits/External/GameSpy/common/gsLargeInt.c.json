@@ -75,6 +75,14 @@
     {
       "new": "\t\tshorterSrc = data2;\n",
       "old": "\t\t//shorterSrc = data2;\n"
+    },
+    {
+      "new": "\n",
+      "old": "\tint digitBit=0;\n\t\n"
+    },
+    {
+      "new": "\t\tdigitNum = i/(gsi_i32)GS_LARGEINT_DIGIT_SIZE_BITS;    // which digit to extract a bit from?\n\t\tif ((power.mData[digitNum] & (1<<i))==((l_word)1<<i))\n\t\t\tgsiLargeIntMultM(dest, &xwiggle, &mod, modPrime, dest);\n",
+      "old": "\t\tdigitNum = (gsi_i32)(i/GS_LARGEINT_DIGIT_SIZE_BITS);    // which digit to extract a bit from?\n\t\tdigitBit = (gsi_i32)(i % GS_LARGEINT_DIGIT_SIZE_BITS);  // which bit to extract from that digit?\n\t\t//if ((power.mData[k] & (1<<i))==((l_word)1<<i))\n\t\t\n\t\t// HACKED DUE TO COMPILER CRASH\n\t\t// THE REPEATED 1<<digitbit caused the optimizer to 'splode\n\t\t{\n\t\t\tGS_LARGEINT_DIGIT_TYPE digit = power.mData[digitNum];\n\t\t\tGS_LARGEINT_DIGIT_TYPE mask = (GS_LARGEINT_DIGIT_TYPE)(1<<digitBit); \n\t\t\tGS_LARGEINT_DIGIT_TYPE masked = digit & mask; //(1<<digitBit);\n\n\t\t\t// FORCE COMPILER TO NOT OPTIMIZE THIS\n\t\t\tif (mask == masked)\n\t\t\t\tgsiLargeIntMultM(dest, &xwiggle, &mod, modPrime, dest);\n\t\t}\n"
     }
   ],
   "version": 1

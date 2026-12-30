@@ -214,7 +214,7 @@ static gsi_bool gsiLargeIntStripLeadingZeroes(gsLargeInt_t* lint)
 ///////////////////////////////////////////////////////////////////////////////
 // Addition may cause overflow
 gsi_bool gsLargeIntAdd(const gsLargeInt_t *src1, const gsLargeInt_t *src2, gsLargeInt_t *dest)
-/* RECON: different 33:32741 */ {
+{
 	gsi_bool result = gsiLargeIntAdd(src1->mData, src1->mLength, src2->mData, src2->mLength, dest->mData, &dest->mLength, GS_LARGEINT_MAX_DIGITS);
 	if (gsi_is_false(result))
 		memset(dest, 0, sizeof(gsLargeInt_t)); // overflow
@@ -1278,8 +1278,7 @@ gsi_bool gsLargeIntPowerMod(const gsLargeInt_t *b, const gsLargeInt_t *p, const 
 /* RECON: different 33:49137 */ {
 	int i=0; // temp/counter
 	int digitNum=0; // temp/counter
-	int digitBit=0;
-	
+
 	l_word modPrime;
 
 	gsi_u32 expHighBit; // highest bit set in exponent;
@@ -1412,21 +1411,9 @@ gsi_bool gsLargeIntPowerMod(const gsLargeInt_t *b, const gsLargeInt_t *p, const 
 	{
 		// mont square the current total
 		gsiLargeIntMultM(dest, dest, &mod, modPrime, dest);
-		digitNum = (gsi_i32)(i/GS_LARGEINT_DIGIT_SIZE_BITS);    // which digit to extract a bit from?
-		digitBit = (gsi_i32)(i % GS_LARGEINT_DIGIT_SIZE_BITS);  // which bit to extract from that digit?
-		//if ((power.mData[k] & (1<<i))==((l_word)1<<i))
-		
-		// HACKED DUE TO COMPILER CRASH
-		// THE REPEATED 1<<digitbit caused the optimizer to 'splode
-		{
-			GS_LARGEINT_DIGIT_TYPE digit = power.mData[digitNum];
-			GS_LARGEINT_DIGIT_TYPE mask = (GS_LARGEINT_DIGIT_TYPE)(1<<digitBit); 
-			GS_LARGEINT_DIGIT_TYPE masked = digit & mask; //(1<<digitBit);
-
-			// FORCE COMPILER TO NOT OPTIMIZE THIS
-			if (mask == masked)
-				gsiLargeIntMultM(dest, &xwiggle, &mod, modPrime, dest);
-		}
+		digitNum = i/(gsi_i32)GS_LARGEINT_DIGIT_SIZE_BITS;    // which digit to extract a bit from?
+		if ((power.mData[digitNum] & (1<<i))==((l_word)1<<i))
+			gsiLargeIntMultM(dest, &xwiggle, &mod, modPrime, dest);
 	}
 
 	// Since we're working with Montgomery values (x*R2mod)

@@ -72,7 +72,7 @@ inline void clampRotation(float& result, float radians)
 inline void setIdentity(Mat4& mat)
 /* RECON: unverified */ {
     float* row = mat.m;
-    for (int i = 0; i < 4; ++i)
+    for (int i = 3; i != -1; --i)
     {
         row[0] = 0.0f;
         row[1] = 0.0f;
@@ -81,6 +81,20 @@ inline void setIdentity(Mat4& mat)
         row += 4;
     }
     mat.m[0] = mat.m[5] = mat.m[10] = mat.m[15] = 1.0f;
+}
+
+inline void setVector(float* v, float x, float y, float z)
+/* RECON: unverified */ {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+
+inline Vec3 makeVector(float x, float y, float z)
+/* RECON: unverified */ {
+    Vec3 result;
+    setVector(&result.x, x, y, z);
+    return result;
 }
 
 inline void setRow(float* row, float a, float b, float c, float d)
@@ -105,14 +119,10 @@ AITemplateControlInfo::AITemplateControlInfo()
       m_maxSpeedBumpinessFallOff(0.002f), m_driveThrottleControl(io::PINone),
       m_driveTurnControl(io::PINone), m_driveControls(0), m_aimVerticalControl(io::PINone),
       m_aimHorizontalControl(io::PINone), m_aimControls(0), m_lookVerticalControl(io::PINone),
-      m_lookHorizontalControl(io::PINone), m_lookControls(0), m_cameraRelativeDofRotationOffset(0.0f)
-/* RECON: different 33:12370 33:17942 */ {
-    m_cameraRelativeMinRotation.x = -kPi;
-    m_cameraRelativeMinRotation.y = -kPi;
-    m_cameraRelativeMinRotation.z = -kPi;
-    m_cameraRelativeMaxRotation.x = kPi;
-    m_cameraRelativeMaxRotation.y = kPi;
-    m_cameraRelativeMaxRotation.z = kPi;
+      m_lookHorizontalControl(io::PINone), m_lookControls(0), m_cameraRelativeDofRotationOffset(0.0f),
+      m_cameraRelativeMinRotation(makeVector(-kPi, -kPi, -kPi)),
+      m_cameraRelativeMaxRotation(makeVector(kPi, kPi, kPi))
+{
     setIdentity(m_cameraBaseTransformation);
     setIdentity(m_unknown100);
     m_initialized = false;

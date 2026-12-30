@@ -51,6 +51,34 @@
     {
       "new": "                                                Vec3(0.0f, axis[2], 0.0f));\n",
       "old": "                                                Vec3(0.0f, acceleration.z, 0.0f));\n"
+    },
+    {
+      "new": " \n#if DEDICATED && !defined(_MSC_VER)\nstatic inline IPlayerControlObject* findPlayerControlObject(IObject* object)\n{\n    while (object) {\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));\n        if (pco) return pco;\n        object = object_detail::LayoutAccess::parent(object);\n    }\n    return 0;\n}\n\nstatic inline Vec3 copyVector(const Vec3& v)\n{\n    const float* f = &v.x;\n    return Vec3(f[0], f[1], f[2]);\n}\n\nstruct VectorCopy\n{\n    float x, y, z;\n    VectorCopy(const Vec3& other) { set(&other.x); }\n    void set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }\n    void set(const float* v) { set(v[0], v[1], v[2]); }\n};\n\nstatic inline void scaleVector(Vec3& v, float scale)\n{\n    v.x *= scale;\n    v.y *= scale;\n    v.z *= scale;\n}\n\nstatic inline void normalizeVector(Vec3& v)\n{\n    const float sq = v.x * v.x + v.y * v.y + v.z * v.z;\n    if (fabsf(sq - 1.0f) < FLT_EPSILON) return;\n    if (fabsf(sq) < FLT_EPSILON) {\n        v.x = 0.0f;\n        v.y = 0.0f;\n        v.z = 0.0f;\n        return;\n    }\n    scaleVector(v, 1.0f / sqrtf(sq));\n}\n#endif\n\nvoid ForceObject::handleUpdate(float, unsigned int)\n",
+      "old": " \nvoid ForceObject::handleUpdate(float, unsigned int)\n"
+    },
+    {
+      "new": "        IPlayerControlObject* pco = findPlayerControlObject(this);\n",
+      "old": "        IPlayerControlObject* pco = 0;\n        for (IObject* walk = this; walk; walk = object_detail::LayoutAccess::parent(walk)) {\n            pco = static_cast<IPlayerControlObject*>(walk->queryInterface(IID_IPlayerControlObject));\n            if (pco) break;\n        }\n"
+    },
+    {
+      "new": "    const VectorCopy direction(*reinterpret_cast<const Vec3*>(\n        &(m_template->useAbsoluteDirection ? getRelativeTransformation() : getAbsoluteTransformation()).m[8]));\n",
+      "old": "    const Mat4& transform = m_template->useAbsoluteDirection ? getRelativeTransformation() : getAbsoluteTransformation();\n    const Vec3 direction(transform.m[8], transform.m[9], transform.m[10]);\n"
+    },
+    {
+      "new": "        const Vec3& f = *reinterpret_cast<const Vec3*>(m_template->rotationalForce);\n        if (std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z) > 0.0f) {\n            const Vec3& g = *reinterpret_cast<const Vec3*>(m_template->rotationalForce);\n            const Vec3 rotation(g.x * m_input, g.y * m_input, m_input * g.z);\n",
+      "old": "        const float* f = m_template->rotationalForce;\n        if (std::sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]) > 0.0f) {\n            const Vec3 rotation(f[0] * m_input, f[1] * m_input, m_input * f[2]);\n"
+    },
+    {
+      "new": "            const Mat4& rootTransform = getRootParent(this)->getAbsoluteTransformation();\n            const VectorCopy rootDirection(*reinterpret_cast<const Vec3*>(&rootTransform.m[8]));\n            Vec3 speed = copyVector(node->getPositionalSpeed());\n",
+      "old": "            (void)getRootParent(this)->getAbsoluteTransformation();\n            Vec3 speed = node->getPositionalSpeed();\n"
+    },
+    {
+      "new": "            normalizeVector(speed);\n            const Vec3 against(-direction.x, -direction.y, -direction.z);\n            const float dot = speed.x * against.x\n                            + speed.y * against.y\n                            + speed.z * against.z;\n",
+      "old": "            const float sq = speed.x * speed.x + speed.y * speed.y + speed.z * speed.z;\n            Vec3 normalized(speed.x, speed.y, speed.z);\n            if (!(fabsf(sq - 1.0f) < FLT_EPSILON)) {\n                if (fabsf(sq) < FLT_EPSILON)\n                    normalized = Vec3(0.0f, 0.0f, 0.0f);\n                else {\n                    const float k = 1.0f / sqrtf(sq);\n                    normalized = Vec3(speed.x * k, speed.y * k, k * speed.z);\n                }\n            }\n            const float dot = normalized.x * -direction.x\n                            + normalized.y * -direction.y\n                            + normalized.z * -direction.z;\n"
+    },
+    {
+      "new": "    const float magnitude = m_template->force * m_input + m_template->constantForce;\n",
+      "old": "    const float magnitude = m_input * m_template->force + m_template->constantForce;\n"
     }
   ],
   "version": 1

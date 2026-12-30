@@ -383,6 +383,38 @@
     {
       "new": "        AIRadioMessage payload(messageId, sender->getId(), receiver->getId());\n",
       "old": "        struct { int messageId; int senderId; int receiverId; } payload;           \n        const int senderId = sender->getId();                                      \n        payload.receiverId = receiver->getId();\n        payload.messageId = messageId;\n        payload.senderId = senderId;\n"
+    },
+    {
+      "new": "    eventManager->unregisterEventHandler(ECHud, this);\n}\n\nvoid GameServer::clientSendDatabase(int connectionId)\n{\n    ServerConnection* const conn = asServerConnection(getClient(connectionId));\n    conn->clientSendDatabase();\n    static_cast<ISquadManager*>(squadManager)->sendSquadManagerState(connectionId);\n    conn->m_connectionState = 3;\n    conn->m_bReset          = true;\n    if (conn->getPlayer())\n        conn->getPlayer()->setIsConnected(true);\n}\n\nvoid GameServer::clientSendDatabaseComplete(int connectionId)\n{\n    IClientConnection* const client = getClient(connectionId);\n    BF_ASSERT(client);\n    if (!client)\n        return;\n\n    if (connectionId == 129\n        || !serverInfo->m_block.useContentChecking\n        || client->getContentValid())\n    {\n        asServerConnection(client)->m_connectionState = 4;\n\n        sendGameEvent(connectionId,\n                      new PostRemoteEvent(ECNetwork, 3, false, 0, 0, 0.0f));\n\n        int gameStatus = gameLogic->getGameStatus();\n        sendGameEvent(connectionId,\n                      new PostRemoteEvent(ECGameLogic, 1, false, &gameStatus, 4, 0.0f));\n    }\n    else\n    {\n        m_disconnectTypes[connectionId] = DisconnectType(connectionId, 27, \"\");\n    }\n}\n\n\n \n \nvoid GameServer::onContentCheckEvent(int connectionId, const unsigned char* miscHash,\n",
+      "old": "    eventManager->unregisterEventHandler(ECHud, this);\n}\n\n \n \nvoid GameServer::onContentCheckEvent(int connectionId, const unsigned char* miscHash,\n"
+    },
+    {
+      "new": "        static_cast<ClientConnection*>(connection)->m_bReset = true;\n",
+      "old": "        static_cast<ClientConnection*>(connection)->m_bReset = true;       \n"
+    },
+    {
+      "new": "\n\n\nvoid GameServer::clientLoadComplete(int connectionId)\n",
+      "old": "\n \n \nvoid GameServer::clientLoadComplete(int connectionId)\n"
+    },
+    {
+      "new": "    if (conn->m_loadUnload == 0)\n",
+      "old": "    if (conn->m_loadUnload == 0)                          \n"
+    },
+    {
+      "new": "    conn->m_loadUnload = conn->m_loadUnload - 1;\n    if (conn->m_loadUnload != 0)\n",
+      "old": "    conn->m_loadUnload = conn->m_loadUnload - 1;          \n    if (conn->m_loadUnload != 0)                          \n"
+    },
+    {
+      "new": "    conn->m_connectionState = 2;\n",
+      "old": "    conn->m_connectionState = 2;                          \n"
+    },
+    {
+      "new": "",
+      "old": "}\n\nvoid GameServer::clientSendDatabaseComplete(int connectionId)\n{\n    IClientConnection* const client = getClient(connectionId);\n    if (!client)\n        return;\n\n    if (connectionId == 129\n        || !serverInfo->m_block.useContentChecking\n        || client->getContentValid())                                             \n    {\n        asServerConnection(client)->m_connectionState = 4;                        \n\n        sendGameEvent(connectionId,\n                      new PostRemoteEvent(ECNetwork, 3, false, 0, 0, 0.0f));      \n\n        int gameStatus = gameLogic->getGameStatus();                              \n        sendGameEvent(connectionId,\n                      new PostRemoteEvent(ECGameLogic, 1, false, &gameStatus, 4, 0.0f));\n    }\n    else\n    {\n        m_disconnectTypes[connectionId] = DisconnectType(connectionId, 27, std::string());\n    }\n}\n\nvoid GameServer::clientSendDatabase(int connectionId)\n{\n    ServerConnection* const conn = asServerConnection(getClient(connectionId));\n    conn->clientSendDatabase();                           \n    static_cast<ISquadManager*>(squadManager)->sendSquadManagerState(connectionId);\n    conn->m_connectionState = 3;                          \n    conn->m_bReset          = true;                       \n    if (conn->getPlayer())\n        conn->getPlayer()->setIsConnected(true);          \n"
+    },
+    {
+      "new": "    m_disconnectTypes[129] = DisconnectType(129, 13, \"\");\n",
+      "old": "    m_disconnectTypes[129] = DisconnectType(129, 13, std::string());\n"
     }
   ],
   "version": 1

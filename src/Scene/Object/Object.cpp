@@ -805,30 +805,30 @@ void Object::updateFlags(unsigned int set, unsigned int clear)
 }
 
 IBase* Object::queryComponent(unsigned int classId, unsigned int interfaceId)
-/* RECON: different 33:15806 */ {
-    IBase* fast = 0;
-    if (classId == IID_IPhysicsNode) fast = reinterpret_cast<IBase*>(m_physicsNode);
-    else if (classId == IID_IResponsePhysics) fast = reinterpret_cast<IBase*>(m_responsePhysics);
-    else if (classId == geom::IID_IGeometry) fast = reinterpret_cast<IBase*>(m_geometry);
-    else if (classId == IID_ICollisionMesh) fast = reinterpret_cast<IBase*>(m_collisionMesh);
-    else if (classId == io::IID_INetworkable) fast = reinterpret_cast<IBase*>(m_networkable);
-    else if (classId == ai::IID_IAIObject) fast = reinterpret_cast<IBase*>(m_aiObject);
-    else if (classId == IID_IArmorGLComp) fast = m_armorComponent;
-    else if (classId == IID_IPostProcessComp) fast = m_postProcessComponent;
-    else if (classId == IID_IVehicleHudComp) fast = m_vehicleHudComponent;
-    else if (classId == IID_IHelpHudComp) fast = m_helpHudComponent;
-    else if (classId == IID_IWeaponHudComp) fast = m_weaponHudComponent;
-    else if (classId == IID_IAbilityHudComp) fast = m_abilityHudComponent;
-    else if (classId == IID_IAbilityGLComp) fast = m_abilityGLComponent;
-    else if (classId == IID_IRadioGLComp) fast = m_radioGLComponent;
-    else if (classId == IID_IWarningHudComp) fast = m_warningHudComponent;
-    else if (classId == IID_IWindAffector) fast = m_windAffector;
-    else if (classId == IID_IStrategicObjectComp) fast = m_strategicObjectComponent;
-
-    if (fast)
-        return interfaceId == classId
-            ? fast
-            : static_cast<IBase*>(fast->queryInterface(interfaceId));
+{
+    IBase* fast;
+    if ((classId == IID_IPhysicsNode && (fast = reinterpret_cast<IBase*>(m_physicsNode))) ||
+        (classId == IID_IResponsePhysics && (fast = reinterpret_cast<IBase*>(m_responsePhysics))) ||
+        (classId == geom::IID_IGeometry && (fast = reinterpret_cast<IBase*>(m_geometry))) ||
+        (classId == IID_ICollisionMesh && (fast = reinterpret_cast<IBase*>(m_collisionMesh))) ||
+        (classId == io::IID_INetworkable && (fast = reinterpret_cast<IBase*>(m_networkable))) ||
+        (classId == ai::IID_IAIObject && (fast = reinterpret_cast<IBase*>(m_aiObject))) ||
+        (classId == IID_IArmorGLComp && (fast = m_armorComponent)) ||
+        (classId == IID_IPostProcessComp && (fast = m_postProcessComponent)) ||
+        (classId == IID_IVehicleHudComp && (fast = m_vehicleHudComponent)) ||
+        (classId == IID_IHelpHudComp && (fast = m_helpHudComponent)) ||
+        (classId == IID_IWeaponHudComp && (fast = m_weaponHudComponent)) ||
+        (classId == IID_IAbilityHudComp && (fast = m_abilityHudComponent)) ||
+        (classId == IID_IAbilityGLComp && (fast = m_abilityGLComponent)) ||
+        (classId == IID_IRadioGLComp && (fast = m_radioGLComponent)) ||
+        (classId == IID_IWarningHudComp && (fast = m_warningHudComponent)) ||
+        (classId == IID_IWindAffector && (fast = m_windAffector)) ||
+        (classId == IID_IStrategicObjectComp && (fast = m_strategicObjectComponent)))
+    {
+        if (interfaceId == classId)
+            return fast;
+        return static_cast<IBase*>(fast->queryInterface(interfaceId));
+    }
 
     BaseMap::iterator base = m_bases.find(classId);
     if (base != m_bases.end())

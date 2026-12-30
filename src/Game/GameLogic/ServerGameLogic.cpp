@@ -891,6 +891,61 @@ void ServerGameLogic::endGame(unsigned int winnerTeam, int victoryType)
     BanList::getInstance()->endOfRound();
 }
 
+void ServerGameLogic::uPlayingSpawning(float)
+{
+    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
+
+    std::list<world::IPlayer*>::const_iterator it;
+    for (it = players.begin(); it != players.end(); ++it)
+    {
+        world::IPlayer* player = getPlayer(*it);
+        if (player->getIsAlive() || player->getSpawnGroup() <= 0)
+            continue;
+
+        ISpawnGroup* group = static_cast<SpawnManager*>(spawnManager)
+                                 ->getSpawnGroup(player->getSpawnGroup());
+        const bool stale = !group
+                        || !group->getActive(player->getIsAIPlayer())
+                        || group->getTeam() != player->getTeam()
+                        || !group->getSpawnPoint(player->getIsAIPlayer());
+        if (stale)
+        {
+            player->setSpawnGroup(0);
+
+            PostRemoteEvent* event = new PostRemoteEvent(static_cast<EventCategory>(6), 6u,
+                                                         false, 0, 0, 0.0f);
+            game->sendGameEventIfPlaying(player->getId(), event);
+        }
+    }
+
+    static int spawnDelay = 2;
+    if (spawnDelay == 0)
+    {
+        for (it = players.begin(); it != players.end(); ++it)
+        {
+            world::IPlayer* player = getPlayer(*it);
+
+            if (player->getIsAlive() && !player->getIsManDown())
+                continue;
+            if (player->getSpawnAtTick() > static_cast<unsigned int>(WorldPref::getTickCount()))
+                continue;
+
+            if (player->getIsAlive())
+            {
+                killPlayer(player, true, false);
+                if (player->getSpawnAtTick()
+                        > static_cast<unsigned int>(WorldPref::getTickCount()) + 1)
+                    continue;
+            }
+            if (player->getSpawnGroup())
+                spawnPlayer(player, 0);
+        }
+        spawnDelay = 2;
+    }
+    else
+        --spawnDelay;
+}
+
 void ServerGameLogic::uPlayingInsideGameArea(float deltaTime)
 /* RECON: different 33:59688 */ {
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();   
@@ -926,66 +981,8 @@ void ServerGameLogic::uPlayingInsideGameArea(float deltaTime)
             giveDamage(player->getDefaultVehicle(), damage, 0, 0, 0, -1, 0, 0,        
                        position, direction, -1, false, true, false);                  
         }
-        static_cast<Player*>(player)->m_timeOutSideWorld = outside;                   
+        static_cast<Player*>(player)->m_timeOutSideWorld = outside;
     }
-}
-
-void ServerGameLogic::uPlayingSpawning(float)                                         
-/* RECON: different 33:54894 */ {
-    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();   
-
-     
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-    {
-        world::IPlayer* player = *it;
-        if (player->getIsAlive() || player->getSpawnGroup() <= 0)                     
-            continue;
-
-        ISpawnGroup* group = static_cast<SpawnManager*>(spawnManager)
-                                 ->getSpawnGroup(player->getSpawnGroup());    
-        const bool stale = !group
-                        || !group->getActive(player->getIsAIPlayer())                 
-                        || group->getTeam() != player->getTeam()                      
-                        || !group->getSpawnPoint(player->getIsAIPlayer());            
-        if (stale)
-        {
-            player->setSpawnGroup(0);                                                 
-             
-            PostRemoteEvent* event = new PostRemoteEvent(static_cast<EventCategory>(6), 6u,
-                                                         false, 0, 0, 0.0f);
-            game->sendGameEventIfPlaying(player->getId(), event);                     
-        }
-    }
-
-     
-    static int spawnDelay = 2;                                                        
-    if (spawnDelay)
-    {
-        --spawnDelay;
-        return;
-    }
-
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-    {
-        world::IPlayer* player = *it;
-
-        if (player->getIsAlive() && !player->getIsManDown())                          
-            continue;
-        if (player->getSpawnAtTick() > static_cast<unsigned int>(WorldPref::getTickCount()))    
-            continue;
-
-        bool ready = !player->getIsAlive();
-        if (!ready)
-        {
-             
-            killPlayer(player, true, false);
-            ready = player->getSpawnAtTick()
-                        <= static_cast<unsigned int>(WorldPref::getTickCount()) + 1;
-        }
-        if (ready && player->getSpawnGroup())
-            spawnPlayer(player, 0);
-    }
-    spawnDelay = 2;
 }
 
 void ServerGameLogic::uFirstEndGame()
@@ -3989,19 +3986,20 @@ bool ServerGameLogic::getNewKit(world::IPlayer* player)
         return false;
     }
 
-    Vec3 zeroA(0.0f, 0.0f, 0.0f);
-    Vec3 zeroB(0.0f, 0.0f, 0.0f);
-    world::IObject* const kit = game->createObjectOnAllClients(kitTemplate, zeroB, zeroA, true, 0, 0);    
+    world::IObject* const kit = game->createObjectOnAllClients(kitTemplate,
+        Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f, 0.0f, 0.0f), true, 0, 0);
     if (kit)
     {
-        handlePickup(kit, player, player->getVehicle(), true);               
+        handlePickup(kit, player, player->getVehicle(), true);
         return true;
     }
-     
-    if (L::objectTemplate(kit)->getClassID() == world::CID_KitTemplate)
+
+    if (L::objectTemplate(kit)->getClassID() != world::CID_KitTemplate)
+    {
+        Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 3774, "")
+            << "TBM: Unable to create the requested kit!";
         return false;
-    Debug(DEBUGTYPE_6, "Game/GameLogic/ServerGameLogic.cpp", 3774, "")
-        << "TBM: Unable to create the requested kit!";
+    }
     return false;
 }
 

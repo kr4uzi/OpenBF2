@@ -103,6 +103,42 @@
     {
       "new": "    reinterpret_cast<Vec3&>(m_contactOffset) = contactOffset;\n",
       "old": "    m_contactOffset = contactOffset;\n"
+    },
+    {
+      "new": "",
+      "old": "void WheelEffectBundle::updateCurrentState()\n{\n    if (m_material == -1)\n    {\n        if (m_playing) stopEffect();\n        return;\n    }\n    if (m_currentEffect)\n    {\n        if (m_rotationMatrix) m_currentEffect->setAbsoluteTransformation(*m_rotationMatrix);\n        const Vec3& position = getAbsolutePosition();\n        const Vec3& offset = reinterpret_cast<const Vec3&>(m_contactOffset);\n        const Vec3 effectPosition(position.x + offset.x,\n            position.y + offset.y, position.z + offset.z);\n        m_currentEffect->setAbsolutePosition(effectPosition);\n        updateEffectProperties();\n    }\n    if (!m_playing)\n    {\n        if (m_currentEffect) m_currentEffect->handleMessage(static_cast<TemplateMessage>(0), 0, false);\n        m_playing = true;\n    }\n}\n \n \n"
+    },
+    {
+      "new": " \nvoid WheelEffectBundle::updateCurrentState()\n{\n    if (m_material == -1)\n    {\n        if (m_playing) stopEffect();\n        return;\n    }\n    if (m_currentEffect)\n    {\n        if (m_rotationMatrix) m_currentEffect->setAbsoluteTransformation(*m_rotationMatrix);\n        const Vec3& position = getAbsolutePosition();\n        const Vec3& offset = reinterpret_cast<const Vec3&>(m_contactOffset);\n        const Vec3 effectPosition(position.x + offset.x,\n            position.y + offset.y, position.z + offset.z);\n        m_currentEffect->setAbsolutePosition(effectPosition);\n        updateEffectProperties();\n    }\n    if (!m_playing)\n    {\n        if (m_currentEffect) m_currentEffect->handleMessage(static_cast<TemplateMessage>(0), 0, false);\n        m_playing = true;\n    }\n}\n\nvoid WheelEffectBundle::setCurrentMaterial(int material, const Vec3& contactOffset, bool recursive)\n",
+      "old": " \nvoid WheelEffectBundle::setCurrentMaterial(int material, const Vec3& contactOffset, bool recursive)\n"
+    },
+    {
+      "new": "    reinterpret_cast<Vec3&>(m_contactOffset).set(contactOffset.x, contactOffset.y, contactOffset.z);\n",
+      "old": "    reinterpret_cast<Vec3&>(m_contactOffset) = contactOffset;\n"
+    },
+    {
+      "new": "    if (material == -1) return;\n    std::map<int, EffectBundle*>::iterator i(0);\n    EffectBundle* effect;\n    const int sourceMaterial = L::objectTemplate(this)->getMaterial();\n",
+      "old": "    if (material == -1) return;\n    const int sourceMaterial = L::objectTemplate(this)->getMaterial();\n"
+    },
+    {
+      "new": "    if ((i = m_effects.find(m_material)) != m_effects.end())\n",
+      "old": "    std::map<int, EffectBundle*>::iterator i(0);\n    i = m_effects.find(m_material);\n    if (i != m_effects.end())\n"
+    },
+    {
+      "new": "        effect = i->second;\n",
+      "old": "        EffectBundle* effect = i->second;\n"
+    },
+    {
+      "new": "            effect = static_cast<EffectBundle*>(t->createObject());\n",
+      "old": "            EffectBundle* effect = static_cast<EffectBundle*>(t->createObject());\n"
+    },
+    {
+      "new": "}\n\nvoid WheelEffectBundle::stopEffect()\n",
+      "old": "}\n \nvoid WheelEffectBundle::stopEffect()\n"
+    },
+    {
+      "new": "}\n\nint WheelEffectBundle::getMaterial() const\n",
+      "old": "}\n \nint WheelEffectBundle::getMaterial() const\n"
     }
   ],
   "version": 1

@@ -152,8 +152,34 @@ static inline void initWingMatrix(Mat4& matrix)
     matrix.m[0] = matrix.m[5] = matrix.m[10] = matrix.m[15] = 1.0f;
 }
 
+static inline void setWingRow(float* row, float x, float y, float z, float w)
+/* RECON: unverified */ {
+    row[0] = x;
+    row[1] = y;
+    row[2] = z;
+    row[3] = w;
+}
+
+static inline void copyWingMatrix(Mat4& destination, const Mat4& source)
+/* RECON: unverified */ {
+    clearWingMatrix(destination.m);
+    setWingRow(&destination.m[0], source.m[0], source.m[1], source.m[2], source.m[3]);
+    setWingRow(&destination.m[4], source.m[4], source.m[5], source.m[6], source.m[7]);
+    setWingRow(&destination.m[8], source.m[8], source.m[9], source.m[10], source.m[11]);
+    setWingRow(&destination.m[12], source.m[12], source.m[13], source.m[14], source.m[15]);
+}
+
+static inline float clampWingAngle(float value, float low, float high)
+/* RECON: unverified */ {
+    if (value < low)
+        return low;
+    if (value > high)
+        return high;
+    return value;
+}
+
 LiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, float scale)
-/* RECON: different 33:61533 */ {
+{
     Mat4 frame;
     Mat4 bundled;
     clearWingMatrix(frame.m);
@@ -178,37 +204,23 @@ LiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, f
     frame.m[14] = 0.0f;
     frame.m[15] = 1.0f;
 
-    float angle = pitchDegrees;
-#if DEDICATED && !defined(_MSC_VER)
-     
-    if (angle < -360.0f) angle=-360.0f;
-    else if (angle > 360.0f) angle=360.0f;
-#else
-    if (!(angle >= -360.0f))    angle = -360.0f;
-    else if (angle > 360.0f)    angle = 360.0f;
-#endif
+    pitchDegrees = clampWingAngle(pitchDegrees, -360.0f, 360.0f);
 
     Mat4 pitch;
     clearWingMatrix(pitch.m);
     pitch.m[0] = pitch.m[5] = pitch.m[10] = pitch.m[15] = 1.0f;
-    setRotateXDeg(pitch, angle);
+    setRotateXDeg(pitch, pitchDegrees);
 
     Mat4 before;
-    clearWingMatrix(before.m);
-    Vec4* destination = reinterpret_cast<Vec4*>(before.m);
-    const Vec4* source = reinterpret_cast<const Vec4*>(frame.m);
-    destination[0] = source[0];
-    destination[1] = source[1];
-    destination[2] = source[2];
-    destination[3] = source[3];
+    copyWingMatrix(before, frame);
     frame.rotMult(before, pitch);
 
     bundled.mult(frame, *getBundleTransformation());
     frame.mult(bundled, getParent()->getAbsoluteTransformation());                
 
-    return calculateLift(airflow,
-                         *reinterpret_cast<const Vec3*>(&frame.m[8]),
-                         *reinterpret_cast<const Vec3*>(&frame.m[4]), scale);
+    const Vec3& up = *reinterpret_cast<const Vec3*>(&frame.m[4]);
+    const Vec3& forward = *reinterpret_cast<const Vec3*>(&frame.m[8]);
+    return calculateLift(airflow, forward, up, scale);
 }
 
 }  

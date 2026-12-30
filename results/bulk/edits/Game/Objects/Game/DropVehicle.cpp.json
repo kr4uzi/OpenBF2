@@ -39,6 +39,26 @@
     {
       "new": "            objectManager->destroyObject(m_parachute);\n            m_parachute = 0;\n\n            int networkableId = -1;\n            io::INetworkable* const networkable = m_vehicle->getNetworkable();\n            if (networkable)\n            {\n                networkableId = networkable->m_networkableId;\n                PostRemoteEvent* const event =\n                    new PostRemoteEvent(ECGameLogic, 23u, false,\n                                        &networkableId, 4u, 0.0f);\n                game->sendGameEventToAll(event);\n            }\n        }\n    }\n    else if (m_vehicle->getTemplate()->getClassID() == CID_PlayerControlObjectTemplate)\n    {\n        if (static_cast<PlayerControlObject*>(originalVehicle)->vehicleIsUsed())\n            m_unusedVehicleCount = 0;\n        else\n            ++m_unusedVehicleCount;\n\n        m_unusedVehicleExpired =\n            m_unusedVehicleCount > 30 * m_dropVehicleTemplate->m_destroyVehicleTime;\n        if (m_unusedVehicleExpired)\n            objectManager->destroyObject(m_vehicle);\n    }\n}\n",
       "old": "    objectManager->destroyObject(m_parachute);\n    m_parachute = 0;\n\n    int networkableId = -1;\n    io::INetworkable* const networkable = m_vehicle->getNetworkable();\n    if (networkable)\n    {\n        networkableId = networkable->m_networkableId;\n        PostRemoteEvent* const event =\n            new PostRemoteEvent(ECGameLogic, 23u, false,\n                                &networkableId, 4u, 0.0f);\n        game->sendGameEventToAll(event);\n    }\n}\n"
+    },
+    {
+      "new": "namespace world {\n\nstatic inline void copyVec3(Vec3& target, const Vec3& source)\n{\n    const float x = source.x;\n    const float y = source.y;\n    const float z = source.z;\n    target.x = x;\n    target.y = y;\n    target.z = z;\n}\n\nstatic inline void subtractVec3(Vec3& result, const Vec3& lhs, const Vec3& rhs)\n{\n    const float* const right = &rhs.x;\n    const Vec3 b(right[0], right[1], right[2]);\n    const float* const left = &lhs.x;\n    const Vec3 a(left[0], left[1], left[2]);\n    result.x = a.x - b.x;\n    result.y = a.y - b.y;\n    result.z = a.z - b.z;\n}\n\n",
+      "old": "namespace world {\n\n"
+    },
+    {
+      "new": "        subtractVec3(movement, currentPosition, m_previousPosition);\n",
+      "old": "        const Vec3 previousPosition(m_previousPosition.x,\n                                    m_previousPosition.y,\n                                    m_previousPosition.z);\n        const Vec3 position(currentPosition.x, currentPosition.y, currentPosition.z);\n        movement.x = position.x - previousPosition.x;\n        movement.y = position.y - previousPosition.y;\n        movement.z = position.z - previousPosition.z;\n"
+    },
+    {
+      "new": "        copyVec3(m_previousPosition, getAbsolutePosition());\n",
+      "old": "        m_previousPosition = getAbsolutePosition();\n"
+    },
+    {
+      "new": "        if (!static_cast<PlayerControlObject*>(originalVehicle)->vehicleIsUsed())\n            ++m_unusedVehicleCount;\n        else\n",
+      "old": "        if (static_cast<PlayerControlObject*>(originalVehicle)->vehicleIsUsed())\n"
+    },
+    {
+      "new": "",
+      "old": "        else\n            ++m_unusedVehicleCount;\n"
     }
   ],
   "version": 1

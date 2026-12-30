@@ -35,6 +35,26 @@
     {
       "new": "    Mat4 pitch;\n    clearWingMatrix(pitch.m);\n    pitch.m[0] = pitch.m[5] = pitch.m[10] = pitch.m[15] = 1.0f;\n    setRotateXDeg(pitch, angle);\n\n    Mat4 before;\n    clearWingMatrix(before.m);\n",
       "old": "    Mat4 pitch;\n    initWingMatrix(pitch);\n    setRotateXDeg(pitch, angle);\n\n    Mat4 before;\n    clearWingMatrix(before);\n"
+    },
+    {
+      "new": "\nstatic inline void setWingRow(float* row, float x, float y, float z, float w)\n{\n    row[0] = x;\n    row[1] = y;\n    row[2] = z;\n    row[3] = w;\n}\n\nstatic inline void copyWingMatrix(Mat4& destination, const Mat4& source)\n{\n    clearWingMatrix(destination.m);\n    setWingRow(&destination.m[0], source.m[0], source.m[1], source.m[2], source.m[3]);\n    setWingRow(&destination.m[4], source.m[4], source.m[5], source.m[6], source.m[7]);\n    setWingRow(&destination.m[8], source.m[8], source.m[9], source.m[10], source.m[11]);\n    setWingRow(&destination.m[12], source.m[12], source.m[13], source.m[14], source.m[15]);\n}\n\nstatic inline float clampWingAngle(float value, float low, float high)\n{\n    if (value < low)\n        return low;\n    if (value > high)\n        return high;\n    return value;\n}\n\nLiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, float scale)\n",
+      "old": "\nLiveScalar Wing::calculateNeutralLift(const Vec3& airflow, float pitchDegrees, float scale)\n"
+    },
+    {
+      "new": "    pitchDegrees = clampWingAngle(pitchDegrees, -360.0f, 360.0f);\n",
+      "old": "    float angle = pitchDegrees;\n#if DEDICATED && !defined(_MSC_VER)\n     \n    if (angle < -360.0f) angle=-360.0f;\n    else if (angle > 360.0f) angle=360.0f;\n#else\n    if (!(angle >= -360.0f))    angle = -360.0f;\n    else if (angle > 360.0f)    angle = 360.0f;\n#endif\n"
+    },
+    {
+      "new": "    pitch.m[0] = pitch.m[5] = pitch.m[10] = pitch.m[15] = 1.0f;\n    setRotateXDeg(pitch, pitchDegrees);\n\n",
+      "old": "    pitch.m[0] = pitch.m[5] = pitch.m[10] = pitch.m[15] = 1.0f;\n    setRotateXDeg(pitch, angle);\n\n"
+    },
+    {
+      "new": "    copyWingMatrix(before, frame);\n",
+      "old": "    clearWingMatrix(before.m);\n    Vec4* destination = reinterpret_cast<Vec4*>(before.m);\n    const Vec4* source = reinterpret_cast<const Vec4*>(frame.m);\n    destination[0] = source[0];\n    destination[1] = source[1];\n    destination[2] = source[2];\n    destination[3] = source[3];\n"
+    },
+    {
+      "new": "    const Vec3& up = *reinterpret_cast<const Vec3*>(&frame.m[4]);\n    const Vec3& forward = *reinterpret_cast<const Vec3*>(&frame.m[8]);\n    return calculateLift(airflow, forward, up, scale);\n",
+      "old": "    return calculateLift(airflow,\n                         *reinterpret_cast<const Vec3*>(&frame.m[8]),\n                         *reinterpret_cast<const Vec3*>(&frame.m[4]), scale);\n"
     }
   ],
   "version": 1

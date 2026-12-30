@@ -63,6 +63,18 @@
     {
       "new": "    const INetworkableInfo* info = 0;\n    if (!name.empty())\n    {\n        m_infoByName.get(name, info);\n\n        if (info != 0)\n            const_cast<INetworkableInfo*>(info)->m_isUsed = true;\n    }\n\n    return const_cast<INetworkableInfo*>(info);\n",
       "old": "    const INetworkableInfo* info = 0;\n    if (name.empty())\n        return 0;\n\n    m_infoByName.get(name, info);\n\n    if (info != 0)\n        const_cast<INetworkableInfo*>(info)->m_isUsed = true;\n\n    return const_cast<INetworkableInfo*>(info);\n"
+    },
+    {
+      "new": "namespace hfe {\n\ntemplate <>\nstruct Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::Node\n{\n    Node(Node* n, const std::string& k, const io::INetworkableInfo* v)\n        : next(n), key(k), value(v)\n    {\n    }\n\n    Node*                       next;\n    std::string                 key;\n    const io::INetworkableInfo* value;\n};\n\ntemplate <>\nbool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const;\n\nstatic inline bool isInBucket(const Hash<std::string, const io::INetworkableInfo*, StringHashFunc>& hash,\n                              const std::string& key, unsigned int bucket)\n{\n    typedef Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::Node Node;\n\n    for (Node* n = hash.m_buckets[bucket]; n != 0; n = n->next)\n    {\n        if (StringHashFunc::equals(n->key, key))\n            return true;\n    }\n    return false;\n}\n\ntemplate <>\ninline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key) const\n{\n    return isInBucket(*this, key, bucketOf(key));\n}\n\ntemplate <>\ninline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::insertUnique(const std::string& key, const io::INetworkableInfo* const& value)\n{\n    const unsigned int bucket = bucketOf(key);\n    if (exists(key, bucket))\n        return false;\n\n    m_buckets[bucket] = new Node(m_buckets[bucket], key, value);\n    return true;\n}\n\nnamespace io {\n",
+      "old": "namespace hfe {\nnamespace io {\n"
+    },
+    {
+      "new": "    m_infoByName.insertUnique(name, info);\n",
+      "old": "    m_infoByName.insert(name, info);\n"
+    },
+    {
+      "new": "}\n\ntemplate <>\nbool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const\n{\n    for (Node* n = m_buckets[bucket]; n != 0; n = n->next)\n    {\n        if (StringHashFunc::equals(n->key, key))\n            return true;\n    }\n    return false;\n}\n\n}\n}\n",
+      "old": "}  \n}  \n}  \n"
     }
   ],
   "version": 1

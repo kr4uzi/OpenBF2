@@ -70,22 +70,6 @@ namespace world {
 
  
  
-bool ArmorGLComp::isSpectacularWreckArmorEffect(const std::string& name)
-/* RECON: different 33:41744 */ {
-    if (!m_template)
-        return false;
-    for (int i = 0; i < static_cast<int>(m_template->m_queuedEffectNames.size()); ++i)
-    {
-        if (equalsIgnoreCase(m_template->m_queuedEffectNames[i], name))
-        {
-            if (m_template->m_queuedEffectFlags[i])
-                return true;
-            return false;
-        }
-    }
-    return false;
-}
-
 namespace {
      
     float* const g_armorInvunerableTime     = hfe::Vars::getFloat("armor-invunerable-time", 1.0f);           
@@ -210,7 +194,23 @@ ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate)
      
     , m_lastWaterCheckTime(0.0f)
 /* RECON: different 33:65429 33:66686 */ {
-    m_status = getStatus();                              
+    m_status = getStatus();
+}
+
+bool ArmorGLComp::isSpectacularWreckArmorEffect(const std::string& name)
+/* RECON: different 33:41744 */ {
+    if (!m_template)
+        return false;
+    for (int i = 0; i < static_cast<int>(m_template->m_queuedEffectNames.size()); ++i)
+    {
+        if (equalsIgnoreCase(m_template->m_queuedEffectNames[i], name))
+        {
+            if (m_template->m_queuedEffectFlags[i])
+                return true;
+            return false;
+        }
+    }
+    return false;
 }
 
  

@@ -42,7 +42,7 @@ class ClientInfo;
 
 struct DisconnectType
 {
-    DisconnectType() : connectionId(0), reason(0), text() /* RECON: unverified */ {}
+    DisconnectType() /* RECON: unverified */ {}
     DisconnectType(int id, unsigned int why, const std::string& message)
         : connectionId(id), reason(why), text(message) /* RECON: unverified */ {}
 

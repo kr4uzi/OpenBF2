@@ -3,6 +3,10 @@
     {
       "new": "      volatile int   m_refCount;                     \n",
       "old": "      int   m_refCount;                     \n"
+    },
+    {
+      "new": "      TemplateVec3 radiusOffset;\n",
+      "old": "      Vec3  radiusOffset;                   \n"
     }
   ],
   "version": 1

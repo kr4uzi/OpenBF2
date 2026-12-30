@@ -368,7 +368,7 @@ int SquadManager::getFirstUnusedSquad(int teamId) const
  
 void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,
                                    bool suppressEvent)
-/* RECON: different 33:39797 */ {
+{
     if (squadId == 0)
         return;
 
@@ -383,8 +383,9 @@ void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,
     game->sendGameEventToAllConnected(
         new IssueSquadOrderEvent(teamId, squadId, &order, static_cast<OrderType>(0)));
 
-    for (std::set<int>::iterator it = squad->m_members.begin();
-         it != squad->m_members.end(); ++it)
+    std::set<int>& members = squad->m_members;
+    for (std::set<int>::iterator it = members.begin();
+         it != members.end(); ++it)
     {
         world::IPlayer* const player = world::playerManager->getPlayerFromId(*it);
         if (!player)
@@ -392,8 +393,14 @@ void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,
 
         if (player->getIsAIPlayer())
         {
-            int aiPayload[2] = { *it, order.orderId };
-            eventManager->postEvent(ECAI, 9, aiPayload, 0.0f);
+            struct
+            {
+                int playerId;
+                int orderId;
+            } aiPayload;
+            aiPayload.playerId = *it;
+            aiPayload.orderId = order.orderId;
+            eventManager->postEvent(ECAI, 9, &aiPayload, 0.0f);
             continue;
         }
 

@@ -78,7 +78,7 @@ protected:
       bool    m_byte188;
       bool    m_byte189;  
       float   m_soundValue;
-      int     m_dword190;
+      float   m_dword190;
       bool    m_byte194;
       bool    m_autoRotating;
       bool    m_rotatesContinuously;

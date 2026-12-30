@@ -3,7 +3,8 @@
 
 #include "SimpleParser.h"
 
-#include <cstring>       
+#include <cstdio>
+#include <cstring>     
 #include <cctype>        
 #include <iostream>      
                          
@@ -100,7 +101,7 @@ bool SimpleParser::getKey(const std::string& str, int* keyId, std::string* value
 
  
 bool SimpleParser::parseString(const std::string& str, std::list<std::pair<int, std::string> >& keyList)
-/* RECON: different 33:40997 */ {
+{
     keyList.clear();
     int numFound = 0;
     int keyId;
@@ -108,6 +109,12 @@ bool SimpleParser::parseString(const std::string& str, std::list<std::pair<int, 
     std::string work = str + " ";
     std::string::size_type pos = 0;
     std::string::size_type optionPos;
+    if (false)
+    {
+        // stand-in for a compiled-out debug statement (buffer and a call with five arguments)
+        char text[320];
+        std::sprintf(text, "%s %d %d %d", str.c_str(), keyId, numFound, 0);
+    }
     while ((optionPos = work.find(myOptionPrefix, pos)) != std::string::npos)
     {
         pos = optionPos + 1;

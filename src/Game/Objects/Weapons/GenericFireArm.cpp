@@ -1815,11 +1815,6 @@ bool GenericFireArm::is1P()
 }
 
  
-bool GenericFireArm::busy(bool exceptSelf)
-{
-    return busyExcept(0, exceptSelf);
-}
-
 bool GenericFireArm::busyExcept(IWeaponComp* excluded, bool exceptSelf)
 {
     if (!exceptSelf
@@ -1856,6 +1851,7 @@ void GenericFireArm::projectileWasReset(IObject* projectile)
  
 void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplayMode mode)
 /* RECON: different 33:54680 */ {
+    const bool keepCurrent = (mode == 1);
     IObject* self = static_cast<IObject*>(queryInterface(IID_IObject));
     const int modeValue = static_cast<int>(mode);
 
@@ -1869,7 +1865,7 @@ void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplay
 
         if (m_soundComp && m_soundComp != m_defaultSoundComp)
         {
-            if (modeValue != 1)
+            if (!keepCurrent)
                 m_soundComp->disable();
             m_soundComp = m_defaultSoundComp;
             if (modeValue == 0)
@@ -1878,10 +1874,10 @@ void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplay
 
         if (m_animationComp && m_animationComp != m_defaultAnimationComp)
         {
-            if (modeValue != 1)
+            if (!keepCurrent)
                 m_animationComp->disable();
             m_animationComp = m_defaultAnimationComp;
-            if (modeValue != 1)
+            if (!keepCurrent)
                 m_animationComp->enable();
         }
 
@@ -1901,7 +1897,7 @@ void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplay
         object->queryComponent(IID_IWeaponSoundComp, IID_IWeaponSoundComp));
     if (alternateSound)
     {
-        if (modeValue != 1 && m_soundComp)
+        if (!keepCurrent && m_soundComp)
             m_soundComp->disable();
         m_soundComp = alternateSound;
         if (modeValue == 0)
@@ -1912,10 +1908,10 @@ void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplay
         object->queryComponent(IID_IWeaponAnimationComp, IID_IWeaponAnimationComp));
     if (alternateAnimation)
     {
-        if (modeValue != 1 && m_animationComp)
+        if (!keepCurrent && m_animationComp)
             m_animationComp->disable();
         m_animationComp = alternateAnimation;
-        if (modeValue != 1)
+        if (!keepCurrent)
             alternateAnimation->enable();
     }
 
@@ -1925,6 +1921,11 @@ void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplay
         static_cast<anim::IAnimationSystem*>(animated->getActiveAnimationSystem());
     animationSystem->disable(true);
     m_activeDisplayObject = object;
+}
+
+bool GenericFireArm::busy(bool exceptSelf)
+{
+    return busyExcept(0, exceptSelf);
 }
 
  

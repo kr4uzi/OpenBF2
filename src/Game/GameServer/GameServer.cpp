@@ -1666,6 +1666,44 @@ void GameServer::shutdown()
     eventManager->unregisterEventHandler(ECHud, this);
 }
 
+void GameServer::clientSendDatabase(int connectionId)
+/* RECON: different 33:61196 */ {
+    ServerConnection* const conn = asServerConnection(getClient(connectionId));
+    conn->clientSendDatabase();
+    static_cast<ISquadManager*>(squadManager)->sendSquadManagerState(connectionId);
+    conn->m_connectionState = 3;
+    conn->m_bReset          = true;
+    if (conn->getPlayer())
+        conn->getPlayer()->setIsConnected(true);
+}
+
+void GameServer::clientSendDatabaseComplete(int connectionId)
+/* RECON: different 33:11129 */ {
+    IClientConnection* const client = getClient(connectionId);
+    BF_ASSERT(client);
+    if (!client)
+        return;
+
+    if (connectionId == 129
+        || !serverInfo->m_block.useContentChecking
+        || client->getContentValid())
+    {
+        asServerConnection(client)->m_connectionState = 4;
+
+        sendGameEvent(connectionId,
+                      new PostRemoteEvent(ECNetwork, 3, false, 0, 0, 0.0f));
+
+        int gameStatus = gameLogic->getGameStatus();
+        sendGameEvent(connectionId,
+                      new PostRemoteEvent(ECGameLogic, 1, false, &gameStatus, 4, 0.0f));
+    }
+    else
+    {
+        m_disconnectTypes[connectionId] = DisconnectType(connectionId, 27, "");
+    }
+}
+
+
  
  
 void GameServer::onContentCheckEvent(int connectionId, const unsigned char* miscHash,
@@ -1854,65 +1892,29 @@ void GameServer::confirmReset(int connectionId)
 /* RECON: different 33:12939 */ {
     IClientConnection* connection = getClient(connectionId);
     if (connection)
-        static_cast<ClientConnection*>(connection)->m_bReset = true;       
+        static_cast<ClientConnection*>(connection)->m_bReset = true;
 }
 
- 
- 
+
+
 void GameServer::clientLoadComplete(int connectionId)
 /* RECON: different 33:66977 */ {
     ServerConnection* const conn = asServerConnection(getClient(connectionId));
     if (!conn)
         return;
 
-    if (conn->m_loadUnload == 0)                          
+    if (conn->m_loadUnload == 0)
         Debug(DEBUGTYPE_6, "Game/Common/ServerConnection.h", 54) << "Mismatching load/unload";
 
-    conn->m_loadUnload = conn->m_loadUnload - 1;          
-    if (conn->m_loadUnload != 0)                          
+    conn->m_loadUnload = conn->m_loadUnload - 1;
+    if (conn->m_loadUnload != 0)
         return;
 
-    conn->m_connectionState = 2;                          
+    conn->m_connectionState = 2;
 
     if (conn->getPlayer())
         updatePlayersVoipStatusOnAllClients(conn->getPlayer()->getId(),
                                             conn->getPlayer()->getVoipEnabled());
-}
-
-void GameServer::clientSendDatabaseComplete(int connectionId)
-/* RECON: different 33:11129 */ {
-    IClientConnection* const client = getClient(connectionId);
-    if (!client)
-        return;
-
-    if (connectionId == 129
-        || !serverInfo->m_block.useContentChecking
-        || client->getContentValid())                                             
-    {
-        asServerConnection(client)->m_connectionState = 4;                        
-
-        sendGameEvent(connectionId,
-                      new PostRemoteEvent(ECNetwork, 3, false, 0, 0, 0.0f));      
-
-        int gameStatus = gameLogic->getGameStatus();                              
-        sendGameEvent(connectionId,
-                      new PostRemoteEvent(ECGameLogic, 1, false, &gameStatus, 4, 0.0f));
-    }
-    else
-    {
-        m_disconnectTypes[connectionId] = DisconnectType(connectionId, 27, std::string());
-    }
-}
-
-void GameServer::clientSendDatabase(int connectionId)
-/* RECON: different 33:61196 */ {
-    ServerConnection* const conn = asServerConnection(getClient(connectionId));
-    conn->clientSendDatabase();                           
-    static_cast<ISquadManager*>(squadManager)->sendSquadManagerState(connectionId);
-    conn->m_connectionState = 3;                          
-    conn->m_bReset          = true;                       
-    if (conn->getPlayer())
-        conn->getPlayer()->setIsConnected(true);          
 }
 static int stub_57(int*) /* RECON: stub 33:50656 */ { int a[40]; a[0] = 0; a[1] = 0; stub_57(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_57(a); } return x+y+z; }
 void GameServer::recordDemo(DemoRecorder* recorder)
@@ -1943,9 +1945,9 @@ void GameServer::recordDemo(DemoRecorder* recorder)
  
  
 void GameServer::stopRecording()
-/* RECON: different 33:37588 */ {
+{
     io::mainConsole->output(std::string("stopping recording"));
-    m_disconnectTypes[129] = DisconnectType(129, 13, std::string());
+    m_disconnectTypes[129] = DisconnectType(129, 13, "");
     m_demoRecorder = 0;
 }
 

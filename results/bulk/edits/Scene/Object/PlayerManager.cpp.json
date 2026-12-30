@@ -391,6 +391,22 @@
     {
       "new": "    }\n    return 0;\n}\n",
       "old": "    }\n    return it->second;\n}\n"
+    },
+    {
+      "new": "const std::list<IPlayer*>& PlayerManager::sortByRank(const std::list<IPlayer*> players)\n",
+      "old": "const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players)\n"
+    },
+    {
+      "new": "    {\n        std::list<IPlayer*>::const_iterator it;\n        int bestScore = -999999;\n",
+      "old": "    {\n        int bestScore = -999999;\n"
+    },
+    {
+      "new": "        for (it = players.begin(); it != players.end(); ++it)\n",
+      "old": "        for (std::list<IPlayer*>::iterator it = players.begin(); it != players.end(); ++it)\n"
+    },
+    {
+      "new": "    BF_ASSERT(m_playersByRank.size() == players.size());\n",
+      "old": "    {\n        char debugText[256];\n    }\n"
     }
   ],
   "version": 1

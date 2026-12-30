@@ -1051,15 +1051,18 @@ void BFObjectEnvironment::getVehicleSpawnerPositions(std::vector<Vec3>& out, uns
                 break;
             world::SimpleObjectTemplate* const simple = static_cast<world::SimpleObjectTemplate*>(
                 objectTemplate->queryImplementation(world::CID_SimpleObjectTemplate));
-            if (simple)
+            if (!simple)
+                continue;
+            const std::string aiName = simple->m_aiTemplate;
+            if (aiName.empty())
+                continue;
+            AITemplate* const aiTemplate = AITemplateManager::m_instance->getTemplate(aiName);
+            if (aiTemplate)
             {
-                const std::string aiName = simple->m_aiTemplate;
-                if (!aiName.empty())
-                {
-                    AITemplate* const aiTemplate = AITemplateManager::m_instance->getTemplate(aiName);
-                    if (aiTemplate && !(aiTemplate->m_types & 4) && aiTemplate->isMobile())
-                        out.push_back(object->getAbsolutePosition());
-                }
+                if (aiTemplate->m_types & 4)
+                    break;
+                if (aiTemplate->isMobile())
+                    out.push_back(object->getAbsolutePosition());
             }
         }
     }

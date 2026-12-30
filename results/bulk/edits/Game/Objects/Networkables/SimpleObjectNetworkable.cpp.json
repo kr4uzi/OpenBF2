@@ -267,6 +267,22 @@
     {
       "new": "    world::IPlayerControlObject* pco = 0;\n    if (m_object)\n        pco = findObjectInterface<world::IPlayerControlObject>(\n            m_object, world::IID_IPlayerControlObject);\n",
       "old": "    world::IPlayerControlObject* pco =\n        findObjectInterface<world::IPlayerControlObject>(\n            m_object, world::IID_IPlayerControlObject);\n"
+    },
+    {
+      "new": " \ninline void setVec3(Vec3& out, const Vec3& in)\n{\n    const float x = in.x, y = in.y, z = in.z;\n    float* const v = &out.x;\n    v[0] = x;\n    v[1] = y;\n    v[2] = z;\n}\n\ninline void setTranslationOf(Vec3& out, const Mat4& transform)\n{\n    out.set(transform.m[12], transform.m[13], transform.m[14]);\n}\n\ninline void applyTransform(world::IObject* object, const Quat& rotation, const Vec3& position)\n",
+      "old": " \ninline void applyTransform(world::IObject* object, const Quat& rotation, const Vec3& position)\n"
+    },
+    {
+      "new": "    setTranslationOf(m_records[m_next].position, snapshotTransformOf(m_object));\n",
+      "old": "    m_records[m_next].position =\n        *reinterpret_cast<const Vec3*>(&snapshotTransformOf(m_object).m[12]);\n"
+    },
+    {
+      "new": "        setVec3(m_records[m_next].vec38, node->getPositionalSpeed());\n        setVec3(m_records[m_next].vec44, node->getPositionalAcceleration());\n        setVec3(m_records[m_next].vec5C, node->getRotationalSpeed());\n        setVec3(m_records[m_next].vec68, node->getRotationalAcceleration());\n        setVec3(m_records[m_next].vec50, node->getPositionalFriction());\n        setVec3(m_records[m_next].vec74, node->getRotationalFriction());\n",
+      "old": "        m_records[m_next].vec38 = node->getPositionalSpeed();\n        m_records[m_next].vec44 = node->getPositionalAcceleration();\n        m_records[m_next].vec5C = node->getRotationalSpeed();\n        m_records[m_next].vec68 = node->getRotationalAcceleration();\n        m_records[m_next].vec50 = node->getPositionalFriction();\n        m_records[m_next].vec74 = node->getRotationalFriction();\n"
+    },
+    {
+      "new": "        }\n    }\n\n    world::IArmorGLComp* const armor =\n        static_cast<world::IArmorGLComp*>(m_object->getArmorComponent());\n    if (armor)\n    {\n        m_records[m_next].hitPoints =\n",
+      "old": "        }\n    }\n\n    world::IArmorGLComp* const armor = armorCompOf(m_object);\n    if (armor)\n    {\n        m_records[m_next].hitPoints =\n"
     }
   ],
   "version": 1

@@ -52,7 +52,7 @@ ControlPointTemplate::ControlPointTemplate()
       forSoldierOnly(false),
       hasGreyCapturingState(false),
       minimapNameOffset(0.0f, 0.0f)
-/* RECON: different 33:43536 33:63240 */ {
+{
 
      
      
@@ -63,19 +63,18 @@ ControlPointTemplate::ControlPointTemplate()
 
      
     m_supplyValueNeeded[0] = 0;
-    m_supplyValueNeeded[1] = 0;
     m_supplyValue[0] = 0;
+    m_supplyValueNeeded[1] = 0;
     m_supplyValue[1] = 0;
 
-    m_materialVector.resize(std::max(m_materialVector.size(), 2u));
+    const unsigned int materialCount = m_materialVector.size();
+    m_materialVector.resize(materialCount < 2u ? 2u : materialCount);
     m_materialVector[0] = std::make_pair("Rock_or_concrete", 78u);
     m_materialVector[1] = std::make_pair("Metal_solid", 21u);
 }
 
  
  
-ControlPointTemplate::~ControlPointTemplate() /* RECON: different 33:36800 */ {}
-
 unsigned int ControlPointTemplate::getClassID() const { return CID_ControlPointTemplate; }
 
 void* ControlPointTemplate::queryImplementation(unsigned int classId)
@@ -239,30 +238,6 @@ int ControlPointTemplate::getSupplyValue(int team)
     return m_supplyValue[team - 1];
 }
 
-void ControlPointTemplate::removeSupplyGroupNeeded(int team, int group)
-/* RECON: different 33:51337 */ {
-    if (static_cast<unsigned int>(team - 1) > 1)
-        return;
-
-    std::vector<SupplyGroup>& v = m_supplyGroupsNeeded[team - 1];
-    for (std::vector<SupplyGroup>::iterator i = v.begin(); i != v.end(); ++i)
-        if (i->group == group)
-        {
-            v.erase(i);
-            return;                               
-        }
-}
-
- 
-std::list<int> ControlPointTemplate::getSupplyGroupNeeded(int team)
-{
-    std::list<int> out;
-    for (std::vector<SupplyGroup>::iterator i = m_supplyGroupsNeeded[team - 1].begin();
-         i != m_supplyGroupsNeeded[team - 1].end(); ++i)
-        out.insert(out.end(), i->group);
-    return out;
-}
-
  
  
  
@@ -287,6 +262,29 @@ void ControlPointTemplate::addSupplyGroupNeeded(int team, int group, bool needed
     g.group = group;
     g.needed = needed;
     m_supplyGroupsNeeded[team - 1].push_back(g);
+}
+
+std::list<int> ControlPointTemplate::getSupplyGroupNeeded(int team)
+{
+    std::list<int> out;
+    for (std::vector<SupplyGroup>::iterator i = m_supplyGroupsNeeded[team - 1].begin();
+         i != m_supplyGroupsNeeded[team - 1].end(); ++i)
+        out.insert(out.end(), i->group);
+    return out;
+}
+
+void ControlPointTemplate::removeSupplyGroupNeeded(int team, int group)
+/* RECON: different 33:51337 */ {
+    if (static_cast<unsigned int>(team - 1) > 1)
+        return;
+
+    std::vector<SupplyGroup>& v = m_supplyGroupsNeeded[team - 1];
+    for (std::vector<SupplyGroup>::iterator i = v.begin(); i != v.end(); ++i)
+        if (i->group == group)
+        {
+            v.erase(i);
+            return;
+        }
 }
 
  
@@ -318,8 +316,8 @@ IObject* ControlPointTemplate::createObject() const
     return new ControlPoint(this);
 }
 
- 
- 
+
+
 static inline bool isNearlyEqual(const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
     const float eps = 1.19209290e-7f;
@@ -373,7 +371,7 @@ bool ControlPointTemplate::makeScript(io::IStream* stream)
     if (isHemisphere) out << "ObjectTemplate.isHemisphere " << isHemisphere << std::endl;
     if (forSoldierOnly) out << "ObjectTemplate.ForSoldierOnly " << forSoldierOnly << std::endl;
     if (hasGreyCapturingState) out << "ObjectTemplate.HasGreyCapturingState 1" << std::endl;
-     
+
     if (!isNearlyEqual(minimapNameOffset, Vec2(0.0f, 0.0f)))
         out << "ObjectTemplate.MinimapNameOffset " << minimapNameOffset.x << "/" << minimapNameOffset.y << std::endl;
     if (groupId != -1) out << "ObjectTemplate.supplyGroupId " << groupId << std::endl;
@@ -394,6 +392,8 @@ bool ControlPointTemplate::makeScript(io::IStream* stream)
     stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
     return true;
 }
+
+inline ControlPointTemplate::~ControlPointTemplate() /* RECON: different 33:36800 */ {}
 
 }  
 }  

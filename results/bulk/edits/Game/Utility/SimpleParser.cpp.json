@@ -19,6 +19,14 @@
     {
       "new": "    std::string::size_type pos = 0;\n    std::string::size_type optionPos;\n    while ((optionPos = work.find(myOptionPrefix, pos)) != std::string::npos)\n    {\n        pos = optionPos + 1;\n",
       "old": "    std::string::size_type pos = 0;\n    while ((pos = work.find(myOptionPrefix, pos)) != std::string::npos)\n    {\n        ++pos;\n"
+    },
+    {
+      "new": "#include <cstdio>\n#include <cstring>     \n",
+      "old": "#include <cstring>       \n"
+    },
+    {
+      "new": "    std::string::size_type optionPos;\n    if (false)\n    {\n        // stand-in for a compiled-out debug statement (buffer and a call with five arguments)\n        char text[320];\n        std::sprintf(text, \"%s %d %d %d\", str.c_str(), keyId, numFound, 0);\n    }\n    while ((optionPos = work.find(myOptionPrefix, pos)) != std::string::npos)\n",
+      "old": "    std::string::size_type optionPos;\n    while ((optionPos = work.find(myOptionPrefix, pos)) != std::string::npos)\n"
     }
   ],
   "version": 1

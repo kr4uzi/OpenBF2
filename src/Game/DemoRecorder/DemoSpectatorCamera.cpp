@@ -520,8 +520,8 @@ void DemoSpectatorCamera::updateLookAtMatrix()
 
     world::IObject* root = world::getRootParent(vehicle);
     const float radius = root->getVisualBoundingRadius();
-    const float yaw    = std::fmod(m_yaw, 360.0f);
-    const float pitch  = std::fmod(m_pitch, 360.0f);
+    const float yaw    = fmodf(m_yaw, 360.0f);
+    const float pitch  = fmodf(m_pitch, 360.0f);
 
     const Vec3& position = root->getAbsolutePosition();
     Vec3 target(position.x, position.y, position.z);
@@ -531,7 +531,8 @@ void DemoSpectatorCamera::updateLookAtMatrix()
 
     const Mat4& identity = Mat4::getIdentity();
     Mat4 rotation;
-    float* row = rotation.m;
+    float* matrix = rotation.m;
+    float* row = matrix;
     for (int i = 3; i != -1; --i, row += 4)
     {
         row[0] = 0.0f;
@@ -539,19 +540,23 @@ void DemoSpectatorCamera::updateLookAtMatrix()
         row[2] = 0.0f;
         row[3] = 0.0f;
     }
-    copyMatrix(rotation, identity);
+    setRow(matrix,      identity.m[0],  identity.m[1],  identity.m[2],  identity.m[3]);
+    setRow(matrix + 4,  identity.m[4],  identity.m[5],  identity.m[6],  identity.m[7]);
+    setRow(matrix + 8,  identity.m[8],  identity.m[9],  identity.m[10], identity.m[11]);
+    setRow(matrix + 12, identity.m[12], identity.m[13], identity.m[14], identity.m[15]);
     {
         const Vec3 angles( yaw, 0.0f, pitch );
-        setRotationZXY(rotation, -angles.z, -angles.y, -angles.x);
+        setRotationZXY(rotation, -pitch, -angles.y, -yaw);
     }
 
     const float* m = rotation.m;
-    offset.set(
-        m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x,
-        m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y,
-        m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z
-    );
     const Vec3 up( 0.0f, 1.0f, 0.0f );
+    const float x = m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x;
+    const float y = m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y;
+    const float z = m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z;
+    offset.x = x;
+    offset.y = y;
+    offset.z = z;
     calcLookAtMatrix(m_matrix, offset, target, up);
 } 
 

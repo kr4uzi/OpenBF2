@@ -46,11 +46,26 @@ inline void normalizePlaneNormal(Vec3& n)
 #endif
 }
 
+inline Vec3 planeScaled(const Vec3& self, float scale)
+/* RECON: unverified */ {
+    Vec3 result(self.x * scale, self.y * scale, self.z * scale);
+    return result;
+}
+
+inline Vec3 planePoint(const Plane3& plane)
+/* RECON: unverified */ {
+    const float* v = &plane.normal.x;
+    return Vec3(v[0] * v[3], v[1] * v[3], v[2] * v[3]);
+}
+
+inline Vec3 planeSum(const Vec3& self, const Vec3& rhs)
+/* RECON: unverified */ {
+    return Vec3(rhs.x + self.x, rhs.y + self.y, rhs.z + self.z);
+}
+
 inline float pairLength(const Plane3& p, const Plane3& q)
 /* RECON: unverified */ {
-    const Vec3 first = vec3Scaled(p.normal, p.d);
-    const Vec3 second = vec3Scaled(q.normal, q.d);
-    const Vec3 sum = vec3Sum(first, second);
+    const Vec3 sum = planePoint(p).plus(planePoint(q));
     return std::sqrt(sum.x * sum.x + sum.y * sum.y + sum.z * sum.z);
 }
 }  
@@ -332,10 +347,11 @@ void Frustum::expandToEncapsulate(const Frustum& other)
     m_dword1D4 = pairLength(m_planes[0], m_planes[1]);
     m_dword1D8 = pairLength(m_planes[2], m_planes[3]);
     m_farDist = pairLength(m_planes[5], m_planes[4]);
-    const Vec3 offset = vec3Scaled(m_planes[4].normal, m_planes[4].d);
-    m_transformation.m[12] -= offset.x;
-    m_transformation.m[13] -= offset.y;
-    m_transformation.m[14] -= offset.z;
+    const Vec3 offset = planePoint(m_planes[4]);
+    Vec3& translation = *reinterpret_cast<Vec3*>(&m_transformation.m[12]);
+    translation.x -= offset.x;
+    translation.y -= offset.y;
+    translation.z -= offset.z;
     reSetup();
 }
 

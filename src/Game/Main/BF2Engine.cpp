@@ -1017,23 +1017,23 @@ namespace
 class ScopedMutexLock
 {
 public:
-    explicit ScopedMutexLock(Mutex& mutex) : m_mutex(mutex)
+    explicit ScopedMutexLock(Mutex& mutex) : m_mutex(&mutex)
     /* RECON: unverified */ {
-        m_mutex.lock();
+        m_mutex->lock();
     }
 
     ~ScopedMutexLock()
     /* RECON: unverified */ {
-        m_mutex.unlock();
+        m_mutex->unlock();
     }
 
 private:
-    Mutex& m_mutex;
+    Mutex* m_mutex;
 };
 }
 
 bool BF2Engine::shutdown()
-/* RECON: different 33:27716 */ {
+{
      
      
     if (checkServerAliveThread)
@@ -1063,7 +1063,7 @@ bool BF2Engine::shutdown()
      
     if (!demo || !eventManager || !eventManager->unregisterEventHandler((EventCategory)2, demo))
     {
-        Debug(DEBUGTYPE_6, "Game/Main/BF2Engine.cpp", 882)
+        Debug(DEBUGTYPE_6, "Game/Main/BF2Engine.cpp", 882).getStream()
             << "Failed to unregister Demo as event handler for ECHud.";
     }
 

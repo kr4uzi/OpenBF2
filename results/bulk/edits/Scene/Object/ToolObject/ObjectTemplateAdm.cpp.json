@@ -303,6 +303,38 @@
     {
       "new": "    setTranslationMatrix(result, position.x + forward.x,\n                         position.y + forward.y,\n                         position.z + forward.z);\n",
       "old": "    const float distance = static_cast<float>(object->getVisualBoundingRadius()) * 3.0f;\n    scaleInPlace(forward, distance);\n    setMatrixRow(result, 0, 1.0f, 0.0f, 0.0f, 0.0f);\n    setMatrixRow(result, 1, 0.0f, 1.0f, 0.0f, 0.0f);\n    setMatrixRow(result, 2, 0.0f, 0.0f, 1.0f, 0.0f);\n    setMatrixRow(result, 3, forward.x + position.x,\n                 forward.y + position.y,\n                 forward.z + position.z, 1.0f);\n"
+    },
+    {
+      "new": "    }\n    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);\n}\n",
+      "old": "    }\n    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);        \n}\n"
+    },
+    {
+      "new": "\n\nvoid ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTemplate)\n",
+      "old": "\n \nvoid ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "        world::objectTemplateManager->setActiveObjectTemplate(0);\n",
+      "old": "        world::objectTemplateManager->setActiveObjectTemplate(0);             \n"
+    },
+    {
+      "new": "\n\nstd::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplate* objectTemplate)\n",
+      "old": "\n \n \nstd::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "\n\nvoid makeDirectory(std::string path)\n",
+      "old": "\n \n \nvoid makeDirectory(std::string path)\n"
+    },
+    {
+      "new": "    Debug(DebugTypeError, \"Scene/Object/ToolObject/ObjectTemplateAdm.cpp\", 375, \"\").getStream()\n",
+      "old": "    Debug(DebugTypeError, \"Scene/Object/ToolObject/ObjectTemplateAdm.cpp\", 375, \"\")\n"
+    },
+    {
+      "new": "        if (directory.empty())\n            return;\n        makeDirectory(path.substr(separator + 1));\n",
+      "old": "        if (!directory.empty())\n            makeDirectory(path.substr(separator + 1));\n"
+    },
+    {
+      "new": "\n\nbool ObjectTemplateAdm::saveTemplate(const world::IObjectTemplate* objectTemplate,\n",
+      "old": "\n \nbool ObjectTemplateAdm::saveTemplate(const world::IObjectTemplate* objectTemplate,\n"
     }
   ],
   "version": 1

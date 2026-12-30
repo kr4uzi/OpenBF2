@@ -28,6 +28,27 @@ namespace dice {
 namespace hfe {
 namespace world {
 
+static inline void copyVec3(Vec3& target, const Vec3& source)
+/* RECON: unverified */ {
+    const float x = source.x;
+    const float y = source.y;
+    const float z = source.z;
+    target.x = x;
+    target.y = y;
+    target.z = z;
+}
+
+static inline void subtractVec3(Vec3& result, const Vec3& lhs, const Vec3& rhs)
+/* RECON: unverified */ {
+    const float* const right = &rhs.x;
+    const Vec3 b(right[0], right[1], right[2]);
+    const float* const left = &lhs.x;
+    const Vec3 a(left[0], left[1], left[2]);
+    result.x = a.x - b.x;
+    result.y = a.y - b.y;
+    result.z = a.z - b.z;
+}
+
 DropVehicle::DropVehicle(const DropVehicleTemplate* objectTemplate)
     : SimpleObject(objectTemplate),
       m_parachute(0),
@@ -70,7 +91,7 @@ void DropVehicle::destroy(bool force)
  
  
 void DropVehicle::handleUpdate(float deltaTime, unsigned int)
-/* RECON: different 33:18902 */ {
+{
     IObject* const originalVehicle = m_vehicle;
     if (!originalVehicle || !originalVehicle->getArmorComponent())
     {
@@ -118,13 +139,7 @@ void DropVehicle::handleUpdate(float deltaTime, unsigned int)
 
         const Vec3& currentPosition = getAbsolutePosition();
         Vec3 movement(0.0f, 0.0f, 0.0f);
-        const Vec3 previousPosition(m_previousPosition.x,
-                                    m_previousPosition.y,
-                                    m_previousPosition.z);
-        const Vec3 position(currentPosition.x, currentPosition.y, currentPosition.z);
-        movement.x = position.x - previousPosition.x;
-        movement.y = position.y - previousPosition.y;
-        movement.z = position.z - previousPosition.z;
+        subtractVec3(movement, currentPosition, m_previousPosition);
 
         const float movementSquared =
             movement.x * movement.x + movement.y * movement.y + movement.z * movement.z;
@@ -136,7 +151,7 @@ void DropVehicle::handleUpdate(float deltaTime, unsigned int)
         if (m_stationaryTime > 0.5f)
             m_landed = true;
 
-        m_previousPosition = getAbsolutePosition();
+        copyVec3(m_previousPosition, getAbsolutePosition());
 
         if (m_landed)
         {
@@ -158,10 +173,10 @@ void DropVehicle::handleUpdate(float deltaTime, unsigned int)
     }
     else if (m_vehicle->getTemplate()->getClassID() == CID_PlayerControlObjectTemplate)
     {
-        if (static_cast<PlayerControlObject*>(originalVehicle)->vehicleIsUsed())
-            m_unusedVehicleCount = 0;
-        else
+        if (!static_cast<PlayerControlObject*>(originalVehicle)->vehicleIsUsed())
             ++m_unusedVehicleCount;
+        else
+            m_unusedVehicleCount = 0;
 
         m_unusedVehicleExpired =
             m_unusedVehicleCount > 30 * m_dropVehicleTemplate->m_destroyVehicleTime;

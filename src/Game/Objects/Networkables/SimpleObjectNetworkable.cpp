@@ -90,6 +90,20 @@ inline const Mat4& snapshotTransformOf(const world::IObject* object)
 }
 
  
+inline void setVec3(Vec3& out, const Vec3& in)
+/* RECON: unverified */ {
+    const float x = in.x, y = in.y, z = in.z;
+    float* const v = &out.x;
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+
+inline void setTranslationOf(Vec3& out, const Mat4& transform)
+/* RECON: unverified */ {
+    out.set(transform.m[12], transform.m[13], transform.m[14]);
+}
+
 inline void applyTransform(world::IObject* object, const Quat& rotation, const Vec3& position)
 /* RECON: unverified */ {
     Mat4 m = Mat4::getIdentity();
@@ -184,24 +198,23 @@ bool SimpleObjectNetworkable::init(void* object)
  
  
 void SimpleObjectNetworkable::reset()
-/* RECON: different 33:58133 */ {
+{
     io::NetworkableBase::reset();
     m_next = 0;                                                                   
 
     const Mat4& transform = snapshotTransformOf(m_object);
     m_records[m_next].rotation.fromMat(transform);
-    m_records[m_next].position =
-        *reinterpret_cast<const Vec3*>(&snapshotTransformOf(m_object).m[12]);
+    setTranslationOf(m_records[m_next].position, snapshotTransformOf(m_object));
 
     world::IPhysicsNode* const node = physicsNodeOf(m_object);
     if (node && nodeIsMobile(node))
     {
-        m_records[m_next].vec38 = node->getPositionalSpeed();
-        m_records[m_next].vec44 = node->getPositionalAcceleration();
-        m_records[m_next].vec5C = node->getRotationalSpeed();
-        m_records[m_next].vec68 = node->getRotationalAcceleration();
-        m_records[m_next].vec50 = node->getPositionalFriction();
-        m_records[m_next].vec74 = node->getRotationalFriction();
+        setVec3(m_records[m_next].vec38, node->getPositionalSpeed());
+        setVec3(m_records[m_next].vec44, node->getPositionalAcceleration());
+        setVec3(m_records[m_next].vec5C, node->getRotationalSpeed());
+        setVec3(m_records[m_next].vec68, node->getRotationalAcceleration());
+        setVec3(m_records[m_next].vec50, node->getPositionalFriction());
+        setVec3(m_records[m_next].vec74, node->getRotationalFriction());
 
         m_records[m_next].byte9C = node->getIsSleeping();
 
@@ -213,7 +226,8 @@ void SimpleObjectNetworkable::reset()
         }
     }
 
-    world::IArmorGLComp* const armor = armorCompOf(m_object);
+    world::IArmorGLComp* const armor =
+        static_cast<world::IArmorGLComp*>(m_object->getArmorComponent());
     if (armor)
     {
         m_records[m_next].hitPoints =

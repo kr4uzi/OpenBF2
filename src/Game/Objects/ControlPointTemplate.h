@@ -197,7 +197,7 @@ protected:
       std::string m_flagTemplateTeam[3];    
       Vec2  hoistMinMax;                    
       int   signalTriggerId;                
-      Vec3  radiusOffset;                   
+      TemplateVec3 radiusOffset;
       bool  forSoldierOnly;                 
       bool  hasGreyCapturingState;          
       char  _pad216[2];

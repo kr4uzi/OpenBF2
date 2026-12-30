@@ -191,6 +191,30 @@
     {
       "new": "    Quat first;\n    setIdentity(first);\n    Quat second;\n    setIdentity(second);\n",
       "old": "    Quat first  = { 0.0f, 0.0f, 0.0f, 1.0f };\n    Quat second = { 0.0f, 0.0f, 0.0f, 1.0f };\n"
+    },
+    {
+      "new": "    const float yaw    = fmodf(m_yaw, 360.0f);\n    const float pitch  = fmodf(m_pitch, 360.0f);\n",
+      "old": "    const float yaw    = std::fmod(m_yaw, 360.0f);\n    const float pitch  = std::fmod(m_pitch, 360.0f);\n"
+    },
+    {
+      "new": "    float* matrix = rotation.m;\n    float* row = matrix;\n",
+      "old": "    float* row = rotation.m;\n"
+    },
+    {
+      "new": "    setRow(matrix,      identity.m[0],  identity.m[1],  identity.m[2],  identity.m[3]);\n    setRow(matrix + 4,  identity.m[4],  identity.m[5],  identity.m[6],  identity.m[7]);\n    setRow(matrix + 8,  identity.m[8],  identity.m[9],  identity.m[10], identity.m[11]);\n    setRow(matrix + 12, identity.m[12], identity.m[13], identity.m[14], identity.m[15]);\n",
+      "old": "    copyMatrix(rotation, identity);\n"
+    },
+    {
+      "new": "        setRotationZXY(rotation, -pitch, -angles.y, -yaw);\n",
+      "old": "        setRotationZXY(rotation, -angles.z, -angles.y, -angles.x);\n"
+    },
+    {
+      "new": "",
+      "old": "    offset.set(\n        m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x,\n        m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y,\n        m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z\n    );\n"
+    },
+    {
+      "new": "    const Vec3 up( 0.0f, 1.0f, 0.0f );\n    const float x = m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x;\n    const float y = m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y;\n    const float z = m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z;\n    offset.x = x;\n    offset.y = y;\n    offset.z = z;\n    calcLookAtMatrix(m_matrix, offset, target, up);\n",
+      "old": "    const Vec3 up( 0.0f, 1.0f, 0.0f );\n    calcLookAtMatrix(m_matrix, offset, target, up);\n"
     }
   ],
   "version": 1

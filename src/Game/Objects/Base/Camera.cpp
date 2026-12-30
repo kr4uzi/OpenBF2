@@ -395,6 +395,11 @@ inline void assignCameraVector(Vec3& dst, const Vec3& src)
     dst.z = src.z;
 }
 
+inline void readCameraVector(Vec3& v, const float& x, const float& y, const float& z)
+/* RECON: unverified */ {
+    v.set(x, y, z);
+}
+
 inline bool cameraVectorsEqual(const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
     return fabsf(a.x - b.x) <= 1.1920929e-7f
@@ -1542,23 +1547,24 @@ Vec3 Camera::readFrame()
             << "trace buffer size 0.";
 
     std::list<Frame>::iterator frame = m_traceBuffer.begin();
+    std::list<Frame>& buffer = m_traceBuffer;
     while (frame != m_traceBuffer.end())
     {
         std::list<Frame>::iterator next = frame;
         ++next;
         if (next == m_traceBuffer.end() || next->time >= m_frameTime)
             break;
-        m_traceBuffer.erase(m_traceBuffer.begin());
+        buffer.erase(m_traceBuffer.begin());
         frame = m_traceBuffer.begin();
     }
 
-    currentPosition.set(frame->position.x, frame->position.y, frame->position.z);
+    readCameraVector(currentPosition, frame->position.x, frame->position.y, frame->position.z);
     const float currentTime = frame->time;
     ++frame;
     if (frame == m_traceBuffer.end())
         return Vec3(currentPosition.x, currentPosition.y, currentPosition.z);
 
-    result.set(frame->position.x, frame->position.y, frame->position.z);
+    readCameraVector(result, frame->position.x, frame->position.y, frame->position.z);
     float blend = (m_frameTime - currentTime) / (frame->time - currentTime);
     if (blend < 0.0f)
         blend = 0.0f;                                          

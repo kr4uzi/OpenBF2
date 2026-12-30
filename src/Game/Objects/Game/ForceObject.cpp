@@ -70,16 +70,58 @@ void ForceObject::initNetworkableComp() {}
  
  
  
+#if DEDICATED && !defined(_MSC_VER)
+static inline IPlayerControlObject* findPlayerControlObject(IObject* object)
+/* RECON: unverified */ {
+    while (object) {
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));
+        if (pco) return pco;
+        object = object_detail::LayoutAccess::parent(object);
+    }
+    return 0;
+}
+
+static inline Vec3 copyVector(const Vec3& v)
+/* RECON: unverified */ {
+    const float* f = &v.x;
+    return Vec3(f[0], f[1], f[2]);
+}
+
+struct VectorCopy
+{
+    float x, y, z;
+    VectorCopy(const Vec3& other) /* RECON: unverified */ { set(&other.x); }
+    void set(float x_, float y_, float z_) /* RECON: unverified */ { x = x_; y = y_; z = z_; }
+    void set(const float* v) /* RECON: unverified */ { set(v[0], v[1], v[2]); }
+};
+
+static inline void scaleVector(Vec3& v, float scale)
+/* RECON: unverified */ {
+    v.x *= scale;
+    v.y *= scale;
+    v.z *= scale;
+}
+
+static inline void normalizeVector(Vec3& v)
+/* RECON: unverified */ {
+    const float sq = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (fabsf(sq - 1.0f) < FLT_EPSILON) return;
+    if (fabsf(sq) < FLT_EPSILON) {
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = 0.0f;
+        return;
+    }
+    scaleVector(v, 1.0f / sqrtf(sq));
+}
+#endif
+
 void ForceObject::handleUpdate(float, unsigned int)
 /* RECON: different 33:47760 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     if (m_template->onlyWhenOccupied) {
-        IPlayerControlObject* pco = 0;
-        for (IObject* walk = this; walk; walk = object_detail::LayoutAccess::parent(walk)) {
-            pco = static_cast<IPlayerControlObject*>(walk->queryInterface(IID_IPlayerControlObject));
-            if (pco) break;
-        }
+        IPlayerControlObject* pco = findPlayerControlObject(this);
         if (!pco || !pco->isOccupied()) { m_dword144 = -1; return; }
     }
     if (m_template->startDelay > 0.0f) {
@@ -95,12 +137,13 @@ void ForceObject::handleUpdate(float, unsigned int)
     IPhysicsNode* const physicsNode = static_cast<IPhysicsNode*>(
         object_detail::LayoutAccess::physicsNode(getRootParent(this)));
     if (!physicsNode) return;
-    const Mat4& transform = m_template->useAbsoluteDirection ? getRelativeTransformation() : getAbsoluteTransformation();
-    const Vec3 direction(transform.m[8], transform.m[9], transform.m[10]);
+    const VectorCopy direction(*reinterpret_cast<const Vec3*>(
+        &(m_template->useAbsoluteDirection ? getRelativeTransformation() : getAbsoluteTransformation()).m[8]));
     if (m_input != 0.0f) {
-        const float* f = m_template->rotationalForce;
-        if (std::sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]) > 0.0f) {
-            const Vec3 rotation(f[0] * m_input, f[1] * m_input, m_input * f[2]);
+        const Vec3& f = *reinterpret_cast<const Vec3*>(m_template->rotationalForce);
+        if (std::sqrt(f.x * f.x + f.y * f.y + f.z * f.z) > 0.0f) {
+            const Vec3& g = *reinterpret_cast<const Vec3*>(m_template->rotationalForce);
+            const Vec3 rotation(g.x * m_input, g.y * m_input, m_input * g.z);
             addRotationalAcceleration(rotation);
         }
     }
@@ -108,26 +151,19 @@ void ForceObject::handleUpdate(float, unsigned int)
         IPhysicsNode* const node = static_cast<IPhysicsNode*>(
             object_detail::LayoutAccess::physicsNode(getRootParent(this)));
         if (node) {
-            (void)getRootParent(this)->getAbsoluteTransformation();
-            Vec3 speed = node->getPositionalSpeed();
+            const Mat4& rootTransform = getRootParent(this)->getAbsoluteTransformation();
+            const VectorCopy rootDirection(*reinterpret_cast<const Vec3*>(&rootTransform.m[8]));
+            Vec3 speed = copyVector(node->getPositionalSpeed());
             const float speedLength = std::sqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
-            const float sq = speed.x * speed.x + speed.y * speed.y + speed.z * speed.z;
-            Vec3 normalized(speed.x, speed.y, speed.z);
-            if (!(fabsf(sq - 1.0f) < FLT_EPSILON)) {
-                if (fabsf(sq) < FLT_EPSILON)
-                    normalized = Vec3(0.0f, 0.0f, 0.0f);
-                else {
-                    const float k = 1.0f / sqrtf(sq);
-                    normalized = Vec3(speed.x * k, speed.y * k, k * speed.z);
-                }
-            }
-            const float dot = normalized.x * -direction.x
-                            + normalized.y * -direction.y
-                            + normalized.z * -direction.z;
+            normalizeVector(speed);
+            const Vec3 against(-direction.x, -direction.y, -direction.z);
+            const float dot = speed.x * against.x
+                            + speed.y * against.y
+                            + speed.z * against.z;
             if (dot * speedLength < 4.0f) return;
         }
     }
-    const float magnitude = m_input * m_template->force + m_template->constantForce;
+    const float magnitude = m_template->force * m_input + m_template->constantForce;
     if (magnitude == 0.0f) return;
     const Vec3 force(direction.x * magnitude, direction.y * magnitude, magnitude * direction.z);
     physicsNode->addAccelerationAtAbsolutePosition(getAbsolutePosition(), force);

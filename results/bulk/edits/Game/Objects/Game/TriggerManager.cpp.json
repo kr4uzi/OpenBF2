@@ -51,6 +51,22 @@
     {
       "new": "    for (it = activated.begin(); it != activated.end(); it++)\n        m_activeTriggers.insert(*it);\n    for (it = deactivated.begin(); it != deactivated.end(); it++)\n        m_activeTriggers.erase(*it);\n",
       "old": "    for (std::list<Trigger*>::iterator it = activated.begin(); it != activated.end(); ++it)\n        m_activeTriggers.insert(*it);\n    for (std::list<Trigger*>::iterator it = deactivated.begin(); it != deactivated.end(); ++it)\n        m_activeTriggers.erase(*it);\n"
+    },
+    {
+      "new": "    std::list<Trigger*> unused;\n    int maxTests = 3;\n    {\n    while (m_nextTrigger != m_triggers.end())\n",
+      "old": "    std::list<Trigger*> unused;\n    while (m_nextTrigger != m_triggers.end())\n"
+    },
+    {
+      "new": "        if (tested >= maxTests)\n",
+      "old": "        if (tested >= 3)\n"
+    },
+    {
+      "new": "            break;\n    }\n    }\n",
+      "old": "            break;\n    }\n"
+    },
+    {
+      "new": "    for (std::list<Trigger*>::iterator a = activated.begin(); a != activated.end(); a++)\n        m_activeTriggers.insert(*a);\n    for (std::list<Trigger*>::iterator it = deactivated.begin(); it != deactivated.end(); it++)\n",
+      "old": "    for (it = activated.begin(); it != activated.end(); it++)\n        m_activeTriggers.insert(*it);\n    for (it = deactivated.begin(); it != deactivated.end(); it++)\n"
     }
   ],
   "version": 1

@@ -307,6 +307,30 @@
     {
       "new": "    const Vec3 accel(dotRow(acceleration, rootTransform.m + 4),\n                     dotRow(acceleration, rootTransform.m),\n                     dotRow(acceleration, rootTransform.m + 8));\n",
       "old": "    const Vec3 speed(\n        local.x * rootY.x + local.y * rootY.y + local.z * rootY.z,\n        local.x * rootX.x + local.y * rootX.y + local.z * rootX.z,\n        local.x * rootZ.x + local.y * rootZ.y + local.z * rootZ.z);\n\n    const Vec3 accel(\n        acceleration.x * rootY.x + acceleration.y * rootY.y + acceleration.z * rootY.z,\n        acceleration.x * rootX.x + acceleration.y * rootX.y + acceleration.z * rootX.z,\n        acceleration.x * rootZ.x + acceleration.y * rootZ.y + acceleration.z * rootZ.z);\n"
+    },
+    {
+      "new": "                << \"1 setInput out of range: \" << index << \". Max is: \" << 64UL;\n        }\n",
+      "old": "                << \"1 setInput out of range: \" << index << \". Max is: \" << 64UL;\n            return;\n        }\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < 3; ++i)\n",
+      "old": "    const float* values = &regulateYPR.x;\n    for (unsigned int i = 0; i < 3; ++i, ++values)\n"
+    },
+    {
+      "new": "        if (axes[i] == io::PINone)\n            continue;\n        if (axisOf(regulateYPR, i) == 0.0f)\n            continue;\n\n        const float current = readMappedInput(input, axes[i]);\n        if (current != 0.0f\n            && !((current > 0.0f ? 1.0f : (current < 0.0f ? -1.0f : 0.0f))\n                 == (axisOf(regulateYPR, i) > 0.0f ? 1.0f : (axisOf(regulateYPR, i) < 0.0f ? -1.0f : 0.0f))\n                 && std::fabs(current) < std::fabs(axisOf(regulateYPR, i))))\n            continue;\n\n        setMappedInput(input, axes[i], axisOf(regulateYPR, i));\n",
+      "old": "        if (axes[i] != io::PINone && *values != 0.0f)\n        {\n            const float current = readMappedInput(input, axes[i]);\n            if ((current == 0.0f\n                 || (current > 0.0f ? 1.0f : (current < 0.0f ? -1.0f : 0.0f))\n                    == (*values > 0.0f ? 1.0f : (*values < 0.0f ? -1.0f : 0.0f)))\n                && fabsf(*values) > fabsf(current))\n                setMappedInput(input, axes[i], *values);\n        }\n"
+    },
+    {
+      "new": "    , m_dword190(0.0f)\n",
+      "old": "    , m_dword190(0)\n"
+    },
+    {
+      "new": "            m_soundValue = 0.0f;\n            reinterpret_cast<int&>(m_dword190) = 0;\n",
+      "old": "            m_soundValue = 0.0f;                                                      \n            m_dword190 = 0;\n"
+    },
+    {
+      "new": "            m_soundValue = 0.0f;\n            reinterpret_cast<int&>(m_dword190) = 0;\n        }\n",
+      "old": "            m_soundValue = 0.0f;\n            m_dword190 = 0;\n        }\n"
     }
   ],
   "version": 1

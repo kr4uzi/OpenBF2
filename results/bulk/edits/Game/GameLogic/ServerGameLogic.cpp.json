@@ -427,6 +427,34 @@
     {
       "new": "",
       "old": "}\n\n \n \nServerGameLogic::ServerGameLogic()\n    : m_refCount(1),\n      m_roundStartTick(-1),\n      m_tickCount(0),\n      m_startDelay(0.0f),\n      m_dword204(0.0f),\n      m_defaultTimeToNextAIWave(8.0f),\n      m_timeToNextAIWave(0.0f),\n      m_roundsPlayed(0),\n      m_roundGoing(false),\n      m_ticketLossAtEndPerMin(1000.0f),\n      m_hitIndicationThreshold(0.02f),\n      m_byte268(true),\n      m_byte269(false),\n      m_unlockAll(false),\n      m_byte26B(false),\n      m_outputPlayerStats(false),\n      m_spawnObjectSpeed(0.0f),\n      m_currentLevel(0),\n      m_nextLevel(-1),\n      m_shouldUpdateTicketSystem(false),\n      m_byte28D(true)\n{\n    *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x3a) = true;\n\n    reset();\n\n    new world::ArtilleryManager();                    \n    new world::CommanderToolsManager();               \n    new world::UAVVehicleManager();                   \n"
+    },
+    {
+      "new": "    world::IObject* const kit = game->createObjectOnAllClients(kitTemplate,\n        Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f, 0.0f, 0.0f), true, 0, 0);\n",
+      "old": "    Vec3 zeroA(0.0f, 0.0f, 0.0f);\n    Vec3 zeroB(0.0f, 0.0f, 0.0f);\n    world::IObject* const kit = game->createObjectOnAllClients(kitTemplate, zeroB, zeroA, true, 0, 0);    \n"
+    },
+    {
+      "new": "        handlePickup(kit, player, player->getVehicle(), true);\n",
+      "old": "        handlePickup(kit, player, player->getVehicle(), true);               \n"
+    },
+    {
+      "new": "\n    if (L::objectTemplate(kit)->getClassID() != world::CID_KitTemplate)\n    {\n        Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 3774, \"\")\n            << \"TBM: Unable to create the requested kit!\";\n",
+      "old": "     \n    if (L::objectTemplate(kit)->getClassID() == world::CID_KitTemplate)\n"
+    },
+    {
+      "new": "    }\n",
+      "old": "    Debug(DEBUGTYPE_6, \"Game/GameLogic/ServerGameLogic.cpp\", 3774, \"\")\n        << \"TBM: Unable to create the requested kit!\";\n"
+    },
+    {
+      "new": "\nvoid ServerGameLogic::uPlayingSpawning(float)\n{\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();\n\n    std::list<world::IPlayer*>::const_iterator it;\n    for (it = players.begin(); it != players.end(); ++it)\n    {\n        world::IPlayer* player = getPlayer(*it);\n        if (player->getIsAlive() || player->getSpawnGroup() <= 0)\n            continue;\n\n        ISpawnGroup* group = static_cast<SpawnManager*>(spawnManager)\n                                 ->getSpawnGroup(player->getSpawnGroup());\n        const bool stale = !group\n                        || !group->getActive(player->getIsAIPlayer())\n                        || group->getTeam() != player->getTeam()\n                        || !group->getSpawnPoint(player->getIsAIPlayer());\n        if (stale)\n        {\n            player->setSpawnGroup(0);\n\n            PostRemoteEvent* event = new PostRemoteEvent(static_cast<EventCategory>(6), 6u,\n                                                         false, 0, 0, 0.0f);\n            game->sendGameEventIfPlaying(player->getId(), event);\n        }\n    }\n\n    static int spawnDelay = 2;\n    if (spawnDelay == 0)\n    {\n        for (it = players.begin(); it != players.end(); ++it)\n        {\n            world::IPlayer* player = getPlayer(*it);\n\n            if (player->getIsAlive() && !player->getIsManDown())\n                continue;\n            if (player->getSpawnAtTick() > static_cast<unsigned int>(WorldPref::getTickCount()))\n                continue;\n\n            if (player->getIsAlive())\n            {\n                killPlayer(player, true, false);\n                if (player->getSpawnAtTick()\n                        > static_cast<unsigned int>(WorldPref::getTickCount()) + 1)\n                    continue;\n            }\n            if (player->getSpawnGroup())\n                spawnPlayer(player, 0);\n        }\n        spawnDelay = 2;\n    }\n    else\n        --spawnDelay;\n}\n\nvoid ServerGameLogic::uPlayingInsideGameArea(float deltaTime)\n",
+      "old": "\nvoid ServerGameLogic::uPlayingInsideGameArea(float deltaTime)\n"
+    },
+    {
+      "new": "        static_cast<Player*>(player)->m_timeOutSideWorld = outside;\n",
+      "old": "        static_cast<Player*>(player)->m_timeOutSideWorld = outside;                   \n"
+    },
+    {
+      "new": "",
+      "old": "}\n\nvoid ServerGameLogic::uPlayingSpawning(float)                                         \n{\n    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();   \n\n     \n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n    {\n        world::IPlayer* player = *it;\n        if (player->getIsAlive() || player->getSpawnGroup() <= 0)                     \n            continue;\n\n        ISpawnGroup* group = static_cast<SpawnManager*>(spawnManager)\n                                 ->getSpawnGroup(player->getSpawnGroup());    \n        const bool stale = !group\n                        || !group->getActive(player->getIsAIPlayer())                 \n                        || group->getTeam() != player->getTeam()                      \n                        || !group->getSpawnPoint(player->getIsAIPlayer());            \n        if (stale)\n        {\n            player->setSpawnGroup(0);                                                 \n             \n            PostRemoteEvent* event = new PostRemoteEvent(static_cast<EventCategory>(6), 6u,\n                                                         false, 0, 0, 0.0f);\n            game->sendGameEventIfPlaying(player->getId(), event);                     \n        }\n    }\n\n     \n    static int spawnDelay = 2;                                                        \n    if (spawnDelay)\n    {\n        --spawnDelay;\n        return;\n    }\n\n    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)\n    {\n        world::IPlayer* player = *it;\n\n        if (player->getIsAlive() && !player->getIsManDown())                          \n            continue;\n        if (player->getSpawnAtTick() > static_cast<unsigned int>(WorldPref::getTickCount()))    \n            continue;\n\n        bool ready = !player->getIsAlive();\n        if (!ready)\n        {\n             \n            killPlayer(player, true, false);\n            ready = player->getSpawnAtTick()\n                        <= static_cast<unsigned int>(WorldPref::getTickCount()) + 1;\n        }\n        if (ready && player->getSpawnGroup())\n            spawnPlayer(player, 0);\n    }\n    spawnDelay = 2;\n"
     }
   ],
   "version": 1

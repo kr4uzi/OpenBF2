@@ -231,10 +231,10 @@ void ObjectTemplateAdm::setActiveObjectTemplate(const std::string& className,
             world::objectTemplateManager->getClassNameFromTemplateClassID(objectTemplate->getClassID());
         BF_ASSERT(className == resolvedName);
     }
-    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);        
+    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);
 }
 
- 
+
 void ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTemplate)
 /* RECON: different 33:18104 */ {
     if (!objectTemplate)
@@ -250,11 +250,10 @@ void ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTempl
     world::objectTemplateManager->deleteTemplate(                             
         const_cast<world::IObjectTemplate*>(objectTemplate));
     if (objectTemplate == world::objectTemplateManager->getActiveObjectTemplate())
-        world::objectTemplateManager->setActiveObjectTemplate(0);             
+        world::objectTemplateManager->setActiveObjectTemplate(0);
 }
 
- 
- 
+
 std::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplate* objectTemplate)
 /* RECON: different 33:58629 */ {
     std::string result;
@@ -485,11 +484,10 @@ void ObjectTemplateAdm::deleteAllObjects()
     }
 }
 
- 
- 
+
 void makeDirectory(std::string path)
-/* RECON: different 33:49755 */ {
-    Debug(DebugTypeError, "Scene/Object/ToolObject/ObjectTemplateAdm.cpp", 375, "")
+{
+    Debug(DebugTypeError, "Scene/Object/ToolObject/ObjectTemplateAdm.cpp", 375, "").getStream()
         << "dep: this a broken function--don't use it";
     std::string::size_type separator = path.find('\\');
     if (separator == std::string::npos)
@@ -497,12 +495,13 @@ void makeDirectory(std::string path)
     if (separator != std::string::npos)
     {
         std::string directory = path.substr(0, separator + 1);
-        if (!directory.empty())
-            makeDirectory(path.substr(separator + 1));
+        if (directory.empty())
+            return;
+        makeDirectory(path.substr(separator + 1));
     }
 }
 
- 
+
 bool ObjectTemplateAdm::saveTemplate(const world::IObjectTemplate* objectTemplate,
                                      const std::string&)
 /* RECON: different 33:54444 */ {

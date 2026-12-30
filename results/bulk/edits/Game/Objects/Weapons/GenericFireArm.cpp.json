@@ -319,6 +319,42 @@
     {
       "new": "            IRadioGLComp* radio = static_cast<IRadioGLComp*>(m_radioGLComponent);\n            if (radio)\n                radio->playFailMessage(!continuing);\n",
       "old": "            if (m_radioGLComponent)\n            {\n                static_cast<IRadioGLComp*>(m_radioGLComponent)->playFailMessage(!continuing);\n            }\n"
+    },
+    {
+      "new": "",
+      "old": "bool GenericFireArm::busy(bool exceptSelf)\n{\n    return busyExcept(0, exceptSelf);\n}\n\n"
+    },
+    {
+      "new": "{\n    const bool keepCurrent = (mode == 1);\n    IObject* self = static_cast<IObject*>(queryInterface(IID_IObject));\n",
+      "old": "{\n    IObject* self = static_cast<IObject*>(queryInterface(IID_IObject));\n"
+    },
+    {
+      "new": "        {\n            if (!keepCurrent)\n                m_soundComp->disable();\n",
+      "old": "        {\n            if (modeValue != 1)\n                m_soundComp->disable();\n"
+    },
+    {
+      "new": "        {\n            if (!keepCurrent)\n                m_animationComp->disable();\n",
+      "old": "        {\n            if (modeValue != 1)\n                m_animationComp->disable();\n"
+    },
+    {
+      "new": "            m_animationComp = m_defaultAnimationComp;\n            if (!keepCurrent)\n                m_animationComp->enable();\n",
+      "old": "            m_animationComp = m_defaultAnimationComp;\n            if (modeValue != 1)\n                m_animationComp->enable();\n"
+    },
+    {
+      "new": "        if (!keepCurrent && m_soundComp)\n",
+      "old": "        if (modeValue != 1 && m_soundComp)\n"
+    },
+    {
+      "new": "        if (!keepCurrent && m_animationComp)\n",
+      "old": "        if (modeValue != 1 && m_animationComp)\n"
+    },
+    {
+      "new": "        m_animationComp = alternateAnimation;\n        if (!keepCurrent)\n            alternateAnimation->enable();\n",
+      "old": "        m_animationComp = alternateAnimation;\n        if (modeValue != 1)\n            alternateAnimation->enable();\n"
+    },
+    {
+      "new": "    m_activeDisplayObject = object;\n}\n\nbool GenericFireArm::busy(bool exceptSelf)\n{\n    return busyExcept(0, exceptSelf);\n}\n",
+      "old": "    m_activeDisplayObject = object;\n}\n"
     }
   ],
   "version": 1

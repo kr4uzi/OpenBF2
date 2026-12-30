@@ -179,6 +179,26 @@
     {
       "new": "    result.set(result.x + currentPosition.x,\n               result.y + currentPosition.y,\n               result.z + currentPosition.z);\n    return Vec3(result.x, result.y, result.z);\n}\n",
       "old": "    result.set(result.x + currentPosition.x,\n               result.y + currentPosition.y,\n               result.z + currentPosition.z);\n    return result;\n}\n"
+    },
+    {
+      "new": "    dst.z = src.z;\n}\n\ninline void readCameraVector(Vec3& v, const float& x, const float& y, const float& z)\n{\n    v.set(x, y, z);\n}\n",
+      "old": "    dst.z = src.z;\n}\n"
+    },
+    {
+      "new": "    std::list<Frame>::iterator frame = m_traceBuffer.begin();\n    std::list<Frame>& buffer = m_traceBuffer;\n    while (frame != m_traceBuffer.end())\n",
+      "old": "    std::list<Frame>::iterator frame = m_traceBuffer.begin();\n    while (frame != m_traceBuffer.end())\n"
+    },
+    {
+      "new": "        buffer.erase(m_traceBuffer.begin());\n",
+      "old": "        m_traceBuffer.erase(m_traceBuffer.begin());\n"
+    },
+    {
+      "new": "    readCameraVector(currentPosition, frame->position.x, frame->position.y, frame->position.z);\n",
+      "old": "    currentPosition.set(frame->position.x, frame->position.y, frame->position.z);\n"
+    },
+    {
+      "new": "    readCameraVector(result, frame->position.x, frame->position.y, frame->position.z);\n",
+      "old": "    result.set(frame->position.x, frame->position.y, frame->position.z);\n"
     }
   ],
   "version": 1

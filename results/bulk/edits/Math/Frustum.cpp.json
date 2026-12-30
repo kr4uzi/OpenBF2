@@ -127,6 +127,18 @@
     {
       "new": "    for (int i = 0; i < 8; ++i)\n        m_prevCorners[i].set(m_corners[i].x, m_corners[i].y, m_corners[i].z);\n",
       "old": "    for (int i = 0; i < 8; ++i)\n        m_prevCorners[i] = m_corners[i];\n"
+    },
+    {
+      "new": "\ninline Vec3 planeScaled(const Vec3& self, float scale)\n{\n    Vec3 result(self.x * scale, self.y * scale, self.z * scale);\n    return result;\n}\n\ninline Vec3 planePoint(const Plane3& plane)\n{\n    const float* v = &plane.normal.x;\n    return Vec3(v[0] * v[3], v[1] * v[3], v[2] * v[3]);\n}\n\ninline Vec3 planeSum(const Vec3& self, const Vec3& rhs)\n{\n    return Vec3(rhs.x + self.x, rhs.y + self.y, rhs.z + self.z);\n}\n\ninline float pairLength(const Plane3& p, const Plane3& q)\n",
+      "old": "\ninline float pairLength(const Plane3& p, const Plane3& q)\n"
+    },
+    {
+      "new": "    const Vec3 sum = planePoint(p).plus(planePoint(q));\n",
+      "old": "    const Vec3 first = vec3Scaled(p.normal, p.d);\n    const Vec3 second = vec3Scaled(q.normal, q.d);\n    const Vec3 sum = vec3Sum(first, second);\n"
+    },
+    {
+      "new": "    const Vec3 offset = planePoint(m_planes[4]);\n    Vec3& translation = *reinterpret_cast<Vec3*>(&m_transformation.m[12]);\n    translation.x -= offset.x;\n    translation.y -= offset.y;\n    translation.z -= offset.z;\n",
+      "old": "    const Vec3 offset = vec3Scaled(m_planes[4].normal, m_planes[4].d);\n    m_transformation.m[12] -= offset.x;\n    m_transformation.m[13] -= offset.y;\n    m_transformation.m[14] -= offset.z;\n"
     }
   ],
   "version": 1

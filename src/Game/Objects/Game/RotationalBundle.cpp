@@ -74,7 +74,7 @@ RotationalBundle::RotationalBundle(const RotationalBundleTemplate* objectTemplat
     , m_byte188(true)
     , m_byte189(false)
     , m_soundValue(0.0f)
-    , m_dword190(0)
+    , m_dword190(0.0f)
     , m_byte194(false)
     , m_autoRotating(false)
     , m_rotatesContinuously(false)
@@ -605,8 +605,8 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
     {
         if (level == 0.0f)
         {
-            m_soundValue = 0.0f;                                                      
-            m_dword190 = 0;
+            m_soundValue = 0.0f;
+            reinterpret_cast<int&>(m_dword190) = 0;
         }
         target = std::fabs(level);
     }
@@ -640,7 +640,7 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
             m_rotationSound->stop();                                                  
             m_byte194 = false;
             m_soundValue = 0.0f;
-            m_dword190 = 0;
+            reinterpret_cast<int&>(m_dword190) = 0;
         }
     }
 }
@@ -1041,7 +1041,6 @@ namespace {
         {
             Debug(DEBUGTYPE_6, "IO/Input/Input.h", 191)
                 << "1 setInput out of range: " << index << ". Max is: " << 64UL;
-            return;
         }
 
         const int i = static_cast<int>(index);
@@ -1069,18 +1068,21 @@ void RotationalBundle::preHandlePlayerInput(io::PlayerInput& input, float dt) co
     const RotationalBundleTemplate* const t =
         static_cast<const RotationalBundleTemplate*>(m_template);
     const io::PlayerInputMap axes[] = {t->getInputToYaw(), t->getInputToPitch(), t->getInputToRoll()};
-    const float* values = &regulateYPR.x;
-    for (unsigned int i = 0; i < 3; ++i, ++values)
+    for (unsigned int i = 0; i < 3; ++i)
     {
-        if (axes[i] != io::PINone && *values != 0.0f)
-        {
-            const float current = readMappedInput(input, axes[i]);
-            if ((current == 0.0f
-                 || (current > 0.0f ? 1.0f : (current < 0.0f ? -1.0f : 0.0f))
-                    == (*values > 0.0f ? 1.0f : (*values < 0.0f ? -1.0f : 0.0f)))
-                && fabsf(*values) > fabsf(current))
-                setMappedInput(input, axes[i], *values);
-        }
+        if (axes[i] == io::PINone)
+            continue;
+        if (axisOf(regulateYPR, i) == 0.0f)
+            continue;
+
+        const float current = readMappedInput(input, axes[i]);
+        if (current != 0.0f
+            && !((current > 0.0f ? 1.0f : (current < 0.0f ? -1.0f : 0.0f))
+                 == (axisOf(regulateYPR, i) > 0.0f ? 1.0f : (axisOf(regulateYPR, i) < 0.0f ? -1.0f : 0.0f))
+                 && std::fabs(current) < std::fabs(axisOf(regulateYPR, i))))
+            continue;
+
+        setMappedInput(input, axes[i], axisOf(regulateYPR, i));
     }
 }
 

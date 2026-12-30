@@ -10,6 +10,53 @@
 
 namespace dice {
 namespace hfe {
+
+template <>
+struct Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::Node
+{
+    Node(Node* n, const std::string& k, const io::INetworkableInfo* v)
+        : next(n), key(k), value(v)
+    /* RECON: unverified */ {
+    }
+
+    Node*                       next;
+    std::string                 key;
+    const io::INetworkableInfo* value;
+};
+
+template <>
+bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const;
+
+static inline bool isInBucket(const Hash<std::string, const io::INetworkableInfo*, StringHashFunc>& hash,
+                              const std::string& key, unsigned int bucket)
+/* RECON: unverified */ {
+    typedef Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::Node Node;
+
+    for (Node* n = hash.m_buckets[bucket]; n != 0; n = n->next)
+    {
+        if (StringHashFunc::equals(n->key, key))
+            return true;
+    }
+    return false;
+}
+
+template <>
+inline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key) const
+/* RECON: unverified */ {
+    return isInBucket(*this, key, bucketOf(key));
+}
+
+template <>
+inline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::insertUnique(const std::string& key, const io::INetworkableInfo* const& value)
+/* RECON: unverified */ {
+    const unsigned int bucket = bucketOf(key);
+    if (exists(key, bucket))
+        return false;
+
+    m_buckets[bucket] = new Node(m_buckets[bucket], key, value);
+    return true;
+}
+
 namespace io {
 
  
@@ -325,7 +372,7 @@ void NetworkableInfoManager::setActiveNetworkableInfo(const INetworkableInfo* in
  
  
 INetworkableInfo* NetworkableInfoManager::createNewInfo(const std::string& name)
-/* RECON: different 33:16013 */ {
+{
      
      
      
@@ -344,7 +391,7 @@ INetworkableInfo* NetworkableInfoManager::createNewInfo(const std::string& name)
 
     info->setName(name);                                 
 
-    m_infoByName.insert(name, info);
+    m_infoByName.insertUnique(name, info);
 
     info->setID(m_networkInfoIdCounter++);               
     info->m_isUsed = false;                              
@@ -421,6 +468,18 @@ IBase* NetworkableInfoManager::create(unsigned int iid, IBase* outer)
     return static_cast<IBase*>(itf);
 }
 
-}  
-}  
-}  
+}
+
+template <>
+bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const
+{
+    for (Node* n = m_buckets[bucket]; n != 0; n = n->next)
+    {
+        if (StringHashFunc::equals(n->key, key))
+            return true;
+    }
+    return false;
+}
+
+}
+}

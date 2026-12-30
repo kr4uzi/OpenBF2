@@ -127,13 +127,15 @@ void TriggerManager::handleEvent(TriggerType type, IObject* source, int triggerI
  
  
 void TriggerManager::handleUpdate(float, unsigned int)
-/* RECON: different 33:34901 */ {
+{
     int tested = 0;
     std::list<Trigger*>::iterator it(0);
     if (m_nextTrigger == m_triggers.end())
         m_nextTrigger = m_triggers.begin();
     std::list<Trigger*> activated;
     std::list<Trigger*> unused;
+    int maxTests = 3;
+    {
     while (m_nextTrigger != m_triggers.end())
     {
         Trigger* trigger = *m_nextTrigger;
@@ -145,8 +147,9 @@ void TriggerManager::handleUpdate(float, unsigned int)
         }
         tested++;
         m_nextTrigger++;
-        if (tested >= 3)
+        if (tested >= maxTests)
             break;
+    }
     }
     std::list<Trigger*> deactivated;
     for (std::set<Trigger*>::iterator it = m_activeTriggers.begin(); it != m_activeTriggers.end(); it++)
@@ -157,9 +160,9 @@ void TriggerManager::handleUpdate(float, unsigned int)
         else if ((trigger->getTypes() & 1) || (trigger->getTypes() & 4))
             trigger->updateOnTime();
     }
-    for (it = activated.begin(); it != activated.end(); it++)
-        m_activeTriggers.insert(*it);
-    for (it = deactivated.begin(); it != deactivated.end(); it++)
+    for (std::list<Trigger*>::iterator a = activated.begin(); a != activated.end(); a++)
+        m_activeTriggers.insert(*a);
+    for (std::list<Trigger*>::iterator it = deactivated.begin(); it != deactivated.end(); it++)
         m_activeTriggers.erase(*it);
 } 
 

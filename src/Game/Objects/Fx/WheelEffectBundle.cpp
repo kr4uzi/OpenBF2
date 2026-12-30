@@ -121,31 +121,6 @@ void WheelEffectBundle::handleUpdate(float, unsigned int)
 }
  
  
-void WheelEffectBundle::updateCurrentState()
-{
-    if (m_material == -1)
-    {
-        if (m_playing) stopEffect();
-        return;
-    }
-    if (m_currentEffect)
-    {
-        if (m_rotationMatrix) m_currentEffect->setAbsoluteTransformation(*m_rotationMatrix);
-        const Vec3& position = getAbsolutePosition();
-        const Vec3& offset = reinterpret_cast<const Vec3&>(m_contactOffset);
-        const Vec3 effectPosition(position.x + offset.x,
-            position.y + offset.y, position.z + offset.z);
-        m_currentEffect->setAbsolutePosition(effectPosition);
-        updateEffectProperties();
-    }
-    if (!m_playing)
-    {
-        if (m_currentEffect) m_currentEffect->handleMessage(static_cast<TemplateMessage>(0), 0, false);
-        m_playing = true;
-    }
-}
- 
- 
  
  
  
@@ -220,10 +195,34 @@ void WheelEffectBundle::updateEffectProperties()
  
  
  
+void WheelEffectBundle::updateCurrentState()
+{
+    if (m_material == -1)
+    {
+        if (m_playing) stopEffect();
+        return;
+    }
+    if (m_currentEffect)
+    {
+        if (m_rotationMatrix) m_currentEffect->setAbsoluteTransformation(*m_rotationMatrix);
+        const Vec3& position = getAbsolutePosition();
+        const Vec3& offset = reinterpret_cast<const Vec3&>(m_contactOffset);
+        const Vec3 effectPosition(position.x + offset.x,
+            position.y + offset.y, position.z + offset.z);
+        m_currentEffect->setAbsolutePosition(effectPosition);
+        updateEffectProperties();
+    }
+    if (!m_playing)
+    {
+        if (m_currentEffect) m_currentEffect->handleMessage(static_cast<TemplateMessage>(0), 0, false);
+        m_playing = true;
+    }
+}
+
 void WheelEffectBundle::setCurrentMaterial(int material, const Vec3& contactOffset, bool recursive)
-/* RECON: different 33:40317 */ {
+{
     if (recursive) return;
-    reinterpret_cast<Vec3&>(m_contactOffset) = contactOffset;
+    reinterpret_cast<Vec3&>(m_contactOffset).set(contactOffset.x, contactOffset.y, contactOffset.z);
     if (material == m_material) return;
     if (m_currentEffect)
     {
@@ -234,12 +233,12 @@ void WheelEffectBundle::setCurrentMaterial(int material, const Vec3& contactOffs
     }
     m_material = material;
     if (material == -1) return;
-    const int sourceMaterial = L::objectTemplate(this)->getMaterial();
     std::map<int, EffectBundle*>::iterator i(0);
-    i = m_effects.find(m_material);
-    if (i != m_effects.end())
+    EffectBundle* effect;
+    const int sourceMaterial = L::objectTemplate(this)->getMaterial();
+    if ((i = m_effects.find(m_material)) != m_effects.end())
     {
-        EffectBundle* effect = i->second;
+        effect = i->second;
         effect->updateFlags(0, 1);
         m_currentEffect = effect;
     }
@@ -249,7 +248,7 @@ void WheelEffectBundle::setCurrentMaterial(int material, const Vec3& contactOffs
             ->getEffectTemplate(sourceMaterial, m_material, 0));
         if (t)
         {
-            EffectBundle* effect = static_cast<EffectBundle*>(t->createObject());
+            effect = static_cast<EffectBundle*>(t->createObject());
             if (effect)
             {
                 m_effects[m_material] = effect;
@@ -265,13 +264,13 @@ void WheelEffectBundle::setCollisionPlane(const Plane3& plane)
 {
     if (m_currentEffect) m_currentEffect->setCollisionPlane(plane);
 }
- 
+
 void WheelEffectBundle::stopEffect()
 {
     if (m_currentEffect) m_currentEffect->handleMessage(static_cast<TemplateMessage>(1), 0, false);
     m_playing = false;
 }
- 
+
 int WheelEffectBundle::getMaterial() const
 {
     return L::objectTemplate(this)->getMaterial();

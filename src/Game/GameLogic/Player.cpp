@@ -1773,6 +1773,47 @@ world::IObject* Player::getVehicle() const
 }
 
  
+bool Player::setVehicle(world::IObject* vehicle, int seat)
+{
+    world::IObject* current = getVehicle();
+
+    BF_ASSERT(seat >= -1);
+
+    if (vehicle == current && seat == getInputId())
+        return true;
+
+    if (!vehicle)
+    {
+        if (!current)
+            return true;
+    }
+    else if (!current &&
+             vehicle->getTemplate()->getClassID() != world::CID_FreeCameraTemplate)
+    {
+        Debug(DEBUGTYPE_6, "Game/GameLogic/Player.cpp", 901).getStream()
+            << "trying to set " << vehicle->getTemplate()->getName()
+            << " without first having a freeCamera as vehicle";
+    }
+
+    if (vehicle && current &&
+        current->getTemplate()->getClassID() == world::CID_FreeCameraTemplate)
+        game->exitVehicle(this, true, true);
+
+    if (!_setVehicle(vehicle, seat))
+        return false;
+
+    m_inputId = seat;
+    clearObjectList();
+
+    if (reinterpret_cast<const WeakPtr<world::IObject>*>(&m_vehicleWeak)->get())
+    {
+        buildObjectList(static_cast<world::IObject*>(
+                            reinterpret_cast<const WeakPtr<world::IObject>*>(&m_vehicleWeak)->get()
+                                ->queryInterface(world::IID_IObject)), m_inputId);
+    }
+    return true;
+}
+
 void Player::setCallForMedic(bool state)
 {
     return;
@@ -5273,54 +5314,9 @@ bool Player::_setVehicle(world::IObject* vehicle, int seat)
  
  
  
-bool Player::setVehicle(world::IObject* vehicle, int seat)
-/* RECON: different 33:36049 */ {
-    world::IObject* current = getVehicle();                            
 
-    if (vehicle == current && seat == getInputId())                    
-        return true;                                                   
 
-    if (!vehicle)
-    {
-        if (!current)
-            return true;                                               
-    }
-    else if (!current &&
-             vehicle->getTemplate()->getClassID() != world::CID_FreeCameraTemplate)
-    {
-         
-        Debug(DEBUGTYPE_6, "Game/GameLogic/Player.cpp", 901, __FILE__)
-            << "trying to set " << vehicle->getTemplate()->getName()
-            << " without first having a freeCamera as vehicle";
-    }
 
-    if (vehicle && current &&
-        current->getTemplate()->getClassID() == world::CID_FreeCameraTemplate)
-        game->exitVehicle(this, true, true);                           
-
-    if (!_setVehicle(vehicle, seat))                                   
-        return false;
-
-    m_inputId = seat;                                                  
-    clearObjectList();
-
-     
-    world::IObject* now = 0;
-    if (m_vehicleWeak)
-        now = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;
-    if (now)
-    {
-         
-         
-         
-        buildObjectList(static_cast<world::IObject*>(
-                            now->queryInterface(world::IID_IObject)), m_inputId);
-    }
-    return true;
-}
-
- 
- 
 void Player::clearObjectList()
 /* RECON: different 33:30721 */ {
     std::list<WeakPtr<world::IObject> >::iterator it(0);

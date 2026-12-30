@@ -115,6 +115,34 @@
     {
       "new": "}\n\nbool SimpleObject::handleCollision(IObject* other, const Vec3& first, const Vec3& second,\n                                   const Vec3& third, int firstInt, int materialId,\n                                   CollisionFaceInfo* firstFace, CollisionFaceInfo* secondFace)\n{\n    getRootParent(this);\n\n    bool result = true;\n    if (other)\n    {\n        Material* material = reinterpret_cast<MaterialManager*>(materialManager)\n                                 ->getMaterialPtr(static_cast<unsigned int>(materialId));\n        if (material && material->getIsBarbwire())\n        {\n            other->handleMessage(static_cast<TemplateMessage>(0), 0, false);\n            result = false;\n        }\n    }\n\n    IObjectComponent* armor = findSimpleObjectArmor(this);\n    if (armor)\n    {\n        if (static_cast<IArmorGLComp*>(armor)->collision(firstInt, materialId, other))\n        {\n            if (queryInterface(IID_IProjectileObject))\n            {\n                gameLogic->handleCollisionForProjectile(this, other, first, second, third,\n                                                        firstInt, materialId, firstFace, secondFace);\n            }\n            else\n            {\n                const Vec3 negated(-first.x, -first.y, -first.z);\n                float scratch[76];\n                (void)scratch;\n                gameLogic->handleCollision(other, this, negated, second, third,\n                                           materialId, firstInt, secondFace, firstFace);\n            }\n        }\n\n        const Vec3& position = getAbsolutePosition();\n        static_cast<IArmorGLComp*>(armor)->setLastCollisionHeight(position.y);\n    }\n    else if (queryInterface(IID_IProjectileObject))\n    {\n        gameLogic->handleCollisionForProjectile(this, other, first, second, third,\n                                                firstInt, materialId, firstFace, secondFace);\n    }\n\n    return result;\n}\n\n \nvoid SimpleObject::purgePortalPassingObject()\n",
       "old": "}\n\n \nvoid SimpleObject::purgePortalPassingObject()\n"
+    },
+    {
+      "new": "}\n\n// The single flags of SimpleObjectTemplate::m_physicsFlags.\nstruct PhysicsFlagBits\n{\n    bool m_flag0               : 1;\n    bool m_flag1               : 1;\n    bool m_hasCollisionPhysics : 1;\n};\n\ninline bool getHasCollisionPhysics(const SimpleObjectTemplate* objectTemplate)\n{\n    return reinterpret_cast<const PhysicsFlagBits*>(\n        &objectTemplate->m_physicsFlags)->m_hasCollisionPhysics;\n}\n\n// Owns the reference which the collision manager hands out with a mesh.\nclass CollisionMeshRef\n{\npublic:\n    explicit CollisionMeshRef(ICollisionMesh* mesh) : m_mesh(mesh) {}\n    ~CollisionMeshRef() { if (m_mesh) m_mesh->release(); }\n\n    ICollisionMesh* operator->() const { return m_mesh; }\n    operator ICollisionMesh*() const { return m_mesh; }\n\nprivate:\n    ICollisionMesh* m_mesh;\n};\n\n#if !DEDICATED\n",
+      "old": "}\n\n#if !DEDICATED\n"
+    },
+    {
+      "new": "\n\nclass PlayerControlTemplatePredicator : public ObjectPredicator\n",
+      "old": " \n \nclass PlayerControlTemplatePredicator : public ObjectPredicator\n"
+    },
+    {
+      "new": "{\n    BF_ASSERT(objectTemplate);\n\n    objectTemplate->setPhysicsNodeComponent(this);\n",
+      "old": "{\n    objectTemplate->setPhysicsNodeComponent(this);\n"
+    },
+    {
+      "new": "    if (getHasCollisionPhysics(objectTemplate))\n",
+      "old": "    if (objectTemplate->m_physicsFlags & 0x04u)\n"
+    },
+    {
+      "new": "        const int collisionPart = objectTemplate->m_collisionPart;\n        CollisionMeshRef mesh(manager->getCollisionMeshPart(\n            objectTemplate->getCollisionMesh(), collisionPart));\n",
+      "old": "        ICollisionMesh* mesh = manager->getCollisionMeshPart(\n            objectTemplate->getCollisionMesh(), objectTemplate->m_collisionPart);\n"
+    },
+    {
+      "new": "        if (mesh)\n            mesh->createMaterialMapping(objectTemplate);\n\n        if (mesh && !Object::setComponent(IID_ICollisionMesh, mesh))\n        {\n",
+      "old": "        if (mesh)\n        {\n"
+    },
+    {
+      "new": "            Debug(DEBUGTYPE_6, \"Game/Objects/Base/SimpleObject.cpp\", 160).getStream()\n                << \"Couldn't create collision mesh \\\"\"\n                << objectTemplate->m_collisionMesh\n                << \"\\\" when creating object of template \\\"\"\n                << objectTemplate->getName();\n",
+      "old": "            mesh->createMaterialMapping(objectTemplate);\n            if (!Object::setComponent(IID_ICollisionMesh,\n                                      reinterpret_cast<IBase*>(mesh)))\n            {\n                Debug(DEBUGTYPE_6, \"Game/Objects/Base/SimpleObject.cpp\", 160)\n                    << \"Couldn't create collision mesh \\\"\"\n                    << objectTemplate->m_collisionMesh\n                    << \"\\\" when creating object of template \\\"\"\n                    << objectTemplate->getName();\n            }\n            reinterpret_cast<IBase*>(mesh)->release();\n"
     }
   ],
   "version": 1

@@ -239,6 +239,26 @@
     {
       "new": "    if (useAI)\n    {\n        if (!bf2EngineSetup->initAI())\n            return false;\n        return true;\n    }\n    return false;\n",
       "old": "    return useAI ? bf2EngineSetup->initAI() : false;\n"
+    },
+    {
+      "new": "    explicit ScopedMutexLock(Mutex& mutex) : m_mutex(&mutex)\n",
+      "old": "    explicit ScopedMutexLock(Mutex& mutex) : m_mutex(mutex)\n"
+    },
+    {
+      "new": "        m_mutex->lock();\n",
+      "old": "        m_mutex.lock();\n"
+    },
+    {
+      "new": "        m_mutex->unlock();\n",
+      "old": "        m_mutex.unlock();\n"
+    },
+    {
+      "new": "    Mutex* m_mutex;\n",
+      "old": "    Mutex& m_mutex;\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/Main/BF2Engine.cpp\", 882).getStream()\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/Main/BF2Engine.cpp\", 882)\n"
     }
   ],
   "version": 1

@@ -176,6 +176,42 @@ StickyProjectileEvent::StickyProjectileEvent()
  
  
  
+bool StickyProjectileEvent::deSerialize(io::BitStream* stream)
+/* RECON: different 33:48794 */ {
+    m_projectileNetId = static_cast<unsigned short>(stream->readUnsigned(16));
+    m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));
+
+    if (m_targetNetId != 0)
+    {
+        m_targetNetIdCount = static_cast<unsigned char>(stream->readUnsigned(8));
+        m_childIndex = static_cast<unsigned char>(stream->readUnsigned(8));
+    }
+
+    m_playerId = static_cast<unsigned char>(stream->readUnsigned(8));
+
+    Vec3& right = reinterpret_cast<Vec3&>(m_transform.m[0]);
+    Vec3& position = reinterpret_cast<Vec3&>(m_transform.m[12]);
+
+    m_transform.m[15] = 1.0f;
+    m_transform.m[12] = 0.0f;
+    m_transform.m[13] = 0.0f;
+    m_transform.m[14] = 0.0f;
+
+    Vec3& forward = reinterpret_cast<Vec3&>(m_transform.m[8]);
+    forward = readStickyVector(stream);
+    right = readStickyVector(stream);
+    Vec3& up = reinterpret_cast<Vec3&>(m_transform.m[4]);
+    up = readStickyVector(stream);
+    position = readStickyVector(stream);
+
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
+}
+
 StickyProjectileEvent::StickyProjectileEvent(world::GenericProjectile* projectile,
                                              world::IObject* target, const Mat4& transform)
     : GameEvent()
@@ -304,44 +340,6 @@ void StickyProjectileEvent::executeClient()
 bool StickyProjectileEvent::executeServer(int  )
 {
     return game->queryInterface(IID_IGameServer) != 0;
-}
-
- 
- 
-bool StickyProjectileEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:48794 */ {
-    m_projectileNetId = static_cast<unsigned short>(stream->readUnsigned(16));
-    m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));
-
-    if (m_targetNetId != 0)
-    {
-        m_targetNetIdCount = static_cast<unsigned char>(stream->readUnsigned(8));
-        m_childIndex = static_cast<unsigned char>(stream->readUnsigned(8));
-    }
-
-    m_playerId = static_cast<unsigned char>(stream->readUnsigned(8));
-
-    Vec3& right = reinterpret_cast<Vec3&>(m_transform.m[0]);
-    Vec3& up = reinterpret_cast<Vec3&>(m_transform.m[4]);
-    Vec3& position = reinterpret_cast<Vec3&>(m_transform.m[12]);
-
-    m_transform.m[15] = 1.0f;
-    m_transform.m[12] = 0.0f;
-    m_transform.m[13] = 0.0f;
-    m_transform.m[14] = 0.0f;
-
-    Vec3& forward = reinterpret_cast<Vec3&>(m_transform.m[8]);
-    forward = readStickyVector(stream);
-    right = readStickyVector(stream);
-    up = readStickyVector(stream);
-    position = readStickyVector(stream);
-
-    if (stream->hasError())
-    {
-        stream->clearError();
-        return false;
-    }
-    return true;
 }
 
  

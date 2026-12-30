@@ -315,6 +315,14 @@
     {
       "new": "                    const unsigned int materialId = (*materials)[i].second;\n                    world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)\n                        ->getMaterialPtr(materialId);\n",
       "old": "                    world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)\n                        ->getMaterialPtr((*materials)[i].second);\n"
+    },
+    {
+      "new": "            if (!simple)\n                continue;\n            const std::string aiName = simple->m_aiTemplate;\n            if (aiName.empty())\n                continue;\n            AITemplate* const aiTemplate = AITemplateManager::m_instance->getTemplate(aiName);\n            if (aiTemplate)\n",
+      "old": "            if (simple)\n"
+    },
+    {
+      "new": "                if (aiTemplate->m_types & 4)\n                    break;\n                if (aiTemplate->isMobile())\n                    out.push_back(object->getAbsolutePosition());\n",
+      "old": "                const std::string aiName = simple->m_aiTemplate;\n                if (!aiName.empty())\n                {\n                    AITemplate* const aiTemplate = AITemplateManager::m_instance->getTemplate(aiName);\n                    if (aiTemplate && !(aiTemplate->m_types & 4) && aiTemplate->isMobile())\n                        out.push_back(object->getAbsolutePosition());\n                }\n"
     }
   ],
   "version": 1

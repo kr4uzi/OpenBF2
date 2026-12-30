@@ -73,9 +73,37 @@ inline IObjectComponent* findSimpleObjectArmor(IObject* object)
     return 0;
 }
 
+// The single flags of SimpleObjectTemplate::m_physicsFlags.
+struct PhysicsFlagBits
+{
+    bool m_flag0               : 1;
+    bool m_flag1               : 1;
+    bool m_hasCollisionPhysics : 1;
+};
+
+inline bool getHasCollisionPhysics(const SimpleObjectTemplate* objectTemplate)
+/* RECON: unverified */ {
+    return reinterpret_cast<const PhysicsFlagBits*>(
+        &objectTemplate->m_physicsFlags)->m_hasCollisionPhysics;
+}
+
+// Owns the reference which the collision manager hands out with a mesh.
+class CollisionMeshRef
+{
+public:
+    explicit CollisionMeshRef(ICollisionMesh* mesh) : m_mesh(mesh) /* RECON: unverified */ {}
+    ~CollisionMeshRef() /* RECON: unverified */ { if (m_mesh) m_mesh->release(); }
+
+    ICollisionMesh* operator->() const /* RECON: unverified */ { return m_mesh; }
+    operator ICollisionMesh*() const /* RECON: unverified */ { return m_mesh; }
+
+private:
+    ICollisionMesh* m_mesh;
+};
+
 #if !DEDICATED
- 
- 
+
+
 class PlayerControlTemplatePredicator : public ObjectPredicator
 {
 public:
@@ -274,10 +302,12 @@ SimpleObject::SimpleObject(const SimpleObjectTemplate* objectTemplate)
       m_animatedUV(0),
       m_decalObject(0),
       m_replicationState(0)
-/* RECON: different 33:42042 33:44511 */ {
+{
+    BF_ASSERT(objectTemplate);
+
     objectTemplate->setPhysicsNodeComponent(this);
     m_updateFrequency = objectTemplate->m_physicsFrequency;
-    if (objectTemplate->m_physicsFlags & 0x04u)
+    if (getHasCollisionPhysics(objectTemplate))
         Object::updateFlags(0x100u, 0);
     objectTemplate->setResponsePhysicsComponent(this);
 
@@ -293,21 +323,19 @@ SimpleObject::SimpleObject(const SimpleObjectTemplate* objectTemplate)
     {
         ICollisionManager* manager = reinterpret_cast<ICollisionManager*>(
             classManager->getSingleton(std::string("CollisionManager")));
-        ICollisionMesh* mesh = manager->getCollisionMeshPart(
-            objectTemplate->getCollisionMesh(), objectTemplate->m_collisionPart);
+        const int collisionPart = objectTemplate->m_collisionPart;
+        CollisionMeshRef mesh(manager->getCollisionMeshPart(
+            objectTemplate->getCollisionMesh(), collisionPart));
         if (mesh)
-        {
             mesh->createMaterialMapping(objectTemplate);
-            if (!Object::setComponent(IID_ICollisionMesh,
-                                      reinterpret_cast<IBase*>(mesh)))
-            {
-                Debug(DEBUGTYPE_6, "Game/Objects/Base/SimpleObject.cpp", 160)
-                    << "Couldn't create collision mesh \""
-                    << objectTemplate->m_collisionMesh
-                    << "\" when creating object of template \""
-                    << objectTemplate->getName();
-            }
-            reinterpret_cast<IBase*>(mesh)->release();
+
+        if (mesh && !Object::setComponent(IID_ICollisionMesh, mesh))
+        {
+            Debug(DEBUGTYPE_6, "Game/Objects/Base/SimpleObject.cpp", 160).getStream()
+                << "Couldn't create collision mesh \""
+                << objectTemplate->m_collisionMesh
+                << "\" when creating object of template \""
+                << objectTemplate->getName();
         }
     }
 

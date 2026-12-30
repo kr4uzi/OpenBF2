@@ -55,6 +55,22 @@
     {
       "new": "      m_lookHorizontalControl(io::PINone), m_lookControls(0), m_cameraRelativeDofRotationOffset(0.0f)\n{\n    m_cameraRelativeMinRotation.x = -kPi;\n    m_cameraRelativeMinRotation.y = -kPi;\n    m_cameraRelativeMinRotation.z = -kPi;\n    m_cameraRelativeMaxRotation.x = kPi;\n    m_cameraRelativeMaxRotation.y = kPi;\n    m_cameraRelativeMaxRotation.z = kPi;\n    setIdentity(m_cameraBaseTransformation);\n    setIdentity(m_unknown100);\n    m_initialized = false;\n    m_hasCameraRelativeRotationLimits = false;\n    setRow(&m_cameraBaseTransformation.m[0], 1.0f, 0.0f, 0.0f, 0.0f);\n    setRow(&m_cameraBaseTransformation.m[4], 0.0f, 1.0f, 0.0f, 0.0f);\n    setRow(&m_cameraBaseTransformation.m[8], 0.0f, 0.0f, 1.0f, 0.0f);\n    setRow(&m_cameraBaseTransformation.m[12], 0.0f, 0.0f, 0.0f, 1.0f);\n}\n",
       "old": "      m_lookHorizontalControl(io::PINone), m_lookControls(0), m_cameraRelativeDofRotationOffset(0.0f),\n      m_cameraBaseTransformation(Mat4::getIdentity()), m_unknown100(Mat4::getIdentity()),\n      m_initialized(false),\n      m_hasCameraRelativeRotationLimits(false)\n{\n    m_cameraRelativeMinRotation.x = -kPi;\n    m_cameraRelativeMinRotation.y = -kPi;\n    m_cameraRelativeMinRotation.z = -kPi;\n    m_cameraRelativeMaxRotation.x = kPi;\n    m_cameraRelativeMaxRotation.y = kPi;\n    m_cameraRelativeMaxRotation.z = kPi;\n}\n"
+    },
+    {
+      "new": "    for (int i = 3; i != -1; --i)\n",
+      "old": "    for (int i = 0; i < 4; ++i)\n"
+    },
+    {
+      "new": "    mat.m[0] = mat.m[5] = mat.m[10] = mat.m[15] = 1.0f;\n}\n\ninline void setVector(float* v, float x, float y, float z)\n{\n    v[0] = x;\n    v[1] = y;\n    v[2] = z;\n}\n\ninline Vec3 makeVector(float x, float y, float z)\n{\n    Vec3 result;\n    setVector(&result.x, x, y, z);\n    return result;\n}\n",
+      "old": "    mat.m[0] = mat.m[5] = mat.m[10] = mat.m[15] = 1.0f;\n}\n"
+    },
+    {
+      "new": "      m_lookHorizontalControl(io::PINone), m_lookControls(0), m_cameraRelativeDofRotationOffset(0.0f),\n      m_cameraRelativeMinRotation(makeVector(-kPi, -kPi, -kPi)),\n      m_cameraRelativeMaxRotation(makeVector(kPi, kPi, kPi))\n",
+      "old": "      m_lookHorizontalControl(io::PINone), m_lookControls(0), m_cameraRelativeDofRotationOffset(0.0f)\n"
+    },
+    {
+      "new": "",
+      "old": "    m_cameraRelativeMinRotation.x = -kPi;\n    m_cameraRelativeMinRotation.y = -kPi;\n    m_cameraRelativeMinRotation.z = -kPi;\n    m_cameraRelativeMaxRotation.x = kPi;\n    m_cameraRelativeMaxRotation.y = kPi;\n    m_cameraRelativeMaxRotation.z = kPi;\n"
     }
   ],
   "version": 1

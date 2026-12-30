@@ -67,6 +67,10 @@
     {
       "new": "                << \"Syntax error in demo config: \" << t;\n            continue;\n        }\n    }\n",
       "old": "                << \"Syntax error in demo config: \" << t;\n    }\n"
+    },
+    {
+      "new": "    if (!path.empty())\n    {\n        std::ifstream file(path.c_str());\n        if (file.good())\n        {\n            file >> *config;\n            return true;\n        }\n    }\n    return false;\n",
+      "old": "    if (path.empty())\n        return false;\n    std::ifstream file(path.c_str());    \n    if (!file)\n        return false;\n    file >> *config;\n    return true;\n"
     }
   ],
   "version": 1

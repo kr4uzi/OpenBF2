@@ -26,6 +26,10 @@ static int ghiNextUniqueID;
 
 // Finds a gsifree slot in the ghiConnections array.
 // If there are no gsifree slots, the array size will be increased.
+// Returns the index of the slot, or -1 if the array could not be
+// increased.  New objects are only marked as not in use here,
+// everything else is initialized by ghiNewConnection when the
+// slot is handed out.
 ////////////////////////////////////////////////////////////////
 static int ghiFindFreeSlot
 (
@@ -144,10 +148,6 @@ GHIConnection * ghiNewConnection
 	connection->proxyOverridePort = GHI_DEFAULT_PORT;	
 	connection->proxyOverrideServer = NULL;
 	connection->encryptor.mInterface = NULL;
-//handle used for asynch DNS lookups
-#if !defined(GSI_NO_THREADS)
-	connection->handle = NULL;
-#endif
 
 	bResult = ghiInitBuffer(connection, &connection->sendBuffer, SEND_BUFFER_INITIAL_SIZE, SEND_BUFFER_INCREMENT_SIZE);
 	if(bResult)

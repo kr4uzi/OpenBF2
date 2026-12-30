@@ -238,15 +238,18 @@ std::istream& operator>>(std::istream& is, DemoConfig& c)
 
  
 bool loadDemoConfig(DemoConfig* config, const std::string& filename)
-/* RECON: different 33:47610 */ {
+{
     std::string path = getFixPathDelimiters(filename, '\\');
-    if (path.empty())
-        return false;
-    std::ifstream file(path.c_str());    
-    if (!file)
-        return false;
-    file >> *config;
-    return true;
+    if (!path.empty())
+    {
+        std::ifstream file(path.c_str());
+        if (file.good())
+        {
+            file >> *config;
+            return true;
+        }
+    }
+    return false;
 }
 
 }  

@@ -207,12 +207,13 @@ const std::list<IPlayer*>& PlayerManager::getPlayersInSquadSortedByRank(int team
 
  
  
-const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players)
-/* RECON: different 33:62700 */ {
+const std::list<IPlayer*>& PlayerManager::sortByRank(const std::list<IPlayer*> players)
+{
     m_playersByRank.resize(0);
 
     while (players.size() != m_playersByRank.size())
     {
+        std::list<IPlayer*>::const_iterator it;
         int bestScore = -999999;
         int bestField08 = -999999;
         int bestField10 = 999999;
@@ -220,7 +221,7 @@ const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players
         double bestTimeConnected = 999999.0;
         IPlayer* bestPlayer = 0;
 
-        for (std::list<IPlayer*>::iterator it = players.begin(); it != players.end(); ++it)
+        for (it = players.begin(); it != players.end(); ++it)
         {
             IPlayer* player = *it;
             bool alreadySorted = false;
@@ -299,9 +300,7 @@ const std::list<IPlayer*>& PlayerManager::sortByRank(std::list<IPlayer*> players
         m_playersByRank.insert(m_playersByRank.end(), bestPlayer);
     }
 
-    {
-        char debugText[256];
-    }
+    BF_ASSERT(m_playersByRank.size() == players.size());
     return m_playersByRank;
 }
 
