@@ -332,14 +332,29 @@ static inline bool isNearlyEqual(const Vec2& a, const Vec2& b)
     return std::fabs(a.x - b.x) + std::fabs(a.y - b.y) <= eps;
 }
 
+static inline bool isDifferent(const Vec3& a, const Vec3& b)
+/* RECON: unverified */ {
+    return !isNearlyEqual(a, b);
+}
+
+// UNKNOWN: makeScript keeps a local object whose first word is cleared before the text is collected.
+// Only that store and the object's place in the frame are known, not its type, name or purpose.
+struct UnknownScriptObject
+{
+    UnknownScriptObject() : m_unknown0(0) /* RECON: unverified */ {}
+    ~UnknownScriptObject() /* RECON: unverified */ {}
+
+    int m_unknown0;
+};
+
 bool ControlPointTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:14879 */ {
     if (!BundleTemplate::makeScript(stream)) return false;
     std::ostringstream out;
     if (!m_templateName.empty()) out << "ObjectTemplate.setControlPointName " << m_templateName << std::endl;
     if (radius != 1.0f) out << "ObjectTemplate.radius " << radius << std::endl;
-    if (!isNearlyEqual(radiusOffset, Vec3(0.0f, 0.0f, 0.0f)))
-        out << "ObjectTemplate.radiusOffset " << radiusOffset.x << '/' << radiusOffset.y << '/' << radiusOffset.z << std::endl;
+    if (isDifferent(radiusOffset, TemplateVec3(0.0f, 0.0f, 0.0f)))
+        out << "ObjectTemplate.radiusOffset " << radiusOffset.x << "/" << radiusOffset.y << "/" << radiusOffset.z << std::endl;
     if (startTeam) out << "ObjectTemplate.team " << startTeam << std::endl;
     if (controlPointId != -1) out << "ObjectTemplate.controlPointId " << controlPointId << std::endl;
     if (areaValueTeam1) out << "ObjectTemplate.areaValueTeam1 " << areaValueTeam1 << std::endl;
@@ -360,20 +375,21 @@ bool ControlPointTemplate::makeScript(io::IStream* stream)
     if (hasGreyCapturingState) out << "ObjectTemplate.HasGreyCapturingState 1" << std::endl;
      
     if (!isNearlyEqual(minimapNameOffset, Vec2(0.0f, 0.0f)))
-        out << "ObjectTemplate.MinimapNameOffset " << minimapNameOffset.x << '/' << minimapNameOffset.y << std::endl;
+        out << "ObjectTemplate.MinimapNameOffset " << minimapNameOffset.x << "/" << minimapNameOffset.y << std::endl;
     if (groupId != -1) out << "ObjectTemplate.supplyGroupId " << groupId << std::endl;
     if (signalTriggerId != -1) out << "ObjectTemplate.signalTriggerId " << signalTriggerId << std::endl;
     for (int team = 0; team < 2; ++team)
     {
         for (std::vector<SupplyGroup>::iterator it = m_supplyGroupsNeeded[team].begin(); it != m_supplyGroupsNeeded[team].end(); ++it)
-            out << "ObjectTemplate.supplyGroupNeeded " << team + 1 << ' ' << it->group << ' ' << it->needed << std::endl;
-        if (m_supplyValueNeeded[team]) out << "ObjectTemplate.supplyValueNeededTeam" << team + 1 << ' ' << m_supplyValueNeeded[team] << std::endl;
-        if (m_supplyValue[team]) out << "ObjectTemplate.supplyValueTeam" << team + 1 << ' ' << m_supplyValue[team] << std::endl;
+            out << "ObjectTemplate.supplyGroupNeeded " << team + 1 << " " << it->group << " " << it->needed << std::endl;
+        if (m_supplyValueNeeded[team]) out << "ObjectTemplate.supplyValueNeededTeam" << team + 1 << " " << m_supplyValueNeeded[team] << std::endl;
+        if (m_supplyValue[team]) out << "ObjectTemplate.supplyValueTeam" << team + 1 << " " << m_supplyValue[team] << std::endl;
     }
     if (hoistFlag != true) out << "ObjectTemplate.hoistFlag " << hoistFlag << std::endl;
-    out << "ObjectTemplate.hoistMinMax " << hoistMinMax.x << '/' << hoistMinMax.y << std::endl;
+    out << "ObjectTemplate.hoistMinMax " << hoistMinMax.x << "/" << hoistMinMax.y << std::endl;
     for (int team = 0; team < 3; ++team)
-        if (!m_flagTemplateTeam[team].empty()) out << "ObjectTemplate.flagTemplateTeam" << team << ' ' << m_flagTemplateTeam[team] << std::endl;
+        if (!m_flagTemplateTeam[team].empty()) out << "ObjectTemplate.flagTemplateTeam" << team << " " << m_flagTemplateTeam[team] << std::endl;
+    UnknownScriptObject unknown;
     const std::string text = out.str();
     stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
     return true;

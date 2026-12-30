@@ -805,19 +805,21 @@ bool isUint(const std::string& id)
 
  
 IPlayer* PlayerManager::getNextPlayerFromId(int id)
-/* RECON: different 33:40077 */ {
+{
     std::map<int, IPlayer*>::iterator it;
     it = m_playersById.find(id);
-    if (it == m_playersById.end())
-        return 0;
-    ++it;
-    if (it == m_playersById.end())
+    if (it != m_playersById.end())
     {
-        if (m_playersById.empty())
-            return 0;
-        return m_playersById.begin()->second;
+        ++it;
+        if (it == m_playersById.end())
+        {
+            if (!m_playersById.empty())
+                return m_playersById.begin()->second;
+        }
+        else
+            return it->second;
     }
-    return it->second;
+    return 0;
 }
 
  

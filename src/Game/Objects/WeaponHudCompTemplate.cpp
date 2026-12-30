@@ -407,6 +407,19 @@ bool WeaponHudCompTemplate::getDisplaySelectOnActivation()
     return m_hudInfo.displaySelectOnActivation;
 }
 
+std::string WeaponHudComp::getCrossHairIcon()
+{
+    if (m_object)
+    {
+        IWeaponObject* weapon = static_cast<IWeaponObject*>(
+            m_object->queryInterface(IID_IWeaponObject));
+        if (weapon && weapon->isFiring() &&
+            !m_template->getAltCrosshairIcon().empty())
+            return m_template->getAltCrosshairIcon();
+    }
+    return m_template->getCrosshairIcon();
+}
+
 bool WeaponHudCompTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:28296 */ {
     std::ostringstream out;
@@ -425,7 +438,7 @@ bool WeaponHudCompTemplate::makeScript(io::IStream* stream)
     if (!m_hudIcons.altCrosshairIcon.empty())
         out << "ObjectTemplate.weaponHud.altCrosshairIcon " << m_hudIcons.altCrosshairIcon << std::endl;
     if (m_hudInfo.hudName != " ")
-        out << "ObjectTemplate.weaponHud.hudName \"" << m_hudInfo.hudSid << "\"" << std::endl;
+        out << "ObjectTemplate.weaponHud.hudName " << '"' << m_hudInfo.hudSid << '"' << std::endl;
     if (m_hudInfo.guiIndex != 5)
         out << "ObjectTemplate.weaponHud.guiIndex " << m_hudInfo.guiIndex << std::endl;
     if (m_hudInfo.altGuiIndex != -1)
@@ -443,29 +456,31 @@ bool WeaponHudCompTemplate::makeScript(io::IStream* stream)
     if (m_hudInfo.hasRangeFinder)
         out << "ObjectTemplate.weaponHud.hasRangeFinder " << m_hudInfo.hasRangeFinder << std::endl;
     if (m_hudInfo.switchGuiOnCamera)
-        out << "ObjectTemplate.weaponHud.switchGuiOnCamera " << m_hudInfo.switchGuiOnCamera << std::endl;
+        out << "ObjectTemplate.weaponHud" << ".switchGuiOnCamera " << m_hudInfo.switchGuiOnCamera << std::endl;
 
-    const int firstCameraMode = m_hudInfo.showOnCamModes.front();
-    if (firstCameraMode != 1)
-        out << "ObjectTemplate.weaponHud.showOnCamMode " << firstCameraMode << std::endl;
-    for (std::size_t i = 1; i < m_hudInfo.showOnCamModes.size(); ++i)
-        out << "ObjectTemplate.weaponHud.addShowOnCamMode " << m_hudInfo.showOnCamModes[i] << std::endl;
+    if (m_hudInfo.showOnCamModes[0] != 1 || m_hudInfo.showOnCamModes.size() > 1)
+    {
+        if (m_hudInfo.showOnCamModes[0] != 1)
+            out << "ObjectTemplate.weaponHud.showOnCamMode " << m_hudInfo.showOnCamModes[0] << std::endl;
+        for (int i = 1; i < static_cast<int>(m_hudInfo.showOnCamModes.size()); ++i)
+            out << "ObjectTemplate.weaponHud.addShowOnCamMode " << m_hudInfo.showOnCamModes[i] << std::endl;
+    }
 
     if (m_hudInfo.enableMouse)
-        out << "ObjectTemplate.weaponHud.enableMouse " << m_hudInfo.enableMouse << std::endl;
+        out << "ObjectTemplate.weaponHud" << ".enableMouse " << m_hudInfo.enableMouse << std::endl;
     if (!m_hudInfo.showAmmo)
-        out << "ObjectTemplate.weaponHud.showAmmo " << m_hudInfo.showAmmo << std::endl;
+        out << "ObjectTemplate.weaponHud" << ".showAmmo " << m_hudInfo.showAmmo << std::endl;
     if (!m_hudInfo.showClips)
-        out << "ObjectTemplate.weaponHud.showClips " << m_hudInfo.showClips << std::endl;
+        out << "ObjectTemplate.weaponHud" << ".showClips " << m_hudInfo.showClips << std::endl;
     if (!m_hudInfo.showInfo)
-        out << "ObjectTemplate.weaponHud.showInfo " << m_hudInfo.showInfo << std::endl;
+        out << "ObjectTemplate.weaponHud" << ".showInfo " << m_hudInfo.showInfo << std::endl;
     if (m_hudInfo.disableOnSprint)
-        out << "ObjectTemplate.weaponHud.disableOnSprint " << m_hudInfo.disableOnSprint << std::endl;
+        out << "ObjectTemplate.weaponHud" << ".disableOnSprint " << m_hudInfo.disableOnSprint << std::endl;
     if (m_hudInfo.displaySelectOnActivation)
-        out << "ObjectTemplate.weaponHud.displaySelectOnActivation "
+        out << "ObjectTemplate.weaponHud" << ".displaySelectOnActivation "
             << m_hudInfo.displaySelectOnActivation << std::endl;
     if (m_hudInfo.enablePostProcessingOnGuiIndex != -1)
-        out << "ObjectTemplate.weaponHud.enablePostProcessingOnGuiIndex "
+        out << "ObjectTemplate.weaponHud" << ".enablePostProcessingOnGuiIndex "
             << m_hudInfo.enablePostProcessingOnGuiIndex << std::endl;
     if (!m_hudInfo.firstLockSound.empty())
         out << "ObjectTemplate.weaponHud.firstLockSound " << m_hudInfo.firstLockSound << std::endl;
@@ -476,19 +491,6 @@ bool WeaponHudCompTemplate::makeScript(io::IStream* stream)
 
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
-}
-
-std::string WeaponHudComp::getCrossHairIcon()
-{
-    if (m_object)
-    {
-        IWeaponObject* weapon = static_cast<IWeaponObject*>(
-            m_object->queryInterface(IID_IWeaponObject));
-        if (weapon && weapon->isFiring() &&
-            !m_template->getAltCrosshairIcon().empty())
-            return m_template->getAltCrosshairIcon();
-    }
-    return m_template->getCrosshairIcon();
 }
 
 #if defined(_M_IX86)

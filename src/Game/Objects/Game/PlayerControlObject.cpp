@@ -2928,22 +2928,27 @@ int PlayerControlObject::getTeam()
     if (gameLogic->isServer())                                                  
         return m_team;                                                          
     int team = m_defaultTeam;
-    if (IObject* root = getRootParent(this))
+    struct PcoRef
     {
-        IPlayerControlObject* rootPco =
-            static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));
-        if (rootPco)
+        PcoRef(IObject* object) : m_ptr(0)
         {
-            for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();
-                 it._M_node != rootPco->getPcos()->end()._M_node; ++it)
-            {
-                IPlayer* occupant = it->second->getOccupingPlayer();
-                if (!occupant)
-                    continue;
-                team = occupant->getTeam();
-                break;
-            }
+            if (object)
+                m_ptr = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));
         }
+        IPlayerControlObject* m_ptr;
+    };
+    PcoRef rootPco(getRootParent(this));
+    if (!rootPco.m_ptr)
+        return team;
+    typedef std::map<int, IPlayerControlObject*> PcoMap;
+    for (PcoMap::const_iterator it = static_cast<const PcoMap*>(rootPco.m_ptr->getPcos())->begin();
+         it != static_cast<const PcoMap*>(rootPco.m_ptr->getPcos())->end(); ++it)
+    {
+        IPlayer* occupant = it->second->getOccupingPlayer();
+        if (!occupant)
+            continue;
+        team = occupant->getTeam();
+        break;
     }
     return team;
 }

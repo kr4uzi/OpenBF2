@@ -172,7 +172,7 @@ bool KeyParser::parse(const std::string& text, Type type, void* metadata)
                         {
                             if (token == "$")
                                 return true;
-                            KeyMap::Key* key = getKeyMap(getNumKeyMaps() - 1)->getKey(index);
+                            KeyMap::Key* key = getKeyMap(m_keyMaps.size() - 1)->getKey(index);
                             if (key)
                             {
                                 ++index;
@@ -193,7 +193,7 @@ bool KeyParser::parse(const std::string& text, Type type, void* metadata)
                     char name[272];
                     key.key = token;
                     key.value = "";
-                    getKeyMap(getNumKeyMaps() - 1)->addKey(key);
+                    getKeyMap(m_keyMaps.size() - 1)->addKey(key);
                 }
             }
             return true;

@@ -103,6 +103,58 @@
     {
       "new": "    for (unsigned int side = 0; side < 2; ++side)\n    {\n        if (!node.children[side]->children[0] && !node.children[side]->children[1])\n        {\n            result.faceCount[side] = static_cast<unsigned int>(node.children[side]->faces.size());\n            if (result.faceCount[side])\n            {\n                result.faceIndices[side] = &m_faceReferences[0] + m_faceReferences.size();\n                for (unsigned int i = 0; i < result.faceCount[side]; ++i)\n                    m_faceReferences.push_back(node.children[side]->faces[i]->index);\n            }\n            else result.faceIndices[side] = 0;\n            result.children[side] = 0;\n        }\n        else\n        {\n            result.faceCount[side] = 0;\n            result.faceIndices[side] = 0;\n            result.children[side] = buildSimpleNode(*node.children[side]);\n        }\n    }\n",
       "old": "    for (unsigned int side = 0; side < 2; ++side)\n    {\n        BspBuilderNode& child = *node.children[side];\n        if (child.children[0] || child.children[1])\n        {\n            result.faceCount[side] = 0;\n            result.faceIndices[side] = 0;\n            result.children[side] = buildSimpleNode(child);\n        }\n        else\n        {\n            result.faceCount[side] = static_cast<unsigned int>(child.faces.size());\n            if (result.faceCount[side])\n            {\n                result.faceIndices[side] = &m_faceReferences[0] + m_faceReferences.size();\n                for (unsigned int i = 0; i < result.faceCount[side]; ++i)\n                    m_faceReferences.push_back(child.faces[i]->index);\n            }\n            else result.faceIndices[side] = 0;\n            result.children[side] = 0;\n        }\n    }\n"
+    },
+    {
+      "new": "    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n",
+      "old": "    Vec3 result;\n    result.x = a.x - b.x;\n    result.y = a.y - b.y;\n    result.z = a.z - b.z;\n    return result;\n"
+    },
+    {
+      "new": "    float* r = &result.x;\n    r[0] = a.y * b.z - a.z * b.y;\n    r[1] = a.z * b.x - a.x * b.z;\n    r[2] = a.x * b.y - a.y * b.x;\n",
+      "old": "    result.x = a.y * b.z - a.z * b.y;\n    result.y = b.x * a.z - b.z * a.x;\n    result.z = b.y * a.x - b.x * a.y;\n"
+    },
+    {
+      "new": "            logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.2f + 2.0f) + 1u;\n        m_leafThreshold = 6;\n        m_smallNodeSize = 16;\n    }\n",
+      "old": "            logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.2f + 2.0f) + 1u;\n    }\n"
+    },
+    {
+      "new": "            logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.7f + 3.0f) + 1u;\n        m_leafThreshold = 6;\n        m_smallNodeSize = 16;\n    }\n",
+      "old": "            logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.7f + 3.0f) + 1u;\n    }\n"
+    },
+    {
+      "new": "    }\n    m_leafThreshold = 6;\n",
+      "old": "    }\n#endif\n    m_leafThreshold = 6;\n"
+    },
+    {
+      "new": "    m_smallNodeSize = 16;\n#endif\n    m_maxLeafSize = 255;\n",
+      "old": "    m_smallNodeSize = 16;\n    m_maxLeafSize = 255;\n"
+    },
+    {
+      "new": "",
+      "old": "        const short* indices = &faces[i].v0;\n"
+    },
+    {
+      "new": "            const Vec3& vertex = vertices[static_cast<unsigned short>((&faces[i].v0)[j])];\n",
+      "old": "            const Vec3& vertex = vertices[static_cast<unsigned short>(indices[j])];\n"
+    },
+    {
+      "new": "        const float lengthSquared = normal.x * normal.x + normal.y * normal.y\n",
+      "old": "        const float lengthSquared = normal.y * normal.y + normal.x * normal.x\n"
+    },
+    {
+      "new": "    }\n    char text[252];\n    m_root = new BspBuilderNode;\n",
+      "old": "    }\n    m_root = new BspBuilderNode;\n"
+    },
+    {
+      "new": "",
+      "old": "    char text[252];\n"
+    },
+    {
+      "new": "    m_root->bounds.fitPointSet(&vertices[0], static_cast<unsigned int>(vertices.size()));\n",
+      "old": "    m_root->bounds.fitPointSet(vertices.empty() ? 0 : &vertices[0], static_cast<unsigned int>(vertices.size()));\n"
+    },
+    {
+      "new": "    m_root->faces.resize(faces.size(), 0);\n    char text[240];\n    for (unsigned int i = 0; i < faces.size(); ++i)\n",
+      "old": "    m_root->faces.resize(faces.size(), 0);\n    for (unsigned int i = 0; i < faces.size(); ++i)\n"
     }
   ],
   "version": 1

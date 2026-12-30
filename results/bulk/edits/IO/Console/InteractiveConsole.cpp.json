@@ -87,6 +87,10 @@
     {
       "new": "        for (unsigned int i = max(0, start); i < m_lines.size(); ++i)\n",
       "old": "        for (unsigned int i = start > 0 ? start : 0; i < m_lines.size(); ++i)\n"
+    },
+    {
+      "new": "        for (std::list<std::string>::iterator it = candidates.begin(); it != candidates.end(); ++it)\n        {\n            std::string line(*it);\n            if (!prefix.empty())\n                line = prefix + '.' + line;\n            output(line);\n        }\n",
+      "old": "        for (__typeof__(candidates.begin()) it = candidates.begin(); it != candidates.end(); ++it)\n            output(prefix.empty() ? *it : prefix + \".\" + *it);\n"
     }
   ],
   "version": 1

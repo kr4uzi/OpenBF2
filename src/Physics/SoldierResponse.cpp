@@ -75,13 +75,36 @@ namespace {
 float* const g_soldierOverrunImpactModifier = Vars::getFloat("coll-soldier-overrun-impact-mod", 2.5f);
 }
 static float* g_crushDepth          = Vars::getFloat("coll-soldier-crush-depth", 0.050000001f);
-static float* g_testRadiusMod       = Vars::getFloat("coll-soldier-collision-test-radius-mod", 0.99899995f);
-static float* const g_collisionAdjustMod  = Vars::getFloat("coll-soldier-collision-adjust-mod", 2.0f);  
-static int* g_testCount           = Vars::getInt("coll-soldier-collision-test-count", 8);
-static int* g_testCountStartBackAt =
+}
+}
+}
+
+namespace {
+using namespace dice::hfe;
+using namespace dice::hfe::world;
+float* g_soldierCollisionTestRadiusModifier =
+    Vars::getFloat("coll-soldier-collision-test-radius-mod", 0.99899995f);
+}
+
+namespace dice {
+namespace hfe {
+namespace world {
+static float* const g_collisionAdjustMod  = Vars::getFloat("coll-soldier-collision-adjust-mod", 2.0f);
+}
+}
+}
+
+namespace {
+int* g_soldierCollisionTestCount = Vars::getInt("coll-soldier-collision-test-count", 8);
+int* g_soldierCollisionTestCountBackOff =
     Vars::getInt("coll-soldier-collision-test-count-start-backAt", 3);
-static float* g_impMod            = Vars::getFloat("phy-imp-mod", 1.0f);
-static int*   const g_drawSoldier         = Vars::getInt("coll-draw-soldier", 0);                        
+float* g_impulseMod = Vars::getFloat("phy-imp-mod", 1.0f);
+}
+
+namespace dice {
+namespace hfe {
+namespace world {
+static int*   const g_drawSoldier        = Vars::getInt("coll-draw-soldier", 0);                        
 }
 }
 }
@@ -1524,7 +1547,7 @@ static void applyAccumulatedImpulse(IPhysicsNode* node, const Vec3& at, const Ve
 #if DEDICATED && !defined(_MSC_VER)
     if (!((drag_arithmetic::squared(soldier_contact_arithmetic::load(speedAdjust)))>((0))))
         return;
-    const Vec3 impulse=soldier_resolution_arithmetic::accumulatedImpulse(speedAdjust,elasticity,*g_impMod);
+    const Vec3 impulse=soldier_resolution_arithmetic::accumulatedImpulse(speedAdjust,elasticity,*g_impulseMod);
 #else
     if (!(speedAdjust.y * speedAdjust.y + speedAdjust.x * speedAdjust.x
           + speedAdjust.z * speedAdjust.z > 0.0f))
@@ -1536,9 +1559,9 @@ static void applyAccumulatedImpulse(IPhysicsNode* node, const Vec3& at, const Ve
     scaled.y = speedAdjust.y * bounce;
     scaled.z = speedAdjust.z * bounce;
     Vec3 impulse;
-    impulse.x = scaled.x * *g_impMod;
-    impulse.y = scaled.y * *g_impMod;
-    impulse.z = scaled.z * *g_impMod;
+    impulse.x = scaled.x * *g_impulseMod;
+    impulse.y = scaled.y * *g_impulseMod;
+    impulse.z = scaled.z * *g_impulseMod;
 #endif
     node->addRelativeImpulse(at, impulse);                                 
 }
@@ -1559,8 +1582,8 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
 
     Vec3& positionalAdjusts = m_positionalAdjusts1;
     Vec3& speedAdjusts = m_positionalAdjusts2;
-    Vec3 newPosition(positionalAdjusts.x, positionalAdjusts.y, positionalAdjusts.z);
-    Vec3 speedAdjust(speedAdjusts.x, speedAdjusts.y, speedAdjusts.z);
+    Vec3 newPosition(m_positionalAdjusts1.x, m_positionalAdjusts1.y, m_positionalAdjusts1.z);
+    Vec3 speedAdjust(m_positionalAdjusts2.x, m_positionalAdjusts2.y, m_positionalAdjusts2.z);
     const float elasticity = m_averageElasticity;
 
     const Vec3& position = node->getAbsolutePosition();                    
@@ -1568,8 +1591,8 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
     newPosition.y += position.y;
     newPosition.z += position.z;
     node->setAbsolutePosition(newPosition);                                
-    positionalAdjusts.set(0.0f, 0.0f, 0.0f);
     speedAdjusts.set(0.0f, 0.0f, 0.0f);
+    positionalAdjusts.set(0.0f, 0.0f, 0.0f);
 
     IObject* const object = getObject();                                   
     io::INetworkable* const networkable = object->getNetworkable();        
@@ -1578,20 +1601,20 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
     const bool remoteGhost =
         networkable && networkable->m_ghostActive && !networkable->m_isInNetwork;
 
-    if (remoteGhost || *g_testCount <= 0 || impulse_recursiveCallCount != 1)
+    if (remoteGhost || *g_soldierCollisionTestCount <= 0 || impulse_recursiveCallCount != 1)
     {
-        if (*g_testCount == 0)
+        if (*g_soldierCollisionTestCount == 0)
         {
-            if (speedAdjust.y * speedAdjust.y + speedAdjust.x * speedAdjust.x
+            if (speedAdjust.x * speedAdjust.x + speedAdjust.y * speedAdjust.y
                 + speedAdjust.z * speedAdjust.z > 0.0f)
             {
                 const float bounce = elasticity + 1.0f;
                 Vec3 scaled(speedAdjust.x * bounce,
                             speedAdjust.y * bounce,
                             speedAdjust.z * bounce);
-                Vec3 impulse(scaled.x * *g_impMod,
-                             scaled.y * *g_impMod,
-                             scaled.z * *g_impMod);
+                Vec3 impulse(scaled.x * *g_impulseMod,
+                             scaled.y * *g_impulseMod,
+                             scaled.z * *g_impulseMod);
                 node->addRelativeImpulse(newPosition, impulse);
             }
         }
@@ -1622,11 +1645,11 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
     Vec3 crusherSpeed;
     crusherSpeed.set(0.0f, 0.0f, 0.0f);
 
-    while (round < *g_testCount)
+    while (round < *g_soldierCollisionTestCount)
     {
         m_contactCount = 0;
         m_positionalAdjusts3.set(0.0f, 0.0f, 0.0f);
-        const bool earlyRound = round < *g_testCountStartBackAt;
+        const bool earlyRound = round < *g_soldierCollisionTestCountBackOff;
 
         for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
         {
@@ -1675,12 +1698,12 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
                         {
                              
                             checkSoldierVsSoldier(getObject(), responseObject,
-                                                  k30HzTick, *g_testRadiusMod);
+                                                  k30HzTick, *g_soldierCollisionTestRadiusModifier);
                         }
                         else if ((response->getCollisionGroups() & groups) == 0)
                         {
                             const float d = checkSoldierVsMesh(object, responseObject, k30HzTick,
-                                                               *g_testRadiusMod, earlyRound);
+                                                               *g_soldierCollisionTestRadiusModifier, earlyRound);
                             if (deepest > d)
                                 deepest = d;
                         }
@@ -1690,7 +1713,7 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
             } while (response);
         }
 
-        const float terrain = internal_checkVsTerrain(k30HzTick, *g_testRadiusMod);
+        const float terrain = internal_checkVsTerrain(k30HzTick, *g_soldierCollisionTestRadiusModifier);
         if (!earlyRound && deepest > terrain)
             deepest = terrain;
 
@@ -1701,7 +1724,7 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
     }
 
     bool damaged = false;
-    if (round >= *g_testCount)
+    if (round >= *g_soldierCollisionTestCount)
     {
          
         node->reset(false);                                                
@@ -1732,16 +1755,16 @@ void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
     }
     else
     {
-        if (speedAdjust.y * speedAdjust.y + speedAdjust.x * speedAdjust.x
+        if (speedAdjust.x * speedAdjust.x + speedAdjust.y * speedAdjust.y
             + speedAdjust.z * speedAdjust.z > 0.0f)
         {
             const float bounce = elasticity + 1.0f;
             Vec3 scaled(speedAdjust.x * bounce,
                         speedAdjust.y * bounce,
                         speedAdjust.z * bounce);
-            Vec3 impulse(scaled.x * *g_impMod,
-                         scaled.y * *g_impMod,
-                         scaled.z * *g_impMod);
+            Vec3 impulse(scaled.x * *g_impulseMod,
+                         scaled.y * *g_impulseMod,
+                         scaled.z * *g_impulseMod);
             node->addRelativeImpulse(newPosition, impulse);
         }
     }

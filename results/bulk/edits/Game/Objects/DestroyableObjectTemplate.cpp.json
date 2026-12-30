@@ -3,6 +3,10 @@
     {
       "new": "    int r = m_refCount; --r; m_refCount = r;\n",
       "old": "    const int r = --m_refCount;\n"
+    },
+    {
+      "new": "        std::ostream& minStream = out << \"ObjectTemplate.minCorner \";\n        minStream << minCorner[0] << '/';\n        minStream << minCorner[1] << '/';\n        minStream << minCorner[2] << std::endl;\n        std::ostream& maxStream = out << \"ObjectTemplate.maxCorner \";\n        maxStream << maxCorner[0] << '/';\n        maxStream << maxCorner[1] << '/';\n        maxStream << maxCorner[2] << std::endl;\n",
+      "old": "        out << \"ObjectTemplate.minCorner \" << minCorner[0] << '/' << minCorner[1] << '/' << minCorner[2] << std::endl;\n        out << \"ObjectTemplate.maxCorner \" << maxCorner[0] << '/' << maxCorner[1] << '/' << maxCorner[2] << std::endl;\n"
     }
   ],
   "version": 1

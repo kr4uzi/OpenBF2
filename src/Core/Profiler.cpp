@@ -540,45 +540,7 @@ bool Profiler::reportToFile(const std::string& fileName)
 
  
  
-void Profiler::sumTimer(Timer** children, Timer* sum, int id)
-{
-#if defined(_WIN32)
-    if (children[id])
-    {
-        const unsigned long long elapsed = profilerValue(sum->m_field08, sum->m_field0C)
-            + profilerValue(children[id]->m_field08, children[id]->m_field0C);
-        sum->m_field08 = static_cast<unsigned int>(elapsed);
-        sum->m_field0C = static_cast<unsigned int>(elapsed >> 32);
-        sum->m_field2C += children[id]->m_field2C;
-        sum->m_field3C += children[id]->m_field3C;
-        if (profilerValue(sum->m_field10, sum->m_field14) >=
-            profilerValue(children[id]->m_field10, children[id]->m_field14))
-        {
-            sum->m_field10 = children[id]->m_field10;
-            sum->m_field14 = children[id]->m_field14;
-        }
-        if (profilerValue(sum->m_field18, sum->m_field1C) <=
-            profilerValue(children[id]->m_field18, children[id]->m_field1C))
-        {
-            sum->m_field18 = children[id]->m_field18;
-            sum->m_field1C = children[id]->m_field1C;
-        }
-        sum->m_field28 = 0;
-        sum->m_accumulatedCallsDelta += children[id]->m_accumulatedCallsDelta;
-        sum->m_accumulatedBytesDelta += children[id]->m_accumulatedBytesDelta;
-        sum->m_totalCallsDelta += children[id]->m_totalCallsDelta;
-        sum->m_totalBytesDelta += children[id]->m_totalBytesDelta;
-    }
-    for (int i = 0; i < 512; ++i)
-    {
-        if (children[i] && children[i]->m_children)
-            sumTimer(children[i]->m_children, sum, id);
-    }
-#else
      
-    (void)children; (void)sum; (void)id;
-#endif
-}
 
 Profiler::Timer::Timer(unsigned int id, float guardTime)
     : m_field00(0)
@@ -887,7 +849,7 @@ void Profiler::reportCounters(float totalTime, unsigned int depth, bool perFrame
 
  
 void Profiler::internalReportPerTimer()
-/* RECON: different 33:38797 */ {
+{
     const double inverseFrames = 1.0 / static_cast<double>(m_field1114);
     double inverseTicks = 0.0;
     if (m_field1118)
@@ -903,14 +865,14 @@ void Profiler::internalReportPerTimer()
     ReportTimerInfo info;
     std::memset(&info, 0, sizeof(info));
     info.name = "Global Timer";
-    info.pageFaults = timer->m_field3C;
+    info.pageFaults = m_rootTimer->m_field3C;
     info.timePerCall = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /
                          static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / m_rootTimer->m_field2C;
     info.timePerFrame = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /
                          static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseFrames;
     info.callsPerFrame = static_cast<double>(m_rootTimer->m_field2C) * inverseFrames;
-    info.maxTime = maxTime;
     info.callsPerTick = static_cast<double>(m_rootTimer->m_field2C) * inverseTicks;
+    info.maxTime = maxTime;
     info.minTime = minTime;
     m_reportFormatter->beginNode(info);
     m_reportFormatter->endNode();
@@ -936,11 +898,11 @@ void Profiler::internalReportPerTimer()
             info.timePerFrame = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&sum.m_field08)) /
                                  static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseFrames;
             info.callsPerFrame = inverseFrames * static_cast<double>(sum.m_field2C);
-            info.maxTime = maxTime;
             info.globalPercent = (((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&sum.m_field08)) /
                                     static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) /
                                   ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /
                                     static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0)) * 100.0;
+            info.maxTime = maxTime;
             info.minTime = minTime;
             info.timePerCall = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&sum.m_field08)) /
                                  static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / sum.m_field2C;
@@ -955,7 +917,46 @@ void Profiler::internalReportPerTimer()
     }
 }
 
- 
+void Profiler::sumTimer(Timer** children, Timer* sum, int id)
+{
+#if defined(_WIN32)
+    if (children[id])
+    {
+        const unsigned long long elapsed = profilerValue(sum->m_field08, sum->m_field0C)
+            + profilerValue(children[id]->m_field08, children[id]->m_field0C);
+        sum->m_field08 = static_cast<unsigned int>(elapsed);
+        sum->m_field0C = static_cast<unsigned int>(elapsed >> 32);
+        sum->m_field2C += children[id]->m_field2C;
+        sum->m_field3C += children[id]->m_field3C;
+        if (profilerValue(sum->m_field10, sum->m_field14) >=
+            profilerValue(children[id]->m_field10, children[id]->m_field14))
+        {
+            sum->m_field10 = children[id]->m_field10;
+            sum->m_field14 = children[id]->m_field14;
+        }
+        if (profilerValue(sum->m_field18, sum->m_field1C) <=
+            profilerValue(children[id]->m_field18, children[id]->m_field1C))
+        {
+            sum->m_field18 = children[id]->m_field18;
+            sum->m_field1C = children[id]->m_field1C;
+        }
+        sum->m_field28 = 0;
+        sum->m_accumulatedCallsDelta += children[id]->m_accumulatedCallsDelta;
+        sum->m_accumulatedBytesDelta += children[id]->m_accumulatedBytesDelta;
+        sum->m_totalCallsDelta += children[id]->m_totalCallsDelta;
+        sum->m_totalBytesDelta += children[id]->m_totalBytesDelta;
+    }
+    for (int i = 0; i < 512; ++i)
+    {
+        if (children[i] && children[i]->m_children)
+            sumTimer(children[i]->m_children, sum, id);
+    }
+#else
+    (void)children; (void)sum; (void)id;
+#endif
+}
+
+
 std::string Profiler::generateReport(float totalTime, unsigned int depth, bool xml)
 {
     if (xml)

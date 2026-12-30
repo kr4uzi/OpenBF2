@@ -642,8 +642,8 @@ void ObjectManager::clearGetObjectsFromGrid()
 void ObjectManager::initGrid(const Vec2& minimum2, const Vec2& maximum2,
                              int, const Vec3&)
 /* RECON: different 33:60443 */ {
-     
-     
+    BF_ASSERT(classManager);
+
     if (m_gridCuller && m_gridCuller->release() != 0)
     {
 #if defined(_MSC_VER)
@@ -725,15 +725,21 @@ void ObjectManager::initGrid(const Vec2& minimum2, const Vec2& maximum2,
         extent.x * extent.x + extent.y * extent.y + extent.z * extent.z) * 0.5f;
     const Vec3 centre = vec3Sum(minimum, vec3Scaled(extent, 0.5f));
 
+    float halfScale = 0.5f;
+    float quarterScale = 0.25f;
+
     if (extent.x != extent.z)
-        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 445, "").getStream()
+        Debug(DEBUGTYPE_6, "Scene/Object/ObjectManager.cpp", 445, "")
             << "grid not sqr";
 
-    rootWidth += std::min(extent.x * 0.5f, 1000.0f);
+    float halfWidth = halfScale * extent.x;
+    if (halfWidth > 1000.0f)
+        halfWidth = 1000.0f;
+    rootWidth += halfWidth;
 
     m_quadTreeCuller->initQuadTree(centre, extent.x * 0.5f, 32.0f, rootWidth);
     m_noCollisionQuadTreeCuller->initQuadTree(centre, extent.x * 0.5f, 32.0f, rootWidth);
-    m_latencyCompensationCuller->initQuadTree(centre, extent.x * 0.25f, 32.0f, rootWidth);
+    m_latencyCompensationCuller->initQuadTree(centre, quarterScale * extent.x, 32.0f, rootWidth);
 
     if (gameLogic && gameLogic->isServer())
         LatencyCompensation::m_isEnabled = true;

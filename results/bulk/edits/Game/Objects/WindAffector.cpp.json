@@ -87,6 +87,14 @@
     {
       "new": "    writeVector(script << \"ObjectTemplate.windDirection \", m_windDirection) << std::endl;\n",
       "old": "    script << \"ObjectTemplate.windDirection \"\n           << m_windDirection.x << '/' << m_windDirection.y << '/' << m_windDirection.z\n           << std::endl;\n"
+    },
+    {
+      "new": "",
+      "old": "}\n\ninline std::ostream& writeVector(std::ostream& out, const Vec3& value)\n{\n    out << value.x << '/';\n    out << value.y << '/';\n    return out << value.z;\n"
+    },
+    {
+      "new": "    std::ostream& direction = script << \"ObjectTemplate.windDirection \";\n    direction << m_windDirection.x << '/';\n    direction << m_windDirection.y << '/';\n    direction << m_windDirection.z << std::endl;\n",
+      "old": "    writeVector(script << \"ObjectTemplate.windDirection \", m_windDirection) << std::endl;\n"
     }
   ],
   "version": 1

@@ -199,6 +199,26 @@
     {
       "new": "",
       "old": "            if (++visited > 9 || m_bannedKeys.empty())\n                break;\n"
+    },
+    {
+      "new": "        keyPrefix = \"key:\";\n        addressPrefix = \"\";\n        timeSeparator = \" :\";\n",
+      "old": "        keyPrefix = \"key:\";\n        timeSeparator = \" :\";\n"
+    },
+    {
+      "new": "        {\n            switch (it->second.banType)\n            {\n            case 1:\n                out.push_back(addressPrefix + it->first + \" Perm\");\n                break;\n\n            case 0:\n                std::sprintf(buffer, \"%d\", verbose ? it->second.expireTime - now : it->second.expireTime);\n                out.push_back(addressPrefix + it->first + timeSeparator + buffer);\n",
+      "old": "        {\n            switch (it->second.banType)\n            {\n            case 0:\n                std::sprintf(buffer, \"%d\", verbose ? it->second.expireTime - now : it->second.expireTime);\n                out.push_back(addressPrefix + it->first + timeSeparator + buffer);\n"
+    },
+    {
+      "new": "",
+      "old": "                break;\n\n            case 1:\n                out.push_back(addressPrefix + it->first + \" Perm\");\n"
+    },
+    {
+      "new": "        {\n            switch (it->second.banType)\n            {\n            case 1:\n                out.push_back(keyPrefix + it->first + \" Perm\");\n                break;\n\n            case 0:\n                std::sprintf(buffer, \"%d\", verbose ? it->second.expireTime - now : it->second.expireTime);\n                out.push_back(keyPrefix + it->first + timeSeparator + buffer);\n",
+      "old": "        {\n            switch (it->second.banType)\n            {\n            case 0:\n                std::sprintf(buffer, \"%d\", verbose ? it->second.expireTime - now : it->second.expireTime);\n                out.push_back(keyPrefix + it->first + timeSeparator + buffer);\n"
+    },
+    {
+      "new": "",
+      "old": "                break;\n\n            case 1:\n                out.push_back(keyPrefix + it->first + \" Perm\");\n"
     }
   ],
   "version": 1

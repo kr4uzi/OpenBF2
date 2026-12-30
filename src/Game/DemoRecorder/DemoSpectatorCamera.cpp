@@ -103,6 +103,22 @@ static inline void setIdentity(Mat4& m)
     m.m[0]  = 1.0f;
 }
 
+static inline void setIdentity(Quat& q)
+/* RECON: unverified */ {
+    q.x = 0.0f;
+    q.y = 0.0f;
+    q.z = 0.0f;
+    q.w = 1.0f;
+}
+
+static inline void setRow(float* dst, float x, float y, float z, float w)
+/* RECON: unverified */ {
+    dst[0] = x;
+    dst[1] = y;
+    dst[2] = z;
+    dst[3] = w;
+}
+
 static inline void copyRow(float* dst, const float* src)
 /* RECON: unverified */ {
     const float x = src[0];
@@ -554,15 +570,9 @@ void DemoSpectatorCamera::updateTicks(int ticks)
     world::IPlayer* localPlayer = world::playerManager->getLocalHumanPlayer();
     if (localPlayer && game->queryInterface(IID_IGameServer))
     {
-        update.mode = Mode_FreeFlying;
         world::IObject* vehicle = localPlayer->getVehicle();
-        if (!vehicle)
-        {
-            const Vec3 parked( 0.0f, 100.0f, 0.0f );
-            update.position = parked;
-            update.rotation.fromMat(Mat4::getIdentity());
-        }
-        else
+        update.mode = Mode_FreeFlying;
+        if (vehicle)
         {
             world::IPlayerControlObject* pco = static_cast<world::IPlayerControlObject*>(
                 vehicle->queryInterface(world::IID_IPlayerControlObject));
@@ -571,23 +581,44 @@ void DemoSpectatorCamera::updateTicks(int ticks)
                 world::ICameraObject* camera = pco->getActiveCamera();
                 if (camera)
                 {
-                    const Mat4 transform = camera->getTransformation(m_visualTime);
+                    const Mat4& source = camera->getTransformation(m_visualTime);
+                    Mat4 transform;
+                    float* matrix = transform.m;
+                    float* row = matrix;
+                    for (int i = 3; i != -1; --i, row += 4)
+                    {
+                        row[0] = 0.0f;
+                        row[1] = 0.0f;
+                        row[2] = 0.0f;
+                        row[3] = 0.0f;
+                    }
+                    setRow(matrix,      source.m[0],  source.m[1],  source.m[2],  source.m[3]);
+                    setRow(matrix + 4,  source.m[4],  source.m[5],  source.m[6],  source.m[7]);
+                    setRow(matrix + 8,  source.m[8],  source.m[9],  source.m[10], source.m[11]);
+                    setRow(matrix + 12, source.m[12], source.m[13], source.m[14], source.m[15]);
                     update.position = transform.getTranslation();
                     update.rotation.fromMat(transform);
                 }
             }
+        }
+        else
+        {
+            const Vec3 parked( 0.0f, 100.0f, 0.0f );
+            CameraUpdate::copyVector(update.position, parked);
+            update.rotation.fromMat(Mat4::getIdentity());
         }
     }
     else
     {
         update.playerId       = getCurrentPlayer() ? getCurrentPlayer()->getId() : -1;
         update.yaw            = m_yaw;
+        const Mat4& matrix    = m_matrix;
         update.pitch          = m_pitch;
         update.followDistance = m_followDistance;
         update.heightOffset   = m_heightOffset;
         update.mode           = m_mode;
-        update.position       = m_matrix.getTranslation();
-        update.rotation.fromMat(m_matrix);
+        CameraUpdate::copyVector(update.position, m_matrix.getTranslation());
+        update.rotation.fromMat(matrix);
     }
 
     for (int i = 1; i < m_maxUpdates; ++i)
@@ -597,9 +628,10 @@ void DemoSpectatorCamera::updateTicks(int ticks)
     update.position.set(0.0f, 0.0f, 0.0f);
     for (int i = 0; i < m_maxUpdates; ++i)
     {
-        update.position.x += m_updates[i].position.x;
-        update.position.y += m_updates[i].position.y;
-        update.position.z += m_updates[i].position.z;
+        const Vec3& position = m_updates[i].position;
+        update.position.x += position.x;
+        update.position.y += position.y;
+        update.position.z += position.z;
     }
     const float scale = 1.0f / static_cast<float>(m_maxUpdates);
     update.position.x *= scale;
@@ -610,8 +642,10 @@ void DemoSpectatorCamera::updateTicks(int ticks)
     const Quat& rotation1 = m_updates[1].rotation;
     const Quat& rotation2 = m_updates[2].rotation;
     const Quat& rotation3 = m_updates[3].rotation;
-    Quat first  = { 0.0f, 0.0f, 0.0f, 1.0f };
-    Quat second = { 0.0f, 0.0f, 0.0f, 1.0f };
+    Quat first;
+    setIdentity(first);
+    Quat second;
+    setIdentity(second);
     first.slerp(rotation0, rotation1, 0.5f);
     second.slerp(first, rotation2, 0.5f);
     update.rotation.slerp(second, rotation3, 0.5f);

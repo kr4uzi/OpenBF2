@@ -63,6 +63,18 @@
     {
       "new": "    m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;\n    if (m_targetObjectId != -1)\n        return true;\n\n    if (0)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/TargetObject.cpp\", 110) << \"Failed to create target id\";\n    return false;\n",
       "old": "    m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;\n    if (m_targetObjectId != -1)\n        return true;\n    return false;\n"
+    },
+    {
+      "new": "{\n    if (m_targetObjectId == -1)\n    {\n        if (getNetworkable())\n        {\n            m_targetObjectId = getNetworkable()->m_networkableId;\n        }\n        else\n        {\n            io::INetworkable* rootNetworkable = getRootParent(this)->getNetworkable();\n            if (rootNetworkable)\n                m_targetObjectId = rootNetworkable->m_networkableId;\n        }\n\n",
+      "old": "{\n    if (m_targetObjectId != -1)\n        return true;\n\n"
+    },
+    {
+      "new": "        if (m_targetObjectId == -1)\n        {\n            m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;\n            if (m_targetObjectId == -1)\n            {\n                if (assertionsEnabled)\n                {\n                    std::string message = formatString(\"Failed to create target id\");\n                    Debug(DEBUGTYPE_6, \"Game/Objects/Game/TargetObject.cpp\", 110) << message;\n                }\n                return false;\n            }\n        }\n",
+      "old": "    if (getNetworkable())\n    {\n        m_targetObjectId = getNetworkable()->m_networkableId;\n"
+    },
+    {
+      "new": "    return true;\n",
+      "old": "    else\n    {\n        io::INetworkable* rootNetworkable = getRootParent(this)->getNetworkable();\n        if (rootNetworkable)\n            m_targetObjectId = rootNetworkable->m_networkableId;\n    }\n\n    if (m_targetObjectId != -1)\n        return true;\n\n    m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;\n    if (m_targetObjectId != -1)\n        return true;\n\n    if (0)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/TargetObject.cpp\", 110) << \"Failed to create target id\";\n    return false;\n"
     }
   ],
   "version": 1

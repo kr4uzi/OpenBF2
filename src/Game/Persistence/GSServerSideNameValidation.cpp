@@ -36,7 +36,16 @@ bool GSServerSideNameValidation::validateSoldierName(const std::string& nick,
     m_soldierNick = nick;
     m_clanTag = clanTag;
     m_scratch = "";
+    char text[48];
+    if (false) std::cout << getGameSpyUrl();
     std::stringstream url;
+    if (false)
+    {
+        std::stringstream debug;
+        char line[16];
+        debug << "validateSoldierName " << nick << " " << profileId;
+        std::string message = debug.str();
+    }
     url << getGameSpyUrl();
     url << "VerifyPlayer.aspx";
     url << "?auth=";
@@ -45,7 +54,7 @@ bool GSServerSideNameValidation::validateSoldierName(const std::string& nick,
     url << nick;
     url << "&pid=" << profileId;
     m_requestTime = g_system->getWallClockTime();
-    if (!get(url.str(), true)) return false;
+    if (!get(url.rdbuf()->str(), true)) return false;
     ++outstandingRequests;
     return true;
 }

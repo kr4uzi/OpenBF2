@@ -447,6 +447,22 @@
     {
       "new": "            weapon.object->setPlayer(0);\n            weapon.object->disableWeapon();\n",
       "old": "            weapon->setPlayer(0);\n            weapon->disableWeapon();\n"
+    },
+    {
+      "new": "    struct PcoRef\n",
+      "old": "    if (IObject* root = getRootParent(this))\n"
+    },
+    {
+      "new": "        PcoRef(IObject* object) : m_ptr(0)\n",
+      "old": "        IPlayerControlObject* rootPco =\n            static_cast<IPlayerControlObject*>(root->queryInterface(IID_IPlayerControlObject));\n        if (rootPco)\n"
+    },
+    {
+      "new": "            if (object)\n                m_ptr = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));\n",
+      "old": "            for (std::map<int, IPlayerControlObject*>::iterator it = rootPco->getPcos()->begin();\n                 it._M_node != rootPco->getPcos()->end()._M_node; ++it)\n            {\n                IPlayer* occupant = it->second->getOccupingPlayer();\n                if (!occupant)\n                    continue;\n                team = occupant->getTeam();\n                break;\n            }\n"
+    },
+    {
+      "new": "        }\n        IPlayerControlObject* m_ptr;\n    };\n    PcoRef rootPco(getRootParent(this));\n    if (!rootPco.m_ptr)\n        return team;\n    typedef std::map<int, IPlayerControlObject*> PcoMap;\n    for (PcoMap::const_iterator it = static_cast<const PcoMap*>(rootPco.m_ptr->getPcos())->begin();\n         it != static_cast<const PcoMap*>(rootPco.m_ptr->getPcos())->end(); ++it)\n    {\n        IPlayer* occupant = it->second->getOccupingPlayer();\n        if (!occupant)\n            continue;\n        team = occupant->getTeam();\n        break;\n    }\n    return team;\n",
+      "old": "        }\n    }\n    return team;\n"
     }
   ],
   "version": 1

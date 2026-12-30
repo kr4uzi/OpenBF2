@@ -59,7 +59,21 @@ bool fireRateTraceArmed()
         armed = std::getenv("BF2_TRACE_FIRERATE") ? 1 : 0;
     return armed != 0;
 }
-}  
+
+inline bool isEqual(const Vec3& left, const Vec3& right)
+/* RECON: unverified */ {
+    const float* const a = &left.x;
+    const float* const b = &right.x;
+    return std::fabs(a[0] - b[0]) <= FLT_EPSILON
+        && std::fabs(a[1] - b[1]) <= FLT_EPSILON
+        && std::fabs(a[2] - b[2]) <= FLT_EPSILON;
+}
+
+inline bool isNotEqual(const Vec3& left, const Vec3& right)
+/* RECON: unverified */ {
+    return !isEqual(left, right);
+}
+}
 
 
  
@@ -137,78 +151,6 @@ void FireCompTemplate::setFireLaunchDelay(float delay)
 }
 
  
-bool FireCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:35982 */ {
-    std::ostringstream script;
-
-    if (m_roundsPerMinute != 600)
-        script << "ObjectTemplate.fire.roundsPerMinute " << m_roundsPerMinute << std::endl;
-
-    if (m_fireStartDelay.distribution != CRD_NONE || m_fireStartDelay.value != 0.0f)
-        script << "ObjectTemplate.fire.fireStartDelay " << m_fireStartDelay << std::endl;
-
-    if (m_fireLaunchDelay != 0.0f)
-        script << "ObjectTemplate.fire.fireLaunchDelay " << m_fireLaunchDelay << std::endl;
-
-    if (m_fireInput != io::PIFire)
-        script << "ObjectTemplate.fire.fireInput " << m_fireInput << std::endl;
-
-    if (m_altFireInput != io::PINone)
-        script << "ObjectTemplate.fire.altFireInput " << m_altFireInput << std::endl;
-
-    for (unsigned int i = 0; i < m_fireRates.size(); ++i)
-        script << "ObjectTemplate.fire.addFireRate " << m_fireRates[i] << std::endl;
-
-    if (m_burstSize != 3)
-        script << "ObjectTemplate.fire.burstSize " << m_burstSize << std::endl;
-
-     
-     
-    if (!(std::fabs(m_projectileStartPosition.x) <= FLT_EPSILON
-          && std::fabs(m_projectileStartPosition.y) <= FLT_EPSILON
-          && std::fabs(m_projectileStartPosition.z) <= FLT_EPSILON))
-    {
-        script << "ObjectTemplate.fire.projectileStartPosition "
-               << m_projectileStartPosition.x << '/'
-               << m_projectileStartPosition.y << '/'
-               << m_projectileStartPosition.z << std::endl;
-    }
-
-    if (!(std::fabs(m_projectileStartRotation.x) <= FLT_EPSILON
-          && std::fabs(m_projectileStartRotation.y) <= FLT_EPSILON
-          && std::fabs(m_projectileStartRotation.z) <= FLT_EPSILON))
-    {
-        script << "ObjectTemplate.fire.projectileStartRotation "
-               << m_projectileStartRotation.x << '/'
-               << m_projectileStartRotation.y << '/'
-               << m_projectileStartRotation.z << std::endl;
-    }
-
-    if (m_fireInCameraDof)
-    {
-        script << "ObjectTemplate.fire.fireInCameraDof " << m_fireInCameraDof << std::endl;
-        if (m_fireInCameraDofLocked)
-        {
-            script << "ObjectTemplate.fire.fireInCameraDofLocked "
-                   << m_fireInCameraDofLocked << std::endl;
-        }
-    }
-
-    if (m_batchSize != 1)
-        script << "ObjectTemplate.fire.batchSize " << m_batchSize << std::endl;
-
-    if (m_ignoreFireButton != io::PINone)
-        script << "ObjectTemplate.fire.ignoreFireButton " << m_ignoreFireButton << std::endl;
-
-    if (m_maxProjectilesInWorld != 0)
-    {
-        script << "ObjectTemplate.fire.maxProjectilesInWorld "
-               << m_maxProjectilesInWorld << std::endl;
-    }
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
-}
 static int stub_10(int*) /* RECON: stub 33:50926 */ { int a[40]; a[0] = 0; stub_10(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_10(a); } return x+y+z; } FireCompTemplate::~FireCompTemplate()
 /* RECON: unverified */ {
 }
@@ -578,6 +520,74 @@ void FireComp::destroy()
                 firearm()->m_template->m_keepProjectiles);
         }
     }
+}
+
+bool FireCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+
+    if (m_roundsPerMinute != 600)
+        script << "ObjectTemplate.fire.roundsPerMinute " << m_roundsPerMinute << std::endl;
+
+    RandomDistribution& startDelay = m_fireStartDelay;
+    if (startDelay.distribution != CRD_NONE || startDelay.value != 0.0f)
+        script << "ObjectTemplate.fire.fireStartDelay " << startDelay << std::endl;
+
+    if (m_fireLaunchDelay != 0.0f)
+        script << "ObjectTemplate.fire.fireLaunchDelay " << m_fireLaunchDelay << std::endl;
+
+    if (m_fireInput != io::PIFire)
+        script << "ObjectTemplate.fire.fireInput " << m_fireInput << std::endl;
+
+    if (m_altFireInput != io::PINone)
+        script << "ObjectTemplate.fire.altFireInput " << m_altFireInput << std::endl;
+
+    for (unsigned int i = 0; i < m_fireRates.size(); ++i)
+        script << "ObjectTemplate.fire.addFireRate " << m_fireRates[i] << std::endl;
+
+    if (m_burstSize != 3)
+        script << "ObjectTemplate.fire.burstSize " << m_burstSize << std::endl;
+
+    if (isNotEqual(m_projectileStartPosition, Vec3(0.0f, 0.0f, 0.0f)))
+    {
+        std::ostream& out = script << "ObjectTemplate.fire.projectileStartPosition ";
+        out << m_projectileStartPosition.x << '/';
+        out << m_projectileStartPosition.y << '/';
+        out << m_projectileStartPosition.z << std::endl;
+    }
+
+    if (isNotEqual(m_projectileStartRotation, Vec3(0.0f, 0.0f, 0.0f)))
+    {
+        std::ostream& out = script << "ObjectTemplate.fire.projectileStartRotation ";
+        out << m_projectileStartRotation.x << '/';
+        out << m_projectileStartRotation.y << '/';
+        out << m_projectileStartRotation.z << std::endl;
+    }
+
+    if (m_fireInCameraDof)
+    {
+        script << "ObjectTemplate.fire.fireInCameraDof " << m_fireInCameraDof << std::endl;
+        if (m_fireInCameraDofLocked)
+        {
+            script << "ObjectTemplate.fire.fireInCameraDofLocked "
+                   << m_fireInCameraDofLocked << std::endl;
+        }
+    }
+
+    if (m_batchSize != 1)
+        script << "ObjectTemplate.fire.batchSize " << m_batchSize << std::endl;
+
+    if (m_ignoreFireButton != io::PINone)
+        script << "ObjectTemplate.fire.ignoreFireButton " << m_ignoreFireButton << std::endl;
+
+    if (m_maxProjectilesInWorld != 0)
+    {
+        script << "ObjectTemplate.fire.maxProjectilesInWorld "
+               << m_maxProjectilesInWorld << std::endl;
+    }
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
 bool FireComp::preUpdate()

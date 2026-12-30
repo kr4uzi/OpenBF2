@@ -37,8 +37,7 @@ struct BspBuilderNode
     float split;                                 
     BspBuilderNode()
     /* RECON: unverified */ {
-        children[0] = 0;
-        children[1] = 0;
+        children[0] = children[1] = 0;
         axis = -1;
         split = 0.0f;
     }

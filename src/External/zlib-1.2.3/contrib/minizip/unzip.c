@@ -68,7 +68,7 @@ woven in by Terry Thorsen 1/2003.
 
 
 #ifndef UNZ_BUFSIZE
-#define UNZ_BUFSIZE (16384)
+#define UNZ_BUFSIZE (65536)
 #endif
 
 #ifndef UNZ_MAXFILENAMEINZIP
@@ -1138,10 +1138,7 @@ extern int ZEXPORT unzOpenCurrentFile3 (file, method, level, raw, password)
       if (err == Z_OK)
         pfile_in_zip_read_info->stream_initialised=1;
       else
-      {
-        TRYFREE(pfile_in_zip_read_info);
         return err;
-      }
         /* windowBits is passed < 0 to tell that there is no zlib header.
          * Note that in this case inflate *requires* an extra "dummy" byte
          * after the compressed stream in order to complete decompression and

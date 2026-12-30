@@ -191,6 +191,38 @@
     {
       "new": "            info.allocatedMemoryIncrease = static_cast<double>(static_cast<int>(sum.m_totalBytesDelta)) / frames;\n            m_reportFormatter->beginNode(info);\n",
       "old": "            info.allocatedMemoryIncrease = static_cast<double>(static_cast<int>(sum.m_totalBytesDelta)) / frames;\n            info.minTime = minTime;\n            info.maxTime = maxTime;\n            m_reportFormatter->beginNode(info);\n"
+    },
+    {
+      "new": "",
+      "old": "void Profiler::sumTimer(Timer** children, Timer* sum, int id)\n{\n#if defined(_WIN32)\n    if (children[id])\n    {\n        const unsigned long long elapsed = profilerValue(sum->m_field08, sum->m_field0C)\n            + profilerValue(children[id]->m_field08, children[id]->m_field0C);\n        sum->m_field08 = static_cast<unsigned int>(elapsed);\n        sum->m_field0C = static_cast<unsigned int>(elapsed >> 32);\n        sum->m_field2C += children[id]->m_field2C;\n        sum->m_field3C += children[id]->m_field3C;\n        if (profilerValue(sum->m_field10, sum->m_field14) >=\n            profilerValue(children[id]->m_field10, children[id]->m_field14))\n        {\n            sum->m_field10 = children[id]->m_field10;\n            sum->m_field14 = children[id]->m_field14;\n        }\n        if (profilerValue(sum->m_field18, sum->m_field1C) <=\n            profilerValue(children[id]->m_field18, children[id]->m_field1C))\n        {\n            sum->m_field18 = children[id]->m_field18;\n            sum->m_field1C = children[id]->m_field1C;\n        }\n        sum->m_field28 = 0;\n        sum->m_accumulatedCallsDelta += children[id]->m_accumulatedCallsDelta;\n        sum->m_accumulatedBytesDelta += children[id]->m_accumulatedBytesDelta;\n        sum->m_totalCallsDelta += children[id]->m_totalCallsDelta;\n        sum->m_totalBytesDelta += children[id]->m_totalBytesDelta;\n    }\n    for (int i = 0; i < 512; ++i)\n    {\n        if (children[i] && children[i]->m_children)\n            sumTimer(children[i]->m_children, sum, id);\n    }\n#else\n"
+    },
+    {
+      "new": "",
+      "old": "    (void)children; (void)sum; (void)id;\n#endif\n}\n"
+    },
+    {
+      "new": "    info.name = \"Global Timer\";\n    info.pageFaults = m_rootTimer->m_field3C;\n    info.timePerCall = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /\n",
+      "old": "    info.name = \"Global Timer\";\n    info.pageFaults = timer->m_field3C;\n    info.timePerCall = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /\n"
+    },
+    {
+      "new": "    info.callsPerFrame = static_cast<double>(m_rootTimer->m_field2C) * inverseFrames;\n    info.callsPerTick = static_cast<double>(m_rootTimer->m_field2C) * inverseTicks;\n    info.maxTime = maxTime;\n",
+      "old": "    info.callsPerFrame = static_cast<double>(m_rootTimer->m_field2C) * inverseFrames;\n    info.maxTime = maxTime;\n"
+    },
+    {
+      "new": "    info.minTime = minTime;\n",
+      "old": "    info.callsPerTick = static_cast<double>(m_rootTimer->m_field2C) * inverseTicks;\n    info.minTime = minTime;\n"
+    },
+    {
+      "new": "",
+      "old": "            info.maxTime = maxTime;\n"
+    },
+    {
+      "new": "                                    static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0)) * 100.0;\n            info.maxTime = maxTime;\n            info.minTime = minTime;\n",
+      "old": "                                    static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0)) * 100.0;\n            info.minTime = minTime;\n"
+    },
+    {
+      "new": "\nvoid Profiler::sumTimer(Timer** children, Timer* sum, int id)\n{\n#if defined(_WIN32)\n    if (children[id])\n    {\n        const unsigned long long elapsed = profilerValue(sum->m_field08, sum->m_field0C)\n            + profilerValue(children[id]->m_field08, children[id]->m_field0C);\n        sum->m_field08 = static_cast<unsigned int>(elapsed);\n        sum->m_field0C = static_cast<unsigned int>(elapsed >> 32);\n        sum->m_field2C += children[id]->m_field2C;\n        sum->m_field3C += children[id]->m_field3C;\n        if (profilerValue(sum->m_field10, sum->m_field14) >=\n            profilerValue(children[id]->m_field10, children[id]->m_field14))\n        {\n            sum->m_field10 = children[id]->m_field10;\n            sum->m_field14 = children[id]->m_field14;\n        }\n        if (profilerValue(sum->m_field18, sum->m_field1C) <=\n            profilerValue(children[id]->m_field18, children[id]->m_field1C))\n        {\n            sum->m_field18 = children[id]->m_field18;\n            sum->m_field1C = children[id]->m_field1C;\n        }\n        sum->m_field28 = 0;\n        sum->m_accumulatedCallsDelta += children[id]->m_accumulatedCallsDelta;\n        sum->m_accumulatedBytesDelta += children[id]->m_accumulatedBytesDelta;\n        sum->m_totalCallsDelta += children[id]->m_totalCallsDelta;\n        sum->m_totalBytesDelta += children[id]->m_totalBytesDelta;\n    }\n    for (int i = 0; i < 512; ++i)\n    {\n        if (children[i] && children[i]->m_children)\n            sumTimer(children[i]->m_children, sum, id);\n    }\n#else\n    (void)children; (void)sum; (void)id;\n#endif\n}\n\n\nstd::string Profiler::generateReport(float totalTime, unsigned int depth, bool xml)\n",
+      "old": "\n \nstd::string Profiler::generateReport(float totalTime, unsigned int depth, bool xml)\n"
     }
   ],
   "version": 1

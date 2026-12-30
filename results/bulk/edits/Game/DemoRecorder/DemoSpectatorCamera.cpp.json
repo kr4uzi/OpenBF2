@@ -155,6 +155,42 @@
     {
       "new": "        if (!m_tickOffsetSet && !getDemoConfig(m_owner).syncCameraAndDemo)\n",
       "old": "        if (!m_tickOffsetSet && !m_owner->demoConfig.syncCameraAndDemo)\n"
+    },
+    {
+      "new": "    m.m[0]  = 1.0f;\n}\n\nstatic inline void setIdentity(Quat& q)\n{\n    q.x = 0.0f;\n    q.y = 0.0f;\n    q.z = 0.0f;\n    q.w = 1.0f;\n}\n\nstatic inline void setRow(float* dst, float x, float y, float z, float w)\n{\n    dst[0] = x;\n    dst[1] = y;\n    dst[2] = z;\n    dst[3] = w;\n}\n",
+      "old": "    m.m[0]  = 1.0f;\n}\n"
+    },
+    {
+      "new": "    {\n        world::IObject* vehicle = localPlayer->getVehicle();\n        update.mode = Mode_FreeFlying;\n",
+      "old": "    {\n        update.mode = Mode_FreeFlying;\n"
+    },
+    {
+      "new": "        if (vehicle)\n",
+      "old": "        world::IObject* vehicle = localPlayer->getVehicle();\n        if (!vehicle)\n        {\n            const Vec3 parked( 0.0f, 100.0f, 0.0f );\n            update.position = parked;\n            update.rotation.fromMat(Mat4::getIdentity());\n        }\n        else\n"
+    },
+    {
+      "new": "                    const Mat4& source = camera->getTransformation(m_visualTime);\n                    Mat4 transform;\n                    float* matrix = transform.m;\n                    float* row = matrix;\n                    for (int i = 3; i != -1; --i, row += 4)\n                    {\n                        row[0] = 0.0f;\n                        row[1] = 0.0f;\n                        row[2] = 0.0f;\n                        row[3] = 0.0f;\n                    }\n                    setRow(matrix,      source.m[0],  source.m[1],  source.m[2],  source.m[3]);\n                    setRow(matrix + 4,  source.m[4],  source.m[5],  source.m[6],  source.m[7]);\n                    setRow(matrix + 8,  source.m[8],  source.m[9],  source.m[10], source.m[11]);\n                    setRow(matrix + 12, source.m[12], source.m[13], source.m[14], source.m[15]);\n",
+      "old": "                    const Mat4 transform = camera->getTransformation(m_visualTime);\n"
+    },
+    {
+      "new": "                }\n            }\n        }\n        else\n        {\n            const Vec3 parked( 0.0f, 100.0f, 0.0f );\n            CameraUpdate::copyVector(update.position, parked);\n            update.rotation.fromMat(Mat4::getIdentity());\n        }\n    }\n",
+      "old": "                }\n            }\n        }\n    }\n"
+    },
+    {
+      "new": "        update.yaw            = m_yaw;\n        const Mat4& matrix    = m_matrix;\n        update.pitch          = m_pitch;\n",
+      "old": "        update.yaw            = m_yaw;\n        update.pitch          = m_pitch;\n"
+    },
+    {
+      "new": "        CameraUpdate::copyVector(update.position, m_matrix.getTranslation());\n        update.rotation.fromMat(matrix);\n",
+      "old": "        update.position       = m_matrix.getTranslation();\n        update.rotation.fromMat(m_matrix);\n"
+    },
+    {
+      "new": "        const Vec3& position = m_updates[i].position;\n        update.position.x += position.x;\n        update.position.y += position.y;\n        update.position.z += position.z;\n",
+      "old": "        update.position.x += m_updates[i].position.x;\n        update.position.y += m_updates[i].position.y;\n        update.position.z += m_updates[i].position.z;\n"
+    },
+    {
+      "new": "    Quat first;\n    setIdentity(first);\n    Quat second;\n    setIdentity(second);\n",
+      "old": "    Quat first  = { 0.0f, 0.0f, 0.0f, 1.0f };\n    Quat second = { 0.0f, 0.0f, 0.0f, 1.0f };\n"
     }
   ],
   "version": 1

@@ -31,6 +31,18 @@
     {
       "new": "    if (!map) return \"\";\n    KeyMap::Key* key = map->findKey(name);\n    if (!key) return \"\";\n",
       "old": "    if (!map || !map->findKey(name)) return \"\";\n"
+    },
+    {
+      "new": "    m_scratch = \"\";\n    char text[48];\n    if (false) std::cout << getGameSpyUrl();\n    std::stringstream url;\n",
+      "old": "    m_scratch = \"\";\n    std::stringstream url;\n"
+    },
+    {
+      "new": "    if (false)\n    {\n        std::stringstream debug;\n        char line[16];\n        debug << \"validateSoldierName \" << nick << \" \" << profileId;\n        std::string message = debug.str();\n    }\n    url << getGameSpyUrl();\n",
+      "old": "    url << getGameSpyUrl();\n"
+    },
+    {
+      "new": "    if (!get(url.rdbuf()->str(), true)) return false;\n",
+      "old": "    if (!get(url.str(), true)) return false;\n"
     }
   ],
   "version": 1

@@ -87,6 +87,10 @@
     {
       "new": "\n\n\nCollisionMesh::CollisionMesh(CollisionMeshTemplate* meshTemplate)\n",
       "old": "\n \n \n \nCollisionMesh::CollisionMesh(CollisionMeshTemplate* meshTemplate)\n"
+    },
+    {
+      "new": "    int geometry = getGeometryCount();\n    if (geometry <= 1 && wreckGeom == true)\n        return;\n\n    geometry = (wreckGeom == true);\n    m_template->drawDebugMesh(geometry, lod, transform, a, b, c);\n",
+      "old": "    if (getGeometryCount() > 1 || wreckGeom != true)\n    {\n        const int geometry = (wreckGeom == true);\n        m_template->drawDebugMesh(geometry, lod, transform, a, b, c);\n    }\n"
     }
   ],
   "version": 1

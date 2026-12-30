@@ -379,6 +379,18 @@
     {
       "new": "{\n    BF_ASSERT(!g_pPersistentExplosionEffectManager);\n    g_pPersistentExplosionEffectManager = new CPersistentExplosionEffectManager();\n",
       "old": "{\n     \n    g_pPersistentExplosionEffectManager = new CPersistentExplosionEffectManager();\n"
+    },
+    {
+      "new": "    if (it != m_playersById.end())\n",
+      "old": "    if (it == m_playersById.end())\n        return 0;\n    ++it;\n    if (it == m_playersById.end())\n"
+    },
+    {
+      "new": "        ++it;\n        if (it == m_playersById.end())\n        {\n            if (!m_playersById.empty())\n                return m_playersById.begin()->second;\n        }\n        else\n            return it->second;\n",
+      "old": "        if (m_playersById.empty())\n            return 0;\n        return m_playersById.begin()->second;\n"
+    },
+    {
+      "new": "    }\n    return 0;\n}\n",
+      "old": "    }\n    return it->second;\n}\n"
     }
   ],
   "version": 1

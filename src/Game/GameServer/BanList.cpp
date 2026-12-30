@@ -252,7 +252,7 @@ bool BanList::isNumeric(const std::string& text)
  
  
 bool BanList::getSimplifiedBanList(std::list<std::string>& out, bool verbose)
-/* RECON: different 33:45351 */ {
+{
     out.clear();
     std::time_t currentTime;
     const int now = static_cast<int>(std::time(&currentTime));
@@ -270,6 +270,7 @@ bool BanList::getSimplifiedBanList(std::list<std::string>& out, bool verbose)
     else
     {
         keyPrefix = "key:";
+        addressPrefix = "";
         timeSeparator = " :";
     }
 
@@ -280,13 +281,13 @@ bool BanList::getSimplifiedBanList(std::list<std::string>& out, bool verbose)
         {
             switch (it->second.banType)
             {
+            case 1:
+                out.push_back(addressPrefix + it->first + " Perm");
+                break;
+
             case 0:
                 std::sprintf(buffer, "%d", verbose ? it->second.expireTime - now : it->second.expireTime);
                 out.push_back(addressPrefix + it->first + timeSeparator + buffer);
-                break;
-
-            case 1:
-                out.push_back(addressPrefix + it->first + " Perm");
                 break;
 
             case 2:
@@ -306,13 +307,13 @@ bool BanList::getSimplifiedBanList(std::list<std::string>& out, bool verbose)
         {
             switch (it->second.banType)
             {
+            case 1:
+                out.push_back(keyPrefix + it->first + " Perm");
+                break;
+
             case 0:
                 std::sprintf(buffer, "%d", verbose ? it->second.expireTime - now : it->second.expireTime);
                 out.push_back(keyPrefix + it->first + timeSeparator + buffer);
-                break;
-
-            case 1:
-                out.push_back(keyPrefix + it->first + " Perm");
                 break;
 
             case 2:

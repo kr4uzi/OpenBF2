@@ -21,18 +21,15 @@ namespace {
  
 inline Vec3 bspSubtract(const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
-    Vec3 result;
-    result.x = a.x - b.x;
-    result.y = a.y - b.y;
-    result.z = a.z - b.z;
-    return result;
+    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
 inline void bspCross(Vec3& result, const Vec3& a, const Vec3& b)
 /* RECON: unverified */ {
-    result.x = a.y * b.z - a.z * b.y;
-    result.y = b.x * a.z - b.z * a.x;
-    result.z = b.y * a.x - b.x * a.y;
+    float* r = &result.x;
+    r[0] = a.y * b.z - a.z * b.y;
+    r[1] = a.z * b.x - a.x * b.z;
+    r[2] = a.x * b.y - a.y * b.x;
 }
 
 float bspCost(const AABB& bounds,unsigned int count)
@@ -181,12 +178,16 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
         m_minImprovement = 0.1f;
         m_maxDepth = static_cast<unsigned int>(
             logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.2f + 2.0f) + 1u;
+        m_leafThreshold = 6;
+        m_smallNodeSize = 16;
     }
     else
     {
         m_minImprovement = 0.05f;
         m_maxDepth = static_cast<unsigned int>(
             logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.7f + 3.0f) + 1u;
+        m_leafThreshold = 6;
+        m_smallNodeSize = 16;
     }
 #else
     if (mode)
@@ -201,9 +202,9 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
         m_maxDepth = static_cast<unsigned int>(static_cast<int>(
             logf(static_cast<float>(faces.size()) / logf(2.0f)) * 1.2f + 2.0f) + 1);
     }
-#endif
     m_leafThreshold = 6;
     m_smallNodeSize = 16;
+#endif
     m_maxLeafSize = 255;
     m_epsilon = 0.00001f;
     m_coplanarEpsilon = 0.00001f;
@@ -213,10 +214,9 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
         m_faces[i].face = &faces[i];
          
         Vec3 triangle[3];
-        const short* indices = &faces[i].v0;
         for (unsigned int j = 0; j < 3; ++j)
         {
-            const Vec3& vertex = vertices[static_cast<unsigned short>(indices[j])];
+            const Vec3& vertex = vertices[static_cast<unsigned short>((&faces[i].v0)[j])];
             triangle[j].set(vertex.x, vertex.y, vertex.z);
         }
         m_faces[i].bounds.fitPointSet(triangle, 3);
@@ -228,7 +228,7 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
                  bspSubtract(triangle[2], triangle[1]),
                  bspSubtract(triangle[1], triangle[0]));
         Vec3& normal = m_faces[i].normal;
-        const float lengthSquared = normal.y * normal.y + normal.x * normal.x
+        const float lengthSquared = normal.x * normal.x + normal.y * normal.y
                                   + normal.z * normal.z;
         if (!(FLT_EPSILON > std::fabs(lengthSquared - 1.0f)))
         {
@@ -273,8 +273,9 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
 #endif
     }
     m_root = new BspBuilderNode;
-    m_root->bounds.fitPointSet(vertices.empty() ? 0 : &vertices[0], static_cast<unsigned int>(vertices.size()));
+    m_root->bounds.fitPointSet(&vertices[0], static_cast<unsigned int>(vertices.size()));
     m_root->faces.resize(faces.size(), 0);
+    char text[240];
     for (unsigned int i = 0; i < faces.size(); ++i)
         m_root->faces[i] = &m_faces[i];
     build(*m_root, 1);

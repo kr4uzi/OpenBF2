@@ -91,6 +91,55 @@ bool LightSourceTemplate::readBinary(io::IStream*)        { return false; }
 
 IObject* LightSourceTemplate::createObject() const { return new LightSource(this); }
 
+bool LightSourceTemplate::makeScript(io::IStream* stream)
+{
+    if (!ObjectTemplate::makeScript(stream)) return false;
+    std::ostringstream out;
+    out << "ObjectTemplate.lightType " << LightSourceTypeNames[m_lightTypeEnum] << std::endl;
+    out << "ObjectTemplate.isDynamic " << m_isDynamic << std::endl;
+    out << "ObjectTemplate.castsStaticShadow " << m_castsStaticShadow << std::endl;
+    out << "ObjectTemplate.castsDynamicShadow " << m_castsDynamicShadow << std::endl;
+    out << "ObjectTemplate.selfLights " << m_selfLights << std::endl;
+    out << "ObjectTemplate.selfShadows " << m_selfShadows << std::endl;
+    out << "ObjectTemplate.supportsPerVertex " << m_supportsPerVertex << std::endl;
+    out << "ObjectTemplate.supportsPerPixel " << m_supportsPerPixel << std::endl;
+    out << "ObjectTemplate.supportsGlow " << m_supportsGlow << std::endl;
+    out << "ObjectTemplate.supportsEmitter " << m_supportsEmitter << std::endl;
+    out << "ObjectTemplate.affectLightmappedObjects " << m_affectLightmappedObjects << std::endl;
+    out << "ObjectTemplate.affectingType " << m_affectingType << std::endl;
+    out << "ObjectTemplate.attenuationRange1 " << m_attenuationRange1 << std::endl;
+    out << "ObjectTemplate.attenuationRange2 " << m_attenuationRange2 << std::endl;
+    std::ostream& color = out << "ObjectTemplate.color ";
+    color << m_color.x << '/';
+    color << m_color.y << '/';
+    color << m_color.z << std::endl;
+    std::ostream& specColor = out << "ObjectTemplate.speccolor ";
+    specColor << m_specColor.x << '/';
+    specColor << m_specColor.y << '/';
+    specColor << m_specColor.z << std::endl;
+    out << "ObjectTemplate.HDRIntensity " << m_HDRIntensity << std::endl;
+    out << "ObjectTemplate.coneAngle1 " << m_coneAngle1 << std::endl;
+    out << "ObjectTemplate.coneAngle2 " << m_coneAngle2 << std::endl;
+    out << "ObjectTemplate.projectorTexture " << m_projectorTexture << std::endl;
+    out << "ObjectTemplate.projectorFov " << m_projectorFov << std::endl;
+    out << "ObjectTemplate.projectorAspect " << m_projectorAspect << std::endl;
+    out << "ObjectTemplate.projectorNear " << m_projectorNear << std::endl;
+    out << "ObjectTemplate.projectorFar " << m_projectorFar << std::endl;
+    out << "ObjectTemplate.enabled " << m_enabled << std::endl;
+    out << "ObjectTemplate.fov " << m_fov << std::endl;
+    out << "ObjectTemplate.objectShadows " << m_objectShadows << std::endl;
+    out << "ObjectTemplate.shadowIntensity " << m_shadowIntensity << std::endl;
+    out << "ObjectTemplate.softness " << m_softness << std::endl;
+    out << "ObjectTemplate.intensity " << m_intensity << std::endl;
+    out << "ObjectTemplate.flicker " << m_flicker << std::endl;
+    std::ostream& scale = out << "ObjectTemplate.scale ";
+    scale << m_scale.x << '/';
+    scale << m_scale.y << '/';
+    scale << m_scale.z << std::endl;
+    const std::string text = out.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
+}
+
  
 void LightSourceTemplate::setLightType(const std::string& name)
 {
@@ -374,45 +423,6 @@ void LightSourceTemplate::setFlicker(float v)
     m_flicker = r;                                 
 }
 
-bool LightSourceTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:35986 */ {
-    if (!ObjectTemplate::makeScript(stream)) return false;
-    std::ostringstream out;
-    out << "ObjectTemplate.lightType " << LightSourceTypeNames[m_lightTypeEnum] << std::endl;
-    out << "ObjectTemplate.isDynamic " << m_isDynamic << std::endl;
-    out << "ObjectTemplate.castsStaticShadow " << m_castsStaticShadow << std::endl;
-    out << "ObjectTemplate.castsDynamicShadow " << m_castsDynamicShadow << std::endl;
-    out << "ObjectTemplate.selfLights " << m_selfLights << std::endl;
-    out << "ObjectTemplate.selfShadows " << m_selfShadows << std::endl;
-    out << "ObjectTemplate.supportsPerVertex " << m_supportsPerVertex << std::endl;
-    out << "ObjectTemplate.supportsPerPixel " << m_supportsPerPixel << std::endl;
-    out << "ObjectTemplate.supportsGlow " << m_supportsGlow << std::endl;
-    out << "ObjectTemplate.supportsEmitter " << m_supportsEmitter << std::endl;
-    out << "ObjectTemplate.affectLightmappedObjects " << m_affectLightmappedObjects << std::endl;
-    out << "ObjectTemplate.affectingType " << m_affectingType << std::endl;
-    out << "ObjectTemplate.attenuationRange1 " << m_attenuationRange1 << std::endl;
-    out << "ObjectTemplate.attenuationRange2 " << m_attenuationRange2 << std::endl;
-    out << "ObjectTemplate.color " << m_color.x << '/' << m_color.y << '/' << m_color.z << std::endl;
-    out << "ObjectTemplate.speccolor " << m_specColor.x << '/' << m_specColor.y << '/' << m_specColor.z << std::endl;
-    out << "ObjectTemplate.HDRIntensity " << m_HDRIntensity << std::endl;
-    out << "ObjectTemplate.coneAngle1 " << m_coneAngle1 << std::endl;
-    out << "ObjectTemplate.coneAngle2 " << m_coneAngle2 << std::endl;
-    out << "ObjectTemplate.projectorTexture " << m_projectorTexture << std::endl;
-    out << "ObjectTemplate.projectorFov " << m_projectorFov << std::endl;
-    out << "ObjectTemplate.projectorAspect " << m_projectorAspect << std::endl;
-    out << "ObjectTemplate.projectorNear " << m_projectorNear << std::endl;
-    out << "ObjectTemplate.projectorFar " << m_projectorFar << std::endl;
-    out << "ObjectTemplate.enabled " << m_enabled << std::endl;
-    out << "ObjectTemplate.fov " << m_fov << std::endl;
-    out << "ObjectTemplate.objectShadows " << m_objectShadows << std::endl;
-    out << "ObjectTemplate.shadowIntensity " << m_shadowIntensity << std::endl;
-    out << "ObjectTemplate.softness " << m_softness << std::endl;
-    out << "ObjectTemplate.intensity " << m_intensity << std::endl;
-    out << "ObjectTemplate.flicker " << m_flicker << std::endl;
-    out << "ObjectTemplate.scale " << m_scale.x << '/' << m_scale.y << '/' << m_scale.z << std::endl;
-    const std::string text = out.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
-}
 float LightSourceTemplate::getFlicker() const                    { return m_flicker; }
 void LightSourceTemplate::setEnabled(bool v)                     { m_enabled = v; }
 

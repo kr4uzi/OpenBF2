@@ -2072,26 +2072,27 @@ bool io::NetworkManager::setNetUpdate(io::BitStream& stream, io::NetworkableDesc
 bool io::NetworkManager::getBaseLine(io::BaseLineData& baseLine,
                                      io::NetworkableDescriptor* descriptor,
                                      bool resetBaseLineCursor)
-/* RECON: different 33:63854 */ {
+{
+    BF_ASSERT(descriptor != 0);
+
     if (!descriptor)
         return false;
 
     if (resetBaseLineCursor)
         baseLine.m_cursor = 0;
 
-    char debugText[352];
-    (void)debugText;
-
     typedef std::vector<UniqueNetProperty>::iterator PropIter;
-    for (PropIter it = descriptor->properties.begin();
-         it != descriptor->properties.end(); ++it)
+    PropIter it;
+    for (it = descriptor->properties.begin(); it != descriptor->properties.end(); ++it)
     {
-        UniqueNetProperty& property = *it;
-        if (property.networkables.empty())
+        if (it->networkables.empty())
             return false;
-        INetworkable* const networkable = property.networkables[0];
-        if (networkable && !networkable->getBaseLine(baseLine))    
-            return false;
+        INetworkable* const networkable = it->networkables[0];
+        if (networkable)
+        {
+            if (!networkable->getBaseLine(baseLine))
+                return false;
+        }
     }
     return true;
 }

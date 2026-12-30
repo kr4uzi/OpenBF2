@@ -87,31 +87,35 @@ void TargetObject::initNetworkableComp()
 
  
 bool TargetObject::initTargetId()
-/* RECON: different 33:29054 */ {
-    if (m_targetObjectId != -1)
-        return true;
-
-    if (getNetworkable())
+{
+    if (m_targetObjectId == -1)
     {
-        m_targetObjectId = getNetworkable()->m_networkableId;
+        if (getNetworkable())
+        {
+            m_targetObjectId = getNetworkable()->m_networkableId;
+        }
+        else
+        {
+            io::INetworkable* rootNetworkable = getRootParent(this)->getNetworkable();
+            if (rootNetworkable)
+                m_targetObjectId = rootNetworkable->m_networkableId;
+        }
+
+        if (m_targetObjectId == -1)
+        {
+            m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;
+            if (m_targetObjectId == -1)
+            {
+                if (assertionsEnabled)
+                {
+                    std::string message = formatString("Failed to create target id");
+                    Debug(DEBUGTYPE_6, "Game/Objects/Game/TargetObject.cpp", 110) << message;
+                }
+                return false;
+            }
+        }
     }
-    else
-    {
-        io::INetworkable* rootNetworkable = getRootParent(this)->getNetworkable();
-        if (rootNetworkable)
-            m_targetObjectId = rootNetworkable->m_networkableId;
-    }
-
-    if (m_targetObjectId != -1)
-        return true;
-
-    m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;
-    if (m_targetObjectId != -1)
-        return true;
-
-    if (0)
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/TargetObject.cpp", 110) << "Failed to create target id";
-    return false;
+    return true;
 }
 
  

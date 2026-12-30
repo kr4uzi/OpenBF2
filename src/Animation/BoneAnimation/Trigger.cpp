@@ -585,10 +585,10 @@ void ForwardTrigger::applyAnimations(AnimationSystem& system)
 
  
 bool ForwardTrigger::update(AnimationSystem& system)
-/* RECON: different 33:11061 */ {
+{
     hfe::Vec3 value = scaledMovement(system.m_movement, system.m_movementSpeed);
     if (m_triggerOnAcceleration)
-        value = system.m_movementRate;
+        value.set(system.m_movementRate.x, system.m_movementRate.y, system.m_movementRate.z);
     if (isWithinRange(value.z))
         return Trigger::update(system);
     return true;

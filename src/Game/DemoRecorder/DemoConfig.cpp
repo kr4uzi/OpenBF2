@@ -225,8 +225,11 @@ std::istream& operator>>(std::istream& is, DemoConfig& c)
         else if (t == "demo.vtunerepeatcount")  c.vtuneRepeatCount  = demoGetInt(is);
         else if (t == "" || t == "rem")         demoGetString(is);    
         else
-            Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 308)    
+        {
+            Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoConfig.cpp", 308)
                 << "Syntax error in demo config: " << t;
+            continue;
+        }
     }
     if (c.demoMode == DemoConfig::RENDER && !c.renderCompressed)
         c.renderFile = getFixPath(c.renderFile, '/');

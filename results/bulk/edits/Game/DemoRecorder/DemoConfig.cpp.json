@@ -59,6 +59,14 @@
     {
       "new": "    Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoConfig.cpp\", 140).getStream()\n",
       "old": "    Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoConfig.cpp\", 140)         \n"
+    },
+    {
+      "new": "        {\n            Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoConfig.cpp\", 308)\n",
+      "old": "            Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoConfig.cpp\", 308)    \n"
+    },
+    {
+      "new": "                << \"Syntax error in demo config: \" << t;\n            continue;\n        }\n    }\n",
+      "old": "                << \"Syntax error in demo config: \" << t;\n    }\n"
     }
   ],
   "version": 1

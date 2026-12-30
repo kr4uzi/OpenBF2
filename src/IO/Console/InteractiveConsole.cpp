@@ -128,8 +128,13 @@ void InteractiveConsole::autoCompletion()
     if (m_autoComplPresses == 1)
     {
         output(m_prompt + m_currentLineBuffer);
-        for (__typeof__(candidates.begin()) it = candidates.begin(); it != candidates.end(); ++it)
-            output(prefix.empty() ? *it : prefix + "." + *it);
+        for (std::list<std::string>::iterator it = candidates.begin(); it != candidates.end(); ++it)
+        {
+            std::string line(*it);
+            if (!prefix.empty())
+                line = prefix + '.' + line;
+            output(line);
+        }
     }
     m_autoComplLength = length;
 }

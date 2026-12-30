@@ -83,7 +83,7 @@ IObject* DestroyableObjectTemplate::createObject() const
 
  
 bool DestroyableObjectTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:32553 */ {
+{
     if (!SimpleObjectTemplate::makeScript(stream)) return false;
     std::ostringstream out;
     if (respawnDelay != 0.0f) out << "ObjectTemplate.respawnDelay " << respawnDelay << std::endl;
@@ -92,8 +92,14 @@ bool DestroyableObjectTemplate::makeScript(io::IStream* stream)
     {
         out << "ObjectTemplate.usedByAi " << usedByAi << std::endl;
         out << "ObjectTemplate.initiallyWalkable " << initiallyWalkable << std::endl;
-        out << "ObjectTemplate.minCorner " << minCorner[0] << '/' << minCorner[1] << '/' << minCorner[2] << std::endl;
-        out << "ObjectTemplate.maxCorner " << maxCorner[0] << '/' << maxCorner[1] << '/' << maxCorner[2] << std::endl;
+        std::ostream& minStream = out << "ObjectTemplate.minCorner ";
+        minStream << minCorner[0] << '/';
+        minStream << minCorner[1] << '/';
+        minStream << minCorner[2] << std::endl;
+        std::ostream& maxStream = out << "ObjectTemplate.maxCorner ";
+        maxStream << maxCorner[0] << '/';
+        maxStream << maxCorner[1] << '/';
+        maxStream << maxCorner[2] << std::endl;
     }
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();

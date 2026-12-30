@@ -842,7 +842,7 @@ IBase* Object::queryComponent(unsigned int classId, unsigned int interfaceId)
 
  
 bool Object::setComponent(unsigned int classId, IBase* component)
-/* RECON: different 33:47540 */ {
+{
     IObjectComponent* objectComponent = 0;
     if (component)
     {
@@ -853,12 +853,26 @@ bool Object::setComponent(unsigned int classId, IBase* component)
     }
 
     if (classId == IID_IPhysicsNode)
-        m_physicsNode = component ? component->queryInterface(classId) : 0;
+    {
+        if (component)
+            m_physicsNode = component->queryInterface(classId);
+        else
+            m_physicsNode = 0;
+    }
     else if (classId == ai::IID_IAIObject)
-        m_aiObject = component ? component->queryInterface(classId) : 0;
+    {
+        if (component)
+            m_aiObject = component->queryInterface(classId);
+        else
+            m_aiObject = 0;
+    }
     else if (classId == io::IID_INetworkable)
-        m_networkable = component
-            ? static_cast<io::INetworkable*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_networkable = static_cast<io::INetworkable*>(component->queryInterface(classId));
+        else
+            m_networkable = 0;
+    }
     else if (classId == IID_IResponsePhysics)
     {
         if (component)
@@ -874,65 +888,105 @@ bool Object::setComponent(unsigned int classId, IBase* component)
     }
     else if (classId == IID_ICollisionMesh)
     {
-        m_collisionMesh = component ? component->queryInterface(classId) : 0;
+        if (component)
+            m_collisionMesh = component->queryInterface(classId);
+        else
+            m_collisionMesh = 0;
         setBoundRadiusIsDirty(this);
     }
     else if (classId == IID_IArmorGLComp)
-        m_armorComponent = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_armorComponent = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_armorComponent = 0;
+    }
     else if (classId == IID_IPostProcessComp)
-        m_postProcessComponent = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_postProcessComponent = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_postProcessComponent = 0;
+    }
     else if (classId == IID_IVehicleHudComp)
-        m_vehicleHudComponent = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_vehicleHudComponent = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_vehicleHudComponent = 0;
+    }
     else if (classId == IID_IHelpHudComp)
-        m_helpHudComponent = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_helpHudComponent = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_helpHudComponent = 0;
+    }
     else if (classId == IID_IWeaponHudComp)
-        m_weaponHudComponent = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_weaponHudComponent = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_weaponHudComponent = 0;
+    }
     else if (classId == IID_IAbilityHudComp)
-        m_abilityHudComponent = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_abilityHudComponent = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_abilityHudComponent = 0;
+    }
     else if (classId == IID_IAbilityGLComp)
-        m_abilityGLComponent = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_abilityGLComponent = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_abilityGLComponent = 0;
+    }
     else if (classId == IID_IRadioGLComp)
-        m_radioGLComponent = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_radioGLComponent = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_radioGLComponent = 0;
+    }
     else if (classId == IID_IWarningHudComp)
-        m_warningHudComponent = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_warningHudComponent = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_warningHudComponent = 0;
+    }
     else if (classId == geom::IID_IGeometry)
     {
-        m_geometry = component ? component->queryInterface(classId) : 0;
+        if (component)
+            m_geometry = component->queryInterface(classId);
+        else
+            m_geometry = 0;
         setBoundRadiusIsDirty(this);
     }
     else if (classId == IID_IWindAffector)
-        m_windAffector = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_windAffector = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_windAffector = 0;
+    }
     else if (classId == IID_IStrategicObjectComp)
-        m_strategicObjectComponent = component
-            ? static_cast<IObjectComponent*>(component->queryInterface(classId)) : 0;
+    {
+        if (component)
+            m_strategicObjectComponent = static_cast<IObjectComponent*>(component->queryInterface(classId));
+        else
+            m_strategicObjectComponent = 0;
+    }
 
     if (component)
     {
         if (objectComponent)
-        {
-            ComponentMap::iterator slot = m_components.lower_bound(classId);
-            if (slot == m_components.end() || classId < slot->first)
-                slot = m_components.insert(
-                    slot, std::make_pair(classId, SmartPtr<IObjectComponent>()));
-            slot->second.assignQueriedInterface(objectComponent, component);
-        }
+            m_components[classId].replaceQueriedInterface(objectComponent, static_cast<IBase*>(0));
         else
-        {
-            BaseMap::iterator slot = m_bases.lower_bound(classId);
-            if (slot == m_bases.end() || classId < slot->first)
-                slot = m_bases.insert(slot, std::make_pair(classId, SmartPtr<IBase>()));
-            slot->second.assignQueriedInterface(component, component);
-        }
+            m_bases[classId].replaceQueriedInterface(component, static_cast<IBase*>(0));
+        component->addRef();
     }
     else
     {

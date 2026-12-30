@@ -350,6 +350,30 @@ IObject* StickyCollisionComp::getHostObject() const
  
 const Mat4& StickyCollisionComp::getStickTransformation() const { return m_stickTransform; }
 
+bool StickyCollisionCompTemplate::makeScript(io::IStream* stream)
+{
+    std::ostringstream script;
+    if (m_hasCollisionEffect)
+        script << "ObjectTemplate.collision.hasCollisionEffect " << m_hasCollisionEffect << std::endl;
+    if (m_isBouncing)
+        script << "ObjectTemplate.collision.bouncing " << m_isBouncing << std::endl;
+
+    if (!(fabsf(acosf(clampFloat(m_maxStickAngle, -1.0f, 1.0f)) * 57.295776f - -1.0f) <= FLT_EPSILON))
+        script << "ObjectTemplate.collision.maxStickAngle "
+               << acosf(clampFloat(m_maxStickAngle, -1.0f, 1.0f)) * 57.295776f << std::endl;
+
+    if (m_stickToStaticObjects)
+        script << "ObjectTemplate.collision.stickToStaticObjects "
+               << m_stickToStaticObjects << std::endl;
+    if (m_stickToVehicles)
+        script << "ObjectTemplate.collision.stickToVehicles " << m_stickToVehicles << std::endl;
+    if (m_stickToTerrain)
+        script << "ObjectTemplate.collision.stickToTerrain " << m_stickToTerrain << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
  
 bool StickyCollisionComp::handleCollision(IObject* target, const Vec3& velocity, const Vec3& normal,
                                           const Vec3& collisionOffset, int collisionType, int targetMaterial,
@@ -641,30 +665,6 @@ unsigned int StickyCollisionCompTemplate::getClassID() const
 void* StickyCollisionCompTemplate::queryImplementation(unsigned int classId)
 {
     return classId == getClassID() ? this : 0;
-}
-
-bool StickyCollisionCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:22788 */ {
-    std::ostringstream script;
-    if (m_hasCollisionEffect)
-        script << "ObjectTemplate.collision.hasCollisionEffect " << m_hasCollisionEffect << std::endl;
-    if (m_isBouncing)
-        script << "ObjectTemplate.collision.bouncing " << m_isBouncing << std::endl;
-
-    if (fabsf(acosf(clampFloat(m_maxStickAngle, -1.0f, 1.0f)) * 57.295776f - -1.0f) > FLT_EPSILON)
-        script << "ObjectTemplate.collision.maxStickAngle "
-               << acosf(clampFloat(m_maxStickAngle, -1.0f, 1.0f)) * 57.295776f << std::endl;
-
-    if (m_stickToStaticObjects)
-        script << "ObjectTemplate.collision.stickToStaticObjects "
-               << m_stickToStaticObjects << std::endl;
-    if (m_stickToVehicles)
-        script << "ObjectTemplate.collision.stickToVehicles " << m_stickToVehicles << std::endl;
-    if (m_stickToTerrain)
-        script << "ObjectTemplate.collision.stickToTerrain " << m_stickToTerrain << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
 }
 
  

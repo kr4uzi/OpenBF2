@@ -71,6 +71,30 @@
     {
       "new": "    m_supplyValueNeeded[0] = 0;\n    m_supplyValueNeeded[1] = 0;\n    m_supplyValue[0] = 0;\n    m_supplyValue[1] = 0;\n\n    m_materialVector.resize(std::max(m_materialVector.size(), 2u));\n    m_materialVector[0] = std::make_pair(\"Rock_or_concrete\", 78u);\n    m_materialVector[1] = std::make_pair(\"Metal_solid\", 21u);\n",
       "old": "    if (m_materialVector.size() < 2)\n        m_materialVector.resize(2);\n    m_materialVector[0] = std::make_pair(std::string(\"Rock_or_concrete\"), 78u);\n    m_materialVector[1] = std::make_pair(std::string(\"Metal_solid\"), 21u);\n"
+    },
+    {
+      "new": "\nstatic inline bool isDifferent(const Vec3& a, const Vec3& b)\n{\n    return !isNearlyEqual(a, b);\n}\n\n// UNKNOWN: makeScript keeps a local object whose first word is cleared before the text is collected.\n// Only that store and the object's place in the frame are known, not its type, name or purpose.\nstruct UnknownScriptObject\n{\n    UnknownScriptObject() : m_unknown0(0) {}\n    ~UnknownScriptObject() {}\n\n    int m_unknown0;\n};\n\nbool ControlPointTemplate::makeScript(io::IStream* stream)\n",
+      "old": "\nbool ControlPointTemplate::makeScript(io::IStream* stream)\n"
+    },
+    {
+      "new": "    if (isDifferent(radiusOffset, TemplateVec3(0.0f, 0.0f, 0.0f)))\n        out << \"ObjectTemplate.radiusOffset \" << radiusOffset.x << \"/\" << radiusOffset.y << \"/\" << radiusOffset.z << std::endl;\n",
+      "old": "    if (!isNearlyEqual(radiusOffset, Vec3(0.0f, 0.0f, 0.0f)))\n        out << \"ObjectTemplate.radiusOffset \" << radiusOffset.x << '/' << radiusOffset.y << '/' << radiusOffset.z << std::endl;\n"
+    },
+    {
+      "new": "        out << \"ObjectTemplate.MinimapNameOffset \" << minimapNameOffset.x << \"/\" << minimapNameOffset.y << std::endl;\n",
+      "old": "        out << \"ObjectTemplate.MinimapNameOffset \" << minimapNameOffset.x << '/' << minimapNameOffset.y << std::endl;\n"
+    },
+    {
+      "new": "            out << \"ObjectTemplate.supplyGroupNeeded \" << team + 1 << \" \" << it->group << \" \" << it->needed << std::endl;\n        if (m_supplyValueNeeded[team]) out << \"ObjectTemplate.supplyValueNeededTeam\" << team + 1 << \" \" << m_supplyValueNeeded[team] << std::endl;\n        if (m_supplyValue[team]) out << \"ObjectTemplate.supplyValueTeam\" << team + 1 << \" \" << m_supplyValue[team] << std::endl;\n",
+      "old": "            out << \"ObjectTemplate.supplyGroupNeeded \" << team + 1 << ' ' << it->group << ' ' << it->needed << std::endl;\n        if (m_supplyValueNeeded[team]) out << \"ObjectTemplate.supplyValueNeededTeam\" << team + 1 << ' ' << m_supplyValueNeeded[team] << std::endl;\n        if (m_supplyValue[team]) out << \"ObjectTemplate.supplyValueTeam\" << team + 1 << ' ' << m_supplyValue[team] << std::endl;\n"
+    },
+    {
+      "new": "    out << \"ObjectTemplate.hoistMinMax \" << hoistMinMax.x << \"/\" << hoistMinMax.y << std::endl;\n",
+      "old": "    out << \"ObjectTemplate.hoistMinMax \" << hoistMinMax.x << '/' << hoistMinMax.y << std::endl;\n"
+    },
+    {
+      "new": "        if (!m_flagTemplateTeam[team].empty()) out << \"ObjectTemplate.flagTemplateTeam\" << team << \" \" << m_flagTemplateTeam[team] << std::endl;\n    UnknownScriptObject unknown;\n",
+      "old": "        if (!m_flagTemplateTeam[team].empty()) out << \"ObjectTemplate.flagTemplateTeam\" << team << ' ' << m_flagTemplateTeam[team] << std::endl;\n"
     }
   ],
   "version": 1

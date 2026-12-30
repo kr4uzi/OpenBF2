@@ -67,6 +67,14 @@
     {
       "new": "            IWeapon* const weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n            if (weapon)\n                m_weapons[getWeaponIdFromActivationId(weapon->getWeaponActivate(), weapon->getWeaponFire())] =\n                    weapon;\n        }\n    }\n    else\n    {\n        for (std::vector<world::IObject*>::const_iterator it = firstSlotWeapons.begin();\n             it != firstSlotWeapons.end(); it++)\n        {\n            IWeapon* const weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n            if (weapon)\n                m_weapons[getWeaponIdFromActivationId(weapon->getWeaponActivate(), weapon->getWeaponFire())] =\n                    weapon;\n        }\n    }\n\n    const std::vector<IWeapon*>& table = getWeapons();\n",
       "old": "        IWeapon* const weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n        if (weapon)\n            m_weapons[getWeaponIdFromActivationId(weapon->getWeaponActivate(), weapon->getWeaponFire())] =\n                weapon;\n    }\n\n    const std::vector<IWeapon*>& table = getWeapons();\n"
+    },
+    {
+      "new": "{\n    BF_ASSERT(m_object);\n    world::IObjectTemplate* const objectTemplate =\n",
+      "old": "{\n    world::IObjectTemplate* const objectTemplate =\n"
+    },
+    {
+      "new": "    Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/AIObjectArmament.cpp\", 410, \"\").getStream()\n",
+      "old": "    Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/AIObjectArmament.cpp\", 410, \"\")\n"
     }
   ],
   "version": 1

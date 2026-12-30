@@ -225,35 +225,6 @@ void GameLogic::destroyAllControlPoints()
  
  
  
-bool GameLogic::loadInitFile(const std::string& path)
-/* RECON: different 33:40476 */ {
-    std::string file = path;
-    file.append("Init.con");
-
-    if (!io::fileManager->fileExists(file))
-    {
-        Debug(DEBUGTYPE_6, "Game/GameLogic/GameLogic.cpp", 1714)
-            << "Level init.con file not found:" << file;
-        return false;
-    }
-
-    io::mainConsole->run(file, "", "", "", "", "", "", "", "", io::Console::ignoredString_);
-
-    const int worldSize =
-        reinterpret_cast<world::IHeightmapCluster*>(world::heightmapCluster)
-            ->getHeightmapSize();                                              
-    world::objectManager->initGrid(Vec2(-worldSize * 0.5f, -worldSize * 0.5f),
-                                   Vec2(worldSize * 0.5f, worldSize * 0.5f),
-                                   7, Vec3(0.0f, 200.0f, 2000.0f));
-    settings->intSet(std::string("GLSWorldSizeX"), worldSize);
-    settings->intSet(std::string("GLSWorldSizeZ"), worldSize);
-    return true;
-}
-
- 
- 
- 
- 
 bool GameLogic::loadAllConFiles(const std::string& path)
 /* RECON: different 33:19911 */ {
     const std::string common    = "\\common\\";
@@ -423,6 +394,31 @@ void GameLogic::beginLoadStats(const std::string& levelPath)
     if (isDedicated())
         stat->setSecondsBetweenCallbacks(static_cast<double>(1.0f / 30.0f));
     stat->registerLoadCallback(&loadCallback);
+}
+
+bool GameLogic::loadInitFile(const std::string& path)
+/* RECON: different 33:40476 */ {
+    std::string file = path;
+    file.append("Init.con");
+
+    if (!io::fileManager->fileExists(file))
+    {
+        Debug(DEBUGTYPE_6, "Game/GameLogic/GameLogic.cpp", 1714)
+            << "Level init.con file not found:" << file;
+        return false;
+    }
+
+    io::mainConsole->run(file, "", "", "", "", "", "", "", "", io::Console::ignoredString_);
+
+    const int worldSize =
+        reinterpret_cast<world::IHeightmapCluster*>(world::heightmapCluster)
+            ->getHeightmapSize();
+    world::objectManager->initGrid(Vec2(-worldSize * 0.5f, -worldSize * 0.5f),
+                                   Vec2(worldSize * 0.5f, worldSize * 0.5f),
+                                   7, Vec3(0.0f, 200.0f, 2000.0f));
+    settings->intSet(std::string("GLSWorldSizeX"), worldSize);
+    settings->intSet(std::string("GLSWorldSizeZ"), worldSize);
+    return true;
 }
 
 namespace {

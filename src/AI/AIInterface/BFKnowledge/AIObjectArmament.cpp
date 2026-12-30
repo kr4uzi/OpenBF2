@@ -113,7 +113,8 @@ void AIObjectArmament::createInformationPlugIn(unsigned int handle, bool real)
  
  
 int AIObjectArmament::getActiveWeapon() const
-/* RECON: different 33:33192 */ {
+{
+    BF_ASSERT(m_object);
     world::IObjectTemplate* const objectTemplate =
         const_cast<world::IObjectTemplate*>(m_object->getObject()->getTemplate());
     if (objectTemplate->queryImplementation(world::CID_PlayerControlObjectTemplate))      
@@ -136,7 +137,7 @@ int AIObjectArmament::getActiveWeapon() const
         return static_cast<world::IItemObject*>(weapon->queryInterface(world::IID_IItemObject))
                    ->getItemIndex() - 1;                                              
     }
-    Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/AIObjectArmament.cpp", 410, "")
+    Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/AIObjectArmament.cpp", 410, "").getStream()
         << "Unknown implementation of playercontrolobject";
     return -1;
 }

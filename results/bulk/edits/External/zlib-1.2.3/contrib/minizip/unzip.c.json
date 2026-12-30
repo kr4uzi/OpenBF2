@@ -11,6 +11,18 @@
     {
       "new": "    return unzOpenCurrentFile3(file, method, level, raw, (const char*)0);\n",
       "old": "    return unzOpenCurrentFile3(file, method, level, raw, NULL);\n"
+    },
+    {
+      "new": "#define UNZ_BUFSIZE (65536)\n",
+      "old": "#define UNZ_BUFSIZE (16384)\n"
+    },
+    {
+      "new": "",
+      "old": "      {\n        TRYFREE(pfile_in_zip_read_info);\n"
+    },
+    {
+      "new": "        return err;\n        /* windowBits is passed < 0 to tell that there is no zlib header.\n",
+      "old": "        return err;\n      }\n        /* windowBits is passed < 0 to tell that there is no zlib header.\n"
     }
   ],
   "version": 1

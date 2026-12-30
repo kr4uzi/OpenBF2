@@ -23,6 +23,10 @@
     {
       "new": "    struct Statistics\n    {\n        unsigned int minimum, maximum, total, count;\n        Statistics() : maximum(0), total(0), count(0) {}\n    };\n\n    Statistics m_faceStatistics;\n    Statistics m_depthStatistics;\n",
       "old": "    unsigned int m_minFaces, m_maxFaces, m_totalFaces, m_nonemptyLeaves;  \n    unsigned int m_minDepth, m_deepestDepth, m_totalDepth, m_depthSamples;  \n"
+    },
+    {
+      "new": "        children[0] = children[1] = 0;\n",
+      "old": "        children[0] = 0;\n        children[1] = 0;\n"
     }
   ],
   "version": 1

@@ -527,6 +527,14 @@
     {
       "new": "    world::objectManager->initGrid(Vec2(-worldSize * 0.5f, -worldSize * 0.5f),\n                                   Vec2(worldSize * 0.5f, worldSize * 0.5f),\n                                   7, Vec3(0.0f, 200.0f, 2000.0f));\n",
       "old": "    const float half = worldSize * 0.5f;\n    Vec2 gridMin;  gridMin.x = -half;  gridMin.y = -half;     \n    Vec2 gridMax;  gridMax.x =  half;  gridMax.y =  half;     \n    Vec3 gridOrigin;  gridOrigin.x = 0.0f;  gridOrigin.y = 200.0f;  gridOrigin.z = 2000.0f;\n    world::objectManager->initGrid(gridMin, gridMax, 7, gridOrigin);           \n"
+    },
+    {
+      "new": "",
+      "old": "bool GameLogic::loadInitFile(const std::string& path)\n{\n    std::string file = path;\n    file.append(\"Init.con\");\n\n    if (!io::fileManager->fileExists(file))\n    {\n        Debug(DEBUGTYPE_6, \"Game/GameLogic/GameLogic.cpp\", 1714)\n            << \"Level init.con file not found:\" << file;\n        return false;\n    }\n\n    io::mainConsole->run(file, \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", io::Console::ignoredString_);\n\n    const int worldSize =\n        reinterpret_cast<world::IHeightmapCluster*>(world::heightmapCluster)\n            ->getHeightmapSize();                                              \n    world::objectManager->initGrid(Vec2(-worldSize * 0.5f, -worldSize * 0.5f),\n                                   Vec2(worldSize * 0.5f, worldSize * 0.5f),\n                                   7, Vec3(0.0f, 200.0f, 2000.0f));\n    settings->intSet(std::string(\"GLSWorldSizeX\"), worldSize);\n    settings->intSet(std::string(\"GLSWorldSizeZ\"), worldSize);\n    return true;\n}\n\n \n \n \n \n"
+    },
+    {
+      "new": "    stat->registerLoadCallback(&loadCallback);\n}\n\nbool GameLogic::loadInitFile(const std::string& path)\n{\n    std::string file = path;\n    file.append(\"Init.con\");\n\n    if (!io::fileManager->fileExists(file))\n    {\n        Debug(DEBUGTYPE_6, \"Game/GameLogic/GameLogic.cpp\", 1714)\n            << \"Level init.con file not found:\" << file;\n        return false;\n    }\n\n    io::mainConsole->run(file, \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", io::Console::ignoredString_);\n\n    const int worldSize =\n        reinterpret_cast<world::IHeightmapCluster*>(world::heightmapCluster)\n            ->getHeightmapSize();\n    world::objectManager->initGrid(Vec2(-worldSize * 0.5f, -worldSize * 0.5f),\n                                   Vec2(worldSize * 0.5f, worldSize * 0.5f),\n                                   7, Vec3(0.0f, 200.0f, 2000.0f));\n    settings->intSet(std::string(\"GLSWorldSizeX\"), worldSize);\n    settings->intSet(std::string(\"GLSWorldSizeZ\"), worldSize);\n    return true;\n}\n",
+      "old": "    stat->registerLoadCallback(&loadCallback);\n}\n"
     }
   ],
   "version": 1
