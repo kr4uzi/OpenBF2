@@ -548,16 +548,19 @@ void Kit::addObjectToSoldier(IObject* soldier, IPlayer* player, IObject* obj)
  
  
 void Kit::initNetworkableComp()
-/* RECON: different 33:29698 */ {
+{
     const IObjectTemplate* const objectTemplate = getTemplate();              
     if (!objectTemplate)
         return;
     if (objectTemplate->getNetworkableInfo().empty())
-        std::abort();                                                         
-    if (!objectTemplate->getNetworkableInfo().empty()                         
+    {
+        std::abort();
+        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit has no networkable info";
+    }
+    if (!objectTemplate->getNetworkableInfo().empty()
         && !setNetworkableComp(this, CID_KitNetworkable))
     {
-        Debug(DEBUGTYPE_6, "Game/Objects/Game/kit.cpp", 544)
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/kit.cpp", 544).getStream()
             << formatString("Failed to create KitNetworkable");
     }
 }

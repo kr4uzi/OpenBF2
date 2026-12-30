@@ -19,6 +19,18 @@
     {
       "new": "static int stub_3(int*) /* RECON: stub 33:47041 */ { int a[40]; a[0] = 0; stub_3(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_3(a); } return x+y+z; }  \nIAIObjectPlugIn* AITemplatePhysical::createPlugIn(IAIObject* object, AITemplate*  )\n",
       "old": " \nIAIObjectPlugIn* AITemplatePhysical::createPlugIn(IAIObject* object, AITemplate*  )\n"
+    },
+    {
+      "new": "    IBase* const physics =\n        object->getObject()->queryComponent(world::IID_IPhysicsNode, world::IID_IPhysicsNode);\n",
+      "old": "    world::IPhysicsNode* const physics = static_cast<world::IPhysicsNode*>(\n        object->getObject()->queryComponent(world::IID_IPhysicsNode, world::IID_IPhysicsNode));\n"
+    },
+    {
+      "new": "        m_mass = static_cast<world::IPhysicsNode*>(physics)->getMass();\n",
+      "old": "        m_mass = physics->getMass();                                                 \n"
+    },
+    {
+      "new": "        BF_ASSERT(mesh);\n        const LocalBoundingBox* const box =mesh->getBoundingBox(1);                 \n",
+      "old": "        const LocalBoundingBox* const box = mesh->getBoundingBox(1);                 \n"
     }
   ],
   "version": 1

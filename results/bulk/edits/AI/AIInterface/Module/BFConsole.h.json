@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "      unsigned char m_opaque0[4];\n",
+      "old": "      unsigned char m_opaque0[4];     \n"
+    }
+  ],
+  "version": 1
+}

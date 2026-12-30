@@ -463,6 +463,26 @@
     {
       "new": "        }\n        IPlayerControlObject* m_ptr;\n    };\n    PcoRef rootPco(getRootParent(this));\n    if (!rootPco.m_ptr)\n        return team;\n    typedef std::map<int, IPlayerControlObject*> PcoMap;\n    for (PcoMap::const_iterator it = static_cast<const PcoMap*>(rootPco.m_ptr->getPcos())->begin();\n         it != static_cast<const PcoMap*>(rootPco.m_ptr->getPcos())->end(); ++it)\n    {\n        IPlayer* occupant = it->second->getOccupingPlayer();\n        if (!occupant)\n            continue;\n        team = occupant->getTeam();\n        break;\n    }\n    return team;\n",
       "old": "        }\n    }\n    return team;\n"
+    },
+    {
+      "new": " \ninline IPlayer* weakPlayerTarget(int* ctrl)\n{\n    return ctrl ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(ctrl)->target : 0;\n}\n\nvoid PlayerControlObject::setActiveWeapon(IObject* newWeapon, int slot)\n",
+      "old": " \nvoid PlayerControlObject::setActiveWeapon(IObject* newWeapon, int slot)\n"
+    },
+    {
+      "new": "    for (int i = 0; i < static_cast<int>(m_slotWeapons[slot].size()); ++i)\n",
+      "old": "    std::vector<IObject*>& weapons = m_slotWeapons[slot];\n    for (unsigned int i = 0; i < weapons.size(); ++i)\n"
+    },
+    {
+      "new": "        if (m_slotWeapons[slot][i] != newWeapon)\n",
+      "old": "        if (weapons[i] != newWeapon)\n"
+    },
+    {
+      "new": "            if (weakPlayerTarget(m_occupyingPlayer)\n                && weakPlayerTarget(m_occupyingPlayer) == playerManager->getLocalHumanPlayer())\n",
+      "old": "            IPlayer* const player = m_occupyingPlayer\n                ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target : 0;\n            if (player && player == playerManager->getLocalHumanPlayer())\n"
+    },
+    {
+      "new": "                payload[0] = itemObjectGetItemIndex(item);\n                payload[1] = i;\n",
+      "old": "                payload[0] = itemObjectGetItemIndex(item);           \n                payload[1] = static_cast<int>(i);\n"
     }
   ],
   "version": 1

@@ -1,4 +1,4 @@
-#line 1 "Scene/Object/ObjectManager.h"
+/* RECON: partial */ #line 1 "Scene/Object/ObjectManager.h"
  
  
  
@@ -341,15 +341,33 @@ private:
 
      
      
+    struct CullPosition
+    {
+        float x, y, z;
+
+        CullPosition() /* RECON: unverified */ {}
+        CullPosition(float x_, float y_, float z_) : x(x_), y(y_), z(z_) /* RECON: unverified */ {}
+    };
+
     struct CullConsts
     {
-        float minCullDistance;       
-        float radiusBias;            
-        float cullConstScale;        
-        float distanceCullConst;     
-        float cameraX;               
-        float cameraY;               
-        float cameraZ;               
+        CullConsts() /* RECON: unverified */ {}
+        CullConsts(const CullConsts& other)
+            : minCullDistance(other.minCullDistance)
+            , radiusBias(other.radiusBias)
+            , cullConstScale(other.cullConstScale)
+            , distanceCullConst(other.distanceCullConst)
+            , camera(other.camera.x, other.camera.y, other.camera.z)
+            , fadeStep(other.fadeStep)
+            , radiusThreshold(other.radiusThreshold)
+        /* RECON: unverified */ {
+        }
+
+        float minCullDistance;
+        float radiusBias;
+        float cullConstScale;
+        float distanceCullConst;
+        CullPosition camera;
         float fadeStep;              
         float radiusThreshold;       
     };

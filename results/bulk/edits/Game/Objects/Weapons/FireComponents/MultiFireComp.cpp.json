@@ -107,6 +107,22 @@
     {
       "new": "    std::list<std::string>::iterator it(0);\n",
       "old": "    std::list<std::string>::const_iterator it;\n"
+    },
+    {
+      "new": "        launchProjectile(-1);\n",
+      "old": "        const bool launched = launchProjectile(-1);\n        if (m_multiTemplate->getFireLaunchDelayInTicks() == 0 || !launched)\n            result = 1;\n"
+    },
+    {
+      "new": "        launchProjectile(0);\n",
+      "old": "        const bool launched = launchProjectile(0);\n        if (m_multiTemplate->getFireLaunchDelayInTicks() == 0 || !launched)\n            result = 1;\n"
+    },
+    {
+      "new": "    else\n",
+      "old": "    else if (m_maxShots > 0)\n"
+    },
+    {
+      "new": "    if (result == 0)\n    {\n        result = m_multiTemplate->getFireStartDelay().value != 0.0f;\n        if (result && !m_multiTemplate->getUseSequentialBarrels())\n            result = barrelCount;\n    }\n",
+      "old": "    if (result == 0 && m_multiTemplate->getFireLaunchDelay() != 0.0f)\n        return m_multiTemplate->getUseSequentialBarrels() ? 1 : barrelCount;\n"
     }
   ],
   "version": 1

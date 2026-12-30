@@ -36,7 +36,14 @@ Vec3 springStatsColour()
     Vec3 c; c.x = 50.0f; c.y = 50.0f; c.z = 50.0f;
     return c;
 }
-}  
+
+#if DEDICATED && !defined(_MSC_VER)
+inline bool springStateChanged(const Vec3& next, const Vec3& prev)
+/* RECON: unverified */ {
+    return !spring_state_arithmetic::unchanged(next, prev);
+}
+#endif
+}
 io::RegistredNetworkStats SpringNetworkable::m_stats("SpringNetworkable", springStatsColour());
 int SpringNetworkable::globalUseSpringFix = 1;
 
@@ -170,7 +177,7 @@ void SpringNetworkable::updateStateMask(unsigned int* stateMask)
     const Vec3& prev = m_baselines[m_prev].position;
     const float eps  = 1.1920929e-7f;
 #if DEDICATED && !defined(_MSC_VER)
-    if (!spring_state_arithmetic::unchanged(next, prev))
+    if (springStateChanged(next, prev))
         *stateMask |= 0x01;
 #else
     if (!(std::fabs(next.x - prev.x) <= eps

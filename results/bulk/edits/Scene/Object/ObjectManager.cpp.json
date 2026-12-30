@@ -447,6 +447,46 @@
     {
       "new": "    m_latencyCompensationCuller->initQuadTree(centre, quarterScale * extent.x, 32.0f, rootWidth);\n",
       "old": "    m_latencyCompensationCuller->initQuadTree(centre, extent.x * 0.25f, 32.0f, rootWidth);\n"
+    },
+    {
+      "new": "    const float dx = consts.camera.x - position.x;\n    const float dy = consts.camera.y - position.y;\n    const float dz = consts.camera.z - position.z;\n",
+      "old": "    const float dx = consts.cameraX - position.x;\n    const float dy = consts.cameraY - position.y;\n    const float dz = consts.cameraZ - position.z;\n"
+    },
+    {
+      "new": "        const float repeatedDx = consts.camera.x - repeatedPosition.x;\n        const float repeatedDy = consts.camera.y - repeatedPosition.y;\n        const float repeatedDz = consts.camera.z - repeatedPosition.z;\n",
+      "old": "        const float repeatedDx = consts.cameraX - repeatedPosition.x;\n        const float repeatedDy = consts.cameraY - repeatedPosition.y;\n        const float repeatedDz = consts.cameraZ - repeatedPosition.z;\n"
+    },
+    {
+      "new": "    const Vec3& cameraPosition = *reinterpret_cast<const Vec3*>(&consts.camera.x);\n",
+      "old": "    const Vec3& cameraPosition = *reinterpret_cast<const Vec3*>(&consts.cameraX);\n"
+    },
+    {
+      "new": "    bool enabled = (object->getFlags() & 1u) == 0;\n    if (enabled)\n    {\n    if (predicator && !predicator->predicate(object))\n",
+      "old": "    if ((object->getFlags() & 1u) != 0)\n        return;\n\n    if (predicator && !predicator->predicate(object))        \n"
+    },
+    {
+      "new": "    const IObjectTemplate* const objectTemplate = object->getTemplate();\n",
+      "old": "    CullConsts localConsts;\n    CullConsts localSubConsts;\n"
+    },
+    {
+      "new": "",
+      "old": "    const IObjectTemplate* const objectTemplate = object->getTemplate();\n     \n"
+    },
+    {
+      "new": "        CullConsts localConsts(consts);\n        CullConsts localSubConsts(subConsts);\n",
+      "old": "        localConsts    = consts;\n        localSubConsts = subConsts;\n"
+    },
+    {
+      "new": "        const CullConsts* fadeConsts = selectedConsts;\n\n        if (selectedConsts->radiusThreshold > scaledRadius)\n            fadeConsts = selectedSubConsts;\n",
+      "old": "        const CullConsts* fadeConsts = selectedSubConsts;\n         \n        if (!(selectedConsts->radiusThreshold > scaledRadius))\n            fadeConsts = selectedConsts;\n"
+    },
+    {
+      "new": "        cullAndAddObjectHierarchy(child, out, predicator, *selectedConsts, *selectedSubConsts);\n    }\n    }\n",
+      "old": "        cullAndAddObjectHierarchy(child, out, predicator, *selectedConsts, *selectedSubConsts);\n    }\n"
+    },
+    {
+      "new": "    consts.camera.x = frustumTransform.m[12];\n    consts.camera.y = frustumTransform.m[13];\n    consts.camera.z = frustumTransform.m[14];\n",
+      "old": "    consts.cameraX = frustumTransform.m[12];\n    consts.cameraY = frustumTransform.m[13];\n    consts.cameraZ = frustumTransform.m[14];\n"
     }
   ],
   "version": 1

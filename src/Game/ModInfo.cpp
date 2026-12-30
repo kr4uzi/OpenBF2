@@ -25,18 +25,17 @@ static std::string makeDirName(const std::string& name)
     const std::string clientSuffix("_client.zip");
     const std::string serverSuffix("_server.zip");
     std::string::size_type clientPos = name.find(clientSuffix, 0);
-    if (clientPos != std::string::npos)
+    std::string::size_type serverPos = std::string::npos;
+    if (clientPos == std::string::npos)
     {
-        result = name.substr(0, clientPos);
+        serverPos = name.find(serverSuffix, 0);
+        if (serverPos == std::string::npos)
+            result = name;
+        else
+            result = name.substr(0, serverPos);
     }
     else
-    {
-        std::string::size_type serverPos = name.find(serverSuffix, 0);
-        if (serverPos != std::string::npos)
-            result = name.substr(0, serverPos);
-        else
-            result = name;
-    }
+        result = name.substr(0, clientPos);
     return result;
 }
 

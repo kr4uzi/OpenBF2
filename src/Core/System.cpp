@@ -266,6 +266,26 @@ void System::resetExactTime()
 }
 
  
+void System::advanceExactTime(unsigned int deltaMicroSeconds)
+/* RECON: different 33:34326 */ {
+
+
+    unsigned long long microSeconds = deltaMicroSeconds;
+    unsigned long long delta = g_frequency * microSeconds + g_deltaFraction;
+
+    g_deltaFraction = delta % 1000000;
+    unsigned long long deltaTicks = delta / 1000000;
+    g_oldTime += deltaTicks;
+
+    unsigned long long acc = deltaTicks * m_simulationRate + g_simTimeFraction;
+
+    g_simTimeTicks += acc / 100;
+    g_simTimeFraction = acc % 100;
+
+    m_exactTime = (double)g_simTimeTicks / (double)g_frequency;
+}
+
+
 void System::advanceExactTime()
 /* RECON: different 33:47225 */ {
     long long currentTime = getCurrentTime();
@@ -282,28 +302,6 @@ void System::advanceExactTime()
     g_simTimeFraction = acc % 100;       
 
      
-    m_exactTime = (double)g_simTimeTicks / (double)g_frequency;    
-}
-
- 
- 
-void System::advanceExactTime(unsigned int deltaMicroSeconds)    
-/* RECON: different 33:34326 */ {
-     
-     
-    unsigned long long microSeconds = deltaMicroSeconds;
-    unsigned long long delta = g_frequency * microSeconds + g_deltaFraction;
-
-    g_deltaFraction = delta % 1000000;                       
-    unsigned long long deltaTicks = delta / 1000000;         
-    g_oldTime += deltaTicks;                                 
-
-    unsigned long long rate = m_simulationRate;
-    unsigned long long acc = g_simTimeFraction + deltaTicks * rate;
-
-    g_simTimeTicks += acc / 100;         
-    g_simTimeFraction = acc % 100;       
-
     m_exactTime = (double)g_simTimeTicks / (double)g_frequency;
 }
 

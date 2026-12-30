@@ -94,19 +94,6 @@ namespace {
  
  
  
-void reportLightCap(const LightSource& light, int line, const char* text)
-/* RECON: unverified */ {
-#if !DEDICATED || defined(_WIN32)
-     
-    Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", line);
-    const std::string& name = light.getName();
-#else
-    const std::string& name = light.getName();
-    Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", line);
-#endif
-    message << "Light source '" << name << "'" << text;
-}
-
 inline void copyLightVector(Vec3& dst, const Vec3& src)
 /* RECON: unverified */ {
     const float x = src.x;
@@ -116,22 +103,37 @@ inline void copyLightVector(Vec3& dst, const Vec3& src)
     dst.y = y;
     dst.z = z;
 }
-}  
 
- 
+inline Vec3 makeLightVector(float x, float y, float z)
+/* RECON: unverified */ {
+    Vec3 result;
+    float* v = &result.x;
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    return result;
+}
+}
+
+
 LightSource::LightSource(const LightSourceTemplate* objectTemplate)
     : Object(objectTemplate)
     , m_template(objectTemplate)
+    , m_direction(makeLightVector(0.0f, 0.0f, 0.0f))
+    , m_absoluteDirection(makeLightVector(0.0f, 0.0f, 0.0f))
+    , m_color(makeLightVector(0.0f, 0.0f, 0.0f))
+    , m_specColor(makeLightVector(0.0f, 0.0f, 0.0f))
     , m_enabled(false)
     , m_frameCounter(0)
+    , m_scale(makeLightVector(0.0f, 0.0f, 0.0f))
     , m_attenuationIntensity(1.0f)
     , m_lightDirty(true)
     , m_transformDirty(true)
     , m_absoluteDirectionDirty(true)
     , m_lightManager(0)
-/* RECON: different 33:54333 33:62940 */ {
+{
     updateFlags(0x8000000u, 0);
-    m_direction = objectTemplate->getDirection();
+    copyLightVector(m_direction, objectTemplate->getDirection());
     setDirection(m_direction);
     setAttenuationRange1(objectTemplate->getAttenuationRange1());  
     setAttenuationRange2(objectTemplate->getAttenuationRange2());  
@@ -391,6 +393,21 @@ const Vec3& LightSource::getAbsoluteDirection() const
 
  
  
+namespace {
+void reportLightCap(const LightSource& light, int line, const char* text)
+/* RECON: unverified */ {
+#if !DEDICATED || defined(_WIN32)
+
+    Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", line);
+    const std::string& name = light.getName();
+#else
+    const std::string& name = light.getName();
+    Debug message(DEBUGTYPE_6, "Game/Objects/Visual/LightSource.cpp", line);
+#endif
+    message << "Light source '" << name << "'" << text;
+}
+}
+
 void LightSource::setAttenuationRange1(float range)
 /* RECON: different 33:55308 */ {
     if (range > 100.0f)

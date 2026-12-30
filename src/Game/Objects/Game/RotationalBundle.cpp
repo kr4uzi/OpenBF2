@@ -38,6 +38,16 @@ namespace {
         v.z = z;
     }
 
+    inline dice::hfe::Vec3 makeVector(float x, float y, float z)
+    /* RECON: unverified */ {
+        dice::hfe::Vec3 v;
+        float* const out = &v.x;
+        out[0] = x;
+        out[1] = y;
+        out[2] = z;
+        return v;
+    }
+
     inline float clampUnit(float v)
     /* RECON: unverified */ {
         return -1.0f > v ? -1.0f : (v > 1.0f ? 1.0f : v);
@@ -70,7 +80,12 @@ namespace world {
  
 RotationalBundle::RotationalBundle(const RotationalBundleTemplate* objectTemplate)
     : Bundle(objectTemplate)
-    , m_forwardAxis(0.0f, 0.0f, 1.0f)
+    , m_currentRotation(makeVector(0.0f, 0.0f, 0.0f))
+    , m_currentRotationalSpeed(makeVector(0.0f, 0.0f, 0.0f))
+    , m_rotationInput(makeVector(0.0f, 0.0f, 0.0f))
+    , m_excessInput(makeVector(0.0f, 0.0f, 0.0f))
+    , m_forwardAxis(makeVector(0.0f, 0.0f, 1.0f))
+    , m_restoreRotation(makeVector(0.0f, 0.0f, 0.0f))
     , m_byte188(true)
     , m_byte189(false)
     , m_soundValue(0.0f)
@@ -80,7 +95,8 @@ RotationalBundle::RotationalBundle(const RotationalBundleTemplate* objectTemplat
     , m_rotatesContinuously(false)
     , m_inputRegulateAmount(0.5f)
     , m_rotationSound(0)
-/* RECON: different 33:38829 33:41799 */ {
+    , m_regulate(makeVector(0.0f, 0.0f, 0.0f))
+{
     const Vec3& continuous = objectTemplate->m_continousRotationSpeed;                          
     if (
 #if DEDICATED && !defined(_MSC_VER)

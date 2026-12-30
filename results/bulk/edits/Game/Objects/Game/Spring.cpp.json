@@ -55,6 +55,34 @@
     {
       "new": "    updateFlags(0x800u, 0u);\n",
       "old": "    m_dword140 = 0;                                                                   \n    m_material = -1;                                                                  \n    m_prevMaterial = -1;                                                              \n    m_hasContact = false; m_byte13D = false; m_occupied = false;                      \n    m_rotationSpeed = 0.0f;                                                           \n    updateFlags(0x800u, 0u);\n"
+    },
+    {
+      "new": "        return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);\n    }\n\n    inline void setFloat3(float* to, float x, float y, float z)\n    {\n        to[0] = x;\n        to[1] = y;\n        to[2] = z;\n    }\n\n    inline Vec3 subVec3(const Vec3& a, const Vec3& b)\n    {\n        return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n    }\n\n    inline float dotVec3(const Vec3& a, const Vec3& b)\n    {\n        return a.y * b.y + a.x * b.x + a.z * b.z;\n    }\n",
+      "old": "        return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);\n    }\n"
+    },
+    {
+      "new": "        setNetworkableComp(this, CID_SpringNetworkable);\n",
+      "old": "        setNetworkableComp(this, CID_SpringNetworkable);                              \n"
+    },
+    {
+      "new": "{\n}\n\n\n\n\nvoid Spring::handleMessage(TemplateMessage message, IPlayer* player, bool flag)\n{\n    const int m = static_cast<int>(message);\n    if (m == 2)\n        m_occupied = true;\n    else if (m == 3)\n    {\n        m_occupied = false;\n        m_rotationSpeed = 0.0f;\n    }\n    Bundle::handleMessage(message, player, flag);\n}\n\n\n\n\nbool Spring::handleCollision(IObject* other, const Vec3& v1, const Vec3& v2, const Vec3& v3,\n                             int i1, int i2, CollisionFaceInfo* f1, CollisionFaceInfo* f2)\n{\n    m_hasContact = true;\n    IPhysicsNode* node = static_cast<IPhysicsNode*>(L::physicsNode(this));\n    m_material = i2;\n    if (node->getUnderWater() > 0.0f)\n        m_material = 1;\n    assignVec3(m_contactNormal, v2);\n    assignVec3(m_contactPosition, addVec3(getAbsolutePosition(), v3));\n    return Bundle::handleCollision(other, v1, v2, v3, i1, i2, f1, f2);\n}\n",
+      "old": "{\n}\n"
+    },
+    {
+      "new": "",
+      "old": "                    const Vec3& pos = getAbsolutePosition();                          \n                    Vec3 rel;\n                    rel.x = m_contactPosition.x - pos.x;\n                    rel.y = m_contactPosition.y - pos.y;\n                    rel.z = m_contactPosition.z - pos.z;\n"
+    },
+    {
+      "new": "                    wheel->setCurrentMaterial(m_material, subVec3(m_contactPosition, getAbsolutePosition()), (flags & 4u) != 0);\n",
+      "old": "                    wheel->setCurrentMaterial(m_material, rel, (flags & 4u) != 0);\n"
+    },
+    {
+      "new": "                    setFloat3(&plane.normal.x, m_contactNormal.x, m_contactNormal.y, m_contactNormal.z);\n                    plane.d = -dotVec3(m_contactNormal, m_contactPosition);\n",
+      "old": "                    plane.normal = m_contactNormal;\n                     \n                     \n#if DEDICATED && !defined(_MSC_VER)\n                     \n                    using namespace response_arithmetic;\n                    plane.d=((float)(-dot(load(m_contactPosition),load(m_contactNormal))));\n#elif defined(_WIN32)\n                    plane.d = -(m_contactPosition.y * m_contactNormal.y\n                        + m_contactPosition.z * m_contactNormal.z\n                        + m_contactPosition.x * m_contactNormal.x);\n#else\n                    plane.d = -(m_contactPosition.y * m_contactNormal.y\n                        + m_contactPosition.x * m_contactNormal.x\n                        + m_contactPosition.z * m_contactNormal.z);\n#endif\n"
+    },
+    {
+      "new": "",
+      "old": " \n \n \nvoid Spring::handleMessage(TemplateMessage message, IPlayer* player, bool flag)\n{\n    const int m = static_cast<int>(message);\n    if (m == 2)\n        m_occupied = true;                                                            \n    else if (m == 3)\n    {\n        m_occupied = false;\n        m_rotationSpeed = 0.0f;                                                       \n    }\n    Bundle::handleMessage(message, player, flag);\n}\n\n \n \n \nbool Spring::handleCollision(IObject* other, const Vec3& v1, const Vec3& v2, const Vec3& v3,\n                             int i1, int i2, CollisionFaceInfo* f1, CollisionFaceInfo* f2)\n{\n    m_hasContact = true;                                                              \n    IPhysicsNode* node = static_cast<IPhysicsNode*>(L::physicsNode(this));            \n    m_material = i2;                                                                  \n    if (node->getUnderWater() > 0.0f)                                                 \n        m_material = 1;\n    assignVec3(m_contactNormal, v2);\n    assignVec3(m_contactPosition, addVec3(getAbsolutePosition(), v3));\n    return Bundle::handleCollision(other, v1, v2, v3, i1, i2, f1, f2);\n}\n\n"
     }
   ],
   "version": 1

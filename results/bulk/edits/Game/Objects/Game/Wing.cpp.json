@@ -55,6 +55,10 @@
     {
       "new": "    const Vec3& up = *reinterpret_cast<const Vec3*>(&frame.m[4]);\n    const Vec3& forward = *reinterpret_cast<const Vec3*>(&frame.m[8]);\n    return calculateLift(airflow, forward, up, scale);\n",
       "old": "    return calculateLift(airflow,\n                         *reinterpret_cast<const Vec3*>(&frame.m[8]),\n                         *reinterpret_cast<const Vec3*>(&frame.m[4]), scale);\n"
+    },
+    {
+      "new": "    PhysicsWing* node =\n        static_cast<PhysicsWing*>(object_detail::LayoutAccess::physicsNode(this));\n    if (!node)\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Wing.cpp\", 131) << \"no physicsNodeComp!\";\n        return;\n    }\n    if (static_cast<int>(message) == 4)\n        updateFlags(0x800u, 0u);\n    RotationalBundle::handleMessage(message, player, flag);\n",
+      "old": "    if (object_detail::LayoutAccess::physicsNode(this))                               \n    {\n        if (static_cast<int>(message) == 4)\n            updateFlags(0x800u, 0u);\n        RotationalBundle::handleMessage(message, player, flag);\n        return;\n    }\n    Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Wing.cpp\", 131) << \"no physicsNodeComp!\";\n"
     }
   ],
   "version": 1

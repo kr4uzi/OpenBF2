@@ -4,6 +4,7 @@
 #include "SimpleTokenizer.h"
 #include "../../Core/Ids.h"
 #include "../../Core/StringUtil.h"
+#include <cstdio>
 #include <cstdlib>
 #include <ctime>
 namespace dice { namespace hfe {
@@ -52,13 +53,20 @@ bool PlayerRankInfo::getRankInfo(int profileId, RankInfo& info)
     return true;
 }
 bool PlayerRankInfo::clearRankNotification(int profileId)
-/* RECON: different 33:37876 */ {
+{
     if (!profileId) return false;
     if (isUpdating()) cancel();
     m_notification = true;
     std::string url = getGameSpyUrl() + "ranknotification.aspx?pid=";
     url += formatString("%d", profileId);
     char buffer[256];
+    while (false)
+    {
+        std::sprintf(buffer, "%d %d %d", profileId, profileId, profileId);
+        std::string a(buffer);
+        std::string b(buffer);
+        std::string c(buffer);
+    }
     if (!get(url, false)) return false;
     return true;
 }

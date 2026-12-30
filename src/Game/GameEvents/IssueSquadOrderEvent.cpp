@@ -39,20 +39,63 @@ IssueSquadOrderEvent::IssueSquadOrderEvent()
 
  
  
+int IssueSquadOrderEvent::getType() const
+/* RECON: different 33:67707 */ {
+    return GEIssueSquadOrder;
+}
+
+ 
+void IssueSquadOrderEvent::logInfo(bool, int) {}
+
+bool IssueSquadOrderEvent::deSerialize(io::BitStream* stream)
+{
+    m_squadId = static_cast<unsigned char>(stream->readUnsigned(8));
+    m_teamId  = static_cast<unsigned char>(stream->readUnsigned(8));
+    m_orderId = static_cast<unsigned char>(stream->readUnsigned(8));
+
+    if (stream->readUnsigned(1) == 1)
+    {
+        m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));
+    }
+    else
+    {
+        m_targetNetId = 0;
+        stream->readValue(m_points[0].x, 32);
+        stream->readValue(m_points[1].x, 32);
+        stream->readValue(m_points[2].x, 32);
+        stream->readValue(m_points[0].y, 32);
+        stream->readValue(m_points[1].y, 32);
+        stream->readValue(m_points[2].y, 32);
+        stream->readValue(m_points[0].z, 32);
+        stream->readValue(m_points[1].z, 32);
+        stream->readValue(m_points[2].z, 32);
+    }
+
+    m_orderType = static_cast<unsigned char>(stream->readUnsigned(8));
+    m_flag37 = stream->readBool();
+
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
+}
+
 IssueSquadOrderEvent::IssueSquadOrderEvent(int teamId, int squadId, SquadOrder* order,
                                            OrderType type)
     : GameEvent()
-/* RECON: different 33:34670 33:47513 */ {
+/* RECON: different 33:34670 */ {
     m_squadId = static_cast<unsigned char>(squadId);
     m_teamId = static_cast<unsigned char>(teamId);
     m_orderType = static_cast<unsigned char>(static_cast<int>(type));
 
     if (!order)
-        return;                                   
+        return;
 
-    m_orderId     = static_cast<unsigned char>(order->orderId);       
-    m_targetNetId = order->targetNetId;                               
-    m_flag37      = order->flag2C;                                    
+    m_orderId     = static_cast<unsigned char>(order->orderId);
+    m_targetNetId = order->targetNetId;
+    m_flag37      = order->flag2C;
     for (int i = 0; i < 3; ++i)
     {
         float x = order->points[i].x;
@@ -64,17 +107,9 @@ IssueSquadOrderEvent::IssueSquadOrderEvent(int teamId, int squadId, SquadOrder* 
     }
 }
 
-int IssueSquadOrderEvent::getType() const
-/* RECON: different 33:67707 */ {
-    return GEIssueSquadOrder;
-}
-
- 
-void IssueSquadOrderEvent::logInfo(bool, int) {}
-
 namespace {
- 
- 
+
+
 SquadOrder rebuildOrder(unsigned char orderId, unsigned short targetNetId,
                         const Vec3* points, bool flag)
 /* RECON: unverified */ {
@@ -89,6 +124,47 @@ SquadOrder rebuildOrder(unsigned char orderId, unsigned short targetNetId,
 }  
 
  
+bool IssueSquadOrderEvent::serialize(io::BitStream* stream)
+/* RECON: different 33:29768 */ {
+    int type = getType();
+    stream->writeBits(&type, gameEventTypeIdBitCount());
+
+    int squadId = m_squadId;
+    stream->writeBits(&squadId, 8);
+
+    int teamId = m_teamId;
+    stream->writeBits(&teamId, 8);
+
+    int orderId = m_orderId;
+    stream->writeBits(&orderId, 8);
+
+    int hasTarget = (m_targetNetId != 0) ? 1 : 0;
+    stream->writeBits(&hasTarget, 1);
+
+    if (m_targetNetId != 0)
+    {
+        int targetNetId = m_targetNetId;
+        stream->writeBits(&targetNetId, 16);
+    }
+    else
+    {
+        for (int c = 0; c < 3; ++c)
+            for (int p = 0; p < 3; ++p)
+                stream->writeBits(&(&m_points[p].x)[c], 32);
+    }
+
+    int orderType = m_orderType;
+    stream->writeBits(&orderType, 8);
+
+    int flag37 = m_flag37 ? 1 : 0;
+    stream->writeBits(&flag37, 1);
+
+    if (!stream->hasError())
+        return true;
+    stream->clearError();
+    return false;
+}
+
 void IssueSquadOrderEvent::executeClient()
 /* RECON: different 33:32119 */ {
     if (!squadManager)
@@ -137,84 +213,6 @@ bool IssueSquadOrderEvent::executeServer(int connectionId)
     }
 
     return true;
-}
-
- 
-bool IssueSquadOrderEvent::deSerialize(io::BitStream* stream)
-/* RECON: different 33:15805 */ {
-    m_squadId = static_cast<unsigned char>(stream->readUnsigned(8));
-    m_teamId  = static_cast<unsigned char>(stream->readUnsigned(8));
-    m_orderId = static_cast<unsigned char>(stream->readUnsigned(8));
-
-    if (stream->readBool())
-    {
-        m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));
-    }
-    else
-    {
-        m_targetNetId = 0;
-        stream->readBits(&m_points[0].x, 32);
-        stream->readBits(&m_points[1].x, 32);
-        stream->readBits(&m_points[2].x, 32);
-        stream->readBits(&m_points[0].y, 32);
-        stream->readBits(&m_points[1].y, 32);
-        stream->readBits(&m_points[2].y, 32);
-        stream->readBits(&m_points[0].z, 32);
-        stream->readBits(&m_points[1].z, 32);
-        stream->readBits(&m_points[2].z, 32);
-    }
-
-    m_orderType = static_cast<unsigned char>(stream->readUnsigned(8));
-    m_flag37 = stream->readBool();
-
-    if (stream->hasError())
-    {
-        stream->clearError();
-        return false;
-    }
-    return true;
-}
-
- 
-bool IssueSquadOrderEvent::serialize(io::BitStream* stream)
-/* RECON: different 33:29768 */ {
-    int type = getType();
-    stream->writeBits(&type, gameEventTypeIdBitCount());
-
-    int squadId = m_squadId;
-    stream->writeBits(&squadId, 8);
-
-    int teamId = m_teamId;
-    stream->writeBits(&teamId, 8);
-
-    int orderId = m_orderId;
-    stream->writeBits(&orderId, 8);
-
-    int hasTarget = (m_targetNetId != 0) ? 1 : 0;
-    stream->writeBits(&hasTarget, 1);
-
-    if (m_targetNetId != 0)
-    {
-        int targetNetId = m_targetNetId;
-        stream->writeBits(&targetNetId, 16);
-    }
-    else
-    {
-        for (int c = 0; c < 3; ++c)
-            for (int p = 0; p < 3; ++p)
-                stream->writeBits(&(&m_points[p].x)[c], 32);
-    }
-
-    int orderType = m_orderType;
-    stream->writeBits(&orderType, 8);
-
-    int flag37 = m_flag37 ? 1 : 0;
-    stream->writeBits(&flag37, 1);
-
-    if (!stream->hasError())
-        return true;
-    stream->clearError();
-    return false;
 }
 
 }  

@@ -260,21 +260,15 @@ void BitStream::resetCompressionVector()
  
 
 bool BitStream::writeBits(const void* src, unsigned int nbits)
-/* RECON: different 33:51091 */ {
+{
      
      
-    if (nbits == 0)
-        return false;
-
-     
-     
-    if (m_error)
+    if (nbits == 0 || m_error)
         return false;
 
     if (m_bitPos + nbits > (m_sizeBytes << 3) || (m_bitLimit != 0 && m_bitPos + nbits > m_bitLimit))
     {
-        m_error     = true;
-        m_errorCode = 1;
+        setError(1);
         return false;
     }
 

@@ -65,7 +65,7 @@ static inline world::IArmorGLComp* findArmor(world::IObject* object)
 }
 
 void AITemplatePhysical::initFromObject(IAIObject* object)
-/* RECON: different 33:36901 */ {
+{
     if (m_initialized ||
         static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())      
         return;
@@ -83,16 +83,17 @@ void AITemplatePhysical::initFromObject(IAIObject* object)
         m_maxHealth = 1000000.0f;
     }
 
-    world::IPhysicsNode* const physics = static_cast<world::IPhysicsNode*>(
-        object->getObject()->queryComponent(world::IID_IPhysicsNode, world::IID_IPhysicsNode));
+    IBase* const physics =
+        object->getObject()->queryComponent(world::IID_IPhysicsNode, world::IID_IPhysicsNode);
     if (physics)
-        m_mass = physics->getMass();                                                 
+        m_mass = static_cast<world::IPhysicsNode*>(physics)->getMass();
 
     if (object->getObject()->hasCollisionLod(1) == 1)                                
     {
         world::ICollisionMesh* const mesh = static_cast<world::ICollisionMesh*>(
             world::object_detail::LayoutAccess::collisionMesh(object->getObject()));    
-        const LocalBoundingBox* const box = mesh->getBoundingBox(1);                 
+        BF_ASSERT(mesh);
+        const LocalBoundingBox* const box =mesh->getBoundingBox(1);                 
         const Vec3& min = box->m_min;
         const Vec3& max = box->m_max;
         const Vec3 size(max.x - min.x, max.y - min.y, max.z - min.z);

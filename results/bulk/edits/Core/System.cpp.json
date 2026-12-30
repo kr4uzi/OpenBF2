@@ -87,6 +87,14 @@
     {
       "new": "    unsigned long long rate = m_simulationRate;\n    unsigned long long acc = g_simTimeFraction + deltaTicks * rate;\n",
       "old": "    unsigned long long acc =\n        g_simTimeFraction + deltaTicks * m_simulationRate;   \n"
+    },
+    {
+      "new": " \nvoid System::advanceExactTime(unsigned int deltaMicroSeconds)\n{\n\n\n    unsigned long long microSeconds = deltaMicroSeconds;\n    unsigned long long delta = g_frequency * microSeconds + g_deltaFraction;\n\n    g_deltaFraction = delta % 1000000;\n    unsigned long long deltaTicks = delta / 1000000;\n    g_oldTime += deltaTicks;\n\n    unsigned long long acc = deltaTicks * m_simulationRate + g_simTimeFraction;\n\n    g_simTimeTicks += acc / 100;\n    g_simTimeFraction = acc % 100;\n\n    m_exactTime = (double)g_simTimeTicks / (double)g_frequency;\n}\n\n\nvoid System::advanceExactTime()\n",
+      "old": " \nvoid System::advanceExactTime()\n"
+    },
+    {
+      "new": "",
+      "old": "    m_exactTime = (double)g_simTimeTicks / (double)g_frequency;    \n}\n\n \n \nvoid System::advanceExactTime(unsigned int deltaMicroSeconds)    \n{\n     \n     \n    unsigned long long microSeconds = deltaMicroSeconds;\n    unsigned long long delta = g_frequency * microSeconds + g_deltaFraction;\n\n    g_deltaFraction = delta % 1000000;                       \n    unsigned long long deltaTicks = delta / 1000000;         \n    g_oldTime += deltaTicks;                                 \n\n    unsigned long long rate = m_simulationRate;\n    unsigned long long acc = g_simTimeFraction + deltaTicks * rate;\n\n    g_simTimeTicks += acc / 100;         \n    g_simTimeFraction = acc % 100;       \n\n"
     }
   ],
   "version": 1

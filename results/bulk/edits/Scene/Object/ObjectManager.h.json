@@ -63,6 +63,14 @@
     {
       "new": "    char         m_unknownUpdateObjectsSlot[\n        sizeof(std::map<unsigned int, IObject*>)];\n",
       "old": "    std::map<unsigned int, IObject*> m_updateObjects;           \n"
+    },
+    {
+      "new": "     \n    struct CullPosition\n    {\n        float x, y, z;\n\n        CullPosition() {}\n        CullPosition(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}\n    };\n\n    struct CullConsts\n",
+      "old": "     \n    struct CullConsts\n"
+    },
+    {
+      "new": "        CullConsts() {}\n        CullConsts(const CullConsts& other)\n            : minCullDistance(other.minCullDistance)\n            , radiusBias(other.radiusBias)\n            , cullConstScale(other.cullConstScale)\n            , distanceCullConst(other.distanceCullConst)\n            , camera(other.camera.x, other.camera.y, other.camera.z)\n            , fadeStep(other.fadeStep)\n            , radiusThreshold(other.radiusThreshold)\n        {\n        }\n\n        float minCullDistance;\n        float radiusBias;\n        float cullConstScale;\n        float distanceCullConst;\n        CullPosition camera;\n",
+      "old": "        float minCullDistance;       \n        float radiusBias;            \n        float cullConstScale;        \n        float distanceCullConst;     \n        float cameraX;               \n        float cameraY;               \n        float cameraZ;               \n"
     }
   ],
   "version": 1

@@ -130,9 +130,9 @@ void ObjectTemplateAdm::deleteObject(world::IObject* object)
         return;
     world::objectManager->getActiveObject();
     if (game)
-        game->destroyObject(object);                                         
+        game->destroyObject(object);
     if (object == world::objectManager->getActiveObject())
-        world::objectManager->setActiveObject(0);                            
+        world::objectManager->setActiveObject(0);
 }
 
  
@@ -245,29 +245,14 @@ void ObjectTemplateAdm::deleteTemplate(const world::IObjectTemplate* objectTempl
     for (it = objects.begin(); it != objects.end(); ++it)
     {
         if (it->second->getTemplate() == objectTemplate && game)
-            game->destroyObject(it->second);                                 
+            game->destroyObject(it->second);
     }
-    world::objectTemplateManager->deleteTemplate(                             
+    world::objectTemplateManager->deleteTemplate(
         const_cast<world::IObjectTemplate*>(objectTemplate));
     if (objectTemplate == world::objectTemplateManager->getActiveObjectTemplate())
         world::objectTemplateManager->setActiveObjectTemplate(0);
 }
 
-
-std::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplate* objectTemplate)
-/* RECON: different 33:58629 */ {
-    std::string result;
-    const std::map<unsigned int, world::IObject*>& objects =
-        world::objectManager->getAllObjectsFromGrid();
-    std::map<unsigned int, world::IObject*>::const_iterator it;
-    for (it = objects.begin(); it != objects.end(); ++it)
-    {
-        world::IObject* object = it->second;
-        if (object->getTemplate() == objectTemplate)
-            result += getObjectInfo(object) + "\n";
-    }
-    return result;
-}
 
  
  
@@ -286,23 +271,6 @@ std::string ObjectTemplateAdm::printObjectCreationScript(world::IObject* object)
 }
 
 
-bool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)
-{
-    if (object && !object->getTemplate())
-        return false;
-    if (toggle && world::objectManager->getActiveObject()
-        && world::objectManager->getActiveObject() == object)
-    {
-        world::objectManager->setActiveObject(0);
-    }
-    else
-    {
-        world::objectManager->setActiveObject(object);
-        if (object)
-            world::objectTemplateManager->setActiveObjectTemplate(object->getTemplate());
-    }
-    return true;
-}
 
  
  
@@ -366,12 +334,29 @@ std::string ObjectTemplateAdm::mDefaultSaveObjectFile = "level/Objects.con";
 std::string ObjectTemplateAdm::mDefaultSaveObjectTemplateFile = "object/ObjectTemplates.con";
 
  
+std::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplate* objectTemplate)
+{
+    std::string result;
+    const std::map<unsigned int, world::IObject*>& objects =
+        world::objectManager->getAllObjectsFromGrid();
+    std::map<unsigned int, world::IObject*>::const_iterator it;
+    for (it = objects.begin(); it != objects.end(); ++it)
+    {
+        world::IObject* object = it->second;
+        if (object->getTemplate() == objectTemplate)
+            result += getObjectInfo(object) + "\n";
+    }
+    return result;
+}
+
+
 std::string ObjectTemplateAdm::listMeshes()
-/* RECON: different 33:51126 */ {
+{
     std::string result;
     std::list<io::FileInfo> files;
+    std::list<io::FileInfo>::iterator it(0);
     io::fileManager->findFiles("mesh/", true, files);
-    for (__typeof__(files.begin()) it = files.begin(); it != files.end(); ++it)
+    for (it = files.begin(); it != files.end(); it++)
     {
         result += it->name.substr(0, static_cast<unsigned int>(it->name.size()) - 4);
         result += "\n";
@@ -379,7 +364,7 @@ std::string ObjectTemplateAdm::listMeshes()
     return result;
 }
 
- 
+
 std::string ObjectTemplateAdm::listTextures()
 {
     std::string result;
@@ -394,7 +379,7 @@ std::string ObjectTemplateAdm::listTextures()
     return result;
 }
 
- 
+
 std::string ObjectTemplateAdm::listObjects()
 /* RECON: different 33:46498 */ {
     std::stringstream out;
@@ -406,13 +391,10 @@ std::string ObjectTemplateAdm::listObjects()
 }
 
 
-
 void ObjectTemplateAdm::setActiveObject(world::IObject* object)
 {
     activateObject(object, false);
 }
-
-
 
 
 std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplate* objectTemplate)
@@ -427,7 +409,6 @@ std::string ObjectTemplateAdm::getObjectTemplateInfo(const world::IObjectTemplat
 }
 
 
-
 std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)
 {
     std::stringstream out;
@@ -437,6 +418,26 @@ std::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* obj
         out << "No object template";
     return out.str();
 }
+
+
+bool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)
+{
+    if (object && !object->getTemplate())
+        return false;
+    if (toggle && world::objectManager->getActiveObject()
+        && world::objectManager->getActiveObject() == object)
+    {
+        world::objectManager->setActiveObject(0);
+    }
+    else
+    {
+        world::objectManager->setActiveObject(object);
+        if (object)
+            world::objectTemplateManager->setActiveObjectTemplate(object->getTemplate());
+    }
+    return true;
+}
+
 
  
  

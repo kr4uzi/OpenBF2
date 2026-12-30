@@ -817,6 +817,11 @@ IObject* PlayerControlObject::getActiveWeapon(int index) const
 }
 
  
+inline IPlayer* weakPlayerTarget(int* ctrl)
+/* RECON: unverified */ {
+    return ctrl ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(ctrl)->target : 0;
+}
+
 void PlayerControlObject::setActiveWeapon(IObject* newWeapon, int slot)
 /* RECON: different 33:55982 */ {
     if (isChildSoldierActive())
@@ -835,10 +840,9 @@ void PlayerControlObject::setActiveWeapon(IObject* newWeapon, int slot)
     if (newWeaponObject == currentWeaponObject)
         return;                                           
 
-    std::vector<IObject*>& weapons = m_slotWeapons[slot];
-    for (unsigned int i = 0; i < weapons.size(); ++i)
+    for (int i = 0; i < static_cast<int>(m_slotWeapons[slot].size()); ++i)
     {
-        if (weapons[i] != newWeapon)
+        if (m_slotWeapons[slot][i] != newWeapon)
             continue;
 
         if (getActiveWeapon(slot))                        
@@ -859,13 +863,12 @@ void PlayerControlObject::setActiveWeapon(IObject* newWeapon, int slot)
         void* const item = newWeapon->queryInterface(world::IID_IItemObject);
         if (item)
         {
-            IPlayer* const player = m_occupyingPlayer
-                ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target : 0;
-            if (player && player == playerManager->getLocalHumanPlayer())
+            if (weakPlayerTarget(m_occupyingPlayer)
+                && weakPlayerTarget(m_occupyingPlayer) == playerManager->getLocalHumanPlayer())
             {
                 int payload[2];
-                payload[0] = itemObjectGetItemIndex(item);           
-                payload[1] = static_cast<int>(i);
+                payload[0] = itemObjectGetItemIndex(item);
+                payload[1] = i;
                 eventManager->postEvent(ECHud, 31, this, 0.0f);
                 eventManager->postEvent(ECHud, 32, payload, 0.0f);
             }

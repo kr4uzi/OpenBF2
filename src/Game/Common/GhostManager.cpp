@@ -244,27 +244,35 @@ void GhostManager::resetGhostStates(bool full)
  
 unsigned short GhostManager::assignGhostId()
 /* RECON: different 33:24581 */ {
+    unsigned short id;
+
     if (!m_ghostIdPoolSeeded)
     {
         m_ghostIdPoolSeeded = true;
-        for (unsigned short id = 0; id <= 0x3FE; ++id)    
+        for (id = 0; id <= 0x3FE; ++id)
             m_ghostIdPool.push_back(id);
     }
 
     if (m_ghostIdPool.empty())
     {
         updateActiveGhostVec();
-        Debug(DEBUGTYPE_7, "Game/Common/GhostManager.cpp", 245)
+        GhostObject** it = &*m_activeGhostVec.begin();
+        GhostObject** const end = &*m_activeGhostVec.end();
+        for (; it != end; ++it)
+        {
+            BF_ASSERT(*it != 0);
+        }
+        Debug(DEBUGTYPE_7, "Game/Common/GhostManager.cpp", 245).getStream()
             << "Out of ghost ids, max:" << 1023;
          
     }
 
-    const unsigned short id = m_ghostIdPool.front();
+    id = m_ghostIdPool.front();
     m_ghostIdPool.pop_front();
     return id;
 }
 
- 
+
 GhostObject* GhostManager::findGhostObjectInHash(unsigned short netId)
 /* RECON: different 33:43671 */ {
     GhostObject* found;

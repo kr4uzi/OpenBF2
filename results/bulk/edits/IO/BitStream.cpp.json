@@ -171,6 +171,14 @@
     {
       "new": "Vec3 BitStream::readHighCompressedVector(const Vec3& ref, float scale)\n{\n    return readCompressedVectorWithTable(ref, scale, m_highCompressionVectorBitTable);\n",
       "old": "    const unsigned int width = m_compressionVectorBitTable2[selector];\n    writeSignedBits(*this, (int)(delta.x * invScale), width);\n    writeSignedBits(*this, (int)(delta.y * invScale), width);\n    writeSignedBits(*this, (int)(delta.z * invScale), width);\n"
+    },
+    {
+      "new": "    if (nbits == 0 || m_error)\n",
+      "old": "    if (nbits == 0)\n        return false;\n\n     \n     \n    if (m_error)\n"
+    },
+    {
+      "new": "        setError(1);\n",
+      "old": "        m_error     = true;\n        m_errorCode = 1;\n"
     }
   ],
   "version": 1

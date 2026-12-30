@@ -63,6 +63,14 @@
     {
       "new": "#if DEDICATED && !defined(_MSC_VER)\n    if (!spring_state_arithmetic::unchanged(next, prev))\n        *stateMask |= 0x01;\n#else\n    if (!(std::fabs(next.x - prev.x) <= eps\n          && std::fabs(next.y - prev.y) <= eps\n          && std::fabs(next.z - prev.z) <= eps))\n        *stateMask |= 0x01;\n#endif\n\n    m_baselines[m_next].springVector.set(spring->m_deflection.x,\n                                         spring->m_deflection.y,\n                                         spring->m_deflection.z);\n",
       "old": "#if DEDICATED && !defined(_MSC_VER)\n    const bool changed = !spring_state_arithmetic::unchanged(next,prev);\n#else\n    const bool changed = !(std::fabs(next.x - prev.x) <= eps\n                        && std::fabs(next.y - prev.y) <= eps\n                        && std::fabs(next.z - prev.z) <= eps);\n#endif\n    if (changed)\n        *stateMask |= 0x01;                          \n\n     \n    m_baselines[m_next].springVector = spring->m_deflection;\n"
+    },
+    {
+      "new": "}\n\n#if DEDICATED && !defined(_MSC_VER)\ninline bool springStateChanged(const Vec3& next, const Vec3& prev)\n{\n    return !spring_state_arithmetic::unchanged(next, prev);\n}\n#endif\n}\nio::RegistredNetworkStats SpringNetworkable::m_stats(\"SpringNetworkable\", springStatsColour());\n",
+      "old": "}\n}  \nio::RegistredNetworkStats SpringNetworkable::m_stats(\"SpringNetworkable\", springStatsColour());\n"
+    },
+    {
+      "new": "    if (springStateChanged(next, prev))\n",
+      "old": "    if (!spring_state_arithmetic::unchanged(next, prev))\n"
     }
   ],
   "version": 1

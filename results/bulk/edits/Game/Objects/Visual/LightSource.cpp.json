@@ -111,6 +111,34 @@
     {
       "new": "    : Object(objectTemplate)\n    , m_template(objectTemplate)\n    , m_enabled(false)\n    , m_frameCounter(0)\n    , m_attenuationIntensity(1.0f)\n    , m_lightDirty(true)\n    , m_transformDirty(true)\n    , m_absoluteDirectionDirty(true)\n    , m_lightManager(0)\n{\n    updateFlags(0x8000000u, 0);\n    m_direction = objectTemplate->getDirection();\n    setDirection(m_direction);\n",
       "old": "    : Object(objectTemplate)\n{\n    m_template = objectTemplate;                                  \n    m_direction.x = m_direction.y = m_direction.z = 0.0f;         \n    m_absoluteDirection.x = m_absoluteDirection.y = m_absoluteDirection.z = 0.0f;    \n    m_color.x = m_color.y = m_color.z = 0.0f;                     \n    m_specColor.x = m_specColor.y = m_specColor.z = 0.0f;         \n    m_frameCounter = 0;                                           \n    m_scale.x = m_scale.y = m_scale.z = 0.0f;                     \n    m_enabled = false;                                            \n    m_attenuationIntensity = 1.0f;                                \n     \n    m_lightDirty = true;                                          \n    m_lightManager = 0;                                           \n    m_transformDirty = true;                                      \n    m_absoluteDirectionDirty = true;                              \n     \n    m_attenuationRange1 = m_attenuationRange2 = 0.0f;\n    m_hdrIntensity = m_coneAngle1 = m_coneAngleRads1 = m_coneAngle2 = m_coneAngleRads2 = m_fov = 0.0f;\n\n    updateFlags(0x8000000u, 0);\n    setDirection(objectTemplate->getDirection());                 \n"
+    },
+    {
+      "new": "}\n\n",
+      "old": "}\n}  \n\n"
+    },
+    {
+      "new": "inline Vec3 makeLightVector(float x, float y, float z)\n{\n    Vec3 result;\n    float* v = &result.x;\n    v[0] = x;\n    v[1] = y;\n    v[2] = z;\n    return result;\n}\n}\n\n\nLightSource::LightSource(const LightSourceTemplate* objectTemplate)\n",
+      "old": " \nLightSource::LightSource(const LightSourceTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "    , m_template(objectTemplate)\n    , m_direction(makeLightVector(0.0f, 0.0f, 0.0f))\n    , m_absoluteDirection(makeLightVector(0.0f, 0.0f, 0.0f))\n    , m_color(makeLightVector(0.0f, 0.0f, 0.0f))\n    , m_specColor(makeLightVector(0.0f, 0.0f, 0.0f))\n    , m_enabled(false)\n",
+      "old": "    , m_template(objectTemplate)\n    , m_enabled(false)\n"
+    },
+    {
+      "new": "    , m_frameCounter(0)\n    , m_scale(makeLightVector(0.0f, 0.0f, 0.0f))\n    , m_attenuationIntensity(1.0f)\n",
+      "old": "    , m_frameCounter(0)\n    , m_attenuationIntensity(1.0f)\n"
+    },
+    {
+      "new": "    copyLightVector(m_direction, objectTemplate->getDirection());\n",
+      "old": "    m_direction = objectTemplate->getDirection();\n"
+    },
+    {
+      "new": "",
+      "old": "void reportLightCap(const LightSource& light, int line, const char* text)\n{\n#if !DEDICATED || defined(_WIN32)\n     \n    Debug message(DEBUGTYPE_6, \"Game/Objects/Visual/LightSource.cpp\", line);\n    const std::string& name = light.getName();\n#else\n    const std::string& name = light.getName();\n    Debug message(DEBUGTYPE_6, \"Game/Objects/Visual/LightSource.cpp\", line);\n#endif\n    message << \"Light source '\" << name << \"'\" << text;\n}\n\n"
+    },
+    {
+      "new": " \nnamespace {\nvoid reportLightCap(const LightSource& light, int line, const char* text)\n{\n#if !DEDICATED || defined(_WIN32)\n\n    Debug message(DEBUGTYPE_6, \"Game/Objects/Visual/LightSource.cpp\", line);\n    const std::string& name = light.getName();\n#else\n    const std::string& name = light.getName();\n    Debug message(DEBUGTYPE_6, \"Game/Objects/Visual/LightSource.cpp\", line);\n#endif\n    message << \"Light source '\" << name << \"'\" << text;\n}\n}\n\nvoid LightSource::setAttenuationRange1(float range)\n",
+      "old": " \nvoid LightSource::setAttenuationRange1(float range)\n"
     }
   ],
   "version": 1

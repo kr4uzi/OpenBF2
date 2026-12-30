@@ -48,15 +48,17 @@ void Wing::init()
 
  
 void Wing::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
-/* RECON: different 33:56637 */ {
-    if (object_detail::LayoutAccess::physicsNode(this))                               
+{
+    PhysicsWing* node =
+        static_cast<PhysicsWing*>(object_detail::LayoutAccess::physicsNode(this));
+    if (!node)
     {
-        if (static_cast<int>(message) == 4)
-            updateFlags(0x800u, 0u);
-        RotationalBundle::handleMessage(message, player, flag);
+        Debug(DEBUGTYPE_6, "Game/Objects/Vehicle/Wing.cpp", 131) << "no physicsNodeComp!";
         return;
     }
-    Debug(DEBUGTYPE_6, "Game/Objects/Vehicle/Wing.cpp", 131) << "no physicsNodeComp!";
+    if (static_cast<int>(message) == 4)
+        updateFlags(0x800u, 0u);
+    RotationalBundle::handleMessage(message, player, flag);
 }
 
 

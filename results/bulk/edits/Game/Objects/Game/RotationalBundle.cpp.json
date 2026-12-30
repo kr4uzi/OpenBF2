@@ -331,6 +331,18 @@
     {
       "new": "            m_soundValue = 0.0f;\n            reinterpret_cast<int&>(m_dword190) = 0;\n        }\n",
       "old": "            m_soundValue = 0.0f;\n            m_dword190 = 0;\n        }\n"
+    },
+    {
+      "new": "\n    inline dice::hfe::Vec3 makeVector(float x, float y, float z)\n    {\n        dice::hfe::Vec3 v;\n        float* const out = &v.x;\n        out[0] = x;\n        out[1] = y;\n        out[2] = z;\n        return v;\n    }\n\n    inline float clampUnit(float v)\n",
+      "old": "\n    inline float clampUnit(float v)\n"
+    },
+    {
+      "new": "    , m_currentRotation(makeVector(0.0f, 0.0f, 0.0f))\n    , m_currentRotationalSpeed(makeVector(0.0f, 0.0f, 0.0f))\n    , m_rotationInput(makeVector(0.0f, 0.0f, 0.0f))\n    , m_excessInput(makeVector(0.0f, 0.0f, 0.0f))\n    , m_forwardAxis(makeVector(0.0f, 0.0f, 1.0f))\n    , m_restoreRotation(makeVector(0.0f, 0.0f, 0.0f))\n",
+      "old": "    , m_forwardAxis(0.0f, 0.0f, 1.0f)\n"
+    },
+    {
+      "new": "    , m_rotationSound(0)\n    , m_regulate(makeVector(0.0f, 0.0f, 0.0f))\n{\n",
+      "old": "    , m_rotationSound(0)\n{\n"
     }
   ],
   "version": 1

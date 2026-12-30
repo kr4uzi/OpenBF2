@@ -419,6 +419,26 @@
     {
       "new": "        INetworkable* const networkable = it->networkables[0];\n        if (networkable)\n        {\n            if (!networkable->getBaseLine(baseLine))\n                return false;\n        }\n",
       "old": "        INetworkable* const networkable = property.networkables[0];\n        if (networkable && !networkable->getBaseLine(baseLine))    \n            return false;\n"
+    },
+    {
+      "new": "{\n    unsigned short id;\n\n    if (!m_ghostIdPoolSeeded)\n",
+      "old": "{\n    if (!m_ghostIdPoolSeeded)\n"
+    },
+    {
+      "new": "        for (id = 0; id <= 0x3FE; ++id)\n",
+      "old": "        for (unsigned short id = 0; id <= 0x3FE; ++id)    \n"
+    },
+    {
+      "new": "        GhostObject** it = &*m_activeGhostVec.begin();\n        GhostObject** const end = &*m_activeGhostVec.end();\n        for (; it != end; ++it)\n        {\n            BF_ASSERT(*it != 0);\n        }\n        Debug(DEBUGTYPE_7, \"Game/Common/GhostManager.cpp\", 245).getStream()\n",
+      "old": "        Debug(DEBUGTYPE_7, \"Game/Common/GhostManager.cpp\", 245)\n"
+    },
+    {
+      "new": "    id = m_ghostIdPool.front();\n",
+      "old": "    const unsigned short id = m_ghostIdPool.front();\n"
+    },
+    {
+      "new": "\n\nGhostObject* GhostManager::findGhostObjectInHash(unsigned short netId)\n",
+      "old": "\n \nGhostObject* GhostManager::findGhostObjectInHash(unsigned short netId)\n"
     }
   ],
   "version": 1

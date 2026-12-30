@@ -200,15 +200,11 @@ int MultiFireComp::fire(bool, int)
     }
     else if (barrelCount == 0)
     {
-        const bool launched = launchProjectile(-1);
-        if (m_multiTemplate->getFireLaunchDelayInTicks() == 0 || !launched)
-            result = 1;
+        launchProjectile(-1);
     }
     else if (barrelCount == 1)
     {
-        const bool launched = launchProjectile(0);
-        if (m_multiTemplate->getFireLaunchDelayInTicks() == 0 || !launched)
-            result = 1;
+        launchProjectile(0);
     }
     else if (m_multiTemplate->getUseSequentialBarrels())
     {
@@ -228,7 +224,7 @@ int MultiFireComp::fire(bool, int)
                 result = barrelCount;
         }
     }
-    else if (m_maxShots > 0)
+    else
     {
         for (int i = 0; i < m_maxShots; ++i)
         {
@@ -239,8 +235,12 @@ int MultiFireComp::fire(bool, int)
     }
 
     setFireState(static_cast<FireState>(4));
-    if (result == 0 && m_multiTemplate->getFireLaunchDelay() != 0.0f)
-        return m_multiTemplate->getUseSequentialBarrels() ? 1 : barrelCount;
+    if (result == 0)
+    {
+        result = m_multiTemplate->getFireStartDelay().value != 0.0f;
+        if (result && !m_multiTemplate->getUseSequentialBarrels())
+            result = barrelCount;
+    }
     return result;
 }
 static int stub_12(int*) /* RECON: stub 33:31147 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; stub_12(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_12(a); } return x+y+z; }

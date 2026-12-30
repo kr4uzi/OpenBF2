@@ -30,7 +30,7 @@ enum AIRadioMessageType {};
  
 struct AIRadioMessageSettings
 {
-      unsigned char m_opaque0[4];     
+      unsigned char m_opaque0[4];
       float m_modifier;               
       float m_maxSendPeriod;          
       float m_receiveTimeToLive;      

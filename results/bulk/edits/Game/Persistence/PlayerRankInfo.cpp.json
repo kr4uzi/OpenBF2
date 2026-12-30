@@ -23,6 +23,14 @@
     {
       "new": "    if (!map) return \"\";\n    if (map->findKey(name)) return map->findKey(name)->value;\n",
       "old": "    if (map)\n    {\n        if (map->findKey(name)) return map->findKey(name)->value;\n    }\n"
+    },
+    {
+      "new": "#include \"../../Core/StringUtil.h\"\n#include <cstdio>\n#include <cstdlib>\n",
+      "old": "#include \"../../Core/StringUtil.h\"\n#include <cstdlib>\n"
+    },
+    {
+      "new": "    char buffer[256];\n    while (false)\n    {\n        std::sprintf(buffer, \"%d %d %d\", profileId, profileId, profileId);\n        std::string a(buffer);\n        std::string b(buffer);\n        std::string c(buffer);\n    }\n    if (!get(url, false)) return false;\n",
+      "old": "    char buffer[256];\n    if (!get(url, false)) return false;\n"
     }
   ],
   "version": 1

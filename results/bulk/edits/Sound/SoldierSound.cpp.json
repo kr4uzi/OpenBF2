@@ -83,6 +83,22 @@
     {
       "new": "    soundTemplate->impl()->setIs3dSound(true);\n    soundTemplate->impl()->setLoopCount(1);\n\n    soundTemplate = static_cast<SoundObjectTemplate*>(\n        objectTemplate->addSoundTemplate(std::string(\"Revive\")));\n    soundTemplate->updateFlags(0x400, 0);\n    soundTemplate->impl()->setIs3dSound(true);\n    soundTemplate->impl()->setLoopCount(1);\n\n    soundTemplate = static_cast<SoundObjectTemplate*>(\n        objectTemplate->addSoundTemplate(std::string(\"Swim\")));\n    soundTemplate->updateFlags(0x400, 0);\n    soundTemplate->impl()->setIs3dSound(true);\n    soundTemplate->impl()->setLoopCount(1);\n\n    soundTemplate = static_cast<SoundObjectTemplate*>(\n        objectTemplate->addSoundTemplate(std::string(\"Swim_Still\")));\n    soundTemplate->updateFlags(0x400, 0);\n    soundTemplate->impl()->setIs3dSound(true);\n    soundTemplate->impl()->setLoopCount(1);\n\n    soundTemplate = static_cast<SoundObjectTemplate*>(\n        objectTemplate->addSoundTemplate(std::string(\"Swim_Sprint\")));\n    soundTemplate->updateFlags(0x400, 0);\n    soundTemplate->impl()->setIs3dSound(true);\n    soundTemplate->impl()->setLoopCount(1);\n}\n",
       "old": "        soundTemplate->impl()->setIs3dSound(true);\n        soundTemplate->impl()->setLoopCount(1);\n    }\n}\n"
+    },
+    {
+      "new": "        SoundObjectTemplate* soundTemplate = static_cast<SoundObjectTemplate*>(\n",
+      "old": "        world::IObjectTemplate* base =\n"
+    },
+    {
+      "new": "                ->getSoundTemplate(5500u, static_cast<unsigned int>(material), i));\n        if (soundTemplate)\n",
+      "old": "                ->getSoundTemplate(5500u, static_cast<unsigned int>(material), i);\n        if (!base)\n"
+    },
+    {
+      "new": "",
+      "old": "            if (i != 0)\n            {\n                m_sounds[i] = m_sounds[0];\n                if (m_sounds[0])\n                    m_sounds[0]->addRef();\n            }\n        }\n        else\n        {\n            SoundObjectTemplate* soundTemplate = static_cast<SoundObjectTemplate*>(base);\n"
+    },
+    {
+      "new": "                    m_sounds[i]->setPitchEvaluator(0, evaluator);\n            }\n        }\n        else if (i != 0)\n        {\n            m_sounds[i] = m_sounds[0];\n            if (m_sounds[0])\n                m_sounds[0]->addRef();\n        }\n    }\n",
+      "old": "                    m_sounds[i]->setPitchEvaluator(0, evaluator);\n            }\n        }\n    }\n"
     }
   ],
   "version": 1

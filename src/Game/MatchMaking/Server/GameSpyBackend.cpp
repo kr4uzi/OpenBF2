@@ -108,11 +108,15 @@ void qr2_player_team_key_callback(int keyid, int index, qr2_buffer_t outbuf, voi
     case 26: value = cache->getPlayerKey(index, PQK_someScore2); break;
     case 27: value = cache->getPlayerKey(index, PQK_profileId); break;
     case 30: value = cache->getPlayerKey(index, PQK_isAIPlayer); break;
-    default: value = 0; break;
+    default:
+        BF_ASSERT(false);
+        qr2_buffer_addA(outbuf, "");
+        return;
     }
-    if (!value)
-        value = "";
-    qr2_buffer_addA(outbuf, value);
+    if (value)
+        qr2_buffer_addA(outbuf, value);
+    else
+        qr2_buffer_addA(outbuf, "");
 }
 
 void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void*  )

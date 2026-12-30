@@ -75,6 +75,18 @@
     {
       "new": "            std::string levelsPath(\"@ROOT@/\");\n            levelsPath += (pass == 0 ? mod.path : mod.importLevels) + \"/Levels/\";\n",
       "old": "            std::string levelsPath(\"@ROOT@/\");\n            std::string base(pass == 0 ? mod.path : mod.importLevels);\n            base.append(\"/Levels/\", strlen(\"/Levels/\"));\n            levelsPath += base;\n"
+    },
+    {
+      "new": "    std::string::size_type serverPos = std::string::npos;\n    if (clientPos == std::string::npos)\n",
+      "old": "    if (clientPos != std::string::npos)\n"
+    },
+    {
+      "new": "        serverPos = name.find(serverSuffix, 0);\n        if (serverPos == std::string::npos)\n            result = name;\n        else\n            result = name.substr(0, serverPos);\n",
+      "old": "        result = name.substr(0, clientPos);\n"
+    },
+    {
+      "new": "        result = name.substr(0, clientPos);\n",
+      "old": "    {\n        std::string::size_type serverPos = name.find(serverSuffix, 0);\n        if (serverPos != std::string::npos)\n            result = name.substr(0, serverPos);\n        else\n            result = name;\n    }\n"
     }
   ],
   "version": 1

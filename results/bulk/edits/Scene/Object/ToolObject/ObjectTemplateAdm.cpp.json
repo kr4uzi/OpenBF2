@@ -335,6 +335,66 @@
     {
       "new": "\n\nbool ObjectTemplateAdm::saveTemplate(const world::IObjectTemplate* objectTemplate,\n",
       "old": "\n \nbool ObjectTemplateAdm::saveTemplate(const world::IObjectTemplate* objectTemplate,\n"
+    },
+    {
+      "new": "        game->destroyObject(object);\n",
+      "old": "        game->destroyObject(object);                                         \n"
+    },
+    {
+      "new": "        world::objectManager->setActiveObject(0);\n",
+      "old": "        world::objectManager->setActiveObject(0);                            \n"
+    },
+    {
+      "new": "            game->destroyObject(it->second);\n",
+      "old": "            game->destroyObject(it->second);                                 \n"
+    },
+    {
+      "new": "    world::objectTemplateManager->deleteTemplate(\n",
+      "old": "    world::objectTemplateManager->deleteTemplate(                             \n"
+    },
+    {
+      "new": "",
+      "old": "\nstd::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    std::string result;\n    const std::map<unsigned int, world::IObject*>& objects =\n        world::objectManager->getAllObjectsFromGrid();\n    std::map<unsigned int, world::IObject*>::const_iterator it;\n    for (it = objects.begin(); it != objects.end(); ++it)\n    {\n        world::IObject* object = it->second;\n        if (object->getTemplate() == objectTemplate)\n            result += getObjectInfo(object) + \"\\n\";\n    }\n    return result;\n}\n"
+    },
+    {
+      "new": "",
+      "old": "bool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)\n{\n    if (object && !object->getTemplate())\n        return false;\n    if (toggle && world::objectManager->getActiveObject()\n        && world::objectManager->getActiveObject() == object)\n    {\n        world::objectManager->setActiveObject(0);\n    }\n    else\n    {\n        world::objectManager->setActiveObject(object);\n        if (object)\n            world::objectTemplateManager->setActiveObjectTemplate(object->getTemplate());\n    }\n    return true;\n}\n"
+    },
+    {
+      "new": " \nstd::string ObjectTemplateAdm::listObjectsOfTemplate(const world::IObjectTemplate* objectTemplate)\n{\n    std::string result;\n    const std::map<unsigned int, world::IObject*>& objects =\n        world::objectManager->getAllObjectsFromGrid();\n    std::map<unsigned int, world::IObject*>::const_iterator it;\n    for (it = objects.begin(); it != objects.end(); ++it)\n    {\n        world::IObject* object = it->second;\n        if (object->getTemplate() == objectTemplate)\n            result += getObjectInfo(object) + \"\\n\";\n    }\n    return result;\n}\n\n\nstd::string ObjectTemplateAdm::listMeshes()\n",
+      "old": " \nstd::string ObjectTemplateAdm::listMeshes()\n"
+    },
+    {
+      "new": "    std::list<io::FileInfo> files;\n    std::list<io::FileInfo>::iterator it(0);\n    io::fileManager->findFiles(\"mesh/\", true, files);\n",
+      "old": "    std::list<io::FileInfo> files;\n    io::fileManager->findFiles(\"mesh/\", true, files);\n"
+    },
+    {
+      "new": "    for (it = files.begin(); it != files.end(); it++)\n",
+      "old": "    for (__typeof__(files.begin()) it = files.begin(); it != files.end(); ++it)\n"
+    },
+    {
+      "new": "\n\nstd::string ObjectTemplateAdm::listTextures()\n",
+      "old": "\n \nstd::string ObjectTemplateAdm::listTextures()\n"
+    },
+    {
+      "new": "\n\nstd::string ObjectTemplateAdm::listObjects()\n",
+      "old": "\n \nstd::string ObjectTemplateAdm::listObjects()\n"
+    },
+    {
+      "new": "\nvoid ObjectTemplateAdm::setActiveObject(world::IObject* object)\n",
+      "old": "\n\nvoid ObjectTemplateAdm::setActiveObject(world::IObject* object)\n"
+    },
+    {
+      "new": "    activateObject(object, false);\n}\n\n\n",
+      "old": "    activateObject(object, false);\n}\n\n\n\n\n"
+    },
+    {
+      "new": "\nstd::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)\n",
+      "old": "\n\nstd::string ObjectTemplateAdm::getTemplateType(const world::IObjectTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "        out << \"No object template\";\n    return out.str();\n}\n\n\nbool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)\n{\n    if (object && !object->getTemplate())\n        return false;\n    if (toggle && world::objectManager->getActiveObject()\n        && world::objectManager->getActiveObject() == object)\n    {\n        world::objectManager->setActiveObject(0);\n    }\n    else\n    {\n        world::objectManager->setActiveObject(object);\n        if (object)\n            world::objectTemplateManager->setActiveObjectTemplate(object->getTemplate());\n    }\n    return true;\n}\n\n\n \n \n",
+      "old": "        out << \"No object template\";\n    return out.str();\n}\n\n \n \n"
     }
   ],
   "version": 1

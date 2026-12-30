@@ -899,9 +899,9 @@ void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts&
      
      
     const Vec3& position = object->getAbsolutePosition();
-    const float dx = consts.cameraX - position.x;
-    const float dy = consts.cameraY - position.y;
-    const float dz = consts.cameraZ - position.z;
+    const float dx = consts.camera.x - position.x;
+    const float dy = consts.camera.y - position.y;
+    const float dz = consts.camera.z - position.z;
     const float radiusSq = radius * radius;
     float distanceSq = dz * dz + dy * dy + dx * dx - radiusSq;
     if (distanceSq < 0.0f)
@@ -909,9 +909,9 @@ void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts&
     else
     {
         const Vec3& repeatedPosition = object->getAbsolutePosition();
-        const float repeatedDx = consts.cameraX - repeatedPosition.x;
-        const float repeatedDy = consts.cameraY - repeatedPosition.y;
-        const float repeatedDz = consts.cameraZ - repeatedPosition.z;
+        const float repeatedDx = consts.camera.x - repeatedPosition.x;
+        const float repeatedDy = consts.camera.y - repeatedPosition.y;
+        const float repeatedDz = consts.camera.z - repeatedPosition.z;
          
         distanceSq = repeatedDz * repeatedDz + repeatedDy * repeatedDy +
                      repeatedDx * repeatedDx - radiusSq;
@@ -966,7 +966,7 @@ void ObjectManager::setCullFade(IObject* object, float radius, const CullConsts&
     const Vec3& absolutePosition = object->getAbsolutePosition();
     const Vec3 position(absolutePosition.x, absolutePosition.y, absolutePosition.z);
 
-    const Vec3& cameraPosition = *reinterpret_cast<const Vec3*>(&consts.cameraX);
+    const Vec3& cameraPosition = *reinterpret_cast<const Vec3*>(&consts.camera.x);
     const Vec3 camera(cameraPosition.x, cameraPosition.y, cameraPosition.z);
     difference.x = camera.x - position.x;
     difference.y = camera.y - position.y;
@@ -1056,25 +1056,22 @@ void ObjectManager::cullAndAddObjectHierarchy(IObject* object, std::vector<IObje
                                               const CullConsts& subConsts)
 /* RECON: different 33:32565 */ {
      
-    if ((object->getFlags() & 1u) != 0)
-        return;
-
-    if (predicator && !predicator->predicate(object))        
+    bool enabled = (object->getFlags() & 1u) == 0;
+    if (enabled)
+    {
+    if (predicator && !predicator->predicate(object))
         return;
 
     const CullConsts* selectedConsts    = &consts;
     const CullConsts* selectedSubConsts = &subConsts;
 
-    CullConsts localConsts;
-    CullConsts localSubConsts;
-
     const IObjectTemplate* const objectTemplate = object->getTemplate();
-     
+
     if (objectTemplate->getClassID() == CID_SoldierTemplate ||
         objectTemplate->getClassID() == CID_PlayerControlObjectTemplate)
     {
-        localConsts    = consts;
-        localSubConsts = subConsts;
+        CullConsts localConsts(consts);
+        CullConsts localSubConsts(subConsts);
         setObjectCullConsts(object, localConsts, localSubConsts);
         selectedConsts    = &localConsts;
         selectedSubConsts = &localSubConsts;
@@ -1090,10 +1087,10 @@ void ObjectManager::cullAndAddObjectHierarchy(IObject* object, std::vector<IObje
         const float cullRadiusScale = objectTemplate->getCullRadiusScale();
         const float scaledRadius    = cullRadiusScale * visualRadius;
 
-        const CullConsts* fadeConsts = selectedSubConsts;
-         
-        if (!(selectedConsts->radiusThreshold > scaledRadius))
-            fadeConsts = selectedConsts;
+        const CullConsts* fadeConsts = selectedConsts;
+
+        if (selectedConsts->radiusThreshold > scaledRadius)
+            fadeConsts = selectedSubConsts;
 
         setCullFade(object, scaledRadius, *fadeConsts);
 
@@ -1109,6 +1106,7 @@ void ObjectManager::cullAndAddObjectHierarchy(IObject* object, std::vector<IObje
     for (IObject* child = object->getChild(); child; child = child->getSibling())
     {
         cullAndAddObjectHierarchy(child, out, predicator, *selectedConsts, *selectedSubConsts);
+    }
     }
 }
 
@@ -1215,9 +1213,9 @@ void ObjectManager::getObjectsFromGridInternal(bool collisionObjects, const Frus
      
      
     const Mat4& frustumTransform = frustum.m_transformation;
-    consts.cameraX = frustumTransform.m[12];
-    consts.cameraY = frustumTransform.m[13];
-    consts.cameraZ = frustumTransform.m[14];
+    consts.camera.x = frustumTransform.m[12];
+    consts.camera.y = frustumTransform.m[13];
+    consts.camera.z = frustumTransform.m[14];
 
     consts.fadeStep = fadeStep;
 

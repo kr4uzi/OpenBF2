@@ -407,7 +407,7 @@ void SoldierSound::stopDrowningSound()
 
  
 void SoldierSound::updateContactMaterial(int material)
-/* RECON: different 33:20012 */ {
+{
     if (material == m_lastMaterial)
         return;
 
@@ -424,21 +424,11 @@ void SoldierSound::updateContactMaterial(int material)
     float* const evaluator = &m_movementSpeedEvaluator;
     for (int i = 0; i < 4; ++i)
     {
-        world::IObjectTemplate* base =
+        SoundObjectTemplate* soundTemplate = static_cast<SoundObjectTemplate*>(
             static_cast<world::MaterialManager*>(world::materialManager)
-                ->getSoundTemplate(5500u, static_cast<unsigned int>(material), i);
-        if (!base)
+                ->getSoundTemplate(5500u, static_cast<unsigned int>(material), i));
+        if (soundTemplate)
         {
-            if (i != 0)
-            {
-                m_sounds[i] = m_sounds[0];
-                if (m_sounds[0])
-                    m_sounds[0]->addRef();
-            }
-        }
-        else
-        {
-            SoundObjectTemplate* soundTemplate = static_cast<SoundObjectTemplate*>(base);
             m_sounds[i] = g_bfSound->createSound(soundTemplate->impl(), m_soldier);
             if (m_sounds[i])
                 m_sounds[i]->setParent(this);
@@ -448,6 +438,12 @@ void SoldierSound::updateContactMaterial(int material)
                 if (m_sounds[i])
                     m_sounds[i]->setPitchEvaluator(0, evaluator);
             }
+        }
+        else if (i != 0)
+        {
+            m_sounds[i] = m_sounds[0];
+            if (m_sounds[0])
+                m_sounds[0]->addRef();
         }
     }
 }

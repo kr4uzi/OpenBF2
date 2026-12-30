@@ -994,18 +994,20 @@ void* BFConsole::getSinglePlayerInstance()
  
 void BFConsole::addAIRadioMessage(const std::string& name, float modifier, float maxSendPeriod,
                                   float receiveTimeToLive)
-/* RECON: different 33:24977 */ {
+{
     int messageId;
     static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(&messageId, 0, 0, name, "", "");
-    const AIRadioMessageType type = m_radioMessageTypes.find(name)->second;
+    BF_ASSERT(messageId != -1);
+    std::map<std::string, AIRadioMessageType>::iterator it = m_radioMessageTypes.find(name);
+    BF_ASSERT(it != m_radioMessageTypes.end());
     AIRadioMessageSettings settings;
-    const int typeWord = static_cast<int>(type);
-    std::memcpy(settings.m_opaque0, &typeWord, sizeof(typeWord));
+    AIRadioMessageType& type = *reinterpret_cast<AIRadioMessageType*>(settings.m_opaque0);
+    type = it->second;
     settings.m_modifier = modifier;
     settings.m_maxSendPeriod = maxSendPeriod;
     settings.m_receiveTimeToLive = receiveTimeToLive;
-    m_messageSettings.insert(std::make_pair(static_cast<unsigned char>(messageId), settings));
-    m_messageVoices.insert(std::make_pair(type, static_cast<unsigned char>(messageId)));
+    m_messageSettings.insert(std::make_pair(messageId, settings));
+    m_messageVoices.insert(std::make_pair(type, messageId));
 }
 
  
