@@ -13,3 +13,4 @@ __pycache__/
 /targets/work-items.md
 /targets/*/difficulty.csv
 /targets/*/disasm.json
+/handover-openbf2.md
