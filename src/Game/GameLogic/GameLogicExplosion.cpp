@@ -191,142 +191,6 @@ inline GenericProjectile* projectileFromObject(IObject* object)
  
  
  
-void GameLogicExplosion::serverUpdateExplosionDamage()
-/* RECON: different 33:31008 */ {
-    int buffer;
-    if (m_currentExplosion == 0)
-    {
-        buffer = 0;
-        m_currentExplosion = 1;
-    }
-    else
-    {
-        buffer = 1;
-        m_currentExplosion = 0;
-    }
-
-    for (unsigned int i = 0; i < m_explosionObject[buffer].size(); ++i)
-    {
-        std::list<WeakPtr<IPlayer> >* alreadyHit = 0;
-        IObject* source = m_explosionSourceObject[buffer][i].get();
-        if (source)
-        {
-            IProjectileObject* projectile = static_cast<IProjectileObject*>(
-                static_cast<IBase*>(source->queryInterface(IID_IProjectileObject))); // [CHOSEN, not recovered] IBase step inferred from branch layout
-            if (projectile)
-                alreadyHit = projectile->getAssistPlayers();
-        }
-
-        IObject* target = m_explosionObject[buffer][i].get();
-        if (target)
-        {
-            const Vec3& here = target->getAbsolutePosition();
-            const Vec3& position = m_explosionPos[buffer][i];
-            Vec3 direction(here.x - position.x, here.y - position.y, here.z - position.z);
-            gameLogic->giveDamage(target,
-                                  m_explosionDamage[buffer][i],
-                                  m_explosionPlayer[buffer][i].get(),
-                                  alreadyHit,
-                                  m_explosionSourceObject[buffer][i].get(),
-                                  m_explosionTeam[buffer][i],
-                                  m_explosionWeapon[buffer][i].get(),
-                                  m_explosionVehicle[buffer][i].get(),
-                                  m_explosionPos[buffer][i],
-                                  direction,
-                                  -1, true, true, false);
-        }
-        else if (m_explosionObject[buffer][i].get()) // [CHOSEN, not recovered] branch looks redundant, form unconfirmed
-        {
-            const Vec3& position = m_explosionPos[buffer][i];
-            const Vec3& here = m_explosionObject[buffer][i].get()->getAbsolutePosition();
-            Vec3 direction(position.x - here.x, position.y - here.y, position.z - here.z);
-            gameLogic->giveDamage(m_explosionObject[buffer][i].get(),
-                                  m_explosionDamage[buffer][i],
-                                  m_explosionPlayer[buffer][i].get(),
-                                  alreadyHit,
-                                  m_explosionSourceObject[buffer][i].get(),
-                                  m_explosionTeam[buffer][i],
-                                  m_explosionWeapon[buffer][i].get(),
-                                  m_explosionVehicle[buffer][i].get(),
-                                  m_explosionPos[buffer][i],
-                                  direction,
-                                  -1, true, true, false);
-        }
-    }
-
-    m_explosionObject[buffer].resize(0);
-    m_explosionSourceObject[buffer].resize(0);
-    m_explosionDamage[buffer].resize(0);
-    m_explosionPlayer[buffer].resize(0);
-    m_explosionTeam[buffer].resize(0);
-    m_explosionWeapon[buffer].resize(0);
-    m_explosionVehicle[buffer].resize(0);
-    m_explosionPos[buffer].resize(0);
-}
-
-
-
-static bool isObjectWithinCone(IObject* object, IObject* sourceProjectile)
-/* RECON: different 33:826 */ {
-    IProjectileObject* const projectile = static_cast<IProjectileObject*>(
-        sourceProjectile->queryInterface(IID_IProjectileObject));
-    const float angle = projectile ? projectile->getExplosionConeAngle() : 0.0f;
-    if (angle <= 0.0f)
-        return true;
-
-    const Vec3 objectPosition = object->getAbsolutePosition();
-    sourceProjectile->getAbsolutePosition();  
-    const Mat4& inverse = sourceProjectile->getInvAbsoluteTransformation();
-#if DEDICATED
-    
-    Vec3 localPosition;
-     
-     
-    float* components[] = {&localPosition.x, &localPosition.y, &localPosition.z};
-    for (int component = 0; component < 3; ++component)
-        *components[component] = ((float)((((((((((inverse.m[component + 4]))*((objectPosition.y))))+((((inverse.m[component]))*((objectPosition.x))))))+((((inverse.m[component + 8]))*((objectPosition.z))))))+((inverse.m[component + 12])))));
-#else
-    const Vec3 localPosition = transformPoint(inverse, objectPosition);
-#endif
-
-    if (!object->hasCollisionLod(1) || localPosition.z < 0.0f)
-        return false;
-
-    const float radians = angle * 0.017453292f;
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const float coneRadius = ((float)(((tanf(radians))*((fabsf(localPosition.z))))));  
-#else
-    const float coneRadius = tanf(radians) * fabsf(localPosition.z);
-#endif
-    LocalBoundingBox* const firstBox = const_cast<LocalBoundingBox*>(
-        collisionMesh(object)->getBoundingBox(1));
-    const Vec3& firstSize = firstBox->getSize();
-#if DEDICATED
-     
-     
-    if ((((((fabsf(localPosition.x)))-((((firstSize.x))*((0.5f))))))>((coneRadius))))
-#else
-    if (fabsf(localPosition.x) - firstSize.x * 0.5f > coneRadius)
-#endif
-        return false;
-
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const float secondConeRadius = ((float)(fabsf(((tanf(radians))*((localPosition.z))))));  
-#else
-    const float secondConeRadius = fabsf(tanf(radians) * localPosition.z);
-#endif
-    LocalBoundingBox* const secondBox = const_cast<LocalBoundingBox*>(
-        collisionMesh(object)->getBoundingBox(1));
-    const Vec3& secondSize = secondBox->getSize();
-     
-#if DEDICATED
-    return !(((((fabsf(localPosition.y)))-((((0.5f))*((secondSize.y))))))>((secondConeRadius)));
-#else
-    return !(fabsf(localPosition.y) - secondSize.y * 0.5f > secondConeRadius);
-#endif
-}
  
  
  
@@ -435,52 +299,72 @@ void GameLogicExplosion::handleExplosion(const Vec3& position, float radius, int
     }
 }
 
- 
- 
- 
-void GameLogicExplosion::clientHandleExplosion(
-        const Vec3& position, float radius, int material, float damage, IPlayer* player,
-        IArmorGLComp* ignoredArmor, int team, IObject* weapon, IObject* vehicle,
-        float force, IObject* sourceProjectile, IObject* otherObject, float yMod,
-        bool flag1, bool flag2)
-/* RECON: different 33:39909 */ {
-    handleExplosion(position, radius, material, damage, player, ignoredArmor, team,
-                    weapon, vehicle, force, sourceProjectile, otherObject, yMod, flag1, flag2);
-    static std::vector<IObject*> objects;
-    ObjectFlagPredicator predicator(0x01000000u);
-    objectManager->getObjectsFromGrid(position, radius, objects, &predicator);
-    const float inverseRadius = 1.0f / radius;
-    for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
-    {
-        IObject* const object = *it;
-        if (object && object_detail::LayoutAccess::objectTemplate(object)
-            && object_detail::LayoutAccess::objectTemplate(object)->getClassID()
-                == CID_DestroyableWindowsBundleTemplate)
-            static_cast<DestroyableWindowsBundle*>(object)->updateStates(0);
 
-         
-        if (object_detail::LayoutAccess::objectTemplate(object)->getClassID() != CID_SoldierTemplate
-            || !isObjectWithinCone(object, sourceProjectile)
-            || !object_detail::LayoutAccess::armorComponent(object))
-            continue;
+static bool isObjectWithinCone(IObject* object, IObject* sourceProjectile) // [CHOSEN, not recovered] position in file chosen for register state
+/* RECON: different 33:826 */ {
+    IProjectileObject* const projectile = static_cast<IProjectileObject*>(
+        sourceProjectile->queryInterface(IID_IProjectileObject));
+    const float angle = projectile ? projectile->getExplosionConeAngle() : 0.0f;
+    if (angle <= 0.0f)
+        return true;
 
-        FlagIgnoreWaterPredicator ignoreWater(0x100u);
-        Vec3 hitPoint(0.0f, 0.0f, 0.0f);
-        Vec3 hitNormal(0.0f, 0.0f, 0.0f);
-        IObject* hitObject = 0;
-        int hitPart;
-        if (!objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
-                position, object->getAbsolutePosition(), &ignoreWater,
-                true, false, true, true, 0)
-            || getRootParent(hitObject) != object)
-        {
-            hitPoint = Vec3(9999.0f, 9999.0f, 9999.0f);
-        }
-        handleExplosionForceOnObject(object, position, object->getAbsolutePosition(),
-                hitPoint, inverseRadius, radius, ignoredArmor, force, sourceProjectile,
-                yMod, 1.0f, false);
-    }
+    const Vec3 objectPosition = object->getAbsolutePosition();
+    sourceProjectile->getAbsolutePosition();
+    const Mat4& inverse = sourceProjectile->getInvAbsoluteTransformation();
+#if DEDICATED
+
+    Vec3 localPosition;
+
+
+    float* components[] = {&localPosition.x, &localPosition.y, &localPosition.z};
+    for (int component = 0; component < 3; ++component)
+        *components[component] = ((float)((((((((((inverse.m[component + 4]))*((objectPosition.y))))+((((inverse.m[component]))*((objectPosition.x))))))+((((inverse.m[component + 8]))*((objectPosition.z))))))+((inverse.m[component + 12])))));
+#else
+    const Vec3 localPosition = transformPoint(inverse, objectPosition);
+#endif
+
+    if (!object->hasCollisionLod(1) || localPosition.z < 0.0f)
+        return false;
+
+    const float radians = angle * 0.017453292f;
+#if DEDICATED && !defined(_MSC_VER)
+
+    const float coneRadius = ((float)(((tanf(radians))*((fabsf(localPosition.z))))));
+#else
+    const float coneRadius = tanf(radians) * fabsf(localPosition.z);
+#endif
+    LocalBoundingBox* const firstBox = const_cast<LocalBoundingBox*>(
+        collisionMesh(object)->getBoundingBox(1));
+    const Vec3& firstSize = firstBox->getSize();
+#if DEDICATED
+
+
+    if ((((((fabsf(localPosition.x)))-((((firstSize.x))*((0.5f))))))>((coneRadius))))
+#else
+    if (fabsf(localPosition.x) - firstSize.x * 0.5f > coneRadius)
+#endif
+        return false;
+
+#if DEDICATED && !defined(_MSC_VER)
+
+    const float secondConeRadius = ((float)(fabsf(((tanf(radians))*((localPosition.z))))));
+#else
+    const float secondConeRadius = fabsf(tanf(radians) * localPosition.z);
+#endif
+    LocalBoundingBox* const secondBox = const_cast<LocalBoundingBox*>(
+        collisionMesh(object)->getBoundingBox(1));
+    const Vec3& secondSize = secondBox->getSize();
+
+#if DEDICATED
+    return !(((((fabsf(localPosition.y)))-((((0.5f))*((secondSize.y))))))>((secondConeRadius)));
+#else
+    return !(fabsf(localPosition.y) - secondSize.y * 0.5f > secondConeRadius);
+#endif
 }
+
+ 
+ 
+ 
 
  
  
@@ -501,78 +385,6 @@ float GameLogicExplosion::getExplosionRadiusMod(float radius, float distance)
 
 
 
-bool GameLogicExplosion::serverHandleExplosionOnObject(
-    IObject* object, const Vec3& explosionPosition, const Vec3& objectPosition,
-    const Vec3& nearestPosition, float  , float radius, int material,
-    float damage, IPlayer* player, IArmorGLComp* ignoredArmor, int team, IObject* weapon,
-    IObject* vehicle, IObject* sourceProjectile, float yMod, float& visibility)
-/* RECON: different 33:37337 */ {
-    IArmorGLComp* const armor = findArmor(object);
-    if (!armor || armor == ignoredArmor)
-        return false;
-
-    const float damageMod = materials()->getDamageMod(material, armor->getDefaultMaterial());
-
-    Vec3 objectDelta;
-    objectDelta.x = objectPosition.x - explosionPosition.x;
-    objectDelta.y = (objectPosition.y - explosionPosition.y) * yMod;
-    objectDelta.z = objectPosition.z - explosionPosition.z;
-    Vec3 nearestDelta;
-    nearestDelta.x = nearestPosition.x - explosionPosition.x;
-    nearestDelta.y = (nearestPosition.y - explosionPosition.y) * yMod;
-    nearestDelta.z = nearestPosition.z - explosionPosition.z;
-
-    const float objectDistance = length(objectDelta);
-    const float nearestDistance = length(nearestDelta);
-    const float distance = nearestDistance <= objectDistance ? nearestDistance : objectDistance;
-    if (radius <= distance)
-        return false;
-
-    float calculatedDamage =
-        getExplosionRadiusMod(radius, distance) * damage * damageMod * visibility;
-    if (calculatedDamage <= 0.1f)
-        return false;
-
-    calculatedDamage = GameLogicDamage::calcDamage(object, calculatedDamage, team, true, false);
-    if (calculatedDamage > 0.0f)
-    {
-        const int buffer = m_currentExplosion;
-        m_explosionObject[buffer].push_back(object->getWeakPtr());
-        m_explosionSourceObject[buffer].push_back(sourceProjectile->getWeakPtr());
-        m_explosionDamage[buffer].push_back(calculatedDamage);
-        m_explosionTeam[buffer].push_back(static_cast<unsigned int>(team));
-        m_explosionPos[buffer].push_back(explosionPosition);
-        m_explosionPlayer[buffer].push_back(player ? player->getWeakPtr() : WeakPtr<IPlayer>());
-        m_explosionWeapon[buffer].push_back(weapon ? weapon->getWeakPtr() : WeakPtr<IObject>());
-        m_explosionVehicle[buffer].push_back(vehicle ? vehicle->getWeakPtr() : WeakPtr<IObject>());
-    }
-
-    IObject* const root = getRootParent(object);
-    if (!root)
-        return false;
-    IPlayerControlObject* const pco = findPco(root);
-
-    ai::IBFCollisionHandler* const collision =
-        static_cast<ai::IBFCollisionHandler*>(ai::CommonSingletonServer::m_iBFCollisionHandler);
-    if (player && collision && weapon)
-        collision->handleExplosionDamage(object, calculatedDamage, player->getId(),
-                                         weapon->getObjectId(), explosionPosition);
-
-    if (!pco)
-        return false;
-
-    ISoldier* const soldier = static_cast<ISoldier*>(pco->queryInterface(IID_ISoldier));
-    if (soldier)
-    {
-        IPlayer* const occupant = soldier->getOccupingPlayer();
-        if (occupant && (!occupant->getIsAlive() || occupant->getIsManDown()))
-            return false;
-    }
-
-    if (pco->getTeam() == team)
-        return false;
-    return pco->getTeam() > 0;
-}
 
  
  
@@ -710,6 +522,53 @@ bool GameLogicExplosion::handleExplosionForceOnObject(
     }
     return true;
 }
+
+
+void GameLogicExplosion::clientHandleExplosion( // [CHOSEN, not recovered] position in file chosen for register state
+        const Vec3& position, float radius, int material, float damage, IPlayer* player,
+        IArmorGLComp* ignoredArmor, int team, IObject* weapon, IObject* vehicle,
+        float force, IObject* sourceProjectile, IObject* otherObject, float yMod,
+        bool flag1, bool flag2)
+/* RECON: different 33:39909 */ {
+    handleExplosion(position, radius, material, damage, player, ignoredArmor, team,
+                    weapon, vehicle, force, sourceProjectile, otherObject, yMod, flag1, flag2);
+    static std::vector<IObject*> objects;
+    ObjectFlagPredicator predicator(0x01000000u);
+    objectManager->getObjectsFromGrid(position, radius, objects, &predicator);
+    const float inverseRadius = 1.0f / radius;
+    for (std::vector<IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
+    {
+        IObject* const object = *it;
+        if (object && object_detail::LayoutAccess::objectTemplate(object)
+            && object_detail::LayoutAccess::objectTemplate(object)->getClassID()
+                == CID_DestroyableWindowsBundleTemplate)
+            static_cast<DestroyableWindowsBundle*>(object)->updateStates(0);
+
+
+        if (object_detail::LayoutAccess::objectTemplate(object)->getClassID() != CID_SoldierTemplate
+            || !isObjectWithinCone(object, sourceProjectile)
+            || !object_detail::LayoutAccess::armorComponent(object))
+            continue;
+
+        FlagIgnoreWaterPredicator ignoreWater(0x100u);
+        Vec3 hitPoint(0.0f, 0.0f, 0.0f);
+        Vec3 hitNormal(0.0f, 0.0f, 0.0f);
+        IObject* hitObject = 0;
+        int hitPart;
+        if (!objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
+                position, object->getAbsolutePosition(), &ignoreWater,
+                true, false, true, true, 0)
+            || getRootParent(hitObject) != object)
+        {
+            hitPoint = Vec3(9999.0f, 9999.0f, 9999.0f);
+        }
+        handleExplosionForceOnObject(object, position, object->getAbsolutePosition(),
+                hitPoint, inverseRadius, radius, ignoredArmor, force, sourceProjectile,
+                yMod, 1.0f, false);
+    }
+}
+
+
 
  
  
@@ -865,6 +724,154 @@ score_visibility:
             visible += hitMods[pointIndex] * 0.5f;
     }
     return visible;
+}
+
+
+void GameLogicExplosion::serverUpdateExplosionDamage() // [CHOSEN, not recovered] position in file chosen for register state
+{
+    int buffer;
+    if (m_currentExplosion == 0)
+    {
+        buffer = 0;
+        m_currentExplosion = 1;
+    }
+    else
+    {
+        buffer = 1;
+        m_currentExplosion = 0;
+    }
+
+    for (unsigned int i = 0; i < m_explosionObject[buffer].size(); ++i)
+    {
+        std::list<WeakPtr<IPlayer> >* alreadyHit = 0;
+        IObject* source = m_explosionSourceObject[buffer][i].get();
+        if (source)
+        {
+            IProjectileObject* projectile = static_cast<IProjectileObject*>(
+                static_cast<IBase*>(source->queryInterface(IID_IProjectileObject))); // [CHOSEN, not recovered] IBase step inferred from branch layout
+            if (projectile)
+                alreadyHit = projectile->getAssistPlayers();
+        }
+
+        IObject* target = m_explosionObject[buffer][i].get();
+        if (target)
+        {
+            const Vec3& here = target->getAbsolutePosition();
+            const Vec3& position = m_explosionPos[buffer][i];
+            Vec3 direction(here.x - position.x, here.y - position.y, here.z - position.z);
+            gameLogic->giveDamage(target,
+                                  m_explosionDamage[buffer][i],
+                                  m_explosionPlayer[buffer][i].get(),
+                                  alreadyHit,
+                                  m_explosionSourceObject[buffer][i].get(),
+                                  m_explosionTeam[buffer][i],
+                                  m_explosionWeapon[buffer][i].get(),
+                                  m_explosionVehicle[buffer][i].get(),
+                                  m_explosionPos[buffer][i],
+                                  direction,
+                                  -1, true, true, false);
+        }
+        else if (m_explosionObject[buffer][i].get()) // [CHOSEN, not recovered] branch looks redundant, form unconfirmed
+        {
+            const Vec3& position = m_explosionPos[buffer][i];
+            const Vec3& here = m_explosionObject[buffer][i].get()->getAbsolutePosition();
+            Vec3 direction(position.x - here.x, position.y - here.y, position.z - here.z);
+            gameLogic->giveDamage(m_explosionObject[buffer][i].get(),
+                                  m_explosionDamage[buffer][i],
+                                  m_explosionPlayer[buffer][i].get(),
+                                  alreadyHit,
+                                  m_explosionSourceObject[buffer][i].get(),
+                                  m_explosionTeam[buffer][i],
+                                  m_explosionWeapon[buffer][i].get(),
+                                  m_explosionVehicle[buffer][i].get(),
+                                  m_explosionPos[buffer][i],
+                                  direction,
+                                  -1, true, true, false);
+        }
+    }
+
+    m_explosionObject[buffer].resize(0);
+    m_explosionSourceObject[buffer].resize(0);
+    m_explosionDamage[buffer].resize(0);
+    m_explosionPlayer[buffer].resize(0);
+    m_explosionTeam[buffer].resize(0);
+    m_explosionWeapon[buffer].resize(0);
+    m_explosionVehicle[buffer].resize(0);
+    m_explosionPos[buffer].resize(0);
+}
+
+
+bool GameLogicExplosion::serverHandleExplosionOnObject( // [CHOSEN, not recovered] position in file chosen for register state
+    IObject* object, const Vec3& explosionPosition, const Vec3& objectPosition,
+    const Vec3& nearestPosition, float  , float radius, int material,
+    float damage, IPlayer* player, IArmorGLComp* ignoredArmor, int team, IObject* weapon,
+    IObject* vehicle, IObject* sourceProjectile, float yMod, float& visibility)
+/* RECON: different 33:37337 */ {
+    IArmorGLComp* const armor = findArmor(object);
+    if (!armor || armor == ignoredArmor)
+        return false;
+
+    const float damageMod = materials()->getDamageMod(material, armor->getDefaultMaterial());
+
+    Vec3 objectDelta;
+    objectDelta.x = objectPosition.x - explosionPosition.x;
+    objectDelta.y = (objectPosition.y - explosionPosition.y) * yMod;
+    objectDelta.z = objectPosition.z - explosionPosition.z;
+    Vec3 nearestDelta;
+    nearestDelta.x = nearestPosition.x - explosionPosition.x;
+    nearestDelta.y = (nearestPosition.y - explosionPosition.y) * yMod;
+    nearestDelta.z = nearestPosition.z - explosionPosition.z;
+
+    const float objectDistance = length(objectDelta);
+    const float nearestDistance = length(nearestDelta);
+    const float distance = nearestDistance <= objectDistance ? nearestDistance : objectDistance;
+    if (radius <= distance)
+        return false;
+
+    float calculatedDamage =
+        getExplosionRadiusMod(radius, distance) * damage * damageMod * visibility;
+    if (calculatedDamage <= 0.1f)
+        return false;
+
+    calculatedDamage = GameLogicDamage::calcDamage(object, calculatedDamage, team, true, false);
+    if (calculatedDamage > 0.0f)
+    {
+        const int buffer = m_currentExplosion;
+        m_explosionObject[buffer].push_back(object->getWeakPtr());
+        m_explosionSourceObject[buffer].push_back(sourceProjectile->getWeakPtr());
+        m_explosionDamage[buffer].push_back(calculatedDamage);
+        m_explosionTeam[buffer].push_back(static_cast<unsigned int>(team));
+        m_explosionPos[buffer].push_back(explosionPosition);
+        m_explosionPlayer[buffer].push_back(player ? player->getWeakPtr() : WeakPtr<IPlayer>());
+        m_explosionWeapon[buffer].push_back(weapon ? weapon->getWeakPtr() : WeakPtr<IObject>());
+        m_explosionVehicle[buffer].push_back(vehicle ? vehicle->getWeakPtr() : WeakPtr<IObject>());
+    }
+
+    IObject* const root = getRootParent(object);
+    if (!root)
+        return false;
+    IPlayerControlObject* const pco = findPco(root);
+
+    ai::IBFCollisionHandler* const collision =
+        static_cast<ai::IBFCollisionHandler*>(ai::CommonSingletonServer::m_iBFCollisionHandler);
+    if (player && collision && weapon)
+        collision->handleExplosionDamage(object, calculatedDamage, player->getId(),
+                                         weapon->getObjectId(), explosionPosition);
+
+    if (!pco)
+        return false;
+
+    ISoldier* const soldier = static_cast<ISoldier*>(pco->queryInterface(IID_ISoldier));
+    if (soldier)
+    {
+        IPlayer* const occupant = soldier->getOccupingPlayer();
+        if (occupant && (!occupant->getIsAlive() || occupant->getIsManDown()))
+            return false;
+    }
+
+    if (pco->getTeam() == team)
+        return false;
+    return pco->getTeam() > 0;
 }
 
 

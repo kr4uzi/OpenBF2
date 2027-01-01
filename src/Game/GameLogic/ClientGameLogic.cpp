@@ -291,7 +291,7 @@ void ClientGameLogic::handleExplosion(Vec3 position, float a, int b, float c, wo
                                       world::IArmorGLComp* armor, int d, world::IObject* e,
                                       world::IObject* f, float g, world::IObject* h,
                                       world::IObject* i, float j, bool k, bool l)
-/* RECON: different 33:15275 */ {
+{
     world::GameLogicExplosion::clientHandleExplosion(position, a, b, c, player, armor, d, e, f, g, h, i, j, k, l);
 }
 void ClientGameLogic::handlePickup(world::IObject* item, world::IPlayer* player, world::IObject* container, bool)

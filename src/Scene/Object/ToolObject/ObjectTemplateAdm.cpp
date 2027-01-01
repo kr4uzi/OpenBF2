@@ -965,7 +965,7 @@ std::string ObjectTemplateAdm::listAllVehicles()
 
  
 Vec3 ObjectTemplateAdm::setObjectToGround(world::IObject* object)
-/* RECON: different 33:63792 */ {
+{
     if (!object)
         return Vec3(0.0f, 0.0f, 0.0f);
     Vec3 position = object->getAbsolutePosition();

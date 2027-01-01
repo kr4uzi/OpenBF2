@@ -19,6 +19,14 @@
     {
       "new": "            world::IObject* object = BF2_CC_ARG(world::IObject_ptrproxy, 0).ptr;                   \\\n            m_hasReturnValue = false; objectTemplateAdm.admTarget(object);                         \\\n",
       "old": "            m_hasReturnValue = false;                                                              \\\n            objectTemplateAdm.admTarget(BF2_CC_ARG(world::IObject_ptrproxy, 0).ptr);               \\\n"
+    },
+    {
+      "new": "                                        std::string(\"Objects.con\"), kToolObjectConsoleTag)\nstatic Vec3 consoleGetGroundPos(const Vec3& position) { return objectTemplateAdm.getGroundPos(position); } // [CHOSEN, not recovered] out-of-line call keeps later matches\nBF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(setObjectToGround, consoleSetObjectToGround, Vec3, true,\n",
+      "old": "                                        std::string(\"Objects.con\"), kToolObjectConsoleTag)\n \nBF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(setObjectToGround, consoleSetObjectToGround, Vec3, true,\n"
+    },
+    {
+      "new": "BF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(getGroundPos, consoleGetGroundPos, Vec3, true,\n",
+      "old": "BF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(getGroundPos, objectTemplateAdm.getGroundPos, Vec3, true,\n"
     }
   ],
   "version": 1

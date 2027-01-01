@@ -515,6 +515,46 @@
     {
       "new": "    BF_ASSERT(mode == 1); // [CHOSEN, not recovered] compiled-out assertion for unused stack space\n",
       "old": "\n     \n    const float over = predictTime - m_records[m_next].time;\n    const float maxExtrap = static_cast<float>(\n        static_cast<unsigned int>(io::networkManager->getExtrapolationTime()));\n    if (maxExtrap >= over)\n    {\n        float t = over;\n        if (t > maxExtrap)\n            t = maxExtrap;\n        t /= 1000.0f;\n\n        const Vec3 offset(m_records[m_next].vec38.x * t,\n                          m_records[m_next].vec38.y * t,\n                          m_records[m_next].vec38.z * t);\n        position.x = offset.x + m_records[m_next].position.x;\n        position.y = offset.y + m_records[m_next].position.y;\n        position.z = offset.z + m_records[m_next].position.z;\n\n        const Vec3 recordPosition = position;\n        world::IObject* const object = m_object;\n        const Quat& rotation = m_records[m_next].rotation;\n        Mat4 m;\n        for (int i = 0; i < 4; ++i)\n        {\n            m.m[i * 4] = 0.0f;\n            m.m[i * 4 + 1] = 0.0f;\n            m.m[i * 4 + 2] = 0.0f;\n            m.m[i * 4 + 3] = 0.0f;\n        }\n        m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;\n        rotation.toMat(m);\n        m.m[12] = recordPosition.x;\n        m.m[13] = recordPosition.y;\n        m.m[14] = recordPosition.z;\n        if (object->getParent())\n            object->setRelativeTransformation(m);\n        else\n            object->setAbsoluteTransformation(m);\n        m_dword10 = 1;                                \n    }\n     \n"
+    },
+    {
+      "new": "void rangedOutOfBounds(io::BitStream& stream, int value, int lower, int upper); // [CHOSEN, not recovered] body moved below for register state\n",
+      "old": "void rangedOutOfBounds(io::BitStream& stream, int value, int lower, int upper)\n{\n    stream.setError(4);\n    Debug(DEBUGTYPE_7, \"IO/BitStream.inl\", 59, \"\")\n        << \"(fatal error) Value out of bounds val: \" << value\n        << \" lower \" << lower\n        << \" upper: \" << upper;\n"
+    },
+    {
+      "new": "}\n\n \n",
+      "old": "}\n}  \n\n \n"
+    },
+    {
+      "new": "\ninline PredictionVector dividedBy(const Vec3& v, float divisor) // [CHOSEN, not recovered] invented helper function\n{\n    divisor = 1.0f / divisor; // [CHOSEN, not recovered] result kept in the divisor's register\n    return PredictionVector(v.x * divisor, v.y * divisor, v.z * divisor);\n}\n\n// An identity matrix built row by row; the listing clears four rows in a counted-down loop.\n",
+      "old": "\n// An identity matrix built row by row; the listing clears four rows in a counted-down loop.\n"
+    },
+    {
+      "new": "        object->setAbsoluteTransformation(m.matrix());\n}\n}\n\nnamespace {\nvoid rangedOutOfBounds(io::BitStream& stream, int value, int lower, int upper) // [CHOSEN, not recovered] moved only for register state\n{\n    stream.setError(4);\n    Debug(DEBUGTYPE_7, \"IO/BitStream.inl\", 59, \"\")\n        << \"(fatal error) Value out of bounds val: \" << value\n        << \" lower \" << lower\n        << \" upper: \" << upper;\n}\n",
+      "old": "        object->setAbsoluteTransformation(m.matrix());\n}\n"
+    },
+    {
+      "new": "                    dividedBy(differenceOf(m_records[m_next].position, m_records[previous].position),\n                              span / 1000.0f));\n",
+      "old": "                    scaled(differenceOf(m_records[m_next].position, m_records[previous].position),\n                           factor /= span / 1000.0f));\n"
+    },
+    {
+      "new": "            factor = (span > maxExtrap) ? maxExtrap : span;\n",
+      "old": "            factor = span;\n            if (factor > maxExtrap)\n                factor = maxExtrap;\n"
+    },
+    {
+      "new": "            offset.x = offsetX; offset.y = offsetY; offset.z = offsetZ;\n",
+      "old": "            offset.set(offsetX, offsetY, offsetZ);\n"
+    },
+    {
+      "new": " \n\n \n \nbool SimpleObjectNetworkable::getBaseLine(io::BaseLineData& baseline)\n",
+      "old": " \nbool SimpleObjectNetworkable::getBaseLine(io::BaseLineData& baseline)\n"
+    },
+    {
+      "new": "\n\n\nvoid SimpleObjectNetworkable::printInfo()\n",
+      "old": "\n \n \nvoid SimpleObjectNetworkable::printInfo()\n"
+    },
+    {
+      "new": "            PredictionVector offset; // [CHOSEN, not recovered] helper type and form chosen\n            offset.x = offsetX; offset.y = offsetY; offset.z = offsetZ; // [CHOSEN, not recovered] form of the member stores chosen\n",
+      "old": "            PredictionVector offset;\n            offset.x = offsetX; offset.y = offsetY; offset.z = offsetZ;\n"
     }
   ],
   "version": 1

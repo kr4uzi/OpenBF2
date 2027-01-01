@@ -99,6 +99,18 @@
     {
       "new": "                for (int projectile = 0;\n                     projectile < static_cast<GenericFireArm*>(weapon)->getBurstSize();\n                     ++projectile)\n                {\n                    Vec3 deviatedTarget = weapon->deviatePosition(to, projectile);\n                    calcArtilleryAngles(from, deviatedTarget, firearm->getVelocity(), gravity,\n                                        entry.horizontalTurnObject, entry.verticalTurnObject,\n                                        deviatedDirection, ignoredHorizontal, ignoredVertical);\n                    weapon->setProjectileDeviationFixed(deviatedDirection, projectile);\n                }\n\n                m_missionActive = true;\n            }\n",
       "old": "            for (int projectile = 0; projectile < firearm->getBurstSize(); ++projectile)\n            {\n                Vec3 deviatedTarget = weapon->deviatePosition(to, projectile);\n                Vec3 ignoredHorizontal = Vec3::getZero();\n                Vec3 ignoredVertical = Vec3::getZero();\n                calcArtilleryAngles(from, deviatedTarget, firearm->getVelocity(), gravity,\n                                    it->horizontalTurnObject, it->verticalTurnObject,\n                                    projectileDirection, ignoredHorizontal, ignoredVertical);\n                weapon->setProjectileDeviationFixed(projectileDirection, projectile);\n            }\n\n            m_missionActive = true;\n"
+    },
+    {
+      "new": "                Debug(DEBUGTYPE_6, \"Game/Objects/Game/ArtilleryHandler.cpp\", 189, \"\").getStream() // [CHOSEN, not recovered] stream address taken before string store\n",
+      "old": "                Debug(DEBUGTYPE_6, \"Game/Objects/Game/ArtilleryHandler.cpp\", 189, \"\")\n"
+    },
+    {
+      "new": "",
+      "old": "            const Vec3 zero = Vec3::getZero();\n"
+    },
+    {
+      "new": "                game->createObjectOnAllClients(objectTemplate,\n                                               Vec3(), Vec3(), true, 0, 0));\n",
+      "old": "                game->createObjectOnAllClients(objectTemplate, zero, zero, true, 0, 0));\n"
     }
   ],
   "version": 1

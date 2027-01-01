@@ -992,7 +992,7 @@ void CollisionManager::setSleepinessOfObjectInFocus(int sleepiness)
 
  
 void CollisionManager::identityRotateObjectInFocus()
-/* RECON: different 33:44692 */ {
+{
     IObject* object = getObjectInFocus();
     if (object)
     {

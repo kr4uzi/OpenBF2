@@ -495,18 +495,18 @@ void ServerConnection::clientSendDatabase()
                  
                 world::GrapplingHookRope* const rope = static_cast<world::GrapplingHookRope*>(object);
 
-                Vec3 ropeRotation;
                 float ropeZ, ropeX, ropeY;
                 getRotationZXY(object->getParent() ? object->getRelativeTransformation()
                                                    : object->getAbsoluteTransformation(),
                                ropeZ, ropeX, ropeY);
-                ropeRotation.x = -ropeY;
-                ropeRotation.y = -ropeX;
-                ropeRotation.z = -ropeZ;
+
+
+
+
 
                 m_gameEventManager->addEvent(new CreateObjectEvent(
                     templ->getId(), networkable->m_networkableId, defTeam,
-                    object->getAbsolutePosition(), ropeRotation));
+                    object->getAbsolutePosition(), Vec3(-ropeY, -ropeX, -ropeZ)));
 
                  
                  
@@ -530,21 +530,21 @@ void ServerConnection::clientSendDatabase()
                 continue;                                       
             }
 
-            const Vec3 position = object->getAbsolutePosition();
-
-             
-             
-            Vec3 rotation;
             float rotZ, rotX, rotY;
             getRotationZXY(object->getParent() ? object->getRelativeTransformation()
                                                : object->getAbsoluteTransformation(),
                            rotZ, rotX, rotY);
-            rotation.x = -rotY;
-            rotation.y = -rotX;
-            rotation.z = -rotZ;
-
             m_gameEventManager->addEvent(new CreateObjectEvent(
-                templ->getId(), networkable->m_networkableId, defTeam, position, rotation));
+                templ->getId(), networkable->m_networkableId, defTeam,
+                object->getAbsolutePosition(), Vec3(-rotY, -rotX, -rotZ)));
+
+
+
+
+
+
+
+
 
         }
     }

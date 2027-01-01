@@ -1475,6 +1475,144 @@ void ObjectManager::getDynamicObjectsFromGridRend(const Vec3& centre, float radi
                                    useCollisionBoundsAndChildren);
 }
 
+void _getChildren(IObject* object, unsigned int flags, std::vector<IObject*>& out); // [CHOSEN, not recovered] declaration needed by the chosen place
+bool intersectLineWithObject(float* hitDistance, Vec3* hitPoint, Vec3* hitNormal, // [CHOSEN, not recovered] declaration needed by the chosen place
+                             int& hitPart, IObject* object, Vec3 rayStart,
+                             Vec3 direction, float length, ObjectPredicator* predicator,
+                             float nearestDistance, bool firstHit, int overrideLod);
+
+static inline void setVector(Vec3& self, const float* v) // [CHOSEN, not recovered] stands for a Vec3 set from floats
+/* RECON: unverified */ {
+    self.set(v[0], v[1], v[2]);
+}
+
+static inline Vec3 vectorBetween(const Vec3& start, const Vec3& end) // [CHOSEN, not recovered] invented helper, offset kept as Vec3 temporary
+/* RECON: unverified */ {
+    return Vec3(end.x - start.x, end.y - start.y, end.z - start.z);
+}
+
+static inline float squaredLength(const Vec3& v) // [CHOSEN, not recovered] invented helper for the distance compare
+/* RECON: unverified */ {
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+bool ObjectManager::intersectLine(IObject*& hitObject, Vec3& hitPoint, Vec3& hitNormal, // [CHOSEN, not recovered] place in file chosen by register state
+                                  int& hitPart, const Vec3& from, const Vec3& direction,
+                                  ObjectPredicator* predicator, bool includeDynamic,
+                                  bool firstHit, bool includeTerrain, bool terrainTwoSided,
+                                  unsigned int excludedTemplateClass)
+{
+    if (!predicator)
+        return false;
+
+    Vec3 normalizedDirection( direction.x, direction.y, direction.z );
+    const float length = std::sqrt(normalizedDirection.x * normalizedDirection.x
+                                 + normalizedDirection.y * normalizedDirection.y
+                                 + normalizedDirection.z * normalizedDirection.z);
+    if (length == 0.0f)
+        return false;
+
+    const float inverseLength = 1.0f / length;
+    normalizedDirection.x *= inverseLength;
+    normalizedDirection.y *= inverseLength;
+    normalizedDirection.z *= inverseLength;
+
+    m_lineCandidates.resize(0);
+    m_gridCuller->getObjects(from, direction, m_lineCandidates);
+    if (includeDynamic)
+        m_quadTreeCuller->getObjects(from, direction, m_lineCandidates);
+
+    if (m_lineCandidates.empty() && !includeTerrain && !terrainTwoSided)
+        return false;
+
+    IObject* nearestObject = 0;
+    Vec3 nearestPoint;
+    Vec3 nearestNormal;
+    float nearestDistance = FLT_MAX;
+
+    const bool expandChildren = (predicator->getFlags() & 0x01000000u) == 0;
+    m_objectTempVector.resize(0);
+    std::vector<std::pair<float, IObject*> >::iterator candidate = m_lineCandidates.begin();
+    const std::vector<std::pair<float, IObject*> >::iterator candidatesEnd =
+        m_lineCandidates.end();
+    for (; candidate != candidatesEnd; ++candidate)
+    {
+        IObject* object = candidate->second;
+        if (object)
+        {
+            m_objectTempVector.push_back(object);
+            if (expandChildren)
+                _getChildren(object, predicator->getFlags(), m_objectTempVector);
+        }
+    }
+
+    const std::vector<IObject*>::iterator objectsEnd = m_objectTempVector.end();
+    for (std::vector<IObject*>::iterator it = m_objectTempVector.begin();
+         it != objectsEnd; ++it)
+    {
+        if (*it)
+        {
+            if (!getRootParent(*it) || !getRootParent(*it)->getTemplate())
+                return false;
+            if (getRootParent(*it)->getTemplate()->getClassID() == excludedTemplateClass)
+                continue;
+            if (!(*it)->getTemplate())
+                return false;
+            if ((*it)->getTemplate()->getClassID() == excludedTemplateClass)
+                continue;
+        }
+
+        float objectDistance;
+        Vec3 objectNormal( 0.0f, 0.0f, 0.0f );
+        Vec3 objectPoint( 0.0f, 0.0f, 0.0f );
+        if (intersectLineWithObject(&objectDistance, &objectPoint, &objectNormal, hitPart,
+                                    *it, from, normalizedDirection, length, predicator,
+                                    nearestDistance, firstHit, m_overrideLineTestLod))
+        {
+            nearestObject = *it;
+            setVector(nearestPoint, &objectPoint.x);
+            setVector(nearestNormal, &objectNormal.x);
+            nearestDistance = objectDistance;
+        }
+    }
+
+    hitObject = nearestObject;
+    if (nearestObject)
+    {
+        setVector(hitPoint, &nearestPoint.x);
+        setVector(hitNormal, &nearestNormal.x);
+    }
+
+    if (includeTerrain)
+    {
+        const Vec3 end(
+            from.x + direction.x,
+            from.y + direction.y,
+            from.z + direction.z
+        );
+        float terrainFraction;
+        unsigned char terrainMaterial;
+        IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
+        if (cluster->intersectRayInWorldCoords(from, end, nearestPoint, terrainFraction,
+                                               nearestNormal, terrainMaterial, terrainTwoSided))
+        {
+            if (!hitObject
+                || squaredLength(vectorBetween(from, nearestPoint))
+                   < squaredLength(vectorBetween(from, hitPoint)))
+            {
+                hitObject = 0;
+                setVector(hitPoint, &nearestPoint.x);
+                setVector(hitNormal, &nearestNormal.x);
+                m_lineCandidates.resize(0);
+                return true;
+            }
+        }
+    }
+
+    m_lineCandidates.resize(0);
+    return nearestObject != 0;
+}
+
 void ObjectManager::getObjectsFromGridRendInternal(const Frustum& frustum,
                                                    std::vector<IObject*>& out,
                                                    LocalBoundingBox* bounds,
@@ -2018,138 +2156,6 @@ bool intersectPillWithObject(std::vector<Vec3>& hitPoints, std::vector<Vec3>& hi
 #endif
     return mesh->getDistanceToSphere(collisionLod, true, absolute, inverse, clippedStart,
         clippedDelta, radius, hitNormals, hitPoints, planeDistances, alongDistances, 0);
-}
-
-static inline void setVector(Vec3& self, const float* v) // [CHOSEN, not recovered] stands for a Vec3 set from floats
-/* RECON: unverified */ {
-    self.set(v[0], v[1], v[2]);
-}
-
-static inline Vec3 vectorBetween(const Vec3& start, const Vec3& end) // [CHOSEN, not recovered] invented helper, offset kept as Vec3 temporary
-/* RECON: unverified */ {
-    return Vec3(end.x - start.x, end.y - start.y, end.z - start.z);
-}
-
-static inline float squaredLength(const Vec3& v) // [CHOSEN, not recovered] invented helper for the distance compare
-/* RECON: unverified */ {
-    return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-bool ObjectManager::intersectLine(IObject*& hitObject, Vec3& hitPoint, Vec3& hitNormal, // [CHOSEN, not recovered] moved here only for register state
-                                  int& hitPart, const Vec3& from, const Vec3& direction,
-                                  ObjectPredicator* predicator, bool includeDynamic,
-                                  bool firstHit, bool includeTerrain, bool terrainTwoSided,
-                                  unsigned int excludedTemplateClass)
-/* RECON: different 33:44535 */ {
-    if (!predicator)
-        return false;
-
-    Vec3 normalizedDirection( direction.x, direction.y, direction.z );
-    const float length = std::sqrt(normalizedDirection.x * normalizedDirection.x
-                                 + normalizedDirection.y * normalizedDirection.y
-                                 + normalizedDirection.z * normalizedDirection.z);
-    if (length == 0.0f)
-        return false;
-
-    const float inverseLength = 1.0f / length;
-    normalizedDirection.x *= inverseLength;
-    normalizedDirection.y *= inverseLength;
-    normalizedDirection.z *= inverseLength;
-
-    m_lineCandidates.resize(0);
-    m_gridCuller->getObjects(from, direction, m_lineCandidates);
-    if (includeDynamic)
-        m_quadTreeCuller->getObjects(from, direction, m_lineCandidates);
-
-    if (m_lineCandidates.empty() && !includeTerrain && !terrainTwoSided)
-        return false;
-
-    IObject* nearestObject = 0;
-    Vec3 nearestPoint;
-    Vec3 nearestNormal;
-    float nearestDistance = FLT_MAX;
-
-    const bool expandChildren = (predicator->getFlags() & 0x01000000u) == 0;
-    m_objectTempVector.resize(0);
-    std::vector<std::pair<float, IObject*> >::iterator candidate = m_lineCandidates.begin();
-    const std::vector<std::pair<float, IObject*> >::iterator candidatesEnd =
-        m_lineCandidates.end();
-    for (; candidate != candidatesEnd; ++candidate)
-    {
-        IObject* object = candidate->second;
-        if (object)
-        {
-            m_objectTempVector.push_back(object);
-            if (expandChildren)
-                _getChildren(object, predicator->getFlags(), m_objectTempVector);
-        }
-    }
-
-    const std::vector<IObject*>::iterator objectsEnd = m_objectTempVector.end();
-    for (std::vector<IObject*>::iterator it = m_objectTempVector.begin();
-         it != objectsEnd; ++it)
-    {
-        if (*it)
-        {
-            if (!getRootParent(*it) || !getRootParent(*it)->getTemplate())
-                return false;
-            if (getRootParent(*it)->getTemplate()->getClassID() == excludedTemplateClass)
-                continue;
-            if (!(*it)->getTemplate())
-                return false;
-            if ((*it)->getTemplate()->getClassID() == excludedTemplateClass)
-                continue;
-        }
-
-        float objectDistance;
-        Vec3 objectNormal( 0.0f, 0.0f, 0.0f );
-        Vec3 objectPoint( 0.0f, 0.0f, 0.0f );
-        if (intersectLineWithObject(&objectDistance, &objectPoint, &objectNormal, hitPart,
-                                    *it, from, normalizedDirection, length, predicator,
-                                    nearestDistance, firstHit, m_overrideLineTestLod))
-        {
-            nearestObject = *it;
-            setVector(nearestPoint, &objectPoint.x);
-            setVector(nearestNormal, &objectNormal.x);
-            nearestDistance = objectDistance;
-        }
-    }
-
-    hitObject = nearestObject;
-    if (nearestObject)
-    {
-        setVector(hitPoint, &nearestPoint.x);
-        setVector(hitNormal, &nearestNormal.x);
-    }
-
-    if (includeTerrain)
-    {
-        const Vec3 end(
-            from.x + direction.x,
-            from.y + direction.y,
-            from.z + direction.z
-        );
-        float terrainFraction;
-        unsigned char terrainMaterial;
-        IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
-        if (cluster->intersectRayInWorldCoords(from, end, nearestPoint, terrainFraction,
-                                               nearestNormal, terrainMaterial, terrainTwoSided))
-        {
-            if (!hitObject
-                || squaredLength(vectorBetween(from, nearestPoint))
-                   < squaredLength(vectorBetween(from, hitPoint)))
-            {
-                hitObject = 0;
-                setVector(hitPoint, &nearestPoint.x);
-                setVector(hitNormal, &nearestNormal.x);
-                m_lineCandidates.resize(0);
-                return true;
-            }
-        }
-    }
-
-    m_lineCandidates.resize(0);
-    return nearestObject != 0;
 }
 
  

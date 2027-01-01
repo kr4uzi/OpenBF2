@@ -271,7 +271,7 @@ bool AIObjectReal::setTransformation(const Mat4& transformation, int side)
  
  
 void AIObjectReal::striveForRotationalSpeed(int axis, float target, float step)
-/* RECON: different 33:25563 */ {
+{
     world::IPhysicsNode* const physics = static_cast<world::IPhysicsNode*>(
         world::object_detail::LayoutAccess::physicsNode(m_object));                 
     if (!physics)

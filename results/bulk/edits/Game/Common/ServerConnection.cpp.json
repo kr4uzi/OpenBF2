@@ -207,6 +207,30 @@
     {
       "new": "    {\n        char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n        world::IPlayer* const player = *it;\n",
       "old": "    {\n        char buffer[320];\n        world::IPlayer* const player = *it;\n"
+    },
+    {
+      "new": "",
+      "old": "                Vec3 ropeRotation;\n"
+    },
+    {
+      "new": "\n\n\n\n",
+      "old": "                ropeRotation.x = -ropeY;\n                ropeRotation.y = -ropeX;\n                ropeRotation.z = -ropeZ;\n"
+    },
+    {
+      "new": "                    object->getAbsolutePosition(), Vec3(-ropeY, -ropeX, -ropeZ)));\n",
+      "old": "                    object->getAbsolutePosition(), ropeRotation));\n"
+    },
+    {
+      "new": "",
+      "old": "            const Vec3 position = object->getAbsolutePosition();\n\n             \n             \n            Vec3 rotation;\n"
+    },
+    {
+      "new": "            m_gameEventManager->addEvent(new CreateObjectEvent(\n                templ->getId(), networkable->m_networkableId, defTeam,\n                object->getAbsolutePosition(), Vec3(-rotY, -rotX, -rotZ)));\n",
+      "old": "            rotation.x = -rotY;\n            rotation.y = -rotX;\n            rotation.z = -rotZ;\n"
+    },
+    {
+      "new": "\n\n\n\n\n\n\n",
+      "old": "            m_gameEventManager->addEvent(new CreateObjectEvent(\n                templ->getId(), networkable->m_networkableId, defTeam, position, rotation));\n"
     }
   ],
   "version": 1

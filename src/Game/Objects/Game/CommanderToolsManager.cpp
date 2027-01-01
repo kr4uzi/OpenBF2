@@ -519,7 +519,7 @@ void CommanderToolsManager::handleSatelliteEvent(int playerId)
 }
 
 void CommanderToolsManager::handleDropVehicleEvent(const Vec3& position, int team)
-/* RECON: different 33:29208 */ {
+{
     const double now = g_system->getExactTime();
     if (now - m_lastDropVehicleTimes[team] < 59.9f)
         return;

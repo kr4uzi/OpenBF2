@@ -1027,6 +1027,55 @@ IObject* checkIfRayHitAnyObject(Vec3 from, Vec3 to, IObject* object, bool ignore
 }
 
  
+bool isObjectCloseToGround(IObject* object, Vec3& outNormal, float margin) // [CHOSEN, not recovered] placement chosen to keep neighbouring matches
+/* RECON: different 33:19412 */ {
+    const Vec3  pos    = object->getAbsolutePosition();           
+    const float radius = object->getPhysicBoundingRadius();       
+
+    unsigned char material = 0;
+#if DEDICATED && !defined(_MSC_VER)
+    const float height = static_cast<IHeightmapCluster*>(heightmapCluster)
+                                  ->getHeightAndNormalInWorldCoords(pos.x, pos.z, outNormal, material);
+    if (ground_contact_arithmetic::close(height, pos.y, radius, margin))
+#else
+    const float height = static_cast<IHeightmapCluster*>(heightmapCluster)
+                             ->getHeightAndNormalInWorldCoords(pos.x, pos.z, outNormal, material);
+    if (height > pos.y - radius + margin)
+#endif
+        return true;                     
+
+     
+     
+     
+    Vec3 offset;
+    offset.x = 0.0f;
+#if DEDICATED && !defined(_MSC_VER)
+    const __typeof__(ground_contact_arithmetic::rayHeight(pos.y, radius, margin)) rayHeight = ground_contact_arithmetic::rayHeight(pos.y, radius, margin);
+    offset.y = rayHeight.offset;
+#else
+    offset.y = radius - margin;
+#endif
+    offset.z = 0.0f;
+
+    Vec3 to;
+    to.x = pos.x - offset.x;
+#if DEDICATED && !defined(_MSC_VER)
+    to.y = rayHeight.end;
+#else
+    to.y = pos.y - offset.y;
+#endif
+    to.z = pos.z - offset.z;
+
+    if (!checkIfRayHitAnyObject(pos, to, object, true))
+        return false;
+
+     
+    outNormal.x = 0.0f;
+    outNormal.y = 1.0f;
+    outNormal.z = 0.0f;
+    return true;
+}
+
 bool checkIfRayHitAnyObjectOrGround(const Vec3& from, const Vec3& to, const IObject* object,
                                     IObject*& hitObject, bool includeTerrain,
                                     bool terrainTwoSided, bool ignoreSoldiers,
@@ -1124,55 +1173,6 @@ IBase* Object::create(unsigned int iid, IBase* outer)
  
  
  
-bool isObjectCloseToGround(IObject* object, Vec3& outNormal, float margin)
-/* RECON: different 33:19412 */ {
-    const Vec3  pos    = object->getAbsolutePosition();           
-    const float radius = object->getPhysicBoundingRadius();       
-
-    unsigned char material = 0;
-#if DEDICATED && !defined(_MSC_VER)
-    const float height = static_cast<IHeightmapCluster*>(heightmapCluster)
-                                  ->getHeightAndNormalInWorldCoords(pos.x, pos.z, outNormal, material);
-    if (ground_contact_arithmetic::close(height, pos.y, radius, margin))
-#else
-    const float height = static_cast<IHeightmapCluster*>(heightmapCluster)
-                             ->getHeightAndNormalInWorldCoords(pos.x, pos.z, outNormal, material);
-    if (height > pos.y - radius + margin)
-#endif
-        return true;                     
-
-     
-     
-     
-    Vec3 offset;
-    offset.x = 0.0f;
-#if DEDICATED && !defined(_MSC_VER)
-    const __typeof__(ground_contact_arithmetic::rayHeight(pos.y, radius, margin)) rayHeight = ground_contact_arithmetic::rayHeight(pos.y, radius, margin);
-    offset.y = rayHeight.offset;
-#else
-    offset.y = radius - margin;
-#endif
-    offset.z = 0.0f;
-
-    Vec3 to;
-    to.x = pos.x - offset.x;
-#if DEDICATED && !defined(_MSC_VER)
-    to.y = rayHeight.end;
-#else
-    to.y = pos.y - offset.y;
-#endif
-    to.z = pos.z - offset.z;
-
-    if (!checkIfRayHitAnyObject(pos, to, object, true))
-        return false;
-
-     
-    outNormal.x = 0.0f;
-    outNormal.y = 1.0f;
-    outNormal.z = 0.0f;
-    return true;
-}
-
 bool Object::isObjectDestroyed() { return m_isObjectDestroyed; }
 void Object::setObjectInDestroyList(bool value) { m_objectInDestroyList = value; }
 bool Object::getObjectInDestroyList() const { return m_objectInDestroyList; }

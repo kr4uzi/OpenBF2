@@ -31,119 +31,162 @@ extern IBase* heightmapCluster;
 
 namespace world {
 
- 
- 
- 
- 
+namespace {
+
+// Matrix made of four rows; each row is cleared before the source is copied row by row.
+struct MarkerTransform // [CHOSEN, not recovered] local stand-in for a row-wise Mat4
+{
+    Vec4 rows[4]; // [CHOSEN, not recovered] the listing shows four cleared rows
+
+    MarkerTransform(const Mat4& source) // [CHOSEN, not recovered] Mat4 copy constructor form of the listing
+    /* RECON: unverified */ {
+        setRow(&rows[0].x, source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] helper name and form chosen
+        setRow(&rows[1].x, source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] helper name and form chosen
+        setRow(&rows[2].x, source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] helper name and form chosen
+        setRow(&rows[3].x, source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] helper name and form chosen
+    }
+
+    static void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] invented helper, loads before stores
+    /* RECON: unverified */ {
+        row[0] = x; // [CHOSEN, not recovered] part of the invented helper
+        row[1] = y; // [CHOSEN, not recovered] part of the invented helper
+        row[2] = z; // [CHOSEN, not recovered] part of the invented helper
+        row[3] = w; // [CHOSEN, not recovered] part of the invented helper
+    }
+
+    Mat4& matrix() /* RECON: unverified */ { return reinterpret_cast<Mat4&>(*this); } // [CHOSEN, not recovered] view as the shared matrix type
+};
+
+// Member by member, as Vec2 assigns.
+inline void assignVector(Vec3& target, const Vec3& source) // [CHOSEN, not recovered] stand-in for Vec3 operator= form
+/* RECON: unverified */ {
+    target.x = source.x; // [CHOSEN, not recovered] part of the invented helper
+    target.y = source.y; // [CHOSEN, not recovered] part of the invented helper
+    target.z = source.z; // [CHOSEN, not recovered] part of the invented helper
+}
+
+}
+
 OrderMarker::OrderMarker(SquadOrder& order, int markerId)
     : m_object()
     , m_order(&order)
     , m_markerId(markerId)
-/* RECON: different 33:15153 33:54110 */ {
+/* RECON: different 33:54110 */ {
     Vec3 touchPosition( 0.0f, 0.0f, 0.0f );
 
-    if (order.targetNetId != 0)
+    if (order.targetNetId == 0)
+    {
+        IObjectTemplate* markerTemplate;
+        switch (order.orderId) // [CHOSEN, not recovered] form of the switch chosen
+        {
+            case 4:
+                markerTemplate = objectTemplateManager->getTemplate(
+                    std::string("ordermarker_move"));
+                break;
+            case 5:
+                markerTemplate = objectTemplateManager->getTemplate(
+                    std::string("ordermarker_attack"));
+                break;
+            case 8: // [CHOSEN, not recovered] own statement per order type chosen
+                markerTemplate = objectTemplateManager->getTemplate( // [CHOSEN, not recovered] own statement per order type chosen
+                    std::string("ordermarker_attack"));
+                break;
+            case 9: // [CHOSEN, not recovered] own statement per order type chosen
+                markerTemplate = objectTemplateManager->getTemplate( // [CHOSEN, not recovered] own statement per order type chosen
+                    std::string("ordermarker_attack"));
+                break;
+            case 6:
+                markerTemplate = objectTemplateManager->getTemplate(
+                    std::string("ordermarker_defend"));
+                break;
+            case 7: // [CHOSEN, not recovered] own statement per order type chosen
+                markerTemplate = objectTemplateManager->getTemplate(
+                    std::string("ordermarker_defend"));
+                break;
+            default:
+                Debug(DEBUGTYPE_6, "Game/Objects/Game/OrderMarker.cpp", 69)
+                    << "No valid orderMarker for ordertype " << markerId;
+                return;
+        }
+
+        IObject* const markerObject = markerTemplate->createObject();
+
+        const int worldSizeX = settings->intGet(std::string("GLSWorldSizeX"), 0); // [CHOSEN, not recovered] listing leaves the result unused
+        const int worldSizeZ = settings->intGet(std::string("GLSWorldSizeZ"), 0); // [CHOSEN, not recovered] listing leaves the result unused
+
+        float touchHeight = 1.5f; // [CHOSEN, not recovered] local and its place chosen
+        Vec3 requestedPosition(order.points[0].x,
+                               order.points[0].y,
+                               order.points[0].z);
+        requestedPosition.y += 1.0f; // [CHOSEN, not recovered] value hidden in listing, earlier value kept
+
+        const float terrainHeight =
+            static_cast<IHeightmapCluster*>(heightmapCluster)->
+                getHeightInWorldCoords(requestedPosition);
+        const float waterHeight =
+            static_cast<IHeightmapCluster*>(heightmapCluster)->
+                getWaterLevelInWorldCoords(requestedPosition);
+        const float surfaceHeight =
+            waterHeight > terrainHeight ? waterHeight : terrainHeight;
+
+        IObject* hitObject;
+        Vec3 hitPoint( 0.0f, 0.0f, 0.0f );
+        Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
+        int hitPart;
+        ObjectFlagPredicatorEx predicator(0x1000100u, 8u);
+
+        Vec3 markerPosition = requestedPosition;
+        if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
+                                         requestedPosition,
+                                         Vec3(0.0f, -100.0f, 0.0f), &predicator,
+                                         true, false, false, true, 0))
+        {
+            markerPosition.y =
+                hitPoint.y > surfaceHeight ? hitPoint.y : surfaceHeight;
+        }
+        else
+        {
+            markerPosition.y = surfaceHeight;
+        }
+
+        markerPosition.y += markerObject->getVisualBoundingRadius() * 0.5f; // [CHOSEN, not recovered] form of the expression chosen
+
+        MarkerTransform transform(Mat4::getIdentity()); // [CHOSEN, not recovered] local stand-in for a row-wise Mat4
+        Vec3 rotation( 0.0f, 0.0f, 90.0f );
+        const float angleZ = -rotation.z; // [CHOSEN, not recovered] local chosen, negated before the call
+        const float angleX = -rotation.x; // [CHOSEN, not recovered] local chosen, negated before the call
+        const float angleY = -rotation.y; // [CHOSEN, not recovered] local chosen, negated before the call
+        setRotationZXY(transform.matrix(), angleZ, angleX, angleY);
+        transform.matrix().m[12] = markerPosition.x;
+        transform.matrix().m[13] = markerPosition.y;
+        transform.matrix().m[14] = markerPosition.z;
+        markerObject->setAbsoluteTransformation(transform.matrix());
+        markerObject->init();
+        m_object = markerObject->getWeakPtr();
+
+        const Vec3 difference(requestedPosition.x - markerPosition.x,
+                              requestedPosition.y - markerPosition.y,
+                              requestedPosition.z - markerPosition.z);
+        if (std::sqrt(difference.x * difference.x + difference.y * difference.y
+                      + difference.z * difference.z) < touchHeight) // [CHOSEN, not recovered] value hidden, same local as below chosen
+        {
+            assignVector(touchPosition, Vec3(markerPosition.x, // [CHOSEN, not recovered] stand-in for Vec3 operator= form
+                                             markerPosition.y + touchHeight,
+                                             markerPosition.z));
+        }
+        else
+        {
+            assignVector(touchPosition, requestedPosition); // [CHOSEN, not recovered] stand-in for Vec3 operator= form
+        }
+
+        SingletonServer::m_iNametagManager->addTouchItem(&order, markerId, touchPosition);
+    }
+    else
     {
         IObject* const target = io::networkManager->getObject(order.targetNetId);
-        touchPosition.x = 0.0f;
-        touchPosition.y = 0.0f;
-        touchPosition.z = 0.0f;
+        assignVector(touchPosition, Vec3(0.0f, 0.0f, 0.0f)); // [CHOSEN, not recovered] stand-in for Vec3 operator= form
         SingletonServer::m_iNametagManager->addTouchItem(&order, markerId, target);
-        return;
     }
-
-    IObjectTemplate* markerTemplate;
-    switch (order.orderId)
-    {
-        case 4:
-            markerTemplate = objectTemplateManager->getTemplate(
-                std::string("ordermarker_move"));
-            break;
-        case 5:
-        case 8:
-        case 9:
-            markerTemplate = objectTemplateManager->getTemplate(
-                std::string("ordermarker_attack"));
-            break;
-        case 6:
-        case 7:
-            markerTemplate = objectTemplateManager->getTemplate(
-                std::string("ordermarker_defend"));
-            break;
-        default:
-             
-             
-            Debug(DEBUGTYPE_6, "Game/Objects/Game/OrderMarker.cpp", 69)
-                << "No valid orderMarker for ordertype " << markerId;
-            return;
-    }
-
-    IObject* const markerObject = markerTemplate->createObject();
-
-     
-    int worldSizeX = 0;
-    settings->intGet(std::string("GLSWorldSizeX"), worldSizeX);
-    int worldSizeZ = 0;
-    settings->intGet(std::string("GLSWorldSizeZ"), worldSizeZ);
-
-    Vec3 requestedPosition(order.points[0].x,
-                           order.points[0].y + 1.0f,
-                           order.points[0].z);
-
-    const float terrainHeight =
-        static_cast<IHeightmapCluster*>(heightmapCluster)->
-            getHeightInWorldCoords(requestedPosition);
-    const float waterHeight =
-        static_cast<IHeightmapCluster*>(heightmapCluster)->
-            getWaterLevelInWorldCoords(requestedPosition);
-    float surfaceHeight = std::max(terrainHeight, waterHeight);
-
-    IObject* hitObject;
-    Vec3 hitPoint( 0.0f, 0.0f, 0.0f );
-    Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
-     
-     
-    int hitPart;
-    ObjectFlagPredicatorEx predicator(0x1000100u, 8u);
-
-    Vec3 markerPosition = requestedPosition;
-    if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
-                                     requestedPosition,
-                                     Vec3(0.0f, -100.0f, 0.0f), &predicator,
-                                     true, false, false, true, 0))
-    {
-        markerPosition.y = std::max(surfaceHeight, hitPoint.y);
-    }
-    else
-    {
-        markerPosition.y = surfaceHeight;
-    }
-
-    markerPosition.y += markerObject->getVisualBoundingRadius() * 0.5f;
-
-    Mat4 transform = Mat4::getIdentity();
-    setRotationZXY(transform, -90.0f, 0.0f, 0.0f);
-    transform.m[12] = markerPosition.x;
-    transform.m[13] = markerPosition.y;
-    transform.m[14] = markerPosition.z;
-    markerObject->setAbsoluteTransformation(transform);
-    markerObject->init();
-    m_object = markerObject->getWeakPtr();
-
-    const float dx = requestedPosition.x - markerPosition.x;
-    const float dy = requestedPosition.y - markerPosition.y;
-    const float dz = requestedPosition.z - markerPosition.z;
-    if (std::sqrt(dx * dx + dy * dy + dz * dz) >= 1.5f)
-    {
-        touchPosition = requestedPosition;
-    }
-    else
-    {
-        touchPosition = markerPosition;
-        touchPosition.y += 1.5f;
-    }
-
-    SingletonServer::m_iNametagManager->addTouchItem(&order, markerId, touchPosition);
 }
 
  

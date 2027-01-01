@@ -843,7 +843,7 @@ bool BFObjectEnvironment::hasIndirectLineOfFire(IWeapon* weapon, const Vec3& fro
 
  
 void BFObjectEnvironment::pickRandomSensePosition(Vec3& position, Vec3& localPosition, Vec3 hint, IAIObject* object)
-/* RECON: different 33:55693 */ {
+{
     world::IObject* const root = object->getObject();                                     
     m_senseObjects.resize(0);
 
@@ -1162,7 +1162,7 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
     world::objectManager->getObjectsInBoxFromGrid(boxMin, boxMax, objects, &spawners);
     std::pair<Vec2, Vec2> combatBounds;
     createBoundingBoxFromCombatAreas(combatBounds);
-    bounds = combatBounds;
+    std::memcpy(&bounds, &combatBounds, sizeof(bounds));  // [CHOSEN, not recovered] plain copy; original spelling not proven
 
     for (std::vector<world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)
     {
@@ -1188,35 +1188,36 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
             {
                 std::string templateName = spawner->getObjectTemplate(slot);
                 world::IObjectTemplate* const spawnedTemplate = world::objectTemplateManager->getTemplate(templateName);
-                if (!spawnedTemplate)
-                    continue;
-                object = gameLogic->spawnObject(spawnedTemplate, Vec3::getZero(), Vec3::getZero(), 0);
-                BF_ASSERT(object);  // [CHOSEN, not recovered] assertion condition guessed
-                if (object->queryInterface(world::IID_IPlayerControlObject))
+                if (spawnedTemplate)
                 {
-                    world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
-                        world::object_detail::LayoutAccess::physicsNode(object));
-                    if (node && node->getIsMobile())
+                    object = gameLogic->spawnObject(spawnedTemplate, Vec3::getZero(), Vec3::getZero(), 0);
+                    BF_ASSERT(object);  // [CHOSEN, not recovered] assertion condition guessed
+                    if (object->queryInterface(world::IID_IPlayerControlObject))
+                    {
+                        world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
+                            world::object_detail::LayoutAccess::physicsNode(object));
+                        if (node && node->getIsMobile())
+                        {
+                            game->destroyObject(object);
+                            rejected = true;
+                            break;
+                        }
+                    }
+                    world::IObjectTemplate* const spawnedObjectTemplate = static_cast<world::IObjectTemplate*>(
+                        object->getTemplate()->queryInterface(world::IID_IObjectTemplate));
+                    if (spawnedObjectTemplate->getClassID() == world::CID_DestroyableObjectTemplate
+                        && static_cast<world::DestroyableObjectTemplate*>(spawnedObjectTemplate)->usedByAi)
                     {
                         game->destroyObject(object);
                         rejected = true;
                         break;
                     }
-                }
-                world::IObjectTemplate* const spawnedObjectTemplate = static_cast<world::IObjectTemplate*>(
-                    object->getTemplate()->queryInterface(world::IID_IObjectTemplate));
-                if (spawnedObjectTemplate->getClassID() == world::CID_DestroyableObjectTemplate
-                    && static_cast<world::DestroyableObjectTemplate*>(spawnedObjectTemplate)->usedByAi)
-                {
-                    game->destroyObject(object);
-                    rejected = true;
-                    break;
-                }
-                const Mat4& transform = spawnerObject->getAbsoluteTransformation();
-                if (!object->hasCollisionLod(3))
-                    game->destroyObject(object);
-                else
-                {
+                    const Mat4& transform = spawnerObject->getAbsoluteTransformation();
+                    if (!object->hasCollisionLod(3))
+                    {
+                        game->destroyObject(object);
+                        continue;
+                    }
                     world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
                         world::object_detail::LayoutAccess::collisionMesh(object));
                     const LocalBoundingBox* const box = collision->getBoundingBox(3);
@@ -1254,25 +1255,23 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
             if (hasOnlyInfantryCollMesh(object) || !objectOverlapsCombatAreas(object, bounds))
                 continue;
             const Mat4& transform = object->getAbsoluteTransformation();
+            world::ICollisionMesh* collision;
             if (object->hasCollisionLod(3) != true)
             {
                 if (object->hasCollisionLod(0))
                 {
-                    world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
+                    collision = static_cast<world::ICollisionMesh*>(
                         world::object_detail::LayoutAccess::collisionMesh(object));
                     std::vector<std::pair<std::string, unsigned int> >* const materials = objectTemplate->getMaterialVector();
                     const int count = static_cast<int>(materials->size());
                     bool hasWater = false;
-                    for (int i = 0; i < count; ++i)
+                    for (int i = 0; i < count; ++i)  // [CHOSEN, not recovered] loop without break, form unconfirmed
                     {
                         const unsigned int materialId = (*materials)[i].second;
                         world::Material* const material = static_cast<world::MaterialManager*>(world::materialManager)
                             ->getMaterialPtr(materialId);
                         if (material->getHasWaterPhysics() == true)
-                        {
                             hasWater = true;
-                            break;
-                        }
                     }
                     if (hasWater == true)
                     {
@@ -1284,7 +1283,7 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
             }
             else
             {
-                world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
+                collision = static_cast<world::ICollisionMesh*>(
                     world::object_detail::LayoutAccess::collisionMesh(object));
                 if (objectTemplate->getClassID() == world::CID_DestroyableObjectTemplate)
                 {
@@ -1295,9 +1294,9 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
                         DestroyableAddOnMesh entry;
                         entry.name = object->getTemplate()->getName();
                         entry.initiallyWalkable = destroyable->initiallyWalkable;
-                        createBoundingBoxFromLocalCoordinates(*reinterpret_cast<const Vec3*>(destroyable->minCorner),
-                                                              *reinterpret_cast<const Vec3*>(destroyable->maxCorner),
-                                                              transform, entry.mesh);
+                        const Vec3& minCorner = *reinterpret_cast<const Vec3*>(destroyable->minCorner);
+                        const Vec3& maxCorner = *reinterpret_cast<const Vec3*>(destroyable->maxCorner);
+                        createBoundingBoxFromLocalCoordinates(minCorner, maxCorner, transform, entry.mesh);
                         const IAIObject* const aiObject = static_cast<IAIObject*>(object->getAIComponent());
                         addOns.insert(std::make_pair(aiObject, entry));
                     }
@@ -1306,15 +1305,17 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
                 }
                 BF_ASSERT(collision);  // [CHOSEN, not recovered] assertion condition guessed
                 const bool ladder = objectTemplate->getClassID() == world::CID_LadderTemplate;
-                if (!ladder)
-                    meshes.push_back(MeshAndBoundingBox(name));
-                else
+                if (ladder)
                     more.push_back(MeshAndBoundingBox(name));
+                else
+                    meshes.push_back(MeshAndBoundingBox(name));
                 MeshAndBoundingBox& entry = ladder ? more.back() : meshes.back();
                 entry.object = static_cast<IAIObject*>(object->getAIComponent());
                 createMeshFromObject(collision, 3, transform, entry.mesh);
                 const LocalBoundingBox* const box = collision->getBoundingBox(3);
-                createBoundingBoxFromLocalCoordinates(box->m_min, box->m_max, transform, entry.boundingBox);
+                const Vec3& minCorner = box->m_min;
+                const Vec3& maxCorner = box->m_max;
+                createBoundingBoxFromLocalCoordinates(minCorner, maxCorner, transform, entry.boundingBox);
             }
   
         }

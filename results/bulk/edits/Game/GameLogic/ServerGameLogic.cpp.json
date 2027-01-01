@@ -623,6 +623,94 @@
     {
       "new": "        const Vec3& cameraDir = *reinterpret_cast<const Vec3*>(&cameraXf.m[8]);  // [CHOSEN, not recovered] cast of matrix row guessed\n",
       "old": "        const Vec3& cameraDir = *reinterpret_cast<const Vec3*>(&cameraXf.m[8]);\n"
+    },
+    {
+      "new": "",
+      "old": "const std::vector<world::IObject*>& ServerGameLogic::spawnMultipleObjects(const world::IObjectTemplate* objectTemplate, int count)\n{\n    static std::vector<world::IObject*> dummy;       \n    dummy.resize(count);\n    for (int i = 0; i < count; ++i)\n    {\n        Vec3 rotation;\n        rotation.x = 0.0f;\n        rotation.y = 0.0f;\n        rotation.z = 0.0f;\n        Vec3 position;\n        position.x = 0.0f;\n        position.y = 0.0f;\n        position.z = 0.0f;\n        dummy[i] = game->createObjectOnAllClients(objectTemplate, position, rotation, true, 0, 0);\n    }\n    return dummy;\n}\n\n\n \n \n \n\n"
+    },
+    {
+      "new": "    return game->createObjectOnAllClients(objectTemplate, position, rotation, true, 0, team);    \n}\n\nconst std::vector<world::IObject*>& ServerGameLogic::spawnMultipleObjects(const world::IObjectTemplate* objectTemplate, int count) // [CHOSEN, not recovered] placed after spawnObject to keep matches\n{\n    static std::vector<world::IObject*> dummy;       \n    dummy.resize(count);\n    for (int i = 0; i < count; ++i)\n    {\n        dummy[i] = game->createObjectOnAllClients(objectTemplate, Vec3(), Vec3(), true, 0, 0);\n\n\n\n\n\n\n\n\n    }\n    return dummy;\n}\n\n\n \n \n \n\n \n",
+      "old": "    return game->createObjectOnAllClients(objectTemplate, position, rotation, true, 0, team);    \n}\n\n \n"
+    },
+    {
+      "new": "static inline Vec3 vec3Offset(const Vec3& v, const float* by)  // [CHOSEN, not recovered] file-local helper, name and form chosen\n",
+      "old": "static inline bool vec3NearlyEqual(Vec3 a, Vec3 b)  // [CHOSEN, not recovered] file-local helper, name chosen\n"
+    },
+    {
+      "new": "    return Vec3(by[0] + v.x, by[1] + v.y, by[2] + v.z);\n}\n\nstatic inline Vec3 vec3Difference(Vec3 a, Vec3 b)  // [CHOSEN, not recovered] file-local helper, name chosen\n{\n    return Vec3(b.x - a.x, b.y - a.y, b.z - a.z);\n}\n\nstatic inline bool vec3NearlyEqual(const Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] file-local helper, name chosen\n{\n    const Vec3 d = vec3Difference(a, b);\n",
+      "old": "    const Vec3 d(b.x - a.x, b.y - a.y, b.z - a.z);\n"
+    },
+    {
+      "new": "        reinterpret_cast<world::ScoreManager*>(world::scoreManager)->getTeamScore(player->getTeam());    \n    BF_ASSERT(teamScore);  // [CHOSEN, not recovered] compiled-out assertion, condition and place guessed\n    if (teamScore->m_tickets <= 0)\n",
+      "old": "        reinterpret_cast<world::ScoreManager*>(world::scoreManager)->getTeamScore(player->getTeam());    \n    if (teamScore->m_tickets <= 0)\n"
+    },
+    {
+      "new": "    player->allocateFreeCamera();\n",
+      "old": "    player->allocateFreeCamera();                                        \n"
+    },
+    {
+      "new": "    if ((kt = m_soldierSkins.find((player->getTeam() << 8) + player->getKit())) == m_soldierSkins.end())\n",
+      "old": "    kt = m_soldierSkins.find((player->getTeam() << 8) + player->getKit());\n    if (kt == m_soldierSkins.end())\n"
+    },
+    {
+      "new": "        objectName.append(kt->second);\n    }\n    BF_ASSERT(soldierTemplate);  // [CHOSEN, not recovered] compiled-out assertion, condition and place guessed\n\n",
+      "old": "        objectName.append(kt->second);\n    }\n\n"
+    },
+    {
+      "new": "\n    ISpawnGroup* group;\n",
+      "old": "     \n    ISpawnGroup* group;\n"
+    },
+    {
+      "new": "        position.set(&at->first.x);  // [CHOSEN, not recovered] pointer form chosen for load order\n",
+      "old": "        position.set(at->first.x, at->first.y, at->first.z);\n"
+    },
+    {
+      "new": "        {\n            const Vec3 cameraRot(-yDeg, -xDeg, -zDeg);\n            rotation.set(cameraRot.x, cameraRot.y, cameraRot.z);\n        }\n",
+      "old": "        const Vec3 cameraRot(-yDeg, -xDeg, -zDeg);\n        rotation.set(cameraRot.x, cameraRot.y, cameraRot.z);\n"
+    },
+    {
+      "new": "        const Vec3 ahead = vec3Offset(vec3Scaled(cameraDir, 2.0f), &cameraPos.x);  // [CHOSEN, not recovered] pointer form chosen for load order\n        position.set(&ahead.x);  // [CHOSEN, not recovered] pointer form chosen for store order\n",
+      "old": "        const Vec3 ahead = vec3Sum(vec3Scaled(cameraDir, 2.0f), cameraPos);\n        position.set(ahead.x, ahead.y, ahead.z);\n"
+    },
+    {
+      "new": "        if (!spawnObject)                                                 { player->setSpawnGroup(0); return false; }  // [CHOSEN, not recovered] original seems to nest if (spawnObject)\n",
+      "old": "        if (!spawnObject)                                                 { player->setSpawnGroup(0); return false; }\n"
+    },
+    {
+      "new": "        { player->setSpawnGroup(0); return false; }\n",
+      "old": "        { player->setSpawnGroup(0); return false; }        \n"
+    },
+    {
+      "new": "        const Vec3 invalidPosition(-4000.0f, -4000.0f, -4000.0f);  // [CHOSEN, not recovered] local proven by its slot, name guessed\n        if (vec3NearlyEqual(position, invalidPosition))                   { player->setSpawnGroup(0); return false; }\n",
+      "old": "         \n        if (vec3NearlyEqual(position, Vec3(-4000.0f, -4000.0f, -4000.0f)))                   { player->setSpawnGroup(0); return false; }\n"
+    },
+    {
+      "new": "        rotation = point->getSpawnRotation();  // [CHOSEN, not recovered] original call returns Vec3 by value\n",
+      "old": "        rotation = point->getSpawnRotation();                              \n"
+    },
+    {
+      "new": "\n        world::IObject* root = world::getRootParent(spawnObject);\n",
+      "old": "\n         \n        world::IObject* root = world::getRootParent(spawnObject);\n"
+    },
+    {
+      "new": "                world::object_detail::LayoutAccess::physicsNode(root));\n",
+      "old": "                world::object_detail::LayoutAccess::physicsNode(root));     \n"
+    },
+    {
+      "new": "            }\n",
+      "old": "            }    \n"
+    },
+    {
+      "new": "                                                         true, 0, 0);      \n    BF_ASSERT(body);  // [CHOSEN, not recovered] compiled-out assertion, condition and place guessed\n    if (!body)                                                            { player->setSpawnGroup(0); return false; }\n",
+      "old": "                                                         true, 0, 0);      \n    if (!body)                                                            { player->setSpawnGroup(0); return false; }\n"
+    },
+    {
+      "new": "    return d.x * d.x + d.y * d.y + d.z * d.z < 0.001f;  // [CHOSEN, not recovered] value of the constant unconfirmed\n",
+      "old": "    return d.x * d.x + d.y * d.y + d.z * d.z < 0.001f;\n"
+    },
+    {
+      "new": "        getRotationZXY(localCamera->getAbsoluteTransformation(), zDeg, xDeg, yDeg);\n        {  // [CHOSEN, not recovered] inner block around cameraRot chosen\n            const Vec3 cameraRot(-yDeg, -xDeg, -zDeg);\n",
+      "old": "        getRotationZXY(localCamera->getAbsoluteTransformation(), zDeg, xDeg, yDeg);\n        {\n            const Vec3 cameraRot(-yDeg, -xDeg, -zDeg);\n"
     }
   ],
   "version": 1

@@ -376,7 +376,7 @@ int BFGame::getControlPointId(int index) const
  
  
 int BFGame::getSpawnPointPositions(std::vector<Vec3>& out, unsigned char) const
-/* RECON: different 33:49057 */ {
+{
     const std::map<int, ISpawnGroup*>& groups =
         static_cast<SpawnManager*>(spawnManager)->getSpawnGroups();
     for (std::map<int, ISpawnGroup*>::const_iterator group = groups.begin();

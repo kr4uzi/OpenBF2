@@ -175,7 +175,7 @@ void CollisionMeshTemplate::setUseCollisionAsFirstPerson()
 }
 
 void CollisionMeshTemplate::addVertex(int geom, int lod, const Vec3& v)
-/* RECON: different 33:34275 */ {
+{
     CollisionLod* l = getValidLod(geom, lod);
     l->vertices.push_back(Vec3(v.x, v.y, v.z));
     LocalBoundingBox& bb = l->boundingBox;                     

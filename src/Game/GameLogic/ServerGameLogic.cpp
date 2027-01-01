@@ -708,30 +708,6 @@ void ServerGameLogic::playEffect(Vec3, const world::IObjectTemplate*, Vec3)
  
 static std::map<unsigned int, unsigned int> m_startTicketsPerSetup[2];
 
-const std::vector<world::IObject*>& ServerGameLogic::spawnMultipleObjects(const world::IObjectTemplate* objectTemplate, int count)
-/* RECON: different 33:13625 */ {
-    static std::vector<world::IObject*> dummy;       
-    dummy.resize(count);
-    for (int i = 0; i < count; ++i)
-    {
-        Vec3 rotation;
-        rotation.x = 0.0f;
-        rotation.y = 0.0f;
-        rotation.z = 0.0f;
-        Vec3 position;
-        position.x = 0.0f;
-        position.y = 0.0f;
-        position.z = 0.0f;
-        dummy[i] = game->createObjectOnAllClients(objectTemplate, position, rotation, true, 0, 0);
-    }
-    return dummy;
-}
-
-
- 
- 
- 
-
 world::IObject* ServerGameLogic::spawnObject(const std::string&, Vec3, Vec3, int)
 {
     return 0;
@@ -743,9 +719,33 @@ world::IObject* ServerGameLogic::spawnObject(const std::string&, Vec3, Vec3, int
  
 world::IObject* ServerGameLogic::spawnObject(const world::IObjectTemplate* objectTemplate, Vec3 position,
                                              Vec3 rotation, int team)
-/* RECON: different 33:12770 */ {
+{
     return game->createObjectOnAllClients(objectTemplate, position, rotation, true, 0, team);    
 }
+
+const std::vector<world::IObject*>& ServerGameLogic::spawnMultipleObjects(const world::IObjectTemplate* objectTemplate, int count) // [CHOSEN, not recovered] placed after spawnObject to keep matches
+/* RECON: different 33:13625 */ {
+    static std::vector<world::IObject*> dummy;       
+    dummy.resize(count);
+    for (int i = 0; i < count; ++i)
+    {
+        dummy[i] = game->createObjectOnAllClients(objectTemplate, Vec3(), Vec3(), true, 0, 0);
+
+
+
+
+
+
+
+
+    }
+    return dummy;
+}
+
+
+ 
+ 
+ 
 
  
  
@@ -2103,10 +2103,20 @@ void ServerGameLogic::toggleEntryPoint(world::IPlayer* playerArg, bool enter)
  
  
  
-static inline bool vec3NearlyEqual(Vec3 a, Vec3 b)  // [CHOSEN, not recovered] file-local helper, name chosen
+static inline Vec3 vec3Offset(const Vec3& v, const float* by)  // [CHOSEN, not recovered] file-local helper, name and form chosen
 /* RECON: unverified */ {
-    const Vec3 d(b.x - a.x, b.y - a.y, b.z - a.z);
-    return d.x * d.x + d.y * d.y + d.z * d.z < 0.001f;
+    return Vec3(by[0] + v.x, by[1] + v.y, by[2] + v.z);
+}
+
+static inline Vec3 vec3Difference(Vec3 a, Vec3 b)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    return Vec3(b.x - a.x, b.y - a.y, b.z - a.z);
+}
+
+static inline bool vec3NearlyEqual(const Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    const Vec3 d = vec3Difference(a, b);
+    return d.x * d.x + d.y * d.y + d.z * d.z < 0.001f;  // [CHOSEN, not recovered] value of the constant unconfirmed
 }
 
 static inline world::IArmorGLComp* findArmorComponent(world::IObject* object)  // [CHOSEN, not recovered] file-local helper, name chosen
@@ -2147,10 +2157,11 @@ bool ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
 
     world::TeamScore* teamScore =
         reinterpret_cast<world::ScoreManager*>(world::scoreManager)->getTeamScore(player->getTeam());    
+    BF_ASSERT(teamScore);  // [CHOSEN, not recovered] compiled-out assertion, condition and place guessed
     if (teamScore->m_tickets <= 0)
         return false;
 
-    player->allocateFreeCamera();                                        
+    player->allocateFreeCamera();
 
     world::IObject* localCamera = 0;
     world::IObject* body;
@@ -2173,8 +2184,7 @@ bool ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
       
 
     const world::IObjectTemplate* soldierTemplate = 0;
-    kt = m_soldierSkins.find((player->getTeam() << 8) + player->getKit());
-    if (kt == m_soldierSkins.end())
+    if ((kt = m_soldierSkins.find((player->getTeam() << 8) + player->getKit())) == m_soldierSkins.end())
     {
          
         soldierTemplate = world::objectTemplateManager->getTemplate(std::string("us_light_soldier"));
@@ -2185,8 +2195,9 @@ bool ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
         soldierTemplate = world::objectTemplateManager->getTemplate(kt->second);
         objectName.append(kt->second);
     }
+    BF_ASSERT(soldierTemplate);  // [CHOSEN, not recovered] compiled-out assertion, condition and place guessed
 
-     
+
     ISpawnGroup* group;
     ISpawnPoint* spawnPoint = 0;
     if (!at)
@@ -2209,54 +2220,56 @@ bool ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
     if (at)
     {
         rotation.set(at->second.x, at->second.y, at->second.z);
-        position.set(at->first.x, at->first.y, at->first.z);
+        position.set(&at->first.x);  // [CHOSEN, not recovered] pointer form chosen for load order
     }
     else if (m_byte26B)
     {
          
         float zDeg, xDeg, yDeg;
         getRotationZXY(localCamera->getAbsoluteTransformation(), zDeg, xDeg, yDeg);
-        const Vec3 cameraRot(-yDeg, -xDeg, -zDeg);
-        rotation.set(cameraRot.x, cameraRot.y, cameraRot.z);
+        {  // [CHOSEN, not recovered] inner block around cameraRot chosen
+            const Vec3 cameraRot(-yDeg, -xDeg, -zDeg);
+            rotation.set(cameraRot.x, cameraRot.y, cameraRot.z);
+        }
 
         const Vec3& cameraPos = localCamera->getAbsolutePosition();
         const Mat4& cameraXf  = localCamera->getAbsoluteTransformation();
         const Vec3& cameraDir = *reinterpret_cast<const Vec3*>(&cameraXf.m[8]);  // [CHOSEN, not recovered] cast of matrix row guessed
-        const Vec3 ahead = vec3Sum(vec3Scaled(cameraDir, 2.0f), cameraPos);
-        position.set(ahead.x, ahead.y, ahead.z);
+        const Vec3 ahead = vec3Offset(vec3Scaled(cameraDir, 2.0f), &cameraPos.x);  // [CHOSEN, not recovered] pointer form chosen for load order
+        position.set(&ahead.x);  // [CHOSEN, not recovered] pointer form chosen for store order
     }
     else
     {
         world::IObject* spawnObject =
             static_cast<world::IObject*>(spawnPoint->queryInterface(world::IID_IObject));
-        if (!spawnObject)                                                 { player->setSpawnGroup(0); return false; }
+        if (!spawnObject)                                                 { player->setSpawnGroup(0); return false; }  // [CHOSEN, not recovered] original seems to nest if (spawnObject)
 
         ISpawnPoint* point = getSpawnPoint(spawnObject);
         if (!point->getSpawnPosition(position, player->getIsAIPlayer()))
-        { player->setSpawnGroup(0); return false; }        
+        { player->setSpawnGroup(0); return false; }
 
-         
-        if (vec3NearlyEqual(position, Vec3(-4000.0f, -4000.0f, -4000.0f)))                   { player->setSpawnGroup(0); return false; }
+        const Vec3 invalidPosition(-4000.0f, -4000.0f, -4000.0f);  // [CHOSEN, not recovered] local proven by its slot, name guessed
+        if (vec3NearlyEqual(position, invalidPosition))                   { player->setSpawnGroup(0); return false; }
 
-        rotation = point->getSpawnRotation();                              
+        rotation = point->getSpawnRotation();  // [CHOSEN, not recovered] original call returns Vec3 by value
 
-         
         world::IObject* root = world::getRootParent(spawnObject);
         if (root)
         {
             world::IPhysicsNode* node = static_cast<world::IPhysicsNode*>(
-                world::object_detail::LayoutAccess::physicsNode(root));     
+                world::object_detail::LayoutAccess::physicsNode(root));
             if (node)
             {
                 const Vec3& speed = node->getTangentSpeed(spawnObject->getAbsolutePosition());
                 tangentSpeed.set(speed.x, speed.y, speed.z);
-            }    
+            }
         }
     }
 
      
     body = game->createObjectOnAllClients(soldierTemplate, position, rotation,
                                                          true, 0, 0);      
+    BF_ASSERT(body);  // [CHOSEN, not recovered] compiled-out assertion, condition and place guessed
     if (!body)                                                            { player->setSpawnGroup(0); return false; }
 
     body->setName(objectName);
@@ -3948,7 +3961,7 @@ void ServerGameLogic::handleExplosion(Vec3 position, float radius, int material,
                                       float force, world::IObject* sourceProjectile,
                                       world::IObject* affectedObject, float yMod,
                                       bool canTK, bool includeSource)
-/* RECON: different 33:62604 */ {
+{
     if (world::GameLogicExplosion::serverHandleExplosion(
             position, radius, material, damage, player, ignoredArmor, team, weapon, vehicle,
             force, sourceProjectile, affectedObject, yMod, canTK, includeSource))

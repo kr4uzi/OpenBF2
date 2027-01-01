@@ -1369,6 +1369,38 @@ void rebuildIkTranslation(hfe::Mat4& absolute,
 
  
 
+void Skeleton::applyIk(int boneIndex, int effectorBoneIndex, // [CHOSEN, not recovered] placed before applyIkSolver to keep matches
+                       const hfe::Vec3& target, const hfe::Mat4& transform)
+/* RECON: different 33:65256 */ {
+    const char existing = m_bones[boneIndex].m_ikHandleIndex;                  
+    int handleIndex;
+    if (existing == -1)
+    {
+        handleIndex = static_cast<int>(m_ikHandles.size());
+        IkHandle blank;
+        blank.m_target.x = 0.0f;
+        blank.m_target.y = 0.0f;
+        blank.m_target.z = 0.0f;
+        blank.m_transform = hfe::Mat4::getIdentity();
+        blank.m_boneIndex = 0;
+        blank.m_effectorBoneIndex = 0;
+        m_ikHandles.push_back(blank);                     
+        m_ikHandles[handleIndex].m_boneIndex = boneIndex;                      
+        m_bones[boneIndex].m_ikHandleIndex = static_cast<char>(handleIndex);  
+    }
+    else
+    {
+        handleIndex = existing;
+    }
+
+    IkHandle& handle = m_ikHandles[handleIndex];
+    handle.m_target.x = target.x;
+    handle.m_target.y = target.y;
+    handle.m_target.z = target.z;
+    handle.m_effectorBoneIndex = effectorBoneIndex;                            
+    handle.m_transform = transform;                                            
+}
+
 int Skeleton::applyIkSolver(const IkHandle& handle)
 /* RECON: different 33:54542 */ {
 #if DEDICATED && !defined(_MSC_VER)
@@ -1466,6 +1498,9 @@ int Skeleton::applyIkSolver(const IkHandle& handle)
 
  
 
+
+ 
+
 void Skeleton::removeAllPostAbsoluteBoneTransforms()
 /* RECON: different 33:14733 */ {
     for (int i = 0; i < m_boneCount; ++i)                   
@@ -1473,41 +1508,6 @@ void Skeleton::removeAllPostAbsoluteBoneTransforms()
         ::operator delete(m_bones[i].m_override);           
         m_bones[i].m_override = 0;
     }
-}
-
-
- 
-
-void Skeleton::applyIk(int boneIndex, int effectorBoneIndex,
-                       const hfe::Vec3& target, const hfe::Mat4& transform)
-/* RECON: different 33:65256 */ {
-    const char existing = m_bones[boneIndex].m_ikHandleIndex;                  
-    int handleIndex;
-    if (existing == -1)
-    {
-        handleIndex = static_cast<int>(m_ikHandles.size());
-        IkHandle blank;
-        blank.m_target.x = 0.0f;
-        blank.m_target.y = 0.0f;
-        blank.m_target.z = 0.0f;
-        blank.m_transform = hfe::Mat4::getIdentity();
-        blank.m_boneIndex = 0;
-        blank.m_effectorBoneIndex = 0;
-        m_ikHandles.push_back(blank);                     
-        m_ikHandles[handleIndex].m_boneIndex = boneIndex;                      
-        m_bones[boneIndex].m_ikHandleIndex = static_cast<char>(handleIndex);  
-    }
-    else
-    {
-        handleIndex = existing;
-    }
-
-    IkHandle& handle = m_ikHandles[handleIndex];
-    handle.m_target.x = target.x;
-    handle.m_target.y = target.y;
-    handle.m_target.z = target.z;
-    handle.m_effectorBoneIndex = effectorBoneIndex;                            
-    handle.m_transform = transform;                                            
 }
 
 void Skeleton::applyAnimations(BoneAnimation* animationA, BoneAnimation* animationB,

@@ -212,7 +212,7 @@ ArtilleryHandler::ArtilleryHandler(int team)
     , m_activationScale(2.0f)
     , m_fireDelayTicks(60)
     , m_missionActive(false)
-/* RECON: different 33:20738 33:66024 */ {
+{
     findArtilleryPieces();
 
     TargetObjectTemplate* objectTemplate = static_cast<TargetObjectTemplate*>(
@@ -230,12 +230,12 @@ ArtilleryHandler::ArtilleryHandler(int team)
         {
             if (objectTemplate->getNetworkableInfo().empty())
             {
-                Debug(DEBUGTYPE_6, "Game/Objects/Game/ArtilleryHandler.cpp", 189, "")
+                Debug(DEBUGTYPE_6, "Game/Objects/Game/ArtilleryHandler.cpp", 189, "").getStream() // [CHOSEN, not recovered] stream address taken before string store
                     << "Target object must be networkable.";
             }
-            const Vec3 zero = Vec3::getZero();
             target = static_cast<TargetObject*>(
-                game->createObjectOnAllClients(objectTemplate, zero, zero, true, 0, 0));
+                game->createObjectOnAllClients(objectTemplate,
+                                               Vec3(), Vec3(), true, 0, 0));
         }
 
         m_targetObject = target->getWeakPtr();

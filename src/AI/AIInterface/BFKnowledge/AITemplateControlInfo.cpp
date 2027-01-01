@@ -104,7 +104,24 @@ inline void setRow(float* row, float a, float b, float c, float d)
     row[2] = c;
     row[3] = d;
 }
-}  
+
+inline void copyMatrix(Mat4& out, const Mat4& in) // [CHOSEN, not recovered] stands for Mat4 copy constructor
+/* RECON: unverified */ {
+    float* row = out.m;
+    for (int i = 3; i != -1; --i)
+    {
+        row[0] = 0.0f;
+        row[1] = 0.0f;
+        row[2] = 0.0f;
+        row[3] = 0.0f;
+        row += 4;
+    }
+    setRow(&out.m[0], in.m[0], in.m[1], in.m[2], in.m[3]);
+    setRow(&out.m[4], in.m[4], in.m[5], in.m[6], in.m[7]);
+    setRow(&out.m[8], in.m[8], in.m[9], in.m[10], in.m[11]);
+    setRow(&out.m[12], in.m[12], in.m[13], in.m[14], in.m[15]);
+}
+}
 
  
  
@@ -136,6 +153,75 @@ AITemplateControlInfo::AITemplateControlInfo()
  
 AITemplateControlInfo::~AITemplateControlInfo()
 /* RECON: different 33:32789 33:52726 33:55921 */ {
+}
+
+void AITemplateControlInfo::initFromObject(IAIObject* object) // [CHOSEN, not recovered] place in file chosen for register state
+/* RECON: different 33:47191 */ {
+    if (m_initialized ||
+        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())
+        return;
+
+    world::IObject* const engineObject = object->getObject();
+    world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
+        engineObject->queryInterface(world::IID_IPlayerControlObject));
+    BF_ASSERT(pco); // [CHOSEN, not recovered] unused frame space, condition guessed
+    std::map<int, world::ICameraObject*> cameras;
+    world::findCameras(engineObject, pco->getPcoId(), cameras);
+
+    const float kPitchLimit = 1.4835298f;
+    if (const_cast<world::IObjectTemplate*>(engineObject->getTemplate())
+            ->queryImplementation(world::CID_SoldierTemplate))
+    {
+        m_cameraRelativeMinRotation.x = -3.1415927f;
+        m_cameraRelativeMinRotation.y = -kPitchLimit;
+        m_cameraRelativeMinRotation.z = 0.0f;
+        m_cameraRelativeMaxRotation.x = 3.1415927f;
+        m_cameraRelativeMaxRotation.y = kPitchLimit;
+        m_cameraRelativeMaxRotation.z = 0.0f;
+        return;
+    }
+
+    if (cameras.empty())
+    {
+        m_cameraRelativeMinRotation.x = *Vars::getFloat("soldier-lookLeftAngle", -40.0f) * kDegToRad;
+        m_cameraRelativeMinRotation.y = -kPitchLimit;
+        m_cameraRelativeMinRotation.z = 0.0f;
+        m_cameraRelativeMaxRotation.x = *Vars::getFloat("soldier-lookRightAngle", 40.0f) * kDegToRad;
+        m_cameraRelativeMaxRotation.y = kPitchLimit;
+        m_cameraRelativeMaxRotation.z = 0.0f;
+        return;
+    }
+
+    world::IObject* const camera = static_cast<world::IObject*>(
+        static_cast<IBase*>(cameras.begin()->second)->queryInterface(world::IID_IObject));
+    BF_ASSERT(camera); // [CHOSEN, not recovered] unused frame space, condition guessed
+    if (!m_hasCameraRelativeRotationLimits)
+    {
+        world::RotationalBundleTemplate* const bundle =
+            static_cast<world::RotationalBundleTemplate*>(
+                const_cast<world::IObjectTemplate*>(camera->getTemplate())
+                    ->queryImplementation(world::CID_RotationalBundleTemplate));
+        setVector(&m_cameraRelativeMinRotation.x, bundle->m_minRotation.x, bundle->m_minRotation.y, bundle->m_minRotation.z); // [CHOSEN, not recovered] file helper, original likely assigned Vec3
+        setVector(&m_cameraRelativeMaxRotation.x, bundle->m_maxRotation.x, bundle->m_maxRotation.y, bundle->m_maxRotation.z); // [CHOSEN, not recovered] file helper, original likely assigned Vec3
+    }
+
+    {
+        Mat4 inverse;
+        copyMatrix(inverse, engineObject->getAbsoluteTransformation());
+        Mat4 source;
+        copyMatrix(source, inverse);
+        inverse.setInverse(source);
+        m_unknown100.mult(inverse, camera->getAbsoluteTransformation());
+    }
+    {
+        Mat4 inverse;
+        copyMatrix(inverse, engineObject->getAbsoluteTransformation());
+        Mat4 source;
+        copyMatrix(source, inverse);
+        inverse.setInverse(source);
+        m_cameraBaseTransformation.mult(camera->getAbsoluteTransformation(), inverse);
+    }
+    m_initialized = true;
 }
 
  
@@ -173,65 +259,6 @@ void AITemplateControlInfo::setCameraRelativeMaxRotationDeg(const Vec3& degrees)
  
  
  
-void AITemplateControlInfo::initFromObject(IAIObject* object)
-/* RECON: different 33:47191 */ {
-    if (m_initialized ||
-        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())      
-        return;
-
-    world::IObject* const engineObject = object->getObject();
-    world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
-        engineObject->queryInterface(world::IID_IPlayerControlObject));
-    std::map<int, world::ICameraObject*> cameras;
-    world::findCameras(engineObject, pco->getPcoId(), cameras);                      
-
-    const float kPitchLimit = 1.4835298f;                                            
-    if (const_cast<world::IObjectTemplate*>(engineObject->getTemplate())
-            ->queryImplementation(world::CID_SoldierTemplate))                       
-    {
-        m_cameraRelativeMinRotation.x = -3.1415927f;
-        m_cameraRelativeMinRotation.y = -kPitchLimit;
-        m_cameraRelativeMaxRotation.x = 3.1415927f;
-        m_cameraRelativeMinRotation.z = 0.0f;
-        m_cameraRelativeMaxRotation.y = kPitchLimit;
-        m_cameraRelativeMaxRotation.z = 0.0f;
-        return;
-    }
-
-    if (cameras.empty())
-    {
-        const float left = *Vars::getFloat("soldier-lookLeftAngle", -40.0f);
-        m_cameraRelativeMinRotation.y = -kPitchLimit;
-        m_cameraRelativeMinRotation.z = 0.0f;
-        m_cameraRelativeMinRotation.x = left * kDegToRad;
-        const float right = *Vars::getFloat("soldier-lookRightAngle", 40.0f);
-        m_cameraRelativeMaxRotation.y = kPitchLimit;
-        m_cameraRelativeMaxRotation.z = 0.0f;
-        m_cameraRelativeMaxRotation.x = kDegToRad * right;
-        return;
-    }
-
-    world::IObject* const camera = static_cast<world::IObject*>(
-        static_cast<IBase*>(cameras.begin()->second)->queryInterface(world::IID_IObject));
-    if (!m_hasCameraRelativeRotationLimits)
-    {
-        const world::RotationalBundleTemplate* const bundle =
-            static_cast<const world::RotationalBundleTemplate*>(
-                const_cast<world::IObjectTemplate*>(camera->getTemplate())
-                    ->queryImplementation(world::CID_RotationalBundleTemplate));
-        m_cameraRelativeMinRotation = bundle->m_minRotation;
-        m_cameraRelativeMaxRotation = bundle->m_maxRotation;
-    }
-
-    Mat4 inverse(engineObject->getAbsoluteTransformation());
-    inverse.setInverse(Mat4(inverse));
-    m_unknown100.mult(inverse, camera->getAbsoluteTransformation());
-    Mat4 baseInverse(engineObject->getAbsoluteTransformation());
-    baseInverse.setInverse(Mat4(baseInverse));
-    m_cameraBaseTransformation.mult(camera->getAbsoluteTransformation(), baseInverse);
-    m_initialized = true;
-}
-
 int AITemplateControlInfo::getId()
 {
     return 1;

@@ -60,7 +60,7 @@ bool ReplenishDetonationComp::checkIfObjectCanTrigger(IObject* candidate)
 void ReplenishDetonationComp::detonate(IObject* source, int collisionType, Vec3 position,
                                        unsigned int tick, Vec3 normal,
                                        CollisionFaceInfo* face)
-/* RECON: different 33:20274 */ {
+{
     DefaultDetonationComp::detonate(source, collisionType, position, tick, normal, face);
 
     if (m_replenishTick != 0u

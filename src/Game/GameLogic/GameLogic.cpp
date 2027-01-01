@@ -3242,7 +3242,7 @@ void GameLogic::handleExplosion(Vec3 position, float radius, int material, float
                                 float force, world::IObject* sourceProjectile,
                                 world::IObject* affectedObject, float yMod,
                                 bool canTK, bool includeSource)
-/* RECON: different 33:28734 */ {
+{
     world::GameLogicExplosion::handleExplosion(position, radius, material, damage, player,
                                                ignoredArmor, team, weapon, vehicle, force,
                                                sourceProjectile, affectedObject, yMod,
@@ -3427,7 +3427,7 @@ void GameLogic::doImpact(int materialA, int materialB,
                          world::IProjectileObject* projectile,
                          world::CollisionFaceInfo* face, Vec3 effectRotation,
                          bool ignoreUnderWater)
-/* RECON: different 33:63260 */ {
+{
     world::GameLogicCollision::doImpact(materialA, materialB, collisionType,
                                         position, normal, direction,
                                         objectA, objectB, projectile, face,

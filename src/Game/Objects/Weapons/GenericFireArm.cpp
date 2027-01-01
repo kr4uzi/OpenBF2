@@ -2552,7 +2552,7 @@ bool GenericFireArm::hasMissileConnection() const
 }
 
 void GenericFireArm::setTargetDirection(Vec3 from, Vec3 to)
-/* RECON: different 33:58512 */ {
+{
     if (m_targetComp)
         m_targetComp->setTargetDirection(from, to);
 }

@@ -22,9 +22,9 @@ typedef float CoordinateScalar;
 
 struct Vec3
 {
-    float x, y, z; Vec3() : x(0), y(0), z(0) /* RECON: unverified */ {} Vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) /* RECON: unverified */ {}
+    float x, y, z; Vec3() : x(0), y(0), z(0) /* RECON: unverified */ {} Vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) /* RECON: unverified */ {} Vec3(const Vec3& v) /* RECON: unverified */ { set(&v.x); } // [CHOSEN, not recovered] copy constructor form chosen by trial
 
-    void set(float x_, float y_, float z_) /* RECON: unverified */ { x = x_; y = y_; z = z_; }
+    void set(float x_, float y_, float z_) /* RECON: unverified */ { x = x_; y = y_; z = z_; } void set(const float* v) /* RECON: unverified */ { set(v[0], v[1], v[2]); } // [CHOSEN, not recovered] mirrors the recovered Vec2 form
 
     Vec3(const Vec3& v, float scale) : x(v.x * scale), y(v.y * scale), z(v.z * scale) /* RECON: unverified */ {}
 

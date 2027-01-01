@@ -448,15 +448,8 @@ unsigned int bitsToHold(unsigned int n)
     return bits;
 }
 
-void rangedOutOfBounds(io::BitStream& stream, int value, int lower, int upper)
-/* RECON: unverified */ {
-    stream.setError(4);
-    Debug(DEBUGTYPE_7, "IO/BitStream.inl", 59, "")
-        << "(fatal error) Value out of bounds val: " << value
-        << " lower " << lower
-        << " upper: " << upper;
+void rangedOutOfBounds(io::BitStream& stream, int value, int lower, int upper); // [CHOSEN, not recovered] body moved below for register state
 }
-}  
 
  
  
@@ -1118,6 +1111,12 @@ inline PredictionVector scaled(const Vec3& v, float scale) // [CHOSEN, not recov
     return PredictionVector(v.x * scale, v.y * scale, v.z * scale);
 }
 
+inline PredictionVector dividedBy(const Vec3& v, float divisor) // [CHOSEN, not recovered] invented helper function
+/* RECON: unverified */ {
+    divisor = 1.0f / divisor; // [CHOSEN, not recovered] result kept in the divisor's register
+    return PredictionVector(v.x * divisor, v.y * divisor, v.z * divisor);
+}
+
 // An identity matrix built row by row; the listing clears four rows in a counted-down loop.
 struct PredictionMatrix // [CHOSEN, not recovered] stands for a Mat4 identity constructor
 {
@@ -1139,8 +1138,19 @@ inline void setPredictedTransform(world::IObject* object, const Quat& rotation, 
 }
 }
 
+namespace {
+void rangedOutOfBounds(io::BitStream& stream, int value, int lower, int upper) // [CHOSEN, not recovered] moved only for register state
+/* RECON: unverified */ {
+    stream.setError(4);
+    Debug(DEBUGTYPE_7, "IO/BitStream.inl", 59, "")
+        << "(fatal error) Value out of bounds val: " << value
+        << " lower " << lower
+        << " upper: " << upper;
+}
+}
+
 void SimpleObjectNetworkable::predict(float now)
-/* RECON: different 33:60194 */ {
+{
     world::IPhysicsNode* const comp = physicsNodeOf(m_object);
     m_next = m_head;
     PredictionVector position;
@@ -1213,8 +1223,8 @@ void SimpleObjectNetworkable::predict(float now)
         if (span > 0.0f)
         {
             setVec3(m_records[m_next].vec38,
-                    scaled(differenceOf(m_records[m_next].position, m_records[previous].position),
-                           factor /= span / 1000.0f));
+                    dividedBy(differenceOf(m_records[m_next].position, m_records[previous].position),
+                              span / 1000.0f));
         }
         else
         {
@@ -1252,17 +1262,15 @@ void SimpleObjectNetworkable::predict(float now)
             static_cast<unsigned int>(io::networkManager->getExtrapolationTime()));
         if (maxExtrap >= span)
         {
-            factor = span;
-            if (factor > maxExtrap)
-                factor = maxExtrap;
+            factor = (span > maxExtrap) ? maxExtrap : span;
             factor /= 1000.0f;
 
             const Vec3& speed = m_records[m_next].vec38;
             const float offsetX = speed.x * factor; // [CHOSEN, not recovered] listing reads speed before offset exists
             const float offsetY = speed.y * factor; // [CHOSEN, not recovered] listing reads speed before offset exists
             const float offsetZ = speed.z * factor; // [CHOSEN, not recovered] listing reads speed before offset exists
-            PredictionVector offset;
-            offset.set(offsetX, offsetY, offsetZ);
+            PredictionVector offset; // [CHOSEN, not recovered] helper type and form chosen
+            offset.x = offsetX; offset.y = offsetY; offset.z = offsetZ; // [CHOSEN, not recovered] form of the member stores chosen
             position = sumOf(m_records[m_next].position, offset);
             setPredictedTransform(m_object, m_records[m_next].rotation, PredictionVector(position));
             m_dword10 = 1;
@@ -1332,6 +1340,9 @@ bool SimpleObjectNetworkable::findEmbracingIndices(float t, unsigned int* lo,
  
  
  
+
+ 
+ 
 bool SimpleObjectNetworkable::getBaseLine(io::BaseLineData& baseline)
 /* RECON: different 33:21862 */ {
     unsigned char* const base = reinterpret_cast<unsigned char*>(&baseline);
@@ -1351,8 +1362,8 @@ bool SimpleObjectNetworkable::getBaseLine(io::BaseLineData& baseline)
     return true;
 }
 
- 
- 
+
+
 void SimpleObjectNetworkable::printInfo()
 /* RECON: different 33:26301 */ {
     m_next = m_head;

@@ -342,10 +342,10 @@ BF2_CONSOLE_METHOD_0_1_RET_STATIC_VALUE(saveAll, consoleSaveAllObjects, bool, tr
                                         ObjectTemplateAdm::mDefaultSaveObjectFile, kToolObjectConsoleTag)
 BF2_CONSOLE_METHOD_0_1_RET_STATIC_VALUE(loadAll, consoleLoadAllObjects, bool, true, std::string,
                                         std::string("Objects.con"), kToolObjectConsoleTag)
- 
+static Vec3 consoleGetGroundPos(const Vec3& position) /* RECON: different 33:13567 33:16087 33:16496 and 16 more */ { return objectTemplateAdm.getGroundPos(position); } // [CHOSEN, not recovered] out-of-line call keeps later matches
 BF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(setObjectToGround, consoleSetObjectToGround, Vec3, true,
                                        world::IObject_ptrproxy, kToolObjectConsoleTag)
-BF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(getGroundPos, objectTemplateAdm.getGroundPos, Vec3, true,
+BF2_CONSOLE_METHOD_1_RET_STATIC_ACTIVE(getGroundPos, consoleGetGroundPos, Vec3, true,
                                        Vec3, kToolObjectConsoleTag)
 
  
@@ -355,7 +355,7 @@ BF2_CONSOLE_OBJECT("ObjectTemplate", 2, 0)
  
  
  
-namespace /* RECON: different 33:13567 33:16087 33:16496 and 16 more */ {
+namespace /* RECON: unverified */ {
 class ConsoleClass150 : public ::dice::hfe::ConsoleObjectBaseImpl
 {
 public:

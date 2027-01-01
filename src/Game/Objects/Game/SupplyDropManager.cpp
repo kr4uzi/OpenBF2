@@ -138,7 +138,7 @@ bool SupplyDropManager::spawnSupplyDrop(const unsigned char team, const Vec3& wh
 }
 
 void SupplyDropManager::reportSupplyDrop(const unsigned char team, const Vec3& where)
-/* RECON: different 33:22462 */ {
+{
     IPlayer* const localHuman = playerManager->getLocalHumanPlayer();
     const std::list<IPlayer*>& players = playerManager->getPlayers(team);
     Vec3 payload = where;

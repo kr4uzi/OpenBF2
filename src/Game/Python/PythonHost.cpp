@@ -2666,24 +2666,96 @@ bool PCOPredicator::predicate(world::IObject* object)
 unsigned int PCOPredicator::getFlags() const          { return 0; }
 bool PCOPredicator::performCulling(world::IObject*)   { return true; }
 
+
+
+
+void PythonHost::updateTriggersFromObject(world::IObject* object)
+/* RECON: different 33:49622 */ {
+    const Vec3& objectPosition = object->getAbsolutePosition();
+
+    for (std::list<RadiusTrigger>::iterator it = m_data->m_triggers.begin();
+         it != m_data->m_triggers.end(); ++it)
+    {
+        RadiusTrigger& trigger = *it;
+        world::IObject* const source = trigger.m_source.get();
+        if (!source)
+            continue;
+
+        const Vec3& sourcePosition = source->getAbsolutePosition();
+        const float dx = objectPosition.x - sourcePosition.x;
+        const float dy = objectPosition.y - sourcePosition.y;
+        const float dz = objectPosition.z - sourcePosition.z;
+        const float distanceSquared = dx * dx + dy * dy + dz * dz;
+
+        if (distanceSquared >= trigger.m_radius * trigger.m_radius)
+        {
+            std::set<WeakPtr<world::IObject> >::iterator inside =
+                trigger.m_inside.find(object->getWeakPtr());
+            if (inside != trigger.m_inside.end())
+            {
+                trigger.m_inside.erase(inside);
+                fireTriggerEvent(trigger, static_cast<TriggerMode>(1), object);
+            }
+            continue;
+        }
+
+        if (trigger.m_cullBehind)
+        {
+            const Mat4& transform = source->getAbsoluteTransformation();
+            if (dx * transform.m[4] + dy * transform.m[5] + dz * transform.m[6] < 0.0f)
+                continue;
+        }
+
+        if (trigger.m_inside.find(object->getWeakPtr()) == trigger.m_inside.end())
+        {
+            trigger.m_inside.insert(object->getWeakPtr());
+            fireTriggerEvent(trigger, static_cast<TriggerMode>(0), object);
+        }
+    }
+}
+
+std::string PythonHost::execute(const std::string&)  // [CHOSEN, not recovered] place in the file chosen by registers
+{
+    return "tl: This was only a debug feature!";
+}
+
+void PythonHost::uninitializeGameMode()  // [CHOSEN, not recovered] place in the file chosen by registers
+/* RECON: different 33:24988 */ {
+    if (!g_pyHostData->m_gameModeDeinit)
+        return;
+
+    PyObjectHolder result(PyObject_CallFunction(g_pyHostData->m_gameModeDeinit, 0));
+    if (result.get())
+    {
+        PyObject*& deinit = g_pyHostData->m_gameModeDeinit;
+        Py_XDECREF(deinit);
+        deinit = 0;
+    }
+    else
+    {
+        Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 399)
+            << "python game mode failed to deinitialize: " << getExceptionText();
+    }
+}
+
 struct TriggerTransform  // [CHOSEN, not recovered] stands for the row-wise Mat4 copy
 {
     Vec4 rows[4];
 
-    static void setRow(Vec4& row, float x, float y, float z, float w)  // [CHOSEN, not recovered] helper and its name are guessed
+    static void setRow(float* row, float x, float y, float z, float w)  // [CHOSEN, not recovered] helper and its name are guessed
     /* RECON: unverified */ {
-        row.x = x;
-        row.y = y;
-        row.z = z;
-        row.w = w;
+        row[0] = x;
+        row[1] = y;
+        row[2] = z;
+        row[3] = w;
     }
 
     explicit TriggerTransform(const Mat4& source)  // [CHOSEN, not recovered] part of the invented type
     /* RECON: unverified */ {
-        setRow(rows[0], source.m[0], source.m[1], source.m[2], source.m[3]);
-        setRow(rows[1], source.m[4], source.m[5], source.m[6], source.m[7]);
-        setRow(rows[2], source.m[8], source.m[9], source.m[10], source.m[11]);
-        setRow(rows[3], source.m[12], source.m[13], source.m[14], source.m[15]);
+        setRow(&rows[0].x, source.m[0], source.m[1], source.m[2], source.m[3]);
+        setRow(&rows[1].x, source.m[4], source.m[5], source.m[6], source.m[7]);
+        setRow(&rows[2].x, source.m[8], source.m[9], source.m[10], source.m[11]);
+        setRow(&rows[3].x, source.m[12], source.m[13], source.m[14], source.m[15]);
     }
 
     Vec3& translation() /* RECON: unverified */ { return *reinterpret_cast<Vec3*>(&rows[3]); }  // [CHOSEN, not recovered] accessor name is guessed
@@ -2695,8 +2767,18 @@ struct PositionSum : public Vec3  // [CHOSEN, not recovered] stands for the Vec3
         : Vec3(position.x + offset.x, position.y + offset.y, position.z + offset.z) /* RECON: unverified */ {}
 };
 
-void PythonHost::updateTriggers()
-/* RECON: different 33:46451 */ {
+static inline bool isSamePosition(const std::list<RadiusTrigger>::iterator& a, const std::list<RadiusTrigger>::iterator& b)  // [CHOSEN, not recovered] helper and its name are guessed
+/* RECON: unverified */ {
+    return a == b;
+}
+
+static inline std::list<RadiusTrigger>& triggersOf(PythonHostData* data)  // [CHOSEN, not recovered] helper and its name are guessed
+/* RECON: unverified */ {
+    return data->m_triggers;
+}
+
+void PythonHost::updateTriggers()  // [CHOSEN, not recovered] place in the file chosen by registers
+{
     if (m_data->m_triggers.empty())
         return;
 
@@ -2708,7 +2790,7 @@ void PythonHost::updateTriggers()
     TemplatePredicator templatePredicator;
     PCOPredicator      pcoPredicator;
 
-    for (;;)  // [CHOSEN, not recovered] form of the loop guessed
+    do  // [CHOSEN, not recovered] form of the outer loop guessed
     {
         if (m_data->m_triggerCursor == m_data->m_triggers.end())
         {
@@ -2718,19 +2800,18 @@ void PythonHost::updateTriggers()
             wrapped = true;
         }
 
-        for (;;)  // [CHOSEN, not recovered] form of the loop guessed
-        {
-        if (--remaining < 0)
-            return;
-
-        if (m_data->m_triggerCursor != m_data->m_triggers.end())
+        while (--remaining >= 0 && !isSamePosition(m_data->m_triggerCursor, m_data->m_triggers.end()))  // [CHOSEN, not recovered] loop form inferred from register order
         {
             RadiusTrigger& trigger = *m_data->m_triggerCursor;
             templatePredicator.m_objectTemplate = trigger.m_objectTemplate;
 
             world::IObject* source = trigger.m_source.get();
             BF_ASSERT(trigger.m_callback.isValid());  // [CHOSEN, not recovered] assertion condition guessed from frame space
-            if (source)
+            if (!source)
+            {
+                triggersOf(m_data).erase(m_data->m_triggerCursor++);  // [CHOSEN, not recovered] inline accessor inferred from argument order
+            }
+            else
             {
                 const Vec3& sourcePosition = source->getAbsolutePosition();
                 Vec3 centre(sourcePosition.x, sourcePosition.y, sourcePosition.z);
@@ -2827,62 +2908,9 @@ void PythonHost::updateTriggers()
 
                 ++m_data->m_triggerCursor;
             }
-            else
-            {
-                m_data->m_triggers.erase(m_data->m_triggerCursor++);
-            }
-            break;
-        }
         }
     }
-}
-
- 
- 
- 
-void PythonHost::updateTriggersFromObject(world::IObject* object)
-/* RECON: different 33:49622 */ {
-    const Vec3& objectPosition = object->getAbsolutePosition();
-
-    for (std::list<RadiusTrigger>::iterator it = m_data->m_triggers.begin();
-         it != m_data->m_triggers.end(); ++it)
-    {
-        RadiusTrigger& trigger = *it;
-        world::IObject* const source = trigger.m_source.get();
-        if (!source)
-            continue;
-
-        const Vec3& sourcePosition = source->getAbsolutePosition();
-        const float dx = objectPosition.x - sourcePosition.x;
-        const float dy = objectPosition.y - sourcePosition.y;
-        const float dz = objectPosition.z - sourcePosition.z;
-        const float distanceSquared = dx * dx + dy * dy + dz * dz;
-
-        if (distanceSquared >= trigger.m_radius * trigger.m_radius)
-        {
-            std::set<WeakPtr<world::IObject> >::iterator inside =
-                trigger.m_inside.find(object->getWeakPtr());
-            if (inside != trigger.m_inside.end())
-            {
-                trigger.m_inside.erase(inside);
-                fireTriggerEvent(trigger, static_cast<TriggerMode>(1), object);
-            }
-            continue;
-        }
-
-        if (trigger.m_cullBehind)
-        {
-            const Mat4& transform = source->getAbsoluteTransformation();
-            if (dx * transform.m[4] + dy * transform.m[5] + dz * transform.m[6] < 0.0f)
-                continue;
-        }
-
-        if (trigger.m_inside.find(object->getWeakPtr()) == trigger.m_inside.end())
-        {
-            trigger.m_inside.insert(object->getWeakPtr());
-            fireTriggerEvent(trigger, static_cast<TriggerMode>(0), object);
-        }
-    }
+    while (remaining >= 0);  // [CHOSEN, not recovered] form of the outer loop guessed
 }
 
 bool PythonHost::initializeGameMode(const std::string& gameMode)
@@ -2955,30 +2983,6 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
 
 
 
-void PythonHost::uninitializeGameMode()
-/* RECON: different 33:24988 */ {
-    if (!g_pyHostData->m_gameModeDeinit)
-        return;
-
-    PyObjectHolder result(PyObject_CallFunction(g_pyHostData->m_gameModeDeinit, 0));
-    if (result.get())
-    {
-        PyObject*& deinit = g_pyHostData->m_gameModeDeinit;
-        Py_XDECREF(deinit);
-        deinit = 0;
-    }
-    else
-    {
-        Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 399)
-            << "python game mode failed to deinitialize: " << getExceptionText();
-    }
-}
-
-
-std::string PythonHost::execute(const std::string&)
-{
-    return "tl: This was only a debug feature!";
-}
 
  
 bool PythonHost::exceptionOccured() const { return PyErr_Occurred() != 0; }

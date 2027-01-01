@@ -19,6 +19,14 @@
     {
       "new": "\n    Vec3(const Vec3& v, float scale) : x(v.x * scale), y(v.y * scale), z(v.z * scale) {}\n\n    Vec3 scaledBy(float scale) const { return Vec3(*this, scale); }\n    Vec3 plus(const Vec3& rhs) const { return Vec3(x + rhs.x, y + rhs.y, z + rhs.z); }\n\n\n    static const Vec3& getZero();\n",
       "old": "\n     \n    static const Vec3& getZero();\n"
+    },
+    {
+      "new": "    float x, y, z; Vec3() : x(0), y(0), z(0) {} Vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {} Vec3(const Vec3& v) { set(&v.x); } // [CHOSEN, not recovered] copy constructor form chosen by trial\n",
+      "old": "    float x, y, z; Vec3() : x(0), y(0), z(0) {} Vec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}\n"
+    },
+    {
+      "new": "    void set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; } void set(const float* v) { set(v[0], v[1], v[2]); } // [CHOSEN, not recovered] mirrors the recovered Vec2 form\n",
+      "old": "    void set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }\n"
     }
   ],
   "version": 1
