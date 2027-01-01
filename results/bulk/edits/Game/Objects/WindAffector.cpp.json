@@ -95,6 +95,10 @@
     {
       "new": "    std::ostream& direction = script << \"ObjectTemplate.windDirection \";\n    direction << m_windDirection.x << '/';\n    direction << m_windDirection.y << '/';\n    direction << m_windDirection.z << std::endl;\n",
       "old": "    writeVector(script << \"ObjectTemplate.windDirection \", m_windDirection) << std::endl;\n"
+    },
+    {
+      "new": "bool WindAffectorTemplate::makeScript(io::IStream* stream)  // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "bool WindAffectorTemplate::makeScript(io::IStream* stream)\n"
     }
   ],
   "version": 1

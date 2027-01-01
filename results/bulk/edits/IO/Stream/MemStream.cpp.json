@@ -27,6 +27,10 @@
     {
       "new": "",
       "old": "}\n\n \n \nint MemStream::skip(unsigned int n)\n{\n    if (!getAvailableBytes())\n        return 0;\n\n    m_position += n;\n    if (m_position > m_size)\n        m_position = m_size;\n    return 1;\n"
+    },
+    {
+      "new": "    BF_ASSERT(src);  // [CHOSEN, not recovered] assertion condition is guessed\n",
+      "old": "    BF_ASSERT(src);\n"
     }
   ],
   "version": 1

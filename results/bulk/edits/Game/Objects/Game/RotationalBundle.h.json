@@ -3,6 +3,10 @@
     {
       "new": "      float   m_dword190;\n",
       "old": "      int     m_dword190;\n"
+    },
+    {
+      "new": "      float   m_dword190; // [CHOSEN, not recovered] float type of member is guessed\n",
+      "old": "      float   m_dword190;\n"
     }
   ],
   "version": 1

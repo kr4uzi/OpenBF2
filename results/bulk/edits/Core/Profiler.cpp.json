@@ -223,6 +223,14 @@
     {
       "new": "\nvoid Profiler::sumTimer(Timer** children, Timer* sum, int id)\n{\n#if defined(_WIN32)\n    if (children[id])\n    {\n        const unsigned long long elapsed = profilerValue(sum->m_field08, sum->m_field0C)\n            + profilerValue(children[id]->m_field08, children[id]->m_field0C);\n        sum->m_field08 = static_cast<unsigned int>(elapsed);\n        sum->m_field0C = static_cast<unsigned int>(elapsed >> 32);\n        sum->m_field2C += children[id]->m_field2C;\n        sum->m_field3C += children[id]->m_field3C;\n        if (profilerValue(sum->m_field10, sum->m_field14) >=\n            profilerValue(children[id]->m_field10, children[id]->m_field14))\n        {\n            sum->m_field10 = children[id]->m_field10;\n            sum->m_field14 = children[id]->m_field14;\n        }\n        if (profilerValue(sum->m_field18, sum->m_field1C) <=\n            profilerValue(children[id]->m_field18, children[id]->m_field1C))\n        {\n            sum->m_field18 = children[id]->m_field18;\n            sum->m_field1C = children[id]->m_field1C;\n        }\n        sum->m_field28 = 0;\n        sum->m_accumulatedCallsDelta += children[id]->m_accumulatedCallsDelta;\n        sum->m_accumulatedBytesDelta += children[id]->m_accumulatedBytesDelta;\n        sum->m_totalCallsDelta += children[id]->m_totalCallsDelta;\n        sum->m_totalBytesDelta += children[id]->m_totalBytesDelta;\n    }\n    for (int i = 0; i < 512; ++i)\n    {\n        if (children[i] && children[i]->m_children)\n            sumTimer(children[i]->m_children, sum, id);\n    }\n#else\n    (void)children; (void)sum; (void)id;\n#endif\n}\n\n\nstd::string Profiler::generateReport(float totalTime, unsigned int depth, bool xml)\n",
       "old": "\n \nstd::string Profiler::generateReport(float totalTime, unsigned int depth, bool xml)\n"
+    },
+    {
+      "new": "void Profiler::internalReportPerTimer()  // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "void Profiler::internalReportPerTimer()\n"
+    },
+    {
+      "new": "void Profiler::sumTimer(Timer** children, Timer* sum, int id)  // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "void Profiler::sumTimer(Timer** children, Timer* sum, int id)\n"
     }
   ],
   "version": 1

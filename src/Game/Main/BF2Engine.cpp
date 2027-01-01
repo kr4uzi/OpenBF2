@@ -1014,7 +1014,7 @@ void shutdownGeometryTemplates(IBase* manager)
  
 namespace
 {
-class ScopedMutexLock
+class ScopedMutexLock // [CHOSEN, not recovered] invented helper class
 {
 public:
     explicit ScopedMutexLock(Mutex& mutex) : m_mutex(&mutex)

@@ -15,6 +15,10 @@
     {
       "new": "void BeginRoundEvent::executeClient()\n{\n    char text[336];\n\n    if (!gameLogic->isServer())\n",
       "old": "void BeginRoundEvent::executeClient()\n{\n    if (!gameLogic->isServer())\n"
+    },
+    {
+      "new": "    char text[336];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char text[336];\n"
     }
   ],
   "version": 1

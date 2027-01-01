@@ -139,6 +139,18 @@
     {
       "new": " \nnamespace {\nvoid reportLightCap(const LightSource& light, int line, const char* text)\n{\n#if !DEDICATED || defined(_WIN32)\n\n    Debug message(DEBUGTYPE_6, \"Game/Objects/Visual/LightSource.cpp\", line);\n    const std::string& name = light.getName();\n#else\n    const std::string& name = light.getName();\n    Debug message(DEBUGTYPE_6, \"Game/Objects/Visual/LightSource.cpp\", line);\n#endif\n    message << \"Light source '\" << name << \"'\" << text;\n}\n}\n\nvoid LightSource::setAttenuationRange1(float range)\n",
       "old": " \nvoid LightSource::setAttenuationRange1(float range)\n"
+    },
+    {
+      "new": "inline Vec3 makeLightVector(float x, float y, float z) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline Vec3 makeLightVector(float x, float y, float z)\n"
+    },
+    {
+      "new": "LightSource::LightSource(const LightSourceTemplate* objectTemplate) // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "LightSource::LightSource(const LightSourceTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "void reportLightCap(const LightSource& light, int line, const char* text) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "void reportLightCap(const LightSource& light, int line, const char* text)\n"
     }
   ],
   "version": 1

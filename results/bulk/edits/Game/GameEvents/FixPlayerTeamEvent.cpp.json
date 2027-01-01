@@ -19,6 +19,14 @@
     {
       "new": "bool FixPlayerTeamEvent::deSerialize(io::BitStream* stream)\n{\n    char buffer[320];\n    m_localPlayerTeamId = stream->readUnsigned(8);\n",
       "old": "bool FixPlayerTeamEvent::deSerialize(io::BitStream* stream)\n{\n    m_localPlayerTeamId = stream->readUnsigned(8);\n"
+    },
+    {
+      "new": "{\n    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);         \n",
+      "old": "{\n    char buffer[320];\n    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);         \n"
+    },
+    {
+      "new": "{\n    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n    m_localPlayerTeamId = stream->readUnsigned(8);\n",
+      "old": "{\n    char buffer[320];\n    m_localPlayerTeamId = stream->readUnsigned(8);\n"
     }
   ],
   "version": 1

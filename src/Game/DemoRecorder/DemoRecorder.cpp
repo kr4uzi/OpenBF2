@@ -226,7 +226,7 @@ bool DemoRecorder::openRecordStream(const std::string& path)
     zStreamFile = openCompressedDemoFile(path, true, false);
     if (!zStreamFile)
     {
-        if (false)
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 300, "")
                 << "Failed to open demo file " << path;
         return false;
@@ -260,7 +260,7 @@ bool DemoRecorder::openPlaybackStream(const std::string& path)
     zStreamFile = openCompressedDemoFile(path, false, false);
     if (!zStreamFile)
     {
-        if (false)
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 330, "")
                 << "Failed to open demo file " << path;
         return false;
@@ -434,7 +434,7 @@ void DemoRecorder::handleSpecialPacket(DemoRecorderSpecialPacket packet)
 
 void DemoRecorder::writeData(int tick, io::BitStream* stream)
 {
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 588, "")
             << "Writing demo data for tick " << tick;
 
@@ -566,7 +566,7 @@ void DemoRecorder::writeEndOfStream(int tick)
     if (!zStreamFile)
         return;
 
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 604, "")
             << "Writing end of stream at tick " << tick;
 
@@ -576,7 +576,7 @@ void DemoRecorder::writeEndOfStream(int tick)
 
 void DemoRecorder::writeSpecialPacket(DemoRecorderSpecialPacket packet)
 {
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DEBUGTYPE_6, "Game/DemoRecorder/DemoRecorder.cpp", 596, "")
             << "Writing special packet " << static_cast<int>(packet);
 

@@ -11,7 +11,7 @@ namespace hfe {
  
 void PlayerAction::print() const
 {
-    char buffer[0x138];
+    char buffer[0x138];  // [CHOSEN, not recovered] unused buffer for stack size
 }
 
 namespace {

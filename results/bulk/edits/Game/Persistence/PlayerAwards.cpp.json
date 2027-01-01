@@ -107,6 +107,10 @@
     {
       "new": "        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(\n            0, world::playerManager->getPlayerFromProfileId(m_profileId), error);\n",
       "old": "        world::IPlayer* player = world::playerManager->getPlayerFromProfileId(m_profileId);\n        python::PyRef args = python::buildArgs<int, world::IPlayer*, std::string>(0, player, error);\n"
+    },
+    {
+      "new": "inline PyRef::~PyRef() { Py_XDECREF(m_obj); }  // [CHOSEN, not recovered] local inline copy of the destructor\n",
+      "old": "inline PyRef::~PyRef() { Py_XDECREF(m_obj); }\n"
     }
   ],
   "version": 1

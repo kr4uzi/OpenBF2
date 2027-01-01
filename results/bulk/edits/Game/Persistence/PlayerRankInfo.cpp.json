@@ -31,6 +31,14 @@
     {
       "new": "    char buffer[256];\n    while (false)\n    {\n        std::sprintf(buffer, \"%d %d %d\", profileId, profileId, profileId);\n        std::string a(buffer);\n        std::string b(buffer);\n        std::string c(buffer);\n    }\n    if (!get(url, false)) return false;\n",
       "old": "    char buffer[256];\n    if (!get(url, false)) return false;\n"
+    },
+    {
+      "new": "#include <cstdio> // [CHOSEN, not recovered] only for the invented dead block\n",
+      "old": "#include <cstdio>\n"
+    },
+    {
+      "new": "    while (false) // [CHOSEN, not recovered] invented dead block for stack size\n",
+      "old": "    while (false)\n"
     }
   ],
   "version": 1

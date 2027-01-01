@@ -79,6 +79,14 @@
     {
       "new": "",
       "old": "    (void)buffer;\n"
+    },
+    {
+      "new": "    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[320];\n"
+    },
+    {
+      "new": "    char buffer[256];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[256];\n"
     }
   ],
   "version": 1

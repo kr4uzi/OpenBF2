@@ -203,6 +203,26 @@
     {
       "new": "\n\nvoid DemoRecorder::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov)\n",
       "old": "\n \nvoid DemoRecorder::getPlaybackMatrixAndFOV(Mat4* matrix, float* fov)\n"
+    },
+    {
+      "new": "    {\n        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n            Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 300, \"\")\n",
+      "old": "    {\n        if (false)\n            Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 300, \"\")\n"
+    },
+    {
+      "new": "    {\n        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n            Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 330, \"\")\n",
+      "old": "    {\n        if (false)\n            Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 330, \"\")\n"
+    },
+    {
+      "new": "{\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 588, \"\")\n",
+      "old": "{\n    if (false)\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 588, \"\")\n"
+    },
+    {
+      "new": "\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 604, \"\")\n",
+      "old": "\n    if (false)\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 604, \"\")\n"
+    },
+    {
+      "new": "{\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 596, \"\")\n",
+      "old": "{\n    if (false)\n        Debug(DEBUGTYPE_6, \"Game/DemoRecorder/DemoRecorder.cpp\", 596, \"\")\n"
     }
   ],
   "version": 1

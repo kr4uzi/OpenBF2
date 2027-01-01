@@ -395,6 +395,66 @@
     {
       "new": "        out << \"No object template\";\n    return out.str();\n}\n\n\nbool ObjectTemplateAdm::activateObject(world::IObject* object, bool toggle)\n{\n    if (object && !object->getTemplate())\n        return false;\n    if (toggle && world::objectManager->getActiveObject()\n        && world::objectManager->getActiveObject() == object)\n    {\n        world::objectManager->setActiveObject(0);\n    }\n    else\n    {\n        world::objectManager->setActiveObject(object);\n        if (object)\n            world::objectTemplateManager->setActiveObjectTemplate(object->getTemplate());\n    }\n    return true;\n}\n\n\n \n \n",
       "old": "        out << \"No object template\";\n    return out.str();\n}\n\n \n \n"
+    },
+    {
+      "new": "// The table of saved names builds its nodes in place.\ntemplate <>\nstruct Hash<std::string, std::string, StringHashFunc>::Node\n{\n    Node() {}\n    Node(Node* nextNode, const std::string& nodeKey) : next(nextNode), key(nodeKey) {}\n\n    Node*       next;\n    std::string key;\n    std::string value;\n};\n\n// It keeps the address of the hash function object it was built with.\ntemplate <>\ninline Hash<std::string, std::string, StringHashFunc>::Hash(unsigned int maxSize)\n{\n    StringHashFunc hashFunc;\n\n    m_maxSize = maxSize;\n    m_hashFunc = &hashFunc;\n\n    m_buckets = new Node*[m_maxSize];\n    for (unsigned int i = 0; i < m_maxSize; ++i)\n        m_buckets[i] = 0;\n}\n\ntemplate <>\nbool Hash<std::string, std::string, StringHashFunc>::exists(const std::string& key,\n                                                            unsigned int bucket) const;\n\ntemplate <typename T> class StringHash : public Hash<std::string, T, StringHashFunc>\n{\npublic:\n    typedef typename Hash<std::string, T, StringHashFunc>::Node NameNode;\n\n    // Adds a name with an empty value.\n    void add(const std::string& key, unsigned int bucket)\n    {\n        this->m_buckets[bucket] = new NameNode(this->m_buckets[bucket], key);\n    }\n};\n",
+      "old": "template <typename T> class StringHash : public Hash<std::string, T, StringHashFunc> {};\n"
+    },
+    {
+      "new": "\n\nint ObjectTemplateAdm::getTemplateCategory(const world::IObjectTemplate* objectTemplate)\n",
+      "old": "\n \nint ObjectTemplateAdm::getTemplateCategory(const world::IObjectTemplate* objectTemplate)\n"
+    },
+    {
+      "new": "\n\nvoid ObjectTemplateAdm::saveTemplateHierarchy2(io::IStream* objects, io::IStream* physics,\n",
+      "old": "\n \nvoid ObjectTemplateAdm::saveTemplateHierarchy2(io::IStream* objects, io::IStream* physics,\n"
+    },
+    {
+      "new": "\n\nvoid ObjectTemplateAdm::saveVehiclesTemplateHierarchy(io::IStream* stream,\n",
+      "old": "\n \nvoid ObjectTemplateAdm::saveVehiclesTemplateHierarchy(io::IStream* stream,\n"
+    },
+    {
+      "new": "            getTemplateFromName(name);\n}\n\n\nbool ObjectTemplateAdm::saveAllTemplates(const std::string& path)\n{\n    std::list<world::IObjectTemplate*>::iterator it;\n    StringHash<std::string> saved;\n    std::ostringstream separate;\n    separate << \"rem\\nrem *** Templates in separate files ***\\nrem\\n\";\n    world::ObjectTemplateManager* manager = world::objectTemplateManager;\n    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)\n    {\n        const world::IObjectTemplate* objectTemplate = *it;\n        if (objectTemplate && (objectTemplate->getFlags() & 1))\n        {\n            const std::string& key = objectTemplate->getName();\n            const unsigned int bucket = saved.bucketOf(key);\n            if (!saved.exists(key, bucket))\n            {\n                saved.add(key, bucket);\n                io::File file;\n                if (!file.open(\"object/\" + objectTemplate->getName() + \".con\",\n                               static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))\n                {\n                    while (false)   // compiled out in release builds\n                        Debug(DebugTypeError, __FILE__, __LINE__).getStream()\n                            << \"Could not open \" << \"object/\" + objectTemplate->getName() + \".con\";\n                    continue;\n                }\n                saveTemplateHierarchy(file.getStream(), objectTemplate, saved);\n                separate << \"run object/\" << objectTemplate->getName() + \".con\" << std::endl;\n            }\n        }\n    }\n    io::File file;\n    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))\n        return false;\n    file.write(separate.str());\n    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)\n    {\n        const world::IObjectTemplate* objectTemplate = *it;\n        if (objectTemplate)\n        {\n            const std::string& key = objectTemplate->getName();\n            const unsigned int bucket = saved.bucketOf(key);\n            if (!saved.exists(key, bucket))\n            {\n                saved.add(key, bucket);\n                if (!(objectTemplate->getFlags() & 0x10))\n                {\n                    std::ostringstream out;\n                    out << \"rem\\nrem *** \" << *it << \" ***\\nrem\\n\";\n                    file.write(out.str());\n                    makeConsoleScript(*it, file.getStream());\n                }\n            }\n        }\n    }\n    return true;\n}\n",
+      "old": "            getTemplateFromName(name);\n}\n"
+    },
+    {
+      "new": "\n\nbool ObjectTemplateAdm::saveAllTemplatesAndObjects(const std::string& objects, const std::string& templates)\n",
+      "old": "\n \nbool ObjectTemplateAdm::saveAllTemplatesAndObjects(const std::string& objects, const std::string& templates)\n"
+    },
+    {
+      "new": "\n\nbool ObjectTemplateAdm::saveAllSpawnTemplates(const std::string& path, bool spawnPoints,\n",
+      "old": "\n \nbool ObjectTemplateAdm::saveAllSpawnTemplates(const std::string& path, bool spawnPoints,\n"
+    },
+    {
+      "new": "                                              bool objectSpawners, bool controlPoints)\n{\n    std::list<world::IObjectTemplate*>::iterator it;\n    StringHash<std::string> saved;\n    std::string filename;\n",
+      "old": "                                              bool objectSpawners, bool controlPoints)\n{\n    StringHash<std::string> saved;\n    std::string filename;\n"
+    },
+    {
+      "new": "        return false;\n    world::ObjectTemplateManager* manager = world::objectTemplateManager;\n    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)\n    {\n",
+      "old": "        return false;\n    const __typeof__(*world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList()) &templates = *world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList();\n    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "        {\n            saved.add(key, bucket);\n            if ((spawnPoints && isSpawnPointTemplate(objectTemplate)) ||\n",
+      "old": "        {\n            saved.insert(key, std::string(), bucket);\n            if ((spawnPoints && isSpawnPointTemplate(objectTemplate)) ||\n"
+    },
+    {
+      "new": "",
+      "old": " \nbool ObjectTemplateAdm::saveAllTemplates(const std::string& path)\n{\n    StringHash<std::string> saved;\n    std::ostringstream separate;\n    separate << \"rem\\nrem *** Templates in separate files ***\\nrem\\n\";\n    const __typeof__(*world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList()) &templates = *world::objectTemplateManager->world::ObjectTemplateManager::getGlobalTemplateList();\n    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)\n    {\n        const world::IObjectTemplate* objectTemplate = *it;\n        if (objectTemplate && (objectTemplate->getFlags() & 1))\n        {\n            const std::string& key = objectTemplate->getName();\n            const unsigned int bucket = saved.bucketOf(key);\n            if (!saved.exists(key, bucket))\n            {\n                saved.insert(key, std::string(), bucket);\n                io::File file;\n                if (file.open(\"object/\" + objectTemplate->getName() + \".con\",\n                              static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) == true)\n                {\n                    saveTemplateHierarchy(file.getStream(), objectTemplate, saved);\n                    separate << \"run object/\" << objectTemplate->getName() + \".con\" << std::endl;\n                }\n            }\n        }\n    }\n    io::File file;\n    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))\n        return false;\n    file.write(separate.str());\n    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)\n    {\n        const world::IObjectTemplate* objectTemplate = *it;\n        if (objectTemplate)\n        {\n            const std::string& key = objectTemplate->getName();\n            const unsigned int bucket = saved.bucketOf(key);\n            if (!saved.exists(key, bucket))\n            {\n                saved.insert(key, std::string(), bucket);\n                if (!(objectTemplate->getFlags() & 0x10))\n                {\n                    std::ostringstream out;\n                    out << \"rem\\nrem *** \" << static_cast<const void*>(objectTemplate) << \" ***\\nrem\\n\";\n                    file.write(out.str());\n                    makeConsoleScript(objectTemplate, file.getStream());\n                }\n            }\n        }\n    }\n    return true;\n}\n"
+    },
+    {
+      "new": "\n\nbool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints,\n",
+      "old": "\n \n \nbool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints,\n"
+    },
+    {
+      "new": "}\n\n}\n\ntemplate <>\nbool Hash<std::string, std::string, StringHashFunc>::exists(const std::string& key,\n                                                            unsigned int bucket) const\n{\n    for (Node* n = m_buckets[bucket]; n != 0; n = n->next)\n    {\n        if (StringHashFunc::equals(n->key, key))\n            return true;\n    }\n    return false;\n}\n\n}  \n}  \n",
+      "old": "}\n\n}  \n}  \n}  \n"
+    },
+    {
+      "new": "bool ObjectTemplateAdm::saveAllTemplates(const std::string& path)  // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "bool ObjectTemplateAdm::saveAllTemplates(const std::string& path)\n"
+    },
+    {
+      "new": "bool ObjectTemplateAdm::saveAllSpawnTemplates(const std::string& path, bool spawnPoints,  // [CHOSEN, not recovered] body rewritten, not checked against listing\n",
+      "old": "bool ObjectTemplateAdm::saveAllSpawnTemplates(const std::string& path, bool spawnPoints,\n"
     }
   ],
   "version": 1

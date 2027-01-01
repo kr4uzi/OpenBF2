@@ -72,7 +72,7 @@ void NetServerThread::run()
             result = m_netServer->_update(&connectionId);
         }
         while (result != PResult_8 && result != PResult_14);
-        BF_ASSERT(result == PResult_8);
+        BF_ASSERT(result == PResult_8);  // [CHOSEN, not recovered] assertion condition is guessed
 
         const bool leaving = m_netServer->m_shuttingDown;
         m_netServer->m_mutex.unlock();

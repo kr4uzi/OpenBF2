@@ -71,6 +71,22 @@
     {
       "new": "    const float* a = &self.x;\n    const float* b = &rhs.x;\n    return Vec3(a[0] - b[0], a[1] - b[1], a[2] - b[2]);\n",
       "old": "    Vec3 result;\n    result.x = self.x - rhs.x;\n    result.y = self.y - rhs.y;\n    result.z = self.z - rhs.z;\n    return result;\n"
+    },
+    {
+      "new": "static inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "static inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs)\n"
+    },
+    {
+      "new": "static inline Vec3 vec3Product(const Vec3& self, float scale)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "static inline Vec3 vec3Product(const Vec3& self, float scale)\n"
+    },
+    {
+      "new": "static inline void vec3Scale(Vec3& self, float scale)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "static inline void vec3Scale(Vec3& self, float scale)\n"
+    },
+    {
+      "new": "static inline float vec3Dot(const Vec3& self, const Vec3& rhs)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "static inline float vec3Dot(const Vec3& self, const Vec3& rhs)\n"
     }
   ],
   "version": 1

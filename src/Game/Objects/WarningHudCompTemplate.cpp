@@ -96,7 +96,7 @@ void WarningHudComp::handleUpdate(float)
 {
 }
 
-inline void WarningHudComp::setWarningState(WarningState state)
+inline void WarningHudComp::setWarningState(WarningState state)  // [CHOSEN, not recovered] inline keyword chosen for the callers
 {
     if (state == 0 && m_warningState != 0)
     {

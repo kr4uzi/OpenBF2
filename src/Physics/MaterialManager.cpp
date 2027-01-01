@@ -20,7 +20,7 @@ namespace hfe {
 
 // The cell table keeps the address of the hash functor its constructor was given (a temporary).
 template <>
-inline Hash<unsigned int, world::IMMCell*, UIntHashFunc>::Hash(unsigned int maxSize)
+inline Hash<unsigned int, world::IMMCell*, UIntHashFunc>::Hash(unsigned int maxSize)  // [CHOSEN, not recovered] invented specialisation of the constructor
 /* RECON: unverified */ {
     const UIntHashFunc& hashFunc = UIntHashFunc();
     m_maxSize = maxSize;
@@ -128,7 +128,7 @@ void MaterialManager::removeMaterial(unsigned int id)
     if (!(id < 10000u))
     {
         char message[320];
-        if (false)
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             std::sprintf(message, "%s(%d): %s %u", __FILE__, __LINE__, "id < 10000", id);
 #if defined(_MSC_VER)
         __debugbreak();

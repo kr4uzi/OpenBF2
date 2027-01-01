@@ -38,7 +38,7 @@ struct SoundEnvelopePoint
 
 std::istream& operator>>(std::istream& stream, SoundEnvelopeHeader& value)
 /* RECON: different 33:29425 */ {
-    char buffer[332];
+    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size
     char separator;
     char scratch[32];
     stream >> value.attack;
@@ -75,7 +75,7 @@ std::ostream& operator<<(std::ostream& stream, const SoundEnvelopeHeader& value)
 
 std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)
 /* RECON: different 33:34106 */ {
-    char buffer[332];
+    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size
     char separator;
     stream >> value.time;
     stream >> separator;
@@ -108,7 +108,7 @@ std::ostream& operator<<(std::ostream& stream, const SoundEnvelopePoint& value)
  
 SoundObjectTemplate::SoundObjectTemplate()
 {
-    char buffer[332];
+    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size
     m_refCount = 1;                              
     m_impl = 0;
     m_isAmbientAnimSound = 0;                    
@@ -209,8 +209,8 @@ void SoundObjectTemplate::templateInitialize()
 }
 
  
-bool SoundObjectTemplate::writeBinary(io::IStream*) const { char buffer[316]; return false; }
-bool SoundObjectTemplate::readBinary(io::IStream*)        { char buffer[316]; return false; }
+bool SoundObjectTemplate::writeBinary(io::IStream*) const { char buffer[316]; return false; }  // [CHOSEN, not recovered] unused buffer for stack size
+bool SoundObjectTemplate::readBinary(io::IStream*)        { char buffer[316]; return false; }  // [CHOSEN, not recovered] unused buffer for stack size
 
  
 void* SoundObjectTemplate::queryImplementation(unsigned int classId)
@@ -389,7 +389,7 @@ void SoundObjectTemplate::setVolumeEnvelope(const std::string& text)
 
     if (header.pointCount)
     {
-        char buffer[288];
+        char buffer[288];  // [CHOSEN, not recovered] unused buffer for stack size
         std::vector<SoundEnvelopePoint> points;
         points.resize(header.pointCount);
         for (unsigned int index = 0; index < points.size(); ++index)
@@ -437,7 +437,7 @@ void SoundObjectTemplate::setPitchEnvelope(const std::string& text)
 
     if (header.pointCount)
     {
-        char buffer[288];
+        char buffer[288];  // [CHOSEN, not recovered] unused buffer for stack size
         std::vector<SoundEnvelopePoint> points;
         points.resize(header.pointCount);
         for (unsigned int index = 0; index < points.size(); ++index)

@@ -267,6 +267,34 @@
     {
       "new": "        std::ostream& scale = script << \"ObjectTemplate.animatedUVRotationScale \";\n        scale << m_animatedUVRotationScale.x << '/';\n        scale << m_animatedUVRotationScale.y << std::endl;\n",
       "old": "        script << \"ObjectTemplate.animatedUVRotationScale \" << m_animatedUVRotationScale.x << '/'\n               << m_animatedUVRotationScale.y << std::endl;\n"
+    },
+    {
+      "new": "inline bool equals(const Vec3& value, const Vec3& reference)  // [CHOSEN, not recovered] helper name chosen\n",
+      "old": "inline bool equals(const Vec3& value, const Vec3& reference)\n"
+    },
+    {
+      "new": "struct PhysicsFlags  // [CHOSEN, not recovered] invented bit-field view of the flags\n",
+      "old": "struct PhysicsFlags\n"
+    },
+    {
+      "new": "inline bool notEquals(const Vec3& value, const Vec3& reference)  // [CHOSEN, not recovered] helper name chosen\n",
+      "old": "inline bool notEquals(const Vec3& value, const Vec3& reference)\n"
+    },
+    {
+      "new": "inline float lengthSquared(const Vec3& value)  // [CHOSEN, not recovered] helper name chosen\n",
+      "old": "inline float lengthSquared(const Vec3& value)\n"
+    },
+    {
+      "new": "    BF_ASSERT(stream);  // [CHOSEN, not recovered] assertion condition guessed\n",
+      "old": "    BF_ASSERT(stream);\n"
+    },
+    {
+      "new": "        component->release();\n    }\n    if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        Debug(DEBUGTYPE_6, \"Game/Objects/Base/SimpleObjectTemplate.cpp\", 0, __FUNCTION__)\n            << \"Could not create component.\";\n",
+      "old": "        component->release();\n    }\n    if (0)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Base/SimpleObjectTemplate.cpp\", 0, __FUNCTION__)\n            << \"Could not create component.\";\n"
+    },
+    {
+      "new": "        component->release();                                                       \n    }\n    if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        Debug(DEBUGTYPE_6, \"Game/Objects/Base/SimpleObjectTemplate.cpp\", 0, __FUNCTION__)\n            << \"Could not delete component.\";\n",
+      "old": "        component->release();                                                       \n    }\n    if (0)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Base/SimpleObjectTemplate.cpp\", 0, __FUNCTION__)\n            << \"Could not delete component.\";\n"
     }
   ],
   "version": 1

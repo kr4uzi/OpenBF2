@@ -91,6 +91,10 @@
     {
       "new": "        const BucketHash& m_hash;\n",
       "old": "        const std::allocator<void*>& m_allocator;\n"
+    },
+    {
+      "new": "    struct BucketHash  // [CHOSEN, not recovered] invented helper struct, name guessed\n",
+      "old": "    struct BucketHash\n"
     }
   ],
   "version": 1

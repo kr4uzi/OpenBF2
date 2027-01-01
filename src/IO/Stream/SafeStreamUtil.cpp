@@ -44,7 +44,7 @@ bool safeWrite(IStream* stream, const std::string& value)
  
 bool safeRead(IStream* stream, std::string& value)
 /* RECON: different 33:58264 */ {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     int length = 0;
     if (!safeRead(stream, length) || static_cast<unsigned int>(length) >= 1000000)
         return false;

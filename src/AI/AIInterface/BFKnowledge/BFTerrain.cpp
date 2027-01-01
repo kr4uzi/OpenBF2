@@ -23,13 +23,22 @@ namespace hfe {
 
 extern ClassManager* classManager;
 
+namespace memory {
+void set_max_alloc_size(unsigned int size);
+}
+
 namespace ai {
 
 namespace {
- 
+
 int edgesSize(int x, int z)
 /* RECON: unverified */ {
     return (x - 1) * z + (z - 1) * x + (x - 1) * (z - 1);
+}
+
+inline unsigned int largestSize(unsigned int a, unsigned int b)
+/* RECON: unverified */ {
+    return a >= b ? a : b;
 }
 
 inline float clampValue(float value, float low, float high)
@@ -337,6 +346,33 @@ void BFTerrain::getAllTerrainPolygons(std::pair<Vec2, Vec2> bounds, std::vector<
     getAllTerrainPolygonsWithinBoundary(bounds, min, max, vertices, edges, triangles);
 }
 
+
+void BFTerrain::checkUnconnectedMeshData(std::vector<Vec3>& vertices,  // [CHOSEN, not recovered] position in file chosen by register state
+                                       std::vector<std::pair<int, int> >& edges,
+                                       std::list<triple<int, int, int> >& triangles) const
+{
+    memory::set_max_alloc_size(largestSize(1000000, vertices.size()));
+    std::vector<bool> usedVertices(vertices.size(), false);
+    memory::set_max_alloc_size(largestSize(1000000, edges.size()));
+    std::vector<bool> usedEdges(edges.size(), false);
+    for (std::list<triple<int, int, int> >::const_iterator it = triangles.begin(); it != triangles.end(); ++it)
+    {
+        usedVertices[edges[it->first].first] = true;
+        usedVertices[edges[it->first].second] = true;
+        usedVertices[edges[it->second].first] = true;
+        usedVertices[edges[it->second].second] = true;
+        usedVertices[edges[it->third].first] = true;
+        usedVertices[edges[it->third].second] = true;
+        usedEdges[it->first] = true;
+        usedEdges[it->second] = true;
+        usedEdges[it->third] = true;
+    }
+    for (unsigned int i = 0; i < usedVertices.size(); ++i)
+        BF_ASSERT(usedVertices[i]);  // [CHOSEN, not recovered] assertion text guessed
+    for (unsigned int i = 0; i < usedEdges.size(); ++i)
+        BF_ASSERT(usedEdges[i]);  // [CHOSEN, not recovered] assertion text guessed
+}
+
  
 void BFTerrain::getAllTerrainPolygonsWithinBoundary(std::pair<Vec2, Vec2> bounds, const Vec2& min, const Vec2& max, std::vector<Vec3>& vertices, std::vector<std::pair<int, int> >& edges, std::list<triple<int, int, int> >& triangles) const
 /* RECON: different 33:22596 */ {
@@ -449,29 +485,6 @@ void BFTerrain::getAllTerrainPolygonsWithinBoundary(std::pair<Vec2, Vec2> bounds
 
  
  
- 
-void BFTerrain::checkUnconnectedMeshData(std::vector<Vec3>& vertices,
-                                       std::vector<std::pair<int, int> >& edges,
-                                       std::list<triple<int, int, int> >& triangles) const
-/* RECON: different 33:35537 */ {
-    std::vector<bool> usedVertices(vertices.size(), false);
-    std::vector<bool> usedEdges(edges.size(), false);
-    for (std::list<triple<int, int, int> >::const_iterator it = triangles.begin(); it != triangles.end(); ++it)
-    {
-        usedVertices[edges[it->first].first] = true;
-        usedVertices[edges[it->first].second] = true;
-        usedVertices[edges[it->second].first] = true;
-        usedVertices[edges[it->second].second] = true;
-        usedVertices[edges[it->third].first] = true;
-        usedVertices[edges[it->third].second] = true;
-        usedEdges[it->first] = true;
-        usedEdges[it->second] = true;
-        usedEdges[it->third] = true;
-    }
-    for (unsigned int i = 0; i < usedVertices.size(); ++i) {}
-    for (unsigned int i = 0; i < usedEdges.size(); ++i) {}
-}
-
  
 bool BFTerrain::pointInsideBbox(const Vec3& position, const std::pair<Vec2, Vec2>& bounds) const
 {

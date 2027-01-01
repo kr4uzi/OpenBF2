@@ -87,6 +87,10 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"Game/Objects/Game/kit.cpp\", 544).getStream()\n",
       "old": "        Debug(DEBUGTYPE_6, \"Game/Objects/Game/kit.cpp\", 544)\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << \"Kit has no networkable info\"; // [CHOSEN, not recovered] invented unreachable message after abort\n",
+      "old": "        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << \"Kit has no networkable info\";\n"
     }
   ],
   "version": 1

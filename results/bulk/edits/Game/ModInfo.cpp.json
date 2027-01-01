@@ -143,6 +143,30 @@
     {
       "new": "",
       "old": "                if (!known)\n                    mod->gameModes.push_back(gameMode.name);\n\n                 \n                for (unsigned int n = 0; n < modeNode->nodes.size(); ++n)\n                {\n                    const XMLNode* typeNode = modeNode->nodes[n];\n                    if (compareIgnoreCase(typeNode->name.c_str(), \"maptype\"))\n                        continue;\n\n                    MapType mapType;\n                    mapType.players = atoi(typeNode->getAttribute(\"players\").c_str());\n                    mapType.type = typeNode->getAttribute(\"type\");\n                    mapType.locId = typeNode->getAttribute(\"locid\");\n\n                     \n                    if (typeNode->getAttribute(\"ai\").compare(\"\") != 0)\n                        mapType.ai = (atoi(typeNode->getAttribute(\"ai\").c_str()) != 0);\n                    else\n                        mapType.ai = false;\n\n                    mapType.description = typeNode->value;\n                    gameMode.mapTypes.push_back(mapType);\n                }\n\n                map->gameModes.push_back(gameMode);\n"
+    },
+    {
+      "new": "static std::string makeDirName(const std::string& name) // [CHOSEN, not recovered] branch order differs from the listing\n",
+      "old": "static std::string makeDirName(const std::string& name)\n"
+    },
+    {
+      "new": "    char buffer[300];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[300];\n"
+    },
+    {
+      "new": "        MODINFO_REPORT(\"Unable to read map description\", file.c_str());  // [CHOSEN, not recovered] invented dead report for stack size\n",
+      "old": "        MODINFO_REPORT(\"Unable to read map description\", file.c_str());\n"
+    },
+    {
+      "new": "                        MODINFO_REPORT(\"New game mode\", gameMode.name.c_str());  // [CHOSEN, not recovered] invented dead report for stack size\n",
+      "old": "                        MODINFO_REPORT(\"New game mode\", gameMode.name.c_str());\n"
+    },
+    {
+      "new": "    char buffer[312];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[312];\n"
+    },
+    {
+      "new": "    char buffer[256];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[256];\n"
     }
   ],
   "version": 1

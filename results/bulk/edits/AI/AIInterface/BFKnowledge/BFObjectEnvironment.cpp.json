@@ -423,6 +423,142 @@
     {
       "new": "                }\n                BF_ASSERT(collision);\n                const bool ladder = objectTemplate->getClassID() == world::CID_LadderTemplate;\n",
       "old": "                }\n                const bool ladder = objectTemplate->getClassID() == world::CID_LadderTemplate;\n"
+    },
+    {
+      "new": "        getAllChildren(child, out, filter);\n}\n\n// getAllChildren with its first level expanded in the caller.\ninline void getObjectAndChildren(world::IObject* object, std::vector<world::IObject*>& out, IObjectPredicate* filter)\n{\n    if (!filter || filter->predicate(object))\n        out.push_back(object);\n    for (world::IObject* child = object->getChild(); child; child = child->getChild())\n        getAllChildren(child, out, filter);\n}\n\n \n \n \n",
+      "old": "        getAllChildren(child, out, filter);\n}\n\n \n \n \n"
+    },
+    {
+      "new": " \ninline int nextRandom()\n{\n    int seed = static_cast<int>(Rand.m_seed);\n    int low = (seed & 0xffff) * 24112;\n    int high = (seed >> 16) * 24112 + (low >> 16);\n    seed = ((low & 0xffff) - 0x7fffffff) + ((high & 0x7fff) << 16) + (high >> 15);\n    if (seed < 0)\n        seed += 0x7fffffff;\n    low = (seed & 0xffff) * 26143;\n    high = (seed >> 16) * 26143 + (low >> 16);\n    seed = ((low & 0xffff) - 0x7fffffff) + ((high & 0x7fff) << 16) + (high >> 15);\n    if (seed < 0)\n        seed += 0x7fffffff;\n    Rand.m_seed = static_cast<unsigned int>(seed);\n    return seed;\n}\n\ninline float randomUnit()\n",
+      "old": " \ninline float randomUnit()\n"
+    },
+    {
+      "new": "    return static_cast<float>(((nextRandom() >> 7) | 1) + 1) * 5.9604645e-08f;\n}\n\ninline float randomRange(float lo, float hi)\n{\n    return lo + randomUnit() * (hi - lo);\n",
+      "old": "    return static_cast<float>(static_cast<int>(((Rand.getRaw() >> 7) | 1u) + 1u)) * 5.9604645e-08f;\n"
+    },
+    {
+      "new": "    return static_cast<unsigned int>(static_cast<long long>(randomRange(0.0f, hi) + 0.5f));\n",
+      "old": "    const float lo = 0.0f;\n    return static_cast<unsigned int>(static_cast<long long>(lo + (hi - lo) * randomUnit() + 0.5f));\n"
+    },
+    {
+      "new": "\ninline void setVector(float* v, float x, float y, float z)\n{\n    v[0] = x;\n    v[1] = y;\n    v[2] = z;\n}\n\n// The same transformation with all three coordinates computed before the first is stored.\ninline void transformTo(Vec3& out, const Vec3& p, const Mat4& m)\n{\n    setVector(&out.x,\n              m.m[0] * p.x + m.m[4] * p.y + m.m[8] * p.z + m.m[12],\n              m.m[1] * p.x + m.m[5] * p.y + m.m[9] * p.z + m.m[13],\n              m.m[2] * p.x + m.m[6] * p.y + m.m[10] * p.z + m.m[14]);\n}\n\ninline Vec3 transformed(const Vec3& p, const Mat4& m)\n{\n    Vec3 out;\n    transformTo(out, p, m);\n    return out;\n}\n\ninline Vec3 edgeVector(const Vec3& to, const Vec3& from)\n{\n    return Vec3(to.x - from.x, to.y - from.y, to.z - from.z);\n}\n\ninline void assignVector(Vec3& to, const Vec3& from)\n{\n    setVector(&to.x, from.x, from.y, from.z);\n}\n\ninline void setRow(float* row, float x, float y, float z, float w)\n{\n    row[0] = x;\n    row[1] = y;\n    row[2] = z;\n    row[3] = w;\n}\n\n// A matrix copy made row by row; the rows are cleared before they are set.\nclass RowMatrix\n{\npublic:\n    RowMatrix(const Mat4& source)\n    {\n        setRow(&m_rows[0].x, source.m[0], source.m[1], source.m[2], source.m[3]);\n        setRow(&m_rows[1].x, source.m[4], source.m[5], source.m[6], source.m[7]);\n        setRow(&m_rows[2].x, source.m[8], source.m[9], source.m[10], source.m[11]);\n        setRow(&m_rows[3].x, source.m[12], source.m[13], source.m[14], source.m[15]);\n    }\n\n    Mat4& matrix() { return reinterpret_cast<Mat4&>(*this); }\n\nprivate:\n    Vec4 m_rows[4];\n};\n\nstruct MeshFace\n{\n    unsigned short a, b, c;\n    unsigned short material;\n};\n\n\nvoid appendBoxTopology(IAIObjectEnvironment::Mesh& mesh)\n",
+      "old": "\n \nvoid appendBoxTopology(IAIObjectEnvironment::Mesh& mesh)\n"
+    },
+    {
+      "new": "    getObjectAndChildren(root, m_senseObjects, &collision);\n",
+      "old": "    getAllChildren(root, m_senseObjects, &collision);\n"
+    },
+    {
+      "new": "    if (!m_senseObjects.empty() == true)\n",
+      "old": "    if (!m_senseObjects.empty())\n"
+    },
+    {
+      "new": "        RowMatrix rootInverse(root->getAbsoluteTransformation());\n        rootInverse.matrix().setInverse(RowMatrix(rootInverse.matrix()).matrix());\n",
+      "old": "        Mat4 rootInverse = root->getAbsoluteTransformation();                             \n        const Mat4 rootTransform = rootInverse;\n        rootInverse.setInverse(rootTransform);\n"
+    },
+    {
+      "new": "        while (!mesh)\n",
+      "old": "        while (!mesh && m_senseObjects.size() > 1)\n"
+    },
+    {
+      "new": "            if (m_senseObjects.size() > 1)\n            {\n                chosen = m_senseObjects[randomIndex(static_cast<float>(m_senseObjects.size()) - 1.0f)];\n                if (chosen->hasCollisionLod(0) == true)\n                    mesh = static_cast<world::ICollisionMesh*>(world::object_detail::LayoutAccess::collisionMesh(chosen));\n            }\n            else\n            {\n                chosen = m_senseObjects[0];\n                if (chosen->hasCollisionLod(0) == true)\n                    mesh = static_cast<world::ICollisionMesh*>(world::object_detail::LayoutAccess::collisionMesh(chosen));\n                break;\n            }\n",
+      "old": "            chosen = m_senseObjects[randomIndex(static_cast<float>(m_senseObjects.size()) - 1.0f)];\n            if (chosen->hasCollisionLod(0))\n                mesh = static_cast<world::ICollisionMesh*>(world::object_detail::LayoutAccess::collisionMesh(chosen));\n"
+    },
+    {
+      "new": "        BF_ASSERT(mesh);\n",
+      "old": "        if (!mesh)\n        {\n            chosen = m_senseObjects[0];\n            if (chosen->hasCollisionLod(0))\n                mesh = static_cast<world::ICollisionMesh*>(world::object_detail::LayoutAccess::collisionMesh(chosen));\n        }\n"
+    },
+    {
+      "new": "        const unsigned int faceCount = static_cast<unsigned int>(mesh->getFaceCount(0));\n        const unsigned int vertexCount = mesh->getVertexCount(0);\n",
+      "old": "        const unsigned int faceCount = static_cast<unsigned int>(mesh->getFaceCount(0));    \n        const unsigned int vertexCount = mesh->getVertexCount(0);                          \n        Vec3 world;\n"
+    },
+    {
+      "new": "            const MeshFace* const faces = static_cast<const MeshFace*>(mesh->getFaceVector(0));\n            const Vec3* const vertices = static_cast<const Vec3*>(mesh->getVertexVector(0));\n            const Vec3 edge1 = edgeVector(vertices[faces[face].b], vertices[faces[face].a]);\n            const Vec3 edge2 = edgeVector(vertices[faces[face].c], vertices[faces[face].a]);\n            assignVector(localPosition, vertices[faces[face].a].plus(edge1.scaledBy(u)).plus(edge2.scaledBy(v)));\n            assignVector(position, transformed(localPosition, chosen->getAbsoluteTransformation()));\n            transformTo(localPosition, position, rootInverse.matrix());\n            return;\n",
+      "old": "            const unsigned short* const faces = static_cast<const unsigned short*>(mesh->getFaceVector(0));    \n            const Vec3* const vertices = static_cast<const Vec3*>(mesh->getVertexVector(0));                     \n            const unsigned short* const f = faces + face * 4;                               \n            const Vec3& p0 = vertices[f[0]];\n            Vec3 edge1;\n            edge1.x = vertices[f[1]].x - p0.x;\n            edge1.y = vertices[f[1]].y - p0.y;\n            edge1.z = vertices[f[1]].z - p0.z;\n            Vec3 edge2;\n            edge2.x = vertices[f[2]].x - p0.x;\n            edge2.y = vertices[f[2]].y - p0.y;\n            edge2.z = vertices[f[2]].z - p0.z;\n            localPosition.x = p0.x + edge1.x * u + edge2.x * v;\n            localPosition.y = p0.y + edge1.y * u + edge2.y * v;\n            localPosition.z = p0.z + edge1.z * u + edge2.z * v;\n            world = transformPoint(localPosition, chosen->getAbsoluteTransformation());\n"
+    },
+    {
+      "new": "        if (vertexCount)\n",
+      "old": "        else if (vertexCount)\n"
+    },
+    {
+      "new": "            assignVector(localPosition, static_cast<const Vec3*>(mesh->getVertexVector(0))[vertex]);\n            assignVector(position, transformed(localPosition, chosen->getAbsoluteTransformation()));\n            transformTo(localPosition, position, rootInverse.matrix());\n",
+      "old": "            localPosition = static_cast<const Vec3*>(mesh->getVertexVector(0))[vertex];\n            world = transformPoint(localPosition, chosen->getAbsoluteTransformation());\n        }\n        else\n        {\n             \n            object->getBoundingRadius();                                                          \n            localPosition.x = 0.0f;\n            localPosition.y = 0.0f;\n            localPosition.z = 0.0f;\n            position = object->getPosition();                                                     \n"
+    },
+    {
+      "new": "",
+      "old": "        position = world;\n        localPosition = transformPoint(world, rootInverse);\n        return;\n"
+    },
+    {
+      "new": "    // Nothing to aim at: the position of the object itself.\n    object->getBoundingRadius();\n    assignVector(localPosition, Vec3(0.0f, 0.0f, 0.0f));\n    assignVector(position, object->getPosition());\n",
+      "old": "    object->getBoundingRadius();                                                          \n    localPosition.x = 0.0f;\n    localPosition.y = 0.0f;\n    localPosition.z = 0.0f;\n    position = object->getPosition();                                                     \n"
+    },
+    {
+      "new": "inline void getObjectAndChildren(world::IObject* object, std::vector<world::IObject*>& out, IObjectPredicate* filter)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline void getObjectAndChildren(world::IObject* object, std::vector<world::IObject*>& out, IObjectPredicate* filter)\n"
+    },
+    {
+      "new": "inline int nextRandom()  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline int nextRandom()\n"
+    },
+    {
+      "new": "inline float randomUnit()  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline float randomUnit()\n"
+    },
+    {
+      "new": "inline float randomRange(float lo, float hi)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline float randomRange(float lo, float hi)\n"
+    },
+    {
+      "new": "inline unsigned int randomIndex(float hi)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline unsigned int randomIndex(float hi)\n"
+    },
+    {
+      "new": "inline void setVector(float* v, float x, float y, float z)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline void setVector(float* v, float x, float y, float z)\n"
+    },
+    {
+      "new": "inline void transformTo(Vec3& out, const Vec3& p, const Mat4& m)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline void transformTo(Vec3& out, const Vec3& p, const Mat4& m)\n"
+    },
+    {
+      "new": "inline Vec3 transformed(const Vec3& p, const Mat4& m)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline Vec3 transformed(const Vec3& p, const Mat4& m)\n"
+    },
+    {
+      "new": "inline Vec3 edgeVector(const Vec3& to, const Vec3& from)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline Vec3 edgeVector(const Vec3& to, const Vec3& from)\n"
+    },
+    {
+      "new": "inline void assignVector(Vec3& to, const Vec3& from)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline void assignVector(Vec3& to, const Vec3& from)\n"
+    },
+    {
+      "new": "inline void setRow(float* row, float x, float y, float z, float w)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline void setRow(float* row, float x, float y, float z, float w)\n"
+    },
+    {
+      "new": "class RowMatrix  // [CHOSEN, not recovered] file-local helper class, name chosen\n",
+      "old": "class RowMatrix\n"
+    },
+    {
+      "new": "struct MeshFace  // [CHOSEN, not recovered] file-local helper struct, name chosen\n",
+      "old": "struct MeshFace\n"
+    },
+    {
+      "new": "        BF_ASSERT(mesh);  // [CHOSEN, not recovered] compiled-out check guessed\n",
+      "old": "        BF_ASSERT(mesh);\n"
+    },
+    {
+      "new": "        world::IObject* object = *it;\n        BF_ASSERT(object);  // [CHOSEN, not recovered] assertion condition guessed\n        world::IObjectTemplate* const objectTemplate = static_cast<world::IObjectTemplate*>(\n",
+      "old": "        world::IObject* object = *it;\n        BF_ASSERT(object);\n        world::IObjectTemplate* const objectTemplate = static_cast<world::IObjectTemplate*>(\n"
+    },
+    {
+      "new": "                BF_ASSERT(object);  // [CHOSEN, not recovered] assertion condition guessed\n",
+      "old": "                BF_ASSERT(object);\n"
+    },
+    {
+      "new": "                BF_ASSERT(collision);  // [CHOSEN, not recovered] assertion condition guessed\n",
+      "old": "                BF_ASSERT(collision);\n"
     }
   ],
   "version": 1

@@ -38,7 +38,7 @@ namespace {
         v.z = z;
     }
 
-    inline dice::hfe::Vec3 makeVector(float x, float y, float z)
+    inline dice::hfe::Vec3 makeVector(float x, float y, float z) // [CHOSEN, not recovered] invented helper function
     /* RECON: unverified */ {
         dice::hfe::Vec3 v;
         float* const out = &v.x;
@@ -622,7 +622,7 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
         if (level == 0.0f)
         {
             m_soundValue = 0.0f;
-            reinterpret_cast<int&>(m_dword190) = 0;
+            reinterpret_cast<int&>(m_dword190) = 0; // [CHOSEN, not recovered] guessed integer store into float member
         }
         target = std::fabs(level);
     }
@@ -656,7 +656,7 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
             m_rotationSound->stop();                                                  
             m_byte194 = false;
             m_soundValue = 0.0f;
-            reinterpret_cast<int&>(m_dword190) = 0;
+            reinterpret_cast<int&>(m_dword190) = 0; // [CHOSEN, not recovered] guessed integer store into float member
         }
     }
 }
@@ -1056,7 +1056,7 @@ namespace {
         if (static_cast<unsigned int>(index) >= 64u)
         {
             Debug(DEBUGTYPE_6, "IO/Input/Input.h", 191)
-                << "1 setInput out of range: " << index << ". Max is: " << 64UL;
+                << "1 setInput out of range: " << index << ". Max is: " << 64UL; // [CHOSEN, not recovered] return removed after this, behaviour unconfirmed
         }
 
         const int i = static_cast<int>(index);

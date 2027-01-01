@@ -42,7 +42,7 @@ class ClientInfo;
 
 struct DisconnectType
 {
-    DisconnectType() /* RECON: unverified */ {}
+    DisconnectType() /* RECON: unverified */ {} // [CHOSEN, not recovered] empty default constructor is guessed
     DisconnectType(int id, unsigned int why, const std::string& message)
         : connectionId(id), reason(why), text(message) /* RECON: unverified */ {}
 

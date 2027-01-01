@@ -145,7 +145,7 @@ void geometrySetPartTransform(void* geometry, const Mat4* transform, int part)
 
  
  
-ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate)
+ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate) // [CHOSEN, not recovered] position in file chosen by register state
     : m_refCount(1)
     , m_template(objectTemplate)
     , m_hitPoints(objectTemplate->m_hitPoints)           

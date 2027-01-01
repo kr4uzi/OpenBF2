@@ -315,6 +315,22 @@
     {
       "new": "        static_cast<world::EngineBase*>(m_engine)->setCurrentRotationalSpeed(\n            Vec3(0.0f, 0.0f, m_records[m_next].angularRate));\n",
       "old": "    {\n        Vec3 w(0.0f, 0.0f, m_records[m_next].angularRate);\n        engineOf(m_engine)->setCurrentRotationalSpeed(w);\n    }\n"
+    },
+    {
+      "new": "inline float largest(float a, float b)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline float largest(float a, float b)\n"
+    },
+    {
+      "new": "inline float readFraction(io::BitStream& stream, unsigned int bits)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline float readFraction(io::BitStream& stream, unsigned int bits)\n"
+    },
+    {
+      "new": "inline float readRange(io::BitStream& stream, float lower, float upper, unsigned int bits)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline float readRange(io::BitStream& stream, float lower, float upper, unsigned int bits)\n"
+    },
+    {
+      "new": "inline float readScaled(io::BitStream& stream, float scale, unsigned int bits)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline float readScaled(io::BitStream& stream, float scale, unsigned int bits)\n"
     }
   ],
   "version": 1

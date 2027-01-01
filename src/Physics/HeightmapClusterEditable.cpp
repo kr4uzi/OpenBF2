@@ -558,7 +558,7 @@ void HeightmapClusterEditable::modifyHeight(int x, int z, float radius, float st
  
  
  
-bool HeightmapClusterEditable::save(const std::string& path)
+bool HeightmapClusterEditable::save(const std::string& path)  // [CHOSEN, not recovered] position in file chosen by register state
 /* RECON: different 33:42299 */ {
     std::string levelPath(path);
     if (levelPath.length() != 0)
@@ -584,7 +584,7 @@ bool HeightmapClusterEditable::save(const std::string& path)
     out << std::endl;
 
     do {
-        if (assertionsEnabled && !m_primaryHeightmap)
+        if (assertionsEnabled && !m_primaryHeightmap)  // [CHOSEN, not recovered] compiled-out assertion and message guessed
             Debug(DebugTypeAssert, __FILE__, __LINE__, "m_primaryHeightmap").getStream()
                 << "No primary heightmap in " + levelPath;
     } while (false);
@@ -654,7 +654,7 @@ bool HeightmapClusterEditable::save(const std::string& path)
     out << std::endl << "heightmapcluster.setSeaWaterLevel " << getSeaWaterLevel() << std::endl;
 
     do {
-        if (assertionsEnabled && conName.empty())
+        if (assertionsEnabled && conName.empty())  // [CHOSEN, not recovered] compiled-out assertion and message guessed
             Debug(DebugTypeAssert, __FILE__, __LINE__, "!conName.empty()").getStream()
                 << std::string("Could not open ") + conName;
     } while (false);

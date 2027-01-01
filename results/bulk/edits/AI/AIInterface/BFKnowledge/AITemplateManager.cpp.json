@@ -83,6 +83,14 @@
     {
       "new": "    BF_ASSERT(!m_instance);\n",
       "old": "    char buffer[300];\n     \n"
+    },
+    {
+      "new": "        m_active = it->second;\n    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size\n}\n",
+      "old": "        m_active = it->second;\n    char buffer[332];\n}\n"
+    },
+    {
+      "new": "    std::map<AITemplate*, std::string>::const_iterator it = m_workingFiles.find(object);\n    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size\n    return it->second;\n",
+      "old": "    std::map<AITemplate*, std::string>::const_iterator it = m_workingFiles.find(object);\n    char buffer[332];\n    return it->second;\n"
     }
   ],
   "version": 1

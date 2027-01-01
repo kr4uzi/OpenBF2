@@ -143,6 +143,10 @@
     {
       "new": "            Debug(DEBUGTYPE_6, \"Game/Objects/Base/SimpleObject.cpp\", 160).getStream()\n                << \"Couldn't create collision mesh \\\"\"\n                << objectTemplate->m_collisionMesh\n                << \"\\\" when creating object of template \\\"\"\n                << objectTemplate->getName();\n",
       "old": "            mesh->createMaterialMapping(objectTemplate);\n            if (!Object::setComponent(IID_ICollisionMesh,\n                                      reinterpret_cast<IBase*>(mesh)))\n            {\n                Debug(DEBUGTYPE_6, \"Game/Objects/Base/SimpleObject.cpp\", 160)\n                    << \"Couldn't create collision mesh \\\"\"\n                    << objectTemplate->m_collisionMesh\n                    << \"\\\" when creating object of template \\\"\"\n                    << objectTemplate->getName();\n            }\n            reinterpret_cast<IBase*>(mesh)->release();\n"
+    },
+    {
+      "new": "    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[336];\n"
     }
   ],
   "version": 1

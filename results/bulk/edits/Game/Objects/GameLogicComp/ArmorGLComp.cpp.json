@@ -323,6 +323,10 @@
     {
       "new": "    m_status = getStatus();\n}\n\nbool ArmorGLComp::isSpectacularWreckArmorEffect(const std::string& name)\n{\n    if (!m_template)\n        return false;\n    for (int i = 0; i < static_cast<int>(m_template->m_queuedEffectNames.size()); ++i)\n    {\n        if (equalsIgnoreCase(m_template->m_queuedEffectNames[i], name))\n        {\n            if (m_template->m_queuedEffectFlags[i])\n                return true;\n            return false;\n        }\n    }\n    return false;\n",
       "old": "    m_status = getStatus();                              \n"
+    },
+    {
+      "new": "ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate) // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "ArmorGLComp::ArmorGLComp(ArmorGLCompTemplate* objectTemplate)\n"
     }
   ],
   "version": 1

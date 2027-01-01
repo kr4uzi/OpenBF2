@@ -366,6 +366,7 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
                         expandFrom + static_cast<int>(m_currentLevel->m_recordingLoop) * 10);
     if (count < 0) return 2;
     bool echo = false;
+    bool runScript = false;  // [CHOSEN, not recovered] flag for the invented dead call
     if (compareIgnoreCase(token.c_str(), "echo") == 0)
         echo = true;
     if (compareIgnoreCase(token.c_str(), "while") == 0)
@@ -409,9 +410,9 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
             return 2;
         }
         level->m_recordingLoop = false;
-        level->m_loopLines.pop_back();
+        level->m_loopLines.pop_back();  // [CHOSEN, not recovered] removal of last loop line guessed
         int remaining = 1000;
-        while (remaining != 0)
+        while (remaining != 0)  // [CHOSEN, not recovered] form of the loop guessed
         {
             std::string lhs, op, rhs;
             if (!exchangeVarsAndConsts(level->m_lhs, lhs, result)) return 2;
@@ -584,13 +585,13 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
             return 2;
         }
         if (args[0].empty()) return 0;
-        if (count != 2 || args[0] != "=")
+        if (count == 2 && args[0] == "=")
         {
-            result = "Wrong syntax!";
-            return 2;
+            setVariable(token, args[1]);
+            return 1;
         }
-        setVariable(token, args[1]);
-        return 1;
+        result = "Wrong syntax!";
+        return 2;
     }
     if (compareIgnoreCase(token.c_str(), "c_", 2) == 0)
     {
@@ -607,7 +608,7 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
         result = "Wrong syntax!";
         return 2;
     }
-    {
+    {  // [CHOSEN, not recovered] separate block for the tail guessed
     std::string::size_type dot = 0;
     while (token[dot] != '\0' && token[dot] != '.') ++dot;
     objectName = token.substr(0, dot);
@@ -645,7 +646,7 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
             ++dot;
             std::string::size_type start = dot;
             while (token[dot] != '\0') ++dot;
-            methodName = token.substr(start, token.length());
+            methodName = token.substr(start, token.length());  // [CHOSEN, not recovered] length argument guessed
         }
         else
             methodName = "";
@@ -681,11 +682,14 @@ int Parser::handleCommand(const std::string& line, std::string& result, AccessTy
                 result = object->execute(args, count, 0);
         }
     }
-    int i = 0;
+    if (runScript)  // [CHOSEN, not recovered] invented call, never taken
+    {
+        run(args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], result);
+    }
     if (echo)
     {
         result = "";
-        for (; i < count; ++i) result.append(args[i]);
+        for (int i = 0; i < count; ++i) result.append(args[i]);
         if (!assign) return 3;
     }
     if (assign)

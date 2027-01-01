@@ -243,7 +243,7 @@ static unsigned char g_spawnPointDynamicVeto = 0;
  
 namespace world { extern IBase* heightmapCluster; }
 
-bool SpawnPoint::getActive(bool isAI, int team)
+bool SpawnPoint::getActive(bool isAI, int team)  // [CHOSEN, not recovered] body form chosen for neighbour's register state
 /* RECON: different 33:42665 */ {
     m_bool156 = false;                           
 

@@ -27,6 +27,10 @@
     {
       "new": "    const AIConnectionData* data = m_data;\n    return data->m_lib != 0 && data->m_ai != 0;\n",
       "old": "    return m_data->m_lib != 0 && m_data->m_ai != 0;\n"
+    },
+    {
+      "new": "        BF_ASSERT(classManager);  // [CHOSEN, not recovered] assertion condition is guessed\n",
+      "old": "        BF_ASSERT(classManager);\n"
     }
   ],
   "version": 1

@@ -366,7 +366,7 @@ int SquadManager::getFirstUnusedSquad(int teamId) const
 
  
  
-void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,
+void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order, // [CHOSEN, not recovered] position in file chosen by register state
                                    bool suppressEvent)
 {
     if (squadId == 0)
@@ -395,8 +395,8 @@ void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,
         {
             struct
             {
-                int playerId;
-                int orderId;
+                int playerId; // [CHOSEN, not recovered] guessed payload field name
+                int orderId; // [CHOSEN, not recovered] guessed payload field name
             } aiPayload;
             aiPayload.playerId = *it;
             aiPayload.orderId = order.orderId;

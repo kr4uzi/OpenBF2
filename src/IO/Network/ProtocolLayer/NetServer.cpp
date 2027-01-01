@@ -835,7 +835,7 @@ unsigned int NetServer::sendDisconnect(unsigned int reason, const std::string& t
     const std::string message = text.substr(0, 200);
     m_bitStreamOut->writeString(message);
 
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
     {
         char line[80];
         std::stringstream log;
@@ -1401,7 +1401,7 @@ unsigned int NetServer::_closeConnection(int connectionId, unsigned int reason, 
     if (!c)
         return 9;
 
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
     {
         char line[80];
         std::stringstream log;
@@ -1443,7 +1443,7 @@ unsigned int NetServer::handleDisconnect(int connectionId)
     PResult reason = PResult_0;
     m_bitStreamIn->readBits(&reason, 32);
 
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
     {
         char line[80];
         std::stringstream log;

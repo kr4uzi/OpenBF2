@@ -323,7 +323,7 @@ void EngineBase::handlePlayerInput(IPlayer* player, const io::PlayerInput& input
 
  
  
-inline bool EngineBase::hasConstantRpm() const
+inline bool EngineBase::hasConstantRpm() const  // [CHOSEN, not recovered] invented helper function, name guessed
 /* RECON: unverified */ {
     return m_template->m_constantRpm;
 }
@@ -356,7 +356,7 @@ void EngineBase::handleMessage(TemplateMessage message, IPlayer* player, bool fl
         if (m_windAffector)
             windAffectorSetActive(m_windAffector, false);
         break;
-    case 5:
+    case 5:  // [CHOSEN, not recovered] behaviour of this case is unconfirmed
         if ((m_template->getEngineType() & 1) || (m_template->getEngineType() & 0x21))
         {
             const Vec3& position = getAbsolutePosition();

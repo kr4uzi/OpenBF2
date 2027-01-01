@@ -33,7 +33,7 @@ static inline void assign(Vec3& v, float x, float y, float z)
     v.z = z;
 }
 
-static inline void clear(Vec3& v)
+static inline void clear(Vec3& v)  // [CHOSEN, not recovered] invented helper function, name guessed
 /* RECON: unverified */ {
     float* p = &v.x;
     p[0] = 0.0f;
@@ -69,7 +69,7 @@ static inline void operator+=(Vec3& a, const Vec3& b)
     a.z += b.z;
 }
 
-static inline void operator-=(Vec3& a, const Vec3& b)
+static inline void operator-=(Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] invented local helper operator
 /* RECON: unverified */ {
     float* p = &a.x;
     p[0] -= b.x;

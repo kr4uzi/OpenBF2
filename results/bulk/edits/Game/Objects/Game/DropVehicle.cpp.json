@@ -59,6 +59,14 @@
     {
       "new": "",
       "old": "        else\n            ++m_unusedVehicleCount;\n"
+    },
+    {
+      "new": "static inline void copyVec3(Vec3& target, const Vec3& source) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline void copyVec3(Vec3& target, const Vec3& source)\n"
+    },
+    {
+      "new": "static inline void subtractVec3(Vec3& result, const Vec3& lhs, const Vec3& rhs) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline void subtractVec3(Vec3& result, const Vec3& lhs, const Vec3& rhs)\n"
     }
   ],
   "version": 1

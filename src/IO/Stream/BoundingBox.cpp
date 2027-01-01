@@ -118,26 +118,26 @@ Vec3 BoundingBox::getCentre() const
  
  
  
-static inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs)
+static inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     const float* a = &self.x;
     const float* b = &rhs.x;
     return Vec3(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
-static inline Vec3 vec3Product(const Vec3& self, float scale)
+static inline Vec3 vec3Product(const Vec3& self, float scale)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     return Vec3(self.x * scale, self.y * scale, self.z * scale);
 }
 
-static inline void vec3Scale(Vec3& self, float scale)
+static inline void vec3Scale(Vec3& self, float scale)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     self.x *= scale;
     self.y *= scale;
     self.z *= scale;
 }
 
-static inline float vec3Dot(const Vec3& self, const Vec3& rhs)
+static inline float vec3Dot(const Vec3& self, const Vec3& rhs)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     return self.x * rhs.x + self.y * rhs.y + self.z * rhs.z;
 }

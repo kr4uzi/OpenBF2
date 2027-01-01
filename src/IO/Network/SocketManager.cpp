@@ -83,7 +83,7 @@ ISocket* SocketManager::listen(const std::string& addressAndPort, bool b)
     delete socket;
     return 0;
 }
-static inline bool connectSocket(UDPSocket* socket, const std::string& address, bool blocking)
+static inline bool connectSocket(UDPSocket* socket, const std::string& address, bool blocking)  // [CHOSEN, not recovered] invented helper function, name guessed
 /* RECON: unverified */ {
     ISocket::Address peer;
     std::memset(&peer, 0, sizeof(peer));

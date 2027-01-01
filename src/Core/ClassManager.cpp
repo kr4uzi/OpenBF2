@@ -55,7 +55,7 @@ void ClassManager::createSingleton(const std::string& name, SingletonInfo& info)
     *info.instance = createInstance(info.classId, info.iid, 0);
 
 
-    char buffer[304];
+    char buffer[304];  // [CHOSEN, not recovered] unused buffer for stack size
     std::string className;
     if (!getClassName(info.classId, className))
         className = formatString("Unknown ID %d", info.classId);
@@ -63,7 +63,7 @@ void ClassManager::createSingleton(const std::string& name, SingletonInfo& info)
 
 void ClassManager::registerSingleton(const SingletonRegInfo& info)
 /* RECON: different 33:46050 */ {
-    char buffer[256];
+    char buffer[256];  // [CHOSEN, not recovered] unused buffer for stack size
 
 
 
@@ -177,7 +177,7 @@ void ClassManager::initSingletons()
 /* RECON: different 33:60633 */ {
     std::map<std::string, SingletonInfo>::iterator it;
     it = m_normalSingletons.begin();
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     for (; it != m_normalSingletons.end(); it++)
     {
         if (it->second.flags & 1)
@@ -338,7 +338,7 @@ bool ClassManager::findServer(IClassServer* server)
 void ClassManager::removeServer(IClassServer* server)
 /* RECON: different 33:35283 */ {
     std::map<IClassServer*, std::string>::iterator it = m_classServerTree.find(server);
-    char buffer[256];
+    char buffer[256];  // [CHOSEN, not recovered] unused buffer for stack size
     m_classServerTree.erase(it);
     server->release();
 }
@@ -402,7 +402,7 @@ void ClassManager::unregisterSingleton(const std::string& name)
     if (it == m_normalSingletons.end())
         return;
 
-    char buffer[256];
+    char buffer[256];  // [CHOSEN, not recovered] unused buffer for stack size
     SingletonInfo& info = it->second;
     if (info.flags & 3)
     {
@@ -421,7 +421,7 @@ void ClassManager::unregisterSingleton(const std::string& name)
 IBase* ClassManager::getSingleton(const std::string& name)
 /* RECON: different 33:58995 */ {
     std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     if (it == m_normalSingletons.end())
         return 0;
     return *it->second.instance;
@@ -432,7 +432,7 @@ IBase* ClassManager::getSingleton(const std::string& name)
 void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)
 /* RECON: different 33:32794 */ {
     std::map<std::string, SingletonInfo>::iterator it = m_normalSingletons.find(name);
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     if (it == m_normalSingletons.end())
         return 0;
 
@@ -445,7 +445,7 @@ void* ClassManager::getSingletonAs(const std::string& name, unsigned int iid)
 void ClassManager::registerSimpleSingleton(const std::string& name, void* p)
 /* RECON: different 33:56987 */ {
     m_simpleSingletons.insert(std::make_pair(name, p));
-    char buffer[272];
+    char buffer[272];  // [CHOSEN, not recovered] unused buffer for stack size
 }
 
  

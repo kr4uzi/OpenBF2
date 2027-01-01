@@ -43,6 +43,18 @@
     {
       "new": "    if (!get(url.rdbuf()->str(), true)) return false;\n",
       "old": "    if (!get(url.str(), true)) return false;\n"
+    },
+    {
+      "new": "    char text[48]; // [CHOSEN, not recovered] unused buffer for stack size\n    if (false) std::cout << getGameSpyUrl(); // [CHOSEN, not recovered] invented dead statement\n",
+      "old": "    char text[48];\n    if (false) std::cout << getGameSpyUrl();\n"
+    },
+    {
+      "new": "    if (false) // [CHOSEN, not recovered] invented dead block for stack size\n",
+      "old": "    if (false)\n"
+    },
+    {
+      "new": "        char line[16]; // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "        char line[16];\n"
     }
   ],
   "version": 1

@@ -11,6 +11,10 @@
     {
       "new": "    char buffer[320];\n    int length = 0;\n    if (!safeRead(stream, length) || static_cast<unsigned int>(length) >= 1000000)\n        return false;\n    if (length > 0) {\n        value.resize(length);\n        return stream->read(&value[0], length) == static_cast<unsigned int>(length);\n    }\n    value.erase();\n    return true;\n",
       "old": "    int length = 0;\n    if (!safeRead(stream, length) || static_cast<unsigned int>(length) >= 1000000)\n        return false;\n    if (length < 1) {\n        value.clear();\n        return true;\n    }\n    value.resize(length);\n    return stream->read(&value[0], length) == static_cast<unsigned int>(length);\n"
+    },
+    {
+      "new": "    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[320];\n"
     }
   ],
   "version": 1

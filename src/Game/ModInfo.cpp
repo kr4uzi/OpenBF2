@@ -20,7 +20,7 @@ namespace dice {
 namespace hfe {
 
  
-static std::string makeDirName(const std::string& name)
+static std::string makeDirName(const std::string& name) // [CHOSEN, not recovered] branch order differs from the listing
 /* RECON: different 33:2940 */ {
     std::string result("");
     const std::string clientSuffix("_client.zip");
@@ -202,7 +202,7 @@ bool ModInfo::parseModDesc(Mod* mod)
     mod->spStartupMap = "gulf_of_oman";                                  
 
     XMLDocument doc;
-    char buffer[300];
+    char buffer[300];  // [CHOSEN, not recovered] unused buffer for stack size
     if (!doc.parse(file))
         return false;                        
 
@@ -255,7 +255,7 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
     XMLDocument doc;
     if (!doc.parse(file))
     {
-        MODINFO_REPORT("Unable to read map description", file.c_str());
+        MODINFO_REPORT("Unable to read map description", file.c_str());  // [CHOSEN, not recovered] invented dead report for stack size
         return false;
     }
 
@@ -316,7 +316,7 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
                     }
                     if (!known)
                     {
-                        MODINFO_REPORT("New game mode", gameMode.name.c_str());
+                        MODINFO_REPORT("New game mode", gameMode.name.c_str());  // [CHOSEN, not recovered] invented dead report for stack size
                         mod->gameModes.push_back(gameMode.name);
                     }
 
@@ -352,7 +352,7 @@ bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
  
 std::vector<IModInfo::Mod>* ModInfo::getModList()
 {
-    char buffer[312];
+    char buffer[312];  // [CHOSEN, not recovered] unused buffer for stack size
     if (m_initialised)
         return &m_mods;
 
@@ -378,7 +378,7 @@ const IModInfo::Map* ModInfo::getMap(const std::string& map) const
 const IModInfo::Mod* ModInfo::getCurrentMod() const
 /* RECON: different 33:13606 */ {
     std::string current = settings->stringGet("GSModDirectory", "mods/bf2");    
-    char buffer[256];
+    char buffer[256];  // [CHOSEN, not recovered] unused buffer for stack size
 
     for (unsigned int i = 0; i < m_mods.size(); ++i)         
     {

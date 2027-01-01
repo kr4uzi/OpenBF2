@@ -63,6 +63,22 @@
     {
       "new": "    {\n        char text[240];\n    }\n    gameLogic->storeVoipServerInfo(m_block.voipEnabled, m_block.voipServerAddress,\n",
       "old": "    gameLogic->storeVoipServerInfo(m_block.voipEnabled != 0, m_block.voipServerAddress,\n"
+    },
+    {
+      "new": "void ServerInfo::generateDataBlock(bool full)  // [CHOSEN, not recovered] clearing of m_dirty left out\n",
+      "old": "void ServerInfo::generateDataBlock(bool full)\n"
+    },
+    {
+      "new": "    io::BitStream stream(&m_dataBlock[0], (unsigned int)m_dataBlock.size());\n    char text[320];  // [CHOSEN, not recovered] unused buffer for stack size\n    stream.writeString(m_block.gameName);\n",
+      "old": "    io::BitStream stream(&m_dataBlock[0], (unsigned int)m_dataBlock.size());\n    char text[320];\n    stream.writeString(m_block.gameName);\n"
+    },
+    {
+      "new": "        char text[320];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "        char text[320];\n"
+    },
+    {
+      "new": "        char text[240];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "        char text[240];\n"
     }
   ],
   "version": 1

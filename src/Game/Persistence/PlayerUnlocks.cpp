@@ -176,7 +176,7 @@ bool PlayerUnlocks::getUnlocks(int profileId, UnlockCache& cache)
     m_parser.clear();
     std::string url = getGameSpyUrl() + "getunlocksinfo.aspx?pid=";
     url += formatString("%d", profileId);
-    char buffer[260];
+    char buffer[260];  // [CHOSEN, not recovered] unused buffer for stack size
     if (!get(url, false))
         return false;
     return true;

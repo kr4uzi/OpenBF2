@@ -39,6 +39,10 @@
     {
       "new": "WeaponTemplateManager::WeaponTemplateManager(int kind)\n    : m_kind(kind)\n{\n    char buffer[300];\n",
       "old": "WeaponTemplateManager::WeaponTemplateManager(int kind)\n    : m_kind(kind)\n{\n"
+    },
+    {
+      "new": "    char buffer[300];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[300];\n"
     }
   ],
   "version": 1

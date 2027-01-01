@@ -60,7 +60,7 @@ bool fireRateTraceArmed()
     return armed != 0;
 }
 
-inline bool isEqual(const Vec3& left, const Vec3& right)
+inline bool isEqual(const Vec3& left, const Vec3& right)  // [CHOSEN, not recovered] invented helper function, name guessed
 /* RECON: unverified */ {
     const float* const a = &left.x;
     const float* const b = &right.x;
@@ -69,7 +69,7 @@ inline bool isEqual(const Vec3& left, const Vec3& right)
         && std::fabs(a[2] - b[2]) <= FLT_EPSILON;
 }
 
-inline bool isNotEqual(const Vec3& left, const Vec3& right)
+inline bool isNotEqual(const Vec3& left, const Vec3& right)  // [CHOSEN, not recovered] invented helper function, name guessed
 /* RECON: unverified */ {
     return !isEqual(left, right);
 }
@@ -522,7 +522,7 @@ void FireComp::destroy()
     }
 }
 
-bool FireCompTemplate::makeScript(io::IStream* stream)
+bool FireCompTemplate::makeScript(io::IStream* stream)  // [CHOSEN, not recovered] position in file chosen by register state
 {
     std::ostringstream script;
 

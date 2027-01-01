@@ -23,6 +23,10 @@
     {
       "new": "        return err;\n        /* windowBits is passed < 0 to tell that there is no zlib header.\n",
       "old": "        return err;\n      }\n        /* windowBits is passed < 0 to tell that there is no zlib header.\n"
+    },
+    {
+      "new": "        return err; // [CHOSEN, not recovered] TRYFREE removed before this, behaviour unconfirmed\n",
+      "old": "        return err;\n"
     }
   ],
   "version": 1

@@ -115,6 +115,10 @@
     {
       "new": "",
       "old": "        else if (status == console::Console::Echo)\n        {\n            if ((!interactive && m_echo) || showResult) output(\"Echo: \" + value);\n        }\n        if (countLines) ++m_parser->m_currentScriptLine;\n        result.append(value);\n"
+    },
+    {
+      "new": "        if (echo) output(std::string(m_prompt) += line);  // [CHOSEN, not recovered] append form of the expression guessed\n",
+      "old": "        if (echo) output(std::string(m_prompt) += line);\n"
     }
   ],
   "version": 1

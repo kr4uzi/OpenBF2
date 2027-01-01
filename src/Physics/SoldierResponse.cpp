@@ -74,7 +74,7 @@ static int*   const g_takeFallDamage      = Vars::getInt("phy-soldier-take-fall-
 namespace {
 float* const g_soldierOverrunImpactModifier = Vars::getFloat("coll-soldier-overrun-impact-mod", 2.5f);
 }
-static float* g_crushDepth          = Vars::getFloat("coll-soldier-crush-depth", 0.050000001f);
+static float* g_crushDepth          = Vars::getFloat("coll-soldier-crush-depth", 0.050000001f);  // [CHOSEN, not recovered] non-const pointer form chosen for solveImpulse
 }
 }
 }
@@ -82,7 +82,7 @@ static float* g_crushDepth          = Vars::getFloat("coll-soldier-crush-depth",
 namespace {
 using namespace dice::hfe;
 using namespace dice::hfe::world;
-float* g_soldierCollisionTestRadiusModifier =
+float* g_soldierCollisionTestRadiusModifier =  // [CHOSEN, not recovered] non-const pointer form chosen for solveImpulse
     Vars::getFloat("coll-soldier-collision-test-radius-mod", 0.99899995f);
 }
 
@@ -95,10 +95,10 @@ static float* const g_collisionAdjustMod  = Vars::getFloat("coll-soldier-collisi
 }
 
 namespace {
-int* g_soldierCollisionTestCount = Vars::getInt("coll-soldier-collision-test-count", 8);
-int* g_soldierCollisionTestCountBackOff =
+int* g_soldierCollisionTestCount = Vars::getInt("coll-soldier-collision-test-count", 8);  // [CHOSEN, not recovered] non-const pointer form chosen for solveImpulse
+int* g_soldierCollisionTestCountBackOff =  // [CHOSEN, not recovered] non-const pointer form chosen for solveImpulse
     Vars::getInt("coll-soldier-collision-test-count-start-backAt", 3);
-float* g_impulseMod = Vars::getFloat("phy-imp-mod", 1.0f);
+float* g_impulseMod = Vars::getFloat("phy-imp-mod", 1.0f);  // [CHOSEN, not recovered] non-const pointer form chosen for solveImpulse
 }
 
 namespace dice {
@@ -125,7 +125,7 @@ static float* const& g_proneHeight  = g_soldierProneHeight;
 static float* const g_pivotHeight         = Vars::getFloat("coll-soldier-pivot-height", 1.0f);          
 static float* const g_startFloat          = Vars::getFloat("phy-soldier-start-float", 0.99000001f);     
 static float* const g_stopFloat           = Vars::getFloat("phy-soldier-stop-float", 0.89999998f);      
-static float* g_crushMinPosSpeedSq  = Vars::getFloat("phy-soldier-crush-minposspeedsqr", 12.0f);
+static float* g_crushMinPosSpeedSq  = Vars::getFloat("phy-soldier-crush-minposspeedsqr", 12.0f);  // [CHOSEN, not recovered] non-const pointer form chosen for solveImpulse
 static float* const g_crushMinVehicleSpeedSq =
     Vars::getFloat("phy-soldier-crush-minvehicleposspeedsqr", 2.0f);                                    
 
@@ -212,24 +212,24 @@ static Vec3 normalizedLikeEngine(const Vec3& value)
     return result;
 }
 
-static inline Vec3 soldierVecSub(const Vec3& a, const Vec3& b)
+static inline Vec3 soldierVecSub(const Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] invented helper and name
 /* RECON: unverified */ {
     return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline Vec3 soldierVecCopy(const Vec3& v)
+static inline Vec3 soldierVecCopy(const Vec3& v)  // [CHOSEN, not recovered] invented helper and name
 /* RECON: unverified */ {
     return Vec3(v.x, v.y, v.z);
 }
 
-static inline void soldierVecAssign(Vec3& target, const Vec3& source)
+static inline void soldierVecAssign(Vec3& target, const Vec3& source)  // [CHOSEN, not recovered] invented helper and name
 /* RECON: unverified */ {
     target.x = source.x;
     target.y = source.y;
     target.z = source.z;
 }
 
-static inline void soldierVecNormalize(Vec3& v)
+static inline void soldierVecNormalize(Vec3& v)  // [CHOSEN, not recovered] invented helper and name
 /* RECON: unverified */ {
     const float lengthSq = v.x * v.x + v.y * v.y + v.z * v.z;
     if (FLT_EPSILON > fabsf(lengthSq - 1.0f))
@@ -1170,7 +1170,7 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
     
     namespace arithmetic = soldier_contact_arithmetic;
 #endif
-    BF_ASSERT(soldierObject != 0);
+    BF_ASSERT(soldierObject != 0);  // [CHOSEN, not recovered] assertion condition guessed
     if (!m_enabled)
         return 0.0f;
     if (L::parent(soldierObject))

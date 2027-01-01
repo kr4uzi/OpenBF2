@@ -51,6 +51,10 @@
     {
       "new": "void PlayerUnlockInfo::setRanked(bool value) { m_ranked = value; }\nIBase* PlayerUnlockInfo::create(unsigned int iid, IBase* outer)\n{\n    if (outer) return 0;\n    PlayerUnlockInfo* object = new PlayerUnlockInfo();\n    IBase* result = static_cast<IBase*>(object->queryInterface(iid));\n    if (!result) object->release();\n    return result;\n}\n} }\n",
       "old": "void PlayerUnlockInfo::setRanked(bool value) { m_ranked = value; }\n} }\n"
+    },
+    {
+      "new": "    BF_ASSERT(!url.empty());  // [CHOSEN, not recovered] assertion condition is guessed\n",
+      "old": "    BF_ASSERT(!url.empty());\n"
     }
   ],
   "version": 1

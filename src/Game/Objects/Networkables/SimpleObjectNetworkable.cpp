@@ -51,7 +51,7 @@ Vec3 simpleStatsColour()
 }
 
  
-inline world::IPhysicsNode* physicsNodeOf(world::IObject* object)
+inline world::IPhysicsNode* physicsNodeOf(world::IObject* object) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     return static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(object));
 }
@@ -62,21 +62,21 @@ inline world::IArmorGLComp* armorCompOf(world::IObject* object)
     return static_cast<world::IArmorGLComp*>(world::object_detail::LayoutAccess::armorComponent(object));
 }
 
-inline bool nodeIsMobile(const world::IPhysicsNode* node)
+inline bool nodeIsMobile(const world::IPhysicsNode* node) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     return node->getIsMobile();                       
 }
 
  
  
-inline const Mat4& snapshotTransformOf(const world::IObject* object)
+inline const Mat4& snapshotTransformOf(const world::IObject* object) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     return object->getParent() ? object->getRelativeTransformation()
                                : object->getAbsoluteTransformation();
 }
 
  
-inline void setVec3(Vec3& out, const Vec3& in)
+inline void setVec3(Vec3& out, const Vec3& in) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     const float x = in.x, y = in.y, z = in.z;
     float* const v = &out.x;
@@ -85,7 +85,7 @@ inline void setVec3(Vec3& out, const Vec3& in)
     v[2] = z;
 }
 
-inline void setTranslationOf(Vec3& out, const Mat4& transform)
+inline void setTranslationOf(Vec3& out, const Mat4& transform) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     out.set(transform.m[12], transform.m[13], transform.m[14]);
 }
@@ -226,7 +226,7 @@ void SimpleObjectNetworkable::reset()
 
 
 namespace {
-inline world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)
+inline world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     while (object)
     {
@@ -239,7 +239,7 @@ inline world::IPlayerControlObject* findPlayerControlObject(world::IObject* obje
     return 0;
 }
 
-inline float squaredLength(const Quat& q)
+inline float squaredLength(const Quat& q)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     const float* axis = &q.x;
     float sum = q.w * q.w;
@@ -251,7 +251,7 @@ inline float squaredLength(const Quat& q)
     return sum;
 }
 
-inline void normalizeRotation(Quat& q)
+inline void normalizeRotation(Quat& q)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     const float length = std::sqrt(squaredLength(q));
     if (length < 1.1920929e-7f)
@@ -357,7 +357,7 @@ void SimpleObjectNetworkable::updateStateMask(unsigned int* stateMask)
     if (armor)
     {
         m_records[m_next].hitPoints =
-            static_cast<int>(static_cast<float>(std::ceil(static_cast<double>(armor->getHitPoints()))));
+            static_cast<int>(static_cast<float>(std::ceil(static_cast<double>(armor->getHitPoints()))));  // [CHOSEN, not recovered] platform split at this store removed
         if (m_records[m_next].hitPoints != m_records[m_prev].hitPoints)
             *stateMask |= 0x10u;
     }

@@ -386,7 +386,7 @@ void SimpleObject::destroy(bool force) { Object::destroy(force); }
 
 void SimpleObject::disableCachedObject()
 /* RECON: different 33:24760 */ {
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     (void)buffer;
 
     if (m_aiObject)

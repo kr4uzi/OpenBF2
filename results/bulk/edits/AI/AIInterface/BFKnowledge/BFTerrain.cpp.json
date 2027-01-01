@@ -59,6 +59,38 @@
     {
       "new": "#include <iostream>\n#include \"BFTerrain.h\"\n",
       "old": "\n#include \"BFTerrain.h\"\n"
+    },
+    {
+      "new": "\nnamespace memory {\nvoid set_max_alloc_size(unsigned int size);\n}\n\nnamespace ai {\n",
+      "old": "\nnamespace ai {\n"
+    },
+    {
+      "new": "namespace {\n\nint edgesSize(int x, int z)\n",
+      "old": "namespace {\n \nint edgesSize(int x, int z)\n"
+    },
+    {
+      "new": "    return (x - 1) * z + (z - 1) * x + (x - 1) * (z - 1);\n}\n\ninline unsigned int largestSize(unsigned int a, unsigned int b)\n{\n    return a >= b ? a : b;\n}\n",
+      "old": "    return (x - 1) * z + (z - 1) * x + (x - 1) * (z - 1);\n}\n"
+    },
+    {
+      "new": "}\n\n\nvoid BFTerrain::checkUnconnectedMeshData(std::vector<Vec3>& vertices,\n                                       std::vector<std::pair<int, int> >& edges,\n                                       std::list<triple<int, int, int> >& triangles) const\n{\n    memory::set_max_alloc_size(largestSize(1000000, vertices.size()));\n    std::vector<bool> usedVertices(vertices.size(), false);\n    memory::set_max_alloc_size(largestSize(1000000, edges.size()));\n    std::vector<bool> usedEdges(edges.size(), false);\n    for (std::list<triple<int, int, int> >::const_iterator it = triangles.begin(); it != triangles.end(); ++it)\n    {\n        usedVertices[edges[it->first].first] = true;\n        usedVertices[edges[it->first].second] = true;\n        usedVertices[edges[it->second].first] = true;\n        usedVertices[edges[it->second].second] = true;\n        usedVertices[edges[it->third].first] = true;\n        usedVertices[edges[it->third].second] = true;\n        usedEdges[it->first] = true;\n        usedEdges[it->second] = true;\n        usedEdges[it->third] = true;\n    }\n    for (unsigned int i = 0; i < usedVertices.size(); ++i)\n        BF_ASSERT(usedVertices[i]);\n    for (unsigned int i = 0; i < usedEdges.size(); ++i)\n        BF_ASSERT(usedEdges[i]);\n}\n\n \nvoid BFTerrain::getAllTerrainPolygonsWithinBoundary(std::pair<Vec2, Vec2> bounds, const Vec2& min, const Vec2& max, std::vector<Vec3>& vertices, std::vector<std::pair<int, int> >& edges, std::list<triple<int, int, int> >& triangles) const\n",
+      "old": "}\n\n \nvoid BFTerrain::getAllTerrainPolygonsWithinBoundary(std::pair<Vec2, Vec2> bounds, const Vec2& min, const Vec2& max, std::vector<Vec3>& vertices, std::vector<std::pair<int, int> >& edges, std::list<triple<int, int, int> >& triangles) const\n"
+    },
+    {
+      "new": "",
+      "old": "void BFTerrain::checkUnconnectedMeshData(std::vector<Vec3>& vertices,\n                                       std::vector<std::pair<int, int> >& edges,\n                                       std::list<triple<int, int, int> >& triangles) const\n{\n    std::vector<bool> usedVertices(vertices.size(), false);\n    std::vector<bool> usedEdges(edges.size(), false);\n    for (std::list<triple<int, int, int> >::const_iterator it = triangles.begin(); it != triangles.end(); ++it)\n    {\n        usedVertices[edges[it->first].first] = true;\n        usedVertices[edges[it->first].second] = true;\n        usedVertices[edges[it->second].first] = true;\n        usedVertices[edges[it->second].second] = true;\n        usedVertices[edges[it->third].first] = true;\n        usedVertices[edges[it->third].second] = true;\n        usedEdges[it->first] = true;\n        usedEdges[it->second] = true;\n        usedEdges[it->third] = true;\n    }\n    for (unsigned int i = 0; i < usedVertices.size(); ++i) {}\n    for (unsigned int i = 0; i < usedEdges.size(); ++i) {}\n}\n\n \n"
+    },
+    {
+      "new": "void BFTerrain::checkUnconnectedMeshData(std::vector<Vec3>& vertices,  // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "void BFTerrain::checkUnconnectedMeshData(std::vector<Vec3>& vertices,\n"
+    },
+    {
+      "new": "        BF_ASSERT(usedVertices[i]);  // [CHOSEN, not recovered] assertion text guessed\n",
+      "old": "        BF_ASSERT(usedVertices[i]);\n"
+    },
+    {
+      "new": "        BF_ASSERT(usedEdges[i]);  // [CHOSEN, not recovered] assertion text guessed\n",
+      "old": "        BF_ASSERT(usedEdges[i]);\n"
     }
   ],
   "version": 1

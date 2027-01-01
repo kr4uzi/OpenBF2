@@ -67,6 +67,10 @@
     {
       "new": "",
       "old": "bool StickyCollisionCompTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream script;\n    if (m_hasCollisionEffect)\n        script << \"ObjectTemplate.collision.hasCollisionEffect \" << m_hasCollisionEffect << std::endl;\n    if (m_isBouncing)\n        script << \"ObjectTemplate.collision.bouncing \" << m_isBouncing << std::endl;\n\n    if (fabsf(acosf(clampFloat(m_maxStickAngle, -1.0f, 1.0f)) * 57.295776f - -1.0f) > FLT_EPSILON)\n        script << \"ObjectTemplate.collision.maxStickAngle \"\n               << acosf(clampFloat(m_maxStickAngle, -1.0f, 1.0f)) * 57.295776f << std::endl;\n\n    if (m_stickToStaticObjects)\n        script << \"ObjectTemplate.collision.stickToStaticObjects \"\n               << m_stickToStaticObjects << std::endl;\n    if (m_stickToVehicles)\n        script << \"ObjectTemplate.collision.stickToVehicles \" << m_stickToVehicles << std::endl;\n    if (m_stickToTerrain)\n        script << \"ObjectTemplate.collision.stickToTerrain \" << m_stickToTerrain << std::endl;\n\n    const std::string text = script.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();\n}\n\n"
+    },
+    {
+      "new": "bool StickyCollisionCompTemplate::makeScript(io::IStream* stream) // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "bool StickyCollisionCompTemplate::makeScript(io::IStream* stream)\n"
     }
   ],
   "version": 1

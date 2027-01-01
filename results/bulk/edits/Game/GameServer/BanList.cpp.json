@@ -219,6 +219,22 @@
     {
       "new": "",
       "old": "                break;\n\n            case 1:\n                out.push_back(keyPrefix + it->first + \" Perm\");\n"
+    },
+    {
+      "new": "        char buffer[256];\n        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n            std::sprintf(buffer, \"Player %d banned: %s (%d)\", playerId, time.c_str(), 21);\n",
+      "old": "        char buffer[256];\n        if (false)\n            std::sprintf(buffer, \"Player %d banned: %s (%d)\", playerId, time.c_str(), 21);\n"
+    },
+    {
+      "new": "        char buffer[256];\n        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n            std::sprintf(buffer, \"Player %d key banned: %s (%d)\", playerId, time.c_str(), 21);\n",
+      "old": "        char buffer[256];\n        if (false)\n            std::sprintf(buffer, \"Player %d key banned: %s (%d)\", playerId, time.c_str(), 21);\n"
+    },
+    {
+      "new": "{\n    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size\n    addAddressToBanList(address, time);\n",
+      "old": "{\n    char buffer[336];\n    addAddressToBanList(address, time);\n"
+    },
+    {
+      "new": "{\n    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size\n    addKeyToBanList(key, time);\n",
+      "old": "{\n    char buffer[336];\n    addKeyToBanList(key, time);\n"
     }
   ],
   "version": 1

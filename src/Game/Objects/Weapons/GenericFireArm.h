@@ -138,11 +138,11 @@ public:
     virtual FireRate getFireRate();
     virtual int   getFireAtTick() const;
     virtual bool  isFiring() const;
-    virtual bool  isReadyToUseFire();
+    virtual int   getZoom();
     virtual bool  getUsesHeat() const;
     virtual bool  getShowHudIcon() const;
     virtual io::PlayerInputMap getFireInput() const;
-    virtual io::PlayerInputMap getAltFireInput() const;
+    virtual void* getActiveWeaponGeometry() const;
     virtual float getHeat() const;
     virtual void  setHeat(float);
     virtual bool  getHasHeat() const;
@@ -190,7 +190,7 @@ public:
 #endif
     virtual int   getPrevCameraId() const;
     virtual int   getChangeCameraId() const;
-    virtual int   getZoom();
+    virtual bool  isReadyToUseFire();
     virtual float getMouseSpeedMod();
     virtual float getZoomFactor(unsigned int) const;
     virtual bool  getNoisy() const;
@@ -211,7 +211,7 @@ public:
     virtual bool  isUnselectable() const;
     virtual bool  getWorksInWater() const;
     virtual IObject* getProjectile() const;
-    virtual void* getActiveWeaponGeometry() const;
+    virtual io::PlayerInputMap getAltFireInput() const;
     virtual int   getWeaponState() const;
     virtual bool  hasMissileConnection() const;
     virtual bool  isWaitingForMissileConfirm() const;

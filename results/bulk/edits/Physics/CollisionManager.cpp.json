@@ -287,6 +287,14 @@
     {
       "new": "",
       "old": "void CollisionManager::postFrameUpdate()\n{\n    const unsigned int count = static_cast<unsigned int>(m_postFrameUpdate.size());\n    for (unsigned int i = 0; i < count; ++i)\n    {\n        ICollisionMesh* mesh = m_postFrameUpdate[i].get();\n        if (mesh)\n            mesh->executeSetGeometry(false);             \n    }\n    m_postFrameUpdate.resize(0);\n}\n\n"
+    },
+    {
+      "new": "inline void _Construct(dice::hfe::Vec3* p, const dice::hfe::Vec3& value)  // [CHOSEN, not recovered] invented specialization for Vec3 copies\n",
+      "old": "inline void _Construct(dice::hfe::Vec3* p, const dice::hfe::Vec3& value)\n"
+    },
+    {
+      "new": "void CollisionManager::postFrameUpdate()  // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "void CollisionManager::postFrameUpdate()\n"
     }
   ],
   "version": 1

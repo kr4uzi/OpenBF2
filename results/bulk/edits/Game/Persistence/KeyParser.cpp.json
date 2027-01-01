@@ -75,6 +75,14 @@
     {
       "new": "                    getKeyMap(m_keyMaps.size() - 1)->addKey(key);\n",
       "old": "                    getKeyMap(getNumKeyMaps() - 1)->addKey(key);\n"
+    },
+    {
+      "new": "{\n    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n    for (unsigned int i = 0; i < m_keys.size(); ++i)\n",
+      "old": "{\n    char buffer[320];\n    for (unsigned int i = 0; i < m_keys.size(); ++i)\n"
+    },
+    {
+      "new": "{\n    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n    return index < m_keys.size() ? &m_keys[index] : 0;\n",
+      "old": "{\n    char buffer[320];\n    return index < m_keys.size() ? &m_keys[index] : 0;\n"
     }
   ],
   "version": 1

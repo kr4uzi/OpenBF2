@@ -71,7 +71,7 @@ void ForceObject::initNetworkableComp() {}
  
  
 #if DEDICATED && !defined(_MSC_VER)
-static inline IPlayerControlObject* findPlayerControlObject(IObject* object)
+static inline IPlayerControlObject* findPlayerControlObject(IObject* object) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     while (object) {
         IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(object->queryInterface(IID_IPlayerControlObject));
@@ -81,13 +81,13 @@ static inline IPlayerControlObject* findPlayerControlObject(IObject* object)
     return 0;
 }
 
-static inline Vec3 copyVector(const Vec3& v)
+static inline Vec3 copyVector(const Vec3& v) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     const float* f = &v.x;
     return Vec3(f[0], f[1], f[2]);
 }
 
-struct VectorCopy
+struct VectorCopy // [CHOSEN, not recovered] invented helper struct
 {
     float x, y, z;
     VectorCopy(const Vec3& other) /* RECON: unverified */ { set(&other.x); }
@@ -95,14 +95,14 @@ struct VectorCopy
     void set(const float* v) /* RECON: unverified */ { set(v[0], v[1], v[2]); }
 };
 
-static inline void scaleVector(Vec3& v, float scale)
+static inline void scaleVector(Vec3& v, float scale) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     v.x *= scale;
     v.y *= scale;
     v.z *= scale;
 }
 
-static inline void normalizeVector(Vec3& v)
+static inline void normalizeVector(Vec3& v) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     const float sq = v.x * v.x + v.y * v.y + v.z * v.z;
     if (fabsf(sq - 1.0f) < FLT_EPSILON) return;

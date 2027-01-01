@@ -107,7 +107,7 @@ AnimationSystemTemplateManager::~AnimationSystemTemplateManager()
     if (m_deferLoading
         && !hfe::eventManager->unregisterEventHandler(hfe::ECCore, this))
     {
-        if (false)
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", 95)
                 << "Failed to unregister AnimationSystemTemplateManager as event handler for ECCore.";
     }
@@ -142,7 +142,7 @@ void AnimationSystemTemplateManager::handleEvent(hfe::EventCategory category, un
     {
         if (!it->second->loadScript(it->first))
         {
-            if (false)
+            if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
                 hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", __LINE__)
                     << "Failed to load AnimationSystemTemplate.";
         }
@@ -207,7 +207,7 @@ AnimationSystemTemplate* AnimationSystemTemplateManager::load(const std::string&
         templ = new AnimationSystemTemplate();
         if (!m_deferLoading && !templ->loadScript(name))
         {
-            if (false)
+            if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             {
                 static const std::string context;
                 hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", __LINE__)
@@ -342,7 +342,7 @@ void AnimationSystemTemplate::save(const std::string& path)
               hfe::io::IFileSystem::FILEACCESS_2, 0);
     hfe::io::IStream* stream = file.getStream();
 
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         hfe::Debug(hfe::DEBUGTYPE_6, "Animation/BoneAnimation/AnimationSystem.cpp", __LINE__)
             << "Failed to save AnimationSystemTemplate.";
 

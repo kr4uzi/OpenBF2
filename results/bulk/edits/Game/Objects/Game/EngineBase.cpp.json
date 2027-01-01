@@ -275,6 +275,14 @@
     {
       "new": "        m_engineSound->setIsRunning(m_engineRunning, hasConstantRpm() || m == 24, notLocal);\n",
       "old": "        const bool constantRpm = m_template->m_constantRpm != 0 || m == 24;\n        m_engineSound->setIsRunning(m_engineRunning, constantRpm, notLocal);\n"
+    },
+    {
+      "new": "inline bool EngineBase::hasConstantRpm() const  // [CHOSEN, not recovered] invented helper function, name guessed\n",
+      "old": "inline bool EngineBase::hasConstantRpm() const\n"
+    },
+    {
+      "new": "    case 5:  // [CHOSEN, not recovered] behaviour of this case is unconfirmed\n",
+      "old": "    case 5:\n"
     }
   ],
   "version": 1

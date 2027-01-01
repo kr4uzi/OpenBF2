@@ -522,11 +522,11 @@ inline int&            slotDword(NetUpdateSlot* s, int off) /* RECON: unverified
 inline unsigned short& slotWord (NetUpdateSlot* s, int off) /* RECON: unverified */ { return *reinterpret_cast<unsigned short*>(&s->buff[off]); }
 inline float&          slotFloat(NetUpdateSlot* s, int off) /* RECON: unverified */ { return *reinterpret_cast<float*>(&s->buff[off]); }
  
-inline int clampScore(int v, const int lo, const int hi) /* RECON: unverified */ { return v < lo ? lo : (v <= hi ? v : hi); }
-inline int minValue(int a, int b) /* RECON: unverified */ { return a < b ? a : b; }
-inline int maxValue(int a, int b) /* RECON: unverified */ { return a > b ? a : b; }
+inline int clampScore(int v, const int lo, const int hi) /* RECON: unverified */ { return v < lo ? lo : (v <= hi ? v : hi); }  // [CHOSEN, not recovered] invented helper and name
+inline int minValue(int a, int b) /* RECON: unverified */ { return a < b ? a : b; }  // [CHOSEN, not recovered] invented helper and name
+inline int maxValue(int a, int b) /* RECON: unverified */ { return a > b ? a : b; }  // [CHOSEN, not recovered] invented helper and name
 
-struct NetFireState
+struct NetFireState  // [CHOSEN, not recovered] invented view of the slot
 {
     bool          firing;
     int           ammo;
@@ -536,7 +536,7 @@ struct NetFireState
     int           value;
 };
 
-struct NetUpdateState
+struct NetUpdateState  // [CHOSEN, not recovered] invented view of the slot
 {
     int            someVal;
     unsigned char  unk04;
@@ -591,7 +591,7 @@ struct NetUpdateState
 void Player::updateStateMask(unsigned int* mask)
 {
      
-#define NET_STATE(index) (reinterpret_cast<NetUpdateState*>(m_netUpdateBuffer)[index])
+#define NET_STATE(index) (reinterpret_cast<NetUpdateState*>(m_netUpdateBuffer)[index])  // [CHOSEN, not recovered] invented macro inside the function
     m_prev = m_head;
     m_head = (m_head + 1) & 1;
     m_next = m_head;
@@ -802,7 +802,7 @@ void Player::updateStateMask(unsigned int* mask)
     NET_STATE(m_next).maskSetting = getMaskSetting();
     if (NET_STATE(m_next).maskSetting != NET_STATE(m_prev).maskSetting)
         *mask |= 0x8000000u;
-#undef NET_STATE
+#undef NET_STATE  // [CHOSEN, not recovered] invented macro inside the function
 }
 
  
@@ -1859,11 +1859,11 @@ world::IObject* Player::getVehicle() const
 }
 
  
-bool Player::setVehicle(world::IObject* vehicle, int seat)
+bool Player::setVehicle(world::IObject* vehicle, int seat) // [CHOSEN, not recovered] position in file chosen by register state
 {
     world::IObject* current = getVehicle();
 
-    BF_ASSERT(seat >= -1);
+    BF_ASSERT(seat >= -1); // [CHOSEN, not recovered] guessed assertion condition
 
     if (vehicle == current && seat == getInputId())
         return true;
@@ -3511,7 +3511,7 @@ void Player::updateWeaponLimits(world::IObject* object)
     if (!pco)
         return;
 
-    if (0)
+    if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DEBUGTYPE_6, "Game/GameLogic/Player.cpp", __LINE__, "")
             << "updateWeaponLimits";
 
@@ -4923,43 +4923,250 @@ void Player::update(float deltaTime)
  
  
  
-void Player::postMineEvent(unsigned int eventId)
+ 
+ 
+ 
+ 
+static inline world::IObject* weakObject(void* const& block)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
-    int src = getId();                                     
+    return reinterpret_cast<const WeakPtr<world::IObject>&>(block).get();
+}
 
-    if (!m_isAI && this == world::playerManager->getLocalHumanPlayer())    
+static inline world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    while (object)
     {
-        eventManager->postEvent(ECHud, eventId, &src, 0.0f);               
+        world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
+            static_cast<IBase*>(object->queryInterface(world::IID_IPlayerControlObject)));  // [CHOSEN, not recovered] cast through IBase not proven
+        if (pco)
+            return pco;
+        object = object->getParent();
     }
-    else
+    return 0;
+}
+
+void Player::updateAbility(float  )  // [CHOSEN, not recovered] position in file chosen by register state
+{
+    typedef world::object_detail::LayoutAccess L;
+
+    if (!gameLogic->isServer())                                             
+        return;
+
+    IGameLogic* const logic = gameLogic;
+
+    world::IObject* const vehicle = weakObject(m_vehicleWeak);
+    world::IObject* const soldier = weakObject(m_defaultVehicleWeak);
+
+    if (!vehicle || !soldier)
+        return;
+    if (soldier->getTemplate()->getClassID() != world::CID_SoldierTemplate)
+        return;
+
+
+
+    if (!findPlayerControlObject(vehicle)->getAutoUseAbility())
+        return;
+
+
+    if (!weakObject(m_vehicleWeak) || !weakObject(m_defaultVehicleWeak))
+        return;
+    if (weakObject(m_defaultVehicleWeak)->getTemplate()->getClassID() != world::CID_SoldierTemplate)
+        return;
+
+    world::Soldier* const kitOwner = static_cast<world::Soldier*>(weakObject(m_defaultVehicleWeak));
+
+    if (kitOwner->getKitType() != 5
+        && kitOwner->getKitType() != 4
+        && kitOwner->getKitType() != 3)
+        return;
+
+    if (weakObject(m_vehicleWeak)->getTemplate()->getClassID() != world::CID_PlayerControlObjectTemplate
+        && weakObject(m_vehicleWeak)->getTemplate()->getClassID() != world::CID_GrapplingHookRopeContainerTemplate
+        && weakObject(m_vehicleWeak)->getTemplate()->getClassID() != world::CID_ZiplineContainerTemplate)
+        return;
+
+    std::vector<world::IObject*> objects;
+    std::set<world::IObject*> served;
+
+    const world::KitTemplate* const kitTemplate =
+        static_cast<const world::KitTemplate*>(kitOwner->getKit()->getTemplate());
+
+
+    world::PCOPredicator pcoPredicator;
     {
-         
-        PostRemoteEvent* event = new PostRemoteEvent(ECHud, eventId, false, &src, 4, 0.0f);
-        game->sendGameEventIfPlaying(static_cast<unsigned int>(src), event);    
+        const float radius = kitTemplate->m_abilityInVehicleRadius;
+        world::objectManager->getObjectsFromGrid(weakObject(m_vehicleWeak)->getAbsolutePosition(),
+                                                 radius, objects, &pcoPredicator);
+    }
+
+    std::list<world::IObject*> occupantBodies;
+    for (std::vector<world::IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
+    {
+        world::IObject* const o = *it;
+        if (o->getTemplate()->getClassID() == world::CID_PlayerControlObjectTemplate
+            || o->getTemplate()->getClassID() == world::CID_GrapplingHookRopeContainerTemplate
+            || o->getTemplate()->getClassID() == world::CID_ZiplineContainerTemplate)
+        {
+            world::IPlayerControlObject* const other = static_cast<world::IPlayerControlObject*>(
+                static_cast<IBase*>(o->queryInterface(world::IID_IPlayerControlObject)));  // [CHOSEN, not recovered] cast through IBase not proven
+            IPlayer* const occupant = other->getOccupingPlayer();
+            if (occupant)
+                occupantBodies.push_back(occupant->getDefaultVehicle());
+        }
+    }
+    objects.erase(objects.begin(), objects.end());
+
+
+    world::AbilityPredicator abilityPredicator(
+        0x400u, 0, static_cast<unsigned int>(kitTemplate->m_abilityInVehicleMaterial), false);
+    {
+        const float radius = kitTemplate->m_abilityInVehicleRadius;
+        world::objectManager->getObjectsFromGrid(weakObject(m_vehicleWeak)->getAbsolutePosition(),
+                                                 radius, objects, &abilityPredicator);
+    }
+
+    for (std::list<world::IObject*>::iterator it = occupantBodies.begin();
+         it != occupantBodies.end(); it++)
+        objects.push_back(*it);
+
+    for (std::vector<world::IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
+    {
+        world::IObject* target = 0;
+        world::IObject* const o = *it;
+        if (!o)
+            continue;
+        if (o->queryInterface(world::IID_IProjectileObject))
+            continue;
+
+        if (kitOwner->getKitType() == 5 || kitOwner->getKitType() == 3)
+        {
+            if (o->getTemplate()->getClassID() == world::CID_PlayerControlObjectTemplate
+                || o->getTemplate()->getClassID() == world::CID_GrapplingHookRopeContainerTemplate
+                || o->getTemplate()->getClassID() == world::CID_ZiplineContainerTemplate)
+            {
+                world::IPlayerControlObject* const other =
+                    static_cast<world::IPlayerControlObject*>(
+                        static_cast<IBase*>(o->queryInterface(world::IID_IPlayerControlObject)));  // [CHOSEN, not recovered] cast through IBase not proven
+
+                if (other && kitOwner->getKitType() == 3  // [CHOSEN, not recovered] branch for kit type 3 unconfirmed
+                    && world::getRootParent(o) != world::getRootParent(vehicle))
+                {
+                    if (other->getTeam() == getTeam() || other->getTeam() == 0)  // [CHOSEN, not recovered] team condition unconfirmed
+                        target = o;
+                }
+            }
+            else if (o->getTemplate()->getClassID() == world::CID_SoldierTemplate)
+            {
+                IPlayer* const occupant =
+                    static_cast<world::Soldier*>(o)->getOccupingPlayer();
+                if (occupant && occupant->getTeam() == getTeam())
+                    target = o;
+            }
+        }
+        else if (kitOwner->getKitType() == 4 && (L::flags(o) & 0x01000000u) != 0)
+        {
+            world::IPlayerControlObject* const other =
+                static_cast<world::IPlayerControlObject*>(
+                    static_cast<IBase*>(o->queryInterface(world::IID_IPlayerControlObject)));  // [CHOSEN, not recovered] cast through IBase not proven
+            if (!other || other->getTeam() == getTeam() || other->getTeam() == 0)
+                target = o;
+        }
+
+        if (!target)
+            continue;
+        world::IArmorGLComp* const armor =
+            static_cast<world::IArmorGLComp*>(L::armorComponent(target));
+        if (!armor)
+            continue;
+
+        if (kitOwner->getKitType() == 5 || kitOwner->getKitType() == 4)
+        {
+            const int armorMaterial = armor->getDefaultMaterial();
+            const int material = kitTemplate->m_abilityInVehicleMaterial;
+            const float strength = kitTemplate->m_abilityInVehicleStrength;
+            if (logic->heal(target, strength, this, material, armorMaterial, 0, true, false))
+                served.insert(target);
+        }
+        else if (kitOwner->getKitType() == 3)
+        {
+            const int armorMaterial = armor->getDefaultMaterial();
+            const int material = kitTemplate->m_abilityInVehicleMaterial;
+            const float strength = kitTemplate->m_abilityInVehicleStrength;
+            if (logic->replenishAmmo(target, strength, this, material, armorMaterial, 0, true))
+                served.insert(target);
+        }
+    }
+
+
+    if (!served.empty())
+    {
+        for (std::set<world::IObject*>::iterator it = served.begin(); it != served.end(); ++it)
+        {
+            world::IObject* const target = *it;
+            if (!target)
+                continue;
+            world::IArmorGLComp* const armor =
+                static_cast<world::IArmorGLComp*>(L::armorComponent(target));
+            if (kitOwner->getKitType() == 5 || kitOwner->getKitType() == 4)
+            {
+                const int armorMaterial = armor->getDefaultMaterial();
+                const int material = kitTemplate->m_abilityInVehicleMaterial;
+                logic->heal(target,
+                            kitTemplate->m_abilityInVehicleStrength
+                                / static_cast<float>(served.size()),
+                            this, material, armorMaterial, 0, false, false);
+            }
+            else if (kitOwner->getKitType() == 3)
+            {
+
+                const int armorMaterial = armor->getDefaultMaterial();
+                const int material = kitTemplate->m_abilityInVehicleMaterial;
+                const float strength = kitTemplate->m_abilityInVehicleStrength;
+                logic->replenishAmmo(target, strength, this, material, armorMaterial, 0, false);
+            }
+        }
     }
 }
 
+
  
  
- 
+void Player::postMineEvent(unsigned int eventId)
+/* RECON: unverified */ {
+    int src = getId();
+
+    if (!m_isAI && this == world::playerManager->getLocalHumanPlayer())
+    {
+        eventManager->postEvent(ECHud, eventId, &src, 0.0f);
+    }
+    else
+    {
+
+        PostRemoteEvent* event = new PostRemoteEvent(ECHud, eventId, false, &src, 4, 0.0f);
+        game->sendGameEventIfPlaying(static_cast<unsigned int>(src), event);
+    }
+}
+
+
+
 void Player::updateIsCloseToMine(float  )
 /* RECON: different 33:18582 */ {
-    if (!gameLogic->isServer())                                            
+    if (!gameLogic->isServer())
         return;
 
-    unsigned char* const vehicleBlock = static_cast<unsigned char*>(m_vehicleWeak);    
+    unsigned char* const vehicleBlock = static_cast<unsigned char*>(m_vehicleWeak);
     world::IObject* const vehicle =
         vehicleBlock ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(vehicleBlock)->target : 0;
     if (!vehicle)
         return;
 
     std::vector<world::IObject*> objects;
-    world::ObjectFlagPredicator predicator(0x1000000u);                    
+    world::ObjectFlagPredicator predicator(0x1000000u);
 
-    const float vehicleRadius = vehicle->getPhysicBoundingRadius();        
-    const Vec3& position = vehicle->getAbsolutePosition();                 
+    const float vehicleRadius = vehicle->getPhysicBoundingRadius();
+    const Vec3& position = vehicle->getAbsolutePosition();
     world::objectManager->getObjectsFromGrid(position, vehicleRadius + 100.0f,
-                                             objects, &predicator);        
+                                             objects, &predicator);
 
     bool anyClose = false;
     for (std::vector<world::IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
@@ -4968,7 +5175,7 @@ void Player::updateIsCloseToMine(float  )
         if (!obj)
             continue;
 
-         
+
         world::IProjectileDetonationComp* const detonation =
             static_cast<world::IProjectileDetonationComp*>(obj->queryComponent(
                 world::IID_IProjectileDetonationComp, world::IID_IProjectileDetonationComp));
@@ -4997,14 +5204,14 @@ void Player::updateIsCloseToMine(float  )
         if (!soldier)
             continue;
 
-         
-        if (static_cast<world::Soldier*>(soldier)->getKitType() != 4                   
+
+        if (static_cast<world::Soldier*>(soldier)->getKitType() != 4
             && static_cast<world::GenericProjectile*>(projectile)->getTeam() != getTeam())
             continue;
 
         anyClose = true;
         std::map<WeakPtr<world::IObject>, ItemStatus>::iterator found =
-            m_closeMines.find(obj->getWeakPtr());                          
+            m_closeMines.find(obj->getWeakPtr());
         if (found == m_closeMines.end())
             m_closeMines.insert(std::make_pair(obj->getWeakPtr(), ItemStatus()));
         else
@@ -5020,7 +5227,7 @@ void Player::updateIsCloseToMine(float  )
     std::map<WeakPtr<world::IObject>, ItemStatus>::iterator it = m_closeMines.begin();
     while (it != m_closeMines.end())
     {
-        if (!it->first.get())                                              
+        if (!it->first.get())
         {
             ++it;
             continue;
@@ -5028,256 +5235,25 @@ void Player::updateIsCloseToMine(float  )
 
         if (it->second.m_status == 0)
         {
-            postMineEvent(57);                                             
+            postMineEvent(57);
             it->second.m_status = 2;
             ++it;
         }
         else if (it->second.m_status == 1)
         {
-            it->second.m_status = 2;                                       
+            it->second.m_status = 2;
             ++it;
         }
         else if (it->second.m_status == 2)
         {
-             
-            postMineEvent(58);                                             
+
+            postMineEvent(58);
             m_closeMines.erase(it++);
         }
-         
+
     }
 }
 
- 
- 
- 
- 
-void Player::updateAbility(float  )
-/* RECON: different 33:23478 */ {
-    typedef world::object_detail::LayoutAccess L;
-
-    if (!gameLogic->isServer())                                             
-        return;
-
-    IGameLogic* const logic = gameLogic;
-
-    unsigned char* vehicleBlock = static_cast<unsigned char*>(m_vehicleWeak);           
-    world::IObject* const vehicle =
-        vehicleBlock ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(vehicleBlock)->target : 0;
-    unsigned char* defaultBlock = static_cast<unsigned char*>(m_defaultVehicleWeak);    
-    world::IObject* soldier =
-        defaultBlock ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(defaultBlock)->target : 0;
-
-    if (!vehicle || !soldier)
-        return;
-    if (soldier->getTemplate()->getClassID() != world::CID_SoldierTemplate)
-        return;
-
-     
-    world::IPlayerControlObject* pco = 0;
-    for (world::IObject* p = vehicle; ; )
-    {
-        pco = static_cast<world::IPlayerControlObject*>(
-            p->queryInterface(world::IID_IPlayerControlObject));            
-        if (pco)
-            break;
-        p = L::parent(p);                                                   
-        if (!p)
-            break;
-    }
-     
-     
-    if (!pco->getAutoUseAbility())                                          
-        return;
-
-     
-    vehicleBlock = static_cast<unsigned char*>(m_vehicleWeak);
-    if (!(vehicleBlock ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(vehicleBlock)->target : 0))
-        return;
-    defaultBlock = static_cast<unsigned char*>(m_defaultVehicleWeak);
-    if (!(defaultBlock ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(defaultBlock)->target : 0))
-        return;
-    soldier = reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(defaultBlock)->target;
-    if (soldier->getTemplate()->getClassID() != world::CID_SoldierTemplate)
-        return;
-
-    world::Soldier* const kitOwner = static_cast<world::Soldier*>(soldier);
-     
-    if (kitOwner->getKitType() != 5                                         
-        && kitOwner->getKitType() != 4
-        && kitOwner->getKitType() != 3)
-        return;
-
-    {
-        unsigned char* const b = static_cast<unsigned char*>(m_vehicleWeak);
-        world::IObject* const v = b ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(b)->target : 0;
-        const unsigned int cid = v->getTemplate()->getClassID();
-        if (cid != world::CID_PlayerControlObjectTemplate
-            && cid != world::CID_GrapplingHookRopeContainerTemplate
-            && cid != world::CID_ZiplineContainerTemplate)
-            return;
-    }
-
-    std::vector<world::IObject*> objects;
-    std::set<world::IObject*> served;
-
-    world::Kit* const kit = kitOwner->getKit();                             
-    const world::KitTemplate* const kitTemplate =
-        static_cast<const world::KitTemplate*>(L::objectTemplate(kit));     
-
-     
-    {
-        world::PCOPredicator pcoPredicator;
-        unsigned char* const b = static_cast<unsigned char*>(m_vehicleWeak);
-        world::IObject* const v = b ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(b)->target : 0;
-        world::objectManager->getObjectsFromGrid(v->getAbsolutePosition(),    
-                                                 kitTemplate->m_abilityInVehicleRadius,
-                                                 objects, &pcoPredicator);    
-    }
-
-    std::list<world::IObject*> occupantBodies;
-    for (std::vector<world::IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
-    {
-        world::IObject* const o = *it;
-        const unsigned int cid = o->getTemplate()->getClassID();
-        if (cid != world::CID_PlayerControlObjectTemplate
-            && cid != world::CID_GrapplingHookRopeContainerTemplate
-            && cid != world::CID_ZiplineContainerTemplate)
-            continue;
-        world::IPlayerControlObject* const other = static_cast<world::IPlayerControlObject*>(
-            o->queryInterface(world::IID_IPlayerControlObject));
-        if (!other)
-            continue;
-        IPlayer* const occupant = other->getOccupingPlayer();                
-        if (!occupant)
-            continue;
-        occupantBodies.insert(occupantBodies.end(), occupant->getDefaultVehicle());    
-    }
-    objects.erase(objects.begin(), objects.end());
-
-     
-    {
-        world::AbilityPredicator abilityPredicator(
-            0x400u, 0,
-            static_cast<unsigned int>(kitTemplate->m_abilityInVehicleMaterial), false);
-        unsigned char* const b = static_cast<unsigned char*>(m_vehicleWeak);
-        world::IObject* const v = b ? reinterpret_cast<WeakPtr<world::IObject>::Ctrl*>(b)->target : 0;
-        world::objectManager->getObjectsFromGrid(v->getAbsolutePosition(),
-                                                 kitTemplate->m_abilityInVehicleRadius,
-                                                 objects, &abilityPredicator);    
-    }
-     
-    for (std::list<world::IObject*>::iterator it = occupantBodies.begin();
-         it != occupantBodies.end(); ++it)
-        objects.push_back(*it);
-
-    for (std::vector<world::IObject*>::iterator it = objects.begin(); it != objects.end(); ++it)
-    {
-        world::IObject* const o = *it;
-        world::IObject* target = 0;
-        if (!o)
-            continue;
-        if (o->queryInterface(world::IID_IProjectileObject))
-            continue;
-
-        if (kitOwner->getKitType() == 5 || kitOwner->getKitType() == 3)
-        {
-            const unsigned int cid = o->getTemplate()->getClassID();
-            if (cid == world::CID_PlayerControlObjectTemplate
-                || cid == world::CID_GrapplingHookRopeContainerTemplate
-                || cid == world::CID_ZiplineContainerTemplate)
-            {
-                world::IPlayerControlObject* const other =
-                    static_cast<world::IPlayerControlObject*>(
-                        o->queryInterface(world::IID_IPlayerControlObject));
-                if (!other)
-                    continue;
-                if (kitOwner->getKitType() != 3)
-                    continue;
-                 
-                if (world::getRootParent(o) == world::getRootParent(vehicle))
-                    continue;
-                if (other->getTeam() == getTeam())                           
-                    continue;
-                if (other->getTeam() != 0)
-                    continue;
-                target = o;
-            }
-            else if (cid == world::CID_SoldierTemplate)
-            {
-                IPlayer* const occupant =
-                    static_cast<world::Soldier*>(o)->getOccupingPlayer();    
-                if (!occupant)
-                    continue;
-                if (occupant->getTeam() != getTeam())                        
-                    continue;
-                target = o;
-            }
-        }
-        else if (kitOwner->getKitType() == 4 && (L::flags(o) & 0x01000000u) != 0)    
-        {
-            world::IPlayerControlObject* const other =
-                static_cast<world::IPlayerControlObject*>(
-                    o->queryInterface(world::IID_IPlayerControlObject));
-            if (other && other->getTeam() != getTeam() && other->getTeam() != 0)
-                continue;
-            target = o;
-        }
-
-        if (!target)
-            continue;
-        world::IArmorGLComp* const armor =
-            static_cast<world::IArmorGLComp*>(L::armorComponent(target));    
-        if (!armor)
-            continue;
-
-        if (kitOwner->getKitType() == 5 || kitOwner->getKitType() == 4)
-        {
-            if (logic->heal(target, kitTemplate->m_abilityInVehicleStrength, this,
-                            kitTemplate->m_abilityInVehicleMaterial,
-                            armor->getDefaultMaterial(), 0, true, false))    
-                served.insert(target);
-        }
-        else if (kitOwner->getKitType() == 3)
-        {
-            if (logic->replenishAmmo(target, kitTemplate->m_abilityInVehicleStrength, this,
-                                     kitTemplate->m_abilityInVehicleMaterial,
-                                     armor->getDefaultMaterial(), 0, true))   
-                served.insert(target);
-        }
-    }
-
-     
-    if (!served.empty())
-    {
-        for (std::set<world::IObject*>::iterator it = served.begin(); it != served.end(); ++it)
-        {
-            world::IObject* const target = *it;
-            if (!target)
-                continue;
-            world::IArmorGLComp* const armor =
-                static_cast<world::IArmorGLComp*>(L::armorComponent(target));
-            if (kitOwner->getKitType() == 5 || kitOwner->getKitType() == 4)
-            {
-                logic->heal(target,
-                            kitTemplate->m_abilityInVehicleStrength
-                                / static_cast<float>(served.size()),
-                            this, kitTemplate->m_abilityInVehicleMaterial,
-                            armor->getDefaultMaterial(), 0, false, false);
-            }
-            else if (kitOwner->getKitType() == 3)
-            {
-                 
-                logic->replenishAmmo(target, kitTemplate->m_abilityInVehicleStrength, this,
-                                     kitTemplate->m_abilityInVehicleMaterial,
-                                     armor->getDefaultMaterial(), 0, false);
-            }
-        }
-    }
-}
-
-
- 
- 
 void Player::setDefaultVehicle(world::IObject* vehicle)
 /* RECON: different 33:64286 */ {
     if (vehicle)

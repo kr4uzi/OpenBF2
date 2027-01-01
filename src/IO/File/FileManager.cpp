@@ -341,7 +341,7 @@ void FileManager::removeArchiveHandler(IArchiveHandler* handler)
     {
         if (*it == handler)
         {
-            if (0)
+            if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
                 Debug(DEBUGTYPE_6, "IO/File/FileManager.cpp", 214)
                     << "removing archive handler " << (*it)->getExtensions();
             (*it)->release();

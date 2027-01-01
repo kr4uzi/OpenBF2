@@ -259,6 +259,22 @@
     {
       "new": "    std::stringstream output;\n    std::map<std::string, AnimationSystemTemplate*, hfe::NoCaseStringCompare>::iterator it;\n    for (it = m_templates.begin(); it != m_templates.end(); ++it)\n",
       "old": "    std::stringstream output;\n    for (__typeof__(m_templates.begin()) it = m_templates.begin(); it != m_templates.end(); ++it)\n"
+    },
+    {
+      "new": "    {\n        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n            hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", 95)\n",
+      "old": "    {\n        if (false)\n            hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", 95)\n"
+    },
+    {
+      "new": "        {\n            if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n                hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", __LINE__)\n",
+      "old": "        {\n            if (false)\n                hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", __LINE__)\n"
+    },
+    {
+      "new": "        {\n            if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n            {\n",
+      "old": "        {\n            if (false)\n            {\n"
+    },
+    {
+      "new": "\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", __LINE__)\n",
+      "old": "\n    if (false)\n        hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", __LINE__)\n"
     }
   ],
   "version": 1

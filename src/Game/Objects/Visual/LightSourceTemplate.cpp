@@ -91,7 +91,7 @@ bool LightSourceTemplate::readBinary(io::IStream*)        { return false; }
 
 IObject* LightSourceTemplate::createObject() const { return new LightSource(this); }
 
-bool LightSourceTemplate::makeScript(io::IStream* stream)
+bool LightSourceTemplate::makeScript(io::IStream* stream)  // [CHOSEN, not recovered] position in file chosen by register state
 {
     if (!ObjectTemplate::makeScript(stream)) return false;
     std::ostringstream out;

@@ -463,7 +463,7 @@ void ControlPoint::addFlags()
             Vec3 pos(0.0f, m_flagPoleHeight * m_template->hoistMinMax.y, 0.0f);
             m_flagObjects[i]->setRelativePosition(pos);
         }
-        else if (0)
+        else if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         {
             Debug(DEBUGTYPE_6, "Game/Objects/Game/ControlPoint.cpp", 147, "")
                 << "Failed to create flag " << name;

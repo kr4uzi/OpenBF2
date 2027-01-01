@@ -848,7 +848,7 @@ void Profiler::reportCounters(float totalTime, unsigned int depth, bool perFrame
 }
 
  
-void Profiler::internalReportPerTimer()
+void Profiler::internalReportPerTimer()  // [CHOSEN, not recovered] position in file chosen by register state
 {
     const double inverseFrames = 1.0 / static_cast<double>(m_field1114);
     double inverseTicks = 0.0;
@@ -917,7 +917,7 @@ void Profiler::internalReportPerTimer()
     }
 }
 
-void Profiler::sumTimer(Timer** children, Timer* sum, int id)
+void Profiler::sumTimer(Timer** children, Timer* sum, int id)  // [CHOSEN, not recovered] position in file chosen by register state
 {
 #if defined(_WIN32)
     if (children[id])

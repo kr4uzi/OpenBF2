@@ -132,7 +132,7 @@ UnixFileSystem::UnixFileSystem()
  
 UnixFileSystem::~UnixFileSystem()
 /* RECON: different 33:17661 33:25979 33:31664 */ {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     (void)buffer;
 }
 
@@ -292,7 +292,7 @@ bool UnixFileSystem::getFileInfo(const std::string& name, FileInfo& out)
  
 bool UnixFileSystem::compareFileTime(const std::string&, const std::string&)
 {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     (void)buffer;
     return true;
 }
@@ -524,7 +524,7 @@ void UnixFileSystem::update()
 
 void UnixFileSystem::logError(const char*, const std::string&)
 {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     (void)buffer;
 }
 

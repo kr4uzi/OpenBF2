@@ -2103,13 +2103,13 @@ void ServerGameLogic::toggleEntryPoint(world::IPlayer* playerArg, bool enter)
  
  
  
-static inline bool vec3NearlyEqual(Vec3 a, Vec3 b)
+static inline bool vec3NearlyEqual(Vec3 a, Vec3 b)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     const Vec3 d(b.x - a.x, b.y - a.y, b.z - a.z);
     return d.x * d.x + d.y * d.y + d.z * d.z < 0.001f;
 }
 
-static inline world::IArmorGLComp* findArmorComponent(world::IObject* object)
+static inline world::IArmorGLComp* findArmorComponent(world::IObject* object)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     for (world::IObject* node = object; node; node = node->getParent())
     {
@@ -2129,7 +2129,7 @@ bool ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
     world::IPlayer* player = getPlayer(playerArg);
     if (!player)
         return false;
-    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34) != 1)
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34) != 1)  // [CHOSEN, not recovered] raw offset, member name unknown
         return false;
 
      
@@ -2221,7 +2221,7 @@ bool ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
 
         const Vec3& cameraPos = localCamera->getAbsolutePosition();
         const Mat4& cameraXf  = localCamera->getAbsoluteTransformation();
-        const Vec3& cameraDir = *reinterpret_cast<const Vec3*>(&cameraXf.m[8]);
+        const Vec3& cameraDir = *reinterpret_cast<const Vec3*>(&cameraXf.m[8]);  // [CHOSEN, not recovered] cast of matrix row guessed
         const Vec3 ahead = vec3Sum(vec3Scaled(cameraDir, 2.0f), cameraPos);
         position.set(ahead.x, ahead.y, ahead.z);
     }

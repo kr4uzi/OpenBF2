@@ -19,8 +19,8 @@ public:
         matrix[0][0] = matrix[1][1] = matrix[2][2] = matrix[3][3] = 1.0;
     }
 
-    double* operator[](unsigned row) /* RECON: unverified */ { return matrix[row]; }
-    const double* operator[](unsigned row) const /* RECON: unverified */ { return matrix[row]; }
+    double* operator[](unsigned row) /* RECON: unverified */ { return matrix[row]; }  // [CHOSEN, not recovered] invented helper operator
+    const double* operator[](unsigned row) const /* RECON: unverified */ { return matrix[row]; }  // [CHOSEN, not recovered] invented helper operator
 
     double matrix[4][4];
 };

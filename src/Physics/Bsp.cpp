@@ -106,7 +106,7 @@ void BspNode::destroy()
 
 bool BspNode::load(io::IStream* stream, Face**& faceLists, Face*& faceRecords, BspNode*& nodes)
 /* RECON: different 33:24740 */ {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     stream->read(&planePoint, 24);
     stream->read(&faceCount, 4);
     if (faceCount)
@@ -141,7 +141,7 @@ bool BspNode::load(io::IStream* stream, Face**& faceLists, Face*& faceRecords, B
  
 bool BspNode::save(io::IStream* stream, const Bsp& bsp) const
 /* RECON: different 33:22940 */ {
-    char buffer[332];
+    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size
     stream->write(&planePoint, 24);
     const int count = faceCount;
     stream->write(&count, 4);
@@ -527,7 +527,7 @@ void Bsp::destroy()
 bool Bsp::load(io::IStream* stream, const std::vector<Vec3>* vertices,
                const std::vector<CollisionFace>* faces)
 {
-    char buffer[332];
+    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size
     bspV8 = new BspV8();
     return bspV8->load(stream, vertices, faces);
 }
@@ -535,7 +535,7 @@ bool Bsp::load(io::IStream* stream, const std::vector<Vec3>* vertices,
 
 bool Bsp::save(io::IStream* stream) const
 {
-    char buffer[332];
+    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size
     return bspV8 ? bspV8->save(stream) : false;
 }
 
@@ -594,7 +594,7 @@ bool Bsp::build(const std::vector<Vec3>* vertices, const std::vector<CollisionFa
 void BspNode::printInfo(int depth)
 /* RECON: different 33:61224 */ {
     static char str[2048];
-    char buffer[332];
+    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size
     if (!faceCount)
     {
         std::sprintf(str, "%*d splitPlane", 2 * depth, depth);

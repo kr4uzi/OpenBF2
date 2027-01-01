@@ -139,6 +139,18 @@
     {
       "new": "",
       "old": "                }\n            }\n            else\n            {\n                std::map<int, IControlMap*>::iterator mi;\n                for (mi = m_byId.begin(); mi != m_byId.end(); ++mi)\n                {\n                    if (mi->second != map && mi->second->getName()[0] == '_')\n                    {\n                        if (mi->second->findDuplicate(device, axis, button, key, dups))\n                        {\n                            bool otherIsPlayerMap = mi->second != gameDefault;\n                            for (unsigned int i = 0; i < dups.ids.size(); ++i)\n                            {\n                                if (!allowDuplicate(dups.ids[i], otherIsPlayerMap))\n                                {\n                                    out = mi->second->getName();\n                                    return 1;\n                                }\n                            }\n                            clearDuplicates(dups);\n                        }\n                    }\n"
+    },
+    {
+      "new": "static inline void clearDuplicates(DuplicateKeyVector& dups)  // [CHOSEN, not recovered] invented helper and name\n",
+      "old": "static inline void clearDuplicates(DuplicateKeyVector& dups)\n"
+    },
+    {
+      "new": "                        return 0;  // [CHOSEN, not recovered] return in own map loop guessed\n",
+      "old": "                        return 0;\n"
+    },
+    {
+      "new": "                std::map<int, IControlMap*>::const_iterator mi;  // [CHOSEN, not recovered] const form of iterator guessed\n",
+      "old": "                std::map<int, IControlMap*>::const_iterator mi;\n"
     }
   ],
   "version": 1

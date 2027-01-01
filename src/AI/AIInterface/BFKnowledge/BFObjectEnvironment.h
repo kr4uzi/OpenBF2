@@ -51,7 +51,7 @@ public:
     };
     struct MeshAndBoundingBox
     {
-        MeshAndBoundingBox() {}
+        MeshAndBoundingBox() {}  // [CHOSEN, not recovered] default constructor not proven
         MeshAndBoundingBox(const std::string& n) : name(n) /* RECON: unverified */ {}
         std::string name;
         IAIObject* object;  

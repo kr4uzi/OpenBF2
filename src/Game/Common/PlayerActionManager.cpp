@@ -187,7 +187,7 @@ bool PlayerActionManager::processRcvdPlayerActions(int count)
             m_recvActionHighWater = inputIndex;
             buffer->pushBack(m_recvActions[i]);
         }
-        else if (false)
+        else if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         {
             Debug(DebugTypeError, "Game/Common/PlayerActionManager.cpp", __LINE__)
                 << formatString("PlayerActionManager ignored old action %d highwater %d",

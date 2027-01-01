@@ -39,6 +39,10 @@
     {
       "new": "        char debugName[320];\n        if (0)\n            std::sprintf(debugName, \"%s(%d): %s %p\", __FILE__, __LINE__, \"Rotation\", spring);\n    }\n",
       "old": "        char debugName[320];\n    }\n"
+    },
+    {
+      "new": "        if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
+      "old": "        if (0)\n"
     }
   ],
   "version": 1

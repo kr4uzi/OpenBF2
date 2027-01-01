@@ -367,6 +367,54 @@
     {
       "new": "        for (; i < count; ++i) result.append(args[i]);\n",
       "old": "        for (int i = 0; i < count; ++i) result.append(args[i]);\n"
+    },
+    {
+      "new": "    bool echo = false;\n    bool runScript = false;\n    if (compareIgnoreCase(token.c_str(), \"echo\") == 0)\n",
+      "old": "    bool echo = false;\n    if (compareIgnoreCase(token.c_str(), \"echo\") == 0)\n"
+    },
+    {
+      "new": "        if (count == 2 && args[0] == \"=\")\n",
+      "old": "        if (count != 2 || args[0] != \"=\")\n"
+    },
+    {
+      "new": "            setVariable(token, args[1]);\n            return 1;\n",
+      "old": "            result = \"Wrong syntax!\";\n            return 2;\n"
+    },
+    {
+      "new": "        result = \"Wrong syntax!\";\n        return 2;\n",
+      "old": "        setVariable(token, args[1]);\n        return 1;\n"
+    },
+    {
+      "new": "    if (runScript)\n    {\n        run(args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], result);\n    }\n",
+      "old": "    int i = 0;\n"
+    },
+    {
+      "new": "        for (int i = 0; i < count; ++i) result.append(args[i]);\n",
+      "old": "        for (; i < count; ++i) result.append(args[i]);\n"
+    },
+    {
+      "new": "    bool runScript = false;  // [CHOSEN, not recovered] flag for the invented dead call\n",
+      "old": "    bool runScript = false;\n"
+    },
+    {
+      "new": "        level->m_loopLines.pop_back();  // [CHOSEN, not recovered] removal of last loop line guessed\n",
+      "old": "        level->m_loopLines.pop_back();\n"
+    },
+    {
+      "new": "        while (remaining != 0)  // [CHOSEN, not recovered] form of the loop guessed\n",
+      "old": "        while (remaining != 0)\n"
+    },
+    {
+      "new": "    }\n    {  // [CHOSEN, not recovered] separate block for the tail guessed\n    std::string::size_type dot = 0;\n",
+      "old": "    }\n    {\n    std::string::size_type dot = 0;\n"
+    },
+    {
+      "new": "            methodName = token.substr(start, token.length());  // [CHOSEN, not recovered] length argument guessed\n",
+      "old": "            methodName = token.substr(start, token.length());\n"
+    },
+    {
+      "new": "    if (runScript)  // [CHOSEN, not recovered] invented call, never taken\n",
+      "old": "    if (runScript)\n"
     }
   ],
   "version": 1

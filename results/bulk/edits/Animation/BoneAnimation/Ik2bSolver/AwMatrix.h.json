@@ -15,6 +15,10 @@
     {
       "new": "\n    double* operator[](unsigned row) { return matrix[row]; }\n    const double* operator[](unsigned row) const { return matrix[row]; }\n\n    double matrix[4][4];\n",
       "old": "\n    double matrix[4][4];\n"
+    },
+    {
+      "new": "    double* operator[](unsigned row) { return matrix[row]; }  // [CHOSEN, not recovered] invented helper operator\n    const double* operator[](unsigned row) const { return matrix[row]; }  // [CHOSEN, not recovered] invented helper operator\n",
+      "old": "    double* operator[](unsigned row) { return matrix[row]; }\n    const double* operator[](unsigned row) const { return matrix[row]; }\n"
     }
   ],
   "version": 1

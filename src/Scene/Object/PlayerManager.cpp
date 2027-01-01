@@ -300,11 +300,11 @@ const std::list<IPlayer*>& PlayerManager::sortByRank(const std::list<IPlayer*> p
         m_playersByRank.insert(m_playersByRank.end(), bestPlayer);
     }
 
-    BF_ASSERT(m_playersByRank.size() == players.size());
+    BF_ASSERT(m_playersByRank.size() == players.size()); // [CHOSEN, not recovered] guessed assertion condition
     return m_playersByRank;
 }
 
- 
+
 const std::list<IPlayer*>& PlayerManager::sortByScore(const std::list<IPlayer*> players)
 {
     m_playersByRank.resize(0);

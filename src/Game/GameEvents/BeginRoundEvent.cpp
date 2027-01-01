@@ -64,7 +64,7 @@ bool BeginRoundEvent::serialize(io::BitStream* stream)
  
 void BeginRoundEvent::executeClient()
 /* RECON: different 33:59941 */ {
-    char text[336];
+    char text[336];  // [CHOSEN, not recovered] unused buffer for stack size
 
     if (!gameLogic->isServer())
     {

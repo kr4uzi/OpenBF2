@@ -487,6 +487,10 @@
     {
       "new": "    consts.camera.x = frustumTransform.m[12];\n    consts.camera.y = frustumTransform.m[13];\n    consts.camera.z = frustumTransform.m[14];\n",
       "old": "    consts.cameraX = frustumTransform.m[12];\n    consts.cameraY = frustumTransform.m[13];\n    consts.cameraZ = frustumTransform.m[14];\n"
+    },
+    {
+      "new": "bool globalUseGrid = true;  // [CHOSEN, not recovered] invented global variable, name guessed\n",
+      "old": "bool globalUseGrid = true;\n"
     }
   ],
   "version": 1

@@ -4,7 +4,7 @@
 #include "SimpleTokenizer.h"
 #include "../../Core/Ids.h"
 #include "../../Core/StringUtil.h"
-#include <cstdio>
+#include <cstdio> // [CHOSEN, not recovered] only for the invented dead block
 #include <cstdlib>
 #include <ctime>
 namespace dice { namespace hfe {
@@ -60,7 +60,7 @@ bool PlayerRankInfo::clearRankNotification(int profileId)
     std::string url = getGameSpyUrl() + "ranknotification.aspx?pid=";
     url += formatString("%d", profileId);
     char buffer[256];
-    while (false)
+    while (false) // [CHOSEN, not recovered] invented dead block for stack size
     {
         std::sprintf(buffer, "%d %d %d", profileId, profileId, profileId);
         std::string a(buffer);

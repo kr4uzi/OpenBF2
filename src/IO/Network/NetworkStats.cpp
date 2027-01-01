@@ -237,7 +237,7 @@ void GraphicalNetworkStats::initGraphs()
         Debug(DebugTypeError, "IO/Network/NetworkStats.cpp", 259, "") << "Failed to create sentgraph";
     m_sentGraph->setHistorySize(200);
     m_sentGraph->setName(std::string("BandWidth [Kb/s]"));
-    {
+    {  // [CHOSEN, not recovered] scope block for stack layout
         const float bandwidthRect[] = { 10.0f, 400.0f, 200.0f, 80.0f };
         m_sentGraph->setRect(bandwidthRect);
     }
@@ -259,7 +259,7 @@ void GraphicalNetworkStats::initGraphs()
     if (!m_receivedGraph)
         Debug(DebugTypeError, "IO/Network/NetworkStats.cpp", 287, "") << "Failed to create sentgraph";
     m_receivedGraph->setHistorySize(200);
-    {
+    {  // [CHOSEN, not recovered] scope block for stack layout
         const float receivedRect[] = { 10.0f, 400.0f, 200.0f, 80.0f };
         m_receivedGraph->setRect(receivedRect);
     }
@@ -286,7 +286,7 @@ void GraphicalNetworkStats::initGraphs()
     m_streamGraph->addLegend(std::string("Player"), streamColors[0]);
     m_streamGraph->addLegend(std::string("Event"), streamColors[1]);
     m_streamGraph->addLegend(std::string("Ghost"), streamColors[2]);
-    {
+    {  // [CHOSEN, not recovered] scope block for stack layout
         const float streamRect[] = { 10.0f, 250.0f, 200.0f, 80.0f };
         m_streamGraph->setRect(streamRect);
     }
@@ -301,7 +301,7 @@ void GraphicalNetworkStats::initGraphs()
     m_ghostGraph->initialize(200, getStatsSize());
     m_ghostGraph->setName(std::string("GhostGraph"));
     m_ghostGraph->setColor(0xffffffffu);
-    {
+    {  // [CHOSEN, not recovered] scope block for stack layout
         const float ghostRect[] = { 10.0f, 10.0f, 200.0f, 80.0f };
         m_ghostGraph->setRect(ghostRect);
     }
@@ -312,7 +312,7 @@ void GraphicalNetworkStats::initGraphs()
     }
     delete[] colors;
     std::map<std::string, RegistredNetworkStats*>::const_iterator it(0);
-    const std::map<std::string, RegistredNetworkStats*>* stats = RegistredNetworkStats::getNetworkStatsMap();
+    const std::map<std::string, RegistredNetworkStats*>* stats = RegistredNetworkStats::getNetworkStatsMap();  // [CHOSEN, not recovered] const map pointer guessed
     for (it = stats->begin(); it != stats->end(); ++it) {
         unsigned int color = 0xff000000u | ((static_cast<int>(it->second->m_colour.x) & 0xffu) << 16) |
             ((static_cast<int>(it->second->m_colour.y) & 0xffu) << 8) |

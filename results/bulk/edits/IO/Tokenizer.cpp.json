@@ -23,6 +23,10 @@
     {
       "new": "    if (index + count >= owner->m_count)\n    {\n        if (false)\n            Debug(DebugTypeError, \"IO/Tokenizer.cpp\", 100, \"\") << \"token index out of range\";\n        index = owner->m_tokens[owner->m_count].index;\n    }\n    else\n    {\n        index += count;\n    }\n    *this = owner->m_tokens[index];\n    return *this;\n}\n",
       "old": "    Tokenizer* const tokenizer = owner;\n    const unsigned int target = index + count;\n    if (target >= tokenizer->m_count)\n        index = tokenizer->m_tokens[tokenizer->m_count].index;\n    else\n        index = target;\n    *this = tokenizer->m_tokens[index];\n    return *this;\n}\n"
+    },
+    {
+      "new": "        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
+      "old": "        if (false)\n"
     }
   ],
   "version": 1

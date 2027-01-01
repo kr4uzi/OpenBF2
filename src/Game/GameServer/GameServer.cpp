@@ -441,7 +441,7 @@ int GameServer::createAndSpawnAIPlayer(const std::string& name, int teamId, int 
 /* RECON: different 33:45454 */ {
      
      
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0, "")
             << "Creating ai player.";
 
@@ -801,11 +801,11 @@ bool GameServer::handleUnloadLevel()
 }
 
 bool GameServer::loadPath(const std::string& levelName)
-/* RECON: different 33:52066 */ {
+{
     limitCoopPlayers();
 
      
-    bf2crt::srand((int)(g_system->getWallClockTime() * 1000.0));     
+    bf2crt::srand((unsigned int)(g_system->getWallClockTime() * 1000.0));
     m_mapInfo.setChallengeOrdinal(bf2crt::rand() % 10);              
 
     if (m_loadState)                                         
@@ -817,15 +817,9 @@ bool GameServer::loadPath(const std::string& levelName)
     eventManager->postEvent(static_cast<EventCategory>(2), 3, 0, 0.0f);
     m_loadState = 1;                                         
 
-    if (squadManager)
+    if (!squadManager)
     {
-         
-         
-        if (!settings->boolGet("dropDynamicSpawns", false))
-            static_cast<ISquadManager*>(squadManager)->reAddDynamicSpawnGroups();    
-    }
-    else
-    {
+        BF_ASSERT(classManager);  // [CHOSEN, not recovered] compiled-out check guessed
         squadManager = classManager->createInstance(
             CID_SquadManager, IID_ISquadManager, 0);         
                                                              
@@ -835,6 +829,10 @@ bool GameServer::loadPath(const std::string& levelName)
             Debug(DEBUGTYPE_6, "Game/GameServer/GameServer.cpp", 3789)
                 << "Failed to init squadManager";
         }
+    }
+    else if (!settings->boolGet("dropDynamicSpawns", false))
+    {
+        static_cast<ISquadManager*>(squadManager)->reAddDynamicSpawnGroups();
     }
 
      
@@ -850,7 +848,10 @@ bool GameServer::loadPath(const std::string& levelName)
     else if (compareIgnoreCase(entryMode, "gpm_coop") == 0)
         settings->boolSet("UseAI", true);
     if (settings->boolGet("UseAI", false))
-        bf2Engine->loadAI();                                 
+    {
+        BF_ASSERT(bf2Engine);  // [CHOSEN, not recovered] compiled-out check guessed
+        bf2Engine->loadAI();
+    }
 
      
      
@@ -861,10 +862,8 @@ bool GameServer::loadPath(const std::string& levelName)
     }
 
      
-    int maxPlayers = entry->mapSize;                         
-    if (!maxPlayers)
-        maxPlayers = serverSettings->getMaxPlayers();
-    m_mapInfo.setMaxNumberOfPlayers(maxPlayers);
+    m_mapInfo.setMaxNumberOfPlayers(entry->mapSize ? entry->mapSize
+                                                   : serverSettings->getMaxPlayers());
     m_mapInfo.setGameMode(entry->gameMode);
     m_mapInfo.setLevelPath(settings->stringGet("GSLevelDirectory", ""));
     m_mapInfo.setMapName(entry->name);
@@ -877,8 +876,7 @@ bool GameServer::loadPath(const std::string& levelName)
 
      
      
-    std::string path = settings->stringGet("GSLevelDirectory", "") + levelName;
-    path += "/";
+    std::string path = settings->stringGet("GSLevelDirectory", "") + levelName + "/";
 
     clientLoadLevel(-1);                                     
     waitForClients();
@@ -901,7 +899,7 @@ bool GameServer::loadPath(const std::string& levelName)
     if (m_abortLoadingLevel)                                 
         return handleUnloadLevel();
 
-    m_levelFingerprint = LoadLevelFingerprint() ? 1 : 0;     
+    m_levelFingerprint = LoadLevelFingerprint();
     m_loadState = 2;                                         
     return loaded;                                           
 }
@@ -1710,6 +1708,7 @@ void GameServer::onContentCheckEvent(int connectionId, const unsigned char* misc
                                    const unsigned char* archiveHash, const unsigned char* levelHash)
 /* RECON: different 33:64490 */ {
     IClientConnection* const client = getClient(connectionId);
+    BF_ASSERT(client);
     if (client && static_cast<ClientConnection*>(client)->m_connectionState <= 1)
         return;
     if (!serverInfo->m_block.useContentChecking)
@@ -1720,46 +1719,55 @@ void GameServer::onContentCheckEvent(int connectionId, const unsigned char* misc
     const std::string level = io::hash_to_string(levelHash);
     const int ordinal = m_mapInfo.getChallengeOrdinal();
     bool valid = false;
-    const __typeof__(m_stdArchiveMd5.find(ordinal)) standard = m_stdArchiveMd5.find(ordinal);
-    const __typeof__(m_stdArchiveModMd5.find(ordinal)) standardMod = m_stdArchiveModMd5.find(ordinal);
-    const __typeof__(m_bstArchiveMd5.find(ordinal)) alternate = m_bstArchiveMd5.find(ordinal);
-    const __typeof__(m_bstArchiveModMd5.find(ordinal)) alternateMod = m_bstArchiveModMd5.find(ordinal);
-    if ((standard != m_stdArchiveMd5.end() || standardMod != m_stdArchiveModMd5.end() ||
-         alternate != m_bstArchiveMd5.end() || alternateMod != m_bstArchiveModMd5.end()) &&
-        m_miscHashMd5 == misc)
+    std::map<int, std::string>::const_iterator standard = m_stdArchiveMd5.find(ordinal);
+    std::map<int, std::string>::const_iterator standardMod = m_stdArchiveModMd5.find(ordinal);
+    std::map<int, std::string>::const_iterator alternate = m_bstArchiveMd5.find(ordinal);
+    std::map<int, std::string>::const_iterator alternateMod = m_bstArchiveModMd5.find(ordinal);
+    const bool known = standard != m_stdArchiveMd5.end() || standardMod != m_stdArchiveModMd5.end() ||
+                       alternate != m_bstArchiveMd5.end() || alternateMod != m_bstArchiveModMd5.end();
+    if (known && m_miscHashMd5 == misc)
     {
-        if (!m_levelFingerprint)
-            valid = true;  
-        else
+        if (m_levelFingerprint)
         {
-            const __typeof__(m_levelFingerprintStrings.find(ordinal)) fingerprint = m_levelFingerprintStrings.find(ordinal);
-             
-             
+            std::map<int, std::string>::const_iterator fingerprint = m_levelFingerprintStrings.find(ordinal);
+
+
             if (fingerprint != m_levelFingerprintStrings.end() &&
                 (standard->second == archive || standardMod->second == archive ||
                  alternate->second == archive || alternateMod->second == archive) &&
                 fingerprint->second == level)
                 valid = true;
         }
+        else
+        {
+            IClientConnection* const connection = getConnection(connectionId);  // [CHOSEN, not recovered] duplicated block, listing disproves it
+            if (connection)
+                connection->setContentValid(true);
+            return;  // [CHOSEN, not recovered] early return, listing disproves it
+        }
     }
 
-     
+
     world::IPlayer* const player = world::playerManager->getPlayerFromId(connectionId);
-    if (valid)
-    {
-        IClientConnection* const connection = getConnection(connectionId);
-        if (connection)
-            connection->setContentValid(true);
-    }
-    else
+    if (!valid)
     {
         std::stringstream message;
         std::string playerName;
+        if (assertionsEnabled)  // [CHOSEN, not recovered] invented debug statement and text
+            Debug(DebugTypeInfo, "Game/GameServer/GameServer.cpp", 0, "")
+                << "content check failed," << std::string(" archive ") << archive
+                << std::string(" level ") << level;
         if (player)
             playerName = std::string(" (") + player->getName() + std::string(")");
         message << "dep: kicking client " << connectionId << playerName << " for using modified data";
         io::mainConsole->output(message.str());
-        m_disconnectTypes[connectionId] = DisconnectType(connectionId, 27, std::string());
+        m_disconnectTypes[connectionId] = DisconnectType(connectionId, 27, "");
+    }
+    else
+    {
+        IClientConnection* const connection = getConnection(connectionId);
+        if (connection)
+            connection->setContentValid(true);
     }
 }
 
@@ -3070,7 +3078,7 @@ bool GameServer::onNewConnection(int connectionId)
         isDemo ? CONNECTIONDEMOMODE_1 : CONNECTIONDEMOMODE_0);
     if (!conn)
     {
-        if (false)
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0, "")
                 << "Failed to create server connection.";
         return false;
@@ -3309,7 +3317,7 @@ void GameServer::chokeBandwidth()
 /* RECON: different 33:54172 */ {
     typedef std::map<unsigned char, IClientConnection*>::iterator ConnIt;
 
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0, "")
             << "Choking bandwidth.";
 
@@ -4024,7 +4032,7 @@ void GameServer::closeClientConnection(int connectionId, unsigned int reason, co
     IClientConnection* const connection = getClient(connectionId);
     if (!connection)
     {
-        if (false)
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0, "")
                 << "Failed to close client connection.";
         return;
@@ -4678,7 +4686,7 @@ void GameServer::debugShowActiveGhosts(int connectionId)
 void GameServer::debugShowStreamManagerSizes()
 /* RECON: different 33:31889 */ {
     std::map<unsigned char, IClientConnection*>::iterator it(0);
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
 
     for (it = m_connections.begin(); it != m_connections.end(); ++it)
     {
@@ -4711,7 +4719,7 @@ int GameServer::getTotalActiveGhosts()
  
 bool GameServer::getPlayerConnectionIpAndPort(world::IPlayer* player, std::string& out)
 {
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     return player ? getConnectionIpAndPort(player->getId(), out) : false;
 }
 

@@ -39,6 +39,10 @@
     {
       "new": "    m_cacheMode = true;\n    m_parser.clear();\n    std::string url = getGameSpyUrl() + \"getunlocksinfo.aspx?pid=\";\n    url += formatString(\"%d\", profileId);\n    char buffer[260];\n    if (!get(url, false))\n        return false;\n    return true;\n}\n",
       "old": "    m_cacheMode = true;\n    m_parser.clear();\n    std::string url = getGameSpyUrl() + \"getunlocksinfo.aspx?pid=\";\n    url += formatString(\"%d\", profileId);\n    return get(url, false);\n}\n"
+    },
+    {
+      "new": "    char buffer[260];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[260];\n"
     }
   ],
   "version": 1

@@ -147,19 +147,19 @@ IObject* RotationalBundleTemplate::createObject() const { return new RotationalB
  
  
 namespace {
-inline bool isSameVector(const Vec3& a, const Vec3& b)
+inline bool isSameVector(const Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] helper and its name invented
 /* RECON: unverified */ {
     return std::fabs(a.x - b.x) <= 1.1920929e-7f && std::fabs(a.y - b.y) <= 1.1920929e-7f && std::fabs(a.z - b.z) <= 1.1920929e-7f;
 }
-inline bool isDifferentVector(const Vec3& a, const Vec3& b)
+inline bool isDifferentVector(const Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] helper and its name invented
 /* RECON: unverified */ {
     return !isSameVector(a, b);
 }
-inline bool isSameVector(const Vec2& a, const Vec2& b)
+inline bool isSameVector(const Vec2& a, const Vec2& b)  // [CHOSEN, not recovered] helper and its name invented
 /* RECON: unverified */ {
     return std::fabs(a.x - b.x) + std::fabs(a.y - b.y) <= 1.1920929e-7f;
 }
-inline bool isSameScalar(float a, float b)
+inline bool isSameScalar(float a, float b)  // [CHOSEN, not recovered] helper and its name invented
 /* RECON: unverified */ {
     return std::fabs(a - b) <= 1.1920929e-7f;
 }
@@ -168,7 +168,7 @@ inline bool isSameScalar(float a, float b)
 bool RotationalBundleTemplate::makeScript(io::IStream* stream)
 {
     if (!BundleTemplate::makeScript(stream)) return false;
-    std::ostringstream out;
+    std::ostringstream out;  // [CHOSEN, not recovered] local names in this function chosen
     if (isDifferentVector(m_minRotation, TemplateVec3(0.0f, 0.0f, 0.0f)))
     {
         std::ostream& line = out << "ObjectTemplate.setMinRotation ";

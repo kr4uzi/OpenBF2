@@ -284,7 +284,7 @@ void GenericFireArm::enableCachedObject()
  
 void GenericFireArm::initComponents()
 {
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DEBUGTYPE_6, "Game/Objects/Weapons/GenericFireArm.cpp", __LINE__)
             << "initComponents";
 
@@ -464,6 +464,23 @@ int GenericFireArm::getOwnerId()
  
  
  
+IObject* findClosestParentHavingNetworkable(IObject* object);
+
+namespace {
+inline IPlayerControlObject* findParentPlayerControlObject(IObject* object)
+/* RECON: unverified */ {
+    while (object)
+    {
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
+            object->queryInterface(IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+        object = object->getParent();
+    }
+    return 0;
+}
+}
+
 void GenericFireArm::handleUpdate(float deltaTime, unsigned int flags)
 /* RECON: different 33:47144 */ {
     if (flags & 4u)
@@ -495,7 +512,7 @@ void GenericFireArm::handleUpdate(float deltaTime, unsigned int flags)
             static const io::PlayerInputMap firingButtons[3] = {
                 io::PIFire, io::PIAltFire, io::PIFlareFire
             };
-            for (int i = 0; i != 3; ++i)
+            for (int i = 0; i < 3; ++i)
             {
                 player->setCurrentFiringButton(firingButtons[i]);
                 internalHandleMessage(
@@ -513,18 +530,10 @@ void GenericFireArm::handleUpdate(float deltaTime, unsigned int flags)
 
     if (m_pendingActiveWeapon)
     {
-        if (getPlayer())
+        IPlayer* owner = getPlayer();
+        if (owner)
         {
-            IObject* closest = 0;
-            for (IObject* object = this; object; object = object->getParent())
-            {
-                if (object->getNetworkable())
-                {
-                    closest = object;
-                    break;
-                }
-            }
-
+            IObject* closest = findClosestParentHavingNetworkable(this);
             if (closest && closest->getTemplate()->getClassID() == CID_SoldierTemplate)
             {
                 IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(
@@ -537,13 +546,7 @@ void GenericFireArm::handleUpdate(float deltaTime, unsigned int flags)
         return;
     }
 
-    IPlayerControlObject* pco = 0;
-    for (IObject* object = this; object && !pco; object = object->getParent())
-    {
-        pco = static_cast<IPlayerControlObject*>(
-            object->queryInterface(IID_IPlayerControlObject));
-    }
-
+    IPlayerControlObject* pco = findParentPlayerControlObject(this);
     if (!busy(false))
     {
         const bool weaponIsActive = pco && pco->getOccupingPlayer()
@@ -590,7 +593,7 @@ void GenericFireArm::handleUpdate(float deltaTime, unsigned int flags)
     if (m_animationComp)
     {
         m_animationComp->updateOnZooming(getZoom());
-        m_animationComp->updateOnFiring(fireState);
+        m_animationComp->updateOnFiring(static_cast<FireState>(getFireState()));
     }
 
     if (getFireState() == 0)
@@ -603,11 +606,12 @@ void GenericFireArm::handleUpdate(float deltaTime, unsigned int flags)
         if (m_ammoComp->getSignalReloadComplete())
         {
             if (m_fireComp)      m_fireComp->postReload();
-            m_ammoComp->postReload();
+            if (m_ammoComp)      m_ammoComp->postReload();
             if (m_animationComp) m_animationComp->postReload();
             if (m_soundComp)     m_soundComp->postReload();
-            if (m_radioGLComponent)
-                static_cast<IRadioGLComp*>(m_radioGLComponent)->setUseMessageEnabled(true);
+            IRadioGLComp* radio = static_cast<IRadioGLComp*>(m_radioGLComponent);
+            if (radio)
+                radio->setFailMessageEnabled(true);
         }
 
         if (m_ammoComp->getSignalReload()
@@ -1762,7 +1766,7 @@ void GenericFireArm::disableWeapon()
  
 int GenericFireArm::getMaxProjectilesToFire(int fireCount)
 {
-    if (false)
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DEBUGTYPE_6, "Game/Objects/Weapons/GenericFireArm.cpp", __LINE__)
             << "getMaxProjectilesToFire";
 
@@ -1849,7 +1853,7 @@ void GenericFireArm::projectileWasReset(IObject* projectile)
 }
 
  
-void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplayMode mode)
+void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplayMode mode) // [CHOSEN, not recovered] position in file chosen by register state
 /* RECON: different 33:54680 */ {
     const bool keepCurrent = (mode == 1);
     IObject* self = static_cast<IObject*>(queryInterface(IID_IObject));

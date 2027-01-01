@@ -111,6 +111,14 @@
     {
       "new": "            struct\n            {\n                int playerId;\n                int orderId;\n            } aiPayload;\n            aiPayload.playerId = *it;\n            aiPayload.orderId = order.orderId;\n            eventManager->postEvent(ECAI, 9, &aiPayload, 0.0f);\n",
       "old": "            int aiPayload[2] = { *it, order.orderId };\n            eventManager->postEvent(ECAI, 9, aiPayload, 0.0f);\n"
+    },
+    {
+      "new": "void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order, // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "void SquadManager::issueSquadOrder(int teamId, int squadId, SquadOrder& order,\n"
+    },
+    {
+      "new": "                int playerId; // [CHOSEN, not recovered] guessed payload field name\n                int orderId; // [CHOSEN, not recovered] guessed payload field name\n",
+      "old": "                int playerId;\n                int orderId;\n"
     }
   ],
   "version": 1

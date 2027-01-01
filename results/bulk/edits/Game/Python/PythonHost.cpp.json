@@ -331,6 +331,22 @@
     {
       "new": "    return false;\n",
       "old": "\n    Py_XDECREF(result);\n    Py_XDECREF(init);\n    Py_XDECREF(module);\n    return true;\n"
+    },
+    {
+      "new": "    bool operator!() const { return m_object == 0; }  // [CHOSEN, not recovered] operator not proven by listing\n",
+      "old": "    bool operator!() const { return m_object == 0; }\n"
+    },
+    {
+      "new": "    BF_ASSERT(isInitialized());  // [CHOSEN, not recovered] assertion condition guessed\n",
+      "old": "    BF_ASSERT(isInitialized());\n"
+    },
+    {
+      "new": "            BF_ASSERT(false);  // [CHOSEN, not recovered] guessed assertion in character loop\n",
+      "old": "            BF_ASSERT(false);\n"
+    },
+    {
+      "new": "        *reinterpret_cast<PyRef*>(&g_pyHostData->m_gameModeDeinit) = deinit;  // [CHOSEN, not recovered] cast of the member guessed\n",
+      "old": "        *reinterpret_cast<PyRef*>(&g_pyHostData->m_gameModeDeinit) = deinit;\n"
     }
   ],
   "version": 1

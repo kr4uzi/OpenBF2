@@ -85,23 +85,23 @@ IObject* DestroyableObjectTemplate::createObject() const
 bool DestroyableObjectTemplate::makeScript(io::IStream* stream)
 {
     if (!SimpleObjectTemplate::makeScript(stream)) return false;
-    std::ostringstream out;
+    std::ostringstream out; // [CHOSEN, not recovered] guessed local name
     if (respawnDelay != 0.0f) out << "ObjectTemplate.respawnDelay " << respawnDelay << std::endl;
     if (nrOfRespawns != 1) out << "ObjectTemplate.nrOfRespawns " << nrOfRespawns << std::endl;
     if (usedByAi)
     {
         out << "ObjectTemplate.usedByAi " << usedByAi << std::endl;
         out << "ObjectTemplate.initiallyWalkable " << initiallyWalkable << std::endl;
-        std::ostream& minStream = out << "ObjectTemplate.minCorner ";
+        std::ostream& minStream = out << "ObjectTemplate.minCorner "; // [CHOSEN, not recovered] guessed local name
         minStream << minCorner[0] << '/';
         minStream << minCorner[1] << '/';
         minStream << minCorner[2] << std::endl;
-        std::ostream& maxStream = out << "ObjectTemplate.maxCorner ";
+        std::ostream& maxStream = out << "ObjectTemplate.maxCorner "; // [CHOSEN, not recovered] guessed local name
         maxStream << maxCorner[0] << '/';
         maxStream << maxCorner[1] << '/';
         maxStream << maxCorner[2] << std::endl;
     }
-    const std::string text = out.str();
+    const std::string text = out.str(); // [CHOSEN, not recovered] guessed local name
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
 

@@ -350,7 +350,7 @@ IObject* StickyCollisionComp::getHostObject() const
  
 const Mat4& StickyCollisionComp::getStickTransformation() const { return m_stickTransform; }
 
-bool StickyCollisionCompTemplate::makeScript(io::IStream* stream)
+bool StickyCollisionCompTemplate::makeScript(io::IStream* stream) // [CHOSEN, not recovered] position in file chosen by register state
 {
     std::ostringstream script;
     if (m_hasCollisionEffect)

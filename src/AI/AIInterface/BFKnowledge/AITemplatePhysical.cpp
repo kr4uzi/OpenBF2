@@ -92,7 +92,7 @@ void AITemplatePhysical::initFromObject(IAIObject* object)
     {
         world::ICollisionMesh* const mesh = static_cast<world::ICollisionMesh*>(
             world::object_detail::LayoutAccess::collisionMesh(object->getObject()));    
-        BF_ASSERT(mesh);
+        BF_ASSERT(mesh); // [CHOSEN, not recovered] guessed assertion condition
         const LocalBoundingBox* const box =mesh->getBoundingBox(1);                 
         const Vec3& min = box->m_min;
         const Vec3& max = box->m_max;

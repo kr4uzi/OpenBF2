@@ -38,7 +38,7 @@ WheelSound::WheelSound(const world::SpringTemplate* springTemplate, world::Sprin
     m_value = 0.0f;                                                                    
     {
         char debugName[320];
-        if (0)
+        if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             std::sprintf(debugName, "%s(%d): %s %p", __FILE__, __LINE__, "Rotation", spring);
     }
     m_sound = static_cast<ISound*>(springTemplate->createSoundFromTemplate(std::string("Rotation"), spring));    

@@ -111,6 +111,18 @@
     {
       "new": "    m_messageSettings.insert(std::make_pair(messageId, settings));\n    m_messageVoices.insert(std::make_pair(type, messageId));\n",
       "old": "    m_messageSettings.insert(std::make_pair(static_cast<unsigned char>(messageId), settings));\n    m_messageVoices.insert(std::make_pair(type, static_cast<unsigned char>(messageId)));\n"
+    },
+    {
+      "new": "    BF_ASSERT(messageId != -1); // [CHOSEN, not recovered] guessed assertion condition\n",
+      "old": "    BF_ASSERT(messageId != -1);\n"
+    },
+    {
+      "new": "    BF_ASSERT(it != m_radioMessageTypes.end()); // [CHOSEN, not recovered] guessed assertion condition\n",
+      "old": "    BF_ASSERT(it != m_radioMessageTypes.end());\n"
+    },
+    {
+      "new": "    AIRadioMessageType& type = *reinterpret_cast<AIRadioMessageType*>(settings.m_opaque0); // [CHOSEN, not recovered] guessed cast of an opaque member\n",
+      "old": "    AIRadioMessageType& type = *reinterpret_cast<AIRadioMessageType*>(settings.m_opaque0);\n"
     }
   ],
   "version": 1

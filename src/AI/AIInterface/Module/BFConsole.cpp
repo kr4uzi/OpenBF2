@@ -997,11 +997,11 @@ void BFConsole::addAIRadioMessage(const std::string& name, float modifier, float
 {
     int messageId;
     static_cast<GameLogic*>(gameLogic)->getVoiceMessages()->namesToIds(&messageId, 0, 0, name, "", "");
-    BF_ASSERT(messageId != -1);
+    BF_ASSERT(messageId != -1); // [CHOSEN, not recovered] guessed assertion condition
     std::map<std::string, AIRadioMessageType>::iterator it = m_radioMessageTypes.find(name);
-    BF_ASSERT(it != m_radioMessageTypes.end());
+    BF_ASSERT(it != m_radioMessageTypes.end()); // [CHOSEN, not recovered] guessed assertion condition
     AIRadioMessageSettings settings;
-    AIRadioMessageType& type = *reinterpret_cast<AIRadioMessageType*>(settings.m_opaque0);
+    AIRadioMessageType& type = *reinterpret_cast<AIRadioMessageType*>(settings.m_opaque0); // [CHOSEN, not recovered] guessed cast of an opaque member
     type = it->second;
     settings.m_modifier = modifier;
     settings.m_maxSendPeriod = maxSendPeriod;

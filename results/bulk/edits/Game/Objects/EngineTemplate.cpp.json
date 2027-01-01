@@ -99,6 +99,14 @@
     {
       "new": "    return ((((((((1.0f)-(frac)))*(m_distributionA.m_samples[index])))+(((frac)*(m_distributionA.m_samples[index + 1])))))*(m_torque));\n}\n",
       "old": "    return ((((((((1.0f)-(frac)))*(m_distributionA.m_samples[index])))+(((frac)*(m_distributionA.m_samples[index + 1])))))*(m_torque));\n#endif\n}\n"
+    },
+    {
+      "new": "{\n    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size\n    (void)buffer;\n",
+      "old": "{\n    char buffer[336];\n    (void)buffer;\n"
+    },
+    {
+      "new": "     \n    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size\n    (void)buffer;\n",
+      "old": "     \n    char buffer[336];\n    (void)buffer;\n"
     }
   ],
   "version": 1

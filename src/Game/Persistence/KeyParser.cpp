@@ -46,7 +46,7 @@ KeyMap::KeyMap() {}
 KeyMap::~KeyMap() {}
 KeyMap::Key* KeyMap::findKey(const std::string& name)
 /* RECON: different 33:15791 */ {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     for (unsigned int i = 0; i < m_keys.size(); ++i)
         if (compareIgnoreCase(m_keys[i].key, name) == 0)
             return &m_keys[i];
@@ -54,7 +54,7 @@ KeyMap::Key* KeyMap::findKey(const std::string& name)
 }
 KeyMap::Key* KeyMap::getKey(unsigned int index)
 {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     return index < m_keys.size() ? &m_keys[index] : 0;
 }
 void KeyMap::addKey(const Key& key) { m_keys.push_back(key); }

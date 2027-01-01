@@ -27,6 +27,14 @@
     {
       "new": "    char buffer[304]; return stream;\n",
       "old": "    return stream;\n"
+    },
+    {
+      "new": "{   char text[336];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "{   char text[336];\n"
+    },
+    {
+      "new": "    char buffer[304]; return stream;  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[304]; return stream;\n"
     }
   ],
   "version": 1

@@ -556,26 +556,26 @@ float dequantiseUnit12(io::BitStream& stream)
     return static_cast<float>(f);
 }
 
-inline float largest(float a, float b)
+inline float largest(float a, float b)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     return a < b ? b : a;
 }
 
 // A value from 0 to 1.
-inline float readFraction(io::BitStream& stream, unsigned int bits)
+inline float readFraction(io::BitStream& stream, unsigned int bits)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     return static_cast<float>(static_cast<double>(stream.readUnsigned(bits)) /
                               static_cast<double>((1u << bits) - 1u));
 }
 
-inline float readRange(io::BitStream& stream, float lower, float upper, unsigned int bits)
+inline float readRange(io::BitStream& stream, float lower, float upper, unsigned int bits)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     const float span = upper - lower;
     return readFraction(stream, bits) * span + lower;
 }
 
 // A value from -scale to scale; the step next to zero reads as zero.
-inline float readScaled(io::BitStream& stream, float scale, unsigned int bits)
+inline float readScaled(io::BitStream& stream, float scale, unsigned int bits)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
     float centre = readFraction(stream, bits) * 2.0f - 1.0f;
     const float threshold = bits == 16 ? 3.0518044e-05f : 0.00048840052f;

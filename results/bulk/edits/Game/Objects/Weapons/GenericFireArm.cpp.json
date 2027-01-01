@@ -355,6 +355,50 @@
     {
       "new": "    m_activeDisplayObject = object;\n}\n\nbool GenericFireArm::busy(bool exceptSelf)\n{\n    return busyExcept(0, exceptSelf);\n}\n",
       "old": "    m_activeDisplayObject = object;\n}\n"
+    },
+    {
+      "new": " \nIObject* findClosestParentHavingNetworkable(IObject* object);\n\nnamespace {\ninline IPlayerControlObject* findParentPlayerControlObject(IObject* object)\n{\n    while (object)\n    {\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            return pco;\n        object = object->getParent();\n    }\n    return 0;\n}\n}\n\nvoid GenericFireArm::handleUpdate(float deltaTime, unsigned int flags)\n",
+      "old": " \nvoid GenericFireArm::handleUpdate(float deltaTime, unsigned int flags)\n"
+    },
+    {
+      "new": "            for (int i = 0; i < 3; ++i)\n",
+      "old": "            for (int i = 0; i != 3; ++i)\n"
+    },
+    {
+      "new": "    {\n        IPlayer* owner = getPlayer();\n        if (owner)\n        {\n",
+      "old": "    {\n        if (getPlayer())\n        {\n"
+    },
+    {
+      "new": "            IObject* closest = findClosestParentHavingNetworkable(this);\n",
+      "old": "            IObject* closest = 0;\n            for (IObject* object = this; object; object = object->getParent())\n            {\n                if (object->getNetworkable())\n                {\n                    closest = object;\n                    break;\n                }\n            }\n\n"
+    },
+    {
+      "new": "    IPlayerControlObject* pco = findParentPlayerControlObject(this);\n",
+      "old": "    IPlayerControlObject* pco = 0;\n    for (IObject* object = this; object && !pco; object = object->getParent())\n    {\n        pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n    }\n\n"
+    },
+    {
+      "new": "        m_animationComp->updateOnFiring(static_cast<FireState>(getFireState()));\n",
+      "old": "        m_animationComp->updateOnFiring(fireState);\n"
+    },
+    {
+      "new": "            if (m_ammoComp)      m_ammoComp->postReload();\n",
+      "old": "            m_ammoComp->postReload();\n"
+    },
+    {
+      "new": "            IRadioGLComp* radio = static_cast<IRadioGLComp*>(m_radioGLComponent);\n            if (radio)\n                radio->setFailMessageEnabled(true);\n",
+      "old": "            if (m_radioGLComponent)\n                static_cast<IRadioGLComp*>(m_radioGLComponent)->setUseMessageEnabled(true);\n"
+    },
+    {
+      "new": "void GenericFireArm::initComponents()\n{\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        Debug(DEBUGTYPE_6, \"Game/Objects/Weapons/GenericFireArm.cpp\", __LINE__)\n            << \"initComponents\";\n",
+      "old": "void GenericFireArm::initComponents()\n{\n    if (false)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Weapons/GenericFireArm.cpp\", __LINE__)\n            << \"initComponents\";\n"
+    },
+    {
+      "new": "int GenericFireArm::getMaxProjectilesToFire(int fireCount)\n{\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        Debug(DEBUGTYPE_6, \"Game/Objects/Weapons/GenericFireArm.cpp\", __LINE__)\n            << \"getMaxProjectilesToFire\";\n",
+      "old": "int GenericFireArm::getMaxProjectilesToFire(int fireCount)\n{\n    if (false)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Weapons/GenericFireArm.cpp\", __LINE__)\n            << \"getMaxProjectilesToFire\";\n"
+    },
+    {
+      "new": "void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplayMode mode) // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplayMode mode)\n"
     }
   ],
   "version": 1

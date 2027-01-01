@@ -326,7 +326,7 @@ public:
     };
 
 private:
-    struct BucketHash
+    struct BucketHash  // [CHOSEN, not recovered] invented helper struct, name guessed
     {
         BucketHash() /* RECON: unverified */ {}
     };

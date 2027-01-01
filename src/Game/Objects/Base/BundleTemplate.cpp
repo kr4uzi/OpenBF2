@@ -265,8 +265,8 @@ bool BundleTemplate::readBinary(io::IStream* stream)
 
 
 
-    char buffer[304];
-    if (false)
+    char buffer[304];  // [CHOSEN, not recovered] unused buffer for stack size
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         printf("%s %d %d %d\n", "readBinary", 0, 0, 0);
     readValue(stream, m_explodePartAtDestroy);
 
@@ -291,8 +291,8 @@ bool BundleTemplate::writeBinary(io::IStream* stream) const
         return false;
 
 
-    char buffer[320];
-    if (false)
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
+    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         printf("%s %d %d %d\n", "writeBinary", 0, 0, 0);
     bool explode = m_explodePartAtDestroy;
     stream->write(&explode, 1);
@@ -390,8 +390,8 @@ void BundleTemplate::addTemplate(const std::string& templateName)
 /* RECON: unverified 33:32734 */ {
     if (templateName.substr(0, 2) == "S_")
     {
-        char buffer[288];
-        if (false)
+        char buffer[288];  // [CHOSEN, not recovered] unused buffer for stack size
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             printf("%s %d %d %d\n", "addTemplate", 0, 0, 0);
         for (unsigned int i = 0; i < m_templateInfos.size(); ++i)
         {

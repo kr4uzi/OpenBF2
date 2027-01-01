@@ -221,6 +221,15 @@ void getAllChildren(world::IObject* object, std::vector<world::IObject*>& out, I
         getAllChildren(child, out, filter);
 }
 
+// getAllChildren with its first level expanded in the caller.
+inline void getObjectAndChildren(world::IObject* object, std::vector<world::IObject*>& out, IObjectPredicate* filter)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    if (!filter || filter->predicate(object))
+        out.push_back(object);
+    for (world::IObject* child = object->getChild(); child; child = child->getChild())
+        getAllChildren(child, out, filter);
+}
+
  
  
  
@@ -380,15 +389,36 @@ public:
 
  
  
-inline float randomUnit()
+inline int nextRandom()  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
-    return static_cast<float>(static_cast<int>(((Rand.getRaw() >> 7) | 1u) + 1u)) * 5.9604645e-08f;
+    int seed = static_cast<int>(Rand.m_seed);
+    int low = (seed & 0xffff) * 24112;
+    int high = (seed >> 16) * 24112 + (low >> 16);
+    seed = ((low & 0xffff) - 0x7fffffff) + ((high & 0x7fff) << 16) + (high >> 15);
+    if (seed < 0)
+        seed += 0x7fffffff;
+    low = (seed & 0xffff) * 26143;
+    high = (seed >> 16) * 26143 + (low >> 16);
+    seed = ((low & 0xffff) - 0x7fffffff) + ((high & 0x7fff) << 16) + (high >> 15);
+    if (seed < 0)
+        seed += 0x7fffffff;
+    Rand.m_seed = static_cast<unsigned int>(seed);
+    return seed;
 }
 
-inline unsigned int randomIndex(float hi)
+inline float randomUnit()  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
-    const float lo = 0.0f;
-    return static_cast<unsigned int>(static_cast<long long>(lo + (hi - lo) * randomUnit() + 0.5f));
+    return static_cast<float>(((nextRandom() >> 7) | 1) + 1) * 5.9604645e-08f;
+}
+
+inline float randomRange(float lo, float hi)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    return lo + randomUnit() * (hi - lo);
+}
+
+inline unsigned int randomIndex(float hi)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    return static_cast<unsigned int>(static_cast<long long>(randomRange(0.0f, hi) + 0.5f));
 }
 
  
@@ -402,7 +432,72 @@ inline Vec3 transformPoint(const Vec3& p, const Mat4& m)
     return out;
 }
 
- 
+inline void setVector(float* v, float x, float y, float z)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+
+// The same transformation with all three coordinates computed before the first is stored.
+inline void transformTo(Vec3& out, const Vec3& p, const Mat4& m)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    setVector(&out.x,
+              m.m[0] * p.x + m.m[4] * p.y + m.m[8] * p.z + m.m[12],
+              m.m[1] * p.x + m.m[5] * p.y + m.m[9] * p.z + m.m[13],
+              m.m[2] * p.x + m.m[6] * p.y + m.m[10] * p.z + m.m[14]);
+}
+
+inline Vec3 transformed(const Vec3& p, const Mat4& m)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    Vec3 out;
+    transformTo(out, p, m);
+    return out;
+}
+
+inline Vec3 edgeVector(const Vec3& to, const Vec3& from)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    return Vec3(to.x - from.x, to.y - from.y, to.z - from.z);
+}
+
+inline void assignVector(Vec3& to, const Vec3& from)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    setVector(&to.x, from.x, from.y, from.z);
+}
+
+inline void setRow(float* row, float x, float y, float z, float w)  // [CHOSEN, not recovered] file-local helper, name chosen
+/* RECON: unverified */ {
+    row[0] = x;
+    row[1] = y;
+    row[2] = z;
+    row[3] = w;
+}
+
+// A matrix copy made row by row; the rows are cleared before they are set.
+class RowMatrix  // [CHOSEN, not recovered] file-local helper class, name chosen
+{
+public:
+    RowMatrix(const Mat4& source)
+    /* RECON: unverified */ {
+        setRow(&m_rows[0].x, source.m[0], source.m[1], source.m[2], source.m[3]);
+        setRow(&m_rows[1].x, source.m[4], source.m[5], source.m[6], source.m[7]);
+        setRow(&m_rows[2].x, source.m[8], source.m[9], source.m[10], source.m[11]);
+        setRow(&m_rows[3].x, source.m[12], source.m[13], source.m[14], source.m[15]);
+    }
+
+    Mat4& matrix() /* RECON: unverified */ { return reinterpret_cast<Mat4&>(*this); }
+
+private:
+    Vec4 m_rows[4];
+};
+
+struct MeshFace  // [CHOSEN, not recovered] file-local helper struct, name chosen
+{
+    unsigned short a, b, c;
+    unsigned short material;
+};
+
+
 void appendBoxTopology(IAIObjectEnvironment::Mesh& mesh)
 /* RECON: unverified */ {
     static const int edges[18][2] = {
@@ -753,32 +848,35 @@ void BFObjectEnvironment::pickRandomSensePosition(Vec3& position, Vec3& localPos
     m_senseObjects.resize(0);
 
     CollisionPredicate collision;
-    getAllChildren(root, m_senseObjects, &collision);
+    getObjectAndChildren(root, m_senseObjects, &collision);
 
-    if (!m_senseObjects.empty())
+    if (!m_senseObjects.empty() == true)
     {
-        Mat4 rootInverse = root->getAbsoluteTransformation();                             
-        const Mat4 rootTransform = rootInverse;
-        rootInverse.setInverse(rootTransform);
+        RowMatrix rootInverse(root->getAbsoluteTransformation());
+        rootInverse.matrix().setInverse(RowMatrix(rootInverse.matrix()).matrix());
 
         world::ICollisionMesh* mesh = 0;
         world::IObject* chosen = 0;
-        while (!mesh && m_senseObjects.size() > 1)
+        while (!mesh)
         {
-            chosen = m_senseObjects[randomIndex(static_cast<float>(m_senseObjects.size()) - 1.0f)];
-            if (chosen->hasCollisionLod(0))
-                mesh = static_cast<world::ICollisionMesh*>(world::object_detail::LayoutAccess::collisionMesh(chosen));
+            if (m_senseObjects.size() > 1)
+            {
+                chosen = m_senseObjects[randomIndex(static_cast<float>(m_senseObjects.size()) - 1.0f)];
+                if (chosen->hasCollisionLod(0) == true)
+                    mesh = static_cast<world::ICollisionMesh*>(world::object_detail::LayoutAccess::collisionMesh(chosen));
+            }
+            else
+            {
+                chosen = m_senseObjects[0];
+                if (chosen->hasCollisionLod(0) == true)
+                    mesh = static_cast<world::ICollisionMesh*>(world::object_detail::LayoutAccess::collisionMesh(chosen));
+                break;
+            }
         }
-        if (!mesh)
-        {
-            chosen = m_senseObjects[0];
-            if (chosen->hasCollisionLod(0))
-                mesh = static_cast<world::ICollisionMesh*>(world::object_detail::LayoutAccess::collisionMesh(chosen));
-        }
+        BF_ASSERT(mesh);  // [CHOSEN, not recovered] compiled-out check guessed
 
-        const unsigned int faceCount = static_cast<unsigned int>(mesh->getFaceCount(0));    
-        const unsigned int vertexCount = mesh->getVertexCount(0);                          
-        Vec3 world;
+        const unsigned int faceCount = static_cast<unsigned int>(mesh->getFaceCount(0));
+        const unsigned int vertexCount = mesh->getVertexCount(0);
         if (faceCount)
         {
             const unsigned int face = randomIndex(static_cast<float>(faceCount) - 1.0f);
@@ -789,49 +887,29 @@ void BFObjectEnvironment::pickRandomSensePosition(Vec3& position, Vec3& localPos
                 u = 1.0f - u;
                 v = 1.0f - v;
             }
-            const unsigned short* const faces = static_cast<const unsigned short*>(mesh->getFaceVector(0));    
-            const Vec3* const vertices = static_cast<const Vec3*>(mesh->getVertexVector(0));                     
-            const unsigned short* const f = faces + face * 4;                               
-            const Vec3& p0 = vertices[f[0]];
-            Vec3 edge1;
-            edge1.x = vertices[f[1]].x - p0.x;
-            edge1.y = vertices[f[1]].y - p0.y;
-            edge1.z = vertices[f[1]].z - p0.z;
-            Vec3 edge2;
-            edge2.x = vertices[f[2]].x - p0.x;
-            edge2.y = vertices[f[2]].y - p0.y;
-            edge2.z = vertices[f[2]].z - p0.z;
-            localPosition.x = p0.x + edge1.x * u + edge2.x * v;
-            localPosition.y = p0.y + edge1.y * u + edge2.y * v;
-            localPosition.z = p0.z + edge1.z * u + edge2.z * v;
-            world = transformPoint(localPosition, chosen->getAbsoluteTransformation());
-        }
-        else if (vertexCount)
-        {
-            const unsigned int vertex = randomIndex(static_cast<float>(vertexCount - 1));
-            localPosition = static_cast<const Vec3*>(mesh->getVertexVector(0))[vertex];
-            world = transformPoint(localPosition, chosen->getAbsoluteTransformation());
-        }
-        else
-        {
-             
-            object->getBoundingRadius();                                                          
-            localPosition.x = 0.0f;
-            localPosition.y = 0.0f;
-            localPosition.z = 0.0f;
-            position = object->getPosition();                                                     
+            const MeshFace* const faces = static_cast<const MeshFace*>(mesh->getFaceVector(0));
+            const Vec3* const vertices = static_cast<const Vec3*>(mesh->getVertexVector(0));
+            const Vec3 edge1 = edgeVector(vertices[faces[face].b], vertices[faces[face].a]);
+            const Vec3 edge2 = edgeVector(vertices[faces[face].c], vertices[faces[face].a]);
+            assignVector(localPosition, vertices[faces[face].a].plus(edge1.scaledBy(u)).plus(edge2.scaledBy(v)));
+            assignVector(position, transformed(localPosition, chosen->getAbsoluteTransformation()));
+            transformTo(localPosition, position, rootInverse.matrix());
             return;
         }
-        position = world;
-        localPosition = transformPoint(world, rootInverse);
-        return;
+        if (vertexCount)
+        {
+            const unsigned int vertex = randomIndex(static_cast<float>(vertexCount - 1));
+            assignVector(localPosition, static_cast<const Vec3*>(mesh->getVertexVector(0))[vertex]);
+            assignVector(position, transformed(localPosition, chosen->getAbsoluteTransformation()));
+            transformTo(localPosition, position, rootInverse.matrix());
+            return;
+        }
     }
 
-    object->getBoundingRadius();                                                          
-    localPosition.x = 0.0f;
-    localPosition.y = 0.0f;
-    localPosition.z = 0.0f;
-    position = object->getPosition();                                                     
+    // Nothing to aim at: the position of the object itself.
+    object->getBoundingRadius();
+    assignVector(localPosition, Vec3(0.0f, 0.0f, 0.0f));
+    assignVector(position, object->getPosition());
 }
 
  
@@ -1089,7 +1167,7 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
     for (std::vector<world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)
     {
         world::IObject* object = *it;
-        BF_ASSERT(object);
+        BF_ASSERT(object);  // [CHOSEN, not recovered] assertion condition guessed
         world::IObjectTemplate* const objectTemplate = static_cast<world::IObjectTemplate*>(
             object->getTemplate()->queryInterface(world::IID_IObjectTemplate));
         if (!objectTemplate)
@@ -1113,7 +1191,7 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
                 if (!spawnedTemplate)
                     continue;
                 object = gameLogic->spawnObject(spawnedTemplate, Vec3::getZero(), Vec3::getZero(), 0);
-                BF_ASSERT(object);
+                BF_ASSERT(object);  // [CHOSEN, not recovered] assertion condition guessed
                 if (object->queryInterface(world::IID_IPlayerControlObject))
                 {
                     world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
@@ -1226,7 +1304,7 @@ bool BFObjectEnvironment::getAllStaticCollisionMeshesWithinBoundary(const Vec2& 
                     if (!destroyable->initiallyWalkable)
                         continue;
                 }
-                BF_ASSERT(collision);
+                BF_ASSERT(collision);  // [CHOSEN, not recovered] assertion condition guessed
                 const bool ladder = objectTemplate->getClassID() == world::CID_LadderTemplate;
                 if (!ladder)
                     meshes.push_back(MeshAndBoundingBox(name));

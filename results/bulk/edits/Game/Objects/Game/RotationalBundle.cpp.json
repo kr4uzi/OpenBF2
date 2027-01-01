@@ -343,6 +343,22 @@
     {
       "new": "    , m_rotationSound(0)\n    , m_regulate(makeVector(0.0f, 0.0f, 0.0f))\n{\n",
       "old": "    , m_rotationSound(0)\n{\n"
+    },
+    {
+      "new": "    inline dice::hfe::Vec3 makeVector(float x, float y, float z) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "    inline dice::hfe::Vec3 makeVector(float x, float y, float z)\n"
+    },
+    {
+      "new": "        {\n            m_soundValue = 0.0f;\n            reinterpret_cast<int&>(m_dword190) = 0; // [CHOSEN, not recovered] guessed integer store into float member\n        }\n        target = std::fabs(level);\n",
+      "old": "        {\n            m_soundValue = 0.0f;\n            reinterpret_cast<int&>(m_dword190) = 0;\n        }\n        target = std::fabs(level);\n"
+    },
+    {
+      "new": "            m_byte194 = false;\n            m_soundValue = 0.0f;\n            reinterpret_cast<int&>(m_dword190) = 0; // [CHOSEN, not recovered] guessed integer store into float member\n        }\n    }\n",
+      "old": "            m_byte194 = false;\n            m_soundValue = 0.0f;\n            reinterpret_cast<int&>(m_dword190) = 0;\n        }\n    }\n"
+    },
+    {
+      "new": "                << \"1 setInput out of range: \" << index << \". Max is: \" << 64UL; // [CHOSEN, not recovered] return removed after this, behaviour unconfirmed\n",
+      "old": "                << \"1 setInput out of range: \" << index << \". Max is: \" << 64UL;\n"
     }
   ],
   "version": 1

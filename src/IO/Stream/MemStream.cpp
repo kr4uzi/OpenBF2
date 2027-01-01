@@ -128,7 +128,7 @@ int MemStream::skip(unsigned int n)
 
 unsigned int MemStream::write(const void* src, unsigned int n)
 {
-    BF_ASSERT(src);
+    BF_ASSERT(src);  // [CHOSEN, not recovered] assertion condition is guessed
 
     if (!n)
         return 0;

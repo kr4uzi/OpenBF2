@@ -1403,7 +1403,7 @@ GHIPostingResult ghiPostDoPosting
 	return GHIPostingDone;
 }
 
-void ghiFreePost
+void ghiFreePost  // [CHOSEN, not recovered] position in file chosen by register state
 (
 	GHTTPPost _post
 )

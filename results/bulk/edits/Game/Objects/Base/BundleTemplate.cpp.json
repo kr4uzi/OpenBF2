@@ -147,6 +147,18 @@
     {
       "new": "",
       "old": "}\n\nbool BundleTemplate::readBinary(io::IStream* stream)\n{\n    if (!SimpleObjectTemplate::readBinary(stream))\n        return false;\n\n     \n     \n    char buffer[304];\n    if (false)\n        printf(\"%s %d %d %d\\n\", \"readBinary\", 0, 0, 0);\n    readValue(stream, m_explodePartAtDestroy);\n\n    int count;\n    stream->read(&count, 4);\n    for (int i = 0; i < count; ++i)\n    {\n        std::string name;\n        io::read(stream, name);\n        addTemplate(name);\n\n        TemplateInfo* info = m_templateInfos[mActiveMemberId];\n        stream->read(&info->m_inputId, 4);\n        stream->read(&info->m_transformation, 64);\n    }\n    return true;\n}\n\nbool BundleTemplate::writeBinary(io::IStream* stream) const\n{\n    if (!SimpleObjectTemplate::writeBinary(stream))\n        return false;\n\n\n    char buffer[320];\n    if (false)\n        printf(\"%s %d %d %d\\n\", \"writeBinary\", 0, 0, 0);\n    bool explode = m_explodePartAtDestroy;\n    stream->write(&explode, 1);\n\n    int count = static_cast<int>(m_templateInfos.size());\n    stream->write(&count, 4);\n    for (std::vector<TemplateInfo*>::const_iterator it = m_templateInfos.begin();\n         it != m_templateInfos.end(); ++it)\n    {\n        const TemplateInfo* info = *it;\n        const unsigned int length = info->m_templateName.length();\n        int lengthValue = static_cast<int>(length);\n        stream->write(&lengthValue, 4);\n        stream->write(info->m_templateName.data(), length);\n        int inputId = info->m_inputId;\n        stream->write(&inputId, 4);\n        stream->write(&info->m_transformation, 64);\n    }\n    return true;\n"
+    },
+    {
+      "new": "    char buffer[304];  // [CHOSEN, not recovered] unused buffer for stack size\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
+      "old": "    char buffer[304];\n    if (false)\n"
+    },
+    {
+      "new": "    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
+      "old": "    char buffer[320];\n    if (false)\n"
+    },
+    {
+      "new": "        char buffer[288];  // [CHOSEN, not recovered] unused buffer for stack size\n        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
+      "old": "        char buffer[288];\n        if (false)\n"
     }
   ],
   "version": 1

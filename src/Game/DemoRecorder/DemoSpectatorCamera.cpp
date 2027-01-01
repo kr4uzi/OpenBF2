@@ -103,7 +103,7 @@ static inline void setIdentity(Mat4& m)
     m.m[0]  = 1.0f;
 }
 
-static inline void setIdentity(Quat& q)
+static inline void setIdentity(Quat& q) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     q.x = 0.0f;
     q.y = 0.0f;
@@ -111,7 +111,7 @@ static inline void setIdentity(Quat& q)
     q.w = 1.0f;
 }
 
-static inline void setRow(float* dst, float x, float y, float z, float w)
+static inline void setRow(float* dst, float x, float y, float z, float w) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     dst[0] = x;
     dst[1] = y;
@@ -520,8 +520,8 @@ void DemoSpectatorCamera::updateLookAtMatrix()
 
     world::IObject* root = world::getRootParent(vehicle);
     const float radius = root->getVisualBoundingRadius();
-    const float yaw    = fmodf(m_yaw, 360.0f);
-    const float pitch  = fmodf(m_pitch, 360.0f);
+    const float yaw    = fmodf(m_yaw, 360.0f); // [CHOSEN, not recovered] fmodf call is guessed
+    const float pitch  = fmodf(m_pitch, 360.0f); // [CHOSEN, not recovered] fmodf call is guessed
 
     const Vec3& position = root->getAbsolutePosition();
     Vec3 target(position.x, position.y, position.z);

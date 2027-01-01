@@ -817,7 +817,7 @@ IObject* PlayerControlObject::getActiveWeapon(int index) const
 }
 
  
-inline IPlayer* weakPlayerTarget(int* ctrl)
+inline IPlayer* weakPlayerTarget(int* ctrl) // [CHOSEN, not recovered] invented accessor function
 /* RECON: unverified */ {
     return ctrl ? reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(ctrl)->target : 0;
 }
@@ -883,7 +883,7 @@ void PlayerControlObject::disableWeapons()
 /* RECON: different 33:46774 */ {
     for (std::vector<IObject*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
     {
-        struct { IWeaponObject* object; } weapon;
+        struct { IWeaponObject* object; } weapon;  // [CHOSEN, not recovered] invented struct holding the pointer
         weapon.object =
             static_cast<IWeaponObject*>((*it)->queryInterface(world::IID_IWeaponObject));
         if (weapon.object)
@@ -1818,7 +1818,7 @@ bool PlayerControlObject::isOccupied() const
             findPlayerControlObjectUpwards(pcoWeakTarget<IObject>(m_occupyingObject));
         if (pco && !pco->getOccupingPlayer())
         {
-            if (false)
+            if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
                 Debug(DEBUGTYPE_6, "Game/Objects/Game/PlayerControlObject.cpp", __LINE__, "")
                     << "TBM: No player!";
         }
@@ -2931,7 +2931,7 @@ int PlayerControlObject::getTeam()
     if (gameLogic->isServer())                                                  
         return m_team;                                                          
     int team = m_defaultTeam;
-    struct PcoRef
+    struct PcoRef  // [CHOSEN, not recovered] invented local helper struct
     {
         PcoRef(IObject* object) : m_ptr(0)
         {

@@ -341,7 +341,7 @@ private:
 
      
      
-    struct CullPosition
+    struct CullPosition // [CHOSEN, not recovered] invented helper struct
     {
         float x, y, z;
 
@@ -349,7 +349,7 @@ private:
         CullPosition(float x_, float y_, float z_) : x(x_), y(y_), z(z_) /* RECON: unverified */ {}
     };
 
-    struct CullConsts
+    struct CullConsts // [CHOSEN, not recovered] invented helper struct
     {
         CullConsts() /* RECON: unverified */ {}
         CullConsts(const CullConsts& other)

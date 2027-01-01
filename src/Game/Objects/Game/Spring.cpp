@@ -36,19 +36,19 @@ namespace {
         return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);
     }
 
-    inline void setFloat3(float* to, float x, float y, float z)
+    inline void setFloat3(float* to, float x, float y, float z) // [CHOSEN, not recovered] invented helper function
     /* RECON: unverified */ {
         to[0] = x;
         to[1] = y;
         to[2] = z;
     }
 
-    inline Vec3 subVec3(const Vec3& a, const Vec3& b)
+    inline Vec3 subVec3(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] invented helper function
     /* RECON: unverified */ {
         return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
     }
 
-    inline float dotVec3(const Vec3& a, const Vec3& b)
+    inline float dotVec3(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] invented helper function
     /* RECON: unverified */ {
         return a.y * b.y + a.x * b.x + a.z * b.z;
     }

@@ -11,6 +11,10 @@
     {
       "new": "    DisconnectType() {}\n",
       "old": "    DisconnectType() : connectionId(0), reason(0), text() {}\n"
+    },
+    {
+      "new": "    DisconnectType() {} // [CHOSEN, not recovered] empty default constructor is guessed\n",
+      "old": "    DisconnectType() {}\n"
     }
   ],
   "version": 1

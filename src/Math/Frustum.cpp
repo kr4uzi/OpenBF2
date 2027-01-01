@@ -52,7 +52,7 @@ inline Vec3 planeScaled(const Vec3& self, float scale)
     return result;
 }
 
-inline Vec3 planePoint(const Plane3& plane)
+inline Vec3 planePoint(const Plane3& plane) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     const float* v = &plane.normal.x;
     return Vec3(v[0] * v[3], v[1] * v[3], v[2] * v[3]);
@@ -63,7 +63,7 @@ inline Vec3 planeSum(const Vec3& self, const Vec3& rhs)
     return Vec3(rhs.x + self.x, rhs.y + self.y, rhs.z + self.z);
 }
 
-inline float pairLength(const Plane3& p, const Plane3& q)
+inline float pairLength(const Plane3& p, const Plane3& q) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     const Vec3 sum = planePoint(p).plus(planePoint(q));
     return std::sqrt(sum.x * sum.x + sum.y * sum.y + sum.z * sum.z);

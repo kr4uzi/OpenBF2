@@ -51,6 +51,10 @@
     {
       "new": "",
       "old": "bool StickyProjectileEvent::deSerialize(io::BitStream* stream)\n{\n    m_projectileNetId = static_cast<unsigned short>(stream->readUnsigned(16));\n    m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));\n\n    if (m_targetNetId != 0)\n    {\n        m_targetNetIdCount = static_cast<unsigned char>(stream->readUnsigned(8));\n        m_childIndex = static_cast<unsigned char>(stream->readUnsigned(8));\n    }\n\n    m_playerId = static_cast<unsigned char>(stream->readUnsigned(8));\n\n    Vec3& right = reinterpret_cast<Vec3&>(m_transform.m[0]);\n    Vec3& up = reinterpret_cast<Vec3&>(m_transform.m[4]);\n    Vec3& position = reinterpret_cast<Vec3&>(m_transform.m[12]);\n\n    m_transform.m[15] = 1.0f;\n    m_transform.m[12] = 0.0f;\n    m_transform.m[13] = 0.0f;\n    m_transform.m[14] = 0.0f;\n\n    Vec3& forward = reinterpret_cast<Vec3&>(m_transform.m[8]);\n    forward = readStickyVector(stream);\n    right = readStickyVector(stream);\n    up = readStickyVector(stream);\n    position = readStickyVector(stream);\n\n    if (stream->hasError())\n    {\n        stream->clearError();\n        return false;\n    }\n    return true;\n}\n\n \n \n"
+    },
+    {
+      "new": "bool StickyProjectileEvent::deSerialize(io::BitStream* stream) // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "bool StickyProjectileEvent::deSerialize(io::BitStream* stream)\n"
     }
   ],
   "version": 1

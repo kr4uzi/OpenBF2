@@ -71,6 +71,10 @@
     {
       "new": "",
       "old": "    m_cameraRelativeMinRotation.x = -kPi;\n    m_cameraRelativeMinRotation.y = -kPi;\n    m_cameraRelativeMinRotation.z = -kPi;\n    m_cameraRelativeMaxRotation.x = kPi;\n    m_cameraRelativeMaxRotation.y = kPi;\n    m_cameraRelativeMaxRotation.z = kPi;\n"
+    },
+    {
+      "new": "inline Vec3 makeVector(float x, float y, float z) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline Vec3 makeVector(float x, float y, float z)\n"
     }
   ],
   "version": 1

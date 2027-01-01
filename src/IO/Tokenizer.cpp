@@ -81,7 +81,7 @@ Token& Token::operator+=(unsigned int count)
 {
     if (index + count >= owner->m_count)
     {
-        if (false)
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             Debug(DebugTypeError, "IO/Tokenizer.cpp", 100, "") << "token index out of range";
         index = owner->m_tokens[owner->m_count].index;
     }

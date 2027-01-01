@@ -11,6 +11,10 @@
     {
       "new": "void PlayerAction::print() const\n{\n    char buffer[0x138];\n}\n",
       "old": "void PlayerAction::print() const\n{\n    char buffer[0x148];\n}\n"
+    },
+    {
+      "new": "    char buffer[0x138];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[0x138];\n"
     }
   ],
   "version": 1

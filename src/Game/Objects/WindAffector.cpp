@@ -352,7 +352,7 @@ void WindAffectorTemplate::objectCreated(IObject*) {}
 
 void WindAffectorTemplate::objectDestroyed(IObject*) {}
 
-bool WindAffectorTemplate::makeScript(io::IStream* stream)
+bool WindAffectorTemplate::makeScript(io::IStream* stream)  // [CHOSEN, not recovered] position in file chosen by register state
 {
     std::ostringstream script;
     script << "ObjectTemplate.windType " << WindAffectorTypeNames[m_windTypeEnum] << std::endl;

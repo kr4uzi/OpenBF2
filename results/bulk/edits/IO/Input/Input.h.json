@@ -3,6 +3,10 @@
     {
       "new": "{\n    void push_back(int id, bool isNegative, bool isAlternate)\n    {\n        ids.push_back(id);\n        negative.push_back(isNegative);\n        alternate.push_back(isAlternate);\n    }\n\n    std::vector<int>  ids;           \n",
       "old": "{\n    std::vector<int>  ids;           \n"
+    },
+    {
+      "new": "    void push_back(int id, bool isNegative, bool isAlternate)  // [CHOSEN, not recovered] invented helper for findDuplicate\n",
+      "old": "    void push_back(int id, bool isNegative, bool isAlternate)\n"
     }
   ],
   "version": 1

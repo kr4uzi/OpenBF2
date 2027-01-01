@@ -613,7 +613,7 @@ bool SupplyDepot::showAmmoIconInMenu(IPlayer* player)
 
 void SupplyDepot::debugInfo()
 {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     (void)buffer;
     for (std::size_t i = 0; i < m_ammoTime.size(); ++i) {}
     for (std::size_t i = 0; i < m_repair.size(); ++i) {}

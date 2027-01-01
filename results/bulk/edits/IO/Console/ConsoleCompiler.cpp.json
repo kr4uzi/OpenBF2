@@ -51,6 +51,10 @@
     {
       "new": "        m_file->read(size);\n        {\n            char text[320];\n        }\n        m_file->read(buffer, static_cast<unsigned int>(size));\n",
       "old": "        m_file->read(size);\n        m_file->read(buffer, static_cast<unsigned int>(size));\n"
+    },
+    {
+      "new": "            char text[320];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "            char text[320];\n"
     }
   ],
   "version": 1

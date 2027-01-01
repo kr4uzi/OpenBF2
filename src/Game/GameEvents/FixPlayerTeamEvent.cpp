@@ -35,7 +35,7 @@ void FixPlayerTeamEvent::logInfo(bool, int) {}
  
 void FixPlayerTeamEvent::executeClient()
 /* RECON: different 33:67158 */ {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);         
     world::IPlayer* local  = world::playerManager->getPlayerFromId(m_localPlayerId);    
 
@@ -69,7 +69,7 @@ bool FixPlayerTeamEvent::executeServer(int  )
  
 bool FixPlayerTeamEvent::deSerialize(io::BitStream* stream)
 /* RECON: different 33:65615 */ {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     m_localPlayerTeamId = stream->readUnsigned(8);
     m_playerTeamId = stream->readUnsigned(8);
     m_localPlayerId = stream->readUnsigned(8);

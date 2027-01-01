@@ -32,7 +32,7 @@ StringManagerEvent::StringManagerEvent(const std::string& text, SayTarget target
                                      int recipient, bool flag5C, bool flag5D)
     : GameEvent(), m_target(target), m_recipient(recipient)
 /* RECON: different 33:19915 33:65101 */ {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     m_length = minLength(63, std::strlen(text.c_str()));
     std::strncpy(m_text, text.c_str(), m_length);
     m_text[m_length] = 0;

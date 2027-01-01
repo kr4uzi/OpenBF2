@@ -227,7 +227,7 @@ bool ControlMapManager::allowDuplicate(int id, bool playerMap)
  
  
  
-static inline void clearDuplicates(DuplicateKeyVector& dups)
+static inline void clearDuplicates(DuplicateKeyVector& dups)  // [CHOSEN, not recovered] invented helper and name
 /* RECON: unverified */ {
     dups.ids.resize(0);
     dups.negative.resize(0);
@@ -286,7 +286,7 @@ int ControlMapManager::mapNextInput(IControlMap* map, int id, bool alternate, bo
                 {
                     if (dups.ids[i] == id && dups.negative[i] == negative
                         && dups.alternate[i] == alternate)
-                        return 0;
+                        return 0;  // [CHOSEN, not recovered] return in own map loop guessed
                     if (!allowDuplicate(dups.ids[i], playerMap))
                     {
                         out = map->getName();
@@ -297,7 +297,7 @@ int ControlMapManager::mapNextInput(IControlMap* map, int id, bool alternate, bo
             }
             if (map == gameDefault || map == playerDefault)
             {
-                std::map<int, IControlMap*>::const_iterator mi;
+                std::map<int, IControlMap*>::const_iterator mi;  // [CHOSEN, not recovered] const form of iterator guessed
                 for (mi = m_byId.begin(); mi != m_byId.end(); ++mi)
                 {
                     if (mi->second != map && mi->second->getName()[0] == '_')

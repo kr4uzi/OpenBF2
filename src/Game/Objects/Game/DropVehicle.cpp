@@ -28,7 +28,7 @@ namespace dice {
 namespace hfe {
 namespace world {
 
-static inline void copyVec3(Vec3& target, const Vec3& source)
+static inline void copyVec3(Vec3& target, const Vec3& source) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     const float x = source.x;
     const float y = source.y;
@@ -38,7 +38,7 @@ static inline void copyVec3(Vec3& target, const Vec3& source)
     target.z = z;
 }
 
-static inline void subtractVec3(Vec3& result, const Vec3& lhs, const Vec3& rhs)
+static inline void subtractVec3(Vec3& result, const Vec3& lhs, const Vec3& rhs) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     const float* const right = &rhs.x;
     const Vec3 b(right[0], right[1], right[2]);

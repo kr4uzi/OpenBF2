@@ -111,6 +111,18 @@
     {
       "new": "                firearm()->m_template->m_keepProjectiles);\n        }\n    }\n}\n\nbool FireCompTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream script;\n\n    if (m_roundsPerMinute != 600)\n        script << \"ObjectTemplate.fire.roundsPerMinute \" << m_roundsPerMinute << std::endl;\n\n    RandomDistribution& startDelay = m_fireStartDelay;\n    if (startDelay.distribution != CRD_NONE || startDelay.value != 0.0f)\n        script << \"ObjectTemplate.fire.fireStartDelay \" << startDelay << std::endl;\n\n    if (m_fireLaunchDelay != 0.0f)\n        script << \"ObjectTemplate.fire.fireLaunchDelay \" << m_fireLaunchDelay << std::endl;\n\n    if (m_fireInput != io::PIFire)\n        script << \"ObjectTemplate.fire.fireInput \" << m_fireInput << std::endl;\n\n    if (m_altFireInput != io::PINone)\n        script << \"ObjectTemplate.fire.altFireInput \" << m_altFireInput << std::endl;\n\n    for (unsigned int i = 0; i < m_fireRates.size(); ++i)\n        script << \"ObjectTemplate.fire.addFireRate \" << m_fireRates[i] << std::endl;\n\n    if (m_burstSize != 3)\n        script << \"ObjectTemplate.fire.burstSize \" << m_burstSize << std::endl;\n\n    if (isNotEqual(m_projectileStartPosition, Vec3(0.0f, 0.0f, 0.0f)))\n    {\n        std::ostream& out = script << \"ObjectTemplate.fire.projectileStartPosition \";\n        out << m_projectileStartPosition.x << '/';\n        out << m_projectileStartPosition.y << '/';\n        out << m_projectileStartPosition.z << std::endl;\n    }\n\n    if (isNotEqual(m_projectileStartRotation, Vec3(0.0f, 0.0f, 0.0f)))\n    {\n        std::ostream& out = script << \"ObjectTemplate.fire.projectileStartRotation \";\n        out << m_projectileStartRotation.x << '/';\n        out << m_projectileStartRotation.y << '/';\n        out << m_projectileStartRotation.z << std::endl;\n    }\n\n    if (m_fireInCameraDof)\n    {\n        script << \"ObjectTemplate.fire.fireInCameraDof \" << m_fireInCameraDof << std::endl;\n        if (m_fireInCameraDofLocked)\n        {\n            script << \"ObjectTemplate.fire.fireInCameraDofLocked \"\n                   << m_fireInCameraDofLocked << std::endl;\n        }\n    }\n\n    if (m_batchSize != 1)\n        script << \"ObjectTemplate.fire.batchSize \" << m_batchSize << std::endl;\n\n    if (m_ignoreFireButton != io::PINone)\n        script << \"ObjectTemplate.fire.ignoreFireButton \" << m_ignoreFireButton << std::endl;\n\n    if (m_maxProjectilesInWorld != 0)\n    {\n        script << \"ObjectTemplate.fire.maxProjectilesInWorld \"\n               << m_maxProjectilesInWorld << std::endl;\n    }\n\n    const std::string text = script.str();\n    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();\n}\n\nbool FireComp::preUpdate()\n",
       "old": "                firearm()->m_template->m_keepProjectiles);\n        }\n    }\n}\n\nbool FireComp::preUpdate()\n"
+    },
+    {
+      "new": "inline bool isEqual(const Vec3& left, const Vec3& right)  // [CHOSEN, not recovered] invented helper function, name guessed\n",
+      "old": "inline bool isEqual(const Vec3& left, const Vec3& right)\n"
+    },
+    {
+      "new": "inline bool isNotEqual(const Vec3& left, const Vec3& right)  // [CHOSEN, not recovered] invented helper function, name guessed\n",
+      "old": "inline bool isNotEqual(const Vec3& left, const Vec3& right)\n"
+    },
+    {
+      "new": "bool FireCompTemplate::makeScript(io::IStream* stream)  // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "bool FireCompTemplate::makeScript(io::IStream* stream)\n"
     }
   ],
   "version": 1

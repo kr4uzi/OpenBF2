@@ -13,7 +13,8 @@ struct CollisionFace;
 struct AABB
 {
     Vec3 mins, maxs;
-    AABB() /* RECON: unverified */ {}
+    AABB() /* RECON: unverified */ { clear(&mins.x); clear(&maxs.x); }  // [CHOSEN, not recovered] clearing through float pointer guessed
+    static void clear(float* v) /* RECON: unverified */ { v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f; }
     void fitPointSet(const Vec3* points, unsigned int count);
 };
 

@@ -30,7 +30,7 @@ bool PlayerUnlockInfo::init()
 #endif
     m_parser.clear();
     std::string url = getGameSpyUrl() + "getbackendinfo.aspx";
-    BF_ASSERT(!url.empty());
+    BF_ASSERT(!url.empty());  // [CHOSEN, not recovered] assertion condition is guessed
     if (!get(url, false)) return false;
     return true;
 }

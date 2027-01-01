@@ -12,7 +12,7 @@ namespace dice {
 namespace hfe {
 
 template <>
-struct Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::Node
+struct Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::Node // [CHOSEN, not recovered] invented Hash specialisation
 {
     Node(Node* n, const std::string& k, const io::INetworkableInfo* v)
         : next(n), key(k), value(v)
@@ -25,7 +25,7 @@ struct Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::Node
 };
 
 template <>
-bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const;
+bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const; // [CHOSEN, not recovered] invented Hash specialisation
 
 static inline bool isInBucket(const Hash<std::string, const io::INetworkableInfo*, StringHashFunc>& hash,
                               const std::string& key, unsigned int bucket)
@@ -41,13 +41,13 @@ static inline bool isInBucket(const Hash<std::string, const io::INetworkableInfo
 }
 
 template <>
-inline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key) const
+inline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key) const // [CHOSEN, not recovered] invented Hash specialisation
 /* RECON: unverified */ {
     return isInBucket(*this, key, bucketOf(key));
 }
 
 template <>
-inline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::insertUnique(const std::string& key, const io::INetworkableInfo* const& value)
+inline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::insertUnique(const std::string& key, const io::INetworkableInfo* const& value) // [CHOSEN, not recovered] invented Hash specialisation
 /* RECON: unverified */ {
     const unsigned int bucket = bucketOf(key);
     if (exists(key, bucket))
@@ -471,7 +471,7 @@ IBase* NetworkableInfoManager::create(unsigned int iid, IBase* outer)
 }
 
 template <>
-bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const
+bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const // [CHOSEN, not recovered] invented Hash specialisation
 {
     for (Node* n = m_buckets[bucket]; n != 0; n = n->next)
     {

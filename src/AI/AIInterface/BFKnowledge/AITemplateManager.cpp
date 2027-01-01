@@ -88,7 +88,7 @@ void AITemplateManager::setActive(std::string name)
         m_active = 0;
     else
         m_active = it->second;
-    char buffer[332];
+    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size
 }
 
  
@@ -132,7 +132,7 @@ void AITemplateManager::getAllUsedTemplates(std::list<AITemplate*>& out) const
 std::string AITemplateManager::getWorkingFileAndPath(AITemplate* object) const
 {
     std::map<AITemplate*, std::string>::const_iterator it = m_workingFiles.find(object);
-    char buffer[332];
+    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size
     return it->second;
 }
 

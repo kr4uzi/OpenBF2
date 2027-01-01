@@ -411,6 +411,42 @@
     {
       "new": "                *stateMask |= 0x40000u;\n        }\n        else\n        {\n            world::Parachute* const parachute = static_cast<world::Parachute*>(m_object);\n            m_records[m_next].parachuteAC = parachute->m_triggerMessage;\n            if (m_records[m_next].parachuteAC != m_records[m_prev].parachuteAC)\n                *stateMask |= 0x2000u;\n        }\n",
       "old": "                *stateMask |= 0x40000u;\n        }\n"
+    },
+    {
+      "new": "inline world::IPhysicsNode* physicsNodeOf(world::IObject* object) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline world::IPhysicsNode* physicsNodeOf(world::IObject* object)\n"
+    },
+    {
+      "new": "inline bool nodeIsMobile(const world::IPhysicsNode* node) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline bool nodeIsMobile(const world::IPhysicsNode* node)\n"
+    },
+    {
+      "new": "inline const Mat4& snapshotTransformOf(const world::IObject* object) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline const Mat4& snapshotTransformOf(const world::IObject* object)\n"
+    },
+    {
+      "new": "inline void setVec3(Vec3& out, const Vec3& in) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline void setVec3(Vec3& out, const Vec3& in)\n"
+    },
+    {
+      "new": "inline void setTranslationOf(Vec3& out, const Mat4& transform) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline void setTranslationOf(Vec3& out, const Mat4& transform)\n"
+    },
+    {
+      "new": "inline world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline world::IPlayerControlObject* findPlayerControlObject(world::IObject* object)\n"
+    },
+    {
+      "new": "inline float squaredLength(const Quat& q)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline float squaredLength(const Quat& q)\n"
+    },
+    {
+      "new": "inline void normalizeRotation(Quat& q)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline void normalizeRotation(Quat& q)\n"
+    },
+    {
+      "new": "        m_records[m_next].hitPoints =\n            static_cast<int>(static_cast<float>(std::ceil(static_cast<double>(armor->getHitPoints()))));  // [CHOSEN, not recovered] platform split at this store removed\n        if (m_records[m_next].hitPoints != m_records[m_prev].hitPoints)\n",
+      "old": "        m_records[m_next].hitPoints =\n            static_cast<int>(static_cast<float>(std::ceil(static_cast<double>(armor->getHitPoints()))));\n        if (m_records[m_next].hitPoints != m_records[m_prev].hitPoints)\n"
     }
   ],
   "version": 1

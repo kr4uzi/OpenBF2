@@ -41,7 +41,7 @@
 namespace std {
 // A vertex enters a vertex list component by component.
 template <>
-inline void _Construct(dice::hfe::Vec3* p, const dice::hfe::Vec3& value)
+inline void _Construct(dice::hfe::Vec3* p, const dice::hfe::Vec3& value)  // [CHOSEN, not recovered] invented specialization for Vec3 copies
 /* RECON: unverified */ {
     const float* const v = &value.x;
     new (static_cast<void*>(p)) dice::hfe::Vec3(v[0], v[1], v[2]);
@@ -1099,7 +1099,7 @@ void CollisionManager::rotateObjectAroundVector(IObject* object, const Vec3& axi
 }
 
  
-void CollisionManager::postFrameUpdate()
+void CollisionManager::postFrameUpdate()  // [CHOSEN, not recovered] position in file chosen by register state
 {
     const unsigned int count = static_cast<unsigned int>(m_postFrameUpdate.size());
     for (unsigned int i = 0; i < count; ++i)

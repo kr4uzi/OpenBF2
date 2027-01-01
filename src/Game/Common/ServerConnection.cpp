@@ -218,7 +218,7 @@ void ServerConnection::addStaticGhosts()
     std::map<unsigned short, io::NetworkableDescriptor*>::iterator it;
     for (it = statics.begin(); it != statics.end(); ++it)
     {
-        char buffer[320];
+        char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
         m_ghostManager->ghostObject(it->second, -1.0f, false);            
     }
 }
@@ -407,7 +407,7 @@ void ServerConnection::clientSendPlayerDatabase()
     std::list<world::IPlayer*>::const_iterator it;
     for (it = players.begin(); it != players.end(); it++)
     {
-        char buffer[320];
+        char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
         world::IPlayer* const player = *it;
         if (player->getId() != m_connectionId)                           
         {

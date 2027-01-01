@@ -22,7 +22,7 @@ namespace world {
  
 std::ostream& operator<<(std::ostream& stream, EngineType type)
 /* RECON: different 33:23611 */ {
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     (void)buffer;
     switch (static_cast<int>(type))
     {
@@ -192,7 +192,7 @@ void EngineTemplate::setEngineType(int v)
 {
      
      
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     (void)buffer;
     if (static_cast<unsigned int>(v) <= 0xC3u)
         m_engineType = v;

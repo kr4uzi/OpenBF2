@@ -35,6 +35,26 @@
     {
       "new": "    const std::string mode = game->getCurrentMapGameMode();\n    const int difference = compareIgnoreCase(mode, std::string(\"gpm_coop\"));\n    char buffer[272];\n    if (difference) return false;\n",
       "old": "    const std::string mode = game->getCurrentMapGameMode();\n     \n    if (compareIgnoreCase(mode, std::string(\"gpm_coop\"))) return false;\n"
+    },
+    {
+      "new": "bool StatsManager::newGame()\n{\n    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size\n    if (!isConnected()) return false;\n    m_game = NewGame(0);\n",
+      "old": "bool StatsManager::newGame()\n{\n    char buffer[336];\n    if (!isConnected()) return false;\n    m_game = NewGame(0);\n"
+    },
+    {
+      "new": "bool StatsManager::endGame()\n{\n    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size\n    if (!isConnected()) return false;\n    FreeGame(m_game);\n",
+      "old": "bool StatsManager::endGame()\n{\n    char buffer[336];\n    if (!isConnected()) return false;\n    FreeGame(m_game);\n"
+    },
+    {
+      "new": "    char buffer[272];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[272];\n"
+    },
+    {
+      "new": "    char buffer[352];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[352];\n"
+    },
+    {
+      "new": "{\n    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size\n    return isConnected() != 0;\n",
+      "old": "{\n    char buffer[336];\n    return isConnected() != 0;\n"
     }
   ],
   "version": 1

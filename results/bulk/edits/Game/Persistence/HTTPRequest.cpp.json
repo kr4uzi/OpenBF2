@@ -51,6 +51,10 @@
     {
       "new": "} }\n",
       "old": "std::string HTTPRequest::getGameSpyUrl() const\n{\n     \n     \n     \n     \n     \n     \n     \n     \n     \n    std::string url;\n    url = \"http://BF2Web.gamespy.com/ASP/\";\n    validateUrlNotSpoofed(\"BF2Web.gamespy.com\");\n    return url;\n}\n} }\n"
+    },
+    {
+      "new": "    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[320];\n"
     }
   ],
   "version": 1

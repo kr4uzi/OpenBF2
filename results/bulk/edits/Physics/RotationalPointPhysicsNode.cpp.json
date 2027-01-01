@@ -131,6 +131,14 @@
     {
       "new": "    float* p = &a.x;\n    p[0] -= b.x;\n    p[1] -= b.y;\n    p[2] -= b.z;\n",
       "old": "    a.x -= b.x;\n    a.y -= b.y;\n    a.z -= b.z;\n"
+    },
+    {
+      "new": "static inline void clear(Vec3& v)  // [CHOSEN, not recovered] invented helper function, name guessed\n",
+      "old": "static inline void clear(Vec3& v)\n"
+    },
+    {
+      "new": "static inline void operator-=(Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] invented local helper operator\n",
+      "old": "static inline void operator-=(Vec3& a, const Vec3& b)\n"
     }
   ],
   "version": 1

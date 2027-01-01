@@ -215,6 +215,18 @@
     {
       "new": "    const Vec3 up( 0.0f, 1.0f, 0.0f );\n    const float x = m[0] * offset.x + m[4] * offset.y + m[8]  * offset.z + m[12] + target.x;\n    const float y = m[1] * offset.x + m[5] * offset.y + m[9]  * offset.z + m[13] + target.y;\n    const float z = m[2] * offset.x + m[6] * offset.y + m[10] * offset.z + m[14] + target.z;\n    offset.x = x;\n    offset.y = y;\n    offset.z = z;\n    calcLookAtMatrix(m_matrix, offset, target, up);\n",
       "old": "    const Vec3 up( 0.0f, 1.0f, 0.0f );\n    calcLookAtMatrix(m_matrix, offset, target, up);\n"
+    },
+    {
+      "new": "static inline void setIdentity(Quat& q) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline void setIdentity(Quat& q)\n"
+    },
+    {
+      "new": "static inline void setRow(float* dst, float x, float y, float z, float w) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline void setRow(float* dst, float x, float y, float z, float w)\n"
+    },
+    {
+      "new": "    const float yaw    = fmodf(m_yaw, 360.0f); // [CHOSEN, not recovered] fmodf call is guessed\n    const float pitch  = fmodf(m_pitch, 360.0f); // [CHOSEN, not recovered] fmodf call is guessed\n",
+      "old": "    const float yaw    = fmodf(m_yaw, 360.0f);\n    const float pitch  = fmodf(m_pitch, 360.0f);\n"
     }
   ],
   "version": 1

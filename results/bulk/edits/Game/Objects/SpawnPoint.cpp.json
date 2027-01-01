@@ -87,6 +87,10 @@
     {
       "new": "}\n",
       "old": "\n}  \n}  \n"
+    },
+    {
+      "new": "bool SpawnPoint::getActive(bool isAI, int team)  // [CHOSEN, not recovered] body form chosen for neighbour's register state\n",
+      "old": "bool SpawnPoint::getActive(bool isAI, int team)\n"
     }
   ],
   "version": 1

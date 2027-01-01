@@ -140,7 +140,7 @@ bool HTTPRequest::get(const std::string& url, bool asynchronous)
 }
 bool HTTPRequest::getFile(const std::string& url, const std::string& file, bool asynchronous)
 /* RECON: different 33:12930 */ {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     if (m_getPending) return false;
     m_getPending = true;
     m_revision = 1;

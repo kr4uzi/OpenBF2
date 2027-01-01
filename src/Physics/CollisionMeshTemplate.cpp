@@ -205,7 +205,7 @@ bool  s_keepAINav     = false;
 
 inline void readU32(io::INonlinearStream* s, unsigned int& out) /* RECON: unverified */ { s->read(&out, 4); }
 inline void skip(io::INonlinearStream* s, int bytes)            /* RECON: unverified */ { s->seek(static_cast<io::SeekOrigin>(1), bytes); }
-inline void writeData(io::INonlinearStream* s, const void* data, unsigned int size) /* RECON: unverified */ { s->write(data, size); }
+inline void writeData(io::INonlinearStream* s, const void* data, unsigned int size) /* RECON: unverified */ { s->write(data, size); }  // [CHOSEN, not recovered] invented helper function, name guessed
 }  
 
 bool CollisionMeshTemplate::load(io::INonlinearStream* stream, const IObjectTemplate*  ,

@@ -179,6 +179,10 @@
     {
       "new": "    addFlags();\n}\n\nvoid ControlPoint::addFlags()\n{\n    for (int i = 0; i <= 2; ++i)\n    {\n        std::string name = m_template->m_flagTemplateTeam[i].empty()\n                         ? gameLogic->getTeamFlag(i)\n                         : m_template->m_flagTemplateTeam[i];\n\n        IObjectTemplate* t = objectTemplateManager->getTemplate(name);\n        m_flagObjects[i] = t ? t->createObject() : 0;\n\n        if (m_flagObjects[i])\n        {\n            m_flagObjects[i]->init();\n            addChild(m_flagObjects[i]);\n            Vec3 pos(0.0f, m_flagPoleHeight * m_template->hoistMinMax.y, 0.0f);\n            m_flagObjects[i]->setRelativePosition(pos);\n        }\n        else if (0)\n        {\n            Debug(DEBUGTYPE_6, \"Game/Objects/Game/ControlPoint.cpp\", 147, \"\")\n                << \"Failed to create flag \" << name;\n        }\n    }\n\n    setFlag(m_team, true);\n}\n\n\n\n\n",
       "old": "    addFlags();\n}\n\n\n\n\n"
+    },
+    {
+      "new": "        else if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
+      "old": "        else if (0)\n"
     }
   ],
   "version": 1

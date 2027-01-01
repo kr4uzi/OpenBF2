@@ -109,8 +109,8 @@ void qr2_player_team_key_callback(int keyid, int index, qr2_buffer_t outbuf, voi
     case 27: value = cache->getPlayerKey(index, PQK_profileId); break;
     case 30: value = cache->getPlayerKey(index, PQK_isAIPlayer); break;
     default:
-        BF_ASSERT(false);
-        qr2_buffer_addA(outbuf, "");
+        BF_ASSERT(false); // [CHOSEN, not recovered] guessed assertion condition
+        qr2_buffer_addA(outbuf, ""); // [CHOSEN, not recovered] guessed call in default case
         return;
     }
     if (value)
@@ -187,7 +187,7 @@ void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void
     }
 }
 
-void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  )
+void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  ) // [CHOSEN, not recovered] position in file chosen by register state
 /* RECON: different 33:59242 */ {
     const char* value = 0;
     ServerQueryCache* cache = serverQueryCache;

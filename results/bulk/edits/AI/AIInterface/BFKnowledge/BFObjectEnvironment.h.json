@@ -19,6 +19,10 @@
     {
       "new": "    struct MeshAndBoundingBox\n    {\n        MeshAndBoundingBox() {}\n        MeshAndBoundingBox(const std::string& n) : name(n) {}\n        std::string name;\n        IAIObject* object;  \n",
       "old": "    struct MeshAndBoundingBox\n    {\n        std::string name;\n        IAIObject* object;  \n"
+    },
+    {
+      "new": "        MeshAndBoundingBox() {}  // [CHOSEN, not recovered] default constructor not proven\n",
+      "old": "        MeshAndBoundingBox() {}\n"
     }
   ],
   "version": 1

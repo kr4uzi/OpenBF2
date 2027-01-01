@@ -807,7 +807,7 @@ void Object::updateFlags(unsigned int set, unsigned int clear)
 IBase* Object::queryComponent(unsigned int classId, unsigned int interfaceId)
 {
     IBase* fast;
-    if ((classId == IID_IPhysicsNode && (fast = reinterpret_cast<IBase*>(m_physicsNode))) ||
+    if ((classId == IID_IPhysicsNode && (fast = reinterpret_cast<IBase*>(m_physicsNode))) || // [CHOSEN, not recovered] spelling of this condition is guessed
         (classId == IID_IResponsePhysics && (fast = reinterpret_cast<IBase*>(m_responsePhysics))) ||
         (classId == geom::IID_IGeometry && (fast = reinterpret_cast<IBase*>(m_geometry))) ||
         (classId == IID_ICollisionMesh && (fast = reinterpret_cast<IBase*>(m_collisionMesh))) ||

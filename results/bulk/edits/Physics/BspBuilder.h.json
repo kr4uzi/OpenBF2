@@ -27,6 +27,14 @@
     {
       "new": "        children[0] = children[1] = 0;\n",
       "old": "        children[0] = 0;\n        children[1] = 0;\n"
+    },
+    {
+      "new": "    AABB() { clear(&mins.x); clear(&maxs.x); }\n    static void clear(float* v) { v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f; }\n",
+      "old": "    AABB() {}\n"
+    },
+    {
+      "new": "    AABB() { clear(&mins.x); clear(&maxs.x); }  // [CHOSEN, not recovered] clearing through float pointer guessed\n",
+      "old": "    AABB() { clear(&mins.x); clear(&maxs.x); }\n"
     }
   ],
   "version": 1

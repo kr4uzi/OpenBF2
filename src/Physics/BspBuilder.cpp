@@ -275,7 +275,7 @@ BspBuilder::BspBuilder(const std::vector<Vec3>& vertices,
     m_root = new BspBuilderNode;
     m_root->bounds.fitPointSet(&vertices[0], static_cast<unsigned int>(vertices.size()));
     m_root->faces.resize(faces.size(), 0);
-    char text[240];
+    char text[240];  // [CHOSEN, not recovered] unused buffer for stack size
     for (unsigned int i = 0; i < faces.size(); ++i)
         m_root->faces[i] = &m_faces[i];
     build(*m_root, 1);
@@ -487,8 +487,49 @@ void BspBuilder::build(BspBuilderNode& node, unsigned int depth)
 }
 
  
+namespace {
+
+inline const float& component(const Vec3& v, int axis)
+/* RECON: unverified */ {
+    return (&v.x)[axis];
+}
+
+inline float& component(Vec3& v, int axis)
+/* RECON: unverified */ {
+    return (&v.x)[axis];
+}
+
+inline void setVector(Vec3& v, float x, float y, float z)
+/* RECON: unverified */ {
+    float* p = &v.x;
+    p[0] = x;
+    p[1] = y;
+    p[2] = z;
+}
+
+inline Vec3 copyVector(const Vec3& v)
+/* RECON: unverified */ {
+    return Vec3(v.x, v.y, v.z);
+}
+
+inline void copyBounds(AABB& result, const AABB& bounds)
+/* RECON: unverified */ {
+    setVector(result.mins, bounds.mins.x, bounds.mins.y, bounds.mins.z);
+    setVector(result.maxs, bounds.maxs.x, bounds.maxs.y, bounds.maxs.z);
+}
+
+inline void splitBounds(const AABB& bounds, int axis, float split, AABB& left, AABB& right)
+/* RECON: unverified */ {
+    copyBounds(left, bounds);
+    component(left.maxs, axis) = split;
+    copyBounds(right, bounds);
+    component(right.mins, axis) = split;
+}
+
+}
+
 void BspBuilder::build2(BspBuilderNode& node, unsigned int depth)
-/* RECON: different 33:39016 */ {
+{
     const unsigned int count = static_cast<unsigned int>(node.faces.size());
     if (count <= m_leafThreshold) { createLeaf(node, depth); return; }
     if (depth >= m_maxDepth)
@@ -507,58 +548,61 @@ void BspBuilder::build2(BspBuilderNode& node, unsigned int depth)
     for (unsigned int i = 0; i < node.faces.size(); ++i)
     {
         BspBuilderFace& face = *node.faces[i];
-        const Vec3 triangle[3] = {m_vertices[static_cast<unsigned short>(face.face->v0)],
-            m_vertices[static_cast<unsigned short>(face.face->v1)],
-            m_vertices[static_cast<unsigned short>(face.face->v2)]};
+        const Vec3 triangle[3] = {copyVector(m_vertices[static_cast<unsigned short>(face.face->v0)]),
+            copyVector(m_vertices[static_cast<unsigned short>(face.face->v1)]),
+            copyVector(m_vertices[static_cast<unsigned short>(face.face->v2)])};
+        // Stands for a compiled-out debug statement: only its stack space is known.
+        char text[336];  // [CHOSEN, not recovered] unused buffer for stack size
         face.clippedAway = !getMinimalTriAABBInAABB(&face.clippedBounds, triangle, node.bounds);
     }
     for (int axis = 0; axis < 3; ++axis)
         for (unsigned int i = 0; i < node.faces.size(); ++i)
         {
-            const BspBuilderFace& candidate = *node.faces[i];
-            if (candidate.clippedAway) continue;
-            const float planes[2] = {(&candidate.clippedBounds.mins.x)[axis],
-                                      (&candidate.clippedBounds.maxs.x)[axis]};
+            if (node.faces[i]->clippedAway) continue;
+            const float planes[2] = {component(node.faces[i]->clippedBounds.mins, axis),
+                                      component(node.faces[i]->clippedBounds.maxs, axis)};
             for (unsigned int plane = 0; plane < 2; ++plane)
             {
                 unsigned int leftCount = 0, rightCount = 0;
                 for (unsigned int j = 0; j < node.faces.size(); ++j)
                 {
                     const unsigned int sides = classifyFace(*node.faces[j], node, planes[plane], axis);
-                    leftCount += sides & 1;
+                    if (sides & 1) ++leftCount;
                     if (sides & 2) ++rightCount;
                 }
+                // Stands for a compiled-out debug statement: only its stack space is known.
+                char text[64];  // [CHOSEN, not recovered] unused buffer for stack size
                 AABB left, right;
-                left = node.bounds;
-                (&left.maxs.x)[axis] = planes[plane];
-                right = node.bounds;
-                (&right.mins.x)[axis] = planes[plane];
+                splitBounds(node.bounds, axis, planes[plane], left, right);
                 const float leftCost = computeCost(left, leftCount);
                 const float cost = leftCost + computeCost(right, rightCount);
                 if (cost < bestCost)
                 {
-                    bestCost = cost; bestAxis = axis; bestSplit = planes[plane];
+                    bestCost = cost; bestAxis = axis;
                     bestLeftCount = leftCount; bestRightCount = rightCount;
-                    bestLeft = left; bestRight = right;
+                    bestSplit = planes[plane];
+                    copyBounds(bestLeft, left); copyBounds(bestRight, right);
                 }
             }
         }
+    const bool fitsInLeaf = count <= m_maxLeafSize;
+    const bool smallNode = count <= m_smallNodeSize;
     const bool improved = targetCost > bestCost;
     const bool bothReduced = bestLeftCount < count && bestRightCount < count;
-     
-    const bool interior = bestSplit > (&node.bounds.mins.x)[bestAxis]
-                       && (&node.bounds.maxs.x)[bestAxis] > bestSplit;
-    if (count <= m_smallNodeSize && !improved) bestAxis = -1;
-    if (count <= m_maxLeafSize && !improved && !bothReduced && !interior) bestAxis = -1;
+
+    const bool interior = bestSplit > component(node.bounds.mins, bestAxis)
+                       && component(node.bounds.maxs, bestAxis) > bestSplit;
+    if (smallNode && !improved) bestAxis = -1;
+    if (fitsInLeaf && !improved && !bothReduced && !interior) bestAxis = -1;
     if (bestAxis == -1) { createLeaf(node, depth); return; }
     node.axis = bestAxis;
     node.split = bestSplit;
     node.children[0] = new BspBuilderNode;
     node.children[0]->faces.reserve(bestLeftCount);
-    node.children[0]->bounds = bestLeft;
+    copyBounds(node.children[0]->bounds, bestLeft);
     node.children[1] = new BspBuilderNode;
     node.children[1]->faces.reserve(bestRightCount);
-    node.children[1]->bounds = bestRight;
+    copyBounds(node.children[1]->bounds, bestRight);
     for (unsigned int i = 0; i < node.faces.size(); ++i)
     {
         const unsigned int sides = classifyFace(*node.faces[i], node, bestSplit, bestAxis);

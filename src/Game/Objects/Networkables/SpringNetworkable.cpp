@@ -38,7 +38,7 @@ Vec3 springStatsColour()
 }
 
 #if DEDICATED && !defined(_MSC_VER)
-inline bool springStateChanged(const Vec3& next, const Vec3& prev)
+inline bool springStateChanged(const Vec3& next, const Vec3& prev) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     return !spring_state_arithmetic::unchanged(next, prev);
 }

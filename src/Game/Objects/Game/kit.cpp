@@ -555,7 +555,7 @@ void Kit::initNetworkableComp()
     if (objectTemplate->getNetworkableInfo().empty())
     {
         std::abort();
-        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit has no networkable info";
+        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit has no networkable info"; // [CHOSEN, not recovered] invented unreachable message after abort
     }
     if (!objectTemplate->getNetworkableInfo().empty()
         && !setNetworkableComp(this, CID_KitNetworkable))

@@ -47,6 +47,10 @@
     {
       "new": "        const int range = (int)powf(256.0f, 2.0f);\n        id = static_cast<unsigned short>(bf2crt::rand()) % range;\n        if (false)\n            std::printf(\"CreateClientSessionId: %d %d %d %d %d\\n\", playerId, 0, 0, 0, 0);\n",
       "old": "        const int range = (int)powf(256.0f, 2.0f);\n        id = static_cast<unsigned short>(bf2crt::rand()) % range;\n"
+    },
+    {
+      "new": "        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
+      "old": "        if (false)\n"
     }
   ],
   "version": 1

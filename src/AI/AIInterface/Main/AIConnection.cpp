@@ -86,7 +86,7 @@ bool AIConnection::init(std::string& libraryName)
 
     if (m_data->m_lib)
     {
-        BF_ASSERT(classManager);
+        BF_ASSERT(classManager);  // [CHOSEN, not recovered] assertion condition is guessed
         m_data->m_ai = classManager->getSimpleSingleton(std::string("AI"));
     }
     else if (libraryName.compare("") != 0)

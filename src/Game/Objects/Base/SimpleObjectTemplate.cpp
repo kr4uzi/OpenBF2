@@ -127,7 +127,7 @@ namespace {
 
  
  
-inline bool equals(const Vec3& value, const Vec3& reference)
+inline bool equals(const Vec3& value, const Vec3& reference)  // [CHOSEN, not recovered] helper name chosen
 /* RECON: unverified */ {
     return fabsf((float)(value.x - reference.x)) <= FLT_EPSILON &&
            fabsf(value.y - reference.y) <= FLT_EPSILON &&
@@ -135,19 +135,19 @@ inline bool equals(const Vec3& value, const Vec3& reference)
 }
 
 // The single bits of SimpleObjectTemplate::m_physicsFlags.
-struct PhysicsFlags
+struct PhysicsFlags  // [CHOSEN, not recovered] invented bit-field view of the flags
 {
     bool isSleeping : 1;
     bool hasMobilePhysics : 1;
     bool hasCollisionPhysics : 1;
 };
 
-inline bool notEquals(const Vec3& value, const Vec3& reference)
+inline bool notEquals(const Vec3& value, const Vec3& reference)  // [CHOSEN, not recovered] helper name chosen
 /* RECON: unverified */ {
     return !equals(value, reference);
 }
 
-inline float lengthSquared(const Vec3& value)
+inline float lengthSquared(const Vec3& value)  // [CHOSEN, not recovered] helper name chosen
 /* RECON: unverified */ {
     return value.x * value.x + value.y * value.y + value.z * value.z;
 }
@@ -177,7 +177,7 @@ bool SimpleObjectTemplate::makeScript(io::IStream* stream)
         }
     }
 #endif
-    BF_ASSERT(stream);
+    BF_ASSERT(stream);  // [CHOSEN, not recovered] assertion condition guessed
 
     if (!ObjectTemplate::makeScript(stream))
         return false;
@@ -759,7 +759,7 @@ void SimpleObjectTemplate::createComponent(const std::string& name)
         setComponent(interfaceId, component);                                       
         component->release();
     }
-    if (0)
+    if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DEBUGTYPE_6, "Game/Objects/Base/SimpleObjectTemplate.cpp", 0, __FUNCTION__)
             << "Could not create component.";
 }
@@ -776,7 +776,7 @@ void SimpleObjectTemplate::deleteComponent(const std::string& name)
         setComponent(interfaceId, 0);                                               
         component->release();                                                       
     }
-    if (0)
+    if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DEBUGTYPE_6, "Game/Objects/Base/SimpleObjectTemplate.cpp", 0, __FUNCTION__)
             << "Could not delete component.";
 }

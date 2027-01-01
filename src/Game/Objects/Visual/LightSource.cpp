@@ -104,7 +104,7 @@ inline void copyLightVector(Vec3& dst, const Vec3& src)
     dst.z = z;
 }
 
-inline Vec3 makeLightVector(float x, float y, float z)
+inline Vec3 makeLightVector(float x, float y, float z) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     Vec3 result;
     float* v = &result.x;
@@ -116,7 +116,7 @@ inline Vec3 makeLightVector(float x, float y, float z)
 }
 
 
-LightSource::LightSource(const LightSourceTemplate* objectTemplate)
+LightSource::LightSource(const LightSourceTemplate* objectTemplate) // [CHOSEN, not recovered] position in file chosen by register state
     : Object(objectTemplate)
     , m_template(objectTemplate)
     , m_direction(makeLightVector(0.0f, 0.0f, 0.0f))
@@ -394,7 +394,7 @@ const Vec3& LightSource::getAbsoluteDirection() const
  
  
 namespace {
-void reportLightCap(const LightSource& light, int line, const char* text)
+void reportLightCap(const LightSource& light, int line, const char* text) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
 #if !DEDICATED || defined(_WIN32)
 

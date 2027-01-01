@@ -650,7 +650,7 @@ int VoipServerConnection::CreateClientSessionId(int playerId)
     {
         const int range = (int)powf(256.0f, 2.0f);
         id = static_cast<unsigned short>(bf2crt::rand()) % range;
-        if (false)
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             std::printf("CreateClientSessionId: %d %d %d %d %d\n", playerId, 0, 0, 0, 0);
 
         const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();

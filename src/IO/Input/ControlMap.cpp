@@ -255,7 +255,7 @@ bool ControlMap::addAxisMapping(int axisId, InputDeviceFlags device, InputDevice
 bool ControlMap::addAxisMapping(int axisId, int secondaryId, InputDeviceFlags device,
                                 InputDevicePOVs pov, bool  , bool  , bool invert)
 {
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     const bool first  = addAxisMapping(axisId, device, pov, true, invert, false);
     const bool second = addAxisMapping(secondaryId, device, pov, false, invert, false);
     return first && second;
@@ -836,7 +836,7 @@ void ControlMap::reset(int id, bool positive, bool negative, bool alternate)
  
 bool ControlMap::validate()
 {
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     return true;
 }
 
@@ -1358,7 +1358,7 @@ float ControlMap::getAxisScale(InputDeviceAxes axis) const
 void ControlMap::dump(bool playerMap)
 /* RECON: different 33:23241 */ {
     std::ostringstream out;
-    char buffer[320];
+    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
     save(out, playerMap);
 }
 

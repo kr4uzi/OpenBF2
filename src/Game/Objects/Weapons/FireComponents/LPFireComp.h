@@ -12,7 +12,7 @@ namespace world {
 
 class LPFireCompTemplate;
 
-struct LPFirePosition
+struct LPFirePosition  // [CHOSEN, not recovered] invented helper struct for the constructor
 {
     float x, y, z;
 

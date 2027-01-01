@@ -180,7 +180,7 @@ void MultiFireComp::outOfAmmo(bool alternate)
     FireComp::outOfAmmo(alternate);
 }
 
-int MultiFireComp::fire(bool, int)
+int MultiFireComp::fire(bool, int) // [CHOSEN, not recovered] body form not proven by listing
 /* RECON: different 33:31147 */ {
     m_signalFire = false;
     m_signalComplete = false;

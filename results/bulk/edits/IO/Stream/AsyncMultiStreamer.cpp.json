@@ -83,6 +83,10 @@
     {
       "new": "        entry.result.replaceQueriedInterface(\n            m_stream->beginWrite(entry.buffer, entry.offset, entry.size),\n            static_cast<IAsyncResult*>(0));\n",
       "old": "        result = m_stream->beginWrite(entry.buffer, entry.offset, entry.size);\n    entry.result.assignQueriedInterface(result, static_cast<IAsyncResult*>(0));\n"
+    },
+    {
+      "new": "bool AsyncMultiStream::start(int index)\n{\n    char debugBuf[336];  // [CHOSEN, not recovered] unused buffer for stack size\n    (void)debugBuf;\n    Entry& entry = m_entries[index];\n",
+      "old": "bool AsyncMultiStream::start(int index)\n{\n    char debugBuf[336];\n    (void)debugBuf;\n    Entry& entry = m_entries[index];\n"
     }
   ],
   "version": 1

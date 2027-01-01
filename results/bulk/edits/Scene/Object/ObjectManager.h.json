@@ -71,6 +71,14 @@
     {
       "new": "        CullConsts() {}\n        CullConsts(const CullConsts& other)\n            : minCullDistance(other.minCullDistance)\n            , radiusBias(other.radiusBias)\n            , cullConstScale(other.cullConstScale)\n            , distanceCullConst(other.distanceCullConst)\n            , camera(other.camera.x, other.camera.y, other.camera.z)\n            , fadeStep(other.fadeStep)\n            , radiusThreshold(other.radiusThreshold)\n        {\n        }\n\n        float minCullDistance;\n        float radiusBias;\n        float cullConstScale;\n        float distanceCullConst;\n        CullPosition camera;\n",
       "old": "        float minCullDistance;       \n        float radiusBias;            \n        float cullConstScale;        \n        float distanceCullConst;     \n        float cameraX;               \n        float cameraY;               \n        float cameraZ;               \n"
+    },
+    {
+      "new": "    struct CullPosition // [CHOSEN, not recovered] invented helper struct\n",
+      "old": "    struct CullPosition\n"
+    },
+    {
+      "new": "    struct CullConsts // [CHOSEN, not recovered] invented helper struct\n",
+      "old": "    struct CullConsts\n"
     }
   ],
   "version": 1

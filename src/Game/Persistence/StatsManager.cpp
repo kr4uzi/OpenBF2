@@ -56,7 +56,7 @@ void StatsManager::disconnect()
 }
 bool StatsManager::newGame()
 {
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     if (!isConnected()) return false;
     m_game = NewGame(0);
     m_challenge = GetChallenge(m_game);
@@ -64,7 +64,7 @@ bool StatsManager::newGame()
 }
 bool StatsManager::endGame()
 {
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     if (!isConnected()) return false;
     FreeGame(m_game);
     m_game = 0;
@@ -79,7 +79,7 @@ bool StatsManager::sendSnapshot(const std::string& snapshot)
 /* RECON: different 33:53694 */ {
     const std::string mode = game->getCurrentMapGameMode();
     const int difference = compareIgnoreCase(mode, std::string("gpm_coop"));
-    char buffer[272];
+    char buffer[272];  // [CHOSEN, not recovered] unused buffer for stack size
     if (difference) return false;
     if (!isConnected() && InitStatsConnection(serverSettings->m_gameSpyPort)) return false;
     if (SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_UPDATE) != 0) return false;
@@ -87,13 +87,13 @@ bool StatsManager::sendSnapshot(const std::string& snapshot)
 }
 bool StatsManager::sendFinal(const std::string& snapshot)
 {
-    char buffer[352];
+    char buffer[352];  // [CHOSEN, not recovered] unused buffer for stack size
     if (!isConnected() && InitStatsConnection(serverSettings->m_gameSpyPort)) return false;
     return SendGameSnapShotA(getGame(), snapshot.c_str(), SNAP_FINAL) == 0;
 }
 bool StatsManager::authenticatePlayer(world::IPlayer*)
 {
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     return isConnected() != 0;
 }
 std::string StatsManager::getErrorString(int error) const

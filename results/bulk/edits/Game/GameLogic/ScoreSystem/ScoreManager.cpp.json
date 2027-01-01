@@ -87,6 +87,50 @@
     {
       "new": "static int stub_42(int*) /* RECON: stub */ { int a[40]; stub_42(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_42(a); } return x+y+z; }  \nScoreManager::ScoreManager()\n",
       "old": " \nScoreManager::ScoreManager()\n"
+    },
+    {
+      "new": "}\n\n// One team's part of a networked score state record.\nstruct TeamScoreState\n{\n    int  block[16];\n    int  tickets;\n    int  roundsWon;\n    int  ticketState;\n    bool ticketBleed;\n};\n\n// One of the four records in the score buffer (164 bytes).\nstruct ScoreState\n{\n    unsigned char  winner;\n    unsigned char  victoryType;\n    TeamScoreState team1;\n    TeamScoreState team2;\n};\n\ninline int teamScoreInt(const TeamScore& team, const unsigned int offset)\n{\n    return *reinterpret_cast<const int*>(reinterpret_cast<const unsigned char*>(&team) + offset);\n}\n\ninline bool teamScoreBool(const TeamScore& team, const unsigned int offset)\n{\n    return *reinterpret_cast<const bool*>(reinterpret_cast<const unsigned char*>(&team) + offset);\n}\n\n}\n\n \n",
+      "old": "}\n\n}  \n\n \n"
+    },
+    {
+      "new": "#define SCORE_STATE(index) (reinterpret_cast<ScoreState*>(m_scoreBuffer)[index])\n#define UPDATE_FIELD(field, value, bit) \\\n    SCORE_STATE(m_next).field = (value); \\\n    if (SCORE_STATE(m_prev).field != SCORE_STATE(m_next).field) \\\n",
+      "old": "    const unsigned char* const t1 = reinterpret_cast<const unsigned char*>(&m_teamScores[0]);\n\n#define SCORE_INT(index, off)  (*reinterpret_cast<int*>(m_scoreBuffer + 164 * (index) + (off)))\n#define SCORE_BYTE(index, off) (m_scoreBuffer[164 * (index) + (off)])\n#define TEAM_INT(team, off)    (*reinterpret_cast<const int*>((team) + (off)))\n#define UPDATE_INT(team, src, rec, bit) \\\n    SCORE_INT(m_next, rec) = TEAM_INT(team, src); \\\n    if (SCORE_INT(m_prev, rec) != SCORE_INT(m_next, rec)) \\\n        *mask |= (bit)\n#define UPDATE_BYTE(team, src, rec, bit) \\\n    SCORE_BYTE(m_next, rec) = (team)[src]; \\\n    if (SCORE_BYTE(m_next, rec) != SCORE_BYTE(m_prev, rec)) \\\n"
+    },
+    {
+      "new": "    UPDATE_FIELD(team1.block[0],     teamScoreInt(m_teamScores[0], 0x04), 0x00000001u);\n    UPDATE_FIELD(team1.block[1],     teamScoreInt(m_teamScores[0], 0x08), 0x00000002u);\n    UPDATE_FIELD(team1.block[2],     teamScoreInt(m_teamScores[0], 0x0C), 0x01000000u);\n    UPDATE_FIELD(team1.block[15],    teamScoreInt(m_teamScores[0], 0x40), 0x01000000u);\n    UPDATE_FIELD(team1.block[3],     teamScoreInt(m_teamScores[0], 0x10), 0x04000000u);\n    UPDATE_FIELD(team1.block[4],     teamScoreInt(m_teamScores[0], 0x14), 0x10000000u);\n    UPDATE_FIELD(team1.block[5],     teamScoreInt(m_teamScores[0], 0x18), 0x00000004u);\n    UPDATE_FIELD(team1.block[6],     teamScoreInt(m_teamScores[0], 0x1C), 0x00000008u);\n    UPDATE_FIELD(team1.block[7],     teamScoreInt(m_teamScores[0], 0x20), 0x00000010u);\n    UPDATE_FIELD(team1.block[14],    teamScoreInt(m_teamScores[0], 0x3C), 0x00000010u);\n    UPDATE_FIELD(team1.block[8],     teamScoreInt(m_teamScores[0], 0x24), 0x00000020u);\n    UPDATE_FIELD(team1.block[9],     teamScoreInt(m_teamScores[0], 0x28), 0x00000040u);\n    UPDATE_FIELD(team1.block[10],    teamScoreInt(m_teamScores[0], 0x2C), 0x00000080u);\n    UPDATE_FIELD(team1.block[11],    teamScoreInt(m_teamScores[0], 0x30), 0x00000100u);\n    UPDATE_FIELD(team1.block[12],    teamScoreInt(m_teamScores[0], 0x34), 0x00000200u);\n    UPDATE_FIELD(team1.tickets,      teamScoreInt(m_teamScores[0], 0x84), 0x00000400u);\n    UPDATE_FIELD(team1.ticketBleed,  teamScoreBool(m_teamScores[0], 0x90), 0x00000400u);\n    UPDATE_FIELD(team1.ticketState,  teamScoreInt(m_teamScores[0], 0x8C), 0x00000400u);\n    UPDATE_FIELD(team1.roundsWon,    teamScoreInt(m_teamScores[0], 0x88), 0x00000800u);\n",
+      "old": "    UPDATE_INT(t1, 0x04, 0x04, 0x00000001u);\n    UPDATE_INT(t1, 0x08, 0x08, 0x00000002u);\n    UPDATE_INT(t1, 0x0C, 0x0C, 0x01000000u);\n    UPDATE_INT(t1, 0x40, 0x40, 0x01000000u);\n    UPDATE_INT(t1, 0x10, 0x10, 0x04000000u);\n    UPDATE_INT(t1, 0x14, 0x14, 0x10000000u);\n    UPDATE_INT(t1, 0x18, 0x18, 0x00000004u);\n    UPDATE_INT(t1, 0x1C, 0x1C, 0x00000008u);\n    UPDATE_INT(t1, 0x20, 0x20, 0x00000010u);\n    UPDATE_INT(t1, 0x3C, 0x3C, 0x00000010u);\n    UPDATE_INT(t1, 0x24, 0x24, 0x00000020u);\n    UPDATE_INT(t1, 0x28, 0x28, 0x00000040u);\n    UPDATE_INT(t1, 0x2C, 0x2C, 0x00000080u);\n    UPDATE_INT(t1, 0x30, 0x30, 0x00000100u);\n    UPDATE_INT(t1, 0x34, 0x34, 0x00000200u);\n    UPDATE_INT(t1, 0x84, 0x44, 0x00000400u);\n    UPDATE_BYTE(t1, 0x90, 0x50, 0x00000400u);\n    UPDATE_INT(t1, 0x8C, 0x4C, 0x00000400u);\n    UPDATE_INT(t1, 0x88, 0x48, 0x00000800u);\n"
+    },
+    {
+      "new": "    UPDATE_FIELD(team2.block[0],     teamScoreInt(m_teamScores[1], 0x04), 0x00001000u);\n    UPDATE_FIELD(team2.block[1],     teamScoreInt(m_teamScores[1], 0x08), 0x00002000u);\n    UPDATE_FIELD(team2.block[2],     teamScoreInt(m_teamScores[1], 0x0C), 0x02000000u);\n    UPDATE_FIELD(team2.block[15],    teamScoreInt(m_teamScores[1], 0x40), 0x02000000u);\n    UPDATE_FIELD(team2.block[3],     teamScoreInt(m_teamScores[1], 0x10), 0x08000000u);\n    UPDATE_FIELD(team2.block[4],     teamScoreInt(m_teamScores[1], 0x14), 0x20000000u);\n    UPDATE_FIELD(team2.block[5],     teamScoreInt(m_teamScores[1], 0x18), 0x00004000u);\n    UPDATE_FIELD(team2.block[6],     teamScoreInt(m_teamScores[1], 0x1C), 0x00008000u);\n    UPDATE_FIELD(team2.block[7],     teamScoreInt(m_teamScores[1], 0x20), 0x00010000u);\n    UPDATE_FIELD(team2.block[14],    teamScoreInt(m_teamScores[1], 0x3C), 0x00010000u);\n    UPDATE_FIELD(team2.block[8],     teamScoreInt(m_teamScores[1], 0x24), 0x00020000u);\n    UPDATE_FIELD(team2.block[9],     teamScoreInt(m_teamScores[1], 0x28), 0x00040000u);\n    UPDATE_FIELD(team2.block[10],    teamScoreInt(m_teamScores[1], 0x2C), 0x00080000u);\n    UPDATE_FIELD(team2.block[11],    teamScoreInt(m_teamScores[1], 0x30), 0x00100000u);\n    UPDATE_FIELD(team2.block[12],    teamScoreInt(m_teamScores[1], 0x34), 0x00200000u);\n    UPDATE_FIELD(team2.tickets,      teamScoreInt(m_teamScores[1], 0x84), 0x00400000u);\n    UPDATE_FIELD(team2.ticketBleed,  teamScoreBool(m_teamScores[1], 0x90), 0x00400000u);\n    UPDATE_FIELD(team2.ticketState,  teamScoreInt(m_teamScores[1], 0x8C), 0x00400000u);\n    UPDATE_FIELD(team2.roundsWon,    teamScoreInt(m_teamScores[1], 0x88), 0x00800000u);\n",
+      "old": "    const unsigned char* const t2 = reinterpret_cast<const unsigned char*>(&m_teamScores[1]);\n    UPDATE_INT(t2, 0x04, 0x54, 0x00001000u);\n    UPDATE_INT(t2, 0x08, 0x58, 0x00002000u);\n    UPDATE_INT(t2, 0x0C, 0x5C, 0x02000000u);\n    UPDATE_INT(t2, 0x40, 0x90, 0x02000000u);\n    UPDATE_INT(t2, 0x10, 0x60, 0x08000000u);\n    UPDATE_INT(t2, 0x14, 0x64, 0x20000000u);\n    UPDATE_INT(t2, 0x18, 0x68, 0x00004000u);\n    UPDATE_INT(t2, 0x1C, 0x6C, 0x00008000u);\n    UPDATE_INT(t2, 0x20, 0x70, 0x00010000u);\n    UPDATE_INT(t2, 0x3C, 0x8C, 0x00010000u);\n    UPDATE_INT(t2, 0x24, 0x74, 0x00020000u);\n    UPDATE_INT(t2, 0x28, 0x78, 0x00040000u);\n    UPDATE_INT(t2, 0x2C, 0x7C, 0x00080000u);\n    UPDATE_INT(t2, 0x30, 0x80, 0x00100000u);\n    UPDATE_INT(t2, 0x34, 0x84, 0x00200000u);\n    UPDATE_INT(t2, 0x84, 0x94, 0x00400000u);\n    UPDATE_BYTE(t2, 0x90, 0xA0, 0x00400000u);\n    UPDATE_INT(t2, 0x8C, 0x9C, 0x00400000u);\n    UPDATE_INT(t2, 0x88, 0x98, 0x00800000u);\n"
+    },
+    {
+      "new": "    UPDATE_FIELD(winner,             m_winner, 0x40000000u);\n    UPDATE_FIELD(victoryType,        m_victoryType, 0x80000000u);\n    UPDATE_FIELD(team1.block[13],    teamScoreInt(m_teamScores[0], 0x38), 0x80000000u);\n    UPDATE_FIELD(team2.block[13],    teamScoreInt(m_teamScores[1], 0x38), 0x80000000u);\n",
+      "old": "    SCORE_BYTE(m_next, 0x00) = m_winner;\n    if (SCORE_BYTE(m_prev, 0x00) != SCORE_BYTE(m_next, 0x00))\n        *mask |= 0x40000000u;\n"
+    },
+    {
+      "new": "#undef UPDATE_FIELD\n#undef SCORE_STATE\n",
+      "old": "    SCORE_BYTE(m_next, 0x01) = m_victoryType;\n    if (SCORE_BYTE(m_prev, 0x01) != SCORE_BYTE(m_next, 0x01))\n        *mask |= 0x80000000u;\n\n    UPDATE_INT(t1, 0x38, 0x38, 0x80000000u);\n    UPDATE_INT(t2, 0x38, 0x88, 0x80000000u);\n\n#undef UPDATE_BYTE\n#undef UPDATE_INT\n#undef TEAM_INT\n#undef SCORE_BYTE\n#undef SCORE_INT\n"
+    },
+    {
+      "new": "struct TeamScoreState  // [CHOSEN, not recovered] file-local struct, name made up\n",
+      "old": "struct TeamScoreState\n"
+    },
+    {
+      "new": "struct ScoreState  // [CHOSEN, not recovered] file-local struct, name made up\n",
+      "old": "struct ScoreState\n"
+    },
+    {
+      "new": "inline int teamScoreInt(const TeamScore& team, const unsigned int offset)  // [CHOSEN, not recovered] file-local helper, name made up\n",
+      "old": "inline int teamScoreInt(const TeamScore& team, const unsigned int offset)\n"
+    },
+    {
+      "new": "inline bool teamScoreBool(const TeamScore& team, const unsigned int offset)  // [CHOSEN, not recovered] file-local helper, name made up\n",
+      "old": "inline bool teamScoreBool(const TeamScore& team, const unsigned int offset)\n"
+    },
+    {
+      "new": "#define SCORE_STATE(index) (reinterpret_cast<ScoreState*>(m_scoreBuffer)[index])  // [CHOSEN, not recovered] file-local macro, name made up\n",
+      "old": "#define SCORE_STATE(index) (reinterpret_cast<ScoreState*>(m_scoreBuffer)[index])\n"
     }
   ],
   "version": 1

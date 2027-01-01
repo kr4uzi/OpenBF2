@@ -878,7 +878,7 @@ public:
     ~PyObjectHolder() /* RECON: unverified */ { Py_XDECREF(m_object); }
 
     PyObject* get() const /* RECON: unverified */ { return m_object; }
-    bool operator!() const /* RECON: unverified */ { return m_object == 0; }
+    bool operator!() const /* RECON: unverified */ { return m_object == 0; }  // [CHOSEN, not recovered] operator not proven by listing
 
 private:
     PyObject* m_object;
@@ -2882,7 +2882,7 @@ void PythonHost::updateTriggersFromObject(world::IObject* object)
 
 bool PythonHost::initializeGameMode(const std::string& gameMode)
 /* RECON: different 33:20042 */ {
-    BF_ASSERT(isInitialized());
+    BF_ASSERT(isInitialized());  // [CHOSEN, not recovered] assertion condition guessed
 
     if (gameMode.empty())
         return false;
@@ -2894,7 +2894,7 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
     {
         if (charset.find(mode[i], 0) == std::string::npos)
         {
-            BF_ASSERT(false);
+            BF_ASSERT(false);  // [CHOSEN, not recovered] guessed assertion in character loop
             return false;
         }
     }
@@ -2942,7 +2942,7 @@ bool PythonHost::initializeGameMode(const std::string& gameMode)
     else
     {
         PyRef deinit(PyDict_GetItemString(dict, "deinit"));
-        *reinterpret_cast<PyRef*>(&g_pyHostData->m_gameModeDeinit) = deinit;
+        *reinterpret_cast<PyRef*>(&g_pyHostData->m_gameModeDeinit) = deinit;  // [CHOSEN, not recovered] cast of the member guessed
         return true;
     }
     return false;

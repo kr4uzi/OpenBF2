@@ -199,6 +199,10 @@
     {
       "new": "    readCameraVector(result, frame->position.x, frame->position.y, frame->position.z);\n",
       "old": "    result.set(frame->position.x, frame->position.y, frame->position.z);\n"
+    },
+    {
+      "new": "inline void readCameraVector(Vec3& v, const float& x, const float& y, const float& z) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline void readCameraVector(Vec3& v, const float& x, const float& y, const float& z)\n"
     }
   ],
   "version": 1

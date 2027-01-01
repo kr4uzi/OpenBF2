@@ -444,6 +444,106 @@ bool OldConsole::calcBooleanExpr(const std::string& lhs, const std::string& op,
     return error.empty();
 }
 
+void OldConsole::executeLine(const std::string& command, std::string& out,  // [CHOSEN, not recovered] position in file chosen by register state
+                             bool outputToConsole, bool outputError,
+                             bool addToHistory, bool suppressEcho, bool fullAccess)
+{
+    char buf[1024];
+    std::string line;
+    std::istringstream stream(command);
+
+    while (!stream.getline(buf, 1023).eof())
+    {
+        line = buf;
+
+        if (!line.empty() && line[line.size() - 1] == '\r')
+            line.erase(line.size() - 1);
+
+        if (addToHistory)
+            addToCommandHistory(line);
+
+        if (outputToConsole)
+            output(std::string(m_prompt) += line);
+
+        if (line.size() > 4 && line.find("rcon ") == 0)
+        {
+            eventManager->postEvent(ECNetwork, 18, buf + 5, 0.0f);
+            out += "\n";
+            continue;
+        }
+
+        if (line.empty())
+            continue;
+
+        if (m_consoleCompiler)
+            m_consoleCompiler->addLine(line);
+
+        std::istringstream ls(line);
+        std::string firstToken;
+        std::string result;
+        ls >> firstToken;
+
+        int status;
+        if (fullAccess)
+            status = handleCommand(line, result, static_cast<AccessType>(7));  // [CHOSEN, not recovered] numeric cast, enumerator name unknown
+        else if (m_access & 2)
+            status = handleCommand(line, result, static_cast<AccessType>(7));  // [CHOSEN, not recovered] numeric cast, enumerator name unknown
+        else
+            status = handleCommand(line, result, static_cast<AccessType>(1));  // [CHOSEN, not recovered] numeric cast, enumerator name unknown
+
+        switch (status)
+        {
+        case 1:
+            break;
+
+        case 0:
+            if (!m_outputRedirectFile.empty())
+            {
+                INonlinearStream* file = static_cast<INonlinearStream*>(
+                    fileManager->open(m_outputRedirectFile,
+                        static_cast<IFileSystem::FileMode>(m_outputRedirectAppend ? 3 : 0),  // [CHOSEN, not recovered] numeric cast, enumerator names unknown
+                        static_cast<IFileSystem::FileAccess>(1), 0));  // [CHOSEN, not recovered] numeric cast, enumerator name unknown
+                if (!file)
+                {
+                    output(std::string("Failed to open file for writing: ") + m_outputRedirectFile);
+                }
+                else
+                {
+                    if (m_outputRedirectAppend)
+                        file->seek(SEEKORIGIN_END, 0);
+                    file->write(result.c_str(), result.size());
+                    file->release();
+                }
+            }
+            else if (outputError)
+            {
+                output(result);
+            }
+            break;
+
+        case 2:
+            if (firstToken != "run" && outputError)
+                output(std::string("Error: ") + result);
+            break;
+
+        case 3:
+            if (!suppressEcho && m_echo)
+                output(std::string("Echo: ") + result);
+            else if (outputError)
+                output(std::string("Echo: ") + result);
+            break;
+
+        default:
+            break;
+        }
+
+        m_outputRedirectFile.clear();
+        if (fullAccess)
+            ++m_currentScriptLine;
+        out += result;
+    }
+}
+
  
  
 int OldConsole::handleCommand(const std::string& cmd, std::string& result, AccessType access)
@@ -909,94 +1009,6 @@ int OldConsole::handleCommand(const std::string& cmd, std::string& result, Acces
     return 2;
 }
 
-void OldConsole::executeLine(const std::string& command, std::string& out,
-                             bool outputToConsole, bool outputError,
-                             bool addToHistory, bool suppressEcho, bool fullAccess)
-/* RECON: different 33:48664 */ {
-    char buf[1024];
-    std::string line;
-    std::istringstream stream(command);
-
-    while (!stream.getline(buf, 1023).eof())
-    {
-        line = buf;
-
-        if (!line.empty() && line[line.size() - 1] == '\r')
-            line.erase(line.size() - 1);                 
-
-        if (addToHistory)
-            addToCommandHistory(line);
-
-        if (outputToConsole)
-            output(m_prompt + line);
-
-         
-         
-        if (line.size() > 4 && line.find("rcon ") == 0)
-        {
-            eventManager->postEvent(ECNetwork, 18, buf + 5, 0.0f);    
-            out += "\n";
-            continue;
-        }
-
-        if (line.empty())
-            continue;
-
-        if (m_consoleCompiler)
-            m_consoleCompiler->addLine(line);            
-
-        std::istringstream ls(line);
-        std::string firstToken;
-        std::string result;
-        ls >> firstToken;
-
-        const int status = handleCommand(line, result,
-            static_cast<AccessType>((fullAccess || (m_access & 2)) ? 7 : 1));
-
-        switch (status)
-        {
-        case 1:                                           
-            break;
-
-        case 0:                                           
-            if (m_outputRedirectFile.empty())             
-            {
-                if (outputError)
-                    output(result);
-            }
-            else
-            {
-                 
-                 
-            }
-            break;
-
-        case 2:                                           
-            if (firstToken != "run" && outputError)
-                output("Error: " + result);
-            break;
-
-        case 3:                                           
-             
-            if ((!suppressEcho && m_echo) || outputError)
-                output("Echo: " + result);
-            break;
-
-        default:
-            break;
-        }
-
-        m_outputRedirectFile.clear();                     
-        if (fullAccess)
-            ++m_currentScriptLine;
-        out += result;
-    }
-}
-
-
- 
- 
- 
 int OldConsole::addAlias(std::string& name, std::string& command, std::string& result)
 /* RECON: different 33:62605 */ {
     Debug(DebugTypeError, "IO/Console/Console.cpp", 0x811, "").getStream()
@@ -1279,7 +1291,7 @@ void OldConsole::updateAsciiKey(char key)
     m_scrollPage    = m_scrollPage    * ((key == 2  || key == 6)  ? 1 : 0);
 }
 
-bool OldConsole::include(const std::string& file,
+bool OldConsole::include(const std::string& file,  // [CHOSEN, not recovered] position in file chosen by register state
                          const std::string& arg1, const std::string& arg2,
                          const std::string& arg3, const std::string& arg4,
                          const std::string& arg5, const std::string& arg6,
@@ -1308,7 +1320,7 @@ bool OldConsole::include(const std::string& file,
         if (compareIgnoreCase(extractFileExt(file).c_str(), "tweak") != 0)
         {
             result = "Could not open file: " + fileName + "!";
-            BF_ASSERT(false);
+            BF_ASSERT(false);  // [CHOSEN, not recovered] guessed assertion in failed open block
             return false;
         }
         return true;
@@ -1850,14 +1862,14 @@ bool OldConsole::runFullAccess(const std::string& file,
 }
  
  
-void OldConsole::setPrompt(const std::string& prompt)
+void OldConsole::setPrompt(const std::string& prompt)  // [CHOSEN, not recovered] position in file chosen by register state
 {
     m_prompt = prompt + " ";
 }
 
 namespace {
 // Sets the access of the main console and restores the previous one at the end of the scope.
-class ConsoleAccessScope
+class ConsoleAccessScope  // [CHOSEN, not recovered] invented helper class and name
 {
 public:
     explicit ConsoleAccessScope(int access)
@@ -1871,7 +1883,7 @@ private:
 };
 }
 
-bool OldConsole::run(const std::string& filePath,
+bool OldConsole::run(const std::string& filePath,  // [CHOSEN, not recovered] position in file chosen by register state
                      const std::string& arg1, const std::string& arg2,
                      const std::string& arg3, const std::string& arg4,
                      const std::string& arg5, const std::string& arg6,
@@ -1896,7 +1908,7 @@ bool OldConsole::run(const std::string& filePath,
     if (!file.open(fileName, static_cast<IFileSystem::FileMode>(2),
                    static_cast<IFileSystem::FileAccess>(0), 2))
     {
-        char buffer[256];
+        char buffer[256];  // [CHOSEN, not recovered] unused buffer for stack size
         result = "Could not open file: " + fileName + "!";
         return false;
     }
@@ -1924,7 +1936,7 @@ bool OldConsole::run(const std::string& filePath,
         text[bytesRead]     = '\n';
         text[bytesRead + 1] = '\0';
 
-        BF_ASSERT(m_depth >= 0);
+        BF_ASSERT(m_depth >= 0);  // [CHOSEN, not recovered] assertion condition guessed
 
         const int savedDepth = m_depth;
         incDepth();

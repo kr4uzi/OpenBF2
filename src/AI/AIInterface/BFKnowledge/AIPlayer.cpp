@@ -76,7 +76,7 @@ struct RowMatrix
 // Trace output is compiled out; only the text buffer remains.
 inline void traceNewPlayer()
 /* RECON: unverified */ {
-    char text[80];
+    char text[80];  // [CHOSEN, not recovered] unused buffer for stack size
 }
 }
 
@@ -336,7 +336,7 @@ IAIObject* AIPlayer::getDefaultVehicle()
  
 IAIObject* AIPlayer::getSoldier()
 {
-    char text[368];
+    char text[368];  // [CHOSEN, not recovered] unused buffer for stack size
     if (!m_player->getDefaultVehicle())
         std::abort();
     return static_cast<IAIObject*>(m_player->getDefaultVehicle()->getAIComponent());
@@ -413,7 +413,7 @@ void AIPlayer::removePlayerFromGame()
  
 const void* AIPlayer::getCameraTransformation() const
 {
-    char text[336];
+    char text[336];  // [CHOSEN, not recovered] unused buffer for stack size
     world::ICameraObject* const camera = m_player->getCamera();
     if (!camera)
         return identityMatrix;

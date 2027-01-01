@@ -171,6 +171,18 @@
     {
       "new": "",
       "old": "const std::string& UnixFileSystem::getHomeSubstitution() const\n{\n#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED\n\n    return macos::clientDataDirectory();\n#else\n    Debug(DEBUGTYPE_6, __FILE__, 435)\n        << \"dep: dedicated servers aren't allowed to write to @HOME@\";\n\n    static const std::string hd(\"/tmp\");\n    return hd;\n#endif\n}\n\n\n"
+    },
+    {
+      "new": "UnixFileSystem::~UnixFileSystem()\n{\n    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n    (void)buffer;\n}\n",
+      "old": "UnixFileSystem::~UnixFileSystem()\n{\n    char buffer[320];\n    (void)buffer;\n}\n"
+    },
+    {
+      "new": "bool UnixFileSystem::compareFileTime(const std::string&, const std::string&)\n{\n    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n    (void)buffer;\n    return true;\n",
+      "old": "bool UnixFileSystem::compareFileTime(const std::string&, const std::string&)\n{\n    char buffer[320];\n    (void)buffer;\n    return true;\n"
+    },
+    {
+      "new": "void UnixFileSystem::logError(const char*, const std::string&)\n{\n    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n    (void)buffer;\n}\n",
+      "old": "void UnixFileSystem::logError(const char*, const std::string&)\n{\n    char buffer[320];\n    (void)buffer;\n}\n"
     }
   ],
   "version": 1

@@ -337,7 +337,7 @@ static inline bool isDifferent(const Vec3& a, const Vec3& b)
 
 // UNKNOWN: makeScript keeps a local object whose first word is cleared before the text is collected.
 // Only that store and the object's place in the frame are known, not its type, name or purpose.
-struct UnknownScriptObject
+struct UnknownScriptObject  // [CHOSEN, not recovered] invented struct, type and name unknown
 {
     UnknownScriptObject() : m_unknown0(0) /* RECON: unverified */ {}
     ~UnknownScriptObject() /* RECON: unverified */ {}
@@ -387,7 +387,7 @@ bool ControlPointTemplate::makeScript(io::IStream* stream)
     out << "ObjectTemplate.hoistMinMax " << hoistMinMax.x << "/" << hoistMinMax.y << std::endl;
     for (int team = 0; team < 3; ++team)
         if (!m_flagTemplateTeam[team].empty()) out << "ObjectTemplate.flagTemplateTeam" << team << " " << m_flagTemplateTeam[team] << std::endl;
-    UnknownScriptObject unknown;
+    UnknownScriptObject unknown;  // [CHOSEN, not recovered] dummy local for one unexplained store
     const std::string text = out.str();
     stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
     return true;

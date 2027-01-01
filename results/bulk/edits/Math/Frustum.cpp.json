@@ -139,6 +139,14 @@
     {
       "new": "    const Vec3 offset = planePoint(m_planes[4]);\n    Vec3& translation = *reinterpret_cast<Vec3*>(&m_transformation.m[12]);\n    translation.x -= offset.x;\n    translation.y -= offset.y;\n    translation.z -= offset.z;\n",
       "old": "    const Vec3 offset = vec3Scaled(m_planes[4].normal, m_planes[4].d);\n    m_transformation.m[12] -= offset.x;\n    m_transformation.m[13] -= offset.y;\n    m_transformation.m[14] -= offset.z;\n"
+    },
+    {
+      "new": "inline Vec3 planePoint(const Plane3& plane) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline Vec3 planePoint(const Plane3& plane)\n"
+    },
+    {
+      "new": "inline float pairLength(const Plane3& p, const Plane3& q) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline float pairLength(const Plane3& p, const Plane3& q)\n"
     }
   ],
   "version": 1

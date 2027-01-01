@@ -36,13 +36,13 @@ bool GSServerSideNameValidation::validateSoldierName(const std::string& nick,
     m_soldierNick = nick;
     m_clanTag = clanTag;
     m_scratch = "";
-    char text[48];
-    if (false) std::cout << getGameSpyUrl();
+    char text[48]; // [CHOSEN, not recovered] unused buffer for stack size
+    if (false) std::cout << getGameSpyUrl(); // [CHOSEN, not recovered] invented dead statement
     std::stringstream url;
-    if (false)
+    if (false) // [CHOSEN, not recovered] invented dead block for stack size
     {
         std::stringstream debug;
-        char line[16];
+        char line[16]; // [CHOSEN, not recovered] unused buffer for stack size
         debug << "validateSoldierName " << nick << " " << profileId;
         std::string message = debug.str();
     }

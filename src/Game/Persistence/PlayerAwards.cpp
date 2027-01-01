@@ -15,7 +15,7 @@
 #include <ctime>
 namespace dice { namespace hfe {
 namespace python {
-inline PyRef::~PyRef() /* RECON: unverified */ { Py_XDECREF(m_obj); }
+inline PyRef::~PyRef() /* RECON: unverified */ { Py_XDECREF(m_obj); }  // [CHOSEN, not recovered] local inline copy of the destructor
 
 template<class A, class B, class C>
 PyRef buildArgs(const A& a, const B& b, const C& c);

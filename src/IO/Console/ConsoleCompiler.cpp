@@ -61,7 +61,7 @@ void ConsoleCompiler::executeCompiled()
         m_file->read(&tag, 1);
         m_file->read(size);
         {
-            char text[320];
+            char text[320];  // [CHOSEN, not recovered] unused buffer for stack size
         }
         m_file->read(buffer, static_cast<unsigned int>(size));
         buffer[size] = '\0';

@@ -59,6 +59,26 @@
     {
       "new": "    PhysicsWing* node =\n        static_cast<PhysicsWing*>(object_detail::LayoutAccess::physicsNode(this));\n    if (!node)\n    {\n        Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Wing.cpp\", 131) << \"no physicsNodeComp!\";\n        return;\n    }\n    if (static_cast<int>(message) == 4)\n        updateFlags(0x800u, 0u);\n    RotationalBundle::handleMessage(message, player, flag);\n",
       "old": "    if (object_detail::LayoutAccess::physicsNode(this))                               \n    {\n        if (static_cast<int>(message) == 4)\n            updateFlags(0x800u, 0u);\n        RotationalBundle::handleMessage(message, player, flag);\n        return;\n    }\n    Debug(DEBUGTYPE_6, \"Game/Objects/Vehicle/Wing.cpp\", 131) << \"no physicsNodeComp!\";\n"
+    },
+    {
+      "new": "{\n    PhysicsWing* node = // [CHOSEN, not recovered] local variable not proven by listing\n        static_cast<PhysicsWing*>(object_detail::LayoutAccess::physicsNode(this));\n",
+      "old": "{\n    PhysicsWing* node =\n        static_cast<PhysicsWing*>(object_detail::LayoutAccess::physicsNode(this));\n"
+    },
+    {
+      "new": "static inline void clearWingMatrix(float* row) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline void clearWingMatrix(float* row)\n"
+    },
+    {
+      "new": "static inline void setWingRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline void setWingRow(float* row, float x, float y, float z, float w)\n"
+    },
+    {
+      "new": "static inline void copyWingMatrix(Mat4& destination, const Mat4& source) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline void copyWingMatrix(Mat4& destination, const Mat4& source)\n"
+    },
+    {
+      "new": "static inline float clampWingAngle(float value, float low, float high) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline float clampWingAngle(float value, float low, float high)\n"
     }
   ],
   "version": 1

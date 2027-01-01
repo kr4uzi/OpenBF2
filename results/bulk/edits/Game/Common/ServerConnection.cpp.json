@@ -199,6 +199,14 @@
     {
       "new": "        {\n            const Vec3& speed = node->getPositionalSpeed();\n            rootVelocity.set(speed.x, speed.y, speed.z);\n        }\n",
       "old": "            rootVelocity = node->getPositionalSpeed();\n"
+    },
+    {
+      "new": "    {\n        char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n        m_ghostManager->ghostObject(it->second, -1.0f, false);            \n",
+      "old": "    {\n        char buffer[320];\n        m_ghostManager->ghostObject(it->second, -1.0f, false);            \n"
+    },
+    {
+      "new": "    {\n        char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n        world::IPlayer* const player = *it;\n",
+      "old": "    {\n        char buffer[320];\n        world::IPlayer* const player = *it;\n"
     }
   ],
   "version": 1

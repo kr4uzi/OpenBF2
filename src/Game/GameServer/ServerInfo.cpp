@@ -162,7 +162,7 @@ inline void readString(io::BitStream& stream, std::string& out)
 }
 }  
 
-void ServerInfo::generateDataBlock(bool full)
+void ServerInfo::generateDataBlock(bool full)  // [CHOSEN, not recovered] clearing of m_dirty left out
 {
     m_dataBlock.resize(895);                          
 
@@ -200,7 +200,7 @@ void ServerInfo::generateDataBlock(bool full)
 
      
     io::BitStream stream(&m_dataBlock[0], (unsigned int)m_dataBlock.size());
-    char text[320];
+    char text[320];  // [CHOSEN, not recovered] unused buffer for stack size
     stream.writeString(m_block.gameName);
     setWelcomeMsg(0, serverSettings->m_welcomeMessage);    
     stream.writeUnsigned(static_cast<unsigned short>(m_block.welcomeMessages.size()), 16);
@@ -250,7 +250,7 @@ void ServerInfo::generateDataBlock(bool full)
 void ServerInfo::updateFromDataBlock(const unsigned char* data, unsigned int size)
 {
     {
-        char text[320];
+        char text[320];  // [CHOSEN, not recovered] unused buffer for stack size
     }
     io::BitStream stream(const_cast<unsigned char*>(data), size);
     stream.setReadMode();                             
@@ -298,7 +298,7 @@ void ServerInfo::updateFromDataBlock(const unsigned char* data, unsigned int siz
     stream.readSigned(m_block.coopBotDifficulty);
 
     {
-        char text[240];
+        char text[240];  // [CHOSEN, not recovered] unused buffer for stack size
     }
     gameLogic->storeVoipServerInfo(m_block.voipEnabled, m_block.voipServerAddress,
                                    m_block.voipServerPort, m_block.voipBFClientPort,

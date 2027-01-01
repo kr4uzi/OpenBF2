@@ -131,6 +131,26 @@
     {
       "new": "    return stream->write(text.c_str(), text.length()) == text.length();\n",
       "old": "    stream->write(text.c_str(), text.length());\n    return true;\n"
+    },
+    {
+      "new": "inline bool isSameVector(const Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] helper and its name invented\n",
+      "old": "inline bool isSameVector(const Vec3& a, const Vec3& b)\n"
+    },
+    {
+      "new": "inline bool isDifferentVector(const Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] helper and its name invented\n",
+      "old": "inline bool isDifferentVector(const Vec3& a, const Vec3& b)\n"
+    },
+    {
+      "new": "inline bool isSameVector(const Vec2& a, const Vec2& b)  // [CHOSEN, not recovered] helper and its name invented\n",
+      "old": "inline bool isSameVector(const Vec2& a, const Vec2& b)\n"
+    },
+    {
+      "new": "inline bool isSameScalar(float a, float b)  // [CHOSEN, not recovered] helper and its name invented\n",
+      "old": "inline bool isSameScalar(float a, float b)\n"
+    },
+    {
+      "new": "    std::ostringstream out;  // [CHOSEN, not recovered] local names in this function chosen\n",
+      "old": "    std::ostringstream out;\n"
     }
   ],
   "version": 1

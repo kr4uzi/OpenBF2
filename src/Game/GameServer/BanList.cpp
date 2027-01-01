@@ -399,7 +399,7 @@ void BanList::banPlayer(int playerId, const std::string& time)
         alertOnBanned(playerId, time);
         server->kickPlayer(playerId, static_cast<io::PResult>(21), std::string(""));
         char buffer[256];
-        if (false)
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             std::sprintf(buffer, "Player %d banned: %s (%d)", playerId, time.c_str(), 21);
     }
 }
@@ -426,7 +426,7 @@ void BanList::banPlayerKey(int playerId, const std::string& time)
         alertOnBanned(playerId, time);
         server->kickPlayer(playerId, static_cast<io::PResult>(21), std::string(""));
         char buffer[256];
-        if (false)
+        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
             std::sprintf(buffer, "Player %d key banned: %s (%d)", playerId, time.c_str(), 21);
     }
 }
@@ -471,7 +471,7 @@ void BanList::consoleAddAddressToBanList(const std::string& address)
 
 void BanList::consoleAddAddressToBanList(const std::string& address, const std::string& time)
 {
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     addAddressToBanList(address, time);
     storeBanList();
 }
@@ -483,7 +483,7 @@ void BanList::consoleAddKeyToBanList(const std::string& key)
 
 void BanList::consoleAddKeyToBanList(const std::string& key, const std::string& time)
 {
-    char buffer[336];
+    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size
     addKeyToBanList(key, time);
     storeBanList();
 }

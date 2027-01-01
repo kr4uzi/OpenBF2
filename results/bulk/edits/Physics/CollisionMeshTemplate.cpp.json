@@ -251,6 +251,10 @@
     {
       "new": "",
       "old": " \nbool CollisionMeshTemplate::save(io::INonlinearStream* stream)\n{\n    char buffer[332];\n    if (!m_loaded)\n        return false;\n    const unsigned int geomCount = static_cast<unsigned int>(m_lods.size());\n    io::write(stream, geomCount);\n    for (unsigned int geom = 0; geom < geomCount; ++geom)\n    {\n        CollisionGeom& geometry = m_lods[geom];\n        const unsigned int lodCount = static_cast<unsigned int>(geometry.lods.size());\n        io::write(stream, lodCount);\n        for (unsigned int lod = 0; lod < lodCount; ++lod)\n        {\n            CollisionLod* data = geometry.lods[lod];\n            io::write(stream, data->faces);\n            const unsigned int vertexCount = static_cast<unsigned int>(data->vertices.size());\n            io::write(stream, data->vertices);\n            stream->write(&data->materials[0], vertexCount * 2);\n            stream->write(&data->boundingBox, 24);\n            if (data->bsp.build(&data->vertices, &data->faces, static_cast<int>(lod)))\n            {\n                stream->write(\"1\", 1);\n                data->bsp.save(stream);\n            }\n            else\n                stream->write(\"0\", 1);\n        }\n    }\n    return true;\n}\n\n \n \n"
+    },
+    {
+      "new": "inline void writeData(io::INonlinearStream* s, const void* data, unsigned int size) { s->write(data, size); }  // [CHOSEN, not recovered] invented helper function, name guessed\n",
+      "old": "inline void writeData(io::INonlinearStream* s, const void* data, unsigned int size) { s->write(data, size); }\n"
     }
   ],
   "version": 1

@@ -179,6 +179,10 @@
     {
       "new": "        setError(1);\n",
       "old": "        m_error     = true;\n        m_errorCode = 1;\n"
+    },
+    {
+      "new": "bool BitStream::writeBits(const void* src, unsigned int nbits) // [CHOSEN, not recovered] body form found by trying\n",
+      "old": "bool BitStream::writeBits(const void* src, unsigned int nbits)\n"
     }
   ],
   "version": 1

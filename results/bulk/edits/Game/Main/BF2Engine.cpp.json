@@ -259,6 +259,10 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"Game/Main/BF2Engine.cpp\", 882).getStream()\n",
       "old": "        Debug(DEBUGTYPE_6, \"Game/Main/BF2Engine.cpp\", 882)\n"
+    },
+    {
+      "new": "class ScopedMutexLock // [CHOSEN, not recovered] invented helper class\n",
+      "old": "class ScopedMutexLock\n"
     }
   ],
   "version": 1

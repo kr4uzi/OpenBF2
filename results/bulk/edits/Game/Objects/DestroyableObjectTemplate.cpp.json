@@ -7,6 +7,22 @@
     {
       "new": "        std::ostream& minStream = out << \"ObjectTemplate.minCorner \";\n        minStream << minCorner[0] << '/';\n        minStream << minCorner[1] << '/';\n        minStream << minCorner[2] << std::endl;\n        std::ostream& maxStream = out << \"ObjectTemplate.maxCorner \";\n        maxStream << maxCorner[0] << '/';\n        maxStream << maxCorner[1] << '/';\n        maxStream << maxCorner[2] << std::endl;\n",
       "old": "        out << \"ObjectTemplate.minCorner \" << minCorner[0] << '/' << minCorner[1] << '/' << minCorner[2] << std::endl;\n        out << \"ObjectTemplate.maxCorner \" << maxCorner[0] << '/' << maxCorner[1] << '/' << maxCorner[2] << std::endl;\n"
+    },
+    {
+      "new": "    std::ostringstream out; // [CHOSEN, not recovered] guessed local name\n",
+      "old": "    std::ostringstream out;\n"
+    },
+    {
+      "new": "        std::ostream& minStream = out << \"ObjectTemplate.minCorner \"; // [CHOSEN, not recovered] guessed local name\n",
+      "old": "        std::ostream& minStream = out << \"ObjectTemplate.minCorner \";\n"
+    },
+    {
+      "new": "        std::ostream& maxStream = out << \"ObjectTemplate.maxCorner \"; // [CHOSEN, not recovered] guessed local name\n",
+      "old": "        std::ostream& maxStream = out << \"ObjectTemplate.maxCorner \";\n"
+    },
+    {
+      "new": "    const std::string text = out.str(); // [CHOSEN, not recovered] guessed local name\n",
+      "old": "    const std::string text = out.str();\n"
     }
   ],
   "version": 1

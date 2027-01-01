@@ -607,6 +607,22 @@
     {
       "new": "    m_shouldUpdateTicketSystem = true;\n    return true;\n}\n",
       "old": "    m_shouldUpdateTicketSystem = true;\n}\n"
+    },
+    {
+      "new": "static inline bool vec3NearlyEqual(Vec3 a, Vec3 b)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "static inline bool vec3NearlyEqual(Vec3 a, Vec3 b)\n"
+    },
+    {
+      "new": "static inline world::IArmorGLComp* findArmorComponent(world::IObject* object)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "static inline world::IArmorGLComp* findArmorComponent(world::IObject* object)\n"
+    },
+    {
+      "new": "    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34) != 1)  // [CHOSEN, not recovered] raw offset, member name unknown\n",
+      "old": "    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34) != 1)\n"
+    },
+    {
+      "new": "        const Vec3& cameraDir = *reinterpret_cast<const Vec3*>(&cameraXf.m[8]);  // [CHOSEN, not recovered] cast of matrix row guessed\n",
+      "old": "        const Vec3& cameraDir = *reinterpret_cast<const Vec3*>(&cameraXf.m[8]);\n"
     }
   ],
   "version": 1

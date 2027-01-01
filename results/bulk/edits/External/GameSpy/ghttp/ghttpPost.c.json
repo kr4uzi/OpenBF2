@@ -127,6 +127,10 @@
     {
       "new": "\treturn GHIPostingDone;\n}\n\nvoid ghiFreePost\n(\n\tGHTTPPost _post\n)\n{\n\tGHIPost * post = (GHIPost *)_post;\n\n\t// Free the array of data objects.\n\t//////////////////////////////////\n\tArrayFree(post->data);\n\n\t// Free the post object.\n\t////////////////////////\n\tgsifree(post);\n}\n",
       "old": "\treturn GHIPostingDone;\n}\n"
+    },
+    {
+      "new": "void ghiFreePost  // [CHOSEN, not recovered] position in file chosen by register state\n",
+      "old": "void ghiFreePost\n"
     }
   ],
   "version": 1

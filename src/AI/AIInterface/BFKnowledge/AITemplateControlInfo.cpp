@@ -90,7 +90,7 @@ inline void setVector(float* v, float x, float y, float z)
     v[2] = z;
 }
 
-inline Vec3 makeVector(float x, float y, float z)
+inline Vec3 makeVector(float x, float y, float z) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     Vec3 result;
     setVector(&result.x, x, y, z);

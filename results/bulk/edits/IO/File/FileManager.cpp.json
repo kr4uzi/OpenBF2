@@ -379,6 +379,10 @@
     {
       "new": "",
       "old": " \nIStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode mode,\n                              IFileSystem::FileAccess access, unsigned int a6)\n{\n    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)\n    {\n        std::string wp;\n        getWritePath(name, wp);\n        loadStat->incLoadCounter(1);\n        return m_fileSystem->open(wp, mode, access, a6);\n    }\n\n    for (std::list<std::string>::const_iterator it = m_pathList.begin();\n         it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        std::string p = name;\n        expandPath(p, *it, &full, m_fileSystem);\n\n        m_isLastFileOpenedFromArchive = false;\n        IStream* f = m_fileSystem->open(full, IFileSystem::FILEMODE_READ, access, a6);\n        if (f)\n        {\n            loadStat->setCurrentFile(name);\n            loadStat->incLoadCounter(1);\n            return f;\n        }\n    }\n    return 0;\n}\n\n \n"
+    },
+    {
+      "new": "            if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
+      "old": "            if (0)\n"
     }
   ],
   "version": 1

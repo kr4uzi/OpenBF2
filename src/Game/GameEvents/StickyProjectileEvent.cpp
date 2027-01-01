@@ -176,7 +176,7 @@ StickyProjectileEvent::StickyProjectileEvent()
  
  
  
-bool StickyProjectileEvent::deSerialize(io::BitStream* stream)
+bool StickyProjectileEvent::deSerialize(io::BitStream* stream) // [CHOSEN, not recovered] position in file chosen by register state
 /* RECON: different 33:48794 */ {
     m_projectileNetId = static_cast<unsigned short>(stream->readUnsigned(16));
     m_targetNetId = static_cast<unsigned short>(stream->readUnsigned(16));

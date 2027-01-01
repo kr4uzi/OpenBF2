@@ -335,6 +335,18 @@
     {
       "new": "        addComponents(&p.m_acceleration.x, vecTimes(p.m_force, invMass));\n",
       "old": "        vecAddTo(p.m_acceleration, vecTimes(p.m_force, invMass));\n"
+    },
+    {
+      "new": "    typedef hfe::world::object_detail::LayoutAccess L;\n    char text[300];  // [CHOSEN, not recovered] unused buffer for stack size\n\n",
+      "old": "    typedef hfe::world::object_detail::LayoutAccess L;\n    char text[300];\n\n"
+    },
+    {
+      "new": "                char text[300];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "                char text[300];\n"
+    },
+    {
+      "new": "    char text[320];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char text[320];\n"
     }
   ],
   "version": 1

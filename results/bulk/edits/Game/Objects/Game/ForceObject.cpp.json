@@ -79,6 +79,26 @@
     {
       "new": "    const float magnitude = m_template->force * m_input + m_template->constantForce;\n",
       "old": "    const float magnitude = m_input * m_template->force + m_template->constantForce;\n"
+    },
+    {
+      "new": "static inline IPlayerControlObject* findPlayerControlObject(IObject* object) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline IPlayerControlObject* findPlayerControlObject(IObject* object)\n"
+    },
+    {
+      "new": "static inline Vec3 copyVector(const Vec3& v) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline Vec3 copyVector(const Vec3& v)\n"
+    },
+    {
+      "new": "struct VectorCopy // [CHOSEN, not recovered] invented helper struct\n",
+      "old": "struct VectorCopy\n"
+    },
+    {
+      "new": "static inline void scaleVector(Vec3& v, float scale) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline void scaleVector(Vec3& v, float scale)\n"
+    },
+    {
+      "new": "static inline void normalizeVector(Vec3& v) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline void normalizeVector(Vec3& v)\n"
     }
   ],
   "version": 1

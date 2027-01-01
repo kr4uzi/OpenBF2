@@ -91,27 +91,27 @@ static inline void setComponents(Vec3& v, float x, float y, float z)
     v.z = z;
 }
 
-static inline Vec3 scaledFloats(const Vec3& self, float scale)
+static inline Vec3 scaledFloats(const Vec3& self, float scale)  // [CHOSEN, not recovered] invented helper function, name guessed
 /* RECON: unverified */ {
     const float* v = &self.x;
     return Vec3(v[0] * scale, v[1] * scale, v[2] * scale);
 }
 
-static inline Vec3 summedFloats(const Vec3& self, const Vec3& rhs)
+static inline Vec3 summedFloats(const Vec3& self, const Vec3& rhs)  // [CHOSEN, not recovered] invented helper function, name guessed
 /* RECON: unverified */ {
     const float* a = &self.x;
     const float* b = &rhs.x;
     return Vec3(a[0] + b[0], a[1] + b[1], a[2] + b[2]);
 }
 
-static inline void setFloats(float* v, float x, float y, float z)
+static inline void setFloats(float* v, float x, float y, float z)  // [CHOSEN, not recovered] invented helper function, name guessed
 /* RECON: unverified */ {
     v[0] = x;
     v[1] = y;
     v[2] = z;
 }
 
-static inline void setMatrixRow(float* row, float x, float y, float z, float w)
+static inline void setMatrixRow(float* row, float x, float y, float z, float w)  // [CHOSEN, not recovered] invented helper function, name guessed
 /* RECON: unverified */ {
     row[0] = x;
     row[1] = y;

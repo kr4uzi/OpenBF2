@@ -179,7 +179,7 @@ bool SpawnManager::addSpawnPoint(ISpawnPoint* point, int groupId)
         return false;
     if (!game->queryInterface(IID_IGameServer))
         return false;
-    char text[288];
+    char text[288];  // [CHOSEN, not recovered] unused buffer for stack size
     world::IObject* object = static_cast<world::IObject*>(point->queryInterface(world::IID_IObject));
     ISpawnPointTemplate* spawnTemplate = static_cast<ISpawnPointTemplate*>(
         world::object_detail::LayoutAccess::objectTemplate(object)->queryInterface(IID_ISpawnPointTemplate));
@@ -270,7 +270,7 @@ void SpawnManager::listSpawnGroups()
         if (group->getSpawnPoints().size() == 1)
             group->getSpawnPoints()[0]->getOverrideEnterOnSpawn();
     }
-    char text[336];
+    char text[336];  // [CHOSEN, not recovered] unused buffer for stack size
 }
 
  
@@ -312,7 +312,7 @@ void SpawnManager::remove(const ISpawnPoint* point)
  
 void SpawnManager::removeGroup(int groupId)
 /* RECON: different 33:38845 */ {
-    char text[288];
+    char text[288];  // [CHOSEN, not recovered] unused buffer for stack size
     if (game->queryInterface(IID_IGameServer))
         _removeGroup(groupId, false);
 }
@@ -378,7 +378,7 @@ int SpawnManager::getMappedSpawnGroupId(int groupId, int forWhom)
     if (it != m_mappedGroupIds.end())
         return it->second;
 
-    char text[288];
+    char text[288];  // [CHOSEN, not recovered] unused buffer for stack size
     const int id = m_nextGroupId++;
     m_mappedGroupIds.insert(std::make_pair(key, id));
     return id;

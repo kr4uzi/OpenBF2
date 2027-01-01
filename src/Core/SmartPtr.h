@@ -54,7 +54,7 @@ public:
     }
 
     template <typename Owner>
-    void replaceQueriedInterface(T* storedInterface, Owner* originalOwner)
+    void replaceQueriedInterface(T* storedInterface, Owner* originalOwner) // [CHOSEN, not recovered] invented helper function
     /* RECON: unverified */ {
         if (m_ptr)
         {

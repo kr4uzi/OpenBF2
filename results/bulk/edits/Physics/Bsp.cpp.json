@@ -415,6 +415,26 @@
     {
       "new": "    if (!faceCount)\n    {\n        std::sprintf(str, \"%*d splitPlane\", 2 * depth, depth);\n    }\n    else\n    {\n        std::sprintf(str, \"%*d leafSz \", 2 * depth, faceCount);\n    }\n",
       "old": "    if (faceCount)\n    {\n        std::sprintf(str, \"%*d leafSz \", 2 * depth, faceCount);\n    }\n    else\n    {\n        std::sprintf(str, \"%*d splitPlane\", 2 * depth, depth);\n    }\n"
+    },
+    {
+      "new": "    char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[320];\n"
+    },
+    {
+      "new": "{\n    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size\n    stream->write(&planePoint, 24);\n",
+      "old": "{\n    char buffer[332];\n    stream->write(&planePoint, 24);\n"
+    },
+    {
+      "new": "{\n    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size\n    bspV8 = new BspV8();\n",
+      "old": "{\n    char buffer[332];\n    bspV8 = new BspV8();\n"
+    },
+    {
+      "new": "{\n    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size\n    return bspV8 ? bspV8->save(stream) : false;\n",
+      "old": "{\n    char buffer[332];\n    return bspV8 ? bspV8->save(stream) : false;\n"
+    },
+    {
+      "new": "    static char str[2048];\n    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size\n    if (!faceCount)\n",
+      "old": "    static char str[2048];\n    char buffer[332];\n    if (!faceCount)\n"
     }
   ],
   "version": 1

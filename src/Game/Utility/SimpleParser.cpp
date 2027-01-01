@@ -109,7 +109,7 @@ bool SimpleParser::parseString(const std::string& str, std::list<std::pair<int, 
     std::string work = str + " ";
     std::string::size_type pos = 0;
     std::string::size_type optionPos;
-    if (false)
+    if (false) // [CHOSEN, not recovered] invented dead block for stack size
     {
         // stand-in for a compiled-out debug statement (buffer and a call with five arguments)
         char text[320];

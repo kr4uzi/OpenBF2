@@ -93,7 +93,7 @@ BF2Log::~BF2Log()
  
 bool BF2Log::initLogFiles(const std::string&  )
 {
-    char buffer[368];
+    char buffer[368];  // [CHOSEN, not recovered] unused buffer for stack size
     (void)buffer;
     return true;
 }
@@ -103,7 +103,7 @@ bool BF2Log::initLogFiles(const std::string&  )
 bool BF2Log::getDebugCallbackDisabled() const    { return m_debugCallbackDisabled; }
 void BF2Log::setDebugCallbackDisabled(bool v)
 {
-    char buffer[312];
+    char buffer[312];  // [CHOSEN, not recovered] unused buffer for stack size
     (void)buffer;
     m_debugCallbackDisabled = v;
 }

@@ -155,6 +155,66 @@
     {
       "new": "    m_root->faces.resize(faces.size(), 0);\n    char text[240];\n    for (unsigned int i = 0; i < faces.size(); ++i)\n",
       "old": "    m_root->faces.resize(faces.size(), 0);\n    for (unsigned int i = 0; i < faces.size(); ++i)\n"
+    },
+    {
+      "new": " \nnamespace {\n\ninline const float& component(const Vec3& v, int axis)\n{\n    return (&v.x)[axis];\n}\n\ninline float& component(Vec3& v, int axis)\n{\n    return (&v.x)[axis];\n}\n\ninline void setVector(Vec3& v, float x, float y, float z)\n{\n    float* p = &v.x;\n    p[0] = x;\n    p[1] = y;\n    p[2] = z;\n}\n\ninline Vec3 copyVector(const Vec3& v)\n{\n    return Vec3(v.x, v.y, v.z);\n}\n\ninline void copyBounds(AABB& result, const AABB& bounds)\n{\n    setVector(result.mins, bounds.mins.x, bounds.mins.y, bounds.mins.z);\n    setVector(result.maxs, bounds.maxs.x, bounds.maxs.y, bounds.maxs.z);\n}\n\ninline void splitBounds(const AABB& bounds, int axis, float split, AABB& left, AABB& right)\n{\n    copyBounds(left, bounds);\n    component(left.maxs, axis) = split;\n    copyBounds(right, bounds);\n    component(right.mins, axis) = split;\n}\n\n}\n\nvoid BspBuilder::build2(BspBuilderNode& node, unsigned int depth)\n",
+      "old": " \nvoid BspBuilder::build2(BspBuilderNode& node, unsigned int depth)\n"
+    },
+    {
+      "new": "        const Vec3 triangle[3] = {copyVector(m_vertices[static_cast<unsigned short>(face.face->v0)]),\n            copyVector(m_vertices[static_cast<unsigned short>(face.face->v1)]),\n            copyVector(m_vertices[static_cast<unsigned short>(face.face->v2)])};\n        // Stands for a compiled-out debug statement: only its stack space is known.\n        char text[336];\n",
+      "old": "        const Vec3 triangle[3] = {m_vertices[static_cast<unsigned short>(face.face->v0)],\n            m_vertices[static_cast<unsigned short>(face.face->v1)],\n            m_vertices[static_cast<unsigned short>(face.face->v2)]};\n"
+    },
+    {
+      "new": "            if (node.faces[i]->clippedAway) continue;\n            const float planes[2] = {component(node.faces[i]->clippedBounds.mins, axis),\n                                      component(node.faces[i]->clippedBounds.maxs, axis)};\n",
+      "old": "            const BspBuilderFace& candidate = *node.faces[i];\n            if (candidate.clippedAway) continue;\n            const float planes[2] = {(&candidate.clippedBounds.mins.x)[axis],\n                                      (&candidate.clippedBounds.maxs.x)[axis]};\n"
+    },
+    {
+      "new": "                    if (sides & 1) ++leftCount;\n",
+      "old": "                    leftCount += sides & 1;\n"
+    },
+    {
+      "new": "                }\n                // Stands for a compiled-out debug statement: only its stack space is known.\n                char text[64];\n                AABB left, right;\n",
+      "old": "                }\n                AABB left, right;\n"
+    },
+    {
+      "new": "                splitBounds(node.bounds, axis, planes[plane], left, right);\n",
+      "old": "                left = node.bounds;\n                (&left.maxs.x)[axis] = planes[plane];\n                right = node.bounds;\n                (&right.mins.x)[axis] = planes[plane];\n"
+    },
+    {
+      "new": "                    bestCost = cost; bestAxis = axis;\n",
+      "old": "                    bestCost = cost; bestAxis = axis; bestSplit = planes[plane];\n"
+    },
+    {
+      "new": "                    bestSplit = planes[plane];\n                    copyBounds(bestLeft, left); copyBounds(bestRight, right);\n",
+      "old": "                    bestLeft = left; bestRight = right;\n"
+    },
+    {
+      "new": "        }\n    const bool fitsInLeaf = count <= m_maxLeafSize;\n    const bool smallNode = count <= m_smallNodeSize;\n    const bool improved = targetCost > bestCost;\n",
+      "old": "        }\n    const bool improved = targetCost > bestCost;\n"
+    },
+    {
+      "new": "    const bool bothReduced = bestLeftCount < count && bestRightCount < count;\n\n    const bool interior = bestSplit > component(node.bounds.mins, bestAxis)\n                       && component(node.bounds.maxs, bestAxis) > bestSplit;\n    if (smallNode && !improved) bestAxis = -1;\n    if (fitsInLeaf && !improved && !bothReduced && !interior) bestAxis = -1;\n    if (bestAxis == -1) { createLeaf(node, depth); return; }\n    node.axis = bestAxis;\n    node.split = bestSplit;\n    node.children[0] = new BspBuilderNode;\n    node.children[0]->faces.reserve(bestLeftCount);\n",
+      "old": "    const bool bothReduced = bestLeftCount < count && bestRightCount < count;\n     \n    const bool interior = bestSplit > (&node.bounds.mins.x)[bestAxis]\n                       && (&node.bounds.maxs.x)[bestAxis] > bestSplit;\n    if (count <= m_smallNodeSize && !improved) bestAxis = -1;\n    if (count <= m_maxLeafSize && !improved && !bothReduced && !interior) bestAxis = -1;\n    if (bestAxis == -1) { createLeaf(node, depth); return; }\n    node.axis = bestAxis;\n    node.split = bestSplit;\n    node.children[0] = new BspBuilderNode;\n    node.children[0]->faces.reserve(bestLeftCount);\n"
+    },
+    {
+      "new": "    copyBounds(node.children[0]->bounds, bestLeft);\n    node.children[1] = new BspBuilderNode;\n",
+      "old": "    node.children[0]->bounds = bestLeft;\n    node.children[1] = new BspBuilderNode;\n"
+    },
+    {
+      "new": "    node.children[1]->faces.reserve(bestRightCount);\n    copyBounds(node.children[1]->bounds, bestRight);\n    for (unsigned int i = 0; i < node.faces.size(); ++i)\n",
+      "old": "    node.children[1]->faces.reserve(bestRightCount);\n    node.children[1]->bounds = bestRight;\n    for (unsigned int i = 0; i < node.faces.size(); ++i)\n"
+    },
+    {
+      "new": "    char text[240];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char text[240];\n"
+    },
+    {
+      "new": "        char text[336];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "        char text[336];\n"
+    },
+    {
+      "new": "                char text[64];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "                char text[64];\n"
     }
   ],
   "version": 1

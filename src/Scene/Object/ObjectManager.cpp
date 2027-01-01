@@ -64,7 +64,7 @@
 #include "../../Math/LocalBoundingBox.h"                 
 #include "ObjectTypes/Game/IPlayerControlObject.h"
 
-bool globalUseGrid = true;
+bool globalUseGrid = true;  // [CHOSEN, not recovered] invented global variable, name guessed
 
 namespace {
 float* const g_cullHandleUpdateOnClientFactor =

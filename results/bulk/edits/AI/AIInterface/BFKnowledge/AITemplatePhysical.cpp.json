@@ -31,6 +31,10 @@
     {
       "new": "        BF_ASSERT(mesh);\n        const LocalBoundingBox* const box =mesh->getBoundingBox(1);                 \n",
       "old": "        const LocalBoundingBox* const box = mesh->getBoundingBox(1);                 \n"
+    },
+    {
+      "new": "        BF_ASSERT(mesh); // [CHOSEN, not recovered] guessed assertion condition\n",
+      "old": "        BF_ASSERT(mesh);\n"
     }
   ],
   "version": 1

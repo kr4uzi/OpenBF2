@@ -15,6 +15,10 @@
     {
       "new": "      LPFirePosition m_unusedPosition;\n      LPFirePosition m_startPosition;\n      LPFirePosition m_endPosition;\n",
       "old": "      Vec3 m_unusedPosition;        \n      Vec3 m_startPosition;\n      Vec3 m_endPosition;\n"
+    },
+    {
+      "new": "struct LPFirePosition  // [CHOSEN, not recovered] invented helper struct for the constructor\n",
+      "old": "struct LPFirePosition\n"
     }
   ],
   "version": 1

@@ -235,6 +235,30 @@
     {
       "new": "}\n\n\n \n \n\n}  \n}  \n",
       "old": "}\n\n}  \n}  \n"
+    },
+    {
+      "new": "std::istream& operator>>(std::istream& stream, SoundEnvelopeHeader& value)\n{\n    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size\n    char separator;\n    char scratch[32];\n",
+      "old": "std::istream& operator>>(std::istream& stream, SoundEnvelopeHeader& value)\n{\n    char buffer[332];\n    char separator;\n    char scratch[32];\n"
+    },
+    {
+      "new": "std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)\n{\n    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size\n    char separator;\n    stream >> value.time;\n",
+      "old": "std::istream& operator>>(std::istream& stream, SoundEnvelopePoint& value)\n{\n    char buffer[332];\n    char separator;\n    stream >> value.time;\n"
+    },
+    {
+      "new": "{\n    char buffer[332];  // [CHOSEN, not recovered] unused buffer for stack size\n    m_refCount = 1;                              \n",
+      "old": "{\n    char buffer[332];\n    m_refCount = 1;                              \n"
+    },
+    {
+      "new": "bool SoundObjectTemplate::writeBinary(io::IStream*) const { char buffer[316]; return false; }  // [CHOSEN, not recovered] unused buffer for stack size\nbool SoundObjectTemplate::readBinary(io::IStream*)        { char buffer[316]; return false; }  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "bool SoundObjectTemplate::writeBinary(io::IStream*) const { char buffer[316]; return false; }\nbool SoundObjectTemplate::readBinary(io::IStream*)        { char buffer[316]; return false; }\n"
+    },
+    {
+      "new": "void SoundObjectTemplate::setVolumeEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        char buffer[288];  // [CHOSEN, not recovered] unused buffer for stack size\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.good())\n        {\n            char message[16];\n",
+      "old": "void SoundObjectTemplate::setVolumeEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        char buffer[288];\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.good())\n        {\n            char message[16];\n"
+    },
+    {
+      "new": "void SoundObjectTemplate::setPitchEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        char buffer[288];  // [CHOSEN, not recovered] unused buffer for stack size\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.good())\n        {\n            char message[16];\n",
+      "old": "void SoundObjectTemplate::setPitchEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        char buffer[288];\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.good())\n        {\n            char message[16];\n"
     }
   ],
   "version": 1

@@ -483,6 +483,22 @@
     {
       "new": "                payload[0] = itemObjectGetItemIndex(item);\n                payload[1] = i;\n",
       "old": "                payload[0] = itemObjectGetItemIndex(item);           \n                payload[1] = static_cast<int>(i);\n"
+    },
+    {
+      "new": "inline IPlayer* weakPlayerTarget(int* ctrl) // [CHOSEN, not recovered] invented accessor function\n",
+      "old": "inline IPlayer* weakPlayerTarget(int* ctrl)\n"
+    },
+    {
+      "new": "        struct { IWeaponObject* object; } weapon;  // [CHOSEN, not recovered] invented struct holding the pointer\n",
+      "old": "        struct { IWeaponObject* object; } weapon;\n"
+    },
+    {
+      "new": "            if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
+      "old": "            if (false)\n"
+    },
+    {
+      "new": "    struct PcoRef  // [CHOSEN, not recovered] invented local helper struct\n",
+      "old": "    struct PcoRef\n"
     }
   ],
   "version": 1

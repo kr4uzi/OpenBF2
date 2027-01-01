@@ -78,7 +78,7 @@ protected:
       bool    m_byte188;
       bool    m_byte189;  
       float   m_soundValue;
-      float   m_dword190;
+      float   m_dword190; // [CHOSEN, not recovered] float type of member is guessed
       bool    m_byte194;
       bool    m_autoRotating;
       bool    m_rotatesContinuously;

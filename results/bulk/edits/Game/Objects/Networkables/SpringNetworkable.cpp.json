@@ -71,6 +71,10 @@
     {
       "new": "    if (springStateChanged(next, prev))\n",
       "old": "    if (!spring_state_arithmetic::unchanged(next, prev))\n"
+    },
+    {
+      "new": "inline bool springStateChanged(const Vec3& next, const Vec3& prev) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "inline bool springStateChanged(const Vec3& next, const Vec3& prev)\n"
     }
   ],
   "version": 1

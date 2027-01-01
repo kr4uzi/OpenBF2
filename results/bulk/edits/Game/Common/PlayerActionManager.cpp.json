@@ -75,6 +75,10 @@
     {
       "new": "    if (!stream->readBool())\n        return true;\n\n    const int count = static_cast<int>(stream->readUnsigned(4));\n\n    const int interpolationTime = static_cast<int>(stream->readUnsigned(9));\n    m_playerInterpolationTime = interpolationTime;\n    if (m_player)\n        m_player->setInterpolationTime(interpolationTime);\n\n    int baseIndex = 0;\n    if (count > 0)\n        stream->readSigned(baseIndex);\n\n    for (int i = 0; i < count; ++i)\n    {\n        if (!m_recvActions[i].readFromStream(stream))\n        {\n            m_error = 2;\n            return false;\n        }\n        m_recvActions[i].m_inputIndex = baseIndex + i;\n    }\n\n    processRcvdPlayerActions(count);\n",
       "old": "    unsigned int present = 0;\n    stream->readBits(&present, 1);\n    if (present != 1)\n        return true;                                      \n\n    unsigned int count = 0;\n    stream->readBits(&count, 4);                          \n\n    unsigned int interpolationTime = 0;\n    stream->readBits(&interpolationTime, 9);\n    m_playerInterpolationTime = static_cast<int>(interpolationTime);    \n    if (m_player)\n        m_player->setInterpolationTime(static_cast<int>(interpolationTime));\n\n    int baseIndex = 0;\n    if (count > 0)\n    {\n        unsigned int sign = 0;\n        stream->readBits(&sign, 1);\n        unsigned int magnitude = 0;\n        stream->readBits(&magnitude, 31);                 \n        baseIndex = (sign == 1) ? -static_cast<int>(magnitude) : static_cast<int>(magnitude);\n    }\n\n    for (unsigned int i = 0; i < count; ++i)              \n    {\n        if (!m_recvActions[i].readFromStream(stream))\n        {\n            m_error = 2;\n            return false;                                 \n        }\n        m_recvActions[i].m_inputIndex = static_cast<int>(i) + baseIndex;\n    }\n\n    processRcvdPlayerActions(static_cast<int>(count));\n"
+    },
+    {
+      "new": "        else if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
+      "old": "        else if (false)\n"
     }
   ],
   "version": 1

@@ -51,6 +51,10 @@
     {
       "new": "\n\n#if defined(_MSC_VER) && defined(_M_IX86)\n",
       "old": "\n#if defined(_MSC_VER) && defined(_M_IX86)\n"
+    },
+    {
+      "new": "inline void WarningHudComp::setWarningState(WarningState state)  // [CHOSEN, not recovered] inline keyword chosen for the callers\n",
+      "old": "inline void WarningHudComp::setWarningState(WarningState state)\n"
     }
   ],
   "version": 1

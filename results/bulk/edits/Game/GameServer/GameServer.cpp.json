@@ -415,6 +415,114 @@
     {
       "new": "    m_disconnectTypes[129] = DisconnectType(129, 13, \"\");\n",
       "old": "    m_disconnectTypes[129] = DisconnectType(129, 13, std::string());\n"
+    },
+    {
+      "new": "    bf2crt::srand((unsigned int)(g_system->getWallClockTime() * 1000.0));\n",
+      "old": "    bf2crt::srand((int)(g_system->getWallClockTime() * 1000.0));     \n"
+    },
+    {
+      "new": "    m_loadState = 1;                                         \n\n    if (!squadManager)\n    {\n",
+      "old": "    m_loadState = 1;                                         \n\n    if (squadManager)\n    {\n"
+    },
+    {
+      "new": "        BF_ASSERT(classManager);\n",
+      "old": "         \n         \n        if (!settings->boolGet(\"dropDynamicSpawns\", false))\n            static_cast<ISquadManager*>(squadManager)->reAddDynamicSpawnGroups();    \n    }\n    else\n    {\n"
+    },
+    {
+      "new": "                << \"Failed to init squadManager\";\n        }\n    }\n    else if (!settings->boolGet(\"dropDynamicSpawns\", false))\n    {\n        static_cast<ISquadManager*>(squadManager)->reAddDynamicSpawnGroups();\n    }\n\n",
+      "old": "                << \"Failed to init squadManager\";\n        }\n    }\n\n"
+    },
+    {
+      "new": "    {\n        BF_ASSERT(bf2Engine);\n        bf2Engine->loadAI();\n    }\n",
+      "old": "        bf2Engine->loadAI();                                 \n"
+    },
+    {
+      "new": "    m_mapInfo.setMaxNumberOfPlayers(entry->mapSize ? entry->mapSize\n                                                   : serverSettings->getMaxPlayers());\n",
+      "old": "    int maxPlayers = entry->mapSize;                         \n    if (!maxPlayers)\n        maxPlayers = serverSettings->getMaxPlayers();\n    m_mapInfo.setMaxNumberOfPlayers(maxPlayers);\n"
+    },
+    {
+      "new": "    std::string path = settings->stringGet(\"GSLevelDirectory\", \"\") + levelName + \"/\";\n",
+      "old": "    std::string path = settings->stringGet(\"GSLevelDirectory\", \"\") + levelName;\n    path += \"/\";\n"
+    },
+    {
+      "new": "    m_levelFingerprint = LoadLevelFingerprint();\n",
+      "old": "    m_levelFingerprint = LoadLevelFingerprint() ? 1 : 0;     \n"
+    },
+    {
+      "new": "    IClientConnection* const client = getClient(connectionId);\n    BF_ASSERT(client);\n    if (client && static_cast<ClientConnection*>(client)->m_connectionState <= 1)\n",
+      "old": "    IClientConnection* const client = getClient(connectionId);\n    if (client && static_cast<ClientConnection*>(client)->m_connectionState <= 1)\n"
+    },
+    {
+      "new": "    std::map<int, std::string>::const_iterator standard = m_stdArchiveMd5.find(ordinal);\n    std::map<int, std::string>::const_iterator standardMod = m_stdArchiveModMd5.find(ordinal);\n    std::map<int, std::string>::const_iterator alternate = m_bstArchiveMd5.find(ordinal);\n    std::map<int, std::string>::const_iterator alternateMod = m_bstArchiveModMd5.find(ordinal);\n    const bool known = standard != m_stdArchiveMd5.end() || standardMod != m_stdArchiveModMd5.end() ||\n                       alternate != m_bstArchiveMd5.end() || alternateMod != m_bstArchiveModMd5.end();\n    if (known && m_miscHashMd5 == misc)\n",
+      "old": "    const __typeof__(m_stdArchiveMd5.find(ordinal)) standard = m_stdArchiveMd5.find(ordinal);\n    const __typeof__(m_stdArchiveModMd5.find(ordinal)) standardMod = m_stdArchiveModMd5.find(ordinal);\n    const __typeof__(m_bstArchiveMd5.find(ordinal)) alternate = m_bstArchiveMd5.find(ordinal);\n    const __typeof__(m_bstArchiveModMd5.find(ordinal)) alternateMod = m_bstArchiveModMd5.find(ordinal);\n    if ((standard != m_stdArchiveMd5.end() || standardMod != m_stdArchiveModMd5.end() ||\n         alternate != m_bstArchiveMd5.end() || alternateMod != m_bstArchiveModMd5.end()) &&\n        m_miscHashMd5 == misc)\n"
+    },
+    {
+      "new": "        if (m_levelFingerprint)\n",
+      "old": "        if (!m_levelFingerprint)\n            valid = true;  \n        else\n"
+    },
+    {
+      "new": "            std::map<int, std::string>::const_iterator fingerprint = m_levelFingerprintStrings.find(ordinal);\n\n\n",
+      "old": "            const __typeof__(m_levelFingerprintStrings.find(ordinal)) fingerprint = m_levelFingerprintStrings.find(ordinal);\n             \n             \n"
+    },
+    {
+      "new": "                valid = true;\n        }\n        else\n        {\n            IClientConnection* const connection = getConnection(connectionId);\n            if (connection)\n                connection->setContentValid(true);\n            return;\n        }\n    }\n\n",
+      "old": "                valid = true;\n        }\n    }\n\n"
+    },
+    {
+      "new": "\n    world::IPlayer* const player = world::playerManager->getPlayerFromId(connectionId);\n",
+      "old": "     \n    world::IPlayer* const player = world::playerManager->getPlayerFromId(connectionId);\n"
+    },
+    {
+      "new": "    if (!valid)\n    {\n        std::stringstream message;\n        std::string playerName;\n        if (assertionsEnabled)\n            Debug(DebugTypeInfo, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n                << \"content check failed,\" << std::string(\" archive \") << archive\n                << std::string(\" level \") << level;\n        if (player)\n            playerName = std::string(\" (\") + player->getName() + std::string(\")\");\n        message << \"dep: kicking client \" << connectionId << playerName << \" for using modified data\";\n        io::mainConsole->output(message.str());\n        m_disconnectTypes[connectionId] = DisconnectType(connectionId, 27, \"\");\n    }\n    else\n",
+      "old": "    if (valid)\n"
+    },
+    {
+      "new": "",
+      "old": "    }\n    else\n    {\n        std::stringstream message;\n        std::string playerName;\n        if (player)\n            playerName = std::string(\" (\") + player->getName() + std::string(\")\");\n        message << \"dep: kicking client \" << connectionId << playerName << \" for using modified data\";\n        io::mainConsole->output(message.str());\n        m_disconnectTypes[connectionId] = DisconnectType(connectionId, 27, std::string());\n"
+    },
+    {
+      "new": "     \n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n",
+      "old": "     \n    if (false)\n        Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n"
+    },
+    {
+      "new": "        BF_ASSERT(classManager);  // [CHOSEN, not recovered] compiled-out check guessed\n",
+      "old": "        BF_ASSERT(classManager);\n"
+    },
+    {
+      "new": "        BF_ASSERT(bf2Engine);  // [CHOSEN, not recovered] compiled-out check guessed\n",
+      "old": "        BF_ASSERT(bf2Engine);\n"
+    },
+    {
+      "new": "            IClientConnection* const connection = getConnection(connectionId);  // [CHOSEN, not recovered] duplicated block, listing disproves it\n",
+      "old": "            IClientConnection* const connection = getConnection(connectionId);\n"
+    },
+    {
+      "new": "                connection->setContentValid(true);\n            return;  // [CHOSEN, not recovered] early return, listing disproves it\n        }\n",
+      "old": "                connection->setContentValid(true);\n            return;\n        }\n"
+    },
+    {
+      "new": "        if (assertionsEnabled)  // [CHOSEN, not recovered] invented debug statement and text\n",
+      "old": "        if (assertionsEnabled)\n"
+    },
+    {
+      "new": "    if (!conn)\n    {\n        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n            Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n                << \"Failed to create server connection.\";\n",
+      "old": "    if (!conn)\n    {\n        if (false)\n            Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n                << \"Failed to create server connection.\";\n"
+    },
+    {
+      "new": "    typedef std::map<unsigned char, IClientConnection*>::iterator ConnIt;\n\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n            << \"Choking bandwidth.\";\n",
+      "old": "    typedef std::map<unsigned char, IClientConnection*>::iterator ConnIt;\n\n    if (false)\n        Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n            << \"Choking bandwidth.\";\n"
+    },
+    {
+      "new": "    if (!connection)\n    {\n        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n            Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n                << \"Failed to close client connection.\";\n",
+      "old": "    if (!connection)\n    {\n        if (false)\n            Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0, \"\")\n                << \"Failed to close client connection.\";\n"
+    },
+    {
+      "new": "    std::map<unsigned char, IClientConnection*>::iterator it(0);\n    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size\n\n",
+      "old": "    std::map<unsigned char, IClientConnection*>::iterator it(0);\n    char buffer[336];\n\n"
+    },
+    {
+      "new": "{\n    char buffer[336];  // [CHOSEN, not recovered] unused buffer for stack size\n    return player ? getConnectionIpAndPort(player->getId(), out) : false;\n",
+      "old": "{\n    char buffer[336];\n    return player ? getConnectionIpAndPort(player->getId(), out) : false;\n"
     }
   ],
   "version": 1

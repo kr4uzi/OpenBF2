@@ -15,6 +15,10 @@
     {
       "new": "        copyVector(reinterpret_cast<Vec3&>(to), reinterpret_cast<const Vec3&>(from));\n",
       "old": "        reinterpret_cast<Vec3&>(to) = reinterpret_cast<const Vec3&>(from);\n"
+    },
+    {
+      "new": "    static void copyVector(Vec3& to, const Vec3& from) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "    static void copyVector(Vec3& to, const Vec3& from)\n"
     }
   ],
   "version": 1

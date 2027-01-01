@@ -395,7 +395,7 @@ inline void assignCameraVector(Vec3& dst, const Vec3& src)
     dst.z = src.z;
 }
 
-inline void readCameraVector(Vec3& v, const float& x, const float& y, const float& z)
+inline void readCameraVector(Vec3& v, const float& x, const float& y, const float& z) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     v.set(x, y, z);
 }

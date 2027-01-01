@@ -150,7 +150,7 @@ void InteractiveConsole::executeLine(const std::string& text, std::string& resul
     while (!input.getline(buffer, 128).eof())
     {
         line.assign(buffer);
-        if (echo) output(std::string(m_prompt) += line);
+        if (echo) output(std::string(m_prompt) += line);  // [CHOSEN, not recovered] append form of the expression guessed
         if (history && !line.empty() &&
             (m_commandHistory.size() == 0 ||
              m_commandHistory[m_commandHistory.size() - 1] != line))

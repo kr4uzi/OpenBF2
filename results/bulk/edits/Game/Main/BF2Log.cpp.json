@@ -43,6 +43,14 @@
     {
       "new": "    default:\n        break;\n    }\n}\n\nvoid memoryDebugCallback(bool ok, const char* text)\n{\n    if (!ok)\n        Debug(DEBUGTYPE_7, \"Game/Main/BF2Log.cpp\", 688) << text;\n}\n\n}  \n}  \n",
       "old": "    default:\n        break;\n    }\n}\n\n}  \n}  \n"
+    },
+    {
+      "new": "    char buffer[368];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[368];\n"
+    },
+    {
+      "new": "    char buffer[312];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char buffer[312];\n"
     }
   ],
   "version": 1

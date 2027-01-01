@@ -142,7 +142,7 @@ struct CameraUpdate
     /* RECON: unverified */ {
         return (&v.x)[index];
     }
-    static void copyVector(Vec3& to, const Vec3& from)
+    static void copyVector(Vec3& to, const Vec3& from) // [CHOSEN, not recovered] invented helper function
     /* RECON: unverified */ {
         float* target = &to.x;
         const float x = component(from, 0);

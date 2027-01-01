@@ -1609,7 +1609,7 @@ void RagDoll::reset(const Mat4& transform, const Vec3& velocity)
 const Vec3& RagDoll::update(float dt)
 /* RECON: different 33:36301 */ {
     typedef hfe::world::object_detail::LayoutAccess L;
-    char text[300];
+    char text[300];  // [CHOSEN, not recovered] unused buffer for stack size
 
     float step = *rd_dT;
     if (m_updateMode > 0)
@@ -1755,7 +1755,7 @@ void RagDoll::setIsClient(bool isClient)
                 if (!p.m_netControlled)
                     continue;
                 const Vec3 cur = p.m_position;
-                char text[300];
+                char text[300];  // [CHOSEN, not recovered] unused buffer for stack size
                 p.m_position = p.m_netPosition;
                 p.m_oldPosition = cur;
                 setVec(m_particles[i].m_acceleration, 0.0f, 0.0f, 0.0f);
@@ -2094,7 +2094,7 @@ void RagDoll::applyOnSkeleton()
  
 Vec3 RagDoll::getLowestVisiblePosition() const
 /* RECON: different 33:58150 */ {
-    char text[320];
+    char text[320];  // [CHOSEN, not recovered] unused buffer for stack size
     const int i9 = m_template->findParticleIndex(9);
     const Particle* const particles = &m_particles[0];
     const Vec3* lowest = &particles[i9].m_position;

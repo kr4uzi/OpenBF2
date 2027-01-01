@@ -134,7 +134,7 @@ void AsyncMultiStream::update()
  
 bool AsyncMultiStream::start(int index)
 {
-    char debugBuf[336];
+    char debugBuf[336];  // [CHOSEN, not recovered] unused buffer for stack size
     (void)debugBuf;
     Entry& entry = m_entries[index];
     if (entry.read)

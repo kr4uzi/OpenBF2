@@ -71,6 +71,10 @@
     {
       "new": "",
       "old": "\n     \n     \n     \n    stopMutex->unlock();\n"
+    },
+    {
+      "new": "        BF_ASSERT(result == PResult_8);  // [CHOSEN, not recovered] assertion condition is guessed\n",
+      "old": "        BF_ASSERT(result == PResult_8);\n"
     }
   ],
   "version": 1

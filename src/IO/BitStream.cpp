@@ -259,7 +259,7 @@ void BitStream::resetCompressionVector()
  
  
 
-bool BitStream::writeBits(const void* src, unsigned int nbits)
+bool BitStream::writeBits(const void* src, unsigned int nbits) // [CHOSEN, not recovered] body form found by trying
 {
      
      

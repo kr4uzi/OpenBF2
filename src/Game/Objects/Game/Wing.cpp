@@ -49,7 +49,7 @@ void Wing::init()
  
 void Wing::handleMessage(TemplateMessage message, IPlayer* player, bool flag)
 {
-    PhysicsWing* node =
+    PhysicsWing* node = // [CHOSEN, not recovered] local variable not proven by listing
         static_cast<PhysicsWing*>(object_detail::LayoutAccess::physicsNode(this));
     if (!node)
     {
@@ -136,7 +136,7 @@ void Wing::handleUpdate(float deltaTime, unsigned int)
 }
 
  
-static inline void clearWingMatrix(float* row)
+static inline void clearWingMatrix(float* row) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     for (int i = 3; i != -1; --i)
     {
@@ -154,7 +154,7 @@ static inline void initWingMatrix(Mat4& matrix)
     matrix.m[0] = matrix.m[5] = matrix.m[10] = matrix.m[15] = 1.0f;
 }
 
-static inline void setWingRow(float* row, float x, float y, float z, float w)
+static inline void setWingRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     row[0] = x;
     row[1] = y;
@@ -162,7 +162,7 @@ static inline void setWingRow(float* row, float x, float y, float z, float w)
     row[3] = w;
 }
 
-static inline void copyWingMatrix(Mat4& destination, const Mat4& source)
+static inline void copyWingMatrix(Mat4& destination, const Mat4& source) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     clearWingMatrix(destination.m);
     setWingRow(&destination.m[0], source.m[0], source.m[1], source.m[2], source.m[3]);
@@ -171,7 +171,7 @@ static inline void copyWingMatrix(Mat4& destination, const Mat4& source)
     setWingRow(&destination.m[12], source.m[12], source.m[13], source.m[14], source.m[15]);
 }
 
-static inline float clampWingAngle(float value, float low, float high)
+static inline float clampWingAngle(float value, float low, float high) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     if (value < low)
         return low;

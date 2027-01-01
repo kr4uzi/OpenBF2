@@ -247,6 +247,22 @@
     {
       "new": "    setFloats(&m_positionalFriction.x, result.x, result.y, result.z);\n",
       "old": "    setComponents(m_positionalFriction, result.x, result.y, result.z);\n"
+    },
+    {
+      "new": "static inline Vec3 scaledFloats(const Vec3& self, float scale)  // [CHOSEN, not recovered] invented helper function, name guessed\n",
+      "old": "static inline Vec3 scaledFloats(const Vec3& self, float scale)\n"
+    },
+    {
+      "new": "static inline Vec3 summedFloats(const Vec3& self, const Vec3& rhs)  // [CHOSEN, not recovered] invented helper function, name guessed\n",
+      "old": "static inline Vec3 summedFloats(const Vec3& self, const Vec3& rhs)\n"
+    },
+    {
+      "new": "static inline void setFloats(float* v, float x, float y, float z)  // [CHOSEN, not recovered] invented helper function, name guessed\n",
+      "old": "static inline void setFloats(float* v, float x, float y, float z)\n"
+    },
+    {
+      "new": "static inline void setMatrixRow(float* row, float x, float y, float z, float w)  // [CHOSEN, not recovered] invented helper function, name guessed\n",
+      "old": "static inline void setMatrixRow(float* row, float x, float y, float z, float w)\n"
     }
   ],
   "version": 1

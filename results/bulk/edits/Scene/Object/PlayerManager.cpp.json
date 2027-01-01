@@ -407,6 +407,10 @@
     {
       "new": "    BF_ASSERT(m_playersByRank.size() == players.size());\n",
       "old": "    {\n        char debugText[256];\n    }\n"
+    },
+    {
+      "new": "        m_playersByRank.insert(m_playersByRank.end(), bestPlayer);\n    }\n\n    BF_ASSERT(m_playersByRank.size() == players.size()); // [CHOSEN, not recovered] guessed assertion condition\n    return m_playersByRank;\n}\n\n\n",
+      "old": "        m_playersByRank.insert(m_playersByRank.end(), bestPlayer);\n    }\n\n    BF_ASSERT(m_playersByRank.size() == players.size());\n    return m_playersByRank;\n}\n\n \n"
     }
   ],
   "version": 1

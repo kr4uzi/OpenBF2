@@ -75,6 +75,26 @@
     {
       "new": "}\n\ntemplate <>\nbool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const\n{\n    for (Node* n = m_buckets[bucket]; n != 0; n = n->next)\n    {\n        if (StringHashFunc::equals(n->key, key))\n            return true;\n    }\n    return false;\n}\n\n}\n}\n",
       "old": "}  \n}  \n}  \n"
+    },
+    {
+      "new": "struct Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::Node // [CHOSEN, not recovered] invented Hash specialisation\n",
+      "old": "struct Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::Node\n"
+    },
+    {
+      "new": "bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const; // [CHOSEN, not recovered] invented Hash specialisation\n",
+      "old": "bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const;\n"
+    },
+    {
+      "new": "inline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key) const // [CHOSEN, not recovered] invented Hash specialisation\n",
+      "old": "inline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key) const\n"
+    },
+    {
+      "new": "inline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::insertUnique(const std::string& key, const io::INetworkableInfo* const& value) // [CHOSEN, not recovered] invented Hash specialisation\n",
+      "old": "inline bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::insertUnique(const std::string& key, const io::INetworkableInfo* const& value)\n"
+    },
+    {
+      "new": "bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const // [CHOSEN, not recovered] invented Hash specialisation\n",
+      "old": "bool Hash<std::string, const io::INetworkableInfo*, StringHashFunc>::exists(const std::string& key, unsigned int bucket) const\n"
     }
   ],
   "version": 1

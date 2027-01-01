@@ -687,7 +687,7 @@ struct MatrixRow
     }
 };
 
-inline void setRow(float* row, float x, float y, float z, float w)
+inline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     row[0] = x;
     row[1] = y;
@@ -695,7 +695,7 @@ inline void setRow(float* row, float x, float y, float z, float w)
     row[3] = w;
 }
 
-inline void copyRows(Mat4& out, const Mat4& in)
+inline void copyRows(Mat4& out, const Mat4& in) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     setRow(&out.m[0], in.m[0], in.m[1], in.m[2], in.m[3]);
     setRow(&out.m[4], in.m[4], in.m[5], in.m[6], in.m[7]);

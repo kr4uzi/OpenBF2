@@ -119,6 +119,18 @@
     {
       "new": " \nvoid AIPlayer::setViewDistance(float distance)\n{\n    m_viewDistance = distance;\n}\n\n \n \nint AIPlayer::getSide()\n{\n     \n    return m_player->getTeam();\n}\n\n \n \n \n \n \n \nvoid AIPlayer::setSide(int side)\n{\n    m_player->setTeam(side, false);\n}\n\n \n \nint AIPlayer::getNumShotsFired(IWeapon*)\n{\n    return 0;\n}\n\n \n \n \nvoid AIPlayer::setName(const std::string& name)\n{\n    m_player->setName(name);\n}\n\n \n \nint AIPlayer::getScore()\n{\n    world::PlayerScoreData* const data = m_player->getScoreData();\n    return data ? *reinterpret_cast<const int*>(data) : 0;\n}\n\n \n \n \nvoid AIPlayer::setIsAIPlayer(bool isAI)\n{\n    m_player->setIsAIPlayer(isAI);\n}\n\n \n \n \n \nbool AIPlayer::getIsAIPlayer()\n{\n    return m_player->getIsAIPlayer();\n",
       "old": "int AIPlayer::getNumShotsFired(IWeapon*)\n{\n    return 0;\n}\n\n \n \n \n \n \n \nvoid AIPlayer::removePlayerFromGame()\n{\n    if (aiInstance()->isShuttingDown())\n        return;\n    if (m_player && m_player->getIsAlive())\n        gameLogic->killPlayer(m_player, true, false);\n}\n\n \n \nvoid AIPlayer::setName(const std::string& name)\n{\n    m_player->setName(name);\n}\n\n \n \n \nint AIPlayer::getScore()\n{\n    world::PlayerScoreData* const data = m_player->getScoreData();\n    return data ? *reinterpret_cast<const int*>(data) : 0;\n}\n\n \n \nvoid AIPlayer::setIsAIPlayer(bool isAI)\n{\n    m_player->setIsAIPlayer(isAI);\n}\n\n \n \n \nbool AIPlayer::getIsAIPlayer()\n{\n    return m_player->getIsAIPlayer();\n}\n\n \n \n \n \nconst void* AIPlayer::getCameraTransformation() const\n{\n    char text[336];\n    world::ICameraObject* const camera = m_player->getCamera();\n    if (!camera)\n        return identityMatrix;\n    const world::IObject* const object =\n        static_cast<const world::IObject*>(camera->queryInterface(world::IID_IObject));\n    return &object->getAbsoluteTransformation();\n"
+    },
+    {
+      "new": "    char text[80];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char text[80];\n"
+    },
+    {
+      "new": "    char text[368];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char text[368];\n"
+    },
+    {
+      "new": "    char text[336];  // [CHOSEN, not recovered] unused buffer for stack size\n",
+      "old": "    char text[336];\n"
     }
   ],
   "version": 1

@@ -119,7 +119,7 @@ public:
         m_report << std::endl;
     }
 
-    virtual void beginReport() { m_report.str(std::string("")); }
+    virtual void beginReport() { m_report.str(std::string("")); }  // [CHOSEN, not recovered] position in file chosen by register state
     virtual void endReport() {}
 
     virtual void beginHeader(const std::string& name, const std::string& value)
