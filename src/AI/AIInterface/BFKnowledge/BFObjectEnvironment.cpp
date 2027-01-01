@@ -1570,16 +1570,26 @@ void BFObjectEnvironment::createBoundingBoxFromCombatAreas(std::pair<Vec2, Vec2>
 
  
  
-inline void transformInPlace(Vec3& p, const Mat4& m)
+inline void normalizeInPlace(Vec3& v)  // [CHOSEN, not recovered] file-local helper, name chosen
 /* RECON: unverified */ {
-    p.set(p.x * m.m[0] + p.y * m.m[4] + p.z * m.m[8] + m.m[12],
-          p.x * m.m[1] + p.y * m.m[5] + p.z * m.m[9] + m.m[13],
-          p.x * m.m[2] + p.y * m.m[6] + p.z * m.m[10] + m.m[14]);
+    const float lengthSq = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (!(FLT_EPSILON > std::fabs(lengthSq - 1.0f)))
+    {
+        if (FLT_EPSILON > std::fabs(lengthSq))
+            v.set(0.0f, 0.0f, 0.0f);
+        else
+        {
+            const float scale = 1.0f / std::sqrt(lengthSq);
+            v.x *= scale;
+            v.y *= scale;
+            v.z *= scale;
+        }
+    }
 }
 
 bool BFObjectEnvironment::objectOverlapsCombatAreas(const world::IObject* object,
                                                    std::pair<Vec2, Vec2>& bounds) const
-/* RECON: different 33:16183 */ {
+{
     if (!object->hasCollisionLod(3))
         return false;
     world::ICollisionMesh* const collision = static_cast<world::ICollisionMesh*>(
@@ -1589,43 +1599,32 @@ bool BFObjectEnvironment::objectOverlapsCombatAreas(const world::IObject* object
     const Mat4& transform = object->getAbsoluteTransformation();
     std::vector<Vec3> points;
     Vec3 corner0(box->m_min.x, box->m_min.y, box->m_min.z);
-    transformInPlace(corner0, transform);
+    transformTo(corner0, corner0, transform);  // [CHOSEN, not recovered] call of a chosen helper
     Vec3 corner1(box->m_max.x, box->m_min.y, box->m_min.z);
-    transformInPlace(corner1, transform);
+    transformTo(corner1, corner1, transform);  // [CHOSEN, not recovered] call of a chosen helper
     Vec3 corner2(box->m_max.x, box->m_min.y, box->m_max.z);
-    transformInPlace(corner2, transform);
+    transformTo(corner2, corner2, transform);  // [CHOSEN, not recovered] call of a chosen helper
     Vec3 corner3(box->m_min.x, box->m_min.y, box->m_max.z);
-    transformInPlace(corner3, transform);
+    transformTo(corner3, corner3, transform);  // [CHOSEN, not recovered] call of a chosen helper
     points.push_back(corner0);
     points.push_back(corner1);
     points.push_back(corner2);
     points.push_back(corner3);
     for (unsigned int i = 0; i < 4; ++i)
     {
-        const Vec3& a = points[i];
-        const Vec3& b = points[(i + 1) & 3];
-        Vec3 direction(b.x - a.x, 0.0f, b.z - a.z);
+        const float* const b = &points[(i + 1) & 3].x;  // [CHOSEN, not recovered] float pointer form chosen by trial
+        const float* const a = &points[i].x;  // [CHOSEN, not recovered] float pointer form chosen by trial
+        Vec3 direction(b[0] - a[0], 0.0f, b[2] - a[2]);  // [CHOSEN, not recovered] float pointer form chosen by trial
         const float length = std::sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
-        const float lengthSq = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
-        if (!(FLT_EPSILON > std::fabs(lengthSq - 1.0f)))
-        {
-            if (!(FLT_EPSILON > std::fabs(lengthSq)))
-            {
-                const float scale = 1.0f / std::sqrt(lengthSq);
-                direction.x *= scale;
-                direction.y *= scale;
-                direction.z *= scale;
-            }
-            else
-                direction.x = direction.y = direction.z = 0.0f;
-        }
+        normalizeInPlace(direction);  // [CHOSEN, not recovered] call of a chosen helper
+        assignVector(direction, direction);  // [CHOSEN, not recovered] chosen helper, self-assignment spelling guessed
         const int count = static_cast<int>(length) + 1;
         Vec3 position = points[i];
         for (int sample = 0; sample < count; ++sample)
         {
             if (manager->isAiPositionInside(position, m_combatAreas))
             {
-                for (unsigned int j = 0; j < 4; ++j)
+                for (int j = 0; j < 4; ++j)
                 {
                     if (bounds.first.x > points[j].x) bounds.first.x = points[j].x;
                     if (bounds.first.y > points[j].z) bounds.first.y = points[j].z;
@@ -1634,9 +1633,9 @@ bool BFObjectEnvironment::objectOverlapsCombatAreas(const world::IObject* object
                 }
                 return true;
             }
-            position.x = direction.x + position.x;
-            position.y = direction.y + position.y;
-            position.z = direction.z + position.z;
+            position.x += direction.x;
+            position.y += direction.y;
+            position.z += direction.z;
         }
     }
     return false;

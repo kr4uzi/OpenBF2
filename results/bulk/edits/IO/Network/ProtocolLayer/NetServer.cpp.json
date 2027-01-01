@@ -395,6 +395,94 @@
     {
       "new": "    m_bitStreamIn->readBits(&reason, 32);\n\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n    {\n        char line[80];\n",
       "old": "    m_bitStreamIn->readBits(&reason, 32);\n\n    if (false)\n    {\n        char line[80];\n"
+    },
+    {
+      "new": "",
+      "old": "struct ServerClock\n{\n    struct timeval m_start;\n    struct timeval m_last;\n    unsigned int   m_ticks;\n\n    void reset()\n    {\n        m_ticks = 0;\n        gettimeofday(&m_start, 0);\n    }\n};\n"
+    },
+    {
+      "new": "\ninline void NetServer::ServerClock::reset()\n{\n    m_time = 0;\n#if defined(_WIN32)\n    FILETIME ft;\n    GetSystemTimeAsFileTime(&ft);\n    unsigned __int64 ticks = ((unsigned __int64)ft.dwHighDateTime << 32) | ft.dwLowDateTime;\n    ticks -= 116444736000000000ULL;\n    m_start.tv_sec  = (long)(ticks / 10000000ULL);\n    m_start.tv_usec = (long)((ticks % 10000000ULL) / 10ULL);\n#else\n    gettimeofday(reinterpret_cast<struct timeval*>(&m_start), 0);\n#endif\n}\n\ninline NetServer::ServerClock::ServerClock()\n{\n    reset();\n}\n\n\n\nNetServer::NetServer()\n",
+      "old": "\n \n \nNetServer::NetServer()\n"
+    },
+    {
+      "new": "    : m_refCount(1)\n\n",
+      "old": "    : m_refCount(1)                                      \n     \n"
+    },
+    {
+      "new": "    , m_pendingRemovalCount(0)\n",
+      "old": "    , m_freeConnectionIds(std::deque<int>())\n    , m_pendingRemovalCount(0)                                      \n"
+    },
+    {
+      "new": "    , m_connectionTimeOut(10000)\n    , m_processedPacketCount(0)\n",
+      "old": "    , m_connectionTimeOut(10000)                         \n    , m_time(0)                                          \n    , m_processedPacketCount(0)                          \n"
+    },
+    {
+      "new": "    , m_stopRequested(false)\n",
+      "old": "    , m_stopRequested(false)                             \n"
+    },
+    {
+      "new": "",
+      "old": "     \n    m_dataPacket.pvoid14 = 0;                            \n\n     \n#if defined(_WIN32)\n     \n     \n     \n    FILETIME ft;\n    GetSystemTimeAsFileTime(&ft);\n    unsigned __int64 ticks = ((unsigned __int64)ft.dwHighDateTime << 32) | ft.dwLowDateTime;\n    ticks -= 116444736000000000ULL;                      \n    m_initTime.tv_sec  = (long)(ticks / 10000000ULL);\n    m_initTime.tv_usec = (long)((ticks % 10000000ULL) / 10ULL);\n#else\n    gettimeofdayInto(m_initTime);    \n#endif\n"
+    },
+    {
+      "new": "    return (int)((now.tv_sec  - m_clock.m_start.tv_sec)  * 1000\n               + (now.tv_usec - m_clock.m_start.tv_usec) / 1000\n               + (int)m_clock.m_time);\n",
+      "old": "    return (int)((now.tv_sec  - m_initTime.tv_sec)  * 1000\n               + (now.tv_usec - m_initTime.tv_usec) / 1000\n               + (int)m_time);                           \n"
+    },
+    {
+      "new": "    m_clock.reset();\n",
+      "old": "#if defined(_WIN32)\n    m_time = 0;\n    {\n        FILETIME ft;\n        GetSystemTimeAsFileTime(&ft);\n        unsigned __int64 ticks = ((unsigned __int64)ft.dwHighDateTime << 32) | ft.dwLowDateTime;\n        ticks -= 116444736000000000ULL;\n        m_initTime.tv_sec  = (long)(ticks / 10000000ULL);\n        m_initTime.tv_usec = (long)((ticks % 10000000ULL) / 10ULL);\n    }\n#else\n    reinterpret_cast<ServerClock*>(&m_initTime)->reset();\n#endif\n"
+    },
+    {
+      "new": "        m_freeConnectionIds.push(id);\n",
+      "old": "        m_freeConnectionIds.push_back(id);\n"
+    },
+    {
+      "new": "\n\n    m_bInit = true;\n",
+      "old": "\n     \n    m_bInit = true;\n"
+    },
+    {
+      "new": "    return (unsigned int)((now.tv_usec - m_clock.m_start.tv_usec) / 1000\n                        + 1000 * (now.tv_sec - m_clock.m_start.tv_sec));\n",
+      "old": "    return (unsigned int)((now.tv_usec - m_initTime.tv_usec) / 1000\n                        + 1000 * (now.tv_sec - m_initTime.tv_sec));\n"
+    },
+    {
+      "new": "            m_freeConnectionIds.push(id);\n",
+      "old": "            m_freeConnectionIds.push_back(id);                       \n"
+    },
+    {
+      "new": "            c->m_handshakeStampMs = m_clock.m_time + elapsedMsSinceInit();     \n",
+      "old": "            c->m_handshakeStampMs = m_time + elapsedMsSinceInit();     \n"
+    },
+    {
+      "new": "    const unsigned int nowMs = m_clock.m_time + elapsedMsSinceInit();\n",
+      "old": "    const unsigned int nowMs = m_time + elapsedMsSinceInit();\n"
+    },
+    {
+      "new": "    unsigned int nowMs = m_clock.m_time + elapsedMsSinceInit();\n",
+      "old": "    unsigned int nowMs = m_time + elapsedMsSinceInit();\n"
+    },
+    {
+      "new": "    c->setConnectionId(connectionId);                    \n    c->m_handshakeStampMs = m_clock.m_time + elapsedMsSinceInit();\n    return 0;\n",
+      "old": "    c->setConnectionId(connectionId);                    \n    c->m_handshakeStampMs = m_time + elapsedMsSinceInit();\n    return 0;\n"
+    },
+    {
+      "new": "        if (static_cast<float>(m_clock.m_time + elapsedMsSinceInit())\n",
+      "old": "        if (static_cast<float>(m_time + elapsedMsSinceInit())\n"
+    },
+    {
+      "new": "        existing->m_handshakeStampMs = m_clock.m_time + elapsedMsSinceInit();\n",
+      "old": "        existing->m_handshakeStampMs = m_time + elapsedMsSinceInit();\n"
+    },
+    {
+      "new": "            connectionId = m_freeConnectionIds.top();\n            m_freeConnectionIds.pop();\n",
+      "old": "            connectionId = m_freeConnectionIds.back();\n            m_freeConnectionIds.pop_back();\n"
+    },
+    {
+      "new": "        c->m_handshakeStampMs = m_clock.m_time + elapsedMsSinceInit();\n",
+      "old": "        c->m_handshakeStampMs = m_time + elapsedMsSinceInit();\n"
+    },
+    {
+      "new": "    const unsigned int serverTimeStamp = m_clock.m_time + elapsedMsSinceInit();\n",
+      "old": "    const unsigned int serverTimeStamp = m_time + elapsedMsSinceInit();\n"
     }
   ],
   "version": 1

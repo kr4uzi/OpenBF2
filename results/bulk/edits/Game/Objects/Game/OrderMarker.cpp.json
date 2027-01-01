@@ -59,6 +59,18 @@
     {
       "new": "        markerPosition.y += markerObject->getVisualBoundingRadius() * 0.5f; // [CHOSEN, not recovered] form of the expression chosen\n",
       "old": "        markerPosition.y += markerObject->getVisualBoundingRadius() * 0.5f;\n"
+    },
+    {
+      "new": "                Debug(DEBUGTYPE_6, \"Game/Objects/Game/OrderMarker.cpp\", 69).getStream()\n",
+      "old": "                Debug(DEBUGTYPE_6, \"Game/Objects/Game/OrderMarker.cpp\", 69)\n"
+    },
+    {
+      "new": "                                         Vec3(0.0f, -100.0f, 0.0f), &predicator, // [CHOSEN, not recovered] value -100.0f not confirmed by listing\n",
+      "old": "                                         Vec3(0.0f, -100.0f, 0.0f), &predicator,\n"
+    },
+    {
+      "new": "        Vec3 rotation( 0.0f, 0.0f, 90.0f ); // [CHOSEN, not recovered] value 90.0f not confirmed by listing\n",
+      "old": "        Vec3 rotation( 0.0f, 0.0f, 90.0f );\n"
     }
   ],
   "version": 1

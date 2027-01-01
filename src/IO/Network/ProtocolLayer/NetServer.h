@@ -10,6 +10,7 @@
 #include <list>
 #include <map>
 #include <sstream>
+#include <stack>
 #if !defined(_WIN32)
 #include <atomic>
 #endif
@@ -234,7 +235,7 @@ public:
      
       std::map<int, SWConnection*>::iterator m_receiveCursor;
      
-      std::deque<int> m_freeConnectionIds;      
+      std::stack<int> m_freeConnectionIds;
      
       int          m_pendingRemovals[256];       
                                                             
@@ -267,14 +268,18 @@ public:
       std::string  m_reservedPassword;          
      
       struct TimeStamp { long tv_sec; long tv_usec; };
-      TimeStamp    m_initTime;
-       
-                  
-      unsigned int m_time;                      
-      unsigned int m_processedPacketCount;      
-      unsigned int m_dword4A8;
-      unsigned int m_dword4AC;
-      unsigned int m_dword4B0;                  
+      struct ServerClock  // [CHOSEN, not recovered] class and member names guessed
+      {
+          ServerClock();
+          void reset();
+
+          TimeStamp    m_start;
+          TimeStamp    m_last;  // [CHOSEN, not recovered] not written here, use and type guessed
+          unsigned int m_time;
+      };
+      ServerClock  m_clock;
+      unsigned int m_processedPacketCount;  // [CHOSEN, not recovered] first of two zeroed counters, guessed
+      unsigned int m_dword4B0;
       unsigned int m_reconnectPasswordSize;     
       unsigned int m_reservedPasswordSize;      
      

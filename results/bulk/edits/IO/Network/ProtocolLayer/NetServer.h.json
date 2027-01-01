@@ -67,6 +67,18 @@
     {
       "new": "    virtual int   send(int);\n",
       "old": "    virtual void  send(int);\n"
+    },
+    {
+      "new": "#include <sstream>\n#include <stack>\n#if !defined(_WIN32)\n",
+      "old": "#include <sstream>\n#if !defined(_WIN32)\n"
+    },
+    {
+      "new": "      std::stack<int> m_freeConnectionIds;\n",
+      "old": "      std::deque<int> m_freeConnectionIds;      \n"
+    },
+    {
+      "new": "      struct ServerClock  // [CHOSEN, not recovered] class and member names guessed\n      {\n          ServerClock();\n          void reset();\n\n          TimeStamp    m_start;\n          TimeStamp    m_last;  // [CHOSEN, not recovered] not written here, use and type guessed\n          unsigned int m_time;\n      };\n      ServerClock  m_clock;\n      unsigned int m_processedPacketCount;  // [CHOSEN, not recovered] first of two zeroed counters, guessed\n      unsigned int m_dword4B0;\n",
+      "old": "      TimeStamp    m_initTime;\n       \n                  \n      unsigned int m_time;                      \n      unsigned int m_processedPacketCount;      \n      unsigned int m_dword4A8;\n      unsigned int m_dword4AC;\n      unsigned int m_dword4B0;                  \n"
     }
   ],
   "version": 1

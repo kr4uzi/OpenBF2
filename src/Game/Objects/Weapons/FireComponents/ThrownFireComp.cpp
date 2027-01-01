@@ -330,6 +330,54 @@ unsigned int ThrownFireComp::getInterfaceID() const
     return IID_IWeaponFireComp;
 }
 
+static inline bool nearlyEqual(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name and place are guessed
+/* RECON: unverified */ {
+    const float* const left = &a.x; // [CHOSEN, not recovered] pointer reads keep the store order
+    const float* const right = &b.x; // [CHOSEN, not recovered] pointer reads keep the store order
+    return std::fabs(left[0] - right[0]) <= FLT_EPSILON
+        && std::fabs(left[1] - right[1]) <= FLT_EPSILON
+        && std::fabs(left[2] - right[2]) <= FLT_EPSILON;
+}
+
+static inline bool differs(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name and place are guessed
+/* RECON: unverified */ {
+    return !nearlyEqual(a, b); // [CHOSEN, not recovered] split into two helpers is guessed
+}
+
+bool ThrownFireCompTemplate::makeScript(io::IStream* stream) // [CHOSEN, not recovered] moved here only for register state
+{
+    std::ostringstream script;
+    if (!FireCompTemplate::makeScript(stream))
+        return false;
+
+    if (m_fireLaunchDelaySoft != 0.0f)
+        script << "ObjectTemplate.fire.fireLaunchDelaySoft "
+               << m_fireLaunchDelaySoft << std::endl;
+    if (m_showWeaponAfterReloadDelay != 0.0f)
+        script << "ObjectTemplate.fire.showWeaponAfterReloadDelay "
+               << m_showWeaponAfterReloadDelay << std::endl;
+    if (m_timeToReachMaxStrengthSlow != 1.0f)
+        script << "ObjectTemplate.fire.timeToReachMaxStrengthSlow "
+               << m_timeToReachMaxStrengthSlow << std::endl;
+    if (m_pullbackTime != 0.2f)
+        script << "ObjectTemplate.fire.pullBackTime " << m_pullbackTime << std::endl;
+
+    if (differs(m_projectileStartRotation, Vec3(0.0f, 0.0f, 0.0f))) // [CHOSEN, not recovered] calls a helper with guessed name
+    {
+        std::ostream& line = script << "ObjectTemplate.fire.projectileStartRotation "; // [CHOSEN, not recovered] name of the kept stream is guessed
+        line << m_projectileStartRotation.x << '/';
+        line << m_projectileStartRotation.y << '/';
+        line << m_projectileStartRotation.z << std::endl;
+    }
+
+    if (m_randomRotationSpeed != 0.0f)
+        script << "ObjectTemplate.fire.randomRotationSpeed "
+               << m_randomRotationSpeed << std::endl;
+
+    const std::string text = script.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
+}
+
  
  
 bool ThrownFireComp::launchProjectile()
@@ -682,47 +730,6 @@ void ThrownFireCompTemplate::setTimeToReachMaxStrengthSlow(float value)
 
  
  
-static inline bool nearlyEqual(const Vec3& a, const Vec3& b)
-/* RECON: unverified */ {
-    return std::fabs(a.x - b.x) <= FLT_EPSILON
-        && std::fabs(a.y - b.y) <= FLT_EPSILON
-        && std::fabs(a.z - b.z) <= FLT_EPSILON;
-}
-
-bool ThrownFireCompTemplate::makeScript(io::IStream* stream)
-/* RECON: different 33:17288 */ {
-    std::ostringstream script;
-    if (!FireCompTemplate::makeScript(stream))
-        return false;
-
-    if (m_fireLaunchDelaySoft != 0.0f)
-        script << "ObjectTemplate.fire.fireLaunchDelaySoft "
-               << m_fireLaunchDelaySoft << std::endl;
-    if (m_showWeaponAfterReloadDelay != 0.0f)
-        script << "ObjectTemplate.fire.showWeaponAfterReloadDelay "
-               << m_showWeaponAfterReloadDelay << std::endl;
-    if (m_timeToReachMaxStrengthSlow != 1.0f)
-        script << "ObjectTemplate.fire.timeToReachMaxStrengthSlow "
-               << m_timeToReachMaxStrengthSlow << std::endl;
-    if (m_pullbackTime != 0.2f)
-        script << "ObjectTemplate.fire.pullBackTime " << m_pullbackTime << std::endl;
-
-    if (!nearlyEqual(m_projectileStartRotation, Vec3(0.0f, 0.0f, 0.0f)))
-    {
-        script << "ObjectTemplate.fire.projectileStartRotation "
-               << m_projectileStartRotation.x << '/'
-               << m_projectileStartRotation.y << '/'
-               << m_projectileStartRotation.z << std::endl;
-    }
-
-    if (m_randomRotationSpeed != 0.0f)
-        script << "ObjectTemplate.fire.randomRotationSpeed "
-               << m_randomRotationSpeed << std::endl;
-
-    const std::string text = script.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
-}
-
 }  
 }  
 }  

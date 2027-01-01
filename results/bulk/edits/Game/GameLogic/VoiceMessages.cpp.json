@@ -95,6 +95,86 @@
     {
       "new": "    if (static_cast<char>(m_radioSound[teamIndex]->playSample(speechId, 1)) && filter >= 0)\n",
       "old": "    if (m_radioSound[teamIndex]->playSample(speechId, 1) && filter >= 0)\n"
+    },
+    {
+      "new": "#include <cmath>\n#include <cstdio>  // [CHOSEN, not recovered] for the guessed compiled-out call\n",
+      "old": "#include <cmath>                         \n"
+    },
+    {
+      "new": "    if (m_voices.size() > 7)\n    {\n        while (false)  // [CHOSEN, not recovered] compiled-out diagnostic, condition guessed\n        {\n            char text[320];  // [CHOSEN, not recovered] only the 320 stack bytes are proven\n            std::sprintf(text, \"%s: %d voices, %d messages\", voice.c_str(),  // [CHOSEN, not recovered] guessed call, five to eight arguments\n                         static_cast<int>(m_voices.size()),  // [CHOSEN, not recovered] guessed argument of dead call\n                         static_cast<int>(m_messages.size()));  // [CHOSEN, not recovered] guessed argument of dead call\n        }\n        return -1;\n    }\n    if (m_messages.empty())\n",
+      "old": "    if (m_voices.size() > 7 || m_messages.empty())\n"
+    },
+    {
+      "new": "\n    const int voiceId = v->second;\n    const int messageId = static_cast<int>(m_messages.size()) - 1;\n    const int speechId = static_cast<int>(m_speechTexts.size());\n",
+      "old": "\n    const int speechId = static_cast<int>(m_speechTexts.size());\n"
+    },
+    {
+      "new": "    SpeechRange& cell = m_speech[messageVoiceIndex(messageId, voiceId)];\n    if (cell.first >= 0)\n",
+      "old": "    SpeechRange& cell = m_speech[messageVoiceIndex(static_cast<int>(m_messages.size()) - 1,\n                                                   v->second)];        \n    if (cell.first < 0)                                                \n    {\n        cell.first = static_cast<short>(speechId);\n        cell.count = 0;\n    }\n    else\n"
+    },
+    {
+      "new": "        if (speechId != cell.first + cell.count)\n            return -1;\n    }\n    else\n    {\n        cell.first = static_cast<short>(speechId);\n        cell.count = 0;\n    }\n\n",
+      "old": "        if (speechId != cell.first + cell.count)\n            return -1;\n    }\n\n"
+    },
+    {
+      "new": "            m_radioSamples[team].push_back(std::string(\"\"));\n",
+      "old": "            m_radioSamples[team].push_back(std::string());\n"
+    },
+    {
+      "new": "            m_localVO[team].push_back(std::make_pair(std::string(\"\"), 1));\n",
+      "old": "            m_localVO[team].push_back(std::make_pair(std::string(), 1));\n"
+    },
+    {
+      "new": "\n    ISoundTemplate* t = engine->createTemplate();\n    t->setLoopCount(1);\n    t->setIs3dSound(false);\n    t->setFilenames(&names[0], static_cast<int>(names.size()));\n    t->setReverbLevel(0.0f);\n    t->setGlobalEffectLevel(1.0f);\n    m_filterSound = t->createSound();\n    m_filterSound->setVolumeEvaluator(&m_volumeEvaluator, &m_radioVolume);\n    t->setIsUsed();\n    t->release();\n",
+      "old": "    {\n        ISoundTemplate* t = engine->createTemplate();                          \n        t->setLoopCount(1);                                                    \n        t->setIs3dSound(false);                                                \n        t->setFilenames(&names[0], static_cast<int>(names.size()));\n        t->setReverbLevel(0.0f);                                               \n        t->setGlobalEffectLevel(1.0f);                                         \n        m_filterSound = t->createSound();                                      \n        m_filterSound->setVolumeEvaluator(&m_volumeEvaluator, &m_radioVolume);    \n        t->setIsUsed();                                                        \n        t->release();                                                          \n    }\n"
+    },
+    {
+      "new": "            const std::string& s = m_radioSamples[team][i];\n            if (!s.empty())\n                names.push_back(s.c_str());\n            else\n                names.push_back(0);\n",
+      "old": "            const std::string& s = m_radioSamples[team][i];\n            if (s.empty())\n                names.push_back(0);\n"
+    },
+    {
+      "new": "",
+      "old": "            else\n                names.push_back(s.c_str());\n"
+    },
+    {
+      "new": "        }\n        t = engine->createTemplate();\n        t->setLoopCount(1);\n",
+      "old": "        }\n        ISoundTemplate* t = engine->createTemplate();\n        t->setLoopCount(1);\n"
+    },
+    {
+      "new": "        m_radioSound[team]->setVolumeEvaluator(&m_volumeEvaluator, &m_voVolume);\n",
+      "old": "        m_radioSound[team]->setVolumeEvaluator(&m_volumeEvaluator, &m_radioVolume);\n"
+    },
+    {
+      "new": "        t->release();\n    }\n\n",
+      "old": "        t->release();\n\n"
+    },
+    {
+      "new": "    if (g_bfSound->engine()->getQualityLevel() != 2)\n    {\n        for (int team = 0; team < 2; ++team)\n",
+      "old": "        if (g_bfSound->engine()->getQualityLevel() != 2)\n"
+    },
+    {
+      "new": "                if (!s.empty())\n                    names.push_back(s.c_str());\n                else\n",
+      "old": "                if (s.empty())\n"
+    },
+    {
+      "new": "",
+      "old": "                else\n                    names.push_back(s.c_str());\n"
+    },
+    {
+      "new": "            t = engine->createTemplate();\n",
+      "old": "            ISoundTemplate* t = engine->createTemplate();\n"
+    },
+    {
+      "new": "        const std::string& s = m_helpSamples[i];\n        if (!s.empty())\n            names.push_back(s.c_str());\n        else\n            names.push_back(0);\n",
+      "old": "        const std::string& s = m_helpSamples[i];\n        if (s.empty())\n            names.push_back(0);\n"
+    },
+    {
+      "new": "    }\n\n    t = engine->createTemplate();\n    t->setLoopCount(1);\n    t->setIs3dSound(false);\n    t->setFilenames(&names[0], static_cast<int>(names.size()));\n    t->setReverbLevel(0.0f);\n    t->setGlobalEffectLevel(0.0f);\n    t->setStopType(0);\n    t->setVolumeGroup(2);\n    t->setIsUsed();\n    m_helpSound = t->createSound();\n    t->release();\n\n     \n",
+      "old": "        else\n            names.push_back(s.c_str());\n    }\n    {\n        ISoundTemplate* t = engine->createTemplate();\n        t->setLoopCount(1);\n        t->setIs3dSound(false);\n        t->setFilenames(&names[0], static_cast<int>(names.size()));\n        t->setReverbLevel(0.0f);\n        t->setGlobalEffectLevel(0.0f);\n        t->setStopType(0);\n        t->setVolumeGroup(2);                                                  \n        t->setIsUsed();\n        m_helpSound = t->createSound();                                        \n        t->release();\n    }\n\n     \n"
+    },
+    {
+      "new": "    for (int team = 0; team < 2; ++team)\n        m_radioSamples[team].clear();\n",
+      "old": "    m_radioSamples[0].clear();\n    m_radioSamples[1].clear();\n"
     }
   ],
   "version": 1

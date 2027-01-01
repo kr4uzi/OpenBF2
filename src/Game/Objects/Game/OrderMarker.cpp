@@ -71,7 +71,7 @@ OrderMarker::OrderMarker(SquadOrder& order, int markerId)
     : m_object()
     , m_order(&order)
     , m_markerId(markerId)
-/* RECON: different 33:54110 */ {
+{
     Vec3 touchPosition( 0.0f, 0.0f, 0.0f );
 
     if (order.targetNetId == 0)
@@ -104,7 +104,7 @@ OrderMarker::OrderMarker(SquadOrder& order, int markerId)
                     std::string("ordermarker_defend"));
                 break;
             default:
-                Debug(DEBUGTYPE_6, "Game/Objects/Game/OrderMarker.cpp", 69)
+                Debug(DEBUGTYPE_6, "Game/Objects/Game/OrderMarker.cpp", 69).getStream()
                     << "No valid orderMarker for ordertype " << markerId;
                 return;
         }
@@ -138,7 +138,7 @@ OrderMarker::OrderMarker(SquadOrder& order, int markerId)
         Vec3 markerPosition = requestedPosition;
         if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
                                          requestedPosition,
-                                         Vec3(0.0f, -100.0f, 0.0f), &predicator,
+                                         Vec3(0.0f, -100.0f, 0.0f), &predicator, // [CHOSEN, not recovered] value -100.0f not confirmed by listing
                                          true, false, false, true, 0))
         {
             markerPosition.y =
@@ -152,7 +152,7 @@ OrderMarker::OrderMarker(SquadOrder& order, int markerId)
         markerPosition.y += markerObject->getVisualBoundingRadius() * 0.5f; // [CHOSEN, not recovered] form of the expression chosen
 
         MarkerTransform transform(Mat4::getIdentity()); // [CHOSEN, not recovered] local stand-in for a row-wise Mat4
-        Vec3 rotation( 0.0f, 0.0f, 90.0f );
+        Vec3 rotation( 0.0f, 0.0f, 90.0f ); // [CHOSEN, not recovered] value 90.0f not confirmed by listing
         const float angleZ = -rotation.z; // [CHOSEN, not recovered] local chosen, negated before the call
         const float angleX = -rotation.x; // [CHOSEN, not recovered] local chosen, negated before the call
         const float angleY = -rotation.y; // [CHOSEN, not recovered] local chosen, negated before the call

@@ -7,8 +7,8 @@
 #include "../../Core/StringUtil.h"    
                                       
 #include "../../Core/System.h"        
-#include "FileManager.h"              
-
+#include "FileManager.h"
+#include <stdio.h> // [CHOSEN, not recovered] for sprintf in the assert stand-ins
 namespace dice {
 namespace hfe {
 namespace io {
@@ -38,14 +38,15 @@ FileChangeManager::~FileChangeManager()
 std::string FileChangeManager::addListener(IFileChangeListener* listener,
                                            const std::string&   fileName,
                                            unsigned int         userData)
-/* RECON: different 33:36884 */ {
+{
+    while (false) { char text[288]; char part[32]; sprintf(text, "%s(%d): %s %s", __FILE__, __LINE__, part, "listener"); } // [CHOSEN, not recovered] stands for compiled-out assert, 320 stack bytes
     if (!m_initialised)
         init();
 
     if (fileName.empty())
         return "";
 
-     
+
     std::string full;
     if ((full = fileManager->fileExistsEx(fileName, false)) == "")
         return "";
@@ -59,8 +60,8 @@ std::string FileChangeManager::addListener(IFileChangeListener* listener,
     if (!addPath(dir))
         return "";
 
-     
-     
+    while (false) { char text[288]; char part[32]; sprintf(text, "%s(%d): %s %s", __FILE__, __LINE__, part, "dir"); } // [CHOSEN, not recovered] stands for compiled-out assert, 320 stack bytes
+
     std::vector<File>& files = m_files[dir];
     files.resize(files.size() + 1);
 
@@ -151,7 +152,7 @@ bool FileChangeManager::removeListener(IFileChangeListener* listener)
 
  
 void FileChangeManager::removeAll()
-/* RECON: different 33:38180 */ {
+{
     Files::iterator d;
     for (d = m_files.begin(); d != m_files.end(); ++d)
     {

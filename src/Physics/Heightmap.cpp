@@ -1,6 +1,6 @@
 /* RECON: partial 33:3662 */ #line 1 "Physics/Heightmap.cpp"
  
- 
+
 #include <iostream>
 #include "Heightmap.h"
 #include "HeightmapRayArithmetic.h"
@@ -2338,52 +2338,58 @@ int Heightmap::createQuadTree(int size)
  
  
  
+template <typename T> // [CHOSEN, not recovered] helper invented, out reference fits branch layout
+inline void fetchInterface(const IBase* object, unsigned int iid, T*& result) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ {
+    result = static_cast<T*>(object->queryInterface(iid)); // [CHOSEN, not recovered] body of the invented helper
+}
+
 void Heightmap::compileWaterMeshesIntoHeightmap(std::vector<IObject*>& waterObjects)
 /* RECON: different 33:51849 */ {
     const int n = m_sizeX - 1;
+    BF_ASSERT(m_sizeX == m_sizeZ); // [CHOSEN, not recovered] compiled-out check for frame, condition guessed
+    std::vector<IObject*> objects;
+    BF_ASSERT(n > 0); // [CHOSEN, not recovered] compiled-out check for frame, condition guessed
+    float minHeight = 0.0f; // [CHOSEN, not recovered] zero set outside the loops, name guessed
+    float maxHeight = 65280.0f * m_scale.y;
     const int waterCells = n * (n / 2) / 2;
-    const float maxHeight = 65280.0f * m_scale.y;
     if (!m_waterData)
         m_waterData = new float[waterCells];
     for (int i = 0; i < waterCells; ++i)
         m_waterData[i] = m_seaWaterLevel;
 
-    std::vector<IObject*> objects;
-    const int half = n / 2;                        
-    const int lo   = ((n > 0) - n) >> 1;           
-    for (int z = lo; z < half; z += 2)
+    for (int z = -n / 2; z < n / 2; z += 2)
     {
-        for (int x = lo; x < half; x += 2)
+        for (int x = -n / 2; x < n / 2; x += 2)
         {
-            Vec3 start;
-            start.x = static_cast<float>(x + 1) * m_scale.x;
-            start.y = maxHeight;
-            start.z = static_cast<float>(z + 1) * m_scale.z;
-            Vec3 dir;
-            dir.x = 0.0f;
-            dir.y = 0.0f - maxHeight;
-            dir.z = 0.0f;
+            Vec3 start(static_cast<float>(x + 1) * m_scale.x, maxHeight,
+                       static_cast<float>(z + 1) * m_scale.z);
+            Vec3 dir(0.0f, minHeight - maxHeight, 0.0f);
 
             objects.resize(0);
             ObjectFlagPredicator predicator(0x1000100u);
             objectManager->getObjectsFromGrid(start, dir, objects, &predicator, false, 0, false);
 
-            for (unsigned int o = 0; o < objects.size(); ++o)
+            const int numObjects = objects.size();
+            for (int o = 0; o < numObjects; ++o)
             {
                 IObject* object = objects[o];
-                IObjectTemplate* objectTemplate = static_cast<IObjectTemplate*>(
-                    object->getTemplate()->queryInterface(IID_IObjectTemplate));    
+                BF_ASSERT(object); // [CHOSEN, not recovered] compiled-out check for frame, condition guessed
+                IObjectTemplate* objectTemplate;
+                fetchInterface(object->getTemplate(), IID_IObjectTemplate, objectTemplate); // [CHOSEN, not recovered] call of the invented helper
                 if (!objectTemplate)
                     continue;
 
-                 
-                std::vector<std::pair<std::string, unsigned int> >* materials =
-                    static_cast<ObjectTemplate*>(objectTemplate)->getMaterialVector();
+
+                const std::vector<std::pair<std::string, unsigned int> >* materials =
+                    objectTemplate->getMaterialVector();
+                const int numMaterials = materials->size();
                 bool namesWater = false;
-                for (unsigned int k = 0; k < materials->size(); ++k)
+                for (int k = 0; k < numMaterials; ++k)
                 {
+                    const unsigned int materialId = (*materials)[k].second;
                     Material* material = static_cast<MaterialManager*>(materialManager)
-                                             ->getMaterialPtr((*materials)[k].second);
+                                             ->getMaterialPtr(materialId);
                     if (material->getHasWaterPhysics() == 1)           
                     {
                         namesWater = true;
@@ -2397,38 +2403,39 @@ void Heightmap::compileWaterMeshesIntoHeightmap(std::vector<IObject*>& waterObje
 
                 ICollisionMesh* mesh = static_cast<ICollisionMesh*>(
                     object_detail::LayoutAccess::collisionMesh(object));       
-                Vec3 hitNormal;   hitNormal.x = hitNormal.y = hitNormal.z = 0.0f;
-                Vec3 hitPosition; hitPosition.x = hitPosition.y = hitPosition.z = 0.0f;
-                for (int attempt = 0; attempt <= 99; ++attempt)
+                Vec3 hitNormal;
+                Vec3 hitPosition;
+                float planeDist, along;
+                int hitMaterial;
+                int attempt = 0;
+                while (attempt < 100 &&
+                       mesh->getDistance(0, false, object->getAbsoluteTransformation(),
+                                         object->getInvAbsoluteTransformation(), start, dir,
+                                         hitNormal, hitPosition, planeDist, along, &hitMaterial,
+                                         0, true, false) == true)
                 {
-                    const Mat4& worldToObject = object->getInvAbsoluteTransformation();    
-                    const Mat4& objectToWorld = object->getAbsoluteTransformation();       
-                    float planeDist = 0.0f, along = 0.0f;
-                    int hitMaterial = 0;
-                    if (mesh->getDistance(0, false, objectToWorld, worldToObject, start, dir,
-                                          hitNormal, hitPosition, planeDist, along, &hitMaterial,
-                                          0, true, false) != true)
-                        break;
                     Material* material = static_cast<MaterialManager*>(materialManager)
                                              ->getMaterialPtr(static_cast<unsigned int>(hitMaterial));
+                    BF_ASSERT(material); // [CHOSEN, not recovered] compiled-out check for frame, condition guessed
                     if (material->getHasWaterPhysics() == 1)
                     {
-                         
+
                         bool known = false;
-                        for (unsigned int w = 0; w < waterObjects.size() && !known; ++w)
+                        const unsigned int numWaterObjects = waterObjects.size();
+                        for (unsigned int w = 0; w < numWaterObjects && !known; ++w)
                             if (waterObjects[w] == object)
                                 known = true;
                         if (!known)
                             waterObjects.push_back(object);
 
-                         
-                        const int cell = half * ((m_halfSizeZ + z) / 2) + (m_halfSizeX + x) / 2;
+
+                        const int cell = (x + m_halfSizeX) / 2 + (z + m_halfSizeZ) / 2 * (n / 2);
                         m_waterData[cell] = hitPosition.y;
-                        for (int row = -half; row <= half; row += half)
+                        for (int row = -1; row <= 1; ++row)
                         {
                             for (int col = -1; col <= 1; ++col)
                             {
-                                const int j = cell + row + col;
+                                const int j = row * (n / 2) + col + cell;
                                 if (j >= 0 && j < waterCells && m_waterData[cell] > m_waterData[j])
                                     m_waterData[j] = m_waterData[cell];
                             }
@@ -2444,6 +2451,7 @@ void Heightmap::compileWaterMeshesIntoHeightmap(std::vector<IObject*>& waterObje
 #endif
                     start.y = hitPosition.y - 0.001f;
                     dir.y = newDirY;
+                    ++attempt;
                 }
             }
         }

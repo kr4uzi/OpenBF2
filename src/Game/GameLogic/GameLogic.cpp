@@ -1603,12 +1603,6 @@ void* GameLogic::getTargetObjectMap() const
     return const_cast<std::map<unsigned int, world::IObject*>*>(&m_targetObjectMap);
 }
 
-const std::vector<world::IObject*>& GameLogic::spawnMultipleObjects(const world::IObjectTemplate*, int)
-/* RECON: different 33:43356 */ {
-    static std::vector<world::IObject*> dummy;
-    return dummy;
-}
-
 world::IObject* GameLogic::getTargetObject(unsigned int id) const
 {
     std::map<unsigned int, world::IObject*>::const_iterator it = m_targetObjectMap.find(id);
@@ -1632,24 +1626,71 @@ void GameLogic::removeTargetObject(world::IObject* target)
  
  
  
+static inline world::IPlayerControlObject* owningPlayerControlObject(world::IObject* object) // [CHOSEN, not recovered] helper name; inlined twice in original
+/* RECON: unverified */ {
+    for (; object; object = object->getParent())
+    {
+        world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(
+            object->queryInterface(world::IID_IPlayerControlObject));
+        if (pco)
+            return pco;
+    }
+    return 0;
+}
+
+static inline void getVectorTo(Vec3 from, Vec3 to, Vec3& out) // [CHOSEN, not recovered] helper name; listing shows both copies
+/* RECON: unverified */ {
+    out.x = to.x - from.x;
+    out.y = to.y - from.y;
+    out.z = to.z - from.z;
+}
+
+static inline void normalizeVector(float* v) // [CHOSEN, not recovered] helper name; listing uses a pointer
+/* RECON: unverified */ {
+    float length = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    if (std::fabs(length - 1.0f) < FLT_EPSILON)
+        return;
+    if (std::fabs(length) < FLT_EPSILON)
+    {
+        v[0] = 0.0f;
+        v[1] = 0.0f;
+        v[2] = 0.0f;
+        return;
+    }
+    length = 1.0f / std::sqrt(length);
+    v[0] *= length;
+    v[1] *= length;
+    v[2] *= length;
+}
+
+static inline float clampCosine(float value) // [CHOSEN, not recovered] helper name; listing clamps three times
+/* RECON: unverified */ {
+    if (value < -1.0f)
+        return -1.0f;
+    if (value > 1.0f)
+        return 1.0f;
+    return value;
+}
+
 world::IObject* GameLogic::findBestTargetObject(
     const Vec3& position, const Vec3& direction, world::TargetType targetType,
     float maxDistance, float maxAngle, world::IObject* launcherRoot,
     world::IObject* launcherWeapon, float directionBonus,
     const world::IObject* ignoredObject, bool testTerrain,
     bool testObjects, bool ignoreFriendly)
-/* RECON: different 33:59322 */ {
+{
     typedef std::map<unsigned int, world::IObject*> TargetObjectMap;
 
     float bestScore = 9999.0f;
     world::IObject* bestTarget = 0;
-    TargetObjectMap* const targets = static_cast<TargetObjectMap*>(
+    const TargetObjectMap* const targets = static_cast<const TargetObjectMap*>(
         gameLogic->getTargetObjectMap());
 
-    for (TargetObjectMap::iterator it = targets->begin(); it != targets->end(); ++it)
+    TargetObjectMap::const_iterator it(0);
+    for (it = targets->begin(); it != targets->end(); ++it)
     {
         world::TargetObject* const target = static_cast<world::TargetObject*>(it->second);
-        if (target->getTargetType() != static_cast<int>(targetType))
+        if (static_cast<int>(targetType) != target->getTargetType())
             continue;
         if (!target->getTargetActive())
             continue;
@@ -1673,73 +1714,30 @@ world::IObject* GameLogic::findBestTargetObject(
 
         if (ignoreFriendly)
         {
-            world::IPlayerControlObject* targetPco = 0;
-            for (world::IObject* object = targetRoot; object; object = object->getParent())
-            {
-                targetPco = static_cast<world::IPlayerControlObject*>(
-                    object->queryInterface(world::IID_IPlayerControlObject));
-                if (targetPco)
-                    break;
-            }
-
-            world::IPlayerControlObject* launcherPco = 0;
-            for (world::IObject* object = launcherRoot; object; object = object->getParent())
-            {
-                launcherPco = static_cast<world::IPlayerControlObject*>(
-                    object->queryInterface(world::IID_IPlayerControlObject));
-                if (launcherPco)
-                    break;
-            }
-
+            world::IPlayerControlObject* const targetPco = owningPlayerControlObject(targetRoot); // [CHOSEN, not recovered] helper name; inlined twice in original
+            world::IPlayerControlObject* const launcherPco = owningPlayerControlObject(launcherRoot); // [CHOSEN, not recovered] helper name; inlined twice in original
             if (launcherPco && targetPco
                 && launcherPco->getTeam() == targetPco->getTeam())
                 continue;
         }
 
+        BF_ASSERT(target != launcherRoot); // [CHOSEN, not recovered] guessed dead statement, unused stack only
         const Vec3& targetPosition = target->getAbsolutePosition();
-        Vec3 toTarget(
-            targetPosition.x - position.x,
-            targetPosition.y - position.y,
-            targetPosition.z - position.z
-        );
-        const float distance = static_cast<float>(std::sqrt(
-            toTarget.x * toTarget.x + toTarget.y * toTarget.y + toTarget.z * toTarget.z));
+        Vec3 toTarget;
+        getVectorTo(position, targetPosition, toTarget); // [CHOSEN, not recovered] helper name; listing shows both copies
+        const float distance = std::sqrt(
+            toTarget.x * toTarget.x + toTarget.y * toTarget.y + toTarget.z * toTarget.z);
         if (distance > maxDistance)
             continue;
 
-        const float lengthSquared =
-            toTarget.x * toTarget.x + toTarget.y * toTarget.y + toTarget.z * toTarget.z;
-        if (std::fabs(lengthSquared - 1.0f) >= FLT_EPSILON)
-        {
-            if (std::fabs(lengthSquared) < FLT_EPSILON)
-            {
-                toTarget.x = 0.0f;
-                toTarget.y = 0.0f;
-                toTarget.z = 0.0f;
-            }
-            else
-            {
-                const float inverseLength =
-                    1.0f / static_cast<float>(std::sqrt(lengthSquared));
-                toTarget.x *= inverseLength;
-                toTarget.y *= inverseLength;
-                toTarget.z *= inverseLength;
-            }
-        }
-
-        float cosine = toTarget.x * direction.x
-                     + toTarget.y * direction.y
-                     + toTarget.z * direction.z;
-        for (int clampPass = 0; clampPass != 3; ++clampPass)
-        {
-            if (cosine >= 1.0f)
-                cosine = 1.0f;
-            if (cosine < -1.0f)
-                cosine = -1.0f;
-        }
-        const float angle = std::acos(cosine);
+        normalizeVector(&toTarget.x); // [CHOSEN, not recovered] helper name; listing uses a pointer
+        const float cosine = direction.x * toTarget.x
+                           + direction.y * toTarget.y
+                           + direction.z * toTarget.z;
+        const float angle = std::acos(clampCosine(clampCosine(clampCosine(cosine)))); // [CHOSEN, not recovered] helper name; listing clamps three times
         if (angle > maxAngle)
             continue;
+        BF_ASSERT(angle >= 0.0f); // [CHOSEN, not recovered] guessed dead statement, unused stack only
 
         if (testTerrain)
         {
@@ -1747,26 +1745,33 @@ world::IObject* GameLogic::findBestTargetObject(
             Vec3 terrainNormal( 0.0f, 0.0f, 0.0f );
             float terrainFraction = 0.0f;
             unsigned char terrainMaterial;
-            if (static_cast<world::IHeightmapCluster*>(world::heightmapCluster)
-                    ->intersectRayInWorldCoords(position, target->getAbsolutePosition(),
-                                                terrainHit, terrainFraction, terrainNormal,
-                                                terrainMaterial, false))
+            bool blocked = static_cast<world::IHeightmapCluster*>(world::heightmapCluster)
+                ->intersectRayInWorldCoords(position, target->getAbsolutePosition(),
+                                            terrainHit, terrainFraction, terrainNormal,
+                                            terrainMaterial, false);
+            if (blocked)
             {
                 const Vec3& repeatedTargetPosition = target->getAbsolutePosition();
-                const float hitX = terrainHit.x - repeatedTargetPosition.x;
-                const float hitY = terrainHit.y - repeatedTargetPosition.y;
-                const float hitZ = terrainHit.z - repeatedTargetPosition.z;
-                if (!(std::sqrt(hitX * hitX + hitY * hitY + hitZ * hitZ) < 0.1f))
-                    continue;
+                const Vec3 hitOffset(
+                    terrainHit.x - repeatedTargetPosition.x,
+                    terrainHit.y - repeatedTargetPosition.y,
+                    terrainHit.z - repeatedTargetPosition.z
+                );
+                if (std::sqrt(hitOffset.x * hitOffset.x + hitOffset.y * hitOffset.y
+                              + hitOffset.z * hitOffset.z) < 0.1)
+                    blocked = false;
             }
+            BF_ASSERT(terrainFraction >= 0.0f); // [CHOSEN, not recovered] guessed dead statement, unused stack only
+            if (blocked)
+                continue;
         }
 
         if (testObjects)
         {
-            world::IObject* hitObject = 0;
+            int hitPart = 0;
             Vec3 hitPoint( 0.0f, 0.0f, 0.0f );
             Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
-            int hitPart = 0;
+            world::IObject* hitObject = 0;
             const Vec3& rayTargetPosition = target->getAbsolutePosition();
             Vec3 rayDirection(
                 rayTargetPosition.x - position.x,
@@ -1777,6 +1782,7 @@ world::IObject* GameLogic::findBestTargetObject(
             world::IObject* const repeatedTargetRoot = world::getRootParent(target);
             world::ProjectileVsTargetPredicator predicator(
                 0x100u, 8u, ignoredRoot, repeatedTargetRoot);
+            BF_ASSERT(repeatedTargetRoot); // [CHOSEN, not recovered] guessed dead statement, unused stack only
             if (world::objectManager->intersectLine(
                     hitObject, hitPoint, hitNormal, hitPart, position, rayDirection,
                     &predicator, true, false, false, true, 0u))
@@ -1792,6 +1798,12 @@ world::IObject* GameLogic::findBestTargetObject(
         }
     }
     return bestTarget;
+}
+
+const std::vector<world::IObject*>& GameLogic::spawnMultipleObjects(const world::IObjectTemplate*, int) // [CHOSEN, not recovered] place in file chosen for register state
+/* RECON: different 33:43356 */ {
+    static std::vector<world::IObject*> dummy;
+    return dummy;
 }
 
  

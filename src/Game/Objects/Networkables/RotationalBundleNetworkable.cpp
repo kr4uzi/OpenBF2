@@ -101,6 +101,49 @@ float readPacked(io::BitStream& stream, unsigned bits, float range, bool fixed =
     stream.readBits(&q, bits);
     return rotation_network_arithmetic::unpack(q, bits, range, fixed);
 }
+
+inline Vec3 operator-(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper, Vec3.h has no such operator
+/* RECON: unverified */ {
+    const float* const p = &a.x; // [CHOSEN, not recovered] pointer reads keep the store order
+    const float* const q = &b.x; // [CHOSEN, not recovered] pointer reads keep the store order
+    return Vec3(p[0] - q[0], p[1] - q[1], p[2] - q[2]); // [CHOSEN, not recovered] body of the chosen helper
+}
+
+inline Vec3 operator+(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper, Vec3.h has no such operator
+/* RECON: unverified */ {
+    const float* const p = &a.x; // [CHOSEN, not recovered] pointer reads keep the store order
+    const float* const q = &b.x; // [CHOSEN, not recovered] pointer reads keep the store order
+    return Vec3(p[0] + q[0], p[1] + q[1], p[2] + q[2]); // [CHOSEN, not recovered] body of the chosen helper
+}
+
+inline Vec3 operator*(const Vec3& v, float scale) // [CHOSEN, not recovered] helper, Vec3.h has no such operator
+/* RECON: unverified */ {
+    const float* const p = &v.x; // [CHOSEN, not recovered] pointer reads keep the store order
+    return Vec3(p[0] * scale, p[1] * scale, p[2] * scale); // [CHOSEN, not recovered] body of the chosen helper
+}
+
+inline void storeVector(float* target, float x, float y, float z) // [CHOSEN, not recovered] helper, loads all before storing
+/* RECON: unverified */ {
+    target[0] = x; // [CHOSEN, not recovered] body of the chosen helper
+    target[1] = y; // [CHOSEN, not recovered] body of the chosen helper
+    target[2] = z; // [CHOSEN, not recovered] body of the chosen helper
+}
+
+inline void assignVector(Vec3& target, const Vec3& source) // [CHOSEN, not recovered] stands for Vec3 assignment operator
+/* RECON: unverified */ {
+    const float* const p = &source.x; // [CHOSEN, not recovered] body of the chosen helper
+    storeVector(&target.x, p[0], p[1], p[2]); // [CHOSEN, not recovered] body of the chosen helper
+}
+
+inline float& component(Vec3& v, int axis) // [CHOSEN, not recovered] stands for Vec3 index operator
+/* RECON: unverified */ {
+    return (&v.x)[axis]; // [CHOSEN, not recovered] body of the chosen helper
+}
+
+inline const RotationalBundleNetworkable::Record& recordAt(const RotationalBundleNetworkable& networkable, unsigned int index) // [CHOSEN, not recovered] helper, stands for a record accessor
+/* RECON: unverified */ {
+    return networkable.m_records[index]; // [CHOSEN, not recovered] body of the chosen helper
+}
 #endif
 
 }  
@@ -483,101 +526,121 @@ bool RotationalBundleNetworkable::findEmbracingIndices(float t, unsigned int* lo
 void RotationalBundleNetworkable::predict(float now)
 /* RECON: different 33:19338 */ {
 #if DEDICATED && !defined(_MSC_VER)
-    
-    namespace a=rotation_network_arithmetic;
-    m_next=m_head;
-    if (m_forceFullUpdate) return;
-    const int mode=static_cast<int>(m_networkableInfo->getPredictionMode());
-    if (mode!=1)
-    {
-        if (!mode)
-        {
-            const Record& rec=m_records[m_next];
-            world::RotationalBundle* const bundle=static_cast<world::RotationalBundle*>(m_object);
-            bundle->m_currentRotationalSpeed.x=rec.speed[0];
-            bundle->m_currentRotationalSpeed.y=rec.speed[1];
-            bundle->m_currentRotationalSpeed.z=rec.speed[2];
-            bundle->m_currentRotation.x=rec.rotation[0];
-            bundle->m_currentRotation.y=rec.rotation[1];
-            bundle->m_currentRotation.z=rec.rotation[2];
-            bundle->setState();
-        }
+    m_next = m_head;
+    Vec3 zero; // [CHOSEN, not recovered] zeroed vector proven, name and use not
+    if (m_forceFullUpdate)
         return;
-    }
-    const unsigned count=static_cast<unsigned>(m_count);
-    const float time=(((now))-((static_cast<uint64_t>(static_cast<unsigned>(io::networkManager->getInterpolationTime())))));
-    float lastSpan=(0);
-    if (count>1)
-        lastSpan=(((m_records[m_next].time))-((m_records[(static_cast<unsigned>(m_tail)+count-1)&3].time)));
-    const float newestTime=m_records[m_next].time;
-    if (((time)>((newestTime))))
+
+    switch (m_networkableInfo->getPredictionMode())
     {
-        const float elapsed=((time)-((newestTime)));
-        const float limit=(static_cast<uint64_t>(static_cast<unsigned>(io::networkManager->getExtrapolationTime())));
-        if (!((limit)>=(elapsed)))
+    case io::PMNone:
+        static_cast<world::RotationalBundle*>(m_object)->m_currentRotationalSpeed.set(
+            recordAt(*this,m_next).speed[0], recordAt(*this,m_next).speed[1], recordAt(*this,m_next).speed[2]);
+        static_cast<world::RotationalBundle*>(m_object)->m_currentRotation.set(
+            recordAt(*this,m_next).rotation[0], recordAt(*this,m_next).rotation[1], recordAt(*this,m_next).rotation[2]);
+        static_cast<world::RotationalBundle*>(m_object)->setState();
+        break;
+
+    case io::PMLinear:
+    {
+        const float time = now - static_cast<float>(static_cast<unsigned int>(io::networkManager->getInterpolationTime()));
+        float fraction = 1.0f;
+        float updateSpan = 0.0f;
+        if (static_cast<unsigned int>(m_count) > 1)
         {
-            const Record& rec=m_records[m_next];
-            world::RotationalBundle* const bundle=static_cast<world::RotationalBundle*>(m_object);
-            bundle->m_currentRotationalSpeed.x=rec.speed[0];
-            bundle->m_currentRotationalSpeed.y=rec.speed[1];
-            bundle->m_currentRotationalSpeed.z=rec.speed[2];
-            bundle->m_currentRotation.x=rec.rotation[0];
-            bundle->m_currentRotation.y=rec.rotation[1];
-            bundle->m_currentRotation.z=rec.rotation[2];
-            bundle->setState();
-            return;
+            const unsigned int previous = (static_cast<unsigned int>(m_tail) + m_count - 1) & 3;
+            updateSpan = m_records[m_next].time - m_records[previous].time;
         }
-        const float span=(lastSpan==(0)||((lastSpan)!=(lastSpan))) ? limit : lastSpan;
-        const float fraction=((elapsed)/(span));
-        const Record& rec=m_records[m_next];
-        world::RotationalBundle* const bundle=static_cast<world::RotationalBundle*>(m_object);
-        float* const rotation=&bundle->m_currentRotation.x;
-        float* const speed=&bundle->m_currentRotationalSpeed.x;
-        if (count<=1) {
-            for (int axis=0;axis<3;++axis)
-                rotation[axis]=a::extrapolate(rec.rotation[axis],rec.speed[axis],fraction);
-        } else {
-            const Record& previous=m_records[(static_cast<unsigned>(m_tail)+count-1)&3];
-            for (int axis=0;axis<3;++axis)
-                speed[axis]=a::extrapolatePair(rec.speed[axis],previous.speed[axis],fraction);
-            for (int axis=0;axis<3;++axis)
-                rotation[axis]=a::extrapolatePair(rec.rotation[axis],previous.rotation[axis],fraction);
-        }
-        bundle->setState();
-        return;
-    }
-     
-    const float storedTime=((float)(time));
-    unsigned low=0,high=0;
-    if (findEmbracingIndices(storedTime,&low,&high))
-    {
-        const Record& first=m_records[low];
-        const Record& second=m_records[high];
-        const float span=(((second.time))-((first.time)));
-        if (((span)>((0)))&&(((500))>(span)))
+
+        if (time > m_records[m_next].time)
         {
-            const float fraction=(((1))>=(span)) ? (1) : (((((storedTime))-((first.time))))/(span));
-            world::RotationalBundle* const bundle=static_cast<world::RotationalBundle*>(m_object);
-            float* const speed=&bundle->m_currentRotationalSpeed.x;
-            float* const rotation=&bundle->m_currentRotation.x;
-            for (int axis=0;axis<3;++axis)
-                speed[axis]=a::interpolate(first.speed[axis],second.speed[axis],fraction);
-            for (int axis=0;axis<3;++axis)
-                rotation[axis]=a::interpolate(first.rotation[axis],second.rotation[axis],fraction);
-            bundle->setState();
-            return;
+            const float limit = static_cast<float>(static_cast<unsigned int>(io::networkManager->getExtrapolationTime()));
+            if (time - m_records[m_next].time <= limit)
+            {
+                if (updateSpan == 0.0f)
+                    updateSpan = limit;
+                fraction = (time - m_records[m_next].time) / updateSpan;
+
+                if (static_cast<unsigned int>(m_count) > 1)
+                {
+                    const unsigned int previous = (static_cast<unsigned int>(m_tail) + m_count - 1) & 3;
+
+                    Vec3 difference = m_records[m_next].getSpeed() - m_records[previous].getSpeed();
+                    assignVector(static_cast<world::RotationalBundle*>(m_object)->m_currentRotationalSpeed,
+                                 m_records[m_next].getSpeed() + difference * fraction);
+
+                    assignVector(difference, m_records[m_next].getRotation() - m_records[previous].getRotation());
+                    assignVector(static_cast<world::RotationalBundle*>(m_object)->m_currentRotation,
+                                 m_records[m_next].getRotation() + difference * fraction);
+                }
+                else
+                {
+                    assignVector(static_cast<world::RotationalBundle*>(m_object)->m_currentRotation,
+                                 m_records[m_next].getRotation() + m_records[m_next].getSpeed() * fraction);
+                }
+                static_cast<world::RotationalBundle*>(m_object)->setState();
+                return;
+            }
         }
+        else
+        {
+            unsigned int low;
+            unsigned int high;
+            if (findEmbracingIndices(time, &low, &high))
+            {
+                const float span = m_records[high].time - m_records[low].time;
+                if (span > 0.0f && span < 500.0f)
+                {
+                    fraction = span <= 1.0f ? 1.0f : (time - m_records[low].time) / span;
+
+                    Vec3 first(recordAt(*this,low).speed[0], recordAt(*this,low).speed[1], recordAt(*this,low).speed[2]);
+                    Vec3 second(recordAt(*this,high).speed[0], recordAt(*this,high).speed[1], recordAt(*this,high).speed[2]);
+                    Vec3 difference = second - first;
+                    for (int axis = 0; axis < 3; ++axis)
+                    {
+                        if (fabsf(component(difference, axis)) > 180.0f)
+                        {
+                            if (component(first, axis) < 0.0f)
+                                component(first, axis) += 360.0f;
+                            if (component(second, axis) < 0.0f)
+                                component(second, axis) += 360.0f;
+                        }
+                    }
+                    assignVector(static_cast<world::RotationalBundle*>(m_object)->m_currentRotationalSpeed,
+                                 m_records[low].getSpeed() + (second - first) * fraction);
+
+                    first.set(recordAt(*this,low).rotation[0], recordAt(*this,low).rotation[1], recordAt(*this,low).rotation[2]);
+                    second.set(recordAt(*this,high).rotation[0], recordAt(*this,high).rotation[1], recordAt(*this,high).rotation[2]);
+                    assignVector(difference, second - first);
+                    for (int axis = 0; axis < 3; ++axis)
+                    {
+                        if (fabsf(component(difference, axis)) > 180.0f)
+                        {
+                            if (component(first, axis) < 0.0f)
+                                component(first, axis) += 360.0f;
+                            if (component(second, axis) < 0.0f)
+                                component(second, axis) += 360.0f;
+                        }
+                    }
+                    assignVector(static_cast<world::RotationalBundle*>(m_object)->m_currentRotation,
+                                 m_records[low].getRotation() + (second - first) * fraction);
+                    static_cast<world::RotationalBundle*>(m_object)->setState();
+                    return;
+                }
+            }
+        }
+
+        static_cast<world::RotationalBundle*>(m_object)->m_currentRotationalSpeed.set(
+            recordAt(*this,m_next).speed[0], recordAt(*this,m_next).speed[1], recordAt(*this,m_next).speed[2]);
+        static_cast<world::RotationalBundle*>(m_object)->m_currentRotation.set(
+            recordAt(*this,m_next).rotation[0], recordAt(*this,m_next).rotation[1], recordAt(*this,m_next).rotation[2]);
+        static_cast<world::RotationalBundle*>(m_object)->setState();
+        break;
     }
-    {
-        const Record& rec=m_records[m_next];
-        world::RotationalBundle* const bundle=static_cast<world::RotationalBundle*>(m_object);
-        bundle->m_currentRotationalSpeed.x=rec.speed[0];
-        bundle->m_currentRotationalSpeed.y=rec.speed[1];
-        bundle->m_currentRotationalSpeed.z=rec.speed[2];
-        bundle->m_currentRotation.x=rec.rotation[0];
-        bundle->m_currentRotation.y=rec.rotation[1];
-        bundle->m_currentRotation.z=rec.rotation[2];
-        bundle->setState();
+
+    case io::PMCubic: // [CHOSEN, not recovered] third case proven, its value guessed
+        BF_ASSERT(false); // [CHOSEN, not recovered] compiled-out assertion, condition guessed from frame size
+        break;
     }
 #else
     m_next = m_head;                                      

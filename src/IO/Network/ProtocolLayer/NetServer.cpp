@@ -42,28 +42,35 @@ inline void gettimeofdayInto(Stamp& stamp)
     stamp.tv_usec = now.tv_usec;
 }
 
-struct ServerClock
-{
-    struct timeval m_start;
-    struct timeval m_last;
-    unsigned int   m_ticks;
-
-    void reset()
-    /* RECON: unverified */ {
-        m_ticks = 0;
-        gettimeofday(&m_start, 0);
-    }
-};
 #endif
 
- 
- 
+inline void NetServer::ServerClock::reset()
+/* RECON: unverified */ {
+    m_time = 0;
+#if defined(_WIN32)
+    FILETIME ft;
+    GetSystemTimeAsFileTime(&ft);
+    unsigned __int64 ticks = ((unsigned __int64)ft.dwHighDateTime << 32) | ft.dwLowDateTime;
+    ticks -= 116444736000000000ULL;
+    m_start.tv_sec  = (long)(ticks / 10000000ULL);
+    m_start.tv_usec = (long)((ticks % 10000000ULL) / 10ULL);
+#else
+    gettimeofday(reinterpret_cast<struct timeval*>(&m_start), 0);
+#endif
+}
+
+inline NetServer::ServerClock::ServerClock()
+/* RECON: unverified */ {
+    reset();
+}
+
+
+
 NetServer::NetServer()
-    : m_refCount(1)                                      
-     
+    : m_refCount(1)
+
     , m_receiveCursor(0)
-    , m_freeConnectionIds(std::deque<int>())
-    , m_pendingRemovalCount(0)                                      
+    , m_pendingRemovalCount(0)
     , m_maxNumberOfConnections(64)                       
     , m_port(16567)                                      
     , m_listenSocket2(0)                                 
@@ -75,9 +82,8 @@ NetServer::NetServer()
     , m_bInit(false)                                     
     , m_shuttingDown(false)                              
     , m_version(0)                                       
-    , m_connectionTimeOut(10000)                         
-    , m_time(0)                                          
-    , m_processedPacketCount(0)                          
+    , m_connectionTimeOut(10000)
+    , m_processedPacketCount(0)
     , m_dword4B0(0)                                      
     , m_reconnectPasswordSize(0)                         
     , m_reservedPasswordSize(0)                          
@@ -88,25 +94,8 @@ NetServer::NetServer()
     , m_reconnectTimeout(0)                              
     , m_bDebugNetwork(false)                             
     , m_swConnections(0)                                 
-    , m_stopRequested(false)                             
-/* RECON: different 33:18893 33:24073 */ {
-     
-    m_dataPacket.pvoid14 = 0;                            
-
-     
-#if defined(_WIN32)
-     
-     
-     
-    FILETIME ft;
-    GetSystemTimeAsFileTime(&ft);
-    unsigned __int64 ticks = ((unsigned __int64)ft.dwHighDateTime << 32) | ft.dwLowDateTime;
-    ticks -= 116444736000000000ULL;                      
-    m_initTime.tv_sec  = (long)(ticks / 10000000ULL);
-    m_initTime.tv_usec = (long)((ticks % 10000000ULL) / 10ULL);
-#else
-    gettimeofdayInto(m_initTime);    
-#endif
+    , m_stopRequested(false)
+{
 }
 
  
@@ -277,9 +266,9 @@ int NetServer::getTime() const
     gettimeofdayInto(now);
 #endif
 
-    return (int)((now.tv_sec  - m_initTime.tv_sec)  * 1000
-               + (now.tv_usec - m_initTime.tv_usec) / 1000
-               + (int)m_time);                           
+    return (int)((now.tv_sec  - m_clock.m_start.tv_sec)  * 1000
+               + (now.tv_usec - m_clock.m_start.tv_usec) / 1000
+               + (int)m_clock.m_time);
 }
 
  
@@ -305,19 +294,7 @@ int NetServer::init(const std::string& address, unsigned int port, bool
         return 6;
 
      
-#if defined(_WIN32)
-    m_time = 0;
-    {
-        FILETIME ft;
-        GetSystemTimeAsFileTime(&ft);
-        unsigned __int64 ticks = ((unsigned __int64)ft.dwHighDateTime << 32) | ft.dwLowDateTime;
-        ticks -= 116444736000000000ULL;
-        m_initTime.tv_sec  = (long)(ticks / 10000000ULL);
-        m_initTime.tv_usec = (long)((ticks % 10000000ULL) / 10ULL);
-    }
-#else
-    reinterpret_cast<ServerClock*>(&m_initTime)->reset();
-#endif
+    m_clock.reset();
 
      
     const std::string name = formatString("%s:%d", address.c_str(), port);
@@ -371,9 +348,9 @@ int NetServer::init(const std::string& address, unsigned int port, bool
 
      
     for (int id = (int)m_maxNumberOfConnections - 1; id >= 0; --id)
-        m_freeConnectionIds.push_back(id);
+        m_freeConnectionIds.push(id);
 
-     
+
     m_bInit = true;
     m_bDebugNetwork = settings->boolGet(std::string("GSDebugNetwork"), false);
     return 0;                                                     
@@ -396,8 +373,8 @@ unsigned int NetServer::elapsedMsSinceInit() const
 #endif
 
      
-    return (unsigned int)((now.tv_usec - m_initTime.tv_usec) / 1000
-                        + 1000 * (now.tv_sec - m_initTime.tv_sec));
+    return (unsigned int)((now.tv_usec - m_clock.m_start.tv_usec) / 1000
+                        + 1000 * (now.tv_sec - m_clock.m_start.tv_sec));
 }
 
  
@@ -456,7 +433,7 @@ int NetServer::_updateConnections(int* outConnectionId)
             std::map<int, SWConnection*>::iterator it = m_connections.find(id);
 
             freeConnection(it->second);
-            m_freeConnectionIds.push_back(id);                       
+            m_freeConnectionIds.push(id);
             m_connections.erase(it);                                 
         }
          
@@ -552,7 +529,7 @@ int NetServer::_update(int* outConnectionId)
         {
              
             c->m_handshakeState = 1;                                        
-            c->m_handshakeStampMs = m_time + elapsedMsSinceInit();     
+            c->m_handshakeStampMs = m_clock.m_time + elapsedMsSinceInit();     
             sendConnectAccept(connectionId);                         
             continue;
         }
@@ -736,7 +713,7 @@ unsigned int NetServer::sendPingRequest(int connectionId)
     if (!c)
         return 5;
 
-    const unsigned int nowMs = m_time + elapsedMsSinceInit();
+    const unsigned int nowMs = m_clock.m_time + elapsedMsSinceInit();
     c->m_lastPingSentMs = nowMs;                     
 
     m_bitStreamOut->setBuffer(m_packetOutBuffer, 0x5C1u);
@@ -769,7 +746,7 @@ unsigned int NetServer::sendConnectAccept(int connectionId)
     unsigned int id = static_cast<unsigned int>(connectionId);
     m_bitStreamOut->writeBits(&id, 8);
 
-    unsigned int nowMs = m_time + elapsedMsSinceInit();
+    unsigned int nowMs = m_clock.m_time + elapsedMsSinceInit();
     m_bitStreamOut->writeBits(&nowMs, 32);
 
     unsigned int pb = isPbSvEnabled() ? 1u : 0u;
@@ -869,7 +846,7 @@ unsigned int NetServer::handleConnectAcceptAck(int connectionId)
 
     c->m_handshakeState = 2;                             
     c->setConnectionId(connectionId);                    
-    c->m_handshakeStampMs = m_time + elapsedMsSinceInit();
+    c->m_handshakeStampMs = m_clock.m_time + elapsedMsSinceInit();
     return 0;
 }
 
@@ -974,7 +951,7 @@ unsigned int NetServer::handleConnectRequest()
      
     if (sameSocket)
     {
-        if (static_cast<float>(m_time + elapsedMsSinceInit())
+        if (static_cast<float>(m_clock.m_time + elapsedMsSinceInit())
                 > static_cast<float>(existing->m_handshakeStampMs) + 20.0f)
         {
             _closeConnection(existingId, 4, std::string());    
@@ -983,7 +960,7 @@ unsigned int NetServer::handleConnectRequest()
 
         existing->m_handshakeState = 1;
         m_listenSocket2->setPeerAddress(peerAddress);
-        existing->m_handshakeStampMs = m_time + elapsedMsSinceInit();
+        existing->m_handshakeStampMs = m_clock.m_time + elapsedMsSinceInit();
         sendConnectAccept(existingId);
         return 0;
     }
@@ -1040,8 +1017,8 @@ unsigned int NetServer::handleConnectRequest()
         int connectionId = -1;
         if (!m_freeConnectionIds.empty())                    
         {
-            connectionId = m_freeConnectionIds.back();
-            m_freeConnectionIds.pop_back();
+            connectionId = m_freeConnectionIds.top();
+            m_freeConnectionIds.pop();
         }
         if (connectionId == -1)
             return 7;                                        
@@ -1054,7 +1031,7 @@ unsigned int NetServer::handleConnectRequest()
         c->setPeerAddress(peerAddress);
         m_listenSocket2->setPeerAddress(peerAddress);
         m_connections.insert(std::make_pair(connectionId, c));
-        c->m_handshakeStampMs = m_time + elapsedMsSinceInit();
+        c->m_handshakeStampMs = m_clock.m_time + elapsedMsSinceInit();
 
         if (m_reservedPasswordSize > 0 && reservedOk)
             c->m_hasReservedSlot = true;                     
@@ -1361,7 +1338,7 @@ unsigned int NetServer::sendPingResponse(int connectionId, unsigned int echoTime
     if (!c)
         return 9;
 
-    const unsigned int serverTimeStamp = m_time + elapsedMsSinceInit();
+    const unsigned int serverTimeStamp = m_clock.m_time + elapsedMsSinceInit();
     m_bitStreamOut->setBuffer(m_packetOutBuffer, 0x5C1u);
     m_bitStreamOut->setBitSize(0);
 
@@ -1768,4 +1745,3 @@ void NetServer::sendRawPacket(const char* address, unsigned short port, const ch
 }  
 }  
 }  
-/* RECON: missing 33:21506 std::__copy */

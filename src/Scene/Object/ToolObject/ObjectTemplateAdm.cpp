@@ -52,7 +52,28 @@ namespace dice {
 namespace hfe {
 
 #if !DEDICATED
-extern IBase* g_geometryTemplateManager;  
+extern IBase* g_geometryTemplateManager;
+#else
+namespace geom {
+class IGeometryTemplate;
+
+// The part of the geometry template manager which the server's code still names.
+class IGeometryTemplateManager : public IBase  // [CHOSEN, not recovered] local copy, shared header does not compile here
+{
+public:
+    virtual void registerTemplate(IGeometryTemplate* value, const std::string& name) = 0;
+    virtual IGeometryTemplate* createTemplate(unsigned int classId, const std::string& name) = 0;
+    virtual IGeometryTemplate* getTemplate(const std::string& name) = 0;
+    virtual void setActive(IGeometryTemplate* value) = 0;
+    virtual IGeometryTemplate* getActive() const = 0;
+    virtual void removeTemplate(const std::string& name) = 0;
+    virtual void clear() = 0;
+    virtual const std::vector<unsigned int>& slot_0x2C() = 0;  // [CHOSEN, not recovered] name and element type not known
+    virtual const std::string& slot_0x30(unsigned int id) = 0;  // [CHOSEN, not recovered] name and argument type not known
+};
+}
+// The dedicated server has no geometry templates; its manager is a null pointer.
+static geom::IGeometryTemplateManager* const g_geometryTemplateManager = 0;  // [CHOSEN, not recovered] name and form of the constant
 #endif
 namespace io {
 extern IBase* networkableInfoManager;
@@ -616,7 +637,7 @@ void addFile(const std::string& path, io::File& destination)
     }
 }
 
- 
+
 bool ObjectTemplateAdm::saveVehicleTemplate(const world::IObjectTemplate* objectTemplate,
                                             const std::string&)
 /* RECON: different 33:36441 */ {
@@ -760,6 +781,103 @@ void ObjectTemplateAdm::saveVehiclesTemplateHierarchy(io::IStream* stream,
     if (bundle)
         for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)
             getTemplateFromName(name);
+}
+
+
+bool ObjectTemplateAdm::saveTemplateToFile(const std::string& templateName, const std::string&)  // [CHOSEN, not recovered] position in file chosen by register state
+{
+    StringHash<std::string> saved;
+    const world::IObjectTemplate* objectTemplate = world::objectTemplateManager->getTemplate(templateName);
+    if (!objectTemplate)
+    {
+        while (false)  // [CHOSEN, not recovered] compiled out message, only its stack space shows
+            Debug(DebugTypeWarning, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] guessed type and form
+                << "Could not find template " << templateName;  // [CHOSEN, not recovered] guessed text
+        return false;
+    }
+    std::string name = objectTemplate->getName();
+    std::string path = "SavedObjects";
+    path += "/";
+    path += templateName;
+    path += "/";
+    if (objectTemplate->getFlags() & 1)
+    {
+        const std::string& key = objectTemplate->getName();
+        const unsigned int bucket = saved.bucketOf(key);
+        if (!saved.exists(key, bucket))
+        {
+            saved.add(key, bucket);  // [CHOSEN, not recovered] name of the inline helper not known
+            io::File objects, physics, weapons;
+            if (!objects.open(path + "Objects.con", static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+            {
+                while (false)  // [CHOSEN, not recovered] compiled out message, only its stack space shows
+                    Debug(DebugTypeError, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] guessed type and form
+                        << "Could not open " << path + "Objects.con";  // [CHOSEN, not recovered] guessed text
+                return false;
+            }
+            if (!physics.open(path + "Physics.con", static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+            {
+                while (false)  // [CHOSEN, not recovered] compiled out message as for the objects
+                    Debug(DebugTypeError, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] guessed type and form
+                        << "Could not open " << path + "Physics.con";  // [CHOSEN, not recovered] guessed text
+                return false;
+            }
+            if (!weapons.open(path + "Weapons.con", static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+            {
+                while (false)  // [CHOSEN, not recovered] compiled out message as for the objects
+                    Debug(DebugTypeError, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] guessed type and form
+                        << "Could not open " << path + "Weapons.con";  // [CHOSEN, not recovered] guessed text
+                return false;
+            }
+            saveTemplateHierarchy2(objects.getStream(), physics.getStream(), weapons.getStream(), objectTemplate, saved);
+            objects.close();
+            physics.close();
+            weapons.close();
+            return true;
+        }
+    }
+    return false;
+}
+
+
+bool isSpawnPointTemplate(const world::IObjectTemplate* objectTemplate);  // [CHOSEN, not recovered] forward declaration for chosen function order
+bool isControlPointTemplate(const world::IObjectTemplate* objectTemplate);  // [CHOSEN, not recovered] forward declaration for chosen function order
+bool isObjectSpawnerTemplate(const world::IObjectTemplate* objectTemplate);  // [CHOSEN, not recovered] forward declaration for chosen function order
+
+bool ObjectTemplateAdm::saveAllSpawnTemplates(const std::string& path, bool spawnPoints,  // [CHOSEN, not recovered] body and position not checked against listing
+                                              bool objectSpawners, bool controlPoints)
+/* RECON: different 33:46029 */ {
+    std::list<world::IObjectTemplate*>::iterator it;
+    StringHash<std::string> saved;
+    std::string filename;
+    filename += path;
+    io::File file;
+    if (!file.open(filename, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+        return false;
+    world::ObjectTemplateManager* manager = world::objectTemplateManager;
+    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)
+    {
+        const world::IObjectTemplate* objectTemplate = *it;
+        const std::string& key = objectTemplate->getName();
+        const unsigned int bucket = saved.bucketOf(key);
+        if (!saved.exists(key, bucket))
+        {
+            saved.add(key, bucket);
+            if ((spawnPoints && isSpawnPointTemplate(objectTemplate)) ||
+                (objectSpawners && isObjectSpawnerTemplate(objectTemplate)) ||
+                (controlPoints && isControlPointTemplate(objectTemplate)))
+                saveTemplateHierarchy(file.getStream(), objectTemplate, saved);
+        }
+    }
+    return true;
+}
+
+
+int ObjectTemplateAdm::restoreFolderFromArchive(const std::string&)  // [CHOSEN, not recovered] position in file chosen by register state
+/* RECON: different 33:12623 */ {
+    std::fprintf(stderr, "[FRONTIER] dice::hfe::tool::ObjectTemplateAdm::restoreFolderFromArchive: IFlatArchive\n");
+    std::fflush(stderr);
+    std::abort();
 }
 
 
@@ -909,41 +1027,6 @@ bool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints
     return true;
 }
 
-
-bool ObjectTemplateAdm::saveTemplateToFile(const std::string& templateName, const std::string&)
-/* RECON: different 33:51215 */ {
-    StringHash<std::string> saved;
-    const world::IObjectTemplate* objectTemplate = world::objectTemplateManager->getTemplate(templateName);
-    if (!objectTemplate)
-        return false;
-    std::string name = objectTemplate->getName();
-    std::string path = "SavedObjects";
-    path += "/";
-    path += name;
-    path += "/";
-    if (!(objectTemplate->getFlags() & 1))
-        return false;
-    const std::string& key = objectTemplate->getName();
-    const unsigned int bucket = saved.bucketOf(key);
-    if (saved.exists(key, bucket))
-        return false;
-    saved.insert(key, std::string(), bucket);
-    io::File objects, physics, weapons;
-    if (objects.open(path + "Objects.con", static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
-        return false;
-    if (physics.open(path + "Physics.con", static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
-        return false;
-    if (weapons.open(path + "Weapons.con", static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
-        return false;
-    io::IStream* weaponsStream = weapons.getStream();
-    io::IStream* physicsStream = physics.getStream();
-    io::IStream* objectsStream = objects.getStream();
-    saveTemplateHierarchy2(objectsStream, physicsStream, weaponsStream, objectTemplate, saved);
-    objects.close();
-    physics.close();
-    weapons.close();
-    return true;
-}
 
 static int stub_42(int*) /* RECON: stub 33:46029 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; a[8] = 0; a[9] = 0; stub_42(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_42(a); } return x+y+z; }  
 std::string ObjectTemplateAdm::listAllVehicles()
@@ -1200,6 +1283,89 @@ void ObjectTemplateAdm::quickReloadTemplate(const world::IObjectTemplate*)
     Debug(DebugTypeError, "Scene/Object/ToolObject/ObjectTemplateAdm.cpp", 1696, "") << "Tool removed";
 }
 
+// Writes the scripts of every template in use: object, geometry and networkable ones.
+bool ObjectTemplateAdm::saveAllUsedTemplates(const std::string& path) const  // [CHOSEN, not recovered] position in file chosen by register state
+/* RECON: different 33:40183 */ {
+    io::File file;
+    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+        return false;
+    std::vector<const world::IObjectTemplate*> templates;
+    world::ObjectTemplateManager* objectTemplates = world::objectTemplateManager;
+    templates.reserve(2000);
+    objectTemplates->getAllUsedTemplates(templates);
+    while (false)  // [CHOSEN, not recovered] compiled out message, only its stack space shows
+        Debug(DebugTypeInfo, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] guessed type and form
+            << "Used templates: " << templates.size();  // [CHOSEN, not recovered] guessed text
+    std::vector<std::string> paths;
+    while (false)  // [CHOSEN, not recovered] second compiled out message, only stack space shows
+        Debug(DebugTypeInfo, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] guessed type and form
+            << "Saving used templates to " << path;  // [CHOSEN, not recovered] guessed text
+    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)
+    {
+        const std::string& filename = objectTemplates->getWorkingFolderAndFile((*it)->getName());
+        if (filename.empty())
+            continue;
+        if (compareIgnoreCase(std::string("objects/"), filename, 8) == 0)
+        {
+            __typeof__(paths.begin()) found = paths.begin();
+            for (; found != paths.end(); ++found)
+                if (equalsIgnoreCase(*found, filename))
+                    break;
+            if (found == paths.end())
+                paths.push_back(filename);
+        }
+    }
+    const __typeof__(static_cast<geom::IGeometryTemplateManager*>(
+        g_geometryTemplateManager)->slot_0x2C()) &geometryTemplates = static_cast<geom::IGeometryTemplateManager*>(
+        g_geometryTemplateManager)->slot_0x2C();
+    for (__typeof__(geometryTemplates.begin()) it = geometryTemplates.begin(); it != geometryTemplates.end(); ++it)
+    {
+        if (!*it)
+            continue;
+        const std::string& filename = static_cast<geom::IGeometryTemplateManager*>(
+            g_geometryTemplateManager)->slot_0x30(*it);
+        if (!filename.empty() && compareIgnoreCase(std::string("objects/"), filename, 8) == 0)
+        {
+            __typeof__(paths.begin()) found = paths.begin();
+            for (; found != paths.end(); ++found)
+                if (equalsIgnoreCase(*found, filename))
+                    break;
+            if (found == paths.end())
+                paths.push_back(filename);
+        }
+    }
+    const __typeof__(static_cast<io::INetworkableInfoManager*>(
+        io::networkableInfoManager)->getAllUsedTemplates()) &usedInfos = static_cast<io::INetworkableInfoManager*>(
+        io::networkableInfoManager)->getAllUsedTemplates();
+    for (__typeof__(usedInfos.begin()) it = usedInfos.begin(); it != usedInfos.end(); ++it)
+    {
+        if (!*it)
+            continue;
+        const std::string& filename = static_cast<io::INetworkableInfoManager*>(
+            io::networkableInfoManager)->getWorkingFolderAndFile((*it)->getName());
+        if (!filename.empty() && compareIgnoreCase(std::string("objects/"), filename, 8) == 0)
+        {
+            __typeof__(paths.begin()) found = paths.begin();
+            for (; found != paths.end(); ++found)
+                if (equalsIgnoreCase(*found, filename))
+                    break;
+            if (found == paths.end())
+                paths.push_back(filename);
+        }
+    }
+    for (__typeof__(paths.begin()) it = paths.begin(); it != paths.end(); ++it)
+    {
+        addFile(*it, file);
+        __typeof__(it->rfind('\\')) separator = it->rfind('\\');
+        if (separator == std::string::npos)
+            separator = it->rfind('/');
+
+        std::string directory = it->substr(0, separator + 1);
+    }
+    file.write(std::string("console.workingPath \"\"") + "\r\n");
+    return true;
+}
+
 static int stub_65(int*) /* RECON: stub 33:35758 */ { int a[40]; a[0] = 0; stub_65(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_65(a); } return x+y+z; }  
 void ObjectTemplateAdm::quickReloadActiveTemplate(const world::IObjectTemplate*)
 {
@@ -1347,36 +1513,6 @@ bool isObjectSpawnerTemplate(const world::IObjectTemplate* objectTemplate)
 }
 
 
-bool ObjectTemplateAdm::saveAllSpawnTemplates(const std::string& path, bool spawnPoints,  // [CHOSEN, not recovered] body rewritten, not checked against listing
-                                              bool objectSpawners, bool controlPoints)
-/* RECON: different 33:46029 */ {
-    std::list<world::IObjectTemplate*>::iterator it;
-    StringHash<std::string> saved;
-    std::string filename;
-    filename += path;
-    io::File file;
-    if (!file.open(filename, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
-        return false;
-    world::ObjectTemplateManager* manager = world::objectTemplateManager;
-    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)
-    {
-        const world::IObjectTemplate* objectTemplate = *it;
-        const std::string& key = objectTemplate->getName();
-        const unsigned int bucket = saved.bucketOf(key);
-        if (!saved.exists(key, bucket))
-        {
-            saved.add(key, bucket);
-            if ((spawnPoints && isSpawnPointTemplate(objectTemplate)) ||
-                (objectSpawners && isObjectSpawnerTemplate(objectTemplate)) ||
-                (controlPoints && isControlPointTemplate(objectTemplate)))
-                saveTemplateHierarchy(file.getStream(), objectTemplate, saved);
-        }
-    }
-    return true;
-}
-
-
-
 static int stub_79(int*) /* RECON: stub 33:66641 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_79(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_79(a); } return x+y+z; }  
 bool ObjectTemplateAdm::saveAllSpawners()
 {
@@ -1409,90 +1545,7 @@ void ObjectTemplateAdm::saveSpawners(bool spawnPoints, bool objectSpawners, bool
     }
 }
 
- 
- 
- 
-bool ObjectTemplateAdm::saveAllUsedTemplates(const std::string& path) const
-/* RECON: different 33:40183 */ {
-    io::File file;
-    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
-        return false;
-    __typeof__(world::objectTemplateManager) objectTemplates = world::objectTemplateManager;
-    std::vector<const world::IObjectTemplate*> templates;
-    templates.reserve(2000);
-    objectTemplates->getAllUsedTemplates(templates);
-    std::vector<std::string> paths;
-    for (__typeof__(templates.begin()) it = templates.begin(); it != templates.end(); ++it)
-    {
-        const std::string& filename = objectTemplates->getWorkingFolderAndFile((*it)->getName());
-        if (!filename.empty() && compareIgnoreCase(std::string("objects/"), filename, 8) == 0)
-        {
-            __typeof__(paths.begin()) found = paths.begin();
-            for (; found != paths.end(); ++found)
-                if (equalsIgnoreCase(*found, filename))
-                    break;
-            if (found == paths.end())
-                paths.push_back(filename);
-        }
-    }
-     
-#if DEDICATED
-     
-    (void)*static_cast<void* volatile*>(0);
-#else
-    geom::IGeometryTemplateManager* geometry =
-        static_cast<geom::IGeometryTemplateManager*>(g_geometryTemplateManager);
-    const __typeof__(geometry->slot_0x2C()) &geometryTemplates = geometry->slot_0x2C();
-    for (__typeof__(geometryTemplates.begin()) it = geometryTemplates.begin(); it != geometryTemplates.end(); ++it)
-    {
-        if (!*it)
-            continue;
-        const std::string& filename = static_cast<geom::IGeometryTemplateManager*>(
-            g_geometryTemplateManager)->slot_0x30(*it);
-        if (!filename.empty() && compareIgnoreCase(std::string("objects/"), filename, 8) == 0)
-        {
-            __typeof__(paths.begin()) found = paths.begin();
-            for (; found != paths.end(); ++found)
-                if (equalsIgnoreCase(*found, filename))
-                    break;
-            if (found == paths.end())
-                paths.push_back(filename);
-        }
-    }
-#endif
-    const __typeof__(static_cast<io::INetworkableInfoManager*>(
-        io::networkableInfoManager)->getAllUsedTemplates()) &usedInfos = static_cast<io::INetworkableInfoManager*>(
-        io::networkableInfoManager)->getAllUsedTemplates();
-    for (__typeof__(usedInfos.begin()) it = usedInfos.begin(); it != usedInfos.end(); ++it)
-    {
-        if (!*it)
-            continue;
-        const std::string& filename = static_cast<io::INetworkableInfoManager*>(
-            io::networkableInfoManager)->getWorkingFolderAndFile((*it)->getName());
-        if (!filename.empty() && compareIgnoreCase(std::string("objects/"), filename, 8) == 0)
-        {
-            __typeof__(paths.begin()) found = paths.begin();
-            for (; found != paths.end(); ++found)
-                if (equalsIgnoreCase(*found, filename))
-                    break;
-            if (found == paths.end())
-                paths.push_back(filename);
-        }
-    }
-    for (__typeof__(paths.begin()) it = paths.begin(); it != paths.end(); ++it)
-    {
-        addFile(*it, file);
-        __typeof__(it->rfind('\\')) separator = it->rfind('\\');
-        if (separator == std::string::npos)
-            separator = it->rfind('/');
-         
-        std::string directory = it->substr(0, separator + 1);
-    }
-    file.write(std::string("console.workingPath \"\"") + "\r\n");
-    return true;
-}
 
- 
 inline void clearMatrixRows(Mat4& matrix)
 /* RECON: unverified */ {
     float* row = matrix.m;
@@ -1584,12 +1637,6 @@ Mat4 ObjectTemplateAdm::getMoveObjectToCameraMatrix(world::IObject* object)
  
  
  
-int ObjectTemplateAdm::restoreFolderFromArchive(const std::string&)
-/* RECON: different 33:12623 */ {
-    std::fprintf(stderr, "[FRONTIER] dice::hfe::tool::ObjectTemplateAdm::restoreFolderFromArchive: IFlatArchive\n");
-    std::fflush(stderr);
-    std::abort();
-}
 
  
  

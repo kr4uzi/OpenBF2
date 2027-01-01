@@ -201,9 +201,12 @@ std::vector<IObjectTemplate*>* KitTemplate::getUnlockItems(int level)
     return &m_unlockItems;
 }
 
+Kit::~Kit() // [CHOSEN, not recovered] placed here only for register state
+/* RECON: different 33:21450 33:28348 */ {
+}
 
- 
- 
+
+
 static int stub_9(int*) /* RECON: stub */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }  
 Kit::Kit(const KitTemplate* objectTemplate)
     : Item(objectTemplate)
@@ -219,42 +222,39 @@ Kit::Kit(const KitTemplate* objectTemplate)
 {
 }
 
- 
- 
-Kit::~Kit()
-/* RECON: different 33:21450 33:28348 */ {
-}
 
- 
- 
+
 void Kit::init()
-/* RECON: different 33:45624 */ {
+{
     Bundle::init();
     setGeomIndex(-1);
 
-    IObject* child = getChild();                                            
+    IObject* child = getChild();
     if (!child)
-        std::abort();                                                       
-    do
+    {
+        std::abort();
+        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit has no parts!"; // [CHOSEN, not recovered] guessed unreachable message after abort
+    }
+    for (; child; child = child->getSibling()) // [CHOSEN, not recovered] loop form with empty init chosen
     {
         if (child->getTemplate()->getClassID() != CID_MaskObjectTemplate)
-            child->updateFlags(1, 0);                                       
-        if (IItemObject* const item =
-                static_cast<IItemObject*>(child->queryInterface(IID_IItemObject)))
+            child->updateFlags(1, 0);
+        if (child)
         {
-            if (checkIfPartExists(child, item->getItemIndex()))              
-                std::abort();                                               
+            IItemObject* const item =
+                static_cast<IItemObject*>(child->queryInterface(IID_IItemObject));
+            if (item && checkIfPartExists(child, item->getItemIndex()))
+            {
+                std::abort();
+                Debug(DEBUGTYPE_6, __FILE__, __LINE__) << "Kit part already exists!"; // [CHOSEN, not recovered] guessed unreachable message after abort
+            }
         }
         child->updateFlags(0, 256);
-         
-         
         ::dice::hfe::world::updateFlagsRecursive(child, 0, 0x100u);
-
         if (child->getTemplate()->getClassID() == CID_ItemContainerTemplate)
         {
-            m_itemContainers.insert(
-                std::make_pair(child, std::vector<IObject*>()));
-
+            std::vector<IObject*> parts;
+            m_itemContainers.insert(std::make_pair(child, parts));
             for (IObject* part = child->getChild();
                  part && part->queryInterface(IID_IKitPart);
                  part = part->getSibling())
@@ -264,34 +264,31 @@ void Kit::init()
                 ::dice::hfe::world::updateFlagsRecursive(part, 0, 0x100u);
                 m_partOwners.insert(std::make_pair(part, child));
             }
+            continue; // [CHOSEN, not recovered] redundant jump, only changes register choice
         }
         else
         {
             m_partOwners.insert(std::make_pair(child, static_cast<IObject*>(0)));
         }
-        child = child->getSibling();
     }
-    while (child);
 
-     
     for (std::map<IObject*, std::vector<IObject*> >::iterator container = m_itemContainers.begin();
-         container != m_itemContainers.end(); ++container)
+         container != m_itemContainers.end(); container++)
     {
-        const ItemContainerTemplate* const containerTemplate =
-            static_cast<const ItemContainerTemplate*>(container->first->getTemplate());
-        for (std::list<std::string>::const_iterator name = containerTemplate->m_items.begin();
-             name != containerTemplate->m_items.end(); ++name)
+        const std::list<std::string>& items =
+            static_cast<const ItemContainerTemplate*>(container->first->getTemplate())->m_items;
+        for (std::list<std::string>::const_iterator name = items.begin(); name != items.end(); name++)
         {
+            const std::string& itemName = *name;
             for (std::map<IObject*, IObject*>::iterator part = m_partOwners.begin();
-                 part != m_partOwners.end(); ++part)
+                 part != m_partOwners.end(); part++)
             {
-                if (!compareIgnoreCase(part->first->getTemplate()->getName(), *name))
-                    container->second.push_back(part->first);
+                IObject* object = part->first;
+                if (!compareIgnoreCase(object->getTemplate()->getName(), itemName))
+                    container->second.push_back(object);
             }
         }
     }
-
-     
     IObjectTemplate* recycleBinTemplate =
         objectTemplateManager->getTemplate(std::string("recycle bin"),       
                                            CID_ItemContainerTemplate);

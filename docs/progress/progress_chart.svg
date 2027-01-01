@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 300" width="1080" height="300" role="img" aria-labelledby="heading description">
 <title id="heading">OpenBF2 project progress over time</title>
-<desc id="description">17 dates with recorded results. Latest exact source 2,473,543 bytes.</desc>
+<desc id="description">17 dates with recorded results. Latest exact source 2,492,120 bytes.</desc>
 <rect width="1080" height="300" rx="18" fill="#101c29"/>
 <rect x="38" y="40" width="4" height="9" rx="1" fill="#53dfb6"/>
 <rect x="45" y="34" width="4" height="15" rx="1" fill="#53dfb6"/>
@@ -32,11 +32,11 @@
 <circle cx="575.895" cy="116.361" r="6" fill="#ffbf69"><title>28 Dec 2026 · 4,885,535 bytes</title></circle>
 <circle cx="606.421" cy="116.333" r="6" fill="#ffbf69"><title>29 Dec 2026 · 4,886,778 bytes</title></circle>
 <circle cx="636.947" cy="116.323" r="6" fill="#ffbf69"><title>30 Dec 2026 · 4,887,208 bytes</title></circle>
-<circle cx="698.000" cy="116.217" r="6" fill="#ffbf69"><title>01 Jan 2027 · 4,891,966 bytes</title></circle>
-<polyline points="118.000,226.000 148.526,225.677 179.053,225.562 209.579,225.152 240.105,225.103 270.632,224.196 301.158,224.150 331.684,224.013 362.211,223.717 392.737,177.406 484.316,125.405 514.842,116.935 545.368,116.426 575.895,116.361 606.421,116.333 636.947,116.323 698.000,116.217" fill="none" stroke="#ffbf69" stroke-width="4"/>
+<circle cx="698.000" cy="116.212" r="6" fill="#ffbf69"><title>01 Jan 2027 · 4,892,160 bytes</title></circle>
+<polyline points="118.000,226.000 148.526,225.677 179.053,225.562 209.579,225.152 240.105,225.103 270.632,224.196 301.158,224.150 331.684,224.013 362.211,223.717 392.737,177.406 484.316,125.405 514.842,116.935 545.368,116.426 575.895,116.361 606.421,116.333 636.947,116.323 698.000,116.212" fill="none" stroke="#ffbf69" stroke-width="4"/>
 <rect x="756" y="179" width="15" height="15" rx="3" fill="#53dfb6"/>
 <text x="781" y="193" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="18" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">Exact source</text>
-<text x="756" y="234" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="32" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">3.36%</text>
+<text x="756" y="234" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="32" font-weight="650" fill="#f1f6fa" text-anchor="start" letter-spacing="0">3.39%</text>
 <circle cx="118.000" cy="226.000" r="4" fill="#53dfb6"><title>13 Dec 2026 · 0 bytes</title></circle>
 <circle cx="148.526" cy="225.677" r="4" fill="#53dfb6"><title>14 Dec 2026 · 14,388 bytes</title></circle>
 <circle cx="179.053" cy="225.646" r="4" fill="#53dfb6"><title>15 Dec 2026 · 15,759 bytes</title></circle>
@@ -53,8 +53,8 @@
 <circle cx="575.895" cy="176.787" r="4" fill="#53dfb6"><title>28 Dec 2026 · 2,192,926 bytes</title></circle>
 <circle cx="606.421" cy="174.225" r="4" fill="#53dfb6"><title>29 Dec 2026 · 2,307,096 bytes</title></circle>
 <circle cx="636.947" cy="171.532" r="4" fill="#53dfb6"><title>30 Dec 2026 · 2,427,111 bytes</title></circle>
-<circle cx="698.000" cy="170.490" r="4" fill="#53dfb6"><title>01 Jan 2027 · 2,473,543 bytes</title></circle>
-<polyline points="118.000,226.000 148.526,225.677 179.053,225.646 209.579,225.501 240.105,225.478 270.632,225.275 301.158,225.257 331.684,225.141 362.211,225.019 392.737,215.653 484.316,189.814 514.842,179.649 545.368,178.355 575.895,176.787 606.421,174.225 636.947,171.532 698.000,170.490" fill="none" stroke="#53dfb6" stroke-width="2"/>
+<circle cx="698.000" cy="170.073" r="4" fill="#53dfb6"><title>01 Jan 2027 · 2,492,120 bytes</title></circle>
+<polyline points="118.000,226.000 148.526,225.677 179.053,225.646 209.579,225.501 240.105,225.478 270.632,225.275 301.158,225.257 331.684,225.141 362.211,225.019 392.737,215.653 484.316,189.814 514.842,179.649 545.368,178.355 575.895,176.787 606.421,174.225 636.947,171.532 698.000,170.073" fill="none" stroke="#53dfb6" stroke-width="2"/>
 <text x="118" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="start" letter-spacing="0">13 Dec 2026</text>
 <text x="698" y="265" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">01 Jan 2027</text>
 </svg>

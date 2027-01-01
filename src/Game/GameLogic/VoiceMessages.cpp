@@ -9,7 +9,8 @@
 #include "../../Sound/NullSound.h"       
 #include "../../Math/Vec3.h"             
 #include "../Objects/Game/Soldier.h"     
-#include <cmath>                         
+#include <cmath>
+#include <cstdio>  // [CHOSEN, not recovered] for the guessed compiled-out call
 #include <cstdlib>                       
 #include <cstring>                       
 #include "../../Platform/MsvcRand.h"   
@@ -115,8 +116,19 @@ int VoiceMessages::addMessage(const std::string& name)
 int VoiceMessages::addRadioVoice(const std::string& voice, const std::string& radioSample,
                                  const std::string& text, const std::string& localVOSample,
                                  int voFlags)
-/* RECON: different 33:60091 */ {
-    if (m_voices.size() > 7 || m_messages.empty())
+{
+    if (m_voices.size() > 7)
+    {
+        while (false)  // [CHOSEN, not recovered] compiled-out diagnostic, condition guessed
+        {
+            char text[320];  // [CHOSEN, not recovered] only the 320 stack bytes are proven
+            std::sprintf(text, "%s: %d voices, %d messages", voice.c_str(),  // [CHOSEN, not recovered] guessed call, five to eight arguments
+                         static_cast<int>(m_voices.size()),  // [CHOSEN, not recovered] guessed argument of dead call
+                         static_cast<int>(m_messages.size()));  // [CHOSEN, not recovered] guessed argument of dead call
+        }
+        return -1;
+    }
+    if (m_messages.empty())
         return -1;
 
     std::map<std::string, int>::iterator v = m_voices.find(voice);
@@ -127,20 +139,21 @@ int VoiceMessages::addRadioVoice(const std::string& voice, const std::string& ra
         v = m_voices.find(voice);
     }
 
+    const int voiceId = v->second;
+    const int messageId = static_cast<int>(m_messages.size()) - 1;
     const int speechId = static_cast<int>(m_speechTexts.size());
-    SpeechRange& cell = m_speech[messageVoiceIndex(static_cast<int>(m_messages.size()) - 1,
-                                                   v->second)];        
-    if (cell.first < 0)                                                
-    {
-        cell.first = static_cast<short>(speechId);
-        cell.count = 0;
-    }
-    else
+    SpeechRange& cell = m_speech[messageVoiceIndex(messageId, voiceId)];
+    if (cell.first >= 0)
     {
         if (g_bfSound->engine()->getQualityLevel() == 2)
             return -1;
         if (speechId != cell.first + cell.count)
             return -1;
+    }
+    else
+    {
+        cell.first = static_cast<short>(speechId);
+        cell.count = 0;
     }
 
     for (int team = 0; team < 2; ++team)
@@ -148,12 +161,12 @@ int VoiceMessages::addRadioVoice(const std::string& voice, const std::string& ra
         if (!radioSample.empty())
             m_radioSamples[team].push_back(m_radioPath[team] + radioSample);
         else
-            m_radioSamples[team].push_back(std::string());
+            m_radioSamples[team].push_back(std::string(""));
 
         if (!localVOSample.empty())
             m_localVO[team].push_back(std::make_pair(m_radioPath[team] + localVOSample, voFlags));
         else
-            m_localVO[team].push_back(std::make_pair(std::string(), 1));
+            m_localVO[team].push_back(std::make_pair(std::string(""), 1));
     }
 
     m_speechTexts.push_back(text);
@@ -192,25 +205,24 @@ int VoiceMessages::addHelpMessage(const std::string& name, const std::string& sa
  
  
 bool VoiceMessages::finalize(ISoundEngine* engine)
-/* RECON: different 33:31298 */ {
+{
     std::vector<const char*> names;
     names.reserve(m_radioSamples[0].size());
 
      
     for (unsigned int i = 0; i < m_filterSamples.size(); ++i)
         names.push_back(m_filterSamples[i].c_str());
-    {
-        ISoundTemplate* t = engine->createTemplate();                          
-        t->setLoopCount(1);                                                    
-        t->setIs3dSound(false);                                                
-        t->setFilenames(&names[0], static_cast<int>(names.size()));
-        t->setReverbLevel(0.0f);                                               
-        t->setGlobalEffectLevel(1.0f);                                         
-        m_filterSound = t->createSound();                                      
-        m_filterSound->setVolumeEvaluator(&m_volumeEvaluator, &m_radioVolume);    
-        t->setIsUsed();                                                        
-        t->release();                                                          
-    }
+
+    ISoundTemplate* t = engine->createTemplate();
+    t->setLoopCount(1);
+    t->setIs3dSound(false);
+    t->setFilenames(&names[0], static_cast<int>(names.size()));
+    t->setReverbLevel(0.0f);
+    t->setGlobalEffectLevel(1.0f);
+    m_filterSound = t->createSound();
+    m_filterSound->setVolumeEvaluator(&m_volumeEvaluator, &m_radioVolume);
+    t->setIsUsed();
+    t->release();
 
      
     for (int team = 0; team < 2; ++team)
@@ -219,12 +231,12 @@ bool VoiceMessages::finalize(ISoundEngine* engine)
         for (unsigned int i = 0; i < m_radioSamples[team].size(); ++i)
         {
             const std::string& s = m_radioSamples[team][i];
-            if (s.empty())
-                names.push_back(0);
-            else
+            if (!s.empty())
                 names.push_back(s.c_str());
+            else
+                names.push_back(0);
         }
-        ISoundTemplate* t = engine->createTemplate();
+        t = engine->createTemplate();
         t->setLoopCount(1);
         t->setIs3dSound(false);
         t->setFilenames(&names[0], static_cast<int>(names.size()));
@@ -232,21 +244,24 @@ bool VoiceMessages::finalize(ISoundEngine* engine)
         t->setIsUsed();                                                        
         t->setGlobalEffectLevel(1.0f);
         m_radioSound[team] = t->createSound();                                 
-        m_radioSound[team]->setVolumeEvaluator(&m_volumeEvaluator, &m_radioVolume);
+        m_radioSound[team]->setVolumeEvaluator(&m_volumeEvaluator, &m_voVolume);
         t->release();
+    }
 
-        if (g_bfSound->engine()->getQualityLevel() != 2)
+    if (g_bfSound->engine()->getQualityLevel() != 2)
+    {
+        for (int team = 0; team < 2; ++team)
         {
             names.clear();
             for (unsigned int i = 0; i < m_localVO[team].size(); ++i)
             {
                 const std::string& s = m_localVO[team][i].first;
-                if (s.empty())
-                    names.push_back(0);
-                else
+                if (!s.empty())
                     names.push_back(s.c_str());
+                else
+                    names.push_back(0);
             }
-            ISoundTemplate* t = engine->createTemplate();
+            t = engine->createTemplate();
             t->setLoopCount(1);
             t->setIs3dSound(true);
             t->setFilenames(&names[0], static_cast<int>(names.size()));
@@ -269,28 +284,27 @@ bool VoiceMessages::finalize(ISoundEngine* engine)
     for (unsigned int i = 0; i < m_helpSamples.size(); ++i)
     {
         const std::string& s = m_helpSamples[i];
-        if (s.empty())
-            names.push_back(0);
-        else
+        if (!s.empty())
             names.push_back(s.c_str());
-    }
-    {
-        ISoundTemplate* t = engine->createTemplate();
-        t->setLoopCount(1);
-        t->setIs3dSound(false);
-        t->setFilenames(&names[0], static_cast<int>(names.size()));
-        t->setReverbLevel(0.0f);
-        t->setGlobalEffectLevel(0.0f);
-        t->setStopType(0);
-        t->setVolumeGroup(2);                                                  
-        t->setIsUsed();
-        m_helpSound = t->createSound();                                        
-        t->release();
+        else
+            names.push_back(0);
     }
 
+    t = engine->createTemplate();
+    t->setLoopCount(1);
+    t->setIs3dSound(false);
+    t->setFilenames(&names[0], static_cast<int>(names.size()));
+    t->setReverbLevel(0.0f);
+    t->setGlobalEffectLevel(0.0f);
+    t->setStopType(0);
+    t->setVolumeGroup(2);
+    t->setIsUsed();
+    m_helpSound = t->createSound();
+    t->release();
+
      
-    m_radioSamples[0].clear();
-    m_radioSamples[1].clear();
+    for (int team = 0; team < 2; ++team)
+        m_radioSamples[team].clear();
     m_filterSamples.clear();
     m_helpSamples.clear();
     return true;

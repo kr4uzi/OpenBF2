@@ -91,6 +91,94 @@
     {
       "new": "        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << \"Kit has no networkable info\"; // [CHOSEN, not recovered] invented unreachable message after abort\n",
       "old": "        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << \"Kit has no networkable info\";\n"
+    },
+    {
+      "new": "    return &m_unlockItems;\n}\n\nKit::~Kit() // [CHOSEN, not recovered] placed here only for register state\n{\n}\n\n",
+      "old": "    return &m_unlockItems;\n}\n\n\n"
+    },
+    {
+      "new": "\n\nstatic int stub_9(int*) /* RECON: stub */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }  \n",
+      "old": " \n \nstatic int stub_9(int*) /* RECON: stub */ { int a[40]; stub_9(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_9(a); } return x+y+z; }  \n"
+    },
+    {
+      "new": "",
+      "old": " \n \nKit::~Kit()\n{\n}\n"
+    },
+    {
+      "new": "\n\nvoid Kit::init()\n",
+      "old": "\n \n \nvoid Kit::init()\n"
+    },
+    {
+      "new": "    IObject* child = getChild();\n",
+      "old": "    IObject* child = getChild();                                            \n"
+    },
+    {
+      "new": "    {\n        std::abort();\n        Debug(DEBUGTYPE_6, __FILE__, __LINE__) << \"Kit has no parts!\"; // [CHOSEN, not recovered] guessed unreachable message after abort\n    }\n    for (; child; child = child->getSibling())\n",
+      "old": "        std::abort();                                                       \n    do\n"
+    },
+    {
+      "new": "            child->updateFlags(1, 0);\n        if (child)\n",
+      "old": "            child->updateFlags(1, 0);                                       \n        if (IItemObject* const item =\n                static_cast<IItemObject*>(child->queryInterface(IID_IItemObject)))\n"
+    },
+    {
+      "new": "            IItemObject* const item =\n                static_cast<IItemObject*>(child->queryInterface(IID_IItemObject));\n            if (item && checkIfPartExists(child, item->getItemIndex()))\n            {\n                std::abort();\n                Debug(DEBUGTYPE_6, __FILE__, __LINE__) << \"Kit part already exists!\"; // [CHOSEN, not recovered] guessed unreachable message after abort\n            }\n",
+      "old": "            if (checkIfPartExists(child, item->getItemIndex()))              \n                std::abort();                                               \n"
+    },
+    {
+      "new": "        child->updateFlags(0, 256);\n        ::dice::hfe::world::updateFlagsRecursive(child, 0, 0x100u);\n",
+      "old": "        child->updateFlags(0, 256);\n         \n         \n        ::dice::hfe::world::updateFlagsRecursive(child, 0, 0x100u);\n"
+    },
+    {
+      "new": "        if (child->getTemplate()->getClassID() == CID_ItemContainerTemplate)\n        {\n",
+      "old": "\n        if (child->getTemplate()->getClassID() == CID_ItemContainerTemplate)\n        {\n"
+    },
+    {
+      "new": "            std::vector<IObject*> parts;\n            m_itemContainers.insert(std::make_pair(child, parts));\n",
+      "old": "            m_itemContainers.insert(\n                std::make_pair(child, std::vector<IObject*>()));\n\n"
+    },
+    {
+      "new": "                m_partOwners.insert(std::make_pair(part, child));\n            }\n            continue; // [CHOSEN, not recovered] redundant jump, only changes register choice\n        }\n        else\n",
+      "old": "                m_partOwners.insert(std::make_pair(part, child));\n            }\n        }\n        else\n"
+    },
+    {
+      "new": "",
+      "old": "        child = child->getSibling();\n"
+    },
+    {
+      "new": "",
+      "old": "    while (child);\n"
+    },
+    {
+      "new": "\n    for (std::map<IObject*, std::vector<IObject*> >::iterator container = m_itemContainers.begin();\n",
+      "old": "\n     \n    for (std::map<IObject*, std::vector<IObject*> >::iterator container = m_itemContainers.begin();\n"
+    },
+    {
+      "new": "         container != m_itemContainers.end(); container++)\n",
+      "old": "         container != m_itemContainers.end(); ++container)\n"
+    },
+    {
+      "new": "        const std::list<std::string>& items =\n            static_cast<const ItemContainerTemplate*>(container->first->getTemplate())->m_items;\n        for (std::list<std::string>::const_iterator name = items.begin(); name != items.end(); name++)\n",
+      "old": "        const ItemContainerTemplate* const containerTemplate =\n            static_cast<const ItemContainerTemplate*>(container->first->getTemplate());\n        for (std::list<std::string>::const_iterator name = containerTemplate->m_items.begin();\n             name != containerTemplate->m_items.end(); ++name)\n"
+    },
+    {
+      "new": "        {\n            const std::string& itemName = *name;\n            for (std::map<IObject*, IObject*>::iterator part = m_partOwners.begin();\n",
+      "old": "        {\n            for (std::map<IObject*, IObject*>::iterator part = m_partOwners.begin();\n"
+    },
+    {
+      "new": "                 part != m_partOwners.end(); part++)\n",
+      "old": "                 part != m_partOwners.end(); ++part)\n"
+    },
+    {
+      "new": "                IObject* object = part->first;\n                if (!compareIgnoreCase(object->getTemplate()->getName(), itemName))\n                    container->second.push_back(object);\n",
+      "old": "                if (!compareIgnoreCase(part->first->getTemplate()->getName(), *name))\n                    container->second.push_back(part->first);\n"
+    },
+    {
+      "new": "    }\n    IObjectTemplate* recycleBinTemplate =\n",
+      "old": "    }\n\n     \n    IObjectTemplate* recycleBinTemplate =\n"
+    },
+    {
+      "new": "    for (; child; child = child->getSibling()) // [CHOSEN, not recovered] loop form with empty init chosen\n",
+      "old": "    for (; child; child = child->getSibling())\n"
     }
   ],
   "version": 1

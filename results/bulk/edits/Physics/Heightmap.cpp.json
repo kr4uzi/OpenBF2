@@ -315,6 +315,94 @@
     {
       "new": "        Vec3& corner = corners[i];\n        corner.x += static_cast<float>(m_posX);\n        corner.z += static_cast<float>(m_posZ);\n",
       "old": "        corners[i].x += static_cast<float>(m_posX);\n        corners[i].z += static_cast<float>(m_posZ);\n"
+    },
+    {
+      "new": " \n\n#include <iostream>\n",
+      "old": " \n \n#include <iostream>\n"
+    },
+    {
+      "new": " \ntemplate <typename T> // [CHOSEN, not recovered] helper invented, out reference fits branch layout\ninline void fetchInterface(const IBase* object, unsigned int iid, T*& result) // [CHOSEN, not recovered] helper and its name invented\n{\n    result = static_cast<T*>(object->queryInterface(iid)); // [CHOSEN, not recovered] body of the invented helper\n}\n\nvoid Heightmap::compileWaterMeshesIntoHeightmap(std::vector<IObject*>& waterObjects)\n",
+      "old": " \nvoid Heightmap::compileWaterMeshesIntoHeightmap(std::vector<IObject*>& waterObjects)\n"
+    },
+    {
+      "new": "    const int n = m_sizeX - 1;\n    BF_ASSERT(m_sizeX == m_sizeZ); // [CHOSEN, not recovered] compiled-out check for frame, condition guessed\n    std::vector<IObject*> objects;\n    BF_ASSERT(n > 0); // [CHOSEN, not recovered] compiled-out check for frame, condition guessed\n    float minHeight = 0.0f; // [CHOSEN, not recovered] zero set outside the loops, name guessed\n    float maxHeight = 65280.0f * m_scale.y;\n    const int waterCells = n * (n / 2) / 2;\n",
+      "old": "    const int n = m_sizeX - 1;\n    const int waterCells = n * (n / 2) / 2;\n"
+    },
+    {
+      "new": "",
+      "old": "    const float maxHeight = 65280.0f * m_scale.y;\n"
+    },
+    {
+      "new": "    for (int z = -n / 2; z < n / 2; z += 2)\n",
+      "old": "    std::vector<IObject*> objects;\n    const int half = n / 2;                        \n    const int lo   = ((n > 0) - n) >> 1;           \n    for (int z = lo; z < half; z += 2)\n"
+    },
+    {
+      "new": "        for (int x = -n / 2; x < n / 2; x += 2)\n",
+      "old": "        for (int x = lo; x < half; x += 2)\n"
+    },
+    {
+      "new": "            Vec3 start(static_cast<float>(x + 1) * m_scale.x, maxHeight,\n                       static_cast<float>(z + 1) * m_scale.z);\n            Vec3 dir(0.0f, minHeight - maxHeight, 0.0f);\n",
+      "old": "            Vec3 start;\n            start.x = static_cast<float>(x + 1) * m_scale.x;\n            start.y = maxHeight;\n            start.z = static_cast<float>(z + 1) * m_scale.z;\n            Vec3 dir;\n            dir.x = 0.0f;\n            dir.y = 0.0f - maxHeight;\n            dir.z = 0.0f;\n"
+    },
+    {
+      "new": "            const int numObjects = objects.size();\n            for (int o = 0; o < numObjects; ++o)\n",
+      "old": "            for (unsigned int o = 0; o < objects.size(); ++o)\n"
+    },
+    {
+      "new": "                BF_ASSERT(object); // [CHOSEN, not recovered] compiled-out check for frame, condition guessed\n                IObjectTemplate* objectTemplate;\n                fetchInterface(object->getTemplate(), IID_IObjectTemplate, objectTemplate); // [CHOSEN, not recovered] call of the invented helper\n",
+      "old": "                IObjectTemplate* objectTemplate = static_cast<IObjectTemplate*>(\n                    object->getTemplate()->queryInterface(IID_IObjectTemplate));    \n"
+    },
+    {
+      "new": "\n                const std::vector<std::pair<std::string, unsigned int> >* materials =\n                    objectTemplate->getMaterialVector();\n                const int numMaterials = materials->size();\n",
+      "old": "                 \n                std::vector<std::pair<std::string, unsigned int> >* materials =\n                    static_cast<ObjectTemplate*>(objectTemplate)->getMaterialVector();\n"
+    },
+    {
+      "new": "                for (int k = 0; k < numMaterials; ++k)\n",
+      "old": "                for (unsigned int k = 0; k < materials->size(); ++k)\n"
+    },
+    {
+      "new": "                {\n                    const unsigned int materialId = (*materials)[k].second;\n                    Material* material = static_cast<MaterialManager*>(materialManager)\n",
+      "old": "                {\n                    Material* material = static_cast<MaterialManager*>(materialManager)\n"
+    },
+    {
+      "new": "                                             ->getMaterialPtr(materialId);\n",
+      "old": "                                             ->getMaterialPtr((*materials)[k].second);\n"
+    },
+    {
+      "new": "                Vec3 hitNormal;\n                Vec3 hitPosition;\n                float planeDist, along;\n                int hitMaterial;\n                int attempt = 0;\n                while (attempt < 100 &&\n                       mesh->getDistance(0, false, object->getAbsoluteTransformation(),\n                                         object->getInvAbsoluteTransformation(), start, dir,\n                                         hitNormal, hitPosition, planeDist, along, &hitMaterial,\n                                         0, true, false) == true)\n",
+      "old": "                Vec3 hitNormal;   hitNormal.x = hitNormal.y = hitNormal.z = 0.0f;\n                Vec3 hitPosition; hitPosition.x = hitPosition.y = hitPosition.z = 0.0f;\n                for (int attempt = 0; attempt <= 99; ++attempt)\n"
+    },
+    {
+      "new": "",
+      "old": "                    const Mat4& worldToObject = object->getInvAbsoluteTransformation();    \n                    const Mat4& objectToWorld = object->getAbsoluteTransformation();       \n                    float planeDist = 0.0f, along = 0.0f;\n                    int hitMaterial = 0;\n                    if (mesh->getDistance(0, false, objectToWorld, worldToObject, start, dir,\n                                          hitNormal, hitPosition, planeDist, along, &hitMaterial,\n                                          0, true, false) != true)\n                        break;\n"
+    },
+    {
+      "new": "                                             ->getMaterialPtr(static_cast<unsigned int>(hitMaterial));\n                    BF_ASSERT(material); // [CHOSEN, not recovered] compiled-out check for frame, condition guessed\n                    if (material->getHasWaterPhysics() == 1)\n",
+      "old": "                                             ->getMaterialPtr(static_cast<unsigned int>(hitMaterial));\n                    if (material->getHasWaterPhysics() == 1)\n"
+    },
+    {
+      "new": "                    {\n\n                        bool known = false;\n",
+      "old": "                    {\n                         \n                        bool known = false;\n"
+    },
+    {
+      "new": "                        const unsigned int numWaterObjects = waterObjects.size();\n                        for (unsigned int w = 0; w < numWaterObjects && !known; ++w)\n",
+      "old": "                        for (unsigned int w = 0; w < waterObjects.size() && !known; ++w)\n"
+    },
+    {
+      "new": "\n                        const int cell = (x + m_halfSizeX) / 2 + (z + m_halfSizeZ) / 2 * (n / 2);\n",
+      "old": "                         \n                        const int cell = half * ((m_halfSizeZ + z) / 2) + (m_halfSizeX + x) / 2;\n"
+    },
+    {
+      "new": "                        for (int row = -1; row <= 1; ++row)\n",
+      "old": "                        for (int row = -half; row <= half; row += half)\n"
+    },
+    {
+      "new": "                                const int j = row * (n / 2) + col + cell;\n",
+      "old": "                                const int j = cell + row + col;\n"
+    },
+    {
+      "new": "                    dir.y = newDirY;\n                    ++attempt;\n                }\n",
+      "old": "                    dir.y = newDirY;\n                }\n"
     }
   ],
   "version": 1

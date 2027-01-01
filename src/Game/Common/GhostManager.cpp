@@ -1023,7 +1023,7 @@ void GhostManager::freeGhostSaveBuffer(std::vector<GhostManager::GhostSaveBuffer
  
  
 unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status, unsigned int budget)
-/* RECON: different 33:42575 */ {
+{
     const unsigned int startLength    = stream->m_highWaterBits;    
     const unsigned int savedBitLimit  = stream->m_bitLimit;
 
@@ -1040,22 +1040,22 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
     io::BSPosition mark;
     if (stream->m_readWriteSwitch == 1)
     {
-        mark.m_readWriteSwitch = 1;
         mark.m_position        = stream->m_readBitPos;
+        mark.m_readWriteSwitch = 1;
     }
     else
     {
-        mark.m_readWriteSwitch = stream->m_readWriteSwitch;
         mark.m_position        = stream->m_bitPos;
+        mark.m_readWriteSwitch = stream->m_readWriteSwitch;
     }
 
+    stream->m_byte38 = true;
     io::BSPosition& savedPosition =
         *reinterpret_cast<io::BSPosition*>(&stream->m_dword3C);
-    stream->m_byte38 = true;
     if (stream->m_readWriteSwitch == 1)
     {
         savedPosition.m_position        = stream->m_readBitPos;
-        savedPosition.m_readWriteSwitch = 1;
+        savedPosition.m_readWriteSwitch = stream->m_readWriteSwitch;
     }
     else
     {
@@ -1064,13 +1064,14 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
     }
     stream->m_lengthCache = stream->m_highWaterBits;
 
-    if (!stream->skipBits(42))                            
+    if (!stream->skipBits(42))
     {
-         
+
         stream->setPosition(savedPosition);
+        const unsigned int previousLength = stream->m_lengthCache;
         stream->m_byte38            = false;
         stream->m_errorCode         = 0;
-        stream->m_highWaterBits     = stream->m_lengthCache;
+        stream->m_highWaterBits     = previousLength;
         stream->m_error             = false;
         if (budget)
             stream->m_bitLimit = savedBitLimit;
@@ -1079,13 +1080,9 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
     }
     stream->m_byte38 = false;
 
+    m_ghostsThisPacket = 0;
     int remaining = m_updateLengthBits;
-    m_ghostsThisPacket = 0;                               
 
-     
-     
-     
-     
     SaveListEntry entry;
     entry.m_controlObjNetId = 0xFFFF;
     entry.m_buffer = allocGhostSaveBuffer(remaining);
@@ -1109,24 +1106,30 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
 
      
      
-    while (m_resendQueue.size())
+    if (m_resendQueue.size())
     {
-        ResendQueueEntry lost;
-        lost = m_resendQueue.front();
-        m_resendQueue.pop_front();
+        while (m_resendQueue.size())
+        {
+            ResendQueueEntry lost;
+            lost = m_resendQueue.front();
+            m_resendQueue.pop_front();
 
-        GhostObject replayed;                             
-        replayed.m_ghostableState = lost.m_ghostableState;
-        replayed.m_networkableId  = lost.m_networkableId;
+            GhostObject replayed;
+            replayed.m_ghostableState = lost.m_ghostableState;
+            replayed.m_networkableId  = lost.m_networkableId;
 
-        if (!sendData(*stream, static_cast<GhostAction>(3), &replayed, false, entry))
-            break;                                        
+            if (!sendData(*stream, static_cast<GhostAction>(3), &replayed, false, entry))
+                break;
+        }
     }
 
-     
+
+    std::vector<GhostObject*>::iterator first = m_ghostPrioHeap.begin();  // [CHOSEN, not recovered] unused, only its begin load is proven
+    unsigned short ghostId;  // [CHOSEN, not recovered] unused local, explains the larger frame
+    (void)&ghostId;  // [CHOSEN, not recovered] address taken, keeps the stack slot
     while (m_ghostPrioHeap.size() && remaining > 0)
     {
-        GhostObject* const ghost = m_ghostPrioHeap.front();         
+        GhostObject* const ghost = m_ghostPrioHeap.front();
         std::pop_heap(m_ghostPrioHeap.begin(), m_ghostPrioHeap.end(), GhostLessComp());
         m_ghostPrioHeap.pop_back();
 
@@ -1154,21 +1157,10 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
          
         stream->setWritePosition(mark);
         stream->writeBool(true);
-        stream->writeUnsigned(m_tickCount, 32);
+        stream->writeBits(&m_tickCount, 32);
         stream->writeUnsigned(m_ghostsThisPacket, 8);
         stream->writeBool(hasControlState);
-
-        if (stream->m_canResetWritePosition)
-        {
-            stream->m_canResetWritePosition = false;
-            stream->setPosition(*reinterpret_cast<io::BSPosition*>(&stream->m_dword24));
-        }
-        else
-        {
-             
-            Debug(DEBUGTYPE_6, "IO/BitStream.inl", 341)
-                << "Call to resetWritePosition without prior call to setPosition";
-        }
+        resetWritePosition(stream);  // [CHOSEN, not recovered] call of the file-local helper chosen
     }
     else
     {

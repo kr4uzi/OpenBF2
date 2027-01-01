@@ -567,6 +567,46 @@
     {
       "new": "                    for (int i = 0; i < count; ++i)  // [CHOSEN, not recovered] loop without break, form unconfirmed\n",
       "old": "                    for (int i = 0; i < count; ++i)\n"
+    },
+    {
+      "new": "inline void normalizeInPlace(Vec3& v)  // [CHOSEN, not recovered] file-local helper, name chosen\n",
+      "old": "inline void transformInPlace(Vec3& p, const Mat4& m)\n"
+    },
+    {
+      "new": "    const float lengthSq = v.x * v.x + v.y * v.y + v.z * v.z;\n    if (!(FLT_EPSILON > std::fabs(lengthSq - 1.0f)))\n    {\n        if (FLT_EPSILON > std::fabs(lengthSq))\n            v.set(0.0f, 0.0f, 0.0f);\n        else\n        {\n            const float scale = 1.0f / std::sqrt(lengthSq);\n            v.x *= scale;\n            v.y *= scale;\n            v.z *= scale;\n        }\n    }\n",
+      "old": "    p.set(p.x * m.m[0] + p.y * m.m[4] + p.z * m.m[8] + m.m[12],\n          p.x * m.m[1] + p.y * m.m[5] + p.z * m.m[9] + m.m[13],\n          p.x * m.m[2] + p.y * m.m[6] + p.z * m.m[10] + m.m[14]);\n"
+    },
+    {
+      "new": "    transformTo(corner0, corner0, transform);  // [CHOSEN, not recovered] call of a chosen helper\n",
+      "old": "    transformInPlace(corner0, transform);\n"
+    },
+    {
+      "new": "    transformTo(corner1, corner1, transform);  // [CHOSEN, not recovered] call of a chosen helper\n",
+      "old": "    transformInPlace(corner1, transform);\n"
+    },
+    {
+      "new": "    transformTo(corner2, corner2, transform);  // [CHOSEN, not recovered] call of a chosen helper\n",
+      "old": "    transformInPlace(corner2, transform);\n"
+    },
+    {
+      "new": "    transformTo(corner3, corner3, transform);  // [CHOSEN, not recovered] call of a chosen helper\n",
+      "old": "    transformInPlace(corner3, transform);\n"
+    },
+    {
+      "new": "        const float* const b = &points[(i + 1) & 3].x;  // [CHOSEN, not recovered] float pointer form chosen by trial\n        const float* const a = &points[i].x;  // [CHOSEN, not recovered] float pointer form chosen by trial\n        Vec3 direction(b[0] - a[0], 0.0f, b[2] - a[2]);  // [CHOSEN, not recovered] float pointer form chosen by trial\n",
+      "old": "        const Vec3& a = points[i];\n        const Vec3& b = points[(i + 1) & 3];\n        Vec3 direction(b.x - a.x, 0.0f, b.z - a.z);\n"
+    },
+    {
+      "new": "        normalizeInPlace(direction);  // [CHOSEN, not recovered] call of a chosen helper\n        assignVector(direction, direction);  // [CHOSEN, not recovered] chosen helper, self-assignment spelling guessed\n",
+      "old": "        const float lengthSq = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;\n        if (!(FLT_EPSILON > std::fabs(lengthSq - 1.0f)))\n        {\n            if (!(FLT_EPSILON > std::fabs(lengthSq)))\n            {\n                const float scale = 1.0f / std::sqrt(lengthSq);\n                direction.x *= scale;\n                direction.y *= scale;\n                direction.z *= scale;\n            }\n            else\n                direction.x = direction.y = direction.z = 0.0f;\n        }\n"
+    },
+    {
+      "new": "                for (int j = 0; j < 4; ++j)\n",
+      "old": "                for (unsigned int j = 0; j < 4; ++j)\n"
+    },
+    {
+      "new": "            position.x += direction.x;\n            position.y += direction.y;\n            position.z += direction.z;\n",
+      "old": "            position.x = direction.x + position.x;\n            position.y = direction.y + position.y;\n            position.z = direction.z + position.z;\n"
     }
   ],
   "version": 1

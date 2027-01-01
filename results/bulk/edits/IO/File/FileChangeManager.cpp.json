@@ -71,6 +71,22 @@
     {
       "new": "    std::string full;\n    if ((full = fileManager->fileExistsEx(fileName, false)) == \"\")\n        return \"\";\n",
       "old": "    std::string full = fileManager->fileExistsEx(fileName, false);\n    if (full == \"\")                      \n        return \"\";\n"
+    },
+    {
+      "new": "#include \"FileManager.h\"\n#include <stdio.h> // [CHOSEN, not recovered] for sprintf in the assert stand-ins\n",
+      "old": "#include \"FileManager.h\"              \n\n"
+    },
+    {
+      "new": "{\n    while (false) { char text[288]; char part[32]; sprintf(text, \"%s(%d): %s %s\", __FILE__, __LINE__, part, \"listener\"); } // [CHOSEN, not recovered] stands for compiled-out assert, 320 stack bytes\n    if (!m_initialised)\n",
+      "old": "{\n    if (!m_initialised)\n"
+    },
+    {
+      "new": "\n\n    std::string full;\n",
+      "old": "\n     \n    std::string full;\n"
+    },
+    {
+      "new": "\n    while (false) { char text[288]; char part[32]; sprintf(text, \"%s(%d): %s %s\", __FILE__, __LINE__, part, \"dir\"); } // [CHOSEN, not recovered] stands for compiled-out assert, 320 stack bytes\n\n    std::vector<File>& files = m_files[dir];\n",
+      "old": "\n     \n     \n    std::vector<File>& files = m_files[dir];\n"
     }
   ],
   "version": 1
