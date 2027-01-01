@@ -50,15 +50,15 @@ public:
     virtual void initNetworkableComp();
 
      
-    virtual int getSubPos();                          
-    virtual int getSonarPos();                        
+    virtual const Mat4& getTransformation(float);
 
-     
-    virtual const Mat4& getTransformation(float);     
-                                                      
-    virtual void setInterpolatedMode(bool);           
-    virtual bool setViewMode(CameraViewMode, IObject*, bool);    
-    virtual CameraViewMode getViewMode() const;       
+    virtual void setInterpolatedMode(bool);
+    virtual bool setViewMode(CameraViewMode, IObject*, bool);
+    virtual CameraViewMode getViewMode() const;
+
+
+    virtual int getSubPos();                           // [CHOSEN, not recovered] only known to follow getViewMode
+    virtual int getSonarPos();                         // [CHOSEN, not recovered] only known to follow getViewMode
     virtual bool isActive() const;                    
     virtual void setIsActive(bool);
     virtual void setCameraId(int);                    

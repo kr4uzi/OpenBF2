@@ -647,6 +647,42 @@
     {
       "new": "                    switch (m_netServer->bufferPacket(getConnectionId(conn), getBitStream(conn), 0)) // [CHOSEN, not recovered] switch form chosen, not proven by listing\n",
       "old": "                    switch (m_netServer->bufferPacket(getConnectionId(conn), getBitStream(conn), 0))\n"
+    },
+    {
+      "new": "\n\nvoid destroyMatchMakingServer(MatchMakingServer* mm) { delete mm; }\n",
+      "old": "\n \nvoid destroyMatchMakingServer(MatchMakingServer* mm) { delete mm; }\n"
+    },
+    {
+      "new": " \nGameServer::GameServer()  // [CHOSEN, not recovered] placed here only for register and template order\n    : m_refCount(1),\n      m_frameCount(0),\n      m_netServer(0),\n      m_numPlayers(0),\n      m_maxConnectionType(5),\n      m_bandwidthChoke(0),\n      m_svStartTime(0),\n      m_loadState(0),\n      m_bitStream(0),\n      m_messageDistanceSqA(10000.0f),\n      m_messageDistanceSqB(225.0f),\n      m_messageDistanceSqC(10000.0f),\n      m_messageDistanceSqD(10000.0f),\n      m_sampleStreamManagerReadStats(false),\n      m_networkableStats(0),\n      m_mapListSendInterval(900),\n      m_mapListSendCounter(0),\n      m_serverInfoSendInterval(30),\n      m_serverInfoSendCounter(0),\n      m_demoRecorder(0),\n      m_matchMakingServer(0),\n      m_statsManager(0),\n      m_currentPersistenceObject(0),\n      m_httpUpdateCounter(0),\n      m_httpUpdateInterval(30),\n      m_shutdownComplete(false),\n      m_autoRecorder(0),\n      m_numberOfDroppedFrames(0),\n      m_numberOvershotFrames(0),\n      m_isInternetServer(false),\n      m_initComplete(false),\n      m_useContentChecking(false),\n      m_levelFingerprint(0),\n      m_radioMessagesPerTick(2),\n      m_isWaitingForClients(false),\n      m_clientAckedEndOfRoundGuard(0),\n      m_playerUnlockInfo(0)\n{\n    eventManager->registerEventHandler(ECNetwork, this, 0);\n    eventManager->registerEventHandler(ECCore, this, 0);\n    eventManager->registerEventHandler(ECHud, this, 0);\n    eventManager->registerEventHandler(ECGameLogic, this, 0);\n\n    (void)new world::StickyProjectileManager;\n    m_networkableStats = new io::BasicNetworkStats;\n    if (!m_networkableStats)\n        Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 552).getStream()\n            << \"Failed to create networkableStats\";\n    m_statsMonitor = new StatsMonitor;\n    m_pythonValid[0] = false;\n    m_pythonValid[1] = false;\n}\n\nvoid GameServer::handleNetworkEvent(unsigned int id, EventNode* node, void* data)\n",
+      "old": " \nvoid GameServer::handleNetworkEvent(unsigned int id, EventNode* node, void* data)\n"
+    },
+    {
+      "new": "",
+      "old": "GameServer::GameServer()\n{\n    m_refCount = 1;                                           \n    m_frameCount = 0;                                         \n    m_netServer = 0;                                          \n    m_numPlayers = 0;                                         \n    m_maxConnectionType = 5;                                            \n    m_bandwidthChoke = 0;                                     \n     \n    m_svStartTime = 0;                                        \n     \n    m_loadState = 0;                                          \n    m_bitStream = 0;                                          \n    m_messageDistanceSqA = 10000.0f;                          \n    m_messageDistanceSqB = 225.0f;                            \n    m_messageDistanceSqC = 10000.0f;                          \n    m_messageDistanceSqD = 10000.0f;                          \n    m_sampleStreamManagerReadStats = false;                   \n    m_networkableStats = 0;                                   \n    m_mapListSendInterval = 900;                              \n    m_mapListSendCounter = 0;                                 \n    m_serverInfoSendInterval = 30;                            \n    m_serverInfoSendCounter = 0;                              \n    m_demoRecorder = 0;                                       \n    m_matchMakingServer = 0;                                  \n    m_statsManager = 0;                                       \n    m_currentPersistenceObject = 0;                           \n    m_httpUpdateCounter = 0;                                  \n    m_httpUpdateInterval = 30;                                \n    m_shutdownComplete = false;                               \n    m_autoRecorder = 0;                                       \n    m_numberOfDroppedFrames = 0;                              \n    m_numberOvershotFrames = 0;                               \n    m_isInternetServer = false;                               \n    m_initComplete = false;                                   \n    m_statsMonitor = 0;                                       \n    m_useContentChecking = false;                             \n    m_levelFingerprint = 0;                                   \n    m_radioMessagesPerTick = 2;                               \n     \n    m_isWaitingForClients = false;                            \n    m_clientAckedEndOfRoundGuard = 0;                         \n    m_playerUnlockInfo = 0;                                   \n\n    eventManager->registerEventHandler(ECNetwork, this, 0);\n    eventManager->registerEventHandler(ECCore, this, 0);\n    eventManager->registerEventHandler(ECHud, this, 0);\n    eventManager->registerEventHandler(ECGameLogic, this, 0);\n\n    (void)new world::StickyProjectileManager;\n    m_networkableStats = new io::BasicNetworkStats;\n    if (!m_networkableStats)\n        Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 552, \"\")\n            << \"Failed to create networkableStats\";\n    m_statsMonitor = new StatsMonitor;\n    m_pythonValid[0] = false;                                 \n    m_pythonValid[1] = false;                                 \n}\n\n \n \n \n"
+    },
+    {
+      "new": "{\n\n\n    if (m_autoRecorder)\n",
+      "old": "{\n     \n     \n    if (m_autoRecorder)\n"
+    },
+    {
+      "new": "\n\n\n\nvoid GameServer::shutdown()\n",
+      "old": "\n \n \n \nvoid GameServer::shutdown()\n"
+    },
+    {
+      "new": "}\n\nworld::IObject* GameServer::createObjectOnAllClients(const world::IObjectTemplate* objectTemplate,\n",
+      "old": "}\nworld::IObject* GameServer::createObjectOnAllClients(const world::IObjectTemplate* objectTemplate,\n"
+    },
+    {
+      "new": "\nvoid GameServer::processEnqueuedRadioMessages()\n",
+      "old": "\n \n \n \nvoid GameServer::processEnqueuedRadioMessages()\n"
+    },
+    {
+      "new": "        eventManager->postEvent(ECNetwork, node, 0.0f);\n",
+      "old": "        eventManager->postEvent(ECNetwork, node, 0.0f);          \n"
+    },
+    {
+      "new": "        m_radioMessages.erase(m_radioMessages.begin());\n    }\n}\n\n \n \n \n\n \n \n",
+      "old": "        m_radioMessages.erase(m_radioMessages.begin());\n    }\n}\n\n \n \n"
     }
   ],
   "version": 1

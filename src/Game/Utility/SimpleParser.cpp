@@ -130,41 +130,34 @@ bool SimpleParser::parseString(const std::string& str, std::list<std::pair<int, 
 
  
 void SimpleParser::showHelp(const std::string& appName)
-/* RECON: different 33:45335 */ {
+{
     std::stringstream help;    
                                
 
-    help << "Usage: " << appName << " <options>" << std::endl;
-    help << std::endl;
-    help << "Available options are:" << std::endl;
+    help << "Usage: " << appName << " <options>" << std::endl
+         << std::endl
+         << "Available options are:" << std::endl;
 
+    std::map<int, std::string>::const_iterator name = myOptionNames.begin();
+    std::map<int, std::string>::const_iterator text = myHelpTexts.begin();
+    for ( ; name != myOptionNames.end() && text != myHelpTexts.end(); ++name, ++text )
     {
-        std::map<int, std::string>::iterator name = myOptionNames.begin();    
-        std::map<int, std::string>::iterator text = myHelpTexts.begin();      
-         
-        for ( ; name != myOptionNames.end() && text != myHelpTexts.end(); ++name, ++text )
+        if (!text->second.empty())
         {
-            if (!text->second.empty())
-            {
-                 
-                 
-                help << " " << myOptionPrefix << name->second
-                     << "  -  " << text->second << std::endl;
-            }
+            help << " " << myOptionPrefix << name->second
+                 << "  -  " << text->second << std::endl;
         }
     }
 
-    help << std::endl;
-    help << "Advanced options:" << std::endl;
+    help << std::endl
+         << "Advanced options:" << std::endl;
 
+    name = myOptionNames.begin();
+    text = myHelpTexts.begin();
+    for ( ; name != myOptionNames.end() && text != myHelpTexts.end(); ++name, ++text )
     {
-        std::map<int, std::string>::iterator name = myOptionNames.begin();
-        std::map<int, std::string>::iterator text = myHelpTexts.begin();
-        for ( ; name != myOptionNames.end() && text != myHelpTexts.end(); ++name, ++text )
-        {
-            if (text->second.empty())    
-                help << " " << myOptionPrefix << name->second << std::endl;
-        }
+        if (text->second.empty())
+            help << " " << myOptionPrefix << name->second << std::endl;
     }
 
     std::cout << help.str();    

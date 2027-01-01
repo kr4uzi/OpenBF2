@@ -19,6 +19,14 @@
     {
       "new": "    virtual void setExternCameraTrans(Mat4);\n    virtual Mat4* getExternCameraTrans();\n    virtual bool getToggleMouseLook();\n    virtual void handleExplosion(float);\n    virtual const Vec3& getStaticSunDirection() const;\n    virtual const Vec3& getStaticSunColor() const;\n    virtual const Vec3& getStaticSunDamageColor() const;\n    virtual const Vec3& getStaticSunAmbientColor() const;\n    virtual bool allowCameraModeCycle();\n\n    virtual bool enter(IPlayer* player, int& seat);\n    virtual bool exit(IPlayer* player);\n    virtual IPlayer* getPlayer() const;\n    virtual IPlayerControlObject* getLinkedPlayerControlObject();\n\n    void handlePlayerInputDefault(IPlayer*, const io::PlayerInput&, float,\n",
       "old": "    void handlePlayerInputDefault(IPlayer*, const io::PlayerInput&, float,\n"
+    },
+    {
+      "new": "    virtual const Mat4& getTransformation(float);\n",
+      "old": "    virtual int getSubPos();                          \n    virtual int getSonarPos();                        \n"
+    },
+    {
+      "new": "    virtual void setInterpolatedMode(bool);\n    virtual bool setViewMode(CameraViewMode, IObject*, bool);\n    virtual CameraViewMode getViewMode() const;\n\n\n    virtual int getSubPos();                           // [CHOSEN, not recovered] only known to follow getViewMode\n    virtual int getSonarPos();                         // [CHOSEN, not recovered] only known to follow getViewMode\n",
+      "old": "     \n    virtual const Mat4& getTransformation(float);     \n                                                      \n    virtual void setInterpolatedMode(bool);           \n    virtual bool setViewMode(CameraViewMode, IObject*, bool);    \n    virtual CameraViewMode getViewMode() const;       \n"
     }
   ],
   "version": 1

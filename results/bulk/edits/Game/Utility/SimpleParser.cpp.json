@@ -31,6 +31,26 @@
     {
       "new": "    if (false) // [CHOSEN, not recovered] invented dead block for stack size\n",
       "old": "    if (false)\n"
+    },
+    {
+      "new": "    help << \"Usage: \" << appName << \" <options>\" << std::endl\n         << std::endl\n         << \"Available options are:\" << std::endl;\n\n    std::map<int, std::string>::const_iterator name = myOptionNames.begin();\n    std::map<int, std::string>::const_iterator text = myHelpTexts.begin();\n    for ( ; name != myOptionNames.end() && text != myHelpTexts.end(); ++name, ++text )\n    {\n",
+      "old": "    help << \"Usage: \" << appName << \" <options>\" << std::endl;\n    help << std::endl;\n    help << \"Available options are:\" << std::endl;\n\n    {\n"
+    },
+    {
+      "new": "        if (!text->second.empty())\n",
+      "old": "        std::map<int, std::string>::iterator name = myOptionNames.begin();    \n        std::map<int, std::string>::iterator text = myHelpTexts.begin();      \n         \n        for ( ; name != myOptionNames.end() && text != myHelpTexts.end(); ++name, ++text )\n"
+    },
+    {
+      "new": "            help << \" \" << myOptionPrefix << name->second\n                 << \"  -  \" << text->second << std::endl;\n",
+      "old": "            if (!text->second.empty())\n            {\n                 \n                 \n                help << \" \" << myOptionPrefix << name->second\n                     << \"  -  \" << text->second << std::endl;\n            }\n"
+    },
+    {
+      "new": "    help << std::endl\n         << \"Advanced options:\" << std::endl;\n\n    name = myOptionNames.begin();\n    text = myHelpTexts.begin();\n    for ( ; name != myOptionNames.end() && text != myHelpTexts.end(); ++name, ++text )\n    {\n",
+      "old": "    help << std::endl;\n    help << \"Advanced options:\" << std::endl;\n\n    {\n"
+    },
+    {
+      "new": "        if (text->second.empty())\n            help << \" \" << myOptionPrefix << name->second << std::endl;\n",
+      "old": "        std::map<int, std::string>::iterator name = myOptionNames.begin();\n        std::map<int, std::string>::iterator text = myHelpTexts.begin();\n        for ( ; name != myOptionNames.end() && text != myHelpTexts.end(); ++name, ++text )\n        {\n            if (text->second.empty())    \n                help << \" \" << myOptionPrefix << name->second << std::endl;\n        }\n"
     }
   ],
   "version": 1

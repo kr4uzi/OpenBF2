@@ -579,50 +579,49 @@ IArchive* FileManager::mountArchive(const std::string& archiveName,
  
 IStream* FileManager::open(const std::string& name, IFileSystem::FileMode mode,
                          IFileSystem::FileAccess access, unsigned int a6)
-/* RECON: different 33:54769 */ {
-     
+{
+    BF_ASSERT(m_fileSystem != 0);  // [CHOSEN, not recovered] compiled-out statement, only its frame space proven
     if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)
     {
         std::string wp;
         getWritePath(name, wp);
         loadStat->incLoadCounter(1);
-        return m_fileSystem->open(wp, mode, access, a6);
+        IFileSystem* fs = m_fileSystem;
+        return fs->open(wp, mode, access, a6);
     }
 
-     
+
     m_isLastFileOpenedFromArchive = false;
 
-    std::string path;
-     
-    std::string strippedName = stripModPath(name);
-    const std::string emptyBase;
-    expandPath(  strippedName,   emptyBase, &path, m_fileSystem);
-    goUpInPath(path);
-    removeBf2ContentPart(path);
-
-    const std::string dir = getFixPath(extractFilePath(path, '/'), '/');
-
-     
-     
-     
-    std::vector<IArchive*>* arcs = findArchives(dir);
-    if (arcs)
     {
-        for (ArcIter a = arcs->begin(); a != arcs->end(); ++a)
+        std::string path = stripModPath(name);
+        IFileSystem* fs = m_fileSystem;
+        expandPath(path, kRootOverloadReplacement, &path, fs);
+        goUpInPath(path);
+        removeBf2ContentPart(path);
+
+        const std::string dir = getFixPath(extractFilePath(path, '/'), '/');
+
+        std::vector<IArchive*>* arcs = findArchives(dir);
+        if (arcs)
         {
-            IStream* f = (*a)->open(path, IFileSystem::FILEMODE_READ, access, a6);
-            if (f)
+            ArcIter a(0);
+            for (a = arcs->begin(); a != arcs->end(); ++a)
             {
-                loadStat->setCurrentFile(path);
-                loadStat->incLoadCounter(1);
-                m_isLastFileOpenedFromArchive = true;       
-                return f;
+                IStream* f = (*a)->open(path, mode, access, a6);
+                if (f)
+                {
+                    loadStat->setCurrentFile(path);
+                    loadStat->incLoadCounter(1);
+                    m_isLastFileOpenedFromArchive = true;
+                    return f;
+                }
             }
         }
     }
 
-     
-     
+
+
     if (m_fileResolveMode == 1)
     {
         if (name.find("@HOME@") == std::string::npos &&
@@ -632,17 +631,21 @@ IStream* FileManager::open(const std::string& name, IFileSystem::FileMode mode,
     }
 
      
-    for (std::list<std::string>::const_iterator it = m_pathList.begin(); it != m_pathList.end(); ++it)
+    std::string p = name;
+    std::list<std::string>::const_iterator it(0);
+    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)
     {
+        const std::string& base = *it;
         std::string full;
-        std::string p = name;
-        expandPath(p, *it, &full, m_fileSystem);
+        IFileSystem* baseSystem = m_fileSystem;
+        expandPath(p, base, &full, baseSystem);
 
         m_isLastFileOpenedFromArchive = false;
-        IStream* f = m_fileSystem->open(full, IFileSystem::FILEMODE_READ, access, a6);
+        IFileSystem* fs = m_fileSystem;
+        IStream* f = fs->open(full, mode, access, a6);
         if (f)
         {
-            loadStat->setCurrentFile(path);
+            loadStat->setCurrentFile(full);
             loadStat->incLoadCounter(1);
             return f;
         }
@@ -651,7 +654,7 @@ IStream* FileManager::open(const std::string& name, IFileSystem::FileMode mode,
     return 0;
 }
 
- 
+
 std::string FileManager::fileExistsEx(const std::string& name, bool skipArchives)
 /* RECON: different 33:51779 */ {
     std::string path = name;

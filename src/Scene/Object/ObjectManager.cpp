@@ -1866,22 +1866,78 @@ void _getChildren(IObject* object, unsigned int flags, std::vector<IObject*>& ou
  
  
  
+static inline Vec3 subtractVectors(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name guessed, copies shown by listing
+/* RECON: unverified */ {
+    Vec3 result;
+    const Vec3 subtrahend(b); // [CHOSEN, not recovered] stands for a by-value operand
+    const Vec3 minuend(a); // [CHOSEN, not recovered] stands for a by-value operand
+    result.x = minuend.x - subtrahend.x;
+    result.y = minuend.y - subtrahend.y;
+    result.z = minuend.z - subtrahend.z;
+    return result;
+}
+
+static inline void assignVector(Vec3& self, const Vec3& v) // [CHOSEN, not recovered] stands for the Vec3 assignment operator
+/* RECON: unverified */ {
+    self.set(&v.x);
+}
+
+static inline Vec3 addVectors(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] stands for the Vec3 sum operator
+/* RECON: unverified */ {
+    const float* p = &a.x; // [CHOSEN, not recovered] float pointer keeps the load order
+    const float* q = &b.x; // [CHOSEN, not recovered] float pointer keeps the load order
+    Vec3 result;
+    result.set(p[0] + q[0], p[1] + q[1], p[2] + q[2]);
+    return result;
+}
+
+static inline Vec3 scaleVector(const Vec3& v, float scale) // [CHOSEN, not recovered] stands for the Vec3 scale operator
+/* RECON: unverified */ {
+    const float* p = &v.x; // [CHOSEN, not recovered] float pointer keeps the load order
+    Vec3 result;
+    result.set(p[0] * scale, p[1] * scale, p[2] * scale);
+    return result;
+}
+
+static inline float dotProduct(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name guessed
+/* RECON: unverified */ {
+    const float* p = &a.x; // [CHOSEN, not recovered] float pointer keeps the load order
+    const float* q = &b.x; // [CHOSEN, not recovered] float pointer keeps the load order
+    return p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+}
+
+static inline bool intersectLineWithSphere(const Vec3& start, const Vec3& direction, float radius, // [CHOSEN, not recovered] helper and its name guessed
+                                           float& nearDistance, float& farDistance)
+/* RECON: unverified */ {
+    const float x = start.x; // [CHOSEN, not recovered] component local guessed from load order
+    const float y = start.y; // [CHOSEN, not recovered] component local guessed from load order
+    const float z = start.z; // [CHOSEN, not recovered] component local guessed from load order
+    const float c = x * x + y * y + z * z - radius * radius;
+    const float b = 2.0f * (x * direction.x + y * direction.y + z * direction.z);
+    const float discriminant = b * b - 4.0f * c;
+    if (discriminant > 0.0f)
+    {
+        const float root = sqrtf(discriminant);
+        farDistance = (root - b) * 0.5f;
+        if (farDistance > 0.0f)
+        {
+            nearDistance = (-b - root) * 0.5f;
+            return true;
+        }
+    }
+    return false;
+}
+
 bool intersectLineWithObject(float* hitDistance, Vec3* hitPoint, Vec3* hitNormal,
                              int& hitPart, IObject* object, Vec3 rayStart,
                              Vec3 direction, float length, ObjectPredicator* predicator,
                              float nearestDistance, bool firstHit, int overrideLod)
 /* RECON: different 33:21198 */ {
-    const Vec3& objectPosition = object->getAbsolutePosition();
-    const Vec3 startFromObject(
-        rayStart.x - objectPosition.x,
-        rayStart.y - objectPosition.y,
-        rayStart.z - objectPosition.z
-    );
-    const float projectedStart = startFromObject.x * direction.x
-                               + startFromObject.y * direction.y
-                               + startFromObject.z * direction.z;
-    const float radius = object->getPhysicBoundingRadius();
-    if (projectedStart - radius > length)
+    while (false) { Debug(DebugTypeAssert, __FILE__, __LINE__, "") << "object"; } // [CHOSEN, not recovered] compiled-out assert, frame slots only
+
+    const Vec3 startFromObject = subtractVectors(rayStart, object->getAbsolutePosition()); // [CHOSEN, not recovered] call of guessed helper
+    const float projectedStart = dotProduct(startFromObject, direction); // [CHOSEN, not recovered] call of guessed helper
+    if (projectedStart - object->getPhysicBoundingRadius() > nearestDistance) // [CHOSEN, not recovered] form of the early exit unproven
         return false;
     if (!predicator->predicate(object))
         return false;
@@ -1893,22 +1949,11 @@ bool intersectLineWithObject(float* hitDistance, Vec3* hitPoint, Vec3* hitNormal
     if (!hasCollisionLod && !isSoldier)
         return false;
 
-    const float radiusAgain = object->getPhysicBoundingRadius();
-    const float doubledProjection = projectedStart + projectedStart;
-    const float discriminant = doubledProjection * doubledProjection
-        - 4.0f * (startFromObject.x * startFromObject.x
-                + startFromObject.y * startFromObject.y
-                + startFromObject.z * startFromObject.z
-                - radiusAgain * radiusAgain);
-    if (discriminant <= 0.0f)
-        return false;
-
-    const float root = std::sqrt(discriminant);
-    float farDistance = (root - doubledProjection) * 0.5f;
-    if (farDistance <= 0.0f)
-        return false;
-    float nearDistance = (-doubledProjection - root) * 0.5f;
-    if (nearDistance >= length || farDistance <= 0.0f)
+    float nearDistance;
+    float farDistance;
+    if (!intersectLineWithSphere(startFromObject, direction, object->getPhysicBoundingRadius(), // [CHOSEN, not recovered] call of guessed helper
+                                 nearDistance, farDistance)
+        || nearDistance >= length || farDistance <= 0.0f)
         return false;
     if (nearDistance < 0.0f)
         nearDistance = 0.0f;
@@ -1917,64 +1962,56 @@ bool intersectLineWithObject(float* hitDistance, Vec3* hitPoint, Vec3* hitNormal
     if (nearDistance == farDistance)
         return false;
 
-    Vec3 clippedStart;
-    if (nearDistance <= 0.0f)
-    {
-        clippedStart = rayStart;
-    }
-    else
-    {
-        clippedStart.x = rayStart.x + direction.x * nearDistance;
-        clippedStart.y = rayStart.y + direction.y * nearDistance;
-        clippedStart.z = rayStart.z + direction.z * nearDistance;
-    }
-    const Vec3 clippedEnd(
-        rayStart.x + direction.x * farDistance,
-        rayStart.y + direction.y * farDistance,
-        rayStart.z + direction.z * farDistance
-    );
+    while (false) { Debug(DebugTypeAssert, __FILE__, __LINE__, "") << "nearDistance"; } // [CHOSEN, not recovered] compiled-out assert, frame slots only
 
-    bool intersects = false;
-    if (isSoldier)
+    Vec3 clippedStart;
+    if (nearDistance > 0.0f)
+        assignVector(clippedStart, addVectors(rayStart, scaleVector(direction, nearDistance))); // [CHOSEN, not recovered] helpers stand for Vec3 operators
+    else
+        assignVector(clippedStart, rayStart); // [CHOSEN, not recovered] helper stands for the assignment operator
+    const Vec3 clippedEnd = addVectors(rayStart, scaleVector(direction, farDistance)); // [CHOSEN, not recovered] helpers stand for Vec3 operators
+    const Vec3 clippedDelta = subtractVectors(clippedEnd, clippedStart); // [CHOSEN, not recovered] call of guessed helper
+
+    if (isSoldier == true)
     {
         anim::Skeleton* skeleton = static_cast<Soldier*>(object)->getCollisionSkeleton(-1);
-        if (!skeleton)
-            return false;
-        float fraction = 0.0f;
-        int bone = -1;
-        int localPart = 0;
-        intersects = skeleton->checkRayVsSkeleton(hitPoint, hitNormal, &localPart, &bone,
-                                                  &fraction, clippedStart, clippedEnd,
-                                                  object->getAbsoluteTransformation());
+        if (skeleton)
+        {
+            float fraction = 0.0f;
+            int localPart = 0;
+            int bone = -1;
+            if (skeleton->checkRayVsSkeleton(hitPoint, hitNormal, &localPart, &bone,
+                                             &fraction, clippedStart, clippedEnd,
+                                             object->getAbsoluteTransformation()))
+            {
+                const Vec3 toHit = subtractVectors(*hitPoint, rayStart); // [CHOSEN, not recovered] call of guessed helper
+                const float distance = sqrtf(dotProduct(toHit, toHit)); // [CHOSEN, not recovered] call of guessed helper
+                if (distance < nearestDistance && predicator->predicateSurface(hitPart))
+                {
+                    *hitDistance = distance;
+                    return true;
+                }
+            }
+        }
     }
     else
     {
-        const Vec3 clippedDelta(
-            clippedEnd.x - clippedStart.x,
-            clippedEnd.y - clippedStart.y,
-            clippedEnd.z - clippedStart.z
-        );
-        ICollisionMesh* collisionMesh = static_cast<ICollisionMesh*>(
-            object_detail::LayoutAccess::collisionMesh(object));
-        float planeDistance = 0.0f;
-        float along = 0.0f;
-        intersects = collisionMesh->getDistance(
-            overrideLod, false, object->getAbsoluteTransformation(),
-            object->getInvAbsoluteTransformation(), clippedStart, clippedDelta,
-            *hitNormal, *hitPoint, planeDistance, along, &hitPart, 0, true, firstHit);
-    }
-
-    if (!intersects)
-        return false;
-
-    const float hitX = hitPoint->x - rayStart.x;
-    const float hitY = hitPoint->y - rayStart.y;
-    const float hitZ = hitPoint->z - rayStart.z;
-    const float distance = std::sqrt(hitX * hitX + hitY * hitY + hitZ * hitZ);
-    if (distance < nearestDistance && predicator->predicateSurface(hitPart))
-    {
-        *hitDistance = distance;
-        return true;
+        float planeDistance;
+        float along;
+        if (static_cast<ICollisionMesh*>(
+                object_detail::LayoutAccess::collisionMesh(object))->getDistance(
+                    overrideLod, false, object->getAbsoluteTransformation(),
+                    object->getInvAbsoluteTransformation(), clippedStart, clippedDelta,
+                    *hitNormal, *hitPoint, planeDistance, along, &hitPart, 0, true, firstHit))
+        {
+            const Vec3 toHit = subtractVectors(*hitPoint, rayStart); // [CHOSEN, not recovered] call of guessed helper
+            const float distance = sqrtf(dotProduct(toHit, toHit)); // [CHOSEN, not recovered] call of guessed helper
+            if (distance < nearestDistance && predicator->predicateSurface(hitPart))
+            {
+                *hitDistance = distance;
+                return true;
+            }
+        }
     }
     return false;
 }

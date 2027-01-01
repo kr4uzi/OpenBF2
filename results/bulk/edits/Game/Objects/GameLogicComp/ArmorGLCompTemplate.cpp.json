@@ -47,6 +47,14 @@
     {
       "new": "void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name,\n                                         const Vec3& position, const Vec3& direction)\n{\n    if (objectTemplateManager->getTemplate(name))\n        turnOffPreCacheOnTemplateAndAllChildren(objectTemplateManager->getTemplate(name));\n",
       "old": "void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name,\n                                         const Vec3& position, const Vec3& direction)\n{\n    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);\n    if (effectTemplate)\n        turnOffPreCacheOnTemplateAndAllChildren(effectTemplate);\n"
+    },
+    {
+      "new": "    {\n        DamageEffects* effects = it->second;\n        delete effects;\n    }\n",
+      "old": "        delete it->second;\n"
+    },
+    {
+      "new": "    {\n        DamageEffects* effects = wreckIt->second;\n        delete effects;\n    }\n",
+      "old": "        delete wreckIt->second;\n"
     }
   ],
   "version": 1

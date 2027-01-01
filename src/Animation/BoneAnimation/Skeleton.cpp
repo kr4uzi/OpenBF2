@@ -214,7 +214,7 @@ static inline hfe::Vec3 vec3Difference(const hfe::Vec3& a, const hfe::Vec3& b)
     return hfe::Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline void vec3Add(hfe::Vec3& self, const hfe::Vec3& rhs)
+static inline void vec3Add(hfe::Vec3& self, const hfe::Vec3& rhs) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     self.x += rhs.x;
     self.y += rhs.y;
@@ -1550,63 +1550,97 @@ void Skeleton::applyAnimation(BoneAnimation* animation, float time, float weight
 
  
 
+static inline hfe::Vec3 scaledAxis(const hfe::Vec3& axis, float scale) // [CHOSEN, not recovered] invented name of the inlined vector scaling
+/* RECON: unverified */ {
+    hfe::Vec3 result; // [CHOSEN, not recovered] zero-initialised local, only indirect evidence
+    result.x = scale * axis.x;
+    result.y = scale * axis.y;
+    result.z = scale * axis.z;
+    return result;
+}
+
+static inline void multiplyRotations(hfe::Quat& result, const hfe::Quat& a, const hfe::Quat& b) // [CHOSEN, not recovered] invented name of the inlined quaternion product
+/* RECON: unverified */ {
+    hfe::Vec3& axis = reinterpret_cast<hfe::Vec3&>(result); // [CHOSEN, not recovered] vector view of the quaternion axis
+    const hfe::Vec3& axisA = reinterpret_cast<const hfe::Vec3&>(a); // [CHOSEN, not recovered] vector view of the quaternion axis
+    const hfe::Vec3& axisB = reinterpret_cast<const hfe::Vec3&>(b); // [CHOSEN, not recovered] vector view of the quaternion axis
+    result.w = a.w * b.w - (axisA.x * axisB.x + axisA.y * axisB.y + axisA.z * axisB.z);
+    axis.x = axisA.y * axisB.z - axisA.z * axisB.y;
+    axis.y = axisA.z * axisB.x - axisA.x * axisB.z;
+    axis.z = axisA.x * axisB.y - axisA.y * axisB.x;
+    vec3Add(axis, scaledAxis(axisB, a.w)); // [CHOSEN, not recovered] statement form of the axis sum
+    vec3Add(axis, scaledAxis(axisA, b.w)); // [CHOSEN, not recovered] statement form of the axis sum
+}
+
+static inline void setRotation(hfe::Quat& rotation, float x, float y, float z, float w) // [CHOSEN, not recovered] invented name of the inlined setter
+/* RECON: unverified */ {
+    rotation.w = w;
+    rotation.x = x;
+    rotation.y = y;
+    rotation.z = z;
+}
+
+static inline hfe::Quat rotationProduct(const hfe::Quat& a, const hfe::Quat& b) // [CHOSEN, not recovered] invented name, returns product by value
+/* RECON: unverified */ {
+    hfe::Quat result;
+    multiplyRotations(result, a, b); // [CHOSEN, not recovered] call of an invented helper
+    return result;
+}
+
+static inline void assignRotation(hfe::Quat& destination, const hfe::Quat& source) // [CHOSEN, not recovered] invented name of the member copy
+/* RECON: unverified */ {
+    destination.x = source.x;
+    destination.y = source.y;
+    destination.z = source.z;
+    destination.w = source.w;
+}
+
 void Skeleton::calculateTransformed(int boneIndex, BoneAnimation* animation, float time,
                                     hfe::Quat& outRotation, hfe::Vec3& outPosition)
-/* RECON: different 33:15492 */ {
+{
     hfe::Quat accumulated;
-    accumulated.x = 0.0f; accumulated.y = 0.0f; accumulated.z = 0.0f; accumulated.w = 1.0f;
-    hfe::Mat4 hierarchy = hfe::Mat4::getIdentity();
+    setRotation(accumulated, 0.0f, 0.0f, 0.0f, 1.0f); // [CHOSEN, not recovered] call of an invented helper
+    hfe::Mat4 hierarchy;
+    new (hierarchy.m) MatrixRow[4]; // [CHOSEN, not recovered] stands for a Mat4 constructor
+    hierarchy.m[0]  = 1.0f; hierarchy.m[1]  = 0.0f; hierarchy.m[2]  = 0.0f; hierarchy.m[3]  = 0.0f;
+    hierarchy.m[4]  = 0.0f; hierarchy.m[5]  = 1.0f; hierarchy.m[6]  = 0.0f; hierarchy.m[7]  = 0.0f;
+    hierarchy.m[8]  = 0.0f; hierarchy.m[9]  = 0.0f; hierarchy.m[10] = 1.0f; hierarchy.m[11] = 0.0f;
+    hierarchy.m[12] = 0.0f; hierarchy.m[13] = 0.0f; hierarchy.m[14] = 0.0f; hierarchy.m[15] = 1.0f;
     hfe::Quat sample;
-    sample.x = 0.0f; sample.y = 0.0f; sample.z = 0.0f; sample.w = 1.0f;
+    setRotation(sample, 0.0f, 0.0f, 0.0f, 1.0f); // [CHOSEN, not recovered] call of an invented helper
     hfe::Vec3 position;
-    position.x = 0.0f; position.y = 0.0f; position.z = 0.0f;
 
-    if (boneIndex != -1)
+    int bone = boneIndex;
+    while (bone != -1)
     {
-        int bone = boneIndex;
-        do
+        animation->getValue(bone, time, sample, position, 1.0f);
+        assignRotation(accumulated, rotationProduct(accumulated, sample)); // [CHOSEN, not recovered] calls of invented helpers
+
+        if (boneIndex == bone)
         {
-            animation->getValue(bone, time, sample, position, 1.0f);
-
-             
-            const float ax = accumulated.x, ay = accumulated.y, az = accumulated.z, aw = accumulated.w;
-            const float w = sample.w * aw - (az * sample.z + ay * sample.y + ax * sample.x);
-            const float x = sample.w * ax + (ay * sample.z - az * sample.y) + sample.x * aw;
-            const float y = sample.y * aw + sample.x * az - ax * sample.z + ay * sample.w;
-            const float z = ax * sample.y - sample.x * ay + sample.z * aw + az * sample.w;
-            accumulated.x = x;
-            accumulated.y = y;
-            accumulated.z = z;
-            accumulated.w = w;
-
-            if (bone == boneIndex)
-            {
-                outPosition = position;
-            }
-            else
-            {
-                hfe::Mat4 product = hfe::Mat4::getIdentity();
-                product.rotMult(hierarchy, m_bones[bone].m_transform);
-                hierarchy = product;
-            }
-            bone = m_boneTemplates[bone].m_parentIndex;
+            outPosition = position;
         }
-        while (bone != -1);
+        else
+        {
+            hfe::Mat4 product;
+            MatrixRow* productRows = new (product.m) MatrixRow[4]; // [CHOSEN, not recovered] stands for a Mat4 constructor
+            productRows[0].x = productRows[1].y = productRows[2].z = productRows[3].w = 1.0f; // [CHOSEN, not recovered] stands for a Mat4 constructor
+            product.rotMult(hierarchy, m_bones[bone].m_transform);
+            hierarchy = product;
+        }
+        bone = m_boneTemplates[bone].m_parentIndex;
     }
 
     hfe::Quat inverse;
-    inverse.x = 0.0f; inverse.y = 0.0f; inverse.z = 0.0f; inverse.w = 1.0f;
+    setRotation(inverse, 0.0f, 0.0f, 0.0f, 1.0f); // [CHOSEN, not recovered] call of an invented helper
     inverse.fromMat(hierarchy);
+    // The original adds w itself here, not its square.
     const float lengthSq = inverse.x * inverse.x + inverse.y * inverse.y
-                         + inverse.z * inverse.z + inverse.w * inverse.w;
+                         + inverse.z * inverse.z + inverse.w;
     inverse.x = -inverse.x;
     inverse.y = -inverse.y;
     inverse.z = -inverse.z;
-    if (fabsf(lengthSq) <= FLT_EPSILON)
-    {
-        inverse.x = 0.0f; inverse.y = 0.0f; inverse.z = 0.0f; inverse.w = 0.0f;
-    }
-    else
+    if (fabsf(lengthSq) > FLT_EPSILON)
     {
         const float scale = 1.0f / lengthSq;
         inverse.w = inverse.w * scale;
@@ -1614,17 +1648,12 @@ void Skeleton::calculateTransformed(int boneIndex, BoneAnimation* animation, flo
         inverse.y = inverse.y * scale;
         inverse.z = inverse.z * scale;
     }
+    else
+    {
+        inverse.w = 0.0f; inverse.x = 0.0f; inverse.y = 0.0f; inverse.z = 0.0f;
+    }
 
-     
-    const float ax = accumulated.x, ay = accumulated.y, az = accumulated.z, aw = accumulated.w;
-    outRotation.w = inverse.w * aw - (ay * inverse.y + ax * inverse.x + az * inverse.z);
-    outRotation.y = az * inverse.x - ax * inverse.z;
-    outRotation.z = ax * inverse.y - ay * inverse.x;
-    outRotation.x = (inverse.x * aw + (ay * inverse.z - az * inverse.y)) + inverse.w * ax;
-    outRotation.y = inverse.y * aw + outRotation.y;
-    outRotation.z = inverse.z * aw + outRotation.z;
-    outRotation.y = inverse.w * ay + outRotation.y;
-    outRotation.z = inverse.w * az + outRotation.z;
+    multiplyRotations(outRotation, accumulated, inverse); // [CHOSEN, not recovered] call of an invented helper
 }
 
 

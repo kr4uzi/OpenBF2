@@ -59,19 +59,14 @@ IObjectTemplate* resolveTemplate(const BundleTemplate* owner,
     return objectTemplate == owner ? 0 : objectTemplate;
 }
 
-inline bool isFirstFlagClear(const IObjectTemplate* objectTemplate)
-/* RECON: unverified */ {
-    return (objectTemplate->getFlags() & 1u) == 0;
-}
-
-inline Vec3 getRotationAngles(const Mat4& transform)
+inline Vec3 getRotationAngles(const Mat4& transform)  // [CHOSEN, not recovered] helper and its name guessed
 /* RECON: unverified */ {
     float z, x, y;
     getRotationZXY(transform, z, x, y);
     return Vec3(-y, -x, -z);
 }
 
-inline std::ostream& writeVector(std::ostream& out, const Vec3& v)
+inline std::ostream& writeVector(std::ostream& out, const Vec3& v)  // [CHOSEN, not recovered] helper and its name guessed
 /* RECON: unverified */ {
     out << v.x << '/';
     out << v.y << '/';
@@ -224,33 +219,37 @@ bool BundleTemplate::makeScript(io::IStream* stream)
 }
 
 bool BundleTemplate::makeMemberScript(const TemplateInfo* info, io::IStream* stream)
-/* RECON: different 33:48273 */ {
+{
     std::ostringstream out;
     IObjectTemplate* objectTemplate = objectTemplateManager->getTemplate(info->m_templateName);
     if (!objectTemplate)
         return false;
      
      
-    if ((objectTemplate->getFlags() & 0x80u) == 0 &&
-        isFirstFlagClear(objectTemplate) &&
-        (objectTemplate->getFlags() & 0x400u) == 0)
-        return false;
+    if ((objectTemplate->getFlags() & 0x80u) == 0)
+    {
+        const bool firstFlagClear = (objectTemplate->getFlags() & 1u) == 0;  // [CHOSEN, not recovered] local name guessed
+        if (firstFlagClear && (objectTemplate->getFlags() & 0x400u) == 0)
+            return false;
+    }
 
     out << "ObjectTemplate.addTemplate " << info->m_templateName << std::endl;
     if (info->m_transformation.m[12] < -0.001f || info->m_transformation.m[12] > 0.001f ||
         info->m_transformation.m[13] < -0.001f || info->m_transformation.m[13] > 0.001f ||
         info->m_transformation.m[14] < -0.001f || info->m_transformation.m[14] > 0.001f)
     {
-        writeVector(out << "ObjectTemplate.setPosition ",
-                    info->m_transformation.getTranslation()) << std::endl;
+        std::ostream& line = out << "ObjectTemplate.setPosition ";
+        line << info->m_transformation.m[12] << '/';
+        line << info->m_transformation.m[13] << '/';
+        line << info->m_transformation.m[14] << std::endl;
     }
-    const Vec3 rotation = getRotationAngles(info->m_transformation);
+    const Vec3 rotation = getRotationAngles(info->m_transformation);  // [CHOSEN, not recovered] call to guessed helper
     if (rotation.x < -0.01f || rotation.x > 0.01f ||
         rotation.y < -0.01f || rotation.y > 0.01f ||
         rotation.z < -0.01f || rotation.z > 0.01f)
     {
-        writeVector(out << "ObjectTemplate.setRotation ",
-                    getRotationAngles(info->m_transformation)) << std::endl;
+        writeVector(out << "ObjectTemplate.setRotation ",  // [CHOSEN, not recovered] call to guessed helper
+                    getRotationAngles(info->m_transformation)) << std::endl;  // [CHOSEN, not recovered] call to guessed helper
     }
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();

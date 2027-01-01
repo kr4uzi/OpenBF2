@@ -140,9 +140,12 @@ class PythonHostData
 {
 public:
     PythonHostData();
-    ~PythonHostData();                                        
+    ~PythonHostData();
 
-    bool                                 m_initialized;       
+    PyRef& adminUpdate()   /* RECON: unverified */ { return reinterpret_cast<PyRef&>(m_adminScriptUpdate); }  // [CHOSEN, not recovered] name guessed, cast stands for PyRef member
+    PyRef& adminShutdown() /* RECON: unverified */ { return reinterpret_cast<PyRef&>(m_dword44); }  // [CHOSEN, not recovered] name guessed, cast stands for PyRef member
+
+    bool                                 m_initialized;
      
      
     bool                                 m_byte01;            
@@ -860,6 +863,7 @@ public:
     }
     ~PyAutoRef()          /* RECON: unverified */ { Py_XDECREF(m_obj); }
     PyObject* get() const /* RECON: unverified */ { return m_obj; }
+    bool operator!() const /* RECON: unverified */ { return m_obj == 0; }  // [CHOSEN, not recovered] operator inferred from branch layout
 
 private:
     PyObject* m_obj;
@@ -2339,7 +2343,7 @@ bool PythonHost::initialize(bool minimal)
         eventManager->registerEventHandler(static_cast<EventCategory>(0), this, 0);
     }
 
-    d->m_initialized = true;                              
+    d->m_initialized = true;
     return true;
 }
 
@@ -2401,45 +2405,6 @@ bool PythonHost::shutdown()
     return true;
 }
 
-bool PythonHost::initializeAdminMod(const std::string& moduleName)
-/* RECON: different 33:45708 */ {
-    PyAutoRef module(PyImport_ImportModule(const_cast<char*>(moduleName.c_str())));
-    if (!module.get())
-    {
-        std::string exceptionText = getExceptionText();
-        Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 302)
-            << "admin: failed to import " << moduleName << ": " << exceptionText;
-        return false;
-    }
-    PyObject* dict = PyModule_GetDict(module.get());
-    PyRef init(PyDict_GetItemString(dict, const_cast<char*>("init")));
-    PyRef shutdown(PyDict_GetItemString(dict, const_cast<char*>("shutdown")));
-    PyRef update(PyDict_GetItemString(dict, const_cast<char*>("update")));
-    if (!init || !shutdown || !update || !PyCallable_Check(init)
-        || !PyCallable_Check(shutdown) || !PyCallable_Check(update))
-    {
-        Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 314)
-            << "admin: " << moduleName
-            << ": you must provide the functions init, shutdown and update -- can't enable admin";
-        return false;
-    }
-    PyAutoRef result(PyObject_CallFunction(init, 0));
-    if (!result.get())
-    {
-        std::string exceptionText = getExceptionText();
-        Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 320)
-            << "admin: " << moduleName << ": init function failed: " << exceptionText;
-        return false;
-    }
-    Py_XDECREF(m_data->m_adminScriptUpdate);
-    m_data->m_adminScriptUpdate = update.get();
-    Py_XINCREF(m_data->m_adminScriptUpdate);
-    Py_XDECREF(m_data->m_dword44);
-    m_data->m_dword44 = shutdown.get();
-    Py_XINCREF(m_data->m_dword44);
-    return true;
-}
-
 void PythonHost::update()
 /* RECON: different 33:58809 */ {
     if (!m_data->m_initialized)
@@ -2465,7 +2430,7 @@ void PythonHost::update()
 
     if (!m_data->m_byte4C)
     {
-        updateTimers();                                       
+        updateTimers();
         updateTriggers();
     }
 }
@@ -2639,6 +2604,41 @@ void PythonHost::fireTriggerEvent(RadiusTrigger& trigger, TriggerMode mode, worl
     PyAutoRef result(PyObject_CallObject(trigger.m_callback.get(), args.get()));
     if (!result.get())
         PyErr_Clear();
+}
+
+bool PythonHost::initializeAdminMod(const std::string& moduleName)  // [CHOSEN, not recovered] place in the file chosen by registers
+{
+    PyAutoRef module(PyImport_ImportModule(const_cast<char*>(moduleName.c_str())), false);  // [CHOSEN, not recovered] holder class name is a guess
+    if (!module)  // [CHOSEN, not recovered] holder operator inferred from branch layout
+    {
+        std::string exceptionText = getExceptionText();
+        Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 302)
+            << "admin: failed to import " << moduleName << ": " << exceptionText;
+        return false;
+    }
+    PyObject* dict = PyModule_GetDict(module.get());
+    PyRef init(PyDict_GetItemString(dict, const_cast<char*>("init")));
+    PyRef shutdown(PyDict_GetItemString(dict, const_cast<char*>("shutdown")));
+    PyRef update(PyDict_GetItemString(dict, const_cast<char*>("update")));
+    if (!init || !shutdown || !update || !PyCallable_Check(init)
+        || !PyCallable_Check(shutdown) || !PyCallable_Check(update))
+    {
+        Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 314)
+            << "admin: " << moduleName
+            << ": you must provide the functions init, shutdown and update -- can't enable admin";
+        return false;
+    }
+    PyAutoRef result(PyObject_CallFunction(init, 0), false);  // [CHOSEN, not recovered] flag argument inferred from register choice
+    if (!result)  // [CHOSEN, not recovered] holder operator inferred from branch layout
+    {
+        std::string exceptionText = getExceptionText();
+        Debug(DEBUGTYPE_8, "Game/Python/PythonHost.cpp", 320)
+            << "admin: " << moduleName << ": init function failed: " << exceptionText;
+        return false;
+    }
+    m_data->adminUpdate() = update;  // [CHOSEN, not recovered] inline accessor inferred from load order
+    m_data->adminShutdown() = shutdown;  // [CHOSEN, not recovered] inline accessor inferred from load order
+    return true;
 }
 
  

@@ -132,33 +132,54 @@ GhostManager::GhostManager(GhostManagerMode mode, int capacity)
  
 void GhostManager::reset()
 /* RECON: different 33:54075 */ {
-    m_updateActiveGhostVec = true;                        
+    m_updateActiveGhostVec = true;
 
     while (m_resendQueue.size() > 0)
         m_resendQueue.pop_front();
 
     m_ghostPrioHeap.resize(m_resendQueue.size());
 
-    resetGhostStates(true);                               
-    removeOldGhosts(true);                                
+    resetGhostStates(true);
+    removeOldGhosts(true);
 }
 
- 
- 
- 
+
+void GhostManager::updateStateMasks(  // [CHOSEN, not recovered] position in file chosen by register state
+    const std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> >& updated)
+{
+    typedef std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> > Vec;
+    for (Vec::const_iterator it = updated.begin(); it != updated.end(); ++it)
+    {
+        const io::NetworkableDescriptor* const desc = it->first;
+
+        const unsigned short netId =
+            desc->properties[0].networkables[0]->m_networkableId;
+
+        GhostObject* const ghost = findGhostObjectInHash(netId);
+        if (ghost)
+        {
+
+
+            reinterpret_cast<io::NetworkableStateMask*>(&ghost->m_stateMask[0])
+                ->doOperation(it->second, static_cast<io::StateMaskOp>(1));
+        }
+    }
+}
+
+
 GhostManager::~GhostManager()
-/* RECON: different 33:20524 33:44599 33:64828 */ {
-    reset();                                              
+{
+    reset();
 
-    delete[] m_baseLineData;                              
-                                                          
+    delete[] m_baseLineData;
 
-    m_ghostPrioHeap.resize(0);                            
 
-     
+    m_ghostPrioHeap.resize(0);
+
+    BF_ASSERT(m_ghostPrioHeap.empty());  // [CHOSEN, not recovered] compiled-out check, condition guessed, explains frame
     while (!m_allSaveBuffers.empty())
     {
-        delete m_allSaveBuffers.front();                  
+        delete m_allSaveBuffers.front();
         m_allSaveBuffers.erase(m_allSaveBuffers.begin());
     }
 }
@@ -283,31 +304,6 @@ GhostObject* GhostManager::findGhostObjectInHash(unsigned short netId)
         ok = m_ghostHash.get(netId, found);
     }
     return ok ? found : 0;
-}
-
-
-
-
-void GhostManager::updateStateMasks(
-    const std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> >& updated)
-{
-    typedef std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> > Vec;
-    for (Vec::const_iterator it = updated.begin(); it != updated.end(); ++it)
-    {
-        const io::NetworkableDescriptor* const desc = it->first;
-
-        const unsigned short netId =
-            desc->properties[0].networkables[0]->m_networkableId;
-
-        GhostObject* const ghost = findGhostObjectInHash(netId);
-        if (ghost)
-        {
-
-
-            reinterpret_cast<io::NetworkableStateMask*>(&ghost->m_stateMask[0])
-                ->doOperation(it->second, static_cast<io::StateMaskOp>(1));
-        }
-    }
 }
 
 

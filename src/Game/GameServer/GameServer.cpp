@@ -150,7 +150,7 @@ extern IBase*          squadManager;
                                              
 namespace {
 
- 
+
 void destroyMatchMakingServer(MatchMakingServer* mm) /* RECON: unverified */ { delete mm; }
 
 
@@ -1216,6 +1216,60 @@ void GameServer::handleClientInfo(int id, ClientInfo* clientInfo)
  
  
  
+GameServer::GameServer()  // [CHOSEN, not recovered] placed here only for register and template order
+    : m_refCount(1),
+      m_frameCount(0),
+      m_netServer(0),
+      m_numPlayers(0),
+      m_maxConnectionType(5),
+      m_bandwidthChoke(0),
+      m_svStartTime(0),
+      m_loadState(0),
+      m_bitStream(0),
+      m_messageDistanceSqA(10000.0f),
+      m_messageDistanceSqB(225.0f),
+      m_messageDistanceSqC(10000.0f),
+      m_messageDistanceSqD(10000.0f),
+      m_sampleStreamManagerReadStats(false),
+      m_networkableStats(0),
+      m_mapListSendInterval(900),
+      m_mapListSendCounter(0),
+      m_serverInfoSendInterval(30),
+      m_serverInfoSendCounter(0),
+      m_demoRecorder(0),
+      m_matchMakingServer(0),
+      m_statsManager(0),
+      m_currentPersistenceObject(0),
+      m_httpUpdateCounter(0),
+      m_httpUpdateInterval(30),
+      m_shutdownComplete(false),
+      m_autoRecorder(0),
+      m_numberOfDroppedFrames(0),
+      m_numberOvershotFrames(0),
+      m_isInternetServer(false),
+      m_initComplete(false),
+      m_useContentChecking(false),
+      m_levelFingerprint(0),
+      m_radioMessagesPerTick(2),
+      m_isWaitingForClients(false),
+      m_clientAckedEndOfRoundGuard(0),
+      m_playerUnlockInfo(0)
+{
+    eventManager->registerEventHandler(ECNetwork, this, 0);
+    eventManager->registerEventHandler(ECCore, this, 0);
+    eventManager->registerEventHandler(ECHud, this, 0);
+    eventManager->registerEventHandler(ECGameLogic, this, 0);
+
+    (void)new world::StickyProjectileManager;
+    m_networkableStats = new io::BasicNetworkStats;
+    if (!m_networkableStats)
+        Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 552).getStream()
+            << "Failed to create networkableStats";
+    m_statsMonitor = new StatsMonitor;
+    m_pythonValid[0] = false;
+    m_pythonValid[1] = false;
+}
+
 void GameServer::handleNetworkEvent(unsigned int id, EventNode* node, void* data)
 /* RECON: different 33:40763 */ {
     RemoteEvent* const remote = static_cast<RemoteEvent*>(node);     
@@ -1550,72 +1604,10 @@ void showRadioSpamNotice(Game* game, world::IPlayer* player)
  
  
  
-GameServer::GameServer()
-/* RECON: different 33:17764 33:56340 */ {
-    m_refCount = 1;                                           
-    m_frameCount = 0;                                         
-    m_netServer = 0;                                          
-    m_numPlayers = 0;                                         
-    m_maxConnectionType = 5;                                            
-    m_bandwidthChoke = 0;                                     
-     
-    m_svStartTime = 0;                                        
-     
-    m_loadState = 0;                                          
-    m_bitStream = 0;                                          
-    m_messageDistanceSqA = 10000.0f;                          
-    m_messageDistanceSqB = 225.0f;                            
-    m_messageDistanceSqC = 10000.0f;                          
-    m_messageDistanceSqD = 10000.0f;                          
-    m_sampleStreamManagerReadStats = false;                   
-    m_networkableStats = 0;                                   
-    m_mapListSendInterval = 900;                              
-    m_mapListSendCounter = 0;                                 
-    m_serverInfoSendInterval = 30;                            
-    m_serverInfoSendCounter = 0;                              
-    m_demoRecorder = 0;                                       
-    m_matchMakingServer = 0;                                  
-    m_statsManager = 0;                                       
-    m_currentPersistenceObject = 0;                           
-    m_httpUpdateCounter = 0;                                  
-    m_httpUpdateInterval = 30;                                
-    m_shutdownComplete = false;                               
-    m_autoRecorder = 0;                                       
-    m_numberOfDroppedFrames = 0;                              
-    m_numberOvershotFrames = 0;                               
-    m_isInternetServer = false;                               
-    m_initComplete = false;                                   
-    m_statsMonitor = 0;                                       
-    m_useContentChecking = false;                             
-    m_levelFingerprint = 0;                                   
-    m_radioMessagesPerTick = 2;                               
-     
-    m_isWaitingForClients = false;                            
-    m_clientAckedEndOfRoundGuard = 0;                         
-    m_playerUnlockInfo = 0;                                   
-
-    eventManager->registerEventHandler(ECNetwork, this, 0);
-    eventManager->registerEventHandler(ECCore, this, 0);
-    eventManager->registerEventHandler(ECHud, this, 0);
-    eventManager->registerEventHandler(ECGameLogic, this, 0);
-
-    (void)new world::StickyProjectileManager;
-    m_networkableStats = new io::BasicNetworkStats;
-    if (!m_networkableStats)
-        Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 552, "")
-            << "Failed to create networkableStats";
-    m_statsMonitor = new StatsMonitor;
-    m_pythonValid[0] = false;                                 
-    m_pythonValid[1] = false;                                 
-}
-
- 
- 
- 
 GameServer::~GameServer()
 /* RECON: different 33:10904 33:33943 33:54357 */ {
-     
-     
+
+
     if (m_autoRecorder)
         delete m_autoRecorder;
     if (m_networkableStats)
@@ -1632,9 +1624,9 @@ GameServer::~GameServer()
     delete m_statsMonitor;
 }
 
- 
- 
- 
+
+
+
 void GameServer::shutdown()
 /* RECON: different 33:56149 */ {
     if (m_shutdownComplete)
@@ -2356,6 +2348,7 @@ bool GameServer::LoadLevelFingerprint()
     }
     return true;
 }
+
 world::IObject* GameServer::createObjectOnAllClients(const world::IObjectTemplate* objectTemplate,
                                                      Vec3 position, Vec3 rotation, bool playingOnly,
                                                      int  , int defaultTeam)
@@ -2894,9 +2887,6 @@ void GameServer::removeAllEnquedRadioMessages()
     m_radioMessages.clear();
 }
 
- 
- 
- 
 void GameServer::processEnqueuedRadioMessages()
 /* RECON: different 33:38608 */ {
     if (gameLogic && gameLogic->getGameStatus() != 1)
@@ -2909,10 +2899,14 @@ void GameServer::processEnqueuedRadioMessages()
     {
         --budget;
         EventNode* node = m_radioMessages.front();
-        eventManager->postEvent(ECNetwork, node, 0.0f);          
+        eventManager->postEvent(ECNetwork, node, 0.0f);
         m_radioMessages.erase(m_radioMessages.begin());
     }
 }
+
+ 
+ 
+ 
 
  
  

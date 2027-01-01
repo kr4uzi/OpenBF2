@@ -499,6 +499,90 @@
     {
       "new": "    struct PcoRef  // [CHOSEN, not recovered] invented local helper struct\n",
       "old": "    struct PcoRef\n"
+    },
+    {
+      "new": " \nnamespace {\n    struct PcoTestMatrix  // [CHOSEN, not recovered] type of testMat guessed from stores\n    {\n        struct Row  // [CHOSEN, not recovered] row type guessed from zero loop\n        {\n            float x, y, z, w;\n            Row() { set(0.0f, 0.0f, 0.0f, 0.0f); }  // [CHOSEN, not recovered] zeroing form guessed\n            void set(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }  // [CHOSEN, not recovered] helper name guessed\n        };\n        Row rows[4];\n        PcoTestMatrix() { rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; }  // [CHOSEN, not recovered] identity constructor form guessed\n    };\n\n    inline void pcoNormalize(Vec3& direction)  // [CHOSEN, not recovered] helper name and split guessed\n    {\n        const float lengthSquared = direction.x * direction.x + direction.y * direction.y +\n                                    direction.z * direction.z;\n        if (FLT_EPSILON > fabsf(lengthSquared - 1.0f))\n            return;\n        if (FLT_EPSILON > fabsf(lengthSquared))\n        {\n            direction.set(0.0f, 0.0f, 0.0f);\n            return;\n        }\n        const float inverseLength = 1.0f / sqrtf(lengthSquared);\n        direction.x *= inverseLength;\n        direction.y *= inverseLength;\n        direction.z *= inverseLength;\n    }\n\n    inline void pcoGetDirection(Vec3& direction, Vec3 from, Vec3 to)  // [CHOSEN, not recovered] helper name and signature guessed\n    {\n        direction.x = to.x - from.x;\n        direction.y = to.y - from.y;\n        direction.z = to.z - from.z;\n        pcoNormalize(direction);  // [CHOSEN, not recovered] call of guessed helper\n    }\n    inline void pcoScale(Vec3& v, float scale) { v.set(v.x * scale, v.y * scale, v.z * scale); }  // [CHOSEN, not recovered] helper name and signature guessed\n    inline void pcoAdd(Vec3& v, Vec3 offset) { v.set(v.x + offset.x, v.y + offset.y, v.z + offset.z); }  // [CHOSEN, not recovered] helper name and signature guessed\n}\n\nbool PlayerControlObject::isAllowedToExit()\n",
+      "old": " \nbool PlayerControlObject::isAllowedToExit()\n"
+    },
+    {
+      "new": "    const PlayerControlObjectTemplate* const objectTemplate =\n        static_cast<const PlayerControlObjectTemplate*>(getTemplate());\n    if (objectTemplate->m_dontAllowExit)\n",
+      "old": "    if (m_template->m_dontAllowExit)\n"
+    },
+    {
+      "new": "    if (!objectTemplate->m_hasRestrictedExit)\n",
+      "old": "    if (!m_template->m_hasRestrictedExit)\n"
+    },
+    {
+      "new": "        reinterpret_cast<Vec3&>(m_altExitPosition).set(  // [CHOSEN, not recovered] member is probably a Vec3\n            m_template->m_soldierExitPosition.x,\n            m_template->m_soldierExitPosition.y,\n            m_template->m_soldierExitPosition.z);\n",
+      "old": "        m_altExitPosition[0] = m_template->m_soldierExitPosition.x;\n        m_altExitPosition[1] = m_template->m_soldierExitPosition.y;\n        m_altExitPosition[2] = m_template->m_soldierExitPosition.z;\n\n"
+    },
+    {
+      "new": "        reinterpret_cast<Vec3&>(m_altExitPosition).set(  // [CHOSEN, not recovered] member is probably a Vec3\n            transformation.m[0] * localX + transformation.m[4] * localY +\n                transformation.m[8] * localZ + transformation.m[12],\n            transformation.m[1] * localX + transformation.m[5] * localY +\n                transformation.m[9] * localZ + transformation.m[13],\n            transformation.m[2] * localX + transformation.m[6] * localY +\n                transformation.m[10] * localZ + transformation.m[14]);\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n        const Vec3 position=exit_arithmetic::transformed(transformation.m,Vec3(localX,localY,localZ));\n        m_altExitPosition[0]=position.x;\n        m_altExitPosition[1]=position.y;\n        m_altExitPosition[2]=position.z;\n#else\n        m_altExitPosition[0] = transformation.m[0] * localX +\n            transformation.m[4] * localY + transformation.m[8] * localZ + transformation.m[12];\n        m_altExitPosition[1] = transformation.m[1] * localX +\n            transformation.m[5] * localY + transformation.m[9] * localZ + transformation.m[13];\n        m_altExitPosition[2] = transformation.m[2] * localX +\n            transformation.m[6] * localY + transformation.m[10] * localZ + transformation.m[14];\n#endif\n"
+    },
+    {
+      "new": "        Vec3 outward(0.0f, 0.0f, 0.0f);\n        pcoGetDirection(outward, absolutePosition, exitPosition);  // [CHOSEN, not recovered] call of guessed helper\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n        const Vec3 outward=exit_arithmetic::outward(exitPosition,absolutePosition);\n#else\n        Vec3 outward(\n            exitPosition.x - absolutePosition.x,\n            exitPosition.y - absolutePosition.y,\n            exitPosition.z - absolutePosition.z\n        );\n        const float lengthSquared = outward.x * outward.x + outward.y * outward.y +\n                                    outward.z * outward.z;\n        if (std::fabs(lengthSquared - 1.0f) >= FLT_EPSILON)\n        {\n            if (std::fabs(lengthSquared) >= FLT_EPSILON)\n            {\n                const float inverseLength = 1.0f / std::sqrt(lengthSquared);\n                outward.x *= inverseLength;\n                outward.y *= inverseLength;\n                outward.z *= inverseLength;\n            }\n            else\n            {\n                outward.x = 0.0f;\n                outward.y = 0.0f;\n                outward.z = 0.0f;\n            }\n        }\n\n#endif\n"
+    },
+    {
+      "new": "",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n            const float clearance=exit_arithmetic::clearance(exitPosition.y);\n#else\n"
+    },
+    {
+      "new": "            const float clearance = exitPosition.y - 0.5f;\n            if (clearance > static_cast<IHeightmapCluster*>(heightmapCluster)\n",
+      "old": "            const float clearance = exitPosition.y - 0.5f;\n#endif\n            if (clearance > static_cast<IHeightmapCluster*>(heightmapCluster)\n"
+    },
+    {
+      "new": "                static PcoTestMatrix testMat;  // [CHOSEN, not recovered] type guessed, name proven\n                testMat.rows[3].x = exitPosition.x;\n                testMat.rows[3].y = exitPosition.y;\n                testMat.rows[3].z = exitPosition.z;\n",
+      "old": "                static Mat4 soldierTransformation = Mat4::getIdentity();\n                soldierTransformation.m[12] = exitPosition.x;\n                soldierTransformation.m[13] = exitPosition.y;\n                soldierTransformation.m[14] = exitPosition.z;\n\n"
+    },
+    {
+      "new": "                        SoldierPose_Stand, reinterpret_cast<Mat4&>(testMat), false))  // [CHOSEN, not recovered] cast of guessed type\n",
+      "old": "                        SoldierPose_Stand, soldierTransformation, false))\n"
+    },
+    {
+      "new": "",
+      "old": "                    bool acceptPosition = false;\n"
+    },
+    {
+      "new": "                    {\n                        reinterpret_cast<Vec3&>(m_altExitPosition).set(  // [CHOSEN, not recovered] member is probably a Vec3\n                            exitPosition.x, exitPosition.y, exitPosition.z);\n                        _byte20C = true;\n                        objectManager->setOverrideLineTestLod(-1);\n                        return true;  // [CHOSEN, not recovered] accept block repeated per branch\n                    }\n",
+      "old": "                    {\n                        acceptPosition = true;\n                    }\n"
+    },
+    {
+      "new": "                        fallbackPosition.set(\n                            exitPosition.x,\n                            exitPosition.y,\n                            exitPosition.z);\n                        Vec3 downwardRayStart = outward;  // [CHOSEN, not recovered] copy then modify form guessed\n                        pcoScale(downwardRayStart, 0.25f);  // [CHOSEN, not recovered] call of guessed helper\n                        pcoAdd(downwardRayStart, exitPosition);  // [CHOSEN, not recovered] call of guessed helper\n                        Vec3 downwardRayEnd = downwardRayStart;  // [CHOSEN, not recovered] copy then modify form guessed\n                        pcoAdd(downwardRayEnd, Vec3(0.0f, -5.0f, 0.0f));  // [CHOSEN, not recovered] call of guessed helper\n",
+      "old": "                        fallbackPosition = exitPosition;\n\n#if DEDICATED && !defined(_MSC_VER)\n                        Vec3 downwardRayStart,downwardRayEnd;\n                        exit_arithmetic::supportRay(exitPosition,outward,downwardRayStart,downwardRayEnd);\n#else\n                        Vec3 downwardRayStart(\n                            exitPosition.x + outward.x * 0.25f,\n                            exitPosition.y + outward.y * 0.25f,\n                            exitPosition.z + outward.z * 0.25f\n                        );\n                        Vec3 downwardRayEnd = downwardRayStart;\n                        downwardRayEnd.y -= 5.0f;\n#endif\n"
+    },
+    {
+      "new": "                        unsigned char terrainMaterial;\n                        if (static_cast<IHeightmapCluster*>(heightmapCluster)\n",
+      "old": "                        unsigned char terrainMaterial;\n\n                        if (static_cast<IHeightmapCluster*>(heightmapCluster)\n"
+    },
+    {
+      "new": "                        {\n                            reinterpret_cast<Vec3&>(m_altExitPosition).set(  // [CHOSEN, not recovered] member is probably a Vec3\n                                exitPosition.x, exitPosition.y, exitPosition.z);\n                            _byte20C = true;\n                            objectManager->setOverrideLineTestLod(-1);\n                            return true;  // [CHOSEN, not recovered] accept block repeated per branch\n                        }\n",
+      "old": "                        {\n                            acceptPosition = true;\n                        }\n"
+    },
+    {
+      "new": "\n                        downwardObjectHit = checkIfRayHitAnyObject(\n                            downwardRayStart, downwardRayEnd, getRootParent(this), true) != 0;\n                        if (downwardObjectHit)\n",
+      "old": "                        else\n"
+    },
+    {
+      "new": "                            reinterpret_cast<Vec3&>(m_altExitPosition).set(  // [CHOSEN, not recovered] member is probably a Vec3\n                                exitPosition.x, exitPosition.y, exitPosition.z);\n                            _byte20C = true;\n                            objectManager->setOverrideLineTestLod(-1);\n                            return true;  // [CHOSEN, not recovered] accept block repeated per branch\n",
+      "old": "                            downwardObjectHit = checkIfRayHitAnyObject(\n                                downwardRayStart, downwardRayEnd, getRootParent(this), true) != 0;\n                            if (downwardObjectHit)\n                                acceptPosition = true;\n"
+    },
+    {
+      "new": "",
+      "old": "                    }\n\n                    if (acceptPosition)\n                    {\n                        m_altExitPosition[0] = exitPosition.x;\n                        m_altExitPosition[1] = exitPosition.y;\n                        m_altExitPosition[2] = exitPosition.z;\n                        _byte20C = true;\n                        objectManager->setOverrideLineTestLod(-1);\n                        return true;\n"
+    },
+    {
+      "new": "        reinterpret_cast<Vec3&>(m_altExitPosition).set(  // [CHOSEN, not recovered] member is probably a Vec3\n            fallbackPosition.x, fallbackPosition.y, fallbackPosition.z);\n",
+      "old": "        m_altExitPosition[0] = fallbackPosition.x;\n        m_altExitPosition[1] = fallbackPosition.y;\n        m_altExitPosition[2] = fallbackPosition.z;\n"
+    },
+    {
+      "new": "    int* const pcoExitPositionTestLod = Vars::getInt(\"pco-exitpos-testlod\", 2);  // [CHOSEN, not recovered] variable name differs from the listing\n",
+      "old": "    int* const pcoExitPositionTestLod = Vars::getInt(\"pco-exitpos-testlod\", 2);  \n"
+    },
+    {
+      "new": "        objectManager->setOverrideLineTestLod(*pcoExitPositionTestLod); // [CHOSEN, not recovered] variable name differs from the listing\n",
+      "old": "        objectManager->setOverrideLineTestLod(*pcoExitPositionTestLod);\n"
     }
   ],
   "version": 1

@@ -159,6 +159,30 @@
     {
       "new": "        char buffer[288];  // [CHOSEN, not recovered] unused buffer for stack size\n        if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
       "old": "        char buffer[288];\n        if (false)\n"
+    },
+    {
+      "new": "inline Vec3 getRotationAngles(const Mat4& transform)  // [CHOSEN, not recovered] helper and its name guessed\n",
+      "old": "inline bool isFirstFlagClear(const IObjectTemplate* objectTemplate)\n{\n    return (objectTemplate->getFlags() & 1u) == 0;\n}\n\ninline Vec3 getRotationAngles(const Mat4& transform)\n"
+    },
+    {
+      "new": "inline std::ostream& writeVector(std::ostream& out, const Vec3& v)  // [CHOSEN, not recovered] helper and its name guessed\n",
+      "old": "inline std::ostream& writeVector(std::ostream& out, const Vec3& v)\n"
+    },
+    {
+      "new": "    if ((objectTemplate->getFlags() & 0x80u) == 0)\n    {\n        const bool firstFlagClear = (objectTemplate->getFlags() & 1u) == 0;  // [CHOSEN, not recovered] local name guessed\n        if (firstFlagClear && (objectTemplate->getFlags() & 0x400u) == 0)\n            return false;\n    }\n",
+      "old": "    if ((objectTemplate->getFlags() & 0x80u) == 0 &&\n        isFirstFlagClear(objectTemplate) &&\n        (objectTemplate->getFlags() & 0x400u) == 0)\n        return false;\n"
+    },
+    {
+      "new": "        std::ostream& line = out << \"ObjectTemplate.setPosition \";\n        line << info->m_transformation.m[12] << '/';\n        line << info->m_transformation.m[13] << '/';\n        line << info->m_transformation.m[14] << std::endl;\n",
+      "old": "        writeVector(out << \"ObjectTemplate.setPosition \",\n                    info->m_transformation.getTranslation()) << std::endl;\n"
+    },
+    {
+      "new": "    const Vec3 rotation = getRotationAngles(info->m_transformation);  // [CHOSEN, not recovered] call to guessed helper\n",
+      "old": "    const Vec3 rotation = getRotationAngles(info->m_transformation);\n"
+    },
+    {
+      "new": "        writeVector(out << \"ObjectTemplate.setRotation \",  // [CHOSEN, not recovered] call to guessed helper\n                    getRotationAngles(info->m_transformation)) << std::endl;  // [CHOSEN, not recovered] call to guessed helper\n",
+      "old": "        writeVector(out << \"ObjectTemplate.setRotation \",\n                    getRotationAngles(info->m_transformation)) << std::endl;\n"
     }
   ],
   "version": 1

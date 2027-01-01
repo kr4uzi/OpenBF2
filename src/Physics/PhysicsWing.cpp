@@ -21,6 +21,7 @@
 namespace {
     int* const g_forceSleeping = dice::hfe::Vars::getInt("phy-force-sleeping", 0);
     int* const g_forceAwake    = dice::hfe::Vars::getInt("phy-force-awake", 0);
+    float* const g_belowWaterLiftMod = dice::hfe::Vars::getFloat("phy-wing-water-mod", 10.0f);
 }
 
 namespace dice {
@@ -30,15 +31,9 @@ namespace world {
 extern IBase* basicPhysicsSystem;                             
 extern IBase* heightmapCluster;                               
 
-namespace {
-     
-     
-    float* const g_phyWingWaterMod = hfe::Vars::getFloat("phy-wing-water-mod", 10.0f);    
-}
-
  
  
-static inline void setWingMatrixIdentity(Mat4& matrix)
+static inline void setWingMatrixIdentity(Mat4& matrix) // [CHOSEN, not recovered] invented helper function
 /* RECON: unverified */ {
     float* values = matrix.m;
     for (int i = 3; i != -1; --i)
@@ -202,12 +197,11 @@ LiveScalar calculateLift(const Vec3& airflow, const Vec3&, const Vec3& surfaceNo
 #endif
 }
 
- 
- 
- 
- 
- 
-void PhysicsWing::updatePhysics(float)                                                
+static inline void assignVector(Vec3& out, const Vec3& value) /* RECON: unverified */ { out.set(value.x, value.y, value.z); } // [CHOSEN, not recovered] stands for an assignment operator
+
+static inline Vec3 vectorDifference(const Vec3& a, const Vec3& b) /* RECON: unverified */ { return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); } // [CHOSEN, not recovered] stands for a subtraction operator
+
+void PhysicsWing::updatePhysics(float)                                              
 /* RECON: different 33:49460 */ {
 #if DEDICATED && !defined(_MSC_VER)
 #include "WingPhysics.inl"
@@ -296,7 +290,7 @@ void PhysicsWing::updatePhysics(float)
     float f;
     if (underWater)
     {
-        f = lift * *g_phyWingWaterMod;                                                
+        f = lift * *g_belowWaterLiftMod;                                               
     }
     else
     {

@@ -246,13 +246,14 @@ bool MaterialManager::saveMaterials(io::IStream* stream)
 
  
 bool MaterialManager::saveCells(io::IStream* stream)
-/* RECON: different 33:33007 */ {
+{
     std::ostringstream out;
-    std::map<unsigned int, IMaterial*>::const_iterator a;
-    for (a = getMaterialMap().begin(); a != getMaterialMap().end(); a++)
+    typedef std::map<unsigned int, IMaterial*> MaterialMap;  // [CHOSEN, not recovered] local type name is invented
+    MaterialMap::iterator a;
+    for (a = const_cast<MaterialMap&>(getMaterialMap()).begin(); a != const_cast<MaterialMap&>(getMaterialMap()).end(); a++)  // [CHOSEN, not recovered] cast stands for non-const getMaterialMap() result
     {
-        std::map<unsigned int, IMaterial*>::const_iterator b;
-        for (b = getMaterialMap().begin(); b != getMaterialMap().end(); b++)
+        MaterialMap::iterator b;
+        for (b = const_cast<MaterialMap&>(getMaterialMap()).begin(); b != const_cast<MaterialMap&>(getMaterialMap()).end(); b++)  // [CHOSEN, not recovered] cast stands for non-const getMaterialMap() result
         {
             MMCell* cell = static_cast<MMCell*>(getCell(a->first, b->first));
             if (!cell)

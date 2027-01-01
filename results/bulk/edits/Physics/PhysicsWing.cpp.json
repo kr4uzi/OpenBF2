@@ -67,6 +67,26 @@
     {
       "new": "    setWingMatrixIdentity(m_matrix);\n    m_object2 = object;\n    m_template = wingTemplate;\n    m_startTick = -1;\n",
       "old": "    float* matrix = m_matrix.m;\n    for (int i = 3; i >= 0; --i)\n    {\n        matrix[0] = 0.0f;\n        matrix[1] = 0.0f;\n        matrix[2] = 0.0f;\n        matrix[3] = 0.0f;\n        matrix += 4;\n    }\n    m_matrix.m[0] = m_matrix.m[5] = m_matrix.m[10] = m_matrix.m[15] = 1.0f;\n    m_object2 = object;\n    m_startTick = -1;\n    m_template = wingTemplate;\n"
+    },
+    {
+      "new": "    int* const g_forceAwake    = dice::hfe::Vars::getInt(\"phy-force-awake\", 0);\n    float* const g_belowWaterLiftMod = dice::hfe::Vars::getFloat(\"phy-wing-water-mod\", 10.0f);\n}\n",
+      "old": "    int* const g_forceAwake    = dice::hfe::Vars::getInt(\"phy-force-awake\", 0);\n}\n"
+    },
+    {
+      "new": "",
+      "old": "\nnamespace {\n     \n     \n    float* const g_phyWingWaterMod = hfe::Vars::getFloat(\"phy-wing-water-mod\", 10.0f);    \n}\n"
+    },
+    {
+      "new": "static inline void assignVector(Vec3& out, const Vec3& value) { out.set(value.x, value.y, value.z); } // [CHOSEN, not recovered] stands for an assignment operator\n\nstatic inline Vec3 vectorDifference(const Vec3& a, const Vec3& b) { return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); } // [CHOSEN, not recovered] stands for a subtraction operator\n\nvoid PhysicsWing::updatePhysics(float)                                              \n",
+      "old": " \n \n \n \n \nvoid PhysicsWing::updatePhysics(float)                                                \n"
+    },
+    {
+      "new": "        f = lift * *g_belowWaterLiftMod;                                               \n",
+      "old": "        f = lift * *g_phyWingWaterMod;                                                \n"
+    },
+    {
+      "new": "static inline void setWingMatrixIdentity(Mat4& matrix) // [CHOSEN, not recovered] invented helper function\n",
+      "old": "static inline void setWingMatrixIdentity(Mat4& matrix)\n"
     }
   ],
   "version": 1

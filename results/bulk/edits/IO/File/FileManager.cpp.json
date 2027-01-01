@@ -383,6 +383,46 @@
     {
       "new": "            if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n",
       "old": "            if (0)\n"
+    },
+    {
+      "new": "{\n    BF_ASSERT(m_fileSystem != 0);  // [CHOSEN, not recovered] compiled-out statement, only its frame space proven\n    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)\n    {\n        std::string wp;\n        getWritePath(name, wp);\n        loadStat->incLoadCounter(1);\n        IFileSystem* fs = m_fileSystem;\n        return fs->open(wp, mode, access, a6);\n    }\n\n",
+      "old": "{\n     \n    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)\n    {\n        std::string wp;\n        getWritePath(name, wp);\n        loadStat->incLoadCounter(1);\n        return m_fileSystem->open(wp, mode, access, a6);\n    }\n\n"
+    },
+    {
+      "new": "\n    m_isLastFileOpenedFromArchive = false;\n",
+      "old": "     \n    m_isLastFileOpenedFromArchive = false;\n"
+    },
+    {
+      "new": "    {\n        std::string path = stripModPath(name);\n        IFileSystem* fs = m_fileSystem;\n        expandPath(path, kRootOverloadReplacement, &path, fs);\n        goUpInPath(path);\n        removeBf2ContentPart(path);\n\n        const std::string dir = getFixPath(extractFilePath(path, '/'), '/');\n\n",
+      "old": "    std::string path;\n     \n    std::string strippedName = stripModPath(name);\n    const std::string emptyBase;\n    expandPath(  strippedName,   emptyBase, &path, m_fileSystem);\n    goUpInPath(path);\n    removeBf2ContentPart(path);\n\n    const std::string dir = getFixPath(extractFilePath(path, '/'), '/');\n\n"
+    },
+    {
+      "new": "        std::vector<IArchive*>* arcs = findArchives(dir);\n        if (arcs)\n",
+      "old": "     \n     \n     \n    std::vector<IArchive*>* arcs = findArchives(dir);\n    if (arcs)\n    {\n        for (ArcIter a = arcs->begin(); a != arcs->end(); ++a)\n"
+    },
+    {
+      "new": "            ArcIter a(0);\n            for (a = arcs->begin(); a != arcs->end(); ++a)\n",
+      "old": "            IStream* f = (*a)->open(path, IFileSystem::FILEMODE_READ, access, a6);\n            if (f)\n"
+    },
+    {
+      "new": "                IStream* f = (*a)->open(path, mode, access, a6);\n                if (f)\n                {\n                    loadStat->setCurrentFile(path);\n                    loadStat->incLoadCounter(1);\n                    m_isLastFileOpenedFromArchive = true;\n                    return f;\n                }\n",
+      "old": "                loadStat->setCurrentFile(path);\n                loadStat->incLoadCounter(1);\n                m_isLastFileOpenedFromArchive = true;       \n                return f;\n"
+    },
+    {
+      "new": "\n\n\n    if (m_fileResolveMode == 1)\n",
+      "old": "\n     \n     \n    if (m_fileResolveMode == 1)\n"
+    },
+    {
+      "new": "    }\n\n     \n    std::string p = name;\n    std::list<std::string>::const_iterator it(0);\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        const std::string& base = *it;\n        std::string full;\n        IFileSystem* baseSystem = m_fileSystem;\n        expandPath(p, base, &full, baseSystem);\n\n        m_isLastFileOpenedFromArchive = false;\n        IFileSystem* fs = m_fileSystem;\n        IStream* f = fs->open(full, mode, access, a6);\n        if (f)\n        {\n",
+      "old": "    }\n\n     \n    for (std::list<std::string>::const_iterator it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        std::string p = name;\n        expandPath(p, *it, &full, m_fileSystem);\n\n        m_isLastFileOpenedFromArchive = false;\n        IStream* f = m_fileSystem->open(full, IFileSystem::FILEMODE_READ, access, a6);\n        if (f)\n        {\n"
+    },
+    {
+      "new": "            loadStat->setCurrentFile(full);\n            loadStat->incLoadCounter(1);\n",
+      "old": "            loadStat->setCurrentFile(path);\n            loadStat->incLoadCounter(1);\n"
+    },
+    {
+      "new": "\n\nstd::string FileManager::fileExistsEx(const std::string& name, bool skipArchives)\n",
+      "old": "\n \nstd::string FileManager::fileExistsEx(const std::string& name, bool skipArchives)\n"
     }
   ],
   "version": 1

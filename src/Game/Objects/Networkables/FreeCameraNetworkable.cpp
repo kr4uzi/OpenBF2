@@ -33,20 +33,7 @@ Vec3 statsColour()
     Vec3 c; c.x = 10.0f; c.y = 180.0f; c.z = 180.0f;
     return c;
 }
-
-inline void applyCameraTransform(world::IObject* object, const Quat& rotation, const Vec3& position)
-/* RECON: unverified */ {
-    Mat4 transform = Mat4::getIdentity();
-    rotation.toMat(transform);
-    transform.m[12] = position.x;
-    transform.m[13] = position.y;
-    transform.m[14] = position.z;
-    if (object->getParent())
-        object->setRelativeTransformation(transform);
-    else
-        object->setAbsoluteTransformation(transform);
 }
-}  
 io::RegistredNetworkStats FreeCameraNetworkable::m_stats("FreeCameraNetworkable", statsColour());
 
  
@@ -369,54 +356,123 @@ bool FreeCameraNetworkable::findEmbracingIndices(float time, unsigned int* lo,
 
  
  
+#if DEDICATED && !defined(_MSC_VER)
+namespace {
+struct CameraTransform // [CHOSEN, not recovered] helper name; zeroed rows, then unit diagonal
+{
+    Vec4 rows[4]; // [CHOSEN, not recovered] member name; row zeroing loop proven
+    CameraTransform() /* RECON: unverified */ { rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; } // [CHOSEN, not recovered] form fits the store order
+};
+
+inline Vec3& asVector(float* v) /* RECON: unverified */ { return *reinterpret_cast<Vec3*>(v); } // [CHOSEN, not recovered] helper for float[3] record members
+
+inline Vec3 positionOf(const FreeCameraNetworkable::Record& record) /* RECON: unverified */ { return Vec3(record.position[0], record.position[1], record.position[2]); } // [CHOSEN, not recovered] helper; member-wise copy proven
+
+inline void assignVector(Vec3& to, const Vec3& from) /* RECON: unverified */ { to.set(&from.x); } // [CHOSEN, not recovered] helper for member-wise vector assignment
+
+inline Vec3 difference(const Vec3& a, const Vec3& b) /* RECON: unverified */ { return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); } // [CHOSEN, not recovered] helper name, vector subtraction
+inline Vec3 product(const Vec3& a, float scale) /* RECON: unverified */ { return Vec3(a.x * scale, a.y * scale, a.z * scale); } // [CHOSEN, not recovered] helper name, vector scaling
+inline Vec3 sum(const float* a, const Vec3& b) /* RECON: unverified */ { return Vec3(b.x + a[0], b.y + a[1], b.z + a[2]); } // [CHOSEN, not recovered] helper name, vector addition
+
+inline void applyCameraTransform(world::IObject* object, const Quat& rotation, Vec3 position) // [CHOSEN, not recovered] helper name, by-value position
+/* RECON: unverified */ {
+    CameraTransform transform; // [CHOSEN, not recovered] stands for a Mat4 constructor
+    rotation.toMat(reinterpret_cast<Mat4&>(transform)); // [CHOSEN, not recovered] cast of the invented type
+    assignVector(reinterpret_cast<Vec3&>(transform.rows[3]), position); // [CHOSEN, not recovered] call of the invented helper
+    if (object->getParent())
+        object->setRelativeTransformation(reinterpret_cast<Mat4&>(transform)); // [CHOSEN, not recovered] cast of the invented type
+    else
+        object->setAbsoluteTransformation(reinterpret_cast<Mat4&>(transform)); // [CHOSEN, not recovered] cast of the invented type
+}
+}
+#endif
+
 void FreeCameraNetworkable::predict(float time)
 /* RECON: different 33:25545 */ {
 #if DEDICATED && !defined(_MSC_VER)
-    
-    namespace a=object_network_arithmetic;
-    m_next=m_head;
-    if (m_forceFullUpdate) return;
-    if (static_cast<world::FreeCamera*>(m_object)->getViewMode()==6) return;
-    m_networkableInfo->getPredictionMode();
-    const float predictedTime=(((time))-((static_cast<uint64_t>(static_cast<unsigned>(io::networkManager->getInterpolationTime())))));
-    float timeDelta=(0);
-    Record& newest=m_records[m_next];
-    if (static_cast<unsigned>(m_count)>1) {
-        const Record& previous=m_records[(static_cast<unsigned>(m_next)+3)&3];
-        timeDelta=(((newest.time))-((previous.time)));
-        const Vec3 velocity=a::velocity(
-            Vec3(newest.position[0],newest.position[1],newest.position[2]),
-            Vec3(previous.position[0],previous.position[1],previous.position[2]),timeDelta);
-        newest.velocity[0]=velocity.x; newest.velocity[1]=velocity.y; newest.velocity[2]=velocity.z;
-    } else newest.velocity[0]=newest.velocity[1]=newest.velocity[2]=0;
-    if (((predictedTime)>((newest.time)))) {
-        const float limit=(static_cast<uint64_t>(static_cast<unsigned>(io::networkManager->getExtrapolationTime())));
-        if (!(limit >= predictedTime - newest.time)) {
-            applyCameraTransform(m_object,newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2])); return;
-        }
-        if (timeDelta==(0)) timeDelta=limit;
-        const Vec3 position=a::extrapolateMotion(
-            Vec3(newest.position[0],newest.position[1],newest.position[2]),
-            Vec3(newest.velocity[0],newest.velocity[1],newest.velocity[2]),((float)(predictedTime)),newest.time,timeDelta);
-        applyCameraTransform(m_object,newest.rotation,position); return;
+    m_next = m_head;
+    Vec3 position;
+    if (m_forceFullUpdate)
+        return;
+    if (static_cast<world::FreeCamera*>(m_object)->getViewMode() == 6)
+        return;
+
+    Vec3 unusedVector; // [CHOSEN, not recovered] original zeroes a second, unused vector
+    io::PredictionMode mode = m_networkableInfo->getPredictionMode();
+    mode = io::PMLinear; // [CHOSEN, not recovered] result proven unused, overriding is guessed
+    if (mode == io::PMNone) // [CHOSEN, not recovered] dead branch, explains stack space and order
+    {
+        applyCameraTransform(m_object, m_records[m_next].rotation, positionOf(m_records[m_next])); // [CHOSEN, not recovered] content of the dead branch guessed
+        return; // [CHOSEN, not recovered] content of the dead branch guessed
     }
-    const float storedTime=((float)(predictedTime));
-    unsigned low,high;
-    if (findEmbracingIndices(storedTime,&low,&high)) {
-        const Record& first=m_records[low];
-        const Record& second=m_records[high];
-        const float span=(((second.time))-((first.time)));
-        if (((span)>((0)))&&(((500))>(span))) {
-            const float fraction = (1.0f >= span) ? 1.0f : (storedTime - first.time) / span;
-            Quat rotation={0,0,0,1};
-            rotation.slerp(first.rotation,second.rotation,fraction);
-            const Vec3 position(a::interpolate(first.position[0],second.position[0],fraction),
-                a::interpolate(first.position[1],second.position[1],fraction),
-                a::interpolate(first.position[2],second.position[2],fraction));
-            applyCameraTransform(m_object,rotation,position); return;
+
+    const double predictedTime = static_cast<double>(time)
+        - static_cast<unsigned int>(io::networkManager->getInterpolationTime());
+    float fraction = 1.0f; // [CHOSEN, not recovered] variable name; 1.0 load proven here
+    float timeDelta = 0.0f;
+    if (mode == io::PMCubic) // [CHOSEN, not recovered] dead branch, explains the instruction order
+    {
+        applyCameraTransform(m_object, m_records[m_next].rotation, positionOf(m_records[m_next])); // [CHOSEN, not recovered] content of the dead branch guessed
+        return; // [CHOSEN, not recovered] content of the dead branch guessed
+    }
+    if (static_cast<unsigned int>(m_count) > 1u)
+    {
+        const int previous = (m_next + 3) & 3;
+        timeDelta = m_records[m_next].time - m_records[previous].time;
+        if (timeDelta > 0.0f)
+            assignVector(asVector(m_records[m_next].velocity), // [CHOSEN, not recovered] calls of the invented helpers
+                         product(difference(asVector(m_records[m_next].position), // [CHOSEN, not recovered] calls of the invented helpers
+                                            asVector(m_records[previous].position)), // [CHOSEN, not recovered] call of the invented helper
+                                 1.0f / (timeDelta / 1000.0f)));
+        else
+            asVector(m_records[m_next].velocity).set(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] call of the invented helper
+    }
+    else
+        asVector(m_records[m_next].velocity).set(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] call of the invented helper
+
+    if (predictedTime > m_records[m_next].time)
+    {
+        if (predictedTime - m_records[m_next].time
+            <= static_cast<unsigned int>(io::networkManager->getExtrapolationTime()))
+        {
+            if (timeDelta == 0.0f)
+                timeDelta = static_cast<unsigned int>(io::networkManager->getExtrapolationTime());
+            const float seconds = timeDelta / 1000.0f;
+            fraction = (static_cast<float>(predictedTime) - m_records[m_next].time) / timeDelta;
+            const Vec3 displacement = product(asVector(m_records[m_next].velocity), seconds); // [CHOSEN, not recovered] calls of the invented helpers
+            assignVector(position, sum(m_records[m_next].position, product(displacement, fraction))); // [CHOSEN, not recovered] calls of the invented helpers
+            applyCameraTransform(m_object, m_records[m_next].rotation, position); // [CHOSEN, not recovered] call of the invented helper
+            return;
         }
     }
-    applyCameraTransform(m_object,newest.rotation,Vec3(newest.position[0],newest.position[1],newest.position[2]));
+    else
+    {
+        unsigned int low, high;
+        const float interpolationTime = static_cast<float>(predictedTime);
+        if (findEmbracingIndices(interpolationTime, &low, &high))
+        {
+            const float span = m_records[high].time - m_records[low].time;
+            if (span > 0.0f && span < 500.0f)
+            {
+                const float factor = span <= 1.0f ? 1.0f : (interpolationTime - m_records[low].time) / span;
+                Quat rotation;
+                rotation.w = 1.0f; // [CHOSEN, not recovered] stands for a Quat constructor
+                rotation.x = 0.0f; // [CHOSEN, not recovered] stands for a Quat constructor
+                rotation.y = 0.0f; // [CHOSEN, not recovered] stands for a Quat constructor
+                rotation.z = 0.0f; // [CHOSEN, not recovered] stands for a Quat constructor
+                Vec3 interpolated;
+                rotation.slerp(m_records[low].rotation, m_records[high].rotation, factor);
+                assignVector(interpolated, // [CHOSEN, not recovered] calls of the invented helpers
+                             sum(m_records[low].position, // [CHOSEN, not recovered] calls of the invented helpers
+                                 product(difference(asVector(m_records[high].position), // [CHOSEN, not recovered] calls of the invented helpers
+                                                    asVector(m_records[low].position)), factor))); // [CHOSEN, not recovered] call of the invented helper
+                applyCameraTransform(m_object, rotation, interpolated); // [CHOSEN, not recovered] call of the invented helper
+                return;
+            }
+        }
+    }
+    applyCameraTransform(m_object, m_records[m_next].rotation, positionOf(m_records[m_next])); // [CHOSEN, not recovered] calls of the invented helpers
+    BF_ASSERT(m_object); // [CHOSEN, not recovered] compiled-out assertion, condition and place guessed
 #else
     m_next = m_head;
     if (m_forceFullUpdate)

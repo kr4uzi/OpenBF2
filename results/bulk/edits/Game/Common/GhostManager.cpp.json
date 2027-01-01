@@ -611,6 +611,42 @@
     {
       "new": "        resetWritePosition(stream);  // [CHOSEN, not recovered] call of the file-local helper chosen\n",
       "old": "        resetWritePosition(stream);\n"
+    },
+    {
+      "new": "    m_ghostPrioHeap.resize(0);\n",
+      "old": "    m_ghostPrioHeap.resize(0);                            \n"
+    },
+    {
+      "new": "\n    BF_ASSERT(m_ghostPrioHeap.empty());  // [CHOSEN, not recovered] compiled-out check, condition guessed, explains frame\n    while (!m_allSaveBuffers.empty())\n",
+      "old": "\n     \n    while (!m_allSaveBuffers.empty())\n"
+    },
+    {
+      "new": "    m_updateActiveGhostVec = true;\n",
+      "old": "    m_updateActiveGhostVec = true;                        \n"
+    },
+    {
+      "new": "    resetGhostStates(true);\n    removeOldGhosts(true);\n",
+      "old": "    resetGhostStates(true);                               \n    removeOldGhosts(true);                                \n"
+    },
+    {
+      "new": "\n\nvoid GhostManager::updateStateMasks(  // [CHOSEN, not recovered] position in file chosen by register state\n    const std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> >& updated)\n{\n    typedef std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> > Vec;\n    for (Vec::const_iterator it = updated.begin(); it != updated.end(); ++it)\n    {\n        const io::NetworkableDescriptor* const desc = it->first;\n\n        const unsigned short netId =\n            desc->properties[0].networkables[0]->m_networkableId;\n\n        GhostObject* const ghost = findGhostObjectInHash(netId);\n        if (ghost)\n        {\n\n\n            reinterpret_cast<io::NetworkableStateMask*>(&ghost->m_stateMask[0])\n                ->doOperation(it->second, static_cast<io::StateMaskOp>(1));\n        }\n    }\n}\n\n\nGhostManager::~GhostManager()\n",
+      "old": "\n \n \n \nGhostManager::~GhostManager()\n"
+    },
+    {
+      "new": "    reset();\n",
+      "old": "    reset();                                              \n"
+    },
+    {
+      "new": "    delete[] m_baseLineData;\n\n",
+      "old": "    delete[] m_baseLineData;                              \n                                                          \n"
+    },
+    {
+      "new": "        delete m_allSaveBuffers.front();\n",
+      "old": "        delete m_allSaveBuffers.front();                  \n"
+    },
+    {
+      "new": "",
+      "old": "}\n\n\n\n\nvoid GhostManager::updateStateMasks(\n    const std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> >& updated)\n{\n    typedef std::vector<std::pair<const io::NetworkableDescriptor*, io::NetworkableStateMask> > Vec;\n    for (Vec::const_iterator it = updated.begin(); it != updated.end(); ++it)\n    {\n        const io::NetworkableDescriptor* const desc = it->first;\n\n        const unsigned short netId =\n            desc->properties[0].networkables[0]->m_networkableId;\n\n        GhostObject* const ghost = findGhostObjectInHash(netId);\n        if (ghost)\n        {\n\n\n            reinterpret_cast<io::NetworkableStateMask*>(&ghost->m_stateMask[0])\n                ->doOperation(it->second, static_cast<io::StateMaskOp>(1));\n        }\n    }\n"
     }
   ],
   "version": 1

@@ -143,6 +143,34 @@
     {
       "new": "",
       "old": "}  \n}  \nnamespace dice {\nnamespace hfe {\n\nMapList::~MapList()\n{\n    delete[] m_dataBlock;\n}\n\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 277, \"\").getStream()\n",
+      "old": "        Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 277, \"\")\n"
+    },
+    {
+      "new": "        if (compareIgnoreCase(modPath, \"mods/bf2\") == 0\n            || compareIgnoreCase(modPath, \"mods/xpack\") == 0)\n",
+      "old": "        bool stockMod = (compareIgnoreCase(modPath, \"mods/bf2\") == 0)\n                     || (compareIgnoreCase(modPath, \"mods/xpack\") == 0);\n        if (stockMod && !m_entries.empty())\n"
+    },
+    {
+      "new": "            if (!m_entries.empty()\n                && compareIgnoreCase(m_entries.begin()->gameMode, gameMode) != 0)\n",
+      "old": "            if (compareIgnoreCase(m_entries.front().gameMode, gameMode) != 0)\n"
+    },
+    {
+      "new": "                Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 306, \"\").getStream()\n",
+      "old": "                Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 306, \"\")\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 317, \"\").getStream()\n",
+      "old": "        Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 317, \"\")\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 277, \"\").getStream() // [CHOSEN, not recovered] getStream form not proven here\n",
+      "old": "        Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 277, \"\").getStream()\n"
+    },
+    {
+      "new": "                Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 306, \"\").getStream() // [CHOSEN, not recovered] getStream form not proven here\n",
+      "old": "                Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 306, \"\").getStream()\n"
     }
   ],
   "version": 1

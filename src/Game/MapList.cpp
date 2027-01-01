@@ -380,7 +380,7 @@ std::string MapList::formatListForConsole(bool bare) const
 
  
 bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& gameMode)
-/* RECON: different 33:28158 */ {
+{
     IModInfo* modInfo = (IModInfo*)classManager->getSingleton("ModInfo");     
     if (!modInfo)
         return false;
@@ -388,7 +388,7 @@ bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& g
     const IModInfo::Map* map = modInfo->findMapFromCurrentMod(mapName);       
     if (!map)
     {
-        Debug(DEBUGTYPE_1, "Game/MapList.cpp", 277, "")
+        Debug(DEBUGTYPE_1, "Game/MapList.cpp", 277, "").getStream() // [CHOSEN, not recovered] getStream form not proven here
             << "could not add to maplist. map not found:" << mapName << " gameMode:" << gameMode;
         return false;
     }
@@ -410,13 +410,13 @@ bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& g
 
          
         std::string modPath = modInfo->getCurrentModPath();                   
-        bool stockMod = (compareIgnoreCase(modPath, "mods/bf2") == 0)
-                     || (compareIgnoreCase(modPath, "mods/xpack") == 0);
-        if (stockMod && !m_entries.empty())
+        if (compareIgnoreCase(modPath, "mods/bf2") == 0
+            || compareIgnoreCase(modPath, "mods/xpack") == 0)
         {
-            if (compareIgnoreCase(m_entries.front().gameMode, gameMode) != 0)
+            if (!m_entries.empty()
+                && compareIgnoreCase(m_entries.begin()->gameMode, gameMode) != 0)
             {
-                Debug(DEBUGTYPE_1, "Game/MapList.cpp", 306, "")
+                Debug(DEBUGTYPE_1, "Game/MapList.cpp", 306, "").getStream() // [CHOSEN, not recovered] getStream form not proven here
                     << "could not add to maplist. game mode must be the same:" << mapName
                     << " gameMode:" << gameMode;
                 return false;
@@ -430,7 +430,7 @@ bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& g
 
     if (!foundGameMode)
     {
-        Debug(DEBUGTYPE_1, "Game/MapList.cpp", 317, "")
+        Debug(DEBUGTYPE_1, "Game/MapList.cpp", 317, "").getStream()
             << "could not add to maplist. gameMode not found:" << mapName
             << " gameMode:" << gameMode;
         return false;
