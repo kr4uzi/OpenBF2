@@ -80,88 +80,6 @@ void PhysicsSpring::reset()
     m_wheelSpin = 0.0f;
     m_wheelAngle = 0.0f;
 }
-void PhysicsSpring::setIsSleeping()
-/* RECON: different 33:50076 */ {
-    if (*g_forceAwake == 1)
-    {
-        m_sleepiness = m_sleepTimeout;                                                
-        m_object->updateFlags(0x800u, 0u);                                            
-        return;
-    }
-    m_sleepiness = 0;
-    m_object->updateFlags(0u, 0x800u);
-    m_wheelAngle = 0.0f;
-}
-void PhysicsSpring::setSleepiness(int sleepiness)
-/* RECON: different 33:29227 */ {
-    if (*g_forceAwake == 1)
-    {
-        m_sleepiness = m_sleepTimeout;
-        m_object->updateFlags(0x800u, 0u);
-        return;
-    }
-    if (*g_forceSleeping == 1)
-    {
-        m_sleepiness = 0;
-        m_object->updateFlags(0u, 0x800u);
-        return;
-    }
-    if (sleepiness <= 0)
-    {
-        if (object_detail::LayoutAccess::flags(m_object) & 0x800u)                    
-        {
-            m_object->updateFlags(0u, 0x800u);
-            const Mat4& inv = m_object->getParent()->getInvAbsoluteTransformation();   
-            const float* m = inv.m;
-            Vec3 d;
-            d.x = m[0] * m_deflection.x + m[4] * m_deflection.y + m[8]  * m_deflection.z;
-            d.y = m[1] * m_deflection.x + m[5] * m_deflection.y + m[9]  * m_deflection.z;
-            d.z = m[2] * m_deflection.x + m[6] * m_deflection.y + m[10] * m_deflection.z;
-            Vec3 rest(m_relationToParentPosition.x - d.x,
-                      m_relationToParentPosition.y - d.y,
-                      m_relationToParentPosition.z - d.z);
-            m_object->setRelativePosition(rest);                                      
-            m_wheelAngle = 0.0f;
-        }
-    }
-    else
-    {
-        if (!(object_detail::LayoutAccess::flags(m_object) & 0x800u))
-            m_object->updateFlags(0x800u, 0u);
-    }
-    m_sleepiness = sleepiness;
-}
-
-void PhysicsSpring::setIsSleepier()
-/* RECON: different 33:53337 */ {
-    if (*g_forceAwake == 1)
-        return;
-    if (m_sleepiness > 1)
-    {
-        --m_sleepiness;
-    }
-    else if (m_sleepiness == 1)
-    {
-        m_sleepiness = 0;
-        m_object->updateFlags(0u, 0x800u);
-        m_wheelAngle = 0.0f;
-    }
-}
-
-
- 
-void PhysicsSpring::setIsAwake()
-/* RECON: different 33:10870 */ {
-    if (*g_forceSleeping == 1)
-        return;
-    if (m_sleepiness > 0)
-    {
-        m_sleepiness = m_sleepTimeout;
-        return;
-    }
-    m_object->updateFlags(0x800u, 0u);
-    m_sleepiness = m_sleepTimeout;
-}
 
  
 static inline void setVec3(Vec3& v, float x, float y, float z)
@@ -245,10 +163,77 @@ float PhysicsSpring::getWheelRadius() const
     return r < 0.1f ? 0.1f : r;
 }
 
- 
- 
- 
- 
+namespace {
+
+inline const float& component(const Vec3& v, int index) // [CHOSEN, not recovered] shared Vec3 has no indexed access
+/* RECON: unverified */ {
+    return (&v.x)[index]; // [CHOSEN, not recovered] body of the guessed helper
+}
+
+inline void assign(Vec3& self, float x, float y, float z) // [CHOSEN, not recovered] shared Vec3 has no indexed assignment
+/* RECON: unverified */ {
+    float* const out = &self.x; // [CHOSEN, not recovered] listing orders the stores like array writes
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+}
+
+struct SpringVector : public Vec3 // [CHOSEN, not recovered] shared Vec3 has no copy constructor or operators
+{
+    SpringVector(float x_, float y_, float z_) : Vec3(x_, y_, z_) /* RECON: unverified */ {} // [CHOSEN, not recovered] helper member, name is a guess
+    SpringVector(const SpringVector& v) : Vec3(v.x, v.y, v.z) /* RECON: unverified */ {} // [CHOSEN, not recovered] makes returned vectors construct in place
+    explicit SpringVector(const Vec3& v) : Vec3(component(v, 0), component(v, 1), component(v, 2)) /* RECON: unverified */ {} // [CHOSEN, not recovered] copy reads all three before storing
+
+    SpringVector& operator*=(float scale) /* RECON: unverified */ { x *= scale; y *= scale; z *= scale; return *this; } // [CHOSEN, not recovered] helper member, form is a guess
+};
+
+inline SpringVector operator+(const Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] file-local operator, shared header has none
+/* RECON: unverified */ {
+    return SpringVector(self.x + rhs.x, self.y + rhs.y, self.z + rhs.z);
+}
+
+inline SpringVector operator-(const Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] file-local operator, shared header has none
+/* RECON: unverified */ {
+    return SpringVector(self.x - rhs.x, self.y - rhs.y, self.z - rhs.z);
+}
+
+inline SpringVector operator-(const Vec3& self) // [CHOSEN, not recovered] file-local operator, shared header has none
+/* RECON: unverified */ {
+    return SpringVector(-self.x, -self.y, -self.z);
+}
+
+inline SpringVector operator*(const Vec3& self, float scale) // [CHOSEN, not recovered] file-local operator, shared header has none
+/* RECON: unverified */ {
+    return SpringVector(self.x * scale, self.y * scale, self.z * scale);
+}
+
+struct SpringTransformation // [CHOSEN, not recovered] shared Mat4 has no zeroing constructor
+{
+    Vec4 rows[4]; // [CHOSEN, not recovered] member name is a guess
+
+    void setIdentity() // [CHOSEN, not recovered] helper member, name is a guess
+    /* RECON: unverified */ {
+        rows[0].x = 1.0f; rows[0].y = 0.0f; rows[0].z = 0.0f; rows[0].w = 0.0f;
+        rows[1].x = 0.0f; rows[1].y = 1.0f; rows[1].z = 0.0f; rows[1].w = 0.0f;
+        rows[2].x = 0.0f; rows[2].y = 0.0f; rows[2].z = 1.0f; rows[2].w = 0.0f;
+        rows[3].x = 0.0f; rows[3].y = 0.0f; rows[3].z = 0.0f; rows[3].w = 1.0f;
+    }
+
+    void setTranslation(float x, float y, float z) // [CHOSEN, not recovered] helper member, name is a guess
+    /* RECON: unverified */ {
+        rows[3].x = x;
+        rows[3].y = y;
+        rows[3].z = z;
+    }
+
+    void setTranslation(const Vec3& v) // [CHOSEN, not recovered] helper member, name is a guess
+    /* RECON: unverified */ {
+        setTranslation(component(v, 0), component(v, 1), component(v, 2));
+    }
+};
+
+}
+
 void PhysicsSpring::updatePhysics(float dt)
 /* RECON: different 33:10979 */ {
     IResponsePhysics* response =
@@ -278,23 +263,19 @@ void PhysicsSpring::updatePhysics(float dt)
             << "\" not mobile, but have a child of type spring.";
     }
 
-#if DEDICATED && !defined(_MSC_VER)
-    using namespace response_arithmetic;
     const int follow = root->getSleepiness() - 1;
-#else
-    const int follow = root->getSleepiness() - 1;                                     
-#endif
-    setSleepiness(follow >= 0 ? follow : 0);
+    const int sleepiness = follow >= 0 ? follow : 0;
+    setSleepiness(sleepiness);
     if (getIsSleeping() == true)
         return;
 
-    const Vec3 previous = m_deflection;                                               
+    const SpringVector previous(m_deflection);
 
-     
-    const float* const pm = m_object->getParent()->getAbsoluteTransformation().m;     
+
+    const float* const pm = m_object->getParent()->getAbsoluteTransformation().m;
     Vec3 offset;
-    const Vec3& relation = m_relationToParentPosition;
 #if !DEDICATED || defined(_WIN32)
+    const Vec3& relation = m_relationToParentPosition;
      
      
     offset.x = ((float)(((((((pm[8])*(relation.z)))+(((pm[4])*(relation.y)))))+(((pm[0])*(relation.x))))));
@@ -302,66 +283,34 @@ void PhysicsSpring::updatePhysics(float dt)
     offset.z = ((float)(((((((pm[2])*(relation.x)))+(((pm[10])*(relation.z)))))+(((pm[6])*(relation.y))))));
 #else
      
-    offset.set(pm[0] * relation.x + pm[4] * relation.y + pm[8] * relation.z,
-               pm[1] * relation.x + pm[5] * relation.y + pm[9] * relation.z,
-               pm[2] * relation.x + pm[6] * relation.y + pm[10] * relation.z);
+    const float x = component(m_relationToParentPosition, 0);
+    const float y = component(m_relationToParentPosition, 1);
+    const float z = component(m_relationToParentPosition, 2);
+    offset.set(pm[0] * x + pm[4] * y + pm[8] * z,
+               pm[1] * x + pm[5] * y + pm[9] * z,
+               pm[2] * x + pm[6] * y + pm[10] * z);
 #endif
 
-    const Vec3& parentPosition = m_object->getParent()->getAbsolutePosition();         
-    Vec3 anchor;
-    anchor.x = parentPosition.x + offset.x;
-    anchor.y = parentPosition.y + offset.y;
-    anchor.z = parentPosition.z + offset.z;
+    const SpringVector arm = offset + m_object->getParent()->getAbsolutePosition() - root->getAbsolutePosition();
 
-     
-    const Vec3& rootPosition = root->getAbsolutePosition();                           
-    Vec3 arm;
-    arm.x = anchor.x - rootPosition.x;
-    arm.y = anchor.y - rootPosition.y;
-    arm.z = anchor.z - rootPosition.z;
 
-     
-    const Vec3& rootPositionAgain = root->getAbsolutePosition();
-    anchor.x = rootPositionAgain.x + arm.x;
-    anchor.y = rootPositionAgain.y + arm.y;
-    anchor.z = rootPositionAgain.z + arm.z;
+    const SpringVector anchor = arm + root->getAbsolutePosition();
 
-    const Vec3& wheelPosition = m_object->getAbsolutePosition();                      
-    m_deflection.x = anchor.x - wheelPosition.x;
-    m_deflection.y = anchor.y - wheelPosition.y;
-    m_deflection.z = anchor.z - wheelPosition.z;
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const Vec3& deflection = m_deflection;
-#endif
+    const SpringVector deflection = anchor - m_object->getAbsolutePosition();
+    assign(m_deflection, deflection.x, deflection.y, deflection.z);
 
-     
-    Mat4 seat = Mat4::getIdentity();
-    seat.m[12] = m_relationToParentPosition.x;
-    seat.m[13] = m_relationToParentPosition.y;
-    seat.m[14] = m_relationToParentPosition.z;
-    m_object->setRelativeTransformation(seat);                                        
 
-     
-     
-#if DEDICATED && !defined(_MSC_VER)
-    const Vec3& velocityDeflection = deflection;
-#else
-    const Vec3& velocityDeflection = m_deflection;
-#endif
-    float invDt = ((1.0f)/(dt));
-    float deltaZ = ((velocityDeflection.z)-(previous.z));
-#if !DEDICATED || defined(_WIN32)
-     
-    invDt = (((float)(invDt)));
-    deltaZ = (((float)(deltaZ)));
-#endif
-    Vec3 velocity;
-    velocity.x = ((float)(((((velocityDeflection.x)-(previous.x)))*(invDt))));
-    velocity.y = ((float)(((((velocityDeflection.y)-(previous.y)))*(invDt))));
-    velocity.z = ((float)(((deltaZ)*(invDt))));
+    SpringTransformation seat;
+    seat.setIdentity();
+    seat.setTranslation(m_relationToParentPosition);
+    m_object->setRelativeTransformation(reinterpret_cast<const Mat4&>(seat));
 
-    const float strength = m_template->getStrength();                                 
+
+
+    SpringVector velocity = deflection - previous;
+    velocity *= 1.0f / dt;
+
+    const float strength = m_template->getStrength();
     const float gravity = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity();
 #if !DEDICATED || defined(_WIN32)
      
@@ -370,13 +319,12 @@ void PhysicsSpring::updatePhysics(float dt)
      
     const float gravityScale = ((gravity)/(-9.8199997f));
 #endif
-    const float k = ((float)(((gravityScale)*(strength))));
+    const float k = strength * gravityScale;
     const float damping = m_template->getDamping();                                   
 
 #if DEDICATED && !defined(_MSC_VER)
      
-    const Vector force=plus(times(load(deflection),(k)),times(load(velocity),(damping)));
-    const Vec3 reaction=stored(times(force,(-1)));
+    const SpringVector reaction = -(deflection * k + velocity * damping);
 #else
     Vec3 force;
      
@@ -412,12 +360,12 @@ void PhysicsSpring::updatePhysics(float dt)
      
     if (engine && (static_cast<unsigned int>(engine->getEngineType()) & 0x80u) != 0)  
     {
-        m_wheelSpin = *g_wheelFrictionLoss2 * m_wheelSpin;
+        m_wheelSpin *= *g_wheelFrictionLoss2;
         rotateWheel(m_wheelSpin, dt);
         return;
     }
 
-    m_wheelSpin = *g_wheelFrictionLoss * m_wheelSpin;
+    m_wheelSpin *= *g_wheelFrictionLoss;
     if (grip && (grip->getPermanentGrip() & 0x88) != 0 && engine && (engine->getEngineType() & 0x40) != 0)
     {
         float spin = m_wheelSpin;
@@ -471,6 +419,87 @@ void PhysicsSpring::updatePhysics(float dt)
         m_wheelSpin = ((float)(((((((driven)-(spin)))*(((((dt)*(30.0f)))*(*g_wheelInertia)))))+(spin))));
     }
     rotateWheel(m_wheelSpin / getWheelRadius(), dt);
+}
+
+void PhysicsSpring::setIsSleeping() // [CHOSEN, not recovered] placed after updatePhysics for register state
+/* RECON: different 33:50076 */ {
+    if (*g_forceAwake == 1)
+    {
+        m_sleepiness = m_sleepTimeout;
+        m_object->updateFlags(0x800u, 0u);
+        return;
+    }
+    m_sleepiness = 0;
+    m_object->updateFlags(0u, 0x800u);
+    m_wheelAngle = 0.0f;
+}
+void PhysicsSpring::setSleepiness(int sleepiness) // [CHOSEN, not recovered] placed after updatePhysics for register state
+/* RECON: different 33:29227 */ {
+    if (*g_forceAwake == 1)
+    {
+        m_sleepiness = m_sleepTimeout;
+        m_object->updateFlags(0x800u, 0u);
+        return;
+    }
+    if (*g_forceSleeping == 1)
+    {
+        m_sleepiness = 0;
+        m_object->updateFlags(0u, 0x800u);
+        return;
+    }
+    if (sleepiness <= 0)
+    {
+        if (object_detail::LayoutAccess::flags(m_object) & 0x800u)
+        {
+            m_object->updateFlags(0u, 0x800u);
+            const Mat4& inv = m_object->getParent()->getInvAbsoluteTransformation();
+            const float* m = inv.m;
+            Vec3 d;
+            d.x = m[0] * m_deflection.x + m[4] * m_deflection.y + m[8]  * m_deflection.z;
+            d.y = m[1] * m_deflection.x + m[5] * m_deflection.y + m[9]  * m_deflection.z;
+            d.z = m[2] * m_deflection.x + m[6] * m_deflection.y + m[10] * m_deflection.z;
+            Vec3 rest(m_relationToParentPosition.x - d.x,
+                      m_relationToParentPosition.y - d.y,
+                      m_relationToParentPosition.z - d.z);
+            m_object->setRelativePosition(rest);
+            m_wheelAngle = 0.0f;
+        }
+    }
+    else
+    {
+        if (!(object_detail::LayoutAccess::flags(m_object) & 0x800u))
+            m_object->updateFlags(0x800u, 0u);
+    }
+    m_sleepiness = sleepiness;
+}
+
+void PhysicsSpring::setIsSleepier() // [CHOSEN, not recovered] placed after updatePhysics for register state
+/* RECON: different 33:53337 */ {
+    if (*g_forceAwake == 1)
+        return;
+    if (m_sleepiness > 1)
+    {
+        --m_sleepiness;
+    }
+    else if (m_sleepiness == 1)
+    {
+        m_sleepiness = 0;
+        m_object->updateFlags(0u, 0x800u);
+        m_wheelAngle = 0.0f;
+    }
+}
+
+void PhysicsSpring::setIsAwake() // [CHOSEN, not recovered] placed after updatePhysics for register state
+/* RECON: different 33:10870 */ {
+    if (*g_forceSleeping == 1)
+        return;
+    if (m_sleepiness > 0)
+    {
+        m_sleepiness = m_sleepTimeout;
+        return;
+    }
+    m_object->updateFlags(0x800u, 0u);
+    m_sleepiness = m_sleepTimeout;
 }
 
  

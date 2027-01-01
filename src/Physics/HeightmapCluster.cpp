@@ -878,6 +878,30 @@ bool HeightmapCluster::isInsideHeightmapCluster(float x, float z) const
 
  
  
+static inline void vec3Assign(Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] helper and its name are invented
+/* RECON: unverified */ {
+    const float* values = &rhs.x; // [CHOSEN, not recovered] form as in Vec2; loads stay behind stores
+    self.set(values[0], values[1], values[2]); // [CHOSEN, not recovered] form; listing loads all, then stores
+}
+
+static inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] helper and its name are invented
+/* RECON: unverified */ {
+    Vec3 result; // [CHOSEN, not recovered] component order guessed from listing
+    result.x = self.x - rhs.x; // [CHOSEN, not recovered] component order guessed from listing
+    result.y = self.y - rhs.y; // [CHOSEN, not recovered] component order guessed from listing
+    result.z = self.z - rhs.z; // [CHOSEN, not recovered] component order guessed from listing
+    return result; // [CHOSEN, not recovered] form follows vec3Sum
+}
+
+static inline Vec3 vec3Cross(const Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] helper and its name are invented
+/* RECON: unverified */ {
+    Vec3 result; // [CHOSEN, not recovered] component order guessed from listing
+    result.x = self.y * rhs.z - self.z * rhs.y; // [CHOSEN, not recovered] component order guessed from listing
+    result.y = self.z * rhs.x - self.x * rhs.z; // [CHOSEN, not recovered] component order guessed from listing
+    result.z = self.x * rhs.y - self.y * rhs.x; // [CHOSEN, not recovered] component order guessed from listing
+    return result; // [CHOSEN, not recovered] form follows vec3Sum
+}
+
 void HeightmapCluster::intersectCameraRay()
 /* RECON: different 33:50884 */ {
     Vec3 from(0.0f, 0.0f, 0.0f);
@@ -895,10 +919,10 @@ void HeightmapCluster::intersectCameraRay()
                 if (camera)
                 {
                     const Mat4& transform = camera->getTransformation(0.0f);
-                    from = Vec3(transform.m[12], transform.m[13], transform.m[14]);
-                    direction = Vec3(transform.m[8], transform.m[9], transform.m[10]);
-                    g_freezedPlayerPosition = from;
-                    g_freezedPlayerDirection = direction;
+                    from.set(transform.m[12], transform.m[13], transform.m[14]);
+                    direction.set(transform.m[8], transform.m[9], transform.m[10]);
+                    vec3Assign(g_freezedPlayerPosition, from); // [CHOSEN, not recovered] helper name; listing reuses loaded values
+                    vec3Assign(g_freezedPlayerDirection, direction); // [CHOSEN, not recovered] helper name; listing reuses loaded values
                 }
             }
         }
@@ -908,9 +932,9 @@ void HeightmapCluster::intersectCameraRay()
         from = g_freezedPlayerPosition;
         direction = g_freezedPlayerDirection;
     }
+    Vec3 rayFrom = from; // [CHOSEN, not recovered] local name chosen
     const float length = *Vars::getFloat("coll-ray-len", 10.0f);
-    Vec3 to(from.x + direction.x * length, from.y + direction.y * length,
-            from.z + direction.z * length);
+    Vec3 rayTo = vec3Sum(from, Vec3(direction.x * length, direction.y * length, direction.z * length)); // [CHOSEN, not recovered] local name chosen
     Vec3 hitPoint(0.0f, 0.0f, 0.0f);
     Vec3 normal(0.0f, 0.0f, 0.0f);
     const Vec3 starts[] = {
@@ -925,7 +949,7 @@ void HeightmapCluster::intersectCameraRay()
         Vec3(9, 1, 10), Vec3(9, 1, 9), Vec3(11, 1, 9), Vec3(13, 1, 9)
     };
     const Vec3 ends[] = {
-        Vec3(747.994f, 61.0f, -492.89f), Vec3(747.994f, 61.0f, -492.89f),
+        Vec3(747.994f, 61.0f, -492.89f), Vec3(747.994f, 61.0f, -492.89f), // [CHOSEN, not recovered] constant -492.89f not visible in listing
         Vec3(11, 1, 11), Vec3(11, 1, 13), Vec3(10, 1, 13), Vec3(9, 1, 13),
         Vec3(9, 1, 11), Vec3(9, 1, 9), Vec3(10, 1, 9), Vec3(11, 1, 9),
         Vec3(13, 1, 10), Vec3(13, 1, 11), Vec3(11, 1, 11), Vec3(9, 1, 11),
@@ -937,11 +961,17 @@ void HeightmapCluster::intersectCameraRay()
     };
     float fraction;
     unsigned char material;
-    for (unsigned int i = 0; i < 34; ++i)
+    for (int i = 0; i < 34; ++i)
     {
-        from = starts[i];
-        to = ends[i];
-        intersectRayInWorldCoords(from, to, hitPoint, fraction, normal, material, true);
+        vec3Assign(rayFrom, starts[i]); // [CHOSEN, not recovered] helper name; listing loads all first
+        vec3Assign(rayTo, ends[i]); // [CHOSEN, not recovered] helper name; listing loads all first
+        if (intersectRayInWorldCoords(rayFrom, rayTo, hitPoint, fraction, normal, material, true) == true)
+        {
+            Vec3 toHit = vec3Difference(hitPoint, rayFrom); // [CHOSEN, not recovered] names; value only feeds the cross product
+            Vec3 ray = vec3Difference(rayTo, rayFrom); // [CHOSEN, not recovered] names; stored value has no later use
+            Vec3 cross = vec3Cross(toHit, ray); // [CHOSEN, not recovered] names; stored value has no later use
+            vec3Assign(toHit, vec3Difference(hitPoint, rayTo)); // [CHOSEN, not recovered] reuse of first vector, no later use
+        }
     }
 }
 

@@ -70,7 +70,19 @@ float* const g_phy_feetOnGroundNormal = Vars::getFloat("phy-soldier-feet-contact
 }
 static float* const g_extendRay           = Vars::getFloat("coll-soldier-extend-ray", 0.89999998f);      
 static float* const g_feetLevel           = Vars::getFloat("phy-soldier-feet-level", -0.039999999f);     
-static int*   const g_takeFallDamage      = Vars::getInt("phy-soldier-take-fall-damage", 1);            
+}
+}
+}
+
+namespace {
+using namespace dice::hfe;
+using namespace dice::hfe::world;
+int* const g_soldierTakeFallDamage = Vars::getInt("phy-soldier-take-fall-damage", 1);
+}
+
+namespace dice {
+namespace hfe {
+namespace world {
 namespace {
 float* const g_soldierOverrunImpactModifier = Vars::getFloat("coll-soldier-overrun-impact-mod", 2.5f);
 }
@@ -86,15 +98,8 @@ float* g_soldierCollisionTestRadiusModifier =  // [CHOSEN, not recovered] non-co
     Vars::getFloat("coll-soldier-collision-test-radius-mod", 0.99899995f);
 }
 
-namespace dice {
-namespace hfe {
-namespace world {
-static float* const g_collisionAdjustMod  = Vars::getFloat("coll-soldier-collision-adjust-mod", 2.0f);
-}
-}
-}
-
 namespace {
+float* const g_soldierCollisionAdjustModifier = Vars::getFloat("coll-soldier-collision-adjust-mod", 2.0f);
 int* g_soldierCollisionTestCount = Vars::getInt("coll-soldier-collision-test-count", 8);  // [CHOSEN, not recovered] non-const pointer form chosen for solveImpulse
 int* g_soldierCollisionTestCountBackOff =  // [CHOSEN, not recovered] non-const pointer form chosen for solveImpulse
     Vars::getInt("coll-soldier-collision-test-count-start-backAt", 3);
@@ -123,8 +128,18 @@ namespace world {
 static float* const& g_crouchHeight = g_soldierCrouchHeight;
 static float* const& g_proneHeight  = g_soldierProneHeight;
 static float* const g_pivotHeight         = Vars::getFloat("coll-soldier-pivot-height", 1.0f);          
-static float* const g_startFloat          = Vars::getFloat("phy-soldier-start-float", 0.99000001f);     
-static float* const g_stopFloat           = Vars::getFloat("phy-soldier-stop-float", 0.89999998f);      
+}
+}
+}
+
+namespace {
+float* const g_startFloat = Vars::getFloat("phy-soldier-start-float", 0.99000001f);
+float* const g_stopFloat  = Vars::getFloat("phy-soldier-stop-float", 0.89999998f);
+}
+
+namespace dice {
+namespace hfe {
+namespace world {
 static float* g_crushMinPosSpeedSq  = Vars::getFloat("phy-soldier-crush-minposspeedsqr", 12.0f);  // [CHOSEN, not recovered] non-const pointer form chosen for solveImpulse
 static float* const g_crushMinVehicleSpeedSq =
     Vars::getFloat("phy-soldier-crush-minvehicleposspeedsqr", 2.0f);                                    
@@ -437,232 +452,8 @@ void SoldierResponsePhysics::impulseOn(const Vec3&, const Vec3& b, const Vec3& c
     internalImpulseOn(b, c, f, i, j, false);
 }
 
- 
- 
- 
-float SoldierResponsePhysics::internal_checkVsTerrain(float  , float scale)
-/* RECON: different 33:26544 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    
-#endif
-    if (!m_enabled)
-        return 0.0f;
-    if ((getCollisionGroups() & 1) != 0)                                   
-        return 0.0f;
-    ++collisionStatsData->unknown1C;                                       
-    if (!m_object->hasCollisionLod(1))                                     
-        return 0.0f;
 
-    IObject* const object = m_object;
-    ICollisionMesh* const mesh = static_cast<ICollisionMesh*>(L::collisionMesh(object));    
-    IPhysicsNode* const node   = static_cast<IPhysicsNode*>(L::physicsNode(object));        
-    IHeightmapCluster* const cluster = static_cast<IHeightmapCluster*>(heightmapCluster);
 
-    bool intersecting = false;
-    Vec3 normal;
-    zero(normal);
-    Vec3 point;
-    zero(point);
-    Vec3 world;
-    zero(world);
-
-    const Vec3& position = object->getAbsolutePosition();                  
-    float lowestY = 3.4028235e38f;
-    float deepest = 0.0f;
-    const float* const m = object->getAbsoluteTransformation().m;          
-
-    Vec3 adjustMean;
-    zero(adjustMean);
-    int contactCount = 0;
-
-    for (int i = 0; i < 5; ++i)                                            
-    {
-        Vec3 rotated;
-        zero(rotated);
-        const float* const v =
-            static_cast<const float*>(mesh->getVertexVector(1)) + i * 3;   
-#if DEDICATED && !defined(_MSC_VER)
-        world=soldier_resolution_arithmetic::foot(m,v,scale,position);
-#else
-        Vec3 scaled;
-        scaled.x = scale * v[0];
-        scaled.y = scale * v[1];
-        scaled.z = scale * v[2];
-        rotated.x = m[4] * scaled.y + m[0] * scaled.x + m[8] * scaled.z;
-        rotated.y = m[9] * scaled.z + m[5] * scaled.y + m[1] * scaled.x;
-        rotated.z = scaled.z * m[10] + scaled.y * m[6] + scaled.x * m[2];
-        world.x = rotated.x + position.x;
-        world.y = rotated.y + position.y;
-        world.z = rotated.z + position.z;
-#endif
-
-        Vec3 relative;
-        zero(relative);
-        Vec3 speed;
-        zero(speed);
-
-        unsigned char surfaceMaterial = 0;
-        const TerrainContactHeight surface =
-            cluster->getHeightAndNormalInWorldCoords(world.x, world.z, normal, surfaceMaterial);    
-#if DEDICATED && !defined(_MSC_VER)
-        float depth=((float)((((world.y))-(surface))));
-        if ((((0))>=((depth))))
-#else
-        float depth = world.y - surface;
-        if (!(0.0f < depth))
-#endif
-        {
-             
-             
-#if DEDICATED && !defined(_MSC_VER)
-            if (!(((depth))>((deepest)))) deepest=depth;
-            if ((((1))>((scale))))
-                depth=((float)((((((*g_collisionAdjustMod))/((scale))))*((depth)))));
-#else
-            if (depth <= deepest)
-                deepest = depth;
-            if (scale < 1.0f)
-                depth = *g_collisionAdjustMod / scale * depth;
-#endif
-
-            point.x = world.x;
-#if DEDICATED && !defined(_MSC_VER)
-            point.y=((float)(surface));
-#else
-            point.y = surface;
-#endif
-            point.z = world.z;
-            intersecting = true;
-
-            relative.x = point.x - position.x;
-#if DEDICATED && !defined(_MSC_VER)
-            relative.y=((float)(((surface)-((position.y)))));
-#else
-            relative.y = point.y - position.y;
-#endif
-            relative.z = point.z - position.z;
-
-            speed = node->getTangentSpeed(point);                          
-            const int meshMaterial = mesh->getMaterialForVertex(1, i) & 0xFFFF;    
-#if DEDICATED && !defined(_MSC_VER)
-            if (((soldier_contact_arithmetic::squaredXYZ(soldier_contact_arithmetic::load(speed)))>((0.1f)))
-#else
-            if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z > 0.1f
-#endif
-                && *g_takeFallDamage)
-                object->handleCollision(0, speed, normal, relative, meshMaterial,
-                                        surfaceMaterial, 0, 0);            
-
-#if DEDICATED && !defined(_MSC_VER)
-            internalImpulseOn(speed, normal, ((float)((((depth))*((normal.y))))), meshMaterial, surfaceMaterial,
-#else
-            internalImpulseOn(speed, normal, depth * normal.y, meshMaterial, surfaceMaterial,
-#endif
-                              i == 0);
-
-             
-             
-            if (i == 0 && normal.y > m_feetContactNormal.y)
-            {
-                m_feetContactNormal.x = normal.x;
-                m_feetContactNormal.y = normal.y;
-                m_feetContactNormal.z = normal.z;
-                m_byteFA = true;
-            }
-
-            addAdjustVector(&adjustMean, &point, contactCount);
-            ++contactCount;
-        }
-        if (lowestY > world.y)
-            lowestY = world.y;
-    }
-
-     
-    if (scale < 1.0f)
-        return deepest;
-
-    const float water = cluster->getWaterLevelInWorldCoords(position.x, position.z);    
-#if DEDICATED && !defined(_MSC_VER)
-    const float liveAboveWater=(((lowestY))-((water)));
-    const float aboveWater=((float)(liveAboveWater));
-    if (((liveAboveWater)>=((0))) || ((liveAboveWater)!=(liveAboveWater)))
-#else
-    const float aboveWater = lowestY - water;
-    if (aboveWater >= 0.0f)
-#endif
-    {
-        node->setUnderWater(0.0f);                                         
-        m_isFloating = false;
-    }
-    else
-    {
-        if (node->getUnderWater() <= 0.0f)                                 
-        {
-            const int firstMaterial = mesh->getMaterialForVertex(1, 0) & 0xFFFF;
-            Vec3 up;
-            up.x = 0.0f;
-            up.y = 1.0f;
-            up.z = 0.0f;
-            Vec3 penetration;
-            penetration.x = 0.0f;
-            penetration.y = water - position.y;
-            penetration.z = 0.0f;
-            object->handleCollision(0, node->getPositionalSpeed(), up, penetration,
-                                    firstMaterial, 1, 0, 0);               
-        }
-        node->setUnderWater(-aboveWater);
-
-        if (aboveWater < -0.30000001f)
-        {
-            float factor = aboveWater;
-            if (aboveWater > -1.0f)
-            {
-#if DEDICATED && !defined(_MSC_VER)
-                float sq=(((aboveWater))*((aboveWater)));
-                if (!(((1))>(sq))) sq=(1);
-                factor=((float)(-sq));
-#else
-                float sq = aboveWater * aboveWater;
-                if (sq >= 1.0f)
-                    sq = 1.0f;
-                factor = -sq;
-#endif
-            }
-            const float g =
-                static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity() * factor;    
-            Vec3 acceleration;
-            acceleration.x = 0.0f;
-            acceleration.y = node->getGravityModifier() * g;               
-            acceleration.z = 0.0f;
-            node->addAccelerationAtRelativePosition(Vec3::getZero(), acceleration);    
-        }
-
-         
-        cluster->getHeightInWorldCoords(position.x, position.z);           
-
-         
-        if (-aboveWater >= *g_startFloat)
-            m_isFloating = true;
-        else if (*g_stopFloat > -aboveWater)
-            m_isFloating = false;
-
-        if (m_isFloating)
-        {
-            m_feetContactNormal.x = 0.0f;
-            m_feetContactNormal.y = 1.0f;
-            m_feetContactNormal.z = 0.0f;
-            m_averageFriction = 1.0f;
-            m_positionalAdjusts3 = node->getTangentSpeed(point);           
-        }
-    }
-
-    m_isIntersectingTerrain = intersecting;
-    m_intersectingTerrainPoint = adjustMean;
-    return deepest;
-}
-
- 
- 
 void SoldierResponsePhysics::internalImpulseOn(const Vec3& speed, const Vec3& normal, float depth,
                                                int ownMaterial, int otherMaterial, bool  )
 /* RECON: different 33:46594 */ {
@@ -1352,9 +1143,9 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
         }
         if (scale < 1.0f)
 #if DEDICATED && !defined(_MSC_VER)
-            depth=((float)((((((*g_collisionAdjustMod))/((scale))))*((depth)))));
+            depth=((float)((((((*g_soldierCollisionAdjustModifier))/((scale))))*((depth)))));
 #else
-            depth = *g_collisionAdjustMod / scale * depth;
+            depth = *g_soldierCollisionAdjustModifier / scale * depth;
 #endif
 
         Vec3 otherTangent;
@@ -1389,9 +1180,9 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
             relativeToSoldier.z = contactPosition.z - currentPosition.z;
 
 #if DEDICATED && !defined(_MSC_VER)
-            if ((((relativeSpeedSq)>((0))) || otherMaterial == 666) && *g_takeFallDamage)
+            if ((((relativeSpeedSq)>((0))) || otherMaterial == 666) && *g_soldierTakeFallDamage)
 #else
-            if ((relativeSpeedSq > 0.0f || otherMaterial == 666) && *g_takeFallDamage)
+            if ((relativeSpeedSq > 0.0f || otherMaterial == 666) && *g_soldierTakeFallDamage)
 #endif
             {
                 if (!soldierObject->handleCollision(otherObject, relativeSpeed, normal,
@@ -1563,6 +1354,181 @@ void SoldierResponsePhysics::checkSoldierVsPoint(IObject* soldierObject,
  
  
  
+static inline void soldierVecStore(Vec3& target, float x, float y, float z)  // [CHOSEN, not recovered] invented helper and name
+/* RECON: unverified */ {
+    float* const out = &target.x;
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+}
+
+static inline void soldierVecSet(Vec3& target, const Vec3& source)  // [CHOSEN, not recovered] invented helper and name
+/* RECON: unverified */ {
+    const float* const in = &source.x;
+    soldierVecStore(target, in[0], in[1], in[2]);
+}
+
+float SoldierResponsePhysics::internal_checkVsTerrain(float  , float scale)  // [CHOSEN, not recovered] place in file chosen for register state
+/* RECON: unverified 33:26544 */ {
+    if (!m_enabled)
+        return 0.0f;
+    if ((getCollisionGroups() & 1) != 0)
+        return 0.0f;
+    ++collisionStatsData->unknown1C;
+    if (!m_object->hasCollisionLod(1))
+        return 0.0f;
+
+    ICollisionMesh* const mesh = static_cast<ICollisionMesh*>(L::collisionMesh(m_object));
+    IPhysicsNode* const node   = static_cast<IPhysicsNode*>(L::physicsNode(m_object));
+
+    {
+        Mat4 debugTransformations[5];  // [CHOSEN, not recovered] unused buffer, listing proves 320 bytes
+    }
+
+    bool intersecting = false;
+    Vec3 unusedVector;  // [CHOSEN, not recovered] zeroed but unused, name guessed
+    Vec3 world;
+    Vec3 normal;
+    Vec3 point;
+
+    const float* const position = &m_object->getAbsolutePosition().x;
+    float aboveWater;
+    float lowestY = 3.4028235e38f;  // [CHOSEN, not recovered] constant value not confirmed
+    float deepest = 0.0f;
+    const float* const m = m_object->getAbsoluteTransformation().m;
+
+    Vec3 adjustMean;
+    int contactCount = 0;
+    int vertexCount = 5;
+
+    for (int i = 0; i < vertexCount; ++i)
+    {
+        Vec3 rotated;
+        {
+            const float* const v =
+                static_cast<const float*>(mesh->getVertexVector(1)) + i * 3;
+            const Vec3 scaled(scale * v[0], scale * v[1], scale * v[2]);
+            rotated.set(m[0] * scaled.x + m[4] * scaled.y + m[8] * scaled.z,
+                        m[1] * scaled.x + m[5] * scaled.y + m[9] * scaled.z,
+                        m[2] * scaled.x + m[6] * scaled.y + m[10] * scaled.z);
+        }
+        world.set(rotated.x + position[0], rotated.y + position[1], rotated.z + position[2]);
+
+        Vec3 relative;
+        Vec3 speed;
+        unsigned char surfaceMaterial;
+        const TerrainContactHeight surface =
+            static_cast<IHeightmapCluster*>(heightmapCluster)
+                ->getHeightAndNormalInWorldCoords(world.x, world.z, normal, surfaceMaterial);
+        float depth = world.y - surface;
+        if (depth <= 0.0f)
+        {
+            deepest = depth > deepest ? deepest : depth;
+            if (scale < 1.0f)
+                depth = *g_soldierCollisionAdjustModifier / scale * depth;
+
+            point.set(world.x, surface, world.z);
+            intersecting = true;
+
+            {
+                Vec3 difference;
+                const Vec3 right(position[0], position[1], position[2]);
+                const Vec3 left(point.x, point.y, point.z);
+                difference.set(left.x - right.x, left.y - right.y, left.z - right.z);
+                soldierVecSet(relative, difference);
+            }
+            soldierVecSet(speed, node->getTangentSpeed(point));
+
+            const int meshMaterial =
+                static_cast<unsigned short>(mesh->getMaterialForVertex(1, i));
+            if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z > 0.1f  // [CHOSEN, not recovered] constant value not confirmed
+                && *g_soldierTakeFallDamage)
+                m_object->handleCollision(0, speed, normal, relative, meshMaterial,
+                                          surfaceMaterial, 0, 0);
+
+            const float impulseDepth = depth * normal.y;
+            internalImpulseOn(speed, normal, impulseDepth, meshMaterial, surfaceMaterial, i == 0);
+
+            if (i == 0)
+            {
+                Vec3& feetContactNormal = m_feetContactNormal;
+                if (normal.y > m_feetContactNormal.y)
+                {
+                    soldierVecSet(feetContactNormal, normal);
+                    m_byteFA = true;
+                }
+            }
+
+            addAdjustVector(&adjustMean, &point, contactCount);
+            ++contactCount;
+        }
+        if (lowestY > world.y)
+            lowestY = world.y;
+    }
+
+    if (scale < 1.0f)
+        return deepest;
+
+    const float water = static_cast<IHeightmapCluster*>(heightmapCluster)
+        ->getWaterLevelInWorldCoords(position[0], position[2]);
+    aboveWater = lowestY - water;
+    if (aboveWater < 0.0f)
+    {
+        if (node->getUnderWater() <= 0.0f)
+        {
+            m_object->handleCollision(0, node->getPositionalSpeed(), Vec3(0.0f, 1.0f, 0.0f),
+                                      Vec3(0.0f, water - position[1], 0.0f),
+                                      static_cast<unsigned short>(mesh->getMaterialForVertex(1, 0)),
+                                      1, 0, 0);
+        }
+        node->setUnderWater(-aboveWater);
+
+        if (aboveWater < -0.30000001f)  // [CHOSEN, not recovered] constant value not confirmed
+        {
+            float factor;
+            if (aboveWater > -1.0f)
+            {
+                const float squared = aboveWater * aboveWater;
+                const float limited = squared < 1.0f ? squared : 1.0f;
+                factor = -limited;
+            }
+            else
+            {
+                factor = aboveWater;
+            }
+            const float gravity =
+                static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity() * factor;
+            const float lift = node->getGravityModifier() * gravity;
+            const Vec3 acceleration(0.0f, lift, 0.0f);
+            node->addAccelerationAtRelativePosition(Vec3::getZero(), acceleration);
+        }
+
+        static_cast<IHeightmapCluster*>(heightmapCluster)
+            ->getHeightInWorldCoords(position[0], position[2]);
+
+        if (-aboveWater >= *g_startFloat)
+            m_isFloating = true;
+        else if (-aboveWater < *g_stopFloat)
+            m_isFloating = false;
+
+        if (m_isFloating == true)
+        {
+            soldierVecStore(m_feetContactNormal, 0.0f, 1.0f, 0.0f);
+            m_averageFriction = 1.0f;
+            soldierVecSet(m_positionalAdjusts3, node->getTangentSpeed(point));
+        }
+    }
+    else
+    {
+        node->setUnderWater(0.0f);
+        m_isFloating = false;
+    }
+
+    m_isIntersectingTerrain = intersecting;
+    soldierVecSet(m_intersectingTerrainPoint, adjustMean);
+    return deepest;
+}
+
 static void applyAccumulatedImpulse(IPhysicsNode* node, const Vec3& at, const Vec3& speedAdjust,
                                     float elasticity)
 /* RECON: unverified */ {

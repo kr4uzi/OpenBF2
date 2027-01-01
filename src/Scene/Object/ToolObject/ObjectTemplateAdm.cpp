@@ -821,7 +821,95 @@ bool ObjectTemplateAdm::saveAllTemplates(const std::string& path)  // [CHOSEN, n
     return true;
 }
 
- 
+bool isSpawnPoint(world::IObject* object);  // [CHOSEN, not recovered] forward declaration for chosen function order
+bool isObjectSpawner(world::IObject* object);  // [CHOSEN, not recovered] forward declaration for chosen function order
+bool isControlPoint(world::IObject* object);  // [CHOSEN, not recovered] forward declaration for chosen function order
+
+bool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints,  // [CHOSEN, not recovered] position in file chosen by register state
+                                       bool objectSpawners, bool controlPoints)
+{
+    typedef std::map<unsigned int, world::IObject*> ObjectMap;
+
+    const ObjectMap& initialObjects = world::objectManager->getAllObjectsFromGrid();
+    ObjectMap::const_iterator it;
+    for (it = initialObjects.begin(); it != initialObjects.end(); ++it)
+    {
+        world::IObject* object = it->second;
+        ObjectMap::const_iterator otherIt = it;
+        ++otherIt;
+        for (; otherIt != initialObjects.end(); ++otherIt)
+        {
+            world::IObject* other = otherIt->second;
+            if (object != other && object->getTemplate() == other->getTemplate())
+            {
+                const Vec3& position = object->getAbsoluteTransformation().getTranslation();
+                const Vec3& otherPosition = other->getAbsoluteTransformation().getTranslation();
+                const Vec3 delta(position.x - otherPosition.x, position.y - otherPosition.y,
+                                 position.z - otherPosition.z);
+                if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < 0.09f)  // [CHOSEN, not recovered] constant value not confirmed
+                {
+                    while (false)  // [CHOSEN, not recovered] compiled out message, only its stack space shows
+                        Debug(DebugTypeWarning, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] guessed type and form
+                            << "Removed object at the same position: " << other->getName();  // [CHOSEN, not recovered] guessed text
+                    other->destroy(true);
+                }
+            }
+        }
+    }
+    world::objectManager->destroyObjects();
+    std::string filename;
+    filename += path;
+    io::File file;
+    if (!file.open(filename, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+        return false;
+    const ObjectMap& objects = world::objectManager->getAllObjectsFromGrid();
+    ObjectMap::const_iterator objectIt;
+    for (objectIt = objects.begin(); objectIt != objects.end(); ++objectIt)
+    {
+        world::IObject* object = objectIt->second;
+        std::string name = object->getTemplate()->getName();
+        if (object && (object->getFlags() & 0x20000) &&
+            spawnPoints == isSpawnPoint(object) && objectSpawners == isObjectSpawner(object) &&
+            controlPoints == isControlPoint(object))
+        {
+            if (object->getParent())
+                continue;
+            if (!object->queryInterface(world::IID_ICameraObject))
+            {
+                std::ostringstream out;
+                out << "rem\nrem *** " << object->getName() << " ***\nrem\n";
+                file.write(out);
+                makeConsoleScript(object, file.getStream());
+            }
+        }
+    }
+    const ObjectMap& objectsAgain = world::objectManager->getAllObjectsFromGrid();
+    ObjectMap::const_iterator objectItAgain;
+    for (objectItAgain = objectsAgain.begin(); objectItAgain != objectsAgain.end(); ++objectItAgain)
+    {
+        world::IObject* object = objectItAgain->second;
+        std::string name = object->getTemplate()->getName();
+        if (object && (object->getFlags() & 0x20000) &&
+            spawnPoints == isSpawnPoint(object) && objectSpawners == isObjectSpawner(object) &&
+            controlPoints == isControlPoint(object))
+        {
+            if (object->getParent())
+                continue;
+            if (object->queryInterface(world::IID_ICameraObject))
+                continue;
+            if (m_flag1 || !object->queryInterface(world::IID_IPlayerControlObject))
+            {
+                std::ostringstream out;
+                out << "rem\nrem *** " << object->getName() << " ***\nrem\n";
+                file.write(out);
+                makeConsoleScript(object, file.getStream());
+            }
+        }
+    }
+    return true;
+}
+
+
 bool ObjectTemplateAdm::saveTemplateToFile(const std::string& templateName, const std::string&)
 /* RECON: different 33:51215 */ {
     StringHash<std::string> saved;
@@ -1288,83 +1376,6 @@ bool ObjectTemplateAdm::saveAllSpawnTemplates(const std::string& path, bool spaw
 }
 
 
-
-bool ObjectTemplateAdm::saveAllObjects(const std::string& path, bool spawnPoints,
-                                       bool objectSpawners, bool controlPoints)
-/* RECON: different 33:66641 */ {
-    typedef std::map<unsigned int, world::IObject*> ObjectMap;
-
-    const ObjectMap& initialObjects = world::objectManager->getAllObjectsFromGrid();
-    ObjectMap::const_iterator it;
-    for (it = initialObjects.begin(); it != initialObjects.end(); ++it)
-    {
-        world::IObject* object = it->second;
-        ObjectMap::const_iterator otherIt = it;
-        ++otherIt;
-        for (; otherIt != initialObjects.end(); ++otherIt)
-        {
-            world::IObject* other = otherIt->second;
-            if (object != other && object->getTemplate() == other->getTemplate())
-            {
-                const Mat4& first = object->getAbsoluteTransformation();
-                const Mat4& second = other->getAbsoluteTransformation();
-                 
-                 
-                const float x = static_cast<float>(first.m[12]) - second.m[12];
-                const float y = static_cast<float>(first.m[13]) - second.m[13];
-                const float z = static_cast<float>(first.m[14]) - second.m[14];
-                const Vec3 delta(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z));
-                (void)delta;
-                if ((x * x + y * y) + z * z < 0.09f)
-                    other->destroy(true);
-            }
-        }
-    }
-    world::objectManager->destroyObjects();
-    std::string filename;
-    filename += path;
-    io::File file;
-    if (!file.open(filename, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
-        return false;
-    const ObjectMap& objects = world::objectManager->getAllObjectsFromGrid();
-    ObjectMap::const_iterator objectIt;
-    for (objectIt = objects.begin(); objectIt != objects.end(); ++objectIt)
-    {
-        world::IObject* object = objectIt->second;
-        std::string name = object->getTemplate()->getName();
-        if (object && (object->getFlags() & 0x20000) &&
-            spawnPoints == isSpawnPoint(object) && objectSpawners == isObjectSpawner(object) &&
-            controlPoints == isControlPoint(object) && !object->getParent() &&
-            !object->queryInterface(world::IID_ICameraObject))
-        {
-            std::ostringstream out;
-            const std::string& objectName = object->getName();
-            out << "rem\nrem *** " << objectName << " ***\nrem\n";
-            file.write(out);
-            makeConsoleScript(object, file.getStream());
-        }
-    }
-    const ObjectMap& objectsAgain = world::objectManager->getAllObjectsFromGrid();
-    ObjectMap::const_iterator objectItAgain;
-    for (objectItAgain = objectsAgain.begin(); objectItAgain != objectsAgain.end(); ++objectItAgain)
-    {
-        world::IObject* object = objectItAgain->second;
-        std::string name = object->getTemplate()->getName();
-        if (object && (object->getFlags() & 0x20000) &&
-            spawnPoints == isSpawnPoint(object) && objectSpawners == isObjectSpawner(object) &&
-            controlPoints == isControlPoint(object) && !object->getParent() &&
-            !object->queryInterface(world::IID_ICameraObject) &&
-            (m_flag1 || !object->queryInterface(world::IID_IPlayerControlObject)))
-        {
-            std::ostringstream out;
-            const std::string& objectName = object->getName();
-            out << "rem\nrem *** " << objectName << " ***\nrem\n";
-            file.write(out);
-            makeConsoleScript(object, file.getStream());
-        }
-    }
-    return true;
-}
 
 static int stub_79(int*) /* RECON: stub 33:66641 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; stub_79(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_79(a); } return x+y+z; }  
 bool ObjectTemplateAdm::saveAllSpawners()

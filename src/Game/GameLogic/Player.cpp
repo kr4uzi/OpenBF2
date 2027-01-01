@@ -3635,30 +3635,15 @@ bool Player::getStateSync(io::BitStream* stream, world::IObject* object)
     typedef world::object_detail::LayoutAccess L;
     const unsigned int stateSyncStart = stream->getBitPosition();
 
-    {
-        unsigned int bit = getHitIndicator() ? 1u : 0u;           
-        stream->writeBits(&bit, 1);
-    }
-    {
-        unsigned int bit = m_isGivingReplenish ? 1u : 0u;
-        stream->writeBits(&bit, 1);
-    }
-    {
-        unsigned int bit = m_isGivingAbility ? 1u : 0u;
-        stream->writeBits(&bit, 1);
-    }
-    {
-        unsigned int bit = m_isRepairing ? 1u : 0u;
-        stream->writeBits(&bit, 1);
-    }
+    stream->writeBool(getHitIndicator());  // [CHOSEN, not recovered] form of this call chosen
+    stream->writeBool(m_isGivingReplenish);
+    stream->writeBool(m_isGivingAbility);
+    stream->writeBool(m_isRepairing);
 
     stream->writeBits(&m_squadInviteMask, 8);
 
     const bool hasHitDirection = m_someHitCounter != 0;
-    {
-        unsigned int bit = hasHitDirection ? 1u : 0u;
-        stream->writeBits(&bit, 1);
-    }
+    stream->writeBool(hasHitDirection);
     if (hasHitDirection)
     {
         double scaled = (m_hitFromDirection / 6.2831855 + 1.0) * 0.5;
@@ -3672,10 +3657,7 @@ bool Player::getStateSync(io::BitStream* stream, world::IObject* object)
     }
 
     const bool hasCameraShake = m_field194 != 0;
-    {
-        unsigned int bit = hasCameraShake ? 1u : 0u;
-        stream->writeBits(&bit, 1);
-    }
+    stream->writeBool(hasCameraShake);
     if (hasCameraShake)
     {
         float shake = m_cameraShake;
@@ -3707,10 +3689,7 @@ bool Player::getStateSync(io::BitStream* stream, world::IObject* object)
         for (int slot = 0; slot <= 2; ++slot)
         {
             const bool active = m_weaponSlotActive[slot];
-            {
-                unsigned int bit = active ? 1u : 0u;
-                stream->writeBits(&bit, 1);
-            }
+            stream->writeBool(active);
             if (!active)
             {
                  
@@ -3848,10 +3827,7 @@ bool Player::getStateSync(io::BitStream* stream, world::IObject* object)
 
     stream->writeBits(&m_spawnAtTick, 32);
 
-    {
-        unsigned int bit = m_isManDown ? 1u : 0u;
-        stream->writeBits(&bit, 1);
-    }
+    stream->writeBool(m_isManDown);
 
     int healthByte = 0;
     {
@@ -3891,18 +3867,9 @@ bool Player::getStateSync(io::BitStream* stream, world::IObject* object)
         stream->writeBits(&magnitude, 8);
     }
 
-    {
-        unsigned int bit = m_isInsideCP ? 1u : 0u;
-        stream->writeBits(&bit, 1);
-    }
-    {
-        unsigned int bit = m_field160[3] ? 1u : 0u;       
-        stream->writeBits(&bit, 1);
-    }
-    {
-        unsigned int bit = m_field160[4] ? 1u : 0u;       
-        stream->writeBits(&bit, 1);
-    }
+    stream->writeBool(m_isInsideCP);
+    stream->writeBool(m_field160[3]);
+    stream->writeBool(m_field160[4]);
 
     return true;
 }
@@ -3912,137 +3879,90 @@ bool Player::getStateSync(io::BitStream* stream, world::IObject* object)
  
  
  
+static inline float readUnitFloat(io::BitStream* stream, unsigned int bits)  // [CHOSEN, not recovered] helper name and place guessed
+/* RECON: unverified */ {
+    const unsigned int value = stream->readUnsigned(bits);
+    const unsigned int maxValue = (1u << bits) - 1u;
+    return static_cast<float>(static_cast<double>(value) / static_cast<double>(maxValue));
+}
+
+static inline int readRangedInt(io::BitStream* stream, int lower, int upper)  // [CHOSEN, not recovered] helper name and place guessed
+/* RECON: unverified */ {
+    const unsigned int range = static_cast<unsigned int>(upper - lower);
+    unsigned int bits = 0;
+    do
+        ++bits;
+    while (range + 1 > (1u << bits) - 1);
+    return static_cast<int>(stream->readUnsigned(bits)) + lower;
+}
+
 bool Player::setStateSync(io::BitStream* stream, world::IObject* object, double  )
-/* RECON: different 33:11729 */ {
+{
     typedef world::object_detail::LayoutAccess L;
 
-    unsigned int value = 0;
-    stream->readBits(&value, 1);
-    if (value == 1)
+    if (stream->readUnsigned(1) == 1)
         setHitIndicator(true);
 
-    value = 0;
-    stream->readBits(&value, 1);
-    m_isGivingReplenish = value == 1;
+    m_isGivingReplenish = stream->readUnsigned(1) == 1;
+    m_isGivingAbility = stream->readUnsigned(1) == 1;
+    m_isRepairing = stream->readUnsigned(1) == 1;
+    setSquadInviteMask(stream->readUnsigned(8));
 
-    value = 0;
-    stream->readBits(&value, 1);
-    m_isGivingAbility = value == 1;
-
-    value = 0;
-    stream->readBits(&value, 1);
-    m_isRepairing = value == 1;
-
-    value = 0;
-    stream->readBits(&value, 8);
-    setSquadInviteMask(value);
-
-    value = 0;
-    stream->readBits(&value, 1);
-    if (value == 1)
+    if (stream->readUnsigned(1) == 1)
     {
-        unsigned int directionByte = 0;
-        stream->readBits(&directionByte, 8);
-
-        double direction = static_cast<double>(directionByte) / 255.0;
-        direction = direction + direction - 1.0;
+        float direction = readUnitFloat(stream, 8) * 2.0f - 1.0f;
         if (std::fabs(direction) <= 0.0078431377f)
-            direction = 0.0;
+            direction = 0.0f;
 
-        const bool firstDirection = m_someHitCounter == 0;
-        m_hitFromDirection = static_cast<float>(direction * 6.2831855f);
-        if (firstDirection)
+        m_hitFromDirection = direction * 6.2831855f;
+        if (m_someHitCounter == 0)
             eventManager->postEvent(ECHud, 52, 0, 0.0f);
         m_someHitCounter = 2;
     }
     if (m_someHitCounter)
         --m_someHitCounter;
 
-    value = 0;
-    stream->readBits(&value, 1);
-    if (value == 1)
+    if (stream->readUnsigned(1) == 1)
     {
-        unsigned int shakeByte = 0;
-        stream->readBits(&shakeByte, 8);
-
-        const bool firstShake = m_field194 == 0;
-        m_cameraShake = static_cast<float>(
-            static_cast<double>(shakeByte) / 255.0 * 25.0);
-        if (firstShake && getCamera())
-            getCamera()->handleExplosion(m_cameraShake);        
+        m_cameraShake = readUnitFloat(stream, 8) * 25.0f;
+        if (m_field194 == 0 && getCamera())
+            getCamera()->handleExplosion(m_cameraShake);
         m_field194 = 2;
     }
     if (m_field194)
         --m_field194;
 
-    world::IPlayerControlObject* pco = 0;
-    for (world::IObject* walk = object; walk != 0; walk = walk->getParent())
-    {
-        pco = static_cast<world::IPlayerControlObject*>(
-            walk->queryInterface(world::IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
+    world::IPlayerControlObject* const pco = playerControlObjectFrom(object);
+    if (0)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
+        Debug(DEBUGTYPE_6, "Game/GameLogic/Player.cpp", __LINE__, "")  // [CHOSEN, not recovered] arguments of dead statement guessed
+            << "setStateSync" << std::string();  // [CHOSEN, not recovered] dead text and string guessed for stack space
 
     if (pco)
     {
-        world::IObject* const pcoObject = static_cast<world::IObject*>(
-            pco->queryInterface(world::IID_IObject));
-        updateWeaponLimits(pcoObject);
+        updateWeaponLimits(static_cast<world::IObject*>(
+            pco->queryInterface(world::IID_IObject)));
 
         for (int slot = 0; slot <= 2; ++slot)
         {
-            value = 0;
-            stream->readBits(&value, 1);
-            m_weaponSlotActive[slot] = value == 1;
-            if (!m_weaponSlotActive[slot])
-                continue;
-
-            value = 0;
-            stream->readBits(&value, 2);
-            m_array1C0[slot] = static_cast<int>(value);
-
-            value = 0;
-            stream->readBits(&value, 2);
-            m_array1F0[slot] = static_cast<int>(value);
-
-            value = 0;
-            stream->readBits(&value, 2);
-            m_array1B4[slot] = static_cast<int>(value);
-
-            unsigned int ammoBits = 0;
-            do
-                ++ammoBits;
-            while (((1u << ammoBits) - 1u) < 0x400u);
-            value = 0;
-            stream->readBits(&value, ammoBits);
-            m_ammoCountWeap1[slot] = static_cast<int>(value) - 1;
-
-            unsigned int magazineBits = 0;
-            do
-                ++magazineBits;
-            while (((1u << magazineBits) - 1u) < 0x200u);
-            value = 0;
-            stream->readBits(&value, magazineBits);
-            m_currNbMagsWeap1[slot] = static_cast<int>(value) - 1;
-
-            world::IObject* const weaponObject = pco->getActiveWeapon(slot);
-            if (weaponObject)
+            if ((m_weaponSlotActive[slot] = stream->readBool()))
             {
-                world::IWeaponObject* const weapon = static_cast<world::IWeaponObject*>(
-                    weaponObject->queryInterface(world::IID_IWeaponObject));
-                if (weapon)
+                m_array1C0[slot] = static_cast<int>(stream->readUnsigned(2));
+                m_array1F0[slot] = static_cast<int>(stream->readUnsigned(2));
+                m_array1B4[slot] = static_cast<int>(stream->readUnsigned(2));
+                m_ammoCountWeap1[slot] = readRangedInt(stream, 0, 1023) - 1;
+                m_currNbMagsWeap1[slot] = readRangedInt(stream, 0, 511) - 1;
+
+                world::IObject* const weaponObject = pco->getActiveWeapon(slot);
+                if (weaponObject)
                 {
-                    if (weapon->getUsesHeat())
+                    world::IWeaponObject* const weapon = static_cast<world::IWeaponObject*>(
+                        weaponObject->queryInterface(world::IID_IWeaponObject));
+                    if (weapon)
                     {
-                        value = 0;
-                        stream->readBits(&value, 8);
-                        m_weaponHeat[slot] = static_cast<float>(
-                            static_cast<double>(value) / 255.0 * 6.0);
-                    }
-                    else
-                    {
-                        m_weaponHeat[slot] = 0.0f;
+                        if (weapon->getUsesHeat())
+                            m_weaponHeat[slot] = readUnitFloat(stream, 8) * 6.0f;
+                        else
+                            m_weaponHeat[slot] = 0.0f;
                     }
                 }
             }
@@ -4054,22 +3974,12 @@ bool Player::setStateSync(io::BitStream* stream, world::IObject* object, double 
         forceSetClientAmmo(slotMask);
     }
 
-    value = 0;
-    stream->readBits(&value, 32);
-    m_spawnAtTick = value;
+    m_spawnAtTick = stream->readUnsigned(32);
+    m_isManDown = stream->readUnsigned(1) == 1;
 
-    value = 0;
-    stream->readBits(&value, 1);
-    m_isManDown = value == 1;
-
-    value = 0;
-    stream->readBits(&value, 1);
-    const bool negativeHealth = value == 1;
-    value = 0;
-    stream->readBits(&value, 8);
-    const int healthByte = negativeHealth
-        ? -static_cast<int>(value)
-        : static_cast<int>(value);
+    const int healthByte = stream->readUnsigned(1) == 1
+        ? -static_cast<int>(stream->readUnsigned(8))
+        : static_cast<int>(stream->readUnsigned(8));
 
     unsigned char* const block = static_cast<unsigned char*>(m_defaultVehicleWeak);
     world::IObject* const soldier =
@@ -4081,29 +3991,21 @@ bool Player::setStateSync(io::BitStream* stream, world::IObject* object, double 
             static_cast<world::ArmorGLComp*>(L::armorComponent(soldier));
         if (armor)
         {
-            const float hitPoints = armor->getMaxHitPoints() *
-                (static_cast<float>(healthByte) / 255.0f);
-            armor->setHitPoints(hitPoints);
+            const float healthFraction = static_cast<float>(healthByte) / 255.0f;
+            armor->setHitPoints(healthFraction * armor->getMaxHitPoints());
         }
     }
 
-    value = 0;
-    stream->readBits(&value, 1);
-    m_isInsideCP = value == 1;
+    m_isInsideCP = stream->readUnsigned(1) == 1;
+    m_field160[3] = stream->readUnsigned(1) == 1;
+    m_field160[4] = stream->readUnsigned(1) == 1;
 
-    value = 0;
-    stream->readBits(&value, 1);
-    m_field160[3] = value == 1;
-
-    value = 0;
-    stream->readBits(&value, 1);
-    m_field160[4] = value == 1;
-
-    if (!stream->hasError())
-        return true;
-
-    stream->clearError();
-    return false;
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return false;
+    }
+    return true;
 }
 
  

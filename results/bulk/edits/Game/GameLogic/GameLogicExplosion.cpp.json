@@ -107,6 +107,38 @@
     {
       "new": "",
       "old": "        const Vec3& position = m_explosionPos[buffer][i];\n        const Vec3& here = target->getAbsolutePosition();                             \n        Vec3 delta;                                                                   \n        delta.x = here.x - position.x;\n        delta.y = here.y - position.y;\n        delta.z = here.z - position.z;\n\n        gameLogic->giveDamage(target,                                                 \n                              m_explosionDamage[buffer][i],\n                              m_explosionPlayer[buffer][i].get(),\n                              alreadyHit,\n                              source,\n                              static_cast<int>(m_explosionTeam[buffer][i]),\n                              m_explosionWeapon[buffer][i].get(),\n                              m_explosionVehicle[buffer][i].get(),\n                              position, delta,\n                              -1, true, true, false);\n    }\n\n     \n     \n    m_explosionObject[buffer].clear();\n    m_explosionSourceObject[buffer].clear();\n    m_explosionDamage[buffer].clear();\n    m_explosionPlayer[buffer].clear();\n    m_explosionTeam[buffer].clear();\n    m_explosionWeapon[buffer].clear();\n    m_explosionVehicle[buffer].clear();\n    m_explosionPos[buffer].clear();\n}\n"
+    },
+    {
+      "new": "}\n\n\n}  \n\n",
+      "old": "}\n\n}  \n\n"
+    },
+    {
+      "new": "void GameLogicExplosion::serverUpdateExplosionDamage()\n{\n    int buffer;\n    if (m_currentExplosion == 0)\n    {\n        buffer = 0;\n        m_currentExplosion = 1;\n    }\n    else\n    {\n        buffer = 1;\n        m_currentExplosion = 0;\n    }\n\n",
+      "old": "void GameLogicExplosion::serverUpdateExplosionDamage()\n{\n\n"
+    },
+    {
+      "new": "    for (unsigned int i = 0; i < m_explosionObject[buffer].size(); ++i)\n",
+      "old": "    const int buffer = m_currentExplosion ? 1 : 0;\n    m_currentExplosion = m_currentExplosion ? 0 : 1;\n\n    const std::size_t count = m_explosionObject[buffer].size();\n    for (std::size_t i = 0; i < count; ++i)\n"
+    },
+    {
+      "new": "    {\n        std::list<WeakPtr<IPlayer> >* alreadyHit = 0;\n",
+      "old": "    {\n\n        std::list<WeakPtr<IPlayer> >* alreadyHit = 0;\n"
+    },
+    {
+      "new": "            IProjectileObject* projectile = static_cast<IProjectileObject*>(\n                static_cast<IBase*>(source->queryInterface(IID_IProjectileObject))); // [CHOSEN, not recovered] IBase step inferred from branch layout\n",
+      "old": "            GenericProjectile* const projectile = projectileFromObject(source);\n"
+    },
+    {
+      "new": "        if (target)\n        {\n            const Vec3& here = target->getAbsolutePosition();\n            const Vec3& position = m_explosionPos[buffer][i];\n            Vec3 direction(here.x - position.x, here.y - position.y, here.z - position.z);\n            gameLogic->giveDamage(target,\n                                  m_explosionDamage[buffer][i],\n                                  m_explosionPlayer[buffer][i].get(),\n                                  alreadyHit,\n                                  m_explosionSourceObject[buffer][i].get(),\n                                  m_explosionTeam[buffer][i],\n                                  m_explosionWeapon[buffer][i].get(),\n                                  m_explosionVehicle[buffer][i].get(),\n                                  m_explosionPos[buffer][i],\n                                  direction,\n                                  -1, true, true, false);\n        }\n        else if (m_explosionObject[buffer][i].get())\n        {\n            const Vec3& position = m_explosionPos[buffer][i];\n            const Vec3& here = m_explosionObject[buffer][i].get()->getAbsolutePosition();\n            Vec3 direction(position.x - here.x, position.y - here.y, position.z - here.z);\n            gameLogic->giveDamage(m_explosionObject[buffer][i].get(),\n                                  m_explosionDamage[buffer][i],\n                                  m_explosionPlayer[buffer][i].get(),\n                                  alreadyHit,\n                                  m_explosionSourceObject[buffer][i].get(),\n                                  m_explosionTeam[buffer][i],\n                                  m_explosionWeapon[buffer][i].get(),\n                                  m_explosionVehicle[buffer][i].get(),\n                                  m_explosionPos[buffer][i],\n                                  direction,\n                                  -1, true, true, false);\n        }\n",
+      "old": "        if (!target)\n            continue;\n\n        const Vec3& position = m_explosionPos[buffer][i];\n        const Vec3& here = target->getAbsolutePosition();\n        Vec3 delta;\n        delta.x = here.x - position.x;\n        delta.y = here.y - position.y;\n        delta.z = here.z - position.z;\n\n        gameLogic->giveDamage(target,\n                              m_explosionDamage[buffer][i],\n                              m_explosionPlayer[buffer][i].get(),\n                              alreadyHit,\n                              source,\n                              static_cast<int>(m_explosionTeam[buffer][i]),\n                              m_explosionWeapon[buffer][i].get(),\n                              m_explosionVehicle[buffer][i].get(),\n                              position, delta,\n                              -1, true, true, false);\n"
+    },
+    {
+      "new": "    m_explosionObject[buffer].resize(0);\n    m_explosionSourceObject[buffer].resize(0);\n    m_explosionDamage[buffer].resize(0);\n    m_explosionPlayer[buffer].resize(0);\n    m_explosionTeam[buffer].resize(0);\n    m_explosionWeapon[buffer].resize(0);\n    m_explosionVehicle[buffer].resize(0);\n    m_explosionPos[buffer].resize(0);\n",
+      "old": "    m_explosionObject[buffer].clear();\n    m_explosionSourceObject[buffer].clear();\n    m_explosionDamage[buffer].clear();\n    m_explosionPlayer[buffer].clear();\n    m_explosionTeam[buffer].clear();\n    m_explosionWeapon[buffer].clear();\n    m_explosionVehicle[buffer].clear();\n    m_explosionPos[buffer].clear();\n"
+    },
+    {
+      "new": "        else if (m_explosionObject[buffer][i].get()) // [CHOSEN, not recovered] branch looks redundant, form unconfirmed\n",
+      "old": "        else if (m_explosionObject[buffer][i].get())\n"
     }
   ],
   "version": 1

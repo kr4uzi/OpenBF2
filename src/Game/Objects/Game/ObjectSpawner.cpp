@@ -65,7 +65,7 @@ Vec3 debugMeshMaterialColors[] = {
 };
 
 namespace {
-inline Vec3 V3(float x, float y, float z) /* RECON: unverified */ { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }
+inline Vec3 V3(float x, float y, float z) /* RECON: unverified */ { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }    // [CHOSEN, not recovered] helper name and form are guessed
 
 inline void copySpawnerRow(float* dest, const float* source)
 /* RECON: unverified */ {
@@ -73,7 +73,7 @@ inline void copySpawnerRow(float* dest, const float* source)
     dest[3] = source[3];
 }
 
-struct SpawnRow : public Vec3
+struct SpawnRow : public Vec3    // [CHOSEN, not recovered] stands for the matrix row type
 {
     SpawnRow() : w(0.0f) /* RECON: unverified */ {}
     float w;
@@ -167,7 +167,7 @@ void* ObjectSpawner::queryInterface(unsigned int iid) const
 }
 
 namespace {
-inline IPlayerControlObject* pcoOf(IObject* object)
+inline IPlayerControlObject* pcoOf(IObject* object)    // [CHOSEN, not recovered] helper name is guessed
 /* RECON: unverified */ {
     for (IObject* o = object; o; o = o->getParent())
     {
@@ -324,7 +324,6 @@ ICollisionMesh* ObjectSpawner::getCollisionMesh(int  )
 }
 
  
-bool  ObjectSpawner::getHasUseButton()    { return static_cast<const ObjectSpawnerTemplate*>(getTemplate())->m_useButtonRadius > 0.0f; }
 float ObjectSpawner::getUseButtonRadius()
 {
     return static_cast<const ObjectSpawnerTemplate*>(getTemplate())->m_useButtonRadius;
@@ -351,7 +350,7 @@ bool armorTemplateCanBeDestroyed(IArmorGLComp* armor)
 
  
  
-inline IArmorGLComp* armorOf(IObject* object)
+inline IArmorGLComp* armorOf(IObject* object)    // [CHOSEN, not recovered] helper name is guessed
 /* RECON: unverified */ {
     for (IObject* o = object; o; o = o->getParent())
         if (IObjectComponent* comp = object_detail::LayoutAccess::armorComponent(o))
@@ -361,17 +360,49 @@ inline IArmorGLComp* armorOf(IObject* object)
 
  
 
-inline float distanceBetween(const Vec3& a, const Vec3& b)
+inline float distanceBetween(const Vec3& a, const Vec3& b)    // [CHOSEN, not recovered] helper name and split are guessed
 /* RECON: unverified */ {
+    const float* p = &a.x;    // [CHOSEN, not recovered] float pointer form gives load order
+    const float* q = &b.x;    // [CHOSEN, not recovered] float pointer form gives load order
     Vec3 delta;
-    const Vec3 first = a;
-    const Vec3 second = b;
-    delta.x = first.x - second.x;
-    delta.y = first.y - second.y;
-    delta.z = first.z - second.z;
+    const Vec3 first(p[0], p[1], p[2]);
+    const Vec3 second(q[0], q[1], q[2]);
+    delta.x = second.x - first.x;
+    delta.y = second.y - first.y;
+    delta.z = second.z - first.z;
     return sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
 }
-}  
+
+inline void setSpawnRow(float* row, float x, float y, float z, float w)    // [CHOSEN, not recovered] helper name and float pointer are guessed
+/* RECON: unverified */ {
+    row[0] = x;
+    row[1] = y;
+    row[2] = z;
+    row[3] = w;
+}
+
+struct SpawnTransform    // [CHOSEN, not recovered] stands for the matrix copy constructor
+{
+    SpawnRow row[4];
+
+    explicit SpawnTransform(const Mat4& source)    // [CHOSEN, not recovered] stands for the matrix copy constructor
+    /* RECON: unverified */ {
+        const float* m = source.m;    // [CHOSEN, not recovered] float pointer form gives load order
+        setSpawnRow(&row[0].x, m[0], m[1], m[2], m[3]);
+        setSpawnRow(&row[1].x, m[4], m[5], m[6], m[7]);
+        setSpawnRow(&row[2].x, m[8], m[9], m[10], m[11]);
+        setSpawnRow(&row[3].x, m[12], m[13], m[14], m[15]);
+    }
+};
+
+inline void addSpawnOffset(Vec3& position, const Vec3& offset)    // [CHOSEN, not recovered] stands for a vector += operator
+/* RECON: unverified */ {
+    const float* o = &offset.x;    // [CHOSEN, not recovered] float pointer form gives load order
+    position.x += o[0];
+    position.y += o[1];
+    position.z += o[2];
+}
+}
 
 extern IBase* heightmapCluster;                    
 
@@ -399,7 +430,7 @@ void getEngineFromChildsAndSiblings(IObject* object, IObject*& out)
  
  
 void ObjectSpawner::handleUpdate(float dt, unsigned int)
-/* RECON: different 33:16270 */ {
+{
     if (!game->queryInterface(IID_IGameServer))
         return;
 
@@ -417,11 +448,70 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
         if (t->m_objectTemplates[m_team].name.empty() || !t->m_objectTemplates[m_team].resolved)
             continue;
 
-        if (m_spawnedObjectIds[i] != -1)
+        if (m_spawnedObjectIds[i] == -1)
         {
-             
-            if (t->m_maxSpawnDelay == -1.0f || t->m_minSpawnDelay == -1.0f)    
-                return;                                   
+            if (firstEmptySlot != true)
+                continue;
+            if (m_spawnDelay <= 0.0f)
+            {
+                if (m_lastSpawnedId != -1)
+                {
+                    IObject* last = objectManager->getObjectFromGrid(m_lastSpawnedId);
+                    if (last)
+                    {
+                        IArmorGLComp* armor = armorOf(last);
+                        if (armor && armor->isDestroyed() == true)
+                        {
+                            const float distance = fabsf(distanceBetween(last->getAbsolutePosition(),
+                                                                         getAbsolutePosition()));
+                            if (m_template->m_radius > distance)
+                                game->destroyObject(last);
+                        }
+                    }
+                }
+                if (!getHasUseButton() || (getHasUseButton() && m_useButtonPressed))
+                {
+                    const int id = spawnObject();
+                    m_spawnedObjectIds[i] = id;
+                    m_lastSpawnedId = id;
+                    if (id == -1)
+                        m_spawnDelay = 1.0f;
+                }
+            }
+            else if (m_lastSpawnedId == -1)
+            {
+                m_spawnDelay -= dt;
+            }
+            else
+            {
+                IObject* last = objectManager->getObjectFromGrid(m_lastSpawnedId);
+                if (last)
+                {
+                    IArmorGLComp* armor = armorOf(last);
+                    if (armor && armor->isDestroyed() == true)
+                    {
+                        m_spawnDelay -= dt;
+                    }
+                    else
+                    {
+                        const float distance = fabsf(distanceBetween(last->getAbsolutePosition(),
+                                                                     getAbsolutePosition()));
+                        if (distance > m_template->m_radius)
+                            m_spawnDelay -= dt;
+                    }
+                }
+                else
+                {
+                    m_lastSpawnedId = -1;
+                    m_spawnDelay -= dt;
+                }
+            }
+            firstEmptySlot = false;
+        }
+        else
+        {
+            if (t->m_maxSpawnDelay == -1.0f || t->m_minSpawnDelay == -1.0f)
+                return;
             IObject* object = objectManager->getObjectFromGrid(m_spawnedObjectIds[i]);
             if (!object)
             {
@@ -433,68 +523,7 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
                 if (armor && armor->isDestroyed() == true)
                     m_spawnedObjectIds[i] = -1;
             }
-            continue;
         }
-
-         
-        if (firstEmptySlot != true)
-            continue;
-        if (m_spawnDelay <= 0.0f)                         
-        {
-            if (m_lastSpawnedId != -1)
-            {
-                IObject* last = objectManager->getObjectFromGrid(m_lastSpawnedId);
-                if (last)
-                {
-                    IArmorGLComp* armor = armorOf(last);
-                    if (armor && armor->isDestroyed() == true)
-                    {
-                        const float distance = fabsf(distanceBetween(last->getAbsolutePosition(),
-                                                                     getAbsolutePosition()));
-                        if (m_template->m_radius > distance)
-                            game->destroyObject(last);    
-                    }
-                }
-            }
-            if (getHasUseButton() == false ||
-                (getHasUseButton() == true && m_useButtonPressed))
-            {
-                const int id = spawnObject();
-                m_spawnedObjectIds[i] = id;
-                m_lastSpawnedId = id;
-                if (id == -1)
-                    m_spawnDelay = 1.0f;
-            }
-        }
-        else if (m_lastSpawnedId == -1)
-        {
-            m_spawnDelay -= dt;
-        }
-        else
-        {
-            IObject* last = objectManager->getObjectFromGrid(m_lastSpawnedId);
-            if (!last)
-            {
-                m_lastSpawnedId = -1;
-                m_spawnDelay -= dt;
-            }
-            else
-            {
-                IArmorGLComp* armor = armorOf(last);
-                if (armor && armor->isDestroyed() == true)
-                {
-                    m_spawnDelay -= dt;
-                }
-                else
-                {
-                    const float distance = fabsf(distanceBetween(last->getAbsolutePosition(),
-                                                                 getAbsolutePosition()));
-                    if (distance > m_template->m_radius)      
-                        m_spawnDelay -= dt;
-                }
-            }
-        }
-        firstEmptySlot = false;
     }
 
      
@@ -504,7 +533,7 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
         if (held)
         {
             IArmorGLComp* armor = armorOf(held);
-            bool release = false;
+            bool release = false;    // [CHOSEN, not recovered] flag local is not visible in listing
             if (armor && armor->isDestroyed())
                 release = true;
             else
@@ -514,7 +543,7 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
                  
                  
                  
-                if (!engine || 0.1f <= fabsf(static_cast<EngineBase*>(engine)->m_input))
+                if (!engine || !(fabsf(static_cast<EngineBase*>(engine)->m_input) < 0.1f)) // [CHOSEN, not recovered] constant value not visible in listing
                     release = true;
             }
             if (release)
@@ -527,18 +556,19 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
                 {
                     IPhysicsNode* rootNode = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(root));
                     if (rootNode)
-                        speed = rootNode->getTangentSpeed(held->getAbsolutePosition());    
+                    {
+                        const Vec3& tangent = rootNode->getTangentSpeed(held->getAbsolutePosition());
+                        speed.set(tangent.x, tangent.y, tangent.z);
+                    }
                 }
                 if (IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(held)))
                 {
                     node->reset(true);                    
                     node->setPositionalSpeed(speed);      
                 }
-                Mat4 transform = getAbsoluteTransformation();           
-                transform.m[12] += m_spawnOffset.x;                     
-                transform.m[13] += m_spawnOffset.y;
-                transform.m[14] += m_spawnOffset.z;
-                held->setAbsoluteTransformation(transform);             
+                SpawnTransform transform(getAbsoluteTransformation());    // [CHOSEN, not recovered] local type stands for the matrix
+                addSpawnOffset(transform.row[3], m_spawnOffset);
+                held->setAbsoluteTransformation(reinterpret_cast<const Mat4&>(transform));    // [CHOSEN, not recovered] cast stands for the matrix type
                 if (root)
                 {
                     if (IPlayerControlObject* rootPco = pcoOf(root))
@@ -555,7 +585,10 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
                 {
                     IPhysicsNode* rootNode = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(root));
                     if (rootNode)
-                        speed = rootNode->getTangentSpeed(held->getAbsolutePosition());
+                    {
+                        const Vec3& tangent = rootNode->getTangentSpeed(held->getAbsolutePosition());
+                        speed.set(tangent.x, tangent.y, tangent.z);
+                    }
                 }
                 if (IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(held)))
                 {
@@ -570,8 +603,10 @@ void ObjectSpawner::handleUpdate(float dt, unsigned int)
             }
         }
     }
-    m_useButtonPressed = false;                           
+    m_useButtonPressed = false;
 }
+
+bool  ObjectSpawner::getHasUseButton()    { return static_cast<const ObjectSpawnerTemplate*>(getTemplate())->m_useButtonRadius > 0.0f; }    // [CHOSEN, not recovered] after handleUpdate (two calls), exact place open
 
  
  

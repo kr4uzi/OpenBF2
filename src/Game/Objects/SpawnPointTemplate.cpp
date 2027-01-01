@@ -142,20 +142,32 @@ bool  SpawnPointTemplate::getAllowSpawnCloseToVehicle() const{ return m_allowSpa
 
  
  
-inline bool isSameVec3(const Vec3& a, const Vec3& b)
+inline bool isSameVec3(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name and place are guessed
 /* RECON: unverified */ {
     const float eps = 1.19209290e-7f;
-    return std::fabs(a.x - b.x) <= eps &&
-           std::fabs(a.y - b.y) <= eps &&
-           std::fabs(a.z - b.z) <= eps;
+    const float* p = &a.x; // [CHOSEN, not recovered] pointer reads keep the load order
+    const float* q = &b.x; // [CHOSEN, not recovered] pointer reads keep the load order
+    return std::fabs(p[0] - q[0]) <= eps &&
+           std::fabs(p[1] - q[1]) <= eps &&
+           std::fabs(p[2] - q[2]) <= eps;
+}
+
+inline bool isDifferentVec3(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name and place are guessed
+/* RECON: unverified */ {
+    return !isSameVec3(a, b);
 }
 
 bool SpawnPointTemplate::makeScript(io::IStream* stream)
 /* RECON: different 33:18606 */ {
     std::ostringstream out;
     if (!world::ObjectTemplate::makeScript(stream)) return false;
-    if (!isSameVec3(m_spawnPositionOffset, Vec3(0.0f, 1.02f, 0.0f)))
-        out << "ObjectTemplate.setSpawnPositionOffset " << m_spawnPositionOffset.x << '/' << m_spawnPositionOffset.y << '/' << m_spawnPositionOffset.z << std::endl;
+    if (isDifferentVec3(m_spawnPositionOffset, Vec3(0.0f, 1.02f, 0.0f)))
+    {
+        std::ostream& line = out << "ObjectTemplate.setSpawnPositionOffset "; // [CHOSEN, not recovered] local's name; kept stream is proven
+        line << m_spawnPositionOffset.x << '/';
+        line << m_spawnPositionOffset.y << '/';
+        line << m_spawnPositionOffset.z << std::endl;
+    }
     if (m_spawnPreventionDelay != 0.0f) out << "ObjectTemplate.setSpawnPreventionDelay " << m_spawnPreventionDelay << std::endl;
     if (m_group) out << "ObjectTemplate.setGroup " << static_cast<int>(m_group) << std::endl;
     if (m_controlPointId != 0xFFFFFFFFu) out << "ObjectTemplate.setControlPointId " << static_cast<int>(m_controlPointId) << std::endl;

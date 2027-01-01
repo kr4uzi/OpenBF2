@@ -107,10 +107,25 @@ void* ModInfo::queryInterface(unsigned int iid) const
  
  
  
+// Stand-in for a debug report which is compiled out of this build. The original shows only its
+// stack space (a text buffer, a 16 byte temporary, a call with five to eight argument words);
+// the wording and the use at these three places are not proven.
+#define MODINFO_REPORT(text, name) \
+    while (false) \
+    { \
+        char buffer[300]; \
+        char number[16]; \
+        sprintf(number, "%d", __LINE__); \
+        snprintf(buffer, sizeof(buffer), "%s: %s (%s)", text, name, number); \
+    }
+
 bool ModInfo::init()
 /* RECON: different 33:14852 */ {
     if (m_initialised)
+    {
+        MODINFO_REPORT("Mod info is already initialised", "ModInfo");  // [CHOSEN, not recovered] invented dead report for stack size
         return false;
+    }
 
      
     std::string modsPath("@ROOT@/");
@@ -119,20 +134,20 @@ bool ModInfo::init()
     std::list<io::FileInfo> modDirs;
     io::fileManager->findFiles(modsPath, false, modDirs);                
 
-    for (std::list<io::FileInfo>::iterator it = modDirs.begin(); it != modDirs.end(); ++it)
+    for (std::list<io::FileInfo>::const_iterator it = modDirs.begin(); it != modDirs.end(); ++it)
     {
         io::FileInfo entry = *it;                                        
 
-        if (!it->isDirectory)
-            continue;
+        if (it->isDirectory)
+        {
+            Mod mod;
+            std::string path("mods/");
+            path += entry.name;
+            mod.path = path;
 
-        Mod mod;                                                         
-        std::string path("mods/");                                       
-        path += entry.name;
-        mod.path = path;                                                 
-
-        if (parseModDesc(&mod))                                          
-            m_mods.push_back(mod);                                       
+            if (parseModDesc(&mod))
+                m_mods.push_back(mod);
+        }
     }
 
      
@@ -155,24 +170,25 @@ bool ModInfo::init()
             std::list<io::FileInfo> levelDirs;
             io::fileManager->findFiles(levelsPath, false, levelDirs);    
 
-            for (std::list<io::FileInfo>::iterator jt = levelDirs.begin();
+            for (std::list<io::FileInfo>::const_iterator jt = levelDirs.begin();
                  jt != levelDirs.end(); ++jt)
             {
-                if (!jt->isDirectory)
+                const io::FileInfo& info = *jt;
+                if (!info.isDirectory)
                     continue;
 
-                foundLevelDirs.push_back(jt->name);
+                foundLevelDirs.push_back(info.name);
 
-                Map map;                                                 
-                map.path = jt->name;                                     
+                Map map;
+                map.path = info.name;
 
-                if (parseMapDesc(&mod, levelsPath, &map))                
+                if (parseMapDesc(&mod, levelsPath, &map))
                     mod.maps.push_back(map);
             }
         }
     }
 
-    if (m_mods.empty())                                                  
+    if (m_mods.size() == 0)
         return false;
 
     m_initialised = true;                                                
@@ -226,18 +242,6 @@ bool ModInfo::parseModDesc(Mod* mod)
 
  
  
-// Stand-in for a debug report which is compiled out of this build. The original shows only its
-// stack space (a text buffer, a 16 byte temporary, a call with five to eight argument words);
-// the wording and the use at these two places are not proven.
-#define MODINFO_REPORT(text, name) \
-    while (false) \
-    { \
-        char buffer[300]; \
-        char number[16]; \
-        sprintf(number, "%d", __LINE__); \
-        snprintf(buffer, sizeof(buffer), "%s: %s (%s)", text, name, number); \
-    }
-
 bool ModInfo::parseMapDesc(Mod* mod, const std::string& levelsPath, Map* map)
 /* RECON: different 33:43725 */ {
     if (!map || !mod)                                        

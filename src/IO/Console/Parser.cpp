@@ -705,7 +705,8 @@ bool Parser::run(const std::string& fileName, const std::string& a1, const std::
                  const std::string& a3, const std::string& a4, const std::string& a5,
                  const std::string& a6, const std::string& a7, const std::string& a8,
                  std::string& result)
-/* RECON: different 33:53295 */ {
+{
+    { char text[320]; }  // [CHOSEN, not recovered] stack space of a compiled-out statement
     io::File file;
     std::string path(fileName);
     if (fileName.find('.') == std::string::npos)
@@ -720,6 +721,7 @@ bool Parser::run(const std::string& fileName, const std::string& a1, const std::
     if (size > 0)
     {
         char* buffer = new char[static_cast<unsigned int>(size) + 1];
+        { char text[288]; char more[32]; }  // [CHOSEN, not recovered] stack space of a compiled-out statement
         const unsigned int read = file.read(buffer, static_cast<unsigned int>(size));
         if (read != static_cast<unsigned int>(size))
         {
@@ -734,33 +736,25 @@ bool Parser::run(const std::string& fileName, const std::string& a1, const std::
         const int savedLine = m_currentScriptLine;
         m_currentScript.assign(path);
         m_currentScriptLine = 0;
-        unsigned int count = 8;
-        if (a8.empty())
-        {
+        int count;
+        if (!a8.empty())
+            count = 8;
+        else if (!a7.empty())
             count = 7;
-            if (a7.empty())
-            {
-                count = 6;
-                if (a6.empty())
-                {
-                    count = 5;
-                    if (a5.empty())
-                    {
-                        count = 4;
-                        if (a4.empty())
-                        {
-                            count = 3;
-                            if (a3.empty())
-                            {
-                                count = 2;
-                                if (a2.empty())
-                                    count = !a1.empty();
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        else if (!a6.empty())
+            count = 6;
+        else if (!a5.empty())
+            count = 5;
+        else if (!a4.empty())
+            count = 4;
+        else if (!a3.empty())
+            count = 3;
+        else if (!a2.empty())
+            count = 2;
+        else if (!a1.empty())
+            count = 1;
+        else
+            count = 0;
         std::stringstream number;
         number << count;
         addVariable("v_noArg", number.str());
@@ -773,24 +767,22 @@ bool Parser::run(const std::string& fileName, const std::string& a1, const std::
         addVariable("v_arg7", a7);
         addVariable("v_arg8", a8);
         addVariable("v_result", "");
-        std::istringstream stream((std::string(buffer)));
         char line[128];
-        for (;;)
+        std::istringstream stream((std::string(buffer)));
+        while (!stream.getline(line, 128).eof())
         {
-            stream.getline(line, 128);
-            if (stream.eof())
-                break;
+            std::string command(line);
             std::string ignored;
-            handleCommand(std::string(line), ignored, static_cast<AccessType>(2));
+            handleCommand(command, ignored, static_cast<AccessType>(2));
         }
         exchangeVariable("v_result", result);
         m_currentScript.assign(savedScript);
         m_currentScriptLine = savedLine;
-        while (m_depth > savedDepth)
+        while (savedDepth < m_depth)
             decDepth();
         delete[] buffer;
     }
-    io::Console::ignoredString_.clear();
+    g_ignoredString.clear();
     return true;
 }
 

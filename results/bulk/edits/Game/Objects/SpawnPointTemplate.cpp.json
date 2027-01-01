@@ -39,6 +39,18 @@
     {
       "new": "inline bool isSameVec3(const Vec3& a, const Vec3& b)\n{\n    const float eps = 1.19209290e-7f;\n    return std::fabs(a.x - b.x) <= eps &&\n           std::fabs(a.y - b.y) <= eps &&\n           std::fabs(a.z - b.z) <= eps;\n}\n\nbool SpawnPointTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream out;\n    if (!world::ObjectTemplate::makeScript(stream)) return false;\n    if (!isSameVec3(m_spawnPositionOffset, Vec3(0.0f, 1.02f, 0.0f)))\n",
       "old": "bool SpawnPointTemplate::makeScript(io::IStream* stream)\n{\n    std::ostringstream out;\n    if (!world::ObjectTemplate::makeScript(stream)) return false;\n    const float eps = 1.19209290e-7f;\n    if (!(std::fabs(m_spawnPositionOffset.x) <= eps &&\n          std::fabs(m_spawnPositionOffset.y - 1.02f) <= eps &&\n          std::fabs(m_spawnPositionOffset.z) <= eps))\n"
+    },
+    {
+      "new": "inline bool isSameVec3(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name and place are guessed\n",
+      "old": "inline bool isSameVec3(const Vec3& a, const Vec3& b)\n"
+    },
+    {
+      "new": "    const float* p = &a.x; // [CHOSEN, not recovered] pointer reads keep the load order\n    const float* q = &b.x; // [CHOSEN, not recovered] pointer reads keep the load order\n    return std::fabs(p[0] - q[0]) <= eps &&\n           std::fabs(p[1] - q[1]) <= eps &&\n           std::fabs(p[2] - q[2]) <= eps;\n}\n\ninline bool isDifferentVec3(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name and place are guessed\n{\n    return !isSameVec3(a, b);\n",
+      "old": "    return std::fabs(a.x - b.x) <= eps &&\n           std::fabs(a.y - b.y) <= eps &&\n           std::fabs(a.z - b.z) <= eps;\n"
+    },
+    {
+      "new": "    if (isDifferentVec3(m_spawnPositionOffset, Vec3(0.0f, 1.02f, 0.0f)))\n    {\n        std::ostream& line = out << \"ObjectTemplate.setSpawnPositionOffset \"; // [CHOSEN, not recovered] local's name; kept stream is proven\n        line << m_spawnPositionOffset.x << '/';\n        line << m_spawnPositionOffset.y << '/';\n        line << m_spawnPositionOffset.z << std::endl;\n    }\n",
+      "old": "    if (!isSameVec3(m_spawnPositionOffset, Vec3(0.0f, 1.02f, 0.0f)))\n        out << \"ObjectTemplate.setSpawnPositionOffset \" << m_spawnPositionOffset.x << '/' << m_spawnPositionOffset.y << '/' << m_spawnPositionOffset.z << std::endl;\n"
     }
   ],
   "version": 1

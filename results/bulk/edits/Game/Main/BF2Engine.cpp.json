@@ -263,6 +263,82 @@
     {
       "new": "class ScopedMutexLock // [CHOSEN, not recovered] invented helper class\n",
       "old": "class ScopedMutexLock\n"
+    },
+    {
+      "new": "namespace\n{\n// Same layout as SingletonRegInfo, which has no constructor in its shared header.\nstruct GameRegInfo // [CHOSEN, not recovered] stands for a SingletonRegInfo constructor\n{\n    GameRegInfo(const std::string& aName, IBase** aInstance, unsigned int aIid, unsigned int aClassId, int aFlags) // [CHOSEN, not recovered] invented helper constructor\n        : name(aName), instance(aInstance), iid(aIid), classId(aClassId), flags(aFlags)\n    {\n    }\n\n    operator const SingletonRegInfo&() const { return *reinterpret_cast<const SingletonRegInfo*>(this); } // [CHOSEN, not recovered] invented conversion to registered type\n\n    std::string  name;\n    IBase**      instance;\n    unsigned int iid;\n    unsigned int classId;\n    int          flags;\n};\n\ninline BF2Log* getLog(BF2Log* log) { return log; } // [CHOSEN, not recovered] stands for an inline log accessor\ninline const std::string& getServerIP(const ServerSettings* s) { return s->m_serverIP; } // [CHOSEN, not recovered] stands for an inline settings accessor\n}\n\n\n\n\nbool BF2Engine::startGame(bool noAutoJoin, bool startFromMenu)\n",
+      "old": " \n \n \nbool BF2Engine::startGame(bool noAutoJoin, bool startFromMenu)    \n"
+    },
+    {
+      "new": "    if (dwordB0)\n        ::operator delete(dwordB0);\n    dwordB0 = new char;\n",
+      "old": "    ::operator delete(dwordB0);                          \n    dwordB0 = new char;                                  \n"
+    },
+    {
+      "new": "        classManager->registerSingleton(\n            GameRegInfo(\"Game\", reinterpret_cast<IBase**>(&game), IID_IGame, CID_GameServer, 2)); // [CHOSEN, not recovered] helper instead of SingletonRegInfo constructor\n",
+      "old": "        SingletonRegInfo sri = { std::string(\"Game\"), reinterpret_cast<IBase**>(&game), IID_IGame, CID_GameServer, 2 };\n        classManager->registerSingleton(sri);            \n"
+    },
+    {
+      "new": "        if (!gameInit)\n            return false;\n",
+      "old": "        if (!gameInit)                                   \n            return false;                                \n"
+    },
+    {
+      "new": "\n\n\n        getLog(bf2Log)->renameAndReOpenPureLog(\"\", \"server\"); // [CHOSEN, not recovered] guessed accessor name, load order proven\n",
+      "old": "         \n         \n         \n        bf2Log->renameAndReOpenPureLog(\"\", \"server\");    \n"
+    },
+    {
+      "new": "            (IGameServer*)game->queryInterface(IID_IGameServer);\n        if (gameServer)\n        {\n            setGameLogic(CID_ServerGameLogic);\n",
+      "old": "            (IGameServer*)game->queryInterface(IID_IGameServer);         \n        if (!gameServer)\n            return ok;                                   \n                                                         \n"
+    },
+    {
+      "new": "            const bool logicInit = gameLogic->init();\n            BF2_HOST_TRACE_SITE(\"server gameLogic->init\", logicInit);\n            if (!logicInit)\n                return false;\n",
+      "old": "        setGameLogic(CID_ServerGameLogic);               \n                                                         \n        const bool logicInit = gameLogic->init();\n        BF2_HOST_TRACE_SITE(\"server gameLogic->init\", logicInit);\n        if (!logicInit)                                  \n            return false;\n"
+    },
+    {
+      "new": "            int port = serverSettings->m_serverPort;\n            if (settings->intGet(\"GSPort\", 16567) != 16567)\n                port = settings->intGet(\"GSPort\", 16567);\n\n            ok = gameServer->startServer(getServerIP(serverSettings), port, 0); // [CHOSEN, not recovered] guessed accessor name, load order proven\n            BF2_HOST_TRACE_SITE(\"server startServer\", ok);\n        }\n",
+      "old": "        int port = serverSettings->m_serverPort;           \n        if (settings->intGet(\"GSPort\", 16567) != 16567)  \n            port = settings->intGet(\"GSPort\", 16567);    \n                                                         \n        ok = gameServer->startServer(serverSettings->m_serverIP, port, 0);\n        BF2_HOST_TRACE_SITE(\"server startServer\", ok);\n"
+    },
+    {
+      "new": "\n\n\n        classManager->registerSingleton(\n            GameRegInfo(\"Game\", reinterpret_cast<IBase**>(&game), IID_IGame, CID_GameClient, 2)); // [CHOSEN, not recovered] helper instead of SingletonRegInfo constructor\n",
+      "old": "         \n         \n         \n        SingletonRegInfo sri = { std::string(\"Game\"), reinterpret_cast<IBase**>(&game), IID_IGame, CID_GameClient, 2 };\n        classManager->registerSingleton(sri);\n"
+    },
+    {
+      "new": "        getLog(bf2Log)->renameAndReOpenPureLog(\"\", \"client\"); // [CHOSEN, not recovered] guessed accessor name, load order proven\n",
+      "old": "        bf2Log->renameAndReOpenPureLog(\"\", \"client\");\n"
+    },
+    {
+      "new": "        if (gameClient && !noAutoJoin)\n        {\n            const std::string& joinAddress = settings->stringGet(\"GSJoinAddress\", \"127.0.0.1\");\n            const std::string& password    = settings->stringGet(\"GSPassword\", \"\");\n            int  port         = settings->intGet(\"GSPort\", 16567);\n#if DEDICATED\n            bool clPunkBuster = settings->boolGet(\"GSClPunkBuster\", false);\n#else\n",
+      "old": "        if (!gameClient)\n            return ok;                                   \n"
+    },
+    {
+      "new": "",
+      "old": "        if (noAutoJoin)\n            return ok;                                   \n"
+    },
+    {
+      "new": "            bool clPunkBuster = pb::clientRequest(settings->boolGet(\"GSClPunkBuster\", false));\n#endif\n",
+      "old": "        const std::string& joinAddress = settings->stringGet(\"GSJoinAddress\", \"127.0.0.1\");  \n        const std::string& password    = settings->stringGet(\"GSPassword\", \"\");              \n        int  port         = settings->intGet(\"GSPort\", 16567);                               \n         \n         \n        bool clPunkBuster = pb::clientRequest(settings->boolGet(\"GSClPunkBuster\", false));   \n"
+    },
+    {
+      "new": "\n            const int joinResult = gameClient->joinServer(joinAddress, port, password, 5.0f, clPunkBuster);\n            if (joinResult == 1)\n            {\n                ok = true;\n",
+      "old": "         \n        const int joinResult = gameClient->joinServer(joinAddress, port, password, 5.0f, clPunkBuster);\n        if (joinResult == 1)\n        {\n"
+    },
+    {
+      "new": "                static_cast<ui::ISwiffHost*>(classManager->getSingleton(\"SwiffHost\"))->setJoinPassword(std::string(\"\"));\n",
+      "old": "            static_cast<ui::ISwiffHost*>(classManager->getSingleton(\"SwiffHost\"))->setJoinPassword(std::string(\"\"));    \n"
+    },
+    {
+      "new": "            }\n            else\n            {\n                ok = false;\n#if DEDICATED\n                if (!isDedicated()) // [CHOSEN, not recovered] dead block, only its stack space shows\n                    Debug(DEBUGTYPE_6, \"Game/Main/BF2Engine.cpp\", __LINE__).getStream() << \"Failed to join server.\"; // [CHOSEN, not recovered] guessed text, fits 240 unused bytes\n#else\n                if (!isDedicated())\n                {\n                    ui::ISwiffHost* host = static_cast<ui::ISwiffHost*>(classManager->getSingleton(\"SwiffHost\"));\n                    switch (joinResult)\n                    {\n                    case 2:  host->setMessageId(11); break;\n                    case 3:  host->setMessageId(12); break;\n                    case 4:  host->setMessageId(8);  break;\n                    case 5:  host->setMessageId(9);  break;\n                    case 6:  host->setMessageId(13); break;\n                    case 7:  host->setMessageId(14); break;\n                    case 8:\n                    {\n                        std::string mod = host->getServerMod();\n                        IBase* modInfo = classManager->getSingleton(\"ModInfo\");\n                        if (!modInfo_vslot0x30(modInfo, mod))\n                        {\n                            if (compareIgnoreCase(mod, \"mods/xpack\") == 0)\n                                host->setMessageId(26);\n                            else if (compareIgnoreCase(mod, \"mods/xpack2\") == 0)\n                                host->setMessageId(27);\n                            else\n                                host->setMessageId(30);\n                        }\n",
+      "old": "            return ok;                                   \n        }\n"
+    },
+    {
+      "new": "\n\n                        else if (!modrestart::acceptableModPath(mod))\n                        {\n                            host->setMessageId(30);\n                            std::fprintf(stderr, \"Mod restart refused: mod path contains command-line syntax.\\n\");\n                            std::fflush(stderr);\n                        }\n                        else\n                            activateModAndJoinServer(mod, joinAddress);\n                        break;\n                    }\n                    case 9:  host->setMessageId(2);  break;\n                    default: host->setMessageId(15); break;\n                    }\n",
+      "old": "        ok = false;\n#if !DEDICATED\n        if (!isDedicated())                              \n        {\n            ui::ISwiffHost* host = static_cast<ui::ISwiffHost*>(classManager->getSingleton(\"SwiffHost\"));\n            switch (joinResult)\n            {\n            case 2:  host->setMessageId(11); break;\n            case 3:  host->setMessageId(12); break;\n            case 4:  host->setMessageId(8);  break;\n            case 5:  host->setMessageId(9);  break;\n            case 6:  host->setMessageId(13); break;\n            case 7:  host->setMessageId(14); break;\n            case 8:\n            {\n                std::string mod = host->getServerMod();                       \n                IBase* modInfo = classManager->getSingleton(\"ModInfo\");\n                if (!modInfo_vslot0x30(modInfo, mod))                           \n                {\n                    if (compareIgnoreCase(mod, \"mods/xpack\") == 0)              \n                        host->setMessageId(26);\n                    else if (compareIgnoreCase(mod, \"mods/xpack2\") == 0)\n                        host->setMessageId(27);\n                    else\n                        host->setMessageId(30);\n"
+    },
+    {
+      "new": "#endif\n",
+      "old": "                 \n                 \n                 \n                else if (!modrestart::acceptableModPath(mod))\n                {\n                    host->setMessageId(30);\n                    std::fprintf(stderr, \"Mod restart refused: mod path contains command-line syntax.\\n\");\n                    std::fflush(stderr);\n                }\n                else\n                    activateModAndJoinServer(mod, joinAddress);\n                break;\n            }\n            case 9:  host->setMessageId(2);  break;\n            default: host->setMessageId(15); break;\n"
+    },
+    {
+      "new": "            }\n        }\n    }\n\n",
+      "old": "            }\n        }\n#endif\n    }\n\n"
     }
   ],
   "version": 1

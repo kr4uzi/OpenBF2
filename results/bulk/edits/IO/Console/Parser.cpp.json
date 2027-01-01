@@ -415,6 +415,46 @@
     {
       "new": "    if (runScript)  // [CHOSEN, not recovered] invented call, never taken\n",
       "old": "    if (runScript)\n"
+    },
+    {
+      "new": "{\n    { char text[320]; }  // [CHOSEN, not recovered] stack space of a compiled-out statement\n    io::File file;\n",
+      "old": "{\n    io::File file;\n"
+    },
+    {
+      "new": "        char* buffer = new char[static_cast<unsigned int>(size) + 1];\n        { char text[288]; char more[32]; }  // [CHOSEN, not recovered] stack space of a compiled-out statement\n        const unsigned int read = file.read(buffer, static_cast<unsigned int>(size));\n",
+      "old": "        char* buffer = new char[static_cast<unsigned int>(size) + 1];\n        const unsigned int read = file.read(buffer, static_cast<unsigned int>(size));\n"
+    },
+    {
+      "new": "        int count;\n        if (!a8.empty())\n            count = 8;\n        else if (!a7.empty())\n",
+      "old": "        unsigned int count = 8;\n        if (a8.empty())\n        {\n"
+    },
+    {
+      "new": "        else if (!a6.empty())\n            count = 6;\n        else if (!a5.empty())\n            count = 5;\n        else if (!a4.empty())\n            count = 4;\n        else if (!a3.empty())\n            count = 3;\n        else if (!a2.empty())\n            count = 2;\n        else if (!a1.empty())\n            count = 1;\n        else\n            count = 0;\n",
+      "old": "            if (a7.empty())\n            {\n                count = 6;\n                if (a6.empty())\n                {\n                    count = 5;\n                    if (a5.empty())\n                    {\n                        count = 4;\n                        if (a4.empty())\n                        {\n                            count = 3;\n                            if (a3.empty())\n                            {\n                                count = 2;\n                                if (a2.empty())\n                                    count = !a1.empty();\n                            }\n                        }\n                    }\n                }\n            }\n        }\n"
+    },
+    {
+      "new": "        addVariable(\"v_result\", \"\");\n        char line[128];\n        std::istringstream stream((std::string(buffer)));\n",
+      "old": "        addVariable(\"v_result\", \"\");\n        std::istringstream stream((std::string(buffer)));\n"
+    },
+    {
+      "new": "        while (!stream.getline(line, 128).eof())\n",
+      "old": "        char line[128];\n        for (;;)\n"
+    },
+    {
+      "new": "            std::string command(line);\n",
+      "old": "            stream.getline(line, 128);\n            if (stream.eof())\n                break;\n"
+    },
+    {
+      "new": "            handleCommand(command, ignored, static_cast<AccessType>(2));\n",
+      "old": "            handleCommand(std::string(line), ignored, static_cast<AccessType>(2));\n"
+    },
+    {
+      "new": "        while (savedDepth < m_depth)\n",
+      "old": "        while (m_depth > savedDepth)\n"
+    },
+    {
+      "new": "    g_ignoredString.clear();\n",
+      "old": "    io::Console::ignoredString_.clear();\n"
     }
   ],
   "version": 1

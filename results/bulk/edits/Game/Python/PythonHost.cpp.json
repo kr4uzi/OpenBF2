@@ -347,6 +347,90 @@
     {
       "new": "        *reinterpret_cast<PyRef*>(&g_pyHostData->m_gameModeDeinit) = deinit;  // [CHOSEN, not recovered] cast of the member guessed\n",
       "old": "        *reinterpret_cast<PyRef*>(&g_pyHostData->m_gameModeDeinit) = deinit;\n"
+    },
+    {
+      "new": "    TemplatePredicator() {}\n",
+      "old": "    TemplatePredicator() : m_objectTemplate(0) {}\n"
+    },
+    {
+      "new": "\nstruct TriggerTransform  // [CHOSEN, not recovered] stands for the row-wise Mat4 copy\n{\n    Vec4 rows[4];\n\n    static void setRow(Vec4& row, float x, float y, float z, float w)  // [CHOSEN, not recovered] helper and its name are guessed\n    {\n        row.x = x;\n        row.y = y;\n        row.z = z;\n        row.w = w;\n    }\n\n    explicit TriggerTransform(const Mat4& source)\n    {\n        setRow(rows[0], source.m[0], source.m[1], source.m[2], source.m[3]);\n        setRow(rows[1], source.m[4], source.m[5], source.m[6], source.m[7]);\n        setRow(rows[2], source.m[8], source.m[9], source.m[10], source.m[11]);\n        setRow(rows[3], source.m[12], source.m[13], source.m[14], source.m[15]);\n    }\n\n    Vec3& translation() { return *reinterpret_cast<Vec3*>(&rows[3]); }  // [CHOSEN, not recovered] accessor name is guessed\n};\n\nstruct PositionSum : public Vec3  // [CHOSEN, not recovered] stands for the Vec3 sum temporary\n{\n    PositionSum(const Vec3& position, const Vec3& offset)\n        : Vec3(position.x + offset.x, position.y + offset.y, position.z + offset.z) {}\n};\n\nvoid PythonHost::updateTriggers()\n",
+      "old": "\nvoid PythonHost::updateTriggers()\n"
+    },
+    {
+      "new": "    if (m_data->m_triggers.empty())\n",
+      "old": "    std::list<RadiusTrigger>& triggers = m_data->m_triggers;\n\n    if (triggers.empty())\n"
+    },
+    {
+      "new": "\n    bool wrapped   = false;\n    int  remaining = 5;\n\n    std::vector<world::IObject*> objects(16);\n",
+      "old": "\n     \n     \n    std::vector<world::IObject*> objects(16);\n"
+    },
+    {
+      "new": "\n    TemplatePredicator templatePredicator;\n",
+      "old": "\n     \n     \n    TemplatePredicator templatePredicator;\n"
+    },
+    {
+      "new": "",
+      "old": "    int  remaining = 5;                                       \n    bool wrapped   = false;                                   \n\n"
+    },
+    {
+      "new": "    {\n        if (m_data->m_triggerCursor == m_data->m_triggers.end())\n        {\n",
+      "old": "    {\n        if (m_data->m_triggerCursor == triggers.end())\n        {\n"
+    },
+    {
+      "new": "                break;\n            m_data->m_triggerCursor = m_data->m_triggers.begin();\n",
+      "old": "                break;                                        \n            m_data->m_triggerCursor = triggers.begin();\n"
+    },
+    {
+      "new": "\n        for (;;)\n        {\n        if (--remaining < 0)\n            return;\n\n        if (m_data->m_triggerCursor != m_data->m_triggers.end())\n        {\n            RadiusTrigger& trigger = *m_data->m_triggerCursor;\n            templatePredicator.m_objectTemplate = trigger.m_objectTemplate;\n\n            world::IObject* source = trigger.m_source.get();\n            BF_ASSERT(trigger.m_callback.isValid());  // [CHOSEN, not recovered] assertion condition guessed from frame space\n            if (source)\n            {\n                const Vec3& sourcePosition = source->getAbsolutePosition();\n                Vec3 centre(sourcePosition.x, sourcePosition.y, sourcePosition.z);\n                TriggerTransform xform(source->getAbsoluteTransformation());\n\n                bool soldiersOnly = false;\n\n                if (source->getTemplate()->getClassID() == world::CID_ControlPointTemplate)\n                {\n                    world::IControlPointTemplate* controlPoint =\n                        static_cast<world::IControlPointTemplate*>(\n                            source->getTemplate()->queryInterface(world::IID_IControlPointTemplate));\n\n                    if (controlPoint)\n                    {\n                        soldiersOnly = controlPoint->getForSoldierOnly();\n\n                        {\n                            const PositionSum moved(centre, controlPoint->getRadiusOffset());\n                            centre.set(moved.x, moved.y, moved.z);\n                        }\n                        {\n                            const PositionSum moved(xform.translation(), controlPoint->getRadiusOffset());\n                            xform.translation().set(moved.x, moved.y, moved.z);\n                        }\n                    }\n                }\n\n                objects.clear();\n\n                world::ObjectPredicator* const predicator =\n                    trigger.m_onlyPCO ? static_cast<world::ObjectPredicator*>(&pcoPredicator)\n                                      : static_cast<world::ObjectPredicator*>(&templatePredicator);\n                world::objectManager->getObjectsFromGrid(centre, trigger.m_radius, objects, predicator);\n\n                if (trigger.m_cullBehind)\n                {\n                    for (std::vector<world::IObject*>::size_type i = 0; i < objects.size(); )\n                    {\n                        const Vec3& objectPosition = objects[i]->getAbsolutePosition();\n                        const Vec3 position(objectPosition.x, objectPosition.y, objectPosition.z);\n                        const Vec3 delta(position.x - centre.x, position.y - centre.y, position.z - centre.z);\n\n                        if (delta.x * xform.rows[1].x + delta.y * xform.rows[1].y + delta.z * xform.rows[1].z < 0.0f)\n                            objects.erase(objects.begin() + i);\n                        else\n                            ++i;\n                    }\n                }\n\n                std::set<WeakPtr<world::IObject> > inside;\n                for (std::vector<world::IObject*>::size_type i = 0; i < objects.size(); ++i)\n                    inside.insert(objects[i]->getWeakPtr());\n\n                std::list<WeakPtr<world::IObject> > changed;\n                std::set_symmetric_difference(inside.begin(), inside.end(),\n                                              trigger.m_inside.begin(), trigger.m_inside.end(),\n                                              std::back_inserter(changed));\n\n                std::list<WeakPtr<world::IObject> > entered;\n                std::set_difference(changed.begin(), changed.end(),\n                                    trigger.m_inside.begin(), trigger.m_inside.end(),\n                                    std::back_inserter(entered));\n\n                std::list<WeakPtr<world::IObject> > exited;\n                std::set_difference(changed.begin(), changed.end(),\n                                    inside.begin(), inside.end(),\n                                    std::back_inserter(exited));\n\n                trigger.m_inside = inside;\n\n                for (std::list<WeakPtr<world::IObject> >::iterator it = entered.begin();\n                     it != entered.end(); ++it)\n                {\n                    world::IObject* object = it->get();\n                    if (object)\n                    {\n                        bool accepted;\n                        if (!soldiersOnly)\n                            accepted = true;\n                        else\n                            accepted = object->getTemplate()->getClassID() == world::CID_SoldierTemplate;\n\n                        if (accepted)\n                            fireTriggerEvent(trigger, (TriggerMode)0, object);\n                    }\n                }\n\n                for (std::list<WeakPtr<world::IObject> >::iterator it = exited.begin();\n                     it != exited.end(); ++it)\n                {\n                    fireTriggerEvent(trigger, (TriggerMode)1, it->get());\n                }\n\n                ++m_data->m_triggerCursor;\n            }\n            else\n            {\n                m_data->m_triggers.erase(m_data->m_triggerCursor++);\n            }\n            break;\n",
+      "old": "\n        if (--remaining < 0)\n            break;\n"
+    },
+    {
+      "new": "",
+      "old": "\n         \n        if (m_data->m_triggerCursor == triggers.end())\n            continue;\n\n        RadiusTrigger& trigger = *m_data->m_triggerCursor;\n        templatePredicator.m_objectTemplate = trigger.m_objectTemplate;\n\n        world::IObject* source = trigger.m_source.get();\n        if (!source)\n        {\n             \n             \n            std::list<RadiusTrigger>::iterator dead = m_data->m_triggerCursor;\n            ++m_data->m_triggerCursor;\n            triggers.erase(dead);\n            continue;\n"
+    },
+    {
+      "new": "",
+      "old": "\n        Vec3 centre = source->getAbsolutePosition();          \n        Mat4 xform  = source->getAbsoluteTransformation();    \n\n        bool soldiersOnly = false;\n\n        const world::IObjectTemplate* objectTemplate = source->getTemplate();\n        if (objectTemplate->getClassID() == world::CID_ControlPointTemplate)\n        {\n            world::IControlPointTemplate* controlPoint =\n                static_cast<world::IControlPointTemplate*>(\n                    objectTemplate->queryInterface(world::IID_IControlPointTemplate));\n\n            if (controlPoint)\n            {\n                soldiersOnly = controlPoint->getForSoldierOnly();           \n\n                const Vec3 offset = controlPoint->getRadiusOffset();        \n                centre.x += offset.x;\n                centre.y += offset.y;\n                centre.z += offset.z;\n\n                 \n                 \n                 \n                const Vec3 offsetAgain = controlPoint->getRadiusOffset();\n                xform.m[12] += offsetAgain.x;\n                xform.m[13] += offsetAgain.y;\n                xform.m[14] += offsetAgain.z;\n            }\n"
+    },
+    {
+      "new": "",
+      "old": "\n        objects.clear();\n         \n        world::objectManager->getObjectsFromGrid(\n            centre, trigger.m_radius, objects,\n            trigger.m_onlyPCO ? static_cast<world::ObjectPredicator*>(&pcoPredicator)\n                              : static_cast<world::ObjectPredicator*>(&templatePredicator));\n\n        if (trigger.m_cullBehind)\n        {\n             \n             \n             \n            for (std::vector<world::IObject*>::size_type i = 0; i < objects.size(); )\n            {\n                const Vec3& p = objects[i]->getAbsolutePosition();\n                const float dx = p.x - centre.x;\n                const float dy = p.y - centre.y;\n                const float dz = p.z - centre.z;\n\n                if (dx * xform.m[4] + dy * xform.m[5] + dz * xform.m[6] < 0.0f)\n                    objects.erase(objects.begin() + i);\n                else\n                    ++i;\n            }\n        }\n\n         \n         \n        std::set<WeakPtr<world::IObject> > inside;\n        for (std::vector<world::IObject*>::size_type i = 0; i < objects.size(); ++i)\n            inside.insert(objects[i]->getWeakPtr());\n\n        std::list<WeakPtr<world::IObject> > changed;\n        std::set_symmetric_difference(inside.begin(), inside.end(),\n                                      trigger.m_inside.begin(), trigger.m_inside.end(),\n                                      std::back_inserter(changed));\n\n        std::list<WeakPtr<world::IObject> > entered;\n        std::set_difference(changed.begin(), changed.end(),\n                            trigger.m_inside.begin(), trigger.m_inside.end(),\n                            std::back_inserter(entered));\n\n        std::list<WeakPtr<world::IObject> > exited;\n        std::set_difference(changed.begin(), changed.end(),\n                            inside.begin(), inside.end(),\n                            std::back_inserter(exited));\n\n        trigger.m_inside = inside;                            \n\n         \n         \n         \n        for (std::list<WeakPtr<world::IObject> >::iterator it = entered.begin();\n             it != entered.end(); ++it)\n        {\n            world::IObject* object = it->get();\n            if (object)\n            {\n                if (!soldiersOnly ||\n                    object->getTemplate()->getClassID() == world::CID_SoldierTemplate)\n                {\n                     \n                     \n                     \n                    fireTriggerEvent(trigger, (TriggerMode)0, object);\n                }\n            }\n        }\n\n        for (std::list<WeakPtr<world::IObject> >::iterator it = exited.begin();\n             it != exited.end(); ++it)\n        {\n             \n            fireTriggerEvent(trigger, (TriggerMode)1, it->get());\n        }\n\n         \n         \n         \n         \n        if (m_data->m_triggerCursor != triggers.end())\n            ++m_data->m_triggerCursor;\n"
+    },
+    {
+      "new": "    TemplatePredicator() {}  // [CHOSEN, not recovered] member left unset, behaviour unconfirmed\n",
+      "old": "    TemplatePredicator() {}\n"
+    },
+    {
+      "new": "    explicit TriggerTransform(const Mat4& source)  // [CHOSEN, not recovered] part of the invented type\n",
+      "old": "    explicit TriggerTransform(const Mat4& source)\n"
+    },
+    {
+      "new": "    PositionSum(const Vec3& position, const Vec3& offset)  // [CHOSEN, not recovered] part of the invented type\n",
+      "old": "    PositionSum(const Vec3& position, const Vec3& offset)\n"
+    },
+    {
+      "new": "\n    for (;;)  // [CHOSEN, not recovered] form of the loop guessed\n    {\n",
+      "old": "\n    for (;;)\n    {\n"
+    },
+    {
+      "new": "        for (;;)  // [CHOSEN, not recovered] form of the loop guessed\n",
+      "old": "        for (;;)\n"
+    },
+    {
+      "new": "                            const PositionSum moved(centre, controlPoint->getRadiusOffset());  // [CHOSEN, not recovered] local temporary and name guessed\n",
+      "old": "                            const PositionSum moved(centre, controlPoint->getRadiusOffset());\n"
+    },
+    {
+      "new": "                            const PositionSum moved(xform.translation(), controlPoint->getRadiusOffset());  // [CHOSEN, not recovered] local temporary and name guessed\n",
+      "old": "                            const PositionSum moved(xform.translation(), controlPoint->getRadiusOffset());\n"
+    },
+    {
+      "new": "                world::ObjectPredicator* const predicator =  // [CHOSEN, not recovered] local variable and name guessed\n",
+      "old": "                world::ObjectPredicator* const predicator =\n"
+    },
+    {
+      "new": "                        bool accepted;  // [CHOSEN, not recovered] local variable and name guessed\n",
+      "old": "                        bool accepted;\n"
     }
   ],
   "version": 1

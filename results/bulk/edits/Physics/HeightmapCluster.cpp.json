@@ -127,6 +127,42 @@
     {
       "new": "    heightmap->setPos(static_cast<int>(sectorX * m_heightmapSize),\n                      static_cast<int>(sectorZ * m_heightmapSize));\n}\n",
       "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n    const int z = ((int)((static_cast<float>(sectorZ) * m_heightmapSize)));\n    const int x = ((int)((static_cast<float>(sectorX) * m_heightmapSize)));\n    heightmap->setPos(x, z);\n#else\n    heightmap->setPos(static_cast<int>(sectorX * m_heightmapSize),\n                      static_cast<int>(sectorZ * m_heightmapSize));       \n#endif\n}\n"
+    },
+    {
+      "new": " \nstatic inline void vec3Assign(Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] helper and its name are invented\n{\n    const float* values = &rhs.x; // [CHOSEN, not recovered] form as in Vec2; loads stay behind stores\n    self.set(values[0], values[1], values[2]); // [CHOSEN, not recovered] form; listing loads all, then stores\n}\n\nstatic inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] helper and its name are invented\n{\n    Vec3 result; // [CHOSEN, not recovered] component order guessed from listing\n    result.x = self.x - rhs.x; // [CHOSEN, not recovered] component order guessed from listing\n    result.y = self.y - rhs.y; // [CHOSEN, not recovered] component order guessed from listing\n    result.z = self.z - rhs.z; // [CHOSEN, not recovered] component order guessed from listing\n    return result; // [CHOSEN, not recovered] form follows vec3Sum\n}\n\nstatic inline Vec3 vec3Cross(const Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] helper and its name are invented\n{\n    Vec3 result; // [CHOSEN, not recovered] component order guessed from listing\n    result.x = self.y * rhs.z - self.z * rhs.y; // [CHOSEN, not recovered] component order guessed from listing\n    result.y = self.z * rhs.x - self.x * rhs.z; // [CHOSEN, not recovered] component order guessed from listing\n    result.z = self.x * rhs.y - self.y * rhs.x; // [CHOSEN, not recovered] component order guessed from listing\n    return result; // [CHOSEN, not recovered] form follows vec3Sum\n}\n\nvoid HeightmapCluster::intersectCameraRay()\n",
+      "old": " \nvoid HeightmapCluster::intersectCameraRay()\n"
+    },
+    {
+      "new": "                    from.set(transform.m[12], transform.m[13], transform.m[14]);\n                    direction.set(transform.m[8], transform.m[9], transform.m[10]);\n                    vec3Assign(g_freezedPlayerPosition, from); // [CHOSEN, not recovered] helper name; listing reuses loaded values\n                    vec3Assign(g_freezedPlayerDirection, direction); // [CHOSEN, not recovered] helper name; listing reuses loaded values\n",
+      "old": "                    from = Vec3(transform.m[12], transform.m[13], transform.m[14]);\n                    direction = Vec3(transform.m[8], transform.m[9], transform.m[10]);\n                    g_freezedPlayerPosition = from;\n                    g_freezedPlayerDirection = direction;\n"
+    },
+    {
+      "new": "    }\n    Vec3 rayFrom = from;\n    const float length = *Vars::getFloat(\"coll-ray-len\", 10.0f);\n",
+      "old": "    }\n    const float length = *Vars::getFloat(\"coll-ray-len\", 10.0f);\n"
+    },
+    {
+      "new": "    Vec3 rayTo = vec3Sum(from, Vec3(direction.x * length, direction.y * length, direction.z * length));\n",
+      "old": "    Vec3 to(from.x + direction.x * length, from.y + direction.y * length,\n            from.z + direction.z * length);\n"
+    },
+    {
+      "new": "    for (int i = 0; i < 34; ++i)\n",
+      "old": "    for (unsigned int i = 0; i < 34; ++i)\n"
+    },
+    {
+      "new": "        vec3Assign(rayFrom, starts[i]); // [CHOSEN, not recovered] helper name; listing loads all first\n        vec3Assign(rayTo, ends[i]); // [CHOSEN, not recovered] helper name; listing loads all first\n        if (intersectRayInWorldCoords(rayFrom, rayTo, hitPoint, fraction, normal, material, true) == true)\n        {\n            Vec3 toHit = vec3Difference(hitPoint, rayFrom); // [CHOSEN, not recovered] names; value only feeds the cross product\n            Vec3 ray = vec3Difference(rayTo, rayFrom); // [CHOSEN, not recovered] names; stored value has no later use\n            Vec3 cross = vec3Cross(toHit, ray); // [CHOSEN, not recovered] names; stored value has no later use\n            vec3Assign(toHit, vec3Difference(hitPoint, rayTo)); // [CHOSEN, not recovered] reuse of first vector, no later use\n        }\n",
+      "old": "        from = starts[i];\n        to = ends[i];\n        intersectRayInWorldCoords(from, to, hitPoint, fraction, normal, material, true);\n"
+    },
+    {
+      "new": "    Vec3 rayFrom = from; // [CHOSEN, not recovered] local name chosen\n",
+      "old": "    Vec3 rayFrom = from;\n"
+    },
+    {
+      "new": "    Vec3 rayTo = vec3Sum(from, Vec3(direction.x * length, direction.y * length, direction.z * length)); // [CHOSEN, not recovered] local name chosen\n",
+      "old": "    Vec3 rayTo = vec3Sum(from, Vec3(direction.x * length, direction.y * length, direction.z * length));\n"
+    },
+    {
+      "new": "        Vec3(747.994f, 61.0f, -492.89f), Vec3(747.994f, 61.0f, -492.89f), // [CHOSEN, not recovered] constant -492.89f not visible in listing\n",
+      "old": "        Vec3(747.994f, 61.0f, -492.89f), Vec3(747.994f, 61.0f, -492.89f),\n"
     }
   ],
   "version": 1

@@ -191,6 +191,90 @@
     {
       "new": "      m_spawnOffset(objectTemplate->m_spawnOffset.x,\n                    objectTemplate->m_spawnOffset.y,\n                    objectTemplate->m_spawnOffset.z),\n",
       "old": "      m_spawnOffset(V3(objectTemplate->m_spawnOffset.x,\n                       objectTemplate->m_spawnOffset.y,\n                       objectTemplate->m_spawnOffset.z)),\n"
+    },
+    {
+      "new": "inline Vec3 V3(float x, float y, float z) { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }    // [CHOSEN, not recovered] helper name and form are guessed\n",
+      "old": "inline Vec3 V3(float x, float y, float z) { Vec3 v; v.x = x; v.y = y; v.z = z; return v; }\n"
+    },
+    {
+      "new": "struct SpawnRow : public Vec3    // [CHOSEN, not recovered] stands for the matrix row type\n",
+      "old": "struct SpawnRow : public Vec3\n"
+    },
+    {
+      "new": "inline IPlayerControlObject* pcoOf(IObject* object)    // [CHOSEN, not recovered] helper name is guessed\n",
+      "old": "inline IPlayerControlObject* pcoOf(IObject* object)\n"
+    },
+    {
+      "new": "",
+      "old": "bool  ObjectSpawner::getHasUseButton()    { return static_cast<const ObjectSpawnerTemplate*>(getTemplate())->m_useButtonRadius > 0.0f; }\n"
+    },
+    {
+      "new": "inline IArmorGLComp* armorOf(IObject* object)    // [CHOSEN, not recovered] helper name is guessed\n",
+      "old": "inline IArmorGLComp* armorOf(IObject* object)\n"
+    },
+    {
+      "new": "inline float distanceBetween(const Vec3& a, const Vec3& b)    // [CHOSEN, not recovered] helper name and split are guessed\n",
+      "old": "inline float distanceBetween(const Vec3& a, const Vec3& b)\n"
+    },
+    {
+      "new": "{\n    const float* p = &a.x;    // [CHOSEN, not recovered] float pointer form gives load order\n    const float* q = &b.x;    // [CHOSEN, not recovered] float pointer form gives load order\n    Vec3 delta;\n",
+      "old": "{\n    Vec3 delta;\n"
+    },
+    {
+      "new": "    const Vec3 first(p[0], p[1], p[2]);\n    const Vec3 second(q[0], q[1], q[2]);\n    delta.x = second.x - first.x;\n    delta.y = second.y - first.y;\n    delta.z = second.z - first.z;\n",
+      "old": "    const Vec3 first = a;\n    const Vec3 second = b;\n    delta.x = first.x - second.x;\n    delta.y = first.y - second.y;\n    delta.z = first.z - second.z;\n"
+    },
+    {
+      "new": "}\n\ninline void setSpawnRow(float* row, float x, float y, float z, float w)    // [CHOSEN, not recovered] helper name and float pointer are guessed\n{\n    row[0] = x;\n    row[1] = y;\n    row[2] = z;\n    row[3] = w;\n}\n\nstruct SpawnTransform    // [CHOSEN, not recovered] stands for the matrix copy constructor\n{\n    SpawnRow row[4];\n\n    explicit SpawnTransform(const Mat4& source)    // [CHOSEN, not recovered] stands for the matrix copy constructor\n    {\n        const float* m = source.m;    // [CHOSEN, not recovered] float pointer form gives load order\n        setSpawnRow(&row[0].x, m[0], m[1], m[2], m[3]);\n        setSpawnRow(&row[1].x, m[4], m[5], m[6], m[7]);\n        setSpawnRow(&row[2].x, m[8], m[9], m[10], m[11]);\n        setSpawnRow(&row[3].x, m[12], m[13], m[14], m[15]);\n    }\n};\n\ninline void addSpawnOffset(Vec3& position, const Vec3& offset)    // [CHOSEN, not recovered] stands for a vector += operator\n{\n    const float* o = &offset.x;    // [CHOSEN, not recovered] float pointer form gives load order\n    position.x += o[0];\n    position.y += o[1];\n    position.z += o[2];\n}\n}\n\n",
+      "old": "}\n}  \n\n"
+    },
+    {
+      "new": "        if (m_spawnedObjectIds[i] == -1)\n",
+      "old": "        if (m_spawnedObjectIds[i] != -1)\n"
+    },
+    {
+      "new": "            if (firstEmptySlot != true)\n                continue;\n            if (m_spawnDelay <= 0.0f)\n            {\n                if (m_lastSpawnedId != -1)\n                {\n                    IObject* last = objectManager->getObjectFromGrid(m_lastSpawnedId);\n                    if (last)\n                    {\n                        IArmorGLComp* armor = armorOf(last);\n                        if (armor && armor->isDestroyed() == true)\n                        {\n                            const float distance = fabsf(distanceBetween(last->getAbsolutePosition(),\n                                                                         getAbsolutePosition()));\n                            if (m_template->m_radius > distance)\n                                game->destroyObject(last);\n                        }\n                    }\n                }\n                if (!getHasUseButton() || (getHasUseButton() && m_useButtonPressed))\n                {\n                    const int id = spawnObject();\n                    m_spawnedObjectIds[i] = id;\n                    m_lastSpawnedId = id;\n                    if (id == -1)\n                        m_spawnDelay = 1.0f;\n                }\n            }\n            else if (m_lastSpawnedId == -1)\n            {\n                m_spawnDelay -= dt;\n            }\n            else\n            {\n                IObject* last = objectManager->getObjectFromGrid(m_lastSpawnedId);\n                if (last)\n                {\n                    IArmorGLComp* armor = armorOf(last);\n                    if (armor && armor->isDestroyed() == true)\n                    {\n                        m_spawnDelay -= dt;\n                    }\n                    else\n                    {\n                        const float distance = fabsf(distanceBetween(last->getAbsolutePosition(),\n                                                                     getAbsolutePosition()));\n                        if (distance > m_template->m_radius)\n                            m_spawnDelay -= dt;\n                    }\n                }\n                else\n                {\n                    m_lastSpawnedId = -1;\n                    m_spawnDelay -= dt;\n                }\n            }\n            firstEmptySlot = false;\n        }\n        else\n        {\n            if (t->m_maxSpawnDelay == -1.0f || t->m_minSpawnDelay == -1.0f)\n                return;\n",
+      "old": "             \n            if (t->m_maxSpawnDelay == -1.0f || t->m_minSpawnDelay == -1.0f)    \n                return;                                   \n"
+    },
+    {
+      "new": "            }\n        }\n",
+      "old": "            }\n            continue;\n        }\n"
+    },
+    {
+      "new": "",
+      "old": "\n         \n        if (firstEmptySlot != true)\n            continue;\n        if (m_spawnDelay <= 0.0f)                         \n        {\n            if (m_lastSpawnedId != -1)\n            {\n                IObject* last = objectManager->getObjectFromGrid(m_lastSpawnedId);\n                if (last)\n                {\n                    IArmorGLComp* armor = armorOf(last);\n                    if (armor && armor->isDestroyed() == true)\n                    {\n                        const float distance = fabsf(distanceBetween(last->getAbsolutePosition(),\n                                                                     getAbsolutePosition()));\n                        if (m_template->m_radius > distance)\n                            game->destroyObject(last);    \n                    }\n                }\n            }\n            if (getHasUseButton() == false ||\n                (getHasUseButton() == true && m_useButtonPressed))\n            {\n                const int id = spawnObject();\n                m_spawnedObjectIds[i] = id;\n                m_lastSpawnedId = id;\n                if (id == -1)\n                    m_spawnDelay = 1.0f;\n            }\n        }\n        else if (m_lastSpawnedId == -1)\n        {\n            m_spawnDelay -= dt;\n        }\n        else\n        {\n            IObject* last = objectManager->getObjectFromGrid(m_lastSpawnedId);\n            if (!last)\n            {\n                m_lastSpawnedId = -1;\n                m_spawnDelay -= dt;\n            }\n            else\n            {\n                IArmorGLComp* armor = armorOf(last);\n                if (armor && armor->isDestroyed() == true)\n                {\n                    m_spawnDelay -= dt;\n                }\n                else\n                {\n                    const float distance = fabsf(distanceBetween(last->getAbsolutePosition(),\n                                                                 getAbsolutePosition()));\n                    if (distance > m_template->m_radius)      \n                        m_spawnDelay -= dt;\n                }\n            }\n        }\n        firstEmptySlot = false;\n"
+    },
+    {
+      "new": "            bool release = false;    // [CHOSEN, not recovered] flag local is not visible in listing\n",
+      "old": "            bool release = false;\n"
+    },
+    {
+      "new": "                if (!engine || !(fabsf(static_cast<EngineBase*>(engine)->m_input) < 0.1f))\n",
+      "old": "                if (!engine || 0.1f <= fabsf(static_cast<EngineBase*>(engine)->m_input))\n"
+    },
+    {
+      "new": "                    {\n                        const Vec3& tangent = rootNode->getTangentSpeed(held->getAbsolutePosition());\n                        speed.set(tangent.x, tangent.y, tangent.z);\n                    }\n",
+      "old": "                        speed = rootNode->getTangentSpeed(held->getAbsolutePosition());    \n"
+    },
+    {
+      "new": "                SpawnTransform transform(getAbsoluteTransformation());    // [CHOSEN, not recovered] local type stands for the matrix\n                addSpawnOffset(transform.row[3], m_spawnOffset);\n                held->setAbsoluteTransformation(reinterpret_cast<const Mat4&>(transform));    // [CHOSEN, not recovered] cast stands for the matrix type\n",
+      "old": "                Mat4 transform = getAbsoluteTransformation();           \n                transform.m[12] += m_spawnOffset.x;                     \n                transform.m[13] += m_spawnOffset.y;\n                transform.m[14] += m_spawnOffset.z;\n                held->setAbsoluteTransformation(transform);             \n"
+    },
+    {
+      "new": "                    {\n                        const Vec3& tangent = rootNode->getTangentSpeed(held->getAbsolutePosition());\n                        speed.set(tangent.x, tangent.y, tangent.z);\n                    }\n",
+      "old": "                        speed = rootNode->getTangentSpeed(held->getAbsolutePosition());\n"
+    },
+    {
+      "new": "    m_useButtonPressed = false;\n",
+      "old": "    m_useButtonPressed = false;                           \n"
+    },
+    {
+      "new": "}\n\nbool  ObjectSpawner::getHasUseButton()    { return static_cast<const ObjectSpawnerTemplate*>(getTemplate())->m_useButtonRadius > 0.0f; }    // [CHOSEN, not recovered] after handleUpdate (two calls), exact place open\n\n \n \n \nint ObjectSpawner::spawnObject()\n",
+      "old": "}\n\n \n \n \nint ObjectSpawner::spawnObject()\n"
+    },
+    {
+      "new": "                if (!engine || !(fabsf(static_cast<EngineBase*>(engine)->m_input) < 0.1f)) // [CHOSEN, not recovered] constant value not visible in listing\n",
+      "old": "                if (!engine || !(fabsf(static_cast<EngineBase*>(engine)->m_input) < 0.1f))\n"
     }
   ],
   "version": 1

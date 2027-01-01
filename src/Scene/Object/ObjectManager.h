@@ -415,7 +415,7 @@ private:
      
     bool         m_deletingAllObjects;                          
     std::map<unsigned int, IObject*> m_frameUpdateObjects;
-    char         m_unknownAfterFrameUpdateObjects[0xc];
+    std::vector<std::pair<float, IObject*> > m_lineCandidates;
     bool         m_inFrameUpdate;
     std::vector<IObject*> m_frameUpdateAddList;                 
     std::vector<IObject*> m_frameUpdateRemoveList;              
@@ -448,11 +448,11 @@ private:
     float        m_distanceCullConst;                           
     float        m_distanceCullConstPCO;                        
     float        m_minCullDistance;                             
-    int          m_overrideLineTestLod;                         
-    unsigned int m_newId;                                       
-     
+    char         m_unknownAfterMinCullDistance[4]; // [CHOSEN, not recovered] gap before the override lod, meaning unknown
+    unsigned int m_newId;
+    int          m_overrideLineTestLod;
     char         m_unknownRegisteredObjectsSlot[
-        sizeof(std::map<unsigned int, IObject*>)];
+        sizeof(std::map<unsigned int, IObject*>) - sizeof(int)];
                                                                 
                                                                 
     std::map<unsigned int, IObject*> m_allRegisteredGamePlayObjects;   
@@ -481,9 +481,9 @@ private:
      
      
      
-    std::vector<std::pair<float, IObject*> > m_lineCandidates;
-     
-     
+    char         m_unknownBeforeRendVisibleObjects[0xc]; // [CHOSEN, not recovered] keeps the offsets of the members below
+
+
     std::vector<IObject*> m_rendVisibleObjects;
     std::vector<IObject*> m_rendAllVisibleObjects;
      

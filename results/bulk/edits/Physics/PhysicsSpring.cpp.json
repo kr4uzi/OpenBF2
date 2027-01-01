@@ -151,6 +151,90 @@
     {
       "new": "    IObject* object = m_object;\n    if (m_template->m_rotateUV)                                                       \n        return;\n\n    const float degrees = 57.295776f * m_wheelAngle;\n\n    Mat4 transform;\n    if (object->getParent())\n        transform = object->getRelativeTransformation();\n    else\n        transform = object->getAbsoluteTransformation();\n\n    if (fabsf(degrees) > 1.19209290e-7f)\n    {\n        Mat4 rotation;\n        for (int i = 0; i < 16; ++i)\n            rotation.m[i] = 0.0f;\n        rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f;\n        setRotateAboutLine(rotation, degrees, *reinterpret_cast<const Vec3*>(&transform.m[0]));\n\n        Mat4 before(transform);\n        transform.rotMult(before, rotation);\n    }\n\n    if (object->getParent())\n        object->setRelativeTransformation(transform);                               \n    else\n        object->setAbsoluteTransformation(transform);                               \n}\n",
       "old": "    if (m_template->m_rotateUV)                                                       \n        return;\n\n    const float degrees = 57.295776f * m_wheelAngle;\n    const bool parented = m_object->getParent() != 0;                                 \n\n    Mat4 transform;\n    for (int i = 0; i < 16; ++i) transform.m[i] = 0.0f;\n    transform = parented ? m_object->getRelativeTransformation()                      \n                         : m_object->getAbsoluteTransformation();                     \n\n    if (fabsf(degrees) > 1.19209290e-7f)\n    {\n        Mat4 rotation = Mat4::getIdentity();\n        Vec3 axis;                                                                    \n        axis.x = transform.m[0];\n        axis.y = transform.m[1];\n        axis.z = transform.m[2];\n        setRotateAboutLine(rotation, degrees, axis);\n\n        const Mat4 before = transform;\n        transform.rotMult(before, rotation);\n    }\n\n    if (parented)\n        m_object->setRelativeTransformation(transform);                               \n    else\n        m_object->setAbsoluteTransformation(transform);                               \n}\n"
+    },
+    {
+      "new": "",
+      "old": "}\nvoid PhysicsSpring::setIsSleeping()\n{\n    if (*g_forceAwake == 1)\n    {\n        m_sleepiness = m_sleepTimeout;                                                \n        m_object->updateFlags(0x800u, 0u);                                            \n        return;\n    }\n    m_sleepiness = 0;\n    m_object->updateFlags(0u, 0x800u);\n    m_wheelAngle = 0.0f;\n}\nvoid PhysicsSpring::setSleepiness(int sleepiness)\n{\n    if (*g_forceAwake == 1)\n    {\n        m_sleepiness = m_sleepTimeout;\n        m_object->updateFlags(0x800u, 0u);\n        return;\n    }\n    if (*g_forceSleeping == 1)\n    {\n        m_sleepiness = 0;\n        m_object->updateFlags(0u, 0x800u);\n        return;\n    }\n    if (sleepiness <= 0)\n    {\n        if (object_detail::LayoutAccess::flags(m_object) & 0x800u)                    \n        {\n            m_object->updateFlags(0u, 0x800u);\n            const Mat4& inv = m_object->getParent()->getInvAbsoluteTransformation();   \n            const float* m = inv.m;\n            Vec3 d;\n            d.x = m[0] * m_deflection.x + m[4] * m_deflection.y + m[8]  * m_deflection.z;\n            d.y = m[1] * m_deflection.x + m[5] * m_deflection.y + m[9]  * m_deflection.z;\n            d.z = m[2] * m_deflection.x + m[6] * m_deflection.y + m[10] * m_deflection.z;\n            Vec3 rest(m_relationToParentPosition.x - d.x,\n                      m_relationToParentPosition.y - d.y,\n                      m_relationToParentPosition.z - d.z);\n            m_object->setRelativePosition(rest);                                      \n            m_wheelAngle = 0.0f;\n        }\n    }\n    else\n    {\n        if (!(object_detail::LayoutAccess::flags(m_object) & 0x800u))\n            m_object->updateFlags(0x800u, 0u);\n    }\n    m_sleepiness = sleepiness;\n}\n\nvoid PhysicsSpring::setIsSleepier()\n{\n    if (*g_forceAwake == 1)\n        return;\n    if (m_sleepiness > 1)\n    {\n        --m_sleepiness;\n    }\n    else if (m_sleepiness == 1)\n    {\n        m_sleepiness = 0;\n        m_object->updateFlags(0u, 0x800u);\n        m_wheelAngle = 0.0f;\n    }\n}\n\n\n \nvoid PhysicsSpring::setIsAwake()\n{\n    if (*g_forceSleeping == 1)\n        return;\n    if (m_sleepiness > 0)\n    {\n        m_sleepiness = m_sleepTimeout;\n        return;\n    }\n    m_object->updateFlags(0x800u, 0u);\n    m_sleepiness = m_sleepTimeout;\n"
+    },
+    {
+      "new": "\nnamespace {\n\ninline const float& component(const Vec3& v, int index) // [CHOSEN, not recovered] shared Vec3 has no indexed access\n{\n    return (&v.x)[index]; // [CHOSEN, not recovered] body of the guessed helper\n}\n\ninline void assign(Vec3& self, float x, float y, float z) // [CHOSEN, not recovered] shared Vec3 has no indexed assignment\n{\n    float* const out = &self.x; // [CHOSEN, not recovered] listing orders the stores like array writes\n    out[0] = x;\n    out[1] = y;\n    out[2] = z;\n}\n\nstruct SpringVector : public Vec3 // [CHOSEN, not recovered] shared Vec3 has no copy constructor or operators\n{\n    SpringVector(float x_, float y_, float z_) : Vec3(x_, y_, z_) {} // [CHOSEN, not recovered] helper member, name is a guess\n    SpringVector(const SpringVector& v) : Vec3(v.x, v.y, v.z) {} // [CHOSEN, not recovered] makes returned vectors construct in place\n    explicit SpringVector(const Vec3& v) : Vec3(component(v, 0), component(v, 1), component(v, 2)) {} // [CHOSEN, not recovered] copy reads all three before storing\n\n    SpringVector& operator*=(float scale) { x *= scale; y *= scale; z *= scale; return *this; } // [CHOSEN, not recovered] helper member, form is a guess\n};\n\ninline SpringVector operator+(const Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] file-local operator, shared header has none\n{\n    return SpringVector(self.x + rhs.x, self.y + rhs.y, self.z + rhs.z);\n}\n\ninline SpringVector operator-(const Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] file-local operator, shared header has none\n{\n    return SpringVector(self.x - rhs.x, self.y - rhs.y, self.z - rhs.z);\n}\n\ninline SpringVector operator-(const Vec3& self) // [CHOSEN, not recovered] file-local operator, shared header has none\n{\n    return SpringVector(-self.x, -self.y, -self.z);\n}\n\ninline SpringVector operator*(const Vec3& self, float scale) // [CHOSEN, not recovered] file-local operator, shared header has none\n{\n    return SpringVector(self.x * scale, self.y * scale, self.z * scale);\n}\n\nstruct SpringTransformation // [CHOSEN, not recovered] shared Mat4 has no zeroing constructor\n{\n    Vec4 rows[4]; // [CHOSEN, not recovered] member name is a guess\n\n    void setIdentity() // [CHOSEN, not recovered] helper member, name is a guess\n    {\n        rows[0].x = 1.0f; rows[0].y = 0.0f; rows[0].z = 0.0f; rows[0].w = 0.0f;\n        rows[1].x = 0.0f; rows[1].y = 1.0f; rows[1].z = 0.0f; rows[1].w = 0.0f;\n        rows[2].x = 0.0f; rows[2].y = 0.0f; rows[2].z = 1.0f; rows[2].w = 0.0f;\n        rows[3].x = 0.0f; rows[3].y = 0.0f; rows[3].z = 0.0f; rows[3].w = 1.0f;\n    }\n\n    void setTranslation(float x, float y, float z) // [CHOSEN, not recovered] helper member, name is a guess\n    {\n        rows[3].x = x;\n        rows[3].y = y;\n        rows[3].z = z;\n    }\n\n    void setTranslation(const Vec3& v) // [CHOSEN, not recovered] helper member, name is a guess\n    {\n        setTranslation(component(v, 0), component(v, 1), component(v, 2));\n    }\n};\n\n}\n\nvoid PhysicsSpring::updatePhysics(float dt)\n",
+      "old": "\n \n \n \n \nvoid PhysicsSpring::updatePhysics(float dt)\n"
+    },
+    {
+      "new": "",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n    using namespace response_arithmetic;\n"
+    },
+    {
+      "new": "    const int sleepiness = follow >= 0 ? follow : 0;\n    setSleepiness(sleepiness);\n",
+      "old": "#else\n    const int follow = root->getSleepiness() - 1;                                     \n#endif\n    setSleepiness(follow >= 0 ? follow : 0);\n"
+    },
+    {
+      "new": "    const SpringVector previous(m_deflection);\n",
+      "old": "    const Vec3 previous = m_deflection;                                               \n"
+    },
+    {
+      "new": "\n    const float* const pm = m_object->getParent()->getAbsoluteTransformation().m;\n",
+      "old": "     \n    const float* const pm = m_object->getParent()->getAbsoluteTransformation().m;     \n"
+    },
+    {
+      "new": "    Vec3 offset;\n#if !DEDICATED || defined(_WIN32)\n    const Vec3& relation = m_relationToParentPosition;\n",
+      "old": "    Vec3 offset;\n    const Vec3& relation = m_relationToParentPosition;\n"
+    },
+    {
+      "new": "     \n     \n    offset.x = ((float)(((((((pm[8])*(relation.z)))+(((pm[4])*(relation.y)))))+(((pm[0])*(relation.x))))));\n",
+      "old": "#if !DEDICATED || defined(_WIN32)\n     \n     \n    offset.x = ((float)(((((((pm[8])*(relation.z)))+(((pm[4])*(relation.y)))))+(((pm[0])*(relation.x))))));\n"
+    },
+    {
+      "new": "    const float x = component(m_relationToParentPosition, 0);\n    const float y = component(m_relationToParentPosition, 1);\n    const float z = component(m_relationToParentPosition, 2);\n    offset.set(pm[0] * x + pm[4] * y + pm[8] * z,\n               pm[1] * x + pm[5] * y + pm[9] * z,\n               pm[2] * x + pm[6] * y + pm[10] * z);\n",
+      "old": "    offset.set(pm[0] * relation.x + pm[4] * relation.y + pm[8] * relation.z,\n               pm[1] * relation.x + pm[5] * relation.y + pm[9] * relation.z,\n               pm[2] * relation.x + pm[6] * relation.y + pm[10] * relation.z);\n"
+    },
+    {
+      "new": "    const SpringVector arm = offset + m_object->getParent()->getAbsolutePosition() - root->getAbsolutePosition();\n",
+      "old": "    const Vec3& parentPosition = m_object->getParent()->getAbsolutePosition();         \n    Vec3 anchor;\n    anchor.x = parentPosition.x + offset.x;\n    anchor.y = parentPosition.y + offset.y;\n    anchor.z = parentPosition.z + offset.z;\n"
+    },
+    {
+      "new": "",
+      "old": "     \n    const Vec3& rootPosition = root->getAbsolutePosition();                           \n    Vec3 arm;\n    arm.x = anchor.x - rootPosition.x;\n    arm.y = anchor.y - rootPosition.y;\n    arm.z = anchor.z - rootPosition.z;\n"
+    },
+    {
+      "new": "    const SpringVector anchor = arm + root->getAbsolutePosition();\n",
+      "old": "     \n    const Vec3& rootPositionAgain = root->getAbsolutePosition();\n    anchor.x = rootPositionAgain.x + arm.x;\n    anchor.y = rootPositionAgain.y + arm.y;\n    anchor.z = rootPositionAgain.z + arm.z;\n"
+    },
+    {
+      "new": "    const SpringVector deflection = anchor - m_object->getAbsolutePosition();\n    assign(m_deflection, deflection.x, deflection.y, deflection.z);\n",
+      "old": "    const Vec3& wheelPosition = m_object->getAbsolutePosition();                      \n    m_deflection.x = anchor.x - wheelPosition.x;\n    m_deflection.y = anchor.y - wheelPosition.y;\n    m_deflection.z = anchor.z - wheelPosition.z;\n#if DEDICATED && !defined(_MSC_VER)\n     \n    const Vec3& deflection = m_deflection;\n#endif\n"
+    },
+    {
+      "new": "",
+      "old": "     \n    Mat4 seat = Mat4::getIdentity();\n    seat.m[12] = m_relationToParentPosition.x;\n    seat.m[13] = m_relationToParentPosition.y;\n    seat.m[14] = m_relationToParentPosition.z;\n    m_object->setRelativeTransformation(seat);                                        \n"
+    },
+    {
+      "new": "    SpringTransformation seat;\n    seat.setIdentity();\n    seat.setTranslation(m_relationToParentPosition);\n    m_object->setRelativeTransformation(reinterpret_cast<const Mat4&>(seat));\n",
+      "old": "     \n     \n#if DEDICATED && !defined(_MSC_VER)\n    const Vec3& velocityDeflection = deflection;\n#else\n    const Vec3& velocityDeflection = m_deflection;\n#endif\n    float invDt = ((1.0f)/(dt));\n    float deltaZ = ((velocityDeflection.z)-(previous.z));\n#if !DEDICATED || defined(_WIN32)\n     \n    invDt = (((float)(invDt)));\n    deltaZ = (((float)(deltaZ)));\n#endif\n    Vec3 velocity;\n    velocity.x = ((float)(((((velocityDeflection.x)-(previous.x)))*(invDt))));\n    velocity.y = ((float)(((((velocityDeflection.y)-(previous.y)))*(invDt))));\n    velocity.z = ((float)(((deltaZ)*(invDt))));\n"
+    },
+    {
+      "new": "\n\n    SpringVector velocity = deflection - previous;\n    velocity *= 1.0f / dt;\n\n    const float strength = m_template->getStrength();\n",
+      "old": "    const float strength = m_template->getStrength();                                 \n"
+    },
+    {
+      "new": "    const float k = strength * gravityScale;\n",
+      "old": "    const float k = ((float)(((gravityScale)*(strength))));\n"
+    },
+    {
+      "new": "    const SpringVector reaction = -(deflection * k + velocity * damping);\n",
+      "old": "    const Vector force=plus(times(load(deflection),(k)),times(load(velocity),(damping)));\n    const Vec3 reaction=stored(times(force,(-1)));\n"
+    },
+    {
+      "new": "        m_wheelSpin *= *g_wheelFrictionLoss2;\n",
+      "old": "        m_wheelSpin = *g_wheelFrictionLoss2 * m_wheelSpin;\n"
+    },
+    {
+      "new": "    m_wheelSpin *= *g_wheelFrictionLoss;\n",
+      "old": "    m_wheelSpin = *g_wheelFrictionLoss * m_wheelSpin;\n"
+    },
+    {
+      "new": "    rotateWheel(m_wheelSpin / getWheelRadius(), dt);\n}\n\nvoid PhysicsSpring::setIsSleeping() // [CHOSEN, not recovered] placed after updatePhysics for register state\n{\n    if (*g_forceAwake == 1)\n    {\n        m_sleepiness = m_sleepTimeout;\n        m_object->updateFlags(0x800u, 0u);\n        return;\n    }\n    m_sleepiness = 0;\n    m_object->updateFlags(0u, 0x800u);\n    m_wheelAngle = 0.0f;\n}\nvoid PhysicsSpring::setSleepiness(int sleepiness) // [CHOSEN, not recovered] placed after updatePhysics for register state\n{\n    if (*g_forceAwake == 1)\n    {\n        m_sleepiness = m_sleepTimeout;\n        m_object->updateFlags(0x800u, 0u);\n        return;\n    }\n    if (*g_forceSleeping == 1)\n    {\n        m_sleepiness = 0;\n        m_object->updateFlags(0u, 0x800u);\n        return;\n    }\n    if (sleepiness <= 0)\n    {\n        if (object_detail::LayoutAccess::flags(m_object) & 0x800u)\n        {\n            m_object->updateFlags(0u, 0x800u);\n            const Mat4& inv = m_object->getParent()->getInvAbsoluteTransformation();\n            const float* m = inv.m;\n            Vec3 d;\n            d.x = m[0] * m_deflection.x + m[4] * m_deflection.y + m[8]  * m_deflection.z;\n            d.y = m[1] * m_deflection.x + m[5] * m_deflection.y + m[9]  * m_deflection.z;\n            d.z = m[2] * m_deflection.x + m[6] * m_deflection.y + m[10] * m_deflection.z;\n            Vec3 rest(m_relationToParentPosition.x - d.x,\n                      m_relationToParentPosition.y - d.y,\n                      m_relationToParentPosition.z - d.z);\n            m_object->setRelativePosition(rest);\n            m_wheelAngle = 0.0f;\n        }\n    }\n    else\n    {\n        if (!(object_detail::LayoutAccess::flags(m_object) & 0x800u))\n            m_object->updateFlags(0x800u, 0u);\n    }\n    m_sleepiness = sleepiness;\n}\n\nvoid PhysicsSpring::setIsSleepier() // [CHOSEN, not recovered] placed after updatePhysics for register state\n{\n    if (*g_forceAwake == 1)\n        return;\n    if (m_sleepiness > 1)\n    {\n        --m_sleepiness;\n    }\n    else if (m_sleepiness == 1)\n    {\n        m_sleepiness = 0;\n        m_object->updateFlags(0u, 0x800u);\n        m_wheelAngle = 0.0f;\n    }\n}\n\nvoid PhysicsSpring::setIsAwake() // [CHOSEN, not recovered] placed after updatePhysics for register state\n{\n    if (*g_forceSleeping == 1)\n        return;\n    if (m_sleepiness > 0)\n    {\n        m_sleepiness = m_sleepTimeout;\n        return;\n    }\n    m_object->updateFlags(0x800u, 0u);\n    m_sleepiness = m_sleepTimeout;\n}\n\n \n \n \n",
+      "old": "    rotateWheel(m_wheelSpin / getWheelRadius(), dt);\n}\n\n \n \n \n"
     }
   ],
   "version": 1

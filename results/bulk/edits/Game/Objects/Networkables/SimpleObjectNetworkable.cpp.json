@@ -447,6 +447,74 @@
     {
       "new": "        m_records[m_next].hitPoints =\n            static_cast<int>(static_cast<float>(std::ceil(static_cast<double>(armor->getHitPoints()))));  // [CHOSEN, not recovered] platform split at this store removed\n        if (m_records[m_next].hitPoints != m_records[m_prev].hitPoints)\n",
       "old": "        m_records[m_next].hitPoints =\n            static_cast<int>(static_cast<float>(std::ceil(static_cast<double>(armor->getHitPoints()))));\n        if (m_records[m_next].hitPoints != m_records[m_prev].hitPoints)\n"
+    },
+    {
+      "new": " \nnamespace {\n// A vector whose copies read all three parts before the first write, as the listing shows them.\nstruct PredictionVector : public Vec3 // [CHOSEN, not recovered] stands for Vec3 with own copy members\n{\n    PredictionVector() {} // [CHOSEN, not recovered] part of the invented type\n    PredictionVector(float x_, float y_, float z_) : Vec3(x_, y_, z_) {} // [CHOSEN, not recovered] part of the invented type\n    PredictionVector(const PredictionVector& v) : Vec3(v.x, v.y, v.z) {} // [CHOSEN, not recovered] part of the invented type\n    explicit PredictionVector(const Vec3& v) : Vec3(v.x, v.y, v.z) {} // [CHOSEN, not recovered] part of the invented type\n    PredictionVector& operator=(const PredictionVector& v) { set(v.x, v.y, v.z); return *this; } // [CHOSEN, not recovered] part of the invented type\n};\n\nstruct PredictionQuat : public Quat // [CHOSEN, not recovered] stands for Quat with a default constructor\n{\n    PredictionQuat() { w = 1.0f; x = 0.0f; y = 0.0f; z = 0.0f; } // [CHOSEN, not recovered] part of the invented type\n};\n\ninline PredictionVector sumOf(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] invented helper function\n{\n    const float* const p = &a.x; // [CHOSEN, not recovered] keeps reads behind the product stores\n    return PredictionVector(b.x + p[0], b.y + p[1], b.z + p[2]);\n}\n\ninline PredictionVector differenceOf(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] invented helper function\n{\n    return PredictionVector(a.x - b.x, a.y - b.y, a.z - b.z);\n}\n\ninline PredictionVector scaled(const Vec3& v, float scale) // [CHOSEN, not recovered] invented helper function\n{\n    return PredictionVector(v.x * scale, v.y * scale, v.z * scale);\n}\n\n// An identity matrix built row by row; the listing clears four rows in a counted-down loop.\nstruct PredictionMatrix // [CHOSEN, not recovered] stands for a Mat4 identity constructor\n{\n    Vec4 rows[4]; // [CHOSEN, not recovered] part of the invented type\n    PredictionMatrix() { rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; } // [CHOSEN, not recovered] part of the invented type\n    Mat4& matrix() { return *reinterpret_cast<Mat4*>(this); } // [CHOSEN, not recovered] part of the invented type\n    void setTranslation(const Vec3& v) { setVec3(*reinterpret_cast<Vec3*>(&rows[3]), v); } // [CHOSEN, not recovered] part of the invented type\n};\n\ninline void setPredictedTransform(world::IObject* object, const Quat& rotation, const PredictionVector& start) // [CHOSEN, not recovered] invented helper function\n{\n    PredictionMatrix m;\n    rotation.toMat(m.matrix());\n    m.setTranslation(start);\n    if (object->getParent())\n        object->setRelativeTransformation(m.matrix());\n    else\n        object->setAbsoluteTransformation(m.matrix());\n}\n}\n\nvoid SimpleObjectNetworkable::predict(float now)\n",
+      "old": " \nvoid SimpleObjectNetworkable::predict(float now)\n"
+    },
+    {
+      "new": "    PredictionVector position;\n",
+      "old": "    Vec3 position;\n"
+    },
+    {
+      "new": "        setVec3(absolutePosition, comp->getAbsolutePosition());\n",
+      "old": "        absolutePosition = comp->getAbsolutePosition();\n"
+    },
+    {
+      "new": "        setPredictedTransform(m_object, rec.rotation,\n                              PredictionVector(rec.position.x, rec.position.y, rec.position.z));\n",
+      "old": "        world::IObject* const object = m_object;\n        const Quat& rotation = rec.rotation;\n        const Vec3 recordPosition = rec.position;\n        {\n            Mat4 m;\n            for (int i = 0; i < 4; ++i)\n            {\n                m.m[i * 4] = 0.0f;\n                m.m[i * 4 + 1] = 0.0f;\n                m.m[i * 4 + 2] = 0.0f;\n                m.m[i * 4 + 3] = 0.0f;\n            }\n            m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;\n            rotation.toMat(m);\n            m.m[12] = recordPosition.x;\n            m.m[13] = recordPosition.y;\n            m.m[14] = recordPosition.z;\n            if (object->getParent())\n                object->setRelativeTransformation(m);\n            else\n                object->setAbsoluteTransformation(m);\n        }\n"
+    },
+    {
+      "new": "\n    float factor = 1.0f; // [CHOSEN, not recovered] listing loads 1 before the count test\n    float span = 0.0f; // [CHOSEN, not recovered] listing loads 0 before the count test\n    if (static_cast<unsigned int>(m_count) > 1)\n",
+      "old": "\n    if (static_cast<unsigned int>(m_count) > 1)\n"
+    },
+    {
+      "new": "",
+      "old": "        UPDATE& rec = m_records[m_next];\n"
+    },
+    {
+      "new": "        span = m_records[m_next].time - m_records[previous].time;\n",
+      "old": "        const UPDATE& prevRec = m_records[previous];\n        const float span = rec.time - prevRec.time;\n"
+    },
+    {
+      "new": "            setVec3(m_records[m_next].vec38,\n                    scaled(differenceOf(m_records[m_next].position, m_records[previous].position),\n                           factor /= span / 1000.0f));\n",
+      "old": "            const float perSecond = 1.0f / (span / 1000.0f);\n            const Vec3 difference(rec.position.x - prevRec.position.x,\n                                  rec.position.y - prevRec.position.y,\n                                  rec.position.z - prevRec.position.z);\n            const Vec3 speed(difference.x * perSecond,\n                             difference.y * perSecond,\n                             difference.z * perSecond);\n            rec.vec38.x = speed.x;\n            rec.vec38.y = speed.y;\n            rec.vec38.z = speed.z;\n"
+    },
+    {
+      "new": "            m_records[m_next].vec38.set(0.0f, 0.0f, 0.0f);\n",
+      "old": "            rec.vec38 = Vec3(0.0f, 0.0f, 0.0f);\n"
+    },
+    {
+      "new": "        m_records[m_next].vec38.set(0.0f, 0.0f, 0.0f);\n",
+      "old": "        m_records[m_next].vec38 = Vec3(0.0f, 0.0f, 0.0f);\n"
+    },
+    {
+      "new": "    if (predictTime > m_records[m_next].time)\n",
+      "old": "    if (!(predictTime > m_records[m_next].time))\n"
+    },
+    {
+      "new": "        span = predictTime - m_records[m_next].time;\n        const float maxExtrap = static_cast<float>(\n            static_cast<unsigned int>(io::networkManager->getExtrapolationTime()));\n        if (maxExtrap >= span)\n        {\n            factor = span;\n            if (factor > maxExtrap)\n                factor = maxExtrap;\n            factor /= 1000.0f;\n\n            const Vec3& speed = m_records[m_next].vec38;\n            const float offsetX = speed.x * factor; // [CHOSEN, not recovered] listing reads speed before offset exists\n            const float offsetY = speed.y * factor; // [CHOSEN, not recovered] listing reads speed before offset exists\n            const float offsetZ = speed.z * factor; // [CHOSEN, not recovered] listing reads speed before offset exists\n            PredictionVector offset;\n            offset.set(offsetX, offsetY, offsetZ);\n            position = sumOf(m_records[m_next].position, offset);\n            setPredictedTransform(m_object, m_records[m_next].rotation, PredictionVector(position));\n            m_dword10 = 1;\n        }\n    }\n    else\n    {\n        unsigned int lo, hi;\n",
+      "old": "         \n        unsigned int lo = 0, hi = 0;\n"
+    },
+    {
+      "new": "            span = m_records[hi].time - m_records[lo].time;\n            if (span > 0.0f && span < 500.0f)\n",
+      "old": "            const float t0   = m_records[lo].time;\n            const float span = m_records[hi].time - t0;\n            if (span > 0.0 && span < 500.0)\n"
+    },
+    {
+      "new": "                factor = (span <= 1.0f) ? 1.0f : (predictTime - m_records[lo].time) / span;\n",
+      "old": "                const float frac = (span > 1.0f) ? (predictTime - t0) / span : 1.0f;\n"
+    },
+    {
+      "new": "                PredictionQuat blended;\n                PredictionVector blendedPosition;\n                blended.slerp(m_records[lo].rotation, m_records[hi].rotation, factor);\n                blendedPosition = sumOf(m_records[lo].position,\n                                        scaled(differenceOf(m_records[hi].position,\n                                                            m_records[lo].position), factor));\n                setPredictedTransform(m_object, blended, PredictionVector(blendedPosition));\n                m_dword10 = 2;\n",
+      "old": "                Quat blended;\n                blended.x = 0.0f; blended.y = 0.0f; blended.z = 0.0f; blended.w = 1.0f;\n                blended.slerp(m_records[lo].rotation, m_records[hi].rotation, frac);\n\n                const Vec3 difference(\n                    m_records[hi].position.x - m_records[lo].position.x,\n                    m_records[hi].position.y - m_records[lo].position.y,\n                    m_records[hi].position.z - m_records[lo].position.z);\n                const Vec3 offset(difference.x * frac,\n                                  difference.y * frac,\n                                  difference.z * frac);\n                position.x = offset.x + m_records[lo].position.x;\n                position.y = offset.y + m_records[lo].position.y;\n                position.z = offset.z + m_records[lo].position.z;\n\n                const Vec3 recordPosition = position;\n                world::IObject* const object = m_object;\n                Mat4 m;\n                for (int i = 0; i < 4; ++i)\n                {\n                    m.m[i * 4] = 0.0f;\n                    m.m[i * 4 + 1] = 0.0f;\n                    m.m[i * 4 + 2] = 0.0f;\n                    m.m[i * 4 + 3] = 0.0f;\n                }\n                m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;\n                blended.toMat(m);\n                m.m[12] = recordPosition.x;\n                m.m[13] = recordPosition.y;\n                m.m[14] = recordPosition.z;\n                if (object->getParent())\n                    object->setRelativeTransformation(m);\n                else\n                    object->setAbsoluteTransformation(m);\n                m_dword10 = 2;                        \n"
+    },
+    {
+      "new": "\n        const UPDATE& rec = m_records[m_next];\n        setPredictedTransform(m_object, rec.rotation,\n                              PredictionVector(rec.position.x, rec.position.y, rec.position.z));\n",
+      "old": "         \n        world::IObject* const object = m_object;\n        const Quat& rotation = m_records[m_next].rotation;\n        const Vec3 recordPosition = m_records[m_next].position;\n        Mat4 m;\n        for (int i = 0; i < 4; ++i)\n        {\n            m.m[i * 4] = 0.0f;\n            m.m[i * 4 + 1] = 0.0f;\n            m.m[i * 4 + 2] = 0.0f;\n            m.m[i * 4 + 3] = 0.0f;\n        }\n        m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;\n        rotation.toMat(m);\n        m.m[12] = recordPosition.x;\n        m.m[13] = recordPosition.y;\n        m.m[14] = recordPosition.z;\n        if (object->getParent())\n            object->setRelativeTransformation(m);\n        else\n            object->setAbsoluteTransformation(m);\n"
+    },
+    {
+      "new": "    BF_ASSERT(mode == 1); // [CHOSEN, not recovered] compiled-out assertion for unused stack space\n",
+      "old": "\n     \n    const float over = predictTime - m_records[m_next].time;\n    const float maxExtrap = static_cast<float>(\n        static_cast<unsigned int>(io::networkManager->getExtrapolationTime()));\n    if (maxExtrap >= over)\n    {\n        float t = over;\n        if (t > maxExtrap)\n            t = maxExtrap;\n        t /= 1000.0f;\n\n        const Vec3 offset(m_records[m_next].vec38.x * t,\n                          m_records[m_next].vec38.y * t,\n                          m_records[m_next].vec38.z * t);\n        position.x = offset.x + m_records[m_next].position.x;\n        position.y = offset.y + m_records[m_next].position.y;\n        position.z = offset.z + m_records[m_next].position.z;\n\n        const Vec3 recordPosition = position;\n        world::IObject* const object = m_object;\n        const Quat& rotation = m_records[m_next].rotation;\n        Mat4 m;\n        for (int i = 0; i < 4; ++i)\n        {\n            m.m[i * 4] = 0.0f;\n            m.m[i * 4 + 1] = 0.0f;\n            m.m[i * 4 + 2] = 0.0f;\n            m.m[i * 4 + 3] = 0.0f;\n        }\n        m.m[0] = m.m[5] = m.m[10] = m.m[15] = 1.0f;\n        rotation.toMat(m);\n        m.m[12] = recordPosition.x;\n        m.m[13] = recordPosition.y;\n        m.m[14] = recordPosition.z;\n        if (object->getParent())\n            object->setRelativeTransformation(m);\n        else\n            object->setAbsoluteTransformation(m);\n        m_dword10 = 1;                                \n    }\n     \n"
     }
   ],
   "version": 1

@@ -167,6 +167,58 @@
     {
       "new": "    char buffer[256];  // [CHOSEN, not recovered] unused buffer for stack size\n",
       "old": "    char buffer[256];\n"
+    },
+    {
+      "new": " \n// Stand-in for a debug report which is compiled out of this build. The original shows only its\n// stack space (a text buffer, a 16 byte temporary, a call with five to eight argument words);\n// the wording and the use at these three places are not proven.\n#define MODINFO_REPORT(text, name) \\\n    while (false) \\\n    { \\\n        char buffer[300]; \\\n        char number[16]; \\\n        sprintf(number, \"%d\", __LINE__); \\\n        snprintf(buffer, sizeof(buffer), \"%s: %s (%s)\", text, name, number); \\\n    }\n\nbool ModInfo::init()\n",
+      "old": " \nbool ModInfo::init()\n"
+    },
+    {
+      "new": "    if (m_initialised)\n    {\n        MODINFO_REPORT(\"Mod info is already initialised\", \"ModInfo\");  // [CHOSEN, not recovered] invented dead report for stack size\n        return false;\n",
+      "old": "    if (m_initialised)\n        return false;\n"
+    },
+    {
+      "new": "    }\n\n     \n    std::string modsPath(\"@ROOT@/\");\n",
+      "old": "\n     \n    std::string modsPath(\"@ROOT@/\");\n"
+    },
+    {
+      "new": "    for (std::list<io::FileInfo>::const_iterator it = modDirs.begin(); it != modDirs.end(); ++it)\n",
+      "old": "    for (std::list<io::FileInfo>::iterator it = modDirs.begin(); it != modDirs.end(); ++it)\n"
+    },
+    {
+      "new": "        if (it->isDirectory)\n        {\n            Mod mod;\n            std::string path(\"mods/\");\n            path += entry.name;\n            mod.path = path;\n",
+      "old": "        if (!it->isDirectory)\n            continue;\n"
+    },
+    {
+      "new": "            if (parseModDesc(&mod))\n                m_mods.push_back(mod);\n        }\n",
+      "old": "        Mod mod;                                                         \n        std::string path(\"mods/\");                                       \n        path += entry.name;\n        mod.path = path;                                                 \n\n        if (parseModDesc(&mod))                                          \n            m_mods.push_back(mod);                                       \n"
+    },
+    {
+      "new": "            for (std::list<io::FileInfo>::const_iterator jt = levelDirs.begin();\n",
+      "old": "            for (std::list<io::FileInfo>::iterator jt = levelDirs.begin();\n"
+    },
+    {
+      "new": "                const io::FileInfo& info = *jt;\n                if (!info.isDirectory)\n",
+      "old": "                if (!jt->isDirectory)\n"
+    },
+    {
+      "new": "                foundLevelDirs.push_back(info.name);\n",
+      "old": "                foundLevelDirs.push_back(jt->name);\n"
+    },
+    {
+      "new": "                Map map;\n                map.path = info.name;\n",
+      "old": "                Map map;                                                 \n                map.path = jt->name;                                     \n"
+    },
+    {
+      "new": "                if (parseMapDesc(&mod, levelsPath, &map))\n",
+      "old": "                if (parseMapDesc(&mod, levelsPath, &map))                \n"
+    },
+    {
+      "new": "    if (m_mods.size() == 0)\n",
+      "old": "    if (m_mods.empty())                                                  \n"
+    },
+    {
+      "new": "",
+      "old": "// Stand-in for a debug report which is compiled out of this build. The original shows only its\n// stack space (a text buffer, a 16 byte temporary, a call with five to eight argument words);\n// the wording and the use at these two places are not proven.\n#define MODINFO_REPORT(text, name) \\\n    while (false) \\\n    { \\\n        char buffer[300]; \\\n        char number[16]; \\\n        sprintf(number, \"%d\", __LINE__); \\\n        snprintf(buffer, sizeof(buffer), \"%s: %s (%s)\", text, name, number); \\\n    }\n\n"
     }
   ],
   "version": 1

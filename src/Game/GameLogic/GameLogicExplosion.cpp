@@ -184,6 +184,7 @@ inline GenericProjectile* projectileFromObject(IObject* object)
         : 0;
 }
 
+
 }  
 
  
@@ -192,54 +193,75 @@ inline GenericProjectile* projectileFromObject(IObject* object)
  
 void GameLogicExplosion::serverUpdateExplosionDamage()
 /* RECON: different 33:31008 */ {
-
-    const int buffer = m_currentExplosion ? 1 : 0;
-    m_currentExplosion = m_currentExplosion ? 0 : 1;
-
-    const std::size_t count = m_explosionObject[buffer].size();
-    for (std::size_t i = 0; i < count; ++i)
+    int buffer;
+    if (m_currentExplosion == 0)
     {
+        buffer = 0;
+        m_currentExplosion = 1;
+    }
+    else
+    {
+        buffer = 1;
+        m_currentExplosion = 0;
+    }
 
+    for (unsigned int i = 0; i < m_explosionObject[buffer].size(); ++i)
+    {
         std::list<WeakPtr<IPlayer> >* alreadyHit = 0;
         IObject* source = m_explosionSourceObject[buffer][i].get();
         if (source)
         {
-            GenericProjectile* const projectile = projectileFromObject(source);
+            IProjectileObject* projectile = static_cast<IProjectileObject*>(
+                static_cast<IBase*>(source->queryInterface(IID_IProjectileObject))); // [CHOSEN, not recovered] IBase step inferred from branch layout
             if (projectile)
                 alreadyHit = projectile->getAssistPlayers();
         }
 
         IObject* target = m_explosionObject[buffer][i].get();
-        if (!target)
-            continue;
-
-        const Vec3& position = m_explosionPos[buffer][i];
-        const Vec3& here = target->getAbsolutePosition();
-        Vec3 delta;
-        delta.x = here.x - position.x;
-        delta.y = here.y - position.y;
-        delta.z = here.z - position.z;
-
-        gameLogic->giveDamage(target,
-                              m_explosionDamage[buffer][i],
-                              m_explosionPlayer[buffer][i].get(),
-                              alreadyHit,
-                              source,
-                              static_cast<int>(m_explosionTeam[buffer][i]),
-                              m_explosionWeapon[buffer][i].get(),
-                              m_explosionVehicle[buffer][i].get(),
-                              position, delta,
-                              -1, true, true, false);
+        if (target)
+        {
+            const Vec3& here = target->getAbsolutePosition();
+            const Vec3& position = m_explosionPos[buffer][i];
+            Vec3 direction(here.x - position.x, here.y - position.y, here.z - position.z);
+            gameLogic->giveDamage(target,
+                                  m_explosionDamage[buffer][i],
+                                  m_explosionPlayer[buffer][i].get(),
+                                  alreadyHit,
+                                  m_explosionSourceObject[buffer][i].get(),
+                                  m_explosionTeam[buffer][i],
+                                  m_explosionWeapon[buffer][i].get(),
+                                  m_explosionVehicle[buffer][i].get(),
+                                  m_explosionPos[buffer][i],
+                                  direction,
+                                  -1, true, true, false);
+        }
+        else if (m_explosionObject[buffer][i].get()) // [CHOSEN, not recovered] branch looks redundant, form unconfirmed
+        {
+            const Vec3& position = m_explosionPos[buffer][i];
+            const Vec3& here = m_explosionObject[buffer][i].get()->getAbsolutePosition();
+            Vec3 direction(position.x - here.x, position.y - here.y, position.z - here.z);
+            gameLogic->giveDamage(m_explosionObject[buffer][i].get(),
+                                  m_explosionDamage[buffer][i],
+                                  m_explosionPlayer[buffer][i].get(),
+                                  alreadyHit,
+                                  m_explosionSourceObject[buffer][i].get(),
+                                  m_explosionTeam[buffer][i],
+                                  m_explosionWeapon[buffer][i].get(),
+                                  m_explosionVehicle[buffer][i].get(),
+                                  m_explosionPos[buffer][i],
+                                  direction,
+                                  -1, true, true, false);
+        }
     }
 
-    m_explosionObject[buffer].clear();
-    m_explosionSourceObject[buffer].clear();
-    m_explosionDamage[buffer].clear();
-    m_explosionPlayer[buffer].clear();
-    m_explosionTeam[buffer].clear();
-    m_explosionWeapon[buffer].clear();
-    m_explosionVehicle[buffer].clear();
-    m_explosionPos[buffer].clear();
+    m_explosionObject[buffer].resize(0);
+    m_explosionSourceObject[buffer].resize(0);
+    m_explosionDamage[buffer].resize(0);
+    m_explosionPlayer[buffer].resize(0);
+    m_explosionTeam[buffer].resize(0);
+    m_explosionWeapon[buffer].resize(0);
+    m_explosionVehicle[buffer].resize(0);
+    m_explosionPos[buffer].resize(0);
 }
 
 
@@ -1025,31 +1047,5 @@ bool GameLogicExplosion::serverHandleExplosion(
 }  
 }  
 }  
-/* RECON: missing 33:12313 std::__uninitialized_copy_aux */
-/* RECON: missing 33:14432 std::fill_n */
-/* RECON: missing 33:14816 std::fill */
 /* RECON: missing 33:14828 dice::hfe::WeakPtr::operator= */
-/* RECON: missing 33:18512 std::__uninitialized_copy_aux */
-/* RECON: missing 33:18634 std::vector::_M_fill_insert */
 /* RECON: missing 33:19325 dice::hfe::WeakPtr::operator= */
-/* RECON: missing 33:20856 std::__uninitialized_fill_n_aux */
-/* RECON: missing 33:24567 std::vector::_M_fill_insert */
-/* RECON: missing 33:25452 std::fill_n */
-/* RECON: missing 33:30175 std::__uninitialized_copy_aux */
-/* RECON: missing 33:35251 std::fill */
-/* RECON: missing 33:36744 std::__uninitialized_fill_n_aux */
-/* RECON: missing 33:43112 std::__uninitialized_fill_n_aux */
-/* RECON: missing 33:43921 std::__uninitialized_fill_n_aux */
-/* RECON: missing 33:44526 std::fill */
-/* RECON: missing 33:44705 std::fill */
-/* RECON: missing 33:46846 std::fill */
-/* RECON: missing 33:47866 std::__uninitialized_fill_n_aux */
-/* RECON: missing 33:48106 std::vector::_M_fill_insert */
-/* RECON: missing 33:48938 std::__uninitialized_copy_aux */
-/* RECON: missing 33:50475 std::__uninitialized_copy_aux */
-/* RECON: missing 33:56320 std::fill_n */
-/* RECON: missing 33:57459 std::vector::_M_fill_insert */
-/* RECON: missing 33:63493 std::vector::_M_fill_insert */
-/* RECON: missing 33:65187 std::__uninitialized_copy_aux */
-/* RECON: missing 33:65218 std::fill_n */
-/* RECON: missing 33:68152 std::__uninitialized_fill_n_aux */

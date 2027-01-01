@@ -474,18 +474,29 @@ int GameServer::createAndSpawnAIPlayer(const std::string& name, int teamId, int 
  
  
  
+void GameServer::sendGameEventIfConnected(unsigned int connectionId, GameEvent* event)  // [CHOSEN, not recovered] function moved here only for register state
+{
+    _sendGameEvent(connectionId, event, true, false);
+}
+
 bool GameServer::startServer(const std::string& a1, int port, int  )
-/* RECON: different 33:16853 */ {
-    if (m_netServer)                                         
+{
+    if (m_netServer)
         return false;
 
-    m_netServer = new io::NetServer();                       
+    while (false)  // [CHOSEN, not recovered] compiled-out statement, only its stack slots show
+    {
+        Debug(DEBUGTYPE_6, "Game/GameServer/GameServer.cpp", 0).getStream()  // [CHOSEN, not recovered] guessed debug statement
+            << formatString("Creating server instance");  // [CHOSEN, not recovered] guessed message text
+    }
+
+    m_netServer = new io::NetServer();
     m_netServer->setVersion(BuildNrUtil::getNetVersionNumber());    
     if (!m_netServer)
     {
          
-        std::string msg = formatString("Failed to create server instance");
-        Debug(DEBUGTYPE_6, "Game/GameServer/GameServer.cpp", 1354) << msg;
+        Debug(DEBUGTYPE_6, "Game/GameServer/GameServer.cpp", 1354).getStream()
+            << formatString("Failed to create server instance");
         return false;
     }
 
@@ -510,8 +521,8 @@ bool GameServer::startServer(const std::string& a1, int port, int  )
     if (!m_bitStream)
     {
          
-        std::string msg = formatString("failed to create bitstream");
-        Debug(DEBUGTYPE_6, "Game/GameServer/GameServer.cpp", 1376) << msg;
+        Debug(DEBUGTYPE_6, "Game/GameServer/GameServer.cpp", 1376).getStream()
+            << formatString("failed to create bitstream");
     }
 
     if (m_netServer)
@@ -532,30 +543,24 @@ bool GameServer::startServer(const std::string& a1, int port, int  )
         }
     }
 
-    if (!m_connections.empty())                              
-        m_connections.clear();
+    m_connections.clear();
 
-    m_port = port;                                           
+    m_port = port;
     if (m_netServer)
-        m_svStartTime = m_netServer->getTime();           
+        m_svStartTime = m_netServer->getTime();
 
-    registerStaticNetworkables();                            
+    registerStaticNetworkables();
 
-    std::string level = settings->stringGet("GSLoadLevel", "");              
+    const std::string& level = settings->stringGet("GSLoadLevel", "");
     if (!level.empty())
     {
-        bool menu = settings->boolGet("GSMenu", false);                      
-        if (!menu)
+        if (settings->boolGet("GSMenu", false) == false)
         {
-             
-             
-             
-            std::string mode = settings->stringGet("GSGameMode", "gpm_cq");
-            if (mapList->getMapCount() <= 0)
-                mapList->appendEntry(level, mode, 0, false);
+            if (mapList->getMapCount() > 0)
+                mapList->insertEntry(0, level, settings->stringGet("GSGameMode", "gpm_cq"), 0, false);
             else
-                mapList->insertEntry(0, level, mode, 0, false);
-            mapList->setCurrentMap(0, false);                
+                mapList->appendEntry(level, settings->stringGet("GSGameMode", "gpm_cq"), 0, false);
+            mapList->setCurrentMap(0, false);
         }
     }
 
@@ -577,8 +582,8 @@ bool GameServer::startServer(const std::string& a1, int port, int  )
 
      
     bool profilerKeepAlive = false;
-    if (profiler)
-        profilerKeepAlive = static_cast<IProfilerClient*>(profiler)->getEnable();    
+    if (profiler && static_cast<IProfilerClient*>(profiler)->getEnable())
+        profilerKeepAlive = true;
 
     if (!levelName.empty())
     {
@@ -627,16 +632,28 @@ bool GameServer::startServer(const std::string& a1, int port, int  )
 
      
      
+    while (false)  // [CHOSEN, not recovered] compiled-out statement, only its stack slots show
+    {
+        char text[64];  // [CHOSEN, not recovered] type and size fit the stack slots
+        text[0] = 0;  // [CHOSEN, not recovered] guessed use of the guessed buffer
+        Debug(DEBUGTYPE_8, "Game/GameServer/GameServer.cpp", 0) << text;  // [CHOSEN, not recovered] guessed debug statement
+    }
+
     VoipServerConnection::GetInstance()->Init();
-    VoipServerConnection* voip = VoipServerConnection::GetInstance();
-    gameLogic->storeVoipServerInfo(voip->m_infoByte4314, voip->m_infoDword4318,
-                                   static_cast<unsigned short>(voip->m_infoWord4400),
-                                   static_cast<unsigned short>(voip->m_infoWord4408),
-                                   voip->m_infoDword4410);
+    const bool voipEnabled =
+        reinterpret_cast<const bool&>(VoipServerConnection::GetInstance()->m_infoByte4314);  // [CHOSEN, not recovered] cast of the member guessed
+    const int voipInfo4318 = VoipServerConnection::GetInstance()->m_infoDword4318;
+    const unsigned short voipInfo4400 =
+        static_cast<unsigned short>(VoipServerConnection::GetInstance()->m_infoWord4400);
+    const unsigned short voipInfo4408 =
+        static_cast<unsigned short>(VoipServerConnection::GetInstance()->m_infoWord4408);
+    const int voipInfo4410 = VoipServerConnection::GetInstance()->m_infoDword4410;
+    gameLogic->storeVoipServerInfo(voipEnabled, voipInfo4318, voipInfo4400, voipInfo4408,
+                                   voipInfo4410);
 #if !DEDICATED
-     
-     
-    if (voip->m_infoByte4314 && !isDedicated())
+
+
+    if (voipEnabled && !isDedicated())
         gameLogic->startupVoipClient();
 #endif
     return true;
@@ -2059,10 +2076,6 @@ void GameServer::sendGameEventIfPlaying(unsigned int connectionId, GameEvent* ev
     _sendGameEvent(connectionId, event, true, true);
 }
 
-void GameServer::sendGameEventIfConnected(unsigned int connectionId, GameEvent* event)
-{
-    _sendGameEvent(connectionId, event, true, false);
-}
 AutoRecorder* GameServer::getAutoRecorder()                   
 {
     return m_autoRecorder;                                    
@@ -3110,7 +3123,11 @@ bool GameServer::onNewConnection(int connectionId)
  
  
  
-namespace { float g_chokeCountdown = 10.0f; }                    
+
+ 
+ 
+ 
+namespace { float g_chokeCountdown = 10.0f; }
 void GameServer::updateConnections(float dt)
 /* RECON: different 33:20437 */ {
     if (!m_netServer)
@@ -3120,151 +3137,34 @@ void GameServer::updateConnections(float dt)
     if (g_chokeCountdown <= 0.0f)
     {
         g_chokeCountdown = 10.0f;
-        chokeBandwidth();                                        
+        chokeBandwidth();
     }
 
     for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
          it != m_connections.end(); ++it)
     {
         ClientConnection* const conn = reinterpret_cast<ClientConnection*>(it->second);
-        const int connId = it->first;                            
+        const int connId = it->first;
 
-         
+
         if (m_loadState == 2 && conn->m_connectionState == 2)
             clientSendDatabase(connId);
 
-        conn->m_timer1C -= dt;                                   
-        conn->m_timer20 -= dt;                                   
+        conn->m_timer1C -= dt;
+        conn->m_timer20 -= dt;
 
         int ping = 0;
-        if (m_netServer->getPing(connId, &ping))                 
-            conn->m_lastPingMs = ping;                           
+        if (m_netServer->getPing(connId, &ping))
+            conn->m_lastPingMs = ping;
 
-         
+
         bool delivered = false;
-        while (m_netServer->getPacketDeliveryStatus(connId, delivered))    
+        while (m_netServer->getPacketDeliveryStatus(connId, delivered))
         {
             if (!clientConnectionHandlePacketStatusNotification(it->second, delivered))
                 m_disconnectTypes[connId] = DisconnectType(connId, 28, std::string());
         }
     }
-}
-
- 
- 
- 
-void GameServer::processGameStateAndSendPackets(float dt)
-/* RECON: different 33:57798 */ {
-    (void)dt;                                             
-
-    if (!m_netServer)
-        return;
-
-     
-    float viewDistance = static_cast<float>(settings->intGet(std::string("GSViewDistance"), 500));
-    if (!(500.0f <= viewDistance))                        
-        viewDistance = 500.0f;
-
-     
-    std::vector<ServerConnection*> ordered;
-    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
-         it != m_connections.end(); ++it)
-    {
-        ordered.push_back(asServerConnection(it->second));
-    }
-
-     
-    std::sort(ordered.begin(), ordered.end(), ScopeTimeSort());
-
-    int ghostBudget = 20;                                 
-
-    for (std::vector<ServerConnection*>::iterator it = ordered.begin(); it != ordered.end(); ++it)
-    {
-        ServerConnection* const conn = *it;
-
-         
-        const bool recording = conn->getIsRecordingConnection();
-        if (!recording && !(conn->m_timer1C <= 0.0f))
-            continue;
-
-        if (conn->m_timer1C <= 0.0f)
-        {
-             
-            conn->m_timer1C += 1.0f / static_cast<float>(conn->m_dword14);
-        }
-
-        if (conn->m_connectionState == 4 && conn->m_bReset)
-        {
-            conn->updatePlayerControlObject(m_frameCount);            
-
-            if (recording || (ghostBudget > 0 && conn->m_timer20 <= 0.0f))
-            {
-                --ghostBudget;
-                conn->updateGhostManager(viewDistance);               
-                conn->m_timer20 = 0.1f;                               
-            }
-            else
-            {
-                 
-                conn->m_timer20 -= 0.1f;
-            }
-
-            conn->m_ghostManager->update(WorldPref::getTickCount());  
-        }
-
-        if (!conn->transmitMsgs())                                    
-        {
-            m_disconnectTypes[conn->m_connectionId] =
-                DisconnectType(conn->m_connectionId, 28, std::string());
-             
-        }
-
-         
-        unsigned int bytes = conn->m_bitStream->m_highWaterBits >> 3;
-        if (conn->m_bitStream->m_highWaterBits & 7)
-            ++bytes;
-
-        if (recording)
-        {
-             
-            if (bytes)
-            {
-                const int tick = (conn->m_connectionState == 4) ? WorldPref::getTickCount() : -1;
-                if (m_demoRecorder)
-                    m_demoRecorder->writeData(tick, conn->m_bitStream);
-                bool delivered = true;                    
-                conn->handlePacketStatusNotification(delivered);
-            }
-            continue;
-        }
-
-        if (!bytes)
-            continue;
-
-         
-        const int queued = m_netServer->bufferPacket(conn->m_connectionId, conn->m_bitStream, bytes);
-        if (!queued)
-        {
-            conn->m_sentData = false;
-        }
-        else if (queued == 15)
-        {
-            conn->m_sentData = true;                      
-        }
-        else
-        {
-            m_disconnectTypes[conn->m_connectionId] =
-                DisconnectType(conn->m_connectionId, 28, std::string());
-        }
-
-        if (m_sampleStreamManagerReadStats)
-            m_networkableStats->sampleStreamManagerWriteStats(conn, true);
-
-        m_netServer->send(conn->m_connectionId);
-    }
-
-    if (m_sampleStreamManagerReadStats)
-        m_networkableStats->sampleNetworkableWriteStats();
 }
 
 void GameServer::destroyPlayers()
@@ -4576,6 +4476,114 @@ bool GameServer::filterLocalTail(IEventWrapper& wrapper, world::IPlayer* sender,
     if (limit >= distanceSq)
         return sameTeam;
     return false;
+}
+
+namespace {
+inline int getConnectionId(const ClientConnection* c) /* RECON: unverified */ { return c->m_connectionId; }  // [CHOSEN, not recovered] inline accessor proven, name and place guessed
+inline io::BitStream* getBitStream(const ClientConnection* c) /* RECON: unverified */ { return c->m_bitStream; }  // [CHOSEN, not recovered] inline accessor proven, name and place guessed
+inline GhostManager* getGhostManager(const ClientConnection* c) /* RECON: unverified */ { return c->m_ghostManager; }  // [CHOSEN, not recovered] inline accessor proven, name and place guessed
+}
+
+void GameServer::processGameStateAndSendPackets(float dt)  // [CHOSEN, not recovered] function moved here only for register state
+{
+    (void)dt;
+
+    if (!m_netServer)
+        return;
+
+    ServerConnection* conn = 0;
+    std::map<unsigned char, IClientConnection*>::const_iterator it = 0;
+    float viewDistance = static_cast<float>(settings->intGet(std::string("GSViewDistance"), 500));
+    if (viewDistance < 500.0) // [CHOSEN, not recovered] comparison with a double constant chosen
+        viewDistance = 500.0f;
+
+    std::vector<ServerConnection*> ordered;
+    for (it = m_connections.begin(); it != m_connections.end(); ++it)
+    {
+        conn = asServerConnection(it->second);
+        ordered.push_back(conn);
+    }
+
+    std::sort(ordered.begin(), ordered.end(), ScopeTimeSort());
+
+    int ghostBudget = 20;
+
+    for (std::vector<ServerConnection*>::iterator sorted = ordered.begin(); sorted != ordered.end(); ++sorted)
+    {
+        conn = *sorted;
+
+        if (conn->getIsRecordingConnection() || conn->m_timer1C <= 0.0f)
+        {
+            conn->m_timer1C += 1.0f / static_cast<float>(conn->m_dword14);
+
+            if (conn->m_connectionState == 4 && conn->m_bReset)
+            {
+                conn->updatePlayerControlObject(m_frameCount);
+
+                if (conn->getIsRecordingConnection() || (ghostBudget > 0 && conn->m_timer20 <= 0.0f))
+                {
+                    --ghostBudget;
+                    conn->updateGhostManager(viewDistance);
+                    conn->m_timer20 = 0.1f;
+                }
+                else
+                {
+                    conn->m_timer20 -= 0.1f;
+                }
+
+                getGhostManager(conn)->update(WorldPref::getTickCount());  // [CHOSEN, not recovered] shared by both branches, listing ambiguous
+            }
+
+            // 'it' is the end of the map here: the original reads the key through it, not through conn
+            if (!conn->transmitMsgs())
+                m_disconnectTypes[it->first] = DisconnectType(it->first, 28, "");
+
+            if (!conn->getIsRecordingConnection())
+            {
+                unsigned int bytes = getBitStream(conn)->m_highWaterBits >> 3;
+                if (getBitStream(conn)->m_highWaterBits & 7)
+                    ++bytes;
+                if (bytes)
+                {
+                    switch (m_netServer->bufferPacket(getConnectionId(conn), getBitStream(conn), 0)) // [CHOSEN, not recovered] switch form chosen, not proven by listing
+                    {
+                    case 0:
+                        conn->m_sentData = false;
+                        break;
+                    case 15:
+                        conn->m_sentData = true;
+                        break;
+                    default:
+                        m_disconnectTypes[getConnectionId(conn)] =
+                            DisconnectType(getConnectionId(conn), 28, "");
+                        break;
+                    }
+
+                    if (m_sampleStreamManagerReadStats)
+                        m_networkableStats->sampleStreamManagerWriteStats(conn, true);
+
+                    m_netServer->send(getConnectionId(conn));
+                }
+            }
+            else
+            {
+                unsigned int bytes = getBitStream(conn)->m_highWaterBits >> 3;
+                if (getBitStream(conn)->m_highWaterBits & 7)
+                    ++bytes;
+                if (bytes)
+                {
+                    const int tick = (conn->m_connectionState == 4) ? WorldPref::getTickCount() : -1;
+                    if (m_demoRecorder)
+                        m_demoRecorder->writeData(tick, getBitStream(conn));
+                    bool delivered = true;
+                    conn->handlePacketStatusNotification(delivered);
+                }
+            }
+        }
+    }
+
+    if (m_sampleStreamManagerReadStats)
+        m_networkableStats->sampleNetworkableWriteStats();
 }
 
 static int stub_159(int*) /* RECON: stub 33:55770 */ { int a[40]; a[0] = 0; stub_159(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_159(a); } return x+y+z; }  
