@@ -373,11 +373,48 @@ bool checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool exte
     return false;
 }
 
+namespace {
+
+inline float smallerValue(const float& a, const float& b) /* RECON: unverified */ { return a < b ? a : b; } // [CHOSEN, not recovered] helper name and signature guessed
+inline float largerValue(const float& a, const float& b) /* RECON: unverified */ { return a < b ? b : a; } // [CHOSEN, not recovered] helper name and signature guessed
+
+inline Vec3 offsetPosition(const Vec3& position, const Vec3& offset) // [CHOSEN, not recovered] helper name guessed, sum of two vectors
+/* RECON: unverified */ {
+    const float* a = &position.x; // [CHOSEN, not recovered] element reads keep listing's load order
+    const float* b = &offset.x; // [CHOSEN, not recovered] element reads keep listing's load order
+    return Vec3(a[0] + b[0], a[1] + b[1], a[2] + b[2]); // [CHOSEN, not recovered] body of an invented helper
+}
+
+inline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] helper name guessed, Vec4 has no setter
+/* RECON: unverified */ {
+    row[0] = x; // [CHOSEN, not recovered] body of an invented helper
+    row[1] = y; // [CHOSEN, not recovered] body of an invented helper
+    row[2] = z; // [CHOSEN, not recovered] body of an invented helper
+    row[3] = w; // [CHOSEN, not recovered] body of an invented helper
+}
+
+struct RowMatrix // [CHOSEN, not recovered] stands in for a Mat4 copy constructor
+{
+    Vec4 rows[4]; // [CHOSEN, not recovered] zeroing loop shows four default-built rows
+
+    explicit RowMatrix(const Mat4& source) // [CHOSEN, not recovered] Mat4 in the header has none
+    /* RECON: unverified */ {
+        setRow(&rows[0].x, source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] calls an invented helper
+        setRow(&rows[1].x, source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] calls an invented helper
+        setRow(&rows[2].x, source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] calls an invented helper
+        setRow(&rows[3].x, source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] calls an invented helper
+    }
+
+    const Mat4& matrix() const /* RECON: unverified */ { return *reinterpret_cast<const Mat4*>(this); } // [CHOSEN, not recovered] bridge to the shared Mat4 type
+};
+
+}
+
 bool _checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool extendToObjectHeight)
 /* RECON: different 33:42146 */ {
-    const Mat4& objectToWorld = object->getAbsoluteTransformation();             
-    Mat4 worldToObject = object->getInvAbsoluteTransformation();                
-    const Mat4& soldierToWorld = soldier->getAbsoluteTransformation();           
+    const Mat4& objectToWorld = object->getAbsoluteTransformation();
+    const RowMatrix worldToObject(object->getInvAbsoluteTransformation()); // [CHOSEN, not recovered] invented type for the Mat4 copy
+    const Mat4& soldierToWorld = soldier->getAbsoluteTransformation();
 
     std::vector<Vec3> hitNormals;
     std::vector<Vec3> hitPositions;
@@ -390,31 +427,23 @@ bool _checkIfObjectIntersectsSoldier(IObject* object, IObject* soldier, bool ext
     ICollisionMesh* const objectMesh = static_cast<ICollisionMesh*>(
         object_detail::LayoutAccess::collisionMesh(object));                     
 
-#if DEDICATED && !defined(_MSC_VER)
-    Vec3 center,sweep;
-    active_object_arithmetic::soldierSweep(objectToWorld.m[13],
-        *reinterpret_cast<const Vec3*>(&soldierToWorld.m[12]),extendToObjectHeight,center,sweep);
-#else
+    float height = 1.0f; // [CHOSEN, not recovered] name guessed, value and negation from listing
+    float top = height; // [CHOSEN, not recovered] separate start value guessed from registers
     const float bottom = extendToObjectHeight
-                       ? std::min(-1.0f, objectToWorld.m[13] - soldierToWorld.m[13])
-                       : 1.0f;
-    const float top = extendToObjectHeight
-                    ? std::max(objectToWorld.m[13] - soldierToWorld.m[13], 1.0f)
-                    : -1.0f;
+                       ? smallerValue(objectToWorld.m[13] - soldierToWorld.m[13], -height) // [CHOSEN, not recovered] calls an invented helper
+                       : height;
+    if (extendToObjectHeight) // [CHOSEN, not recovered] if/else or conditional expression not decided
+        top = largerValue(objectToWorld.m[13] - soldierToWorld.m[13], top); // [CHOSEN, not recovered] calls an invented helper
+    else
+        top = -height; // [CHOSEN, not recovered] variable split guessed
 
-    Vec3 offset;
-    offset.x = 0.0f; offset.y = bottom; offset.z = 0.0f;
-    Vec3 sweep;
-    sweep.x = 0.0f; sweep.y = top - bottom; sweep.z = 0.0f;
-    Vec3 center;
-    center.x = soldierToWorld.m[12] + offset.x;
-    center.y = soldierToWorld.m[13] + offset.y;
-    center.z = soldierToWorld.m[14] + offset.z;
-#endif
-
-    return objectMesh->getDistanceToSphere(2, true, objectToWorld, worldToObject, center, sweep,
-                                           g_soldierRadius, hitNormals, hitPositions,
-                                           hitPlaneDists, hitAlongs, 0);         
+    if (objectMesh->getDistanceToSphere(2, true, objectToWorld, worldToObject.matrix(), // [CHOSEN, not recovered] bridge call of invented type
+                                        offsetPosition(soldierToWorld.getTranslation(), Vec3(0.0f, bottom, 0.0f)), // [CHOSEN, not recovered] calls an invented helper
+                                        Vec3(0.0f, top - bottom, 0.0f),
+                                        g_soldierRadius, hitNormals, hitPositions,
+                                        hitPlaneDists, hitAlongs, 0))
+        return true;
+    return false;
 }
 
  

@@ -94,9 +94,10 @@ void WeaponObject::init(world::IObject* object)
     if (world::IObjectTemplate* const projectileTemplate = m_weaponObject->getProjectileTemplate())
         projectileSimpleTemplate = static_cast<const world::SimpleObjectTemplate*>(
             projectileTemplate->queryImplementation(world::CID_SimpleObjectTemplate));    
-    world::IObjectTemplateComponent* const ammoTemplate =
-        const_cast<world::IObjectTemplate*>(object->getTemplate())
-            ->queryComponent(world::IID_IWeaponAmmoCompTemplate);                     
+    world::IWeaponCompTemplate* const ammoTemplate =
+        static_cast<world::IWeaponCompTemplate*>(  // [CHOSEN, not recovered] cast to IWeaponCompTemplate, for branch layout
+            const_cast<world::IObjectTemplate*>(object->getTemplate())
+                ->queryComponent(world::IID_IWeaponAmmoCompTemplate));
     world::IObjectTemplate* const projectileTemplate = m_weaponObject->getProjectileTemplate();
 
     int weaponType = WTDefault;
@@ -110,35 +111,42 @@ void WeaponObject::init(world::IObject* object)
     }
     if (projectileTemplate)
     {
-        if (projectileTemplate->getComponentFromClassID(world::CID_ResurrectCollisionCompTemplate))
-            weaponType = WTResurrect;                                                    
-        else if (projectileTemplate->getComponentFromClassID(world::CID_StickyCollisionCompTemplate))
-            weaponType = WTC4;
+        world::IObjectTemplateComponent* collision =  // [CHOSEN, not recovered] shared local, form not proven
+            projectileTemplate->getComponentFromClassID(world::CID_ResurrectCollisionCompTemplate);
+        if (collision)
+        {
+            weaponType = WTResurrect;
+        }
+        else
+        {
+            collision = projectileTemplate->getComponentFromClassID(world::CID_StickyCollisionCompTemplate);
+            if (collision)
+                weaponType = WTC4;
+        }
     }
 
-    float gravityModifier = 1.0f;
     float drag;
+    float gravityModifier = 1.0f;
     if (projectileSimpleTemplate)
     {
-        gravityModifier = projectileSimpleTemplate->m_gravityModifier;
         const float mass = projectileSimpleTemplate->m_mass;
         drag = projectileSimpleTemplate->m_drag;
+        gravityModifier = projectileSimpleTemplate->m_gravityModifier;
         switch (projectileSimpleTemplate->m_physicsType)
         {
         case 0:
             break;
-        case 1:
-        case 2:
-            drag = static_cast<float>(static_cast<double>(drag) / mass
-                                      * static_cast<double>(0.031415928f));
-            break;
         case 3:
         case 4:
             if (drag != 0.0f)
-                drag = 0.3f;
+                drag = 0.3f;  // [CHOSEN, not recovered] constant value is unconfirmed
+            break;
+        case 1:
+        case 2:
+            drag = drag * 0.031415928f / mass;  // [CHOSEN, not recovered] constant value is unconfirmed
             break;
         default:
-            Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/WeaponObject.cpp", 189, "")
+            Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/WeaponObject.cpp", 189, "").getStream()
                 << "Unknown physics on projectile " << projectileSimpleTemplate->getName();    
             break;
         }
@@ -155,30 +163,31 @@ void WeaponObject::init(world::IObject* object)
     if (projectileSimpleTemplate)
         projectileMaterial = projectileSimpleTemplate->getMaterial();                    
     const io::PlayerInputMap fireInput = m_weaponObject->getFireInput();                 
+    world::IItemObject* const item = static_cast<world::IItemObject*>(
+        static_cast<IBase*>(object->queryInterface(world::IID_IItemObject)));  // [CHOSEN, not recovered] cast through IBase, for branch layout
     int itemIndex = -1;
-    if (world::IItemObject* const item =
-            static_cast<world::IItemObject*>(object->queryInterface(world::IID_IItemObject)))
-        itemIndex = item->getItemIndex();                                                
+    if (item)
+        itemIndex = item->getItemIndex();
     const WeaponGuidingSystem guidingSystem = targetSystemToWeaponGuidingSystem(
         static_cast<world::TargetSystem>(m_weaponObject->getTargetSystemType()));        
 
-    world::IWeaponZoomComp* const zoom = static_cast<world::IWeaponZoomComp*>(
-        object->queryComponent(world::IID_IWeaponZoomComp, world::IID_IWeaponZoomComp));
+    IBase* const zoom =  // [CHOSEN, not recovered] base pointer local, for branch layout
+        object->queryComponent(world::IID_IWeaponZoomComp, world::IID_IWeaponZoomComp);
     io::PlayerInputMap zoomInput = io::PINone;
-    if (zoom && zoom->canZoom())
+    if (zoom && static_cast<world::IWeaponZoomComp*>(zoom)->canZoom())  // [CHOSEN, not recovered] cast only at the use
     {
         world::IObjectTemplateComponent* const zoomTemplate =
             const_cast<world::IObjectTemplate*>(object->getTemplate())
                 ->queryComponent(world::IID_IWeaponZoomCompTemplate);
         if (zoomTemplate->getClassID() == world::CID_DefaultZoomCompTemplate &&
             static_cast<world::DefaultZoomCompTemplate*>(zoomTemplate)->getZoomLod())
-            zoomInput = zoom->getInput();
+            zoomInput = static_cast<world::IWeaponZoomComp*>(zoom)->getInput();  // [CHOSEN, not recovered] cast only at the use
     }
-    world::IWeaponFireComp* const fire = static_cast<world::IWeaponFireComp*>(
-        object->queryComponent(world::IID_IWeaponFireComp, world::IID_IWeaponFireComp));
+    IBase* const fire =  // [CHOSEN, not recovered] base pointer local, for branch layout
+        object->queryComponent(world::IID_IWeaponFireComp, world::IID_IWeaponFireComp);
     io::PlayerInputMap altFireInput = io::PINone;
     if (fire)
-        altFireInput = fire->getAltFireInput();
+        altFireInput = static_cast<world::IWeaponFireComp*>(fire)->getAltFireInput();  // [CHOSEN, not recovered] cast only at the use
 
     m_template->init(drag, gravityModifier, exitVelocity, projectileMaterial, maxAmmoInMag, maxAmmo,
                      fireInput, zoomInput, altFireInput, itemIndex,

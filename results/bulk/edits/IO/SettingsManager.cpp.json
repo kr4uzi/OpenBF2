@@ -51,6 +51,74 @@
     {
       "new": "static inline bool isRegisteredFloat(const std::string& name)\n{\n    SettingsManagerBase* sm = settingsManager;\n    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->floatExists(name);\n}\n\nstatic inline bool isRegisteredInt(const std::string& name)\n{\n    SettingsManagerBase* sm = settingsManager;\n    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->intExists(name);\n}\n\nstatic inline bool isRegisteredU32(const std::string& name)\n{\n    SettingsManagerBase* sm = settingsManager;\n    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->U32Exists(name);\n}\n\nstatic inline bool isRegisteredString(const std::string& name)\n{\n    SettingsManagerBase* sm = settingsManager;\n    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->stringExists(name);\n}\n\nstatic inline bool isRegisteredVec3(const std::string& name)\n{\n    SettingsManagerBase* sm = settingsManager;\n    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->Vec3Exists(name);\n}\n\nstatic inline bool isRegisteredBool(const std::string& name)\n{\n    SettingsManagerBase* sm = settingsManager;\n    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->boolExists(name);\n}\n\nstd::string getType(const std::string& name)\n{\n    if (isRegisteredFloat(name))\n        return \"float\";\n\n    if (isRegisteredInt(name))\n        return \"int\";\n\n    if (isRegisteredU32(name))\n        return \"U32\";\n\n    if (isRegisteredString(name))\n        return \"string\";\n\n    if (isRegisteredVec3(name))\n        return \"Vec3\";\n\n    if (isRegisteredBool(name))\n        return \"bool\";\n\n    return \"\";\n}\n",
       "old": "std::string getType(const std::string& name)\n{\n    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()\n        && settings->floatExists(name))\n        return \"float\";\n\n    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()\n        && settings->intExists(name))\n        return \"int\";\n\n    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()\n        && settings->U32Exists(name))\n        return \"U32\";\n\n    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()\n        && settings->stringExists(name))\n        return \"string\";\n\n    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()\n        && settings->Vec3Exists(name))\n        return \"Vec3\";\n\n    if (settingsManager->m_registeredVars.find(name) != settingsManager->m_registeredVars.end()\n        && settings->boolExists(name))\n        return \"bool\";\n\n    return \"\";\n}\n"
+    },
+    {
+      "new": "static inline float getFloatDefault(SettingsManagerBase* manager, const std::string& name) // [CHOSEN, not recovered] helper and its name are guessed\n",
+      "old": "bool SettingsManagerBase::load(const std::string& file)\n"
+    },
+    {
+      "new": "    std::map<std::string, float>::const_iterator d;\n    if ((d = manager->m_floatDefaults.find(name)) != manager->m_floatDefaults.end())\n        return d->second;\n    return -1.0f;\n",
+      "old": "    const int savedAccess = mainConsole->getAccess();\n    mainConsole->setAccess(1);                        \n\n     \n    std::string consoleOutput;\n    const std::string a1, a2, a3, a4, a5, a6, a7, a8;\n\n    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, consoleOutput);\n\n    mainConsole->setAccess(savedAccess);\n    return ok;\n"
+    },
+    {
+      "new": "\nstatic inline int getIntDefault(SettingsManagerBase* manager, const std::string& name) // [CHOSEN, not recovered] helper and its name are guessed\n{\n    std::map<std::string, int>::const_iterator d;\n    if ((d = manager->m_intDefaults.find(name)) != manager->m_intDefaults.end())\n        return d->second;\n    return -1;\n}\n\nstatic inline unsigned int getU32Default(SettingsManagerBase* manager, const std::string& name) // [CHOSEN, not recovered] helper and its name are guessed\n{\n    std::map<std::string, unsigned int>::const_iterator d;\n    if ((d = manager->m_U32Defaults.find(name)) != manager->m_U32Defaults.end())\n        return d->second;\n    return 0;\n}\n\nstatic inline std::string getStringDefault(SettingsManagerBase* manager, const std::string& name) // [CHOSEN, not recovered] helper and its name are guessed\n{\n    std::map<std::string, std::string>::const_iterator d;\n    if ((d = manager->m_stringDefaults.find(name)) != manager->m_stringDefaults.end())\n        return d->second;\n    return \"UnSet\";\n}\n\nstatic inline bool getBoolDefault(SettingsManagerBase* manager, const std::string& name) // [CHOSEN, not recovered] helper and its name are guessed\n{\n    std::map<std::string, bool>::const_iterator d;\n    if ((d = manager->m_boolDefaults.find(name)) != manager->m_boolDefaults.end())\n        return d->second;\n    return false;\n}\n\nbool SettingsManagerBase::save(const std::string& file, VariableSet set)\n",
+      "old": "\n \n \n \nbool SettingsManagerBase::save(const std::string& file, VariableSet set)\n"
+    },
+    {
+      "new": "\n    std::map<VariableSet, std::set<std::string> >::const_iterator group = m_variableSets.find(set);\n",
+      "old": "     \n    std::map<VariableSet, std::set<std::string> >::iterator group = m_variableSets.find(set);\n"
+    },
+    {
+      "new": "    const std::set<std::string>& names = group->second;\n",
+      "old": "    std::set<std::string>& names = group->second;\n"
+    },
+    {
+      "new": "    if (!f.open(file, FileMode(0), FileAccess(2), 0))\n        return false;\n\n    BF_ASSERT(f.isOpen()); // [CHOSEN, not recovered] frame shows compiled-out Debug, condition guessed\n\n    f.write(formatString(\"rem\\nrem Settingsfile automatically saved by bf2\\nrem\\n\"));\n",
+      "old": "    if (!f.open(file, FileMode(0), FileAccess(2), 0))\n        return false;\n\n    f.write(formatString(\"rem\\nrem Settingsfile automatically saved by bf2\\nrem\\n\"));\n"
+    },
+    {
+      "new": "",
+      "old": "            std::map<std::string, float>::iterator d = m_floatDefaults.find(name);\n"
+    },
+    {
+      "new": "                                 settings->floatGet(name, getFloatDefault(this, name)))); // [CHOSEN, not recovered] call of guessed inline helper\n",
+      "old": "                                 settings->floatGet(name, d != m_floatDefaults.end() ? d->second : -1.0f)));\n"
+    },
+    {
+      "new": "",
+      "old": "            std::map<std::string, int>::iterator d = m_intDefaults.find(name);\n"
+    },
+    {
+      "new": "                                 settings->intGet(name, getIntDefault(this, name)))); // [CHOSEN, not recovered] call of guessed inline helper\n",
+      "old": "                                 settings->intGet(name, d != m_intDefaults.end() ? d->second : -1)));\n"
+    },
+    {
+      "new": "",
+      "old": "            std::map<std::string, unsigned int>::iterator d = m_U32Defaults.find(name);\n"
+    },
+    {
+      "new": "                                 settings->U32Get(name, getU32Default(this, name)))); // [CHOSEN, not recovered] call of guessed inline helper\n",
+      "old": "                                 settings->U32Get(name, d != m_U32Defaults.end() ? d->second : 0u)));\n"
+    },
+    {
+      "new": "",
+      "old": "            std::map<std::string, std::string>::iterator d = m_stringDefaults.find(name);\n"
+    },
+    {
+      "new": "                                 settings->stringGet(name, getStringDefault(this, name)).c_str())); // [CHOSEN, not recovered] call of guessed inline helper\n",
+      "old": "                                 settings->stringGet(name, d != m_stringDefaults.end() ? d->second\n                                                                                       : std::string(\"UnSet\")).c_str()));\n"
+    },
+    {
+      "new": "",
+      "old": "            std::map<std::string, bool>::iterator d = m_boolDefaults.find(name);\n"
+    },
+    {
+      "new": "                                 settings->boolGet(name, getBoolDefault(this, name)))); // [CHOSEN, not recovered] call of guessed inline helper\n",
+      "old": "                                 settings->boolGet(name, d != m_boolDefaults.end() ? d->second : false)));\n"
+    },
+    {
+      "new": "\n\n\n\nbool SettingsManagerBase::load(const std::string& file) // [CHOSEN, not recovered] placed after save for register state only\n{\n    const int savedAccess = mainConsole->getAccess();\n    mainConsole->setAccess(1);\n\n\n    std::string consoleOutput;\n    const std::string a1, a2, a3, a4, a5, a6, a7, a8;\n\n    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, consoleOutput);\n\n    mainConsole->setAccess(savedAccess);\n    return ok;\n}\n\n\n\nbool SettingsManagerBase::registerUserVar(const std::string& name, bool save, VariableSet set)\n",
+      "old": "\n \n \nbool SettingsManagerBase::registerUserVar(const std::string& name, bool save, VariableSet set)\n"
     }
   ],
   "version": 1

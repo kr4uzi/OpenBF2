@@ -1512,47 +1512,6 @@ bool PhysicsNode::getShouldGravityCompensateOnContact() const
 
  
  
-const Vec3& PhysicsNode::getInverseInertia()
-/* RECON: different 33:36826 */ {
-    if (m_inverseInertiaValid)                                                        
-        return m_inverseInertia;                                                      
-
-    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(L::collisionMesh(m_object));   
-    if (mesh)
-    {
-        if (!m_object->hasCollisionLod(1))                                            
-        {
-            Debug(DEBUGTYPE_6, "Physics/PhysicsNode.cpp", 970, "")
-                << "When calculation inertia there is no collision mesh for object "
-                << L::objectTemplate(getObject())->getName();                         
-        }
-
-         
-         
-         
-        LocalBoundingBox* box = const_cast<LocalBoundingBox*>(
-            static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(1)));           
-        const float sx = box->getSize().x;
-        const float sy = box->getSize().y;
-        const float sz = box->getSize().z;
-#if DEDICATED && !defined(_MSC_VER)
-         
-        m_inverseInertia=moment_arithmetic::inverseInertia(sx,sy,sz);
-#else
-        const float zz = sz * sz;
-        const float xx = sx * sx;
-
-        m_inverseInertia.x = 3.0f / (sy * sy + zz);
-        m_inverseInertia.y = 3.0f / (zz + xx);
-        m_inverseInertia.z = 3.0f / (sy * sy + xx);
-#endif
-        m_inverseInertiaValid = true;
-    }
-    return m_inverseInertia;
-}
-
- 
- 
 void PhysicsNode::updateRotationalDragSimple(float radius, float factor)
 /* RECON: different 33:31052 */ {
 #if DEDICATED && !defined(_MSC_VER)
@@ -1582,42 +1541,120 @@ void PhysicsNode::updateRotationalDragSimple(float radius, float factor)
  
  
  
+static inline float lengthOf(const Vec3& v) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ {
+    return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+static inline void scaleInPlace(Vec3& v, float s) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ {
+    v.x *= s;
+    v.y *= s;
+    v.z *= s;
+}
+
+static inline Vec3 negated(const Vec3& v) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ {
+    return Vec3(-v.x, -v.y, -v.z);
+}
+
+static inline float& element(Vec3& v, int i) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ {
+    return (&v.x)[i];
+}
+
+static inline void projectInPlace(Vec3& v, const float* axis) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ {
+    const float lengthSquared = axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2];
+    if (fabsf(lengthSquared) <= 0.00000011920929f)
+    {
+        v.set(0.0f, 0.0f, 0.0f);
+    }
+    else
+    {
+        const float s = (v.x * axis[0] + v.y * axis[1] + v.z * axis[2]) / lengthSquared;
+        const Vec3 projected(axis[0] * s, axis[1] * s, axis[2] * s);
+        v.set(projected.x, projected.y, projected.z);
+    }
+}
+
+static inline float largerOf(float a, float b) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ {
+    return a > b ? a : b;
+}
+
+static inline float smallerOf(float a, float b) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ {
+    return a > b ? b : a;
+}
+
+static inline void rotateInto(const Mat4& m, const Vec3& v, Vec3& out) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ {
+    out.set(m.m[0] * v.x + m.m[4] * v.y + m.m[8] * v.z,
+            m.m[1] * v.x + m.m[5] * v.y + m.m[9] * v.z,
+            m.m[2] * v.x + m.m[6] * v.y + m.m[10] * v.z);
+}
+
 void PhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, float areaX,
                                                 float velocityFactor)
-/* RECON: different 33:14738 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
-     
-    using namespace drag_arithmetic;
-    if (!m_enabled || m_isPlatformPhysics) return;
-    const Mat4& transformation=getAbsoluteTransformation();
-    const Vec3 scaled(((float)((((m_positionalSpeed.x))*((velocityFactor))))),
-        ((float)((((m_positionalSpeed.y))*((velocityFactor))))),
-        ((float)((((velocityFactor))*((m_positionalSpeed.z))))));
-    const Vec3 wind=static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getWind();
-    const Vector live={(((scaled.x))-((wind.x))),(((scaled.y))-((wind.y))),
-        (((scaled.z))-((wind.z)))};
-    const Vec3 relative(((float)(live.x)),((float)(live.y)),((float)(live.z)));
-    const float scale=((float)(((((root(squared(live)))*((m_drag))))/((m_mass)))));
-    Vec3 sum(0,0,0);
-    accumulate(sum,project(relative,transformation.m,true),(((scale))*((areaX))));
-    accumulate(sum,project(relative,transformation.m+4,false),(((scale))*((areaY))));
-    const Vector step=lastStep(sum,project(relative,transformation.m+8,false),(((scale))*((areaZ))));
-    const Vec3 drag(((float)((((clipped(m_positionalSpeed.x,step.x)))*((30))))),
-        ((float)((((clipped(m_positionalSpeed.y,step.y)))*((30))))),
-        ((float)((((clipped(m_positionalSpeed.z,step.z)))*((30))))));
-    const Vec3 acceleration(-drag.x,-drag.y,-drag.z);
-    if (!m_object->hasCollisionLod(1)) {
-        addAccelerationAtRelativePosition(Vec3::getZero(),acceleration);
+    if (!m_enabled || m_isPlatformPhysics)
         return;
+
+    const Mat4& transformation = getAbsoluteTransformation();
+    const Vec3 relative = vecDifference(vecScale(m_positionalSpeed, velocityFactor),
+                                        static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getWind());
+    float scale = lengthOf(relative) * m_drag; // [CHOSEN, not recovered] call of an invented helper
+    scale /= m_mass;
+
+    Vec3 drag(0.0f, 0.0f, 0.0f);
+    Vec3 part(relative);
+    projectInPlace(part, transformation.m); // [CHOSEN, not recovered] call of an invented helper
+    scaleInPlace(part, scale * areaX); // [CHOSEN, not recovered] call of an invented helper
+    accumulateVec3(drag, part);
+
+    part.set(relative.x, relative.y, relative.z);
+    projectInPlace(part, transformation.m + 4); // [CHOSEN, not recovered] call of an invented helper
+    scaleInPlace(part, scale * areaY); // [CHOSEN, not recovered] call of an invented helper
+    accumulateVec3(drag, part);
+
+    part.set(relative.x, relative.y, relative.z);
+    projectInPlace(part, transformation.m + 8); // [CHOSEN, not recovered] call of an invented helper
+    scaleInPlace(part, scale * areaZ); // [CHOSEN, not recovered] call of an invented helper
+    accumulateVec3(drag, part);
+
+    float updateRate = 30.0f; // [CHOSEN, not recovered] name and place of the constant guessed
+    scaleInPlace(drag, 1.0f / updateRate); // [CHOSEN, not recovered] call of an invented helper
+    if (element(m_positionalSpeed, 0) < 0.0f) // [CHOSEN, not recovered] call of an invented helper
+        element(drag, 0) = largerOf(element(m_positionalSpeed, 0), element(drag, 0)); // [CHOSEN, not recovered] calls of invented helpers
+    else
+        element(drag, 0) = smallerOf(element(m_positionalSpeed, 0), element(drag, 0)); // [CHOSEN, not recovered] calls of invented helpers
+    if (element(m_positionalSpeed, 1) < 0.0f) // [CHOSEN, not recovered] call of an invented helper
+        element(drag, 1) = largerOf(element(m_positionalSpeed, 1), element(drag, 1)); // [CHOSEN, not recovered] calls of invented helpers
+    else
+        element(drag, 1) = smallerOf(element(m_positionalSpeed, 1), element(drag, 1)); // [CHOSEN, not recovered] calls of invented helpers
+    if (element(m_positionalSpeed, 2) < 0.0f) // [CHOSEN, not recovered] call of an invented helper
+        element(drag, 2) = largerOf(element(m_positionalSpeed, 2), element(drag, 2)); // [CHOSEN, not recovered] calls of invented helpers
+    else
+        element(drag, 2) = smallerOf(element(m_positionalSpeed, 2), element(drag, 2)); // [CHOSEN, not recovered] calls of invented helpers
+    scaleInPlace(drag, updateRate); // [CHOSEN, not recovered] call of an invented helper
+
+    if (m_object->hasCollisionLod(1) == true)
+    {
+        const LocalBoundingBox* const box =
+            static_cast<ICollisionMesh*>(L::collisionMesh(m_object))->getBoundingBox(1);
+        const Vec3 centre((box->m_max.x + box->m_min.x) * 0.5f,
+                          0.0f,
+                          (box->m_max.z + box->m_min.z) * 0.5f);
+        Vec3 position;
+        rotateInto(transformation, centre, position); // [CHOSEN, not recovered] call of an invented helper
+        addAccelerationAtRelativePosition(position, negated(drag)); // [CHOSEN, not recovered] negated is an invented helper
     }
-    __typeof__(static_cast<ICollisionMesh*>(L::collisionMesh(m_object))->getBoundingBox(1)) box = static_cast<ICollisionMesh*>(L::collisionMesh(m_object))->getBoundingBox(1);
-    const float x=(((((box->m_min.x))+((box->m_max.x))))*((0.5f)));
-    const float z=(((((box->m_min.z))+((box->m_max.z))))*((0.5f)));
-    const float laneX=((float)((((((((transformation.m[0]))*(x)))+((((transformation.m[4]))*((0))))))+((((transformation.m[8]))*(z))))));
-    const float laneY=((float)((((((((transformation.m[1]))*(x)))+((((transformation.m[5]))*((0))))))+((((transformation.m[9]))*(z))))));
-    const float laneZ=((float)((((((((transformation.m[2]))*(x)))+((((transformation.m[6]))*((0))))))+((((transformation.m[10]))*(z))))));
-    const Vec3 position(laneX,laneY,laneZ);
-    addAccelerationAtRelativePosition(position,acceleration);
+    else
+    {
+        addAccelerationAtRelativePosition(Vec3::getZero(), negated(drag)); // [CHOSEN, not recovered] negated is an invented helper
+    }
 #else
     if (!m_enabled || m_isPlatformPhysics)
         return;
@@ -1681,6 +1718,47 @@ void PhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, float a
  
  
  
+const Vec3& PhysicsNode::getInverseInertia() // [CHOSEN, not recovered] place in file, for register state only
+/* RECON: different 33:36826 */ {
+    if (m_inverseInertiaValid)
+        return m_inverseInertia;
+
+    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(L::collisionMesh(m_object));
+    if (mesh)
+    {
+        if (!m_object->hasCollisionLod(1))
+        {
+            Debug(DEBUGTYPE_6, "Physics/PhysicsNode.cpp", 970, "")
+                << "When calculation inertia there is no collision mesh for object "
+                << L::objectTemplate(getObject())->getName();
+        }
+
+
+
+
+        LocalBoundingBox* box = const_cast<LocalBoundingBox*>(
+            static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(1)));
+        const float sx = box->getSize().x;
+        const float sy = box->getSize().y;
+        const float sz = box->getSize().z;
+#if DEDICATED && !defined(_MSC_VER)
+
+        m_inverseInertia=moment_arithmetic::inverseInertia(sx,sy,sz);
+#else
+        const float zz = sz * sz;
+        const float xx = sx * sx;
+
+        m_inverseInertia.x = 3.0f / (sy * sy + zz);
+        m_inverseInertia.y = 3.0f / (zz + xx);
+        m_inverseInertia.z = 3.0f / (sy * sy + xx);
+#endif
+        m_inverseInertiaValid = true;
+    }
+    return m_inverseInertia;
+}
+
+
+
 void PhysicsNode::updateRotationalDragAdvanced(float areaZ, float areaY, float areaX,
                                                 float velocityFactor)
 /* RECON: different 33:52058 */ {

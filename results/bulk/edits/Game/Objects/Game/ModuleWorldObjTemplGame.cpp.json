@@ -227,6 +227,22 @@
     {
       "new": "        action = WADrop;\n    else if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n    { std::ostringstream error; error << \"Unknown WeaponAction: \" << token; char message[64]; snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); token = message; }\n",
       "old": "        action = WADrop;\n    else if (false)\n    { std::ostringstream error; error << \"Unknown WeaponAction: \" << token; char message[64]; snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); token = message; }\n"
+    },
+    {
+      "new": "    std::ostringstream normalized;\n    if (token.length() == 1)\n",
+      "old": "    if (token.size() == 1)\n"
+    },
+    {
+      "new": "        normalized << static_cast<CameraViewMode>(std::atoi(token.c_str()));\n        token = normalized.str();\n",
+      "old": "        std::ostringstream text;\n        text << static_cast<CameraViewMode>(std::atoi(token.c_str()));\n        token = text.str();\n"
+    },
+    {
+      "new": "    if (equalsIgnoreCase(token, \"CVMFirstPerson\")) mode = CVMFirstPerson;\n    else if (equalsIgnoreCase(token, \"CVMInside\")) mode = CVMInside;\n    else if (equalsIgnoreCase(token, \"CVMChase\")) mode = CVMChase;\n    else if (equalsIgnoreCase(token, \"CVMFrontChase\")) mode = CVMFrontChase;\n    else if (equalsIgnoreCase(token, \"CVMFlyBy\")) mode = CVMFlyBy;\n    else if (equalsIgnoreCase(token, \"CVMTrace\")) mode = CVMTrace;\n    else if (equalsIgnoreCase(token, \"CVMExternTrace\")) mode = CVMExternTrace;\n    else if (equalsIgnoreCase(token, \"CVMNose\")) mode = CVMNose;\n",
+      "old": "    static const char* const names[] = {\"CVMFirstPerson\", \"CVMInside\", \"CVMNose\", \"CVMChase\",\n        \"CVMFrontChase\", \"CVMFlyBy\", \"CVMTrace\", \"CVMExternTrace\"};\n    for (int i = 0; i < 8; ++i)\n        if (equalsIgnoreCase(token, names[i])) { mode = static_cast<CameraViewMode>(i); break; }\n"
+    },
+    {
+      "new": "}\n\nnamespace {\n\n",
+      "old": "}\n\n\n \n \n \nnamespace {\n\n"
     }
   ],
   "version": 1

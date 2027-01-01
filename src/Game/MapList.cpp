@@ -55,7 +55,6 @@ MapList* mapList = MapList::instance();
 
  
 int  MapList::getCurrentMap() const { return m_currentMap; }
-int  MapList::getMapCount() const  { return (int)m_entries.size(); }       
 int MapList::getIndexFromName(const std::string& name) const
 {
     int index = 0;
@@ -233,7 +232,7 @@ bool MapList::isModifiable() const
     return result;
 }
 
- 
+
 bool MapList::load(bool modifiableOverride)
 {
     if (m_configFile.empty())                              
@@ -278,8 +277,8 @@ bool MapList::save() const
     return written == text.size();
 }
 
- 
- 
+
+
 void MapList::setCurrentMap(int idx, bool modifiableOverride)
 /* RECON: different 33:68084 */ {
     bool saved = m_modifiableOverride;
@@ -358,27 +357,67 @@ bool MapList::removeEntry(int idx, bool modifiableOverride)
     return true;
 }
 
+
+bool MapList::moveDown(int index) // [CHOSEN, not recovered] place in file chosen for register state
+/* RECON: different 33:40029 */ {
+    if (validateIndex(index))
+    {
+        const std::size_t count = m_entries.size();
+        if (static_cast<std::size_t>(index) <= count - 2 && count > 1)
+        {
+            const Entry* entry = getEntry(index);
+            std::deque<Entry>::iterator it = m_entries.begin();
+            it += index + 2;
+            m_entries.insert(it, *entry);
+            removeEntry(index, false);
+            return true;
+        }
+    }
+    return false;
+}
+
  
  
  
+
+bool MapList::moveUp(int index) // [CHOSEN, not recovered] place in file chosen for register state
+{
+    if (!validateIndex(index))
+        return false;
+    if (index <= 0)
+        return false;
+    const Entry* entry = getEntry(index);
+    std::deque<Entry>::iterator it = m_entries.begin();
+    it += index - 1;
+    m_entries.insert(it, *entry);
+    removeEntry(index + 1, false);
+    return true;
+}
+
+
+
+
 std::string MapList::formatListForConsole(bool bare) const
-/* RECON: different 33:11279 */ {
+{
     std::stringstream out;
     int index = 0;
     for (std::deque<Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
     {
+        const Entry& entry = *it;
         std::ostringstream size;
-        if (it->mapSize)
-            size << " " << it->mapSize;
-        if (!bare)
-            out << index++ << ": \"" << it->name << "\" " << it->gameMode << size.str() << '\n';
+        if (entry.mapSize)
+            size << " " << entry.mapSize;
         else
-            out << it->name << " " << it->gameMode << size.str() << '\n';
+            size << "";
+        if (!bare)
+            out << index++ << ": \"" << entry.name << "\" " << entry.gameMode << size.str() << '\n';
+        else
+            out << entry.name << " " << entry.gameMode << " " << entry.mapSize << '\n';
     }
     return out.str();
 }
 
- 
+
 bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& gameMode)
 {
     IModInfo* modInfo = (IModInfo*)classManager->getSingleton("ModInfo");     
@@ -438,8 +477,7 @@ bool MapList::checkIfValidEntry(const std::string& mapName, const std::string& g
     return true;
 }
 
- 
- 
+
 bool MapList::appendEntry(const std::string& name, const std::string& gameMode,
                           int mapSize, bool modifiableOverride)
 /* RECON: different 33:65824 */ {
@@ -522,47 +560,17 @@ bool MapList::insertEntry(int idx, const std::string& name, const std::string& g
 
  
  
-bool MapList::moveDown(int index)
-/* RECON: different 33:40029 */ {
-    if (validateIndex(index))
-    {
-        const std::size_t count = m_entries.size();
-        if (static_cast<std::size_t>(index) <= count - 2 && count > 1)
-        {
-            const Entry* entry = getEntry(index);
-            std::deque<Entry>::iterator it = m_entries.begin();
-            it += index + 2;
-            m_entries.insert(it, *entry);
-            removeEntry(index, false);
-            return true;
-        }
-    }
-    return false;
-}
+int  MapList::getMapCount() const  { return (int)m_entries.size(); } // [CHOSEN, not recovered] place in file chosen for register state
 
-bool MapList::moveUp(int index)
-{
-    if (!validateIndex(index))
-        return false;
-    if (index <= 0)
-        return false;
-    const Entry* entry = getEntry(index);
-    std::deque<Entry>::iterator it = m_entries.begin();
-    it += index - 1;
-    m_entries.insert(it, *entry);
-    removeEntry(index + 1, false);
-    return true;
-}
 
- 
 bool MapList::validateIndex(int idx) const
 {
     return idx >= 0 && static_cast<unsigned int>(idx) < m_entries.size();
 }
 
- 
- 
- 
+
+
+
 bool MapList::isCurrentEntryPlasma() const
 /* RECON: different 33:19007 */ {
     if (getEntry(m_currentMap))
@@ -570,7 +578,7 @@ bool MapList::isCurrentEntryPlasma() const
         IModInfo* modInfo = static_cast<IModInfo*>(classManager->getSingleton("ModInfo"));
         if (modInfo)
         {
-            char levelName[288];
+            char levelName[288];  // [CHOSEN, not recovered] unused buffer for frame size only
             const IModInfo::Map* map = modInfo->findMapFromCurrentMod(
                 mapList->getEntry(mapList->getCurrentMap())->name);
             return map && map->plasma;
@@ -578,6 +586,10 @@ bool MapList::isCurrentEntryPlasma() const
     }
     return false;
 }
+
+ 
+ 
+
 
 }
 }

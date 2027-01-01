@@ -148,11 +148,11 @@ inline void normalizeShipped(Vec3& v)
 }
 
 inline void setVec(Vec3& v, float x, float y, float z) /* RECON: unverified */ { v.x = x; v.y = y; v.z = z; }
-inline void setComponents(float* v, float x, float y, float z) /* RECON: unverified */ { v[0] = x; v[1] = y; v[2] = z; }
-inline Vec3 vecTimes(const Vec3& v, float s) /* RECON: unverified */ { return Vec3(v.x * s, v.y * s, v.z * s); }
+inline void setComponents(float* v, float x, float y, float z) /* RECON: unverified */ { v[0] = x; v[1] = y; v[2] = z; }  // [CHOSEN, not recovered] invented helper for the vector copy
+inline Vec3 vecTimes(const Vec3& v, float s) /* RECON: unverified */ { return Vec3(v.x * s, v.y * s, v.z * s); }  // [CHOSEN, not recovered] invented helper for the scaled vector
 inline void vecAddTo(Vec3& a, const Vec3& b) /* RECON: unverified */ { a.x += b.x; a.y += b.y; a.z += b.z; }
-inline void addComponents(float* a, const Vec3& b) /* RECON: unverified */ { a[0] += b.x; a[1] += b.y; a[2] += b.z; }
-inline Vec3 vecDelta(const Vec3& a, const Vec3& b) /* RECON: unverified */ { return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); }
+inline void addComponents(float* a, const Vec3& b) /* RECON: unverified */ { a[0] += b.x; a[1] += b.y; a[2] += b.z; }  // [CHOSEN, not recovered] invented helper for the vector sum
+inline Vec3 vecDelta(const Vec3& a, const Vec3& b) /* RECON: unverified */ { return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); }  // [CHOSEN, not recovered] invented helper for the vector difference
 inline void vecCopy(Vec3& a, const Vec3& b) /* RECON: unverified */ { a.x = b.x; a.y = b.y; a.z = b.z; }
 inline float vecDot3(const Vec3& a, const Vec3& b) /* RECON: unverified */ { return a.x * b.x + a.y * b.y + a.z * b.z; }
 
@@ -282,21 +282,6 @@ void RagDoll::addForce(int bone, const Vec3& force)
             }
         }
     }
-}
-
- 
-const Vec3& RagDoll::getParticleSpeed(int bone)
-/* RECON: unverified 33:61035 */ {
-    if (bone < 0)
-        return Vec3::getZero();
-    const int index = m_template->findParticleIndex(bone);
-    if (index < 0)
-        return Vec3::getZero();
-
-    static Vec3 tmp;
-    const Particle& p = m_particles[index];
-    vecCopy(tmp, vecDelta(p.m_position, p.m_oldPosition));
-    return tmp;
 }
 
  
@@ -495,88 +480,6 @@ void RagDoll::restoreCollidingObjects()
 
 
  
- 
-
-void RagDoll::checkCollisionCapsulesAgainstObjects()
-/* RECON: different 33:62077 */ {
-    typedef hfe::world::object_detail::LayoutAccess L;
-
-    if (!*rd_useCapsuleCollision)
-        return;
-
-    static std::vector<Vec3>  intersectNormal;
-    intersectNormal.resize(0);
-    static std::vector<Vec3>  intersectionPoint;
-    intersectionPoint.resize(0);
-    static std::vector<float> vecPassedByProjectedOnNormal;
-    vecPassedByProjectedOnNormal.resize(0);
-
-    for (std::vector<hfe::world::IObject*>::iterator o = m_objects.begin(); o != m_objects.end(); ++o)
-    {
-        hfe::world::IObject* const object = *o;
-        if (!object)
-            continue;
-        if (!object->hasCollisionLod(2))
-            continue;
-        hfe::world::ICollisionMesh* const mesh =
-            static_cast<hfe::world::ICollisionMesh*>(L::collisionMesh(object));
-
-        std::list<RagDollTemplate::Constraint>& capsules = m_template->m_capsuleConstraints;
-        for (std::list<RagDollTemplate::Constraint>::iterator it = capsules.begin(); it != capsules.end(); ++it)
-        {
-            Particle& a = m_particles[it->m_a];
-            Particle& b = m_particles[it->m_b];
-            Vec3 axis;
-            axis.x = b.m_position.x - a.m_position.x;
-            axis.y = b.m_position.y - a.m_position.y;
-            axis.z = b.m_position.z - a.m_position.z;
-
-            intersectNormal.resize(0);
-            intersectionPoint.resize(0);
-            vecPassedByProjectedOnNormal.resize(0);
-
-            const Mat4& inv = object->getInvAbsoluteTransformation();
-            const Mat4& abs = object->getAbsoluteTransformation();
-            mesh->getDistanceToCapsules(2, abs, inv, a.m_position, axis, a.m_size,
-                                        intersectNormal, intersectionPoint, vecPassedByProjectedOnNormal);
-
-            for (size_t k = 0; k < intersectNormal.size(); ++k)
-            {
-                const float depth = vecPassedByProjectedOnNormal[k];
-#if DEDICATED && !defined(_MSC_VER)
-                 
-                 
-                if (!(((depth))>=((0)))) {
-                    const Vec3& normal=intersectNormal[k];
-                    
-                    const float penetration=-(depth);
-                    const float x=((penetration)*((normal.x)));
-                    const Vec3 correction(((float)(x)),((float)(((penetration)*((normal.y))))),((float)(((penetration)*((normal.z))))));
-                    a.m_position=Vec3(((float)(((x)+((a.m_position.x))))),((float)((((correction.y))+((a.m_position.y))))),((float)((((correction.z))+((a.m_position.z))))));
-                    a.m_oldPosition=a.m_position;
-                    constraint_arithmetic::addStored(b.m_position,correction,false);
-                    b.m_oldPosition=b.m_position;
-                }
-#else
-                if (depth < 0.0f)
-                {
-                    const Vec3& n = intersectNormal[k];
-                    a.m_position.x += n.x * -depth;
-                    a.m_position.y += n.y * -depth;
-                    a.m_position.z += n.z * -depth;
-                    a.m_oldPosition = a.m_position;
-                    b.m_position.x += n.x * -depth;
-                    b.m_position.y += n.y * -depth;
-                    b.m_position.z += n.z * -depth;
-                    b.m_oldPosition = b.m_position;
-                }
-#endif
-            }
-        }
-    }
-}
-
-
  
 
 void RagDoll::checkCollisionConstraints()
@@ -2108,6 +2011,80 @@ Vec3 RagDoll::getLowestVisiblePosition() const
     const float y = lowest->y;
     const float z = lowest->z;
     return Vec3(x, y, z);
+}
+
+
+void RagDoll::checkCollisionCapsulesAgainstObjects()  // [CHOSEN, not recovered] place after applyOnSkeleton explains __tcf numbers
+/* RECON: different 33:62077 */ {
+    typedef hfe::world::object_detail::LayoutAccess L;
+
+    if (!*rd_useCapsuleCollision)
+        return;
+
+    static std::vector<Vec3>  intersectNormal;
+    intersectNormal.resize(0);
+    static std::vector<Vec3>  intersectionPoint;
+    intersectionPoint.resize(0);
+    static std::vector<float> vecPassedByProjectedOnNormal;
+    vecPassedByProjectedOnNormal.resize(0);
+
+    for (std::vector<hfe::world::IObject*>::iterator o = m_objects.begin(); o != m_objects.end(); ++o)
+    {
+        hfe::world::IObject* const object = *o;
+        if (!object)
+            continue;
+        if (!object->hasCollisionLod(2))
+            continue;
+        hfe::world::ICollisionMesh* const mesh =
+            static_cast<hfe::world::ICollisionMesh*>(L::collisionMesh(object));
+
+        std::list<RagDollTemplate::Constraint>::iterator it(0);  // [CHOSEN, not recovered] zero start is seen, spelling guessed
+        for (it = m_template->m_capsuleConstraints.begin(); it != m_template->m_capsuleConstraints.end(); ++it)
+        {
+            Particle& a = m_particles[it->m_a];
+            Particle& b = m_particles[it->m_b];
+            const Vec3 axis = vecDelta(b.m_position, a.m_position);  // [CHOSEN, not recovered] helper stands for the vector difference
+
+            intersectNormal.resize(0);
+            intersectionPoint.resize(0);
+            vecPassedByProjectedOnNormal.resize(0);
+
+            mesh->getDistanceToCapsules(2, object->getAbsoluteTransformation(), object->getInvAbsoluteTransformation(),
+                                        a.m_position, axis, a.m_size,
+                                        intersectNormal, intersectionPoint, vecPassedByProjectedOnNormal);
+
+            int i = 0;
+            std::vector<Vec3>::iterator n;  // [CHOSEN, not recovered] declared apart, like the list iterator
+            for (n = intersectNormal.begin(); n != intersectNormal.end(); ++n, ++i)
+            {
+                const Vec3& normal = *n;  // [CHOSEN, not recovered] reference at the loop top guessed
+                const float depth = vecPassedByProjectedOnNormal[i];
+                if (depth >= 0.0f)
+                    continue;
+
+                const Vec3 correction = vecTimes(normal, -depth);  // [CHOSEN, not recovered] helper stands for the scaled vector
+                addComponents(&a.m_position.x, correction);  // [CHOSEN, not recovered] helper stands for the vector sum
+                setComponents(&a.m_oldPosition.x, a.m_position.x, a.m_position.y, a.m_position.z);  // [CHOSEN, not recovered] helper stands for the vector copy
+                addComponents(&b.m_position.x, correction);  // [CHOSEN, not recovered] helper stands for the vector sum
+                setComponents(&b.m_oldPosition.x, b.m_position.x, b.m_position.y, b.m_position.z);  // [CHOSEN, not recovered] helper stands for the vector copy
+            }
+        }
+    }
+}
+
+
+const Vec3& RagDoll::getParticleSpeed(int bone)  // [CHOSEN, not recovered] place in file guessed from data order
+/* RECON: unverified 33:61035 */ {
+    if (bone < 0)
+        return Vec3::getZero();
+    const int index = m_template->findParticleIndex(bone);
+    if (index < 0)
+        return Vec3::getZero();
+
+    static Vec3 tmp;
+    const Particle& p = m_particles[index];
+    vecCopy(tmp, vecDelta(p.m_position, p.m_oldPosition));
+    return tmp;
 }
 
 }  

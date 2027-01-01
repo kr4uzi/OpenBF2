@@ -231,6 +231,70 @@
     {
       "new": "void Profiler::sumTimer(Timer** children, Timer* sum, int id)  // [CHOSEN, not recovered] position in file chosen by register state\n",
       "old": "void Profiler::sumTimer(Timer** children, Timer* sum, int id)\n"
+    },
+    {
+      "new": "    double divisor = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /\n                       static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;\n",
+      "old": "    System* system = g_system;\n    Timer* timer = m_rootTimer;\n    double divisor = ((static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /\n                       static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;\n"
+    },
+    {
+      "new": "    ReportTimerInfo info;\n    std::memset(&info, 0, sizeof(info));\n",
+      "old": "    ReportTimerInfo info = {};\n"
+    },
+    {
+      "new": "    info.pageFaults = m_rootTimer->m_field3C;\n    info.timePerFrame = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /\n                         static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseDivisor;\n    info.timePerTick = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /\n                        static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseTicks;\n    info.timePerCall = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /\n                         static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / m_rootTimer->m_field2C;\n",
+      "old": "    info.pageFaults = timer->m_field3C;\n    timer = m_rootTimer;\n    info.timePerFrame = (static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /\n                         static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0 * inverseDivisor;\n    info.timePerTick = (static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /\n                        static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0 * inverseTicks;\n    info.timePerCall = ((static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /\n                         static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) / timer->m_field2C;\n"
+    },
+    {
+      "new": "    const double minTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field10)) /\n                            static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;\n    double maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field18)) /\n                      static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;\n    if (m_rootTimer->m_field28)\n        maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field20) / m_rootTimer->m_field28) /\n                   static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;\n    info.minTime = minTime;\n    info.maxTime = maxTime;\n    const unsigned int frames = m_field1114;\n    info.allocationCalls = static_cast<double>(static_cast<int>(m_rootTimer->m_accumulatedCallsDelta)) / frames;\n",
+      "old": "    timer = m_rootTimer;\n    const double minTime = (static_cast<double>(profilerValue(timer->m_field10, timer->m_field14)) /\n                            static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n    double maxTime = (static_cast<double>(profilerValue(timer->m_field18, timer->m_field1C)) /\n                      static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n    if (timer->m_field28)\n        maxTime = (static_cast<double>(profilerValue(timer->m_field20, timer->m_field24) / timer->m_field28) /\n                   static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;\n    const double frames = static_cast<double>(m_field1114);\n    info.allocationCalls = static_cast<double>(static_cast<int>(timer->m_accumulatedCallsDelta)) / frames;\n"
+    },
+    {
+      "new": "    info.allocationCallIncrease = static_cast<double>(static_cast<int>(m_rootTimer->m_totalCallsDelta)) / frames;\n    info.allocatedMemoryIncrease = static_cast<double>(static_cast<int>(m_rootTimer->m_totalBytesDelta)) / frames;\n    info.globalPercent = 100.0;\n",
+      "old": "    info.allocationCallIncrease = static_cast<double>(static_cast<int>(m_rootTimer->m_totalCallsDelta)) / frames;\n    info.globalPercent = 100.0;\n"
+    },
+    {
+      "new": "",
+      "old": "    info.allocatedMemoryIncrease = static_cast<double>(static_cast<int>(m_rootTimer->m_totalBytesDelta)) / frames;\n    info.minTime = minTime;\n    info.maxTime = maxTime;\n"
+    },
+    {
+      "new": "    if (sum > 0 && *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08) > 0) {\n",
+      "old": "    if (sum && (m_rootTimer->m_field08 || m_rootTimer->m_field0C)) {\n"
+    },
+    {
+      "new": "            *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08));\n",
+      "old": "            profilerValue(m_rootTimer->m_field08, m_rootTimer->m_field0C));\n"
+    },
+    {
+      "new": "    double divisor = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n",
+      "old": "    double divisor = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /\n"
+    },
+    {
+      "new": "    info.pageFaults = m_rootTimer->m_field3C;\n    info.timePerFrame = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n                         static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseDivisor;\n    info.timePerTick = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n",
+      "old": "    info.pageFaults = m_rootTimer->m_field3C;\n    info.timePerFrame = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /\n                         static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseDivisor;\n    info.timePerTick = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /\n"
+    },
+    {
+      "new": "                        static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseTicks;\n    info.timePerCall = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n                         static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / m_rootTimer->m_field2C;\n",
+      "old": "                        static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseTicks;\n    info.timePerCall = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /\n                         static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / m_rootTimer->m_field2C;\n"
+    },
+    {
+      "new": "    const double minTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field10)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n",
+      "old": "    const double minTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field10)) /\n"
+    },
+    {
+      "new": "    double maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field18)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n",
+      "old": "    double maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field18)) /\n"
+    },
+    {
+      "new": "        maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field20) / m_rootTimer->m_field28) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n",
+      "old": "        maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field20) / m_rootTimer->m_field28) /\n"
+    },
+    {
+      "new": "    if (sum > 0 && *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08) > 0) {  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n",
+      "old": "    if (sum > 0 && *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08) > 0) {\n"
+    },
+    {
+      "new": "            *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08));  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n",
+      "old": "            *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08));\n"
     }
   ],
   "version": 1

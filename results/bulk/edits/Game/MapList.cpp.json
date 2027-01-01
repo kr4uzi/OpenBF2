@@ -171,6 +171,74 @@
     {
       "new": "                Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 306, \"\").getStream() // [CHOSEN, not recovered] getStream form not proven here\n",
       "old": "                Debug(DEBUGTYPE_1, \"Game/MapList.cpp\", 306, \"\").getStream()\n"
+    },
+    {
+      "new": "",
+      "old": "int  MapList::getMapCount() const  { return (int)m_entries.size(); }       \n"
+    },
+    {
+      "new": "\n\nbool MapList::load(bool modifiableOverride)\n",
+      "old": "\n \nbool MapList::load(bool modifiableOverride)\n"
+    },
+    {
+      "new": "\n\n\nvoid MapList::setCurrentMap(int idx, bool modifiableOverride)\n",
+      "old": "\n \n \nvoid MapList::setCurrentMap(int idx, bool modifiableOverride)\n"
+    },
+    {
+      "new": "        --m_currentMap;\n\n    m_modifiableOverride = saved;\n    return true;\n}\n\n\nbool MapList::moveDown(int index) // [CHOSEN, not recovered] place in file chosen for register state\n{\n    if (validateIndex(index))\n    {\n        const std::size_t count = m_entries.size();\n        if (static_cast<std::size_t>(index) <= count - 2 && count > 1)\n        {\n            const Entry* entry = getEntry(index);\n            std::deque<Entry>::iterator it = m_entries.begin();\n            it += index + 2;\n            m_entries.insert(it, *entry);\n            removeEntry(index, false);\n            return true;\n        }\n    }\n    return false;\n}\n\n \n \n \n",
+      "old": "        --m_currentMap;\n\n    m_modifiableOverride = saved;\n    return true;\n}\n\n \n \n \n"
+    },
+    {
+      "new": "\nbool MapList::moveUp(int index) // [CHOSEN, not recovered] place in file chosen for register state\n{\n    if (!validateIndex(index))\n        return false;\n    if (index <= 0)\n        return false;\n    const Entry* entry = getEntry(index);\n    std::deque<Entry>::iterator it = m_entries.begin();\n    it += index - 1;\n    m_entries.insert(it, *entry);\n    removeEntry(index + 1, false);\n    return true;\n}\n\n\n\n\nstd::string MapList::formatListForConsole(bool bare) const\n",
+      "old": "std::string MapList::formatListForConsole(bool bare) const\n"
+    },
+    {
+      "new": "    {\n        const Entry& entry = *it;\n        std::ostringstream size;\n",
+      "old": "    {\n        std::ostringstream size;\n"
+    },
+    {
+      "new": "        if (entry.mapSize)\n            size << \" \" << entry.mapSize;\n        else\n            size << \"\";\n",
+      "old": "        if (it->mapSize)\n            size << \" \" << it->mapSize;\n"
+    },
+    {
+      "new": "            out << index++ << \": \\\"\" << entry.name << \"\\\" \" << entry.gameMode << size.str() << '\\n';\n",
+      "old": "            out << index++ << \": \\\"\" << it->name << \"\\\" \" << it->gameMode << size.str() << '\\n';\n"
+    },
+    {
+      "new": "            out << entry.name << \" \" << entry.gameMode << \" \" << entry.mapSize << '\\n';\n",
+      "old": "            out << it->name << \" \" << it->gameMode << size.str() << '\\n';\n"
+    },
+    {
+      "new": "\n\nbool MapList::checkIfValidEntry(const std::string& mapName, const std::string& gameMode)\n",
+      "old": "\n \nbool MapList::checkIfValidEntry(const std::string& mapName, const std::string& gameMode)\n"
+    },
+    {
+      "new": "\n\nbool MapList::appendEntry(const std::string& name, const std::string& gameMode,\n",
+      "old": "\n \n \nbool MapList::appendEntry(const std::string& name, const std::string& gameMode,\n"
+    },
+    {
+      "new": "int  MapList::getMapCount() const  { return (int)m_entries.size(); } // [CHOSEN, not recovered] place in file chosen for register state\n",
+      "old": "bool MapList::moveDown(int index)\n{\n    if (validateIndex(index))\n    {\n        const std::size_t count = m_entries.size();\n        if (static_cast<std::size_t>(index) <= count - 2 && count > 1)\n        {\n            const Entry* entry = getEntry(index);\n            std::deque<Entry>::iterator it = m_entries.begin();\n            it += index + 2;\n            m_entries.insert(it, *entry);\n            removeEntry(index, false);\n            return true;\n        }\n    }\n    return false;\n}\n"
+    },
+    {
+      "new": "",
+      "old": "bool MapList::moveUp(int index)\n{\n    if (!validateIndex(index))\n        return false;\n    if (index <= 0)\n        return false;\n    const Entry* entry = getEntry(index);\n    std::deque<Entry>::iterator it = m_entries.begin();\n    it += index - 1;\n    m_entries.insert(it, *entry);\n    removeEntry(index + 1, false);\n    return true;\n}\n"
+    },
+    {
+      "new": "\nbool MapList::validateIndex(int idx) const\n",
+      "old": "\n \nbool MapList::validateIndex(int idx) const\n"
+    },
+    {
+      "new": "\n\n\n\nbool MapList::isCurrentEntryPlasma() const\n",
+      "old": "\n \n \n \nbool MapList::isCurrentEntryPlasma() const\n"
+    },
+    {
+      "new": "}\n\n \n \n\n\n}\n}\n",
+      "old": "}\n\n}\n}\n"
+    },
+    {
+      "new": "            char levelName[288];  // [CHOSEN, not recovered] unused buffer for frame size only\n",
+      "old": "            char levelName[288];\n"
     }
   ],
   "version": 1

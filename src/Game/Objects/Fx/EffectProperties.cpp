@@ -16,10 +16,10 @@ namespace hfe {
 namespace world {
 
  
-const char* const EffectPropertyNames[6] =
+const char* EffectPropertyNames[6] =
     { "AlphaIntensity", "EmitScaleFactor", "EmitSpeedScale", "AgeScaleFactor", "StartAge",
       "SoundIntensity" };
-const char* const EffectAffectorNames[6] =
+const char* EffectAffectorNames[6] =
     { "Speed", "RotationalSpeed", "Acceleration", "Altitude", "Engine", "SpeedInDof" };
 
  
@@ -53,6 +53,40 @@ EffectProperties::EffectProperties()
 
 EffectProperties::~EffectProperties()
 {
+}
+
+bool EffectProperties::makeScript(io::IStream* stream) // [CHOSEN, not recovered] place in file, for register state
+{
+    std::ostringstream out;
+    bool enabled = effectPropertiesUsed();
+    if (!enabled)
+        enabled = effectPropertiesForceUsed();
+    if (enabled)
+    {
+        out << "rem begin Auto-generated effectProperties-part." << std::endl;
+        for (unsigned int property = 0; property < 6; ++property)
+        {
+            std::ostream& rangeLine = out << "ObjectTemplate." << EffectPropertyNames[property] << "Range ";
+            const Vec2& range = m_range[property];
+            rangeLine << range.x << '/';
+            rangeLine << range.y << std::endl;
+            out << "ObjectTemplate." << EffectPropertyNames[property] << "Used " << m_used[property] << std::endl;
+            for (unsigned int affector = 0; affector < 6; ++affector)
+            {
+                const Vec2& value = m_property[property][affector];
+                if (value.x != 0.0f || value.y != 0.0f)
+                {
+                    std::ostream& line = out << "ObjectTemplate." << EffectPropertyNames[property] << "From"
+                                             << EffectAffectorNames[affector] << " ";
+                    line << value.x << '/';
+                    line << value.y << std::endl;
+                }
+            }
+        }
+        out << "rem end Auto-generated effectProperties-part." << std::endl;
+    }
+    const std::string text = out.str();
+    return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
 
  
@@ -225,36 +259,6 @@ bool EffectProperties::effectPropertiesForceUsed() const
         if (m_used[property])
             return true;
     return false;
-}
-
- 
-bool EffectProperties::makeScript(io::IStream* stream)
-/* RECON: different 33:11997 */ {
-    std::ostringstream out;
-    bool enabled = effectPropertiesUsed();
-    if (!enabled)
-        enabled = effectPropertiesForceUsed();
-    if (enabled)
-    {
-        out << "rem begin Auto-generated effectProperties-part." << std::endl;
-        for (unsigned int property = 0; property < 6; ++property)
-        {
-            out << "ObjectTemplate." << EffectPropertyNames[property] << "Range "
-                << m_range[property].x << '/' << m_range[property].y << std::endl;
-            out << "ObjectTemplate." << EffectPropertyNames[property] << "Used "
-                << (m_used[property] != 0) << std::endl;
-            for (unsigned int affector = 0; affector < 6; ++affector)
-            {
-                const Vec2& value = m_property[property][affector];
-                if (value.x != 0.0f || value.y != 0.0f)
-                    out << "ObjectTemplate." << EffectPropertyNames[property] << "From"
-                        << EffectAffectorNames[affector] << ' ' << value.x << '/' << value.y << std::endl;
-            }
-        }
-        out << "rem end Auto-generated effectProperties-part." << std::endl;
-    }
-    const std::string text = out.str();
-    return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
 
 }  

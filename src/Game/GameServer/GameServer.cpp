@@ -1877,6 +1877,39 @@ bool GameServer::radioMessage(TargetChannel channel, const std::string& message,
 
  
  
+bool GameServer::loadStdArchiveFingerprints(const std::string& name,  // [CHOSEN, not recovered] function moved here only for register state
+                                           std::map<int, std::string>& fingerprints)
+{
+    const std::string mod = settings->stringGet("GSModDirectory", "mods/bf2");
+    io::IStream* stream = io::fileManager->open(mod + '/' + name,
+        static_cast<io::IFileSystem::FileMode>(2), static_cast<io::IFileSystem::FileAccess>(0), 0);
+    BF_ASSERT(stream);  // [CHOSEN, not recovered] compiled-out assert, frame shows one Debug slot
+    if (!stream)
+    {
+        return false;
+    }
+    else  // [CHOSEN, not recovered] frame shows an inner scope, its form is guessed
+    {
+        std::vector<char> bytes(static_cast<unsigned int>(stream->getAvailableBytes()), 0);
+        stream->read(&bytes[0], static_cast<unsigned int>(bytes.size()));
+        stream->release();
+        bytes.push_back(0);
+        std::istringstream in(&bytes[0]);
+        while (in)
+        {
+            int ordinal;
+            std::string hash;
+            in >> ordinal >> hash;
+            if (in.good())
+            {
+                BF_ASSERT(!hash.empty());  // [CHOSEN, not recovered] compiled-out assert, frame shows second Debug slot
+                fingerprints[ordinal] = hash;
+            }
+        }
+        return true;
+    }
+}
+
 bool GameServer::gameInfoMessage(TargetChannel channel, const std::string& message,
                                  unsigned int a, unsigned int b, bool localPlayback)
 /* RECON: different 33:28081 */ {
@@ -2289,61 +2322,29 @@ bool GameServer::loadMiscFingerprints()
     return true;
 }
 
-bool GameServer::loadStdArchiveFingerprints(const std::string& name,
-                                           std::map<int, std::string>& fingerprints)
-/* RECON: different 33:62978 */ {
-    const std::string mod = settings->stringGet("GSModDirectory", "mods/bf2");
-    io::IStream* stream = io::fileManager->open(mod + '/' + name,
-        static_cast<io::IFileSystem::FileMode>(2), static_cast<io::IFileSystem::FileAccess>(0), 0);
-    if (!stream)
-        return false;
-    std::vector<char> bytes(static_cast<unsigned int>(stream->getAvailableBytes()), 0);
-    stream->read(&bytes[0], static_cast<unsigned int>(bytes.size()));
-    stream->release();
-    bytes.push_back(0);
-    std::istringstream in(&bytes[0]);
-    while (in)
-    {
-        int ordinal;
-        std::string hash;
-        in >> ordinal >> hash;
-        if (in.good())
-            fingerprints[ordinal] = hash;
-    }
-    return true;
-}
 bool GameServer::LoadLevelFingerprint()
 /* RECON: different 33:66202 */ {
-    std::string path = m_mapInfo.getLevelPath();
-    path += "\\";
-    path += m_mapInfo.getMapName();
-    path += "\\";
-    path += "archive.md5";
-
-     
-     
-    io::IStream* f = io::fileManager->open(path, (io::IFileSystem::FileMode)2,
-                                           (io::IFileSystem::FileAccess)0, 0);
+    io::IStream* f = io::fileManager->open(
+        m_mapInfo.getLevelPath() + "\\" + m_mapInfo.getMapName() + "\\" + "archive.md5",
+        static_cast<io::IFileSystem::FileMode>(2), static_cast<io::IFileSystem::FileAccess>(0), 0);
     if (!f)
         return false;
 
-    unsigned int size = (unsigned int)f->getAvailableBytes();    
-                                                                 
-                                                                 
-    std::vector<char> buf;
-    buf.resize(size);
-    if (size)
-        f->read(&buf[0], size);                              
-    f->release();                                            
+    unsigned int size = static_cast<unsigned int>(f->getAvailableBytes());  // [CHOSEN, not recovered] separate local, listing shows constructor argument
+    std::vector<char> buf;  // [CHOSEN, not recovered] listing shows one sized constructor here
+    buf.resize(size);  // [CHOSEN, not recovered] resize disproved, keeps matched vector helpers
+    f->read(&buf[0], static_cast<unsigned int>(buf.size()));
+    f->release();
     buf.push_back(0);
 
     std::istringstream in(&buf[0]);
-    while (in.good())
+    while (in)
     {
-        std::string name, md5;
-        int id = 0;
-        in >> name >> id >> md5;                             
-        if (!in.fail())
+        std::string name;
+        std::string md5;
+        int id;
+        in >> name >> id >> md5;
+        if (in.good())
             m_levelFingerprintStrings[id] = md5;
     }
     return true;

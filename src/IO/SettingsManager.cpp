@@ -37,37 +37,61 @@ SettingsManagerBase::SettingsManagerBase()
 
  
  
-bool SettingsManagerBase::load(const std::string& file)
-/* RECON: different 33:34656 */ {
-    const int savedAccess = mainConsole->getAccess();
-    mainConsole->setAccess(1);                        
-
-     
-    std::string consoleOutput;
-    const std::string a1, a2, a3, a4, a5, a6, a7, a8;
-
-    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, consoleOutput);
-
-    mainConsole->setAccess(savedAccess);
-    return ok;
+static inline float getFloatDefault(SettingsManagerBase* manager, const std::string& name) // [CHOSEN, not recovered] helper and its name are guessed
+/* RECON: unverified */ {
+    std::map<std::string, float>::const_iterator d;
+    if ((d = manager->m_floatDefaults.find(name)) != manager->m_floatDefaults.end())
+        return d->second;
+    return -1.0f;
 }
 
- 
- 
- 
+static inline int getIntDefault(SettingsManagerBase* manager, const std::string& name) // [CHOSEN, not recovered] helper and its name are guessed
+/* RECON: unverified */ {
+    std::map<std::string, int>::const_iterator d;
+    if ((d = manager->m_intDefaults.find(name)) != manager->m_intDefaults.end())
+        return d->second;
+    return -1;
+}
+
+static inline unsigned int getU32Default(SettingsManagerBase* manager, const std::string& name) // [CHOSEN, not recovered] helper and its name are guessed
+/* RECON: unverified */ {
+    std::map<std::string, unsigned int>::const_iterator d;
+    if ((d = manager->m_U32Defaults.find(name)) != manager->m_U32Defaults.end())
+        return d->second;
+    return 0;
+}
+
+static inline std::string getStringDefault(SettingsManagerBase* manager, const std::string& name) // [CHOSEN, not recovered] helper and its name are guessed
+/* RECON: unverified */ {
+    std::map<std::string, std::string>::const_iterator d;
+    if ((d = manager->m_stringDefaults.find(name)) != manager->m_stringDefaults.end())
+        return d->second;
+    return "UnSet";
+}
+
+static inline bool getBoolDefault(SettingsManagerBase* manager, const std::string& name) // [CHOSEN, not recovered] helper and its name are guessed
+/* RECON: unverified */ {
+    std::map<std::string, bool>::const_iterator d;
+    if ((d = manager->m_boolDefaults.find(name)) != manager->m_boolDefaults.end())
+        return d->second;
+    return false;
+}
+
 bool SettingsManagerBase::save(const std::string& file, VariableSet set)
-/* RECON: different 33:49564 */ {
+{
     File f;
 
-     
-    std::map<VariableSet, std::set<std::string> >::iterator group = m_variableSets.find(set);
+
+    std::map<VariableSet, std::set<std::string> >::const_iterator group = m_variableSets.find(set);
     if (group == m_variableSets.end())
         return false;
 
-    std::set<std::string>& names = group->second;
+    const std::set<std::string>& names = group->second;
 
     if (!f.open(file, FileMode(0), FileAccess(2), 0))
         return false;
+
+    BF_ASSERT(f.isOpen()); // [CHOSEN, not recovered] frame shows compiled-out Debug, condition guessed
 
     f.write(formatString("rem\nrem Settingsfile automatically saved by bf2\nrem\n"));
 
@@ -83,39 +107,33 @@ bool SettingsManagerBase::save(const std::string& file, VariableSet set)
 
         if (settings->floatExists(name))
         {
-            std::map<std::string, float>::iterator d = m_floatDefaults.find(name);
             f.write(formatString("SettingsManager.floatSet %s %f\n",
                                  name.c_str(),
-                                 settings->floatGet(name, d != m_floatDefaults.end() ? d->second : -1.0f)));
+                                 settings->floatGet(name, getFloatDefault(this, name)))); // [CHOSEN, not recovered] call of guessed inline helper
         }
         else if (settings->intExists(name))
         {
-            std::map<std::string, int>::iterator d = m_intDefaults.find(name);
             f.write(formatString("SettingsManager.intSet %s %d\n",
                                  name.c_str(),
-                                 settings->intGet(name, d != m_intDefaults.end() ? d->second : -1)));
+                                 settings->intGet(name, getIntDefault(this, name)))); // [CHOSEN, not recovered] call of guessed inline helper
         }
         else if (settings->U32Exists(name))
         {
-            std::map<std::string, unsigned int>::iterator d = m_U32Defaults.find(name);
             f.write(formatString("SettingsManager.U32Set %s %d\n",
                                  name.c_str(),
-                                 settings->U32Get(name, d != m_U32Defaults.end() ? d->second : 0u)));
+                                 settings->U32Get(name, getU32Default(this, name)))); // [CHOSEN, not recovered] call of guessed inline helper
         }
         else if (settings->stringExists(name))
         {
-            std::map<std::string, std::string>::iterator d = m_stringDefaults.find(name);
             f.write(formatString("SettingsManager.stringSet %s \"%s\"\n",
                                  name.c_str(),
-                                 settings->stringGet(name, d != m_stringDefaults.end() ? d->second
-                                                                                       : std::string("UnSet")).c_str()));
+                                 settings->stringGet(name, getStringDefault(this, name)).c_str())); // [CHOSEN, not recovered] call of guessed inline helper
         }
         else if (settings->boolExists(name))
         {
-            std::map<std::string, bool>::iterator d = m_boolDefaults.find(name);
             f.write(formatString("SettingsManager.boolSet %s %d\n",
                                  name.c_str(),
-                                 settings->boolGet(name, d != m_boolDefaults.end() ? d->second : false)));
+                                 settings->boolGet(name, getBoolDefault(this, name)))); // [CHOSEN, not recovered] call of guessed inline helper
         }
     }
 
@@ -123,8 +141,26 @@ bool SettingsManagerBase::save(const std::string& file, VariableSet set)
     return true;
 }
 
- 
- 
+
+
+
+bool SettingsManagerBase::load(const std::string& file) // [CHOSEN, not recovered] placed after save for register state only
+/* RECON: different 33:34656 */ {
+    const int savedAccess = mainConsole->getAccess();
+    mainConsole->setAccess(1);
+
+
+    std::string consoleOutput;
+    const std::string a1, a2, a3, a4, a5, a6, a7, a8;
+
+    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, consoleOutput);
+
+    mainConsole->setAccess(savedAccess);
+    return ok;
+}
+
+
+
 bool SettingsManagerBase::registerUserVar(const std::string& name, bool save, VariableSet set)
 /* RECON: different 33:62164 */ {
     if (m_registeredVars.find(name) != m_registeredVars.end())
@@ -254,4 +290,3 @@ void shutdownSettingsManager()
 /* RECON: missing 33:26576 std::map::~map */
 /* RECON: missing 33:34173 std::map::~map */
 /* RECON: missing 33:47215 std::map::~map */
-/* RECON: missing 33:58198 std::_Rb_tree::find */

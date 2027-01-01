@@ -796,50 +796,47 @@ void Profiler::reportProcessAndThreads()
 
  
 void Profiler::reportCounters(float totalTime, unsigned int depth, bool perFrame)
-/* RECON: different 33:12911 */ {
-    System* system = g_system;
-    Timer* timer = m_rootTimer;
-    double divisor = ((static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /
-                       static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;
+{
+    double divisor = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header
+                       static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;
     if (perFrame)
         divisor = static_cast<double>(m_field1114);
     const double inverseDivisor = 1.0 / divisor;
     double inverseTicks = 0.0;
     if (m_field1118)
         inverseTicks = 1.0 / static_cast<double>(m_field1118);
-    ReportTimerInfo info = {};
+    ReportTimerInfo info;
+    std::memset(&info, 0, sizeof(info));
     info.name = "Global Timer";
-    info.pageFaults = timer->m_field3C;
-    timer = m_rootTimer;
-    info.timePerFrame = (static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /
-                         static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0 * inverseDivisor;
-    info.timePerTick = (static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /
-                        static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0 * inverseTicks;
-    info.timePerCall = ((static_cast<double>(profilerValue(timer->m_field08, timer->m_field0C)) /
-                         static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0) / timer->m_field2C;
+    info.pageFaults = m_rootTimer->m_field3C;
+    info.timePerFrame = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header
+                         static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseDivisor;
+    info.timePerTick = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header
+                        static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0 * inverseTicks;
+    info.timePerCall = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header
+                         static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / m_rootTimer->m_field2C;
     info.callsPerTick = static_cast<double>(m_rootTimer->m_field2C) * inverseTicks;
     info.callsPerFrame = static_cast<double>(m_rootTimer->m_field2C) * inverseDivisor;
-    timer = m_rootTimer;
-    const double minTime = (static_cast<double>(profilerValue(timer->m_field10, timer->m_field14)) /
-                            static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
-    double maxTime = (static_cast<double>(profilerValue(timer->m_field18, timer->m_field1C)) /
-                      static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
-    if (timer->m_field28)
-        maxTime = (static_cast<double>(profilerValue(timer->m_field20, timer->m_field24) / timer->m_field28) /
-                   static_cast<double>(system->m_cpuTicksPerSecond)) * 1000.0;
-    const double frames = static_cast<double>(m_field1114);
-    info.allocationCalls = static_cast<double>(static_cast<int>(timer->m_accumulatedCallsDelta)) / frames;
-    info.allocatedMemory = static_cast<double>(static_cast<int>(m_rootTimer->m_accumulatedBytesDelta)) / frames;
-    info.allocationCallIncrease = static_cast<double>(static_cast<int>(m_rootTimer->m_totalCallsDelta)) / frames;
-    info.globalPercent = 100.0;
-    info.allocatedMemoryIncrease = static_cast<double>(static_cast<int>(m_rootTimer->m_totalBytesDelta)) / frames;
+    const double minTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field10)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header
+                            static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
+    double maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field18)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header
+                      static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
+    if (m_rootTimer->m_field28)
+        maxTime = (static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field20) / m_rootTimer->m_field28) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header
+                   static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0;
     info.minTime = minTime;
     info.maxTime = maxTime;
+    const unsigned int frames = m_field1114;
+    info.allocationCalls = static_cast<double>(static_cast<int>(m_rootTimer->m_accumulatedCallsDelta)) / frames;
+    info.allocatedMemory = static_cast<double>(static_cast<int>(m_rootTimer->m_accumulatedBytesDelta)) / frames;
+    info.allocationCallIncrease = static_cast<double>(static_cast<int>(m_rootTimer->m_totalCallsDelta)) / frames;
+    info.allocatedMemoryIncrease = static_cast<double>(static_cast<int>(m_rootTimer->m_totalBytesDelta)) / frames;
+    info.globalPercent = 100.0;
     m_reportFormatter->beginNode(info);
     const unsigned long long sum = internalReport(m_rootTimer, totalTime, std::string(""), perFrame, depth, false);
-    if (sum && (m_rootTimer->m_field08 || m_rootTimer->m_field0C)) {
+    if (sum > 0 && *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08) > 0) {  // [CHOSEN, not recovered] cast; member probably 64-bit in header
         double percent = static_cast<double>((sum * 100) /
-            profilerValue(m_rootTimer->m_field08, m_rootTimer->m_field0C));
+            *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08));  // [CHOSEN, not recovered] cast; member probably 64-bit in header
         if (percent > 100.0)
             percent = 100.0;
         m_reportFormatter->reportCounterSummary("Global Timer", 0, percent);

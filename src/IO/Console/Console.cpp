@@ -91,6 +91,51 @@ bool isUnlockedInteractiveConsole(const OldConsole* console)
  
 std::string Console::ignoredString_;
 
+bool console_expr(const std::string& lhs, const std::string& op, const std::string& rhs,  // [CHOSEN, not recovered] position in file chosen by register state
+                  std::string& error)
+{
+    error = "";
+
+    if (lhs.empty())
+    {
+        if (op == "=" || op == "==" || op == "equals")
+            return lhs == rhs;
+
+        error = "Error: Syntax error in expression!";
+        return false;
+    }
+
+    const float lhsNum  = static_cast<float>(atof(lhs.c_str()));
+    const bool  lhsBool = atoi(lhs.c_str()) != 0;
+
+    if (op.empty())
+        return lhsBool;
+
+    if ((lhs == "!" || lhs == "not") && rhs.empty())
+        return atoi(op.c_str()) == 0;
+
+    if ((!op.empty() && rhs.empty()) || (op.empty() && !rhs.empty()))
+    {
+        error = "Error: Syntax error in expression!";
+        return false;
+    }
+
+    const float rhsNum  = static_cast<float>(atof(rhs.c_str()));
+    const bool  rhsBool = atoi(rhs.c_str()) != 0;
+
+    if (op == "="  || op == "==" || op == "equals")            return lhs == rhs;
+    if (op == "!=" || op == "notEquals")                       return lhs != rhs;
+    if (op == ">"  || op == "greaterThan")                     return lhsNum >  rhsNum;
+    if (op == ">=" || op == "greaterOrEqualThan")              return lhsNum >= rhsNum;
+    if (op == "<"  || op == "lessThan")                        return lhsNum <  rhsNum;
+    if (op == "<=" || op == "lessOrEqualThan")                 return lhsNum <= rhsNum;
+    if (op == "&"  || op == "&&" || op == "and")               return lhsBool && rhsBool;
+    if (op == "|"  || op == "||" || op == "or")                return lhsBool || rhsBool;
+
+    error = "Error: Unknown operand in expression \"" + op + "\"!";
+    return false;
+}
+
  
  
  
@@ -1130,56 +1175,6 @@ void Console::saveCommandHistory(const std::string&)
  
  
  
-bool console_expr(const std::string& lhs, const std::string& op, const std::string& rhs,
-                  std::string& error)
-/* RECON: different 33:47302 */ {
-    error = "";
-
-     
-    if (lhs.empty())
-    {
-        if (op != "=" && op != "==" && op != "equals")
-        {
-            error = "Error: Syntax error in expression!";
-            return false;
-        }
-        return lhs == rhs;
-    }
-
-     
-    const float lhsNum  = static_cast<float>(atof(lhs.c_str()));
-    const bool  lhsBool = atoi(lhs.c_str()) != 0;
-
-    if (op.empty())
-        return lhsBool;                  
-
-     
-    if ((lhs == "!" || lhs == "not") && rhs.empty())
-        return atoi(op.c_str()) == 0;
-
-     
-    if ((!op.empty() && rhs.empty()) || (op.empty() && !rhs.empty()))
-    {
-        error = "Error: Syntax error in expression!";
-        return false;
-    }
-
-    const float rhsNum  = static_cast<float>(atof(rhs.c_str()));
-    const bool  rhsBool = atoi(rhs.c_str()) != 0;
-
-    if (op == "="  || op == "==" || op == "equals")            return lhs == rhs;    
-    if (op == "!=" || op == "notEquals")                       return lhs != rhs;    
-    if (op == ">"  || op == "greaterThan")                     return lhsNum >  rhsNum;
-    if (op == ">=" || op == "greaterOrEqualThan")              return lhsNum >= rhsNum;
-    if (op == "<"  || op == "lessThan")                        return lhsNum <  rhsNum;
-    if (op == "<=" || op == "lessOrEqualThan")                 return lhsNum <= rhsNum;
-    if (op == "&"  || op == "&&" || op == "and")               return lhsBool && rhsBool;
-    if (op == "|"  || op == "||" || op == "or")                return lhsBool || rhsBool;
-
-    error = "Condition operator is unrecognized: " + op;
-    return false;
-}
-
  
  
  

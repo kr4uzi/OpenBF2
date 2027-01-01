@@ -44,66 +44,89 @@ inline WindManager* activeWindManager()
     return static_cast<WindManager*>(windManager);
 }
 
-Vec3 rotateDirection(const Mat4& transform, const Vec3& direction)
+inline void assign(Vec3& target, const Vec3& source)  // [CHOSEN, not recovered] helper name, stands for Vec3 assignment
 /* RECON: unverified */ {
-    Vec3 result;
-    result.x = transform.m[0] * direction.x
-             + transform.m[4] * direction.y
-             + transform.m[8] * direction.z;
-    result.y = transform.m[1] * direction.x
-             + transform.m[5] * direction.y
-             + transform.m[9] * direction.z;
-    result.z = transform.m[2] * direction.x
-             + transform.m[6] * direction.y
-             + transform.m[10] * direction.z;
-    return result;
+    const float x = source.x;
+    const float y = source.y;
+    const float z = source.z;
+    float* values = &target.x;  // [CHOSEN, not recovered] pointer form chosen for store order
+    values[0] = x;
+    values[1] = y;
+    values[2] = z;
 }
 
-float lengthSquared(const Vec3& value)
+inline void rotateDirection(const Mat4& transform, Vec3& direction)  // [CHOSEN, not recovered] helper name and split guessed
 /* RECON: unverified */ {
-    return value.x * value.x + value.y * value.y + value.z * value.z;
+    direction.set(transform.m[0] * direction.x
+                + transform.m[4] * direction.y
+                + transform.m[8] * direction.z,
+                  transform.m[1] * direction.x
+                + transform.m[5] * direction.y
+                + transform.m[9] * direction.z,
+                  transform.m[2] * direction.x
+                + transform.m[6] * direction.y
+                + transform.m[10] * direction.z);
 }
 
-float distanceSquared(const Vec3& a, const Vec3& b)
-/* RECON: unverified */ {
-    const float x = a.x - b.x;
-    const float y = a.y - b.y;
-    const float z = a.z - b.z;
-    return x * x + y * y + z * z;
-}
-
-float dot(const Vec3& a, const Vec3& b)
+inline float dot(const Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] helper name guessed
 /* RECON: unverified */ {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
- 
- 
-void normaliseSafe(Vec3& value)
+inline float lengthSquared(const Vec3& value)  // [CHOSEN, not recovered] helper name guessed
 /* RECON: unverified */ {
-    const float squared = lengthSquared(value);
-    const float epsilon = std::numeric_limits<float>::epsilon();
-    if (std::fabs(squared - 1.0f) >= epsilon)
+    return value.x * value.x + value.y * value.y + value.z * value.z;
+}
+
+inline Vec3 difference(const Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] helper name, stands for Vec3 subtraction
+/* RECON: unverified */ {
+    const float* values = &a.x;  // [CHOSEN, not recovered] pointer form chosen for load order
+    return Vec3(values[0] - b.x, values[1] - b.y, values[2] - b.z);
+}
+
+inline Vec3 sum(const Vec3& a, const Vec3& b)  // [CHOSEN, not recovered] helper name, stands for Vec3 addition
+/* RECON: unverified */ {
+    return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+inline Vec3 scaled(const Vec3& value, float scale)  // [CHOSEN, not recovered] helper name, stands for Vec3 scaling
+/* RECON: unverified */ {
+    return Vec3(value.x * scale, value.y * scale, value.z * scale);
+}
+
+inline void getVectorTo(Vec3& result, Vec3 from, Vec3 to)  // [CHOSEN, not recovered] helper name guessed, by-value copies proven
+/* RECON: unverified */ {
+    result.set(to.x - from.x, to.y - from.y, to.z - from.z);
+}
+
+inline float distanceSquared(const Vec3& from, const Vec3& to)  // [CHOSEN, not recovered] helper name and split guessed
+/* RECON: unverified */ {
+    Vec3 delta;
+    getVectorTo(delta, from, to);  // [CHOSEN, not recovered] call of an invented helper
+    return lengthSquared(delta);  // [CHOSEN, not recovered] call of an invented helper
+}
+
+inline void normaliseSafe(Vec3& value)  // [CHOSEN, not recovered] helper name guessed
+/* RECON: unverified */ {
+    const float squared = lengthSquared(value);  // [CHOSEN, not recovered] call of an invented helper
+    const float epsilon = std::numeric_limits<float>::epsilon();  // [CHOSEN, not recovered] epsilon value is not proven
+    if (fabsf(squared - 1.0f) < epsilon)
+        return;
+    if (fabsf(squared) < epsilon)
     {
-        if (std::fabs(squared) < epsilon)
-        {
-            value.x = 0.0f;
-            value.y = 0.0f;
-            value.z = 0.0f;
-        }
-        else
-        {
-            const float scale = 1.0f / std::sqrt(squared);
-            value.x *= scale;
-            value.y *= scale;
-            value.z *= scale;
-        }
+        value.set(0.0f, 0.0f, 0.0f);
+    }
+    else
+    {
+        const float scale = 1.0f / sqrtf(squared);
+        float* values = &value.x;  // [CHOSEN, not recovered] pointer form chosen for store order
+        values[0] *= scale;
+        values[1] *= scale;
+        values[2] *= scale;
     }
 }
 
- 
- 
-float capAtOne(float value)
+inline float capAtOne(float value)  // [CHOSEN, not recovered] helper name guessed
 /* RECON: unverified */ {
     return value < 1.0f ? value : 1.0f;
 }
@@ -212,116 +235,71 @@ const Vec3& WindAffector::getAbsolutePosition() const
 void WindAffector::getAbsoluteWindDirectionAndSpeed(const Vec3& position,
                                                     Vec3& direction,
                                                     float& speed) const
-/* RECON: different 33:57583 */ {
-#if DEDICATED && !defined(_MSC_VER)
-    using namespace wind_arithmetic;
-    if (!m_active) { speed=0.0f; return; }
-    const int type=m_template->m_windTypeEnum;
-    if (type==WindType_Directional) {
-        direction=m_template->m_windDirection;
-        direction=rotated(m_object->getAbsoluteTransformation().m,direction);
-        const Vec3& centre=getAbsolutePosition();
-        const float f=attenuation(position,centre,m_template->m_windFalloff);
-        speed=((float)(f));  
-        speed=((float)(((f)*((m_template->m_windSpeed)))));
-    } else if (type==WindType_Point) {
-        const Vec3& centre=getAbsolutePosition();
-        const Vector delta=difference(position,centre);
-        direction=stored(normalised(delta,wind_arithmetic::squared(delta)));
-        const Vec3& currentCentre=getAbsolutePosition();
-        const float f=attenuation(position,currentCentre,m_template->m_windFalloff);
-        speed=((float)(f));
-        speed=((float)(((f)*((m_template->m_windSpeed)))));
-    } else if (type==WindType_RadialDir) {
-        const Vec3 localAxis=m_template->m_windDirection;
-        const Vec3 axis=rotated(m_object->getAbsoluteTransformation().m,localAxis);
-        const Vec3& centre=getAbsolutePosition();
-        const Vector delta=difference(position,centre);
-        direction=stored(delta);
-        const float axial=axialDistance(delta,axis);
-        const float f=factor(((axial)/((m_template->m_windFalloff))));
-        speed=((float)(f));
-        speed=((float)(((f)*((m_template->m_windSpeed)))));
-        const Vector r=radial(direction,axis,axial);
-        const float sq=radialSquared(r);
-        const float radius=(m_template->m_windRadialFalloff);
-        const float radiusSq=((radius)*(radius));
-        if (!((radiusSq)>(sq))) { speed=0.0f; return; }
-        const float radialBlend=blend(sq,radiusSq);
-        direction=blended(normalised(r,wind_arithmetic::squared(r)),axis,radialBlend);
-    }
-#else
-    if (!m_active)
+{
+    if (m_active)
+    switch (static_cast<unsigned int>(m_template->m_windTypeEnum))
     {
-        speed = 0.0f;
-        return;                          
-    }
-
-    if (m_template->m_windTypeEnum == WindType_Directional)
+    case WindType_Directional:
     {
-        direction = rotateDirection(m_object->getAbsoluteTransformation(),
-                                    m_template->m_windDirection);
-        const float falloffSquared = m_template->m_windFalloff * m_template->m_windFalloff;
-        const float attenuation = capAtOne(
-            distanceSquared(position, getAbsolutePosition()) / falloffSquared);
-        speed = (1.0f - attenuation) * m_template->m_windSpeed;
-        return;
-    }
+        direction.set(m_template->m_windDirection.x,
+                      m_template->m_windDirection.y,
+                      m_template->m_windDirection.z);
+        rotateDirection(m_object->getAbsoluteTransformation(), direction);  // [CHOSEN, not recovered] call of an invented helper
 
-    if (m_template->m_windTypeEnum == WindType_Point)
-    {
-        const Vec3& centre = getAbsolutePosition();
-        direction.x = position.x - centre.x;
-        direction.y = position.y - centre.y;
-        direction.z = position.z - centre.z;
-        normaliseSafe(direction);
-
+        const float squared = distanceSquared(position, getAbsolutePosition());  // [CHOSEN, not recovered] call of an invented helper
         const float falloff = m_template->m_windFalloff;
-         
-        const float attenuation = capAtOne(
-            distanceSquared(position, getAbsolutePosition()) / (falloff * falloff));
-        speed = (1.0f - attenuation) * m_template->m_windSpeed;
-        return;
+        speed = 1.0f - capAtOne(squared / (falloff * falloff));  // [CHOSEN, not recovered] call of an invented helper
+        speed *= m_template->m_windSpeed;
+        break;
     }
 
-    if (m_template->m_windTypeEnum == WindType_RadialDir)
+    case WindType_Point:
     {
-        const Vec3 axis = rotateDirection(m_object->getAbsoluteTransformation(),
-                                          m_template->m_windDirection);
-        const Vec3& centre = getAbsolutePosition();
-        direction.x = position.x - centre.x;
-        direction.y = position.y - centre.y;
-        direction.z = position.z - centre.z;
+        assign(direction, difference(position, getAbsolutePosition()));  // [CHOSEN, not recovered] calls of invented helpers
+        normaliseSafe(direction);  // [CHOSEN, not recovered] call of an invented helper
 
-        const float axialDistance = dot(direction, axis);
-        const float axialAttenuation = capAtOne(axialDistance / m_template->m_windFalloff);
-        speed = (1.0f - axialAttenuation) * m_template->m_windSpeed;
+        const float squared = distanceSquared(position, getAbsolutePosition());  // [CHOSEN, not recovered] call of an invented helper
+        const float falloff = m_template->m_windFalloff;
+        speed = 1.0f - capAtOne(squared / (falloff * falloff));  // [CHOSEN, not recovered] call of an invented helper
+        speed *= m_template->m_windSpeed;
+        break;
+    }
 
-        Vec3 radial;
-        radial.x = direction.x - axis.x * axialDistance;
-        radial.y = direction.y - axis.y * axialDistance;
-        radial.z = direction.z - axis.z * axialDistance;
-        const float radialSquared = lengthSquared(radial);
-        const float radialFalloffSquared =
-            m_template->m_windRadialFalloff * m_template->m_windRadialFalloff;
+    case WindType_RadialDir:
+    {
+        static float offset = 0.2f;  // [CHOSEN, not recovered] name proven, value 0.2 not
 
-        if (!(radialSquared < radialFalloffSquared))
+        Vec3 axis(m_template->m_windDirection.x,
+                  m_template->m_windDirection.y,
+                  m_template->m_windDirection.z);
+        rotateDirection(m_object->getAbsoluteTransformation(), axis);  // [CHOSEN, not recovered] call of an invented helper
+        assign(direction, difference(position, getAbsolutePosition()));  // [CHOSEN, not recovered] calls of invented helpers
+
+        const float axialDistance = dot(direction, axis);  // [CHOSEN, not recovered] call of an invented helper
+        speed = 1.0f - capAtOne(axialDistance / m_template->m_windFalloff);  // [CHOSEN, not recovered] call of an invented helper
+        speed *= m_template->m_windSpeed;
+
+        Vec3 radial(difference(direction, scaled(axis, axialDistance)));  // [CHOSEN, not recovered] calls of invented helpers
+        const float radialSquared = lengthSquared(radial);  // [CHOSEN, not recovered] call of an invented helper
+        const float radialFalloff = m_template->m_windRadialFalloff;
+        const float radialFalloffSquared = radialFalloff * radialFalloff;
+        if (radialSquared < radialFalloffSquared)
+        {
+            const float blend = capAtOne(radialSquared / radialFalloffSquared + offset);  // [CHOSEN, not recovered] call of an invented helper
+            normaliseSafe(radial);  // [CHOSEN, not recovered] call of an invented helper
+            assign(direction, sum(scaled(radial, blend), scaled(axis, 1.0f - blend)));  // [CHOSEN, not recovered] calls of invented helpers
+        }
+        else
         {
             speed = 0.0f;
-            return;                      
         }
-
-        const float radialBlend = capAtOne(
-            radialSquared / radialFalloffSquared + 0.2f);
-        normaliseSafe(radial);
-        direction.x = radial.x * radialBlend + axis.x * (1.0f - radialBlend);
-        direction.y = radial.y * radialBlend + axis.y * (1.0f - radialBlend);
-        direction.z = radial.z * radialBlend + axis.z * (1.0f - radialBlend);
-        return;
+        break;
     }
-
-     
-#endif
+    }
+    else
+    {
+        speed = 0.0f;
+    }
 }
 
  

@@ -143,12 +143,12 @@ public:
      
     Vec2          m_range[6];                   
     Vec2          m_property[6][6];             
-    unsigned char m_used[6];                    
+    bool          m_used[6];
 };
 
  
-extern const char* const EffectPropertyNames[6];
-extern const char* const EffectAffectorNames[6];
+extern const char* EffectPropertyNames[6];
+extern const char* EffectAffectorNames[6];
 
 }  
 }  

@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "new": "    bool          m_used[6];\n",
+      "old": "    unsigned char m_used[6];                    \n"
+    },
+    {
+      "new": "extern const char* EffectPropertyNames[6];\nextern const char* EffectAffectorNames[6];\n",
+      "old": "extern const char* const EffectPropertyNames[6];\nextern const char* const EffectAffectorNames[6];\n"
+    }
+  ],
+  "version": 1
+}

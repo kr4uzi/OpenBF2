@@ -507,6 +507,26 @@
     {
       "new": "",
       "old": "int ObjectTemplateAdm::restoreFolderFromArchive(const std::string&)\n{\n    std::fprintf(stderr, \"[FRONTIER] dice::hfe::tool::ObjectTemplateAdm::restoreFolderFromArchive: IFlatArchive\\n\");\n    std::fflush(stderr);\n    std::abort();\n}\n"
+    },
+    {
+      "new": "                break;\n            continue;\n        }\n        failures = 0;\n        if (compareIgnoreCase(std::string(\"rem\"), line, 3) == 0)\n            continue;\n        if (line == \"\\r\\n\" || line == \"\\r\" || line == \"\\n\")\n            continue;\n        if (compareIgnoreCase(std::string(\"include\"), line, 7) == 0)\n        {\n            std::string filename = directory + line.substr(8, line.size() - 9);\n            addFile(filename, destination);\n            destination.write(\"console.workingPath \" + directory + \"\\r\\n\");\n        }\n",
+      "old": "                break;\n        }\n"
+    },
+    {
+      "new": "            destination.write(line + \"\\r\\n\");\n",
+      "old": "        {\n            failures = 0;\n            if (compareIgnoreCase(std::string(\"rem\"), line, 3) != 0 &&\n                line != \"\\r\\n\" && line != \"\\r\" && line != \"\\n\")\n            {\n                if (compareIgnoreCase(std::string(\"include\"), line, 7) == 0)\n                {\n                    addFile(directory + line.substr(8, static_cast<unsigned int>(line.size()) - 9), destination);\n                    destination.write(\"console.workingPath \" + directory + \"\\r\\n\");\n                }\n                else\n                    destination.write(line + \"\\r\\n\");\n            }\n        }\n"
+    },
+    {
+      "new": "        this->m_buckets[bucket] = new NameNode(this->m_buckets[bucket], key);\n    }\n\n    // The same search as exists(), for the place where the original has it inline.\n    bool contains(const std::string& key, unsigned int bucket) const  // [CHOSEN, not recovered] invented inline twin of exists\n    {\n        for (NameNode* n = this->m_buckets[bucket]; n != 0; n = n->next)  // [CHOSEN, not recovered] body of the invented helper\n        {\n            if (StringHashFunc::equals(n->key, key))  // [CHOSEN, not recovered] body of the invented helper\n                return true;  // [CHOSEN, not recovered] body of the invented helper\n        }\n        return false;  // [CHOSEN, not recovered] body of the invented helper\n    }\n\n    // Adds a name unless the table has it already; tells whether it was added.\n    bool addUnique(const std::string& key)  // [CHOSEN, not recovered] invented helper, name not known\n    {\n        const unsigned int bucket = this->bucketOf(key);  // [CHOSEN, not recovered] body of the invented helper\n        if (contains(key, bucket))  // [CHOSEN, not recovered] body of the invented helper\n            return false;  // [CHOSEN, not recovered] body of the invented helper\n        add(key, bucket);  // [CHOSEN, not recovered] body of the invented helper\n        return true;  // [CHOSEN, not recovered] body of the invented helper\n    }\n",
+      "old": "        this->m_buckets[bucket] = new NameNode(this->m_buckets[bucket], key);\n    }\n"
+    },
+    {
+      "new": "        if (objectTemplate->getClassID() == world::CID_EffectBundleTemplate ||\n            objectTemplate->getClassID() == world::CID_WheelEffectBundleTemplate ||\n            objectTemplate->getClassID() == world::CID_AirDraftEffectBundleTemplate ||\n            objectTemplate->getClassID() == world::CID_GroundEffectBundleTemplate)\n",
+      "old": "        if (objectTemplate->getClassID() == 0x9474 || objectTemplate->getClassID() == 0x9484 ||\n            objectTemplate->getClassID() == 0x9485 || objectTemplate->getClassID() == 0x9486)\n"
+    },
+    {
+      "new": "    if (objectTemplate->getFlags() & 1)\n    {\n        if (saved.addUnique(objectTemplate->getName()))  // [CHOSEN, not recovered] name of the inline helper not known\n        {\n            io::File file;\n            std::string::size_type separator = path.rfind('\\\\');\n            if (separator == std::string::npos)\n                separator = path.rfind('/');\n            std::string directory = path.substr(0, separator + 1);\n            makeDirectory(directory);\n            if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))\n                return false;\n            saveTemplateHierarchy(file.getStream(), objectTemplate, saved);\n            return true;\n        }\n    }\n    return false;\n",
+      "old": "    if (!(objectTemplate->getFlags() & 1))\n        return false;\n    const std::string& key = objectTemplate->getName();\n    const unsigned int bucket = saved.bucketOf(key);\n    if (saved.exists(key, bucket))\n        return false;\n    saved.insert(key, std::string(), bucket);\n    io::File file;\n    __typeof__(path.rfind('\\\\')) separator = path.rfind('\\\\');\n    if (separator == std::string::npos)\n        separator = path.rfind('/');\n    std::string directory = path.substr(0, separator + 1);\n    makeDirectory(directory);\n    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))\n        return false;\n    saveTemplateHierarchy(file.getStream(), objectTemplate, saved);\n    return true;\n"
     }
   ],
   "version": 1

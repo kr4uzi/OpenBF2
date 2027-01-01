@@ -121,6 +121,27 @@ public:
     /* RECON: unverified */ {
         this->m_buckets[bucket] = new NameNode(this->m_buckets[bucket], key);
     }
+
+    // The same search as exists(), for the place where the original has it inline.
+    bool contains(const std::string& key, unsigned int bucket) const  // [CHOSEN, not recovered] invented inline twin of exists
+    /* RECON: unverified */ {
+        for (NameNode* n = this->m_buckets[bucket]; n != 0; n = n->next)  // [CHOSEN, not recovered] body of the invented helper
+        {
+            if (StringHashFunc::equals(n->key, key))  // [CHOSEN, not recovered] body of the invented helper
+                return true;  // [CHOSEN, not recovered] body of the invented helper
+        }
+        return false;  // [CHOSEN, not recovered] body of the invented helper
+    }
+
+    // Adds a name unless the table has it already; tells whether it was added.
+    bool addUnique(const std::string& key)  // [CHOSEN, not recovered] invented helper, name not known
+    /* RECON: unverified */ {
+        const unsigned int bucket = this->bucketOf(key);  // [CHOSEN, not recovered] body of the invented helper
+        if (contains(key, bucket))  // [CHOSEN, not recovered] body of the invented helper
+            return false;  // [CHOSEN, not recovered] body of the invented helper
+        add(key, bucket);  // [CHOSEN, not recovered] body of the invented helper
+        return true;  // [CHOSEN, not recovered] body of the invented helper
+    }
 };
 
 namespace tool {
@@ -572,29 +593,31 @@ bool ObjectTemplateAdm::saveTemplate(const world::IObjectTemplate* objectTemplat
     std::string path = world::objectTemplateManager->getWorkingFolderAndFile(name);
     if (path.empty())
     {
-        if (objectTemplate->getClassID() == 0x9474 || objectTemplate->getClassID() == 0x9484 ||
-            objectTemplate->getClassID() == 0x9485 || objectTemplate->getClassID() == 0x9486)
+        if (objectTemplate->getClassID() == world::CID_EffectBundleTemplate ||
+            objectTemplate->getClassID() == world::CID_WheelEffectBundleTemplate ||
+            objectTemplate->getClassID() == world::CID_AirDraftEffectBundleTemplate ||
+            objectTemplate->getClassID() == world::CID_GroundEffectBundleTemplate)
             path = "Objects/Effects/" + objectTemplate->getName() + "/Effects.con";
         else
             path = "Objects/" + objectTemplate->getName() + ".con";
     }
-    if (!(objectTemplate->getFlags() & 1))
-        return false;
-    const std::string& key = objectTemplate->getName();
-    const unsigned int bucket = saved.bucketOf(key);
-    if (saved.exists(key, bucket))
-        return false;
-    saved.insert(key, std::string(), bucket);
-    io::File file;
-    __typeof__(path.rfind('\\')) separator = path.rfind('\\');
-    if (separator == std::string::npos)
-        separator = path.rfind('/');
-    std::string directory = path.substr(0, separator + 1);
-    makeDirectory(directory);
-    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
-        return false;
-    saveTemplateHierarchy(file.getStream(), objectTemplate, saved);
-    return true;
+    if (objectTemplate->getFlags() & 1)
+    {
+        if (saved.addUnique(objectTemplate->getName()))  // [CHOSEN, not recovered] name of the inline helper not known
+        {
+            io::File file;
+            std::string::size_type separator = path.rfind('\\');
+            if (separator == std::string::npos)
+                separator = path.rfind('/');
+            std::string directory = path.substr(0, separator + 1);
+            makeDirectory(directory);
+            if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
+                return false;
+            saveTemplateHierarchy(file.getStream(), objectTemplate, saved);
+            return true;
+        }
+    }
+    return false;
 }
 
  
@@ -618,22 +641,21 @@ void addFile(const std::string& path, io::File& destination)
         {
             if (failures++ > 3)
                 break;
+            continue;
+        }
+        failures = 0;
+        if (compareIgnoreCase(std::string("rem"), line, 3) == 0)
+            continue;
+        if (line == "\r\n" || line == "\r" || line == "\n")
+            continue;
+        if (compareIgnoreCase(std::string("include"), line, 7) == 0)
+        {
+            std::string filename = directory + line.substr(8, line.size() - 9);
+            addFile(filename, destination);
+            destination.write("console.workingPath " + directory + "\r\n");
         }
         else
-        {
-            failures = 0;
-            if (compareIgnoreCase(std::string("rem"), line, 3) != 0 &&
-                line != "\r\n" && line != "\r" && line != "\n")
-            {
-                if (compareIgnoreCase(std::string("include"), line, 7) == 0)
-                {
-                    addFile(directory + line.substr(8, static_cast<unsigned int>(line.size()) - 9), destination);
-                    destination.write("console.workingPath " + directory + "\r\n");
-                }
-                else
-                    destination.write(line + "\r\n");
-            }
-        }
+            destination.write(line + "\r\n");
     }
 }
 

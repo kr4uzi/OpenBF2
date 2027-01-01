@@ -1057,124 +1057,148 @@ const Mat4& FreeCamera::getTransformationDeath(float deltaTime)
  
  
  
+namespace {
+
+struct CameraRows // [CHOSEN, not recovered] name invented; zeroed rows are proven
+{
+    Vec4 rows[4];
+
+    explicit CameraRows(const Mat4& in) // [CHOSEN, not recovered] form of the row copy
+    /* RECON: unverified */ {
+        setRow(&rows[0].x, in.m[0], in.m[1], in.m[2], in.m[3]); // [CHOSEN, not recovered] call of an invented helper
+        setRow(&rows[1].x, in.m[4], in.m[5], in.m[6], in.m[7]); // [CHOSEN, not recovered] call of an invented helper
+        setRow(&rows[2].x, in.m[8], in.m[9], in.m[10], in.m[11]); // [CHOSEN, not recovered] call of an invented helper
+        setRow(&rows[3].x, in.m[12], in.m[13], in.m[14], in.m[15]); // [CHOSEN, not recovered] call of an invented helper
+    }
+
+    Vec3& right() /* RECON: unverified */ { return *reinterpret_cast<Vec3*>(&rows[0]); } // [CHOSEN, not recovered] invented row accessor
+    Vec3& up() /* RECON: unverified */ { return *reinterpret_cast<Vec3*>(&rows[1]); } // [CHOSEN, not recovered] invented row accessor
+    Vec3& forward() /* RECON: unverified */ { return *reinterpret_cast<Vec3*>(&rows[2]); } // [CHOSEN, not recovered] invented row accessor
+    Vec3& position() /* RECON: unverified */ { return *reinterpret_cast<Vec3*>(&rows[3]); } // [CHOSEN, not recovered] invented row accessor
+};
+
+inline Vec3 operator-(const Vec3& v) // [CHOSEN, not recovered] helper form; vector temporaries are proven
+/* RECON: unverified */ {
+    return Vec3(-v.x, -v.y, -v.z);
+}
+
+inline Vec3 operator-(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper form; vector temporaries are proven
+/* RECON: unverified */ {
+    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+inline Vec3 operator+(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper form; vector temporaries are proven
+/* RECON: unverified */ {
+    return Vec3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+inline Vec3 operator*(const Vec3& v, float scale) // [CHOSEN, not recovered] helper form; vector temporaries are proven
+/* RECON: unverified */ {
+    return Vec3(v.x * scale, v.y * scale, v.z * scale);
+}
+
+inline Vec3& operator+=(Vec3& out, const Vec3& v) // [CHOSEN, not recovered] helper form and reference result
+/* RECON: unverified */ {
+    out.x += v.x;
+    out.y += v.y;
+    out.z += v.z;
+    return out;
+}
+
+inline Vec3& operator-=(Vec3& out, const Vec3& v) // [CHOSEN, not recovered] helper form and reference result
+/* RECON: unverified */ {
+    out.x -= v.x;
+    out.y -= v.y;
+    out.z -= v.z;
+    return out;
+}
+
+inline Vec3 operator-(const Vec3& a, const float* b) // [CHOSEN, not recovered] helper form; array read fits store order
+/* RECON: unverified */ {
+    return Vec3(a.x - b[0], a.y - b[1], a.z - b[2]);
+}
+
+inline Vec3 operator+(const Vec3& a, const float* b) // [CHOSEN, not recovered] helper form; array read fits store order
+/* RECON: unverified */ {
+    return Vec3(a.x + b[0], a.y + b[1], a.z + b[2]);
+}
+
+inline void assignVector(float* out, const Vec3& v) // [CHOSEN, not recovered] invented helper for member-wise assignment
+/* RECON: unverified */ {
+    out[0] = v.x;
+    out[1] = v.y;
+    out[2] = v.z;
+}
+
+inline void keepAboveGround(Vec3* position) // [CHOSEN, not recovered] invented helper; pointer argument guessed
+/* RECON: unverified */ {
+    const float ground = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
+        ->getHeightInWorldCoords(position->x, position->z) + 1.0f;
+    if (ground > position->y)
+        position->y = ground;
+}
+
+inline bool isSame(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name guessed; epsilon test proven
+/* RECON: unverified */ {
+    return fabsf(a.x - b.x) <= 1.192092896e-07f
+        && fabsf(a.y - b.y) <= 1.192092896e-07f
+        && fabsf(a.z - b.z) <= 1.192092896e-07f;
+}
+
+inline bool isDifferent(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name guessed; negated result proven
+/* RECON: unverified */ {
+    return !isSame(a, b);
+}
+
+}
+
 const Mat4& FreeCamera::getTransformationFollowPlayer(float  )
 /* RECON: different 33:31729 */ {
     IPlayer* followedPlayer = playerManager->getPlayerFromId(m_followedPlayerId);
-    if (!followedPlayer || !followedPlayer->getIsAlive())
-        return getAbsoluteTransformation();
-
-    ICameraObject* playerCamera = followedPlayer->getCamera();
-    IObject* cameraObject = static_cast<IObject*>(playerCamera->queryInterface(IID_IObject));
-    const Mat4 playerTransform = cameraObject->getAbsoluteTransformation();
-
-    Vec3 target;
-    target.x = playerTransform.m[12];
-    target.y = playerTransform.m[13];
-    target.z = playerTransform.m[14];
-
-    IObject* root = getRootParent(followedPlayer->getVehicle());           
-    float distance =
-        getRootParent(followedPlayer->getVehicle())->getPhysicBoundingRadius();  
-
-    IPlayerControlObject* pco = 0;
-    for (IObject* object = followedPlayer->getVehicle(); object; object = object->getParent())
+    if (followedPlayer && followedPlayer->getIsAlive())
     {
-        pco = static_cast<IPlayerControlObject*>(
-            object->queryInterface(IID_IPlayerControlObject));             
+        ICameraObject* playerCamera = followedPlayer->getCamera();
+        IObject* cameraObject = static_cast<IObject*>(playerCamera->queryInterface(IID_IObject));
+        CameraRows camera(cameraObject->getAbsoluteTransformation()); // [CHOSEN, not recovered] invented type for the matrix copy
+
+        IObject* root = getRootParent(followedPlayer->getVehicle());
+        float distance =
+            getRootParent(followedPlayer->getVehicle())->getPhysicBoundingRadius();
+
+        IPlayerControlObject* pco = findPlayerControlObject(followedPlayer->getVehicle()); // [CHOSEN, not recovered] helper name guessed; loop is proven
         if (pco)
-            break;
-    }
-
-    if (pco)
-    {
-        const Vec3 offset = pco->getRidingWithOffset();
-        distance *= pco->getRidingWithDistMod();
-
-         
-        if (!(fabsf(offset.x) <= 1.192092896e-07f
-              && fabsf(offset.y) <= 1.192092896e-07f
-              && fabsf(offset.z) <= 1.192092896e-07f))
         {
-            target.x = ((target.x - playerTransform.m[8] * offset.z)
-                                  - playerTransform.m[0] * offset.x)
-                                  + playerTransform.m[4] * offset.y;
-            target.y = ((target.y - playerTransform.m[9] * offset.z)
-                                  - playerTransform.m[1] * offset.x)
-                                  + playerTransform.m[5] * offset.y;
-            target.z = ((target.z - playerTransform.m[10] * offset.z)
-                                  - playerTransform.m[2] * offset.x)
-                                  + playerTransform.m[6] * offset.y;
+            const Vec3 offset = pco->getRidingWithOffset();
+            distance *= pco->getRidingWithDistMod();
+
+            if (isDifferent(offset, Vec3(0.0f, 0.0f, 0.0f))) // [CHOSEN, not recovered] call of a helper with guessed name
+            {
+                camera.position() -= camera.forward() * offset.z; // [CHOSEN, not recovered] invented row accessors and vector operators
+                camera.position() -= camera.right() * offset.x; // [CHOSEN, not recovered] invented row accessors and vector operators
+                camera.position() += camera.up() * offset.y; // [CHOSEN, not recovered] invented row accessors and vector operators
+            }
         }
+
+        Vec3 correction = -camera.forward() * distance + camera.up() * distance * 0.3f // [CHOSEN, not recovered] invented accessors and operators; 0.3f unconfirmed
+                        - _vec1F4; // [CHOSEN, not recovered] invented vector operator
+
+        IPhysicsNode* physics =
+            static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(root));
+        if (physics)
+            correction -= physics->getPositionalSpeed() * 0.6f; // [CHOSEN, not recovered] invented vector operators; 0.6f unconfirmed
+
+        const float smoothing = 1.0f - expf(-0.06666667f);
+        const Vec3 smoothed = correction * smoothing + _vec1F4; // [CHOSEN, not recovered] invented vector operators
+        Vec3 eye = smoothed + camera.position(); // [CHOSEN, not recovered] invented row accessor and vector operator
+        keepAboveGround(&eye); // [CHOSEN, not recovered] invented helper; the clamp itself is proven
+
+        Mat4& output = *reinterpret_cast<Mat4*>(m_transformation);
+        calcLookAtMatrix(output, eye, camera.position(), Vec3(0.0f, 1.0f, 0.0f)); // [CHOSEN, not recovered] invented row accessor in the call
+
+        assignVector(_vec1F4, eye - camera.position()); // [CHOSEN, not recovered] invented helper for member-wise assignment
+        return output;
     }
-
-    Vec3 desired;
-    desired.x = -playerTransform.m[8]  * distance
-              +  playerTransform.m[4]  * distance * 0.3f;
-    desired.y = -playerTransform.m[9]  * distance
-              +  playerTransform.m[5]  * distance * 0.3f;
-    desired.z = -playerTransform.m[10] * distance
-              +  playerTransform.m[6]  * distance * 0.3f;
-
-    Vec3 correction;
-    correction.x = desired.x - _vec1F4[0];
-    correction.y = desired.y - _vec1F4[1];
-    correction.z = desired.z - _vec1F4[2];
-
-    IPhysicsNode* physics =
-        static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(root));
-    if (physics)
-    {
-        const Vec3& speed = physics->getPositionalSpeed();
-        correction.x -= speed.x * 0.6f;
-        correction.y -= speed.y * 0.6f;
-        correction.z -= speed.z * 0.6f;
-    }
-
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    
-    const float smoothing = (((1))-(expf(-0.06666667f)));  
-    const float xOffset = (((((correction.x))*(smoothing)))+((_vec1F4[0])));
-    const float yOffset = (((((correction.y))*(smoothing)))+((_vec1F4[1])));
-    const float zOffset = (((((correction.z))*(smoothing)))+((_vec1F4[2])));
-    (void)((float)(xOffset));
-    (void)((float)(yOffset));
-    (void)((float)(zOffset));
-    Vec3 eye(((float)(((xOffset)+((target.x))))), ((float)(((yOffset)+((target.y))))),
-             ((float)(((zOffset)+((target.z))))));
-#else
-    const float smoothing = 1.0f - expf(-0.06666667f);
-    Vec3 eye;
-    eye.x = correction.x * smoothing + _vec1F4[0] + target.x;
-    eye.y = correction.y * smoothing + _vec1F4[1] + target.y;
-    eye.z = correction.z * smoothing + _vec1F4[2] + target.z;
-#endif
-
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const float ground = ((reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
-            ->getHeightInWorldCoords(eye.x, eye.z))+((1.0f)));
-    eye.y = ((float)(((ground)>((eye.y))) ? ground : (eye.y)));
-#else
-    const float ground = static_cast<float>(
-        reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
-            ->getHeightInWorldCoords(eye.x, eye.z) + 1.0f);
-    if (ground > eye.y)
-        eye.y = ground;
-#endif
-
-    Vec3 up;
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
-    Mat4& output = *reinterpret_cast<Mat4*>(m_transformation);
-    calcLookAtMatrix(output, eye, target, up);
-
-    _vec1F4[0] = eye.x - target.x;
-    _vec1F4[1] = eye.y - target.y;
-    _vec1F4[2] = eye.z - target.z;
-    return output;
+    return getAbsoluteTransformation();
 }
 
  
