@@ -36,6 +36,8 @@ WAIT_SECONDS = 100
 POLL_SECONDS = .5
 FILE_BYTES = 4 << 20
 ANSWER_BYTES = 64 << 10
+# Empty directories which the sandbox of a worker client puts at the top of a job folder while a command runs.
+SANDBOX_DIRECTORIES = frozenset(('.agents', '.aws', '.codex', '.git'))
 DIFFERENCE = 6000
 NEEDS = 20
 # Errors of a retry with which the service refuses the client or makes it wait.
@@ -101,6 +103,16 @@ while [ ! -f "try/$number/result.txt" ]; do
 done
 cat "try/$number/result.txt"
 '''
+
+
+def _empty(path):
+    """Whether the directory has no entry; one which went away meanwhile counts as empty."""
+    try:
+        return not os.listdir(path)
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
 
 
 class Breach(Exception):
@@ -447,6 +459,10 @@ class Session:
                         continue
                     if len(parts) == 2 and parts[0] == 'try' and re.fullmatch('[1-9][0-9]{0,2}', parts[1]):
                         tries.add(int(parts[1]))
+                        continue
+                    if relative in SANDBOX_DIRECTORIES and _empty(path):
+                        # Left empty at the top of the folder by a client's sandbox while a command runs.
+                        dirs.remove(name)
                         continue
                     raise Breach('a directory outside work/: '+relative)
                 if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:

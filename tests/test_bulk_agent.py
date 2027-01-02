@@ -444,6 +444,9 @@ class Sessions(SessionCase):
                   'a file outside work/: packet/include/new.h'),
                  ('outside', [EDIT, dict(write=['notes.txt', 'x'])], 'a file outside work/: notes.txt'),
                  ('folder', [dict(mkdir='extra')], 'a directory outside work/: extra'),
+                 ('filled', [dict(mkdir='.git'), dict(write=['.git/config', ''])], 'a directory outside work/: .git'),
+                 ('nested', [dict(chmod=['packet/include', '755']), dict(mkdir='packet/include/.git')],
+                  'a directory outside work/: packet/include/.git'),
                  ('link', [dict(link=['work/outside', '/etc'])], 'a link: work/outside'),
                  ('dangling', [dict(link=['work/F.h', 'absent'])], 'a link: work/F.h'),
                  ('size', [dict(write=['work/big.txt', 'x'*2048])], 'a file of unreasonable size: work/big.txt'),
@@ -462,6 +465,15 @@ class Sessions(SessionCase):
                 self.assertIn(reason, outcome)
                 self.assertEqual(self.record(identity)['runs'][0]['status'], 'refused')
                 self.assertEqual(list(self.base.iterdir()), [])
+
+    def test_empty_sandbox_directories_at_the_top_of_the_folder_break_no_rule(self):
+        config, view = self.fixture()
+        made = [dict(mkdir=name) for name in sorted(bulk_agent.SANDBOX_DIRECTORIES)]
+        (answer, reason, identity), current, planner = self.session(view, made+[EDIT, TRY])
+        self.assertIsNone(reason)
+        self.assertIn('return 2;', bulk_work.parse(answer)['A/F.cpp'][0]['new'])
+        self.assertEqual(planner.notes, [])
+        self.assertEqual(list(self.base.iterdir()), [])
 
     def test_a_hard_link_into_the_folder_is_refused(self):
         config, view = self.fixture()

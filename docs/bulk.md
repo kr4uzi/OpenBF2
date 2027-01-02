@@ -1591,6 +1591,11 @@ other links, a forged or changed result, tries out of order, a file above 4 MiB
 or an `answer.md` above 64 KiB ends the session at once as `refused`. Nothing
 of it reaches the corpus, and the outcome of its attempt names the breach.
 
+Four directories are no breach while they are empty and lie at the top of the
+folder: `.agents`, `.aws`, `.codex` and `.git`. The sandbox of a worker client
+puts them there while a command runs. With an entry inside, or anywhere deeper,
+they are directories elsewhere.
+
 A session is one request of its entry for `parallel` and `daily_requests`. Its
 record under `state/auto-classes/jobs/bulk-HEX/` has the kind `session` and
 keeps the client output in `log.txt`, with turns, usage per model, the cost
