@@ -47,6 +47,38 @@
     {
       "new": "}\n",
       "old": "} \n"
+    },
+    {
+      "new": "",
+      "old": "\tGHTTPBool hasHeaders = GHTTPTrue;\n"
+    },
+    {
+      "new": "\tchar * endOfHeaders;\n",
+      "old": "\tchar * endOfHeaders = NULL;\n"
+    },
+    {
+      "new": "\t//////////////////////////////////////\n\tif(result == GHIError)\n\t\treturn;\n\tif(result == GHINoData)\n\t\treturn;\n\n\t// Only append data if we got data.\n\t///////////////////////////////////\n\tif(result == GHIRecvData)\n\t{\n\t\t// Check for encryption.\n\t\t////////////////////////\n\t\tif (connection->encryptor.mEngine != GHTTPEncryptionEngine_None)\n\t\t{\n\t\t\t// Append new encrypted data to anything we've held over\n\t\t\t//    We have to do this because we can't decrypt partial SSL messages\n\t\t\tif (!ghiAppendDataToBuffer(&connection->decodeBuffer, buffer, bufferLen))\n\t\t\t\treturn;\n\n\t\t\t// Decrypt as much as we can\n\t\t\tif (!ghiDecryptReceivedData(connection))\n\t\t\t{\n\t\t\t\tconnection->completed = GHTTPTrue;\n\t\t\t\tconnection->result = GHTTPEncryptionError;\n\t\t\t\treturn;\n",
+      "old": "\t//////////////////////////////////////\n\tif(result == GHIError)\n\t\treturn;\n\tif(result == GHINoData)\n\t\treturn;\n\n\t// Only append data if we got data.\n\t///////////////////////////////////\n\tif(result == GHIRecvData)\n\t{\n\t\t// Check for encryption.\n\t\t////////////////////////\n\t\tif (connection->encryptor.mEngine != GHTTPEncryptionEngine_None &&\n\t\t\tconnection->encryptor.mEncryptOnBuffer == GHTTPTrue)\n\t\t{\n\t\t\t// Append new encrypted data to anything we've held over\n\t\t\t//    We have to do this because we can't decrypt partial SSL messages\n\t\t\tif (!ghiAppendDataToBuffer(&connection->decodeBuffer, buffer, bufferLen))\n\t\t\t\treturn;\n\n\t\t\t// Decrypt as much as we can\n\t\t\tif (!ghiDecryptReceivedData(connection))\n\t\t\t{\n\t\t\t\tconnection->completed = GHTTPTrue;\n\t\t\t\tconnection->result = GHTTPEncryptionError;\n\t\t\t\treturn;\n"
+    },
+    {
+      "new": "\tendOfHeaders = strstr(headers, CRLF CRLF);\n",
+      "old": "\tif( ((connection->statusCode / 100) == 1) &&\n\t\t (strncmp(headers, \"\\r\\n\", 2) == 0 || strncmp(headers, \"\\xA\\xA\", 2) == 0)\n\t\t )\n\t{\n\t\t// If a continue doesn't have a header (immediate CRLF) move on to next status\n\t\tendOfHeaders = headers;\n\t\thasHeaders = GHTTPFalse;\n\t}\n\telse\n\t{\n\t\tendOfHeaders = strstr(headers, CRLF CRLF);\n\t}\n"
+    },
+    {
+      "new": "\t\tendOfHeaders += 2;\n",
+      "old": "\t\tif (GHTTPTrue == hasHeaders)\n\t\t\tendOfHeaders += 2;\n"
+    },
+    {
+      "new": "",
+      "old": "\t\t\t// Some posts must wait for continue before uploading\n\t\t\t// Check if we should return to posting\n\t\t\tif (connection->postingState.waitPostContinue)\n\t\t\t{\n\t\t\t\tconnection->postingState.waitPostContinue = GHTTPFalse;\n\t\t\t\tconnection->state = GHTTPPosting;\n\t\t\t\tghiCallProgressCallback(connection, NULL, 0);\n\t\t\t}\n\n"
+    },
+    {
+      "new": "\t\t\t//////////////////////////////////\n\t\t\tconnection->state = (GHTTPState)6; // [CHOSEN, not recovered] cast form, header enum numbers differ\n\t\t\tghiCallProgressCallback(connection, NULL, 0);\n",
+      "old": "\t\t\t//////////////////////////////////\n\t\t\tconnection->state = GHTTPReceivingStatus;\n\t\t\tghiCallProgressCallback(connection, NULL, 0);\n"
+    },
+    {
+      "new": "\t\tconnection->state = (GHTTPState)8; // [CHOSEN, not recovered] cast form, header enum numbers differ\n",
+      "old": "\t\tconnection->state = GHTTPReceivingFile;\n"
     }
   ],
   "version": 1

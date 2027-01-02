@@ -98,43 +98,58 @@ float ObjectManager::getObjectIntensity(IObject*)
     return 0.0f;
 }
 
-static inline Vec3 rotateSamplePoint(const Mat4& rotation, const Vec3& scaled, const Vec3& origin)
+static inline Vec3 rotateSamplePoint(const Mat4& rotation, const Vec3& scaled) // [CHOSEN, not recovered] local helper and parameter names inferred
 /* RECON: unverified */ {
-    return Vec3(
-        static_cast<float>((static_cast<float>(rotation.m[0]) * scaled.x +
-            static_cast<float>(rotation.m[4]) * scaled.y +
-            static_cast<float>(rotation.m[8]) * scaled.z) + origin.x),
-        static_cast<float>((static_cast<float>(rotation.m[1]) * scaled.x +
-            static_cast<float>(rotation.m[5]) * scaled.y +
-            static_cast<float>(rotation.m[9]) * scaled.z) + origin.y),
-        static_cast<float>((static_cast<float>(rotation.m[2]) * scaled.x +
-            static_cast<float>(rotation.m[6]) * scaled.y +
-            static_cast<float>(rotation.m[10]) * scaled.z) + origin.z));
+    return Vec3(rotation.m[0] * scaled.x + rotation.m[4] * scaled.y + rotation.m[8] * scaled.z, // [CHOSEN, not recovered] part of invented helper
+                rotation.m[1] * scaled.x + rotation.m[5] * scaled.y + rotation.m[9] * scaled.z, // [CHOSEN, not recovered] part of invented helper
+                rotation.m[2] * scaled.x + rotation.m[6] * scaled.y + rotation.m[10] * scaled.z); // [CHOSEN, not recovered] part of invented helper
 }
 
- 
- 
-void ObjectManager::getSamplePoints(Vec3& direction, Vec3& origin, float distance,
-                                     std::vector<Vec3>& out)
-/* RECON: different 33:31726 */ {
-    Mat4 rotation = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
-     
-     
-    const Vec3 scaled(
-        static_cast<float>((static_cast<float>(direction.x) * distance) * 1.1f),
-        static_cast<float>((static_cast<float>(direction.y) * distance) * 1.1f),
-        static_cast<float>((static_cast<float>(direction.z) * distance) * 1.1f)
-    );
-    setRotateYDeg(rotation, -22.5f);
-    const Vec3 first = rotateSamplePoint(rotation, scaled, origin);
-    setRotateYDeg(rotation, -13.5f);
-    const Vec3 second = rotateSamplePoint(rotation, scaled, origin);
-    setRotateYDeg(rotation, -4.5f);
-    const Vec3 third = rotateSamplePoint(rotation, scaled, origin);
-    setRotateYDeg(rotation, 4.5f);
-    const Vec3 fourth = rotateSamplePoint(rotation, scaled, origin);
-    setRotateYDeg(rotation, 13.5f);
-    const Vec3 fifth = rotateSamplePoint(rotation, scaled, origin);
+void ObjectManager::getSamplePoints(Vec3& direction, Vec3& origin, float distance, // [CHOSEN, not recovered] parameter names retained from reconstruction
+                                     std::vector<Vec3>& out) // [CHOSEN, not recovered] output parameter name retained
+{
+    float fieldOfView = 45.0f; // [CHOSEN, not recovered] angle span inferred from existing samples
+    float step = fieldOfView / 5.0f; // [CHOSEN, not recovered] step and calculation inferred
+
+    Mat4 rotation; // [CHOSEN, not recovered] descriptive matrix name retained
+    float* row = rotation.m; // [CHOSEN, not recovered] row pointer follows resetToIdentity
+    for (int i = 3; i != -1; --i) // [CHOSEN, not recovered] index name follows resetToIdentity
+    {
+        row[0] = 0.0f; // [CHOSEN, not recovered] identity matrix written out by hand
+        row[1] = 0.0f; // [CHOSEN, not recovered] identity matrix written out by hand
+        row[2] = 0.0f; // [CHOSEN, not recovered] identity matrix written out by hand
+        row[3] = 0.0f; // [CHOSEN, not recovered] identity matrix written out by hand
+        row += 4;
+    }
+    rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f; // [CHOSEN, not recovered] identity matrix written out by hand
+
+    float angle = -22.5f; // [CHOSEN, not recovered] starting angle and name retained
+    const Vec3 scaled = direction.scaledBy(distance).scaledBy(1.1f); // [CHOSEN, not recovered] scale factor and local name retained
+    const float* base = &origin.x; // [CHOSEN, not recovered] origin access and name inferred
+    setRotateYDeg(rotation, angle);
+    const Vec3 firstOffset = rotateSamplePoint(rotation, scaled); // [CHOSEN, not recovered] local helper and offset name inferred
+    const Vec3 first(firstOffset.x + base[0], firstOffset.y + base[1], firstOffset.z + base[2]); // [CHOSEN, not recovered] point name and component access inferred
+
+    angle += step; // [CHOSEN, not recovered] angular step inferred from existing angles
+    setRotateYDeg(rotation, angle);
+    const Vec3 secondOffset = rotateSamplePoint(rotation, scaled); // [CHOSEN, not recovered] local helper and offset name inferred
+    const Vec3 second(secondOffset.x + base[0], secondOffset.y + base[1], secondOffset.z + base[2]); // [CHOSEN, not recovered] point name and component access inferred
+
+    angle = -4.5f; // [CHOSEN, not recovered] third angle retained from reconstruction
+    setRotateYDeg(rotation, angle);
+    const Vec3 thirdOffset = rotateSamplePoint(rotation, scaled); // [CHOSEN, not recovered] local helper and offset name inferred
+    const Vec3 third(thirdOffset.x + base[0], thirdOffset.y + base[1], thirdOffset.z + base[2]); // [CHOSEN, not recovered] point name and component access inferred
+
+    angle = 4.5f; // [CHOSEN, not recovered] fourth angle retained from reconstruction
+    setRotateYDeg(rotation, angle);
+    const Vec3 fourthOffset = rotateSamplePoint(rotation, scaled); // [CHOSEN, not recovered] local helper and offset name inferred
+    const Vec3 fourth(fourthOffset.x + base[0], fourthOffset.y + base[1], fourthOffset.z + base[2]); // [CHOSEN, not recovered] point name and component access inferred
+
+    angle = 13.5f; // [CHOSEN, not recovered] fifth angle retained from reconstruction
+    setRotateYDeg(rotation, angle);
+    const Vec3 fifthOffset = rotateSamplePoint(rotation, scaled); // [CHOSEN, not recovered] local helper and offset name inferred
+    const Vec3 fifth(fifthOffset.x + base[0], fifthOffset.y + base[1], fifthOffset.z + base[2]); // [CHOSEN, not recovered] point name and component access inferred
+
     out.push_back(first);
     out.push_back(second);
     out.push_back(third);

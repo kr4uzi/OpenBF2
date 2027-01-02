@@ -23,6 +23,26 @@
     {
       "new": "    virtual bool setViewMode(CameraViewMode mode, IObject* object, bool force);    \n    virtual CameraViewMode getViewMode() const;              \n    virtual int  getPcoId();                                 \n    virtual bool isActive() const;                           \n    virtual void setIsActive(bool active);                   \n    virtual bool getToggleMouseLook();                       \n",
       "old": "    virtual bool setViewMode(CameraViewMode mode, IObject* object, bool force);    \n    virtual int  getPcoId();                                 \n    virtual bool isActive() const;                           \n    virtual void setIsActive(bool active);                   \n    virtual bool getToggleMouseLook();                       \n    virtual CameraViewMode getViewMode() const;              \n"
+    },
+    {
+      "new": "                         float damping, float initialPosition, float initialVelocity);\n\nstruct CameraRefCount // [CHOSEN, not recovered] invented type around the reference count\n{\n    explicit CameraRefCount(int count) : value(count) {} // [CHOSEN, not recovered] belongs to the invented type\n    volatile int value; // [CHOSEN, not recovered] belongs to the invented type\n};\n\nstruct CameraMatrix : public Mat4 // [CHOSEN, not recovered] invented type, zeroes rows before copying\n{\n    explicit CameraMatrix(const Mat4& source); // [CHOSEN, not recovered] belongs to the invented type\n};\n\n",
+      "old": "                         float damping, float initialPosition, float initialVelocity);\n\n"
+    },
+    {
+      "new": "      CameraRefCount m_refCount; // [CHOSEN, not recovered] invented type, same place and size\n",
+      "old": "      volatile int  m_refCount;                     \n"
+    },
+    {
+      "new": "      Vec3 m_vector200; // [CHOSEN, not recovered] name guessed, three floats were separate\n\n\n\n      CameraMatrix m_externCameraTrans; // [CHOSEN, not recovered] invented type around Mat4\n",
+      "old": "      int  m_dword200;                     \n      int  m_dword204;                     \n      float m_float208;                    \n     \n     \n     \n      Mat4 m_externCameraTrans;\n"
+    },
+    {
+      "new": "      Vec3 m_vector2B4; // [CHOSEN, not recovered] name guessed, was three words\n",
+      "old": "      unsigned int _words2B4[3];\n"
+    },
+    {
+      "new": "      float m_float2E8; // [CHOSEN, not recovered] name guessed, was an integer word\n      float m_float2EC; // [CHOSEN, not recovered] name guessed, was an integer word\n      unsigned int _word2F0; // [CHOSEN, not recovered] type unknown, never initialised\n",
+      "old": "      unsigned int _words2E8[2];\n      unsigned int _word2F0;\n"
     }
   ],
   "version": 1

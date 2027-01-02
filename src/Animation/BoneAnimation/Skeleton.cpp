@@ -825,100 +825,101 @@ void Skeleton::transformUsedBones(const hfe::Mat4* parent, const std::vector<int
  
  
  
-void Skeleton::transform(const hfe::Mat4* parent, int maxDepth)
+static inline const hfe::Mat4& selectTransform(const Skeleton& skeleton, int index) // [CHOSEN, not recovered] overload delays loading the transform array
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of inferred lookup overload
+    if (index < 0) // [CHOSEN, not recovered] check follows existing transform lookup
+        return hfe::Mat4::getIdentity(); // [CHOSEN, not recovered] identity fallback in inferred overload
+    return skeleton.m_transforms[index]; // [CHOSEN, not recovered] defer array access until index checked
+} // [CHOSEN, not recovered] end of inferred lookup overload
+
+void Skeleton::transform(const hfe::Mat4* parent, int maxDepth) // [CHOSEN, not recovered] parameter names and placement after transformUsedBones
 /* RECON: different 33:49319 */ {
     executeAnimations();
 
-     
-    hfe::Mat4 accum;
-    for (int k = 0; k < 16; ++k)
-        accum.m[k] = 0.0f;
-    accum.m[0] = 1.0f; accum.m[5] = 1.0f; accum.m[10] = 1.0f; accum.m[15] = 1.0f;
+    hfe::Vec4 accumRows[4]; // [CHOSEN, not recovered] vector array represents four matrix rows
+    hfe::Mat4& accum = *reinterpret_cast<hfe::Mat4*>(accumRows); // [CHOSEN, not recovered] matrix view and accumulator name
+    accumRows[0].x = 1.0f; accumRows[1].y = 1.0f; accumRows[2].z = 1.0f; accumRows[3].w = 1.0f; // [CHOSEN, not recovered] initialize diagonal in ascending row order
+    accumRows[0].y = 0.0f; accumRows[0].z = 0.0f; accumRows[0].w = 0.0f; // [CHOSEN, not recovered] off diagonal fields set separately
+    accumRows[1].x = 0.0f; accumRows[1].z = 0.0f; accumRows[1].w = 0.0f; // [CHOSEN, not recovered] off diagonal fields set separately
+    accumRows[2].x = 0.0f; accumRows[2].y = 0.0f; accumRows[2].w = 0.0f; // [CHOSEN, not recovered] off diagonal fields set separately
+    accumRows[3].x = 0.0f; accumRows[3].y = 0.0f; accumRows[3].z = 0.0f; // [CHOSEN, not recovered] off diagonal fields set separately
 
-    for (int i = 0; i < m_boneCount; ++i)
+    for (int i = 0; i < m_boneCount; ++i) // [CHOSEN, not recovered] loop variable name retained
     {
-        Bone& bone = m_bones[i];
-        BoneTemplate& tmpl = m_boneTemplates[i];
-        hfe::Mat4& out = m_transforms[i];
+        Bone& bone = m_bones[i]; // [CHOSEN, not recovered] reference name follows existing source
+        BoneTemplate& tmpl = m_boneTemplates[i]; // [CHOSEN, not recovered] reference name follows existing source
+        hfe::Mat4& out = m_transforms[i]; // [CHOSEN, not recovered] reference name follows existing source
 
-        const bool takePart = bone.m_transformEnabled
-                              && (maxDepth < 0 || tmpl.m_depth <= maxDepth);
-
-        if (!takePart)
+        if (!bone.m_transformEnabled || (maxDepth >= 0 && tmpl.m_depth > maxDepth)) // [CHOSEN, not recovered] combined condition inferred from branch order
         {
-             
             if (tmpl.m_parentIndex >= 0)
             {
-                const hfe::Mat4& p = m_transforms[tmpl.m_parentIndex];
-                out.m[12] = p.m[12];
-                out.m[13] = p.m[13];
-                out.m[14] = p.m[14];
+                const hfe::Mat4& p = selectTransform(*this, tmpl.m_parentIndex); // [CHOSEN, not recovered] parent name and inferred lookup overload
+                vec3Assign(&out.m[12], p.m[12], p.m[13], p.m[14]); // [CHOSEN, not recovered] existing helper for grouped translation stores
             }
             continue;
         }
 
-         
         if (bone.m_ikHandleIndex != -1)
         {
-            i = applyIkSolver(m_ikHandles[static_cast<size_t>(bone.m_ikHandleIndex)]);
+            i = applyIkSolver(m_ikHandles[bone.m_ikHandleIndex]); // [CHOSEN, not recovered] implicit conversion of signed handle index
             continue;
         }
 
         if (bone.m_override)
         {
-            hfe::Mat4 prev = accum;
-            accum.rotMult(*bone.m_override, prev);         
+            hfe::Mat4 prev; // [CHOSEN, not recovered] temporary name follows existing source
+            MatrixRow* rows = new (prev.m) MatrixRow[4]; // [CHOSEN, not recovered] default row construction for matrix copy
+            rows[0].set(accum.m[0], accum.m[1], accum.m[2], accum.m[3]); // [CHOSEN, not recovered] row setter groups four component loads
+            rows[1].set(accum.m[4], accum.m[5], accum.m[6], accum.m[7]); // [CHOSEN, not recovered] row setter groups four component loads
+            rows[2].set(accum.m[8], accum.m[9], accum.m[10], accum.m[11]); // [CHOSEN, not recovered] row setter groups four component loads
+            rows[3].set(accum.m[12], accum.m[13], accum.m[14], accum.m[15]); // [CHOSEN, not recovered] row setter groups four component loads
+            accum.rotMult(*bone.m_override, prev);
         }
 
-        if (tmpl.m_parentIndex < 0)
+        if (tmpl.m_parentIndex >= 0) // [CHOSEN, not recovered] child branch first follows machine layout
         {
-             
-            if (parent)
-                out.mult(bone.m_transform, *parent);
-            else
-                out = bone.m_transform;
-
-             
+            const hfe::Mat4& parentTransform = selectTransform(*this, tmpl.m_parentIndex); // [CHOSEN, not recovered] parent name and inferred lookup overload
             if (bone.m_override)
             {
-                hfe::Mat4 tmp;
-                for (int k = 0; k < 16; ++k)
-                    tmp.m[k] = 0.0f;
-                tmp.m[0] = 1.0f; tmp.m[5] = 1.0f; tmp.m[10] = 1.0f; tmp.m[15] = 1.0f;
-                tmp.mult(out, *bone.m_override);
-                out = tmp;
+                hfe::Mat4 tmp; // [CHOSEN, not recovered] temporary name follows existing source
+                hfe::Vec4* tempRows = new (tmp.m) hfe::Vec4[4]; // [CHOSEN, not recovered] vector constructors for temporary matrix rows
+                tempRows[0].x = tempRows[1].y = tempRows[2].z = tempRows[3].w = 1.0f; // [CHOSEN, not recovered] chained diagonal setup follows IkHandle constructor
+                tmp.mult(bone.m_transform, parentTransform);
+                out.rotMult(tmp, *bone.m_override);
+                vec3Assign(&out.m[12], tmp.m[12], tmp.m[13], tmp.m[14]); // [CHOSEN, not recovered] existing helper for grouped translation stores
             }
+            else
+                out.mult(bone.m_transform, parentTransform);
         }
         else
         {
-             
-            const hfe::Mat4& parentTransform = m_transforms[tmpl.m_parentIndex];
-
-            if (!bone.m_override)
-            {
-                out.mult(bone.m_transform, parentTransform);
-            }
+            if (parent)
+                out.mult(bone.m_transform, *parent);
             else
             {
-                hfe::Mat4 tmp;
-                for (int k = 0; k < 16; ++k)
-                    tmp.m[k] = 0.0f;
-                tmp.m[0] = 1.0f; tmp.m[5] = 1.0f; tmp.m[10] = 1.0f; tmp.m[15] = 1.0f;
-                tmp.mult(bone.m_transform, parentTransform);
+                MatrixRow* rows = reinterpret_cast<MatrixRow*>(out.m); // [CHOSEN, not recovered] row pointer name and access form
+                rows[0].set(bone.m_transform.m[0], bone.m_transform.m[1], bone.m_transform.m[2], bone.m_transform.m[3]); // [CHOSEN, not recovered] row setter groups four component loads
+                rows[1].set(bone.m_transform.m[4], bone.m_transform.m[5], bone.m_transform.m[6], bone.m_transform.m[7]); // [CHOSEN, not recovered] row setter groups four component loads
+                rows[2].set(bone.m_transform.m[8], bone.m_transform.m[9], bone.m_transform.m[10], bone.m_transform.m[11]); // [CHOSEN, not recovered] row setter groups four component loads
+                rows[3].set(bone.m_transform.m[12], bone.m_transform.m[13], bone.m_transform.m[14], bone.m_transform.m[15]); // [CHOSEN, not recovered] row setter groups four component loads
+            }
 
-                 
-                 
-                out.rotMult(tmp, *bone.m_override);
-                out.m[12] = tmp.m[12];
-                out.m[13] = tmp.m[13];
-                out.m[14] = tmp.m[14];
+            if (bone.m_override)
+            {
+                hfe::Mat4 tmp; // [CHOSEN, not recovered] temporary name follows existing source
+                hfe::Vec4* tempRows = new (tmp.m) hfe::Vec4[4]; // [CHOSEN, not recovered] vector constructors for temporary matrix rows
+                tempRows[0].x = tempRows[1].y = tempRows[2].z = tempRows[3].w = 1.0f; // [CHOSEN, not recovered] chained diagonal setup follows IkHandle constructor
+                tmp.mult(out, *bone.m_override);
+                MatrixRow* rows = reinterpret_cast<MatrixRow*>(out.m); // [CHOSEN, not recovered] row pointer name and access form
+                rows[0].set(tmp.m[0], tmp.m[1], tmp.m[2], tmp.m[3]); // [CHOSEN, not recovered] row setter groups four component loads
+                rows[1].set(tmp.m[4], tmp.m[5], tmp.m[6], tmp.m[7]); // [CHOSEN, not recovered] row setter groups four component loads
+                rows[2].set(tmp.m[8], tmp.m[9], tmp.m[10], tmp.m[11]); // [CHOSEN, not recovered] row setter groups four component loads
+                rows[3].set(tmp.m[12], tmp.m[13], tmp.m[14], tmp.m[15]); // [CHOSEN, not recovered] row setter groups four component loads
             }
         }
     }
 }
-
-
- 
 
 static inline void copyMatrixRows(hfe::Mat4& destination, const hfe::Mat4& source)
 /* RECON: unverified */ {

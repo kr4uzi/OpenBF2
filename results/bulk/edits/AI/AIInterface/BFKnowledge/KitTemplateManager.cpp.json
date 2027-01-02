@@ -23,6 +23,26 @@
     {
       "new": "    m_byKitType[type] = kit;\n    std::map<std::string, KitTemplate*>::iterator found = 0;\n    found = m_byName.find(name);\n    m_active = found;\n    const std::string& file = io::mainConsole->getWorkingFile();\n",
       "old": "    m_byKitType[type] = kit;\n    m_active = m_byName.find(name);\n    const std::string& file = io::mainConsole->getWorkingFile();\n"
+    },
+    {
+      "new": "#include \"../../../Core/ClassManager.h\"\n#include \"../../../Core/Debug.h\"\n#include \"../../../IO/Console/Console.h\"\n",
+      "old": "#include \"../../../Core/ClassManager.h\"\n#include \"../../../IO/Console/Console.h\"\n"
+    },
+    {
+      "new": "    std::map<std::string, KitTemplate*>::iterator it = m_byName.find(name);  // [CHOSEN, not recovered] name guessed, slot shows a local\n    if (it != m_byName.end())\n",
+      "old": "    if (m_byName.find(name) != m_byName.end())\n"
+    },
+    {
+      "new": "        m_active = m_byName.end();\n        BF_ASSERT(!\"Template already exists\");  // [CHOSEN, not recovered] removed diagnostic, text guessed\n        return \"Error: Template '\" + name + \"' already exists\";\n",
+      "old": "        m_active = m_byName.end();\n        return \"Error: Template '\" + name + \"' already exists\";\n"
+    },
+    {
+      "new": "    std::map<std::string, KitTemplate*>::iterator found = 0;  // [CHOSEN, not recovered] name guessed, zero store from listing\n",
+      "old": "    std::map<std::string, KitTemplate*>::iterator found = 0;\n"
+    },
+    {
+      "new": "#include \"../../../Core/Debug.h\" // [CHOSEN, not recovered] include added for guessed assert\n",
+      "old": "#include \"../../../Core/Debug.h\"\n"
     }
   ],
   "version": 1

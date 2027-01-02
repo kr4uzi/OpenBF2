@@ -203,6 +203,114 @@
     {
       "new": "inline void readCameraVector(Vec3& v, const float& x, const float& y, const float& z) // [CHOSEN, not recovered] invented helper function\n",
       "old": "inline void readCameraVector(Vec3& v, const float& x, const float& y, const float& z)\n"
+    },
+    {
+      "new": "}\n\ninline void clearCameraRows(float* m) // [CHOSEN, not recovered] invented helper, clears four rows\n{\n    CameraMatrixRow* row = reinterpret_cast<CameraMatrixRow*>(m); // [CHOSEN, not recovered] part of invented helper\n    for (int i = 3; i != -1; --i) // [CHOSEN, not recovered] counts like an array constructor\n    {\n        row->x = 0.0f;\n        row->y = 0.0f;\n        row->z = 0.0f;\n        row->w = 0.0f;\n        ++row;\n    }\n}\n\ninline Mat4 makeCameraIdentity() // [CHOSEN, not recovered] invented helper, default matrix constructor\n{\n    Mat4 result; // [CHOSEN, not recovered] part of invented helper\n    float* const m = &result.m[0]; // [CHOSEN, not recovered] part of invented helper\n    clearCameraRows(m); // [CHOSEN, not recovered] call of invented helper\n    m[0] = m[5] = m[10] = m[15] = 1.0f;\n    return result;\n}\n\ninline Quat makeCameraRotation() // [CHOSEN, not recovered] invented helper, default rotation constructor\n{\n    Quat result; // [CHOSEN, not recovered] part of invented helper\n    Quat& self = result; // [CHOSEN, not recovered] part of invented helper\n    result.x = 0.0f;\n    result.y = 0.0f;\n    result.z = 0.0f;\n    self.w = 1.0f; // [CHOSEN, not recovered] access through the reference is guessed\n    return result;\n}\n\ninline Vec3 makeCameraVector(float x, float y, float z) // [CHOSEN, not recovered] invented helper, vector constructor\n{\n    Vec3 result; // [CHOSEN, not recovered] part of invented helper\n    float* const v = &result.x; // [CHOSEN, not recovered] part of invented helper\n    v[0] = x;\n    v[1] = y;\n    v[2] = z;\n    return result;\n}\n\ninline void copyCameraVector(Vec3& dst, const Vec3& src) // [CHOSEN, not recovered] invented helper, vector assignment\n{\n    float* const to = &dst.x; // [CHOSEN, not recovered] part of invented helper\n    const float* const from = &src.x; // [CHOSEN, not recovered] part of invented helper\n    to[0] = from[0];\n    to[1] = from[1];\n    to[2] = from[2];\n}\n\ninline void setCameraRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] invented helper, row assignment\n{\n    row[0] = x;\n    row[1] = y;\n    row[2] = z;\n    row[3] = w;\n}\n\ninline void copyCameraRows(float* dst, const float* src) // [CHOSEN, not recovered] invented helper, matrix assignment\n{\n    setCameraRow(dst, src[0], src[1], src[2], src[3]); // [CHOSEN, not recovered] call of invented helper\n    setCameraRow(dst + 4, src[4], src[5], src[6], src[7]); // [CHOSEN, not recovered] call of invented helper\n    setCameraRow(dst + 8, src[8], src[9], src[10], src[11]); // [CHOSEN, not recovered] call of invented helper\n    setCameraRow(dst + 12, src[12], src[13], src[14], src[15]); // [CHOSEN, not recovered] call of invented helper\n}\n}\n\ninline CameraMatrix::CameraMatrix(const Mat4& source) // [CHOSEN, not recovered] invented type for row clearing\n{\n    clearCameraRows(&m[0]); // [CHOSEN, not recovered] call of invented helper\n    copyCameraRows(&m[0], &source.m[0]); // [CHOSEN, not recovered] call of invented helper\n}\n\n",
+      "old": "}\n}  \n\n"
+    },
+    {
+      "new": "    , m_chaseRotation(makeCameraRotation()) // [CHOSEN, not recovered] invented helper for the store order\n",
+      "old": "    , m_chaseDistance(0.0f)\n"
+    },
+    {
+      "new": "    , m_vector200(0.0f, 0.0f, 0.0f) // [CHOSEN, not recovered] member name guessed\n",
+      "old": "    , m_dword200(0)\n    , m_dword204(0)\n    , m_float208(-1.0f)\n"
+    },
+    {
+      "new": "",
+      "old": "    , m_previousViewMode(1)\n"
+    },
+    {
+      "new": "    , m_defaultTransformation(makeCameraIdentity()) // [CHOSEN, not recovered] invented helper for row clearing\n    , m_cameraId(templ->getDefaultCameraId())\n",
+      "old": "    , m_float25C(1.0f)\n    , m_defaultTransformation(Mat4::getIdentity())\n    , m_cameraId(templ->getDefaultCameraId())         \n"
+    },
+    {
+      "new": "\n\n    , m_vector2B4(makeCameraVector(0.0f, 0.0f, 0.0f)) // [CHOSEN, not recovered] name guessed, invented helper\n",
+      "old": "     \n     \n    , _words2B4()\n"
+    },
+    {
+      "new": "    , m_float2E8(0.0f) // [CHOSEN, not recovered] member name guessed\n    , m_float2EC(0.0f) // [CHOSEN, not recovered] member name guessed\n\n",
+      "old": "    , _words2E8()\n     \n    , _word2F0(0)\n"
+    },
+    {
+      "new": "    setViewMode(static_cast<CameraViewMode>(1), 0, false);\n    m_previousViewMode = 1;\n    copyCameraVector(m_vector200, makeCameraVector(0.0f, 0.0f, -1.0f)); // [CHOSEN, not recovered] helpers stand for an assignment\n    copyCameraVector(m_traceOrigin, makeCameraVector(0.0f, 0.0f, 0.0f)); // [CHOSEN, not recovered] helpers stand for an assignment\n    copyCameraRows(&m_externCameraTrans.m[0], &Mat4::getIdentity().m[0]); // [CHOSEN, not recovered] helper stands for an assignment\n    setCameraVector(*reinterpret_cast<Vec3*>(&m_chaseRotation), 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] helper stands for a set call\n    m_chaseDistance = 0.0f;\n    m_float25C = 1.0f;\n",
+      "old": "    m_chaseRotation.x = 0.0f;\n    m_chaseRotation.y = 0.0f;\n    m_chaseRotation.z = 0.0f;\n    m_chaseRotation.w = 1.0f;\n"
+    },
+    {
+      "new": "void Camera::addRef() { ++m_refCount.value; } // [CHOSEN, not recovered] member of invented type\nint Camera::getRef()  { return m_refCount.value; } // [CHOSEN, not recovered] member of invented type\n",
+      "old": "void Camera::addRef() { ++m_refCount; }         \nint Camera::getRef()  { return m_refCount; }\n"
+    },
+    {
+      "new": "    int now = m_refCount.value; // [CHOSEN, not recovered] member of invented type\n",
+      "old": "    int now = m_refCount;\n"
+    },
+    {
+      "new": "    m_refCount.value = now; // [CHOSEN, not recovered] member of invented type\n",
+      "old": "    m_refCount = now;\n"
+    },
+    {
+      "new": "    m_previousViewMode = 1;\n    reinterpret_cast<int&>(m_vector200.x) = 0; // [CHOSEN, not recovered] integer store kept as before\n    m_vector200.z = -1.0f; // [CHOSEN, not recovered] member name guessed\n    reinterpret_cast<int&>(m_vector200.y) = 0; // [CHOSEN, not recovered] integer store kept as before\n    static_cast<Mat4&>(m_externCameraTrans) = Mat4::getIdentity(); // [CHOSEN, not recovered] cast for invented member type\n",
+      "old": "    m_previousViewMode = 1;                       \n    m_dword200 = 0;\n    m_float208 = -1.0f;\n    m_dword204 = 0;\n    m_externCameraTrans = Mat4::getIdentity();\n"
+    },
+    {
+      "new": "    resetChaseCamera();\n",
+      "old": "    resetChaseCamera();                           \n"
+    },
+    {
+      "new": "\n    reinterpret_cast<int&>(m_vector200.x) = 0; // [CHOSEN, not recovered] integer store kept as before\n    m_vector200.z = -1.0f; // [CHOSEN, not recovered] member name guessed\n    reinterpret_cast<int&>(m_vector200.y) = 0; // [CHOSEN, not recovered] integer store kept as before\n    static_cast<Mat4&>(m_externCameraTrans) = Mat4::getIdentity(); // [CHOSEN, not recovered] cast for invented member type\n    resetChaseCamera();\n",
+      "old": "\n    m_dword200 = 0;\n    m_float208 = -1.0f;\n    m_dword204 = 0;\n    m_externCameraTrans = Mat4::getIdentity();\n    resetChaseCamera();\n"
+    },
+    {
+      "new": "struct CameraMatrixRow // [CHOSEN, not recovered] invented type for matrix rows\n",
+      "old": "struct CameraMatrixRow\n"
+    },
+    {
+      "new": "    float x, y, z, w; // [CHOSEN, not recovered] part of invented type\n",
+      "old": "    float x, y, z, w;\n"
+    },
+    {
+      "new": "    void set(float x_, float y_, float z_, float w_) // [CHOSEN, not recovered] invented helper, row assignment\n",
+      "old": "    void set(float x_, float y_, float z_, float w_)\n"
+    },
+    {
+      "new": "        x = x_; // [CHOSEN, not recovered] part of invented type\n        y = y_; // [CHOSEN, not recovered] part of invented type\n        z = z_; // [CHOSEN, not recovered] part of invented type\n        w = w_; // [CHOSEN, not recovered] part of invented type\n",
+      "old": "        x = x_;\n        y = y_;\n        z = z_;\n        w = w_;\n"
+    },
+    {
+      "new": "inline void setCameraVector(Vec3& v, float x, float y, float z) // [CHOSEN, not recovered] invented helper, vector set call\n",
+      "old": "inline void setCameraVector(Vec3& v, float x, float y, float z)\n"
+    },
+    {
+      "new": "    v.x = x; // [CHOSEN, not recovered] part of invented helper\n    v.y = y; // [CHOSEN, not recovered] part of invented helper\n    v.z = z; // [CHOSEN, not recovered] part of invented helper\n",
+      "old": "    v.x = x;\n    v.y = y;\n    v.z = z;\n"
+    },
+    {
+      "new": "        row->x = 0.0f; // [CHOSEN, not recovered] part of invented helper\n        row->y = 0.0f; // [CHOSEN, not recovered] part of invented helper\n        row->z = 0.0f; // [CHOSEN, not recovered] part of invented helper\n        row->w = 0.0f; // [CHOSEN, not recovered] part of invented helper\n        ++row; // [CHOSEN, not recovered] part of invented helper\n",
+      "old": "        row->x = 0.0f;\n        row->y = 0.0f;\n        row->z = 0.0f;\n        row->w = 0.0f;\n        ++row;\n"
+    },
+    {
+      "new": "    m[0] = m[5] = m[10] = m[15] = 1.0f; // [CHOSEN, not recovered] part of invented helper\n    return result; // [CHOSEN, not recovered] part of invented helper\n",
+      "old": "    m[0] = m[5] = m[10] = m[15] = 1.0f;\n    return result;\n"
+    },
+    {
+      "new": "    result.x = 0.0f; // [CHOSEN, not recovered] part of invented helper\n    result.y = 0.0f; // [CHOSEN, not recovered] part of invented helper\n    result.z = 0.0f; // [CHOSEN, not recovered] part of invented helper\n",
+      "old": "    result.x = 0.0f;\n    result.y = 0.0f;\n    result.z = 0.0f;\n"
+    },
+    {
+      "new": "    self.w = 1.0f; // [CHOSEN, not recovered] access through the reference is guessed\n    return result; // [CHOSEN, not recovered] part of invented helper\n}\n",
+      "old": "    self.w = 1.0f; // [CHOSEN, not recovered] access through the reference is guessed\n    return result;\n}\n"
+    },
+    {
+      "new": "    v[0] = x; // [CHOSEN, not recovered] part of invented helper\n    v[1] = y; // [CHOSEN, not recovered] part of invented helper\n    v[2] = z; // [CHOSEN, not recovered] part of invented helper\n    return result; // [CHOSEN, not recovered] part of invented helper\n",
+      "old": "    v[0] = x;\n    v[1] = y;\n    v[2] = z;\n    return result;\n"
+    },
+    {
+      "new": "    to[0] = from[0]; // [CHOSEN, not recovered] part of invented helper\n    to[1] = from[1]; // [CHOSEN, not recovered] part of invented helper\n    to[2] = from[2]; // [CHOSEN, not recovered] part of invented helper\n",
+      "old": "    to[0] = from[0];\n    to[1] = from[1];\n    to[2] = from[2];\n"
+    },
+    {
+      "new": "    row[0] = x; // [CHOSEN, not recovered] part of invented helper\n    row[1] = y; // [CHOSEN, not recovered] part of invented helper\n    row[2] = z; // [CHOSEN, not recovered] part of invented helper\n    row[3] = w; // [CHOSEN, not recovered] part of invented helper\n",
+      "old": "    row[0] = x;\n    row[1] = y;\n    row[2] = z;\n    row[3] = w;\n"
     }
   ],
   "version": 1

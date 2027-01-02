@@ -67,7 +67,7 @@ public:
      
     void setRememberExcessInput(bool value)    /* RECON: unverified */ { m_rememberExcessInput = value; }
      
-    float getLesserYawAtSpeed() const          /* RECON: unverified */ { return m_lesserYawAtSpeed; }
+    float getLesserYawAtSpeed() const; // [CHOSEN, not recovered] out of line, place of definition unproven
      
      
     void setLesserYawAtSpeed(float value)

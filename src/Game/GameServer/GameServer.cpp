@@ -2510,52 +2510,53 @@ void clearPlayerActionsPerConnection(IClientConnection* connection);
  
  
  
-bool GameServer::update(int steps, float dt)
+bool GameServer::update(int steps, float dt)  // [CHOSEN, not recovered] parameter names follow existing declaration
 /* RECON: different 33:53299 */ {
     if (dt < 0.0f)                                               
     {
         processReceivedPackets();
-        const float elapsed = getDeltaTime();
+        const float elapsed = getDeltaTime();  // [CHOSEN, not recovered] local name and const qualification
         updateConnections(elapsed);
         processGameStateAndSendPackets(elapsed);
         return true;
     }
 
     if (world::playerManager)
-        world::playerManager->getNumberOfPlayers();              
+        world::playerManager->getNumberOfPlayers();  // [CHOSEN, not recovered] method name from slot 0x88
     if (steps > 10)
     {
         steps = 1;                                               
-        ++m_numberOfDroppedFrames;
+        ++m_numberOfDroppedFrames;  // [CHOSEN, not recovered] field name from offset 0x100
     }
     if (steps > 1)
-        m_numberOvershotFrames += steps - 1;
+        m_numberOvershotFrames += steps - 1;  // [CHOSEN, not recovered] field name from offset 0x104
 
     processLocalPlayersInputs(steps);
     processReceivedPackets();
     if (steps > 0)
         processEnqueuedRadioMessages();
 
-    for (int i = 0; i < steps; ++i)
+    int i = 0;  // [CHOSEN, not recovered] index name from existing loop
+    bool moreFrames = i < steps;  // [CHOSEN, not recovered] named result of initial frame comparison
+    while (moreFrames)  // [CHOSEN, not recovered] loop controlled by comparison result
     {
-        ++bf2Engine->dword54;                                    
-        world::responsePhysicsManager->startFrame();             
-        simulateFrame(dt);                                       
-        world::responsePhysicsManager->stopFrame();              
-        if (isRecordingDemo())                                   
+        ++bf2Engine->dword54;  // [CHOSEN, not recovered] field name follows offset 0x54
+        world::responsePhysicsManager->startFrame();  // [CHOSEN, not recovered] method name from slot 0x2c
+        simulateFrame(dt);
+        world::responsePhysicsManager->stopFrame();  // [CHOSEN, not recovered] method name from slot 0x30
+        if (isRecordingDemo())
         {
             updateStateMasks();
-            const float elapsed = getDeltaTime();
+            const float elapsed = getDeltaTime();  // [CHOSEN, not recovered] local name and const qualification
             updateConnections(elapsed);
             processGameStateAndSendPackets(elapsed);
         }
 #if !DEDICATED
-         
-         
-         
-        if (!isDedicated() && i == steps - 1)
-            g_bfSound->update(steps);
+        if (!isDedicated() && i == steps - 1)  // [CHOSEN, not recovered] existing client condition excluded from build
+            g_bfSound->update(steps);  // [CHOSEN, not recovered] existing client sound call excluded
 #endif
+        ++i; // [CHOSEN, not recovered] loop form chosen
+        moreFrames = i < steps;  // [CHOSEN, not recovered] named result of repeated comparison
     }
      
      
@@ -2563,53 +2564,53 @@ bool GameServer::update(int steps, float dt)
     if (!isRecordingDemo())
     {
         updateStateMasks();
-        const float elapsed = getDeltaTime();
+        const float elapsed = getDeltaTime();  // [CHOSEN, not recovered] local name and const qualification
         updateConnections(elapsed);
         processGameStateAndSendPackets(elapsed);
     }
 
 #if !DEDICATED
      
-    if (!isDedicated())
-        ClientVoteManager::getInstance()->update(dt);
+    if (!isDedicated())  // [CHOSEN, not recovered] existing client condition excluded from build
+        ClientVoteManager::getInstance()->update(dt);  // [CHOSEN, not recovered] existing client vote call excluded
 #endif
 
     VoipServerConnection::GetInstance()->Update(dt);
     clearPlayerActions();
     destroyPlayers();
 
-    if (m_matchMakingServer)
+    if (m_matchMakingServer)  // [CHOSEN, not recovered] field name from offset 0xd4
     {
         m_matchMakingServer->update();
         if (m_matchMakingServer->getAuthenticator())             
         {
-            GameSpyCDKeyAuthenticator* authenticator = m_matchMakingServer->getAuthenticator();
-            authenticator->update();                              
+            GameSpyCDKeyAuthenticator* authenticator = m_matchMakingServer->getAuthenticator();  // [CHOSEN, not recovered] local name follows returned type
+            authenticator->update();  // [CHOSEN, not recovered] method name from slot 0x18
         }
     }
-    if (m_statsManager)
-        m_statsManager->think();                                 
+    if (m_statsManager)  // [CHOSEN, not recovered] field name from offset 0xd8
+        m_statsManager->think();  // [CHOSEN, not recovered] method name from slot 0x2c
 
-    m_mapListSendCounter += steps;
-    if (m_mapListSendCounter >= m_mapListSendInterval)
+    m_mapListSendCounter += steps;  // [CHOSEN, not recovered] field name from offset 0xc4
+    if (m_mapListSendCounter >= m_mapListSendInterval)  // [CHOSEN, not recovered] interval name from offset 0xc0
     {
         m_mapListSendCounter = 0;
         if (mapList->isDirty())
         {
-            const int size = mapList->getDataBlockSize();
-            const unsigned char* block = mapList->getDataBlock();
-            sendDataBlockToAll(5, block, static_cast<unsigned int>(size), false);
+            const int size = mapList->getDataBlockSize();  // [CHOSEN, not recovered] local name and const qualification
+            const unsigned char* block = mapList->getDataBlock();  // [CHOSEN, not recovered] local name follows accessor
+            sendDataBlockToAll(5, block, static_cast<unsigned int>(size), false);  // [CHOSEN, not recovered] explicit conversion follows parameter type
             mapList->setDirty(false);
         }
     }
-    m_serverInfoSendCounter += steps;
-    if (m_serverInfoSendCounter >= m_serverInfoSendInterval)
+    m_serverInfoSendCounter += steps;  // [CHOSEN, not recovered] field name from offset 0xcc
+    if (m_serverInfoSendCounter >= m_serverInfoSendInterval)  // [CHOSEN, not recovered] interval name from offset 0xc8
     {
         m_serverInfoSendCounter = 0;
         if (serverInfo->isDirty())
         {
-            const void* data = "";                               
-            unsigned int size = 0;
+            const void* data = "";  // [CHOSEN, not recovered] local name and ambiguous empty literal
+            unsigned int size = 0;  // [CHOSEN, not recovered] local name follows block size
             serverInfo->getDataBlock(&data, &size, false);
             sendDataBlockToAll(0, data, size, false);
             serverInfo->setDirty(false);
@@ -2619,36 +2620,38 @@ bool GameServer::update(int steps, float dt)
     ServerVoteManager::getInstance()->update(dt);
     BanList::getInstance()->update(dt);
 
-    m_httpUpdateCounter += steps;
-    if (m_httpUpdateCounter >= m_httpUpdateInterval)
+    m_httpUpdateCounter += steps;  // [CHOSEN, not recovered] field name from offset 0xf0
+    if (m_httpUpdateCounter >= m_httpUpdateInterval)  // [CHOSEN, not recovered] interval name from offset 0xf4
     {
         m_httpUpdateCounter = 0;
-        if (!m_httpRequestsToRemove.empty())
+        if (m_httpRequestsToRemove.size() > 0)  // [CHOSEN, not recovered] list name from offset 0xe8
         {
-            for (std::list<HTTPRequest*>::iterator it = m_httpRequestsToRemove.begin();
-                 it != m_httpRequestsToRemove.end(); ++it)
+            std::list<HTTPRequest*>::iterator it = 0;  // [CHOSEN, not recovered] iterator name follows nearby loops
+            for (it = m_httpRequestsToRemove.begin(); it != m_httpRequestsToRemove.end(); it++) // [CHOSEN, not recovered] loop form with postincrement chosen
             {
-                std::set<HTTPRequest*>::iterator found = m_httpRequests.find(*it);
+                HTTPRequest* request = *it;  // [CHOSEN, not recovered] local name from request type
+                std::set<HTTPRequest*>::iterator found = m_httpRequests.find(request);  // [CHOSEN, not recovered] iterator and set names inferred
                 if (found != m_httpRequests.end())
                 {
-                    if (*it)
-                        delete *it;                              
+                    delete request;
                     m_httpRequests.erase(found);
                 }
             }
             m_httpRequestsToRemove.clear();
+            BF_ASSERT(m_httpRequestsToRemove.empty());  // [CHOSEN, not recovered] removed diagnostic, text guessed
         }
-        for (std::set<HTTPRequest*>::iterator it = m_httpRequests.begin(); it != m_httpRequests.end(); ++it)
+        std::set<HTTPRequest*>::iterator it = 0;  // [CHOSEN, not recovered] iterator name follows nearby loops
+        for (it = m_httpRequests.begin(); it != m_httpRequests.end(); it++)  // [CHOSEN, not recovered] postincrement follows nearby iterator loops
         {
             (*it)->update();
             if (!(*it)->isUpdating())
-                removePersistenceConnection(*it);                
+                removePersistenceConnection(*it);  // [CHOSEN, not recovered] method name from slot 0x1b8
         }
     }
 
-    if (m_sampleStreamManagerReadStats)
-        m_networkableStats->update();                             
-    if (m_autoRecorder)
+    if (m_sampleStreamManagerReadStats)  // [CHOSEN, not recovered] field name from offset 0xb8
+        m_networkableStats->update();  // [CHOSEN, not recovered] field and virtual method names inferred
+    if (m_autoRecorder)  // [CHOSEN, not recovered] field name from offset 0xfc
         m_autoRecorder->update();
     return true;
 }
@@ -2998,39 +3001,6 @@ std::string GameServer::listPlayers() const
 }
 
  
-void GameServer::challengeResponse(int connectionId, GameEvent* ev)
-/* RECON: different 33:32107 */ {
-    ChallengeResponseEvent* const event = static_cast<ChallengeResponseEvent*>(ev);
-    IClientConnection* const conn = getClient(connectionId);
-    const unsigned int netVersion = BuildNrUtil::getNetVersionNumber();
-
-    if (event->m_netVersion != netVersion)
-    {
-        const unsigned int reason = 24u - (event->m_netVersion < netVersion ? 1u : 0u);    
-        m_disconnectTypes[connectionId] = DisconnectType(connectionId, reason, std::string());
-        return;
-    }
-
-    if (conn)
-    {
-        const unsigned int challengeIp = m_netServer->getChallengeIp(connectionId);
-        if (m_matchMakingServer->getAuthenticator() && challengeIp)
-        {
-            ServerConnection* const sc = asServerConnection(conn);
-            if (event->m_gameId != gamespy::g_gameID)
-                sc->m_gameId = event->m_gameId;                                   
-            m_matchMakingServer->getAuthenticator()->connectPlayer(
-                event->m_gameId, connectionId, challengeIp,
-                static_cast<ClientConnection*>(conn)->m_challengeString,           
-                reinterpret_cast<const char*>(event->m_response));                
-        }
-        const std::string keyHash = gcd_getkeyhash(gamespy::g_gameID, connectionId);
-        if (BanList::getInstance()->isKeyBanned(keyHash))
-            m_disconnectTypes[connectionId] = DisconnectType(connectionId, 22u, std::string());
-    }
-}
-
- 
 void GameServer::processLocalPlayersInputs(int steps)
 /* RECON: different 33:52646 */ {
     if (!world::playerManager->getLocalHumanPlayer())             
@@ -3072,6 +3042,41 @@ void GameServer::processLocalPlayersInputs(int steps)
 
  
  
+void GameServer::challengeResponse(int connectionId, GameEvent* ev)  // [CHOSEN, not recovered] function moved here only for register state
+{
+    ChallengeResponseEvent* const event = static_cast<ChallengeResponseEvent*>(ev);
+    IClientConnection* const conn = getClient(connectionId);
+    const unsigned int netVersion = BuildNrUtil::getNetVersionNumber();
+    const unsigned int clientVersion = event->m_netVersion;  // [CHOSEN, not recovered] local name guessed, value kept
+
+    if (clientVersion != netVersion)
+    {
+        while (false)  // [CHOSEN, not recovered] removed diagnostic, text guessed
+            Debug(DebugTypeError, "Game/GameServer/GameServer.cpp", 0).getStream()  // [CHOSEN, not recovered] removed diagnostic, text guessed
+                << "Client has wrong net version " << clientVersion;  // [CHOSEN, not recovered] removed diagnostic, text guessed
+        m_disconnectTypes[connectionId] =
+            DisconnectType(connectionId, clientVersion < netVersion ? 23 : 24, "");
+        return;
+    }
+
+    if (conn)
+    {
+        const unsigned int challengeIp = m_netServer->getChallengeIp(connectionId);  // [CHOSEN, not recovered] method name from slot 0x88
+        if (m_matchMakingServer->getAuthenticator() && challengeIp)
+        {
+            ServerConnection* const sc = asServerConnection(conn);
+            if (event->m_gameId != gamespy::g_gameID)
+                sc->m_gameId = event->m_gameId;
+            const char* const challenge = sc->m_challengeString;  // [CHOSEN, not recovered] local name guessed, early address proven
+            m_matchMakingServer->getAuthenticator()->connectPlayer(
+                event->m_gameId, connectionId, challengeIp, challenge,
+                reinterpret_cast<const char*>(event->m_response));
+        }
+        if (BanList::getInstance()->isKeyBanned(gcd_getkeyhash(gamespy::g_gameID, connectionId)))
+            m_disconnectTypes[connectionId] = DisconnectType(connectionId, 22, "");
+    }
+}
+
 bool GameServer::onNewConnection(int connectionId)
 /* RECON: different 33:61290 */ {
      
@@ -3104,8 +3109,8 @@ bool GameServer::onNewConnection(int connectionId)
         authOk(connectionId);
     }
 
-    setConnectionType(connectionId, static_cast<ConnectionType>(0));          
-    chokeBandwidth();                                                         
+    setConnectionType(connectionId, static_cast<ConnectionType>(0));
+    chokeBandwidth();
     return true;
 }
 

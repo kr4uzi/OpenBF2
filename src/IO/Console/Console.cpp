@@ -221,9 +221,6 @@ OldConsole::~OldConsole()
 {
 }
 
- 
- 
- 
 void OldConsole::output(const std::string& text)
 /* RECON: different 33:29473 */ {
     std::string line;
@@ -236,23 +233,26 @@ void OldConsole::output(const std::string& text)
             line += text[i];
             ++i;
 
-             
             if (static_cast<int>(line.size()) > m_maxLineSize)
             {
                 pushOutputLine(line);
-                line.assign(1, ' ');           
+                line.assign(1, ' ');
             }
         }
 
-        if (!line.empty())                     
+        if (!line.empty())
             pushOutputLine(line);
         line.clear();
 
         if (i >= text.size())
             break;
-        ++i;                                   
+        ++i;
     }
 }
+
+ 
+ 
+ 
 
  
  
@@ -294,45 +294,40 @@ bool OldConsole::exchangeVariable(const std::string& name, std::string& out)
     return false;
 }
 
- 
+bool addConstantToAllConsoles(const std::string& name, const std::string& value)  // [CHOSEN, not recovered] position in file chosen by register state
+{
+    if (compareIgnoreCase(name.c_str(), "c_", 2) != 0)
+        return false;
+    return mainConsole->addConstant(name, value);
+}
 
-
- 
- 
-
- 
- 
 std::string OldConsole::listVariables(const std::string& filter)
-/* RECON: different 33:23073 */ {
+{
     std::string out = "";
     std::map<std::string, std::string, NoCaseStringCompare>::iterator it = NULL;
 
-    for (int level = 0; level <= m_depth; ++level)      
+    for (int level = 0; level <= m_depth; ++level)
     {
         for (it = m_levels[level].m_variables.begin();
              it != m_levels[level].m_variables.end(); ++it)
         {
-             
             if (compareIgnoreCase(filter.c_str(), it->first.c_str(),
-                                  static_cast<int>(filter.length())) != 0)
-                continue;
+                                  static_cast<int>(filter.length())) == 0)
+            {
+                std::stringstream line;
+                line << it->first << " " << it->second;
+                if (level)
+                    line << " (" << level << ")";
+                line << std::endl;
 
-            std::stringstream line;
-            line << it->first << " " << it->second;
-            if (level)
-                line << " (" << level << ")";
-            line << std::endl;
-
-            out.append(line.str());
+                out.append(line.str());
+            }
         }
     }
 
     return out;
 }
 
- 
- 
- 
 std::string OldConsole::listConstants(const std::string& filter)
 {
     std::string out = "";
@@ -359,6 +354,19 @@ std::string OldConsole::listConstants(const std::string& filter)
 
     return out;
 }
+
+ 
+
+
+ 
+ 
+
+ 
+ 
+
+ 
+ 
+ 
 
  
  
@@ -490,8 +498,8 @@ int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* r
 bool OldConsole::calcBooleanExpr(const std::string& lhs, const std::string& op,
                                  const std::string& rhs, bool& result, std::string& error)
 {
-     
-     
+
+
     result = console_expr(lhs, op, rhs, error);
     return error.empty();
 }
@@ -1114,23 +1122,23 @@ int OldConsole::addAlias(std::string& name, std::string& command, std::string& r
     return 1;
 }
 
- 
- 
- 
 void OldConsole::addToCommandHistory(const std::string& command)
 /* RECON: different 33:65342 */ {
-    if (command.empty())             
+    if (command.empty())
         return;
 
     m_commandHistory.push_back(command);
 
-     
     while (m_maxCommandHistorySize > 0 &&
            static_cast<int>(m_commandHistory.size()) > m_maxCommandHistorySize)
     {
         m_commandHistory.pop_front();
     }
 }
+
+ 
+ 
+ 
 
  
  
@@ -1414,12 +1422,6 @@ bool OldConsole::include(const std::string& file,  // [CHOSEN, not recovered] po
  
  
  
-bool addConstantToAllConsoles(const std::string& name, const std::string& value)
-{
-    if (compareIgnoreCase(name.c_str(), "c_", 2) != 0)
-        return false;
-    return mainConsole->addConstant(name, value);
-}
 
  
  

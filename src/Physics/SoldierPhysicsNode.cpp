@@ -3,7 +3,6 @@
 
 #include "SoldierPhysicsNode.h"
 #include "../Platform/X87Compat.h"
-#include "DragArithmetic.h"
 #include "SoldierArithmetic.h"
 
 #include <math.h>
@@ -144,34 +143,43 @@ static inline void assignRotation(Quat& self, const Quat& value)
 
  
  
-static inline Vec3 projectOntoDragAxis(const Vec3& value, const Vec3& axis)
-/* RECON: unverified */ {
-    const float axisLengthSquared = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
-    if (fabsf(axisLengthSquared) > 0.00000011920929f)
-    {
-        const float scale = (value.x * axis.x + value.y * axis.y + value.z * axis.z)
-                          / axisLengthSquared;
-        Vec3 projected( axis.x * scale, axis.y * scale, axis.z * scale );
-        return projected;
-    }
-    return Vec3::getZero();
-}
+static inline void projectOntoDragAxis(Vec3& value, const float* axis)  // [CHOSEN, not recovered] inferred in-place projection and names
+/* RECON: unverified */ {  // [CHOSEN, not recovered] inferred in-place projection and names
+    const float axisLengthSquared = axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2];  // [CHOSEN, not recovered] inferred in-place projection and names
+    if (fabsf(axisLengthSquared) <= 0.00000011920929f)  // [CHOSEN, not recovered] axis tolerance from previous source
+    {  // [CHOSEN, not recovered] inferred in-place projection and names
+        value.set(0.0f, 0.0f, 0.0f);  // [CHOSEN, not recovered] inferred in-place projection and names
+        return;  // [CHOSEN, not recovered] inferred in-place projection and names
+    }  // [CHOSEN, not recovered] inferred in-place projection and names
 
- 
- 
-static inline float clipSoldierDragComponent(float speed, float drag)
-/* RECON: unverified */ {
-    if (speed >= 0.0f)
-    {
-        if (speed > drag)
-            return drag;
-    }
-    else if (speed <= drag)
-    {
-        return drag;
-    }
-    return speed;
-}
+    const float scale = (value.x * axis[0] + value.y * axis[1] + value.z * axis[2]) / axisLengthSquared;  // [CHOSEN, not recovered] inferred in-place projection and names
+    const Vec3 projected(axis[0] * scale, axis[1] * scale, axis[2] * scale);  // [CHOSEN, not recovered] inferred in-place projection and names
+    value.set(projected.x, projected.y, projected.z);  // [CHOSEN, not recovered] inferred in-place projection and names
+}  // [CHOSEN, not recovered] inferred in-place projection and names
+
+static inline void clipSoldierDragComponent(float speed, float& drag)  // [CHOSEN, not recovered] inferred in-place clipping and names
+/* RECON: unverified */ {  // [CHOSEN, not recovered] inferred in-place clipping and names
+    if (speed < 0.0f)  // [CHOSEN, not recovered] inferred in-place clipping and names
+        drag = speed > drag ? speed : drag;  // [CHOSEN, not recovered] inferred in-place clipping and names
+    else  // [CHOSEN, not recovered] inferred in-place clipping and names
+        drag = speed > drag ? drag : speed;  // [CHOSEN, not recovered] inferred in-place clipping and names
+}  // [CHOSEN, not recovered] inferred in-place clipping and names
+
+static inline void scalePositionalVector(Vec3& v, float scale)  // [CHOSEN, not recovered] existing scaling helper moved for inlining
+/* RECON: unverified */ {  // [CHOSEN, not recovered] existing scaling helper moved for inlining
+    v.x *= scale;  // [CHOSEN, not recovered] existing scaling helper moved for inlining
+    v.y *= scale;  // [CHOSEN, not recovered] existing scaling helper moved for inlining
+    v.z *= scale;  // [CHOSEN, not recovered] existing scaling helper moved for inlining
+}  // [CHOSEN, not recovered] existing scaling helper moved for inlining
+
+static inline Vec3& vec3Add(Vec3& self, const Vec3& rhs)  // [CHOSEN, not recovered] inferred in-place counterpart of vec3Subtract
+/* RECON: unverified */ {  // [CHOSEN, not recovered] inferred in-place counterpart of vec3Subtract
+    float* v = &self.x;  // [CHOSEN, not recovered] inferred component access for vector addition
+    v[0] += rhs.x;  // [CHOSEN, not recovered] inferred component access for vector addition
+    v[1] += rhs.y;  // [CHOSEN, not recovered] inferred component access for vector addition
+    v[2] += rhs.z;  // [CHOSEN, not recovered] inferred component access for vector addition
+    return self;  // [CHOSEN, not recovered] inferred in-place counterpart of vec3Subtract
+}  // [CHOSEN, not recovered] inferred in-place counterpart of vec3Subtract
 
 static inline IPhysicsSystem* physicsSystem()
 /* RECON: unverified */ {
@@ -337,80 +345,55 @@ void SoldierPhysicsNode::updatePositionalDragSimple(float radius, float dragMod)
  
  
  
-void SoldierPhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, float areaX,
-                                                       float velocityFactor)
-/* RECON: different 33:32350 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-    using namespace drag_arithmetic;
-    if (!m_enabled) return;
-    const Mat4& transformation=getAbsoluteTransformation();
-    const Vec3 scaled(((float)((((m_positionalSpeed.x))*((velocityFactor))))),
-        ((float)((((m_positionalSpeed.y))*((velocityFactor))))),
-        ((float)((((velocityFactor))*((m_positionalSpeed.z))))));
-    const Vec3 wind=physicsSystem()->getWind();
-    const Vector live={(((scaled.x))-((wind.x))),(((scaled.y))-((wind.y))),
-        (((scaled.z))-((wind.z)))};
-    const Vec3 relative(((float)(live.x)),((float)(live.y)),((float)(live.z)));
-    const float scale=((float)(((((root(squared(live)))*((-m_drag))))/((m_mass)))));
-    Vec3 sum(0,0,0);
-    accumulate(sum,project(relative,transformation.m,false),(((scale))*((areaX))));
-    accumulate(sum,project(relative,transformation.m+4,false),(((scale))*((areaY))));
-    const Vector step=lastStep(sum,project(relative,transformation.m+8,false),(((scale))*((areaZ))));
-    m_positionalAcceleration.x=((float)((((((clipped(m_positionalSpeed.x,step.x)))*((30))))+((m_positionalAcceleration.x)))));
-    m_positionalAcceleration.y=((float)((((((clipped(m_positionalSpeed.y,step.y)))*((30))))+((m_positionalAcceleration.y)))));
-    m_positionalAcceleration.z=((float)((((((clipped(m_positionalSpeed.z,step.z)))*((30))))+((m_positionalAcceleration.z)))));
-    snapSmall(m_positionalAcceleration);
-#else
+void SoldierPhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, float areaX,  // [CHOSEN, not recovered] parameter names from existing source
+                                                       float velocityFactor)  // [CHOSEN, not recovered] parameter names from existing source
+{
     if (!m_enabled)
         return;
 
-    const Mat4& transformation = getAbsoluteTransformation();
-    const Vec3 wind = physicsSystem()->getWind();
-    const Vec3 relativeVelocity(
-        m_positionalSpeed.x * velocityFactor - wind.x,
-        m_positionalSpeed.y * velocityFactor - wind.y,
-        m_positionalSpeed.z * velocityFactor - wind.z
-    );
-    const float dragScale = sqrtf(relativeVelocity.x * relativeVelocity.x
-                                + relativeVelocity.y * relativeVelocity.y
-                                + relativeVelocity.z * relativeVelocity.z)
-                          * -m_drag / m_mass;
+    const Mat4& transformation = getAbsoluteTransformation();  // [CHOSEN, not recovered] local matrix reference name inferred
+    const Vec3 relative = vec3Difference(componentScaled(m_positionalSpeed, velocityFactor),  // [CHOSEN, not recovered] helper names from simple drag
+                                         physicsSystem()->getWind());  // [CHOSEN, not recovered] helper names from simple drag
+    const float dragScale = -m_drag * sqrtf(relative.x * relative.x + relative.y * relative.y  // [CHOSEN, not recovered] scale name and expression grouping inferred
+                                          + relative.z * relative.z) / m_mass;  // [CHOSEN, not recovered] scale name and expression grouping inferred
 
-    const Vec3 axisX( transformation.m[0], transformation.m[1], transformation.m[2] );
-    const Vec3 axisY( transformation.m[4], transformation.m[5], transformation.m[6] );
-    const Vec3 axisZ( transformation.m[8], transformation.m[9], transformation.m[10] );
-    const Vec3 projectedX = projectOntoDragAxis(relativeVelocity, axisX);
-    const Vec3 projectedY = projectOntoDragAxis(relativeVelocity, axisY);
-    const Vec3 projectedZ = projectOntoDragAxis(relativeVelocity, axisZ);
+    Vec3 drag;  // [CHOSEN, not recovered] local vector names inferred
+    Vec3 projected;  // [CHOSEN, not recovered] local vector name inferred
+    projected.set(&relative.x);  // [CHOSEN, not recovered] inferred reuse of vector storage
+    projectOntoDragAxis(projected, &transformation.m[0]);  // [CHOSEN, not recovered] inferred row access and projection helper
+    scalePositionalVector(projected, dragScale * areaX);  // [CHOSEN, not recovered] reuse existing vector scaling helper
+    vec3Add(drag, projected);  // [CHOSEN, not recovered] inferred vector addition helper
 
-    Vec3 drag(
-        projectedX.x * (dragScale * areaX)
-            + projectedY.x * (dragScale * areaY)
-            + projectedZ.x * (dragScale * areaZ),
-        projectedX.y * (dragScale * areaX)
-            + projectedY.y * (dragScale * areaY)
-            + projectedZ.y * (dragScale * areaZ),
-        projectedX.z * (dragScale * areaX)
-            + projectedY.z * (dragScale * areaY)
-            + projectedZ.z * (dragScale * areaZ)
-    );
-    drag.x *= 0.033333335f;
-    drag.y *= 0.033333335f;
-    drag.z *= 0.033333335f;
-    drag.x = clipSoldierDragComponent(m_positionalSpeed.x, drag.x) * 30.0f;
-    drag.y = clipSoldierDragComponent(m_positionalSpeed.y, drag.y) * 30.0f;
-    drag.z = clipSoldierDragComponent(m_positionalSpeed.z, drag.z) * 30.0f;
+    projected.set(&relative.x);  // [CHOSEN, not recovered] inferred reuse of vector storage
+    projectOntoDragAxis(projected, &transformation.m[4]);  // [CHOSEN, not recovered] inferred row access and projection helper
+    scalePositionalVector(projected, dragScale * areaY);  // [CHOSEN, not recovered] reuse existing vector scaling helper
+    vec3Add(drag, projected);  // [CHOSEN, not recovered] inferred vector addition helper
 
-#if !DEDICATED
-    addPositionalAcceleration(drag);
-#else
-    m_positionalAcceleration.x += drag.x;
-    m_positionalAcceleration.y += drag.y;
-    m_positionalAcceleration.z += drag.z;
-    snapSmall(m_positionalAcceleration);
-#endif
-#endif
+    projected.set(&relative.x);  // [CHOSEN, not recovered] inferred reuse of vector storage
+    projectOntoDragAxis(projected, &transformation.m[8]);  // [CHOSEN, not recovered] inferred row access and projection helper
+    scalePositionalVector(projected, dragScale * areaZ);  // [CHOSEN, not recovered] reuse existing vector scaling helper
+    vec3Add(drag, projected);  // [CHOSEN, not recovered] inferred vector addition helper
+
+    float updateRate = 30.0f;  // [CHOSEN, not recovered] rate and name from prior arithmetic
+    const float step = 1.0f / updateRate;  // [CHOSEN, not recovered] step name and reciprocal inferred
+    float* components = &drag.x;  // [CHOSEN, not recovered] inferred in-place component scaling
+    components[0] *= step;  // [CHOSEN, not recovered] inferred in-place component scaling
+    components[1] *= step;  // [CHOSEN, not recovered] inferred in-place component scaling
+    components[2] *= step;  // [CHOSEN, not recovered] inferred in-place component scaling
+
+    clipSoldierDragComponent(m_positionalSpeed.x, drag.x);  // [CHOSEN, not recovered] inferred component access and clipping helper
+    clipSoldierDragComponent(m_positionalSpeed.y, drag.y);  // [CHOSEN, not recovered] inferred component access and clipping helper
+    clipSoldierDragComponent(m_positionalSpeed.z, drag.z);  // [CHOSEN, not recovered] inferred component access and clipping helper
+    scalePositionalVector(drag, updateRate);  // [CHOSEN, not recovered] reuse existing vector scaling helper
+
+#if !DEDICATED  // [CHOSEN, not recovered] retain existing client acceleration path
+    addPositionalAcceleration(drag);  // [CHOSEN, not recovered] retain existing client acceleration path
+#else  // [CHOSEN, not recovered] retain existing client acceleration path
+    vec3Add(m_positionalAcceleration, drag);  // [CHOSEN, not recovered] inferred vector addition helper
+    if (fabsf(m_positionalAcceleration.x) < EPS) m_positionalAcceleration.x = 0.0f;  // [CHOSEN, not recovered] tolerance from existing acceleration code
+    if (fabsf(m_positionalAcceleration.y) < EPS) m_positionalAcceleration.y = 0.0f;  // [CHOSEN, not recovered] tolerance from existing acceleration code
+    if (fabsf(m_positionalAcceleration.z) < EPS) m_positionalAcceleration.z = 0.0f;  // [CHOSEN, not recovered] tolerance from existing acceleration code
+#endif  // [CHOSEN, not recovered] retain existing client acceleration path
 }
 
 #if !DEDICATED
@@ -444,13 +427,6 @@ const Vec3& SoldierPhysicsNode::getPositionalFriction() const { return m_positio
 static inline float soldierLengthSquared(const Vec3& v)
 /* RECON: unverified */ {
     return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-static inline void scalePositionalVector(Vec3& v, float scale)
-/* RECON: unverified */ {
-    v.x *= scale;
-    v.y *= scale;
-    v.z *= scale;
 }
 
 static inline void assignPositionalVector(Vec3& self, const Vec3& value)

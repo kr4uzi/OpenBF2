@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Base/Camera.h"
+/* RECON: partial */ #line 1 "Game/Objects/Base/Camera.h"
  
  
 #ifndef GAME_OBJECTS_BASE_CAMERA_H
@@ -19,6 +19,17 @@ namespace world {
 
 void implicitEulerSpring(float& position, float& velocity, float dt, float stiffness,
                          float damping, float initialPosition, float initialVelocity);
+
+struct CameraRefCount // [CHOSEN, not recovered] invented type around the reference count
+{
+    explicit CameraRefCount(int count) : value(count) /* RECON: unverified */ {} // [CHOSEN, not recovered] belongs to the invented type
+    volatile int value; // [CHOSEN, not recovered] belongs to the invented type
+};
+
+struct CameraMatrix : public Mat4 // [CHOSEN, not recovered] invented type, zeroes rows before copying
+{
+    explicit CameraMatrix(const Mat4& source); // [CHOSEN, not recovered] belongs to the invented type
+};
 
 class Camera : public RotationalBundle, public ICameraObject
 {
@@ -123,7 +134,7 @@ public:
        
        
        
-      volatile int  m_refCount;                     
+      CameraRefCount m_refCount; // [CHOSEN, not recovered] invented type, same place and size
       int  m_viewMode;                     
       float m_float1BC;                    
      
@@ -140,13 +151,11 @@ public:
      
       Vec3 m_traceAhead;                   
       Vec3 m_traceOrigin;                  
-      int  m_dword200;                     
-      int  m_dword204;                     
-      float m_float208;                    
-     
-     
-     
-      Mat4 m_externCameraTrans;
+      Vec3 m_vector200; // [CHOSEN, not recovered] name guessed, three floats were separate
+
+
+
+      CameraMatrix m_externCameraTrans; // [CHOSEN, not recovered] invented type around Mat4
       int  m_previousViewMode;             
       int  m_savedViewMode;                
       unsigned int m_traceObjectId;        
@@ -163,7 +172,7 @@ public:
      
      
      
-      unsigned int _words2B4[3];
+      Vec3 m_vector2B4; // [CHOSEN, not recovered] name guessed, was three words
       bool _byte2C0;
       float m_speedShakeTime;    
       float m_speedShakeRoll;
@@ -178,8 +187,9 @@ public:
      
      
      
-      unsigned int _words2E8[2];
-      unsigned int _word2F0;
+      float m_float2E8; // [CHOSEN, not recovered] name guessed, was an integer word
+      float m_float2EC; // [CHOSEN, not recovered] name guessed, was an integer word
+      unsigned int _word2F0; // [CHOSEN, not recovered] type unknown, never initialised
      
      
      

@@ -475,6 +475,78 @@
     {
       "new": "    if (!in.eof() && count < maxArgs) // [CHOSEN, not recovered] initial test separated from loop\n    {\n        std::string* arg = raw; // [CHOSEN, not recovered] separate pointer inferred from edi\n        do // [CHOSEN, not recovered] initial test separated from loop\n        {\n            bool inQuotes = false;\n            std::string token(\"_\");\n            in >> std::ws;\n\n            while (!in.eof())\n            {\n                int c = in.get();\n                if (c == EOF)\n                    break;\n                if (!inQuotes && (c == ' ' || c == '\\t'))\n                    break;\n\n                if (c == '\"')\n                {\n                    if (inQuotes)\n                        break;\n                    inQuotes = true;\n                }\n                else if (!inQuotes && (c == ' ' || c == '\\t'))\n                    break;\n                else\n                {\n                    token[0] = static_cast<char>(c);\n                    arg->append(token); // [CHOSEN, not recovered] inferred pointer for current argument\n                }\n            }\n\n            if (!inQuotes && raw[count].empty())\n                break;\n\n            if (in.eof() && inQuotes)\n            {\n                error = \"no closing '\\\"'!\";\n                return -1;\n            }\n\n            out[count].assign(*arg); // [CHOSEN, not recovered] inferred pointer for current argument\n\n            if (count < expandFrom)\n            {\n                if (inQuotes)\n                {\n                    std::stringstream os;\n                    os << \"'\\\"' not allowed in arg \" << count << \"!\";\n                    error = os.str();\n                    return -1;\n                }\n            }\n            else if (!exchangeVarsAndConsts(raw[count], out[count], error))\n                return -1;\n\n            ++count;\n            ++arg; // [CHOSEN, not recovered] advance inferred argument pointer\n        } while (!in.eof() && count < maxArgs); // [CHOSEN, not recovered] initial test separated from loop\n",
       "old": "\n    while (!in.eof() && count < maxArgs)\n    {\n        bool inQuotes = false;\n        std::string token(\"_\");\n\n        in >> std::ws;                                   \n\n        while (!in.eof())\n        {\n            int c = in.get();\n            if (c == EOF)\n                break;\n            if (!inQuotes && (c == ' ' || c == '\\t'))    \n                break;\n\n            if (c == '\"')\n            {\n                if (inQuotes)\n                    break;                               \n                inQuotes = true;                         \n            }\n            else\n            {\n                raw[count] += static_cast<char>(c);\n            }\n        }\n\n        if (raw[count].empty())\n            break;\n\n        if (in.eof() && inQuotes)\n        {\n            error = \"Quoted argument is unfinished\";\n            return -1;\n        }\n\n         \n        out[count] = raw[count];\n\n        if (count >= expandFrom)\n        {\n            if (!exchangeVarsAndConsts(raw[count], out[count], error))\n                return -1;\n        }\n        else if (inQuotes)\n        {\n            std::stringstream os;\n            os << \"'\\\"' not allowed in arg \" << count << \"!\";\n            error = os.str();\n            return -1;\n        }\n\n        ++count;\n"
+    },
+    {
+      "new": "\nvoid OldConsole::output(const std::string& text)\n",
+      "old": "\n \n \n \nvoid OldConsole::output(const std::string& text)\n"
+    },
+    {
+      "new": "\n            if (static_cast<int>(line.size()) > m_maxLineSize)\n",
+      "old": "\n             \n            if (static_cast<int>(line.size()) > m_maxLineSize)\n"
+    },
+    {
+      "new": "                line.assign(1, ' ');\n",
+      "old": "                line.assign(1, ' ');           \n"
+    },
+    {
+      "new": "        if (!line.empty())\n",
+      "old": "        if (!line.empty())                     \n"
+    },
+    {
+      "new": "        ++i;\n",
+      "old": "        ++i;                                   \n"
+    },
+    {
+      "new": "    }\n}\n\n \n \n \n\n \n \n \n \nbool OldConsole::exchangeConstant(const std::string& name, std::string& out)\n",
+      "old": "    }\n}\n\n \n \n \n \nbool OldConsole::exchangeConstant(const std::string& name, std::string& out)\n"
+    },
+    {
+      "new": "        if (it != m_levels[i].m_variables.end())\n        {\n            out.assign(it->second);\n            return true;\n        }\n    }\n    return false;\n}\n\nbool addConstantToAllConsoles(const std::string& name, const std::string& value)  // [CHOSEN, not recovered] position in file chosen by register state\n{\n    if (compareIgnoreCase(name.c_str(), \"c_\", 2) != 0)\n        return false;\n    return mainConsole->addConstant(name, value);\n}\n\n",
+      "old": "        if (it != m_levels[i].m_variables.end())\n        {\n            out.assign(it->second);\n            return true;\n        }\n    }\n    return false;\n}\n\n \n\n"
+    },
+    {
+      "new": "std::string OldConsole::listVariables(const std::string& filter)\n",
+      "old": "\n \n \n\n \n \nstd::string OldConsole::listVariables(const std::string& filter)\n"
+    },
+    {
+      "new": "    for (int level = 0; level <= m_depth; ++level)\n",
+      "old": "    for (int level = 0; level <= m_depth; ++level)      \n"
+    },
+    {
+      "new": "        {\n            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),\n                                  static_cast<int>(filter.length())) == 0)\n            {\n                std::stringstream line;\n                line << it->first << \" \" << it->second;\n                if (level)\n                    line << \" (\" << level << \")\";\n                line << std::endl;\n\n                out.append(line.str());\n            }\n        }\n    }\n\n    return out;\n}\n\n",
+      "old": "        {\n             \n            if (compareIgnoreCase(filter.c_str(), it->first.c_str(),\n                                  static_cast<int>(filter.length())) != 0)\n                continue;\n\n            std::stringstream line;\n            line << it->first << \" \" << it->second;\n            if (level)\n                line << \" (\" << level << \")\";\n            line << std::endl;\n\n            out.append(line.str());\n        }\n    }\n\n    return out;\n}\n\n"
+    },
+    {
+      "new": "std::string OldConsole::listConstants(const std::string& filter)\n",
+      "old": " \n \n \nstd::string OldConsole::listConstants(const std::string& filter)\n"
+    },
+    {
+      "new": "        }\n    }\n\n    return out;\n}\n\n \n\n\n \n \n\n \n \n\n \n \n \n\n \n \n \nbool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& out,\n",
+      "old": "        }\n    }\n\n    return out;\n}\n\n \n \n \nbool OldConsole::exchangeVarsAndConsts(const std::string& token, std::string& out,\n"
+    },
+    {
+      "new": "{\n\n\n    result = console_expr(lhs, op, rhs, error);\n",
+      "old": "{\n     \n     \n    result = console_expr(lhs, op, rhs, error);\n"
+    },
+    {
+      "new": "\nvoid OldConsole::addToCommandHistory(const std::string& command)\n",
+      "old": "\n \n \n \nvoid OldConsole::addToCommandHistory(const std::string& command)\n"
+    },
+    {
+      "new": "    if (command.empty())\n",
+      "old": "    if (command.empty())             \n"
+    },
+    {
+      "new": "\n    while (m_maxCommandHistorySize > 0 &&\n",
+      "old": "\n     \n    while (m_maxCommandHistorySize > 0 &&\n"
+    },
+    {
+      "new": "        m_commandHistory.pop_front();\n    }\n}\n\n \n \n \n\n \n \n",
+      "old": "        m_commandHistory.pop_front();\n    }\n}\n\n \n \n"
+    },
+    {
+      "new": "",
+      "old": "bool addConstantToAllConsoles(const std::string& name, const std::string& value)\n{\n    if (compareIgnoreCase(name.c_str(), \"c_\", 2) != 0)\n        return false;\n    return mainConsole->addConstant(name, value);\n}\n"
     }
   ],
   "version": 1

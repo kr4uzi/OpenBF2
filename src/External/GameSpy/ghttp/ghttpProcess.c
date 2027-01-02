@@ -1363,9 +1363,8 @@ void ghiDoReceivingHeaders
 	char buffer[4096];
 	int bufferLen;
 	GHIRecvResult result;
-	GHTTPBool hasHeaders = GHTTPTrue;
 	char * headers;
-	char * endOfHeaders = NULL;
+	char * endOfHeaders;
 
 	gsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, "Receiving Headers\n");
 
@@ -1387,8 +1386,7 @@ void ghiDoReceivingHeaders
 	{
 		// Check for encryption.
 		////////////////////////
-		if (connection->encryptor.mEngine != GHTTPEncryptionEngine_None &&
-			connection->encryptor.mEncryptOnBuffer == GHTTPTrue)
+		if (connection->encryptor.mEngine != GHTTPEncryptionEngine_None)
 		{
 			// Append new encrypted data to anything we've held over
 			//    We have to do this because we can't decrypt partial SSL messages
@@ -1418,18 +1416,7 @@ void ghiDoReceivingHeaders
 
 	// Check if the headers are finished.
 	/////////////////////////////////////
-	if( ((connection->statusCode / 100) == 1) &&
-		 (strncmp(headers, "\r\n", 2) == 0 || strncmp(headers, "\xA\xA", 2) == 0)
-		 )
-	{
-		// If a continue doesn't have a header (immediate CRLF) move on to next status
-		endOfHeaders = headers;
-		hasHeaders = GHTTPFalse;
-	}
-	else
-	{
-		endOfHeaders = strstr(headers, CRLF CRLF);
-	}
+	endOfHeaders = strstr(headers, CRLF CRLF);
 	if(!endOfHeaders)
 	{
 		endOfHeaders = strstr(headers, "\xA\xA"); // some servers seem to use LFs only?! Seen in 302 redirect. (28may01/bgw)
@@ -1447,8 +1434,7 @@ void ghiDoReceivingHeaders
 
 		// Clear off the empty line.
 		////////////////////////////
-		if (GHTTPTrue == hasHeaders)
-			endOfHeaders += 2;
+		endOfHeaders += 2;
 		*endOfHeaders = '\0';
 
 		// Figure out where the file starts, and how many bytes.
@@ -1490,18 +1476,9 @@ void ghiDoReceivingHeaders
 				ghiResetBuffer(&connection->recvBuffer);
 			}
 
-			// Some posts must wait for continue before uploading
-			// Check if we should return to posting
-			if (connection->postingState.waitPostContinue)
-			{
-				connection->postingState.waitPostContinue = GHTTPFalse;
-				connection->state = GHTTPPosting;
-				ghiCallProgressCallback(connection, NULL, 0);
-			}
-
 			// We're back to receiving status.
 			//////////////////////////////////
-			connection->state = GHTTPReceivingStatus;
+			connection->state = (GHTTPState)6; // [CHOSEN, not recovered] cast form, header enum numbers differ
 			ghiCallProgressCallback(connection, NULL, 0);
 
 			return;
@@ -1642,7 +1619,7 @@ void ghiDoReceivingHeaders
 
 		// We're receiving file data now.
 		/////////////////////////////////
-		connection->state = GHTTPReceivingFile;
+		connection->state = (GHTTPState)8; // [CHOSEN, not recovered] cast form, header enum numbers differ
 
 		// Is this an empty file?
 		/////////////////////////

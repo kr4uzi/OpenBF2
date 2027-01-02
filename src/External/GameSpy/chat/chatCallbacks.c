@@ -159,6 +159,10 @@ static void ciCallbacksArrayElementFreeFn(void * elem)
 		gsifree(data->channel);
 }
 
+/*
+ * ciAddCallback_ makes a deep copy of the callback parameters.
+ * ciCallbacksArrayElementFreeFn frees the separate channel copy.
+ */
 static void ciFreeCallbackData(ciCallbackData * data)
 /* RECON: different 33:4747 */ {
 	ASSERT_DATA(data);
@@ -167,321 +171,317 @@ static void ciFreeCallbackData(ciCallbackData * data)
 	/////////////////////////////////////
 	switch(data->type)
 	{
-	case CALLBACK_RAW:
+	case CALLBACK_RAW: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackRawParams * callbackParams = (ciCallbackRawParams *)data->callbackParams;
-		gsifree(RAW);
+		ciCallbackRawParams * callbackParams = (ciCallbackRawParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(RAW); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_DISCONNECTED:
+	case CALLBACK_DISCONNECTED: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackDisconnectedParams * callbackParams = (ciCallbackDisconnectedParams *)data->callbackParams;
-		gsifree(REASON);
+		ciCallbackDisconnectedParams * callbackParams = (ciCallbackDisconnectedParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(REASON); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_PRIVATE_MESSAGE:
+	case CALLBACK_PRIVATE_MESSAGE: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackPrivateMessageParams * callbackParams = (ciCallbackPrivateMessageParams *)data->callbackParams;
-		gsifree(USER);
-		gsifree(MESSAGE);
+		ciCallbackPrivateMessageParams * callbackParams = (ciCallbackPrivateMessageParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(MESSAGE); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_INVITED:
+	case CALLBACK_INVITED: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackInvitedParams * callbackParams = (ciCallbackInvitedParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(USER);
+		ciCallbackInvitedParams * callbackParams = (ciCallbackInvitedParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_CHANNEL_MESSAGE:
+	case CALLBACK_CHANNEL_MESSAGE: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackChannelMessageParams * callbackParams = (ciCallbackChannelMessageParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(USER);
-		gsifree(MESSAGE);
+		ciCallbackChannelMessageParams * callbackParams = (ciCallbackChannelMessageParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(MESSAGE); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_KICKED:
+	case CALLBACK_KICKED: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackKickedParams * callbackParams = (ciCallbackKickedParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(USER);
-		gsifree(REASON);
+		ciCallbackKickedParams * callbackParams = (ciCallbackKickedParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(REASON); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_USER_JOINED:
+	case CALLBACK_USER_JOINED: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackUserJoinedParams * callbackParams = (ciCallbackUserJoinedParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(USER);
+		ciCallbackUserJoinedParams * callbackParams = (ciCallbackUserJoinedParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_USER_PARTED:
+	case CALLBACK_USER_PARTED: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackUserPartedParams * callbackParams = (ciCallbackUserPartedParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(USER);
-		gsifree(REASON);
-		gsifree(KICKER);
+		ciCallbackUserPartedParams * callbackParams = (ciCallbackUserPartedParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(REASON); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(KICKER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_USER_CHANGED_NICK:
+	case CALLBACK_USER_CHANGED_NICK: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackUserChangedNickParams * callbackParams = (ciCallbackUserChangedNickParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(OLD_NICK);
-		gsifree(NEW_NICK);
+		ciCallbackUserChangedNickParams * callbackParams = (ciCallbackUserChangedNickParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(OLD_NICK); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(NEW_NICK); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_TOPIC_CHANGED:
+	case CALLBACK_TOPIC_CHANGED: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackTopicChangedParams * callbackParams = (ciCallbackTopicChangedParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(TOPIC);
+		ciCallbackTopicChangedParams * callbackParams = (ciCallbackTopicChangedParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(TOPIC); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_CHANNEL_MODE_CHANGED:
+	case CALLBACK_CHANNEL_MODE_CHANGED: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackChannelModeChangedParams * callbackParams = (ciCallbackChannelModeChangedParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(MODE);
+		ciCallbackChannelModeChangedParams * callbackParams = (ciCallbackChannelModeChangedParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(MODE); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_USER_MODE_CHANGED:
+	case CALLBACK_USER_MODE_CHANGED: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackUserModeChangedParams * callbackParams = (ciCallbackUserModeChangedParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(USER);
+		ciCallbackUserModeChangedParams * callbackParams = (ciCallbackUserModeChangedParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_USER_LIST_UPDATED:
+	case CALLBACK_USER_LIST_UPDATED: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackUserListUpdatedParams * callbackParams = (ciCallbackUserListUpdatedParams *)data->callbackParams;
-		gsifree(CHANNEL);
+		ciCallbackUserListUpdatedParams * callbackParams = (ciCallbackUserListUpdatedParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_ENUM_CHANNELS_EACH:
+	case CALLBACK_ENUM_CHANNELS_EACH: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackEnumChannelsEachParams * callbackParams = (ciCallbackEnumChannelsEachParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(TOPIC);
+		ciCallbackEnumChannelsEachParams * callbackParams = (ciCallbackEnumChannelsEachParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(TOPIC); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_ENUM_CHANNELS_ALL:
+	case CALLBACK_ENUM_CHANNELS_ALL: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		int i;
-		ciCallbackEnumChannelsAllParams * callbackParams = (ciCallbackEnumChannelsAllParams *)data->callbackParams;
-		for(i = 0 ; i < NUM_CHANNELS ; i++)
+		int i; // [CHOSEN, not recovered] index name follows surrounding code
+		ciCallbackEnumChannelsAllParams * callbackParams = (ciCallbackEnumChannelsAllParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		for(i = 0 ; i < NUM_CHANNELS ; i++) // [CHOSEN, not recovered] cleanup loop inferred from corresponding copy
 		{
-			gsifree(CHANNELS[i]);
-			gsifree(TOPICS[i]);
+			gsifree(CHANNELS[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+			gsifree(TOPICS[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		}
-		gsifree(CHANNELS);
-		gsifree(TOPICS);
-		gsifree(NUM_USERS);
+		gsifree(CHANNELS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(TOPICS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(NUM_USERS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_ENTER_CHANNEL:
+	case CALLBACK_ENTER_CHANNEL: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackEnterChannelParams * callbackParams = (ciCallbackEnterChannelParams *)data->callbackParams;
-		gsifree(CHANNEL);
+		ciCallbackEnterChannelParams * callbackParams = (ciCallbackEnterChannelParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_GET_CHANNEL_TOPIC:
+	case CALLBACK_GET_CHANNEL_TOPIC: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackGetChannelTopicParams * callbackParams = (ciCallbackGetChannelTopicParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(TOPIC);
+		ciCallbackGetChannelTopicParams * callbackParams = (ciCallbackGetChannelTopicParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(TOPIC); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_GET_CHANNEL_MODE:
+	case CALLBACK_GET_CHANNEL_MODE: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackGetChannelModeParams * callbackParams = (ciCallbackGetChannelModeParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(MODE);
+		ciCallbackGetChannelModeParams * callbackParams = (ciCallbackGetChannelModeParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(MODE); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_GET_UDPRELAY:
+	case CALLBACK_GET_CHANNEL_PASSWORD: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackGetUdpRelayParams * callbackParams = (ciCallbackGetUdpRelayParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(callbackParams->udpIp);
+		ciCallbackGetChannelPasswordParams * callbackParams = (ciCallbackGetChannelPasswordParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(PASSWORD); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_GET_CHANNEL_PASSWORD:
+	case CALLBACK_ENUM_USERS: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackGetChannelPasswordParams * callbackParams = (ciCallbackGetChannelPasswordParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(PASSWORD);
+		int i; // [CHOSEN, not recovered] index name follows surrounding code
+		ciCallbackEnumUsersParams * callbackParams = (ciCallbackEnumUsersParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		for(i = 0 ; i < NUM_USERS ; i++) // [CHOSEN, not recovered] cleanup loop inferred from corresponding copy
+			gsifree(USERS[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USERS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(MODES); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_ENUM_USERS:
+	case CALLBACK_GET_USER_INFO: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		int i;
-		ciCallbackEnumUsersParams * callbackParams = (ciCallbackEnumUsersParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		for(i = 0 ; i < NUM_USERS ; i++)
-			gsifree(USERS[i]);
-		gsifree(USERS);
-		gsifree(MODES);
+		int i; // [CHOSEN, not recovered] index name follows surrounding code
+		ciCallbackGetUserInfoParams * callbackParams = (ciCallbackGetUserInfoParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(NICK); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(NAME); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(ADDRESS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		for(i = 0 ; i < NUM_CHANNELS ; i++) // [CHOSEN, not recovered] cleanup loop inferred from corresponding copy
+			gsifree(CHANNELS[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(CHANNELS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_GET_USER_INFO:
+	case CALLBACK_GET_BASIC_USER_INFO: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		int i;
-		ciCallbackGetUserInfoParams * callbackParams = (ciCallbackGetUserInfoParams *)data->callbackParams;
-		gsifree(NICK);
-		gsifree(USER);
-		gsifree(NAME);
-		gsifree(ADDRESS);
-		for(i = 0 ; i < NUM_CHANNELS ; i++)
-			gsifree(CHANNELS[i]);
-		gsifree(CHANNELS);
+		ciCallbackGetBasicUserInfoParams * callbackParams = (ciCallbackGetBasicUserInfoParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(NICK); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(ADDRESS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_GET_BASIC_USER_INFO:
+	case CALLBACK_GET_CHANNEL_BASIC_USER_INFO: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackGetBasicUserInfoParams * callbackParams = (ciCallbackGetBasicUserInfoParams *)data->callbackParams;
-		gsifree(NICK);
-		gsifree(USER);
-		gsifree(ADDRESS);
+		ciCallbackGetChannelBasicUserInfoParams * callbackParams = (ciCallbackGetChannelBasicUserInfoParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(NICK); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(ADDRESS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_GET_CHANNEL_BASIC_USER_INFO:
+	case CALLBACK_GET_USER_MODE: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackGetChannelBasicUserInfoParams * callbackParams = (ciCallbackGetChannelBasicUserInfoParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(NICK);
-		gsifree(USER);
-		gsifree(ADDRESS);
+		ciCallbackGetUserModeParams * callbackParams = (ciCallbackGetUserModeParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_GET_USER_MODE:
+	case CALLBACK_ENUM_CHANNEL_BANS: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackGetUserModeParams * callbackParams = (ciCallbackGetUserModeParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(USER);
+		int i; // [CHOSEN, not recovered] index name follows surrounding code
+		ciCallbackEnumChannelBansParams * callbackParams = (ciCallbackEnumChannelBansParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		for(i = 0 ; i < NUM_BANS ; i++) // [CHOSEN, not recovered] cleanup loop inferred from corresponding copy
+			gsifree(BANS[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(BANS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_ENUM_CHANNEL_BANS:
+	case CALLBACK_NICK_ERROR: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		int i;
-		ciCallbackEnumChannelBansParams * callbackParams = (ciCallbackEnumChannelBansParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		for(i = 0 ; i < NUM_BANS ; i++)
-			gsifree(BANS[i]);
-		gsifree(BANS);
+		int i; // [CHOSEN, not recovered] index name follows surrounding code
+		ciCallbackNickErrorParams * callbackParams = (ciCallbackNickErrorParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(NICK); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		for(i = 0 ; i < NUM_SUGGESTED_NICKS; i++) // [CHOSEN, not recovered] cleanup loop inferred from corresponding copy
+			gsifree(SUGGESTED_NICKS[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(SUGGESTED_NICKS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_NICK_ERROR:
+	case CALLBACK_CHANGE_NICK: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		int i;
-		ciCallbackNickErrorParams * callbackParams = (ciCallbackNickErrorParams *)data->callbackParams;
-		gsifree(NICK);
-		for(i = 0 ; i < NUM_SUGGESTED_NICKS; i++)
-			gsifree(SUGGESTED_NICKS[i]);
-		gsifree(SUGGESTED_NICKS);
+		ciCallbackChangeNickParams * callbackParams = (ciCallbackChangeNickParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(OLD_NICK); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(NEW_NICK); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_CHANGE_NICK:
+	case CALLBACK_NEW_USER_LIST: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackChangeNickParams * callbackParams = (ciCallbackChangeNickParams *)data->callbackParams;
-		gsifree(OLD_NICK);
-		gsifree(NEW_NICK);
+		int i; // [CHOSEN, not recovered] index name follows surrounding code
+		ciCallbackNewUserListParams * callbackParams = (ciCallbackNewUserListParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		for(i = 0 ; i < NUM_USERS ; i++) // [CHOSEN, not recovered] cleanup loop inferred from corresponding copy
+			gsifree(USERS[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USERS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(MODES); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_NEW_USER_LIST:
+	case CALLBACK_BROADCAST_KEY_CHANGED: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		int i;
-		ciCallbackNewUserListParams * callbackParams = (ciCallbackNewUserListParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		for(i = 0 ; i < NUM_USERS ; i++)
-			gsifree(USERS[i]);
-		gsifree(USERS);
-		gsifree(MODES);
-		break;
-	}
-
-	case CALLBACK_BROADCAST_KEY_CHANGED:
-	{
-		 ciCallbackBroadcastKeyChangedParams * callbackParams = (ciCallbackBroadcastKeyChangedParams *)data->callbackParams;
-		 gsifree(CHANNEL);
-		 gsifree(USER);
-		 gsifree(KEY);
-		 gsifree(VALUE);
+		 ciCallbackBroadcastKeyChangedParams * callbackParams = (ciCallbackBroadcastKeyChangedParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		 gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		 gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		 gsifree(KEY); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		 gsifree(VALUE); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		 break;
 	}
-	case CALLBACK_GET_GLOBAL_KEYS:
+
+	case CALLBACK_GET_GLOBAL_KEYS: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		int i;
-		ciCallbackGetGlobalKeysParams * callbackParams = (ciCallbackGetGlobalKeysParams *)data->callbackParams;
-		gsifree(USER);
-		for(i = 0 ; i < NUM ; i++)
+		int i; // [CHOSEN, not recovered] index name follows surrounding code
+		ciCallbackGetGlobalKeysParams * callbackParams = (ciCallbackGetGlobalKeysParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		for(i = 0 ; i < NUM ; i++) // [CHOSEN, not recovered] cleanup loop inferred from corresponding copy
 		{
-			gsifree(KEYS[i]);
-			if(VALUES)
-				gsifree(VALUES[i]);
+			gsifree(KEYS[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+			if(VALUES) // [CHOSEN, not recovered] check inferred from corresponding copy
+				gsifree(VALUES[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		}
-		gsifree(KEYS);
-		gsifree(VALUES);
+		gsifree(KEYS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(VALUES); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
 
-	case CALLBACK_GET_CHANNEL_KEYS:
+	case CALLBACK_GET_CHANNEL_KEYS: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		int i;
-		ciCallbackGetChannelKeysParams * callbackParams = (ciCallbackGetChannelKeysParams *)data->callbackParams;
-		gsifree(CHANNEL);
-		gsifree(USER);
-		for(i = 0 ; i < NUM ; i++)
+		int i; // [CHOSEN, not recovered] index name follows surrounding code
+		ciCallbackGetChannelKeysParams * callbackParams = (ciCallbackGetChannelKeysParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(CHANNEL); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(USER); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		for(i = 0 ; i < NUM ; i++) // [CHOSEN, not recovered] cleanup loop inferred from corresponding copy
 		{
-			gsifree(KEYS[i]);
-			if(VALUES)
-				gsifree(VALUES[i]);
+			gsifree(KEYS[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+			if(VALUES) // [CHOSEN, not recovered] check inferred from corresponding copy
+				gsifree(VALUES[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		}
-		gsifree(KEYS);
-		gsifree(VALUES);
+		gsifree(KEYS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
+		gsifree(VALUES); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
-	case CALLBACK_AUTHENTICATE_CDKEY:
+
+	case CALLBACK_AUTHENTICATE_CDKEY: // [CHOSEN, not recovered] case mapping follows callback copy switch
 	{
-		ciCallbackAuthenticateCDKeyParams * callbackParams = (ciCallbackAuthenticateCDKeyParams *)data->callbackParams;
-		gsifree(MESSAGE);
+		ciCallbackAuthenticateCDKeyParams * callbackParams = (ciCallbackAuthenticateCDKeyParams *)data->callbackParams; // [CHOSEN, not recovered] type and name follow dispatch switch
+		gsifree(MESSAGE); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy
 		break;
 	}
+
 	default:
 		// The type for this callback is messed up.
 		///////////////////////////////////////////
 		assert(0);
 	}
+
 	// gsifree the params structure.
 	/////////////////////////////
 	gsifree(data->callbackParams);

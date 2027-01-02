@@ -2099,7 +2099,7 @@ bool GameLogic::setCreatedOnLoadFlag()
     std::map<unsigned int, world::IObject*>::const_iterator it(0);
     for (it = objects.begin(); it != objects.end(); ++it)
     {
-        if (*(reinterpret_cast<const bool*>(this) + 0x1b0))
+        if (*(reinterpret_cast<const bool*>(this) + 0x1b0)) // [CHOSEN, not recovered] raw offset, header member offset is wrong
             return false;
         world::IObject* object = it->second;
         if (object->getFlags() & 0x01000000u)
@@ -2115,7 +2115,7 @@ bool GameLogic::loadUpdateComponents()
     it = objects.begin();
     for (; it != objects.end(); ++it)
     {
-        if (*(reinterpret_cast<const unsigned char*>(this) + 0x1b0))
+        if (*(reinterpret_cast<const unsigned char*>(this) + 0x1b0)) // [CHOSEN, not recovered] raw offset, header member offset is wrong
             return false;
         it->second->updateGeometry();
     }

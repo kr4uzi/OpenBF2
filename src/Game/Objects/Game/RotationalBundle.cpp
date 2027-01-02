@@ -575,6 +575,118 @@ void RotationalBundle::calculateAndClipAngle(const RotationalBundleTemplate* t, 
 #endif
 }
 
+namespace {
+    inline bool isSame(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper and its name chosen
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of the chosen helper
+        const float* const p = &a.x; // [CHOSEN, not recovered] reads by pointer chosen by trial
+        const float* const q = &b.x; // [CHOSEN, not recovered] reads by pointer chosen by trial
+        return 1.1920929e-07f >= fabsf(p[0] - q[0]) // [CHOSEN, not recovered] reads by pointer chosen by trial
+            && 1.1920929e-07f >= fabsf(p[1] - q[1]) // [CHOSEN, not recovered] reads by pointer chosen by trial
+            && 1.1920929e-07f >= fabsf(p[2] - q[2]); // [CHOSEN, not recovered] reads by pointer chosen by trial
+    } // [CHOSEN, not recovered] body of the chosen helper
+
+    inline bool isDifferent(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper and its name chosen
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of the chosen helper
+        return !isSame(a, b); // [CHOSEN, not recovered] negated result, listing has the xor
+    } // [CHOSEN, not recovered] body of the chosen helper
+}
+
+void RotationalBundle::handleUpdate(float deltaTime, unsigned int flags) // [CHOSEN, not recovered] place in file chosen for register state
+{
+    SimpleObject::handleUpdate(deltaTime, flags);
+
+    if (m_autoRotating && (flags & 4u) != 0)
+        return;
+
+    const RotationalBundleTemplate* const t =
+        static_cast<const RotationalBundleTemplate*>(m_template);
+    if (goToSleep(deltaTime))
+        return;
+
+    if (m_autoRotating || t->m_debugAutoRotate)
+    {
+        m_rotationInput.set(1.0f, 1.0f, 1.0f);
+    }
+
+    if (!getParent())
+    {
+        updateRotationalSound(true, 0.0f);
+        return;
+    }
+
+    if (m_byte188)
+    {
+        m_byte188 = false;
+        applyRotation(m_currentRotation);
+        Vec3& forwardAxis = m_forwardAxis; // [CHOSEN, not recovered] reference local before the call
+        const Mat4& transform = getAbsoluteTransformation();
+        forwardAxis.set(transform.m[8], transform.m[9], transform.m[10]); // [CHOSEN, not recovered] set form of the axis copy
+    }
+
+    if (isSame(t->m_maxSpeed, Vec3(0.0f, 0.0f, 0.0f))) // [CHOSEN, not recovered] chosen helper
+        return;
+
+    if (t->m_lesserYawAtSpeedSet)
+    {
+        IPhysicsNode* const physics = static_cast<IPhysicsNode*>(
+            object_detail::LayoutAccess::physicsNode(getRootParent(this)));
+        if (physics)
+        {
+            const Vec3& speed = physics->getPositionalSpeed();
+#if DEDICATED && !defined(_MSC_VER)
+
+
+
+            const float speedSq=((float)(rotation_arithmetic::squared(speed)));
+            const float firstLimit=t->getLesserYawAtSpeed();
+            const float limitSquared=(((t->getLesserYawAtSpeed()))*((firstLimit)));
+            if ((((speedSq))>(limitSquared))) {
+                const float firstRoot=((float)(drag_arithmetic::root((speedSq))));
+                float& yaw=m_currentRotation.x; // [CHOSEN, not recovered] reference local, name guessed
+                const float limit=(t->getLesserYawAtSpeed());
+                const float secondRoot=drag_arithmetic::root((firstRoot));
+                yaw=limit*secondRoot*yaw;
+            }
+#else
+            const float speedSq = speed.x * speed.x + speed.y * speed.y + speed.z * speed.z;
+
+
+            if (speedSq > t->m_lesserYawAtSpeed * t->m_lesserYawAtSpeed)
+                m_rotationInput.x = t->m_lesserYawAtSpeed
+                                  * std::sqrt(std::sqrt(speedSq))
+                                  * m_rotationInput.x;
+#endif
+        }
+        else
+        {
+            Debug(DebugTypeError, "Game/Objects/Base/RotationalBundle.cpp", 540).getStream()
+                << "Object with LesserYawAtSpeed set needs root with physicsNode!";
+        }
+    }
+
+    m_byte189 = true;
+    const Vec3 before(m_currentRotation.x, m_currentRotation.y, m_currentRotation.z); // [CHOSEN, not recovered] constructor form of the copy
+
+    if (axisOf(t->m_maxSpeed, 0) != 0.0f) calculateAndClipAngle(t, 0, deltaTime); // [CHOSEN, not recovered] read by axis chosen by trial
+    if (axisOf(t->m_maxSpeed, 1) != 0.0f) calculateAndClipAngle(t, 1, deltaTime); // [CHOSEN, not recovered] read by axis chosen by trial
+    if (axisOf(t->m_maxSpeed, 2) != 0.0f) calculateAndClipAngle(t, 2, deltaTime); // [CHOSEN, not recovered] read by axis chosen by trial
+
+    if (t->m_automaticYawStabilization)
+    {
+        applyStabilizedRotation();
+    }
+    else if (isDifferent(m_currentRotation, before)) // [CHOSEN, not recovered] chosen helper
+    {
+        applyRotation(m_currentRotation);
+    }
+
+    Vec3& forwardAxis = m_forwardAxis; // [CHOSEN, not recovered] reference local before the call
+    const Mat4& transform = getAbsoluteTransformation();
+    forwardAxis.set(transform.m[8], transform.m[9], transform.m[10]); // [CHOSEN, not recovered] set form of the axis copy
+
+    updateRotationalSound(true, 0.0f);
+}
+
  
  
 void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
@@ -853,124 +965,6 @@ void RotationalBundle::handlePlayerInput(IPlayer* player, const io::PlayerInput&
 
  
  
-void RotationalBundle::handleUpdate(float deltaTime, unsigned int flags)
-/* RECON: different 33:56359 */ {
-    SimpleObject::handleUpdate(deltaTime, flags);
-
-    if (m_autoRotating && (flags & 4u) != 0)                         
-        return;
-
-    const RotationalBundleTemplate* const t =
-        static_cast<const RotationalBundleTemplate*>(m_template);
-    if (goToSleep(deltaTime))
-        return;
-
-    if (m_autoRotating || t->m_debugAutoRotate)                      
-    {
-        m_rotationInput.x = 1.0f;
-        m_rotationInput.y = 1.0f;
-        m_rotationInput.z = 1.0f;
-    }
-
-    if (!getParent())
-    {
-        updateRotationalSound(true, 0.0f);
-        return;
-    }
-
-    if (m_byte188)
-    {
-        m_byte188 = false;
-        applyRotation(m_currentRotation);
-        const Mat4& transform = getAbsoluteTransformation();
-        m_forwardAxis.x = transform.m[8];
-        m_forwardAxis.y = transform.m[9];
-        m_forwardAxis.z = transform.m[10];
-    }
-
-     
-    if (
-#if DEDICATED && !defined(_MSC_VER)
-        (((1.1920929e-07f))>=(fabsf((t->m_maxSpeed.x))))
-        && (((1.1920929e-07f))>=(fabsf((t->m_maxSpeed.y))))
-        && (((1.1920929e-07f))>=(fabsf((t->m_maxSpeed.z)))))
-#else
-        !(std::fabs(t->m_maxSpeed.x) > 1.1920929e-07f
-          || std::fabs(t->m_maxSpeed.y) > 1.1920929e-07f
-          || std::fabs(t->m_maxSpeed.z) > 1.1920929e-07f))
-#endif
-        return;
-
-    if (t->m_lesserYawAtSpeedSet)                                    
-    {
-        IPhysicsNode* const physics = static_cast<IPhysicsNode*>(
-            object_detail::LayoutAccess::physicsNode(getRootParent(this)));       
-        if (physics)
-        {
-            const Vec3& speed = physics->getPositionalSpeed();                    
-#if DEDICATED && !defined(_MSC_VER)
-             
-             
-            
-            const float speedSq=((float)(rotation_arithmetic::squared(speed)));
-            const float firstLimit=t->getLesserYawAtSpeed();
-            const float limitSquared=(((t->getLesserYawAtSpeed()))*((firstLimit)));
-            if ((((speedSq))>(limitSquared))) {
-                const float firstRoot=((float)(drag_arithmetic::root((speedSq))));
-                const float limit=(t->getLesserYawAtSpeed());
-                const float secondRoot=drag_arithmetic::root((firstRoot));
-                m_currentRotation.x=((float)(((((limit)*(secondRoot)))*((m_currentRotation.x)))));
-            }
-#else
-            const float speedSq = speed.x * speed.x + speed.y * speed.y + speed.z * speed.z;
-             
-             
-            if (speedSq > t->m_lesserYawAtSpeed * t->m_lesserYawAtSpeed)
-                m_rotationInput.x = t->m_lesserYawAtSpeed
-                                  * std::sqrt(std::sqrt(speedSq))
-                                  * m_rotationInput.x;
-#endif
-        }
-        else
-        {
-            Debug(DEBUGTYPE_6, "Game/Objects/Base/RotationalBundle.cpp", 540)
-                << "Object with LesserYawAtSpeed set needs root with physicsNode!";
-        }
-    }
-
-    m_byte189 = true;
-    const Vec3 before = m_currentRotation;
-
-    if (t->m_maxSpeed.x != 0.0f) calculateAndClipAngle(t, 0, deltaTime);
-    if (t->m_maxSpeed.y != 0.0f) calculateAndClipAngle(t, 1, deltaTime);
-    if (t->m_maxSpeed.z != 0.0f) calculateAndClipAngle(t, 2, deltaTime);
-
-    if (t->m_automaticYawStabilization)                              
-    {
-        applyStabilizedRotation();
-    }
-    else
-    {
-        bool unchanged = false;
-#if DEDICATED && !defined(_MSC_VER)
-        unchanged=rotation_arithmetic::unchanged(m_currentRotation,before);
-#else
-        if (std::fabs(m_currentRotation.x - before.x) <= 1.1920929e-07f
-            && std::fabs(m_currentRotation.y - before.y) <= 1.1920929e-07f)
-            unchanged = std::fabs(m_currentRotation.z - before.z) <= 1.1920929e-07f;
-#endif
-        if (!unchanged)
-            applyRotation(m_currentRotation);
-    }
-
-    const Mat4& transform = getAbsoluteTransformation();
-    m_forwardAxis.x = transform.m[8];
-    m_forwardAxis.y = transform.m[9];
-    m_forwardAxis.z = transform.m[10];
-
-    updateRotationalSound(true, 0.0f);
-}
-
  
  
 void RotationalBundle::updateRegulate(Vec3& out, float deltaTime) const
@@ -1101,6 +1095,8 @@ void RotationalBundle::preHandlePlayerInput(io::PlayerInput& input, float dt) co
         setMappedInput(input, axes[i], axisOf(regulateYPR, i));
     }
 }
+
+float RotationalBundleTemplate::getLesserYawAtSpeed() const { return m_lesserYawAtSpeed; } // [CHOSEN, not recovered] out of line proven, place in this file chosen
 
 }  
 }  

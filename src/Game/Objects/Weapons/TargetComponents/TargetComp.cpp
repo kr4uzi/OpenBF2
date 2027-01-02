@@ -2,15 +2,16 @@
  
  
  
-#include <iostream>
+#include <iostream> // [CHOSEN, not recovered] retained include for stream operators
 #include "TargetComp.h"
 #include "../../../../Platform/X87Compat.h"
 #include "../../GeometryPartAccess.h"    
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
-#include <sstream>
+#include <cstdio> // [CHOSEN, not recovered] removed diagnostic, text guessed
+#include <cstdlib> // [CHOSEN, not recovered] retained include for atoi
+#include <sstream> // [CHOSEN, not recovered] retained include for string streams
 
 #include "../GenericFireArm.h"
 #include "../../Game/TargetObject.h"
@@ -22,7 +23,7 @@
 #include "../../../IGame.h"
 #include "../../../IGameLogic.h"
 #include "../../../../Core/Ids.h"
-#include "../../../../Core/StringUtil.h"
+#include "../../../../Core/StringUtil.h" // [CHOSEN, not recovered] retained include for equalsIgnoreCase
 #include "../../../../Core/System.h"
 #include "../../../../IO/Stream/IStream.h"
 #include "../../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
@@ -554,13 +555,13 @@ std::ostream& operator<<(std::ostream& stream, TargetSystem value)
     return stream;
 }
 
-std::istream& operator>>(std::istream& stream, TargetSystem& value)
-/* RECON: different 33:16877 */ {
-    std::string token;
+std::istream& operator>>(std::istream& stream, TargetSystem& value) // [CHOSEN, not recovered] parameter names retained from reconstruction
+{
+    std::string token; // [CHOSEN, not recovered] local name retained from reconstruction
     stream >> token;
+    std::ostringstream normalized; // [CHOSEN, not recovered] local name retained from reconstruction
     if (token.length() == 1)
     {
-        std::ostringstream normalized;
         normalized << static_cast<TargetSystem>(std::atoi(token.c_str()));
         token = normalized.str();
     }
@@ -571,6 +572,14 @@ std::istream& operator>>(std::istream& stream, TargetSystem& value)
     else if (equalsIgnoreCase(token, "TSHeatSeeking")) value = TSHeatSeeking;
     else if (equalsIgnoreCase(token, "TSLaserGuided")) value = TSLaserGuided;
     else if (equalsIgnoreCase(token, "TSParabellic")) value = TSParabellic;
+    else if (false) // [CHOSEN, not recovered] removed diagnostic, text guessed
+    { // [CHOSEN, not recovered] removed diagnostic, text guessed
+        std::ostringstream error; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        error << "Unknown TargetSystem: " << token; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        char message[64]; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        snprintf(message, sizeof(message), "%s(%d): %s", // [CHOSEN, not recovered] removed diagnostic, text guessed
+                 __FILE__, __LINE__, error.str().c_str()); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    } // [CHOSEN, not recovered] removed diagnostic, text guessed
     return stream;
 }
 

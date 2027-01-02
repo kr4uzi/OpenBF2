@@ -715,6 +715,138 @@
     {
       "new": "    m_pythonValid[which] = valid;\n}\n\nvoid GameServer::handleEvent(EventCategory category, unsigned int id, EventNode* node, void* data)  // [CHOSEN, not recovered] function moved here only for register state\n{\n    switch (category)\n    {\n    case ECGameLogic:  // [CHOSEN, not recovered] empty case below 2 proven, value guessed\n        break;\n\n    case ECNetwork:\n        handleNetworkEvent(id, node, data);\n        break;\n\n    case ECCore:\n        switch (id)\n        {\n        case 1:\n        {\n            if (*static_cast<const int*>(data) == 1007\n                && world::playerManager->getLocalHumanPlayer())\n            {\n                changePlayerName(world::playerManager->getLocalHumanPlayer()->getId(),\n                                 settings->stringGet(std::string(\"GSPlayerName\"),\n                                                     std::string(\"Player\")));\n            }\n            break;\n        }\n\n        case 9:\n        {\n            typedef std::vector<std::pair<std::string, std::string> > InfoRows;\n            InfoRows& rows = *static_cast<InfoRows*>(data);\n\n            rows.push_back(std::make_pair(std::string(\"- GameServer -\"), std::string(\"\")));\n            rows.push_back(std::make_pair(std::string(\"# Connected Clients\"),\n                                          formatString(\"%d\", getNumberOfConnectedClients())));\n            rows.push_back(std::make_pair(std::string(\"# Active Ghosts\"),\n                                          formatString(\"%d\", getTotalActiveGhosts())));\n            break;\n        }\n\n        case 14:\n            m_abortLoadingLevel = true;\n            break;\n\n        default:\n            break;\n        }\n        break;\n\n    case ECHud:\n        handleHudEvent(id, node, data);\n        break;\n\n    default:\n        break;\n    }\n}\n",
       "old": "    m_pythonValid[which] = valid;\n}\n"
+    },
+    {
+      "new": "bool GameServer::update(int steps, float dt)  // [CHOSEN, not recovered] parameter names follow existing declaration\n",
+      "old": "bool GameServer::update(int steps, float dt)\n"
+    },
+    {
+      "new": "        processReceivedPackets();\n        const float elapsed = getDeltaTime();  // [CHOSEN, not recovered] local name and const qualification\n        updateConnections(elapsed);\n",
+      "old": "        processReceivedPackets();\n        const float elapsed = getDeltaTime();\n        updateConnections(elapsed);\n"
+    },
+    {
+      "new": "        world::playerManager->getNumberOfPlayers();  // [CHOSEN, not recovered] method name from slot 0x88\n",
+      "old": "        world::playerManager->getNumberOfPlayers();              \n"
+    },
+    {
+      "new": "        ++m_numberOfDroppedFrames;  // [CHOSEN, not recovered] field name from offset 0x100\n",
+      "old": "        ++m_numberOfDroppedFrames;\n"
+    },
+    {
+      "new": "        m_numberOvershotFrames += steps - 1;  // [CHOSEN, not recovered] field name from offset 0x104\n",
+      "old": "        m_numberOvershotFrames += steps - 1;\n"
+    },
+    {
+      "new": "    int i = 0;  // [CHOSEN, not recovered] index name from existing loop\n    bool moreFrames = i < steps;  // [CHOSEN, not recovered] named result of initial frame comparison\n    while (moreFrames)  // [CHOSEN, not recovered] loop controlled by comparison result\n",
+      "old": "    for (int i = 0; i < steps; ++i)\n"
+    },
+    {
+      "new": "        ++bf2Engine->dword54;  // [CHOSEN, not recovered] field name follows offset 0x54\n        world::responsePhysicsManager->startFrame();  // [CHOSEN, not recovered] method name from slot 0x2c\n        simulateFrame(dt);\n        world::responsePhysicsManager->stopFrame();  // [CHOSEN, not recovered] method name from slot 0x30\n        if (isRecordingDemo())\n",
+      "old": "        ++bf2Engine->dword54;                                    \n        world::responsePhysicsManager->startFrame();             \n        simulateFrame(dt);                                       \n        world::responsePhysicsManager->stopFrame();              \n        if (isRecordingDemo())                                   \n"
+    },
+    {
+      "new": "            const float elapsed = getDeltaTime();  // [CHOSEN, not recovered] local name and const qualification\n",
+      "old": "            const float elapsed = getDeltaTime();\n"
+    },
+    {
+      "new": "        if (!isDedicated() && i == steps - 1)  // [CHOSEN, not recovered] existing client condition excluded from build\n            g_bfSound->update(steps);  // [CHOSEN, not recovered] existing client sound call excluded\n",
+      "old": "         \n         \n         \n        if (!isDedicated() && i == steps - 1)\n            g_bfSound->update(steps);\n"
+    },
+    {
+      "new": "#endif\n        ++i;\n        moreFrames = i < steps;  // [CHOSEN, not recovered] named result of repeated comparison\n    }\n     \n",
+      "old": "#endif\n    }\n     \n"
+    },
+    {
+      "new": "        updateStateMasks();\n        const float elapsed = getDeltaTime();  // [CHOSEN, not recovered] local name and const qualification\n        updateConnections(elapsed);\n",
+      "old": "        updateStateMasks();\n        const float elapsed = getDeltaTime();\n        updateConnections(elapsed);\n"
+    },
+    {
+      "new": "    if (!isDedicated())  // [CHOSEN, not recovered] existing client condition excluded from build\n        ClientVoteManager::getInstance()->update(dt);  // [CHOSEN, not recovered] existing client vote call excluded\n",
+      "old": "    if (!isDedicated())\n        ClientVoteManager::getInstance()->update(dt);\n"
+    },
+    {
+      "new": "\n    if (m_matchMakingServer)  // [CHOSEN, not recovered] field name from offset 0xd4\n    {\n",
+      "old": "\n    if (m_matchMakingServer)\n    {\n"
+    },
+    {
+      "new": "            GameSpyCDKeyAuthenticator* authenticator = m_matchMakingServer->getAuthenticator();  // [CHOSEN, not recovered] local name follows returned type\n            authenticator->update();  // [CHOSEN, not recovered] method name from slot 0x18\n",
+      "old": "            GameSpyCDKeyAuthenticator* authenticator = m_matchMakingServer->getAuthenticator();\n            authenticator->update();                              \n"
+    },
+    {
+      "new": "    if (m_statsManager)  // [CHOSEN, not recovered] field name from offset 0xd8\n        m_statsManager->think();  // [CHOSEN, not recovered] method name from slot 0x2c\n",
+      "old": "    if (m_statsManager)\n        m_statsManager->think();                                 \n"
+    },
+    {
+      "new": "    m_mapListSendCounter += steps;  // [CHOSEN, not recovered] field name from offset 0xc4\n    if (m_mapListSendCounter >= m_mapListSendInterval)  // [CHOSEN, not recovered] interval name from offset 0xc0\n",
+      "old": "    m_mapListSendCounter += steps;\n    if (m_mapListSendCounter >= m_mapListSendInterval)\n"
+    },
+    {
+      "new": "            const int size = mapList->getDataBlockSize();  // [CHOSEN, not recovered] local name and const qualification\n            const unsigned char* block = mapList->getDataBlock();  // [CHOSEN, not recovered] local name follows accessor\n            sendDataBlockToAll(5, block, static_cast<unsigned int>(size), false);  // [CHOSEN, not recovered] explicit conversion follows parameter type\n",
+      "old": "            const int size = mapList->getDataBlockSize();\n            const unsigned char* block = mapList->getDataBlock();\n            sendDataBlockToAll(5, block, static_cast<unsigned int>(size), false);\n"
+    },
+    {
+      "new": "    m_serverInfoSendCounter += steps;  // [CHOSEN, not recovered] field name from offset 0xcc\n    if (m_serverInfoSendCounter >= m_serverInfoSendInterval)  // [CHOSEN, not recovered] interval name from offset 0xc8\n",
+      "old": "    m_serverInfoSendCounter += steps;\n    if (m_serverInfoSendCounter >= m_serverInfoSendInterval)\n"
+    },
+    {
+      "new": "            const void* data = \"\";  // [CHOSEN, not recovered] local name and ambiguous empty literal\n            unsigned int size = 0;  // [CHOSEN, not recovered] local name follows block size\n",
+      "old": "            const void* data = \"\";                               \n            unsigned int size = 0;\n"
+    },
+    {
+      "new": "    m_httpUpdateCounter += steps;  // [CHOSEN, not recovered] field name from offset 0xf0\n    if (m_httpUpdateCounter >= m_httpUpdateInterval)  // [CHOSEN, not recovered] interval name from offset 0xf4\n",
+      "old": "    m_httpUpdateCounter += steps;\n    if (m_httpUpdateCounter >= m_httpUpdateInterval)\n"
+    },
+    {
+      "new": "        if (m_httpRequestsToRemove.size() > 0)  // [CHOSEN, not recovered] list name from offset 0xe8\n",
+      "old": "        if (!m_httpRequestsToRemove.empty())\n"
+    },
+    {
+      "new": "            std::list<HTTPRequest*>::iterator it = 0;  // [CHOSEN, not recovered] iterator name follows nearby loops\n            for (it = m_httpRequestsToRemove.begin(); it != m_httpRequestsToRemove.end(); it++)\n",
+      "old": "            for (std::list<HTTPRequest*>::iterator it = m_httpRequestsToRemove.begin();\n                 it != m_httpRequestsToRemove.end(); ++it)\n"
+    },
+    {
+      "new": "                HTTPRequest* request = *it;  // [CHOSEN, not recovered] local name from request type\n                std::set<HTTPRequest*>::iterator found = m_httpRequests.find(request);  // [CHOSEN, not recovered] iterator and set names inferred\n",
+      "old": "                std::set<HTTPRequest*>::iterator found = m_httpRequests.find(*it);\n"
+    },
+    {
+      "new": "                    delete request;\n",
+      "old": "                    if (*it)\n                        delete *it;                              \n"
+    },
+    {
+      "new": "            m_httpRequestsToRemove.clear();\n            BF_ASSERT(m_httpRequestsToRemove.empty());  // [CHOSEN, not recovered] removed diagnostic, text guessed\n        }\n",
+      "old": "            m_httpRequestsToRemove.clear();\n        }\n"
+    },
+    {
+      "new": "        std::set<HTTPRequest*>::iterator it = 0;  // [CHOSEN, not recovered] iterator name follows nearby loops\n        for (it = m_httpRequests.begin(); it != m_httpRequests.end(); it++)  // [CHOSEN, not recovered] postincrement follows nearby iterator loops\n",
+      "old": "        for (std::set<HTTPRequest*>::iterator it = m_httpRequests.begin(); it != m_httpRequests.end(); ++it)\n"
+    },
+    {
+      "new": "                removePersistenceConnection(*it);  // [CHOSEN, not recovered] method name from slot 0x1b8\n",
+      "old": "                removePersistenceConnection(*it);                \n"
+    },
+    {
+      "new": "    if (m_sampleStreamManagerReadStats)  // [CHOSEN, not recovered] field name from offset 0xb8\n        m_networkableStats->update();  // [CHOSEN, not recovered] field and virtual method names inferred\n    if (m_autoRecorder)  // [CHOSEN, not recovered] field name from offset 0xfc\n",
+      "old": "    if (m_sampleStreamManagerReadStats)\n        m_networkableStats->update();                             \n    if (m_autoRecorder)\n"
+    },
+    {
+      "new": "",
+      "old": "void GameServer::challengeResponse(int connectionId, GameEvent* ev)\n{\n    ChallengeResponseEvent* const event = static_cast<ChallengeResponseEvent*>(ev);\n    IClientConnection* const conn = getClient(connectionId);\n    const unsigned int netVersion = BuildNrUtil::getNetVersionNumber();\n\n    if (event->m_netVersion != netVersion)\n    {\n        const unsigned int reason = 24u - (event->m_netVersion < netVersion ? 1u : 0u);    \n        m_disconnectTypes[connectionId] = DisconnectType(connectionId, reason, std::string());\n        return;\n    }\n\n    if (conn)\n    {\n        const unsigned int challengeIp = m_netServer->getChallengeIp(connectionId);\n        if (m_matchMakingServer->getAuthenticator() && challengeIp)\n        {\n            ServerConnection* const sc = asServerConnection(conn);\n            if (event->m_gameId != gamespy::g_gameID)\n                sc->m_gameId = event->m_gameId;                                   \n            m_matchMakingServer->getAuthenticator()->connectPlayer(\n                event->m_gameId, connectionId, challengeIp,\n                static_cast<ClientConnection*>(conn)->m_challengeString,           \n                reinterpret_cast<const char*>(event->m_response));                \n        }\n        const std::string keyHash = gcd_getkeyhash(gamespy::g_gameID, connectionId);\n        if (BanList::getInstance()->isKeyBanned(keyHash))\n            m_disconnectTypes[connectionId] = DisconnectType(connectionId, 22u, std::string());\n    }\n}\n\n \n"
+    },
+    {
+      "new": " \nvoid GameServer::challengeResponse(int connectionId, GameEvent* ev)  // [CHOSEN, not recovered] function moved here only for register state\n{\n    ChallengeResponseEvent* const event = static_cast<ChallengeResponseEvent*>(ev);\n    IClientConnection* const conn = getClient(connectionId);\n    const unsigned int netVersion = BuildNrUtil::getNetVersionNumber();\n    const unsigned int clientVersion = event->m_netVersion;  // [CHOSEN, not recovered] local name guessed, value kept\n\n    if (clientVersion != netVersion)\n    {\n        while (false)  // [CHOSEN, not recovered] removed diagnostic, text guessed\n            Debug(DebugTypeError, \"Game/GameServer/GameServer.cpp\", 0).getStream()  // [CHOSEN, not recovered] removed diagnostic, text guessed\n                << \"Client has wrong net version \" << clientVersion;  // [CHOSEN, not recovered] removed diagnostic, text guessed\n        m_disconnectTypes[connectionId] =\n            DisconnectType(connectionId, clientVersion < netVersion ? 23 : 24, \"\");\n        return;\n    }\n\n    if (conn)\n    {\n        const unsigned int challengeIp = m_netServer->getChallengeIp(connectionId);  // [CHOSEN, not recovered] method name from slot 0x88\n        if (m_matchMakingServer->getAuthenticator() && challengeIp)\n        {\n            ServerConnection* const sc = asServerConnection(conn);\n            if (event->m_gameId != gamespy::g_gameID)\n                sc->m_gameId = event->m_gameId;\n            const char* const challenge = sc->m_challengeString;  // [CHOSEN, not recovered] local name guessed, early address proven\n            m_matchMakingServer->getAuthenticator()->connectPlayer(\n                event->m_gameId, connectionId, challengeIp, challenge,\n                reinterpret_cast<const char*>(event->m_response));\n        }\n        if (BanList::getInstance()->isKeyBanned(gcd_getkeyhash(gamespy::g_gameID, connectionId)))\n            m_disconnectTypes[connectionId] = DisconnectType(connectionId, 22, \"\");\n    }\n}\n\nbool GameServer::onNewConnection(int connectionId)\n",
+      "old": " \nbool GameServer::onNewConnection(int connectionId)\n"
+    },
+    {
+      "new": "    setConnectionType(connectionId, static_cast<ConnectionType>(0));\n    chokeBandwidth();\n",
+      "old": "    setConnectionType(connectionId, static_cast<ConnectionType>(0));          \n    chokeBandwidth();                                                         \n"
+    },
+    {
+      "new": "        ++i; // [CHOSEN, not recovered] loop form chosen\n",
+      "old": "        ++i;\n"
+    },
+    {
+      "new": "            for (it = m_httpRequestsToRemove.begin(); it != m_httpRequestsToRemove.end(); it++) // [CHOSEN, not recovered] loop form with postincrement chosen\n",
+      "old": "            for (it = m_httpRequestsToRemove.begin(); it != m_httpRequestsToRemove.end(); it++)\n"
     }
   ],
   "version": 1

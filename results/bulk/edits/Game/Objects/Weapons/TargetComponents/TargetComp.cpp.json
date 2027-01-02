@@ -107,6 +107,38 @@
     {
       "new": "namespace dice {\nnamespace hfe {\n\nconst std::string defaultSquadNames[] =\n{\n    \"Unassigned\",\n    \"Alpha\",\n    \"Bravo\",\n    \"Charlie\",\n    \"Delta\",\n    \"Echo\",\n    \"Foxtrot\",\n    \"Gamma\",\n    \"Hotel\",\n    \"India\",\n    \"Juliet\",\n    \"Kilo\",\n    \"Lima\",\n    \"Mike\",\n    \"November\",\n    \"Oscar\",\n    \"Papa\",\n    \"Quebec\",\n    \"Romeo\",\n    \"Sierra\",\n    \"Tango\",\n    \"Uniform\",\n    \"Victor\",\n    \"Whiskey\",\n    \"Xray\",\n    \"Yankee\",\n    \"Zulu\"\n};\n\nnamespace world {\n",
       "old": "namespace dice {\nnamespace hfe {\nnamespace world {\n"
+    },
+    {
+      "new": "#include <iostream> // [CHOSEN, not recovered] retained include for stream operators\n",
+      "old": "#include <iostream>\n"
+    },
+    {
+      "new": "#include <cstdio> // [CHOSEN, not recovered] removed diagnostic, text guessed\n#include <cstdlib> // [CHOSEN, not recovered] retained include for atoi\n#include <sstream> // [CHOSEN, not recovered] retained include for string streams\n",
+      "old": "#include <cstdlib>\n#include <sstream>\n"
+    },
+    {
+      "new": "#include \"../../../../Core/StringUtil.h\" // [CHOSEN, not recovered] retained include for equalsIgnoreCase\n",
+      "old": "#include \"../../../../Core/StringUtil.h\"\n"
+    },
+    {
+      "new": "std::istream& operator>>(std::istream& stream, TargetSystem& value) // [CHOSEN, not recovered] parameter names retained from reconstruction\n",
+      "old": "std::istream& operator>>(std::istream& stream, TargetSystem& value)\n"
+    },
+    {
+      "new": "    std::string token; // [CHOSEN, not recovered] local name retained from reconstruction\n",
+      "old": "    std::string token;\n"
+    },
+    {
+      "new": "    stream >> token;\n    std::ostringstream normalized; // [CHOSEN, not recovered] local name retained from reconstruction\n    if (token.length() == 1)\n",
+      "old": "    stream >> token;\n    if (token.length() == 1)\n"
+    },
+    {
+      "new": "",
+      "old": "        std::ostringstream normalized;\n"
+    },
+    {
+      "new": "    else if (equalsIgnoreCase(token, \"TSParabellic\")) value = TSParabellic;\n    else if (false) // [CHOSEN, not recovered] removed diagnostic, text guessed\n    { // [CHOSEN, not recovered] removed diagnostic, text guessed\n        std::ostringstream error; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        error << \"Unknown TargetSystem: \" << token; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        char message[64]; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        snprintf(message, sizeof(message), \"%s(%d): %s\", // [CHOSEN, not recovered] removed diagnostic, text guessed\n                 __FILE__, __LINE__, error.str().c_str()); // [CHOSEN, not recovered] removed diagnostic, text guessed\n    } // [CHOSEN, not recovered] removed diagnostic, text guessed\n    return stream;\n",
+      "old": "    else if (equalsIgnoreCase(token, \"TSParabellic\")) value = TSParabellic;\n    return stream;\n"
     }
   ],
   "version": 1

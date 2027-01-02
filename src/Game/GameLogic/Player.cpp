@@ -421,98 +421,6 @@ Player::Player(int index, world::CPersistentExplosionEffectManager* explosionEff
  
  
  
-bool Player::init(void* param)
-/* RECON: different 33:41545 */ {
-    (void)param;     
-
-     
-     
-     
-    NetUpdateSlot* buffer = new NetUpdateSlot[kNetUpdateSlots]();
-
-     
-    for (int i = 0; i < kNetUpdateSlots; ++i)
-    {
-        unsigned char* slot = reinterpret_cast<unsigned char*>(&buffer[i]);
-        *reinterpret_cast<int*>(slot + 0x00) = 0;
-        *(slot + 0x04)                       = 0;
-    }
-
-    m_netUpdateBuffer = buffer;
-    if (!buffer)
-        return false;
-
-    m_next = m_head;
-
-    for (int idx = 0; idx <= 3; ++idx)
-    {
-        m_next = idx;
-        unsigned char* slot = reinterpret_cast<unsigned char*>(&m_netUpdateBuffer[m_next]);
-
-        *reinterpret_cast<int*>(slot + 0x30) = getSpawnGroup();
-        if (getSpawnGroup() < 0 || getSpawnGroup() > 255)
-            *reinterpret_cast<int*>(slot + 0x30) = 0;
-
-        *(slot + 0x50)                       = (unsigned char)m_flagHolder;
-        *reinterpret_cast<int*>(slot + 0x18) = m_scoreData->m_score;
-        *reinterpret_cast<int*>(slot + 0x0C) = m_scoreData->m_field14;
-        *reinterpret_cast<int*>(slot + 0x10) = m_scoreData->m_field04;
-        *reinterpret_cast<int*>(slot + 0x08) = m_scoreData->m_field10;
-        *(slot + 0x51)                       = (unsigned char)m_field160[7];
-        *reinterpret_cast<int*>(slot + 0x54) = m_firePressCount;    
-
-         
-        for (int w = 0; w < 3; ++w)
-        {
-            unsigned char* block = slot + 0x58 + 24 * w;
-            *(block + 0x00)                       = (unsigned char)m_field160[w];    
-            *reinterpret_cast<int*>(block + 0x04) = 0;
-            *reinterpret_cast<int*>(block + 0x08) = 0;
-            *(block + 0x0C)                       = 0;
-            *reinterpret_cast<int*>(block + 0x10) = 0;
-            *reinterpret_cast<int*>(block + 0x14) = 0;
-        }
-
-        *(slot + 0xA0)                                  = (unsigned char)m_field160[3];   
-        *(slot + 0xA1)                                  = (unsigned char)m_field160[4];
-        *reinterpret_cast<int*>(slot + 0x1C)            = m_team;
-        *reinterpret_cast<unsigned short*>(slot + 0xAA) = (unsigned short)m_ping;   
-        *reinterpret_cast<int*>(slot + 0xA4)            = m_spawnAtTick;
-        *(slot + 0xA8)                                  = (unsigned char)m_isManDown;
-
-        if (getCamera())
-            *reinterpret_cast<int*>(slot + 0x2C) = static_cast<int>(getCamera()->getViewMode());   
-        else
-            *reinterpret_cast<int*>(slot + 0x2C) = 0;
-
-        *(slot + 0xAE) = 0;
-
-         
-         
-        *(slot + 0xAC) = (unsigned char)(int)std::floor(m_timeOutSideWorld);
-
-        *reinterpret_cast<int*>(slot + 0x20) = m_scoreData->m_field54;
-        *reinterpret_cast<int*>(slot + 0x24) = m_scoreData->m_field58;
-        *reinterpret_cast<int*>(slot + 0x28) = m_scoreData->m_field5C;
-        *(slot + 0xAD)                       = getKitAndUnlockLevelNetworkValue();
-        *(slot + 0x3C)                       = (unsigned char)m_isSquadLeader;
-        *(slot + 0x3D)                       = (unsigned char)m_isCommander;
-        *reinterpret_cast<int*>(slot + 0xB4) = m_tracePlayerId;
-        *reinterpret_cast<int*>(slot + 0xB8) = getMaskSetting();
-    }
-
-     
-    std::memset(m_ghostFire20C, 0, 12);
-    std::memset(m_ghostFire218, 0, 12);
-    std::memset(m_ghostFire224, 0,  3);    
-                                           
-    std::memset(m_ghostFire228, 0, 12);
-    std::memset(m_ghostFire234, 0, 12);
-
-    m_next = m_head;     
-    return true;
-}
-
 namespace {
  
  
@@ -884,6 +792,98 @@ int netReadSigned(io::BitStream& stream, unsigned int bits)
 }
 
 }  
+
+bool Player::init(void*)  // [CHOSEN, not recovered] after network helpers for register state
+{
+    NetUpdateSlot* buffer = new NetUpdateSlot[kNetUpdateSlots];  // [CHOSEN, not recovered] local buffer name inferred
+    NetUpdateSlot* slot = buffer;  // [CHOSEN, not recovered] cursor for the construction loop
+    for (int i = kNetUpdateSlots; i--; ++slot)  // [CHOSEN, not recovered] explicit countdown models array construction
+    {
+        *reinterpret_cast<float*>(&slot->someVal) = 0.0f;  // [CHOSEN, not recovered] time type from setNetUpdate
+        slot->unk04 = 0;  // [CHOSEN, not recovered] explicit store through construction cursor
+    }
+
+    m_netUpdateBuffer = buffer;  // [CHOSEN, not recovered] local buffer name inferred
+    if (!buffer)  // [CHOSEN, not recovered] local buffer name inferred
+        return false;
+
+    m_next = m_head;
+
+#define NET_STATE(index) (reinterpret_cast<NetUpdateState*>(m_netUpdateBuffer)[index])  // [CHOSEN, not recovered] slot view from updateStateMask
+    for (unsigned int idx = 0; idx < kNetUpdateSlots; ++idx)  // [CHOSEN, not recovered] local index name inferred
+    {
+        m_next = idx;  // [CHOSEN, not recovered] local index name inferred
+
+        NET_STATE(m_next).spawnGroup = getSpawnGroup();  // [CHOSEN, not recovered] slot view from updateStateMask
+        if (getSpawnGroup() < 0 || getSpawnGroup() > 255)
+            NET_STATE(m_next).spawnGroup = 0;  // [CHOSEN, not recovered] slot view from updateStateMask
+
+        NET_STATE(m_next).flagHolder = m_flagHolder;  // [CHOSEN, not recovered] slot view from updateStateMask
+
+        NET_STATE(m_next).score = m_scoreData->m_score;  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).score14 = m_scoreData->m_field14;  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).score04 = m_scoreData->m_field04;  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).score10 = m_scoreData->m_field10;  // [CHOSEN, not recovered] slot view from updateStateMask
+
+        NET_STATE(m_next).callForMedic = m_field160[7];  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).firePressCount = m_firePressCount;  // [CHOSEN, not recovered] slot view from updateStateMask
+
+        bool firing[3] = { m_field160[0], m_field160[1], m_field160[2] };  // [CHOSEN, not recovered] local firing array name inferred
+        for (int w = 0; w < 3; ++w)  // [CHOSEN, not recovered] weapon index name inferred
+        {
+            NET_STATE(m_next).fire[w].firing = firing[w];  // [CHOSEN, not recovered] slot view from updateStateMask
+            NET_STATE(m_next).fire[w].ammo = 0;  // [CHOSEN, not recovered] slot view from updateStateMask
+            NET_STATE(m_next).fire[w].magazines = 0;  // [CHOSEN, not recovered] slot view from updateStateMask
+            NET_STATE(m_next).fire[w].flag = 0;  // [CHOSEN, not recovered] slot view from updateStateMask
+            NET_STATE(m_next).fire[w].heat = 0.0f;  // [CHOSEN, not recovered] heat type from updateStateMask
+            NET_STATE(m_next).fire[w].value = 0;  // [CHOSEN, not recovered] slot view from updateStateMask
+        }
+
+        NET_STATE(m_next).sprint = m_field160[3];  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).sprintLastTick = m_field160[4];  // [CHOSEN, not recovered] slot view from updateStateMask
+
+        NET_STATE(m_next).team = m_team;  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).ping = static_cast<unsigned short>(m_ping);  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).spawnAtTick = m_spawnAtTick;  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).isManDown = m_isManDown;  // [CHOSEN, not recovered] slot view from updateStateMask
+
+        if (getCamera())
+        {
+            NET_STATE(m_next).viewMode = static_cast<int>(getCamera()->getViewMode());  // [CHOSEN, not recovered] slot view from updateStateMask
+            NET_STATE(m_next).viewModeFlag = false;  // [CHOSEN, not recovered] separate flag store per camera path
+        }
+        else
+        {
+            NET_STATE(m_next).viewMode = 0;  // [CHOSEN, not recovered] slot view from updateStateMask
+            NET_STATE(m_next).viewModeFlag = false;  // [CHOSEN, not recovered] separate flag store per camera path
+        }
+
+        NET_STATE(m_next).timeOutSideWorld =  // [CHOSEN, not recovered] slot view from updateStateMask
+            static_cast<unsigned char>(static_cast<int>(static_cast<float>(::floor(static_cast<double>(m_timeOutSideWorld)))));
+
+        NET_STATE(m_next).field54 = m_scoreData->m_field54;  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).field58 = m_scoreData->m_field58;  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).field5C = m_scoreData->m_field5C;  // [CHOSEN, not recovered] slot view from updateStateMask
+
+        NET_STATE(m_next).kitAndUnlockLevel = getKitAndUnlockLevelNetworkValue();  // [CHOSEN, not recovered] slot view from updateStateMask
+
+        NET_STATE(m_next).isSquadLeader = m_isSquadLeader;  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).isCommander = m_isCommander;  // [CHOSEN, not recovered] slot view from updateStateMask
+
+        NET_STATE(m_next).tracePlayerId = m_tracePlayerId;  // [CHOSEN, not recovered] slot view from updateStateMask
+        NET_STATE(m_next).maskSetting = getMaskSetting();  // [CHOSEN, not recovered] slot view from updateStateMask
+    }
+#undef NET_STATE  // [CHOSEN, not recovered] limit slot view to init
+
+    std::memset(m_ghostFire20C, 0, sizeof m_ghostFire20C);  // [CHOSEN, not recovered] memset inferred from bulk clear
+    std::memset(m_ghostFire218, 0, sizeof m_ghostFire218);  // [CHOSEN, not recovered] memset inferred from bulk clear
+    std::memset(m_ghostFire224, 0, sizeof m_ghostFire224);  // [CHOSEN, not recovered] memset inferred from three cleared bytes
+    std::memset(m_ghostFire228, 0, sizeof m_ghostFire228);  // [CHOSEN, not recovered] memset inferred from bulk clear
+    std::memset(m_ghostFire234, 0, sizeof m_ghostFire234);  // [CHOSEN, not recovered] memset inferred from bulk clear
+
+    m_next = m_head;
+    return true;
+}
 
  
  

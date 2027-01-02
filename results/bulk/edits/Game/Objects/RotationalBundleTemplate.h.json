@@ -7,6 +7,14 @@
     {
       "new": "    bool getRememberExcessInput() const;\n",
       "old": "    bool getRememberExcessInput() const        { return m_rememberExcessInput; }\n"
+    },
+    {
+      "new": "    float getLesserYawAtSpeed() const;\n",
+      "old": "    float getLesserYawAtSpeed() const          { return m_lesserYawAtSpeed; }\n"
+    },
+    {
+      "new": "    float getLesserYawAtSpeed() const; // [CHOSEN, not recovered] out of line, place of definition unproven\n",
+      "old": "    float getLesserYawAtSpeed() const;\n"
     }
   ],
   "version": 1

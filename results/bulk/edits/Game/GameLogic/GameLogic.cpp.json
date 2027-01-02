@@ -571,6 +571,14 @@
     {
       "new": "         it != templates.end(); ++it)\n    {\n        if (*(reinterpret_cast<const bool*>(this) + 0x1b0)) // [CHOSEN, not recovered] raw offset, header member offset is wrong\n            return false;\n        (*it)->preCache();\n",
       "old": "         it != templates.end(); ++it)\n    {\n        if (*(reinterpret_cast<const bool*>(this) + 0x1b0))\n            return false;\n        (*it)->preCache();\n"
+    },
+    {
+      "new": "        if (*(reinterpret_cast<const bool*>(this) + 0x1b0)) // [CHOSEN, not recovered] raw offset, header member offset is wrong\n",
+      "old": "        if (*(reinterpret_cast<const bool*>(this) + 0x1b0))\n"
+    },
+    {
+      "new": "        if (*(reinterpret_cast<const unsigned char*>(this) + 0x1b0)) // [CHOSEN, not recovered] raw offset, header member offset is wrong\n",
+      "old": "        if (*(reinterpret_cast<const unsigned char*>(this) + 0x1b0))\n"
     }
   ],
   "version": 1

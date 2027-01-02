@@ -2,6 +2,7 @@
  
 #include "PlayerRankInfo.h"
 #include "SimpleTokenizer.h"
+#include "../../Core/Debug.h" // [CHOSEN, not recovered] header for inferred diagnostic
 #include "../../Core/Ids.h"
 #include "../../Core/StringUtil.h"
 #include <cstdio> // [CHOSEN, not recovered] only for the invented dead block
@@ -10,6 +11,83 @@
 namespace dice { namespace hfe {
 PlayerRankInfo::PlayerRankInfo() : m_refCount(1) {}
 PlayerRankInfo::~PlayerRankInfo() {}
+void PlayerRankInfo::onGetComplete(const std::string& response) // [CHOSEN, not recovered] parameter name and function position inferred
+{
+    HTTPRequest::onGetComplete(response);
+    if (m_notification) return;
+
+    SimpleTokenizer tokens(response, "\t\n"); // [CHOSEN, not recovered] tokenizer name from existing reconstruction
+    std::string token; // [CHOSEN, not recovered] token name from existing reconstruction
+    tokens.next(token);
+    if (token != "O")
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Invalid rank response " << response; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        return;
+    }
+
+    bool hasData = false; // [CHOSEN, not recovered] flag name from existing reconstruction
+    while (tokens.next(token)) // [CHOSEN, not recovered] outer loop scope inferred from cleanup
+    {
+        if (token == "H")
+        {
+            KeyMap map; // [CHOSEN, not recovered] map name from existing reconstruction
+            m_parser.addKeyMap(map);
+            while (tokens.next(token)) // [CHOSEN, not recovered] header loop exit inferred from cleanup
+            {
+                if (token == "D")
+                {
+                    hasData = true;
+                    unsigned int index = 0; // [CHOSEN, not recovered] index name from existing reconstruction
+                    while (tokens.next(token)) // [CHOSEN, not recovered] data loop exit inferred from cleanup
+                    {
+                        if (token == "D")
+                        {
+                            KeyMap next; // [CHOSEN, not recovered] new map name from existing reconstruction
+                            KeyMap* first = getKeyMap(0); // [CHOSEN, not recovered] first map name from existing reconstruction
+                            for (unsigned int i = 0; i < first->getNumKeys(); ++i) // [CHOSEN, not recovered] loop variable name from existing reconstruction
+                            {
+                                KeyMap::Key key; // [CHOSEN, not recovered] key name from existing reconstruction
+                                key.key = first->getKey(i)->key;
+                                key.value = ""; // [CHOSEN, not recovered] empty string inferred from strlen
+                                next.addKey(key);
+                            }
+                            m_parser.addKeyMap(next);
+                            index = 0;
+                        }
+                        else if (token == "$")
+                            return; // [CHOSEN, not recovered] exit inferred from map cleanup
+                        else
+                        {
+                            KeyMap::Key* key = m_parser.getKeyMap(m_parser.getNumKeyMaps() - 1)->getKey(index); // [CHOSEN, not recovered] key pointer name from existing reconstruction
+                            BF_ASSERT(key); // [CHOSEN, not recovered] removed diagnostic, text guessed
+                            if (key)
+                            {
+                                ++index;
+                                key->value = token;
+                            }
+                        }
+                    }
+                }
+                else if (token == "$")
+                {
+                    if (!hasData) m_parser.clear();
+                    return; // [CHOSEN, not recovered] exit inferred from parser cleanup
+                }
+                else
+                {
+                    KeyMap::Key key; // [CHOSEN, not recovered] key name from existing reconstruction
+                    key.key = token.c_str();
+                    key.value = ""; // [CHOSEN, not recovered] empty string inferred from strlen
+                    m_parser.getKeyMap(m_parser.getNumKeyMaps() - 1)->addKey(key);
+                }
+            }
+            return; // [CHOSEN, not recovered] single map cleanup suggests return
+        }
+        else if (token == "$")
+            return; // [CHOSEN, not recovered] exit inferred from token cleanup
+    }
+}
+ 
 IBase* PlayerRankInfo::create(unsigned int iid, IBase* outer)
 {
     if (outer) return 0;
@@ -96,70 +174,6 @@ bool PlayerRankInfo::getKey(unsigned int index, int keyIndex, std::string& key, 
     value = entry->value;
     return true;
 }
-void PlayerRankInfo::onGetComplete(const std::string& response)
-/* RECON: different 33:24964 */ {
-    HTTPRequest::onGetComplete(response);
-    if (m_notification) return;
-     
-     
-    SimpleTokenizer tokens(response, "\t\n");
-    std::string token;
-    tokens.next(token);
-    if (token != "O") return;
-    bool hasData = false;
-    for (;;)
-    {
-        if (!tokens.next(token)) return;
-        if (token == "H") break;
-        if (token == "$") return;
-    }
-    KeyMap map;
-    m_parser.addKeyMap(map);
-    while (tokens.next(token))
-    {
-        if (token == "D")
-        {
-            hasData = true;
-            unsigned int index = 0;
-            while (tokens.next(token))
-            {
-                if (token == "D")
-                {
-                    KeyMap next;
-                    KeyMap* first = getKeyMap(0);
-                    for (unsigned int i = 0; i < first->getNumKeys(); ++i)
-                    {
-                        KeyMap::Key key;
-                        key.key = first->getKey(i)->key;
-                        key.value = "";
-                        next.addKey(key);
-                    }
-                    m_parser.addKeyMap(next);
-                    index = 0;
-                }
-                else
-                {
-                    if (token == "$") return;
-                    KeyMap::Key* key = m_parser.getKeyMap(m_parser.getNumKeyMaps() - 1)->getKey(index);
-                    if (key) { ++index; key->value = token; }
-                }
-            }
-        }
-        else if (token == "$")
-        {
-            if (!hasData) m_parser.clear();
-            return;
-        }
-        else
-        {
-            KeyMap::Key key;
-            key.key = token.c_str();
-            key.value = "";
-            m_parser.getKeyMap(m_parser.getNumKeyMaps() - 1)->addKey(key);
-        }
-    }
-}
- 
 void PlayerRankInfo::onGetFailure(const std::string& error) { HTTPRequest::onGetFailure(error); }
  
 void PlayerRankInfo::onPostComplete(const std::string& response) { HTTPRequest::onPostComplete(response); }

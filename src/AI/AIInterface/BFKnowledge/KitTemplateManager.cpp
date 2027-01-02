@@ -8,6 +8,7 @@
 
 #include "../../AIDLL/AI/Main/CommonSingletonServer.h"
 #include "../../../Core/ClassManager.h"
+#include "../../../Core/Debug.h" // [CHOSEN, not recovered] include added for guessed assert
 #include "../../../IO/Console/Console.h"
 #include "../SingletonServer.h"    
 
@@ -65,13 +66,15 @@ KitTemplateManager::~KitTemplateManager()
 
  
 std::string KitTemplateManager::create(std::string name, KitType type)
-/* RECON: different 33:56111 */ {
+{
     if (type == static_cast<KitType>(13))
         return "Error: Template '" + name + "' is of type 'KTNoKit'";
 
-    if (m_byName.find(name) != m_byName.end())
+    std::map<std::string, KitTemplate*>::iterator it = m_byName.find(name);  // [CHOSEN, not recovered] name guessed, slot shows a local
+    if (it != m_byName.end())
     {
         m_active = m_byName.end();
+        BF_ASSERT(!"Template already exists");  // [CHOSEN, not recovered] removed diagnostic, text guessed
         return "Error: Template '" + name + "' already exists";
     }
 
@@ -84,7 +87,7 @@ std::string KitTemplateManager::create(std::string name, KitType type)
 
     m_byName[name] = kit;
     m_byKitType[type] = kit;
-    std::map<std::string, KitTemplate*>::iterator found = 0;
+    std::map<std::string, KitTemplate*>::iterator found = 0;  // [CHOSEN, not recovered] name guessed, zero store from listing
     found = m_byName.find(name);
     m_active = found;
     const std::string& file = io::mainConsole->getWorkingFile();
