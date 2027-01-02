@@ -45,7 +45,7 @@ inline bool springStateChanged(const Vec3& next, const Vec3& prev) // [CHOSEN, n
 #endif
 }
 io::RegistredNetworkStats SpringNetworkable::m_stats("SpringNetworkable", springStatsColour());
-int SpringNetworkable::globalUseSpringFix = 1;
+bool SpringNetworkable::globalUseSpringFix = true; // [CHOSEN, not recovered] preserve existing enabled default
 
  
  
@@ -267,79 +267,77 @@ bool SpringNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
  
  
  
-void SpringNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive,
-                                     io::BaseLineData*  , int  )
-/* RECON: different 33:38235 */ {
-    m_updateStartBitPos = stream.getBitPosition();                                
-    world::PhysicsSpring* const spring = static_cast<world::PhysicsSpring*>(
-        static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(m_object)));
+static inline float readWheelSpin(io::BitStream& stream) // [CHOSEN, not recovered] local decoder for floating point division
+/* RECON: unverified */ { // [CHOSEN, not recovered] inferred inline decoder body
+    unsigned int maximum = 65535; // [CHOSEN, not recovered] unsigned local for converted divisor
+    const float t = static_cast<float>(static_cast<double>(stream.readUnsigned(16)) / maximum); // [CHOSEN, not recovered] round double quotient to float
+    float value = t + t - 1.0f; // [CHOSEN, not recovered] midpoint inferred from existing encoder
+    if (fabsf(value) <= 3.0518044e-05f) // [CHOSEN, not recovered] threshold from existing spring arithmetic
+        value = 0.0f; // [CHOSEN, not recovered] zero small wheel spin values
+    return value * 256.0f; // [CHOSEN, not recovered] scale inferred from existing encoder
+} // [CHOSEN, not recovered] end inferred inline decoder
 
-    unsigned int present = 0;
-    const bool roomForNextUpdate = makeRoomForNextUpdate(ghostActive);
+void SpringNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bool ghostActive, // [CHOSEN, not recovered] parameter names from existing declaration
+                                     io::BaseLineData*, int) // [CHOSEN, not recovered] unused arguments left unnamed
+{
+    m_updateStartBitPos = stream.getBitPosition();
+    world::PhysicsSpring* const spring = static_cast<world::PhysicsSpring*>( // [CHOSEN, not recovered] local name from existing implementation
+        static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(m_object))); // [CHOSEN, not recovered] retain existing physics node cast
+
+    unsigned int present = 0; // [CHOSEN, not recovered] flag name and declaration order
+    ghostActive = makeRoomForNextUpdate(ghostActive); // [CHOSEN, not recovered] reuse flag per shared stack slot
     if (m_prev != m_next)
-        m_baselines[m_next] = m_baselines[m_prev];                                
+        m_baselines[m_next] = m_baselines[m_prev];
     m_baselines[m_next].time = updateTime;
 
     stream.readBits(&present, 1);
     if (present)
     {
-        BaseLine& rec = m_baselines[m_next];
-
-        Vec3 zero; zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-        rec.position = stream.readHighCompressedVector(zero, 0.0020000001f);
-        zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-        rec.springVector = stream.readHighCompressedVector(zero, 0.0020000001f);
-
-        world::IResponsePhysics* const grip = static_cast<world::IResponsePhysics*>(
-            world::object_detail::LayoutAccess::responsePhysics(m_object));
-        if (m_flag54)
         {
-            if (grip)
+            float* dst = &m_baselines[m_next].position.x; // [CHOSEN, not recovered] contiguous output for vector copy
+            const Vec3 value = stream.readHighCompressedVector(Vec3(), 0.002f); // [CHOSEN, not recovered] named temporary and zero constructor
+            const float* src = &value.x; // [CHOSEN, not recovered] follow Vec3 copy constructor access
+            const float x = src[0], y = src[1], z = src[2]; // [CHOSEN, not recovered] group loads before writing components
+            dst[0] = x; // [CHOSEN, not recovered] write through contiguous destination
+            dst[1] = y; // [CHOSEN, not recovered] write through contiguous destination
+            dst[2] = z; // [CHOSEN, not recovered] write through contiguous destination
+        }
+        {
+            float* dst = &m_baselines[m_next].springVector.x; // [CHOSEN, not recovered] contiguous output for vector copy
+            const Vec3 value = stream.readHighCompressedVector(Vec3(), 0.002f); // [CHOSEN, not recovered] named temporary and zero constructor
+            const float* src = &value.x; // [CHOSEN, not recovered] follow Vec3 copy constructor access
+            const float x = src[0], y = src[1], z = src[2]; // [CHOSEN, not recovered] group loads before writing components
+            dst[0] = x; // [CHOSEN, not recovered] write through contiguous destination
+            dst[1] = y; // [CHOSEN, not recovered] write through contiguous destination
+            dst[2] = z; // [CHOSEN, not recovered] write through contiguous destination
+        }
+
+        world::IResponsePhysics* const grip = static_cast<world::IResponsePhysics*>( // [CHOSEN, not recovered] local name from existing implementation
+            world::object_detail::LayoutAccess::responsePhysics(m_object)); // [CHOSEN, not recovered] existing accessor for response pointer
+        if (m_flag54 && grip && (grip->getPermanentGrip() & 8u) != 0) // [CHOSEN, not recovered] combine successive grip checks
+        {
+            if (stream.readBool()) // [CHOSEN, not recovered] inline one bit equality test
             {
-                if ((grip->getPermanentGrip() & 8u) != 0)             
-                {
-                    unsigned int inRange = 0;
-                    stream.readBits(&inRange, 1);
-                    if (inRange == 1)
-                    {
-                        unsigned int q = 0;
-                        stream.readBits(&q, 16);
-#if DEDICATED && !defined(_MSC_VER)
-                        rec.trailing=spring_state_arithmetic::unpack(q);
-#else
-                        const float t = static_cast<float>(q / 65535.0);
-                        double f = static_cast<double>(t) + static_cast<double>(t) - 1.0;
-                        if (!(std::fabs(f) > 3.0518044e-05))                      
-                            f = 0.0;
-                        rec.trailing = static_cast<float>(f * 256.0);
-#endif
-                        spring->m_wheelSpin = rec.trailing;                      
-                    }
-                }
+                m_baselines[m_next].trailing = readWheelSpin(stream); // [CHOSEN, not recovered] inline read with indexed destination
+                spring->m_wheelSpin = m_baselines[m_next].trailing;
             }
         }
     }
 
     if (stream.hasError())
     {
-         
-        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/SpringNetworkable.cpp", 261, __FUNCTION__)
+        Debug(DebugTypeError, "Game/Objects/Networkables/SpringNetworkable.cpp", 261).getStream() // [CHOSEN, not recovered] stream accessor for observed construction order
             << formatString("error reading data");
         stream.clearError();
         return;
     }
     m_stats.m_readBits += static_cast<int>(stream.getBitPosition() - m_updateStartBitPos);
 
-    if (roomForNextUpdate && present && spring)
+    if (ghostActive && present && spring && globalUseSpringFix) // [CHOSEN, not recovered] combine successive spring fix tests
     {
-        if (globalUseSpringFix)
-        {
-            const BaseLine& rec = m_baselines[m_next];
-            m_object->setRelativePosition(rec.position);                          
-            spring->m_deflection.x = rec.springVector.x;
-            spring->m_deflection.y = rec.springVector.y;
-            spring->m_deflection.z = rec.springVector.z;
-        }
+        m_object->setRelativePosition(m_baselines[m_next].position);
+        const BaseLine& rec = m_baselines[m_next]; // [CHOSEN, not recovered] name for reloaded baseline
+        spring->m_deflection.set(rec.springVector.x, rec.springVector.y, rec.springVector.z); // [CHOSEN, not recovered] component setter as in updateStateMask
     }
 }
 

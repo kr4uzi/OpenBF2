@@ -243,6 +243,10 @@
     {
       "new": "\t\t{\n\t\t\tgsifree(KEYS[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy\n\t\t\tif(VALUES) // [CHOSEN, not recovered] check inferred from corresponding copy\n\t\t\t\tgsifree(VALUES[i]); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy\n\t\t}\n\t\tgsifree(KEYS); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy\n\t\tgsifree(VALUES); // [CHOSEN, not recovered] shared cleanup inferred from corresponding copy\n",
       "old": "\t\t{\n\t\t\tgsifree(KEYS[i]);\n\t\t\tif(VALUES)\n\t\t\t\tgsifree(VALUES[i]);\n\t\t}\n\t\tgsifree(KEYS);\n\t\tgsifree(VALUES);\n"
+    },
+    {
+      "new": "\tgsifree(data->callbackParams); // [CHOSEN, not recovered] final free of params inferred\n",
+      "old": "\tgsifree(data->callbackParams);\n"
     }
   ],
   "version": 1

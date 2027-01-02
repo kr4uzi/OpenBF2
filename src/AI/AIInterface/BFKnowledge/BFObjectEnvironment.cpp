@@ -530,6 +530,83 @@ BFObjectEnvironment::~BFObjectEnvironment()
 
  
  
+void BFObjectEnvironment::getWorldPlayerOccupiedObjects(std::vector<IAIObject*>& out, AIObjectPredicate* filter) const  // [CHOSEN, not recovered] position for registers, parameter names from header
+/* RECON: different 33:16369 */ {
+    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();  // [CHOSEN, not recovered] local name follows sibling
+    std::set<IAIObject*> primaries;  // [CHOSEN, not recovered] retained descriptive set name
+    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)  // [CHOSEN, not recovered] iterator spelling follows sibling
+    {
+        world::IPlayer* const player = *it;  // [CHOSEN, not recovered] local name and constness retained
+        if (!player || !player->getIsAlive() || player->getIsManDown() || !player->getVehicle())  // [CHOSEN, not recovered] combined guard follows sibling
+            continue;  // [CHOSEN, not recovered] early continue follows sibling
+
+        IAIObject* aiObject = static_cast<IAIObject*>(player->getVehicle()->getAIComponent());  // [CHOSEN, not recovered] local name and cast follow sibling
+        if (!aiObject)  // [CHOSEN, not recovered] fallback nesting follows sibling
+        {
+            const unsigned int classId = (*it)->getVehicle()->getTemplate()->getClassID();  // [CHOSEN, not recovered] retained named class identifier
+            if (classId == world::CID_LadderContainerTemplate)  // [CHOSEN, not recovered] comparison uses retained local
+            {
+                world::IObject* const occupying =  // [CHOSEN, not recovered] local name and constness retained
+                    static_cast<world::PlayerControlObject*>((*it)->getVehicle())->getOccupingObject();  // [CHOSEN, not recovered] cast spelling follows sibling
+                if (occupying)  // [CHOSEN, not recovered] null check uses named local
+                    aiObject = static_cast<IAIObject*>(occupying->getAIComponent());  // [CHOSEN, not recovered] cast spelling follows sibling
+            }
+            else if ((*it)->getVehicle()->getTemplate()->getClassID() == world::CID_ParachuteTemplate)  // [CHOSEN, not recovered] branch form follows sibling
+            {
+                world::IPlayerControlObject* const control = static_cast<world::IPlayerControlObject*>(  // [CHOSEN, not recovered] local name and constness retained
+                    (*it)->getVehicle()->queryInterface(world::IID_IPlayerControlObject));  // [CHOSEN, not recovered] interface result kept in local
+                BF_ASSERT(control);  // [CHOSEN, not recovered] removed diagnostic, text guessed
+                aiObject = static_cast<IAIObject*>(control->getOccupingObject()->getAIComponent());  // [CHOSEN, not recovered] cast spelling follows sibling
+            }
+            else if ((*it)->getVehicle()->getTemplate()->getClassID() == world::CID_ZiplineContainerTemplate  // [CHOSEN, not recovered] combined comparison follows sibling
+                     || (*it)->getVehicle()->getTemplate()->getClassID()  // [CHOSEN, not recovered] combined comparison follows sibling
+                            == world::CID_GrapplingHookRopeContainerTemplate)  // [CHOSEN, not recovered] shared branch follows sibling
+            {
+                world::IObject* const occupying =  // [CHOSEN, not recovered] local name and constness retained
+                    static_cast<world::PlayerControlObject*>((*it)->getVehicle())->getOccupingObject();  // [CHOSEN, not recovered] cast spelling follows sibling
+                if (occupying)  // [CHOSEN, not recovered] null check uses named local
+                    aiObject = static_cast<IAIObject*>(occupying->getAIComponent());  // [CHOSEN, not recovered] cast spelling follows sibling
+            }
+            if (!aiObject)  // [CHOSEN, not recovered] guard placement follows sibling
+                continue;  // [CHOSEN, not recovered] early continue follows sibling
+        }
+
+        if (aiObject->isPrimary())  // [CHOSEN, not recovered] retained primary branch nesting
+        {
+            if (filter)  // [CHOSEN, not recovered] filter nesting follows sibling
+            {
+                if (filter->predicate(aiObject))  // [CHOSEN, not recovered] predicate nesting follows sibling
+                    out.push_back(aiObject);  // [CHOSEN, not recovered] separate append follows sibling
+            }
+            else  // [CHOSEN, not recovered] separate unfiltered branch follows sibling
+            {
+                out.push_back(aiObject);  // [CHOSEN, not recovered] separate append follows sibling
+            }
+        }
+        else  // [CHOSEN, not recovered] retained nonprimary branch nesting
+        {
+            primaries.insert(aiObject->getPrimaryObject());  // [CHOSEN, not recovered] retained direct insertion expression
+        }
+    }
+
+    for (std::set<IAIObject*>::const_iterator it = primaries.begin(); it != primaries.end(); ++it)  // [CHOSEN, not recovered] iterator name and form retained
+    {
+        IAIObject* const primary = *it;  // [CHOSEN, not recovered] local name and constness retained
+        if (!primary->getUnit()->isOccupied())  // [CHOSEN, not recovered] nested test matches branch direction
+        {
+            if (filter)  // [CHOSEN, not recovered] filter nesting follows sibling
+            {
+                if (filter->predicate(primary))  // [CHOSEN, not recovered] predicate nesting follows sibling
+                    out.push_back(primary);  // [CHOSEN, not recovered] separate append follows sibling
+            }
+            else  // [CHOSEN, not recovered] separate unfiltered branch follows sibling
+            {
+                out.push_back(primary);  // [CHOSEN, not recovered] separate append follows sibling
+            }
+        }
+    }
+}
+
 void BFObjectEnvironment::getWorldFrustumObjects(std::vector<IAIObject*>& out, const Frustum& frustum, AIObjectPredicate* filter) const
 {
     m_senseObjects.resize(0);
@@ -584,67 +661,6 @@ void BFObjectEnvironment::getWorldPlayerIds(std::vector<int>& out) const
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
     for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
         out.push_back((*it)->getId());
-}
-
-void BFObjectEnvironment::getWorldPlayerOccupiedObjects(std::vector<IAIObject*>& out, AIObjectPredicate* filter) const
-/* RECON: different 33:16369 */ {
-    const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
-    std::set<IAIObject*> primaries;
-    for (std::list<world::IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-    {
-        world::IPlayer* const player = *it;
-        if (!player || !player->getIsAlive() || player->getIsManDown() || !player->getVehicle())
-            continue;
-
-        IAIObject* aiObject = static_cast<IAIObject*>(player->getVehicle()->getAIComponent());
-        if (!aiObject)
-        {
-            const unsigned int classId = player->getVehicle()->getTemplate()->getClassID();
-            if (classId == world::CID_LadderContainerTemplate)
-            {
-                world::IObject* const occupying =
-                    static_cast<world::PlayerControlObject*>(player->getVehicle())->getOccupingObject();
-                if (occupying)
-                    aiObject = static_cast<IAIObject*>(occupying->getAIComponent());
-            }
-            else if (player->getVehicle()->getTemplate()->getClassID() == world::CID_ParachuteTemplate)
-            {
-                world::IPlayerControlObject* const control = static_cast<world::IPlayerControlObject*>(
-                    player->getVehicle()->queryInterface(world::IID_IPlayerControlObject));
-                aiObject = static_cast<IAIObject*>(control->getOccupingObject()->getAIComponent());
-            }
-            else if (player->getVehicle()->getTemplate()->getClassID() == world::CID_ZiplineContainerTemplate
-                     || player->getVehicle()->getTemplate()->getClassID()
-                            == world::CID_GrapplingHookRopeContainerTemplate)
-            {
-                world::IObject* const occupying =
-                    static_cast<world::PlayerControlObject*>(player->getVehicle())->getOccupingObject();
-                if (occupying)
-                    aiObject = static_cast<IAIObject*>(occupying->getAIComponent());
-            }
-            if (!aiObject)
-                continue;
-        }
-
-        if (aiObject->isPrimary())
-        {
-            if (!filter || filter->predicate(aiObject))
-                out.push_back(aiObject);
-        }
-        else
-        {
-            primaries.insert(aiObject->getPrimaryObject());
-        }
-    }
-
-    for (std::set<IAIObject*>::const_iterator it = primaries.begin(); it != primaries.end(); ++it)
-    {
-        IAIObject* const primary = *it;
-        if (primary->getUnit()->isOccupied())
-            continue;
-        if (!filter || filter->predicate(primary))
-            out.push_back(primary);
-    }
 }
 
  

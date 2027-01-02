@@ -38,8 +38,6 @@ inline ::dice::hfe::io::FileInfo& hostFileInfo(TokenizerFileInfo& info)
 #endif
 
  
-const char kEndTokenText[] = "\x03";
-
 }  
 
  
@@ -181,6 +179,206 @@ int Tokenizer::getIntNumber(Token& token)
 
  
  
+bool Tokenizer::init(const char* data, unsigned int size) // [CHOSEN, not recovered] parameter names and overload order inferred
+{
+    clean(); // [CHOSEN, not recovered] prologue omitted from the listing
+
+    Token token; // [CHOSEN, not recovered] retained local token name
+    token.owner = this;
+    unsigned int tokenIndex = 0; // [CHOSEN, not recovered] retained name for token index
+    unsigned int line = 1; // [CHOSEN, not recovered] retained line counter name
+    unsigned int column = 1; // [CHOSEN, not recovered] retained column counter name
+    bool inQuote = false; // [CHOSEN, not recovered] retained quote flag name
+    bool startToken = true; // [CHOSEN, not recovered] retained token boundary flag name
+    bool escaped = false; // [CHOSEN, not recovered] retained escape flag name
+    bool isOperator = false; // [CHOSEN, not recovered] retained operator flag name
+
+    for (unsigned int i = 0; i < size; ++i) // [CHOSEN, not recovered] index name and loop spelling
+    {
+        bool append = false; // [CHOSEN, not recovered] retained append flag name
+        const char c = data[i]; // [CHOSEN, not recovered] retained current character name
+        const char next = (i + 1 == size) ? '\0' : data[i + 1]; // [CHOSEN, not recovered] lookahead name and conditional form
+
+        if (startToken)
+        {
+            startToken = false;
+            if (token.text.size() != 0 || token.type == 3) // [CHOSEN, not recovered] retained combined boundary test
+            {
+                m_tokens.push_back(token);
+                ++m_count;
+                ++tokenIndex;
+                token.text.clear(); // [CHOSEN, not recovered] clear inferred from string mutation
+            }
+            token.line = static_cast<unsigned short>(line); // [CHOSEN, not recovered] retained explicit narrowing cast
+            token.column = static_cast<unsigned short>(column); // [CHOSEN, not recovered] retained explicit narrowing cast
+            token.index = tokenIndex;
+            token.type = 1;
+        }
+
+        ++column;
+
+        switch (c)
+        {
+        case '\n': // [CHOSEN, not recovered] newline inferred from line increment
+            if (inQuote)
+                return false;
+            ++line;
+            startToken = true;
+            column = 1;
+            break;
+
+        case '\r': // [CHOSEN, not recovered] retained carriage return handling
+            break;
+
+        case '\t': // [CHOSEN, not recovered] inferred whitespace case grouping
+        case ' ': // [CHOSEN, not recovered] inferred whitespace case grouping
+            if (inQuote)
+                append = true;
+            else
+                startToken = true;
+            break;
+
+        case '!': case '%': case '&': case '*': case '+': case '-': // [CHOSEN, not recovered] retained operator case grouping
+        case '<': case '=': case '>': case '^': case '|': case '~': // [CHOSEN, not recovered] retained operator case grouping
+            isOperator = true;
+
+        case '(': case ')': case ',': case '.': case ':': // [CHOSEN, not recovered] retained punctuation case grouping
+        case ';': case '[': case ']': case '{': case '}': // [CHOSEN, not recovered] retained punctuation case grouping
+            if (token.text.size() != 0)
+            {
+                if (!inQuote)
+                {
+                    --column;
+                    --i;
+                    startToken = true;
+                }
+                else
+                {
+                    append = true;
+                }
+            }
+            else
+            {
+                append = true;
+                if (!inQuote)
+                {
+                    startToken = true;
+                    token.type = isOperator ? 5 : 4;
+                }
+            }
+            isOperator = false;
+            break;
+
+        case '\'': // [CHOSEN, not recovered] inferred separate apostrophe case
+            if (inQuote && token.type == 3) // [CHOSEN, not recovered] inferred fallthrough into quote handling
+            {
+                append = true;
+                break;
+            }
+        case '"': // [CHOSEN, not recovered] inferred shared quote handling
+            if (inQuote)
+            {
+                if (escaped)
+                {
+                    append = true;
+                    break;
+                }
+                startToken = true;
+            }
+            inQuote = !inQuote;
+            token.type = (c == '\'') ? 2 : 3;
+            break;
+
+        case '/': // [CHOSEN, not recovered] slash inferred from comment checks
+            if (inQuote)
+            {
+                append = true;
+                break;
+            }
+            switch (next) // [CHOSEN, not recovered] inferred dispatch on lookahead
+            {
+            case '/': // [CHOSEN, not recovered] comment case order inferred
+                while (i < size) // [CHOSEN, not recovered] retained line comment loop form
+                {
+                    if (data[i] == '\n')
+                    {
+                        ++line;
+                        startToken = true;
+                        column = 1;
+                        break;
+                    }
+                    ++i;
+                }
+                break;
+
+            case '*': // [CHOSEN, not recovered] comment case order inferred
+            {
+                i += 2;
+                const unsigned int last = size - 1; // [CHOSEN, not recovered] retained named comment scan limit
+                while (i < last) // [CHOSEN, not recovered] retained block comment loop form
+                {
+                    const char ch = data[i]; // [CHOSEN, not recovered] retained named comment character
+                    if (ch == '\n') // [CHOSEN, not recovered] test omitted in listing excerpt
+                    {
+                        ++line;
+                        startToken = true;
+                        column = 1;
+                    }
+                    if (ch == '*' && data[i + 1] == '/')
+                    {
+                        ++i;
+                        break;
+                    }
+                    ++i;
+                    ++column;
+                }
+                break;
+            }
+
+            default: // [CHOSEN, not recovered] isolated slash as default
+                append = true;
+                startToken = true;
+                token.type = 5;
+                break;
+            }
+            break;
+
+        case '\\': // [CHOSEN, not recovered] inferred from escape flag reset
+            append = true;
+            escaped = true;
+            break;
+
+        default: // [CHOSEN, not recovered] retained default character handling
+            append = true;
+            break;
+        }
+
+        if (c != '\\')
+            escaped = false;
+        if (append)
+            token.text += c; // [CHOSEN, not recovered] retained character append spelling
+    }
+
+    if (token.text.size() != 0)
+    {
+        m_tokens.push_back(token);
+        ++m_count;
+    }
+
+    token.index = tokenIndex; // [CHOSEN, not recovered] sentinel assignment order inferred
+    token.line = static_cast<unsigned short>(++line); // [CHOSEN, not recovered] combined increment and narrowing cast
+    token.column = 1;
+    const char* endTokenText = "\x03"; // [CHOSEN, not recovered] local sentinel name and byte inferred
+    token.text = endTokenText; // [CHOSEN, not recovered] local pointer like decimalPoint above
+    m_tokens.push_back(token);
+    return true;
+}
+
+ 
+ 
+ 
+ 
+ 
 bool Tokenizer::init(const char* fileName)
 /* RECON: different 33:49066 */ {
 #if defined(BF2_IMAGE_RENDDX9)
@@ -218,208 +416,6 @@ bool Tokenizer::init(const char* fileName)
     m_fileName = fileName;
     return ok;
 #endif
-}
-
- 
- 
- 
- 
- 
-bool Tokenizer::init(const char* data, unsigned int size)
-/* RECON: different 33:10697 */ {
-    clean();                                                        
-
-    Token token;
-    token.owner = this;
-    unsigned int tokenIndex = 0;
-    unsigned int line = 1;
-    unsigned int column = 1;
-    bool inQuote = false;
-    bool startToken = true;
-    bool escaped = false;
-    bool isOperator = false;
-
-    for (unsigned int i = 0; i < size; ++i)
-    {
-        const char c = data[i];
-        bool append = false;
-        const char next = (i + 1 == size) ? '\0' : data[i + 1];
-
-        if (startToken)
-        {
-            startToken = false;
-            if (token.text.size() != 0 || token.type == 3)          
-            {
-                m_tokens.push_back(token);
-                ++m_count;
-                ++tokenIndex;
-                token.text.clear();                                 
-            }
-            token.line = static_cast<unsigned short>(line);
-            token.index = tokenIndex;
-            token.column = static_cast<unsigned short>(column);
-            token.type = 1;
-        }
-
-        ++column;                                                   
-
-        switch (c)
-        {
-        case '\t':
-        case ' ':
-            if (inQuote)
-                append = true;
-            else
-                startToken = true;
-            break;
-
-        case '\n':
-            if (inQuote)
-                return false;                                       
-            column = 1;
-            ++line;
-            startToken = true;
-            break;
-
-        case '\r':                                                  
-            break;
-
-        case '!': case '%': case '&': case '*': case '+': case '-':
-        case '<': case '=': case '>': case '^': case '|': case '~':
-            isOperator = true;
-             
-        case '(': case ')': case ',': case '.': case ':':
-        case ';': case '[': case ']': case '{': case '}':
-            if (token.text.size() != 0)
-            {
-                if (!inQuote)
-                {
-                     
-                     
-                    --column;
-                    --i;
-                    startToken = true;
-                }
-                else
-                {
-                    append = true;
-                }
-            }
-            else
-            {
-                append = true;
-                if (!inQuote)
-                {
-                    startToken = true;
-                    token.type = isOperator ? 5 : 4;                
-                }
-            }
-            isOperator = false;
-            break;
-
-        case '"':
-        case '\'':
-            if (c == '\'' && inQuote && token.type == 3)
-            {
-                append = true;                                      
-                break;
-            }
-            if (inQuote)
-            {
-                if (escaped)
-                {
-                    append = true;                                  
-                    break;
-                }
-                startToken = true;                                  
-            }
-            inQuote = !inQuote;                                     
-            token.type = (c == '\'') ? 2 : 3;                       
-            break;
-
-        case '/':
-            if (inQuote)
-            {
-                append = true;
-                break;
-            }
-            if (next == '*')
-            {
-                 
-                i += 2;
-                const unsigned int last = size - 1;
-                while (i < last)
-                {
-                    const char ch = data[i];
-                    if (ch == '\n')
-                    {
-                        column = 1;
-                        ++line;
-                        startToken = true;
-                    }
-                    if (ch == '*' && data[i + 1] == '/')
-                    {
-                        ++i;                                        
-                        break;
-                    }
-                    ++i;
-                    ++column;                                       
-                }
-                break;
-            }
-            if (next == '/')
-            {
-                 
-                 
-                while (i < size)
-                {
-                    if (data[i] == '\n')
-                    {
-                        column = 1;
-                        ++line;
-                        startToken = true;
-                        break;
-                    }
-                    ++i;
-                }
-                break;
-            }
-            append = true;                                          
-            startToken = true;                                      
-            token.type = 5;
-            break;
-
-        case '\\':
-            append = true;
-            escaped = true;
-            break;
-
-        default:
-            append = true;
-            break;
-        }
-
-         
-        if (c != '\\')
-            escaped = false;
-        if (append)
-            token.text += c;                                        
-    }
-
-     
-    if (token.text.size() != 0)
-    {
-        m_tokens.push_back(token);
-        ++m_count;
-    }
-
-     
-    token.line = static_cast<unsigned short>(line + 1);
-    token.index = tokenIndex;
-    token.column = 1;
-    token.text = kEndTokenText;
-    m_tokens.push_back(token);
-    return true;
 }
 
 }  

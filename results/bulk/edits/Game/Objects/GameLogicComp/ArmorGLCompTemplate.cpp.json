@@ -55,6 +55,18 @@
     {
       "new": "    {\n        DamageEffects* effects = wreckIt->second;\n        delete effects;\n    }\n",
       "old": "        delete wreckIt->second;\n"
+    },
+    {
+      "new": "void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name, // [CHOSEN, not recovered] parameter names follow sibling methods\n                                         const Vec3& position, const Vec3& direction) // [CHOSEN, not recovered] vector names follow sibling method\n",
+      "old": "void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name,\n                                         const Vec3& position, const Vec3& direction)\n"
+    },
+    {
+      "new": "    IBase* const effectTemplate = objectTemplateManager->getTemplate(name); // [CHOSEN, not recovered] base pointer type and name inferred\n    if (effectTemplate) // [CHOSEN, not recovered] null test phrasing follows siblings\n        turnOffPreCacheOnTemplateAndAllChildren(static_cast<IObjectTemplate*>(effectTemplate)); // [CHOSEN, not recovered] cast from inferred base pointer\n",
+      "old": "    if (objectTemplateManager->getTemplate(name))\n        turnOffPreCacheOnTemplateAndAllChildren(objectTemplateManager->getTemplate(name));\n"
+    },
+    {
+      "new": "    m_queuedEffectNames.push_back(name); // [CHOSEN, not recovered] retained existing name queue identifier\n    m_queuedEffectPos.push_back(position); // [CHOSEN, not recovered] retained existing position queue identifier\n    m_queuedEffectDir.push_back(direction); // [CHOSEN, not recovered] retained existing direction queue identifier\n    m_queuedEffectStates.push_back(damageState); // [CHOSEN, not recovered] retained existing state queue identifier\n    m_queuedEffectFlags.push_back(false); // [CHOSEN, not recovered] retained flag name and false literal\n",
+      "old": "    m_queuedEffectNames.push_back(name);\n    m_queuedEffectPos.push_back(position);\n    m_queuedEffectDir.push_back(direction);\n    m_queuedEffectStates.push_back(damageState);\n    m_queuedEffectFlags.push_back(false);           \n"
     }
   ],
   "version": 1

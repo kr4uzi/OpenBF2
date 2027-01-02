@@ -762,33 +762,46 @@ int ObjectTemplateAdm::getTemplateCategory(const world::IObjectTemplate* objectT
 }
 
 
-void ObjectTemplateAdm::saveTemplateHierarchy2(io::IStream* objects, io::IStream* physics,
-    io::IStream* weapons, const world::IObjectTemplate* objectTemplate, StringHash<std::string>& saved)
-/* RECON: different 33:64070 */ {
-    const int category = getTemplateCategory(objectTemplate);
-    if (!(objectTemplate->getFlags() & 0x10))
+void ObjectTemplateAdm::saveTemplateHierarchy2(io::IStream* objects, io::IStream* physics,  // [CHOSEN, not recovered] stream names inferred from caller
+    io::IStream* weapons, const world::IObjectTemplate* objectTemplate, StringHash<std::string>& saved)  // [CHOSEN, not recovered] parameter names inferred from caller
+{
+    const int category = getTemplateCategory(objectTemplate);  // [CHOSEN, not recovered] local name inferred from call
+    if (!(objectTemplate->getFlags() & 0x10))  // [CHOSEN, not recovered] mask retained from omitted matching prefix
     {
-        std::ostringstream out;
-        out << "\n\nrem *** " << static_cast<const void*>(objectTemplate) << " ***\n";
-        std::string text = out.str();
-        io::IStream* stream = category == 0 ? objects : category == 1 ? physics : weapons;
-        stream->write(text.c_str(), static_cast<unsigned int>(text.size()));
-        makeConsoleScript(objectTemplate, stream);
+        std::ostringstream out;  // [CHOSEN, not recovered] local name follows sibling function
+        out << "\n\nrem *** " << static_cast<const void*>(objectTemplate) << " ***\n";  // [CHOSEN, not recovered] prefix retained from matching code
+        std::string text = out.str();  // [CHOSEN, not recovered] local name follows sibling function
+        if (category == 0)  // [CHOSEN, not recovered] branch syntax inferred from tests
+        {
+            objects->write(text.c_str(), static_cast<unsigned int>(text.size()));
+            makeConsoleScript(objectTemplate, objects);
+        }
+        else if (category == 1)  // [CHOSEN, not recovered] branch syntax inferred from tests
+        {
+            physics->write(text.c_str(), static_cast<unsigned int>(text.size()));
+            makeConsoleScript(objectTemplate, physics);
+        }
+        else
+        {
+            weapons->write(text.c_str(), static_cast<unsigned int>(text.size()));
+            makeConsoleScript(objectTemplate, weapons);
+        }
     }
-    std::string name;
-    __typeof__(static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate))) bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));
+    std::string name;  // [CHOSEN, not recovered] local name follows sibling function
+    world::IBundleTemplate* bundle = static_cast<world::IBundleTemplate*>(  // [CHOSEN, not recovered] local name and cast spelling
+        objectTemplate->queryInterface(world::IID_IBundleTemplate));
     if (bundle)
     {
-        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)
+        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)  // [CHOSEN, not recovered] index name and loop syntax
         {
-            const world::IObjectTemplate* child = getTemplateFromName(name);
+            const world::IObjectTemplate* child = getTemplateFromName(name);  // [CHOSEN, not recovered] local name follows sibling function
             if (child && !(child->getFlags() & 1))
             {
-                const std::string& key = child->getName();
-                const unsigned int bucket = saved.bucketOf(key);
+                const std::string& key = child->getName();  // [CHOSEN, not recovered] local name follows sibling function
+                const unsigned int bucket = saved.bucketOf(key);  // [CHOSEN, not recovered] local and inline helper names inferred
                 if (!saved.exists(key, bucket))
                 {
-                    saved.insert(key, std::string(), bucket);
+                    saved.add(key, bucket);  // [CHOSEN, not recovered] name of inline helper unknown
                     saveTemplateHierarchy2(objects, physics, weapons, child, saved);
                 }
             }

@@ -406,11 +406,11 @@ private:
     ICuller*     m_noCollisionQuadTreeCuller;                   
     ICuller*     m_latencyCompensationCuller;                   
      
-    char         m_unknownBeforeNameHashes[4]; // [CHOSEN, not recovered] gap before the hash, meaning unknown
+    IObject*     m_activeObject; // [CHOSEN, not recovered] active pointer inferred at 0x20
     Hash<std::string, IObject*, StringHashNoCaseHashFunc> m_nameHashes;
     bool         m_isUpdatingObjects;
     std::vector<IObject*> m_removeFromUpdateList;
-    bool         m_deletingAllObjects; // [CHOSEN, not recovered] position in this gap guessed
+    char         m_unknownBeforeUpdateObjects[4]; // [CHOSEN, not recovered] four bytes before update map unexplained
     std::map<unsigned int, IObject*> m_updateObjects;
     std::map<unsigned int, IObject*> m_frameUpdateObjects;
     std::vector<std::pair<float, IObject*> > m_lineCandidates;
@@ -418,7 +418,7 @@ private:
     std::vector<IObject*> m_frameUpdateAddList;
     std::vector<IObject*> m_frameUpdateRemoveList;
     std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;
-    int          m_drawStats; // [CHOSEN, not recovered] position in this gap guessed
+    bool         m_deletingAllObjects; // [CHOSEN, not recovered] flag name inferred for byte 0x90
     std::map<unsigned int, IObject*> m_allRegisteredObjects;
     std::map<unsigned int, IObject*> m_allRegisteredGamePlayObjects; // [CHOSEN, not recovered] position in class layout guessed
     std::vector<IObject*>* m_currentDestroyList;
@@ -426,7 +426,7 @@ private:
     int          m_destroyListIndex; // [CHOSEN, not recovered] position in class layout guessed
     std::vector<IObject*> m_objectTempVector;
     std::map<unsigned int, IObject*> m_objectsFromGrid;
-    IObject*     m_activeObject; // [CHOSEN, not recovered] position in this gap guessed
+    unsigned int m_newId; // [CHOSEN, not recovered] ID counter inferred at 0xe4
 
     struct Message
     {
@@ -442,7 +442,7 @@ private:
     float        m_distanceCullConst; // [CHOSEN, not recovered] position in class layout guessed
     float        m_distanceCullConstPCO; // [CHOSEN, not recovered] position in class layout guessed
     float        m_minCullDistance; // [CHOSEN, not recovered] position in class layout guessed
-    unsigned int m_newId; // [CHOSEN, not recovered] position in this gap guessed
+    int          m_drawStats; // [CHOSEN, not recovered] stats position inferred from accessor size
     ObjectCache* m_objectCache;
     int          m_overrideLineTestLod; // [CHOSEN, not recovered] position in class layout guessed
 };

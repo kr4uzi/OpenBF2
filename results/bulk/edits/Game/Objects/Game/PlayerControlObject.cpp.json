@@ -587,6 +587,62 @@
     {
       "new": " \nFireButtonState::FireButtonState()\n{\n    reset();\n}\n\nint FireButtonState::translateMessage(world::TemplateMessage message)\n{\n    if (message != 6)\n        return message;\n    const int wasFiring = m_count > 0;\n    m_count = 2;\n    return wasFiring + 7;\n}\n\nint FireButtonState::handleUpdate()\n{\n    return (--m_count == 0) ? 9 : 71;\n}\n\nvoid FireButtonState::reset()\n{\n    m_count = 0;\n}\n\nSprintState::SprintState()\n",
       "old": " \nSprintState::SprintState()\n"
+    },
+    {
+      "new": " \nnamespace {\n    struct PcoDecalMatrix  // [CHOSEN, not recovered] matrix type guessed from zero loop\n    {\n        Vec4 rows[4];  // [CHOSEN, not recovered] row type guessed from zero loop\n\n        static void setRow(float* row, float x, float y, float z, float w) { row[0] = x; row[1] = y; row[2] = z; row[3] = w; }  // [CHOSEN, not recovered] helper name and signature guessed\n        PcoDecalMatrix(const Mat4& source)  // [CHOSEN, not recovered] copy constructor form guessed\n        {\n            setRow(&rows[0].x, source.m[0], source.m[1], source.m[2], source.m[3]);  // [CHOSEN, not recovered] row by row copy guessed\n            setRow(&rows[1].x, source.m[4], source.m[5], source.m[6], source.m[7]);  // [CHOSEN, not recovered] row by row copy guessed\n            setRow(&rows[2].x, source.m[8], source.m[9], source.m[10], source.m[11]);  // [CHOSEN, not recovered] row by row copy guessed\n            setRow(&rows[3].x, source.m[12], source.m[13], source.m[14], source.m[15]);  // [CHOSEN, not recovered] row by row copy guessed\n        }\n        Mat4& matrix() { return *reinterpret_cast<Mat4*>(this); }  // [CHOSEN, not recovered] cast of guessed type\n        void mult(const Mat4& rhs)  // [CHOSEN, not recovered] helper name and signature guessed\n        {\n            PcoDecalMatrix lhs(matrix());  // [CHOSEN, not recovered] name of the temporary guessed\n            matrix().mult(lhs.matrix(), rhs);  // [CHOSEN, not recovered] split into helper guessed\n        }\n    };\n\n    struct PcoDecalObject  // [CHOSEN, not recovered] interface name guessed, slots 7 and 8 proven\n    {\n        virtual void unknown0() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot\n        virtual void unknown1() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot\n        virtual void unknown2() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot\n        virtual void unknown3() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot\n        virtual void unknown4() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot\n        virtual void unknown5() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot\n        virtual void unknown6() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot\n        virtual unsigned int add(const Mat4& transform, geom::IDecalTemplate* decalTemplate, float scale,  // [CHOSEN, not recovered] name and parameter types guessed\n                                 void* collisionMesh, void* collisionFaceInfo) = 0;  // [CHOSEN, not recovered] parameter names and types guessed\n        virtual void remove(unsigned int decalId) = 0;  // [CHOSEN, not recovered] name and return type guessed\n    };\n}\n\nvoid PlayerControlObject::enablePlayerDecal(IPlayer* player, bool enable)\n",
+      "old": " \nvoid PlayerControlObject::enablePlayerDecal(IPlayer* player, bool enable)\n"
+    },
+    {
+      "new": "        const IObjectTemplate* decalTemplate =  // [CHOSEN, not recovered] local name guessed\n            objectTemplateManager->getTemplate(std::string(\"decal_defaultPlayerTag\"));\n\n        if (player->getPersonalDecalTemplate())\n",
+      "old": "        const IObjectTemplate* decalTemplate =\n            objectTemplateManager->getTemplate(std::string(\"decal_defaultPlayerTag\"));    \n         \n        if (player->getPersonalDecalTemplate())                                           \n"
+    },
+    {
+      "new": "        IObject* const decalOwner = getDriverDecalObject();  // [CHOSEN, not recovered] local name guessed\n",
+      "old": "        IObject* const decalOwner = getDriverDecalObject();                               \n"
+    },
+    {
+      "new": "        if (!decalOwner->getDecalObject())\n",
+      "old": "        if (!decalOwner->getDecalObject())                                                \n"
+    },
+    {
+      "new": "        PcoDecalObject* const decalObject = static_cast<PcoDecalObject*>(decalOwner->getDecalObject());  // [CHOSEN, not recovered] cast to guessed interface\n",
+      "old": "        void* const decalObject = decalOwner->getDecalObject();                           \n"
+    },
+    {
+      "new": "\n\n        m_driverDecalIds.resize(m_driverDecalTransformations.size());\n",
+      "old": "\n         \n        m_driverDecalIds.resize(m_driverDecalTransformations.size());\n"
+    },
+    {
+      "new": "        std::vector<Mat4>::const_iterator t;  // [CHOSEN, not recovered] declared before the counter, guessed\n        unsigned int idIndex = 0;  // [CHOSEN, not recovered] local name guessed\n        for (t = m_driverDecalTransformations.begin(); t != m_driverDecalTransformations.end(); ++t)\n",
+      "old": "        unsigned int idIndex = 0;\n        for (std::vector<Mat4>::const_iterator t = m_driverDecalTransformations.begin();\n             t != m_driverDecalTransformations.end(); ++t)\n"
+    },
+    {
+      "new": "            PcoDecalMatrix placed(*t);  // [CHOSEN, not recovered] guessed matrix type\n            placed.mult(decalOwner->getAbsoluteTransformation());  // [CHOSEN, not recovered] call of guessed helper\n",
+      "old": "             \n            Mat4 placed;\n            std::memset(&placed, 0, sizeof(placed));\n            placed = *t;\n"
+    },
+    {
+      "new": "            geom::IDecalTemplate* const decal = static_cast<const DecalTemplate*>(decalTemplate)->m_decal;  // [CHOSEN, not recovered] separate local guessed\n            const unsigned int id = decalObject->add(placed.matrix(), decal, 1.0f, 0, 0);  // [CHOSEN, not recovered] local name and cast guessed\n            m_driverDecalIds[idIndex++] = id;\n",
+      "old": "            const Mat4& ownerTransform = decalOwner->getAbsoluteTransformation();         \n\n            Mat4 local;\n            std::memset(&local, 0, sizeof(local));\n            local = placed;\n            placed.mult(local, ownerTransform);\n\n            m_driverDecalIds[idIndex++] = geom::decal_object::add(\n                decalObject, &placed,\n                static_cast<const DecalTemplate*>(decalTemplate)->m_decal,                \n                1.0f, 0, 0);                                                              \n"
+    },
+    {
+      "new": "\n        if (!getDriverDecalObject())\n",
+      "old": "         \n        if (!getDriverDecalObject())                                                      \n"
+    },
+    {
+      "new": "        if (!getDriverDecalObject()->getDecalObject())\n",
+      "old": "        if (!getDriverDecalObject()->getDecalObject())                                    \n"
+    },
+    {
+      "new": "        PcoDecalObject* const decalObject = static_cast<PcoDecalObject*>(getDriverDecalObject()->getDecalObject());  // [CHOSEN, not recovered] cast to guessed interface\n",
+      "old": "        void* const decalObject = getDriverDecalObject()->getDecalObject();\n"
+    },
+    {
+      "new": "            decalObject->remove(m_driverDecalIds[i]);\n",
+      "old": "            geom::decal_object::remove(decalObject, m_driverDecalIds[i]);\n"
+    },
+    {
+      "new": "            decalObject->remove(m_driverDecalIds[i]); // [CHOSEN, not recovered] call through guessed interface slot\n",
+      "old": "            decalObject->remove(m_driverDecalIds[i]);\n"
     }
   ],
   "version": 1

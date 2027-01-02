@@ -2822,61 +2822,87 @@ void PlayerControlObject::setPlayerOnWeapons(IPlayer* player)
 
  
  
+namespace {
+    struct PcoDecalMatrix  // [CHOSEN, not recovered] matrix type guessed from zero loop
+    {
+        Vec4 rows[4];  // [CHOSEN, not recovered] row type guessed from zero loop
+
+        static void setRow(float* row, float x, float y, float z, float w) /* RECON: unverified */ { row[0] = x; row[1] = y; row[2] = z; row[3] = w; }  // [CHOSEN, not recovered] helper name and signature guessed
+        PcoDecalMatrix(const Mat4& source)  // [CHOSEN, not recovered] copy constructor form guessed
+        /* RECON: unverified */ {
+            setRow(&rows[0].x, source.m[0], source.m[1], source.m[2], source.m[3]);  // [CHOSEN, not recovered] row by row copy guessed
+            setRow(&rows[1].x, source.m[4], source.m[5], source.m[6], source.m[7]);  // [CHOSEN, not recovered] row by row copy guessed
+            setRow(&rows[2].x, source.m[8], source.m[9], source.m[10], source.m[11]);  // [CHOSEN, not recovered] row by row copy guessed
+            setRow(&rows[3].x, source.m[12], source.m[13], source.m[14], source.m[15]);  // [CHOSEN, not recovered] row by row copy guessed
+        }
+        Mat4& matrix() /* RECON: unverified */ { return *reinterpret_cast<Mat4*>(this); }  // [CHOSEN, not recovered] cast of guessed type
+        void mult(const Mat4& rhs)  // [CHOSEN, not recovered] helper name and signature guessed
+        /* RECON: unverified */ {
+            PcoDecalMatrix lhs(matrix());  // [CHOSEN, not recovered] name of the temporary guessed
+            matrix().mult(lhs.matrix(), rhs);  // [CHOSEN, not recovered] split into helper guessed
+        }
+    };
+
+    struct PcoDecalObject  // [CHOSEN, not recovered] interface name guessed, slots 7 and 8 proven
+    {
+        virtual void unknown0() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot
+        virtual void unknown1() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot
+        virtual void unknown2() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot
+        virtual void unknown3() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot
+        virtual void unknown4() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot
+        virtual void unknown5() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot
+        virtual void unknown6() = 0;  // [CHOSEN, not recovered] placeholder for an unseen slot
+        virtual unsigned int add(const Mat4& transform, geom::IDecalTemplate* decalTemplate, float scale,  // [CHOSEN, not recovered] name and parameter types guessed
+                                 void* collisionMesh, void* collisionFaceInfo) = 0;  // [CHOSEN, not recovered] parameter names and types guessed
+        virtual void remove(unsigned int decalId) = 0;  // [CHOSEN, not recovered] name and return type guessed
+    };
+}
+
 void PlayerControlObject::enablePlayerDecal(IPlayer* player, bool enable)
-/* RECON: different 33:60159 */ {
+{
     if (enable && player)
     {
-        const IObjectTemplate* decalTemplate =
-            objectTemplateManager->getTemplate(std::string("decal_defaultPlayerTag"));    
-         
-        if (player->getPersonalDecalTemplate())                                           
+        const IObjectTemplate* decalTemplate =  // [CHOSEN, not recovered] local name guessed
+            objectTemplateManager->getTemplate(std::string("decal_defaultPlayerTag"));
+
+        if (player->getPersonalDecalTemplate())
             decalTemplate = player->getPersonalDecalTemplate();
         if (!decalTemplate)
             return;
 
-        IObject* const decalOwner = getDriverDecalObject();                               
+        IObject* const decalOwner = getDriverDecalObject();  // [CHOSEN, not recovered] local name guessed
         if (!decalOwner)
             return;
-        if (!decalOwner->getDecalObject())                                                
+        if (!decalOwner->getDecalObject())
             return;
-        void* const decalObject = decalOwner->getDecalObject();                           
+        PcoDecalObject* const decalObject = static_cast<PcoDecalObject*>(decalOwner->getDecalObject());  // [CHOSEN, not recovered] cast to guessed interface
 
-         
+
         m_driverDecalIds.resize(m_driverDecalTransformations.size());
 
-        unsigned int idIndex = 0;
-        for (std::vector<Mat4>::const_iterator t = m_driverDecalTransformations.begin();
-             t != m_driverDecalTransformations.end(); ++t)
+        std::vector<Mat4>::const_iterator t;  // [CHOSEN, not recovered] declared before the counter, guessed
+        unsigned int idIndex = 0;  // [CHOSEN, not recovered] local name guessed
+        for (t = m_driverDecalTransformations.begin(); t != m_driverDecalTransformations.end(); ++t)
         {
-             
-            Mat4 placed;
-            std::memset(&placed, 0, sizeof(placed));
-            placed = *t;
+            PcoDecalMatrix placed(*t);  // [CHOSEN, not recovered] guessed matrix type
+            placed.mult(decalOwner->getAbsoluteTransformation());  // [CHOSEN, not recovered] call of guessed helper
 
-            const Mat4& ownerTransform = decalOwner->getAbsoluteTransformation();         
-
-            Mat4 local;
-            std::memset(&local, 0, sizeof(local));
-            local = placed;
-            placed.mult(local, ownerTransform);
-
-            m_driverDecalIds[idIndex++] = geom::decal_object::add(
-                decalObject, &placed,
-                static_cast<const DecalTemplate*>(decalTemplate)->m_decal,                
-                1.0f, 0, 0);                                                              
+            geom::IDecalTemplate* const decal = static_cast<const DecalTemplate*>(decalTemplate)->m_decal;  // [CHOSEN, not recovered] separate local guessed
+            const unsigned int id = decalObject->add(placed.matrix(), decal, 1.0f, 0, 0);  // [CHOSEN, not recovered] local name and cast guessed
+            m_driverDecalIds[idIndex++] = id;
         }
     }
     else
     {
-         
-        if (!getDriverDecalObject())                                                      
+
+        if (!getDriverDecalObject())
             return;
-        if (!getDriverDecalObject()->getDecalObject())                                    
+        if (!getDriverDecalObject()->getDecalObject())
             return;
-        void* const decalObject = getDriverDecalObject()->getDecalObject();
+        PcoDecalObject* const decalObject = static_cast<PcoDecalObject*>(getDriverDecalObject()->getDecalObject());  // [CHOSEN, not recovered] cast to guessed interface
 
         for (unsigned int i = 0; i < m_driverDecalIds.size(); ++i)
-            geom::decal_object::remove(decalObject, m_driverDecalIds[i]);
+            decalObject->remove(m_driverDecalIds[i]); // [CHOSEN, not recovered] call through guessed interface slot
 
         m_driverDecalIds.resize(0);
     }

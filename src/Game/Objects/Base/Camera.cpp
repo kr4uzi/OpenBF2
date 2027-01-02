@@ -170,12 +170,12 @@ struct CameraMatrixRow // [CHOSEN, not recovered] invented type for matrix rows
     }
 };
 
-inline void assignCameraMatrix(Mat4& dst, const Mat4& src)
+inline void assignCameraMatrix(Mat4& dst, const Mat4& src) // [CHOSEN, not recovered] invented helper, matrix assignment by rows
 /* RECON: unverified */ {
-    reinterpret_cast<CameraMatrixRow*>(&dst.m[0])->set(src.m[0], src.m[1], src.m[2], src.m[3]);
-    reinterpret_cast<CameraMatrixRow*>(&dst.m[4])->set(src.m[4], src.m[5], src.m[6], src.m[7]);
-    reinterpret_cast<CameraMatrixRow*>(&dst.m[8])->set(src.m[8], src.m[9], src.m[10], src.m[11]);
-    reinterpret_cast<CameraMatrixRow*>(&dst.m[12])->set(src.m[12], src.m[13], src.m[14], src.m[15]);
+    reinterpret_cast<CameraMatrixRow*>(&dst.m[0])->set(src.m[0], src.m[1], src.m[2], src.m[3]); // [CHOSEN, not recovered] part of invented helper
+    reinterpret_cast<CameraMatrixRow*>(&dst.m[4])->set(src.m[4], src.m[5], src.m[6], src.m[7]); // [CHOSEN, not recovered] part of invented helper
+    reinterpret_cast<CameraMatrixRow*>(&dst.m[8])->set(src.m[8], src.m[9], src.m[10], src.m[11]); // [CHOSEN, not recovered] part of invented helper
+    reinterpret_cast<CameraMatrixRow*>(&dst.m[12])->set(src.m[12], src.m[13], src.m[14], src.m[15]); // [CHOSEN, not recovered] part of invented helper
 }
 
 inline void setCameraVector(Vec3& v, float x, float y, float z) // [CHOSEN, not recovered] invented helper, vector set call
@@ -185,16 +185,16 @@ inline void setCameraVector(Vec3& v, float x, float y, float z) // [CHOSEN, not 
     v.z = z; // [CHOSEN, not recovered] part of invented helper
 }
 
-inline void copyCameraMatrix(Mat4& dst, const Mat4& src)
+inline void copyCameraMatrix(Mat4& dst, const Mat4& src) // [CHOSEN, not recovered] invented helper, matrix copy by vectors
 /* RECON: unverified */ {
-    *reinterpret_cast<Vec3*>(&dst.m[0]) = *reinterpret_cast<const Vec3*>(&src.m[0]);
-    dst.m[3] = src.m[3];
-    *reinterpret_cast<Vec3*>(&dst.m[4]) = *reinterpret_cast<const Vec3*>(&src.m[4]);
-    dst.m[7] = src.m[7];
-    *reinterpret_cast<Vec3*>(&dst.m[8]) = *reinterpret_cast<const Vec3*>(&src.m[8]);
-    dst.m[11] = src.m[11];
-    *reinterpret_cast<Vec3*>(&dst.m[12]) = *reinterpret_cast<const Vec3*>(&src.m[12]);
-    dst.m[15] = src.m[15];
+    *reinterpret_cast<Vec3*>(&dst.m[0]) = *reinterpret_cast<const Vec3*>(&src.m[0]); // [CHOSEN, not recovered] part of invented helper
+    dst.m[3] = src.m[3]; // [CHOSEN, not recovered] part of invented helper
+    *reinterpret_cast<Vec3*>(&dst.m[4]) = *reinterpret_cast<const Vec3*>(&src.m[4]); // [CHOSEN, not recovered] part of invented helper
+    dst.m[7] = src.m[7]; // [CHOSEN, not recovered] part of invented helper
+    *reinterpret_cast<Vec3*>(&dst.m[8]) = *reinterpret_cast<const Vec3*>(&src.m[8]); // [CHOSEN, not recovered] part of invented helper
+    dst.m[11] = src.m[11]; // [CHOSEN, not recovered] part of invented helper
+    *reinterpret_cast<Vec3*>(&dst.m[12]) = *reinterpret_cast<const Vec3*>(&src.m[12]); // [CHOSEN, not recovered] part of invented helper
+    dst.m[15] = src.m[15]; // [CHOSEN, not recovered] part of invented helper
 }
 
 inline void clearCameraRows(float* m) // [CHOSEN, not recovered] invented helper, clears four rows
@@ -493,7 +493,7 @@ Camera::Camera(const CameraTemplate* templ)
     , m_isActive(false)
     , m_pcoId(templ->getDefaultPcoId())               
     , m_traceAhead(0.0f, 0.0f, 0.0f)
-    , m_traceOrigin(0.0f, 0.0f, 0.0f)
+    , m_traceOrigin(makeCameraVector(0.0f, 0.0f, 0.0f)) // [CHOSEN, not recovered] invented helper for the store order
     , m_vector200(0.0f, 0.0f, 0.0f) // [CHOSEN, not recovered] member name guessed
     , m_externCameraTrans(Mat4::getIdentity())
     , m_savedViewMode(8)
@@ -530,7 +530,7 @@ Camera::Camera(const CameraTemplate* templ)
     , m_soldierShakeRoll(0.0f)
     , m_soldierShakePitch(0.0f)
     , m_explosionShakeRoll(0.0f)
-/* RECON: different 33:58509 */ {
+{
     setViewMode(static_cast<CameraViewMode>(1), 0, false);
     m_previousViewMode = 1;
     copyCameraVector(m_vector200, makeCameraVector(0.0f, 0.0f, -1.0f)); // [CHOSEN, not recovered] helpers stand for an assignment
@@ -1603,7 +1603,7 @@ void Camera::writeFrame(const Vec3& position, float interval)
     Frame frame;
     if (m_traceBuffer.empty() || !(m_frameTime < m_traceBuffer.front().time + interval))
     {
-        setCameraVector(frame.position, position.x, position.y, position.z);
+        setCameraVector(frame.position, position.x, position.y, position.z); // [CHOSEN, not recovered] helper stands for a set call
         frame.time = m_frameTime;
         m_traceBuffer.insert(m_traceBuffer.end(), frame);
     }
@@ -1866,10 +1866,10 @@ void Camera::changeSubGeometry(unsigned int viewMode, int subGeom)
  
 void Camera::resetChaseCamera()
 /* RECON: different 33:60112 */ {
-    setCameraVector(*reinterpret_cast<Vec3*>(&m_chaseRotation), 0.0f, 0.0f, 0.0f);
+    setCameraVector(*reinterpret_cast<Vec3*>(&m_chaseRotation), 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] helper stands for a set call
     m_chaseDistance = 0.0f;                       
     assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());
-    setCameraVector(m_traceOrigin, m_defaultTransformation.m[12],
+    setCameraVector(m_traceOrigin, m_defaultTransformation.m[12], // [CHOSEN, not recovered] helper stands for a set call
                     m_defaultTransformation.m[13], m_defaultTransformation.m[14]);
 }
 

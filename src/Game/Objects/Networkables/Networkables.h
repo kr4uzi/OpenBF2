@@ -535,7 +535,7 @@ class SpringNetworkable : public io::NetworkableBase, public io::NetworkableObje
 
     static io::RegistredNetworkStats m_stats;        
      
-    static int globalUseSpringFix;
+    static bool globalUseSpringFix; // [CHOSEN, not recovered] byte test suggests boolean flag
 };
 
  

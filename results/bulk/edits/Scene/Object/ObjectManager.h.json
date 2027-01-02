@@ -147,6 +147,26 @@
     {
       "new": "    int          m_overrideLineTestLod; // [CHOSEN, not recovered] position in class layout guessed\n",
       "old": "    int          m_overrideLineTestLod;\n"
+    },
+    {
+      "new": "    IObject*     m_activeObject; // [CHOSEN, not recovered] active pointer inferred at 0x20\n",
+      "old": "    char         m_unknownBeforeNameHashes[4]; // [CHOSEN, not recovered] gap before the hash, meaning unknown\n"
+    },
+    {
+      "new": "    char         m_unknownBeforeUpdateObjects[4]; // [CHOSEN, not recovered] four bytes before update map unexplained\n",
+      "old": "    bool         m_deletingAllObjects; // [CHOSEN, not recovered] position in this gap guessed\n"
+    },
+    {
+      "new": "    bool         m_deletingAllObjects; // [CHOSEN, not recovered] flag name inferred for byte 0x90\n",
+      "old": "    int          m_drawStats; // [CHOSEN, not recovered] position in this gap guessed\n"
+    },
+    {
+      "new": "    unsigned int m_newId; // [CHOSEN, not recovered] ID counter inferred at 0xe4\n",
+      "old": "    IObject*     m_activeObject; // [CHOSEN, not recovered] position in this gap guessed\n"
+    },
+    {
+      "new": "    int          m_drawStats; // [CHOSEN, not recovered] stats position inferred from accessor size\n",
+      "old": "    unsigned int m_newId; // [CHOSEN, not recovered] position in this gap guessed\n"
     }
   ],
   "version": 1

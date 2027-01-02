@@ -91,6 +91,10 @@
     {
       "new": "                      \"Game/Objects/Weapons/SoundComponents/DefaultSoundComp.cpp\", 265, \"\").getStream()\n",
       "old": "                      \"Game/Objects/Weapons/SoundComponents/DefaultSoundComp.cpp\", 265, \"\")\n"
+    },
+    {
+      "new": "    {\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Missing sound Fire1P\"; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        m_sounds[Fire1P] = m_sounds[Fire1POutdoor];\n",
+      "old": "    {\n        m_sounds[Fire1P] = m_sounds[Fire1POutdoor];\n"
     }
   ],
   "version": 1

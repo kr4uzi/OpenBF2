@@ -847,6 +847,30 @@
     {
       "new": "            for (it = m_httpRequestsToRemove.begin(); it != m_httpRequestsToRemove.end(); it++) // [CHOSEN, not recovered] loop form with postincrement chosen\n",
       "old": "            for (it = m_httpRequestsToRemove.begin(); it != m_httpRequestsToRemove.end(); it++)\n"
+    },
+    {
+      "new": "GameServer::~GameServer()\n{\n    BF_ASSERT(m_shutdownComplete);  // [CHOSEN, not recovered] removed diagnostic, text guessed\n\n",
+      "old": "GameServer::~GameServer()\n{\n\n"
+    },
+    {
+      "new": "    if (m_autoRecorder)  // [CHOSEN, not recovered] field name from offset 0xfc\n        delete m_autoRecorder;  // [CHOSEN, not recovered] field name follows recorder declaration\n    if (m_networkableStats)  // [CHOSEN, not recovered] field name from offset 0xbc\n",
+      "old": "\n    if (m_autoRecorder)\n        delete m_autoRecorder;\n    if (m_networkableStats)\n"
+    },
+    {
+      "new": "        delete m_networkableStats;  // [CHOSEN, not recovered] field name follows stats declaration\n        m_networkableStats = 0;  // [CHOSEN, not recovered] null spelling follows existing source\n    }\n    std::map<unsigned char, IClientConnection*>::const_iterator it(0);  // [CHOSEN, not recovered] const iterator and name follow client counts\n    for (it = m_connections.begin(); it != m_connections.end(); ++it)  // [CHOSEN, not recovered] map name follows offset 0x74\n    {\n",
+      "old": "        delete m_networkableStats;\n        m_networkableStats = 0;\n    }\n    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();\n         it != m_connections.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "        IClientConnection* connection = it->second;  // [CHOSEN, not recovered] local name and statement split inferred\n        if (connection)  // [CHOSEN, not recovered] explicit test retained from existing loop\n            delete connection;  // [CHOSEN, not recovered] local name follows connection type\n",
+      "old": "        if (it->second)\n            delete it->second;\n"
+    },
+    {
+      "new": "    if (m_statsMonitor)  // [CHOSEN, not recovered] field name from offset 0x10c\n        delete m_statsMonitor;  // [CHOSEN, not recovered] field name follows monitor declaration\n",
+      "old": "    delete m_statsMonitor;\n"
+    },
+    {
+      "new": "}\n\n\n",
+      "old": "}\n\n\n\n\n"
     }
   ],
   "version": 1

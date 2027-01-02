@@ -484,7 +484,7 @@ static void ciFreeCallbackData(ciCallbackData * data)
 
 	// gsifree the params structure.
 	/////////////////////////////
-	gsifree(data->callbackParams);
+	gsifree(data->callbackParams); // [CHOSEN, not recovered] final free of params inferred
 }
 
 CHATBool ciInitCallbacks(ciConnection * connection)

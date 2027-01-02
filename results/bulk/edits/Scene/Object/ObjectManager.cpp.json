@@ -591,6 +591,78 @@
     {
       "new": "    for (int i = 3; i != -1; --i) // [CHOSEN, not recovered] index name follows resetToIdentity\n    {\n        row[0] = 0.0f; // [CHOSEN, not recovered] identity matrix written out by hand\n        row[1] = 0.0f; // [CHOSEN, not recovered] identity matrix written out by hand\n        row[2] = 0.0f; // [CHOSEN, not recovered] identity matrix written out by hand\n        row[3] = 0.0f; // [CHOSEN, not recovered] identity matrix written out by hand\n        row += 4;\n    }\n    rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f; // [CHOSEN, not recovered] identity matrix written out by hand\n",
       "old": "    for (int i = 3; i != -1; --i) // [CHOSEN, not recovered] index name follows resetToIdentity\n    {\n        row[0] = 0.0f;\n        row[1] = 0.0f;\n        row[2] = 0.0f;\n        row[3] = 0.0f;\n        row += 4;\n    }\n    rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "    m_clientUpdateTick = 0; // [CHOSEN, not recovered] member name follows updateObjects\n    m_deletingAllObjects = true; // [CHOSEN, not recovered] flag name inferred from lifetime\n\n    std::map<unsigned int, IObject*>::const_iterator it; // [CHOSEN, not recovered] iterator name and constness inferred\n    for (it = m_allRegisteredObjects.begin(); it != m_allRegisteredObjects.end(); ++it) // [CHOSEN, not recovered] prefix increment avoids iterator copy\n    {\n",
+      "old": "    m_clientUpdateTick    = 0;                                            \n    m_deletingAllObjects  = true;                                         \n\n    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();\n         it != m_allRegisteredObjects.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "        IObject* const object = it->second; // [CHOSEN, not recovered] local name and const retained\n        if (object && object->getObjectCacheID()) // [CHOSEN, not recovered] combined null and cache checks\n            destroyObject(object);\n",
+      "old": "        IObject* const object = it->second;\n        if (object && object->getObjectCacheID())                         \n            destroyObject(object);                                        \n"
+    },
+    {
+      "new": "    destroyObjects();\n    m_objectCache->deleteAll();\n",
+      "old": "    destroyObjects();                                                     \n    m_objectCache->deleteAll();                                           \n"
+    },
+    {
+      "new": "    destroyObjects();\n\n    for (it = m_allRegisteredObjects.begin(); it != m_allRegisteredObjects.end(); ++it) // [CHOSEN, not recovered] prefix increment avoids iterator copy\n    {\n        IObject* const object = it->second; // [CHOSEN, not recovered] local name and const retained\n        if (object) // [CHOSEN, not recovered] nested null checks retained\n        {\n",
+      "old": "    destroyObjects();\n\n    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();\n         it != m_allRegisteredObjects.end(); ++it)\n    {\n        IObject* const object = it->second;\n        if (object)\n        {\n"
+    },
+    {
+      "new": "            IObject* const parent = object->getParent(); // [CHOSEN, not recovered] parent local and inline accessor inferred\n            if (parent) // [CHOSEN, not recovered] nested null checks retained\n                parent->removeChild(object);\n",
+      "old": "            IObject* const parent = object_detail::LayoutAccess::parent(object);    \n            if (parent)\n                parent->removeChild(object);                              \n"
+    },
+    {
+      "new": "    }\n\n    for (it = m_allRegisteredObjects.begin(); it != m_allRegisteredObjects.end(); ++it) // [CHOSEN, not recovered] prefix increment avoids iterator copy\n    {\n",
+      "old": "    }\n\n    for (std::map<unsigned int, IObject*>::iterator it = m_allRegisteredObjects.begin();\n         it != m_allRegisteredObjects.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "        IObject* const object = it->second; // [CHOSEN, not recovered] local name and const retained\n        if (object->isObjectDestroyed()) // [CHOSEN, not recovered] skip already destroyed objects first\n            continue; // [CHOSEN, not recovered] early continue inferred from branch\n        if (object->getParent()) // [CHOSEN, not recovered] inline parent accessor inferred\n",
+      "old": "        IObject* const object = it->second;\n        if (!object->isObjectDestroyed())                                 \n"
+    },
+    {
+      "new": "            const std::string function(\"\"); // [CHOSEN, not recovered] local name and lifetime inferred\n            Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 574, function).getStream() // [CHOSEN, not recovered] stream access follows initGrid\n                << \"hierarchy error: object still has a parent while deleting all registered objects\";\n",
+      "old": "            if (object_detail::LayoutAccess::parent(object))\n                Debug(DEBUGTYPE_6, \"Scene/Object/ObjectManager.cpp\", 574)\n                    << \"hierarchy error: object still has a parent while deleting all registered objects\";\n            object->forceDestroy();                                       \n"
+    },
+    {
+      "new": "        }\n        object->forceDestroy();\n    }\n    destroyObjects();\n",
+      "old": "        }\n    }\n    destroyObjects();\n"
+    },
+    {
+      "new": "    if (!m_allRegisteredObjects.empty()) // [CHOSEN, not recovered] emptiness check retained before traversal\n",
+      "old": "    if (!m_allRegisteredObjects.empty())                                  \n"
+    },
+    {
+      "new": "    for (it = m_allRegisteredObjects.begin(); it != m_allRegisteredObjects.end(); ++it) // [CHOSEN, not recovered] prefix increment avoids iterator copy\n    {\n        // Only the iterator increment survives in the listing.\n    }\n    m_nameHashes.clear();\n",
+      "old": "    m_nameHashes.clear();                                                 \n"
+    },
+    {
+      "new": "    if (!m_updateObjects.empty()) // [CHOSEN, not recovered] separate check before each clear\n        std::abort(); // [CHOSEN, not recovered] shared abort target inferred\n    m_updateObjects.clear();\n    if (!m_frameUpdateObjects.empty()) // [CHOSEN, not recovered] separate check before each clear\n        std::abort(); // [CHOSEN, not recovered] shared abort target inferred\n    m_frameUpdateObjects.clear();\n",
+      "old": "    if (!m_updateObjects.empty() || !m_frameUpdateObjects.empty())        \n        std::abort();\n"
+    },
+    {
+      "new": "    m_objectsToUpdateInGrid.resize(0); // [CHOSEN, not recovered] resize inferred from erase and insertion\n",
+      "old": "    m_objectsToUpdateInGrid.resize(0);                                    \n"
+    },
+    {
+      "new": "    if (m_gridCuller)\n        m_gridCuller->clear();\n    if (m_quadTreeCuller && m_quadTreeCuller->getNumberOfObjects()) // [CHOSEN, not recovered] separate check for each culler\n        std::abort(); // [CHOSEN, not recovered] shared abort target inferred\n    if (m_noCollisionGridCuller && m_noCollisionGridCuller->getNumberOfObjects()) // [CHOSEN, not recovered] separate check for each culler\n        std::abort(); // [CHOSEN, not recovered] shared abort target inferred\n    if (m_noCollisionQuadTreeCuller && m_noCollisionQuadTreeCuller->getNumberOfObjects()) // [CHOSEN, not recovered] separate check for each culler\n        std::abort(); // [CHOSEN, not recovered] shared abort target inferred\n    if (m_latencyCompensationCuller && m_latencyCompensationCuller->getNumberOfObjects()) // [CHOSEN, not recovered] separate check for each culler\n        std::abort(); // [CHOSEN, not recovered] shared abort target inferred\n",
+      "old": "    if (m_gridCuller)                                                     \n        m_gridCuller->clear();                                            \n    if ((m_quadTreeCuller && m_quadTreeCuller->getNumberOfObjects())\n        || (m_noCollisionGridCuller && m_noCollisionGridCuller->getNumberOfObjects())\n        || (m_noCollisionQuadTreeCuller\n            && m_noCollisionQuadTreeCuller->getNumberOfObjects())\n        || (m_latencyCompensationCuller\n            && m_latencyCompensationCuller->getNumberOfObjects()))\n        std::abort();\n"
+    },
+    {
+      "new": "    m_deletingAllObjects = false; // [CHOSEN, not recovered] flag name inferred from lifetime\n    m_newId = 0; // [CHOSEN, not recovered] ID counter inferred at 0xe4\n    m_activeObject = 0; // [CHOSEN, not recovered] active pointer inferred at 0x20\n    m_gridCullerOptimized = false; // [CHOSEN, not recovered] existing flag name retained\n",
+      "old": "    m_deletingAllObjects  = false;                                        \n    m_newId               = 0;                                            \n    m_activeObject        = 0;                                            \n    m_gridCullerOptimized = false;                                        \n"
+    },
+    {
+      "new": "        row[3] = 0.0f; // [CHOSEN, not recovered] identity matrix written out by hand\n        row += 4; // [CHOSEN, not recovered] identity matrix written out by hand\n    }\n",
+      "old": "        row[3] = 0.0f; // [CHOSEN, not recovered] identity matrix written out by hand\n        row += 4;\n    }\n"
+    },
+    {
+      "new": "    m_updateObjects.clear(); // [CHOSEN, not recovered] clear call added, function not exact\n",
+      "old": "    m_updateObjects.clear();\n"
+    },
+    {
+      "new": "    m_frameUpdateObjects.clear(); // [CHOSEN, not recovered] clear call added, function not exact\n",
+      "old": "    m_frameUpdateObjects.clear();\n"
     }
   ],
   "version": 1

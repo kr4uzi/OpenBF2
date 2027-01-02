@@ -1599,26 +1599,26 @@ void showRadioSpamNotice(Game* game, world::IPlayer* player)
  
  
 GameServer::~GameServer()
-/* RECON: different 33:10904 33:33943 33:54357 */ {
+{
+    BF_ASSERT(m_shutdownComplete);  // [CHOSEN, not recovered] removed diagnostic, text guessed
 
-
-    if (m_autoRecorder)
-        delete m_autoRecorder;
-    if (m_networkableStats)
+    if (m_autoRecorder)  // [CHOSEN, not recovered] field name from offset 0xfc
+        delete m_autoRecorder;  // [CHOSEN, not recovered] field name follows recorder declaration
+    if (m_networkableStats)  // [CHOSEN, not recovered] field name from offset 0xbc
     {
-        delete m_networkableStats;
-        m_networkableStats = 0;
+        delete m_networkableStats;  // [CHOSEN, not recovered] field name follows stats declaration
+        m_networkableStats = 0;  // [CHOSEN, not recovered] null spelling follows existing source
     }
-    for (std::map<unsigned char, IClientConnection*>::iterator it = m_connections.begin();
-         it != m_connections.end(); ++it)
+    std::map<unsigned char, IClientConnection*>::const_iterator it(0);  // [CHOSEN, not recovered] const iterator and name follow client counts
+    for (it = m_connections.begin(); it != m_connections.end(); ++it)  // [CHOSEN, not recovered] map name follows offset 0x74
     {
-        if (it->second)
-            delete it->second;
+        IClientConnection* connection = it->second;  // [CHOSEN, not recovered] local name and statement split inferred
+        if (connection)  // [CHOSEN, not recovered] explicit test retained from existing loop
+            delete connection;  // [CHOSEN, not recovered] local name follows connection type
     }
-    delete m_statsMonitor;
+    if (m_statsMonitor)  // [CHOSEN, not recovered] field name from offset 0x10c
+        delete m_statsMonitor;  // [CHOSEN, not recovered] field name follows monitor declaration
 }
-
-
 
 
 void GameServer::shutdown()

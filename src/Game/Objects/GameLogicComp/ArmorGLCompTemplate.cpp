@@ -283,17 +283,18 @@ void ArmorGLCompTemplate::addWreckEffect(std::string name, Vec3 vec, int damageS
 
  
  
-void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name,
-                                         const Vec3& position, const Vec3& direction)
-/* RECON: different 33:62568 */ {
-    if (objectTemplateManager->getTemplate(name))
-        turnOffPreCacheOnTemplateAndAllChildren(objectTemplateManager->getTemplate(name));
+void ArmorGLCompTemplate::addArmorEffect(int damageState, const std::string& name, // [CHOSEN, not recovered] parameter names follow sibling methods
+                                         const Vec3& position, const Vec3& direction) // [CHOSEN, not recovered] vector names follow sibling method
+{
+    IBase* const effectTemplate = objectTemplateManager->getTemplate(name); // [CHOSEN, not recovered] base pointer type and name inferred
+    if (effectTemplate) // [CHOSEN, not recovered] null test phrasing follows siblings
+        turnOffPreCacheOnTemplateAndAllChildren(static_cast<IObjectTemplate*>(effectTemplate)); // [CHOSEN, not recovered] cast from inferred base pointer
 
-    m_queuedEffectNames.push_back(name);
-    m_queuedEffectPos.push_back(position);
-    m_queuedEffectDir.push_back(direction);
-    m_queuedEffectStates.push_back(damageState);
-    m_queuedEffectFlags.push_back(false);           
+    m_queuedEffectNames.push_back(name); // [CHOSEN, not recovered] retained existing name queue identifier
+    m_queuedEffectPos.push_back(position); // [CHOSEN, not recovered] retained existing position queue identifier
+    m_queuedEffectDir.push_back(direction); // [CHOSEN, not recovered] retained existing direction queue identifier
+    m_queuedEffectStates.push_back(damageState); // [CHOSEN, not recovered] retained existing state queue identifier
+    m_queuedEffectFlags.push_back(false); // [CHOSEN, not recovered] retained flag name and false literal
 }
 void ArmorGLCompTemplate::addArmorEffectSpectacular(int damageState, const std::string& name,
                                                     const Vec3& position, const Vec3& direction)

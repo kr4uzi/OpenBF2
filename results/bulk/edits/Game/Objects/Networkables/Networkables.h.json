@@ -119,6 +119,10 @@
     {
       "new": "          float speed[3];\n",
       "old": "          float speed[3];                  \n"
+    },
+    {
+      "new": "    static bool globalUseSpringFix; // [CHOSEN, not recovered] byte test suggests boolean flag\n",
+      "old": "    static int globalUseSpringFix;\n"
     }
   ],
   "version": 1

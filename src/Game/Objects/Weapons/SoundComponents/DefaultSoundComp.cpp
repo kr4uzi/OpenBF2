@@ -78,7 +78,7 @@ DefaultSoundComp::DefaultSoundComp(DefaultSoundCompTemplate* objectTemplate)
 }
 
 void DefaultSoundComp::initComponent(WeaponInitEvent& event)
-/* RECON: different 33:21814 */ {
+{
     IObject* const owner = m_initObject;
     m_soundNode = std::auto_ptr<ObjectSoundNode>(new ObjectSoundNode(owner));
     m_lowRoundsPerMinute = event.roundsPerMinute <= 300;
@@ -110,6 +110,7 @@ void DefaultSoundComp::initComponent(WeaponInitEvent& event)
      
     if (!m_sounds[Fire1P])
     {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Missing sound Fire1P"; // [CHOSEN, not recovered] removed diagnostic, text guessed
         m_sounds[Fire1P] = m_sounds[Fire1POutdoor];
         m_sounds[Fire1POutdoor] = 0;
     }

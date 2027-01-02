@@ -52,6 +52,113 @@ extern IBase* spawnManager;
  
  
  
+static inline void normalizeDirection(Vec3& v) // [CHOSEN, not recovered] helper name and signature invented
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of invented helper
+    float scale = v.x * v.x + v.y * v.y + v.z * v.z; // [CHOSEN, not recovered] reused local chosen by trial
+    if (!(std::fabs(scale - 1.0f) < FLT_EPSILON)) // [CHOSEN, not recovered] epsilon value kept, not proven
+    { // [CHOSEN, not recovered] body of invented helper
+        if (std::fabs(scale) < FLT_EPSILON) // [CHOSEN, not recovered] epsilon value kept, not proven
+        { // [CHOSEN, not recovered] body of invented helper
+            v.set(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] body of invented helper
+        } // [CHOSEN, not recovered] body of invented helper
+        else // [CHOSEN, not recovered] body of invented helper
+        { // [CHOSEN, not recovered] body of invented helper
+            scale = 1.0f / sqrtf(scale); // [CHOSEN, not recovered] reused local chosen by trial
+            v.x *= scale; // [CHOSEN, not recovered] body of invented helper
+            v.y *= scale; // [CHOSEN, not recovered] body of invented helper
+            v.z *= scale; // [CHOSEN, not recovered] body of invented helper
+        } // [CHOSEN, not recovered] body of invented helper
+    } // [CHOSEN, not recovered] body of invented helper
+} // [CHOSEN, not recovered] body of invented helper
+
+static inline Vec3 vec3Difference(const Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] helper name and signature invented
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of invented helper
+    const float* a = &self.x; // [CHOSEN, not recovered] pointer reads give the load order
+    const float* b = &rhs.x; // [CHOSEN, not recovered] pointer reads give the load order
+    return Vec3(a[0] - b[0], a[1] - b[1], a[2] - b[2]); // [CHOSEN, not recovered] body of invented helper
+} // [CHOSEN, not recovered] body of invented helper
+
+static inline Vec3 vec3Addition(const Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] helper name and signature invented
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of invented helper
+    const float* a = &self.x; // [CHOSEN, not recovered] pointer reads give the load order
+    const float* b = &rhs.x; // [CHOSEN, not recovered] pointer reads give the load order
+    return Vec3(a[0] + b[0], a[1] + b[1], a[2] + b[2]); // [CHOSEN, not recovered] body of invented helper
+} // [CHOSEN, not recovered] body of invented helper
+
+struct SpawnTestMatrix // [CHOSEN, not recovered] stands for Mat4's identity constructor
+{ // [CHOSEN, not recovered] body of invented helper type
+    Vec4 rows[4]; // [CHOSEN, not recovered] row member of invented helper type
+    SpawnTestMatrix() /* RECON: unverified */ { rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; } // [CHOSEN, not recovered] constructor of invented helper type
+}; // [CHOSEN, not recovered] body of invented helper type
+
+namespace world { extern IBase* heightmapCluster; } // [CHOSEN, not recovered] declaration repeated for moved function
+
+bool SpawnPoint::findValidSpawnPos(const Vec3& base, Vec3& candidate) // [CHOSEN, not recovered] moved for register state, names guessed
+/* RECON: unverified 33:47129 */ {
+    world::ObjectIgnorePredicator pred(0x100u, world::getRootParent(this));
+    world::IObject* hitObject = 0;
+    Vec3 hitPoint, hitNormal;
+    int hitPart;
+    float testDepth = 4.0f; // [CHOSEN, not recovered] value kept, place and name guessed
+    Vec3 direction = vec3Difference(candidate, base); // [CHOSEN, not recovered] call of invented helper
+    const float distance = std::sqrt(direction.x * direction.x + direction.y * direction.y
+                                     + direction.z * direction.z);
+    normalizeDirection(direction); // [CHOSEN, not recovered] call of invented helper
+
+    world::objectManager->setOverrideLineTestLod(*g_findSpawnPosTestLod);
+    for (int divisor = 1; divisor <= 2; ++divisor)
+    {
+        const float distanceToTry = distance / static_cast<float>(divisor);
+        Vec3 position = vec3Addition(base, direction.scaledBy(distanceToTry)); // [CHOSEN, not recovered] call of invented helper
+#if DEDICATED && !defined(_MSC_VER)
+        float ground = ((float)(static_cast<world::IHeightmapCluster*>(world::heightmapCluster)
+            ->getHeightInWorldCoords(position.x, position.z)));
+#else
+        float ground = static_cast<float>(static_cast<world::IHeightmapCluster*>(world::heightmapCluster)
+            ->getHeightInWorldCoords(position.x, position.z));
+#endif
+        const bool missed = !world::objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart, // [CHOSEN, not recovered] stored negated result chosen by trial
+                position, Vec3(0.0f, -testDepth, 0.0f), &pred, true, false, false, true, 0); // [CHOSEN, not recovered] use of guessed local name
+        if (missed) // [CHOSEN, not recovered] test of guessed local
+        {
+            if (candidate.y - testDepth > ground) // [CHOSEN, not recovered] use of guessed local name
+                continue;
+            position.y = ground + *g_terrainSpawnOffset;
+        }
+        else
+        {
+            const float surface = hitPoint.y > ground ? hitPoint.y : ground; // [CHOSEN, not recovered] separate local chosen by trial
+            position.y = surface + *g_terrainSpawnOffset;
+        }
+
+        world::IObject* rayHit = 0;
+        if (world::checkIfRayHitAnyObjectOrGround(base,
+                vec3Difference(position, Vec3(0.0f, getSoldierYPosOffset(), 0.0f)), // [CHOSEN, not recovered] call of invented helper
+                0, rayHit, true, false, true, 0))
+            continue;
+
+        candidate.set(&position.x); // [CHOSEN, not recovered] existing Vec3 member chosen
+        static SpawnTestMatrix testmat; // [CHOSEN, not recovered] type invented, name testmat is recovered
+        testmat.rows[3].x = position.x; // [CHOSEN, not recovered] access through invented type
+        testmat.rows[3].y = position.y; // [CHOSEN, not recovered] access through invented type
+        testmat.rows[3].z = position.z; // [CHOSEN, not recovered] access through invented type
+        world::ISoldier* soldier = static_cast<world::ISoldier*>(
+            world::getRootParent(this)->queryInterface(world::IID_ISoldier));
+        if (soldier && !soldier->testIfValidTransformation(world::SoldierPose_Stand,
+                reinterpret_cast<const Mat4&>(testmat), false)) // [CHOSEN, not recovered] cast needed by invented type
+        {
+            if (!soldier->testIfValidTransformation(world::SoldierPose_Prone,
+                    reinterpret_cast<const Mat4&>(testmat), false)) // [CHOSEN, not recovered] cast needed by invented type
+                continue;
+            m_bool156 = true;
+        }
+        world::objectManager->setOverrideLineTestLod(-1);
+        return true;
+    }
+    world::objectManager->setOverrideLineTestLod(-1);
+    return false;
+}
+
 bool aiPathfindingMapContains(const Vec3& position)
 /* RECON: unverified */ {
     return static_cast<const ai::IAIPathfindingCourier*>(
@@ -59,8 +166,6 @@ bool aiPathfindingMapContains(const Vec3& position)
 }
 
 
- 
- 
 struct SpawnRandomSeed
 {
     SpawnRandomSeed(unsigned int s) : value(s) /* RECON: unverified */ {}
@@ -69,7 +174,6 @@ struct SpawnRandomSeed
 
 static SpawnRandomSeed rand(1973272912u);
 
- 
 static float randomUnitFloat()
 /* RECON: unverified */ {
     rand.value =
@@ -499,76 +603,6 @@ bool SpawnPoint::getSpawnPosition(Vec3& out, bool checkAI)
  
  
  
-bool SpawnPoint::findValidSpawnPos(const Vec3& base, Vec3& candidate)
-/* RECON: different 33:47129 */ {
-    world::ObjectIgnorePredicator pred(0x100u, world::getRootParent(this));
-    world::IObject* hitObject = 0;
-    Vec3 hitPoint, hitNormal;
-    int hitPart;
-    Vec3 direction(candidate.x - base.x, candidate.y - base.y, candidate.z - base.z);
-    const float lengthSquared = direction.x * direction.x + direction.y * direction.y
-                              + direction.z * direction.z;
-    const float distance = std::sqrt(lengthSquared);
-    if (std::fabs(lengthSquared - 1.0f) >= FLT_EPSILON)
-    {
-        if (std::fabs(lengthSquared) >= FLT_EPSILON)
-        {
-            const float scale = 1.0f / std::sqrt(lengthSquared);
-            direction.x *= scale;
-            direction.y *= scale;
-            direction.z *= scale;
-        }
-        else
-            direction = Vec3::getZero();
-    }
-
-    world::objectManager->setOverrideLineTestLod(*g_findSpawnPosTestLod);
-    for (int divisor = 1; divisor <= 2; ++divisor)
-    {
-        const float distanceToTry = distance / static_cast<float>(divisor);
-        Vec3 position(base.x + direction.x * distanceToTry,
-                         base.y + direction.y * distanceToTry,
-                         base.z + direction.z * distanceToTry);
-#if DEDICATED && !defined(_MSC_VER)
-        float ground = ((float)(static_cast<world::IHeightmapCluster*>(world::heightmapCluster)
-            ->getHeightInWorldCoords(position.x, position.z)));  
-#else
-        float ground = static_cast<float>(static_cast<world::IHeightmapCluster*>(world::heightmapCluster)
-            ->getHeightInWorldCoords(position.x, position.z));
-#endif
-        const Vec3 down(0.0f, -4.0f, 0.0f);
-        if (world::objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
-                position, down, &pred, true, false, false, true, 0))
-            ground = hitPoint.y > ground ? hitPoint.y : ground;
-        else if (candidate.y - 4.0f > ground)
-            continue;
-
-        position.y = ground + *g_terrainSpawnOffset;
-        world::IObject* rayHit = 0;
-        const Vec3 feet(position.x, position.y - getSoldierYPosOffset(), position.z);
-        if (world::checkIfRayHitAnyObjectOrGround(base, feet, 0, rayHit, true, false, true, 0))
-            continue;
-
-        candidate = position;
-        static Mat4 transform = Mat4::getIdentity();
-        transform.m[12] = position.x;
-        transform.m[13] = position.y;
-        transform.m[14] = position.z;
-        world::ISoldier* soldier = static_cast<world::ISoldier*>(
-            world::getRootParent(this)->queryInterface(world::IID_ISoldier));
-        if (soldier && !soldier->testIfValidTransformation(world::SoldierPose_Stand, transform, false))
-        {
-            if (!soldier->testIfValidTransformation(world::SoldierPose_Prone, transform, false))
-                continue;
-            m_bool156 = true;
-        }
-        world::objectManager->setOverrideLineTestLod(-1);
-        return true;
-    }
-    world::objectManager->setOverrideLineTestLod(-1);
-    return false;
-}
-
 
  
  

@@ -30,6 +30,40 @@ namespace hfe {
 
 extern ClassManager* classManager;                   
 
+typedef Hash<std::string, const world::IObjectTemplate*, StringHashNoCaseHashFunc> TemplateNameHash; // [CHOSEN, not recovered] local name for existing hash type
+
+template <> // [CHOSEN, not recovered] specialize only the template name table
+struct TemplateNameHash::Node // [CHOSEN, not recovered] generic node lacks initializing constructor
+{ // [CHOSEN, not recovered] keep existing hash node layout
+    Node() /* RECON: unverified */ {} // [CHOSEN, not recovered] retain default construction for ordinary insert
+    Node(Node* n, const std::string& k, const world::IObjectTemplate* v) // [CHOSEN, not recovered] constructor parameter order inferred from fields
+        : next(n), key(k), value(v) /* RECON: unverified */ {} // [CHOSEN, not recovered] construct key directly in allocated node
+
+    Node* next; // [CHOSEN, not recovered] retain generic node link name
+    std::string key; // [CHOSEN, not recovered] retain generic node key name
+    const world::IObjectTemplate* value; // [CHOSEN, not recovered] retain generic node value name
+}; // [CHOSEN, not recovered] end of specialized node definition
+
+template <> // [CHOSEN, not recovered] separate the observed bucket lookup call
+inline bool TemplateNameHash::exists(const std::string& key, unsigned int bucket) const; // [CHOSEN, not recovered] define after the template creation code
+
+static inline bool hasTemplateName(const TemplateNameHash& names, const std::string& key, unsigned int bucket) // [CHOSEN, not recovered] preserve search string evaluation order
+/* RECON: unverified */ { // [CHOSEN, not recovered] follow existing hash chain lookup
+    for (TemplateNameHash::Node* n = names.m_buckets[bucket]; n; n = n->next) // [CHOSEN, not recovered] iterator name and loop spelling inferred
+    { // [CHOSEN, not recovered] compare keys within this bucket
+        const char* name = key.c_str(); // [CHOSEN, not recovered] evaluate search string before stored key
+        if (hashKeyStrCaseCmp(n->key.c_str(), name) == 0) // [CHOSEN, not recovered] use existing case insensitive comparator
+            return true; // [CHOSEN, not recovered] express match as boolean return
+    } // [CHOSEN, not recovered] end of hash chain traversal
+    return false; // [CHOSEN, not recovered] express miss as boolean return
+} // [CHOSEN, not recovered] end of local name lookup
+
+template <> // [CHOSEN, not recovered] specialize lookup for this hash type
+inline bool TemplateNameHash::exists(const std::string& key) const // [CHOSEN, not recovered] first lookup computes its own bucket
+/* RECON: unverified */ { // [CHOSEN, not recovered] follow existing single argument interface
+    return hasTemplateName(*this, key, bucketOf(key)); // [CHOSEN, not recovered] share comparison with bucket lookup
+} // [CHOSEN, not recovered] end of specialized name lookup
+
 namespace world {
 
  
@@ -154,72 +188,76 @@ void ObjectTemplateManager::readBinary(const std::string&  )
  
  
 
-IObjectTemplate* ObjectTemplateManager::createTemplate(unsigned int classId, const std::string& name)
-/* RECON: different 33:44280 */ {
-    const std::string localName(name);
+IObjectTemplate* ObjectTemplateManager::createTemplate(unsigned int classId, const std::string& name) // [CHOSEN, not recovered] parameter names retained from reconstruction
+{
+    const std::string localName(name); // [CHOSEN, not recovered] local name and constness inferred
 
-     
-    const unsigned int probeBucket =
-        m_objTemplateNameHashes.bucketOf(localName);
-
-    if (m_objTemplateNameHashes.exists(localName, probeBucket))
+    if (m_objTemplateNameHashes.exists(localName)) // [CHOSEN, not recovered] single argument lookup inferred from boolean
     {
-        IObjectTemplate* existing = getTemplate(localName);    
-        setActiveObjectTemplate(existing);                     
-        return existing;                                       
+        IObjectTemplate* existing = getTemplate(localName); // [CHOSEN, not recovered] existing pointer name inferred
+        setActiveObjectTemplate(existing);
+        return existing;
     }
 
-     
-     
-     
-    IObjectTemplate* temp = static_cast<IObjectTemplate*>(
+    IObjectTemplate* temp = static_cast<IObjectTemplate*>( // [CHOSEN, not recovered] pointer name and cast spelling inferred
         classManager->createInstance(classId, IID_IObjectTemplate, 0));
 
     if (!temp)
     {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Failed to create object template " << localName; // [CHOSEN, not recovered] removed diagnostic, text guessed
         setActiveObjectTemplate(0);
         return 0;
     }
 
-     
     if (m_engineInitialized)
-        temp->updateFlags(0x4000, 0);         
-                                              
+        temp->updateFlags(0x4000, 0);
 
     temp->setName(localName);
 
-    if ((temp->getFlags() & 0x2000) != 0)     
-        temp->setId(m_soundObjectTemplateIdCounter++);
+    if ((temp->getFlags() & 0x2000) != 0)
+    {
+        temp->setId(m_soundObjectTemplateIdCounter); // [CHOSEN, not recovered] split from counter increment chosen
+        ++m_soundObjectTemplateIdCounter; // [CHOSEN, not recovered] separate increment statement chosen
+    }
     else
-        temp->setId(m_objectTemplateIdCounter++);
+    {
+        temp->setId(m_objectTemplateIdCounter); // [CHOSEN, not recovered] split from counter increment chosen
+        ++m_objectTemplateIdCounter; // [CHOSEN, not recovered] separate increment statement chosen
+    }
 
     temp->templateInitialize();
 
-     
-    const std::string& workingFile = io::mainConsole->getWorkingFile();
+    const std::string& workingFile = io::mainConsole->getWorkingFile(); // [CHOSEN, not recovered] reference name inferred from console method
     if (!workingFile.empty())
-        m_workingFolders.insert(std::make_pair(temp->getId(), workingFile));
+        m_workingFolders.insert(std::make_pair(temp->getId(), workingFile)); // [CHOSEN, not recovered] pair form inferred from string copies
 
-     
-    m_objTemplateTree.insert(std::make_pair(temp->getId(), static_cast<const IObjectTemplate*>(temp)));
+    m_objTemplateTree.insert(std::make_pair(temp->getId(), static_cast<const IObjectTemplate*>(temp))); // [CHOSEN, not recovered] pair and cast spelling inferred
 
-    io::mainConsole->addAutoComplArgument(localName);          
+    io::mainConsole->addAutoComplArgument(localName);
 
-     
-     
-     
-    const unsigned int insertBucket =
-        m_objTemplateNameHashes.bucketOf(localName);
-    if (!m_objTemplateNameHashes.exists(localName, insertBucket))
-        m_objTemplateNameHashes.insert(localName, temp, insertBucket);    
+    const IObjectTemplate* entry = temp; // [CHOSEN, not recovered] local name for saved pointer
+    const unsigned int insertBucket = m_objTemplateNameHashes.bucketOf(localName); // [CHOSEN, not recovered] bucket variable name inferred
+    if (!m_objTemplateNameHashes.exists(localName, insertBucket)) // [CHOSEN, not recovered] use specialized lookup before inserting
+    {
+        m_objTemplateNameHashes.m_buckets[insertBucket] = // [CHOSEN, not recovered] direct insertion preserves key copy construction
+            new TemplateNameHash::Node(m_objTemplateNameHashes.m_buckets[insertBucket], localName, entry); // [CHOSEN, not recovered] use the specialized node constructor
+    }
 
-     
-     
-    m_globalTemplateList.push_back(temp);
+    m_globalTemplateList.push_back(temp); // [CHOSEN, not recovered] append inferred from list insert position
 
     setActiveObjectTemplate(temp);
     return temp;
 }
+
+} // [CHOSEN, not recovered] leave world for hash specialization
+
+template <> // [CHOSEN, not recovered] specialize the bucket lookup separately
+inline bool TemplateNameHash::exists(const std::string& key, unsigned int bucket) const // [CHOSEN, not recovered] definition follows observed out of line call
+/* RECON: different 33:42127 */ { // [CHOSEN, not recovered] use same comparison in both searches
+    return hasTemplateName(*this, key, bucket); // [CHOSEN, not recovered] reuse name comparison in supplied bucket
+} // [CHOSEN, not recovered] end of specialized bucket lookup
+
+namespace world { // [CHOSEN, not recovered] resume template manager definitions
 
 
  
@@ -600,4 +638,3 @@ std::list<IObjectTemplate*>* ObjectTemplateManager::getGlobalTemplateList()
 }  
 }  
 }  
-/* RECON: missing 33:42127 dice::hfe::Hash::exists */

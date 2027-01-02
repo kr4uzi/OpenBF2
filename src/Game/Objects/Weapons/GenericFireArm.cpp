@@ -1257,113 +1257,6 @@ bool GenericFireArm::requestFire(bool continuing, bool alternate)
  
  
  
-void GenericFireArm::doFire(FireState requestedState, bool followup)
-/* RECON: different 33:18642 */ {
-    int fireCount = 0;
-    int dummyShots = 0;
-    unsigned int sequence = 0;
-    std::vector<IObject*>* firedProjectiles = 0;
-    Vec3 start = Vec3::getZero();
-    Vec3 end = Vec3::getZero();
-    bool allowEffects = true;
-
-    IObjectTemplate* secondary = getSecondaryProjectileTemplate();
-    Soldier* soldier = 0;
-     
-    if (m_parent->getTemplate()->getClassID() == CID_SoldierTemplate)
-        soldier = static_cast<Soldier*>(m_parent);
-
-     
-     
-    if (secondary &&
-        m_parent->getTemplate()->getClassID() == CID_SoldierTemplate)
-    {
-        const ZiplineTemplate* const ziplineTemplate =
-            static_cast<const ZiplineTemplate*>(secondary);
-
-         
-        if (!m_fireComp || !getPlayer() ||
-            getPlayer()->getCurrentFiringButton() != getAltFireInput())
-        {
-            if (!checkAreaToFireZipline(soldier, ziplineTemplate))
-            {
-                eventManager->postEvent(static_cast<EventCategory>(2), 79u, this, 0.0f);
-                return;
-            }
-        }
-        else
-        {
-            if (static_cast<int>(requestedState) == 0)
-            {
-                Vec3 endpoint = Vec3::getZero();
-                if (ziplineTemplate->checkForRopeCreation(
-                        getPlayer(), m_fireComp->getProjectileOrigin(),
-                        soldier->getAbsolutePosition(), endpoint, true, 0) &&
-                    checkAreaToFireZipline(soldier, ziplineTemplate))
-                {
-                    eventManager->postEvent(static_cast<EventCategory>(2), 81u, this, 0.0f);
-                }
-                else
-                {
-                    eventManager->postEvent(static_cast<EventCategory>(2), 80u, this, 0.0f);
-                }
-                m_byte210 = true;
-            }
-            return;
-        }
-    }
-
-    const int requestedStateValue = static_cast<int>(requestedState);
-    if (soldier && !soldier->getCanFireWeapon()
-        && requestedStateValue != 2 && requestedStateValue != 3)
-    {
-        if (m_soundComp)
-            m_soundComp->fireStop(false);
-        return;
-    }
-
-    if (m_targetComp)
-        (void)m_targetComp->getTargetObject();
-    if (m_zoomComp)
-        allowEffects = m_zoomComp->allowEffects();
-
-    int maxShots = 99;
-    int magazines = 99;
-    if (m_ammoComp)
-    {
-        const int ammoInMag = getAmmoInMag(0);
-        if (ammoInMag != -1)
-            maxShots = ammoInMag;
-        const int currentMags = getCurrentNrOfMags();
-        if (currentMags != -1)
-            magazines = currentMags;
-    }
-
-    if (m_fireComp)
-    {
-        m_fireComp->setMaxShots(maxShots, magazines);
-        m_fireComp->setAllowEffects(allowEffects);
-        fireCount = m_fireComp->fire(followup, -1);
-        dummyShots = m_fireComp->getDummyShotsFired();
-        firedProjectiles = m_fireComp->getFiredProjectiles();
-        sequence = m_fireComp->getSequenceNr();
-        start = m_fireComp->getStartPos();
-        end = m_fireComp->getEndPos();
-
-        if (fireCount > 0 && !followup && m_soundComp
-            && m_soundComp->getNoisy() && TriggerManager::m_instance)
-        {
-            TriggerManager::m_instance->handleEvent(TriggerType_Weapon, this, -1);
-        }
-    }
-
-    postFire(requestedState, fireCount, dummyShots, static_cast<int>(sequence),
-             firedProjectiles, start, end);
-}
-
- 
- 
- 
 bool GenericFireArm::checkAreaToFireZipline(Soldier* soldier,
                                              const ZiplineTemplate* ziplineTemplate)
 /* RECON: different 33:38684 */ {
@@ -1458,6 +1351,115 @@ bool GenericFireArm::checkAreaToFireZipline(Soldier* soldier,
 }
 
  
+ 
+ 
+ 
+void GenericFireArm::doFire(FireState requestedState, bool followup) // [CHOSEN, not recovered] parameter names and placement for register state
+{
+    int dummyShots = 0; // [CHOSEN, not recovered] local name follows existing source
+    int fireCount = 0; // [CHOSEN, not recovered] local name follows existing source
+    unsigned int sequence = 0; // [CHOSEN, not recovered] local name and unsigned type retained
+    std::vector<IObject*>* firedProjectiles = 0; // [CHOSEN, not recovered] local name follows existing source
+    Vec3 start; // [CHOSEN, not recovered] default constructor for zero start
+    Vec3 end; // [CHOSEN, not recovered] default constructor for zero end
+    bool allowEffects = true; // [CHOSEN, not recovered] local name follows existing source
+
+    IObjectTemplate* secondary = getSecondaryProjectileTemplate(); // [CHOSEN, not recovered] local name follows existing source
+    Soldier* soldier = 0; // [CHOSEN, not recovered] local name follows existing source
+     
+    if (m_parent->getTemplate()->getClassID() == CID_SoldierTemplate) // [CHOSEN, not recovered] direct parent access as in requestFire
+        soldier = static_cast<Soldier*>(m_parent); // [CHOSEN, not recovered] cast form follows requestFire
+
+     
+     
+    if (secondary && // [CHOSEN, not recovered] short circuit grouping retained
+        m_parent->getTemplate()->getClassID() == CID_SoldierTemplate) // [CHOSEN, not recovered] direct parent access as in requestFire
+    {
+        const ZiplineTemplate* const ziplineTemplate = // [CHOSEN, not recovered] local name and constness retained
+            static_cast<const ZiplineTemplate*>(secondary); // [CHOSEN, not recovered] downcast syntax follows existing source
+
+         
+        if (m_fireComp && getPlayer() && // [CHOSEN, not recovered] check alternate input before fallback
+            getPlayer()->getCurrentFiringButton() == getAltFireInput()) // [CHOSEN, not recovered] positive comparison for alternate input
+        {
+            if (static_cast<int>(requestedState) == 0) // [CHOSEN, not recovered] numeric state cast syntax retained
+            {
+                Vec3 endpoint; // [CHOSEN, not recovered] default constructor for zero endpoint
+                if (ziplineTemplate->checkForRopeCreation( // [CHOSEN, not recovered] short circuit grouping retained
+                        getPlayer(), m_fireComp->getProjectileOrigin(), // [CHOSEN, not recovered] inline arguments follow existing source
+                        soldier->getAbsolutePosition(), endpoint, true, 0) && // [CHOSEN, not recovered] inline arguments follow existing source
+                    checkAreaToFireZipline(soldier, ziplineTemplate)) // [CHOSEN, not recovered] area test shares rope condition
+                {
+                    eventManager->postEvent(static_cast<EventCategory>(2), 81u, this, 0.0f); // [CHOSEN, not recovered] event category cast syntax retained
+                }
+                else
+                {
+                    eventManager->postEvent(static_cast<EventCategory>(2), 80u, this, 0.0f); // [CHOSEN, not recovered] event category cast syntax retained
+                }
+                m_byte210 = true; // [CHOSEN, not recovered] common assignment after both events
+            }
+            return;
+        }
+        if (!checkAreaToFireZipline(soldier, ziplineTemplate)) // [CHOSEN, not recovered] fallback after alternate path returns
+        {
+            eventManager->postEvent(static_cast<EventCategory>(2), 79u, this, 0.0f); // [CHOSEN, not recovered] event category cast syntax retained
+            return;
+        }
+    }
+
+    const bool allowFire = static_cast<int>(requestedState) == 2 // [CHOSEN, not recovered] named state test before soldier check
+                        || static_cast<int>(requestedState) == 3; // [CHOSEN, not recovered] equality pair expresses range check
+    if (soldier && !soldier->getCanFireWeapon() && !allowFire) // [CHOSEN, not recovered] grouped condition for stopping sound
+    {
+        if (m_soundComp)
+            m_soundComp->fireStop(false);
+        return;
+    }
+
+    if (m_targetComp)
+        (void)m_targetComp->getTargetObject(); // [CHOSEN, not recovered] explicit discard of unused result
+    if (m_zoomComp)
+        allowEffects = m_zoomComp->allowEffects(); // [CHOSEN, not recovered] local name follows existing source
+
+    int maxShots; // [CHOSEN, not recovered] local assigned in both branches
+    int magazines; // [CHOSEN, not recovered] local assigned in both branches
+    if (m_ammoComp)
+    {
+        maxShots = getAmmoInMag(0); // [CHOSEN, not recovered] reuse local for ammo count
+        if (maxShots == -1) // [CHOSEN, not recovered] test sentinel after first getter
+            maxShots = 99; // [CHOSEN, not recovered] assign fallback in separate statement
+        magazines = getCurrentNrOfMags(); // [CHOSEN, not recovered] reuse local for magazine count
+        if (magazines == -1) // [CHOSEN, not recovered] test sentinel after second getter
+            magazines = 99; // [CHOSEN, not recovered] assign fallback in separate statement
+    }
+    else // [CHOSEN, not recovered] group missing component defaults
+    {
+        maxShots = 99; // [CHOSEN, not recovered] fallback when component missing
+        magazines = 99; // [CHOSEN, not recovered] share second getter fallback
+    }
+
+    if (m_fireComp)
+    {
+        m_fireComp->setMaxShots(maxShots, magazines); // [CHOSEN, not recovered] argument names follow existing source
+        m_fireComp->setAllowEffects(allowEffects); // [CHOSEN, not recovered] argument name follows existing source
+        fireCount = m_fireComp->fire(followup, -1); // [CHOSEN, not recovered] local and parameter names retained
+        dummyShots = m_fireComp->getDummyShotsFired(); // [CHOSEN, not recovered] local name follows existing source
+        firedProjectiles = m_fireComp->getFiredProjectiles(); // [CHOSEN, not recovered] local name follows existing source
+        sequence = m_fireComp->getSequenceNr(); // [CHOSEN, not recovered] local name follows existing source
+        start = m_fireComp->getStartPos(); // [CHOSEN, not recovered] local name follows existing source
+        end = m_fireComp->getEndPos(); // [CHOSEN, not recovered] local name follows existing source
+
+        if (fireCount > 0 && !followup && m_soundComp // [CHOSEN, not recovered] short circuit grouping retained
+            && m_soundComp->getNoisy() && TriggerManager::m_instance) // [CHOSEN, not recovered] singleton check shares noise condition
+        {
+            TriggerManager::m_instance->handleEvent(TriggerType_Weapon, this, -1); // [CHOSEN, not recovered] trigger enum spelling follows existing source
+        }
+    }
+
+    postFire(requestedState, fireCount, dummyShots, static_cast<int>(sequence), // [CHOSEN, not recovered] sequence cast and local names retained
+             firedProjectiles, start, end); // [CHOSEN, not recovered] argument names follow existing source
+}
+
  
  
  

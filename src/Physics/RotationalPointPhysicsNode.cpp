@@ -155,33 +155,6 @@ const Vec3& RotationalPointPhysicsNode::getPositionalFriction() const     { retu
 const Vec3& RotationalPointPhysicsNode::getRotationalFriction() const     { return m_rotationalFriction; }
 
  
-void RotationalPointPhysicsNode::updatePhysics(float dt)
-/* RECON: different 33:49634 */ {
-    if (!m_enabled)
-        return;
-    if (m_drag > 0.0f)
-    {
-        if (m_mass < 0.0000099999997f)
-            Debug(DEBUGTYPE_6, "Physics/RotationalPointPhysicsNode.cpp", 58)
-                << "Mass 0 when calculating drag.";
-        const float radius = getBoundingRadius();      
-        float u = m_underWater / radius;
-        if (u > 1.0f)
-            u = 1.0f;
-        updatePositionalDragSimple(radius, u * 25.0f + (1.0f - u));
-    }
-    PointPhysicsNode::updatePositionalPhysics(dt);
-    updateRotationalPhysics(dt);
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const __typeof__((physicsSystem()->getGravity())) gravity = (physicsSystem()->getGravity());
-    m_positionalAcceleration.y = ((float)(((((gravity)*((m_gravityModifier))))+((m_positionalAcceleration.y)))));
-#else
-    m_positionalAcceleration.y = physicsSystem()->getGravity() * m_gravityModifier
-                               + m_positionalAcceleration.y;
-#endif
-}
-
 void RotationalPointPhysicsNode::reset(bool full)
 {
     PointPhysicsNode::reset(full);
@@ -225,65 +198,99 @@ void RotationalPointPhysicsNode::setCenterOfCollisionOffset(const Vec3& v)
  
 const Vec3& RotationalPointPhysicsNode::getCenterOfCollisionOffset() const   { return m_centerOfCollisionOffset; }
 
+static inline Vec3 operator+(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] invented local helper operator
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented local helper operator
+    return Vec3(a.x + b.x, a.y + b.y, a.z + b.z); // [CHOSEN, not recovered] operand order chosen from the loads
+} // [CHOSEN, not recovered] invented local helper operator
+
+static inline void operator*=(Vec3& v, float s) // [CHOSEN, not recovered] invented local helper operator
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented local helper operator
+    v.x *= s; // [CHOSEN, not recovered] invented local helper operator
+    v.y *= s; // [CHOSEN, not recovered] invented local helper operator
+    v.z *= s; // [CHOSEN, not recovered] invented local helper operator
+} // [CHOSEN, not recovered] invented local helper operator
+
+static inline float lengthSquared(const Vec3& v) // [CHOSEN, not recovered] invented local helper, name guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented local helper, name guessed
+    return v.x * v.x + v.y * v.y + v.z * v.z; // [CHOSEN, not recovered] term order chosen from the loads
+} // [CHOSEN, not recovered] invented local helper, name guessed
+
+static inline void copyVector(Vec3& v, const Vec3& source) // [CHOSEN, not recovered] invented local helper, name guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented local helper, name guessed
+    float* p = &v.x; // [CHOSEN, not recovered] invented local helper, name guessed
+    p[0] = source.x; // [CHOSEN, not recovered] invented local helper, name guessed
+    p[1] = source.y; // [CHOSEN, not recovered] invented local helper, name guessed
+    p[2] = source.z; // [CHOSEN, not recovered] invented local helper, name guessed
+} // [CHOSEN, not recovered] invented local helper, name guessed
+
+static inline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] invented local helper, name guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented local helper, name guessed
+    row[0] = x; // [CHOSEN, not recovered] invented local helper, name guessed
+    row[1] = y; // [CHOSEN, not recovered] invented local helper, name guessed
+    row[2] = z; // [CHOSEN, not recovered] invented local helper, name guessed
+    row[3] = w; // [CHOSEN, not recovered] invented local helper, name guessed
+} // [CHOSEN, not recovered] invented local helper, name guessed
+
+struct RowMatrix // [CHOSEN, not recovered] stands for Mat4 with constructors
+{ // [CHOSEN, not recovered] stands for Mat4 with constructors
+    Vec4 rows[4]; // [CHOSEN, not recovered] zeroed rows shown by the loops
+    RowMatrix() // [CHOSEN, not recovered] identity constructor, form guessed
+    /* RECON: unverified */ { // [CHOSEN, not recovered] identity constructor, form guessed
+        rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; // [CHOSEN, not recovered] identity constructor, form guessed
+    } // [CHOSEN, not recovered] identity constructor, form guessed
+    RowMatrix(const Mat4& source) // [CHOSEN, not recovered] copy by rows, form guessed
+    /* RECON: unverified */ { // [CHOSEN, not recovered] copy by rows, form guessed
+        setRow(&rows[0].x, source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] row copy by invented helper
+        setRow(&rows[1].x, source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] row copy by invented helper
+        setRow(&rows[2].x, source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] row copy by invented helper
+        setRow(&rows[3].x, source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] row copy by invented helper
+    } // [CHOSEN, not recovered] copy by rows, form guessed
+}; // [CHOSEN, not recovered] stands for Mat4 with constructors
+
+typedef Mat4& (*RotateAboutLine)(Mat4&, float, const Vec3&); // [CHOSEN, not recovered] Mat4.h declares void, listing suggests Mat4&
+
  
  
  
  
 void RotationalPointPhysicsNode::updateRotationalPhysics(float dt)
-/* RECON: different 33:50053 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     
     if (!m_enabled) return;
-    const float accelerationSquared = (((((((m_rotationalAcceleration.y))*((m_rotationalAcceleration.y))))+((((m_rotationalAcceleration.x))*((m_rotationalAcceleration.x))))))+((((m_rotationalAcceleration.z))*((m_rotationalAcceleration.z)))));
-    if (((accelerationSquared)>((1000000.0f))))
-    {
-        float root = sqrtf(accelerationSquared);
-        if (((root)!=(root))) root = (sqrtf(((float)(accelerationSquared))));
-        const float scale = (((1000.0f))/(root));
-        m_rotationalAcceleration.y = ((float)((((m_rotationalAcceleration.y))*(scale))));
-        m_rotationalAcceleration.z = ((float)((((m_rotationalAcceleration.z))*(scale))));
-        m_rotationalAcceleration.x = ((float)((((m_rotationalAcceleration.x))*(scale))));
-    }
-    const float inertia = (((((((0.66666669f))*((m_mass))))*((0.1f))))*((0.1f)));
-    const float scale = (((dt))/(inertia));
-    const float dx = (((((m_rotationalAcceleration.x))+((m_rotationalFriction.x))))*(scale));
-    const float dy = (((((m_rotationalFriction.y))+((m_rotationalAcceleration.y))))*(scale));
-    const float dz = (((((m_rotationalFriction.z))+((m_rotationalAcceleration.z))))*(scale));
-    Vec3 delta(((float)(dx)), ((float)(dy)), ((float)(dz)));
-    const float deltaSquared = ((((dz)*(dz)))+(((((dy)*(dy)))+(((dx)*(dx))))));
-    if (((deltaSquared)>((1000000.0f)))) zero(delta);
-    const Vec3 previous = m_rotationalSpeed;
+    const float accelerationSquared = lengthSquared(m_rotationalAcceleration); // [CHOSEN, not recovered] call of invented local helper
+    if (accelerationSquared > 1000000.0f) // [CHOSEN, not recovered] constant kept from the earlier source
+        m_rotationalAcceleration *= 1000.0f / sqrtf(accelerationSquared); // [CHOSEN, not recovered] call of invented local operator
+    const float scale = dt / (0.66666669f * m_mass * 0.1f * 0.1f); // [CHOSEN, not recovered] constants kept from the earlier source
+    Vec3 delta = (m_rotationalAcceleration + m_rotationalFriction) * scale; // [CHOSEN, not recovered] call of invented local operator
+    if (lengthSquared(delta) > 1000000.0f) // [CHOSEN, not recovered] call of invented local helper
+        delta.set(0.0f, 0.0f, 0.0f);
+    const Vec3& current = m_rotationalSpeed; // [CHOSEN, not recovered] reference chosen from the early address
+    const Vec3 previous(m_rotationalSpeed.x, m_rotationalSpeed.y, m_rotationalSpeed.z); // [CHOSEN, not recovered] component form chosen from the loads
     addRotationalSpeed(delta);
-    m_angularIntegrationVelocity = Vec3(
-        ((float)((((((m_rotationalSpeed.x))+((previous.x))))*((0.5f))))),
-        ((float)((((((m_rotationalSpeed.y))+((previous.y))))*((0.5f))))),
-        ((float)((((0.5f))*((((m_rotationalSpeed.z))+((previous.z))))))));
-    snapSmall(m_angularIntegrationVelocity);
-    const float x = (m_angularIntegrationVelocity.x);
-    const float squared = (((((((m_angularIntegrationVelocity.y))*((m_angularIntegrationVelocity.y))))+(((x)*(x)))))+((((m_angularIntegrationVelocity.z))*((m_angularIntegrationVelocity.z)))));
-    if (((squared)>((0.0000010000001f))))
+    copyVector(m_angularIntegrationVelocity, (previous + current) * 0.5f); // [CHOSEN, not recovered] invented helper and operator, constant kept
+    if (fabsf(m_angularIntegrationVelocity.x) < EPS) m_angularIntegrationVelocity.x = 0.0f; // [CHOSEN, not recovered] snap tolerance value not proven
+    if (fabsf(m_angularIntegrationVelocity.y) < EPS) m_angularIntegrationVelocity.y = 0.0f; // [CHOSEN, not recovered] snap tolerance value not proven
+    if (fabsf(m_angularIntegrationVelocity.z) < EPS) m_angularIntegrationVelocity.z = 0.0f; // [CHOSEN, not recovered] snap tolerance value not proven
+    const float speedSquared = lengthSquared(m_angularIntegrationVelocity); // [CHOSEN, not recovered] call of invented local helper
+    if (speedSquared > 0.0000010000001f) // [CHOSEN, not recovered] constant kept from the earlier source
     {
-        float root = sqrtf(squared);
-        if (((root)!=(root))) root = (sqrtf(((float)(squared))));
-        const float inverse = (((1))/(root));
-        const Vec3 axis(((float)(((x)*(inverse)))),
-                           ((float)((((m_angularIntegrationVelocity.y))*(inverse)))),
-                           ((float)(((inverse)*((m_angularIntegrationVelocity.z))))));
-        const float speed = ((float)(root));
+        const float speed = sqrtf(speedSquared);
+        const Vec3& axis = m_angularIntegrationVelocity / speed; // [CHOSEN, not recovered] bound reference chosen from the early address
         Mat4& transformation = const_cast<Mat4&>(getAbsoluteTransformation());
-        const float degrees = ((float)((((((speed))*((dt))))*((57.295776f)))));
-        if (fabsf(degrees) > 1.19209290e-7f)
+        const float degrees = speed * dt * 57.295776f; // [CHOSEN, not recovered] constant kept from the earlier source
+        if (fabsf(degrees) > 1.19209290e-7f) // [CHOSEN, not recovered] constant kept from the earlier source
         {
-            Mat4 rotation = Mat4::getIdentity();
-            setRotateAboutLine(rotation, degrees, axis);
-            const Mat4 before = transformation;
-            transformation.rotMult(before, rotation);
+            RowMatrix rotation; // [CHOSEN, not recovered] local type stands for Mat4
+            reinterpret_cast<RotateAboutLine>(setRotateAboutLine)(reinterpret_cast<Mat4&>(rotation), degrees, axis); // [CHOSEN, not recovered] casts for returned Mat4& and local type
+            RowMatrix before(transformation); // [CHOSEN, not recovered] local type stands for Mat4
+            transformation.rotMult(reinterpret_cast<Mat4&>(before), reinterpret_cast<Mat4&>(rotation)); // [CHOSEN, not recovered] cast of the local type
         }
         setAbsoluteTransformation(transformation);
     }
-    zero(m_rotationalAcceleration);
-    zero(m_rotationalFriction);
+    clear(m_rotationalAcceleration); // [CHOSEN, not recovered] call of invented local helper
+    clear(m_rotationalFriction); // [CHOSEN, not recovered] call of invented local helper
     m_dwordD0 = 0;
 #else
     if (!m_enabled)
@@ -346,6 +353,33 @@ void RotationalPointPhysicsNode::updateRotationalPhysics(float dt)
     zero(m_rotationalAcceleration);
     zero(m_rotationalFriction);
     m_dwordD0 = 0;
+#endif
+}
+
+void RotationalPointPhysicsNode::updatePhysics(float dt) // [CHOSEN, not recovered] moved here only for register state
+/* RECON: different 33:49634 */ {
+    if (!m_enabled)
+        return;
+    if (m_drag > 0.0f)
+    {
+        if (m_mass < 0.0000099999997f)
+            Debug(DEBUGTYPE_6, "Physics/RotationalPointPhysicsNode.cpp", 58)
+                << "Mass 0 when calculating drag.";
+        const float radius = getBoundingRadius();
+        float u = m_underWater / radius;
+        if (u > 1.0f)
+            u = 1.0f;
+        updatePositionalDragSimple(radius, u * 25.0f + (1.0f - u));
+    }
+    PointPhysicsNode::updatePositionalPhysics(dt);
+    updateRotationalPhysics(dt);
+#if DEDICATED && !defined(_MSC_VER)
+
+    const __typeof__((physicsSystem()->getGravity())) gravity = (physicsSystem()->getGravity());
+    m_positionalAcceleration.y = ((float)(((((gravity)*((m_gravityModifier))))+((m_positionalAcceleration.y)))));
+#else
+    m_positionalAcceleration.y = physicsSystem()->getGravity() * m_gravityModifier
+                               + m_positionalAcceleration.y;
 #endif
 }
 

@@ -19,6 +19,46 @@
     {
       "new": "IObject* GameLogicCollision::playCollisionEffect(const IObjectTemplate*, const Mat4&)\n{\n    char stackSpace[0x10];\n    if (reinterpret_cast<unsigned int>(stackSpace) == 0)\n",
       "old": "IObject* GameLogicCollision::playCollisionEffect(const IObjectTemplate*, const Mat4&)\n{\n    char stackSpace[0x08];\n    if (reinterpret_cast<unsigned int>(stackSpace) == 0)\n"
+    },
+    {
+      "new": "#include \"../../Core/StringUtil.h\"\n#include \"../../Core/Debug.h\" // [CHOSEN, not recovered] needed by the removed diagnostic\n",
+      "old": "#include \"../../Core/StringUtil.h\"                         \n"
+    },
+    {
+      "new": "#endif\n}\n\n",
+      "old": "#endif\n}  \n\n"
+    },
+    {
+      "new": "\n\n\nconst Mat4& GameLogicCollision::getCollisionEffectTransformation(\n",
+      "old": " \n \n \nconst Mat4& GameLogicCollision::getCollisionEffectTransformation(\n"
+    },
+    {
+      "new": "\n\n\nvoid GameLogicCollision::serverHandleCollisionLandOrWater(IObject* other, IObject* self,\n",
+      "old": "\n \n \nvoid GameLogicCollision::serverHandleCollisionLandOrWater(IObject* other, IObject* self,\n"
+    },
+    {
+      "new": " \nvoid GameLogicCollision::CollisionLog::report(GLCollisionType type, IObject* self, IObject* other, // [CHOSEN, not recovered] moved here for register state, parameter names guessed\n                                              int ownMaterial, int otherMaterial, float total, // [CHOSEN, not recovered] parameter names guessed\n                                              float constant, float angle, float speed, float material, // [CHOSEN, not recovered] parameter names guessed\n                                              float mass) // [CHOSEN, not recovered] parameter name guessed\n{\n    if (!enabled)\n        return;\n    if (!enableType1 && type == 1) return;\n    if (!enableType2 && type == 2) return;\n    if (!enableType3 && type == 3) return;\n    if (!enableType4 && type == 4) return;\n    if (suppressRepeats && lastOwnMaterial == otherMaterial && lastOtherMaterial == ownMaterial) // [CHOSEN, not recovered] offsets proven, header's member names look swapped\n        return;\n    lastOwnMaterial = otherMaterial; // [CHOSEN, not recovered] offset proven, member name looks swapped\n    lastOtherMaterial = ownMaterial; // [CHOSEN, not recovered] offset proven, member name looks swapped\n    if (minDamage > total)\n    {\n        if (!(total == -1.0f || (showZeroDamage && total == 0.0f)))\n            return;\n    }\n\n    const std::string otherName = other && showObjectNames ? other->getTemplate()->getName() : \"\"; // [CHOSEN, not recovered] local name and const guessed\n    const std::string selfName = self && showObjectNames ? self->getTemplate()->getName() : \"\"; // [CHOSEN, not recovered] local name and const guessed\n    const std::string rootName = // [CHOSEN, not recovered] local name and const guessed\n        self && showObjectNames ? getRootParent(self)->getTemplate()->getName() : \"\";\n\n    const std::string otherMaterialName = // [CHOSEN, not recovered] local name and const guessed\n        showMaterialNames && materials()->getMaterialById(otherMaterial)\n            ? materials()->getMaterialById(otherMaterial)->getName()\n            : formatString(\"%d\", otherMaterial);\n    const std::string ownMaterialName = // [CHOSEN, not recovered] local name and const guessed\n        showMaterialNames && materials()->getMaterialById(ownMaterial)\n            ? materials()->getMaterialById(ownMaterial)->getName()\n            : formatString(\"%d\", ownMaterial);\n\n    const std::string attacked = formatString(\"%s[m:%s] attacked %s[m:%s]\", otherName.c_str(), // [CHOSEN, not recovered] local name and const guessed\n                                              otherMaterialName.c_str(), selfName.c_str(),\n                                              ownMaterialName.c_str());\n    const std::string damage = // [CHOSEN, not recovered] local name and const guessed\n        detailed ? formatString(\"%s takes damage(total/constant/angle/speed/mat/mass): \"\n                                \"%.2f/%.2f/%.2f/%.2f/%.2f/%.2f\",\n                                rootName.c_str(), total, constant, angle, speed, material, mass)\n                 : formatString(\"%s takes damage: %f\", selfName.c_str(), total);\n    BF_ASSERT(!attacked.empty() && !damage.empty()); // [CHOSEN, not recovered] removed diagnostic, text guessed\n}\n\nvoid GameLogicCollision::doProjectileImpact(int materialA, int materialB,\n",
+      "old": " \nvoid GameLogicCollision::doProjectileImpact(int materialA, int materialB,\n"
+    },
+    {
+      "new": "",
+      "old": " \n \n \nvoid GameLogicCollision::CollisionLog::report(GLCollisionType type, IObject* self, IObject* other,\n                                              int ownMaterial, int otherMaterial, float total,\n                                              float constant, float angle, float speed, float material,\n                                              float mass)\n{\n    if (!enabled)\n        return;\n    if (!enableType1 && type == 1) return;\n    if (!enableType2 && type == 2) return;\n    if (!enableType3 && type == 3) return;\n    if (!enableType4 && type == 4) return;\n    if (suppressRepeats && lastOwnMaterial == ownMaterial && lastOtherMaterial == otherMaterial)\n        return;\n    lastOwnMaterial = ownMaterial;\n    lastOtherMaterial = otherMaterial;\n    if (!(minDamage <= total))\n    {\n        if (!(total == -1.0f || (showZeroDamage && total == 0.0f)))\n            return;\n    }\n"
+    },
+    {
+      "new": "",
+      "old": "    std::string otherName, selfName, rootName;\n    if (other && showObjectNames)\n        otherName = other->getTemplate()->getName();\n    if (self && showObjectNames)\n        selfName = self->getTemplate()->getName();\n    if (self && showObjectNames)\n        rootName = getRootParent(self)->getTemplate()->getName();\n"
+    },
+    {
+      "new": "",
+      "old": "    std::string ownMaterialName, otherMaterialName;\n    if (showMaterialNames && materials()->getMaterialById(ownMaterial))       \n        ownMaterialName = materials()->getMaterialById(ownMaterial)->getName();    \n    else\n        ownMaterialName = formatString(\"%d\", ownMaterial);\n    if (showMaterialNames && materials()->getMaterialById(otherMaterial))\n        otherMaterialName = materials()->getMaterialById(otherMaterial)->getName();\n    else\n        otherMaterialName = formatString(\"%d\", otherMaterial);\n"
+    },
+    {
+      "new": "",
+      "old": "    const std::string attacked = formatString(\"%s[m:%s] attacked %s[m:%s]\", otherName.c_str(),\n                                              otherMaterialName.c_str(), selfName.c_str(),\n                                              ownMaterialName.c_str());\n    std::string line;\n    if (detailed)\n        line = formatString(\"%s takes damage(total/constant/angle/speed/mat/mass): \"\n                            \"%.2f/%.2f/%.2f/%.2f/%.2f/%.2f\",\n                            rootName.c_str(), static_cast<double>(total), static_cast<double>(constant),\n                            static_cast<double>(angle), static_cast<double>(speed),\n                            static_cast<double>(material), static_cast<double>(mass));\n    else\n        line = formatString(\"%s takes damage: %f\", selfName.c_str(), static_cast<double>(total));\n    (void)attacked;\n    (void)line;\n"
+    },
+    {
+      "new": "}\n}  \n}  \n",
+      "old": "}\n\n \n \n\n}  \n}  \n}  \n"
     }
   ],
   "version": 1
