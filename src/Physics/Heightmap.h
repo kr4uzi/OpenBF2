@@ -246,7 +246,7 @@ public:
     virtual void  replaceNonMappedMaterials(int material);
 
      
-    int  createQuadTree(int size);                    
+    void createQuadTree(int size); // [CHOSEN, not recovered] void inferred from missing result setup
                                                       
     float getWaterLevelFromGrid(int x, int z) const;  
      

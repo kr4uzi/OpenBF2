@@ -724,26 +724,29 @@ bool ObjectTemplateAdm::saveVehicleTemplate(const world::IObjectTemplate* object
 }
 
  
-bool ObjectTemplateAdm::saveTemporaryVehicleTemplate(const world::IObjectTemplate* objectTemplate,
-                                                     const std::string&)
-/* RECON: different 33:34949 */ {
-    StringHash<std::string> saved;
-    if (!objectTemplate)
+bool ObjectTemplateAdm::saveTemporaryVehicleTemplate(const world::IObjectTemplate* objectTemplate,  // [CHOSEN, not recovered] parameter name follows sibling functions
+                                                     const std::string&)  // [CHOSEN, not recovered] unused parameter left unnamed
+{
+    StringHash<std::string> saved;  // [CHOSEN, not recovered] local name follows sibling functions
+    if (!objectTemplate)  // [CHOSEN, not recovered] null guard written as early return
         return false;
-    std::string name = objectTemplate->getName();
-    if (!(objectTemplate->getFlags() & 1))
-        return false;
-    const std::string& key = objectTemplate->getName();
-    const unsigned int bucket = saved.bucketOf(key);
-    if (saved.exists(key, bucket))
-        return false;
-    saved.add(key, bucket);  // [CHOSEN, not recovered] same insertion as matching sibling functions
-    io::File file;
-    if (file.open("Objects/Assembly/" + objectTemplate->getName() + "/Temporary.txt",
-                  static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
-        return false;
-    saveVehiclesTemplateHierarchy(file.getStream(), objectTemplate, saved);
-    return true;
+    std::string name = objectTemplate->getName();  // [CHOSEN, not recovered] copy syntax and local name inferred
+    if (objectTemplate->getFlags() & 1)  // [CHOSEN, not recovered] positive guard follows saveTemplateToFile
+    {
+        const std::string& key = objectTemplate->getName();  // [CHOSEN, not recovered] local name follows sibling functions
+        const unsigned int bucket = saved.bucketOf(key);  // [CHOSEN, not recovered] local and inline helper names inferred
+        if (!saved.exists(key, bucket))  // [CHOSEN, not recovered] nested check follows saveTemplateToFile
+        {
+            saved.add(key, bucket);  // [CHOSEN, not recovered] name of inline insertion helper inferred
+            io::File file;  // [CHOSEN, not recovered] local name follows saveVehicleTemplate
+            if (!file.open("Objects/Assembly/" + objectTemplate->getName() + "/Temporary.txt",  // [CHOSEN, not recovered] negated open follows sibling functions
+                           static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))  // [CHOSEN, not recovered] enum cast syntax follows sibling functions
+                return false;
+            saveVehiclesTemplateHierarchy(file.getStream(), objectTemplate, saved);  // [CHOSEN, not recovered] inline stream argument follows saveVehicleTemplate
+            return true;
+        }
+    }
+    return false;  // [CHOSEN, not recovered] shared failure return follows saveTemplateToFile
 }
 
  

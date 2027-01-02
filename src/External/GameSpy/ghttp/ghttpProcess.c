@@ -614,6 +614,62 @@ void ghiDoHostLookup // [CHOSEN, not recovered] placement for request register a
 	}
 }
 
+// Parse the status line.
+static GHTTPBool ghiParseStatus(GHIConnection * connection) // [CHOSEN, not recovered] SDK helper placed for assertion line
+/* RECON: unverified */ {
+	int majorVersion, minorVersion, statusCode, statusStringIndex; // [CHOSEN, not recovered] grouped scan outputs for assertion line
+	int rcode; // [CHOSEN, not recovered] retained separate scan result local
+	char c; // [CHOSEN, not recovered] retained SDK character local
+	GS_ASSERT(connection); // [CHOSEN, not recovered] retained SDK debug pointer check
+	assert(connection->recvBuffer.len > 0); // [CHOSEN, not recovered] assertion macro follows nearby chunk parser
+
+#if defined(_X360) // [CHOSEN, not recovered] retained SDK Xbox formatting guard
+	//Xbox 360 needs "%n" to be manually enabled
+	{ // [CHOSEN, not recovered] retained Xbox formatting scope
+	int oldPrintCountValue = _set_printf_count_output(1); // [CHOSEN, not recovered] retained SDK Xbox formatting setting
+#endif // [CHOSEN, not recovered] retained SDK Xbox formatting guard
+
+	// Parse the string.
+	////////////////////
+	rcode = sscanf(connection->recvBuffer.data, "HTTP/%d.%d %d%n", // [CHOSEN, not recovered] retained assignment of scan result
+		&majorVersion,
+		&minorVersion,
+		&statusCode,
+		&statusStringIndex);
+
+#if defined(_X360) // [CHOSEN, not recovered] retained SDK Xbox formatting guard
+	_set_printf_count_output(oldPrintCountValue); // [CHOSEN, not recovered] retained SDK Xbox formatting restoration
+	} // [CHOSEN, not recovered] retained Xbox formatting scope
+#endif // [CHOSEN, not recovered] retained SDK Xbox formatting guard
+
+	// Check what we got.
+	/////////////////////
+	if((rcode != 3) ||     // Not all fields read. // [CHOSEN, not recovered] retained combined parse failure condition
+		//!*statusString ||  // No status string.  PANTS|9.16.02 - apparently some servers don't return a status string
+		(majorVersion < 1) ||  // Major version is less than 1. // [CHOSEN, not recovered] retained lower bound test spelling
+		(statusCode < 100) ||        // 1xx is lowest status code. // [CHOSEN, not recovered] retained lower bound test spelling
+		(statusCode >= 600))         // 5xx is highest status code. // [CHOSEN, not recovered] retained exclusive upper bound spelling
+	{
+		connection->completed = GHTTPTrue;
+		connection->result = GHTTPBadResponse;
+		return GHTTPFalse; // [CHOSEN, not recovered] retained SDK boolean failure return
+	}
+
+	// Figure out where the status string starts.
+	/////////////////////////////////////////////
+	while((c = connection->recvBuffer.data[statusStringIndex]) != '\0' && isspace(c)) // [CHOSEN, not recovered] retained character assignment within loop test
+		statusStringIndex++; // [CHOSEN, not recovered] retained postfix increment form
+
+	// Set connection members.
+	//////////////////////////
+	connection->statusMajorVersion = majorVersion;
+	connection->statusMinorVersion = minorVersion;
+	connection->statusCode = statusCode;
+	connection->statusStringIndex = statusStringIndex;
+
+	return GHTTPTrue; // [CHOSEN, not recovered] retained SDK boolean success return
+}
+
 /***************
 ** CONNECTING **
 ***************/
@@ -852,70 +908,6 @@ void ghiDoWaiting
 	}
 }
 
-// Parse the status line.
-/////////////////////////
-static GHTTPBool ghiParseStatus
-(
-	GHIConnection * connection
-)
-/* RECON: unverified */ {
-	int majorVersion;
-	int minorVersion;
-	int statusCode;
-	int statusStringIndex;
-	int rcode;
-	char c;
-
-	GS_ASSERT(connection);
-	GS_ASSERT(connection->recvBuffer.len > 0);
-
-#if defined(_X360)
-	//Xbox 360 needs "%n" to be manually enabled
-	{
-	int oldPrintCountValue = _set_printf_count_output(1);
-#endif
-
-	// Parse the string.
-	////////////////////
-	rcode = sscanf(connection->recvBuffer.data, "HTTP/%d.%d %d%n",
-		&majorVersion,
-		&minorVersion,
-		&statusCode,
-		&statusStringIndex);
-
-#if defined(_X360)
-	_set_printf_count_output(oldPrintCountValue);
-	}
-#endif
-
-	// Check what we got.
-	/////////////////////
-	if((rcode != 3) ||     // Not all fields read.
-		//!*statusString ||  // No status string.  PANTS|9.16.02 - apparently some servers don't return a status string
-		(majorVersion < 1) ||  // Major version is less than 1.
-		(statusCode < 100) ||        // 1xx is lowest status code.
-		(statusCode >= 600))         // 5xx is highest status code.
-	{
-		connection->completed = GHTTPTrue;
-		connection->result = GHTTPBadResponse;
-		return GHTTPFalse;
-	}
-
-	// Figure out where the status string starts.
-	/////////////////////////////////////////////
-	while((c = connection->recvBuffer.data[statusStringIndex]) != '\0' && isspace(c))
-		statusStringIndex++;
-
-	// Set connection members.
-	//////////////////////////
-	connection->statusMajorVersion = majorVersion;
-	connection->statusMinorVersion = minorVersion;
-	connection->statusCode = statusCode;
-	connection->statusStringIndex = statusStringIndex;
-
-	return GHTTPTrue;
-}
-
 /*********************
 ** RECEIVING STATUS **
 *********************/
@@ -923,114 +915,98 @@ void ghiDoReceivingStatus
 (
 	GHIConnection * connection
 )
-/* RECON: different 33:50133 */ {
-	char buffer[1024];
-	int bufferLen;
-	GHIRecvResult result;
-	char * endOfStatus;
+{
+	char buffer[1024]; // [CHOSEN, not recovered] retained SDK array declaration form
+	int bufferLen; // [CHOSEN, not recovered] retained SDK receive length local
+	GHIRecvResult result; // [CHOSEN, not recovered] retained SDK result enum local
+	char * endOfStatus; // [CHOSEN, not recovered] retained SDK terminator pointer local
 
-	gsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, "Receiving Status\n");
+	gsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, "Receiving Status\n"); // [CHOSEN, not recovered] retained SDK debug call and text
 
 	// Get data.
 	////////////
-	bufferLen = sizeof(buffer);
-	result = ghiDoReceive(connection, buffer, &bufferLen);
+	bufferLen = sizeof(buffer); // [CHOSEN, not recovered] retained sizeof expression for capacity
+	result = ghiDoReceive(connection, buffer, &bufferLen); // [CHOSEN, not recovered] retained assignment to receive result local
 
 	// Handle error or no data.
 	///////////////////////////
-	if(result == GHIError)
-		return;
-	if(result == GHINoData)
-		return;
+	if(result == GHIError) // [CHOSEN, not recovered] retained separate error test
+		return; // [CHOSEN, not recovered] retained early return on error
+	if(result == GHINoData) // [CHOSEN, not recovered] retained separate no data test
+		return; // [CHOSEN, not recovered] retained early return without data
 
 	// Only append data if we got data.
 	///////////////////////////////////
-	if(result == GHIRecvData)
+	if(result == GHIRecvData) // [CHOSEN, not recovered] retained data only branch form
 	{
 		// Check for encryption.
 		////////////////////////
-		if (connection->encryptor.mEngine != GHTTPEncryptionEngine_None &&
-			connection->encryptor.mEncryptOnBuffer == GHTTPTrue)
+		if (connection->encryptor.mEngine != GHTTPEncryptionEngine_None) // [CHOSEN, not recovered] engine comparison follows receiving headers
 		{
 			// Append new encrypted data to anything we've held over
 			//    We have to do this because we can't decrypt partial SSL messages
-			if (!ghiAppendDataToBuffer(&connection->decodeBuffer, buffer, bufferLen))
-				return;
+			if (!ghiAppendDataToBuffer(&connection->decodeBuffer, buffer, bufferLen)) // [CHOSEN, not recovered] retained encrypted append failure test
+				return; // [CHOSEN, not recovered] retained early return on append failure
 
 			// Decrypt as much as we can
-			if (!ghiDecryptReceivedData(connection))
+			if (!ghiDecryptReceivedData(connection)) // [CHOSEN, not recovered] retained negated decryption result test
 			{
 				connection->completed = GHTTPTrue;
 				connection->result = GHTTPEncryptionError;
-				return;
+				return; // [CHOSEN, not recovered] retained early return on decryption failure
 			}
 		}
-		else
+		else // [CHOSEN, not recovered] retained alternate plain buffer branch
 		{			
 			// Add the data directly to the buffer.
 			///////////////////////////////////////
-			if(!ghiAppendDataToBuffer(&connection->recvBuffer, buffer, bufferLen))
-				return;
+			if(!ghiAppendDataToBuffer(&connection->recvBuffer, buffer, bufferLen)) // [CHOSEN, not recovered] retained plain append failure test
+				return; // [CHOSEN, not recovered] retained early return on append failure
 		}
 	}
 
 	// Check if the status is finished.
 	/////////////////////////////////////
-	endOfStatus = strstr(connection->recvBuffer.data, CRLF);
-	if(endOfStatus)
+	endOfStatus = strstr(connection->recvBuffer.data, CRLF); // [CHOSEN, not recovered] line ending address unresolved
+	if(endOfStatus) // [CHOSEN, not recovered] retained positive pointer test
 	{
-		int statusLength;
+		int statusLength; // [CHOSEN, not recovered] retained separate status length local
 
 		// Cap the status.
 		//////////////////
-		*endOfStatus = '\0';
+		*endOfStatus = '\0'; // [CHOSEN, not recovered] retained character literal for terminator
 
 		// Get the status length.
 		/////////////////////////
-		statusLength = (endOfStatus - connection->recvBuffer.data);
+		statusLength = (endOfStatus - connection->recvBuffer.data); // [CHOSEN, not recovered] retained intermediate status length calculation
 
 		// Log it.
 		//////////
-		ghiLogResponse(connection->recvBuffer.data, statusLength);
-		ghiLogResponse("\n", 1);
+		ghiLogResponse(connection->recvBuffer.data, statusLength); // [CHOSEN, not recovered] retained optional SDK response logging
+		ghiLogResponse("\n", 1); // [CHOSEN, not recovered] retained optional SDK newline logging
 
 		// Parse the status line.
 		/////////////////////////
-		if(!ghiParseStatus(connection))
-			return;
+		if(!ghiParseStatus(connection)) // [CHOSEN, not recovered] retained SDK helper name and test
+			return; // [CHOSEN, not recovered] retained early return on parse failure
 
 		// Store the position of the start of the headers.
 		//////////////////////////////////////////////////
-		connection->headerStringIndex = (statusLength + 2);
+		connection->headerStringIndex = (statusLength + 2); // [CHOSEN, not recovered] retained addition to local status length
 
-
-		if (connection->statusCode == 100 && connection->postingState.waitPostContinue)
-		{
-			// DIME uploads must wait for initial continue before posting
-			connection->postingState.waitPostContinue = GHTTPFalse;
-			ghiResetBuffer(&connection->recvBuffer); // clear the continue
-			connection->state = GHTTPPosting;
-			ghiCallProgressCallback(connection, NULL, 0);
-
-			gsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_Network, GSIDebugLevel_Comment,
-				"Got HTTP continue\r\n");
-		}
-		else
-		{
-			// We're receiving headers now.
-			///////////////////////////////
-			connection->state = GHTTPReceivingHeaders;
-			ghiCallProgressCallback(connection, NULL, 0);
-		}
+		// We're receiving headers now.
+		///////////////////////////////
+		connection->state = (GHTTPState)7; // [CHOSEN, not recovered] cast form, header enum numbers differ
+		ghiCallProgressCallback(connection, NULL, 0); // [CHOSEN, not recovered] retained null pointer argument spelling
 	}
-	else if(result == GHIConnClosed)
+	else if(result == GHIConnClosed) // [CHOSEN, not recovered] retained closed connection branch form
 	{
 		// Connection closed.
 		/////////////////////
 		connection->completed = GHTTPTrue;
 		connection->result = GHTTPBadResponse;
-		connection->socketError = GOAGetLastError(connection->socket);
-		return;
+		connection->socketError = GOAGetLastError(connection->socket); // [CHOSEN, not recovered] retained SDK socket error macro and argument
+		return; // [CHOSEN, not recovered] retained explicit final return
 	}
 }
 

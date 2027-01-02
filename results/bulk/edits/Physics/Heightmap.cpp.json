@@ -531,6 +531,78 @@
     {
       "new": "    return (blend + base) * m_scale.y; // [CHOSEN, not recovered] existing alternate platform form retained\n#endif // [CHOSEN, not recovered] existing alternate platform form retained\n",
       "old": "    return (blend + base) * m_scale.y;\n#endif\n"
+    },
+    {
+      "new": "void Heightmap::createQuadTree(int size) // [CHOSEN, not recovered] void inferred from missing result setup\n",
+      "old": "int Heightmap::createQuadTree(int size)\n"
+    },
+    {
+      "new": "{\n    int span = size - 1; // [CHOSEN, not recovered] local name, placed before count reset\n    m_quadTreeLevels = 0;\n",
+      "old": "{\n    m_quadTreeLevels = 0;\n"
+    },
+    {
+      "new": "    if (span > 1) // [CHOSEN, not recovered] existing guarded loop form retained\n",
+      "old": "    int span = size - 1;\n    if (span > 1)\n"
+    },
+    {
+      "new": "        int levels = 0; // [CHOSEN, not recovered] existing level counter local retained\n        do { span >>= 1; ++levels; } while (span > 1); // [CHOSEN, not recovered] existing loop form retained\n        m_quadTreeLevels = levels; // [CHOSEN, not recovered] existing separate count store retained\n",
+      "old": "        int levels = 0;\n        do { span >>= 1; ++levels; } while (span > 1);\n        m_quadTreeLevels = levels;\n"
+    },
+    {
+      "new": "        m_quadTree = new unsigned char*[m_quadTreeLevels];\n        BF_ASSERT(m_quadTree); // [CHOSEN, not recovered] removed diagnostic, text guessed\n        for (int i = 0; i < m_quadTreeLevels; ++i) // [CHOSEN, not recovered] counted loop syntax inferred\n            m_quadTree[i] = 0;\n",
+      "old": "        m_quadTree = new unsigned char*[m_quadTreeLevels];\n        for (int i = 0; i < m_quadTreeLevels; ++i)\n            m_quadTree[i] = 0;\n"
+    },
+    {
+      "new": "    for (int level = m_quadTreeLevels - 1; level >= 0; --level) // [CHOSEN, not recovered] countdown loop syntax inferred\n",
+      "old": "    int result = m_quadTreeLevels - 1;\n    for (int level = m_quadTreeLevels - 1; level >= 0; --level)\n"
+    },
+    {
+      "new": "        const int dim = 1 << level; // [CHOSEN, not recovered] local name for shifted dimension\n",
+      "old": "        const int dim = 1 << level;\n"
+    },
+    {
+      "new": "        for (int cz = 0; cz < dim; ++cz) // [CHOSEN, not recovered] row loop syntax inferred\n",
+      "old": "        for (int cz = 0; cz < dim; ++cz)\n"
+    },
+    {
+      "new": "            for (int cx = 0; cx < dim; ++cx) // [CHOSEN, not recovered] column loop syntax inferred\n",
+      "old": "            for (int cx = 0; cx < dim; ++cx)\n"
+    },
+    {
+      "new": "                if (level == m_quadTreeLevels - 1) // [CHOSEN, not recovered] first level comparison expression inferred\n",
+      "old": "                unsigned char cell;\n                if (level == m_quadTreeLevels - 1)\n"
+    },
+    {
+      "new": "                    unsigned int best = 0; // [CHOSEN, not recovered] local name for height maximum\n                    for (int k = 0; k < 9; ++k) // [CHOSEN, not recovered] nine samples, loop syntax inferred\n",
+      "old": "                    unsigned int best = 0;\n                    for (int k = 0; k <= 8; ++k)\n"
+    },
+    {
+      "new": "                        const int x = k % 3 + 2 * cx - m_halfSizeX; // [CHOSEN, not recovered] local follows horizontal calculation order\n                        const int z = k / 3 + 2 * cz - m_halfSizeZ; // [CHOSEN, not recovered] local follows vertical calculation order\n                        const unsigned int h = getHeightFromGrid(x, z); // [CHOSEN, not recovered] unsigned temporary for returned sample\n                        best = waterMaximum(best, h); // [CHOSEN, not recovered] inferred by-value maximum call\n",
+      "old": "                        const unsigned int h = static_cast<unsigned int>(\n                            getHeightFromGrid(2 * cx + k % 3 - m_halfSizeX,\n                                              2 * cz + k / 3 - m_halfSizeZ));\n                        if (h >= best)\n                            best = h;\n"
+    },
+    {
+      "new": "                    const int shift = m_bitResolution - 8; // [CHOSEN, not recovered] local name for shift count\n                    best += (1 << shift) - 1; // [CHOSEN, not recovered] in-place rounding addition inferred\n                    best >>= shift; // [CHOSEN, not recovered] in-place shift inferred\n                    m_quadTree[level][cz * dim + cx] = static_cast<unsigned char>(best); // [CHOSEN, not recovered] separate leaf store inferred\n",
+      "old": "                    cell = (m_bitResolution > 8)\n                        ? static_cast<unsigned char>(\n                              (best + (1u << (m_bitResolution - 8)) - 1) >> (m_bitResolution - 8))\n                        : static_cast<unsigned char>(best);\n"
+    },
+    {
+      "new": "                    unsigned char best = 0; // [CHOSEN, not recovered] local name for child maximum\n                    for (int m = 0; m < 4; ++m) // [CHOSEN, not recovered] four children, loop syntax inferred\n",
+      "old": "                    unsigned char best = 0;\n                    for (int m = 0; m <= 3; ++m)\n"
+    },
+    {
+      "new": "                        const int x = 2 * cx + m % 2; // [CHOSEN, not recovered] child column local inferred\n                        const int z = m / 2 + 2 * cz; // [CHOSEN, not recovered] child row local inferred\n                        const unsigned char h = m_quadTree[level + 1][x + z * dim * 2]; // [CHOSEN, not recovered] child sample and multiplication grouping inferred\n                        best = waterMaximum(best, h); // [CHOSEN, not recovered] inferred by-value maximum call\n",
+      "old": "                        const unsigned char h =\n                            m_quadTree[level + 1][2 * cx + m % 2 + 2 * dim * (2 * cz + m / 2)];\n                        if (h > best)\n                            best = h;\n"
+    },
+    {
+      "new": "                    m_quadTree[level][cz * dim + cx] = best; // [CHOSEN, not recovered] separate parent store inferred\n",
+      "old": "                    cell = best;\n"
+    },
+    {
+      "new": "",
+      "old": "                m_quadTree[level][cz * dim + cx] = cell;\n                result = cz * dim + cx;           \n"
+    },
+    {
+      "new": "",
+      "old": "    return result;\n"
     }
   ],
   "version": 1

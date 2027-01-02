@@ -50,60 +50,85 @@ int getWeaponIndex(const std::vector<world::IObject*>& weapons, world::IObject* 
 
  
  
-void PlayerControlObjectNetworkable::updateStateMask(unsigned int* stateMask)
-/* RECON: different 33:47511 */ {
-    if (m_object->getFlags() & 1)
-        return;                                           
+void PlayerControlObjectNetworkable::updateStateMask(unsigned int* stateMask) // [CHOSEN, not recovered] parameter name follows existing declaration
+{
+    if (m_object->getFlags() & 1) // [CHOSEN, not recovered] direct bit test through accessor
+        return; // [CHOSEN, not recovered] early return for disabled object
 
-     
-    world::IPlayerControlObject* pco = 0;
-    for (world::IObject* o = m_object; o; o = o->getParent())
+    world::IPlayerControlObject* pco; // [CHOSEN, not recovered] local name and declaration form
+    for (world::IObject* o = m_object; o; o = o->getParent()) // [CHOSEN, not recovered] loop and iterator spelling
     {
-        pco = static_cast<world::IPlayerControlObject*>(
-                  o->queryInterface(world::IID_IPlayerControlObject));
-        if (pco)
-            break;
+        pco = static_cast<world::IPlayerControlObject*>( // [CHOSEN, not recovered] cast query result directly
+            o->queryInterface(world::IID_IPlayerControlObject)); // [CHOSEN, not recovered] invoke query through local
+        if (pco) // [CHOSEN, not recovered] test typed query result
+            goto found; // [CHOSEN, not recovered] jump past null assignment
     }
+    pco = 0; // [CHOSEN, not recovered] assign null after traversal
 
-     
-    if (!pco->getOwnCameras()->empty())
+found: // [CHOSEN, not recovered] label for successful lookup
+    if (pco->getOwnCameras()->empty()) // [CHOSEN, not recovered] empty test and branch form
     {
-        m_prev = m_head;
-        m_head = (m_head + 1) & 3;
-        m_next = m_head;
-
-        Record& next = m_records[m_next];
-        Record& prev = m_records[m_prev];
-
-        for (int slot = 0; slot < 3; ++slot)
+        if (pco->isChildSoldierActive()) // [CHOSEN, not recovered] nested child delegation test
         {
-            if (pco->getActiveWeapon(slot))               
-            {
-                 
-                 
-                const std::vector<world::IObject*>& weapons =
-                    *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(slot));
-                next.weaponIndex[slot] = getWeaponIndex(weapons, pco->getActiveWeapon(slot));
-            }
-            else
-            {
-                next.weaponIndex[slot] = -1;              
-            }
+            world::IObject* const occupant = pco->getOccupingObject(); // [CHOSEN, not recovered] retain named occupant local
+            io::INetworkable* const networkable = occupant->getNetworkable(); // [CHOSEN, not recovered] retain named networkable local
+            networkable->updateStateMask(stateMask); // [CHOSEN, not recovered] dispatch through named local
+        }
+    }
+    else // [CHOSEN, not recovered] ring update in alternate branch
+    {
+        m_prev = m_head; // [CHOSEN, not recovered] separate ring index assignments
+        m_head = (m_head + 1) & 3; // [CHOSEN, not recovered] express wrap with bitwise mask
+        m_next = m_head; // [CHOSEN, not recovered] copy updated head separately
 
-            if (next.weaponIndex[slot] != prev.weaponIndex[slot])
-                *stateMask |= (1u << slot);
+        if (pco->getActiveWeapon(0)) // [CHOSEN, not recovered] explicit branch for this slot
+        {
+            m_records[m_next].weaponIndex[0] = getWeaponIndex( // [CHOSEN, not recovered] direct assignment with nested calls
+                *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(0)), // [CHOSEN, not recovered] cast from existing void pointer
+                pco->getActiveWeapon(0)); // [CHOSEN, not recovered] inline second argument expression
+            if (m_records[m_next].weaponIndex[0] != m_records[m_prev].weaponIndex[0]) // [CHOSEN, not recovered] compare within each assignment branch
+                *stateMask |= 0x01; // [CHOSEN, not recovered] set mask within this branch
+        }
+        else // [CHOSEN, not recovered] explicit fallback for missing weapon
+        {
+            m_records[m_next].weaponIndex[0] = -1; // [CHOSEN, not recovered] signed spelling of all bits set
+            if (m_records[m_next].weaponIndex[0] != m_records[m_prev].weaponIndex[0]) // [CHOSEN, not recovered] compare within each assignment branch
+                *stateMask |= 0x01; // [CHOSEN, not recovered] set mask within this branch
         }
 
-        next.isDucking = pco->getIsDucking() ? 1 : 0;
-        if (prev.isDucking != next.isDucking)
-            *stateMask |= 0x08;
-    }
-    else if (pco->isChildSoldierActive())
-    {
-         
-        world::IObject* const occupant = pco->getOccupingObject();
-        io::INetworkable* const networkable = occupant->getNetworkable();
-        networkable->updateStateMask(stateMask);
+        if (pco->getActiveWeapon(1)) // [CHOSEN, not recovered] explicit branch for this slot
+        {
+            m_records[m_next].weaponIndex[1] = getWeaponIndex( // [CHOSEN, not recovered] direct assignment with nested calls
+                *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(1)), // [CHOSEN, not recovered] cast from existing void pointer
+                pco->getActiveWeapon(1)); // [CHOSEN, not recovered] inline second argument expression
+            if (m_records[m_next].weaponIndex[1] != m_records[m_prev].weaponIndex[1]) // [CHOSEN, not recovered] compare within each assignment branch
+                *stateMask |= 0x02; // [CHOSEN, not recovered] set mask within this branch
+        }
+        else // [CHOSEN, not recovered] explicit fallback for missing weapon
+        {
+            m_records[m_next].weaponIndex[1] = -1; // [CHOSEN, not recovered] signed spelling of all bits set
+            if (m_records[m_next].weaponIndex[1] != m_records[m_prev].weaponIndex[1]) // [CHOSEN, not recovered] compare within each assignment branch
+                *stateMask |= 0x02; // [CHOSEN, not recovered] set mask within this branch
+        }
+
+        if (pco->getActiveWeapon(2)) // [CHOSEN, not recovered] explicit branch for this slot
+        {
+            m_records[m_next].weaponIndex[2] = getWeaponIndex( // [CHOSEN, not recovered] direct assignment with nested calls
+                *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(2)), // [CHOSEN, not recovered] cast from existing void pointer
+                pco->getActiveWeapon(2)); // [CHOSEN, not recovered] inline second argument expression
+            if (m_records[m_next].weaponIndex[2] != m_records[m_prev].weaponIndex[2]) // [CHOSEN, not recovered] compare within each assignment branch
+                *stateMask |= 0x04; // [CHOSEN, not recovered] set mask within this branch
+        }
+        else // [CHOSEN, not recovered] explicit fallback for missing weapon
+        {
+            m_records[m_next].weaponIndex[2] = -1; // [CHOSEN, not recovered] signed spelling of all bits set
+            if (m_records[m_next].weaponIndex[2] != m_records[m_prev].weaponIndex[2]) // [CHOSEN, not recovered] compare within each assignment branch
+                *stateMask |= 0x04; // [CHOSEN, not recovered] set mask within this branch
+        }
+
+        m_records[m_next].isDucking = pco->getIsDucking(); // [CHOSEN, not recovered] direct assignment of boolean result
+        if (m_records[m_next].isDucking != m_records[m_prev].isDucking) // [CHOSEN, not recovered] compare new record first
+            *stateMask |= 0x08; // [CHOSEN, not recovered] literal spelling of mask bit
     }
 }
 

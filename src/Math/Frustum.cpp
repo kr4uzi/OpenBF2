@@ -190,38 +190,65 @@ void Frustum::setPerspective(float fov, float aspect, float nearDist, float farD
  
  
  
-void Frustum::setOrtho(float width, float height, float nearDist, float farDist, const Mat4& m)
-/* RECON: different 33:49998 */ {
-    m_dword1D4 = width;
-    m_nearDist = nearDist;
-    m_farDist = farDist;
-    m_dword1D8 = height;
-    m_type = 1;
-    m_planes[0].normal.x = -1.0f; m_planes[0].normal.y = 0.0f; m_planes[0].normal.z = 0.0f;
-    m_planes[0].d = -((-width * 0.5f) * -1.0f + 0.0f + 0.0f);
-    m_planes[1].normal.x = 1.0f; m_planes[1].normal.y = 0.0f; m_planes[1].normal.z = 0.0f;
-    m_planes[1].d = -(width * 0.5f + 0.0f + 0.0f);
-    m_planes[3].normal.x = 0.0f; m_planes[3].normal.y = -1.0f; m_planes[3].normal.z = 0.0f;
-    m_planes[3].d = -(0.0f + (-height * 0.5f) * -1.0f + 0.0f);
-    m_planes[2].normal.x = 0.0f; m_planes[2].normal.y = 1.0f; m_planes[2].normal.z = 0.0f;
-    m_planes[2].d = -(0.0f + height * 0.5f + 0.0f);
-    m_planes[4].normal.x = 0.0f; m_planes[4].normal.y = 0.0f; m_planes[4].normal.z = -1.0f;
-    m_planes[4].d = -(0.0f + nearDist * -1.0f);
-    m_planes[5].normal.x = 0.0f; m_planes[5].normal.y = 0.0f; m_planes[5].normal.z = 1.0f;
-    m_planes[5].d = -(0.0f + farDist);
-    for (int i = 0; i < 6; ++i) {
+const Vec3& Frustum::getCornerForPlane(unsigned int corner, FrustumPlane plane) const // [CHOSEN, not recovered] placement to match scratch register
+/* RECON: different 33:27500 */ {
+    static const unsigned int corners[6][4] = {
+        {5, 4, 0, 1}, {3, 2, 6, 7}, {0, 4, 6, 2},
+        {5, 7, 3, 1}, {1, 0, 2, 3}, {7, 6, 4, 5}
+    };
+    if (static_cast<unsigned int>(plane) < 6 && corner < 4)
+        return m_corners[corners[static_cast<unsigned int>(plane)][corner]];
+    Debug(DebugTypeError, "Math/Frustum.cpp", 430, "") << "Invalid corner or plane.";
+    return m_corners[1];
+}
+
+static inline void setOrthoPlane(Plane3& plane, const Vec3& normal, const Vec3& point) // [CHOSEN, not recovered] local substitute for missing plane setter
+/* RECON: unverified */ { // [CHOSEN, not recovered] begin local plane setter
+    float* n = &plane.normal.x; // [CHOSEN, not recovered] address plane normal as contiguous components
+    n[0] = normal.x; // [CHOSEN, not recovered] copy first normal component through pointer
+    n[1] = normal.y; // [CHOSEN, not recovered] copy second normal component through pointer
+    n[2] = normal.z; // [CHOSEN, not recovered] copy third normal component through pointer
+    plane.d = -(normal.x * point.x + normal.y * point.y + normal.z * point.z); // [CHOSEN, not recovered] dot product inferred from plane distances
+} // [CHOSEN, not recovered] end local plane setter
+
+static inline void setOrthoRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] group four matrix reads before stores
+/* RECON: unverified */ { // [CHOSEN, not recovered] begin local row setter
+    row[0] = x; // [CHOSEN, not recovered] first component through row pointer
+    row[1] = y; // [CHOSEN, not recovered] second component through row pointer
+    row[2] = z; // [CHOSEN, not recovered] third component through row pointer
+    row[3] = w; // [CHOSEN, not recovered] fourth component through row pointer
+} // [CHOSEN, not recovered] end local row setter
+
+void Frustum::setOrtho(float width, float height, float nearDist, float farDist, const Mat4& m) // [CHOSEN, not recovered] keep reconstructed parameter names
+{
+    m_dword1D4 = width; // [CHOSEN, not recovered] retain offset based width name
+    m_dword1D8 = height; // [CHOSEN, not recovered] retain offset based height name
+    m_nearDist = nearDist; // [CHOSEN, not recovered] keep existing distance member name
+    m_farDist = farDist; // [CHOSEN, not recovered] keep existing distance member name
+    Plane3& left = m_planes[0]; // [CHOSEN, not recovered] name side planes like recalcCorners
+    Plane3& right = m_planes[1]; // [CHOSEN, not recovered] bind right plane before type store
+    m_type = 1; // [CHOSEN, not recovered] set type after distance members
+
+    setOrthoPlane(left, Vec3(-1.0f, 0.0f, 0.0f), Vec3(-width * 0.5f, 0.0f, 0.0f)); // [CHOSEN, not recovered] infer left normal and half width
+    setOrthoPlane(right, Vec3(1.0f, 0.0f, 0.0f), Vec3(width * 0.5f, 0.0f, 0.0f)); // [CHOSEN, not recovered] infer right point and half width
+    setOrthoPlane(m_planes[3], Vec3(0.0f, -1.0f, 0.0f), Vec3(0.0f, -height * 0.5f, 0.0f)); // [CHOSEN, not recovered] infer bottom normal and half height
+    setOrthoPlane(m_planes[2], Vec3(0.0f, 1.0f, 0.0f), Vec3(0.0f, height * 0.5f, 0.0f)); // [CHOSEN, not recovered] infer top point and half height
+    setOrthoPlane(m_planes[4], Vec3(0.0f, 0.0f, -1.0f), Vec3(0.0f, 0.0f, nearDist)); // [CHOSEN, not recovered] infer near normal and point
+    setOrthoPlane(m_planes[5], Vec3(0.0f, 0.0f, 1.0f), Vec3(0.0f, 0.0f, farDist)); // [CHOSEN, not recovered] infer far normal and point
+
+    for (unsigned int i = 0; i < 6; ++i) // [CHOSEN, not recovered] choose unsigned for loop spelling
+    {
         m_planes[i].transform(m_planes[i], m);
-        unsigned int bits[3];
-        std::memcpy(bits, &m_planes[i].normal, sizeof(bits));
-        m_planeOutcodes[i] = static_cast<int>((bits[0] >> 31)
-            | ((bits[1] >> 30) & 2u) | ((bits[2] >> 29) & 4u));
+        const unsigned int* bits = reinterpret_cast<const unsigned int*>(&m_planes[i].normal.x); // [CHOSEN, not recovered] read sign bits like inside
+        m_planeOutcodes[i] = ((bits[0] & 0x80000000u) >> 31) // [CHOSEN, not recovered] express outcode as one assignment
+                           | ((bits[1] & 0x80000000u) >> 30) // [CHOSEN, not recovered] unsigned view of normal components
+                           | ((bits[2] & 0x80000000u) >> 29); // [CHOSEN, not recovered] unsigned view of normal components
     }
-    m_transformation.Mat4::operator=(m);
-     
-     
-     
-     
-     
+    setOrthoRow(&m_transformation.m[0], m.m[0], m.m[1], m.m[2], m.m[3]); // [CHOSEN, not recovered] use local row setter
+    setOrthoRow(&m_transformation.m[4], m.m[4], m.m[5], m.m[6], m.m[7]); // [CHOSEN, not recovered] use local row setter
+    setOrthoRow(&m_transformation.m[8], m.m[8], m.m[9], m.m[10], m.m[11]); // [CHOSEN, not recovered] use local row setter
+    setOrthoRow(&m_transformation.m[12], m.m[12], m.m[13], m.m[14], m.m[15]); // [CHOSEN, not recovered] use local row setter
+
 #if defined(_MSC_VER) && defined(_M_IX86)
     const float half = 0.5f;
     float* radius = &m_boundingRadius;
@@ -286,6 +313,15 @@ void Frustum::setOrtho(float width, float height, float nearDist, float farDist,
     m_center.z = ((float)(m.m[10] * z + m.m[6] * y + m.m[2] * x + m.m[14]));  
     m_center.y = ((float)(m.m[9] * z + m.m[5] * y + m.m[1] * x + m.m[13]));  
     m_center.x = ((float)(m.m[0] * x + m.m[4] * y + m.m[8] * z + m.m[12]));  
+#elif DEDICATED // [CHOSEN, not recovered] isolate dedicated build like setPerspective
+    m_boundingRadius = (nearDist + farDist) * 0.5f; // [CHOSEN, not recovered] midpoint scale inferred from previous code
+    m_boundingRadiusSq = m_boundingRadius * m_boundingRadius; // [CHOSEN, not recovered] reuse radius for square
+    m_center.set(0.0f, 0.0f, m_boundingRadius); // [CHOSEN, not recovered] existing setter for local center
+    const float x = m_center.x, y = m_center.y, z = m_center.z; // [CHOSEN, not recovered] cache coordinates before overwriting center
+    const float outX = m.m[0] * x + m.m[4] * y + m.m[8] * z + m.m[12]; // [CHOSEN, not recovered] name first transformed coordinate
+    const float outY = m.m[1] * x + m.m[5] * y + m.m[9] * z + m.m[13]; // [CHOSEN, not recovered] name second transformed coordinate
+    const float outZ = m.m[2] * x + m.m[6] * y + m.m[10] * z + m.m[14]; // [CHOSEN, not recovered] name third transformed coordinate
+    m_center.set(outX, outY, outZ); // [CHOSEN, not recovered] use Vec3 setter for result
 #else
     const long double midpoint = (static_cast<long double>(nearDist) + farDist) * 0.5L;
     m_boundingRadius = static_cast<float>(midpoint);
@@ -435,18 +471,6 @@ void Frustum::setFarDist(float distance)
 }
 
  
-const Vec3& Frustum::getCornerForPlane(unsigned int corner, FrustumPlane plane) const
-/* RECON: different 33:27500 */ {
-    static const unsigned int corners[6][4] = {
-        {5, 4, 0, 1}, {3, 2, 6, 7}, {0, 4, 6, 2},
-        {5, 7, 3, 1}, {1, 0, 2, 3}, {7, 6, 4, 5}
-    };
-    if (static_cast<unsigned int>(plane) < 6 && corner < 4)
-        return m_corners[corners[static_cast<unsigned int>(plane)][corner]];
-    Debug(DebugTypeError, "Math/Frustum.cpp", 430, "") << "Invalid corner or plane.";
-    return m_corners[1];
-}
-
 
  
 static int stub_15(int*) /* RECON: stub 33:27500 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  

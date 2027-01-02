@@ -174,45 +174,6 @@ void* LPTargetComp::queryInterface(unsigned int iid) const
 unsigned int LPTargetComp::getInterfaceID() const { return IID_IWeaponTargetComp; }
 bool LPTargetComp::busy() { return false; }
 
-void LPTargetComp::initComponent(WeaponInitEvent& event)
-/* RECON: different 33:47296 */ {
-    if (gameLogic->isServer())
-    {
-        IObjectTemplate* const targetTemplate = m_lpTemplate->getTargetObjectTemplate();
-        if (targetTemplate)
-        {
-            if (static_cast<const TargetObjectTemplate*>(targetTemplate)->targetType == 3)
-            {
-                m_ownedTarget = static_cast<TargetObject*>(targetTemplate->createObject());
-                if (m_ownedTarget)
-                    m_ownedTarget->init();
-            }
-            else
-            {
-                Vec3 zero( 0.0f, 0.0f, 0.0f );
-                m_ownedTarget = static_cast<TargetObject*>(
-                    game->createObjectOnAllClients(targetTemplate, zero, zero, true, 0, 0));
-                if (m_ownedTarget && m_lpTemplate->getTargetSystem() == TSLaserGuided)
-                    m_ownedTarget->setTargetActive(false, true);
-            }
-
-            if (!m_ownedTarget)
-            {
-                Debug(DEBUGTYPE_6,
-                      "Game/Objects/Weapons/TargetComponents/LPTargetComp.cpp", 86, __FUNCTION__)
-                    << "TBM: unable to create TargetObject";
-            }
-        }
-        else
-        {
-            Debug(DEBUGTYPE_6,
-                  "Game/Objects/Weapons/TargetComponents/LPTargetComp.cpp", 94, __FUNCTION__)
-                << "TBM: unable to create TargetObject";
-        }
-    }
-    TargetComp::initComponent(event);
-}
-
 void LPTargetComp::projectileWasReset(IObject* projectile)
 /* RECON: different 33:44197 */ {
     if (m_currentProjectile.get() == projectile)
@@ -236,6 +197,44 @@ void LPTargetComp::projectileWasReset(IObject* projectile)
             }
         }
     }
+}
+
+void LPTargetComp::initComponent(WeaponInitEvent& event) // [CHOSEN, not recovered] retained event name, placement after projectileWasReset
+/* RECON: different 33:47296 */ {
+    if (gameLogic->isServer()) // [CHOSEN, not recovered] retained positive server guard
+    {
+        IObjectTemplate* const targetTemplate = m_lpTemplate->getTargetObjectTemplate(); // [CHOSEN, not recovered] retained local name and qualification
+        if (!targetTemplate) // [CHOSEN, not recovered] handle missing template before creation
+        {
+            Debug(DebugTypeError, "Game/Objects/Weapons/TargetComponents/LPTargetComp.cpp", 94) // [CHOSEN, not recovered] enum spelling and default function argument
+                << "TBM: unable to create TargetObject"; // [CHOSEN, not recovered] stream through Debug insertion operator
+        }
+        else
+        {
+            TargetObject* target; // [CHOSEN, not recovered] named local for shared result
+            if (static_cast<const TargetObjectTemplate*>(targetTemplate)->targetType == 3) // [CHOSEN, not recovered] retained cast at type comparison
+            {
+                target = static_cast<TargetObject*>(targetTemplate->createObject()); // [CHOSEN, not recovered] cast result to concrete target
+                if (target) // [CHOSEN, not recovered] test local before initialization
+                    target->init(); // [CHOSEN, not recovered] call through concrete target pointer
+            }
+            else
+            {
+                target = static_cast<TargetObject*>(game->createObjectOnAllClients( // [CHOSEN, not recovered] cast result to concrete target
+                    targetTemplate, Vec3(), Vec3(), true, 0, 0)); // [CHOSEN, not recovered] default constructors for two zero vectors
+                if (target && m_lpTemplate->getTargetSystem() == TSLaserGuided) // [CHOSEN, not recovered] combined tests with existing enum name
+                    target->setTargetActive(false, true); // [CHOSEN, not recovered] use local for activation call
+            }
+
+            if (!target) // [CHOSEN, not recovered] shared failure test before assignment
+            {
+                Debug(DebugTypeError, "Game/Objects/Weapons/TargetComponents/LPTargetComp.cpp", 86) // [CHOSEN, not recovered] enum spelling and default function argument
+                    << "TBM: unable to create TargetObject"; // [CHOSEN, not recovered] stream through Debug insertion operator
+            }
+            m_ownedTarget = target; // [CHOSEN, not recovered] assign from shared local
+        }
+    }
+    TargetComp::initComponent(event);
 }
 
 void LPTargetComp::destroy()

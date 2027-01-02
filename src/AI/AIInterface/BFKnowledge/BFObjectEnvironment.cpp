@@ -635,27 +635,6 @@ void BFObjectEnvironment::getAllWorldObjects(std::vector<IAIObject*>& out, AIObj
 }
 
  
-void BFObjectEnvironment::getAllDestroyableObjects(std::vector<DestroyableObject>& out) const
-/* RECON: different 33:30559 */ {
-     
-    DestroyableObjectsPredicate predicate;
-    std::vector<world::IObject*>& objects = const_cast<std::vector<world::IObject*>&>(m_senseObjects);
-    world::objectManager->getObjectsFromGrid(objects, &predicate);
-    for (std::vector<world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)
-    {
-        world::DestroyableObjectTemplate* const objectTemplate =
-            static_cast<world::DestroyableObjectTemplate*>(static_cast<world::IObjectTemplate*>(
-                (*it)->getTemplate()->queryInterface(world::IID_IObjectTemplate)));
-        DestroyableObject entry;
-        entry.initiallyWalkable = objectTemplate->initiallyWalkable;
-        entry.min = Vec3(objectTemplate->minCorner[0], objectTemplate->minCorner[1], objectTemplate->minCorner[2]);
-        entry.max = Vec3(objectTemplate->maxCorner[0], objectTemplate->maxCorner[1], objectTemplate->maxCorner[2]);
-        entry.transform = (*it)->getAbsoluteTransformation();
-        out.push_back(entry);
-    }
-}
-
- 
 void BFObjectEnvironment::getWorldPlayerIds(std::vector<int>& out) const
 {
     const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
@@ -714,6 +693,27 @@ void BFObjectEnvironment::getWorldPlayerOccupiedObjectsWithIds(std::vector<std::
         {
             out.push_back(std::make_pair((*it)->getId(), aiObject));
         }
+    }
+}
+
+ 
+void BFObjectEnvironment::getAllDestroyableObjects(std::vector<DestroyableObject>& out) const  // [CHOSEN, not recovered] placement for template order, parameter name retained
+{
+    DestroyableObjectsPredicate predicate;  // [CHOSEN, not recovered] predicate local name retained
+    world::objectManager->getObjectsFromGrid(m_senseObjects, &predicate);  // [CHOSEN, not recovered] direct mutable member follows sibling
+    for (std::vector<world::IObject*>::const_iterator it = m_senseObjects.begin(); it != m_senseObjects.end(); ++it)  // [CHOSEN, not recovered] iterator spelling follows sibling
+    {
+        world::IObject* const object = *it;  // [CHOSEN, not recovered] retain object across both calls
+        world::DestroyableObjectTemplate* const objectTemplate =  // [CHOSEN, not recovered] template name and constness retained
+            static_cast<world::DestroyableObjectTemplate*>(static_cast<world::IObjectTemplate*>(  // [CHOSEN, not recovered] cast spelling follows predicate
+                object->getTemplate()->queryInterface(world::IID_IObjectTemplate)));  // [CHOSEN, not recovered] query through named object
+
+        DestroyableObject entry;  // [CHOSEN, not recovered] local name and constructor form
+        entry.initiallyWalkable = objectTemplate->initiallyWalkable;  // [CHOSEN, not recovered] direct assignment through named template
+        setVector(entry.min, objectTemplate->minCorner[0], objectTemplate->minCorner[1], objectTemplate->minCorner[2]);  // [CHOSEN, not recovered] file helper for array stores
+        setVector(entry.max, objectTemplate->maxCorner[0], objectTemplate->maxCorner[1], objectTemplate->maxCorner[2]);  // [CHOSEN, not recovered] file helper for array stores
+        entry.setTransform(object->getAbsoluteTransformation());  // [CHOSEN, not recovered] chosen row copy for matrix
+        out.push_back(entry);  // [CHOSEN, not recovered] named entry passed to append
     }
 }
 

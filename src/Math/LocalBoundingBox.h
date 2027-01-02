@@ -37,44 +37,82 @@ struct LocalBoundingBox
     }
 
      
+    static Vec3 makeVector(const float& x, const float& y, const float& z) // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of guessed helper
+        return Vec3(x, y, z); // [CHOSEN, not recovered] body of guessed helper
+    } // [CHOSEN, not recovered] body of guessed helper
+
+    Vec3 getCorner(int index) const // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of guessed helper
+        switch (index) // [CHOSEN, not recovered] helper body, jump table in listing
+        { // [CHOSEN, not recovered] body of guessed helper
+        case 0: return makeVector(m_min.x, m_min.y, m_min.z); // [CHOSEN, not recovered] helper body, values from listing
+        case 1: return makeVector(m_min.x, m_min.y, m_max.z); // [CHOSEN, not recovered] helper body, values from listing
+        case 2: return makeVector(m_min.x, m_max.y, m_min.z); // [CHOSEN, not recovered] helper body, values from listing
+        case 3: return makeVector(m_min.x, m_max.y, m_max.z); // [CHOSEN, not recovered] helper body, values from listing
+        case 4: return makeVector(m_max.x, m_min.y, m_min.z); // [CHOSEN, not recovered] helper body, values from listing
+        case 5: return makeVector(m_max.x, m_min.y, m_max.z); // [CHOSEN, not recovered] helper body, values from listing
+        case 6: return makeVector(m_max.x, m_max.y, m_min.z); // [CHOSEN, not recovered] helper body, values from listing
+        case 7: return makeVector(m_max.x, m_max.y, m_max.z); // [CHOSEN, not recovered] helper body, values from listing
+        default: return Vec3(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] helper body, values from listing
+        } // [CHOSEN, not recovered] body of guessed helper
+    } // [CHOSEN, not recovered] body of guessed helper
+
+    static Vec3 addVectors(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of guessed helper
+        const float* p = &a.x; // [CHOSEN, not recovered] reads through a float pointer
+        const float* q = &b.x; // [CHOSEN, not recovered] reads through a float pointer
+        return Vec3(p[0] + q[0], p[1] + q[1], p[2] + q[2]); // [CHOSEN, not recovered] body of guessed helper
+    } // [CHOSEN, not recovered] body of guessed helper
+
+    static Vec3 subtractVectors(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of guessed helper
+        const float* p = &a.x; // [CHOSEN, not recovered] reads through a float pointer
+        const float* q = &b.x; // [CHOSEN, not recovered] reads through a float pointer
+        return Vec3(p[0] - q[0], p[1] - q[1], p[2] - q[2]); // [CHOSEN, not recovered] body of guessed helper
+    } // [CHOSEN, not recovered] body of guessed helper
+
+    static Vec3 scaleVector(const Vec3& v, float scale) // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of guessed helper
+        const float* p = &v.x; // [CHOSEN, not recovered] reads through a float pointer
+        return Vec3(p[0] * scale, p[1] * scale, p[2] * scale); // [CHOSEN, not recovered] body of guessed helper
+    } // [CHOSEN, not recovered] body of guessed helper
+
+    static void assignVector(Vec3& out, const Vec3& v) // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of guessed helper
+        out.x = v.x; // [CHOSEN, not recovered] body of guessed helper
+        out.y = v.y; // [CHOSEN, not recovered] body of guessed helper
+        out.z = v.z; // [CHOSEN, not recovered] body of guessed helper
+    } // [CHOSEN, not recovered] body of guessed helper
+
     void calcRadius()
     /* RECON: different 33:34116 */ {
 #if DEDICATED && !defined(_MSC_VER)
          
         
         
-        float maximum=(0);
-        for (int i=0;i<8;++i) {
-            const float x=((i&4) ? m_max.x : m_min.x);
-            const float y=((i&2) ? m_max.y : m_min.y);
-            const float z=((i&1) ? m_max.z : m_min.z);
-            const float square=((((((x)*(x)))+(((y)*(y)))))+(((z)*(z))));
-            if (((square)>(maximum))) maximum=square;
+        int i; // [CHOSEN, not recovered] one counter shared by both loops
+        float maximum = 0.0f; // [CHOSEN, not recovered] one maximum shared by both loops
+        for (i = 0; i < 8; ++i) // [CHOSEN, not recovered] loop form chosen, function not exact
+        {
+            const Vec3 corner = getCorner(i); // [CHOSEN, not recovered] helper name and local guessed
+            const float square = corner.x * corner.x + corner.y * corner.y + corner.z * corner.z; // [CHOSEN, not recovered] loop form chosen, function not exact
+            if (square > maximum) // [CHOSEN, not recovered] loop form chosen, function not exact
+                maximum = square; // [CHOSEN, not recovered] loop form chosen, function not exact
         }
-        m_radiusFromOrigin=((float)(sqrtf(maximum)));
-        const float centreX=(((((m_min.x))+((m_max.x))))*((0.5f)));
-        m_centre.x=((float)(centreX));
-        m_centre.y=((float)((((((m_min.y))+((m_max.y))))*((0.5f)))));
-        m_centre.z=((float)((((0.5f))*((((m_min.z))+((m_max.z)))))));
-        maximum=(0);
-        for (int i=0;i<8;++i) {
-            const float x=((((i&4) ? m_max.x : m_min.x))-(centreX));
-            const float y=((((i&2) ? m_max.y : m_min.y))-((m_centre.y)));
-            const float z=((((i&1) ? m_max.z : m_min.z))-((m_centre.z)));
-            ((float)(x)); ((float)(y)); ((float)(z));
-            const float square=((((z)*(z)))+(((((y)*(y)))+(((x)*(x))))));
-            if (((square)>(maximum))) maximum=square;
+        m_radiusFromOrigin = sqrtf(maximum);
+        maximum = 0.0f; // [CHOSEN, not recovered] one maximum shared by both loops
+        assignVector(m_centre, scaleVector(addVectors(m_min, m_max), 0.5f)); // [CHOSEN, not recovered] guessed helpers, operation names chosen
+        for (i = 0; i < 8; ++i) // [CHOSEN, not recovered] loop form chosen, function not exact
+        {
+            const Vec3 delta = subtractVectors(getCorner(i), m_centre); // [CHOSEN, not recovered] guessed helpers, listing takes member address
+            const float square = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z; // [CHOSEN, not recovered] loop form chosen, function not exact
+            if (square > maximum) // [CHOSEN, not recovered] loop form chosen, function not exact
+                maximum = square; // [CHOSEN, not recovered] loop form chosen, function not exact
         }
-        m_radiusFromCentre=((float)(sqrtf(maximum)));
-        m_size.x=((float)((((m_max.x))-((m_min.x)))));
-#if defined(BF2_IMAGE_AIDLL)
-        m_size.y=((float)((((m_max.y))-((m_min.y)))));
-        m_size.z=((float)((((m_max.z))-((m_min.z)))));
-#else
-        m_size.z=((float)((((m_max.z))-((m_min.z)))));
-        m_size.y=((float)((((m_max.y))-((m_min.y)))));
-#endif
-        m_derivedDataDirty=false;
+        m_radiusFromCentre = sqrtf(maximum);
+        assignVector(m_size, subtractVectors(m_max, m_min)); // [CHOSEN, not recovered] guessed helpers for assignment and difference
+        m_derivedDataDirty = false;
 #else
         float maxOrigin = 0.0f;
         for (int i = 0; i < 8; ++i)

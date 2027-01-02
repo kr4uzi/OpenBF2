@@ -250,7 +250,7 @@ bool UDPSocket::stringToAddress(const std::string& s, struct sockaddr_in* addr)
  
 int UDPSocket::nameToAddress(const std::string& addressAndPort, Address* out,
                              std::list<Address>* extraAddresses)
-/* RECON: different 33:22756 */ {
+{
      
      
     Address extra;
@@ -266,11 +266,22 @@ int UDPSocket::nameToAddress(const std::string& addressAndPort, Address* out,
     addr.sin_family = AF_INET;                           
 
      
-    unsigned long ip = INADDR_NONE;                      
-    if (name != "")
-        ip = ::inet_addr(name.c_str());
+    int result; // [CHOSEN, not recovered] local name guessed, shared exit in listing
+    unsigned long ip = name != "" ? ::inet_addr(name.c_str()) : INADDR_NONE; // [CHOSEN, not recovered] conditional form fits late -1 load
 
-    if (ip == INADDR_NONE)
+    if (ip != INADDR_NONE)
+    {
+        if (name.length() > 15u)
+            result = 2; // [CHOSEN, not recovered] result local instead of direct return
+        else
+        {
+            addr.sin_port        = htons(port);
+            addr.sin_addr.s_addr = static_cast<unsigned int>(ip);
+            std::memcpy(out->sockaddr, &addr, 16);
+            result = 0; // [CHOSEN, not recovered] result local instead of direct return
+        }
+    }
+    else
     {
         if (name == "")
         {
@@ -306,17 +317,9 @@ int UDPSocket::nameToAddress(const std::string& addressAndPort, Address* out,
                     break;
             }
         }
+        result = 0; // [CHOSEN, not recovered] result local instead of direct return
     }
-    else
-    {
-        if (name.length() > 15u)
-            return 2;
-
-        addr.sin_port        = htons(port);
-        addr.sin_addr.s_addr = static_cast<unsigned int>(ip);
-        std::memcpy(out->sockaddr, &addr, 16);
-    }
-    return 0;
+    return result; // [CHOSEN, not recovered] result local instead of direct return
 }
 
  

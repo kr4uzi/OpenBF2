@@ -127,7 +127,7 @@ namespace world {
 
 static float* const& g_crouchHeight = g_soldierCrouchHeight;
 static float* const& g_proneHeight  = g_soldierProneHeight;
-static float* const g_pivotHeight         = Vars::getFloat("coll-soldier-pivot-height", 1.0f);          
+static float* g_pivotHeight = Vars::getFloat("coll-soldier-pivot-height", 1.0f);  // [CHOSEN, not recovered] mutable pointer, retained name, key and default
 }
 }
 }
@@ -847,105 +847,112 @@ float SoldierResponsePhysics::getSoldierHeight(int* countOut, float* stepOut)
  
  
 void SoldierResponsePhysics::checkSoldierVsSoldier(IObject* firstObject, IObject* secondObject,
-                                                    float  , float scale)
+                                                    float  , float scale)  // [CHOSEN, not recovered] parameter name and unused argument retained
 /* RECON: different 33:42552 */ {
-    IPhysicsNode* const firstNode =
-        static_cast<IPhysicsNode*>(L::physicsNode(firstObject));
-    IPhysicsNode* const secondNode =
-        static_cast<IPhysicsNode*>(L::physicsNode(secondObject));
-    if (!firstNode->getEnabled() || !secondNode->getEnabled())
+    IPhysicsNode* const firstNode =  // [CHOSEN, not recovered] retained local for node pointer
+        static_cast<IPhysicsNode*>(L::physicsNode(firstObject));  // [CHOSEN, not recovered] existing accessor for offset 0x44
+    IPhysicsNode* const secondNode =  // [CHOSEN, not recovered] retained local for node pointer
+        static_cast<IPhysicsNode*>(L::physicsNode(secondObject));  // [CHOSEN, not recovered] existing accessor for offset 0x44
+    if (!firstNode->getEnabled() || !secondNode->getEnabled())  // [CHOSEN, not recovered] combined early exit form retained
         return;
-    if (L::parent(firstObject) || L::parent(secondObject))
-        return;
-
-    ++collisionStatsData->unknown18;
-
-    SoldierResponsePhysics* const firstResponse =
-        static_cast<SoldierResponsePhysics*>(L::responsePhysics(firstObject));
-    SoldierResponsePhysics* const secondResponse =
-        static_cast<SoldierResponsePhysics*>(L::responsePhysics(secondObject));
-#if DEDICATED && !defined(_MSC_VER)
-    
-     
-    const Mat4& firstMatrix=firstObject->getAbsoluteTransformation();
-    const Vec3 first(firstMatrix.m[12],firstMatrix.m[13],firstMatrix.m[14]);
-    const Mat4& secondMatrix=secondObject->getAbsoluteTransformation();
-    const Vec3 second(secondMatrix.m[12],secondMatrix.m[13],secondMatrix.m[14]);
-    const float firstBottom=-*g_pivotHeight;
-    const float firstHeight=firstResponse->getSoldierHeight(0,0);
-    const float firstTop=((float)((((firstHeight))-((*g_pivotHeight)))));
-    const float secondBottom=-*g_pivotHeight;
-    const float secondHeight=(secondResponse->getSoldierHeight(0,0));
-    const float secondTop=((secondHeight)-((*g_pivotHeight)));
-    const float firstMin=((float)((((firstBottom))+((first.y)))));
-    if ((((firstMin))>(((secondTop)+((second.y)))))) return;
-    if ((((((second.y))+((secondBottom))))>((((first.y))+((firstTop)))))) return;
-    const float dx=(((second.x))-((first.x))),dz=(((second.z))-((first.z)));
-    Vec3 separation(((float)(dx)),0,((float)(dz)));
-    const float distanceSq=((float)(((((((dx)*(dx)))+((0))))+(((dz)*(dz))))));
-    float diameter=(((static_cast<Soldier*>(firstObject)->getSoldierRadius()))*((scale)));
-    diameter=((diameter)+(diameter));
-    if ((((distanceSq))>(((diameter)*(diameter))))) return;
-    float distance=sqrtf((distanceSq));
-    if (((distance)!=(distance))) {
-        diameter=(((float)(diameter)));
-        distance=(::sqrtf(distanceSq));
-    }
-    Vec3 normal;
-    if (!(((0.0099999998f))>(distance))) {
-        const float inverse=(((1))/(distance));
-        normal=Vec3(((float)((((separation.x))*(inverse)))),((float)((((separation.y))*(inverse)))),((float)((((separation.z))*(inverse)))));
-    } else normal=Vec3(0,0,1);
-    const float depth=((float)(((diameter)-(distance))));
-    firstResponse->internalImpulseOn(Vec3::getZero(),normal,depth,47,47,false);
-    normal.x=-normal.x; normal.y=-normal.y; normal.z=-normal.z;
-    secondResponse->internalImpulseOn(Vec3::getZero(),normal,depth,47,47,false);
-#else
-    const Mat4& firstTransformation = firstObject->getAbsoluteTransformation();
-    const Mat4& secondTransformation = secondObject->getAbsoluteTransformation();
-    const float pivotHeight = *g_pivotHeight;
-
-    const float firstMin = firstTransformation.m[13] - pivotHeight;
-    const float firstMax = firstTransformation.m[13]
-                         + firstResponse->getSoldierHeight(0, 0) - pivotHeight;
-    const float secondMin = secondTransformation.m[13] - pivotHeight;
-    const float secondMax = secondTransformation.m[13]
-                          + secondResponse->getSoldierHeight(0, 0) - pivotHeight;
-    if (firstMin > secondMax || secondMin > firstMax)
+    if (L::parent(firstObject) || L::parent(secondObject))  // [CHOSEN, not recovered] existing parent accessor and combined test
         return;
 
-    Vec3 separation;
-    separation.x = secondTransformation.m[12] - firstTransformation.m[12];
-    separation.y = 0.0f;
-    separation.z = secondTransformation.m[14] - firstTransformation.m[14];
-    const float diameter = static_cast<Soldier*>(firstObject)->getSoldierRadius()
-                         * scale * 2.0f;
-    const float distanceSq = separation.x * separation.x + separation.z * separation.z;
+    ++collisionStatsData->unknown18;  // [CHOSEN, not recovered] retained counter name for offset 0x18
+
+    SoldierResponsePhysics* const firstResponse =  // [CHOSEN, not recovered] retained local for response pointer
+        static_cast<SoldierResponsePhysics*>(L::responsePhysics(firstObject));  // [CHOSEN, not recovered] existing accessor for offset 0x48
+    SoldierResponsePhysics* const secondResponse =  // [CHOSEN, not recovered] retained local for response pointer
+        static_cast<SoldierResponsePhysics*>(L::responsePhysics(secondObject));  // [CHOSEN, not recovered] existing accessor for offset 0x48
+#if DEDICATED && !defined(_MSC_VER)  // [CHOSEN, not recovered] existing platform split retained
+    const Mat4& firstMatrix = firstObject->getAbsoluteTransformation();  // [CHOSEN, not recovered] named matrix reference for translation
+    Vec3 first(firstMatrix.m[12], firstMatrix.m[13], firstMatrix.m[14]);  // [CHOSEN, not recovered] direct constructor for translated position
+    const Mat4& secondMatrix = secondObject->getAbsoluteTransformation();  // [CHOSEN, not recovered] named matrix reference for translation
+    Vec3 second(secondMatrix.m[12], secondMatrix.m[13], secondMatrix.m[14]);  // [CHOSEN, not recovered] direct constructor for translated position
+
+    const float firstBottom = -*g_pivotHeight;  // [CHOSEN, not recovered] existing pivot name and offset local
+    const float firstHeight = firstResponse->getSoldierHeight(0, 0);  // [CHOSEN, not recovered] separate height before subtracting pivot
+    const float firstTop = firstHeight - *g_pivotHeight;  // [CHOSEN, not recovered] existing pivot name and offset local
+    const float secondBottom = -*g_pivotHeight;  // [CHOSEN, not recovered] existing pivot name and offset local
+    const float secondHeight = secondResponse->getSoldierHeight(0, 0);  // [CHOSEN, not recovered] separate height before subtracting pivot
+    const float secondTop = secondHeight - *g_pivotHeight;  // [CHOSEN, not recovered] existing pivot name and offset local
+    if (firstBottom + first.y > secondTop + second.y  // [CHOSEN, not recovered] combined rejection using offset first
+        || first.y + firstTop < second.y + secondBottom)  // [CHOSEN, not recovered] position first in second comparison
+        return;
+
+    first.y = 0.0f; // [CHOSEN, not recovered] statement form chosen, function not exact
+    second.y = 0.0f; // [CHOSEN, not recovered] statement form chosen, function not exact
+    Vec3 separation(second.x - first.x, second.y - first.y, second.z - first.z);  // [CHOSEN, not recovered] constructor for horizontal difference
+    const float distanceSq = separation.x * separation.x + separation.y * separation.y  // [CHOSEN, not recovered] include zero vertical term
+                           + separation.z * separation.z;  // [CHOSEN, not recovered] squared length expressed via components
+    const float diameter = static_cast<Soldier*>(firstObject)->getSoldierRadius()  // [CHOSEN, not recovered] retained cast for slot 0x2bc
+                         * scale * 2.0f;  // [CHOSEN, not recovered] doubling expressed as multiplication
     if (distanceSq > diameter * diameter)
         return;
 
     const float distance = sqrtf(distanceSq);
-    Vec3 normal;
-    if (distance >= 0.0099999998f)
+    if (distance < 0.01f)  // [CHOSEN, not recovered] retained threshold from existing branches
     {
-        normal.x = separation.x / distance;
-        normal.y = 0.0f;
-        normal.z = separation.z / distance;
+        soldierVecAssign(separation, Vec3(0.0f, 0.0f, 1.0f));  // [CHOSEN, not recovered] existing helper for component assignment
     }
     else
     {
-        normal.x = 0.0f;
-        normal.y = 0.0f;
-        normal.z = 1.0f;
+        const float inverse = 1.0f / distance;  // [CHOSEN, not recovered] named reciprocal for in-place scaling
+        separation.x *= inverse;  // [CHOSEN, not recovered] component form of in-place normalization
+        separation.y *= inverse;  // [CHOSEN, not recovered] component form of in-place normalization
+        separation.z *= inverse;  // [CHOSEN, not recovered] component form of in-place normalization
     }
 
     const float depth = diameter - distance;
-    firstResponse->internalImpulseOn(Vec3::getZero(), normal, depth, 47, 47, false);
-    normal.x = -normal.x;
-    normal.y = -normal.y;
-    normal.z = -normal.z;
-    secondResponse->internalImpulseOn(Vec3::getZero(), normal, depth, 47, 47, false);
-#endif
+    const Vec3 overlap = vec3Scaled(separation, depth);  // [CHOSEN, not recovered] existing scale function for observed products
+    firstResponse->internalImpulseOn(Vec3::getZero(), separation, depth, 47, 47, false);
+    secondResponse->internalImpulseOn(Vec3::getZero(), Vec3(-separation.x, -separation.y, -separation.z), depth, 47, 47, false);  // [CHOSEN, not recovered] constructor for opposite normal temporary
+#else  // [CHOSEN, not recovered] retained alternate build outside listing
+    const Mat4& firstTransformation = firstObject->getAbsoluteTransformation();  // [CHOSEN, not recovered] retained alternate build outside listing
+    const Mat4& secondTransformation = secondObject->getAbsoluteTransformation();  // [CHOSEN, not recovered] retained alternate build outside listing
+    const float pivotHeight = *g_pivotHeight;  // [CHOSEN, not recovered] retained alternate build outside listing
+
+    const float firstMin = firstTransformation.m[13] - pivotHeight;  // [CHOSEN, not recovered] retained alternate build outside listing
+    const float firstMax = firstTransformation.m[13]  // [CHOSEN, not recovered] retained alternate build outside listing
+                         + firstResponse->getSoldierHeight(0, 0) - pivotHeight;  // [CHOSEN, not recovered] retained alternate build outside listing
+    const float secondMin = secondTransformation.m[13] - pivotHeight;  // [CHOSEN, not recovered] retained alternate build outside listing
+    const float secondMax = secondTransformation.m[13]  // [CHOSEN, not recovered] retained alternate build outside listing
+                          + secondResponse->getSoldierHeight(0, 0) - pivotHeight;  // [CHOSEN, not recovered] retained alternate build outside listing
+    if (firstMin > secondMax || secondMin > firstMax)  // [CHOSEN, not recovered] retained alternate build outside listing
+        return;  // [CHOSEN, not recovered] retained alternate build outside listing
+
+    Vec3 separation;  // [CHOSEN, not recovered] retained alternate build outside listing
+    separation.x = secondTransformation.m[12] - firstTransformation.m[12];  // [CHOSEN, not recovered] retained alternate build outside listing
+    separation.y = 0.0f;  // [CHOSEN, not recovered] retained alternate build outside listing
+    separation.z = secondTransformation.m[14] - firstTransformation.m[14];  // [CHOSEN, not recovered] retained alternate build outside listing
+    const float diameter = static_cast<Soldier*>(firstObject)->getSoldierRadius()  // [CHOSEN, not recovered] retained alternate build outside listing
+                         * scale * 2.0f;  // [CHOSEN, not recovered] retained alternate build outside listing
+    const float distanceSq = separation.x * separation.x + separation.z * separation.z;  // [CHOSEN, not recovered] retained alternate build outside listing
+    if (distanceSq > diameter * diameter)  // [CHOSEN, not recovered] retained alternate build outside listing
+        return;  // [CHOSEN, not recovered] retained alternate build outside listing
+
+    const float distance = sqrtf(distanceSq);  // [CHOSEN, not recovered] retained alternate build outside listing
+    Vec3 normal;  // [CHOSEN, not recovered] retained alternate build outside listing
+    if (distance >= 0.0099999998f)  // [CHOSEN, not recovered] retained alternate build outside listing
+    {
+        normal.x = separation.x / distance;  // [CHOSEN, not recovered] retained alternate build outside listing
+        normal.y = 0.0f;  // [CHOSEN, not recovered] retained alternate build outside listing
+        normal.z = separation.z / distance;  // [CHOSEN, not recovered] retained alternate build outside listing
+    }
+    else  // [CHOSEN, not recovered] retained alternate build outside listing
+    {
+        normal.x = 0.0f;  // [CHOSEN, not recovered] retained alternate build outside listing
+        normal.y = 0.0f;  // [CHOSEN, not recovered] retained alternate build outside listing
+        normal.z = 1.0f;  // [CHOSEN, not recovered] retained alternate build outside listing
+    }
+
+    const float depth = diameter - distance;  // [CHOSEN, not recovered] retained alternate build outside listing
+    firstResponse->internalImpulseOn(Vec3::getZero(), normal, depth, 47, 47, false);  // [CHOSEN, not recovered] retained alternate build outside listing
+    normal.x = -normal.x;  // [CHOSEN, not recovered] retained alternate build outside listing
+    normal.y = -normal.y;  // [CHOSEN, not recovered] retained alternate build outside listing
+    normal.z = -normal.z;  // [CHOSEN, not recovered] retained alternate build outside listing
+    secondResponse->internalImpulseOn(Vec3::getZero(), normal, depth, 47, 47, false);  // [CHOSEN, not recovered] retained alternate build outside listing
+#endif  // [CHOSEN, not recovered] retained alternate build outside listing
 
      
 }

@@ -221,6 +221,39 @@ bool ArmorGLComp::isSpectacularWreckArmorEffect(const std::string& name)
 
  
  
+bool ArmorGLComp::collision(int first, int materialId, IObject* other) // [CHOSEN, not recovered] placement for registers and parameter names inferred
+{
+    std::map<int, std::vector<HandledCollision*>*>::iterator it = m_handledCollisions.find(materialId); // [CHOSEN, not recovered] iterator declaration form inferred from find
+    if (it == m_handledCollisions.end()) // [CHOSEN, not recovered] missing key branch written first
+    {
+        m_handledCollisions.insert(std::make_pair(materialId, new std::vector<HandledCollision*>())); // [CHOSEN, not recovered] inline allocation and pair form inferred
+
+        HandledCollision* record = new HandledCollision; // [CHOSEN, not recovered] branch local inferred from separate slot
+        record->object = other; // [CHOSEN, not recovered] direct field assignment form inferred
+        record->timer = 1.0f; // [CHOSEN, not recovered] float literal spelling inferred from bits
+        record->first = first; // [CHOSEN, not recovered] direct field assignment form inferred
+        m_handledCollisions[materialId]->push_back(record); // [CHOSEN, not recovered] subscript inferred from lower bound insertion
+        setLastHitMaterialIndex(materialId); // [CHOSEN, not recovered] separate setter inferred from vtable loads
+        return true; // [CHOSEN, not recovered] success return placed in branch
+    }
+    else // [CHOSEN, not recovered] branch structure inferred from separate pushes
+    {
+        for (unsigned int i = 0; i < it->second->size(); ++i) // [CHOSEN, not recovered] unsigned index loop form inferred
+        {
+            if ((*it->second)[i]->object == other && (*it->second)[i]->first == first) // [CHOSEN, not recovered] repeated subscript and combined tests inferred
+                return false;
+        }
+
+        HandledCollision* record = new HandledCollision; // [CHOSEN, not recovered] branch local inferred from separate slot
+        record->object = other; // [CHOSEN, not recovered] direct field assignment form inferred
+        record->timer = 1.0f; // [CHOSEN, not recovered] float literal spelling inferred from bits
+        record->first = first; // [CHOSEN, not recovered] direct field assignment form inferred
+        m_handledCollisions[materialId]->push_back(record); // [CHOSEN, not recovered] subscript inferred from lower bound insertion
+        setLastHitMaterialIndex(materialId); // [CHOSEN, not recovered] separate setter inferred from vtable loads
+        return true; // [CHOSEN, not recovered] success return placed in branch
+    }
+}
+
 void ArmorGLComp::init(IObject* object)
 /* RECON: different 33:38976 */ {
     m_object = object;
@@ -276,39 +309,6 @@ int ArmorGLComp::getStatus() const
 
  
  
-bool ArmorGLComp::collision(int first, int materialId, IObject* other)
-/* RECON: different 33:36976 */ {
-    std::map<int, std::vector<HandledCollision*>*>::iterator it = m_handledCollisions.find(materialId);
-    HandledCollision* record;
-    if (it == m_handledCollisions.end())
-    {
-        std::vector<HandledCollision*>* list = new std::vector<HandledCollision*>();
-        m_handledCollisions.insert(std::make_pair(materialId, list));
-        record = new HandledCollision;
-        record->object = other;
-        record->timer = 1.0f;
-        record->first = first;
-        m_handledCollisions[materialId]->push_back(record);
-    }
-    else
-    {
-        std::vector<HandledCollision*>* list = it->second;
-        for (unsigned int i = 0; i < list->size(); ++i)
-        {
-            HandledCollision* h = (*list)[i];
-            if (h->object == other && h->first == first)
-                return false;
-        }
-        record = new HandledCollision;
-        record->object = other;
-        record->timer = 1.0f;
-        record->first = first;
-        m_handledCollisions[materialId]->push_back(record);
-    }
-    setLastHitMaterialIndex(materialId);
-    return true;
-}
-
  
  
 void  ArmorGLComp::ClearEffects()                     { m_effects = 0; }

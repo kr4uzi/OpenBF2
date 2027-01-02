@@ -811,6 +811,22 @@
     {
       "new": "    if (soldierNear)  // [CHOSEN, not recovered] flag test form inferred, dedicated split removed\n",
       "old": "    if (soldierNear)\n"
+    },
+    {
+      "new": "            IObject* const object = *it;  // [CHOSEN, not recovered] single read proven, local guessed\n            IWeaponObject* weapon = object  // [CHOSEN, not recovered] conditional form guessed, maybe inline helper\n                ? static_cast<IWeaponObject*>(object->queryInterface(IID_IWeaponObject)) : 0;  // [CHOSEN, not recovered] conditional form guessed, maybe inline helper\n",
+      "old": "            IWeaponObject* weapon = 0;\n            if (*it)\n                weapon = static_cast<IWeaponObject*>((*it)->queryInterface(IID_IWeaponObject));\n"
+    },
+    {
+      "new": "    std::list<IObject*>::iterator it;\n\n    io::PlayerInput regulatedInput = input;\n",
+      "old": "    std::list<IObject*>::iterator it;\n    io::PlayerInput regulatedInput = input;\n"
+    },
+    {
+      "new": "        regulateInput(regulatedInput, deltaTime);\n    if (m_activeAnimationSystem && m_template->m_allowDucking)\n",
+      "old": "        regulateInput(regulatedInput, deltaTime);\n\n    if (m_activeAnimationSystem && m_template->m_allowDucking)\n"
+    },
+    {
+      "new": "        const bool crouchPressed = input.isPressed(io::PICrouch);  // [CHOSEN, not recovered] bool value proven, accessor and name guessed\n        if (crouchPressed)  // [CHOSEN, not recovered] named local guessed\n",
+      "old": "        if (((input.mappingFlags >> io::PICrouch) & 1u) != 0 &&\n            input.inputs[io::PICrouch] > 0.5f)\n"
     }
   ],
   "version": 1

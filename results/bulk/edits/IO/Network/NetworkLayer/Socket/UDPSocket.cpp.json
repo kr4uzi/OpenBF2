@@ -115,6 +115,22 @@
     {
       "new": "    int option = port != 0;\n    m_useOwnAddress = port != 0;\n    if (::setsockopt(",
       "old": "    m_useOwnAddress = port != 0;\n    int option = port != 0;\n    if (::setsockopt("
+    },
+    {
+      "new": "    int result; // [CHOSEN, not recovered] local name guessed, shared exit in listing\n    unsigned long ip = name != \"\" ? ::inet_addr(name.c_str()) : INADDR_NONE; // [CHOSEN, not recovered] conditional form fits late -1 load\n",
+      "old": "    unsigned long ip = INADDR_NONE;                      \n    if (name != \"\")\n        ip = ::inet_addr(name.c_str());\n"
+    },
+    {
+      "new": "    if (ip != INADDR_NONE)\n    {\n        if (name.length() > 15u)\n            result = 2; // [CHOSEN, not recovered] result local instead of direct return\n        else\n        {\n            addr.sin_port        = htons(port);\n            addr.sin_addr.s_addr = static_cast<unsigned int>(ip);\n            std::memcpy(out->sockaddr, &addr, 16);\n            result = 0; // [CHOSEN, not recovered] result local instead of direct return\n        }\n    }\n    else\n",
+      "old": "    if (ip == INADDR_NONE)\n"
+    },
+    {
+      "new": "            }\n        }\n        result = 0; // [CHOSEN, not recovered] result local instead of direct return\n    }\n",
+      "old": "            }\n        }\n    }\n"
+    },
+    {
+      "new": "    return result; // [CHOSEN, not recovered] result local instead of direct return\n",
+      "old": "    else\n    {\n        if (name.length() > 15u)\n            return 2;\n\n        addr.sin_port        = htons(port);\n        addr.sin_addr.s_addr = static_cast<unsigned int>(ip);\n        std::memcpy(out->sockaddr, &addr, 16);\n    }\n    return 0;\n"
     }
   ],
   "version": 1

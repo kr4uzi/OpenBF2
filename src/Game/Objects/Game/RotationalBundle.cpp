@@ -713,19 +713,42 @@ void RotationalBundle::handleUpdate(float deltaTime, unsigned int flags) // [CHO
 
  
  
+namespace { // [CHOSEN, not recovered] unnamed namespace and content invented
+    inline IObjectComponent* findArmorComponent(IObject* node) // [CHOSEN, not recovered] invented helper, inlined parent walk
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of invented armor helper
+        while (node) // [CHOSEN, not recovered] body of invented armor helper
+        { // [CHOSEN, not recovered] body of invented armor helper
+            IObjectComponent* armor = object_detail::LayoutAccess::armorComponent(node); // [CHOSEN, not recovered] body of invented armor helper
+            if (armor) // [CHOSEN, not recovered] body of invented armor helper
+                return armor; // [CHOSEN, not recovered] body of invented armor helper
+            node = node->getParent(); // [CHOSEN, not recovered] body of invented armor helper
+        } // [CHOSEN, not recovered] body of invented armor helper
+        return 0; // [CHOSEN, not recovered] body of invented armor helper
+    } // [CHOSEN, not recovered] body of invented armor helper
+
+    const float g_silentLevel = 0.0f; // [CHOSEN, not recovered] named constant and its name
+
+    inline int largestAxis(const float* v) // [CHOSEN, not recovered] invented helper, name and parameter
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of invented axis helper
+        if (v[0] > v[1] && v[0] > v[2]) // [CHOSEN, not recovered] body of invented axis helper
+            return 0; // [CHOSEN, not recovered] body of invented axis helper
+        return v[1] > v[2] ? 1 : 2; // [CHOSEN, not recovered] body of invented axis helper
+    } // [CHOSEN, not recovered] body of invented axis helper
+
+    inline float clampTo(float value, float low, float high) // [CHOSEN, not recovered] invented helper, name and parameters
+    /* RECON: unverified */ { // [CHOSEN, not recovered] body of invented clamp helper
+        return low > value ? low : (value > high ? high : value); // [CHOSEN, not recovered] body of invented clamp helper
+    } // [CHOSEN, not recovered] body of invented clamp helper
+}
+
 void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
 /* RECON: different 33:64325 */ {
     if (!m_rotationSound || m_template->getClassID() == CID_LandingGearTemplate)
         return;
-    if (fromSpeed || level != 0.0f)
+    const float& silentLevel = g_silentLevel; // [CHOSEN, not recovered] reference keeps constant in memory
+    if (fromSpeed || level != silentLevel) // [CHOSEN, not recovered] constant read from memory, name
     {
-        IObjectComponent* armor = 0;
-        for (IObject* walk = this; walk; walk = walk->getParent())
-        {
-            armor = object_detail::LayoutAccess::armorComponent(walk);                
-            if (armor)
-                break;
-        }
+        IObjectComponent* armor = findArmorComponent(this); // [CHOSEN, not recovered] invented helper, local name
         if (armor && static_cast<IArmorGLComp*>(armor)->isDestroyed())
             return;
     }
@@ -736,7 +759,13 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
         {
             const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
 #if DEDICATED && !defined(_MSC_VER)
-            target=rotation_sound_arithmetic::target(m_currentRotationalSpeed,t->m_continousRotationSpeed,t->m_maxSpeed);
+            float speed[3]; // [CHOSEN, not recovered] array local and its name
+            speed[0] = fabsf(m_currentRotationalSpeed.x) + fabsf(t->m_continousRotationSpeed.x); // [CHOSEN, not recovered] element store and operand order
+            speed[1] = fabsf(m_currentRotationalSpeed.y) + fabsf(t->m_continousRotationSpeed.y); // [CHOSEN, not recovered] element store and operand order
+            speed[2] = fabsf(m_currentRotationalSpeed.z) + fabsf(t->m_continousRotationSpeed.z); // [CHOSEN, not recovered] element store and operand order
+            const int axis = largestAxis(speed); // [CHOSEN, not recovered] invented helper, local name
+            const float range = fabsf(axisOf(t->m_maxSpeed, axis)) + fabsf(axisOf(t->m_continousRotationSpeed, axis)); // [CHOSEN, not recovered] file helper for indexed read
+            target = range > 0.0f ? speed[axis] / (range * 3.0f) : 0.0f; // [CHOSEN, not recovered] conditional expression form
 #else
             const float a[3] = {
                 std::fabs(t->m_continousRotationSpeed.x) + std::fabs(m_currentRotationalSpeed.x),
@@ -755,12 +784,12 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
     }
     else
     {
+        target = std::fabs(level);
         if (level == 0.0f)
         {
             m_soundValue = 0.0f;
-            reinterpret_cast<int&>(m_dword190) = 0; // [CHOSEN, not recovered] guessed integer store into float member
+            m_dword190 = 0.0f;
         }
-        target = std::fabs(level);
     }
     if (!m_byte194)                                                                   
     {
@@ -774,13 +803,10 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
     if (m_byte194)
     {
 #if DEDICATED && !defined(_MSC_VER)
-        __typeof__(smooth_in_out(m_soundValue,target,reinterpret_cast<float*>(&m_dword190),
-            *g_smoothTime,0.033333335f)) v = smooth_in_out(m_soundValue,target,reinterpret_cast<float*>(&m_dword190),
-            *g_smoothTime,0.033333335f);
-        if ((((0))>(v))) v=(0);
-        else if (((v)>((1)))) v=(1);
-        m_soundValue=((float)(v));
-        if ((((0.000049999999f))>=(v)))
+        const float v = clampTo(smooth_in_out(m_soundValue, target, &m_dword190, // [CHOSEN, not recovered] invented clamp helper, local name
+                                              *g_smoothTime, 0.033333335f), 0.0f, 1.0f); // [CHOSEN, not recovered] limits passed to clamp helper
+        m_soundValue = v; // [CHOSEN, not recovered] form and constant guessed, not exact
+        if (v <= 0.000049999999f) // [CHOSEN, not recovered] form and constant guessed, not exact
 #else
         float v = smooth_in_out(m_soundValue, target, reinterpret_cast<float*>(&m_dword190),
                                 *g_smoothTime, 0.033333335f);
@@ -792,7 +818,7 @@ void RotationalBundle::updateRotationalSound(bool fromSpeed, float level)
             m_rotationSound->stop();                                                  
             m_byte194 = false;
             m_soundValue = 0.0f;
-            reinterpret_cast<int&>(m_dword190) = 0; // [CHOSEN, not recovered] guessed integer store into float member
+            m_dword190 = 0.0f;
         }
     }
 }

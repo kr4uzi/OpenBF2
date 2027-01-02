@@ -15,6 +15,9 @@
 #include "../../GameEvents/CommanderCamEvent.h"    
 #include "../../Utility/Vars.h"                     
 
+float* g_overheadCameraAcceleration = // [CHOSEN, not recovered] external linkage and place in file guessed
+    dice::hfe::Vars::getFloat("overheadCamera-acceleration", 250.0f); // [CHOSEN, not recovered] variable name and default guessed
+
 namespace dice {
 namespace hfe {
 namespace world {
@@ -26,11 +29,6 @@ extern IBase* heightmapCluster;
  
  
 bool OverheadCamera::m_enabled = true;
-
-namespace {
-float* const g_overheadCameraAcceleration =
-    hfe::Vars::getFloat("overheadCamera-acceleration", 250.0f);
-}
 
 
  
@@ -177,81 +175,61 @@ void OverheadCamera::handlePlayerInput(IPlayer* player, const io::PlayerInput& i
         handlePlayerInputDefault(player, input, a, b);
 }
 
- 
+
+float OverheadCamera::getMaxSpeed() const // [CHOSEN, not recovered] moved here, original address directly before caller
+{ return static_cast<const OverheadCameraTemplate*>(m_template)->m_speed * m_speedScale; }
+
+namespace {
+inline float clampedValue(float value, float low, float high) // [CHOSEN, not recovered] invented helper, name and signature guessed
+/* RECON: unverified */ {
+    return low > value ? low : (value > high ? high : value); // [CHOSEN, not recovered] form chosen from branch order
+}
+}
+
 void OverheadCamera::handlePlayerInputDefault(IPlayer*, const io::PlayerInput& input,
                                               float deltaTime, unsigned int)
-/* RECON: different 33:55857 */ {
+/* RECON: unverified 33:55857 */ {
     if ((gameLogic && !gameLogic->isServer())
         || (!m_enabled && gameLogic->getGameStatus() != GameStatus_Paused))
         return;
 
-    float yaw = 0.0f;
-    if ((input.mappingFlags & (1ULL << io::PIYaw)) != 0)
-        yaw = input.inputs[io::PIYaw];
-    if (yaw < -1.0f)
-        yaw = -1.0f;
-    else if (yaw > 1.0f)
-        yaw = 1.0f;
-
-    float throttle = 0.0f;
-    if ((input.mappingFlags & (1ULL << io::PIThrottle)) != 0)
-        throttle = input.inputs[io::PIThrottle];
-    if (throttle < -1.0f)
-        throttle = -1.0f;
-    else if (throttle > 1.0f)
-        throttle = 1.0f;
+    const float yaw = clampedValue(input.getValue(io::PIYaw), -1.0f, 1.0f); // [CHOSEN, not recovered] helper call, name guessed
+    const float throttle = clampedValue(input.getValue(io::PIThrottle), -1.0f, 1.0f); // [CHOSEN, not recovered] helper call, name guessed
 
     const float maxSpeed = getMaxSpeed();
-    const float accelerationStep = deltaTime * *g_overheadCameraAcceleration;
 
-    if (yaw == 0.0f)
+    if (yaw != 0.0f)
     {
-        if (m_panState[0] > 0.0f)
-        {
-            m_panState[0] -= accelerationStep;
-            if (m_panState[0] <= 0.0f)
-                m_panState[0] = 0.0f;
-        }
-        else if (m_panState[0] < 0.0f)
-        {
-            m_panState[0] += accelerationStep;
-            if (m_panState[0] > 0.0f)
-                m_panState[0] = 0.0f;
-        }
+        m_panState[0] += yaw * deltaTime * *g_overheadCameraAcceleration;
+        clampValue(m_panState[0], -maxSpeed, maxSpeed); // [CHOSEN, not recovered] helper call, name guessed
     }
-    else
+    else if (m_panState[0] > 0.0f)
     {
-        m_panState[0] += yaw * accelerationStep;
-        if (m_panState[0] < -maxSpeed)
-            m_panState[0] = -maxSpeed;
-        else if (m_panState[0] > maxSpeed)
-            m_panState[0] = maxSpeed;
+        const float speed = m_panState[0] - deltaTime * *g_overheadCameraAcceleration; // [CHOSEN, not recovered] local and name guessed
+        m_panState[0] = speed > 0.0f ? speed : 0.0f; // [CHOSEN, not recovered] form chosen from conditional move
+    }
+    else if (m_panState[0] < 0.0f)
+    {
+        const float speed = m_panState[0] + deltaTime * *g_overheadCameraAcceleration; // [CHOSEN, not recovered] local and name guessed
+        m_panState[0] = speed > 0.0f ? 0.0f : speed; // [CHOSEN, not recovered] form chosen from conditional move
     }
 
     m_panState[1] = 0.0f;
 
-    if (throttle == 0.0f)
+    if (throttle != 0.0f)
     {
-        if (m_panState[2] > 0.0f)
-        {
-            m_panState[2] -= accelerationStep;
-            if (m_panState[2] <= 0.0f)
-                m_panState[2] = 0.0f;
-        }
-        else if (m_panState[2] < 0.0f)
-        {
-            m_panState[2] += accelerationStep;
-            if (m_panState[2] > 0.0f)
-                m_panState[2] = 0.0f;
-        }
+        m_panState[2] += throttle * deltaTime * *g_overheadCameraAcceleration;
+        clampValue(m_panState[2], -maxSpeed, maxSpeed); // [CHOSEN, not recovered] helper call, name guessed
     }
-    else
+    else if (m_panState[2] > 0.0f)
     {
-        m_panState[2] += throttle * accelerationStep;
-        if (m_panState[2] < -maxSpeed)
-            m_panState[2] = -maxSpeed;
-        else if (m_panState[2] > maxSpeed)
-            m_panState[2] = maxSpeed;
+        const float speed = m_panState[2] - deltaTime * *g_overheadCameraAcceleration; // [CHOSEN, not recovered] local and name guessed
+        m_panState[2] = speed > 0.0f ? speed : 0.0f; // [CHOSEN, not recovered] form chosen from conditional move
+    }
+    else if (m_panState[2] < 0.0f)
+    {
+        const float speed = m_panState[2] + deltaTime * *g_overheadCameraAcceleration; // [CHOSEN, not recovered] local and name guessed
+        m_panState[2] = speed > 0.0f ? 0.0f : speed; // [CHOSEN, not recovered] form chosen from conditional move
     }
 
     if (m_panState[0] != 0.0f || m_panState[2] != 0.0f)
@@ -292,10 +270,6 @@ void* OverheadCamera::queryInterface(unsigned int iid) const
         return static_cast<io::IConsoleSaveable*>(const_cast<OverheadCamera*>(this));    
     return 0;
 }
-
- 
-float OverheadCamera::getMaxSpeed() const
-{ return static_cast<const OverheadCameraTemplate*>(m_template)->m_speed * m_speedScale; }
 
  
  

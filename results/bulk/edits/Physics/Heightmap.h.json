@@ -7,6 +7,10 @@
     {
       "new": "    void createWaterQuadTree(); // [CHOSEN, not recovered] void inferred from missing result setup\n",
       "old": "    intptr_t createWaterQuadTree();               \n"
+    },
+    {
+      "new": "    void createQuadTree(int size); // [CHOSEN, not recovered] void inferred from missing result setup\n",
+      "old": "    int  createQuadTree(int size);                    \n"
     }
   ],
   "version": 1

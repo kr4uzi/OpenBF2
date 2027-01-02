@@ -1792,23 +1792,23 @@ void PlayerControlObject::handlePlayerInput(IPlayer* player, const io::PlayerInp
     {
         for (std::vector<IObject*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
         {
-            IWeaponObject* weapon = 0;
-            if (*it)
-                weapon = static_cast<IWeaponObject*>((*it)->queryInterface(IID_IWeaponObject));
+            IObject* const object = *it;  // [CHOSEN, not recovered] single read proven, local guessed
+            IWeaponObject* weapon = object  // [CHOSEN, not recovered] conditional form guessed, maybe inline helper
+                ? static_cast<IWeaponObject*>(object->queryInterface(IID_IWeaponObject)) : 0;  // [CHOSEN, not recovered] conditional form guessed, maybe inline helper
             if (weapon)
                 weapon->updateDeviation(input, false);
         }
     }
 
     std::list<IObject*>::iterator it;
+
     io::PlayerInput regulatedInput = input;
     if (isOccupied())
         regulateInput(regulatedInput, deltaTime);
-
     if (m_activeAnimationSystem && m_template->m_allowDucking)
     {
-        if (((input.mappingFlags >> io::PICrouch) & 1u) != 0 &&
-            input.inputs[io::PICrouch] > 0.5f)
+        const bool crouchPressed = input.isPressed(io::PICrouch);  // [CHOSEN, not recovered] bool value proven, accessor and name guessed
+        if (crouchPressed)  // [CHOSEN, not recovered] named local guessed
             setIsDucking(true);
         else
             setIsDucking(false);
