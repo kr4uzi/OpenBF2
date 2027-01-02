@@ -161,6 +161,7 @@ public:
     float getRecoilSpeedGBPeriod() const /* RECON: unverified */ { return m_recoilSpeedGBPeriod; }
 
 private:
+    friend class WeaponBasedRecoilComp; // [CHOSEN, not recovered] direct member reads in postFire
       volatile int m_refCount;
       float m_recoilForce;
       float m_recoilSpeed;

@@ -291,6 +291,40 @@ void WeaponBasedRecoilComp::updateComponent(float, unsigned int)
  
  
  
+inline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] invented helper, name and signature guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented row store helper
+    row[0] = x; // [CHOSEN, not recovered] invented row store helper
+    row[1] = y; // [CHOSEN, not recovered] invented row store helper
+    row[2] = z; // [CHOSEN, not recovered] invented row store helper
+    row[3] = w; // [CHOSEN, not recovered] invented row store helper
+} // [CHOSEN, not recovered] invented row store helper
+
+struct RowMatrix // [CHOSEN, not recovered] invented type, Mat4 lacks row constructor
+{ // [CHOSEN, not recovered] invented row matrix type
+    Vec4 rows[4]; // [CHOSEN, not recovered] invented row matrix type
+
+    explicit RowMatrix(const Mat4& source) // [CHOSEN, not recovered] invented row matrix copy
+    /* RECON: unverified */ { // [CHOSEN, not recovered] invented row matrix copy
+        setRow(&rows[0].x, source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] call of invented row helper
+        setRow(&rows[1].x, source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] call of invented row helper
+        setRow(&rows[2].x, source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] call of invented row helper
+        setRow(&rows[3].x, source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] call of invented row helper
+    } // [CHOSEN, not recovered] invented row matrix copy
+}; // [CHOSEN, not recovered] invented row matrix type
+
+inline IPlayerControlObject* findPlayerControlObject(IObject* object) // [CHOSEN, not recovered] inlined parent search, name guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] inlined parent search helper
+    while (object) // [CHOSEN, not recovered] inlined parent search helper
+    { // [CHOSEN, not recovered] inlined parent search helper
+        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>( // [CHOSEN, not recovered] inlined parent search helper
+            object->queryInterface(IID_IPlayerControlObject)); // [CHOSEN, not recovered] inlined parent search helper
+        if (pco) // [CHOSEN, not recovered] inlined parent search helper
+            return pco; // [CHOSEN, not recovered] inlined parent search helper
+        object = object_detail::LayoutAccess::parent(object); // [CHOSEN, not recovered] inlined parent search helper
+    } // [CHOSEN, not recovered] inlined parent search helper
+    return 0; // [CHOSEN, not recovered] inlined parent search helper
+} // [CHOSEN, not recovered] inlined parent search helper
+
 void WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)
 /* RECON: different 33:47157 */ {
     IObject* const root = getRootParent(m_initObject);
@@ -301,45 +335,27 @@ void WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)
         physics->setIsAwake();
 
         const Mat4& transform = m_initObject->getAbsoluteTransformation();
-        const Vec3 direction(-transform.m[8], -transform.m[9], -transform.m[10]);
-        const float force = m_weaponTemplate->getRecoilForce();
-        const Vec3 acceleration(direction.x * force,
-                                direction.y * force,
-                                direction.z * force);
+        const Vec3& axis = *reinterpret_cast<const Vec3*>(&transform.m[8]); // [CHOSEN, not recovered] row view by cast, form guessed
         physics->addAccelerationAtAbsolutePosition(
-            m_initObject->getAbsolutePosition(), acceleration);
+            m_initObject->getAbsolutePosition(),
+            Vec3(-axis.x, -axis.y, -axis.z).scaledBy(m_weaponTemplate->getRecoilForce())); // [CHOSEN, not recovered] negate and scale form guessed
 
         const float explosionForce = m_weaponTemplate->getRecoilForce();
         if (explosionForce > 5.0f)
         {
-            const float explosionRadius = std::min(explosionForce, 12.0f);
+            const float explosionRadius = explosionForce > 12.0f ? 12.0f : explosionForce; // [CHOSEN, not recovered] minimum written as conditional expression
             const Vec3& position = m_initObject->getAbsolutePosition();
             GameLogicExplosion::handleExplosion(
                 position, explosionRadius, 0, 0.0f,
-                0, 0, 0, 0, 0, m_weaponTemplate->getRecoilForce(), 0, 0, 1.0f, true, false);
+                0, 0, 0, 0, 0, m_weaponTemplate->getRecoilForce(), 0, 0, 1.0f, true, false); // [CHOSEN, not recovered] getter kept, direct read breaks makeScript
         }
     }
 
     if (m_recoilEndTick == 0 && m_returnEndTick == 0)
     {
-        const Mat4& relativeTransform = m_initObject->getRelativeTransformation();
-        Mat4 transform;
-        float* row = transform.m;
-        for (int i = 3; i >= 0; --i)
-        {
-            row[0] = 0.0f;
-            row[1] = 0.0f;
-            row[2] = 0.0f;
-            row[3] = 0.0f;
-            row += 4;
-        }
-        std::memcpy(transform.m, relativeTransform.m, 4 * sizeof(float));
-        std::memcpy(transform.m + 4, relativeTransform.m + 4, 4 * sizeof(float));
-        std::memcpy(transform.m + 8, relativeTransform.m + 8, 4 * sizeof(float));
-        std::memcpy(transform.m + 12, relativeTransform.m + 12, 4 * sizeof(float));
-        m_savedRelativePosition.x = transform.m[12];
-        m_savedRelativePosition.y = transform.m[13];
-        m_savedRelativePosition.z = transform.m[14];
+        const RowMatrix transform(m_initObject->getRelativeTransformation()); // [CHOSEN, not recovered] local of invented matrix type
+        Vec3* savedPosition = &m_savedRelativePosition; // [CHOSEN, not recovered] pointer local for the destination
+        *savedPosition = *reinterpret_cast<const Vec3*>(&transform.rows[3]); // [CHOSEN, not recovered] position row view by cast
     }
 
      
@@ -352,15 +368,7 @@ void WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)
     const unsigned int returnTicks = tick_conversion::recoilReturn(m_weaponTemplate->getRecoilSpeedGBPeriod());
     m_returnEndTick = m_recoilEndTick + returnTicks;
 
-    IPlayerControlObject* pco = 0;
-    for (IObject* object = m_initObject; object; object = object_detail::LayoutAccess::parent(object))
-    {
-        pco = static_cast<IPlayerControlObject*>(
-            object->queryInterface(IID_IPlayerControlObject));
-        if (pco)
-            break;
-    }
-
+    IPlayerControlObject* const pco = findPlayerControlObject(m_initObject); // [CHOSEN, not recovered] call of guessed inline helper
     if (pco)
     {
         ICameraObject* const cameraInterface = pco->getActiveCamera();
@@ -369,8 +377,8 @@ void WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)
             : 0;
         if (camera && m_weaponTemplate->getCameraRecoilSize() > 0.0f)
         {
-            camera->addRecoilImpulse(m_weaponTemplate->getCameraRecoilSpeed(),
-                                     m_weaponTemplate->getCameraRecoilSize());
+            camera->addRecoilImpulse(m_weaponTemplate->m_cameraRecoilSpeed, // [CHOSEN, not recovered] direct member read through friend
+                                     m_weaponTemplate->m_cameraRecoilSize); // [CHOSEN, not recovered] direct member read through friend
         }
     }
 }
@@ -412,12 +420,12 @@ WeaponBasedRecoilCompTemplate::WeaponBasedRecoilCompTemplate()
     , m_cameraRecoilSpeed(0.0f)
     , m_cameraRecoilSize(0.0f)
 {
-     
+
     setRecoilSpeed(0.0f);
     setRecoilSpeedGB(0.0f);
 }
 
- 
+
 WeaponBasedRecoilCompTemplate::~WeaponBasedRecoilCompTemplate()
 /* RECON: different 33:10493 33:63457 */ {
 }
@@ -495,7 +503,7 @@ void WeaponBasedRecoilCompTemplate::setRecoilSpeedGB(float value)
 
     const std::string text = script.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();
-} 
+}
 
 }  
 }  

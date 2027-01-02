@@ -11,6 +11,10 @@
     {
       "new": "      volatile int m_refCount;\n",
       "old": "      int m_refCount;\n"
+    },
+    {
+      "new": "private:\n    friend class WeaponBasedRecoilComp; // [CHOSEN, not recovered] direct member reads in postFire\n      volatile int m_refCount;\n",
+      "old": "private:\n      volatile int m_refCount;\n"
     }
   ],
   "version": 1

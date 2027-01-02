@@ -1077,7 +1077,7 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
     stream->m_byte38 = false;
 
     m_ghostsThisPacket = 0;
-    int remaining = m_updateLengthBits;
+    int remaining = m_capacity;  // [CHOSEN, not recovered] keeps offset 0x2174 after layout change
 
     SaveListEntry entry;
     entry.m_controlObjNetId = 0xFFFF;
@@ -1303,6 +1303,114 @@ bool GhostManager::processReceivedPacket(io::BitStream* stream)  // [CHOSEN, not
     const unsigned int endPos = (stream->m_readWriteSwitch == 1)
                               ? stream->m_readBitPos : stream->m_bitPos;
     m_readBits = endPos - startPos;
+    return true;
+}
+
+bool GhostManager::readData(io::BitStream& stream)  // [CHOSEN, not recovered] position in file chosen by register state
+/* RECON: different 33:64196 */ {
+    int action = 0;
+    stream.readValue(action, 2);  // [CHOSEN, not recovered] readValue instead of readBits chosen
+    const unsigned short netId = static_cast<unsigned short>(stream.readUnsigned(16));  // [CHOSEN, not recovered] accessor form chosen, function not exact
+    io::NetworkableDescriptor* desc;  // [CHOSEN, not recovered] shared by both cases, inferred from registers
+
+    switch (action)  // [CHOSEN, not recovered] switch form inferred from the test order
+    {
+    case 0:  // [CHOSEN, not recovered] empty case inferred from test order
+        break;
+
+    case 1:
+    {
+        bool ghostActive = stream.readBool();  // [CHOSEN, not recovered] accessor form chosen, function not exact
+        const unsigned int bits = stream.readUnsigned(m_updateLengthBits);  // [CHOSEN, not recovered] accessor form chosen, function not exact
+        if (stream.hasError())  // [CHOSEN, not recovered] accessor form chosen, function not exact
+        {
+            stream.clearError();  // [CHOSEN, not recovered] accessor form chosen, function not exact
+            return false;
+        }
+
+        desc = io::networkManager->getDescriptor(netId);
+
+        io::INetworkable* const networkable = desc ? desc->properties[0].networkables[0] : 0;
+        if (networkable && networkable->m_networkableObject)
+        {
+            const world::IObject* const object = networkable->m_networkableObject->m_object;
+            if (object && (object->getFlags() & world::IObject::OFIsInObjectCache))  // [CHOSEN, not recovered] accessor form chosen, function not exact
+                desc = 0;
+        }
+
+        if (!desc)
+        {
+            if (!stream.skipBits(bits))
+            {
+                m_error = 2;
+                return false;
+            }
+            break;
+        }
+
+        if (!desc->properties[0].networkables[0]->m_ghostActive)
+        {
+            world::IObject* const object = io::networkManager->getObject(netId);
+            if (object)
+                enableObject(object);
+            desc->properties[0].networkables[0]->setGhostActive(true);
+            io::networkManager->addActiveDescriptor(desc);
+            ghostActive = true;
+        }
+
+        const unsigned int before = stream.getBitPosition();  // [CHOSEN, not recovered] accessor form chosen, function not exact
+        if (!io::networkManager->setNetUpdate(stream, desc,
+                                              static_cast<float>(1000.0 * m_timeSeconds),  // [CHOSEN, not recovered] form chosen, function not exact
+                                              ghostActive, io::StatePrecisionGhost))
+            return false;
+
+        const unsigned int after = stream.getBitPosition();  // [CHOSEN, not recovered] accessor form chosen, function not exact
+        if (after - before != bits)
+        {
+            while (false) Debug(DebugTypeError, __FILE__, __LINE__) << (after - before) << " ghost bits read, expected: " << bits;  // [CHOSEN, not recovered] removed diagnostic, text guessed
+            m_error = 2;
+            return false;
+        }
+        break;
+    }
+
+    case 2:
+        m_error = 2;
+        return false;
+
+    case 3:
+    {
+        desc = io::networkManager->getDescriptor(netId);
+        if (!desc)
+            break;
+
+        world::IObject* const object = io::networkManager->getObject(desc->descId);
+        if (object && desc->properties[0].networkables[0]->m_basePriority >= 0.0f)
+        {
+            io::INetworkableObject* const objEntry =
+                desc->properties[0].networkables[0]->m_networkableObject;
+            if (objEntry && objEntry->m_ownerId >= 0)  // [CHOSEN, not recovered] form chosen, function not exact
+            {
+                world::IPlayer* const player =
+                    world::playerManager->getPlayerFromId(objEntry->m_ownerId);
+                if (player && player->getIsRemote() && !object->getParent())
+                    disableObject(object);
+            }
+            else if (!object->getParent())
+            {
+                world::IPlayer* const local = world::playerManager->getLocalHumanPlayer();
+                world::IObject* const vehicle = local ? local->getVehicle() : 0;
+                if (vehicle && object != world::getRootParent(vehicle))
+                    disableObject(object);
+            }
+        }
+
+        desc->properties[0].networkables[0]->setGhostActive(false);
+        io::networkManager->removeActiveDescriptor(desc);
+        break;
+    }
+    }
+
     return true;
 }
 
@@ -1644,143 +1752,6 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)  // [CHOSEN, no
     endMark.m_position = startMark.m_position + size;
     stream->setPosition(endMark);
     return true;
-}
-
-bool GhostManager::readData(io::BitStream& stream)  // [CHOSEN, not recovered] position in file chosen by register state
-/* RECON: different 33:64196 */ {
-    unsigned int action = 0;
-    stream.readBits(&action, 2);
-    unsigned short netId = 0;
-    stream.readBits(&netId, 16);
-
-    if (action != 1)
-    {
-        if (action <= 1)
-            return true;
-
-        if (action != 2)
-        {
-            if (action != 3)
-                return true;
-
-
-            io::NetworkableDescriptor* const desc = io::networkManager->getDescriptor(netId);
-            if (!desc)
-                return true;
-
-            io::INetworkable* networkable = desc->properties[0].networkables[0];
-            world::IObject* const object = io::networkManager->getObject(desc->descId);
-
-
-            if (object && !(networkable->m_basePriority < 0.0f))
-            {
-                io::INetworkableObject* const objEntry = networkable->m_networkableObject;
-                bool disable = true;
-
-
-                if (objEntry && static_cast<short>(objEntry->m_ownerId) >= 0)
-                {
-
-
-                    const short playerId = static_cast<short>(objEntry->m_ownerId);
-                    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
-                    if (!player || !player->getIsRemote() || object->getParent())
-                        disable = false;
-                }
-                else if (object->getParent())
-                {
-                    disable = false;
-                }
-                else
-                {
-
-                    world::IPlayer* const local = world::playerManager->getLocalHumanPlayer();
-                    world::IObject* const vehicle = local ? local->getVehicle() : 0;
-                    if (!vehicle || object == world::getRootParent(vehicle))
-                        disable = false;
-                }
-
-                if (disable)
-                    disableObject(object);
-            }
-
-            networkable = desc->properties[0].networkables[0];
-            networkable->setGhostActive(false);
-            io::networkManager->removeActiveDescriptor(desc);
-            return true;
-        }
-
-
-        m_error = 2;
-        return false;
-    }
-
-
-    unsigned int flag = 0;
-    stream.readBits(&flag, 1);
-    bool ghostActive = (flag == 1);
-
-    unsigned int bits = 0;
-    stream.readBits(&bits, m_updateLengthBits);
-    if (stream.m_error)
-    {
-        stream.m_errorCode = 0;
-        stream.m_error     = false;
-        return false;
-    }
-
-    io::NetworkableDescriptor* desc = io::networkManager->getDescriptor(netId);
-
-
-    {
-        io::INetworkable* const n = desc ? desc->properties[0].networkables[0] : 0;
-        if (n && n->m_networkableObject)
-        {
-
-
-            const world::IObject* const info = n->m_networkableObject->m_object;
-            if (info && (static_cast<unsigned char>(info->getFlags()) & 0x20))
-                desc = 0;
-        }
-    }
-
-    if (!desc)
-    {
-
-        if (stream.skipBits(bits))
-            return true;
-        m_error = 2;
-        return false;
-    }
-
-    if (!desc->properties[0].networkables[0]->m_ghostActive)
-    {
-
-        world::IObject* const object = io::networkManager->getObject(netId);
-        if (object)
-            enableObject(object);
-        desc->properties[0].networkables[0]->setGhostActive(true);
-        io::networkManager->addActiveDescriptor(desc);
-        ghostActive = true;
-    }
-
-    const unsigned int before =
-        (stream.m_readWriteSwitch == 1) ? stream.m_readBitPos : stream.m_bitPos;
-
-
-    const float timeMs = 1000.0f * static_cast<float>(m_timeSeconds);
-    if (!io::networkManager->setNetUpdate(stream, desc, timeMs, ghostActive,
-                                          io::StatePrecisionGhost))
-        return false;
-
-    const unsigned int after =
-        (stream.m_readWriteSwitch == 1) ? stream.m_readBitPos : stream.m_bitPos;
-
-    if (after - before == bits)
-        return true;
-
-    m_error = 2;
-    return false;
 }
 
 bool GhostManager::sendData(io::BitStream& stream, GhostAction action, GhostObject* ghost,  // [CHOSEN, not recovered] position in file chosen by register state

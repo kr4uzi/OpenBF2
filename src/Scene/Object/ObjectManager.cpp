@@ -1359,36 +1359,36 @@ void ObjectManager::getObjectsFromGrid(const Vec3& from, const Vec3& direction,
                                        bool testCollisionMesh,
                                        int collisionLod,
                                        bool firstHit)
-/* RECON: different 33:25463 */ {
-    m_lineCandidates.clear();
+{
+    m_lineCandidates.resize(0); // [CHOSEN, not recovered] resize inferred from vector calls
     m_gridCuller->getObjects(from, direction, m_lineCandidates);
     m_quadTreeCuller->getObjects(from, direction, m_lineCandidates);
 
-    out.clear();
+    out.resize(0); // [CHOSEN, not recovered] resize inferred from vector calls
     out.reserve(m_lineCandidates.size());
 
-    for (std::vector<std::pair<float, IObject*> >::const_iterator it = m_lineCandidates.begin();
-         it != m_lineCandidates.end(); ++it)
+    for (std::vector<std::pair<float, IObject*> >::const_iterator it = m_lineCandidates.begin(); // [CHOSEN, not recovered] iterator type and name retained
+         it != m_lineCandidates.end(); ++it) // [CHOSEN, not recovered] prefix increment form retained
     {
-        IObject* const object = it->second;
-        if (predicator && !predicator->predicate(object))
-            continue;
+        IObject* const object = it->second; // [CHOSEN, not recovered] local name and constness retained
+        if (predicator && !predicator->predicate(object)) // [CHOSEN, not recovered] rejection test form retained
+            continue; // [CHOSEN, not recovered] early continue form retained
 
-        if (!testCollisionMesh)
+        if (!testCollisionMesh) // [CHOSEN, not recovered] negative test form retained
         {
             out.push_back(object);
-            continue;
+            continue; // [CHOSEN, not recovered] early continue form retained
         }
 
-        if (!object->hasCollisionLod(collisionLod))
-            continue;
+        if (!object->hasCollisionLod(collisionLod)) // [CHOSEN, not recovered] negative test form retained
+            continue; // [CHOSEN, not recovered] early continue form retained
 
-        ICollisionMesh* const collisionMesh = static_cast<ICollisionMesh*>(
-            object_detail::LayoutAccess::collisionMesh(object));
-        Vec3 hitNormal( 0.0f, 0.0f, 0.0f );
-        Vec3 hitPosition( 0.0f, 0.0f, 0.0f );
-        float planeDistance;
-        float alongRayDistance;
+        ICollisionMesh* const collisionMesh = static_cast<ICollisionMesh*>( // [CHOSEN, not recovered] local name and cast form retained
+            object_detail::LayoutAccess::collisionMesh(object)); // [CHOSEN, not recovered] existing accessor for offset 0x40
+        Vec3 hitNormal( 0.0f, 0.0f, 0.0f ); // [CHOSEN, not recovered] name and explicit zeros retained
+        Vec3 hitPosition( 0.0f, 0.0f, 0.0f ); // [CHOSEN, not recovered] name and explicit zeros retained
+        float planeDistance; // [CHOSEN, not recovered] local name retained
+        float alongRayDistance; // [CHOSEN, not recovered] local name retained
         if (!collisionMesh->getDistance(collisionLod, false,
                                         object->getAbsoluteTransformation(),
                                         object->getInvAbsoluteTransformation(),
@@ -1397,7 +1397,7 @@ void ObjectManager::getObjectsFromGrid(const Vec3& from, const Vec3& direction,
                                         planeDistance, alongRayDistance,
                                         0, 0, true, firstHit))
         {
-            continue;
+            continue; // [CHOSEN, not recovered] early continue form retained
         }
 
         out.push_back(object);
@@ -1405,39 +1405,7 @@ void ObjectManager::getObjectsFromGrid(const Vec3& from, const Vec3& direction,
             break;
     }
 
-    m_lineCandidates.clear();
-}
- 
- 
- 
- 
-void ObjectManager::getObjectsFromGridWithLatency(const Vec3& from, const Vec3& direction, // [CHOSEN, not recovered] vector parameter names retained
-                                                  std::vector<IObject*>& out, // [CHOSEN, not recovered] output parameter name retained
-                                                  ObjectPredicator* predicator) // [CHOSEN, not recovered] predicator parameter name retained
-{
-    if (!LatencyCompensation::m_isEnabled) // [CHOSEN, not recovered] negative test form retained
-    {
-#if defined(_WIN32) // [CHOSEN, not recovered] existing platform split retained
-        __debugbreak(); // [CHOSEN, not recovered] existing Windows behavior retained
-#else // [CHOSEN, not recovered] existing non-Windows branch retained
-        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "latency compensation enabled: " << LatencyCompensation::m_isEnabled; // [CHOSEN, not recovered] removed diagnostic, text guessed
-        std::abort(); // [CHOSEN, not recovered] existing namespace qualification retained
-#endif // [CHOSEN, not recovered] existing platform split retained
-    }
-
     m_lineCandidates.resize(0); // [CHOSEN, not recovered] resize inferred from vector calls
-    m_gridCuller->getObjects(from, direction, m_lineCandidates); // [CHOSEN, not recovered] existing names for offsets 0x10 and 0x5c
-    m_latencyCompensationCuller->getObjects(from, direction, m_lineCandidates); // [CHOSEN, not recovered] existing names for offsets 0x1c and 0x5c
-    out.resize(0); // [CHOSEN, not recovered] resize inferred from vector calls
-    for (std::vector<std::pair<float, IObject*> >::const_iterator it = m_lineCandidates.begin(); // [CHOSEN, not recovered] iterator type and name retained
-         it != m_lineCandidates.end(); ++it) // [CHOSEN, not recovered] prefix increment form retained
-    {
-        IObject* const object = it->second; // [CHOSEN, not recovered] local name and constness retained
-        if (predicator && !predicator->predicate(object)) // [CHOSEN, not recovered] rejection test follows adjacent overload
-            continue; // [CHOSEN, not recovered] early continue follows adjacent overload
-        out.push_back(object); // [CHOSEN, not recovered] append inferred from insertion path
-    }
-    m_lineCandidates.resize(0); // [CHOSEN, not recovered] final resize matches initial cleanup
 }
 static int stub_65(int*) /* RECON: stub 33:28064 */ { int a[40]; a[0] = 0; stub_65(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_65(a); } return x+y+z; }  
 void ObjectManager::getObjectsFromGridWithLatency(const Vec3& centre, float radius,
@@ -3280,6 +3248,35 @@ ObjectManager::~ObjectManager()
         std::abort();
     if (m_latencyCompensationCuller && m_latencyCompensationCuller->release() != 0)
         std::abort();
+}
+
+void ObjectManager::getObjectsFromGridWithLatency(const Vec3& from, const Vec3& direction, // [CHOSEN, not recovered] place in file chosen by register state, vector parameter names retained
+                                                  std::vector<IObject*>& out, // [CHOSEN, not recovered] output parameter name retained
+                                                  ObjectPredicator* predicator) // [CHOSEN, not recovered] predicator parameter name retained
+{
+    if (!LatencyCompensation::m_isEnabled) // [CHOSEN, not recovered] negative test form retained
+    {
+#if defined(_WIN32) // [CHOSEN, not recovered] existing platform split retained
+        __debugbreak(); // [CHOSEN, not recovered] existing Windows behavior retained
+#else // [CHOSEN, not recovered] existing non-Windows branch retained
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "latency compensation enabled: " << LatencyCompensation::m_isEnabled; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        std::abort(); // [CHOSEN, not recovered] existing namespace qualification retained
+#endif // [CHOSEN, not recovered] existing platform split retained
+    }
+
+    m_lineCandidates.resize(0); // [CHOSEN, not recovered] resize inferred from vector calls
+    m_gridCuller->getObjects(from, direction, m_lineCandidates); // [CHOSEN, not recovered] existing names for offsets 0x10 and 0x5c
+    m_latencyCompensationCuller->getObjects(from, direction, m_lineCandidates); // [CHOSEN, not recovered] existing names for offsets 0x1c and 0x5c
+    out.resize(0); // [CHOSEN, not recovered] resize inferred from vector calls
+    for (std::vector<std::pair<float, IObject*> >::const_iterator it = m_lineCandidates.begin(); // [CHOSEN, not recovered] iterator type and name retained
+         it != m_lineCandidates.end(); ++it) // [CHOSEN, not recovered] prefix increment form retained
+    {
+        IObject* const object = it->second; // [CHOSEN, not recovered] local name and constness retained
+        if (predicator && !predicator->predicate(object)) // [CHOSEN, not recovered] rejection test follows adjacent overload
+            continue; // [CHOSEN, not recovered] early continue follows adjacent overload
+        out.push_back(object); // [CHOSEN, not recovered] append inferred from insertion path
+    }
+    m_lineCandidates.resize(0); // [CHOSEN, not recovered] final resize matches initial cleanup
 }
 
 }  

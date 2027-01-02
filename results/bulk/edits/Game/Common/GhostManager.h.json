@@ -19,6 +19,10 @@
     {
       "new": "      GhostPriorityHeap m_ghostPrioHeap;\n      int    m_dword1054;\n      GhostIdPool m_ghostIdPool;\n",
       "old": "      std::vector<GhostObject*> m_ghostPrioHeap;    \n      int    m_dword1054;\n      std::deque<unsigned short> m_ghostIdPool;     \n"
+    },
+    {
+      "new": "      int    m_mode;\n      int    m_dword2160;  // [CHOSEN, not recovered] added, position inside gap guessed\n",
+      "old": "      int    m_mode;                         \n"
     }
   ],
   "version": 1

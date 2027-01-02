@@ -252,7 +252,8 @@ public:
      
     static int m_numDeltasPerBaseLine;                   
 
-      int    m_mode;                         
+      int    m_mode;
+      int    m_dword2160;  // [CHOSEN, not recovered] added, position inside gap guessed
       bool   m_byte2164;                     
       Vec3   m_compressionVector;
       int    m_capacity;                     

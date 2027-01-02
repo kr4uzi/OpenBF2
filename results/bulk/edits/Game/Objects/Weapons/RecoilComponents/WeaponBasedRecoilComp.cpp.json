@@ -87,6 +87,50 @@
     {
       "new": "const std::vector<float> dummyVec;\nconst Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n\nnamespace {\n",
       "old": "const std::vector<float> dummyVec;\n\nnamespace {\n"
+    },
+    {
+      "new": " \ninline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] invented helper, name and signature guessed\n{ // [CHOSEN, not recovered] invented row store helper\n    row[0] = x; // [CHOSEN, not recovered] invented row store helper\n    row[1] = y; // [CHOSEN, not recovered] invented row store helper\n    row[2] = z; // [CHOSEN, not recovered] invented row store helper\n    row[3] = w; // [CHOSEN, not recovered] invented row store helper\n} // [CHOSEN, not recovered] invented row store helper\n\nstruct RowMatrix // [CHOSEN, not recovered] invented type, Mat4 lacks row constructor\n{ // [CHOSEN, not recovered] invented row matrix type\n    Vec4 rows[4]; // [CHOSEN, not recovered] invented row matrix type\n\n    explicit RowMatrix(const Mat4& source) // [CHOSEN, not recovered] invented row matrix copy\n    { // [CHOSEN, not recovered] invented row matrix copy\n        setRow(&rows[0].x, source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] call of invented row helper\n        setRow(&rows[1].x, source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] call of invented row helper\n        setRow(&rows[2].x, source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] call of invented row helper\n        setRow(&rows[3].x, source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] call of invented row helper\n    } // [CHOSEN, not recovered] invented row matrix copy\n}; // [CHOSEN, not recovered] invented row matrix type\n\ninline IPlayerControlObject* findPlayerControlObject(IObject* object) // [CHOSEN, not recovered] inlined parent search, name guessed\n{ // [CHOSEN, not recovered] inlined parent search helper\n    while (object) // [CHOSEN, not recovered] inlined parent search helper\n    { // [CHOSEN, not recovered] inlined parent search helper\n        IPlayerControlObject* pco = static_cast<IPlayerControlObject*>( // [CHOSEN, not recovered] inlined parent search helper\n            object->queryInterface(IID_IPlayerControlObject)); // [CHOSEN, not recovered] inlined parent search helper\n        if (pco) // [CHOSEN, not recovered] inlined parent search helper\n            return pco; // [CHOSEN, not recovered] inlined parent search helper\n        object = object_detail::LayoutAccess::parent(object); // [CHOSEN, not recovered] inlined parent search helper\n    } // [CHOSEN, not recovered] inlined parent search helper\n    return 0; // [CHOSEN, not recovered] inlined parent search helper\n} // [CHOSEN, not recovered] inlined parent search helper\n\nvoid WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)\n",
+      "old": " \nvoid WeaponBasedRecoilComp::postFire(WeaponFireEvent& event)\n"
+    },
+    {
+      "new": "        const Vec3& axis = *reinterpret_cast<const Vec3*>(&transform.m[8]); // [CHOSEN, not recovered] row view by cast, form guessed\n",
+      "old": "        const Vec3 direction(-transform.m[8], -transform.m[9], -transform.m[10]);\n        const float force = m_weaponTemplate->getRecoilForce();\n        const Vec3 acceleration(direction.x * force,\n                                direction.y * force,\n                                direction.z * force);\n"
+    },
+    {
+      "new": "            m_initObject->getAbsolutePosition(),\n            Vec3(-axis.x, -axis.y, -axis.z).scaledBy(m_weaponTemplate->getRecoilForce())); // [CHOSEN, not recovered] negate and scale form guessed\n",
+      "old": "            m_initObject->getAbsolutePosition(), acceleration);\n"
+    },
+    {
+      "new": "            const float explosionRadius = explosionForce > 12.0f ? 12.0f : explosionForce; // [CHOSEN, not recovered] minimum written as conditional expression\n",
+      "old": "            const float explosionRadius = std::min(explosionForce, 12.0f);\n"
+    },
+    {
+      "new": "                0, 0, 0, 0, 0, m_weaponTemplate->getRecoilForce(), 0, 0, 1.0f, true, false); // [CHOSEN, not recovered] getter kept, direct read breaks makeScript\n",
+      "old": "                0, 0, 0, 0, 0, m_weaponTemplate->getRecoilForce(), 0, 0, 1.0f, true, false);\n"
+    },
+    {
+      "new": "        const RowMatrix transform(m_initObject->getRelativeTransformation()); // [CHOSEN, not recovered] local of invented matrix type\n        Vec3* savedPosition = &m_savedRelativePosition; // [CHOSEN, not recovered] pointer local for the destination\n        *savedPosition = *reinterpret_cast<const Vec3*>(&transform.rows[3]); // [CHOSEN, not recovered] position row view by cast\n",
+      "old": "        const Mat4& relativeTransform = m_initObject->getRelativeTransformation();\n        Mat4 transform;\n        float* row = transform.m;\n        for (int i = 3; i >= 0; --i)\n        {\n            row[0] = 0.0f;\n            row[1] = 0.0f;\n            row[2] = 0.0f;\n            row[3] = 0.0f;\n            row += 4;\n        }\n        std::memcpy(transform.m, relativeTransform.m, 4 * sizeof(float));\n        std::memcpy(transform.m + 4, relativeTransform.m + 4, 4 * sizeof(float));\n        std::memcpy(transform.m + 8, relativeTransform.m + 8, 4 * sizeof(float));\n        std::memcpy(transform.m + 12, relativeTransform.m + 12, 4 * sizeof(float));\n        m_savedRelativePosition.x = transform.m[12];\n        m_savedRelativePosition.y = transform.m[13];\n        m_savedRelativePosition.z = transform.m[14];\n"
+    },
+    {
+      "new": "    IPlayerControlObject* const pco = findPlayerControlObject(m_initObject); // [CHOSEN, not recovered] call of guessed inline helper\n",
+      "old": "    IPlayerControlObject* pco = 0;\n    for (IObject* object = m_initObject; object; object = object_detail::LayoutAccess::parent(object))\n    {\n        pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n\n"
+    },
+    {
+      "new": "            camera->addRecoilImpulse(m_weaponTemplate->m_cameraRecoilSpeed, // [CHOSEN, not recovered] direct member read through friend\n                                     m_weaponTemplate->m_cameraRecoilSize); // [CHOSEN, not recovered] direct member read through friend\n",
+      "old": "            camera->addRecoilImpulse(m_weaponTemplate->getCameraRecoilSpeed(),\n                                     m_weaponTemplate->getCameraRecoilSize());\n"
+    },
+    {
+      "new": "{\n\n    setRecoilSpeed(0.0f);\n",
+      "old": "{\n     \n    setRecoilSpeed(0.0f);\n"
+    },
+    {
+      "new": "\n\nWeaponBasedRecoilCompTemplate::~WeaponBasedRecoilCompTemplate()\n",
+      "old": "\n \nWeaponBasedRecoilCompTemplate::~WeaponBasedRecoilCompTemplate()\n"
+    },
+    {
+      "new": "    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();\n}\n\n",
+      "old": "    return stream->write(text.c_str(), static_cast<unsigned int>(text.length())) == text.length();\n} \n\n"
     }
   ],
   "version": 1
