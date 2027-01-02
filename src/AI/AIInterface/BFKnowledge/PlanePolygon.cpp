@@ -26,6 +26,16 @@ static inline float dotVec2(const Vec2& lhs, const Vec2& rhs)
     return lhs.x * rhs.x + lhs.y * rhs.y;
 }
 
+static inline void copyVector(float* out, const float* in) // [CHOSEN, not recovered] invented helper, name and signature guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented helper body
+    const float x = in[0]; // [CHOSEN, not recovered] invented helper, loads before stores
+    const float y = in[1]; // [CHOSEN, not recovered] invented helper, loads before stores
+    const float z = in[2]; // [CHOSEN, not recovered] invented helper, loads before stores
+    out[0] = x; // [CHOSEN, not recovered] invented helper, stores in order
+    out[1] = y; // [CHOSEN, not recovered] invented helper, stores in order
+    out[2] = z; // [CHOSEN, not recovered] invented helper, stores in order
+} // [CHOSEN, not recovered] invented helper body
+
 struct IdentityMatrix
 {
     Vec4 row[4];
@@ -176,65 +186,62 @@ PlanePolygon::PlanePolygon(const Vec3& direction, BoundingBox* box)
     Vec2 normal;
     Vec3* highest = new Vec3[4]();
     Vec2* outline = new Vec2[4]();
-    candidate.set(box->m_corners[0].x, box->m_corners[0].y, box->m_corners[0].z);
-    highest[0].set(candidate.x, candidate.y, candidate.z);
-    float lowest = highest[0].y;
-    for (i = 1; i < 4; ++i)
+    candidate.set(&box->m_corners[0].x); // [CHOSEN, not recovered] pointer set() form chosen by trial
+    copyVector(&highest[0].x, &candidate.x); // [CHOSEN, not recovered] invented helper gives original store order
+    double lowest = highest[0].y; // [CHOSEN, not recovered] double type inferred, source value guessed
+    const Vec3* corner; // [CHOSEN, not recovered] pointer walk chosen by trial
+    Vec3* slot; // [CHOSEN, not recovered] pointer walk chosen by trial
+    for (i = 1, corner = box->m_corners + 1, slot = highest + 1; i < 4; ++i, ++corner, ++slot) // [CHOSEN, not recovered] pointer walk chosen by trial
     {
-        if (lowest > box->m_corners[i].y)
+        if (lowest > corner->y) // [CHOSEN, not recovered] pointer walk chosen by trial
         {
-            lowest = box->m_corners[i].y;
-            candidate.set(box->m_corners[i].x, box->m_corners[i].y, box->m_corners[i].z);
+            lowest = corner->y; // [CHOSEN, not recovered] pointer walk chosen by trial
+            candidate.set(&corner->x); // [CHOSEN, not recovered] pointer set() form chosen by trial
             for (j = 0; j < 4; ++j)
             {
                 if (i == j)
                 {
-                    highest[i].set(candidate.x, candidate.y, candidate.z);
+                    slot->set(&candidate.x); // [CHOSEN, not recovered] pointer set() form chosen by trial
                     break;
                 }
                 if (highest[j].y < candidate.y)
                 {
-                    displaced.set(box->m_corners[j].x, box->m_corners[j].y, box->m_corners[j].z);
-                    highest[j].set(candidate.x, candidate.y, candidate.z);
-                    candidate = displaced;
+                    displaced.set(box->m_corners[j].x, box->m_corners[j].y, box->m_corners[j].z); // [CHOSEN, not recovered] set() form chosen by trial
+                    copyVector(&highest[j].x, &candidate.x); // [CHOSEN, not recovered] invented helper gives original store order
+                    candidate = displaced; // [CHOSEN, not recovered] statement form chosen, unproven
                 }
             }
         }
     }
     for (i = 4; i < 8; ++i)
     {
-        candidate.set(box->m_corners[i].x, box->m_corners[i].y, box->m_corners[i].z);
+        candidate.set(&box->m_corners[i].x); // [CHOSEN, not recovered] pointer set() form chosen by trial
         for (j = 0; j < 4; ++j)
         {
             if (highest[j].y < candidate.y)
             {
-                displaced.x = box->m_corners[j].x;
-                displaced.y = box->m_corners[j].y;
-                displaced.z = box->m_corners[j].z;
-                highest[j].x = candidate.x;
-                highest[j].y = candidate.y;
-                highest[j].z = candidate.z;
-                candidate.x = displaced.x;
-                candidate.y = displaced.y;
-                candidate.z = displaced.z;
+                displaced.set(box->m_corners[j].x, box->m_corners[j].y, box->m_corners[j].z); // [CHOSEN, not recovered] set() form chosen by trial
+                copyVector(&highest[j].x, &candidate.x); // [CHOSEN, not recovered] invented helper gives original store order
+                candidate = displaced; // [CHOSEN, not recovered] statement form chosen, unproven
             }
         }
     }
-    Vec3* highestVertex = highest;
-    Vec2* outlineVertex = outline;
-    for (i = 3; i >= 0; --i)
+    Vec3* highestVertex = highest; // [CHOSEN, not recovered] pointer walk may be indexed originally
+    Vec2* outlineVertex = outline; // [CHOSEN, not recovered] pointer walk may be indexed originally
+    for (i = 3; i >= 0; --i) // [CHOSEN, not recovered] counting direction may be the compiler's
     {
         outlineVertex->x = highestVertex->x;
         outlineVertex->y = highestVertex->z;
         ++highestVertex;
         ++outlineVertex;
     }
-    normal.x = -direction.z;
-    normal.y = direction.x;
+    float* normalValues = &normal.x; // [CHOSEN, not recovered] float pointer gives original store order
+    normalValues[0] = -direction.z; // [CHOSEN, not recovered] float pointer gives original store order
+    normalValues[1] = direction.x; // [CHOSEN, not recovered] float pointer gives original store order
     float minimum = normal.x * outline[0].x + normal.y * outline[0].y;
     float maximum = minimum;
-    Vec2* vertex = outline + 1;
-    for (i = 1; i < 4; ++i, ++vertex)
+    Vec2* vertex = outline + 1; // [CHOSEN, not recovered] pointer walk chosen by trial
+    for (i = 1; i < 4; ++i, ++vertex) // [CHOSEN, not recovered] pointer walk chosen by trial
     {
         const float projection = normal.x * vertex->x + normal.y * vertex->y;
         if (minimum > projection)

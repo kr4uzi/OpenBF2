@@ -259,6 +259,30 @@
     {
       "new": "void SoundObjectTemplate::setPitchEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        char buffer[288];  // [CHOSEN, not recovered] unused buffer for stack size\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.good())\n        {\n            char message[16];\n",
       "old": "void SoundObjectTemplate::setPitchEnvelope(const std::string& text)\n{\n    std::istringstream input(text);\n    SoundEnvelopeHeader header = {};\n    input >> header;\n\n    if (header.pointCount)\n    {\n        char buffer[288];\n        std::vector<SoundEnvelopePoint> points;\n        points.resize(header.pointCount);\n        for (unsigned int index = 0; index < points.size(); ++index)\n            input >> points[index];\n\n        if (!input.good())\n        {\n            char message[16];\n"
+    },
+    {
+      "new": "    const_cast<SoundObjectTemplate*>(this)->setIsUsed();\n}\n\nvoid SoundObjectTemplate::setIsUsed()  // [CHOSEN, not recovered] moved before makeScript with getFilename\n{\n    if (m_isAmbientAnimSound)\n        return;\n    if (m_impl)\n        m_impl->setIsUsed();\n    updateFlags(0x20, 0);\n}\n\n",
+      "old": "    const_cast<SoundObjectTemplate*>(this)->setIsUsed();\n}\n\n\n"
+    },
+    {
+      "new": "int  SoundObjectTemplate::getLowSamples() const   { return m_impl->getMaxSamples(SoundQuality(2)); }  // [CHOSEN, not recovered] moved only for register state\n\nvoid SoundObjectTemplate::setFilename(const std::string& filenames)  // [CHOSEN, not recovered] moved along with getFilename\n{\n    setTemplateFilenames(m_impl, filenames);\n}\n\nstd::string SoundObjectTemplate::getFilename() const  // [CHOSEN, not recovered] placed before makeScript for inlining\n{\n    std::stringstream value;\n    int count = 0;\n    const char** const filenames = m_impl->getFilenames(&count);\n    for (int index = 0; index < count; ++index)\n    {\n        if (filenames[index])\n            value << filenames[index];\n        if (index != count - 1)\n            value << ',';\n    }\n    return value.str();\n}\n\n\n\n\nnamespace {\n",
+      "old": " \n \n\nnamespace {\n"
+    },
+    {
+      "new": "",
+      "old": "void SoundObjectTemplate::setIsUsed()\n{\n    if (m_isAmbientAnimSound)\n        return;\n    if (m_impl)\n        m_impl->setIsUsed();\n    updateFlags(0x20, 0);\n}\n"
+    },
+    {
+      "new": "",
+      "old": "void SoundObjectTemplate::setFilename(const std::string& filenames)\n{\n    setTemplateFilenames(m_impl, filenames);\n}\n"
+    },
+    {
+      "new": "",
+      "old": "std::string SoundObjectTemplate::getFilename() const\n{\n    std::stringstream value;\n    int count;\n    const char** const filenames = m_impl->getFilenames(&count);\n    for (int index = 0; index < count; ++index)\n    {\n        if (filenames[index])\n            value << filenames[index];\n        if (index != count - 1)\n            value << ',';\n    }\n    return value.str();\n}\n"
+    },
+    {
+      "new": "",
+      "old": "int  SoundObjectTemplate::getLowSamples() const   { return m_impl->getMaxSamples(SoundQuality(2)); }\n"
     }
   ],
   "version": 1

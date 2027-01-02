@@ -940,98 +940,6 @@ void PlayerControlObject::onFirstGhost()
     }
 }
 
-void PlayerControlObject::updateTimeToLiveUnused()
-/* RECON: different 33:50933 */ {
-     
-    if (vehicleIsUsed())
-    {
-        objectManager->postMessage(this, static_cast<TemplateMessage>(29), 5.0f);
-        return;
-    }
-
-    const ObjectSpawnerTemplate* spawnerTemplate = 0;
-    IObject* spawner = gameLogic->getObjectSpawner(m_objectSpawnerId);             
-    if (spawner)
-    {
-        if (spawner->getTemplate()->getClassID() == CID_ObjectSpawnerTemplate)
-            spawnerTemplate = static_cast<const ObjectSpawnerTemplate*>(spawner->getTemplate());
-
-         
-        const Vec3& home = spawner->getAbsolutePosition();                        
-        const Vec3& here = getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-        const float distance=((float)(drag_arithmetic::root(player_control_motion_arithmetic::distanceSquared(home,here))));
-#else
-        const float dx = here.x - home.x, dy = here.y - home.y, dz = here.z - home.z;
-        const float distance = sqrtf(dz * dz + dy * dy + dx * dx);
-#endif
-
-        if (spawnerTemplate
-            && const_cast<ObjectSpawnerTemplate*>(spawnerTemplate)->getDistance() > distance)    
-        {
-            objectManager->postMessage(this, static_cast<TemplateMessage>(29), 5.0f);
-            m_timeToLiveUnused = m_timeToLiveUnusedReset;                         
-            return;
-        }
-    }
-
-     
-    const void* armor = m_template->getComponentFromClassID(CID_ArmorGLCompTemplate);
-    const float radius = const_cast<ArmorGLCompTemplate*>(
-                             static_cast<const ArmorGLCompTemplate*>(armor))->getExplosionRadius();  
-#if DEDICATED && !defined(_MSC_VER)
-    const __typeof__((((radius))*((3)))) radius3 = (((radius))*((3)));
-    const float radius3sq=((float)(((radius3)*(radius3))));
-#else
-    const float radius3sq = (radius * 3.0f) * (radius * 3.0f);
-#endif
-
-    const std::list<IPlayer*>& players = playerManager->getPlayers();
-    for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it)
-    {
-        IPlayer* player = *it;
-        if (!player->getIsAlive())                                                
-            continue;
-        IObject* vehicle = player->getVehicle();                                  
-        if (vehicle->getTemplate()->getClassID() != CID_SoldierTemplate)
-            continue;
-
-        const Vec3& here = getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-        const Vec3& them = player->getVehicle()->getAbsolutePosition();
-        if ((((radius3sq))>(player_control_motion_arithmetic::distanceSquared(here,them))))
-#else
-        const Vec3& them = vehicle->getAbsolutePosition();
-        const float dx = them.x - here.x, dy = them.y - here.y, dz = them.z - here.z;
-        if (radius3sq > dz * dz + dy * dy + dx * dx)
-#endif
-        {
-            objectManager->postMessage(this, static_cast<TemplateMessage>(29), 5.0f);
-            return;                                                               
-        }
-    }
-
-     
-    objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.5f);
-#if DEDICATED && !defined(_MSC_VER)
-    const __typeof__((((m_timeToLiveUnused))-((0.5f)))) remaining = (((m_timeToLiveUnused))-((0.5f)));
-    m_timeToLiveUnused=((float)(remaining));
-    if (!((remaining)>((0))))
-#else
-    m_timeToLiveUnused -= 0.5f;
-    if (m_timeToLiveUnused <= 0.0f)
-#endif
-    {
-        float damage = 0.5f;
-        if (spawnerTemplate)
-            damage = const_cast<ObjectSpawnerTemplate*>(spawnerTemplate)->getDamageWhenLost() * 0.5f;    
-
-        Vec3 position; position.x = 0.0f; position.y = 0.0f; position.z = 0.0f;
-        Vec3 direction; direction.x = 0.0f; direction.y = 1.0f; direction.z = 0.0f;
-        gameLogic->giveDamage(this, damage, 0, 0, 0, -1, 0, 0,
-                              position, direction, -1, false, true, false);       
-    }
-}
 
  
  
@@ -1919,6 +1827,122 @@ bool PlayerControlObject::vehicleIsUsed() const
         if (it->second->isOccupied())
             return true;
     return false;
+}
+
+namespace {
+    inline void pcoGetOffset(Vec3& offset, Vec3 from, Vec3 to)  // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ {
+        offset.x = to.x - from.x;  // [CHOSEN, not recovered] split into helper guessed
+        offset.y = to.y - from.y;  // [CHOSEN, not recovered] split into helper guessed
+        offset.z = to.z - from.z;  // [CHOSEN, not recovered] split into helper guessed
+    }
+
+    inline float pcoSquaredLength(const Vec3& v)  // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ {
+        return v.x * v.x + v.y * v.y + v.z * v.z;  // [CHOSEN, not recovered] split into helper guessed
+    }
+
+    inline float pcoSquaredDistance(const Vec3& from, const Vec3& to)  // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ {
+        Vec3 offset(0.0f, 0.0f, 0.0f);  // [CHOSEN, not recovered] zero stores proven, local name guessed
+        pcoGetOffset(offset, from, to);  // [CHOSEN, not recovered] call of guessed helper
+        return pcoSquaredLength(offset);  // [CHOSEN, not recovered] call of guessed helper
+    }
+
+    inline float pcoDistance(const Vec3& from, const Vec3& to)  // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ {
+        return sqrtf(pcoSquaredDistance(from, to));  // [CHOSEN, not recovered] split into helper guessed
+    }
+}
+
+void PlayerControlObject::updateTimeToLiveUnused()  // [CHOSEN, not recovered] placed after vehicleIsUsed, as original addresses suggest
+{
+
+    if (vehicleIsUsed())
+    {
+        objectManager->postMessage(this, static_cast<TemplateMessage>(29), 5.0f);
+        return;
+    }
+
+    float distance = FLT_MAX;  // [CHOSEN, not recovered] early declaration inferred, initial value guessed
+    const ObjectSpawnerTemplate* spawnerTemplate = 0;
+    IObject* spawner = gameLogic->getObjectSpawner(m_objectSpawnerId);
+    if (spawner)
+    {
+        if (spawner->getTemplate()->getClassID() == CID_ObjectSpawnerTemplate)
+            spawnerTemplate = static_cast<const ObjectSpawnerTemplate*>(spawner->getTemplate());
+
+
+        const Vec3& home = spawner->getAbsolutePosition();
+        const Vec3& here = getAbsolutePosition();
+#if DEDICATED && !defined(_MSC_VER)
+        distance = pcoDistance(home, here);  // [CHOSEN, not recovered] call of guessed helper
+#else
+        const float dx = here.x - home.x, dy = here.y - home.y, dz = here.z - home.z;
+        distance = sqrtf(dz * dz + dy * dy + dx * dx);
+#endif
+    }
+
+    if (spawnerTemplate  // [CHOSEN, not recovered] test placed outside the spawner block
+        && const_cast<ObjectSpawnerTemplate*>(spawnerTemplate)->getDistance() > distance)
+    {
+        objectManager->postMessage(this, static_cast<TemplateMessage>(29), 5.0f);
+        m_timeToLiveUnused = m_timeToLiveUnusedReset;
+        return;
+    }
+
+
+    const void* armor = m_template->getComponentFromClassID(CID_ArmorGLCompTemplate);
+    const float radius = const_cast<ArmorGLCompTemplate*>(
+                             static_cast<const ArmorGLCompTemplate*>(armor))->getExplosionRadius();
+#if DEDICATED && !defined(_MSC_VER)
+    const __typeof__((((radius))*((3)))) radius3 = (((radius))*((3)));
+    const float radius3sq=((float)(((radius3)*(radius3))));
+#else
+    const float radius3sq = (radius * 3.0f) * (radius * 3.0f);
+#endif
+
+    bool soldierNear = false;  // [CHOSEN, not recovered] flag proven by test, name guessed
+    const std::list<IPlayer*>& players = playerManager->getPlayers();
+    for (std::list<IPlayer*>::const_iterator it = players.begin(); it != players.end(); ++it) // [CHOSEN, not recovered] loop merged, dedicated split removed
+    {
+        IPlayer* player = *it;
+        if (player->getIsAlive()
+            && player->getVehicle()->getTemplate()->getClassID() == CID_SoldierTemplate)
+        {
+            const Vec3& here = getAbsolutePosition();
+            const Vec3& them = player->getVehicle()->getAbsolutePosition();
+            if (radius3sq > pcoSquaredDistance(here, them))  // [CHOSEN, not recovered] call of guessed helper
+            {
+                soldierNear = true;  // [CHOSEN, not recovered] flag and break form inferred
+                break;  // [CHOSEN, not recovered] flag and break form inferred
+            }
+        }
+    }
+    if (soldierNear)  // [CHOSEN, not recovered] flag test form inferred, dedicated split removed
+    {
+        objectManager->postMessage(this, static_cast<TemplateMessage>(29), 5.0f);
+        return;
+    }
+
+
+    objectManager->postMessage(this, static_cast<TemplateMessage>(29), 0.5f);
+#if DEDICATED && !defined(_MSC_VER)
+    const __typeof__((((m_timeToLiveUnused))-((0.5f)))) remaining = (((m_timeToLiveUnused))-((0.5f)));
+    m_timeToLiveUnused=((float)(remaining));
+    if (!((remaining)>((0))))
+#else
+    m_timeToLiveUnused -= 0.5f;
+    if (m_timeToLiveUnused <= 0.0f)
+#endif
+    {
+        float damage = 0.5f;
+        if (spawnerTemplate)
+            damage = const_cast<ObjectSpawnerTemplate*>(spawnerTemplate)->getDamageWhenLost() * 0.5f;
+
+        gameLogic->giveDamage(this, damage, 0, 0, 0, -1, 0, 0,
+                              Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f, 1.0f, 0.0f), -1, false, true, false);
+    }
 }
 
  

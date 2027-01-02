@@ -3,6 +3,10 @@
     {
       "new": "      volatile int   m_refCount;\n",
       "old": "      int   m_refCount;\n"
+    },
+    {
+      "new": "    int  getTeam() const;\n    IObject* getOwner() const { return m_owner; } // [CHOSEN, not recovered] added inline getter, name guessed\n    IWeaponObject* getWeapon() const { return m_weapon; } // [CHOSEN, not recovered] added inline getter, name guessed\n\n",
+      "old": "    int  getTeam() const;\n\n"
     }
   ],
   "version": 1

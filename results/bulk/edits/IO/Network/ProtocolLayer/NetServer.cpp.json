@@ -483,6 +483,38 @@
     {
       "new": "    const unsigned int serverTimeStamp = m_clock.m_time + elapsedMsSinceInit();\n",
       "old": "    const unsigned int serverTimeStamp = m_time + elapsedMsSinceInit();\n"
+    },
+    {
+      "new": "    m_bitStreamOut->writeUnsigned(reason, 32);\n",
+      "old": "    unsigned int r = reason;\n    m_bitStreamOut->writeBits(&r, 32);\n"
+    },
+    {
+      "new": "    const bool wrongMod = reason == 36u;\n    m_bitStreamOut->writeBool(wrongMod);\n",
+      "old": "    unsigned int wrongMod = (reason == 36u) ? 1u : 0u;\n    m_bitStreamOut->writeBits(&wrongMod, 1);\n"
+    },
+    {
+      "new": "    if (wrongMod)\n",
+      "old": "    if (reason == 36u)\n"
+    },
+    {
+      "new": "        m_bitStreamOut->writeBits(mod, 256);\n",
+      "old": "        m_bitStreamOut->writeBits(mod, 256);             \n"
+    },
+    {
+      "new": "    }\n\n    BitStream* const s = m_bitStreamOut;\n    if (s->hasError())\n    {\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"sendConnectDenied: bitstream error, reason \" << reason;  // [CHOSEN, not recovered] removed diagnostic, text guessed\n        s->clearError();\n        return 9;\n    }\n\n    unsigned int bytes = s->m_highWaterBits >> 3;\n    if ((s->m_highWaterBits & 7) != 0)\n        ++bytes;\n",
+      "old": "    }\n\n    if (m_bitStreamOut->hasError())\n    {\n        m_bitStreamOut->clearError();\n        return 9;\n    }\n\n    unsigned int bytes = m_bitStreamOut->m_highWaterBits >> 3;\n    if ((m_bitStreamOut->m_highWaterBits & 7) != 0)\n        ++bytes;\n"
+    },
+    {
+      "new": "    return static_cast<unsigned char>(m_listenSocket2->send(s->getBuffer(), bytes)) ? 0u : 6u;  // [CHOSEN, not recovered] cast stands for a bool result\n}\n\n \nunsigned int NetServer::sendDisconnect(unsigned int reason, const std::string& text)\n",
+      "old": "    return m_listenSocket2->send(m_packetOutBuffer, bytes) ? 0u : 6u;\n}\n\n \nunsigned int NetServer::sendDisconnect(unsigned int reason, const std::string& text)\n"
+    },
+    {
+      "new": "    const bool wrongMod = reason == 36u;  // [CHOSEN, not recovered] name of local chosen\n",
+      "old": "    const bool wrongMod = reason == 36u;\n"
+    },
+    {
+      "new": "\n    BitStream* const s = m_bitStreamOut;  // [CHOSEN, not recovered] name of local chosen\n    if (s->hasError())\n",
+      "old": "\n    BitStream* const s = m_bitStreamOut;\n    if (s->hasError())\n"
     }
   ],
   "version": 1

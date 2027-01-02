@@ -1287,6 +1287,48 @@ void Skeleton::executeAnimations()
 
  
 
+void Skeleton::getCollisionBoneTransform(hfe::Mat4* out, const hfe::Mat4& transformation, // [CHOSEN, not recovered] placed here only for register state
+                                         int boneIndex, const Bone&  ) const
+{
+    const BoneTemplate& collisionTemplate = m_boneTemplates[boneIndex]; // [CHOSEN, not recovered] reference form and local name
+    const bool flipped = collisionTemplate.m_float18 < 0.0f; // [CHOSEN, not recovered] local name for the stored test
+
+    copyMatrixRows(*out, hfe::Mat4::getIdentity()); // [CHOSEN, not recovered] existing helper for grouped row copies
+    const hfe::Vec3 offset(collisionTemplate.m_collisionOffset.x, collisionTemplate.m_collisionOffset.y, collisionTemplate.m_collisionOffset.z); // [CHOSEN, not recovered] local name and component constructor form
+    if (flipped)
+    {
+        out->m[12] += offset.x; // [CHOSEN, not recovered] component addition statement form
+        out->m[13] += offset.y; // [CHOSEN, not recovered] component addition statement form
+        out->m[14] += offset.z; // [CHOSEN, not recovered] component addition statement form
+    }
+    else
+    {
+        const hfe::Vec3 mirrored(offset.x, offset.y, -offset.z); // [CHOSEN, not recovered] local name and constructor form
+        out->m[12] += mirrored.x; // [CHOSEN, not recovered] component addition statement form
+        out->m[13] += mirrored.y; // [CHOSEN, not recovered] component addition statement form
+        out->m[14] += mirrored.z; // [CHOSEN, not recovered] component addition statement form
+    }
+
+    hfe::Mat4 rotation; // [CHOSEN, not recovered] local name and declaration position
+    MatrixRow* rows = new (rotation.m) MatrixRow[4]; // [CHOSEN, not recovered] stands for a Mat4 constructor
+    rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; // [CHOSEN, not recovered] chained diagonal setup follows IkHandle constructor
+    if (flipped)
+        hfe::setRotateXDeg(rotation, -90.0f);
+    else
+        hfe::setRotateXDeg(rotation, 90.0f);
+
+    hfe::Mat4 copy; // [CHOSEN, not recovered] one temporary shared by three products
+    constructMatrixCopy(copy, *out); // [CHOSEN, not recovered] existing helper for constructed matrix copy
+    out->mult(copy, rotation);
+
+    const hfe::Mat4& boneTransform = selectTransform(*this, boneIndex); // [CHOSEN, not recovered] local name and existing lookup helper
+    constructMatrixCopy(copy, *out); // [CHOSEN, not recovered] existing helper for constructed matrix copy
+    out->mult(copy, boneTransform);
+
+    constructMatrixCopy(copy, *out); // [CHOSEN, not recovered] existing helper for constructed matrix copy
+    out->mult(copy, transformation);
+}
+
 void Skeleton::clearAllIk()
 {
     if (m_ikHandles.empty())
@@ -1638,49 +1680,6 @@ void Skeleton::calculateTransformed(int boneIndex, BoneAnimation* animation, flo
 
 
  
-
-void Skeleton::getCollisionBoneTransform(hfe::Mat4* out, const hfe::Mat4& transformation,
-                                         int boneIndex, const Bone&  ) const
-/* RECON: different 33:54945 */ {
-    const BoneTemplate& collisionTemplate = m_boneTemplates[boneIndex];         
-    const bool flipped = collisionTemplate.m_float18 < 0.0f;
-
-    *out = hfe::Mat4::getIdentity();
-    const hfe::Vec3& offset = collisionTemplate.m_collisionOffset;              
-    if (flipped)
-    {
-        out->m[12] = offset.x + out->m[12];
-        out->m[13] = offset.y + out->m[13];
-        out->m[14] = offset.z + out->m[14];
-    }
-    else
-    {
-        out->m[12] = offset.x + out->m[12];
-        out->m[13] = offset.y + out->m[13];
-        out->m[14] = -offset.z + out->m[14];
-    }
-
-    hfe::Mat4 rotation = hfe::Mat4::getIdentity();
-    if (flipped)
-        hfe::setRotateXDeg(rotation, -90.0f);
-    else
-        hfe::setRotateXDeg(rotation, 90.0f);
-
-    {
-        hfe::Mat4 copy = *out;
-        out->mult(copy, rotation);
-    }
-    {
-        const hfe::Mat4& boneTransform = (boneIndex < 0) ? hfe::Mat4::getIdentity()
-                                                         : m_transforms[boneIndex];      
-        hfe::Mat4 copy = *out;
-        out->mult(copy, boneTransform);
-    }
-    {
-        hfe::Mat4 copy = *out;
-        out->mult(copy, transformation);
-    }
-}
 
 }  
 }  

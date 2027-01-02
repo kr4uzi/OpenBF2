@@ -75,6 +75,46 @@
     {
       "new": "        const float elapsed = static_cast<float>(WorldPref::getWorldTime()) - m_launchWorldTime;\n        const Vec3 predictedSpeed(m_launchSpeed.x,\n                                  gravity * elapsed + m_launchSpeed.y,\n                                  m_launchSpeed.z);\n        const Vec3 predictedTravel(m_launchSpeed.x * elapsed,\n                                   m_launchSpeed.y * elapsed + elapsed * elapsed * gravity * 0.5f,\n                                   m_launchSpeed.z * elapsed);\n",
       "old": "        const __typeof__((((static_cast<float>(WorldPref::getWorldTime())))-((m_launchWorldTime)))) elapsed = (((static_cast<float>(WorldPref::getWorldTime())))-((m_launchWorldTime)));\n        const Vec3 predictedSpeed(m_launchSpeed.x,\n            ((float)((((((gravity))*(elapsed)))+((m_launchSpeed.y))))),m_launchSpeed.z);\n        const Vec3 predictedTravel(\n            ((float)((((m_launchSpeed.x))*(elapsed)))),\n            ((float)((((((m_launchSpeed.y))*(elapsed)))+(((((((elapsed)*(elapsed)))*((gravity))))*((0.5f))))))),\n            ((float)((((m_launchSpeed.z))*(elapsed)))));\n"
+    },
+    {
+      "new": " \nstatic inline Vec3 difference(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] invented helper, name guessed\n{ // [CHOSEN, not recovered] invented helper body\n    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); // [CHOSEN, not recovered] invented helper body\n} // [CHOSEN, not recovered] invented helper body\n\nbool PreDestinedFollowComp::followTarget(IObject* target, float)\n",
+      "old": " \nbool PreDestinedFollowComp::followTarget(IObject* target, float)\n"
+    },
+    {
+      "new": "    float gravity =\n",
+      "old": "    const float gravity =\n"
+    },
+    {
+      "new": "",
+      "old": "    GenericProjectile* const projectile = static_cast<GenericProjectile*>(m_initObject);\n"
+    },
+    {
+      "new": "    if (m_firstFollow)\n    {\n        m_firstFollow = false;\n        m_launchWorldTime = static_cast<float>(WorldPref::getWorldTime());\n\n        (void)static_cast<GenericProjectile*>(m_initObject)->getLauncherWeapon();\n\n        IPhysicsNode* const node = static_cast<IPhysicsNode*>(\n            object_detail::LayoutAccess::physicsNode(m_initObject));\n        BF_ASSERT(node); // [CHOSEN, not recovered] removed diagnostic, text guessed\n        m_launchSpeed.set(&node->getPositionalSpeed().x); // [CHOSEN, not recovered] copy form chosen by trial\n\n        if (g_debugMissiles)\n            m_debugPoints.clear();\n    }\n    else\n",
+      "old": "    if (!m_firstFollow)\n"
+    },
+    {
+      "new": "",
+      "old": "    else\n    {\n        m_firstFollow = false;\n        m_launchWorldTime = static_cast<float>(WorldPref::getWorldTime());\n\n        (void)projectile->getLauncherWeapon();\n\n        IPhysicsNode* const node = static_cast<IPhysicsNode*>(\n            object_detail::LayoutAccess::physicsNode(m_initObject));\n        m_launchSpeed = node->getPositionalSpeed();\n\n        if (g_debugMissiles)\n            m_debugPoints.clear();\n    }\n"
+    },
+    {
+      "new": "        const Vec3 travelled = difference(currentPosition, // [CHOSEN, not recovered] invented helper, name guessed\n            static_cast<GenericProjectile*>(m_initObject)->getStartPos());\n",
+      "old": "        const Vec3 startPosition = projectile->getStartPos();\n        const Vec3 travelled( currentPosition.x - startPosition.x,\n                                 currentPosition.y - startPosition.y,\n                                 currentPosition.z - startPosition.z );\n"
+    },
+    {
+      "new": "        const float elapsed = static_cast<float>(WorldPref::getWorldTime()) - m_launchWorldTime;\n        const float* const launchSpeed = &m_launchSpeed.x; // [CHOSEN, not recovered] address is formed before predictedSpeed\n        const Vec3 predictedSpeed(m_launchSpeed.x,\n",
+      "old": "        const float elapsed = static_cast<float>(WorldPref::getWorldTime()) - m_launchWorldTime;\n        const Vec3 predictedSpeed(m_launchSpeed.x,\n"
+    },
+    {
+      "new": "                                  gravity * elapsed + (&m_launchSpeed.x)[1], // [CHOSEN, not recovered] float pointer read orders the stores\n",
+      "old": "                                  gravity * elapsed + m_launchSpeed.y,\n"
+    },
+    {
+      "new": "        float travelX = launchSpeed[0]; // [CHOSEN, not recovered] statement form and name guessed\n        float travelY = launchSpeed[1]; // [CHOSEN, not recovered] statement form and name guessed\n        float travelZ = launchSpeed[2]; // [CHOSEN, not recovered] statement form and name guessed\n        travelX *= elapsed; // [CHOSEN, not recovered] statement form chosen by trial\n        travelY *= elapsed; // [CHOSEN, not recovered] statement form chosen by trial\n        travelZ *= elapsed; // [CHOSEN, not recovered] statement form chosen by trial\n        gravity *= elapsed * elapsed; // [CHOSEN, not recovered] result shares gravity's stack slot\n        Vec3 predictedTravel(travelX, travelY, travelZ); // [CHOSEN, not recovered] statement form chosen by trial\n        predictedTravel.y += gravity * 0.5f; // [CHOSEN, not recovered] operand order chosen by trial\n",
+      "old": "        const Vec3 predictedTravel(m_launchSpeed.x * elapsed,\n                                   m_launchSpeed.y * elapsed + elapsed * elapsed * gravity * 0.5f,\n                                   m_launchSpeed.z * elapsed);\n"
+    },
+    {
+      "new": "        (void)static_cast<GenericProjectile*>(m_initObject)->getStartPos();\n",
+      "old": "        (void)projectile->getStartPos();\n"
     }
   ],
   "version": 1

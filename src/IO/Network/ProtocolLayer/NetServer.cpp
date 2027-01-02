@@ -769,35 +769,36 @@ unsigned int NetServer::sendConnectAccept(int connectionId)
  
  
 unsigned int NetServer::sendConnectDenied(unsigned int reason)
-/* RECON: different 33:35998 */ {
+{
     m_bitStreamOut->setBuffer(m_packetOutBuffer, 0x5C1u);
     m_bitStreamOut->setBitSize(0);
     writeBasicHeader(m_bitStreamOut, m_byte46C, 3);
 
-    unsigned int r = reason;
-    m_bitStreamOut->writeBits(&r, 32);
+    m_bitStreamOut->writeUnsigned(reason, 32);
 
-    unsigned int wrongMod = (reason == 36u) ? 1u : 0u;
-    m_bitStreamOut->writeBits(&wrongMod, 1);
+    const bool wrongMod = reason == 36u;  // [CHOSEN, not recovered] name of local chosen
+    m_bitStreamOut->writeBool(wrongMod);
 
-    if (reason == 36u)
+    if (wrongMod)
     {
         char mod[32];
         std::strncpy(mod, settings->stringGet(std::string("GSModDirectory"),
                                               std::string("mods/bf2")).c_str(), 32);
-        m_bitStreamOut->writeBits(mod, 256);             
+        m_bitStreamOut->writeBits(mod, 256);
     }
 
-    if (m_bitStreamOut->hasError())
+    BitStream* const s = m_bitStreamOut;  // [CHOSEN, not recovered] name of local chosen
+    if (s->hasError())
     {
-        m_bitStreamOut->clearError();
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "sendConnectDenied: bitstream error, reason " << reason;  // [CHOSEN, not recovered] removed diagnostic, text guessed
+        s->clearError();
         return 9;
     }
 
-    unsigned int bytes = m_bitStreamOut->m_highWaterBits >> 3;
-    if ((m_bitStreamOut->m_highWaterBits & 7) != 0)
+    unsigned int bytes = s->m_highWaterBits >> 3;
+    if ((s->m_highWaterBits & 7) != 0)
         ++bytes;
-    return m_listenSocket2->send(m_packetOutBuffer, bytes) ? 0u : 6u;
+    return static_cast<unsigned char>(m_listenSocket2->send(s->getBuffer(), bytes)) ? 0u : 6u;  // [CHOSEN, not recovered] cast stands for a bool result
 }
 
  

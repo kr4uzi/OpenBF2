@@ -11,7 +11,7 @@
 
 namespace dice { namespace hfe { namespace world {
 
-static inline bool ge(float a, float b)
+static inline bool ge(const float& a, const float& b) // [CHOSEN, not recovered] helper and reference parameters, by trial
 /* RECON: unverified */ {
     return a >= b;
 }
@@ -64,14 +64,14 @@ void AreaObject::init() { Bundle::init(); }
  
  
 void AreaObject::handleFrameUpdate(float)
-/* RECON: different 33:52612 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
-    
-    const Vec3& position =
-        *reinterpret_cast<const Vec3*>(getAbsoluteTransformation().m + 12);
+    int i; // [CHOSEN, not recovered] early declaration chosen from stack slot order
+    const Mat4& transformation = getAbsoluteTransformation(); // [CHOSEN, not recovered] matrix reference kept as a local
+    const Vec3& position = transformation.getTranslation(); // [CHOSEN, not recovered] accessor chosen by trial
     const Vec3 origin;
+    const Vec2 position2(position.x, transformation.m[14]); // [CHOSEN, not recovered] read through the matrix, by trial
     const Vec2 origin2(origin.x, origin.z);
-    const Vec2 position2(position.x, position.z);
     Vec2 nearest(origin2);
     float nearestDistanceSquared = 6666666500.0f;
 
@@ -87,7 +87,8 @@ void AreaObject::handleFrameUpdate(float)
           ge(m_areaTemplate->m_areaBounds.m_max.y, local.y) &&
           ge(m_areaTemplate->m_areaBounds.m_max.z, local.z)))
         return;
-    for (int i = 1; i <= count; ++i)
+    i = 1; // [CHOSEN, not recovered] loop counter form chosen by trial
+    if (count > 0) do // [CHOSEN, not recovered] loop form chosen from the entry test
     {
         const Vec2& a = m_areaTemplate->m_linePoints[i - 1];
         const Vec2 start(position2.x + a.x, position2.y + a.y);
@@ -99,8 +100,6 @@ void AreaObject::handleFrameUpdate(float)
         const Vec2 back(origin2.x - start.x, origin2.y - start.y);
         const float length = sqrtf(direction.x * direction.x +
                                    direction.y * direction.y);
-         
-         
         const float inverse = 1.0f / length;
         direction.x *= inverse;
         direction.y *= inverse;
@@ -109,14 +108,14 @@ void AreaObject::handleFrameUpdate(float)
         float distanceSquared;
         if (0.0f > projection)
         {
-            point = start;
             distanceSquared = back.x * back.x + back.y * back.y;
+            point = start; // [CHOSEN, not recovered] after the distance, like the next branch
         }
         else if (projection > length)
         {
+            const Vec2 delta(origin2.x - end.x, origin2.y - end.y); // [CHOSEN, not recovered] order of statements chosen
+            distanceSquared = delta.x * delta.x + delta.y * delta.y; // [CHOSEN, not recovered] order of statements chosen
             point = end;
-            const Vec2 delta(origin2.x - point.x, origin2.y - point.y);
-            distanceSquared = delta.x * delta.x + delta.y * delta.y;
         } else {
              
             const Vec2 projected(direction.x * projection + start.x,
@@ -130,12 +129,17 @@ void AreaObject::handleFrameUpdate(float)
             nearestDistanceSquared = distanceSquared;
             nearest = point;
         }
-    }
+        ++i; // [CHOSEN, not recovered] loop counter form chosen by trial
+    } while (i <= count); // [CHOSEN, not recovered] loop form chosen from the entry test
     if (m_areaTemplate->m_triggerRadius * m_areaTemplate->m_triggerRadius >
         nearestDistanceSquared)
     {
-        *reinterpret_cast<Vec3*>(m_areaTransformation.m + 12) =
-            Vec3(nearest.x, position.y, nearest.y);
+        float* areaPosition = m_areaTransformation.m + 12; // [CHOSEN, not recovered] float pointer fits the store order
+        const float height = position.y; // [CHOSEN, not recovered] height read first, by trial
+        const Vec3 newPosition(nearest.x, height, nearest.y); // [CHOSEN, not recovered] named local instead of a temporary
+        areaPosition[0] = newPosition.x; // [CHOSEN, not recovered] float pointer fits the store order
+        areaPosition[1] = newPosition.y; // [CHOSEN, not recovered] float pointer fits the store order
+        areaPosition[2] = newPosition.z; // [CHOSEN, not recovered] float pointer fits the store order
     }
 #else
     const Mat4& absolute = getAbsoluteTransformation();

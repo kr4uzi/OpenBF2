@@ -232,9 +232,39 @@ void SoundObjectTemplate::preCache() const
     const_cast<SoundObjectTemplate*>(this)->setIsUsed();
 }
 
+void SoundObjectTemplate::setIsUsed()  // [CHOSEN, not recovered] moved before makeScript with getFilename
+{
+    if (m_isAmbientAnimSound)
+        return;
+    if (m_impl)
+        m_impl->setIsUsed();
+    updateFlags(0x20, 0);
+}
 
- 
- 
+int  SoundObjectTemplate::getLowSamples() const   { return m_impl->getMaxSamples(SoundQuality(2)); }  // [CHOSEN, not recovered] moved only for register state
+
+void SoundObjectTemplate::setFilename(const std::string& filenames)  // [CHOSEN, not recovered] moved along with getFilename
+{
+    setTemplateFilenames(m_impl, filenames);
+}
+
+std::string SoundObjectTemplate::getFilename() const  // [CHOSEN, not recovered] placed before makeScript for inlining
+{
+    std::stringstream value;
+    int count = 0;
+    const char** const filenames = m_impl->getFilenames(&count);
+    for (int index = 0; index < count; ++index)
+    {
+        if (filenames[index])
+            value << filenames[index];
+        if (index != count - 1)
+            value << ',';
+    }
+    return value.str();
+}
+
+
+
 
 namespace {
 
@@ -347,35 +377,9 @@ bool SoundObjectTemplate::makeScript(io::IStream* stream)
  
  
 
-void SoundObjectTemplate::setIsUsed()
-{
-    if (m_isAmbientAnimSound)
-        return;
-    if (m_impl)
-        m_impl->setIsUsed();
-    updateFlags(0x20, 0);
-}
 
  
-void SoundObjectTemplate::setFilename(const std::string& filenames)
-{
-    setTemplateFilenames(m_impl, filenames);
-}
 
-std::string SoundObjectTemplate::getFilename() const
-/* RECON: different 33:22703 */ {
-    std::stringstream value;
-    int count;
-    const char** const filenames = m_impl->getFilenames(&count);
-    for (int index = 0; index < count; ++index)
-    {
-        if (filenames[index])
-            value << filenames[index];
-        if (index != count - 1)
-            value << ',';
-    }
-    return value.str();
-}
 
  
  
@@ -531,7 +535,6 @@ float SoundObjectTemplate::getSoundRadius() const { return m_soundRadius; }
 
  
 void SoundObjectTemplate::setLowSamples(int n)    { m_impl->setMaxSamples(SoundQuality(2), n); }
-int  SoundObjectTemplate::getLowSamples() const   { return m_impl->getMaxSamples(SoundQuality(2)); }
 void SoundObjectTemplate::setMediumSamples(int n) { m_impl->setMaxSamples(SoundQuality(1), n); }
 int  SoundObjectTemplate::getMediumSamples() const{ return m_impl->getMaxSamples(SoundQuality(1)); }
 

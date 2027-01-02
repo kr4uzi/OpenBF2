@@ -154,18 +154,37 @@ bool PreDestinedFollowComp::hasUpdate() const
  
  
  
+static inline Vec3 difference(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] invented helper, name guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented helper body
+    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); // [CHOSEN, not recovered] invented helper body
+} // [CHOSEN, not recovered] invented helper body
+
 bool PreDestinedFollowComp::followTarget(IObject* target, float)
 /* RECON: different 33:65430 */ {
     if (!target)
         return false;
 
-    const float gravity =
+    float gravity =
         static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity()
         * static_cast<const GenericProjectileTemplate*>(m_initObject->getTemplate())
               ->m_gravityModifier;
-    GenericProjectile* const projectile = static_cast<GenericProjectile*>(m_initObject);
 
-    if (!m_firstFollow)
+    if (m_firstFollow)
+    {
+        m_firstFollow = false;
+        m_launchWorldTime = static_cast<float>(WorldPref::getWorldTime());
+
+        (void)static_cast<GenericProjectile*>(m_initObject)->getLauncherWeapon();
+
+        IPhysicsNode* const node = static_cast<IPhysicsNode*>(
+            object_detail::LayoutAccess::physicsNode(m_initObject));
+        BF_ASSERT(node); // [CHOSEN, not recovered] removed diagnostic, text guessed
+        m_launchSpeed.set(&node->getPositionalSpeed().x); // [CHOSEN, not recovered] copy form chosen by trial
+
+        if (g_debugMissiles)
+            m_debugPoints.clear();
+    }
+    else
     {
         if (g_debugMissiles)
         {
@@ -197,20 +216,6 @@ bool PreDestinedFollowComp::followTarget(IObject* target, float)
 #endif
         }
     }
-    else
-    {
-        m_firstFollow = false;
-        m_launchWorldTime = static_cast<float>(WorldPref::getWorldTime());
-
-        (void)projectile->getLauncherWeapon();
-
-        IPhysicsNode* const node = static_cast<IPhysicsNode*>(
-            object_detail::LayoutAccess::physicsNode(m_initObject));
-        m_launchSpeed = node->getPositionalSpeed();
-
-        if (g_debugMissiles)
-            m_debugPoints.clear();
-    }
 
     if (g_debugMissiles)
     {
@@ -219,20 +224,25 @@ bool PreDestinedFollowComp::followTarget(IObject* target, float)
 #if DEDICATED && !defined(_MSC_VER)
         const Vec3 currentSpeed = node->getPositionalSpeed();
         const Vec3& currentPosition = m_initObject->getAbsolutePosition();
-        const Vec3 startPosition = projectile->getStartPos();
-        const Vec3 travelled( currentPosition.x - startPosition.x,
-                                 currentPosition.y - startPosition.y,
-                                 currentPosition.z - startPosition.z );
+        const Vec3 travelled = difference(currentPosition, // [CHOSEN, not recovered] invented helper, name guessed
+            static_cast<GenericProjectile*>(m_initObject)->getStartPos());
 
          
          
         const float elapsed = static_cast<float>(WorldPref::getWorldTime()) - m_launchWorldTime;
+        const float* const launchSpeed = &m_launchSpeed.x; // [CHOSEN, not recovered] address is formed before predictedSpeed
         const Vec3 predictedSpeed(m_launchSpeed.x,
-                                  gravity * elapsed + m_launchSpeed.y,
+                                  gravity * elapsed + (&m_launchSpeed.x)[1], // [CHOSEN, not recovered] float pointer read orders the stores
                                   m_launchSpeed.z);
-        const Vec3 predictedTravel(m_launchSpeed.x * elapsed,
-                                   m_launchSpeed.y * elapsed + elapsed * elapsed * gravity * 0.5f,
-                                   m_launchSpeed.z * elapsed);
+        float travelX = launchSpeed[0]; // [CHOSEN, not recovered] statement form and name guessed
+        float travelY = launchSpeed[1]; // [CHOSEN, not recovered] statement form and name guessed
+        float travelZ = launchSpeed[2]; // [CHOSEN, not recovered] statement form and name guessed
+        travelX *= elapsed; // [CHOSEN, not recovered] statement form chosen by trial
+        travelY *= elapsed; // [CHOSEN, not recovered] statement form chosen by trial
+        travelZ *= elapsed; // [CHOSEN, not recovered] statement form chosen by trial
+        gravity *= elapsed * elapsed; // [CHOSEN, not recovered] result shares gravity's stack slot
+        Vec3 predictedTravel(travelX, travelY, travelZ); // [CHOSEN, not recovered] statement form chosen by trial
+        predictedTravel.y += gravity * 0.5f; // [CHOSEN, not recovered] operand order chosen by trial
         (void)currentSpeed;
         (void)travelled;
         (void)predictedSpeed;
@@ -241,7 +251,7 @@ bool PreDestinedFollowComp::followTarget(IObject* target, float)
          
          
         (void)node->getPositionalSpeed();
-        (void)projectile->getStartPos();
+        (void)static_cast<GenericProjectile*>(m_initObject)->getStartPos();
         (void)m_initObject->getAbsolutePosition();
         (void)WorldPref::getWorldTime();
 #endif

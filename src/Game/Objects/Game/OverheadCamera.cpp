@@ -73,6 +73,98 @@ void OverheadCamera::init()
         static_cast<ICameraObject*>(queryInterface(world::IID_ICameraObject))));
     pan(0.0f, 0.0f, 0.001f);
 }
+
+namespace {
+inline void clampValue(float& value, float low, float high) // [CHOSEN, not recovered] invented helper, name and signature guessed
+/* RECON: unverified */ {
+    value = low > value ? low : (value > high ? high : value); // [CHOSEN, not recovered] form chosen from branch order
+}
+
+inline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] invented helper, name and signature guessed
+/* RECON: unverified */ {
+    row[0] = x; // [CHOSEN, not recovered] body of invented helper
+    row[1] = y; // [CHOSEN, not recovered] body of invented helper
+    row[2] = z; // [CHOSEN, not recovered] body of invented helper
+    row[3] = w; // [CHOSEN, not recovered] body of invented helper
+}
+
+struct PanMatrix // [CHOSEN, not recovered] stands for missing Mat4 constructor
+{
+    PanMatrix(const Vec3& right, const Vec3& up, const Vec3& front, const Vec3& position) // [CHOSEN, not recovered] signature guessed from four copied vectors
+    /* RECON: unverified */ {
+        setRow(&row[0].x, right.x, right.y, right.z, 0.0f); // [CHOSEN, not recovered] helper call in helper type
+        setRow(&row[1].x, up.x, up.y, up.z, 0.0f); // [CHOSEN, not recovered] helper call in helper type
+        setRow(&row[2].x, front.x, front.y, front.z, 0.0f); // [CHOSEN, not recovered] helper call in helper type
+        setRow(&row[3].x, position.x, position.y, position.z, 1.0f); // [CHOSEN, not recovered] helper call in helper type
+    }
+
+    Vec4 row[4]; // [CHOSEN, not recovered] rows as zero-initialised Vec4
+};
+}
+
+void OverheadCamera::pan(float dx, float dz, float dt) // [CHOSEN, not recovered] place in file chosen for register state
+{
+    if (gameLogic && !gameLogic->isServer())
+        return;
+
+    const OverheadCameraTemplate* templ = static_cast<const OverheadCameraTemplate*>(m_template);
+    IObject* root = const_cast<IObject*>(getRootParent(this));
+    Vec3 position(root->getAbsolutePosition());
+
+    if (dt >= 0.0f)
+    {
+        position.x += dx * dt;
+        position.z += dz * dt;
+    }
+    else
+    {
+        reinterpret_cast<Vec3*>(&m_panState)->set(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] cast, member is probably a Vec3
+    }
+
+    int dimX = 0;
+    int dimZ = 0;
+    IHeightmap* heightmap = static_cast<IHeightmapCluster*>(heightmapCluster)->getPrimaryHeightmap();
+    if (heightmap)
+    {
+        heightmap->getSize(dimX, dimZ);
+        const float limX = static_cast<float>(dimX) - 80.0f; // [CHOSEN, not recovered] constant value not proven by listing
+        clampValue(position.x, -limX, limX); // [CHOSEN, not recovered] helper call, name guessed
+        const float limZ = static_cast<float>(dimZ) - 80.0f; // [CHOSEN, not recovered] constant value not proven by listing
+        clampValue(position.z, -limZ, limZ); // [CHOSEN, not recovered] helper call, name guessed
+
+#if DEDICATED && !defined(_MSC_VER)
+        position.y = static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(position);
+        position.y += static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(
+            Vec3(position.x, 0.0f, position.z + 2.0f)); // [CHOSEN, not recovered] constant value not proven by listing
+        position.y += static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(
+            Vec3(position.x, 0.0f, position.z - 2.0f)); // [CHOSEN, not recovered] constant value not proven by listing
+        position.y += static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(
+            Vec3(position.x + 2.0f, 0.0f, position.z)); // [CHOSEN, not recovered] constant value not proven by listing
+        position.y += static_cast<IHeightmapCluster*>(heightmapCluster)->getHeightInWorldCoords(
+            Vec3(position.x - 2.0f, 0.0f, position.z)); // [CHOSEN, not recovered] constant value not proven by listing
+        position.y /= 5.0f; // [CHOSEN, not recovered] constant and division form not proven
+#else
+        IHeightmapCluster* cluster = static_cast<IHeightmapCluster*>(heightmapCluster); // [CHOSEN, not recovered] non-dedicated side rewritten without listing
+        float sum;
+        sum  = cluster->getHeightInWorldCoords(Vec3(position.x, 0.0f, position.z + 2.0f)); // [CHOSEN, not recovered] constant value not proven by listing
+        sum += cluster->getHeightInWorldCoords(Vec3(position.x, 0.0f, position.z - 2.0f)); // [CHOSEN, not recovered] constant value not proven by listing
+        sum += cluster->getHeightInWorldCoords(Vec3(position.x + 2.0f, 0.0f, position.z)); // [CHOSEN, not recovered] constant value not proven by listing
+        sum += cluster->getHeightInWorldCoords(Vec3(position.x - 2.0f, 0.0f, position.z)); // [CHOSEN, not recovered] constant value not proven by listing
+        sum += cluster->getHeightInWorldCoords(Vec3(position.x, 0.0f, position.z));
+        position.y = sum / 5.0f; // [CHOSEN, not recovered] constant value not proven by listing
+#endif
+
+        const float height = position.y; // [CHOSEN, not recovered] value kept over call, name guessed
+        const float waterLevel =
+            static_cast<IHeightmapCluster*>(heightmapCluster)->getWaterLevelInWorldCoords(position);
+        position.y = waterLevel > height ? waterLevel : height; // [CHOSEN, not recovered] form chosen from branch order
+        position.y += templ->m_height;
+    }
+
+    PanMatrix m(Vec3(1.0f, 0.0f, 0.0f), Vec3(0.0f, 0.0f, 1.0f), Vec3(0.0f, -1.0f, 0.0f), position); // [CHOSEN, not recovered] helper type instead of Mat4 constructor
+    root->setAbsoluteTransformation(reinterpret_cast<const Mat4&>(m)); // [CHOSEN, not recovered] cast needed by helper type
+}
+
 void OverheadCamera::destroy(bool force)
 {
     if (!isObjectDestroyed())
@@ -199,89 +291,6 @@ void* OverheadCamera::queryInterface(unsigned int iid) const
     if (iid == io::IID_IConsoleSaveable)
         return static_cast<io::IConsoleSaveable*>(const_cast<OverheadCamera*>(this));    
     return 0;
-}
-
- 
- 
-void OverheadCamera::pan(float dx, float dz, float dt)
-/* RECON: different 33:15106 */ {
-    if (gameLogic && !gameLogic->isServer())
-        return;
-
-    const OverheadCameraTemplate* templ = static_cast<const OverheadCameraTemplate*>(m_template);
-    IObject* root = const_cast<IObject*>(getRootParent(this));
-    const Vec3& rootPos = root->getAbsolutePosition();
-    float x = rootPos.x, y = rootPos.y, z = rootPos.z;
-
-    if (dt < 0.0f)
-    {
-        m_panState[0] = 0.0f;
-        m_panState[1] = 0.0f;
-        m_panState[2] = 0.0f;
-    }
-    else
-    {
-        x += dx * dt;
-        z += dz * dt;
-    }
-
-    IHeightmapCluster* cluster = reinterpret_cast<IHeightmapCluster*>(heightmapCluster);
-    IHeightmap* heightmap = cluster->getPrimaryHeightmap();          
-    if (heightmap)                                                   
-    {
-        int dimX = 0, dimZ = 0;
-        heightmap->getSize(dimX, dimZ);
-        const float limX = static_cast<float>(dimX) - 80.0f;
-        if (-limX > x)      x = -limX;
-        else if (x > limX)  x = limX;
-        const float limZ = static_cast<float>(dimZ) - 80.0f;
-        if (-limZ > z)      z = -limZ;
-        else if (z > limZ)  z = limZ;
-
-        Vec3 probe;
-#if DEDICATED && !defined(_MSC_VER)
-         
-         
-        probe.x = x; probe.y = 0.0f; probe.z = z;
-        float sum = ((float)(cluster->getHeightInWorldCoords(probe)));  
-        probe.z = z + 2.0f;
-        sum = ((float)(((cluster->getHeightInWorldCoords(probe))+((sum)))));  
-        probe.z = z - 2.0f;
-        sum = ((float)(((cluster->getHeightInWorldCoords(probe))+((sum)))));  
-        probe.x = x + 2.0f; probe.z = z;
-        sum = ((float)(((cluster->getHeightInWorldCoords(probe))+((sum)))));  
-        probe.x = x - 2.0f;
-        y = ((float)(((((cluster->getHeightInWorldCoords(probe))+((sum))))/((5.0f)))));  
-#else
-        float sum;
-        probe.x = x; probe.y = 0.0f; probe.z = z + 2.0f;
-        sum  = cluster->getHeightInWorldCoords(probe);
-        probe.z = z - 2.0f;
-        sum += cluster->getHeightInWorldCoords(probe);
-        probe.x = x + 2.0f; probe.z = z;
-        sum += cluster->getHeightInWorldCoords(probe);
-        probe.x = x - 2.0f;
-        sum += cluster->getHeightInWorldCoords(probe);
-        probe.x = x;
-        sum += cluster->getHeightInWorldCoords(probe);
-        y = sum / 5.0f;
-#endif
-
-        probe.x = x; probe.y = 0.0f; probe.z = z;
-        const float waterLevel = cluster->getWaterLevelInWorldCoords(probe);
-        if (waterLevel > y)
-            y = waterLevel;                                          
-        y += templ->m_height;                                        
-    }
-
-    Mat4 m = Mat4::getIdentity();
-    float* f = reinterpret_cast<float*>(&m);
-     
-     
-    f[5] = 0.0f; f[6] = 1.0f;
-    f[8] = 0.0f; f[9] = -1.0f; f[10] = 0.0f;                         
-    f[12] = x; f[13] = y; f[14] = z; f[15] = 1.0f;
-    root->setAbsoluteTransformation(m);
 }
 
  

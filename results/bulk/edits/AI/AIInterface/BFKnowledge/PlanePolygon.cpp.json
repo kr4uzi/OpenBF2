@@ -179,6 +179,58 @@
     {
       "new": "    }\n    for (i = 0; i < 4; ++i)\n        m_vertices.push_back(outline[i]);\n",
       "old": "    }\n    for (int i = 0; i < 4; ++i)\n        m_vertices.push_back(outline[i]);\n"
+    },
+    {
+      "new": "    return lhs.x * rhs.x + lhs.y * rhs.y;\n}\n\nstatic inline void copyVector(float* out, const float* in) // [CHOSEN, not recovered] invented helper, name and signature guessed\n{ // [CHOSEN, not recovered] invented helper body\n    const float x = in[0]; // [CHOSEN, not recovered] invented helper, loads before stores\n    const float y = in[1]; // [CHOSEN, not recovered] invented helper, loads before stores\n    const float z = in[2]; // [CHOSEN, not recovered] invented helper, loads before stores\n    out[0] = x; // [CHOSEN, not recovered] invented helper, stores in order\n    out[1] = y; // [CHOSEN, not recovered] invented helper, stores in order\n    out[2] = z; // [CHOSEN, not recovered] invented helper, stores in order\n} // [CHOSEN, not recovered] invented helper body\n\nstruct IdentityMatrix\n",
+      "old": "    return lhs.x * rhs.x + lhs.y * rhs.y;\n}\n\nstruct IdentityMatrix\n"
+    },
+    {
+      "new": "    candidate.set(&box->m_corners[0].x); // [CHOSEN, not recovered] pointer set() form chosen by trial\n    copyVector(&highest[0].x, &candidate.x); // [CHOSEN, not recovered] invented helper gives original store order\n    double lowest = highest[0].y; // [CHOSEN, not recovered] double type inferred, source value guessed\n    const Vec3* corner; // [CHOSEN, not recovered] pointer walk chosen by trial\n    Vec3* slot; // [CHOSEN, not recovered] pointer walk chosen by trial\n    for (i = 1, corner = box->m_corners + 1, slot = highest + 1; i < 4; ++i, ++corner, ++slot) // [CHOSEN, not recovered] pointer walk chosen by trial\n",
+      "old": "    candidate.set(box->m_corners[0].x, box->m_corners[0].y, box->m_corners[0].z);\n    highest[0].set(candidate.x, candidate.y, candidate.z);\n    float lowest = highest[0].y;\n    for (i = 1; i < 4; ++i)\n"
+    },
+    {
+      "new": "        if (lowest > corner->y) // [CHOSEN, not recovered] pointer walk chosen by trial\n",
+      "old": "        if (lowest > box->m_corners[i].y)\n"
+    },
+    {
+      "new": "            lowest = corner->y; // [CHOSEN, not recovered] pointer walk chosen by trial\n            candidate.set(&corner->x); // [CHOSEN, not recovered] pointer set() form chosen by trial\n",
+      "old": "            lowest = box->m_corners[i].y;\n            candidate.set(box->m_corners[i].x, box->m_corners[i].y, box->m_corners[i].z);\n"
+    },
+    {
+      "new": "                    slot->set(&candidate.x); // [CHOSEN, not recovered] pointer set() form chosen by trial\n",
+      "old": "                    highest[i].set(candidate.x, candidate.y, candidate.z);\n"
+    },
+    {
+      "new": "                    displaced.set(box->m_corners[j].x, box->m_corners[j].y, box->m_corners[j].z); // [CHOSEN, not recovered] set() form chosen by trial\n                    copyVector(&highest[j].x, &candidate.x); // [CHOSEN, not recovered] invented helper gives original store order\n",
+      "old": "                    displaced.set(box->m_corners[j].x, box->m_corners[j].y, box->m_corners[j].z);\n                    highest[j].set(candidate.x, candidate.y, candidate.z);\n"
+    },
+    {
+      "new": "    {\n        candidate.set(&box->m_corners[i].x); // [CHOSEN, not recovered] pointer set() form chosen by trial\n        for (j = 0; j < 4; ++j)\n",
+      "old": "    {\n        candidate.set(box->m_corners[i].x, box->m_corners[i].y, box->m_corners[i].z);\n        for (j = 0; j < 4; ++j)\n"
+    },
+    {
+      "new": "                displaced.set(box->m_corners[j].x, box->m_corners[j].y, box->m_corners[j].z); // [CHOSEN, not recovered] set() form chosen by trial\n                copyVector(&highest[j].x, &candidate.x); // [CHOSEN, not recovered] invented helper gives original store order\n                candidate = displaced;\n",
+      "old": "                displaced.x = box->m_corners[j].x;\n                displaced.y = box->m_corners[j].y;\n                displaced.z = box->m_corners[j].z;\n                highest[j].x = candidate.x;\n                highest[j].y = candidate.y;\n                highest[j].z = candidate.z;\n                candidate.x = displaced.x;\n                candidate.y = displaced.y;\n                candidate.z = displaced.z;\n"
+    },
+    {
+      "new": "    Vec3* highestVertex = highest; // [CHOSEN, not recovered] pointer walk may be indexed originally\n    Vec2* outlineVertex = outline; // [CHOSEN, not recovered] pointer walk may be indexed originally\n    for (i = 3; i >= 0; --i) // [CHOSEN, not recovered] counting direction may be the compiler's\n",
+      "old": "    Vec3* highestVertex = highest;\n    Vec2* outlineVertex = outline;\n    for (i = 3; i >= 0; --i)\n"
+    },
+    {
+      "new": "    float* normalValues = &normal.x; // [CHOSEN, not recovered] float pointer gives original store order\n    normalValues[0] = -direction.z; // [CHOSEN, not recovered] float pointer gives original store order\n    normalValues[1] = direction.x; // [CHOSEN, not recovered] float pointer gives original store order\n",
+      "old": "    normal.x = -direction.z;\n    normal.y = direction.x;\n"
+    },
+    {
+      "new": "    Vec2* vertex = outline + 1; // [CHOSEN, not recovered] pointer walk chosen by trial\n    for (i = 1; i < 4; ++i, ++vertex) // [CHOSEN, not recovered] pointer walk chosen by trial\n",
+      "old": "    Vec2* vertex = outline + 1;\n    for (i = 1; i < 4; ++i, ++vertex)\n"
+    },
+    {
+      "new": "                    candidate = displaced; // [CHOSEN, not recovered] statement form chosen, unproven\n",
+      "old": "                    candidate = displaced;\n"
+    },
+    {
+      "new": "                copyVector(&highest[j].x, &candidate.x); // [CHOSEN, not recovered] invented helper gives original store order\n                candidate = displaced; // [CHOSEN, not recovered] statement form chosen, unproven\n            }\n",
+      "old": "                copyVector(&highest[j].x, &candidate.x); // [CHOSEN, not recovered] invented helper gives original store order\n                candidate = displaced;\n            }\n"
     }
   ],
   "version": 1

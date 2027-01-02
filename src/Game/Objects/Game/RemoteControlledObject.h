@@ -1,4 +1,4 @@
-#line 1 "Game/Objects/Game/RemoteControlledObject.h"
+/* RECON: partial */ #line 1 "Game/Objects/Game/RemoteControlledObject.h"
  
  
  
@@ -50,6 +50,8 @@ public:
     void removeFromGameLogic();
     void setTeam(int team);
     int  getTeam() const;
+    IObject* getOwner() const /* RECON: unverified */ { return m_owner; } // [CHOSEN, not recovered] added inline getter, name guessed
+    IWeaponObject* getWeapon() const /* RECON: unverified */ { return m_weapon; } // [CHOSEN, not recovered] added inline getter, name guessed
 
 protected:
     friend class ArtilleryHandler;

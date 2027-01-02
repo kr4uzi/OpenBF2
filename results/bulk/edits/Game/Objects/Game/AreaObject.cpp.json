@@ -103,6 +103,66 @@
     {
       "new": "            addPosition(getAbsolutePosition(), Vec3(relative.x, 0.0f, relative.z)));\n",
       "old": "            addPosition(Vec3(relative.x, 0.0f, relative.z), getAbsolutePosition()));\n"
+    },
+    {
+      "new": "static inline bool ge(const float& a, const float& b) // [CHOSEN, not recovered] helper and reference parameters, by trial\n",
+      "old": "static inline bool ge(float a, float b)\n"
+    },
+    {
+      "new": "    int i; // [CHOSEN, not recovered] early declaration chosen from stack slot order\n    const Mat4& transformation = getAbsoluteTransformation(); // [CHOSEN, not recovered] matrix reference kept as a local\n    const Vec3& position = transformation.getTranslation(); // [CHOSEN, not recovered] accessor chosen by trial\n",
+      "old": "    \n    const Vec3& position =\n        *reinterpret_cast<const Vec3*>(getAbsoluteTransformation().m + 12);\n"
+    },
+    {
+      "new": "    const Vec3 origin;\n    const Vec2 position2(position.x, transformation.m[14]); // [CHOSEN, not recovered] read through the matrix, by trial\n    const Vec2 origin2(origin.x, origin.z);\n",
+      "old": "    const Vec3 origin;\n    const Vec2 origin2(origin.x, origin.z);\n"
+    },
+    {
+      "new": "",
+      "old": "    const Vec2 position2(position.x, position.z);\n"
+    },
+    {
+      "new": "    i = 1;\n    if (count > 0) do // [CHOSEN, not recovered] loop form chosen from the entry test\n",
+      "old": "    for (int i = 1; i <= count; ++i)\n"
+    },
+    {
+      "new": "                                   direction.y * direction.y);\n        const float inverse = 1.0f / length;\n",
+      "old": "                                   direction.y * direction.y);\n         \n         \n        const float inverse = 1.0f / length;\n"
+    },
+    {
+      "new": "",
+      "old": "            point = start;\n"
+    },
+    {
+      "new": "            distanceSquared = back.x * back.x + back.y * back.y;\n            point = start; // [CHOSEN, not recovered] after the distance, like the next branch\n        }\n",
+      "old": "            distanceSquared = back.x * back.x + back.y * back.y;\n        }\n"
+    },
+    {
+      "new": "        {\n            const Vec2 delta(origin2.x - end.x, origin2.y - end.y);\n            distanceSquared = delta.x * delta.x + delta.y * delta.y;\n            point = end;\n",
+      "old": "        {\n            point = end;\n"
+    },
+    {
+      "new": "",
+      "old": "            const Vec2 delta(origin2.x - point.x, origin2.y - point.y);\n            distanceSquared = delta.x * delta.x + delta.y * delta.y;\n"
+    },
+    {
+      "new": "        }\n        ++i;\n    } while (i <= count); // [CHOSEN, not recovered] loop form chosen from the entry test\n    if (m_areaTemplate->m_triggerRadius * m_areaTemplate->m_triggerRadius >\n",
+      "old": "        }\n    }\n    if (m_areaTemplate->m_triggerRadius * m_areaTemplate->m_triggerRadius >\n"
+    },
+    {
+      "new": "        float* areaPosition = m_areaTransformation.m + 12; // [CHOSEN, not recovered] float pointer fits the store order\n        const float height = position.y; // [CHOSEN, not recovered] height read first, by trial\n        const Vec3 newPosition(nearest.x, height, nearest.y); // [CHOSEN, not recovered] named local instead of a temporary\n        areaPosition[0] = newPosition.x; // [CHOSEN, not recovered] float pointer fits the store order\n        areaPosition[1] = newPosition.y; // [CHOSEN, not recovered] float pointer fits the store order\n        areaPosition[2] = newPosition.z; // [CHOSEN, not recovered] float pointer fits the store order\n",
+      "old": "        *reinterpret_cast<Vec3*>(m_areaTransformation.m + 12) =\n            Vec3(nearest.x, position.y, nearest.y);\n"
+    },
+    {
+      "new": "    i = 1; // [CHOSEN, not recovered] loop counter form chosen by trial\n",
+      "old": "    i = 1;\n"
+    },
+    {
+      "new": "            const Vec2 delta(origin2.x - end.x, origin2.y - end.y); // [CHOSEN, not recovered] order of statements chosen\n            distanceSquared = delta.x * delta.x + delta.y * delta.y; // [CHOSEN, not recovered] order of statements chosen\n",
+      "old": "            const Vec2 delta(origin2.x - end.x, origin2.y - end.y);\n            distanceSquared = delta.x * delta.x + delta.y * delta.y;\n"
+    },
+    {
+      "new": "        ++i; // [CHOSEN, not recovered] loop counter form chosen by trial\n",
+      "old": "        ++i;\n"
     }
   ],
   "version": 1

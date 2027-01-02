@@ -389,7 +389,7 @@ bool ArtilleryHandler::setTarget(IObject* target)
     {
         ArtilleryObjectStruct& entry = *it;
         RemoteControlledObject* artillery = entry.artillery;
-        GenericFireArm* firearm = static_cast<GenericFireArm*>(artillery->m_weapon);
+        GenericFireArm* firearm = static_cast<GenericFireArm*>(artillery->getWeapon()); // [CHOSEN, not recovered] inline getter inferred from branch layout
         entry.missionFailed = false;
 
         float gravity = static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity();
@@ -405,44 +405,44 @@ bool ArtilleryHandler::setTarget(IObject* target)
             }
         }
 
-        if (artillery->m_owner)
+        if (!artillery->getOwner()) // [CHOSEN, not recovered] inline getter and early continue form guessed
+            continue; // [CHOSEN, not recovered] early continue form guessed
+
+        Vec3 from = entry.artillery->getAbsolutePosition();
+        Vec3 to = target->getAbsolutePosition();
+        IWeaponObject* weapon = entry.artillery->m_weapon;
+        Vec3 horizontalDirection;
+        Vec3 verticalDirection;
+        Vec3 projectileDirection;
+        Vec3 ignoredHorizontal;
+        Vec3 ignoredVertical;
+        Vec3 deviatedDirection;
+
+        bool success = calcArtilleryAngles(from, to, firearm->getVelocity(), gravity,
+                                           entry.horizontalTurnObject,
+                                           entry.verticalTurnObject,
+                                           projectileDirection, horizontalDirection,
+                                           verticalDirection);
+        ++attempts;
+        if (!success)
+            break;
+
+        ++successes;
+        entry.horizontalTurnObject->initMission(horizontalDirection);
+        entry.verticalTurnObject->initMission(verticalDirection);
+
+        for (int projectile = 0;
+             projectile < static_cast<GenericFireArm*>(weapon)->getBurstSize();
+             ++projectile)
         {
-            Vec3 from = entry.artillery->getAbsolutePosition();
-            Vec3 to = target->getAbsolutePosition();
-            IWeaponObject* weapon = entry.artillery->m_weapon;
-            Vec3 horizontalDirection;
-            Vec3 verticalDirection;
-            Vec3 projectileDirection;
-            Vec3 ignoredHorizontal;
-            Vec3 ignoredVertical;
-            Vec3 deviatedDirection;
-
-            bool success = calcArtilleryAngles(from, to, firearm->getVelocity(), gravity,
-                                               entry.horizontalTurnObject,
-                                               entry.verticalTurnObject,
-                                               projectileDirection, horizontalDirection,
-                                               verticalDirection);
-            ++attempts;
-            if (success)
-            {
-                ++successes;
-                entry.horizontalTurnObject->initMission(horizontalDirection);
-                entry.verticalTurnObject->initMission(verticalDirection);
-
-                for (int projectile = 0;
-                     projectile < static_cast<GenericFireArm*>(weapon)->getBurstSize();
-                     ++projectile)
-                {
-                    Vec3 deviatedTarget = weapon->deviatePosition(to, projectile);
-                    calcArtilleryAngles(from, deviatedTarget, firearm->getVelocity(), gravity,
-                                        entry.horizontalTurnObject, entry.verticalTurnObject,
-                                        deviatedDirection, ignoredHorizontal, ignoredVertical);
-                    weapon->setProjectileDeviationFixed(deviatedDirection, projectile);
-                }
-
-                m_missionActive = true;
-            }
+            Vec3 deviatedTarget = weapon->deviatePosition(to, projectile);
+            calcArtilleryAngles(from, deviatedTarget, firearm->getVelocity(), gravity,
+                                entry.horizontalTurnObject, entry.verticalTurnObject,
+                                deviatedDirection, ignoredHorizontal, ignoredVertical);
+            weapon->setProjectileDeviationFixed(deviatedDirection, projectile);
         }
+
+        m_missionActive = true;
     }
 
     return successes == attempts;
