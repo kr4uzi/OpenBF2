@@ -35,45 +35,47 @@ InteractiveConsole::~InteractiveConsole()
 }
 
  
-void InteractiveConsole::output(const std::string& text)
-/* RECON: different 33:12265 */ {
-    int position = -1;
-    char line[128];
-    do
+void InteractiveConsole::output(const std::string& text) // [CHOSEN, not recovered] existing parameter name and placement retained
+{
+    int position = -1; // [CHOSEN, not recovered] signed index type inferred
+    char line[128]; // [CHOSEN, not recovered] capacity inferred from aligned stack slots
+    do // [CHOSEN, not recovered] outer loop syntax inferred
     {
-        ++position;
-        int length = 0;
-        while (text[position] != '\0' && text[position] != '\n')
+        ++position; // [CHOSEN, not recovered] prefix increment spelling inferred
+        int length = 0; // [CHOSEN, not recovered] local scope and name inferred
+        while (text[position] != '\0' && text[position] != '\n') // [CHOSEN, not recovered] direct string subscripting inferred
         {
-            line[length++] = text[position++];
-            if (length > m_maxLineSize)
+            line[length] = text[position]; // [CHOSEN, not recovered] separate copy statement inferred
+            ++length; // [CHOSEN, not recovered] separate prefix increment inferred
+            ++position; // [CHOSEN, not recovered] separate prefix increment inferred
+            if (length > m_maxLineSize) // [CHOSEN, not recovered] nested wrap check inferred
             {
-                line[length] = '\0';
-                if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))
+                line[length] = '\0'; // [CHOSEN, not recovered] terminator literal spelling inferred
+                if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize)) // [CHOSEN, not recovered] explicit unsigned cast inferred
                 {
-                    m_lines.pop_front();
-                    m_lines.push_back(std::string(line));
+                    m_lines.pop_front(); // [CHOSEN, not recovered] direct deque call inferred
+                    m_lines.push_back(std::string(line)); // [CHOSEN, not recovered] explicit temporary construction inferred
                 }
-                else
-                    m_lines.push_back(std::string(line));
-                ++m_linesWritten;
-                length = 1;
-                line[0] = ' ';
+                else // [CHOSEN, not recovered] separate insertion branches inferred
+                    m_lines.push_back(std::string(line)); // [CHOSEN, not recovered] explicit temporary construction inferred
+                ++m_linesWritten; // [CHOSEN, not recovered] prefix increment spelling inferred
+                length = 1; // [CHOSEN, not recovered] reset statement order inferred
+                line[0] = ' '; // [CHOSEN, not recovered] space literal spelling inferred
             }
         }
-        line[length] = '\0';
-        if (length != 0)
+        line[length] = '\0'; // [CHOSEN, not recovered] terminator literal spelling inferred
+        if (length != 0) // [CHOSEN, not recovered] explicit nonzero comparison inferred
         {
-            if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))
+            if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize)) // [CHOSEN, not recovered] explicit unsigned cast inferred
             {
-                m_lines.pop_front();
-                m_lines.push_back(std::string(line));
+                m_lines.pop_front(); // [CHOSEN, not recovered] direct deque call inferred
+                m_lines.push_back(std::string(line)); // [CHOSEN, not recovered] explicit temporary construction inferred
             }
-            else
-                m_lines.push_back(std::string(line));
-            ++m_linesWritten;
+            else // [CHOSEN, not recovered] separate insertion branches inferred
+                m_lines.push_back(std::string(line)); // [CHOSEN, not recovered] explicit temporary construction inferred
+            ++m_linesWritten; // [CHOSEN, not recovered] prefix increment spelling inferred
         }
-    } while (text[position] != '\0');
+    } while (text[position] != '\0'); // [CHOSEN, not recovered] trailing indexed test inferred
 }
 
  

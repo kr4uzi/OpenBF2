@@ -2,17 +2,17 @@
  
  
  
-#include <iostream>
-#include "RopeLink.h"
+#include <iostream> // [CHOSEN, not recovered] retained include from existing source
+#include "RopeLink.h" // [CHOSEN, not recovered] retained include from existing source
 
-#include "GrapplingHookRope.h"
-#include "ZiplineCollisionArithmetic.h"
-#include "ObjectMotionArithmetic.h"
-#include "../TemplateLeaves.h"
-#include "../../../Core/Ids.h"
-#include "../../../Physics/MomentArithmetic.h"
+#include "GrapplingHookRope.h" // [CHOSEN, not recovered] retained include from existing source
+#include "ZiplineCollisionArithmetic.h" // [CHOSEN, not recovered] retained include from existing source
+#include "ObjectMotionArithmetic.h" // [CHOSEN, not recovered] retained include from existing source
+#include "../TemplateLeaves.h" // [CHOSEN, not recovered] retained include from existing source
+#include "../../../Core/Ids.h" // [CHOSEN, not recovered] retained include from existing source
+#include "../../../Physics/MomentArithmetic.h" // [CHOSEN, not recovered] retained include from existing source
 
-#include <cmath>
+#include <cmath> // [CHOSEN, not recovered] retained include from existing source
 
 namespace dice {
 namespace hfe {
@@ -53,113 +53,117 @@ Vec3 RopeLink::getMidpoint()
  
  
  
+static inline void scaleDirection(Vec3& direction, const float& scale) // [CHOSEN, not recovered] inferred scaling helper and reference argument
+/* RECON: unverified */ { // [CHOSEN, not recovered] inferred in-place scaling helper
+    direction.x *= scale; // [CHOSEN, not recovered] inferred component scaling form
+    direction.y *= scale; // [CHOSEN, not recovered] inferred component scaling form
+    direction.z *= scale; // [CHOSEN, not recovered] inferred component scaling form
+} // [CHOSEN, not recovered] inferred in-place scaling helper
+
 void RopeLink::setTransformation()
 /* RECON: different 33:16508 */ {
-    const Vec3 start = m_startParticle->m_position;
-    const Vec3 end = m_endParticle->m_position;
-    const Vec3 rawDirection(
-        end.x - start.x,
-        end.y - start.y,
-        end.z - start.z
-    );
-    Vec3 direction = rawDirection;
-#if DEDICATED && !defined(_MSC_VER)
-     
-    (void)traversal_arithmetic::root(object_motion_arithmetic::squaredDifference(end,start));  
-    direction=zipline_collision_arithmetic::normal(direction);  
-#else
-    const float lengthSquared = direction.x * direction.x +
-                                direction.y * direction.y +
-                                direction.z * direction.z;
-    const float epsilon = 1.1920929e-7f;
-    if (std::fabs(lengthSquared - 1.0f) >= epsilon)
+    const Vec3 start = m_startParticle->m_position; // [CHOSEN, not recovered] copy syntax inferred from stores
+    const Vec3 end = m_endParticle->m_position; // [CHOSEN, not recovered] copy syntax inferred from stores
+    const Vec3 rawDirection(end.x - start.x, end.y - start.y, end.z - start.z); // [CHOSEN, not recovered] constructor form inferred from differences
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retained original platform split
+    (void)::sqrtf(rawDirection.x * rawDirection.x + rawDirection.y * rawDirection.y + rawDirection.z * rawDirection.z); // [CHOSEN, not recovered] first root result is discarded
+    Vec3 direction = rawDirection; // [CHOSEN, not recovered] copy syntax inferred from reloads
+    Vec3& normal = direction; // [CHOSEN, not recovered] inferred reference for in-place normalization
+    const float lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z; // [CHOSEN, not recovered] inferred inline length calculation
+    const float epsilon = FLT_EPSILON; // [CHOSEN, not recovered] tolerance retained from existing implementation
+    if (!(std::fabs(lengthSquared - 1.0f) < epsilon)) // [CHOSEN, not recovered] inferred unit test and tolerance
     {
-        if (std::fabs(lengthSquared) >= epsilon)
+        if (std::fabs(lengthSquared) < epsilon) // [CHOSEN, not recovered] inferred zero test and tolerance
         {
-            const float inverseLength = 1.0f / std::sqrt(lengthSquared);
-            direction.x *= inverseLength;
-            direction.y *= inverseLength;
-            direction.z *= inverseLength;
+            normal.z = normal.y = normal.x = 0.0f; // [CHOSEN, not recovered] inferred order of zero assignments
         }
         else
         {
-            direction.x = direction.y = direction.z = 0.0f;
+            scaleDirection(normal, 1.0f / ::sqrtf(lengthSquared)); // [CHOSEN, not recovered] inferred helper for shared reciprocal
+        }
+    }
+#else
+    Vec3 direction = rawDirection; // [CHOSEN, not recovered] retained alternate path outside listing
+    const float lengthSquared = direction.x * direction.x + // [CHOSEN, not recovered] retained alternate path outside listing
+                                direction.y * direction.y + // [CHOSEN, not recovered] retained alternate path outside listing
+                                direction.z * direction.z; // [CHOSEN, not recovered] retained alternate path outside listing
+    const float epsilon = 1.1920929e-7f; // [CHOSEN, not recovered] retained alternate path outside listing
+    if (std::fabs(lengthSquared - 1.0f) >= epsilon) // [CHOSEN, not recovered] retained alternate path outside listing
+    {
+        if (std::fabs(lengthSquared) >= epsilon) // [CHOSEN, not recovered] retained alternate path outside listing
+        {
+            const float inverseLength = 1.0f / std::sqrt(lengthSquared); // [CHOSEN, not recovered] retained alternate path outside listing
+            direction.x *= inverseLength; // [CHOSEN, not recovered] retained alternate path outside listing
+            direction.y *= inverseLength; // [CHOSEN, not recovered] retained alternate path outside listing
+            direction.z *= inverseLength; // [CHOSEN, not recovered] retained alternate path outside listing
+        }
+        else // [CHOSEN, not recovered] retained alternate path outside listing
+        {
+            direction.x = direction.y = direction.z = 0.0f; // [CHOSEN, not recovered] retained alternate path outside listing
         }
     }
 #endif
 
-    Mat4 transformation = Mat4::getIdentity();
+    Mat4 transformation; // [CHOSEN, not recovered] identity copy dropped, unproven
+    float* elements = transformation.m; // [CHOSEN, not recovered] inferred pointer for diagonal stores
+    float* row = elements; // [CHOSEN, not recovered] inferred pointer for row stride
+    for (int i = 4; i--; row += 4) // [CHOSEN, not recovered] inferred countdown with ascending addresses
+    {
+        row[3] = row[2] = row[1] = row[0] = 0.0f; // [CHOSEN, not recovered] chained stores inferred from loop
+    }
+    elements[0] = elements[5] = elements[10] = elements[15] = 1.0f; // [CHOSEN, not recovered] chained diagonal assignments inferred
+    Vec3& position = *reinterpret_cast<Vec3*>(&transformation.m[12]); // [CHOSEN, not recovered] inferred translation row access
     if (getTemplate()->getClassID() == CID_HookLinkTemplate)
     {
-        static const float percent = 0.6f;  
-#if DEDICATED && !defined(_MSC_VER)
-        
-        transformation.m[12]=((float)((((((rawDirection.x))*((percent))))+((start.x)))));
-        transformation.m[13]=((float)((((((rawDirection.y))*((percent))))+((start.y)))));
-        transformation.m[14]=((float)((((((percent))*((rawDirection.z))))+((start.z)))));
+        static float percent = 0.6f; // [CHOSEN, not recovered] retained fraction and inferred mutability
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retained original platform split
+        const Vec3 point = vec3Sum(start, rawDirection.scaledBy(percent)); // [CHOSEN, not recovered] vector expressions inferred from temporaries
+        position.set(&point.x); // [CHOSEN, not recovered] setter inferred from floating stores
 #else
-        transformation.m[12] = start.x + rawDirection.x * percent;
-        transformation.m[13] = start.y + rawDirection.y * percent;
-        transformation.m[14] = start.z + rawDirection.z * percent;
+        transformation.m[12] = start.x + rawDirection.x * percent; // [CHOSEN, not recovered] retained alternate path outside listing
+        transformation.m[13] = start.y + rawDirection.y * percent; // [CHOSEN, not recovered] retained alternate path outside listing
+        transformation.m[14] = start.z + rawDirection.z * percent; // [CHOSEN, not recovered] retained alternate path outside listing
 #endif
     }
     else
     {
-#if DEDICATED && !defined(_MSC_VER)
-        
-        transformation.m[12]=((float)((((((rawDirection.x))*((0.5f))))+((start.x)))));
-        transformation.m[13]=((float)((((((rawDirection.y))*((0.5f))))+((start.y)))));
-        transformation.m[14]=((float)((((((0.5f))*((rawDirection.z))))+((start.z)))));
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retained original platform split
+        const Vec3 point = vec3Sum(start, vec3Scaled(rawDirection, 0.5f)); // [CHOSEN, not recovered] midpoint factor inferred from sibling
+        position.set(&point.x); // [CHOSEN, not recovered] setter inferred from floating stores
 #else
-        transformation.m[12] = start.x + rawDirection.x * 0.5f;
-        transformation.m[13] = start.y + rawDirection.y * 0.5f;
-        transformation.m[14] = start.z + rawDirection.z * 0.5f;
+        transformation.m[12] = start.x + rawDirection.x * 0.5f; // [CHOSEN, not recovered] retained alternate path outside listing
+        transformation.m[13] = start.y + rawDirection.y * 0.5f; // [CHOSEN, not recovered] retained alternate path outside listing
+        transformation.m[14] = start.z + rawDirection.z * 0.5f; // [CHOSEN, not recovered] retained alternate path outside listing
 #endif
-        direction.x *= -1.0f;
-        direction.y *= -1.0f;
-        direction.z *= -1.0f;
+        scaleDirection(direction, -1.0f); // [CHOSEN, not recovered] inferred helper with unconfirmed factor
     }
 
-    transformation.m[13] += 0.05f;
-    Vec3 up( 0.0f, 0.0f, 1.0f );
-    if (std::fabs(direction.x) < 0.1f && std::fabs(direction.y) < 0.1f)
+    transformation.m[13] += 0.05f; // [CHOSEN, not recovered] retained unconfirmed vertical offset
+    Vec3 up(0.0f, 0.0f, 1.0f); // [CHOSEN, not recovered] constructor inferred from up stores
+    if (std::fabs(direction.x) < 0.1f && std::fabs(direction.y) < 0.1f) // [CHOSEN, not recovered] retained unconfirmed axis tolerance
     {
         up.y = 1.0f;
         up.z = 0.0f;
     }
-    transformation.m[8] = direction.x;
-    transformation.m[9] = direction.y;
-    transformation.m[10] = direction.z;
-    transformation.m[4] = up.x;
-    transformation.m[5] = up.y;
-    transformation.m[6] = up.z;
-    reinterpret_cast<Vec3*>(&transformation.m[0])->makeOrthonormalBasis(
-        *reinterpret_cast<Vec3*>(&transformation.m[4]),
-        *reinterpret_cast<Vec3*>(&transformation.m[8]));
+    Vec3& firstRow = *reinterpret_cast<Vec3*>(&transformation.m[0]); // [CHOSEN, not recovered] inferred matrix row reference
+    Vec3& secondRow = *reinterpret_cast<Vec3*>(&transformation.m[4]); // [CHOSEN, not recovered] inferred matrix row reference
+    Vec3& thirdRow = *reinterpret_cast<Vec3*>(&transformation.m[8]); // [CHOSEN, not recovered] inferred matrix row reference
+    secondRow = up; // [CHOSEN, not recovered] vector assignment inferred from stores
+    thirdRow.set(&direction.x); // [CHOSEN, not recovered] setter inferred from floating stores
+    firstRow.makeOrthonormalBasis(secondRow, thirdRow);
 
-    const Vec3 firstRow(
-        transformation.m[0], transformation.m[1], transformation.m[2]
-    );
-    const Vec3 thirdRow(
-        transformation.m[8], transformation.m[9], transformation.m[10]
-    );
-    transformation.m[0] = -thirdRow.x;
-    transformation.m[1] = -thirdRow.y;
-    transformation.m[2] = -thirdRow.z;
-    transformation.m[8] = firstRow.x;
-    transformation.m[9] = firstRow.y;
-    transformation.m[10] = firstRow.z;
+    const Vec3 forward = thirdRow; // [CHOSEN, not recovered] inferred temporary for basis swap
+    thirdRow = firstRow; // [CHOSEN, not recovered] inferred basis row assignment
+    {
+        const Vec3 right(-forward.x, -forward.y, -forward.z); // [CHOSEN, not recovered] temporary inferred from sign changes
+        firstRow.set(&right.x); // [CHOSEN, not recovered] setter inferred from duplicated stores
+    }
 
-    const float scale = getTemplate()->getClassID() == CID_HookLinkTemplate ? 2.5f : 1.0f;
-    transformation.m[0] *= scale;
-    transformation.m[1] *= scale;
-    transformation.m[2] *= scale;
-    transformation.m[4] *= scale;
-    transformation.m[5] *= scale;
-    transformation.m[6] *= scale;
-    transformation.m[8] *= scale;
-    transformation.m[9] *= scale;
-    transformation.m[10] *= scale;
+    float scale = 1.0f; // [CHOSEN, not recovered] inferred initialization before template check
+    if (getTemplate()->getClassID() == CID_HookLinkTemplate) // [CHOSEN, not recovered] conditional assignment form inferred
+        scale = 2.5f; // [CHOSEN, not recovered] retained unconfirmed hook scale
+    *reinterpret_cast<Vec3*>(&transformation.m[0]) = rawDirection; // [CHOSEN, not recovered] inferred vector assignment before scaling
+    transformation.rotScale(Vec3(scale, scale, scale)); // [CHOSEN, not recovered] temporary inferred from shared components
 
     setAbsoluteTransformation(transformation);
 }

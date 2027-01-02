@@ -39,6 +39,54 @@
     {
       "new": "\n\nstd::string AutoRecorder::makeFilename()\n{\n    std::string stamp = systemInfo()->getDateTimeString();\n\n    for (;;)\n    {\n        const std::string::size_type bad = stamp.find_first_not_of(\"0123456789_\");\n        if (bad == std::string::npos)\n            break;\n        stamp[bad] = '_';\n    }\n\n    return settings->stringGet(std::string(\"GSModDirectory\"), std::string(\"mods/bf2\"))\n        + \"/\" + std::string(\"demos/auto_\") + stamp + \".bf2demo\";\n}\n\n\n\n\nclass AutoRecorderLock\n",
       "old": "\n \n \n \nclass AutoRecorderLock\n"
+    },
+    {
+      "new": "#include \"../../Core/Debug.h\" // [CHOSEN, not recovered] existing include spelling retained\n",
+      "old": "#include \"../../Core/Debug.h\"                  \n"
+    },
+    {
+      "new": "#include <cstdlib> // [CHOSEN, not recovered] existing include spelling retained\n",
+      "old": "#include <cstdlib>                             \n"
+    },
+    {
+      "new": "#if defined(_WIN32) // [CHOSEN, not recovered] existing platform split retained\n#include <windows.h> // [CHOSEN, not recovered] existing include spelling retained\n#include <shellapi.h> // [CHOSEN, not recovered] existing include spelling retained\n#endif // [CHOSEN, not recovered] existing platform split retained\n",
+      "old": "#if defined(_WIN32)\n#include <windows.h>                           \n#include <shellapi.h>\n#endif\n"
+    },
+    {
+      "new": "#include <sstream> // [CHOSEN, not recovered] existing include spelling retained\n#include <string> // [CHOSEN, not recovered] existing include spelling retained\n",
+      "old": "#include <sstream>\n#include <string>\n"
+    },
+    {
+      "new": "const char* process_autodemo_synchronized_(const char* hookProgram, const char* file) // [CHOSEN, not recovered] existing parameter names retained\n",
+      "old": "const char* process_autodemo_synchronized_(const char* hookProgram, const char* file)\n"
+    },
+    {
+      "new": "#if defined(_WIN32) // [CHOSEN, not recovered] existing platform split retained\n    std::ostringstream oss; // [CHOSEN, not recovered] Windows path absent from Linux listing\n    oss << \"\\\"\\\"\\\"\" << file << \"\\\"\\\"\\\"\"; // [CHOSEN, not recovered] Windows path absent from Linux listing\n    const std::string parameters = oss.str(); // [CHOSEN, not recovered] Windows path absent from Linux listing\n",
+      "old": "#if defined(_WIN32)\n    std::ostringstream oss;\n    oss << \"\\\"\\\"\\\"\" << file << \"\\\"\\\"\\\"\";\n    const std::string parameters = oss.str();\n"
+    },
+    {
+      "new": "    SHELLEXECUTEINFOA info; // [CHOSEN, not recovered] Windows path absent from Linux listing\n    std::memset(&info, 0, sizeof(info)); // [CHOSEN, not recovered] Windows path absent from Linux listing\n    info.cbSize       = sizeof(SHELLEXECUTEINFOA); // [CHOSEN, not recovered] Windows path absent from Linux listing\n    info.fMask        = 1344; // [CHOSEN, not recovered] Windows path absent from Linux listing\n    info.lpVerb       = \"open\"; // [CHOSEN, not recovered] Windows path absent from Linux listing\n    info.lpFile       = hookProgram; // [CHOSEN, not recovered] Windows path absent from Linux listing\n    info.lpParameters = parameters.c_str(); // [CHOSEN, not recovered] Windows path absent from Linux listing\n",
+      "old": "    SHELLEXECUTEINFOA info;\n    std::memset(&info, 0, sizeof(info));\n    info.cbSize       = sizeof(SHELLEXECUTEINFOA);             \n    info.fMask        = 1344;                                  \n    info.lpVerb       = \"open\";\n    info.lpFile       = hookProgram;\n    info.lpParameters = parameters.c_str();\n"
+    },
+    {
+      "new": "    if (!ShellExecuteExA(&info)) // [CHOSEN, not recovered] Windows path absent from Linux listing\n        return \"failed to launch hook program\"; // [CHOSEN, not recovered] Windows path absent from Linux listing\n",
+      "old": "    if (!ShellExecuteExA(&info))\n        return \"failed to launch hook program\";\n"
+    },
+    {
+      "new": "    DWORD exitCode; // [CHOSEN, not recovered] Windows path absent from Linux listing\n    if (info.hProcess) // [CHOSEN, not recovered] Windows path absent from Linux listing\n    { // [CHOSEN, not recovered] Windows path absent from Linux listing\n        for (;;) // [CHOSEN, not recovered] Windows path absent from Linux listing\n        { // [CHOSEN, not recovered] Windows path absent from Linux listing\n            while (WaitForSingleObject(info.hProcess, INFINITE)) // [CHOSEN, not recovered] Windows path absent from Linux listing\n                ; // [CHOSEN, not recovered] Windows path absent from Linux listing\n            if (GetExitCodeProcess(info.hProcess, &exitCode) && exitCode != STILL_ACTIVE) // [CHOSEN, not recovered] Windows path absent from Linux listing\n                break; // [CHOSEN, not recovered] Windows path absent from Linux listing\n        } // [CHOSEN, not recovered] Windows path absent from Linux listing\n    } // [CHOSEN, not recovered] Windows path absent from Linux listing\n    return exitCode != 0 ? \"dep: autodemo hook program failed w/ non-zero exit code\" : 0; // [CHOSEN, not recovered] Windows path absent from Linux listing\n#else // [CHOSEN, not recovered] existing platform split retained\n",
+      "old": "    DWORD exitCode;\n    if (info.hProcess)\n    {\n        for (;;)\n        {\n            while (WaitForSingleObject(info.hProcess, INFINITE))\n                ;\n            if (GetExitCodeProcess(info.hProcess, &exitCode) && exitCode != STILL_ACTIVE)\n                break;\n        }\n    }\n    return exitCode != 0 ? \"dep: autodemo hook program failed w/ non-zero exit code\" : 0;\n#else\n"
+    },
+    {
+      "new": "    std::ostringstream oss; // [CHOSEN, not recovered] existing stream name retained\n    std::ostream& command = oss << hookProgram; // [CHOSEN, not recovered] separate prefix for filename check\n    if (!file || !*file) // [CHOSEN, not recovered] check for missing demo filename\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"dep: missing filename for autodemo hook \" << oss.str(); // [CHOSEN, not recovered] removed diagnostic, text guessed\n    command << \" \" << file; // [CHOSEN, not recovered] remaining insertions follow filename check\n    const int status = std::system(oss.str().c_str()); // [CHOSEN, not recovered] status name and qualification retained\n    if (status == 0) // [CHOSEN, not recovered] early success return inferred from cleanup\n",
+      "old": "    std::ostringstream oss;\n    oss << hookProgram << \" \" << file;\n    const std::string command = oss.str();\n    const int status = std::system(command.c_str());\n    if (status == 0)\n"
+    },
+    {
+      "new": "    if (status == -1) // [CHOSEN, not recovered] separate failure test inferred from cleanup\n",
+      "old": "    if (status == -1)\n"
+    },
+    {
+      "new": "    return \"dep: autodemo hook program failed w/ non-zero exit code\";\n#endif // [CHOSEN, not recovered] existing platform split retained\n}\n",
+      "old": "    return \"dep: autodemo hook program failed w/ non-zero exit code\";\n#endif\n}\n"
     }
   ],
   "version": 1

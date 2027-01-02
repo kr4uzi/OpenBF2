@@ -656,44 +656,45 @@ IStream* FileManager::open(const std::string& name, IFileSystem::FileMode mode,
 
 
 std::string FileManager::fileExistsEx(const std::string& name, bool skipArchives)
-/* RECON: different 33:51779 */ {
+{
+    BF_ASSERT(m_fileSystem != 0);  // [CHOSEN, not recovered] removed diagnostic, text guessed
     std::string path = name;
     removeBf2ContentPart(path);
 
     if (path.empty())
         return getEmptyString();
 
-    loadStat->incExistsCounter();                     
+    loadStat->incExistsCounter();
 
-    std::string stripped = stripModPath(path);
-    goUpInPath(stripped);
-    const std::string dir = getFixPath(extractFilePath(stripped, '/'), '/');
-
-     
-     
-    if (!skipArchives)
     {
-        std::vector<IArchive*>* arcs = findArchives(dir);
-        if (arcs)
+        std::string stripped = stripModPath(path);
+        goUpInPath(stripped);
+        const std::string dir = getFixPath(extractFilePath(stripped, '/'), '/');
+
+        if (!skipArchives)
         {
-            for (ArcIter a = arcs->begin(); a != arcs->end(); ++a)
+            std::vector<IArchive*>* arcs = findArchives(dir);
+            if (arcs)
             {
-                if ((*a)->fileExists(stripped))
-                    return stripped;
+                for (ArcIter a = arcs->begin(); a != arcs->end(); ++a)
+                {
+                    if ((*a)->fileExists(stripped))
+                        return stripped;
+                }
             }
         }
     }
 
-     
-     
-    for (std::list<std::string>::const_iterator it = m_pathList.begin(); it != m_pathList.end(); ++it)
+    std::list<std::string>::const_iterator it(0);  // [CHOSEN, not recovered] declaration form of iterator chosen
+    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)
     {
         std::string full;
-        std::string p = path;
-        expandPath(p, *it, &full, m_fileSystem);
+        IFileSystem* baseSystem = m_fileSystem;  // [CHOSEN, not recovered] local name as in open
+        expandPath(path, *it, &full, baseSystem);
         goUpInExpandedPath(full);
 
-        if (m_fileSystem->fileExists(full))
+        IFileSystem* fs = m_fileSystem;  // [CHOSEN, not recovered] local name as in open
+        if (fs->fileExists(full))
             return full;
     }
 

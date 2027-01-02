@@ -14,6 +14,9 @@ struct AABB
 {
     Vec3 mins, maxs;
     AABB() /* RECON: unverified */ { clear(&mins.x); clear(&maxs.x); }  // [CHOSEN, not recovered] clearing through float pointer guessed
+    AABB(const AABB& other)  // [CHOSEN, not recovered] added copy constructor, form from copy listing
+        : mins((&other.mins.x)[0], (&other.mins.x)[1], (&other.mins.x)[2]),  // [CHOSEN, not recovered] reads through float pointer chosen by trial
+          maxs((&other.mins.x)[3], (&other.mins.x)[4], (&other.mins.x)[5]) /* RECON: unverified */ {}  // [CHOSEN, not recovered] reads through float pointer chosen by trial
     static void clear(float* v) /* RECON: unverified */ { v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f; }
     void fitPointSet(const Vec3* points, unsigned int count);
 };

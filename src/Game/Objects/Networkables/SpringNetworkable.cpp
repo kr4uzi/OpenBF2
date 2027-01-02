@@ -319,7 +319,7 @@ void SpringNetworkable::setNetUpdate(io::BitStream& stream, float updateTime, bo
             if (stream.readBool()) // [CHOSEN, not recovered] inline one bit equality test
             {
                 m_baselines[m_next].trailing = readWheelSpin(stream); // [CHOSEN, not recovered] inline read with indexed destination
-                spring->m_wheelSpin = m_baselines[m_next].trailing;
+                spring->m_wheelSpin = m_baselines[m_next].trailing; // [CHOSEN, not recovered] one path, other build not compared
             }
         }
     }

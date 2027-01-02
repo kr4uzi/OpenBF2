@@ -215,6 +215,42 @@
     {
       "new": "                char text[64];  // [CHOSEN, not recovered] unused buffer for stack size\n",
       "old": "                char text[64];\n"
+    },
+    {
+      "new": "\nnamespace {\n\ninline bool boundsOverlap(const AABB& a, const AABB& b)  // [CHOSEN, not recovered] inline bool function proven, name guessed\n{  // [CHOSEN, not recovered] body of helper with guessed name\n    return a.maxs.x > b.mins.x && b.maxs.x > a.mins.x  // [CHOSEN, not recovered] body of helper with guessed name\n        && a.maxs.y > b.mins.y && b.maxs.y > a.mins.y  // [CHOSEN, not recovered] body of helper with guessed name\n        && a.maxs.z > b.mins.z && b.maxs.z > a.mins.z;  // [CHOSEN, not recovered] body of helper with guessed name\n}  // [CHOSEN, not recovered] body of helper with guessed name\n\n}\n\n\nvoid BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB&,\n",
+      "old": "\n \nvoid BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB&,\n"
+    },
+    {
+      "new": "        const float minDistance = fabsf(component(bounds.mins, axis) - split);  // [CHOSEN, not recovered] local name guessed, early computation proven\n        const float maxDistance = fabsf(component(bounds.maxs, axis) - split);  // [CHOSEN, not recovered] local name guessed, early computation proven\n        if (m_coplanarEpsilon > minDistance && m_coplanarEpsilon > maxDistance)\n",
+      "old": "        if ((((m_coplanarEpsilon))>(fabsf(((((&bounds.mins.x)[axis]))-((split))))))\n            && (((m_coplanarEpsilon))>((std::fabs(((float)(((((&bounds.maxs.x)[axis]))-((split))))))))))\n"
+    },
+    {
+      "new": "",
+      "old": "            const float low = (&bounds.mins.x)[a];\n"
+    },
+    {
+      "new": "            if (m_epsilon > fabsf(component(bounds.maxs, a) - component(bounds.mins, a)))\n            {\n                if (component(bounds.mins, a) >= component(left.mins, a) - m_epsilon\n                    && component(left.maxs, a) + m_epsilon >= component(bounds.mins, a))\n                {\n                    component(testLeft.mins, a) = -1e9f;\n                    component(testLeft.maxs, a) = 1e9f;\n                }\n                if (component(bounds.mins, a) >= component(right.mins, a) - m_epsilon\n                    && component(right.maxs, a) + m_epsilon >= component(bounds.mins, a))\n                {\n                    component(testRight.mins, a) = -1e9f;\n                    component(testRight.maxs, a) = 1e9f;\n                }\n",
+      "old": "             \n             \n            if ((((m_epsilon))>(fabsf(((((&bounds.maxs.x)[a]))-((low))))))) {\n                if ((((low))>=(((((&left.mins.x)[a]))-((m_epsilon))))) &&\n                    ((((((&left.maxs.x)[a]))+((m_epsilon))))>=((low))))\n                    { (&testLeft.mins.x)[a]=-1e9f; (&testLeft.maxs.x)[a]=1e9f; }\n                if ((((low))>=(((((&right.mins.x)[a]))-((m_epsilon))))) &&\n                    ((((((&right.maxs.x)[a]))+((m_epsilon))))>=((low))))\n                    { (&testRight.mins.x)[a]=-1e9f; (&testRight.maxs.x)[a]=1e9f; }\n"
+    },
+    {
+      "new": "#else\n            const float low = (&bounds.mins.x)[a];\n            if (fabsf((&bounds.maxs.x)[a] - low) < m_epsilon)\n",
+      "old": "#else\n            if (fabsf((&bounds.maxs.x)[a] - low) < m_epsilon)\n"
+    },
+    {
+      "new": "        const bool intersectsLeft = boundsOverlap(bounds, testLeft);  // [CHOSEN, not recovered] call of helper with guessed name\n        const bool intersectsRight = boundsOverlap(bounds, testRight);  // [CHOSEN, not recovered] call of helper with guessed name\n",
+      "old": "        const bool intersectsLeft = bounds.maxs.x > testLeft.mins.x && testLeft.maxs.x > bounds.mins.x\n            && bounds.maxs.y > testLeft.mins.y && testLeft.maxs.y > bounds.mins.y\n            && bounds.maxs.z > testLeft.mins.z && testLeft.maxs.z > bounds.mins.z;\n        const bool intersectsRight = bounds.maxs.x > testRight.mins.x && testRight.maxs.x > bounds.mins.x\n            && bounds.maxs.y > testRight.mins.y && testRight.maxs.y > bounds.mins.y\n            && bounds.maxs.z > testRight.mins.z && testRight.maxs.z > bounds.mins.z;\n"
+    },
+    {
+      "new": "            if (m_epsilon > fabsf(component(bounds.maxs, a) - component(bounds.mins, a)))  // [CHOSEN, not recovered] form of epsilon test chosen\n",
+      "old": "            if (m_epsilon > fabsf(component(bounds.maxs, a) - component(bounds.mins, a)))\n"
+    },
+    {
+      "new": "                if (component(bounds.mins, a) >= component(left.mins, a) - m_epsilon  // [CHOSEN, not recovered] form of epsilon test chosen\n                    && component(left.maxs, a) + m_epsilon >= component(bounds.mins, a))  // [CHOSEN, not recovered] form of epsilon test chosen\n",
+      "old": "                if (component(bounds.mins, a) >= component(left.mins, a) - m_epsilon\n                    && component(left.maxs, a) + m_epsilon >= component(bounds.mins, a))\n"
+    },
+    {
+      "new": "                if (component(bounds.mins, a) >= component(right.mins, a) - m_epsilon  // [CHOSEN, not recovered] form of epsilon test chosen\n                    && component(right.maxs, a) + m_epsilon >= component(bounds.mins, a))  // [CHOSEN, not recovered] form of epsilon test chosen\n",
+      "old": "                if (component(bounds.mins, a) >= component(right.mins, a) - m_epsilon\n                    && component(right.maxs, a) + m_epsilon >= component(bounds.mins, a))\n"
     }
   ],
   "version": 1

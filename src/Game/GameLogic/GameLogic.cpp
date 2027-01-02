@@ -3274,136 +3274,91 @@ static bool finishKillPlayer(world::IPlayer*)
  
  
  
-bool GameLogic::killPlayer(world::IPlayer* player, bool a4, bool a5)
-/* RECON: different 33:55482 */ {
+static inline world::IArmorGLComp* findVehicleArmor(world::IObject* object) // [CHOSEN, not recovered] helper for inlined armor traversal
+/* RECON: unverified */ { // [CHOSEN, not recovered] helper scope chosen for lookup
+    for (; object; object = object->getParent()) // [CHOSEN, not recovered] parent loop follows control lookup
+    { // [CHOSEN, not recovered] scope for component lookup
+        world::IArmorGLComp* const armor = static_cast<world::IArmorGLComp*>(object->getArmorComponent()); // [CHOSEN, not recovered] local name and downcast form
+        if (armor) // [CHOSEN, not recovered] component test inside helper
+            return armor; // [CHOSEN, not recovered] helper returns first component found
+    } // [CHOSEN, not recovered] end of parent loop
+    return 0; // [CHOSEN, not recovered] separate null result after traversal
+} // [CHOSEN, not recovered] end of inline lookup
+
+bool GameLogic::killPlayer(world::IPlayer* player, bool a4, bool a5) // [CHOSEN, not recovered] parameter names retained from reconstruction
+{
     if (!player)
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Null player in killPlayer. Current players " << game->listPlayers(); // [CHOSEN, not recovered] removed diagnostic, text guessed
         return false;
-
-    player->setIsAlive(false);                                                  
-
-    int payload[2];
-    payload[0] = player->getId();                                               
-    payload[1] = a5 ? 1 : 0;    
-                                
-                                
-
-    if (isServer())                                                             
-    {
-        PostRemoteEvent* const event =
-            new PostRemoteEvent(static_cast<EventCategory>(6), 10, false, payload, 8, 0.0f);
-        game->sendGameEventToAllConnected(event);                               
     }
-    eventManager->postEvent(ECGame, 8, payload, 0.0f);                          
 
-    world::IObject* const originalVehicle = player->getVehicle();               
-    if (originalVehicle)
+    player->setIsAlive(false);
+
+    struct // [CHOSEN, not recovered] local structure for eight event bytes
+    { // [CHOSEN, not recovered] local event declaration form
+        int playerId; // [CHOSEN, not recovered] name for first four bytes
+        bool flag; // [CHOSEN, not recovered] name for byte at offset four
+    } payload; // [CHOSEN, not recovered] local name for event data
+    payload.playerId = player->getId(); // [CHOSEN, not recovered] event field name and assignment form
+    payload.flag = a5; // [CHOSEN, not recovered] event field name and assignment form
+
+    if (isServer())
     {
-        const world::IObjectTemplate* const templ =
-            world::object_detail::LayoutAccess::objectTemplate(originalVehicle);    
-        if (templ->getClassID() == world::CID_LadderContainerTemplate)
+        PostRemoteEvent* const event = // [CHOSEN, not recovered] separate local for remote event
+            new PostRemoteEvent(ECNetwork, 10, false, &payload, sizeof(payload), 0.0f); // [CHOSEN, not recovered] symbolic category and payload size
+        game->sendGameEventToAllConnected(event); // [CHOSEN, not recovered] retained send after truncated listing
+    }
+    eventManager->postEvent(ECGame, 8, &payload, 0.0f); // [CHOSEN, not recovered] local event data name chosen
+
+    world::IObject* vehicle = player->getVehicle(); // [CHOSEN, not recovered] name for current vehicle
+    world::IObject* const originalVehicle = vehicle; // [CHOSEN, not recovered] separate copy for later camera use
+    if (vehicle && vehicle->getTemplate()->getClassID() == world::CID_LadderContainerTemplate) // [CHOSEN, not recovered] independent test using inline accessor
+        owningPlayerControlObject(vehicle)->exit(); // [CHOSEN, not recovered] existing helper matches parent walk
+    if (vehicle && vehicle->getTemplate()->getClassID() == world::CID_ZiplineContainerTemplate) // [CHOSEN, not recovered] independent test using inline accessor
+        owningPlayerControlObject(vehicle)->exit(); // [CHOSEN, not recovered] existing helper matches parent walk
+
+    while ((vehicle = player->getVehicle()) && vehicle != player->getFreeCamera()) // [CHOSEN, not recovered] assignment in loop condition
+        game->exitVehicle(player, false, a4);
+
+    player->setDefaultVehicle(0);
+
+    if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x34) != GameStatus_EndGame // [CHOSEN, not recovered] raw access follows getGameStatus
+        && !player->getFreeCameraEnabled()) // [CHOSEN, not recovered] combined status and camera checks
+    {
+        if (player->getCamera())
         {
-            world::IPlayerControlObject* pco = 0;
-            for (world::IObject* walk = originalVehicle; walk;
-                 walk = world::object_detail::LayoutAccess::parent(walk))       
-            {
-                pco = static_cast<world::IPlayerControlObject*>(
-                    walk->queryInterface(world::IID_IPlayerControlObject));
-                if (pco)
-                    break;
-            }
-            pco->exit();                              
-        }
-        if (originalVehicle                           
-            && world::object_detail::LayoutAccess::objectTemplate(originalVehicle)->getClassID()
-                   == world::CID_ZiplineContainerTemplate)
-        {
-            world::IPlayerControlObject* pco = 0;
-            for (world::IObject* walk = originalVehicle; walk;
-                 walk = world::object_detail::LayoutAccess::parent(walk))
-            {
-                pco = static_cast<world::IPlayerControlObject*>(
-                    walk->queryInterface(world::IID_IPlayerControlObject));
-                if (pco)
-                    break;
-            }
-            pco->exit();                              
+            world::ICameraObject* const camera = player->getCamera(); // [CHOSEN, not recovered] name for repeated camera lookup
+            camera->setViewMode(static_cast<world::CameraViewMode>(6), originalVehicle, false); // [CHOSEN, not recovered] cast for numeric camera mode
+            const Mat4& transform = vehicle->getAbsoluteTransformation(); // [CHOSEN, not recovered] named reference keeps lookup order
+            player->getVehicle()->setAbsoluteTransformation(transform); // [CHOSEN, not recovered] separated transformation read and write
         }
     }
 
-     
-    world::IObject* postLoopVehicle = 0;
-    for (;;)
-    {
-        postLoopVehicle = player->getVehicle();
-        if (!postLoopVehicle || postLoopVehicle == player->getFreeCamera())     
-            break;
-        game->exitVehicle(player, false, a4);                                   
-    }
+    static_cast<Player*>(getPlayer(player))->m_fieldD8 = true; // [CHOSEN, not recovered] retained field name at proven offset
 
-    player->setDefaultVehicle(0);                                               
+    const int status = *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x34); // [CHOSEN, not recovered] local name and getGameStatus access form
+    if (status == GameStatus_EndGame || status == GameStatus_Restart) // [CHOSEN, not recovered] early return and symbolic status names
+        return true; // [CHOSEN, not recovered] early return shares success path
 
-    if (m_gameStatus != 2 && !player->getFreeCameraEnabled())                   
-    {
-        if (player->getCamera())                                                
-        {
-            world::ICameraObject* const camera = player->getCamera();           
-            camera->setViewMode(static_cast<world::CameraViewMode>(6), originalVehicle, false);    
-            const Mat4& transform = postLoopVehicle->getAbsoluteTransformation();    
-            player->getVehicle()->setAbsoluteTransformation(transform);         
-        }
-    }
-
-    static_cast<Player*>(getPlayer(player))->m_fieldD8 = true;                  
-
-    const int status = m_gameStatus;
-    if (status == 2 || status == 5)
-        return finishKillPlayer(player);
-
-     
-    world::IArmorGLComp* armor = 0;
-    for (world::IObject* o = postLoopVehicle; o;
-         o = world::object_detail::LayoutAccess::parent(o))
-    {
-        armor = static_cast<world::IArmorGLComp*>(
-            static_cast<world::IObjectComponent*>(
-                world::object_detail::LayoutAccess::armorComponent(o)));        
-        if (armor)
-            break;
-    }
+    world::IArmorGLComp* const armor = findVehicleArmor(vehicle); // [CHOSEN, not recovered] inline lookup mirrors control object traversal
     if (armor)
     {
-        world::IPlayer* const hitter = armor->getLastHitPlayer();               
-        if (hitter && hitter->getIsAlive() && hitter != player)                 
-        {
-            player->setTracePlayerId(armor->getLastHitPlayer()->getId());       
-        }
+        world::IPlayer* const hitter = armor->getLastHitPlayer(); // [CHOSEN, not recovered] local name for last hitter
+        if (hitter && hitter->getIsAlive() && player != hitter) // [CHOSEN, not recovered] combined last hitter tests
+            player->setTracePlayerId(armor->getLastHitPlayer()->getId());
     }
 
-    world::IObject* const soldier = player->getDefaultVehicle();                
-    if (!soldier)
-        return finishKillPlayer(player);
-    if (world::object_detail::LayoutAccess::objectTemplate(soldier)->getClassID()
-            == world::CID_SoldierTemplate)
+    world::IObject* const soldier = player->getDefaultVehicle(); // [CHOSEN, not recovered] local name for default vehicle
+    if (soldier && soldier->getTemplate()->getClassID() == world::CID_SoldierTemplate // [CHOSEN, not recovered] combined soldier tests using inline accessor
+        && armor && !armor->isDestroyed()) // [CHOSEN, not recovered] combined armor and soldier tests
     {
-        if (!armor)
-            return finishKillPlayer(player);
-        if (armor->isDestroyed())                                               
-            return finishKillPlayer(player);
-
-        Vec3 up;   up.x = 0.0f;   up.y = 1.0f;   up.z = 0.0f;
-        Vec3 zero; zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-        const float damage = armor->getMaxHitPoints()                           
-                           + armor->getMaxWreckHitPoints()                      
-                           + 100000.0f;                                         
-        giveDamage(soldier, damage, 0, 0, 0, -1, 0, 0, zero, up, -1, false, true, false);    
-
-        if (postLoopVehicle != soldier)
-        {
-            if (postLoopVehicle->isObjectDestroyed())                           
-                armor->fullDestroy();                                           
-        }
+        giveDamage(soldier, armor->getMaxHitPoints() + armor->getMaxWreckHitPoints() + 100000.0f, // [CHOSEN, not recovered] retained unlabelled damage addition constant
+                   0, 0, 0, -1, 0, 0, Vec3(), Vec3(0.0f, 1.0f, 0.0f), -1, false, true, false); // [CHOSEN, not recovered] direct vector constructors avoid extra copies
+        if (vehicle != soldier && vehicle->isObjectDestroyed()) // [CHOSEN, not recovered] combined destruction tests
+            armor->fullDestroy();
     }
-    return finishKillPlayer(player);
+    return true;
 }
 
  

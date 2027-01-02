@@ -123,6 +123,10 @@
     {
       "new": "        m_object->setRelativePosition(m_baselines[m_next].position);\n        const BaseLine& rec = m_baselines[m_next]; // [CHOSEN, not recovered] name for reloaded baseline\n        spring->m_deflection.set(rec.springVector.x, rec.springVector.y, rec.springVector.z); // [CHOSEN, not recovered] component setter as in updateStateMask\n",
       "old": "        if (globalUseSpringFix)\n        {\n            const BaseLine& rec = m_baselines[m_next];\n            m_object->setRelativePosition(rec.position);                          \n            spring->m_deflection.x = rec.springVector.x;\n            spring->m_deflection.y = rec.springVector.y;\n            spring->m_deflection.z = rec.springVector.z;\n        }\n"
+    },
+    {
+      "new": "                spring->m_wheelSpin = m_baselines[m_next].trailing; // [CHOSEN, not recovered] one path, other build not compared\n",
+      "old": "                spring->m_wheelSpin = m_baselines[m_next].trailing;\n"
     }
   ],
   "version": 1

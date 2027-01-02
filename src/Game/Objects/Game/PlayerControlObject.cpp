@@ -143,6 +143,77 @@ extern IBase* materialManager;
 extern IBase* heightmapCluster;                   
 
  
+static inline void clearAltExitPosition(float* position)  // [CHOSEN, not recovered] helper name and signature inferred
+/* RECON: unverified */ {  // [CHOSEN, not recovered] inferred helper for position initialization
+    position[0] = 0.0f;  // [CHOSEN, not recovered] component access through array inferred
+    position[1] = 0.0f;  // [CHOSEN, not recovered] component access through array inferred
+    position[2] = 0.0f;  // [CHOSEN, not recovered] component access through array inferred
+}  // [CHOSEN, not recovered] end of inferred initialization helper
+
+PlayerControlObject::PlayerControlObject(const PlayerControlObjectTemplate* objectTemplate)  // [CHOSEN, not recovered] parameter name and function placement inferred
+    : Bundle(objectTemplate),  // [CHOSEN, not recovered] parameter name from existing source
+      m_refCount(1),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_template(objectTemplate),  // [CHOSEN, not recovered] parameter name from existing source
+      m_handleUpdateTimeout(-1.0f),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_entered(false),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_pcoId(objectTemplate->m_pcoId),  // [CHOSEN, not recovered] template access form inferred
+      m_occupyingPlayer(0),  // [CHOSEN, not recovered] null pointer syntax inferred
+      m_occupyingObject(0),  // [CHOSEN, not recovered] null pointer syntax inferred
+      _dword16C(0),  // [CHOSEN, not recovered] existing field name retained
+      m_activeCamera(0),  // [CHOSEN, not recovered] null pointer syntax inferred
+      m_spawnGroupId(-1),  // [CHOSEN, not recovered] member initializer syntax inferred
+      _dword1E0(0),  // [CHOSEN, not recovered] existing field name retained
+      m_team(0),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_defaultTeam(0),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_timeToLiveUnused(-1.0f),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_timeToLiveUnusedReset(-1.0f),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_timeSpawned(-1.0f),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_objectSpawnerId(-1),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_objectSpawnerHolding(false),  // [CHOSEN, not recovered] member initializer syntax inferred
+      _byte20C((clearAltExitPosition(m_altExitPosition),  // [CHOSEN, not recovered] call guessed vector initialization helper
+                false)),  // [CHOSEN, not recovered] flag initialization grouped with position
+      m_driverDecalObject((reinterpret_cast<float&>(_dword21C) = 0.0f,  // [CHOSEN, not recovered] shared float zero suggests field type
+                           m_vehicleMods[7] = m_vehicleMods[6] =  // [CHOSEN, not recovered] adjacent zero fields grouped together
+                           m_vehicleMods[5] = m_vehicleMods[4] =  // [CHOSEN, not recovered] chained assignment form inferred
+                           m_vehicleMods[3] = m_vehicleMods[2] =  // [CHOSEN, not recovered] chained assignment form inferred
+                           m_vehicleMods[1] = m_vehicleMods[0] = 0,  // [CHOSEN, not recovered] chained assignment form inferred
+                           static_cast<IObject*>(0))),  // [CHOSEN, not recovered] grouped initialization before decal vectors
+      m_specialTogglePressed(false),  // [CHOSEN, not recovered] member initializer syntax inferred
+      _dword278(-1),  // [CHOSEN, not recovered] existing field name retained
+      m_ambientSoundFromTemplate2(0),  // [CHOSEN, not recovered] null pointer syntax inferred
+      m_ambientSoundFromTemplate(0),  // [CHOSEN, not recovered] null pointer syntax inferred
+      m_ambientDamagedSoundFromTemplate(0),  // [CHOSEN, not recovered] null pointer syntax inferred
+      m_listener3DObstruction(0.0f),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_groundContactSound(0),  // [CHOSEN, not recovered] null pointer syntax inferred
+      m_isDucking(false),  // [CHOSEN, not recovered] member initializer syntax inferred
+      m_unresolved291(0),  // [CHOSEN, not recovered] existing field name retained
+      m_ammoStatus(15),  // [CHOSEN, not recovered] original constant name unknown
+      m_unmannedInputTick(0)  // [CHOSEN, not recovered] member initializer syntax inferred
+{
+    io::PlayerInput& input = m_unmannedInput;  // [CHOSEN, not recovered] local reference and name inferred
+    input.mappingFlags = 0;  // [CHOSEN, not recovered] combined flag clear inferred
+    input.dword0 = 0;  // [CHOSEN, not recovered] separate input field stores inferred
+    input.dword1 = 0;  // [CHOSEN, not recovered] separate input field stores inferred
+    input.flag = 0;  // [CHOSEN, not recovered] existing flag name retained
+    for (unsigned int i = 0; i < 64; ++i)  // [CHOSEN, not recovered] loop variable name inferred
+        input.inputs[i] = 0.0f;  // [CHOSEN, not recovered] local reference use inferred
+
+    m_giveUnmannedInput = false;  // [CHOSEN, not recovered] body assignment placement inferred
+    _byte3B9 = false;  // [CHOSEN, not recovered] existing field name retained
+    m_firstGhost = true;  // [CHOSEN, not recovered] body assignment placement inferred
+
+    m_seatParentObject = 0;  // [CHOSEN, not recovered] pointer assignment order inferred
+    m_activeAnimationSystem = 0;  // [CHOSEN, not recovered] pointer assignment order inferred
+
+    reinterpret_cast<Vec3&>(m_altExitPosition).set(  // [CHOSEN, not recovered] vector access follows neighboring functions
+        objectTemplate->m_altSoldierExitPosition.x,  // [CHOSEN, not recovered] component access form inferred
+        objectTemplate->m_altSoldierExitPosition.y,  // [CHOSEN, not recovered] component access form inferred
+        objectTemplate->m_altSoldierExitPosition.z);  // [CHOSEN, not recovered] component access form inferred
+
+    for (int i = 0; i < 3; ++i)  // [CHOSEN, not recovered] loop variable name inferred
+        m_activeWeapons[i] = 0;  // [CHOSEN, not recovered] null pointer syntax inferred
+}
+
 void debug(IObject* object)
 /* RECON: different 33:31271 */ {
     if (object_detail::LayoutAccess::sibling(object))
@@ -199,70 +270,6 @@ void reenablePhysicsOnSoldier(IObject* object);
  
  
  
-PlayerControlObject::PlayerControlObject(const PlayerControlObjectTemplate* objectTemplate)
-    : Bundle(objectTemplate)
-/* RECON: different 33:16170 33:65023 */ {
-    m_refCount = 1;                               
-    m_template = objectTemplate;                  
-    m_handleUpdateTimeout = -1.0f;
-    m_entered = false;
-    m_pcoId = objectTemplate->m_pcoId;            
-    m_occupyingPlayer = 0;                        
-    m_occupyingObject = 0;                        
-     
-     
-    _dword16C = 0;
-    m_activeCamera = 0;
-    m_activeWeapons[0] = m_activeWeapons[1] = m_activeWeapons[2] = 0;    
-    m_spawnGroupId = -1;                          
-    _dword1E0 = 0;
-    m_team = 0;                                   
-    m_defaultTeam = 0;
-    m_timeToLiveUnused = -1.0f;
-    m_timeToLiveUnusedReset = -1.0f;
-    m_timeSpawned = -1.0f;
-    m_objectSpawnerId = -1;
-    m_objectSpawnerHolding = false;
-    m_altExitPosition[0] = objectTemplate->m_altSoldierExitPosition.x;    
-    m_altExitPosition[1] = objectTemplate->m_altSoldierExitPosition.y;
-    m_altExitPosition[2] = objectTemplate->m_altSoldierExitPosition.z;
-    _byte20C = false;
-     
-     
-    _dword210 = 0;
-    m_seatParentObject = 0;
-    m_activeAnimationSystem = 0;                  
-    for (int i = 0; i < 8; ++i) m_vehicleMods[i] = 0;
-    m_driverDecalObject = 0;                      
-    m_specialTogglePressed = false;
-    _dword278 = -1;
-    m_ambientSoundFromTemplate2 = 0;
-    m_ambientSoundFromTemplate = 0;
-    m_ambientDamagedSoundFromTemplate = 0;
-    m_listener3DObstruction = 0.0f;                   
-    m_groundContactSound = 0;
-     
-     
-    m_isDucking = false;
-    m_unresolved291 = 0;
-    m_ammoStatus = 15;  
-    m_driveWheelFirst.m_ctrl  = 0;                
-    m_driveWheelSecond.m_ctrl = 0;  
-    m_unmannedInputTick = 0;                       
-     
-     
-     
-     
-    for (int i = 0; i < 64; ++i) m_unmannedInput.inputs[i] = 0.0f;
-    m_unmannedInput.mappingFlags = 0;
-    m_unmannedInput.dword0 = m_unmannedInput.dword1 = 0;
-    m_unmannedInput.flag = 0;
-     
-    m_unmannedInput.byte1 = m_unmannedInput.byte2 = m_unmannedInput.byte3 = 0;
-    m_giveUnmannedInput = false;
-    _byte3B9 = false;
-    m_firstGhost = true;                          
-}
 
  
 PlayerControlObject::~PlayerControlObject()
@@ -1487,7 +1494,7 @@ void PlayerControlObject::setProperKitGeometry()
 
  
 void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
-/* RECON: different 33:59501 */ {
+{
      
     if (m_giveUnmannedInput)
     {
@@ -1505,49 +1512,50 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
     }
 
      
-    if ((flags & 4u) == 0)
+    const bool skipUpdate = (flags & 4u) != 0;  // [CHOSEN, not recovered] local name guessed, bool proven
+    if (!skipUpdate && m_handleUpdateTimeout > 0.0f)
     {
-         
-        if (m_handleUpdateTimeout > 0.0f)
+        IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this));
+        if (node)
         {
-            IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(this));
-            if (node)
+            if (node->getIsSleeping())
             {
-                if (node->getIsSleeping())
-                {
-                    m_handleUpdateTimeout = -1.0f;
-                    updateFlags(0, 0x800u);
-                    return;
-                }
+                m_handleUpdateTimeout = -1.0f;
+                updateFlags(0, 0x800u);
+                return;
             }
-            else
-            {
+        }
+        else
+        {
+            while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "No physics node!";  // [CHOSEN, not recovered] removed diagnostic, text guessed
 #if DEDICATED && !defined(_MSC_VER)
-                const bool expired=soldier_input_arithmetic::timeoutExpired(m_handleUpdateTimeout,deltaTime);
-                if (expired)
+            const bool expired=soldier_input_arithmetic::timeoutExpired(m_handleUpdateTimeout,deltaTime);
+            if (expired)
 #else
-                m_handleUpdateTimeout -= deltaTime;
-                 
-                 
-                if (m_handleUpdateTimeout <= 0.0f)
+            m_handleUpdateTimeout -= deltaTime;
+
+
+            if (m_handleUpdateTimeout <= 0.0f)
 #endif
-                {
-                    m_handleUpdateTimeout = -1.0f;
-                    updateFlags(0, 0x800u);
-                }
+            {
+                m_handleUpdateTimeout = -1.0f;
+                updateFlags(0, 0x800u);
             }
         }
+    }
 
-         
-         
-        if (getSprintFactor() > 0.0f)
-        {
-            const int message = m_sprintState.handleUpdate(false, 0.0f, deltaTime);
-            if (static_cast<unsigned int>(message - 42) <= 1u)
-                Bundle::handleMessage(static_cast<TemplateMessage>(message), 0, false);
-        }
 
-         
+
+    if (!skipUpdate && getSprintFactor() > 0.0f)
+    {
+        const int message = m_sprintState.handleUpdate(false, 0.0f, deltaTime);
+        if (static_cast<unsigned int>(message - 42) <= 1u)
+            Bundle::handleMessage(static_cast<TemplateMessage>(message), 0, false);
+    }
+
+
+    if (!skipUpdate)  // [CHOSEN, not recovered] grouping of the parts chosen
+    {
         if (m_ambientSoundFromTemplate || m_ambientDamagedSoundFromTemplate || m_groundContactSound)
         {
             IPhysicsNode* node = static_cast<IPhysicsNode*>(
@@ -1556,7 +1564,10 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
             {
                 const Vec3& v = node->getAbsolutePositionalSpeed();                
 #if DEDICATED && !defined(_MSC_VER)
-                float obstruction=soldier_input_arithmetic::listenerObstruction(v);
+                const float speed = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+                float obstruction = fabsf(speed) - 0.1f;
+                obstruction = obstruction > 0.0f ? obstruction : 0.0f;  // [CHOSEN, not recovered] conditional form guessed
+                obstruction /= 30.0f;
 #else
 #if !DEDICATED || defined(_WIN32)
                  
@@ -1581,8 +1592,8 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
                 m_listener3DObstruction = obstruction;
             }
         }
-        IPlayer* occupant = pcoWeakTarget<IPlayer>(m_occupyingPlayer);
-        if (occupant && occupant == playerManager->getLocalHumanPlayer())
+        if (pcoWeakTarget<IPlayer>(m_occupyingPlayer)
+            && pcoWeakTarget<IPlayer>(m_occupyingPlayer) == playerManager->getLocalHumanPlayer())
         {
             ICameraObject* camera = getActiveCamera();
             if (camera)
@@ -1598,21 +1609,31 @@ void PlayerControlObject::handleUpdate(float deltaTime, unsigned int flags)
         }
         if (m_groundContactSound)
         {
-            int second = -1;
-            int first = getWheelMaterials(m_driveWheelFirst, &second);     
+            int groundMaterial = -1;  // [CHOSEN, not recovered] local name guessed
+            const int first = getWheelMaterials(m_driveWheelFirst, &groundMaterial);
             int material = getWheelMaterials(m_driveWheelSecond, 0);
             if (first > 0) material = first;
-            GroundContactSound* const sound = m_groundContactSound;
-            sound->m_hasContact = (material >= 0);
-            if (material >= 0 && (sound->m_otherMaterial != second || sound->m_material != material))
             {
-                sound->m_material = material;
-                sound->m_otherMaterial = second;
-                sound->m_materialChanged = true;
+                GroundContactSound* const sound = m_groundContactSound;  // [CHOSEN, not recovered] probably an inlined setter, locals guessed
+                const int otherMaterial = groundMaterial;  // [CHOSEN, not recovered] single read proven, local guessed
+                sound->m_hasContact = (material >= 0);
+                if (sound->m_hasContact && (sound->m_otherMaterial != otherMaterial || sound->m_material != material))
+                {
+                    sound->m_material = material;
+                    sound->m_otherMaterial = otherMaterial;
+                    sound->m_materialChanged = true;
+                }
             }
-            sound->m_input = sound->m_hasContact ? m_listener3DObstruction : 0.0f;
-            sound->m_controller.update(1);
-            sound->updateState();
+            {
+                GroundContactSound* const sound = m_groundContactSound;  // [CHOSEN, not recovered] second read proven, local guessed
+                const float input = m_listener3DObstruction;  // [CHOSEN, not recovered] early read proven, local guessed
+                if (sound->m_hasContact)
+                    sound->m_input = input;  // [CHOSEN, not recovered] store per branch guessed
+                else
+                    sound->m_input = 0.0f;  // [CHOSEN, not recovered] store per branch guessed
+                sound->m_controller.update(1);
+                sound->updateState();
+            }
         }
     }
 

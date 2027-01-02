@@ -181,49 +181,73 @@ void RotationalBundle::disableCachedObject()
 
  
  
-void RotationalBundle::applyRotation(const Vec3& rotation)
-/* RECON: different 33:27022 */ {
-    const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template);
-    const Vec3& pivot = t->m_pivotPosition;                                   
+static inline void assignIdentity(Mat4& matrix) // [CHOSEN, not recovered] helper for explicit identity stores
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of chosen identity helper
+    matrix.m[0]  = 1.0f; matrix.m[1]  = 0.0f; matrix.m[2]  = 0.0f; matrix.m[3]  = 0.0f; // [CHOSEN, not recovered] group first row of stores
+    matrix.m[4]  = 0.0f; matrix.m[5]  = 1.0f; matrix.m[6]  = 0.0f; matrix.m[7]  = 0.0f; // [CHOSEN, not recovered] group second row of stores
+    matrix.m[8]  = 0.0f; matrix.m[9]  = 0.0f; matrix.m[10] = 1.0f; matrix.m[11] = 0.0f; // [CHOSEN, not recovered] group third row of stores
+    matrix.m[12] = 0.0f; matrix.m[13] = 0.0f; matrix.m[14] = 0.0f; matrix.m[15] = 1.0f; // [CHOSEN, not recovered] group last row of stores
+} // [CHOSEN, not recovered] end of chosen identity helper
 
-    if (
-#if DEDICATED && !defined(_MSC_VER)
-        !(((0))>=(drag_arithmetic::root(rotation_arithmetic::squared(pivot)))))
-#else
-        std::sqrt(pivot.x * pivot.x + pivot.y * pivot.y + pivot.z * pivot.z) > 0.0)
-#endif
+void RotationalBundle::applyRotation(const Vec3& rotation) // [CHOSEN, not recovered] parameter name from existing source
+{
+    const RotationalBundleTemplate* t = static_cast<const RotationalBundleTemplate*>(m_template); // [CHOSEN, not recovered] template local name and cast
+
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retained platform arithmetic split
+    if (0.0f >= drag_arithmetic::root(rotation_arithmetic::squared(t->m_pivotPosition))) // [CHOSEN, not recovered] existing helpers for length comparison
+#else // [CHOSEN, not recovered] retained alternative length test
+    const Vec3& pivot = t->m_pivotPosition; // [CHOSEN, not recovered] alternate path pivot reference
+    if (!(std::sqrt(pivot.x * pivot.x + pivot.y * pivot.y + pivot.z * pivot.z) > 0.0)) // [CHOSEN, not recovered] inverted existing alternative condition
+#endif // [CHOSEN, not recovered] retained platform arithmetic split
     {
-        Mat4 rotated = Mat4::getIdentity();
-        setRotationZXY(rotated, -rotation.z, -rotation.y, -rotation.x);
-        rotated.m[12] = pivot.x;                      
-        rotated.m[13] = pivot.y;
-        rotated.m[14] = pivot.z;
-
-        Mat4 unpivot = Mat4::getIdentity();
-#if DEDICATED && !defined(_MSC_VER)
-         
-        unpivot.m[12]=((float)(((-(pivot.x))+((0)))));
-        unpivot.m[13]=((float)(((-(pivot.y))+((0)))));
-        unpivot.m[14]=((float)(((-(pivot.z))+((0)))));
-#else
-        unpivot.m[12] = -pivot.x;                     
-        unpivot.m[13] = -pivot.y;
-        unpivot.m[14] = -pivot.z;
-#endif
-
-        Mat4 recentred;
-        recentred.mult(unpivot, rotated);
-        Mat4 combined;
-        combined.mult(recentred, *getBundleTransformation());
-        setRelativeTransformation(combined);          
+        Mat4 rotated; // [CHOSEN, not recovered] rotation matrix name retained
+        setMatrixIdentity(rotated); // [CHOSEN, not recovered] file helper for initialization loop
+        Mat4 combined; // [CHOSEN, not recovered] product matrix name retained
+        setMatrixIdentity(combined); // [CHOSEN, not recovered] file helper for initialization loop
+        assignIdentity(rotated); // [CHOSEN, not recovered] helper for consecutive identity stores
+        const float yaw = -rotation.x; // [CHOSEN, not recovered] named angle before call
+        const float pitch = -rotation.y; // [CHOSEN, not recovered] named angle before call
+        const float roll = -rotation.z; // [CHOSEN, not recovered] named angle before call
+        setRotationZXY(rotated, roll, pitch, yaw); // [CHOSEN, not recovered] angle names and separate call
+        combined.mult(rotated, *getBundleTransformation()); // [CHOSEN, not recovered] retained local names and statement split
+        setRelativeTransformation(combined); // [CHOSEN, not recovered] retained separate setter call
     }
-    else
+    else // [CHOSEN, not recovered] pivot path as second branch
     {
-        Mat4 rotated = Mat4::getIdentity();
-        setRotationZXY(rotated, -rotation.z, -rotation.y, -rotation.x);
-        Mat4 combined;
-        combined.mult(rotated, *getBundleTransformation());
-        setRelativeTransformation(combined);
+        Mat4 rotated; // [CHOSEN, not recovered] rotation matrix name retained
+        setMatrixIdentity(rotated); // [CHOSEN, not recovered] file helper for initialization loop
+        assignIdentity(rotated); // [CHOSEN, not recovered] helper for consecutive identity stores
+        const float yaw = -rotation.x; // [CHOSEN, not recovered] named angle before call
+        const float pitch = -rotation.y; // [CHOSEN, not recovered] named angle before call
+        const float roll = -rotation.z; // [CHOSEN, not recovered] named angle before call
+        setRotationZXY(rotated, roll, pitch, yaw); // [CHOSEN, not recovered] angle names and separate call
+        const float x = t->m_pivotPosition.x; // [CHOSEN, not recovered] named coordinate before translation stores
+        const float y = t->m_pivotPosition.y; // [CHOSEN, not recovered] named coordinate before translation stores
+        const float z = t->m_pivotPosition.z; // [CHOSEN, not recovered] named coordinate before translation stores
+        rotated.m[12] = x; // [CHOSEN, not recovered] separate translation component store
+        rotated.m[13] = y; // [CHOSEN, not recovered] separate translation component store
+        rotated.m[14] = z; // [CHOSEN, not recovered] separate translation component store
+
+        Mat4 unpivot; // [CHOSEN, not recovered] translation matrix name retained
+        setMatrixIdentity(unpivot); // [CHOSEN, not recovered] file helper for initialization loop
+        Mat4 recentred; // [CHOSEN, not recovered] product matrix name retained
+        setMatrixIdentity(recentred); // [CHOSEN, not recovered] file helper for initialization loop
+        assignIdentity(unpivot); // [CHOSEN, not recovered] helper for consecutive identity stores
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retained platform translation split
+        const Vec3& pivot = t->m_pivotPosition; // [CHOSEN, not recovered] reference local before pivot negation
+        const Vec3 offset(-pivot.x, -pivot.y, -pivot.z); // [CHOSEN, not recovered] constructor and name for negated pivot
+        unpivot.m[12] += offset.x; // [CHOSEN, not recovered] add to identity translation
+        unpivot.m[13] += offset.y; // [CHOSEN, not recovered] add to identity translation
+        unpivot.m[14] += offset.z; // [CHOSEN, not recovered] add to identity translation
+#else // [CHOSEN, not recovered] retained alternative translation
+        unpivot.m[12] = -pivot.x; // [CHOSEN, not recovered] retained alternative component store
+        unpivot.m[13] = -pivot.y; // [CHOSEN, not recovered] retained alternative component store
+        unpivot.m[14] = -pivot.z; // [CHOSEN, not recovered] retained alternative component store
+#endif // [CHOSEN, not recovered] retained platform translation split
+
+        recentred.mult(unpivot, rotated); // [CHOSEN, not recovered] retained local names and statement split
+        rotated.mult(recentred, *getBundleTransformation()); // [CHOSEN, not recovered] reuse rotation local for final product
+        setRelativeTransformation(rotated); // [CHOSEN, not recovered] retained separate setter call
     }
 }
 

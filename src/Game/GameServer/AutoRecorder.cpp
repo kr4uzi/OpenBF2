@@ -10,22 +10,22 @@
 #include "../IGameLogic.h"                     
 #include "../Main/BF2Engine.h"                 
 #include "../Main/Demo.h"                      
-#include "../../Core/Debug.h"                  
+#include "../../Core/Debug.h" // [CHOSEN, not recovered] existing include spelling retained
 #include "../../Core/EventManager.h"           
 #include "../../Core/StringUtil.h"             
 #include "../../Core/System.h"                 
 #include "../../Core/SystemInfo.h"             
 #include "../../Core/SettingsRepostitory.h"    
 
-#include <cstdlib>                             
+#include <cstdlib> // [CHOSEN, not recovered] existing include spelling retained
 
-#if defined(_WIN32)
-#include <windows.h>                           
-#include <shellapi.h>
-#endif
+#if defined(_WIN32) // [CHOSEN, not recovered] existing platform split retained
+#include <windows.h> // [CHOSEN, not recovered] existing include spelling retained
+#include <shellapi.h> // [CHOSEN, not recovered] existing include spelling retained
+#endif // [CHOSEN, not recovered] existing platform split retained
 
-#include <sstream>
-#include <string>
+#include <sstream> // [CHOSEN, not recovered] existing include spelling retained
+#include <string> // [CHOSEN, not recovered] existing include spelling retained
 
 namespace dice {
 namespace hfe {
@@ -38,48 +38,50 @@ extern BF2Engine* bf2Engine;
  
  
  
-const char* process_autodemo_synchronized_(const char* hookProgram, const char* file)
+const char* process_autodemo_synchronized_(const char* hookProgram, const char* file) // [CHOSEN, not recovered] existing parameter names retained
 /* RECON: different 33:58468 */ {
-#if defined(_WIN32)
-    std::ostringstream oss;
-    oss << "\"\"\"" << file << "\"\"\"";
-    const std::string parameters = oss.str();
+#if defined(_WIN32) // [CHOSEN, not recovered] existing platform split retained
+    std::ostringstream oss; // [CHOSEN, not recovered] Windows path absent from Linux listing
+    oss << "\"\"\"" << file << "\"\"\""; // [CHOSEN, not recovered] Windows path absent from Linux listing
+    const std::string parameters = oss.str(); // [CHOSEN, not recovered] Windows path absent from Linux listing
 
-    SHELLEXECUTEINFOA info;
-    std::memset(&info, 0, sizeof(info));
-    info.cbSize       = sizeof(SHELLEXECUTEINFOA);             
-    info.fMask        = 1344;                                  
-    info.lpVerb       = "open";
-    info.lpFile       = hookProgram;
-    info.lpParameters = parameters.c_str();
+    SHELLEXECUTEINFOA info; // [CHOSEN, not recovered] Windows path absent from Linux listing
+    std::memset(&info, 0, sizeof(info)); // [CHOSEN, not recovered] Windows path absent from Linux listing
+    info.cbSize       = sizeof(SHELLEXECUTEINFOA); // [CHOSEN, not recovered] Windows path absent from Linux listing
+    info.fMask        = 1344; // [CHOSEN, not recovered] Windows path absent from Linux listing
+    info.lpVerb       = "open"; // [CHOSEN, not recovered] Windows path absent from Linux listing
+    info.lpFile       = hookProgram; // [CHOSEN, not recovered] Windows path absent from Linux listing
+    info.lpParameters = parameters.c_str(); // [CHOSEN, not recovered] Windows path absent from Linux listing
 
-    if (!ShellExecuteExA(&info))
-        return "failed to launch hook program";
+    if (!ShellExecuteExA(&info)) // [CHOSEN, not recovered] Windows path absent from Linux listing
+        return "failed to launch hook program"; // [CHOSEN, not recovered] Windows path absent from Linux listing
 
-    DWORD exitCode;
-    if (info.hProcess)
-    {
-        for (;;)
-        {
-            while (WaitForSingleObject(info.hProcess, INFINITE))
-                ;
-            if (GetExitCodeProcess(info.hProcess, &exitCode) && exitCode != STILL_ACTIVE)
-                break;
-        }
-    }
-    return exitCode != 0 ? "dep: autodemo hook program failed w/ non-zero exit code" : 0;
-#else
+    DWORD exitCode; // [CHOSEN, not recovered] Windows path absent from Linux listing
+    if (info.hProcess) // [CHOSEN, not recovered] Windows path absent from Linux listing
+    { // [CHOSEN, not recovered] Windows path absent from Linux listing
+        for (;;) // [CHOSEN, not recovered] Windows path absent from Linux listing
+        { // [CHOSEN, not recovered] Windows path absent from Linux listing
+            while (WaitForSingleObject(info.hProcess, INFINITE)) // [CHOSEN, not recovered] Windows path absent from Linux listing
+                ; // [CHOSEN, not recovered] Windows path absent from Linux listing
+            if (GetExitCodeProcess(info.hProcess, &exitCode) && exitCode != STILL_ACTIVE) // [CHOSEN, not recovered] Windows path absent from Linux listing
+                break; // [CHOSEN, not recovered] Windows path absent from Linux listing
+        } // [CHOSEN, not recovered] Windows path absent from Linux listing
+    } // [CHOSEN, not recovered] Windows path absent from Linux listing
+    return exitCode != 0 ? "dep: autodemo hook program failed w/ non-zero exit code" : 0; // [CHOSEN, not recovered] Windows path absent from Linux listing
+#else // [CHOSEN, not recovered] existing platform split retained
      
-    std::ostringstream oss;
-    oss << hookProgram << " " << file;
-    const std::string command = oss.str();
-    const int status = std::system(command.c_str());
-    if (status == 0)
+    std::ostringstream oss; // [CHOSEN, not recovered] existing stream name retained
+    std::ostream& command = oss << hookProgram; // [CHOSEN, not recovered] separate prefix for filename check
+    if (!file || !*file) // [CHOSEN, not recovered] check for missing demo filename
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "dep: missing filename for autodemo hook " << oss.str(); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    command << " " << file; // [CHOSEN, not recovered] remaining insertions follow filename check
+    const int status = std::system(oss.str().c_str()); // [CHOSEN, not recovered] status name and qualification retained
+    if (status == 0) // [CHOSEN, not recovered] early success return inferred from cleanup
         return 0;
-    if (status == -1)
+    if (status == -1) // [CHOSEN, not recovered] separate failure test inferred from cleanup
         return "dep: autodemo hook system(3) failed (fork failed?)";
     return "dep: autodemo hook program failed w/ non-zero exit code";
-#endif
+#endif // [CHOSEN, not recovered] existing platform split retained
 }
 
  

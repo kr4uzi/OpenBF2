@@ -241,59 +241,113 @@ void SWConnection::setConnectionId(int id)
     m_connectionId = id;
 }
 
- 
- 
-unsigned int SWConnection::sendPingRequest(BitStream* stream, unsigned char connectionId,
-                                           unsigned int timeStamp)
-/* RECON: different 33:26871 */ {
-    if (!writeBasicHeader(stream, connectionId, 7)                   
-        || !writeExtendedHeader(stream, m_localPacketCounter,
-                                m_remotePacketCounter, m_delayScaleFactor))
+static inline unsigned int getUsedBytes(const BitStream* stream) // [CHOSEN, not recovered] helper name and placement guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] helper body, rounding form guessed
+    const unsigned int bytes = stream->m_highWaterBits >> 3; // [CHOSEN, not recovered] statement split and name guessed
+    return (stream->m_highWaterBits & 7) ? bytes + 1 : bytes; // [CHOSEN, not recovered] rounding written as conditional
+} // [CHOSEN, not recovered] end of guessed helper
+
+int SWConnection::addPacketToSendBuffer(unsigned char* src, unsigned int n, unsigned int  ) // [CHOSEN, not recovered] place in file chosen for registers
+{
+    if (m_connectionId == -1)
     {
+        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/SWConnection.cpp", 364).getStream()
+            << formatString("connection ID must be set");
         return 9;
     }
 
-    stream->writeBool(m_localPacketCounter != -1);
-    stream->writeUnsigned(timeStamp, 32);
-
-    if (stream->hasError())
+    if (n + 14 > 1472)
     {
-        stream->clearError();
-        return 9;
+        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/SWConnection.cpp", 370).getStream()
+            << formatString("Packet to big %d, packet splitting is not supported.", n);
+        return 16;
     }
+
+    Packet* const slot = m_sendBuffer->getNewPacketPtr();
+    if (!slot)
+        return 15;
+
+    m_sendStream->setBuffer(static_cast<unsigned char*>(const_cast<void*>(slot->pvoid14)), 0x5C1u);
+    m_sendStream->setBitSize(0);
+
+    writeBasicHeader(m_sendStream, static_cast<unsigned char>(m_connectionId), 15);
+    writeExtendedHeader(m_sendStream, 0, 0, 0);
+
+    m_sendStream->writeUnsigned(n, 16); // [CHOSEN, not recovered] form of length write chosen
+
+    const unsigned int padding = getUsedBytes(m_sendStream) * 8 - m_sendStream->getBitPosition(); // [CHOSEN, not recovered] local name and helper call guessed
+    if (padding != 0)
+    {
+        m_sendStream->skipBits(padding);
+        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/SWConnection.cpp", 395).getStream()
+            << "Padding should not be needed"; // [CHOSEN, not recovered] message form without formatString chosen
+    }
+
+    slot->size                      = getUsedBytes(m_sendStream); // [CHOSEN, not recovered] call of the guessed helper
+    slot->currBytePositionBitStream = getUsedBytes(m_sendStream); // [CHOSEN, not recovered] call of the guessed helper
+    unsigned char* const payload = static_cast<unsigned char*>(const_cast<void*>(slot->pvoid14)) // [CHOSEN, not recovered] local name and statement split guessed
+                                       + slot->currBytePositionBitStream; // [CHOSEN, not recovered] second line of the guessed local
+    slot->dword8                    = m_dword48 & 0x3Fu;
+
+    std::memcpy(payload, src, n);
+    slot->currBytePositionBitStream += n;
+    slot->size                      += n;
+
+    ++m_dword48;
     return 0;
 }
 
  
-unsigned int SWConnection::sendPingResponse(BitStream* stream, unsigned char connectionId,
-                                            unsigned int echoTimeStamp, unsigned int serverTimeStamp)
-/* RECON: different 33:13701 */ {
-    if (!writeBasicHeader(stream, connectionId, 8)
-        || !writeExtendedHeader(stream, m_localPacketCounter,
-                                m_remotePacketCounter, m_delayScaleFactor))
+ 
+unsigned int SWConnection::send(ISocket* socket) // [CHOSEN, not recovered] moved here only for register state
+{
+    if (!socket)
+        return 5;
+
+    socket->setPeerAddress(m_address);
+
+    while (m_sendBuffer->m_count != 0)
     {
-        return 9;
+        Packet* const front = m_sendBuffer->getFront();
+        if (front)
+        {
+
+            if (((front->dword8 - m_dword50) & 0x3Fu) > 0x1Eu)
+            {
+                ++m_dword78;
+                return 15;
+            }
+
+            if (assertionsEnabled && front->size > kPacketPayloadSize)
+                Debug(DebugTypeAssert, __FILE__, __LINE__, "send")
+                    << formatString("Packet size %u exceeds limit", front->size);
+
+            m_sendStream->setBuffer(
+                static_cast<unsigned char*>(const_cast<void*>(front->pvoid14)), 0x5C1u);
+            writeBasicHeader(m_sendStream, static_cast<unsigned char>(m_connectionId), 15);
+            writeExtendedHeader(m_sendStream, front->dword8, m_remotePacketCounter, m_delayScaleFactor);
+
+            if (!static_cast<unsigned char>(socket->send(
+                    static_cast<const unsigned char*>(front->pvoid14),
+                    static_cast<int>(front->size))))
+                return 6;
+
+            m_localPacketCounter = static_cast<int>(front->dword8);
+            ++m_dword58;
+            m_dword68 += front->size;
+            m_sendBuffer->popFront();
+        }
     }
 
-    stream->writeBool(m_localPacketCounter != -1);
-    stream->writeUnsigned(echoTimeStamp, 32);
-    stream->writeUnsigned(serverTimeStamp, 32);
-
-    if (stream->hasError())
-    {
-        stream->clearError();
-        return 9;
-    }
+    updateStats();
     return 0;
 }
 
- 
- 
 bool SWConnection::confirmPacket(unsigned int ackSequence, unsigned int ackBitmask)
 {
     const unsigned int advance = (ackSequence - m_dword50) & 0x3F;
     if (advance > 0x1F)
-        return true;                                  
+        return true;
 
     m_dword50 = ackSequence;
     if (advance)
@@ -331,16 +385,97 @@ bool SWConnection::getPacketDeliveryStatus(bool& delivered)
 
 int SWConnection::addPacketToRecvQueue(Packet& packet)
 {
-    return m_recvBuffer->insert(packet);                 
+    return m_recvBuffer->insert(packet);
+}
+
+bool SWConnection::getConnectionStats(CONNSTATSENTRY* stats) // [CHOSEN, not recovered] moved here only for register state
+/* RECON: different 33:32193 */ {
+    if (!m_byte30 || !m_dword4)
+        return false;
+
+    stats->ping = 0;
+    stats->bytesSentPerSecond = 0.0f;
+    stats->bytesReceivedPerSecond = 0.0f;
+    stats->packetsSentPerSecond = 0.0f;
+    stats->packetsReceivedPerSecond = 0.0f;
+    stats->packetsLostReceivePerSecond = 0.0f;
+    stats->packetsLostSendPerSecond = 0.0f;
+    stats->unknown18 = 0;
+    stats->unknown1C = 0;
+
+    for (int i = 0; i < static_cast<int>(m_state); ++i)
+    {
+        stats->bytesSentPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].bytesSentPerSecond;
+        stats->bytesReceivedPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].bytesReceivedPerSecond;
+        stats->packetsSentPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsSentPerSecond;
+        stats->packetsReceivedPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsReceivedPerSecond;
+        stats->packetsLostReceivePerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsLostReceivePerSecond;
+        stats->packetsLostSendPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsLostSendPerSecond;
+        stats->ping += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].ping;
+    }
+    stats->bytesSentPerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->bytesReceivedPerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->packetsSentPerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->packetsReceivedPerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->packetsLostReceivePerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->packetsLostSendPerSecond /= static_cast<float>(static_cast<int>(m_state));
+    stats->ping /= m_state;
+    return true;
+}
+
+ 
+unsigned int SWConnection::sendPingResponse(BitStream* stream, unsigned char connectionId, // [CHOSEN, not recovered] moved here only for register state
+                                            unsigned int echoTimeStamp, unsigned int serverTimeStamp)
+/* RECON: different 33:13701 */ {
+    if (!writeBasicHeader(stream, connectionId, 8)
+        || !writeExtendedHeader(stream, m_localPacketCounter,
+                                m_remotePacketCounter, m_delayScaleFactor))
+    {
+        return 9;
+    }
+
+    stream->writeBool(m_localPacketCounter != -1);
+    stream->writeUnsigned(echoTimeStamp, 32);
+    stream->writeUnsigned(serverTimeStamp, 32);
+
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return 9;
+    }
+    return 0;
+}
+
+ 
+ 
+unsigned int SWConnection::sendPingRequest(BitStream* stream, unsigned char connectionId, // [CHOSEN, not recovered] moved here only for register state
+                                           unsigned int timeStamp)
+/* RECON: different 33:26871 */ {
+    if (!writeBasicHeader(stream, connectionId, 7)
+        || !writeExtendedHeader(stream, m_localPacketCounter,
+                                m_remotePacketCounter, m_delayScaleFactor))
+    {
+        return 9;
+    }
+
+    stream->writeBool(m_localPacketCounter != -1);
+    stream->writeUnsigned(timeStamp, 32);
+
+    if (stream->hasError())
+    {
+        stream->clearError();
+        return 9;
+    }
+    return 0;
 }
 
 int SWConnection::getPacketPtrFromRecvQueue(unsigned char** buff, unsigned int* length)
 {
     Packet* const front = m_recvBuffer->getFront();
     if (!front)
-        return 8;                                                 
+        return 8;
 
-    const int ev = front->connectionEventType;                    
+    const int ev = front->connectionEventType;
     if (ev == 0 && front->size != 0)
     {
 
@@ -348,22 +483,22 @@ int SWConnection::getPacketPtrFromRecvQueue(unsigned char** buff, unsigned int* 
         const unsigned short len = *reinterpret_cast<const unsigned short*>(
             static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);
 #else
-         
+
         const unsigned short len = *reinterpret_cast<const unsigned short*>(
             static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream);
 #endif
         if (len == 0)
         {
             m_recvBuffer->popFront();
-            return 9;                                             
+            return 9;
         }
 
-         
+
         *length = len;
         *buff   = const_cast<unsigned char*>(static_cast<const unsigned char*>(front->pvoid14) + front->currBytePositionBitStream + 2);
     }
 
-    m_recvBuffer->popFront();                                     
+    m_recvBuffer->popFront();
     return ev;
 }
 
@@ -422,146 +557,9 @@ void SWConnection::updateStats()
 
  
  
-bool SWConnection::getConnectionStats(CONNSTATSENTRY* stats)
-/* RECON: different 33:32193 */ {
-    if (!m_byte30 || !m_dword4)
-        return false;
-
-    stats->ping = 0;
-    stats->bytesSentPerSecond = 0.0f;
-    stats->bytesReceivedPerSecond = 0.0f;
-    stats->packetsSentPerSecond = 0.0f;
-    stats->packetsReceivedPerSecond = 0.0f;
-    stats->packetsLostReceivePerSecond = 0.0f;
-    stats->packetsLostSendPerSecond = 0.0f;
-    stats->unknown18 = 0;
-    stats->unknown1C = 0;
-
-    for (int i = 0; i < static_cast<int>(m_state); ++i)
-    {
-        stats->bytesSentPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].bytesSentPerSecond;
-        stats->bytesReceivedPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].bytesReceivedPerSecond;
-        stats->packetsSentPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsSentPerSecond;
-        stats->packetsReceivedPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsReceivedPerSecond;
-        stats->packetsLostReceivePerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsLostReceivePerSecond;
-        stats->packetsLostSendPerSecond += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].packetsLostSendPerSecond;
-        stats->ping += reinterpret_cast<CONNSTATSENTRY*>(m_dword4)[i].ping;
-    }
-    stats->bytesSentPerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->bytesReceivedPerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->packetsSentPerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->packetsReceivedPerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->packetsLostReceivePerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->packetsLostSendPerSecond /= static_cast<float>(static_cast<int>(m_state));
-    stats->ping /= m_state;
-    return true;
-}
-
  
  
-int SWConnection::addPacketToSendBuffer(unsigned char* src, unsigned int n, unsigned int  )
-/* RECON: different 33:25205 */ {
-    if (m_connectionId == -1)
-    {
-        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/SWConnection.cpp", 364)
-            << formatString("connection ID must be set");
-        return 9;                                    
-    }
-
-    if (n + 14 > 1472)                               
-    {
-        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/SWConnection.cpp", 370)
-            << formatString("Packet to big %d, packet splitting is not supported.", n);
-        return 16;                                   
-    }
-
-    Packet* const slot = m_sendBuffer->getNewPacketPtr();
-    if (!slot)
-        return 15;                                   
-
-    unsigned char* const buffer =
-        static_cast<unsigned char*>(const_cast<void*>(slot->pvoid14));    
-
-    m_sendStream->setBuffer(buffer, 0x5C1u);         
-    m_sendStream->setBitSize(0);
-
-     
-    writeBasicHeader(m_sendStream, static_cast<unsigned char>(m_connectionId), 15);
-    writeExtendedHeader(m_sendStream, 0, 0, 0);
-
-    unsigned int length = n;
-    m_sendStream->writeBits(&length, 16);            
-
-     
-    const unsigned int alignedBits = ((m_sendStream->m_highWaterBits + 7u) >> 3) << 3;
-    const unsigned int cursor = (m_sendStream->m_readWriteSwitch == 1)
-                                    ? m_sendStream->m_readBitPos : m_sendStream->m_bitPos;
-    if (alignedBits - cursor != 0)
-    {
-        m_sendStream->skipBits(alignedBits - cursor);
-        Debug(DEBUGTYPE_6, "IO/Network/ProtocolLayer/SWConnection.cpp", 395)
-            << formatString("Padding should not be needed");
-    }
-
-     
-    const unsigned int headerBytes = (m_sendStream->m_highWaterBits + 7u) >> 3;
-    slot->size                      = headerBytes;
-    slot->currBytePositionBitStream = headerBytes;
-    slot->dword8                    = m_dword48 & 0x3Fu;       
-
-    std::memcpy(buffer + headerBytes, src, n);
-    slot->currBytePositionBitStream += n;
-    slot->size                      += n;
-
-    ++m_dword48;                                              
-    return 0;
-}
-
  
-unsigned int SWConnection::send(ISocket* socket)
-{
-    if (!socket)
-        return 5;                                    
-
-    socket->setPeerAddress(m_address);               
-
-    while (m_sendBuffer->m_count != 0)
-    {
-        Packet* const front = m_sendBuffer->getFront();
-        if (front)                                   
-        {
-             
-            if (((front->dword8 - m_dword50) & 0x3Fu) > 0x1Eu)
-            {
-                ++m_dword78;                         
-                return 15;
-            }
-
-            if (assertionsEnabled && front->size > kPacketPayloadSize)
-                Debug(DebugTypeAssert, __FILE__, __LINE__, "send")
-                    << formatString("Packet size %u exceeds limit", front->size);
-
-            m_sendStream->setBuffer(
-                static_cast<unsigned char*>(const_cast<void*>(front->pvoid14)), 0x5C1u);
-            writeBasicHeader(m_sendStream, static_cast<unsigned char>(m_connectionId), 15);
-            writeExtendedHeader(m_sendStream, front->dword8, m_remotePacketCounter, m_delayScaleFactor);
-
-            if (!static_cast<unsigned char>(socket->send(
-                    static_cast<const unsigned char*>(front->pvoid14),
-                    static_cast<int>(front->size))))
-                return 6;
-
-            m_localPacketCounter = static_cast<int>(front->dword8);
-            ++m_dword58;
-            m_dword68 += front->size;                
-            m_sendBuffer->popFront();
-        }
-    }
-
-    updateStats();
-    return 0;
-}
-
  
  
 int SWConnection::getPacketFromRecvQueue(unsigned char* dest, unsigned int* length)

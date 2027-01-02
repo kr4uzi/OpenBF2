@@ -119,6 +119,54 @@
     {
       "new": "        if (echo) output(std::string(m_prompt) += line);  // [CHOSEN, not recovered] append form of the expression guessed\n",
       "old": "        if (echo) output(std::string(m_prompt) += line);\n"
+    },
+    {
+      "new": "void InteractiveConsole::output(const std::string& text) // [CHOSEN, not recovered] existing parameter name and placement retained\n",
+      "old": "void InteractiveConsole::output(const std::string& text)\n"
+    },
+    {
+      "new": "    int position = -1; // [CHOSEN, not recovered] signed index type inferred\n    char line[128]; // [CHOSEN, not recovered] capacity inferred from aligned stack slots\n    do // [CHOSEN, not recovered] outer loop syntax inferred\n",
+      "old": "    int position = -1;\n    char line[128];\n    do\n"
+    },
+    {
+      "new": "        ++position; // [CHOSEN, not recovered] prefix increment spelling inferred\n        int length = 0; // [CHOSEN, not recovered] local scope and name inferred\n        while (text[position] != '\\0' && text[position] != '\\n') // [CHOSEN, not recovered] direct string subscripting inferred\n",
+      "old": "        ++position;\n        int length = 0;\n        while (text[position] != '\\0' && text[position] != '\\n')\n"
+    },
+    {
+      "new": "            line[length] = text[position]; // [CHOSEN, not recovered] separate copy statement inferred\n            ++length; // [CHOSEN, not recovered] separate prefix increment inferred\n            ++position; // [CHOSEN, not recovered] separate prefix increment inferred\n            if (length > m_maxLineSize) // [CHOSEN, not recovered] nested wrap check inferred\n",
+      "old": "            line[length++] = text[position++];\n            if (length > m_maxLineSize)\n"
+    },
+    {
+      "new": "                line[length] = '\\0'; // [CHOSEN, not recovered] terminator literal spelling inferred\n                if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize)) // [CHOSEN, not recovered] explicit unsigned cast inferred\n",
+      "old": "                line[length] = '\\0';\n                if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))\n"
+    },
+    {
+      "new": "                    m_lines.pop_front(); // [CHOSEN, not recovered] direct deque call inferred\n                    m_lines.push_back(std::string(line)); // [CHOSEN, not recovered] explicit temporary construction inferred\n",
+      "old": "                    m_lines.pop_front();\n                    m_lines.push_back(std::string(line));\n"
+    },
+    {
+      "new": "                else // [CHOSEN, not recovered] separate insertion branches inferred\n                    m_lines.push_back(std::string(line)); // [CHOSEN, not recovered] explicit temporary construction inferred\n                ++m_linesWritten; // [CHOSEN, not recovered] prefix increment spelling inferred\n                length = 1; // [CHOSEN, not recovered] reset statement order inferred\n                line[0] = ' '; // [CHOSEN, not recovered] space literal spelling inferred\n",
+      "old": "                else\n                    m_lines.push_back(std::string(line));\n                ++m_linesWritten;\n                length = 1;\n                line[0] = ' ';\n"
+    },
+    {
+      "new": "        line[length] = '\\0'; // [CHOSEN, not recovered] terminator literal spelling inferred\n        if (length != 0) // [CHOSEN, not recovered] explicit nonzero comparison inferred\n",
+      "old": "        line[length] = '\\0';\n        if (length != 0)\n"
+    },
+    {
+      "new": "        {\n            if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize)) // [CHOSEN, not recovered] explicit unsigned cast inferred\n            {\n",
+      "old": "        {\n            if (m_lines.size() >= static_cast<unsigned int>(m_maxHistorySize))\n            {\n"
+    },
+    {
+      "new": "                m_lines.pop_front(); // [CHOSEN, not recovered] direct deque call inferred\n                m_lines.push_back(std::string(line)); // [CHOSEN, not recovered] explicit temporary construction inferred\n",
+      "old": "                m_lines.pop_front();\n                m_lines.push_back(std::string(line));\n"
+    },
+    {
+      "new": "            else // [CHOSEN, not recovered] separate insertion branches inferred\n                m_lines.push_back(std::string(line)); // [CHOSEN, not recovered] explicit temporary construction inferred\n            ++m_linesWritten; // [CHOSEN, not recovered] prefix increment spelling inferred\n",
+      "old": "            else\n                m_lines.push_back(std::string(line));\n            ++m_linesWritten;\n"
+    },
+    {
+      "new": "    } while (text[position] != '\\0'); // [CHOSEN, not recovered] trailing indexed test inferred\n",
+      "old": "    } while (text[position] != '\\0');\n"
     }
   ],
   "version": 1

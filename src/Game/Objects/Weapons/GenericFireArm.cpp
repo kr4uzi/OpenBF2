@@ -64,7 +64,7 @@
 
 namespace dice {
 namespace hfe {
-
+extern bool g_godMode; // [CHOSEN, not recovered] boolean type inferred from byte test
 namespace world {
 
  
@@ -1463,41 +1463,45 @@ void GenericFireArm::doFire(FireState requestedState, bool followup) // [CHOSEN,
  
  
  
-void GenericFireArm::postFire(FireState requestedState,
-                              int fireCount,
-                              int dummyShots,
-                              int sequence,
-                              std::vector<IObject*>* firedProjectiles,
-                              Vec3& start,
-                              Vec3& end)
-/* RECON: different 33:42554 */ {
-    WeaponFireEvent event;
-    event.fireCount = fireCount;
-    event.sequenceNumber = sequence;
-    event.requestedStateAboveTwo = static_cast<int>(requestedState) > 2;
-    event.componentState = false;
-    event.start = start;
-    event.end = end;
-    event.fireRate = static_cast<FireRate>(0);
-    event.fireStrength = 1.0f;
+void GenericFireArm::postFire(FireState requestedState, // [CHOSEN, not recovered] parameter name follows doFire
+                              int fireCount, // [CHOSEN, not recovered] parameter name follows doFire
+                              int dummyShots, // [CHOSEN, not recovered] parameter name follows doFire
+                              int sequence, // [CHOSEN, not recovered] parameter name follows doFire
+                              std::vector<IObject*>* firedProjectiles, // [CHOSEN, not recovered] parameter name follows doFire
+                              Vec3& start, // [CHOSEN, not recovered] parameter name follows doFire
+                              Vec3& end) // [CHOSEN, not recovered] parameter name follows doFire
+{
+    WeaponFireEvent event; // [CHOSEN, not recovered] event name follows existing source
+    int currentState = 0; // [CHOSEN, not recovered] local name and integer representation retained
+    event.fireRate = static_cast<FireRate>(0); // [CHOSEN, not recovered] enum cast and initialization order chosen
+    event.start.set(&start.x); // [CHOSEN, not recovered] use vector setter for grouped loads
+    event.end.set(&end.x); // [CHOSEN, not recovered] use vector setter for grouped loads
+    event.requestedStateAboveTwo = static_cast<int>(requestedState) > 2; // [CHOSEN, not recovered] numeric state cast spelling retained
+    event.fireCount = fireCount; // [CHOSEN, not recovered] event initialization order inferred
+    event.fireStrength = 1.0f; // [CHOSEN, not recovered] event initialization order inferred
+    event.componentState = false; // [CHOSEN, not recovered] event initialization order inferred
+    event.dummyProjectile = false; // [CHOSEN, not recovered] event initialization order inferred
+    event.sequenceNumber = sequence; // [CHOSEN, not recovered] event initialization order inferred
 
-    int currentState = 0;
     if (m_fireComp)
     {
         event.fireRate = m_fireComp->getFireRate();
-        currentState = static_cast<int>(m_fireComp->getFireState());
+        currentState = static_cast<int>(m_fireComp->getFireState()); // [CHOSEN, not recovered] integer state cast retained
         event.fireStrength = m_fireComp->getFireStrength();
     }
 
-    bool alternateStateFour = false;
+    bool alternateStateFour = false; // [CHOSEN, not recovered] local name follows existing source
     if (currentState == 4)
     {
-        alternateStateFour = static_cast<int>(requestedState) != 3;
+        if (static_cast<int>(requestedState) != 3) // [CHOSEN, not recovered] branch scope inferred from flag store
+            alternateStateFour = true; // [CHOSEN, not recovered] conditional assignment spelling chosen
 
-        if (!g_damageDebugLocalPlayer)
+        if (!g_godMode) // [CHOSEN, not recovered] guard limited to heat increment
+        {
             m_heat += m_template->m_heatAddWhenFire;
+        }
 
-        if (m_heat > 1.0f && !m_template->m_inheritHeatFromPrimary)
+        if (m_heat > 1.0f && !m_template->m_inheritHeatFromPrimary) // [CHOSEN, not recovered] short circuit grouping retained
         {
             m_heat = m_template->m_overheatPenalty;
             if (m_soundComp)
@@ -1508,104 +1512,100 @@ void GenericFireArm::postFire(FireState requestedState,
 
         if (firedProjectiles)
         {
-            const unsigned int size = static_cast<unsigned int>(firedProjectiles->size());
-            const unsigned int dummyStart = size - static_cast<unsigned int>(dummyShots);
-            for (unsigned int i = 0; i < size; ++i)
+            for (unsigned int i = 0; // [CHOSEN, not recovered] index name follows existing source
+                 i < firedProjectiles->size();
+                 ++i) // [CHOSEN, not recovered] index name and increment form retained
             {
-                const bool dummy = i >= dummyStart;
-                IObject* projectileObject = (*firedProjectiles)[i];
-                event.projectileIndex = static_cast<int>(i);
-                event.dummyProjectile = dummy;
-                event.projectile = projectileObject;
+                event.projectileIndex = static_cast<int>(i); // [CHOSEN, not recovered] explicit index cast retained
+                const bool dummy = i >= firedProjectiles->size() - dummyShots; // [CHOSEN, not recovered] local name and unsigned subtraction spelling
+                event.dummyProjectile = dummy; // [CHOSEN, not recovered] local retained across component calls
+                event.projectile = (*firedProjectiles)[i]; // [CHOSEN, not recovered] subscript spelling follows existing source
 
                 if (m_deviationComp)
                     m_deviationComp->postFire(event);
 
-                IProjectileObject* projectileFace = projectileObject
-                    ? static_cast<IProjectileObject*>(
-                        projectileObject->queryInterface(IID_IProjectileObject))
-                    : 0;
+                IProjectileObject* projectileFace = event.projectile // [CHOSEN, not recovered] local name and ternary spelling retained
+                    ? static_cast<IProjectileObject*>( // [CHOSEN, not recovered] cast spelling follows existing source
+                        event.projectile->queryInterface(IID_IProjectileObject))
+                    : 0; // [CHOSEN, not recovered] ternary null fallback spelling retained
                 if (projectileFace)
                 {
-                     
-                    static_cast<GenericProjectile*>(projectileFace)->setCountHit(!dummy);
+                    projectileFace->setCountHit(!dummy);
                 }
 
-                if (!dummy)
+                if (!dummy) // [CHOSEN, not recovered] group callbacks for real projectiles
                 {
                     if (m_recoilComp)
                         m_recoilComp->postFire(event);
-                     
-                     
-                     
+
                     if (m_targetComp)
                         m_targetComp->postFire(event);
+
                     if (m_zoomComp)
                         m_zoomComp->postFire(event);
-                     
-                     
-                    ai::IBFCollisionHandler* const collision = static_cast<ai::IBFCollisionHandler*>(
+
+                    ai::IBFCollisionHandler* const collision = static_cast<ai::IBFCollisionHandler*>( // [CHOSEN, not recovered] local name and cast form retained
                         ai::CommonSingletonServer::m_iBFCollisionHandler);
-                    if (collision && projectileObject)
-                        collision->handleProjectileFire(
-                            static_cast<IProjectileObject*>(
-                                projectileObject->queryInterface(IID_IProjectileObject)),
-                            projectileObject);
+                    if (collision && event.projectile) // [CHOSEN, not recovered] short circuit grouping retained
+                    {
+                        collision->handleProjectileFire( // [CHOSEN, not recovered] inline interface query retained
+                            static_cast<IProjectileObject*>( // [CHOSEN, not recovered] cast spelling follows existing source
+                                event.projectile->queryInterface(IID_IProjectileObject)),
+                            event.projectile);
+                    }
                 }
             }
 
-             
             if (getPlayer())
             {
-                IPlayer* owner = getPlayer();
-                PlayerScoreData* score = owner->getScoreData();
+                IPlayer* owner = getPlayer(); // [CHOSEN, not recovered] local name and statement split retained
+                PlayerScoreData* score = owner->getScoreData(); // [CHOSEN, not recovered] local name follows existing source
                 if (score)
                 {
-                    score->addBulletsFired(
-                        m_template->getId(),
-                        static_cast<int>(size) - dummyShots);
+                    score->addBulletsFired( // [CHOSEN, not recovered] inline arguments follow existing source
+                        getTemplate()->getId(), // [CHOSEN, not recovered] base template accessor spelling chosen
+                        firedProjectiles->size() - dummyShots); // [CHOSEN, not recovered] implicit conversion to signed count
                 }
             }
         }
     }
 
-    if (currentState > 1 && m_ammoComp)
+    if (currentState > 1 && m_ammoComp) // [CHOSEN, not recovered] short circuit grouping retained
         m_ammoComp->postFire(event);
 
-    if ((currentState == 3 || (alternateStateFour && currentState == 4))
-        )
+    if (currentState == 3 // [CHOSEN, not recovered] state test grouping retained
+        || (alternateStateFour && currentState == 4)) // [CHOSEN, not recovered] state test grouping retained
     {
-        event.componentState = static_cast<unsigned int>(currentState - 2) <= 1u;
+        event.componentState = static_cast<unsigned int>(currentState - 2) <= 1u; // [CHOSEN, not recovered] unsigned range expression retained
         if (m_animationComp)
         {
-            int ammoLeft = 0;
+            int ammoLeft = 0; // [CHOSEN, not recovered] local name and default placement retained
             if (m_ammoComp)
-                ammoLeft = *m_ammoComp->getAmmo()->begin();
+                ammoLeft = *m_ammoComp->getAmmo()->begin(); // [CHOSEN, not recovered] first element access spelling retained
+
             m_animationComp->setAmmoLeft(ammoLeft);
             m_animationComp->postFire(event);
         }
     }
 
-    const bool soundFallback = static_cast<int>(requestedState) == 0
-                            && (currentState == 2 || currentState == 4);
-    if (!m_soundComp || (fireCount <= 0 && !soundFallback))
+    const bool soundFallback = static_cast<int>(requestedState) == 0 // [CHOSEN, not recovered] named condition and cast retained
+                            && (currentState == 2 || currentState == 4); // [CHOSEN, not recovered] paired state test retained
+    if (!m_soundComp || (fireCount <= 0 && !soundFallback)) // [CHOSEN, not recovered] early return grouping retained
         return;
 
-     
-     
-    int soundFireCount = fireCount;
-    if (soundFallback && soundFireCount == 0)
-        soundFireCount = 1;
+    if (soundFallback && fireCount == 0) // [CHOSEN, not recovered] combined fallback condition retained
+        fireCount = 1; // [CHOSEN, not recovered] overwriting the parameter is chosen form
 
-    event.maxProjectilesToFire = getMaxProjectilesToFire(soundFireCount);
-    const int maxSounds = m_soundComp->getMaxSoundsPerBurst();
-    if (maxSounds >= 0)
+    event.maxProjectilesToFire = getMaxProjectilesToFire(fireCount);
+    const int maxSounds = m_soundComp->getMaxSoundsPerBurst(); // [CHOSEN, not recovered] local name and constness retained
+    if (maxSounds >= 0) // [CHOSEN, not recovered] nested limit checks retained
     {
-        if (sequence >= maxSounds)
+        if (sequence >= maxSounds) // [CHOSEN, not recovered] early return form retained
             return;
-        if (maxSounds <= event.maxProjectilesToFire)
+        if (maxSounds <= event.maxProjectilesToFire) // [CHOSEN, not recovered] conditional minimum spelling retained
             event.maxProjectilesToFire = maxSounds;
     }
+
     event.componentState = currentState == 2;
     m_soundComp->postFire(event);
 }

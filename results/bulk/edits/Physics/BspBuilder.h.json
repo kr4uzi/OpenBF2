@@ -35,6 +35,10 @@
     {
       "new": "    AABB() { clear(&mins.x); clear(&maxs.x); }  // [CHOSEN, not recovered] clearing through float pointer guessed\n",
       "old": "    AABB() { clear(&mins.x); clear(&maxs.x); }\n"
+    },
+    {
+      "new": "    AABB() { clear(&mins.x); clear(&maxs.x); }  // [CHOSEN, not recovered] clearing through float pointer guessed\n    AABB(const AABB& other)  // [CHOSEN, not recovered] added copy constructor, form from copy listing\n        : mins((&other.mins.x)[0], (&other.mins.x)[1], (&other.mins.x)[2]),  // [CHOSEN, not recovered] reads through float pointer chosen by trial\n          maxs((&other.mins.x)[3], (&other.mins.x)[4], (&other.mins.x)[5]) {}  // [CHOSEN, not recovered] reads through float pointer chosen by trial\n    static void clear(float* v) { v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f; }\n",
+      "old": "    AABB() { clear(&mins.x); clear(&maxs.x); }  // [CHOSEN, not recovered] clearing through float pointer guessed\n    static void clear(float* v) { v[0] = 0.0f; v[1] = 0.0f; v[2] = 0.0f; }\n"
     }
   ],
   "version": 1

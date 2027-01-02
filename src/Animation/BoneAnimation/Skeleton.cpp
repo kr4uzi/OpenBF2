@@ -642,152 +642,131 @@ void Skeleton::debugDrawCollisionBones(const hfe::Mat4& transformation) const
 
  
 
-bool Skeleton::checkRayVsSkeleton(hfe::Vec3* hitPosition, hfe::Vec3* hitNormal,
-                                  int* hitPart, int* hitBone, float* fraction,
-                                  const hfe::Vec3& start, const hfe::Vec3& end,
-                                  const hfe::Mat4& transformation)
+static inline float clampRayDot(float value, float lower, float upper) // [CHOSEN, not recovered] inferred clamp name and value arguments
+/* RECON: unverified */ { // [CHOSEN, not recovered] begin inferred clamp helper
+    return value < lower ? lower : (value > upper ? upper : value); // [CHOSEN, not recovered] conditional form for both bounds
+} // [CHOSEN, not recovered] end inferred clamp helper
+
+bool Skeleton::checkRayVsSkeleton(hfe::Vec3* hitPosition, hfe::Vec3* hitNormal, // [CHOSEN, not recovered] output names and existing function placement
+                                  int* hitPart, int* hitBone, float* fraction, // [CHOSEN, not recovered] parameter names retained from reconstruction
+                                  const hfe::Vec3& start, const hfe::Vec3& end, // [CHOSEN, not recovered] ray endpoint names retained
+                                  const hfe::Mat4& transformation) // [CHOSEN, not recovered] matrix parameter name retained
 /* RECON: different 33:53649 */ {
-    hfe::Vec3 hitPoints[2] = {};
-    float hitTimes[2];
-    int intersectionCount = 0;
-    int boneIndex = 0;
-    BoneTemplate* collisionTemplate = 0;
-    hfe::Mat4 boneTransform;
+    hfe::Vec3 hitPoints[2]; // [CHOSEN, not recovered] array name and default construction
+    float hitTimes[2]; // [CHOSEN, not recovered] array name and declaration position
 
-    for (unsigned int i = 0; i < m_vector24.size(); ++i)
+    for (unsigned int i = 0; i < m_vector24.size(); ++i) // [CHOSEN, not recovered] loop name and increment form
     {
-        boneTransform = hfe::Mat4::getIdentity();
-        boneIndex = m_vector24[i];
-        collisionTemplate = &m_boneTemplates[boneIndex];
-        getCollisionBoneTransform(
-            &boneTransform, transformation, boneIndex, m_bones[boneIndex]);
+        hfe::Mat4 boneTransform; // [CHOSEN, not recovered] matrix name and loop scope
+        hfe::Vec4* rows = new (boneTransform.m) hfe::Vec4[4]; // [CHOSEN, not recovered] row construction follows transform
+        rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; // [CHOSEN, not recovered] chained initialization follows transform
 
-        const float capsuleLength = fabsf(collisionTemplate->m_float18);
-        hfe::Vec3 capsuleAxis;
-        capsuleAxis.x = boneTransform.m[8] * capsuleLength;
-        capsuleAxis.y = boneTransform.m[9] * capsuleLength;
-        capsuleAxis.z = boneTransform.m[10] * capsuleLength;
+        const int boneIndex = m_vector24[i]; // [CHOSEN, not recovered] index name and const qualification
+        const Bone& bone = m_bones[boneIndex]; // [CHOSEN, not recovered] bone reference before template lookup
+        const BoneTemplate& collisionTemplate = m_boneTemplates[boneIndex]; // [CHOSEN, not recovered] reference form and local name
+        getCollisionBoneTransform(&boneTransform, transformation, boneIndex, bone); // [CHOSEN, not recovered] retained transform and index names
 
-        hfe::Vec3 rayAxis;
-        rayAxis.x = end.x - start.x;
-        rayAxis.y = end.y - start.y;
-        rayAxis.z = end.z - start.z;
+        const hfe::Vec3& axis = *reinterpret_cast<const hfe::Vec3*>(&boneTransform.m[8]); // [CHOSEN, not recovered] vector view of third matrix row
+        const float radius = collisionTemplate.m_float1C; // [CHOSEN, not recovered] radius named before vector arithmetic
+        const float capsuleLength = fabsf(collisionTemplate.m_float18); // [CHOSEN, not recovered] length name and separate magnitude
+        const hfe::Vec3 capsuleAxis(axis.x * capsuleLength, axis.y * capsuleLength, axis.z * capsuleLength); // [CHOSEN, not recovered] component constructor for capsule direction
+        const float* from = &start.x; // [CHOSEN, not recovered] coordinate pointer for grouped ray loads
+        const float* to = &end.x; // [CHOSEN, not recovered] coordinate pointer for grouped ray loads
+        const int intersectionCount = hfe::world::getIntersectionOfCapsAndEdgeNew( // [CHOSEN, not recovered] result name and scope
+            start, hfe::Vec3(to[0] - from[0], to[1] - from[1], to[2] - from[2]), // [CHOSEN, not recovered] constructor and indexing for ray difference
+            boneTransform.getTranslation(), capsuleAxis, radius, // [CHOSEN, not recovered] translation accessor and capsule names
+            hitTimes, hitPoints); // [CHOSEN, not recovered] array names follow existing reconstruction
 
-        hfe::Vec3 capsuleStart;
-        capsuleStart.x = boneTransform.m[12];
-        capsuleStart.y = boneTransform.m[13];
-        capsuleStart.z = boneTransform.m[14];
-
-        intersectionCount = hfe::world::getIntersectionOfCapsAndEdgeNew(
-            start, rayAxis, capsuleStart, capsuleAxis, collisionTemplate->m_float1C,
-            hitTimes, hitPoints);
-        if (intersectionCount > 0)
-            break;
-    }
-
-    if (intersectionCount <= 0)
-        return false;
-
-    int selected = 0;
-    if (intersectionCount == 2)
-        selected = hitTimes[1] <= hitTimes[0];
-
-    if (hitPosition)
-        *hitPosition = hitPoints[selected];
-
-    if (hitNormal)
-    {
-        const float dx = hitPoints[selected].x - boneTransform.m[12];
-        const float dy = hitPoints[selected].y - boneTransform.m[13];
-        const float dz = hitPoints[selected].z - boneTransform.m[14];
-
-        const float firstProjection =
-            dx * boneTransform.m[0] + dy * boneTransform.m[1] + dz * boneTransform.m[2];
-        const float secondProjection =
-            dx * boneTransform.m[4] + dy * boneTransform.m[5] + dz * boneTransform.m[6];
-
-        hitNormal->x = boneTransform.m[0] * firstProjection
-                     + boneTransform.m[4] * secondProjection;
-        hitNormal->y = boneTransform.m[1] * firstProjection
-                     + boneTransform.m[5] * secondProjection;
-        hitNormal->z = boneTransform.m[2] * firstProjection
-                     + boneTransform.m[6] * secondProjection;
-
-        const float lengthSq = hitNormal->z * hitNormal->z
-                             + hitNormal->y * hitNormal->y
-                             + hitNormal->x * hitNormal->x;
-        if (lengthSq <= 0.00001f)
+        if (intersectionCount > 0) // [CHOSEN, not recovered] nested success branch inside loop
         {
-            hitNormal->x = 0.0f;
-            hitNormal->y = 1.0f;
-            hitNormal->z = 0.0f;
-        }
-        else if (fabsf(lengthSq - 1.0f) >= FLT_EPSILON)
-        {
-            if (fabsf(lengthSq) >= FLT_EPSILON)
-            {
-                const float inverseLength = 1.0f / sqrtf(lengthSq);
-                hitNormal->x *= inverseLength;
-                hitNormal->y *= inverseLength;
-                hitNormal->z *= inverseLength;
-            }
-            else
-            {
-                hitNormal->x = 0.0f;
-                hitNormal->y = 0.0f;
-                hitNormal->z = 0.0f;
-            }
-        }
+            int selected = 0; // [CHOSEN, not recovered] local name follows reconstruction
+            if (intersectionCount == 2) // [CHOSEN, not recovered] test separated from index initialization
+                selected = hitTimes[0] < hitTimes[1] ? 0 : 1; // [CHOSEN, not recovered] ternary for strict time comparison
 
-        if (fraction)
-        {
-#if DEDICATED && !defined(_MSC_VER)
-             
-             
-            const float dot = (((((((boneTransform.m[1]))*((hitNormal->y))))+((((boneTransform.m[0]))*((hitNormal->x))))))+((((boneTransform.m[2]))*((hitNormal->z)))));
-            const float cosine = ((float)((((-1.0f))>(dot)) ? (-1.0f)
-                : (((dot)>((1.0f))) ? (1.0f) : dot)));
-#else
-            float cosine = boneTransform.m[0] * hitNormal->x
-                         + boneTransform.m[1] * hitNormal->y
-                         + boneTransform.m[2] * hitNormal->z;
-            if (cosine < -1.0f)
-                cosine = -1.0f;
-            else if (cosine > 1.0f)
-                cosine = 1.0f;
-#endif
+            if (hitPosition) // [CHOSEN, not recovered] retained position output name
+                hitPosition->set(&hitPoints[selected].x); // [CHOSEN, not recovered] setter groups three component loads
 
-#if DEDICATED && !defined(_MSC_VER)
-             
-             
-            const float angle = ((acosf(cosine))*((57.295776f)));  
-            *fraction = ((float)(angle));
-#else
-            const float angle = acosf(cosine) * 57.295776f;
-            *fraction = angle;
-#endif
-#if DEDICATED && !defined(_MSC_VER)
-             
-            
-            const float side = (((((((boneTransform.m[5]))*((hitNormal->y))))+((((boneTransform.m[4]))*((hitNormal->x))))))+((((boneTransform.m[6]))*((hitNormal->z)))));
-            if (((side)>((0.0f))))
-                *fraction = ((float)((((360))-(angle))));
-#else
-            if (boneTransform.m[4] * hitNormal->x
-                + boneTransform.m[5] * hitNormal->y
-                + boneTransform.m[6] * hitNormal->z > 0.0f)
+            if (hitNormal) // [CHOSEN, not recovered] retained normal output name
             {
-                *fraction = 360.0f - angle;
+                const hfe::Vec3& point = hitPoints[selected]; // [CHOSEN, not recovered] local reference for indexed point
+                const hfe::Vec3& origin = boneTransform.getTranslation(); // [CHOSEN, not recovered] translation accessor and reference name
+                const float dz = point.z - origin.z; // [CHOSEN, not recovered] component name and subtraction order
+                const float dx = point.x - origin.x; // [CHOSEN, not recovered] component name and subtraction order
+                const float dy = point.y - origin.y; // [CHOSEN, not recovered] component name and subtraction order
+                const hfe::Vec3& right = *reinterpret_cast<const hfe::Vec3*>(&boneTransform.m[0]); // [CHOSEN, not recovered] first row vector view and name
+                const hfe::Vec3& up = *reinterpret_cast<const hfe::Vec3*>(&boneTransform.m[4]); // [CHOSEN, not recovered] second row vector view and name
+                const hfe::Vec3& normal = hfe::vec3Sum( // [CHOSEN, not recovered] projection sum reference and expression form
+                    hfe::vec3Scaled(right, dx * right.x + dy * right.y + dz * right.z), // [CHOSEN, not recovered] first projection inside scaling expression
+                    hfe::vec3Scaled(up, dx * up.x + dy * up.y + dz * up.z)); // [CHOSEN, not recovered] second projection inside scaling expression
+                hitNormal->set(&normal.x); // [CHOSEN, not recovered] member setter for grouped component stores
+
+                const float lengthSq = hitNormal->x * hitNormal->x // [CHOSEN, not recovered] squared length name and grouping
+                                     + hitNormal->y * hitNormal->y // [CHOSEN, not recovered] component addition expression form
+                                     + hitNormal->z * hitNormal->z; // [CHOSEN, not recovered] component addition expression form
+                if (lengthSq > 0.00001f) // [CHOSEN, not recovered] retained unverified length threshold
+                {
+                    if (!(std::fabs(lengthSq - 1.0f) < FLT_EPSILON)) // [CHOSEN, not recovered] epsilon retained from reconstruction
+                    {
+                        if (std::fabs(lengthSq) < FLT_EPSILON) // [CHOSEN, not recovered] epsilon retained from reconstruction
+                            hitNormal->set(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] member setter for zero fallback
+                        else // [CHOSEN, not recovered] normalization follows zero check
+                        {
+                            const float inverseLength = 1.0f / sqrtf(lengthSq); // [CHOSEN, not recovered] inverse name and expression split
+                            hitNormal->x *= inverseLength; // [CHOSEN, not recovered] component scaling statement form
+                            hitNormal->y *= inverseLength; // [CHOSEN, not recovered] component scaling statement form
+                            hitNormal->z *= inverseLength; // [CHOSEN, not recovered] component scaling statement form
+                        }
+                    }
+                }
+                else // [CHOSEN, not recovered] short vector branch placement
+                    hitNormal->set(0.0f, 1.0f, 0.0f); // [CHOSEN, not recovered] member setter for vertical fallback
+
+                if (fraction) // [CHOSEN, not recovered] retained angle output parameter name
+                {
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] existing platform split retained
+                    const float dot = hitNormal->x * boneTransform.m[0] + hitNormal->y * boneTransform.m[1] + hitNormal->z * boneTransform.m[2]; // [CHOSEN, not recovered] dot product name and operand order
+                    const float cosine = clampRayDot(dot, -1.0f, 1.0f); // [CHOSEN, not recovered] inferred clamp helper and lower bound
+#else // [CHOSEN, not recovered] existing alternate implementation retained
+                    float cosine = boneTransform.m[0] * hitNormal->x // [CHOSEN, not recovered] alternate dot product retained
+                                 + boneTransform.m[1] * hitNormal->y // [CHOSEN, not recovered] alternate dot product retained
+                                 + boneTransform.m[2] * hitNormal->z; // [CHOSEN, not recovered] alternate dot product retained
+                    if (cosine < -1.0f) // [CHOSEN, not recovered] alternate lower limit retained
+                        cosine = -1.0f; // [CHOSEN, not recovered] alternate lower limit retained
+                    else if (cosine > 1.0f) // [CHOSEN, not recovered] alternate upper limit retained
+                        cosine = 1.0f; // [CHOSEN, not recovered] alternate upper limit retained
+#endif // [CHOSEN, not recovered] existing platform split retained
+
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] existing platform split retained
+                    const float angle = acosf(clampRayDot(cosine, -1.0f, 1.0f)) * 57.295776f; // [CHOSEN, not recovered] inferred clamp call and unverified degree factor
+                    *fraction = angle; // [CHOSEN, not recovered] output and angle names retained
+#else // [CHOSEN, not recovered] existing alternate implementation retained
+                    const float angle = acosf(cosine) * 57.295776f; // [CHOSEN, not recovered] alternate degree conversion retained
+                    *fraction = angle; // [CHOSEN, not recovered] alternate angle assignment retained
+#endif // [CHOSEN, not recovered] existing platform split retained
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] existing platform split retained
+                    const float side = hitNormal->x * boneTransform.m[4] + hitNormal->y * boneTransform.m[5] + hitNormal->z * boneTransform.m[6]; // [CHOSEN, not recovered] side name and operand order
+                    if (side > 0.0f) // [CHOSEN, not recovered] separate side test retained
+                        *fraction = 360.0f - angle; // [CHOSEN, not recovered] full turn constant retained without proof
+#else // [CHOSEN, not recovered] existing alternate implementation retained
+                    if (boneTransform.m[4] * hitNormal->x // [CHOSEN, not recovered] alternate side calculation retained
+                        + boneTransform.m[5] * hitNormal->y // [CHOSEN, not recovered] alternate side calculation retained
+                        + boneTransform.m[6] * hitNormal->z > 0.0f) // [CHOSEN, not recovered] alternate side calculation retained
+                    {
+                        *fraction = 360.0f - angle; // [CHOSEN, not recovered] alternate full turn correction retained
+                    }
+#endif // [CHOSEN, not recovered] existing platform split retained
+                }
             }
-#endif
+
+            if (hitPart) // [CHOSEN, not recovered] retained material output name
+                *hitPart = collisionTemplate.m_dword20; // [CHOSEN, not recovered] retained output and template names
+            if (hitBone) // [CHOSEN, not recovered] retained index output name
+                *hitBone = boneIndex; // [CHOSEN, not recovered] retained output and index names
+            return true;
         }
     }
 
-    if (hitPart)
-        *hitPart = collisionTemplate->m_dword20;
-    if (hitBone)
-        *hitBone = boneIndex;
-    return true;
+    return false;
 }
 
 

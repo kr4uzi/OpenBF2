@@ -139,13 +139,6 @@ void resetCachedPhysicsNode(void* physicsNode)
     node->setEnabled(true);
 }
 
-void resetCachedResponsePhysics(void* responsePhysics)
-/* RECON: unverified */ {
-    IResponsePhysics* response = static_cast<IResponsePhysics*>(responsePhysics);
-    response->reset();
-    response->setEnabled(true);
-}
-
 Vec3 transformBoundingPoint(const Mat4& transform, const Vec3& point)
 /* RECON: unverified */ {
     Vec3 result;
@@ -239,9 +232,100 @@ void uf_recurseHelper(IObject* object, unsigned int set, unsigned int clear)
     }
 }
 
+inline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] existing invented helper moved before first use
+/* RECON: unverified */ { // [CHOSEN, not recovered] moved with existing helper
+    row[0] = x; // [CHOSEN, not recovered] body of an invented helper
+    row[1] = y; // [CHOSEN, not recovered] body of an invented helper
+    row[2] = z; // [CHOSEN, not recovered] body of an invented helper
+    row[3] = w; // [CHOSEN, not recovered] body of an invented helper
+} // [CHOSEN, not recovered] moved with existing helper
+
 }  
 
 ObjectManager* Object::mObjectManager = 0;
+
+static inline Mat4 identityTransformation() // [CHOSEN, not recovered] models missing Mat4 copy constructor
+/* RECON: unverified */ { // [CHOSEN, not recovered] local matrix helper body
+    Mat4 result; // [CHOSEN, not recovered] local result for direct construction
+    float* const rows = result.m; // [CHOSEN, not recovered] bind destination before obtaining identity
+    const Mat4& source = Mat4::getIdentity(); // [CHOSEN, not recovered] call placed in matrix helper
+    float* row = rows; // [CHOSEN, not recovered] cursor follows adjacent matrix code
+    int i = 4; // [CHOSEN, not recovered] countdown form for four rows
+    while (i--) // [CHOSEN, not recovered] follows getInvAbsoluteTransformation loop form
+    { // [CHOSEN, not recovered] local matrix helper loop
+        setRow(row, 0.0f, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] helper mimics default row construction
+        row += 4; // [CHOSEN, not recovered] advance pointer between rows
+    } // [CHOSEN, not recovered] local matrix helper loop
+    setRow(rows, source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] helper copies first matrix row
+    setRow(rows + 4, source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] helper copies second matrix row
+    setRow(rows + 8, source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] helper copies third matrix row
+    setRow(rows + 12, source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] helper copies fourth matrix row
+    return result; // [CHOSEN, not recovered] return by value for construction
+} // [CHOSEN, not recovered] local matrix helper body
+
+Object::Object(const IObjectTemplate* objectTemplate) // [CHOSEN, not recovered] parameter name retained, placement tests scratch registers
+    : m_refCount(1),
+      m_absoluteTransformation(identityTransformation()), // [CHOSEN, not recovered] local helper models rowwise matrix construction
+      m_invertedAbsoluteTransformation(0),
+      m_relativeTransformation(const_cast<Mat4*>(&Mat4::getIdentity())), // [CHOSEN, not recovered] cast for existing mutable pointer
+      m_absolutePositionSecondary(Vec3::getIdentity()),
+      m_rotationSecondary(Vec3::getIdentity()),
+      m_visualBoundingRadius(0.0f),
+      m_physicBoundingRadius(0.0f),
+      m_updateFrequency(0), // [CHOSEN, not recovered] zero store suggests member initializer
+      m_updateFrequencyType(UpdateFreqencyType_UNRECOVERED), // [CHOSEN, not recovered] enum spelling unknown for zero
+      m_cacheFlags(0), // [CHOSEN, not recovered] zero store suggests member initializer
+      m_fullBoundingBox(0), // [CHOSEN, not recovered] zero store suggests member initializer
+      m_mineBoundingBox(0), // [CHOSEN, not recovered] zero store suggests member initializer
+      m_inputId(-1), // [CHOSEN, not recovered] byte store suggests member initializer
+      m_childId(-1), // [CHOSEN, not recovered] byte store suggests member initializer
+      m_layerId(-1), // [CHOSEN, not recovered] byte store suggests member initializer
+      m_layer(0), // [CHOSEN, not recovered] byte store suggests member initializer
+      m_group(0), // [CHOSEN, not recovered] byte store suggests member initializer
+      m_isObjectDestroyed(false), // [CHOSEN, not recovered] byte store suggests member initializer
+      m_isOvergrowth(false), // [CHOSEN, not recovered] byte store suggests member initializer
+      m_notInAI(false), // [CHOSEN, not recovered] byte store suggests member initializer
+      m_disableChildren(false), // [CHOSEN, not recovered] byte store suggests member initializer
+      m_objectInDestroyList(false) // [CHOSEN, not recovered] byte store suggests member initializer
+/* RECON: different 33:16400 */ {
+    m_createdOnLoad = false;
+    m_aiObject = 0;
+    m_geometry = 0;
+    m_armorComponent = 0;
+    m_postProcessComponent = 0;
+    m_vehicleHudComponent = 0;
+    m_helpHudComponent = 0;
+    m_weaponHudComponent = 0;
+    m_abilityHudComponent = 0;
+    m_abilityGLComponent = 0;
+    m_radioGLComponent = 0;
+    m_warningHudComponent = 0;
+    m_collisionMesh = 0;
+    m_physicsNode = 0;
+    m_responsePhysics = 0;
+    m_networkable = 0;
+    m_parent = 0;
+    m_sibling = 0;
+    m_child = 0;
+    m_cachedRootParent = 0;
+    m_windAffector = 0;
+    m_strategicObjectComponent = 0;
+    m_interpolationTransformation = 0;
+    m_template = objectTemplate; // [CHOSEN, not recovered] order inferred from scheduled template load
+    m_flags = 0x01008200u; // [CHOSEN, not recovered] literal spelling of observed flags
+
+    setTransformationIsDirty(this);
+    setBoundRadiusIsDirty(this);
+
+    if (!mObjectManager) // [CHOSEN, not recovered] spelling of manager null test
+    {
+        mObjectManager = static_cast<ObjectManager*>(objectManager->queryInterface(IID_IObjectManager)); // [CHOSEN, not recovered] cast form for queried manager
+        BF_ASSERT(mObjectManager); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    }
+    m_objectId = mObjectManager->getNewID();
+    mObjectManager->registerObject(this);
+    const_cast<IObjectTemplate*>(m_template)->objectCreated(this); // [CHOSEN, not recovered] cast form for mutable template call
+}
 
 IObject* getRootParent(const IObject* object)
 {
@@ -385,14 +469,6 @@ inline Vec3 offsetPosition(const Vec3& position, const Vec3& offset) // [CHOSEN,
     return Vec3(a[0] + b[0], a[1] + b[1], a[2] + b[2]); // [CHOSEN, not recovered] body of an invented helper
 }
 
-inline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] helper name guessed, Vec4 has no setter
-/* RECON: unverified */ {
-    row[0] = x; // [CHOSEN, not recovered] body of an invented helper
-    row[1] = y; // [CHOSEN, not recovered] body of an invented helper
-    row[2] = z; // [CHOSEN, not recovered] body of an invented helper
-    row[3] = w; // [CHOSEN, not recovered] body of an invented helper
-}
-
 struct RowMatrix // [CHOSEN, not recovered] stands in for a Mat4 copy constructor
 {
     Vec4 rows[4]; // [CHOSEN, not recovered] zeroing loop shows four default-built rows
@@ -495,71 +571,6 @@ void* Object::queryInterface(unsigned int iid) const
 }
 
  
-Object::Object(const IObjectTemplate* objectTemplate)
-    : m_refCount(1),
-      m_absoluteTransformation(Mat4::getIdentity()),
-      m_invertedAbsoluteTransformation(0),
-      m_relativeTransformation(const_cast<Mat4*>(&Mat4::getIdentity())),
-      m_absolutePositionSecondary(Vec3::getIdentity()),
-      m_rotationSecondary(Vec3::getIdentity()),
-      m_visualBoundingRadius(0.0f),
-      m_physicBoundingRadius(0.0f),
-      m_updateFrequency(0),
-      m_updateFrequencyType(UpdateFreqencyType_UNRECOVERED),
-      m_cacheFlags(0),
-      m_fullBoundingBox(0),
-      m_mineBoundingBox(0),
-      m_inputId(-1),
-      m_childId(-1),
-      m_layerId(-1),
-      m_layer(0),
-      m_group(0),
-      m_isObjectDestroyed(false),
-      m_isOvergrowth(false),
-      m_notInAI(false),
-      m_disableChildren(false),
-      m_objectInDestroyList(false)
-/* RECON: different 33:16400 33:58275 */ {
-    m_cachedRootParent = 0;
-    m_objectId = 0;
-    m_template = objectTemplate;
-    m_parent = 0;
-    m_sibling = 0;
-    m_child = 0;
-    m_aiObject = 0;
-    m_geometry = 0;
-    m_armorComponent = 0;
-    m_collisionMesh = 0;
-    m_physicsNode = 0;
-    m_responsePhysics = 0;
-    m_networkable = 0;
-    m_postProcessComponent = 0;
-    m_vehicleHudComponent = 0;
-    m_helpHudComponent = 0;
-    m_weaponHudComponent = 0;
-    m_abilityHudComponent = 0;
-    m_abilityGLComponent = 0;
-    m_radioGLComponent = 0;
-    m_warningHudComponent = 0;
-    m_windAffector = 0;
-    m_strategicObjectComponent = 0;
-    m_createdOnLoad = false;
-    m_flags = 0x01008200u;
-
-    setTransformationIsDirty(this);
-    setBoundRadiusIsDirty(this);
-
-    if (objectManager)
-    {
-        if (!mObjectManager)
-            mObjectManager = objectManager;
-        m_objectId = mObjectManager->getNewID();
-        mObjectManager->registerObject(this);
-    }
-    if (m_template)
-        const_cast<IObjectTemplate*>(m_template)->objectCreated(this);
-}
-
 Object::~Object()
 /* RECON: different 33:22752 33:46805 33:60985 */ {
     if ((m_flags & 0x20u) != 0 || m_objectCacheId != 0 || !m_isObjectDestroyed)
@@ -613,6 +624,17 @@ void Object::setObjectCacheID(unsigned int id)
     if (m_cacheFlags != 0) objectLifecycleInvariantFailure();
     m_cacheFlags = (m_flags & 0x8FC3FFDFu) | 0x40000000u;
 }
+
+namespace { // [CHOSEN, not recovered] keep moved helper file local
+
+void resetCachedResponsePhysics(void* responsePhysics) // [CHOSEN, not recovered] moved before first caller for register order
+/* RECON: unverified */ {
+    IResponsePhysics* response = static_cast<IResponsePhysics*>(responsePhysics);
+    response->reset();
+    response->setEnabled(true);
+}
+
+} // [CHOSEN, not recovered] keep moved helper file local
 
 void Object::disableCachedObject()
 /* RECON: different 33:51889 */ {

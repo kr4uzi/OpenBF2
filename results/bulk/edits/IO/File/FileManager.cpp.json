@@ -423,6 +423,46 @@
     {
       "new": "\n\nstd::string FileManager::fileExistsEx(const std::string& name, bool skipArchives)\n",
       "old": "\n \nstd::string FileManager::fileExistsEx(const std::string& name, bool skipArchives)\n"
+    },
+    {
+      "new": "std::string FileManager::fileExistsEx(const std::string& name, bool skipArchives)\n{\n    BF_ASSERT(m_fileSystem != 0);  // [CHOSEN, not recovered] removed diagnostic, text guessed\n    std::string path = name;\n    removeBf2ContentPart(path);\n",
+      "old": "std::string FileManager::fileExistsEx(const std::string& name, bool skipArchives)\n{\n    std::string path = name;\n    removeBf2ContentPart(path);\n"
+    },
+    {
+      "new": "    loadStat->incExistsCounter();\n",
+      "old": "    loadStat->incExistsCounter();                     \n"
+    },
+    {
+      "new": "    {\n        std::string stripped = stripModPath(path);\n        goUpInPath(stripped);\n        const std::string dir = getFixPath(extractFilePath(stripped, '/'), '/');\n",
+      "old": "    std::string stripped = stripModPath(path);\n    goUpInPath(stripped);\n    const std::string dir = getFixPath(extractFilePath(stripped, '/'), '/');\n"
+    },
+    {
+      "new": "        if (!skipArchives)\n",
+      "old": "     \n     \n    if (!skipArchives)\n    {\n        std::vector<IArchive*>* arcs = findArchives(dir);\n        if (arcs)\n"
+    },
+    {
+      "new": "            std::vector<IArchive*>* arcs = findArchives(dir);\n            if (arcs)\n",
+      "old": "            for (ArcIter a = arcs->begin(); a != arcs->end(); ++a)\n"
+    },
+    {
+      "new": "                for (ArcIter a = arcs->begin(); a != arcs->end(); ++a)\n                {\n                    if ((*a)->fileExists(stripped))\n                        return stripped;\n                }\n",
+      "old": "                if ((*a)->fileExists(stripped))\n                    return stripped;\n"
+    },
+    {
+      "new": "    std::list<std::string>::const_iterator it(0);\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n",
+      "old": "     \n     \n    for (std::list<std::string>::const_iterator it = m_pathList.begin(); it != m_pathList.end(); ++it)\n"
+    },
+    {
+      "new": "        IFileSystem* baseSystem = m_fileSystem;  // [CHOSEN, not recovered] local name as in open\n        expandPath(path, *it, &full, baseSystem);\n",
+      "old": "        std::string p = path;\n        expandPath(p, *it, &full, m_fileSystem);\n"
+    },
+    {
+      "new": "        goUpInExpandedPath(full);\n\n        IFileSystem* fs = m_fileSystem;  // [CHOSEN, not recovered] local name as in open\n        if (fs->fileExists(full))\n            return full;\n    }\n",
+      "old": "        goUpInExpandedPath(full);\n\n        if (m_fileSystem->fileExists(full))\n            return full;\n    }\n"
+    },
+    {
+      "new": "            }\n        }\n    }\n\n    std::list<std::string>::const_iterator it(0);  // [CHOSEN, not recovered] declaration form of iterator chosen\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        IFileSystem* baseSystem = m_fileSystem;  // [CHOSEN, not recovered] local name as in open\n",
+      "old": "            }\n        }\n    }\n\n    std::list<std::string>::const_iterator it(0);\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)\n    {\n        std::string full;\n        IFileSystem* baseSystem = m_fileSystem;  // [CHOSEN, not recovered] local name as in open\n"
     }
   ],
   "version": 1

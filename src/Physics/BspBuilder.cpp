@@ -637,12 +637,23 @@ unsigned int BspBuilder::classifyFace(const BspBuilderFace& face, const BspBuild
     return sides;
 }
 
- 
+namespace {
+
+inline bool boundsOverlap(const AABB& a, const AABB& b)  // [CHOSEN, not recovered] inline bool function proven, name guessed
+/* RECON: unverified */ {  // [CHOSEN, not recovered] body of helper with guessed name
+    return a.maxs.x > b.mins.x && b.maxs.x > a.mins.x  // [CHOSEN, not recovered] body of helper with guessed name
+        && a.maxs.y > b.mins.y && b.maxs.y > a.mins.y  // [CHOSEN, not recovered] body of helper with guessed name
+        && a.maxs.z > b.mins.z && b.maxs.z > a.mins.z;  // [CHOSEN, not recovered] body of helper with guessed name
+}  // [CHOSEN, not recovered] body of helper with guessed name
+
+}
+
+
 void BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB&,
     const AABB& left, std::vector<BspBuilderFace*>& leftFaces,
     const AABB& right, std::vector<BspBuilderFace*>& rightFaces,
     int axis, float split, std::vector<BspBuilderFace*>& coplanar)
-/* RECON: different 33:13315 */ {
+{
     for (unsigned int i = 0; i < faces.size(); ++i)
     {
         const AABB& bounds = faces[i]->bounds;
@@ -650,8 +661,9 @@ void BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB
          
          
         
-        if ((((m_coplanarEpsilon))>(fabsf(((((&bounds.mins.x)[axis]))-((split))))))
-            && (((m_coplanarEpsilon))>((std::fabs(((float)(((((&bounds.maxs.x)[axis]))-((split))))))))))
+        const float minDistance = fabsf(component(bounds.mins, axis) - split);  // [CHOSEN, not recovered] local name guessed, early computation proven
+        const float maxDistance = fabsf(component(bounds.maxs, axis) - split);  // [CHOSEN, not recovered] local name guessed, early computation proven
+        if (m_coplanarEpsilon > minDistance && m_coplanarEpsilon > maxDistance)
 #else
         if (fabsf((&bounds.mins.x)[axis] - split) < m_coplanarEpsilon
             && fabsf((&bounds.maxs.x)[axis] - split) < m_coplanarEpsilon)
@@ -663,19 +675,24 @@ void BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB
         AABB testLeft = left, testRight = right;
         for (int a = 0; a < 3; ++a)
         {
-            const float low = (&bounds.mins.x)[a];
 #if DEDICATED && !defined(_MSC_VER)
-             
-             
-            if ((((m_epsilon))>(fabsf(((((&bounds.maxs.x)[a]))-((low))))))) {
-                if ((((low))>=(((((&left.mins.x)[a]))-((m_epsilon))))) &&
-                    ((((((&left.maxs.x)[a]))+((m_epsilon))))>=((low))))
-                    { (&testLeft.mins.x)[a]=-1e9f; (&testLeft.maxs.x)[a]=1e9f; }
-                if ((((low))>=(((((&right.mins.x)[a]))-((m_epsilon))))) &&
-                    ((((((&right.maxs.x)[a]))+((m_epsilon))))>=((low))))
-                    { (&testRight.mins.x)[a]=-1e9f; (&testRight.maxs.x)[a]=1e9f; }
+            if (m_epsilon > fabsf(component(bounds.maxs, a) - component(bounds.mins, a)))  // [CHOSEN, not recovered] form of epsilon test chosen
+            {
+                if (component(bounds.mins, a) >= component(left.mins, a) - m_epsilon  // [CHOSEN, not recovered] form of epsilon test chosen
+                    && component(left.maxs, a) + m_epsilon >= component(bounds.mins, a))  // [CHOSEN, not recovered] form of epsilon test chosen
+                {
+                    component(testLeft.mins, a) = -1e9f;
+                    component(testLeft.maxs, a) = 1e9f;
+                }
+                if (component(bounds.mins, a) >= component(right.mins, a) - m_epsilon  // [CHOSEN, not recovered] form of epsilon test chosen
+                    && component(right.maxs, a) + m_epsilon >= component(bounds.mins, a))  // [CHOSEN, not recovered] form of epsilon test chosen
+                {
+                    component(testRight.mins, a) = -1e9f;
+                    component(testRight.maxs, a) = 1e9f;
+                }
             }
 #else
+            const float low = (&bounds.mins.x)[a];
             if (fabsf((&bounds.maxs.x)[a] - low) < m_epsilon)
             {
                 if (low >= (&left.mins.x)[a] - m_epsilon && (&left.maxs.x)[a] + m_epsilon >= low)
@@ -685,12 +702,8 @@ void BspBuilder::partition(const std::vector<BspBuilderFace*>& faces, const AABB
             }
 #endif
         }
-        const bool intersectsLeft = bounds.maxs.x > testLeft.mins.x && testLeft.maxs.x > bounds.mins.x
-            && bounds.maxs.y > testLeft.mins.y && testLeft.maxs.y > bounds.mins.y
-            && bounds.maxs.z > testLeft.mins.z && testLeft.maxs.z > bounds.mins.z;
-        const bool intersectsRight = bounds.maxs.x > testRight.mins.x && testRight.maxs.x > bounds.mins.x
-            && bounds.maxs.y > testRight.mins.y && testRight.maxs.y > bounds.mins.y
-            && bounds.maxs.z > testRight.mins.z && testRight.maxs.z > bounds.mins.z;
+        const bool intersectsLeft = boundsOverlap(bounds, testLeft);  // [CHOSEN, not recovered] call of helper with guessed name
+        const bool intersectsRight = boundsOverlap(bounds, testRight);  // [CHOSEN, not recovered] call of helper with guessed name
         if (intersectsLeft && triangleToAABBIntersection(testLeft.mins, testLeft.maxs,
             m_vertices[static_cast<unsigned short>(faces[i]->face->v0)],
             m_vertices[static_cast<unsigned short>(faces[i]->face->v1)],

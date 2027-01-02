@@ -1595,6 +1595,15 @@ static inline void rotateInto(const Mat4& m, const Vec3& v, Vec3& out) // [CHOSE
             m.m[2] * v.x + m.m[6] * v.y + m.m[10] * v.z);
 }
 
+static inline void addElements(Vec3& sum, const Vec3& v) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of an invented helper
+    float* dst = &sum.x; // [CHOSEN, not recovered] body of an invented helper
+    const float* src = &v.x; // [CHOSEN, not recovered] body of an invented helper
+    dst[0] += src[0]; // [CHOSEN, not recovered] body of an invented helper
+    dst[1] += src[1]; // [CHOSEN, not recovered] body of an invented helper
+    dst[2] += src[2]; // [CHOSEN, not recovered] body of an invented helper
+} // [CHOSEN, not recovered] body of an invented helper
+
 void PhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, float areaX,
                                                 float velocityFactor)
 {
@@ -1761,36 +1770,49 @@ const Vec3& PhysicsNode::getInverseInertia() // [CHOSEN, not recovered] place in
 
 void PhysicsNode::updateRotationalDragAdvanced(float areaZ, float areaY, float areaX,
                                                 float velocityFactor)
-/* RECON: different 33:52058 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
-     
-    using namespace drag_arithmetic;
-    if (!m_enabled || m_isPlatformPhysics) return;
-    const Mat4& transformation=getAbsoluteTransformation();
-    const float coefficient=((float)((((velocityFactor))*((m_drag)))));
-    const Vec3 speed=m_rotationalSpeed;
-    Vector speedVector;
-    speedVector.x=speed.x;
-    speedVector.y=speed.y;
-    speedVector.z=speed.z;
-    const float scale=((float)(((((root(squared(speedVector)))*((coefficient))))/((m_mass)))));
-    const Vec3 px=project(speed,transformation.m,true);
-    const float sx=(((((areaZ))+((areaY))))*((scale)));
-    Vec3 sum(((float)((((px.x))*(sx)))),((float)((((px.y))*(sx)))),((float)(((sx)*((px.z))))));
-    const float yz=(((areaZ))+((areaX)));
-    accumulate(sum,project(speed,transformation.m+4,false),((yz)*((scale))));
-    const Vector step=lastStep(sum,project(speed,transformation.m+8,false),(((scale))*((((float)(yz))))));
-    const float dx=(((clipped(speed.x,step.x)))*((30)));
-    const float dy=(((clipped(speed.y,step.y)))*((30)));
-    const float dz=(((clipped(speed.z,step.z)))*((30)));
-    const float x=((-dx)+((m_rotationalAcceleration.x)));
-    m_rotationalAcceleration.x=((float)(x));
-    m_rotationalAcceleration.y=((float)(((-dy)+((m_rotationalAcceleration.y)))));
-    m_rotationalAcceleration.z=((float)(((-dz)+((m_rotationalAcceleration.z)))));
-     
-    if (((fabsf(x))<((EPS)))) m_rotationalAcceleration.x=0;
-    if (fabsf(m_rotationalAcceleration.y)<EPS) m_rotationalAcceleration.y=0;
-    if (fabsf(m_rotationalAcceleration.z)<EPS) m_rotationalAcceleration.z=0;
+    if (!m_enabled || m_isPlatformPhysics)
+        return;
+
+    const Mat4& transformation = getAbsoluteTransformation();
+    float scale = velocityFactor * m_drag * lengthOf(m_rotationalSpeed); // [CHOSEN, not recovered] call of an invented helper
+    scale /= m_mass;
+
+    Vec3 part((&m_rotationalSpeed.x)[0], (&m_rotationalSpeed.x)[1], (&m_rotationalSpeed.x)[2]); // [CHOSEN, not recovered] element access form guessed
+    projectInPlace(part, transformation.m); // [CHOSEN, not recovered] call of an invented helper
+    Vec3 drag = vecScale(part, scale * (areaZ + areaY)); // [CHOSEN, not recovered] helper form guessed
+
+    part.set(m_rotationalSpeed.x, m_rotationalSpeed.y, m_rotationalSpeed.z); // [CHOSEN, not recovered] copy form guessed
+    projectInPlace(part, transformation.m + 4); // [CHOSEN, not recovered] call of an invented helper
+    float sideScale = scale * (areaZ + areaX); // [CHOSEN, not recovered] variable and its name guessed
+    addElements(drag, vecScale(part, sideScale)); // [CHOSEN, not recovered] calls of invented helpers
+
+    part.set(m_rotationalSpeed.x, m_rotationalSpeed.y, m_rotationalSpeed.z); // [CHOSEN, not recovered] copy form guessed
+    projectInPlace(part, transformation.m + 8); // [CHOSEN, not recovered] call of an invented helper
+    sideScale = scale * (areaZ + areaX); // [CHOSEN, not recovered] variable and its name guessed
+    addElements(drag, vecScale(part, sideScale)); // [CHOSEN, not recovered] calls of invented helpers
+
+    float updateRate = 30.0f; // [CHOSEN, not recovered] name and place of the constant guessed
+    scaleInPlace(drag, 1.0f / updateRate); // [CHOSEN, not recovered] call of an invented helper
+    if (m_rotationalSpeed.x < 0.0f)
+        drag.x = largerOf(m_rotationalSpeed.x, drag.x); // [CHOSEN, not recovered] call of an invented helper
+    else
+        drag.x = smallerOf(m_rotationalSpeed.x, drag.x); // [CHOSEN, not recovered] call of an invented helper
+    if (m_rotationalSpeed.y < 0.0f)
+        drag.y = largerOf(m_rotationalSpeed.y, drag.y); // [CHOSEN, not recovered] call of an invented helper
+    else
+        drag.y = smallerOf(m_rotationalSpeed.y, drag.y); // [CHOSEN, not recovered] call of an invented helper
+    if (m_rotationalSpeed.z < 0.0f)
+        drag.z = largerOf(m_rotationalSpeed.z, drag.z); // [CHOSEN, not recovered] call of an invented helper
+    else
+        drag.z = smallerOf(m_rotationalSpeed.z, drag.z); // [CHOSEN, not recovered] call of an invented helper
+    scaleInPlace(drag, updateRate); // [CHOSEN, not recovered] call of an invented helper
+
+    addElements(m_rotationalAcceleration, negated(drag)); // [CHOSEN, not recovered] calls of invented helpers
+    if (fabsf(m_rotationalAcceleration.x) < EPS) m_rotationalAcceleration.x = 0.0f; // [CHOSEN, not recovered] tolerance value is unproven
+    if (fabsf(m_rotationalAcceleration.y) < EPS) m_rotationalAcceleration.y = 0.0f; // [CHOSEN, not recovered] tolerance value is unproven
+    if (fabsf(m_rotationalAcceleration.z) < EPS) m_rotationalAcceleration.z = 0.0f; // [CHOSEN, not recovered] tolerance value is unproven
 #else
     if (!m_enabled || m_isPlatformPhysics)
         return;

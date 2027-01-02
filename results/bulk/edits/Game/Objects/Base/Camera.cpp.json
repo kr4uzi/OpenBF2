@@ -343,6 +343,118 @@
     {
       "new": "    setCameraVector(m_traceOrigin, m_defaultTransformation.m[12], // [CHOSEN, not recovered] helper stands for a set call\n",
       "old": "    setCameraVector(m_traceOrigin, m_defaultTransformation.m[12],\n"
+    },
+    {
+      "new": "\ninline Vec3 cameraVectorDifference(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] invented helper, vector minus operator\n{\n    const float* const p = &a.x; // [CHOSEN, not recovered] part of invented helper\n    const float* const q = &b.x; // [CHOSEN, not recovered] part of invented helper\n    return Vec3(p[0] - q[0], p[1] - q[1], p[2] - q[2]); // [CHOSEN, not recovered] part of invented helper\n}\n\ninline Vec3 cameraVectorSum(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] invented helper, vector plus operator\n{\n    const float* const p = &a.x; // [CHOSEN, not recovered] part of invented helper\n    const float* const q = &b.x; // [CHOSEN, not recovered] part of invented helper\n    return Vec3(p[0] + q[0], p[1] + q[1], p[2] + q[2]); // [CHOSEN, not recovered] part of invented helper\n}\n\ninline Vec3 cameraVectorProduct(float scale, const Vec3& v) // [CHOSEN, not recovered] invented helper, scalar times vector operator\n{\n    return Vec3(scale * v.x, scale * v.y, scale * v.z); // [CHOSEN, not recovered] part of invented helper\n}\n\ninline void cameraAddVector(Vec3& v, const Vec3& offset) // [CHOSEN, not recovered] invented helper, vector plus-assign operator\n{\n    float* const to = &v.x; // [CHOSEN, not recovered] part of invented helper\n    const float* const from = &offset.x; // [CHOSEN, not recovered] part of invented helper\n    to[0] += from[0]; // [CHOSEN, not recovered] part of invented helper\n    to[1] += from[1]; // [CHOSEN, not recovered] part of invented helper\n    to[2] += from[2]; // [CHOSEN, not recovered] part of invented helper\n}\n\ninline Vec3 cameraScaledVector(const Vec3& v, float scale)\n",
+      "old": "\ninline Vec3 cameraScaledVector(const Vec3& v, float scale)\n"
+    },
+    {
+      "new": "    if (fabsf(lengthSquared - 1.0f) < 1.1920929e-7f) // [CHOSEN, not recovered] tolerance value kept unproven\n        return;\n    if (fabsf(lengthSquared) < 1.1920929e-7f) // [CHOSEN, not recovered] tolerance value kept unproven\n",
+      "old": "    if (fabsf(lengthSquared - 1.0f) >= 1.1920929e-7f)\n"
+    },
+    {
+      "new": "        v.x = 0.0f;\n        v.y = 0.0f;\n        v.z = 0.0f;\n    }\n    else\n    {\n        const float inverseLength = 1.0f / sqrtf(lengthSquared);\n        v.x *= inverseLength;\n        v.y *= inverseLength;\n        v.z *= inverseLength;\n",
+      "old": "        if (fabsf(lengthSquared) >= 1.1920929e-7f)\n        {\n            const float inverseLength = 1.0f / sqrtf(lengthSquared);\n            v.x *= inverseLength;\n            v.y *= inverseLength;\n            v.z *= inverseLength;\n        }\n        else\n        {\n            v.x = 0.0f;\n            v.y = 0.0f;\n            v.z = 0.0f;\n        }\n"
+    },
+    {
+      "new": "    IPlayerControlObject* pco = findPlayerControlObject(this);\n    IPlayer* occupant = 0;\n    if (pco)\n        occupant = pco->getOccupingPlayer();\n",
+      "old": "    IPlayerControlObject* pco = 0;\n    for (IObject* object = this; object; object = object->getParent())\n    {\n        pco = static_cast<IPlayerControlObject*>(\n            object->queryInterface(IID_IPlayerControlObject));\n        if (pco)\n            break;\n    }\n"
+    },
+    {
+      "new": "",
+      "old": "    IPlayer* occupant = pco ? pco->getOccupingPlayer() : 0;\n"
+    },
+    {
+      "new": "    cameraAddVector(m_traceAhead, cameraVectorDifference(getAbsolutePosition(), m_traceOrigin)); // [CHOSEN, not recovered] calls of invented helpers\n",
+      "old": "    const Vec3& cameraPosition = getAbsolutePosition();\n    m_traceAhead.x += cameraPosition.x - m_traceOrigin.x;\n    m_traceAhead.y += cameraPosition.y - m_traceOrigin.y;\n    m_traceAhead.z += cameraPosition.z - m_traceOrigin.z;\n"
+    },
+    {
+      "new": "    if (traceObject\n        && sqrtf(cameraLengthSquared(cameraVectorDifference( // [CHOSEN, not recovered] call of invented helper\n               traceObject->getAbsolutePosition(), getAbsolutePosition()))) > 2.0f) // [CHOSEN, not recovered] distance value kept unproven\n",
+      "old": "    bool followedTraceObject = false;\n    if (traceObject)\n"
+    },
+    {
+      "new": "        const Vec3& tracePosition = traceObject->getAbsolutePosition(); // [CHOSEN, not recovered] named local is guessed\n        cameraAddVector(m_traceAhead, cameraVectorProduct( // [CHOSEN, not recovered] calls of invented helpers\n            0.2f, cameraVectorDifference(tracePosition, m_traceAhead))); // [CHOSEN, not recovered] invented helper, factor kept unproven\n    }\n    else\n    {\n        Vec3 traceDirection = cameraVectorDifference(m_traceAhead, getAbsolutePosition()); // [CHOSEN, not recovered] call of invented helper\n        cameraNormalize(traceDirection);\n\n        const Vec3& forward =\n            *reinterpret_cast<const Vec3*>(&getParent()->getAbsoluteTransformation().m[8]);\n        const float alignment = forward.x * traceDirection.x\n                              + forward.y * traceDirection.y\n                              + forward.z * traceDirection.z;\n        if (fabsf(alignment) > 0.89999998f) // [CHOSEN, not recovered] limit value kept unproven\n",
+      "old": "        const Vec3& tracePosition = traceObject->getAbsolutePosition();\n        const Vec3& here = getAbsolutePosition();\n        const Vec3 separation(\n            tracePosition.x - here.x,\n            tracePosition.y - here.y,\n            tracePosition.z - here.z\n        );\n        if (sqrtf(cameraLengthSquared(separation)) > 2.0f)\n"
+    },
+    {
+      "new": "            copyCameraVector(m_traceAhead, cameraVectorSum(getAbsolutePosition(), vec3Scaled( // [CHOSEN, not recovered] calls of invented helpers\n                *reinterpret_cast<const Vec3*>(&getParent()->getAbsoluteTransformation().m[8]),\n                20.0f))); // [CHOSEN, not recovered] distance value kept unproven\n        }\n        else\n        {\n            const Vec3 lookPosition = cameraVectorSum(getAbsolutePosition(), vec3Scaled( // [CHOSEN, not recovered] local name guessed, invented helpers\n                *reinterpret_cast<const Vec3*>(&getParent()->getAbsoluteTransformation().m[8]),\n                20.0f)); // [CHOSEN, not recovered] distance value kept unproven\n            cameraAddVector(m_traceAhead, cameraVectorProduct( // [CHOSEN, not recovered] calls of invented helpers\n                0.1f, cameraVectorDifference(lookPosition, m_traceAhead))); // [CHOSEN, not recovered] invented helper, factor kept unproven\n",
+      "old": "            const Vec3& currentTracePosition = traceObject->getAbsolutePosition();\n            m_traceAhead.x += (currentTracePosition.x - m_traceAhead.x) * 0.2f;\n            m_traceAhead.y += (currentTracePosition.y - m_traceAhead.y) * 0.2f;\n            m_traceAhead.z += (currentTracePosition.z - m_traceAhead.z) * 0.2f;\n            followedTraceObject = true;\n"
+    },
+    {
+      "new": "    const Vec3& up =\n        *reinterpret_cast<const Vec3*>(&getParent()->getAbsoluteTransformation().m[4]);\n",
+      "old": "    if (!followedTraceObject)\n    {\n        const Vec3& here = getAbsolutePosition();\n        Vec3 traceDirection(\n            m_traceAhead.x - here.x,\n            m_traceAhead.y - here.y,\n            m_traceAhead.z - here.z\n        );\n        cameraNormalize(traceDirection);\n\n        const Mat4& parentTransformation = getParent()->getAbsoluteTransformation();\n        const float alignment = traceDirection.x * parentTransformation.m[8]\n                              + traceDirection.y * parentTransformation.m[9]\n                              + traceDirection.z * parentTransformation.m[10];\n        if (fabsf(alignment) <= 0.89999998f)\n        {\n            const Vec3& currentPosition = getAbsolutePosition();\n            const Mat4& currentParentTransformation = getParent()->getAbsoluteTransformation();\n            m_traceAhead.x += (currentPosition.x + currentParentTransformation.m[8] * 20.0f\n                             - m_traceAhead.x) * 0.1f;\n            m_traceAhead.y += (currentPosition.y + currentParentTransformation.m[9] * 20.0f\n                             - m_traceAhead.y) * 0.1f;\n            m_traceAhead.z += (currentPosition.z + currentParentTransformation.m[10] * 20.0f\n                             - m_traceAhead.z) * 0.1f;\n        }\n        else\n        {\n            const Vec3& currentPosition = getAbsolutePosition();\n            const Mat4& currentParentTransformation = getParent()->getAbsoluteTransformation();\n            m_traceAhead.x = currentPosition.x + currentParentTransformation.m[8] * 20.0f;\n            m_traceAhead.y = currentPosition.y + currentParentTransformation.m[9] * 20.0f;\n            m_traceAhead.z = currentPosition.z + currentParentTransformation.m[10] * 20.0f;\n        }\n    }\n\n    const Mat4& parentTransformation = getParent()->getAbsoluteTransformation();\n    const Vec3 up(\n        parentTransformation.m[4], parentTransformation.m[5], parentTransformation.m[6]\n    );\n"
+    },
+    {
+      "new": "    m_traceOrigin.set(m_defaultTransformation.m[12], m_defaultTransformation.m[13],\n                      m_defaultTransformation.m[14]);\n",
+      "old": "    m_traceOrigin.x = m_defaultTransformation.m[12];\n    m_traceOrigin.y = m_defaultTransformation.m[13];\n    m_traceOrigin.z = m_defaultTransformation.m[14];\n"
+    },
+    {
+      "new": "    const float lengthSquared = cameraLengthSquared(v); // [CHOSEN, not recovered] branch layout of helper chosen\n",
+      "old": "    const float lengthSquared = cameraLengthSquared(v);\n"
+    },
+    {
+      "new": "    if (fabsf(lengthSquared - 1.0f) < 1.1920929e-7f) // [CHOSEN, not recovered] tolerance value kept unproven\n        return; // [CHOSEN, not recovered] branch layout of helper chosen\n    if (fabsf(lengthSquared) < 1.1920929e-7f) // [CHOSEN, not recovered] tolerance value kept unproven\n",
+      "old": "    if (fabsf(lengthSquared - 1.0f) < 1.1920929e-7f) // [CHOSEN, not recovered] tolerance value kept unproven\n        return;\n    if (fabsf(lengthSquared) < 1.1920929e-7f) // [CHOSEN, not recovered] tolerance value kept unproven\n"
+    },
+    {
+      "new": "        v.x = 0.0f; // [CHOSEN, not recovered] branch layout of helper chosen\n        v.y = 0.0f; // [CHOSEN, not recovered] branch layout of helper chosen\n        v.z = 0.0f; // [CHOSEN, not recovered] branch layout of helper chosen\n",
+      "old": "        v.x = 0.0f;\n        v.y = 0.0f;\n        v.z = 0.0f;\n"
+    },
+    {
+      "new": "    }\n    else // [CHOSEN, not recovered] branch layout of helper chosen\n    {\n        const float inverseLength = 1.0f / sqrtf(lengthSquared); // [CHOSEN, not recovered] branch layout of helper chosen\n        v.x *= inverseLength; // [CHOSEN, not recovered] branch layout of helper chosen\n        v.y *= inverseLength; // [CHOSEN, not recovered] branch layout of helper chosen\n        v.z *= inverseLength; // [CHOSEN, not recovered] branch layout of helper chosen\n",
+      "old": "    }\n    else\n    {\n        const float inverseLength = 1.0f / sqrtf(lengthSquared);\n        v.x *= inverseLength;\n        v.y *= inverseLength;\n        v.z *= inverseLength;\n"
+    },
+    {
+      "new": "    assignCameraMatrix(m_externCameraTrans, transform); // [CHOSEN, not recovered] call of invented helper\n",
+      "old": "    assignCameraMatrix(m_externCameraTrans, transform);\n"
+    },
+    {
+      "new": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMInside(deltaTime)); // [CHOSEN, not recovered] call of invented helper\n",
+      "old": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMInside(deltaTime));\n"
+    },
+    {
+      "new": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMNose(deltaTime)); // [CHOSEN, not recovered] call of invented helper\n",
+      "old": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMNose(deltaTime));\n"
+    },
+    {
+      "new": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMChase(deltaTime, false)); // [CHOSEN, not recovered] call of invented helper\n",
+      "old": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMChase(deltaTime, false));\n"
+    },
+    {
+      "new": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMChase(deltaTime, true)); // [CHOSEN, not recovered] call of invented helper\n",
+      "old": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMChase(deltaTime, true));\n"
+    },
+    {
+      "new": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMFlyBy(deltaTime)); // [CHOSEN, not recovered] call of invented helper\n",
+      "old": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMFlyBy(deltaTime));\n"
+    },
+    {
+      "new": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMTrace(deltaTime)); // [CHOSEN, not recovered] call of invented helper\n",
+      "old": "        assignCameraMatrix(m_defaultTransformation, getTransformationCVMTrace(deltaTime));\n"
+    },
+    {
+      "new": "        assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation()); // [CHOSEN, not recovered] call of invented helper\n",
+      "old": "        assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());\n"
+    },
+    {
+      "new": "{\n    assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation()); // [CHOSEN, not recovered] call of invented helper\n    if (!isDedicated())\n",
+      "old": "{\n    assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());\n    if (!isDedicated())\n"
+    },
+    {
+      "new": "{\n    IPlayerControlObject* pco = findPlayerControlObject(this); // [CHOSEN, not recovered] helper call form chosen\n    IPlayer* occupant = 0;\n    if (pco) // [CHOSEN, not recovered] form of occupant test chosen\n",
+      "old": "{\n    IPlayerControlObject* pco = findPlayerControlObject(this);\n    IPlayer* occupant = 0;\n    if (pco)\n"
+    },
+    {
+      "new": "    const Vec3& up = // [CHOSEN, not recovered] named local reference is guessed\n",
+      "old": "    const Vec3& up =\n"
+    },
+    {
+      "new": "    m_traceOrigin.set(m_defaultTransformation.m[12], m_defaultTransformation.m[13], // [CHOSEN, not recovered] form of set call chosen\n",
+      "old": "    m_traceOrigin.set(m_defaultTransformation.m[12], m_defaultTransformation.m[13],\n"
+    },
+    {
+      "new": "    m_chaseDistance = 0.0f;                       \n    assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation()); // [CHOSEN, not recovered] call of invented helper\n    setCameraVector(m_traceOrigin, m_defaultTransformation.m[12], // [CHOSEN, not recovered] helper stands for a set call\n",
+      "old": "    m_chaseDistance = 0.0f;                       \n    assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());\n    setCameraVector(m_traceOrigin, m_defaultTransformation.m[12], // [CHOSEN, not recovered] helper stands for a set call\n"
     }
   ],
   "version": 1

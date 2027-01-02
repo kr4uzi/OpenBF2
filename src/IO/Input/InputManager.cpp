@@ -1,13 +1,13 @@
 /* RECON: partial 33:4721 */ #line 1 "IO/Input/InputManager.cpp"
  
 
-#include "InputManager.h"
+#include "InputManager.h" // [CHOSEN, not recovered] retained class declaration include
 #include "../../IO/IInputFilter.h"
 #include "../../Core/Ids.h"                 
-#include "../../Core/Debug.h"               
+#include "../../Core/Debug.h" // [CHOSEN, not recovered] retained diagnostic declaration include
 
 #include <cstring>                          
-#include <new>
+#include <new> // [CHOSEN, not recovered] retained allocation header from original file
 
 namespace dice {
 namespace hfe {
@@ -46,6 +46,17 @@ inline void clearPlayerInput(PlayerInput& input)
     std::memset(&input, 0, PLAYER_INPUT_LOGICAL_SIZE);
 }
 
+template <class T, unsigned int N> // [CHOSEN, not recovered] local helper uses existing input dimensions
+inline void initializeSample(Input<T, N>& sample) // [CHOSEN, not recovered] local helper for observed sample stores
+/* RECON: unverified */ { // [CHOSEN, not recovered] local sample initializer body
+    sample.mappingFlags = 0; // [CHOSEN, not recovered] inferred grouping of zeroed words
+    sample.dword0 = 0; // [CHOSEN, not recovered] inferred order of analogue words
+    sample.dword1 = 0; // [CHOSEN, not recovered] inferred order of analogue words
+    sample.flag = 0; // [CHOSEN, not recovered] inferred source order of flag store
+    for (unsigned int i = 0; i < N; ++i) // [CHOSEN, not recovered] loop form inferred from unsigned compare
+        sample.inputs[i] = 0.0f; // [CHOSEN, not recovered] typed zero inferred from input layout
+} // [CHOSEN, not recovered] local sample initializer body
+
 template <class InputType>
 inline void setAnalogueBit(InputType& input, unsigned int index, bool analogue)
 /* RECON: unverified */ {
@@ -74,54 +85,6 @@ float inputSampleLatency = 0.0f;
  
 
  
- 
- 
-InputManager::InputManager()
-    : m_refCount(1)
-    , m_spareGameSample(0)               
-    , m_sparePlayerSample(0)             
-    , m_defaultGameControlMap(0)
-    , m_defaultPlayerControlMap(0)
-    , m_gameControlMap(0)
-    , m_playerControlMap(0)
-    , m_filterHead(0)
-    , m_writeIndex(0)
-    , m_nextUnread(0)
-    , m_maxEntries(16)
-    , m_gameSamples(0)                   
-    , m_playerSamples(0)                 
-    , m_playerInputDelay(0)
-/* RECON: different 33:28385 33:59211 */ {
-     
-    m_gameSamples = new GameInput[16];
-    for (int i = 0; i < 16; ++i)
-        clearGameInput(m_gameSamples[i]);
-
-    if (m_gameSamples == 0)              
-        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 38, "")
-            << "Unable to allocate memory to Input";
-
-     
-    m_playerSamples = new PlayerInput[m_maxEntries];
-    for (int i = 0; i < m_maxEntries; ++i)
-        clearPlayerInput(m_playerSamples[i]);
-
-    if (m_playerSamples == 0)            
-        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 44, "")
-            << "Unable to allocate memory to Input";
-
-     
-    m_spareGameSample = new GameInput;
-    clearGameInput(*m_spareGameSample);
-
-    m_sparePlayerSample = new PlayerInput;
-    clearPlayerInput(*m_sparePlayerSample);
-
-    if (m_spareGameSample == 0 || m_sparePlayerSample == 0)          
-        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 52, "")
-            << "unabled to alloc memory";                            
-}
-
  
  
 InputManager::~InputManager()
@@ -251,6 +214,59 @@ PlayerInput* InputManager::getNewPlayerInputSample()
     }
 
     return sample;
+}
+
+InputManager::InputManager() // [CHOSEN, not recovered] placement chosen to preserve getter registers
+    : m_refCount(1) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_defaultGameControlMap(0) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_defaultPlayerControlMap(0) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_gameControlMap(0) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_playerControlMap(0) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_filterHead(0) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_writeIndex(0) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_nextUnread(0) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_maxEntries(16) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_gameSamples(0) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_playerSamples(0) // [CHOSEN, not recovered] initializer form inferred from member stores
+    , m_playerInputDelay(0) // [CHOSEN, not recovered] initializer form inferred from member stores
+/* RECON: different 33:28385 33:59211 */ {
+    int gameCount = m_maxEntries; // [CHOSEN, not recovered] count source inferred from initialized capacity
+    GameInput* gameSamples = new GameInput[gameCount]; // [CHOSEN, not recovered] local base pointer for array allocation
+    GameInput* gameSample = gameSamples; // [CHOSEN, not recovered] inferred separate moving pointer
+    for (int i = gameCount - 1; i != -1; --i) // [CHOSEN, not recovered] explicit countdown matches minus one comparison
+    {
+        initializeSample(*gameSample); // [CHOSEN, not recovered] local helper initializes each game sample
+        ++gameSample; // [CHOSEN, not recovered] advance after input zeroing loop
+    }
+    m_gameSamples = gameSamples; // [CHOSEN, not recovered] local assignment follows initialization loop
+    if (m_gameSamples == 0) // [CHOSEN, not recovered] null check spelling inferred from test
+        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 38, "").getStream() // [CHOSEN, not recovered] stream form follows player sample getter
+            << "Unable to allocate memory to Input";
+
+    int playerCount = m_maxEntries; // [CHOSEN, not recovered] count source inferred from initialized capacity
+    PlayerInput* playerSamples = new PlayerInput[playerCount]; // [CHOSEN, not recovered] local base pointer for array allocation
+    PlayerInput* playerSample = playerSamples; // [CHOSEN, not recovered] inferred separate moving pointer
+    for (int i = playerCount - 1; i != -1; --i) // [CHOSEN, not recovered] explicit countdown matches minus one comparison
+    {
+        initializeSample(*playerSample); // [CHOSEN, not recovered] local helper initializes each player sample
+        ++playerSample; // [CHOSEN, not recovered] advance after input zeroing loop
+    }
+    m_playerSamples = playerSamples; // [CHOSEN, not recovered] local assignment follows initialization loop
+    if (m_playerSamples == 0) // [CHOSEN, not recovered] null check spelling inferred from test
+        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 44, "").getStream() // [CHOSEN, not recovered] stream form follows player sample getter
+            << "Unable to allocate memory to Input";
+
+    GameInput* spareGameSample = new GameInput; // [CHOSEN, not recovered] local before publishing initialized game sample
+    initializeSample(*spareGameSample); // [CHOSEN, not recovered] local helper for spare game sample
+    m_spareGameSample = spareGameSample; // [CHOSEN, not recovered] local assignment follows initialization loop
+
+    PlayerInput* sparePlayerSample = new PlayerInput; // [CHOSEN, not recovered] local before publishing initialized player sample
+    initializeSample(*sparePlayerSample); // [CHOSEN, not recovered] local helper for spare player sample
+    m_sparePlayerSample = sparePlayerSample; // [CHOSEN, not recovered] local assignment follows initialization loop
+
+    if (m_spareGameSample == 0 || m_sparePlayerSample == 0) // [CHOSEN, not recovered] short circuit form inferred from tests
+        Debug(DebugTypeError, "IO/Input/InputManager.cpp", 52, "").getStream() // [CHOSEN, not recovered] stream form follows player sample getter
+            << "unabled to alloc memory";
 }
 
 static int stub_15(int*) /* RECON: stub 33:28258 */ { int a[40]; a[0] = 0; stub_15(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_15(a); } return x+y+z; }  
