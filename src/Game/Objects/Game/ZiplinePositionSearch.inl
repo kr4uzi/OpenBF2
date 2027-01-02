@@ -22,7 +22,7 @@ for(unsigned pass=0;pass<2;++pass)
         {
             for(int directionIndex=0;directionIndex<=23;++directionIndex)
             {
-                Vec3 direction=zipline_motion_arithmetic::searchDirection(kZiplineSearchDirections[directionIndex],radiusIndex);
+                Vec3 direction=zipline_motion_arithmetic::searchDirection(positionsToCheck[directionIndex],radiusIndex); // [CHOSEN, not recovered] same table under its recovered name
                 if(objectManager->intersectLine(hitObject,hitPoint,hitNormal,hitPart,
                     shelf,direction,&predicator,false,false,true,true,0))continue;
                 if(pass==0)

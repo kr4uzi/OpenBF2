@@ -7,6 +7,10 @@
     {
       "new": "                for(std::vector<IObject*>::iterator it=objects.begin();it!=objects.end();++it)\n",
       "old": "                for(__typeof__(objects.begin()) it = objects.begin();it!=objects.end();++it)\n"
+    },
+    {
+      "new": "                Vec3 direction=zipline_motion_arithmetic::searchDirection(positionsToCheck[directionIndex],radiusIndex); // [CHOSEN, not recovered] same table under its recovered name\n",
+      "old": "                Vec3 direction=zipline_motion_arithmetic::searchDirection(kZiplineSearchDirections[directionIndex],radiusIndex);\n"
     }
   ],
   "version": 1

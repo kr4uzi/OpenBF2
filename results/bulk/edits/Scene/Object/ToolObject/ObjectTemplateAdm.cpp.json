@@ -627,6 +627,18 @@
     {
       "new": "        objectTemplate = *it; // [CHOSEN, not recovered] statement form chosen\n",
       "old": "        objectTemplate = *it;\n"
+    },
+    {
+      "new": "bool ObjectTemplateAdm::saveVehicleTemplate(const world::IObjectTemplate* objectTemplate, const std::string&)  // [CHOSEN, not recovered] sibling parameter name and unnamed string\n",
+      "old": "\nbool ObjectTemplateAdm::saveVehicleTemplate(const world::IObjectTemplate* objectTemplate,\n                                            const std::string&)\n"
+    },
+    {
+      "new": "    StringHash<std::string> saved;  // [CHOSEN, not recovered] local name follows sibling functions\n    std::string name = objectTemplate->getName();  // [CHOSEN, not recovered] local name and copy syntax inferred\n    if (objectTemplate->getFlags() & 1)  // [CHOSEN, not recovered] positive test follows saveTemporaryVehicleTemplate\n    {\n        const std::string& key = objectTemplate->getName();  // [CHOSEN, not recovered] local reference follows sibling functions\n        const unsigned int bucket = saved.bucketOf(key);  // [CHOSEN, not recovered] local and inline helper names inferred\n        if (!saved.exists(key, bucket))  // [CHOSEN, not recovered] nested test follows saveTemporaryVehicleTemplate\n        {\n            saved.add(key, bucket);  // [CHOSEN, not recovered] inline insertion helper name inferred\n            io::File file;  // [CHOSEN, not recovered] local name follows sibling functions\n            if (!file.open(\"Objects/Vehicles/Assembly/\" + objectTemplate->getName() + \"/Objects.con\",  // [CHOSEN, not recovered] negated open and path expression inferred\n                           static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))  // [CHOSEN, not recovered] enum cast syntax follows sibling functions\n                return false;  // [CHOSEN, not recovered] early return follows separate file cleanup\n            saveVehiclesTemplateHierarchy(file.getStream(), objectTemplate, saved);  // [CHOSEN, not recovered] inline stream argument follows sibling functions\n            return true;  // [CHOSEN, not recovered] success return inside nested tests\n        }\n    }\n    return false;  // [CHOSEN, not recovered] shared failure return follows sibling functions\n",
+      "old": "    StringHash<std::string> saved;\n    std::string name = objectTemplate->getName();\n    if (!(objectTemplate->getFlags() & 1))\n        return false;\n    const std::string& key = objectTemplate->getName();\n    const unsigned int bucket = saved.bucketOf(key);\n    if (saved.exists(key, bucket))\n        return false;\n    saved.add(key, bucket);  // [CHOSEN, not recovered] same insertion as matching sibling functions\n    io::File file;\n    if (file.open(\"Objects/Vehicles/Assembly/\" + objectTemplate->getName() + \"/Objects.con\",\n                  static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)\n        return false;\n    saveVehiclesTemplateHierarchy(file.getStream(), objectTemplate, saved);\n    return true;\n"
+    },
+    {
+      "new": "}\n \nbool ObjectTemplateAdm::saveTemporaryVehicleTemplate(const world::IObjectTemplate* objectTemplate,  // [CHOSEN, not recovered] parameter name follows sibling functions\n",
+      "old": "}\n\n \nbool ObjectTemplateAdm::saveTemporaryVehicleTemplate(const world::IObjectTemplate* objectTemplate,  // [CHOSEN, not recovered] parameter name follows sibling functions\n"
     }
   ],
   "version": 1

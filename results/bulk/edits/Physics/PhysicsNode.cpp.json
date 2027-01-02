@@ -487,6 +487,38 @@
     {
       "new": "        const Vec3 position(origin); // [CHOSEN, not recovered] copy and name guessed from load order\n        const Vec3 point(absolutePosition); // [CHOSEN, not recovered] copy and name guessed from load order\n        radius.x = point.x - position.x; // [CHOSEN, not recovered] statement form guessed\n        radius.y = point.y - position.y; // [CHOSEN, not recovered] statement form guessed\n        radius.z = point.z - position.z; // [CHOSEN, not recovered] statement form guessed\n    }\n    Vec3 moment; // [CHOSEN, not recovered] name guessed\n    moment.x = radius.y * friction.z - radius.z * friction.y; // [CHOSEN, not recovered] statement form guessed\n    moment.y = radius.z * friction.x - radius.x * friction.z; // [CHOSEN, not recovered] statement form guessed\n    moment.z = radius.x * friction.y - radius.y * friction.x; // [CHOSEN, not recovered] statement form guessed\n    {\n        float scale; // [CHOSEN, not recovered] shared variable and name guessed\n        const Vec3 average = vecProduct(vecTotal(vecProduct(m_rotationalFriction, scale = static_cast<float>(m_dwordF4)), moment), // [CHOSEN, not recovered] calls of invented helpers\n                                        scale = 1.0f / static_cast<float>(m_dwordF4 + 1)); // [CHOSEN, not recovered] assignment in the argument guessed\n        vecStore(m_rotationalFriction, average); // [CHOSEN, not recovered] call of an invented helper\n",
       "old": "        const Vec3 weighted = vec3Scaled(m_rotationalFriction, static_cast<float>(m_dwordF4));\n        const Vec3 sum = vec3Sum(weighted, moment);\n        const float inverse = 1.0f / static_cast<float>(m_dwordF4 + 1);\n        const Vec3 average = vec3Scaled(sum, inverse);\n        m_rotationalFriction.x = average.x;\n        m_rotationalFriction.y = average.y;\n        m_rotationalFriction.z = average.z;\n"
+    },
+    {
+      "new": "\nstatic inline float boxSizeX(LocalBoundingBox* box) { if (box->m_derivedDataDirty) box->calcRadius(); return box->m_size.x; } // [CHOSEN, not recovered] invented helper, direct member load in listing\nstatic inline float boxSizeY(LocalBoundingBox* box) { if (box->m_derivedDataDirty) box->calcRadius(); return box->m_size.y; } // [CHOSEN, not recovered] invented helper, direct member load in listing\nstatic inline float boxSizeZ(LocalBoundingBox* box) { if (box->m_derivedDataDirty) box->calcRadius(); return box->m_size.z; } // [CHOSEN, not recovered] invented helper, direct member load in listing\nstatic inline void setElements(Vec3& out, float x, float y, float z) { float* dst = &out.x; dst[0] = x; dst[1] = y; dst[2] = z; } // [CHOSEN, not recovered] invented helper, stores in listing order\nconst Vec3& PhysicsNode::getInverseInertia() // [CHOSEN, not recovered] place in file, for register state only\n",
+      "old": "\n \n \n \n \nconst Vec3& PhysicsNode::getInverseInertia() // [CHOSEN, not recovered] place in file, for register state only\n"
+    },
+    {
+      "new": "    if (!m_inverseInertiaValid)\n    {\n",
+      "old": "    if (m_inverseInertiaValid)\n        return m_inverseInertia;\n"
+    },
+    {
+      "new": "    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(L::collisionMesh(m_object));\n    if (mesh && !m_object->hasCollisionLod(1))\n    {\n        Debug(DEBUGTYPE_6, \"Physics/PhysicsNode.cpp\", 970, \"\")\n            << \"When calculation inertia there is no collision mesh for object \"\n            << L::objectTemplate(getObject())->getName();\n    }\n\n    if (mesh)\n",
+      "old": "    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(L::collisionMesh(m_object));\n    if (mesh)\n"
+    },
+    {
+      "new": "",
+      "old": "        if (!m_object->hasCollisionLod(1))\n        {\n            Debug(DEBUGTYPE_6, \"Physics/PhysicsNode.cpp\", 970, \"\")\n                << \"When calculation inertia there is no collision mesh for object \"\n                << L::objectTemplate(getObject())->getName();\n        }\n\n"
+    },
+    {
+      "new": "        float sx = boxSizeX(box); // [CHOSEN, not recovered] call of an invented helper\n        float sy = boxSizeY(box); // [CHOSEN, not recovered] call of an invented helper\n        float sz = boxSizeZ(box); // [CHOSEN, not recovered] call of an invented helper\n",
+      "old": "        const float sx = box->getSize().x;\n        const float sy = box->getSize().y;\n        const float sz = box->getSize().z;\n"
+    },
+    {
+      "new": "        sx *= sx; sy *= sy; sz *= sz; // [CHOSEN, not recovered] squares kept in same locals\n        setElements(m_inverseInertia, 3.0f / (sy + sz), 3.0f / (sx + sz), 3.0f / (sx + sy)); // [CHOSEN, not recovered] invented helper call, operand order guessed\n",
+      "old": "\n        m_inverseInertia=moment_arithmetic::inverseInertia(sx,sy,sz);\n"
+    },
+    {
+      "new": "    }\n    }\n    return m_inverseInertia;\n",
+      "old": "    }\n    return m_inverseInertia;\n"
+    },
+    {
+      "new": "}\n\n\nvoid PhysicsNode::updateRotationalDragAdvanced(float areaZ, float areaY, float areaX,\n",
+      "old": "}\n\n\n\nvoid PhysicsNode::updateRotationalDragAdvanced(float areaZ, float areaY, float areaX,\n"
     }
   ],
   "version": 1

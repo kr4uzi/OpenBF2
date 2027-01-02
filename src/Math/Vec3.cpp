@@ -866,92 +866,155 @@ void getBoxCentre(const Vec2& minimum, Vec2& centre, const Vec2& maximum)
  
 bool getBoxIntersections(const Vec2& a, const Vec2& b, const Vec2& c, const Vec2& d,
                          Vec2& outMinimum, Vec2& outMaximum)
-/* RECON: different 33:67107 */ {
+{
     float minimum;
     float maximum;
-    float collapsed = 0.0f;
-    bool collapse = false;
-    if (d.x > b.x)
+    float collapsedY = 0.0f; // [CHOSEN, not recovered] local name guessed
+    float collapsedX = 0.0f; // [CHOSEN, not recovered] local name guessed
+    bool collapse; // [CHOSEN, not recovered] name and missing initialiser guessed
+    if (b.x < d.x) // [CHOSEN, not recovered] operand order chosen by load order
     {
-        if (c.x > b.x)
+        if (b.x < c.x) // [CHOSEN, not recovered] operand order chosen by load order
             return false;
-        maximum = b.x;
-        if (b.x == c.x || c.x > a.x)
+        else if (b.x == c.x) // [CHOSEN, not recovered] else-if chain form guessed
+        {
             minimum = c.x;
+            maximum = b.x;
+            collapse = false;
+        }
+        else if (a.x < c.x) // [CHOSEN, not recovered] operand order chosen by load order
+        {
+            minimum = c.x;
+            maximum = b.x;
+            collapse = false;
+        }
         else
         {
             minimum = a.x;
+            maximum = b.x;
             collapse = true;
-            collapsed = b.y > d.y ? d.y : c.y;
+            collapsedY = d.y < b.y ? d.y : c.y; // [CHOSEN, not recovered] conditional expression form guessed
         }
     }
     else if (b.x == d.x)
     {
-        minimum = c.x > a.x ? c.x : a.x;
-        maximum = d.x;
+        if (a.x < c.x) // [CHOSEN, not recovered] operand order chosen by load order
+        {
+            minimum = c.x;
+            maximum = d.x;
+            collapse = false;
+        }
+        else
+        {
+            minimum = a.x;
+            maximum = d.x;
+            collapse = false;
+        }
     }
     else
     {
-        if (a.x > d.x)
+        if (d.x < a.x) // [CHOSEN, not recovered] operand order chosen by load order
             return false;
-        maximum = d.x;
-        if (a.x == d.x || !(c.x > a.x))
+        else if (a.x == d.x) // [CHOSEN, not recovered] else-if chain form guessed
+        {
             minimum = a.x;
-        else
+            maximum = d.x;
+            collapse = false;
+        }
+        else if (a.x < c.x) // [CHOSEN, not recovered] operand order chosen by load order
         {
             minimum = c.x;
+            maximum = d.x;
             collapse = true;
-            collapsed = d.y > b.y ? b.y : a.y;
+            collapsedY = b.y < d.y ? b.y : a.y; // [CHOSEN, not recovered] conditional expression form guessed
+        }
+        else
+        {
+            minimum = a.x;
+            maximum = d.x;
+            collapse = false;
         }
     }
     outMinimum.x = minimum;
     outMaximum.x = maximum;
     if (collapse)
     {
-        outMinimum.y = collapsed;
-        outMaximum.y = collapsed;
+        outMinimum.y = collapsedY; // [CHOSEN, not recovered] local names guessed
+        outMaximum.y = collapsedY; // [CHOSEN, not recovered] local names guessed
         return true;
     }
 
-    if (d.y > b.y)
+    bool collapseX; // [CHOSEN, not recovered] second flag chosen for register use
+    if (b.y < d.y) // [CHOSEN, not recovered] operand order chosen by load order
     {
-        if (c.y > b.y)
+        if (b.y < c.y) // [CHOSEN, not recovered] operand order chosen by load order
             return false;
-        maximum = b.y;
-        if (b.y == c.y || c.y > a.y)
+        else if (b.y == c.y) // [CHOSEN, not recovered] else-if chain form guessed
+        {
             minimum = c.y;
+            maximum = b.y;
+            collapseX = false;
+        }
+        else if (a.y < c.y) // [CHOSEN, not recovered] operand order chosen by load order
+        {
+            minimum = c.y;
+            maximum = b.y;
+            collapseX = false;
+        }
         else
         {
             minimum = a.y;
-            collapse = true;
-            collapsed = b.x > d.x ? d.x : c.x;
+            maximum = b.y;
+            collapseX = true;
+            collapsedX = d.x < b.x ? d.x : c.x; // [CHOSEN, not recovered] conditional expression form guessed
         }
     }
     else if (b.y == d.y)
     {
-        minimum = c.y > a.y ? c.y : a.y;
-        maximum = d.y;
+        if (a.y < c.y) // [CHOSEN, not recovered] operand order chosen by load order
+        {
+            minimum = c.y;
+            maximum = d.y;
+            collapseX = false;
+        }
+        else
+        {
+            minimum = a.y;
+            maximum = d.y;
+            collapseX = false;
+        }
     }
     else
     {
-        if (a.y > d.y)
+        if (d.y < a.y) // [CHOSEN, not recovered] operand order chosen by load order
             return false;
-        maximum = d.y;
-        if (a.y == d.y || !(c.y > a.y))
+        else if (a.y == d.y) // [CHOSEN, not recovered] else-if chain form guessed
+        {
             minimum = a.y;
-        else
+            maximum = d.y;
+            collapseX = false;
+        }
+        else if (a.y < c.y) // [CHOSEN, not recovered] operand order chosen by load order
         {
             minimum = c.y;
-            collapse = true;
-            collapsed = d.x > b.x ? b.x : a.x;
+            maximum = d.y;
+            collapseX = true;
+            collapsedX = b.x < d.x ? b.x : a.x; // [CHOSEN, not recovered] conditional expression form guessed
+        }
+        else
+        {
+            minimum = a.y;
+            maximum = d.y;
+            collapseX = false;
         }
     }
     outMinimum.y = minimum;
     outMaximum.y = maximum;
-    if (collapse)
+    if (collapseX) // [CHOSEN, not recovered] local names guessed
     {
-        outMinimum.x = collapsed;
-        outMaximum.x = collapsed;
+        outMinimum.x = collapsedX; // [CHOSEN, not recovered] local names guessed
+        outMaximum.x = collapsedX; // [CHOSEN, not recovered] local names guessed
+        return true; // [CHOSEN, not recovered] separate return chosen from early load
     }
     return true;
 }

@@ -60,11 +60,11 @@ std::map<int, Zipline*> ziplineMap;
  
 extern IBase* heightmapCluster;
 
-namespace {
- 
- 
- 
-const Vec3 kZiplineSearchDirections[24] = {
+
+
+
+
+const Vec3 Zipline::positionsToCheck[24] = { // [CHOSEN, not recovered] const and element count kept
     Vec3(  1.0f,  0.0f,  0.0f ), Vec3( -1.0f,  0.0f,  0.0f ),
     Vec3(  0.0f,  0.0f,  1.0f ), Vec3(  0.0f,  0.0f, -1.0f ),
     Vec3(  1.0f,  0.0f,  1.0f ), Vec3(  1.0f,  0.0f, -1.0f ),
@@ -79,6 +79,7 @@ const Vec3 kZiplineSearchDirections[24] = {
     Vec3( -1.0f, -1.0f,  1.0f ), Vec3( -1.0f, -1.0f, -1.0f )
 };
 
+namespace {
 void normalizeZiplineVector(Vec3& value)
 /* RECON: unverified */ {
     const float lengthSq = value.x * value.x + value.y * value.y + value.z * value.z;
@@ -390,30 +391,27 @@ bool Zipline::wireBoxCheckForCollision(const Vec3& position, const float& radius
 #else
     int hitPart = 0;
 #endif
+    Vec3 direction( 0.0f, 0.0f, 0.0f ); // [CHOSEN, not recovered] local name and constructor form chosen
+    const Vec3 vertical( 0.0f, up, 0.0f ); // [CHOSEN, not recovered] statement order chosen, function not exact
+    Vec3 from( 0.0f, 0.0f, 0.0f ); // [CHOSEN, not recovered] local name and constructor form chosen
     ObjectFlagPredicator predicator(0x100);
 
-    const Vec3 vertical( 0.0f, up, 0.0f );
     for (int directionIndex = 0; directionIndex <= 8; ++directionIndex)
     {
-        const Vec3& basis = kZiplineSearchDirections[directionIndex];
-#if DEDICATED && !defined(_MSC_VER)
-        Vec3 from=wire_box_arithmetic::origin(position,basis,radius);
-#else
-        Vec3 from(
-            position.x + basis.x * radius,
-            position.y + basis.y * radius,
-            position.z + basis.z * radius
-        );
-#endif
+        const Vec3& basis = positionsToCheck[directionIndex]; // [CHOSEN, not recovered] reference local chosen
+        direction.set(basis.x * radius, basis.y * radius, basis.z * radius); // [CHOSEN, not recovered] set call form chosen
         if (objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
-                                         from, vertical, &predicator,
+                                         Vec3(direction.x + position.x, // [CHOSEN, not recovered] temporary sum form chosen
+                                              direction.y + position.y, // [CHOSEN, not recovered] temporary sum form chosen
+                                              direction.z + position.z), // [CHOSEN, not recovered] temporary sum form chosen
+                                         vertical, &predicator,
                                          false, false, true, true, 0))
             return true;
     }
 
     for (int heightIndex = 0; heightIndex <= 4; ++heightIndex)
     {
-        Vec3 from(
+        from.set( // [CHOSEN, not recovered] set call form chosen
             position.x,
 #if DEDICATED && !defined(_MSC_VER)
             wire_box_arithmetic::height(position.y,heightIndex,up),
@@ -424,8 +422,8 @@ bool Zipline::wireBoxCheckForCollision(const Vec3& position, const float& radius
         );
         for (int directionIndex = 0; directionIndex <= 8; ++directionIndex)
         {
-            const Vec3& basis = kZiplineSearchDirections[directionIndex];
-            Vec3 direction(
+            const Vec3& basis = positionsToCheck[directionIndex]; // [CHOSEN, not recovered] reference local chosen
+            direction = Vec3( // [CHOSEN, not recovered] assignment from temporary, form chosen
                 basis.x * radius,
                 basis.y * radius,
                 basis.z * radius
@@ -480,7 +478,7 @@ Vec3 Zipline::getNewSoldierPosition(const Vec3& start, const Vec3& fallback)
             const float scale = static_cast<float>(radiusIndex + 1) * 0.4f;
             for (int directionIndex = 0; directionIndex <= 23; ++directionIndex)
             {
-                const Vec3& basis = kZiplineSearchDirections[directionIndex];
+                const Vec3& basis = positionsToCheck[directionIndex];
                 Vec3 direction(
                     basis.x * scale, basis.y * scale, basis.z * scale
                 );
@@ -563,7 +561,7 @@ Vec3 Zipline::getNewSoldierPosition(const Vec3& start, const Vec3& fallback)
             const float scale = static_cast<float>(radiusIndex + 1) * 0.4f;
             for (int directionIndex = 0; directionIndex <= 23; ++directionIndex)
             {
-                const Vec3& basis = kZiplineSearchDirections[directionIndex];
+                const Vec3& basis = positionsToCheck[directionIndex];
                 Vec3 direction(
                     basis.x * scale, basis.y * scale, basis.z * scale
                 );

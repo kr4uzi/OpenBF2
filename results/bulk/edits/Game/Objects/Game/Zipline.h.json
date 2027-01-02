@@ -3,6 +3,10 @@
     {
       "new": "      volatile int   m_refCount;                     \n",
       "old": "      int   m_refCount;                     \n"
+    },
+    {
+      "new": "\n    static const Vec3 positionsToCheck[24]; // [CHOSEN, not recovered] const, count, access and place chosen\n    friend class ZiplineTemplate;\n",
+      "old": "\n     \n    friend class ZiplineTemplate;\n"
     }
   ],
   "version": 1

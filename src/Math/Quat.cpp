@@ -259,160 +259,159 @@ void Quat::toMat(Mat4& out) const
 
  
 
-void Quat::slerp(const Quat& a, const Quat& b, float t)
+void Quat::slerp(const Quat& a, const Quat& b, float t) // [CHOSEN, not recovered] parameter names kept from supplied source
 /* RECON: different 33:20130 */ {
-#if DEDICATED && !defined(_MSC_VER)
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] existing platform split retained as supplied
+    const float* av = &a.x; // [CHOSEN, not recovered] first vector read through component pointer
+    const float* bv = &b.x; // [CHOSEN, not recovered] second vector read through component pointer
+    float aw = a.w, bw = b.w; // [CHOSEN, not recovered] scalar locals chosen for initial loads
+    const float dot = av[0] * bv[0] + av[1] * bv[1] + av[2] * bv[2] + aw * bw; // [CHOSEN, not recovered] dot name and operand order inferred
+    float scale0, scale1; // [CHOSEN, not recovered] weight names and scope inferred
+    float theta, sinTheta; // [CHOSEN, not recovered] shared names for matching angle slots
+
+    if (dot < 0.0f) // [CHOSEN, not recovered] negative branch written first
+    {
+        if (dot + 1.0f > 0.000001) // [CHOSEN, not recovered] double tolerance retained from supplied source
+        {
+            const float c = -dot; // [CHOSEN, not recovered] negated cosine local name inferred
+            theta = acosf(c < -1.0f ? -1.0f : (c > 1.0f ? 1.0f : c)); // [CHOSEN, not recovered] clamp form and lower bound inferred
+            sinTheta = sinf(theta); // [CHOSEN, not recovered] chosen local names for sine calculation
+            scale0 = sinf((1.0f - t) * theta) / sinTheta; // [CHOSEN, not recovered] unit complement and weight names inferred
+            scale1 = sinf(t * theta) / sinTheta; // [CHOSEN, not recovered] weight names and operand order inferred
+            aw = a.w; // [CHOSEN, not recovered] explicit first reload after sine call
+            bw = b.w; // [CHOSEN, not recovered] explicit second reload after sine call
+        }
+        else // [CHOSEN, not recovered] linear fallback written as else
+        {
+            scale0 = 1.0f - t; // [CHOSEN, not recovered] literal type and weight name inferred
+            scale1 = t; // [CHOSEN, not recovered] second weight name inferred
+        }
+        w = aw * scale0 - bw * scale1; // [CHOSEN, not recovered] scalar expression uses chosen weight names
+        const Vec3 r = Vec3(av[0] * scale0, av[1] * scale0, av[2] * scale0) // [CHOSEN, not recovered] first scaled vector constructed by component
+            .plus(Vec3(bv[0] * -scale1, bv[1] * -scale1, bv[2] * -scale1)); // [CHOSEN, not recovered] scaling and sum via vector constructors
+        x = r.x; // [CHOSEN, not recovered] component assignment from named result
+        y = r.y; // [CHOSEN, not recovered] component assignment from named result
+        z = r.z; // [CHOSEN, not recovered] component assignment from named result
+    }
+    else // [CHOSEN, not recovered] nonnegative branch written second
+    {
+        if (1.0f - dot > 0.000001) // [CHOSEN, not recovered] double tolerance retained from supplied source
+        {
+            theta = acosf(dot < -1.0f ? -1.0f : (dot > 1.0f ? 1.0f : dot)); // [CHOSEN, not recovered] clamp form and lower bound inferred
+            sinTheta = sinf(theta); // [CHOSEN, not recovered] chosen local names for sine calculation
+            scale0 = sinf((1.0f - t) * theta) / sinTheta; // [CHOSEN, not recovered] unit complement and weight names inferred
+            scale1 = sinf(t * theta) / sinTheta; // [CHOSEN, not recovered] weight names and operand order inferred
+            aw = a.w; // [CHOSEN, not recovered] explicit first reload after sine call
+            bw = b.w; // [CHOSEN, not recovered] explicit second reload after sine call
+        }
+        else // [CHOSEN, not recovered] linear fallback written as else
+        {
+            scale0 = 1.0f - t; // [CHOSEN, not recovered] literal type and weight name inferred
+            scale1 = t; // [CHOSEN, not recovered] second weight name inferred
+        }
+        w = aw * scale0 + bw * scale1; // [CHOSEN, not recovered] scalar expression uses chosen weight names
+        const Vec3 r = Vec3(av[0] * scale0, av[1] * scale0, av[2] * scale0) // [CHOSEN, not recovered] first scaled vector constructed by component
+            .plus(Vec3(bv[0] * scale1, bv[1] * scale1, bv[2] * scale1)); // [CHOSEN, not recovered] scaling and sum via vector constructors
+        x = r.x; // [CHOSEN, not recovered] component assignment from named result
+        y = r.y; // [CHOSEN, not recovered] component assignment from named result
+        z = r.z; // [CHOSEN, not recovered] component assignment from named result
+    }
+#else // [CHOSEN, not recovered] existing platform split retained as supplied
+#if !DEDICATED // [CHOSEN, not recovered] existing platform split retained as supplied
      
     
-    const LerpVec& av = *reinterpret_cast<const LerpVec*>(&a.x);
-    const LerpVec& bv = *reinterpret_cast<const LerpVec*>(&b.x);
-    const float dot = b.y * a.y + b.x * a.x + b.z * a.z + a.w * b.w;
-    float scale0, scale1;
+    const float dot = ((float)(((((((((b.z)*(a.z)))+(((b.y)*(a.y)))))+(((a.x)*(b.x)))))+(((b.w)*(a.w)))))); // [CHOSEN, not recovered] retained client code outside this listing
+    float scale0, scale1; // [CHOSEN, not recovered] retained client code outside this listing
+    if (!(dot < 0.0f)) // [CHOSEN, not recovered] retained client code outside this listing
+#else // [CHOSEN, not recovered] existing platform split retained as supplied
+    const float dot = b.y * a.y + b.x * a.x + b.z * a.z + a.w * b.w; // [CHOSEN, not recovered] retained MSVC code outside this listing
 
-    if (dot < 0.0f)
-    {
-        if (dot + 1.0f > 0.000001)
-        {
-            float c = -dot;
-            if (c < -1.0f) c = -1.0f;
-            else if (c > 1.0f) c = 1.0f;
-            const float theta = acosf(c);
-            const float sinTheta = sinf(theta);
-            scale0 = sinf((1.0f - t) * theta) / sinTheta;
-            scale1 = sinf(t * theta) / sinTheta;
-        }
-        else
-        {
-            scale0 = 1.0f - t;
-            scale1 = t;
-        }
-        w = a.w * scale0 - b.w * scale1;
-        const LerpVec r = av * scale0 + bv * -scale1;
-        x = r.x;
-        y = r.y;
-        z = r.z;
-    }
-    else
-    {
-        if (1.0f - dot > 0.000001)
-        {
-            float c = dot;
-            if (c < -1.0f) c = -1.0f;
-            else if (c > 1.0f) c = 1.0f;
-            const float theta = acosf(c);
-            const float sinTheta = sinf(theta);
-            scale0 = sinf((1.0f - t) * theta) / sinTheta;
-            scale1 = sinf(t * theta) / sinTheta;
-        }
-        else
-        {
-            scale0 = 1.0f - t;
-            scale1 = t;
-        }
-     
-     
-        w = a.w * scale0 + b.w * scale1;
-        const LerpVec r = av * scale0 + bv * scale1;
-        x = r.x;
-        y = r.y;
-        z = r.z;
-    }
-#else
-#if !DEDICATED
-     
-    
-    const float dot = ((float)(((((((((b.z)*(a.z)))+(((b.y)*(a.y)))))+(((a.x)*(b.x)))))+(((b.w)*(a.w))))));
-    float scale0, scale1;
-    if (!(dot < 0.0f))
-#else
-    const float dot = b.y * a.y + b.x * a.x + b.z * a.z + a.w * b.w;
+    float scale0; // [CHOSEN, not recovered] retained MSVC code outside this listing
+    float scale1; // [CHOSEN, not recovered] retained MSVC code outside this listing
 
-    float scale0;
-    float scale1;
-
-    if (dot >= 0.0f)
-#endif
+    if (dot >= 0.0f) // [CHOSEN, not recovered] retained MSVC code outside this listing
+#endif // [CHOSEN, not recovered] existing platform split retained as supplied
     {
-#if !DEDICATED
+#if !DEDICATED // [CHOSEN, not recovered] existing platform split retained as supplied
          
-        if (!((((1.0f)-(dot)))>((0.000001))))
-#else
-        if (1.0f - dot <= 0.000001f)
-#endif
+        if (!((((1.0f)-(dot)))>((0.000001)))) // [CHOSEN, not recovered] retained client code outside this listing
+#else // [CHOSEN, not recovered] existing platform split retained as supplied
+        if (1.0f - dot <= 0.000001f) // [CHOSEN, not recovered] retained MSVC code outside this listing
+#endif // [CHOSEN, not recovered] existing platform split retained as supplied
         {
-            scale0 = 1.0f - t;                        
-            scale1 = t;
+            scale0 = 1.0f - t; // [CHOSEN, not recovered] retained MSVC code outside this listing
+            scale1 = t; // [CHOSEN, not recovered] retained MSVC code outside this listing
         }
-        else
+        else // [CHOSEN, not recovered] retained alternate code outside this listing
         {
-            float c = dot;
-            if (dot < -1.0f)      c = -1.0f;          
-            else if (dot > 1.0f)  c = 1.0f;
+            float c = dot; // [CHOSEN, not recovered] retained alternate code outside this listing
+            if (dot < -1.0f)      c = -1.0f; // [CHOSEN, not recovered] retained alternate code outside this listing
+            else if (dot > 1.0f)  c = 1.0f; // [CHOSEN, not recovered] retained alternate code outside this listing
 
-#if !DEDICATED
-            sphericalWeights(c, t, scale0, scale1);
-#else
-            const float theta = acosf(c);
-            const float sinTheta = sinf(theta);
-            scale0 = sinf((1.0f - t) * theta) / sinTheta;
-            scale1 = sinf(t * theta) / sinTheta;
-#endif
+#if !DEDICATED // [CHOSEN, not recovered] existing platform split retained as supplied
+            sphericalWeights(c, t, scale0, scale1); // [CHOSEN, not recovered] retained client code outside this listing
+#else // [CHOSEN, not recovered] existing platform split retained as supplied
+            const float theta = acosf(c); // [CHOSEN, not recovered] retained MSVC code outside this listing
+            const float sinTheta = sinf(theta); // [CHOSEN, not recovered] retained MSVC code outside this listing
+            scale0 = sinf((1.0f - t) * theta) / sinTheta; // [CHOSEN, not recovered] retained MSVC code outside this listing
+            scale1 = sinf(t * theta) / sinTheta; // [CHOSEN, not recovered] retained MSVC code outside this listing
+#endif // [CHOSEN, not recovered] existing platform split retained as supplied
         }
 
-#if !DEDICATED
-        w = ((float)(((((a.w)*(scale0)))+(((b.w)*(scale1))))));
-        x = ((float)(((((a.x)*(scale0)))+(((b.x)*(scale1))))));
-        y = ((float)(((((a.y)*(scale0)))+(((b.y)*(scale1))))));
-        z = ((float)(((((a.z)*(scale0)))+(((b.z)*(scale1))))));
-#else
-        w = a.w * scale0 + b.w * scale1;
-        x = a.x * scale0 + b.x * scale1;
-        y = a.y * scale0 + b.y * scale1;
-        z = a.z * scale0 + b.z * scale1;
-#endif
+#if !DEDICATED // [CHOSEN, not recovered] existing platform split retained as supplied
+        w = ((float)(((((a.w)*(scale0)))+(((b.w)*(scale1)))))); // [CHOSEN, not recovered] retained client code outside this listing
+        x = ((float)(((((a.x)*(scale0)))+(((b.x)*(scale1)))))); // [CHOSEN, not recovered] retained client code outside this listing
+        y = ((float)(((((a.y)*(scale0)))+(((b.y)*(scale1)))))); // [CHOSEN, not recovered] retained client code outside this listing
+        z = ((float)(((((a.z)*(scale0)))+(((b.z)*(scale1)))))); // [CHOSEN, not recovered] retained client code outside this listing
+#else // [CHOSEN, not recovered] existing platform split retained as supplied
+        w = a.w * scale0 + b.w * scale1; // [CHOSEN, not recovered] retained MSVC code outside this listing
+        x = a.x * scale0 + b.x * scale1; // [CHOSEN, not recovered] retained MSVC code outside this listing
+        y = a.y * scale0 + b.y * scale1; // [CHOSEN, not recovered] retained MSVC code outside this listing
+        z = a.z * scale0 + b.z * scale1; // [CHOSEN, not recovered] retained MSVC code outside this listing
+#endif // [CHOSEN, not recovered] existing platform split retained as supplied
     }
-    else
+    else // [CHOSEN, not recovered] retained MSVC code outside this listing
     {
          
-#if !DEDICATED
+#if !DEDICATED // [CHOSEN, not recovered] existing platform split retained as supplied
          
-        if (!((((dot)+(1.0f)))>((0.000001))))
-#else
-        if (dot + 1.0f <= 0.000001f)
-#endif
+        if (!((((dot)+(1.0f)))>((0.000001)))) // [CHOSEN, not recovered] retained client code outside this listing
+#else // [CHOSEN, not recovered] existing platform split retained as supplied
+        if (dot + 1.0f <= 0.000001f) // [CHOSEN, not recovered] retained MSVC code outside this listing
+#endif // [CHOSEN, not recovered] existing platform split retained as supplied
         {
-            scale0 = 1.0f - t;
-            scale1 = t;
+            scale0 = 1.0f - t; // [CHOSEN, not recovered] retained alternate code outside this listing
+            scale1 = t; // [CHOSEN, not recovered] retained alternate code outside this listing
         }
-        else
+        else // [CHOSEN, not recovered] retained MSVC code outside this listing
         {
-            float c = -dot;
-            if (c < -1.0f)      c = -1.0f;
-            else if (c > 1.0f)  c = 1.0f;
+            float c = -dot; // [CHOSEN, not recovered] retained alternate code outside this listing
+            if (c < -1.0f)      c = -1.0f; // [CHOSEN, not recovered] retained alternate code outside this listing
+            else if (c > 1.0f)  c = 1.0f; // [CHOSEN, not recovered] retained alternate code outside this listing
 
-#if !DEDICATED
-            sphericalWeights(c, t, scale0, scale1);
-#else
-            const float theta = acosf(c);
-            const float sinTheta = sinf(theta);
-            scale0 = sinf((1.0f - t) * theta) / sinTheta;
-            scale1 = sinf(t * theta) / sinTheta;
-#endif
+#if !DEDICATED // [CHOSEN, not recovered] existing platform split retained as supplied
+            sphericalWeights(c, t, scale0, scale1); // [CHOSEN, not recovered] retained client code outside this listing
+#else // [CHOSEN, not recovered] existing platform split retained as supplied
+            const float theta = acosf(c); // [CHOSEN, not recovered] retained MSVC code outside this listing
+            const float sinTheta = sinf(theta); // [CHOSEN, not recovered] retained MSVC code outside this listing
+            scale0 = sinf((1.0f - t) * theta) / sinTheta; // [CHOSEN, not recovered] retained MSVC code outside this listing
+            scale1 = sinf(t * theta) / sinTheta; // [CHOSEN, not recovered] retained MSVC code outside this listing
+#endif // [CHOSEN, not recovered] existing platform split retained as supplied
         }
 
-#if !DEDICATED
-        w = ((float)(((((a.w)*(scale0)))-(((b.w)*(scale1))))));
-        x = ((float)(((((a.x)*(scale0)))-(((b.x)*(scale1))))));
-        y = ((float)(((((a.y)*(scale0)))-(((b.y)*(scale1))))));
-        z = ((float)(((((a.z)*(scale0)))-(((b.z)*(scale1))))));
-#else
-        w = a.w * scale0 - b.w * scale1;
-        x = a.x * scale0 - b.x * scale1;
-        y = a.y * scale0 - b.y * scale1;
-        z = a.z * scale0 - b.z * scale1;
-#endif
+#if !DEDICATED // [CHOSEN, not recovered] existing platform split retained as supplied
+        w = ((float)(((((a.w)*(scale0)))-(((b.w)*(scale1)))))); // [CHOSEN, not recovered] retained client code outside this listing
+        x = ((float)(((((a.x)*(scale0)))-(((b.x)*(scale1)))))); // [CHOSEN, not recovered] retained client code outside this listing
+        y = ((float)(((((a.y)*(scale0)))-(((b.y)*(scale1)))))); // [CHOSEN, not recovered] retained client code outside this listing
+        z = ((float)(((((a.z)*(scale0)))-(((b.z)*(scale1)))))); // [CHOSEN, not recovered] retained client code outside this listing
+#else // [CHOSEN, not recovered] existing platform split retained as supplied
+        w = a.w * scale0 - b.w * scale1; // [CHOSEN, not recovered] retained MSVC code outside this listing
+        x = a.x * scale0 - b.x * scale1; // [CHOSEN, not recovered] retained MSVC code outside this listing
+        y = a.y * scale0 - b.y * scale1; // [CHOSEN, not recovered] retained MSVC code outside this listing
+        z = a.z * scale0 - b.z * scale1; // [CHOSEN, not recovered] retained MSVC code outside this listing
+#endif // [CHOSEN, not recovered] existing platform split retained as supplied
     }
-#endif
+#endif // [CHOSEN, not recovered] existing platform split retained as supplied
 }
 
  

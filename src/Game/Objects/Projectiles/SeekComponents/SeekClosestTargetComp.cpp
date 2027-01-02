@@ -209,70 +209,47 @@ void SeekClosestTargetComp::lockVehicle(IObject* vehicle)
 }
 
 void SeekClosestTargetComp::seekForBestTarget()
-/* RECON: different 33:46338 */ {
-    bool ordinaryTargetType = true;
-    if (static_cast<int>(m_template->getTargetType()) == 3)
-        ordinaryTargetType = false;
+{
+    bool ordinaryTargetType = true; // [CHOSEN, not recovered] local flag name retained
+    if (static_cast<int>(m_template->getTargetType()) == 3) // [CHOSEN, not recovered] integer cast for type comparison
+        ordinaryTargetType = false; // [CHOSEN, not recovered] local flag name retained
 
-    GenericProjectile* const projectile = static_cast<GenericProjectile*>(m_initObject);
+    IObject* const candidate = gameLogic->findBestTargetObject( // [CHOSEN, not recovered] local name and const qualification
+        m_initObject->getAbsolutePosition(), // [CHOSEN, not recovered] pass position directly by reference
+        *reinterpret_cast<const Vec3*>(&m_initObject->getAbsoluteTransformation().m[8]), // [CHOSEN, not recovered] cast for matrix offset 0x20
+        *reinterpret_cast<const TargetType*>(reinterpret_cast<const char*>(m_template) + 0x14), // [CHOSEN, not recovered] byte access to target type
+        *reinterpret_cast<const float*>(reinterpret_cast<const char*>(m_template) + 0x10), // [CHOSEN, not recovered] byte access to maximum distance
+        *reinterpret_cast<const float*>(reinterpret_cast<const char*>(m_template) + 0x0c), // [CHOSEN, not recovered] byte access to maximum angle
+        static_cast<GenericProjectile*>(m_initObject)->getLauncherVehicle(), // [CHOSEN, not recovered] cast at vehicle call
+        static_cast<GenericProjectile*>(m_initObject)->getLauncherWeapon(), // [CHOSEN, not recovered] cast at weapon call
+        *reinterpret_cast<const float*>(reinterpret_cast<const char*>(m_template) + 0x28), // [CHOSEN, not recovered] byte access to direction bonus
+        m_initObject, // [CHOSEN, not recovered] direct member as argument
+        ordinaryTargetType, // [CHOSEN, not recovered] reuse named flag for both arguments
+        ordinaryTargetType, // [CHOSEN, not recovered] reuse named flag for both arguments
+        *g_ignoreFriendlyTimer > m_ignoreFriendlyElapsed); // [CHOSEN, not recovered] compare timer directly in call
 
-     
-     
-    IObject* const launcherWeapon = projectile->getLauncherWeapon();
-    IObject* const launcherVehicle = projectile->getLauncherVehicle();
-    const Mat4& transformation = m_initObject->getAbsoluteTransformation();
-    const Vec3& forward = *reinterpret_cast<const Vec3*>(&transformation.m[8]);
-    const Vec3& position = m_initObject->getAbsolutePosition();
+    IObject* const candidateVehicle = candidate ? getRootParent(candidate) : 0; // [CHOSEN, not recovered] local name and conditional form
 
-    IObject* const candidate = gameLogic->findBestTargetObject(
-        position,
-        forward,
-        m_template->getTargetType(),
-        m_template->getMaxTargetDistance(),
-        m_template->getMaxTargetAngle(),
-        launcherVehicle,
-        launcherWeapon,
-        m_template->getDirectionBonus(),
-        m_initObject,
-        ordinaryTargetType,
-        ordinaryTargetType,
-        *g_ignoreFriendlyTimer > m_ignoreFriendlyElapsed);
-
-    IObject* const candidateVehicle = candidate ? getRootParent(candidate) : 0;
-
-    if (m_template->getReLockDelayTick() != 0 && candidateVehicle && m_forcedTarget)
+    if (m_template->getReLockDelayTick() && candidateVehicle && m_forcedTarget && !m_targetObject.get()) // [CHOSEN, not recovered] group conditions for delayed relocking
     {
-        if (m_targetObject.get())
+        if (!m_reLockPending && m_pendingVehicle.get() != candidateVehicle) // [CHOSEN, not recovered] paired tests and local name
         {
-            setTargetObject(candidate, false);
-            return;
+            m_reLockPending = true; // [CHOSEN, not recovered] direct assignment of pending flag
+            m_pendingVehicle = candidateVehicle->getWeakPtr(); // [CHOSEN, not recovered] use named parent for weak assignment
+            m_reLockStartTick = static_cast<unsigned int>(WorldPref::getTickCount()); // [CHOSEN, not recovered] explicit unsigned conversion retained
         }
 
-         
-         
-         
-        if (!m_reLockPending && m_pendingVehicle.get() != candidateVehicle)
+        if (m_reLockPending // [CHOSEN, not recovered] group pending and tick tests
+            && m_reLockStartTick + *reinterpret_cast<const int*>(reinterpret_cast<const char*>(m_template) + 0x24) // [CHOSEN, not recovered] direct delay field after start tick
+               < static_cast<unsigned int>(WorldPref::getTickCount())) // [CHOSEN, not recovered] explicit unsigned comparison form
         {
-            m_reLockPending = true;
-            m_pendingVehicle = candidateVehicle->getWeakPtr();
-            m_reLockStartTick = static_cast<unsigned int>(WorldPref::getTickCount());
+            m_targetObject = candidate->getWeakPtr(); // [CHOSEN, not recovered] use named candidate for weak assignment
+            m_reLockPending = false; // [CHOSEN, not recovered] direct assignment of pending flag
+            m_forcedTarget = false; // [CHOSEN, not recovered] direct assignment of forced flag
         }
-
-        if (m_reLockPending
-            && static_cast<unsigned int>(m_template->getReLockDelayTick())
-                   + m_reLockStartTick
-               < static_cast<unsigned int>(WorldPref::getTickCount()))
-        {
-             
-             
-            m_targetObject = candidate->getWeakPtr();
-            m_reLockPending = false;
-            m_forcedTarget = false;
-        }
-        return;
     }
-
-    setTargetObject(candidate, false);
+    else // [CHOSEN, not recovered] shared fallback for four tests
+        setTargetObject(candidate, false); // [CHOSEN, not recovered] local candidate in fallback call
 }
 
  

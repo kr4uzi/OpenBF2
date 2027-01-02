@@ -27,6 +27,22 @@
     {
       "new": "        Debug(DebugTypeError, std::string(\"AI/AIDLL/AI/AIUtils/checkPointer.h\"), 46,\n              std::string(\"\")).getStream() << \"AI::Allocation failed\";\n",
       "old": "        (Debug(static_cast<DebugType>(6), std::string(\"AI/AIDLL/AI/AIUtils/checkPointer.h\"), 46,\n               std::string(\"\")) << \"AI::Allocation failed\");\n"
+    },
+    {
+      "new": "\nvoid AITemplateCover::initFromObject(IAIObject* object) // [CHOSEN, not recovered] place in file chosen for registers\n{\n    if (m_initialized ||\n        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())\n        return;\n\n    delete m_polygon;\n\n    {\n        std::list<Vec2> corners; // [CHOSEN, not recovered] local name is a guess\n        corners.push_back(Vec2(0.0f, 0.0f)); // [CHOSEN, not recovered] Vec2() would give the same zeros\n        m_polygon = checkPointer(new PlanePolygon(corners));\n    }\n    object->getObject();\n    m_initialized = true;\n}\n\nAITemplateCover::AITemplateCover(float coverValue, BoundingBox* box, Mat4& transformation)\n",
+      "old": "\nAITemplateCover::AITemplateCover(float coverValue, BoundingBox* box, Mat4& transformation)\n"
+    },
+    {
+      "new": "",
+      "old": "void AITemplateCover::initFromObject(IAIObject* object)\n{\n    if (m_initialized ||\n        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())\n        return;\n\n    delete m_polygon;\n    std::list<Vec2> corners;\n    Vec2 origin;\n    origin.x = 0.0f;\n    origin.y = 0.0f;\n    corners.push_back(origin);\n    m_polygon = checkPointer(new PlanePolygon(corners));\n    object->getObject();\n    m_initialized = true;\n} \n\n"
+    },
+    {
+      "new": "    return *(m_pathfindingPlaneCorners + plane * 3 + corner);\n}\n}\n}\n}\n",
+      "old": "    return *(m_pathfindingPlaneCorners + plane * 3 + corner);\n} \n}\n}\n}\n"
+    },
+    {
+      "new": "        m_polygon = checkPointer(new PlanePolygon(corners)); // [CHOSEN, not recovered] checker name guessed, function not exact\n",
+      "old": "        m_polygon = checkPointer(new PlanePolygon(corners));\n"
     }
   ],
   "version": 1

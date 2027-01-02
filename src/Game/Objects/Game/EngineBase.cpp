@@ -47,13 +47,13 @@ namespace world {
 extern IBase* heightmapCluster;                               
 
 namespace {
-    inline float readEngineMappedInput(const io::PlayerInput& input, io::PlayerInputMap map)
-    /* RECON: unverified */ {
-        const int index = static_cast<int>(map);
-        if (index > 63)
-            return 0.0f;
-        return ((input.mappingFlags >> index) & 1ull) ? input.inputs[index] : 0.0f;
-    }
+    inline float readEngineMappedInput(const io::PlayerInput& input, io::PlayerInputMap map) // [CHOSEN, not recovered] existing helper name and signature
+    /* RECON: unverified */ { // [CHOSEN, not recovered] existing mapped input helper scope
+        const int index = static_cast<int>(map); // [CHOSEN, not recovered] local name and cast spelling
+        if (index <= 63 && input.isMapped(index)) // [CHOSEN, not recovered] combined guard and accessor form
+            return input.inputs[index]; // [CHOSEN, not recovered] direct indexed return form
+        return 0.0f; // [CHOSEN, not recovered] shared zero return form
+    } // [CHOSEN, not recovered] existing mapped input helper scope
 
     inline void setVector(Vec3& v, float x, float y, float z)
     /* RECON: unverified */ {
@@ -289,34 +289,36 @@ void EngineBase::accumulate(IPlayer*, Vec3& input, float dt)
  
  
  
-void EngineBase::handlePlayerInput(IPlayer* player, const io::PlayerInput& input,
-                                   float dt, unsigned int)
-/* RECON: different 33:58260 */ {
-    if (m_engineRunning == true && !m_wrecked)
+void EngineBase::handlePlayerInput(IPlayer* player, const io::PlayerInput& input, // [CHOSEN, not recovered] parameter names retained from reconstruction
+                                   float dt, unsigned int) // [CHOSEN, not recovered] retained dt and unnamed parameter
+{
+    if (m_engineRunning == true && !m_wrecked) // [CHOSEN, not recovered] retained combined flag test
     {
-        setVector(m_rotationInput,
-                  readEngineMappedInput(input, m_template->getInputToYaw()),
-                  readEngineMappedInput(input, m_template->getInputToPitch()),
-                  readEngineMappedInput(input, m_template->getInputToRoll()));
+        Vec3& rotationInput = m_rotationInput; // [CHOSEN, not recovered] vector reference name and form
+        rotationInput.set(readEngineMappedInput(input, m_template->getInputToYaw()), // [CHOSEN, not recovered] vector setter and mapped input helper
+                          readEngineMappedInput(input, m_template->getInputToPitch()), // [CHOSEN, not recovered] mapped input helper for pitch
+                          readEngineMappedInput(input, m_template->getInputToRoll())); // [CHOSEN, not recovered] mapped input helper for roll
 
-        if (m_template->m_remoteEngineInput != io::PINone)
-            m_rotationInput.x = readEngineMappedInput(input, m_template->m_remoteEngineInput);
+        if (m_template->m_remoteEngineInput != io::PINone) // [CHOSEN, not recovered] retained sentinel and test spelling
+            rotationInput.x = readEngineMappedInput(input, m_template->m_remoteEngineInput); // [CHOSEN, not recovered] mapped input helper for override
 
-        if (m_template->getAccumulate() != 0.0f)
-            accumulate(player, m_rotationInput, dt);
+        if (m_template->getAccumulate() != 0.0f) // [CHOSEN, not recovered] retained explicit nonzero test
+            accumulate(player, rotationInput, dt); // [CHOSEN, not recovered] pass vector through local reference
     }
-    else
+    else // [CHOSEN, not recovered] retained inactive branch form
     {
-        setVector(m_rotationInput, 0.0f, 0.0f, 0.0f);
+        m_rotationInput.set(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] vector setter for zero stores
     }
 
-    if (!m_template->m_canReverse)
+    if (!m_template->m_canReverse) // [CHOSEN, not recovered] retained reverse guard form
     {
-        for (int axis = 0; axis < 3; ++axis)
+        float* rotation = &m_rotationInput.x; // [CHOSEN, not recovered] local pointer name and form
+        for (int axis = 0; axis < 3; ++axis) // [CHOSEN, not recovered] axis name and loop form
         {
-            float& mapped = (&m_rotationInput.x)[axis];
-            if ((&m_template->m_acceleration.x)[axis] * mapped < 0.0f)
-                mapped = 0.0f;
+            float& mapped = rotation[axis]; // [CHOSEN, not recovered] local component reference and name
+            const float& acceleration = (&m_template->m_acceleration.x)[axis]; // [CHOSEN, not recovered] acceleration reference name and indexing
+            if (mapped * acceleration < 0.0f) // [CHOSEN, not recovered] product order and test spelling
+                mapped = 0.0f; // [CHOSEN, not recovered] assignment through component reference
         }
     }
 }

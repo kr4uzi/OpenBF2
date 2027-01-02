@@ -47,6 +47,23 @@ AITemplateCover::AITemplateCover(float coverValue, IPlanePolygon* polygon)
 {
 }
 
+void AITemplateCover::initFromObject(IAIObject* object) // [CHOSEN, not recovered] place in file chosen for registers
+/* RECON: different 33:42631 */ {
+    if (m_initialized ||
+        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())
+        return;
+
+    delete m_polygon;
+
+    {
+        std::list<Vec2> corners; // [CHOSEN, not recovered] local name is a guess
+        corners.push_back(Vec2(0.0f, 0.0f)); // [CHOSEN, not recovered] Vec2() would give the same zeros
+        m_polygon = checkPointer(new PlanePolygon(corners)); // [CHOSEN, not recovered] checker name guessed, function not exact
+    }
+    object->getObject();
+    m_initialized = true;
+}
+
 AITemplateCover::AITemplateCover(float coverValue, BoundingBox* box, Mat4& transformation)
     : m_polygon(0), m_coverValue(coverValue), m_height(0.0f), m_initialized(false),
       m_transparency(0.0f), m_portals(0), m_pathfindingPlaneCount(0), m_pathfindingPlaneCorners(0)
@@ -79,23 +96,6 @@ static int stub_6(int*) /* RECON: stub 33:66242 */ { int a[40]; a[0] = 0; stub_6
     return checkAllocation(new AIObjectCover(object, this));
 } 
 
-void AITemplateCover::initFromObject(IAIObject* object)
-/* RECON: different 33:42631 */ {
-    if (m_initialized ||
-        static_cast<IAIGame*>(CommonSingletonServer::m_iaiGame)->getIsPrecaching())
-        return;
-
-    delete m_polygon;
-    std::list<Vec2> corners;
-    Vec2 origin;
-    origin.x = 0.0f;
-    origin.y = 0.0f;
-    corners.push_back(origin);
-    m_polygon = checkPointer(new PlanePolygon(corners));
-    object->getObject();
-    m_initialized = true;
-} 
-
 const Vec3& AITemplateCover::getPortalCenter(unsigned int portal) const
 {
     BF_ASSERT(m_portals); // BF2_r.exe line 365
@@ -123,7 +123,7 @@ float AITemplateCover::getPortalXZExtentL(unsigned int portal) const
 const Vec3& AITemplateCover::getPathfindingPlaneCorner(int plane, int corner) const
 {
     return *(m_pathfindingPlaneCorners + plane * 3 + corner);
-} 
+}
 }
 }
 }

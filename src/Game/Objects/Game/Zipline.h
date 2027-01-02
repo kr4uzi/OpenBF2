@@ -64,7 +64,7 @@ public:
     bool wireBoxCheckForCollision(const Vec3& position, const float& radius,
                                   const float& up);
 
-     
+    static const Vec3 positionsToCheck[24]; // [CHOSEN, not recovered] const, count, access and place chosen
     friend class ZiplineTemplate;
      
      

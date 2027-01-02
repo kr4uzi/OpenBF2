@@ -1045,31 +1045,43 @@ IObject* CollisionManager::getObjectInFocus()
  
  
 namespace {
-struct RowMatrix
-{
-    Vec4 rows[4];
-};
+struct MatrixRow // [CHOSEN, not recovered] invented row type, name guessed
+{ // [CHOSEN, not recovered] invented row type
+    float e[4]; // [CHOSEN, not recovered] array member for store order, name guessed
+    MatrixRow() /* RECON: unverified */ { set(0.0f, 0.0f, 0.0f, 0.0f); } // [CHOSEN, not recovered] zero fill through set, form guessed
+    void set(float x, float y, float z, float w) /* RECON: unverified */ { e[0] = x; e[1] = y; e[2] = z; e[3] = w; } // [CHOSEN, not recovered] mirrors Vec3 set form
+}; // [CHOSEN, not recovered] invented row type
+
+struct RowMatrix // [CHOSEN, not recovered] invented stand-in for Mat4 constructors
+{ // [CHOSEN, not recovered] invented stand-in for Mat4 constructors
+    MatrixRow rows[4]; // [CHOSEN, not recovered] four rows, member name guessed
+    RowMatrix() /* RECON: unverified */ {} // [CHOSEN, not recovered] rows are zeroed by their constructor
+    RowMatrix(const RowMatrix& other) // [CHOSEN, not recovered] copy constructor form guessed
+    /* RECON: unverified */ { // [CHOSEN, not recovered] copy constructor form guessed
+        const float* const v = other.rows[0].e; // [CHOSEN, not recovered] flat float source, name guessed
+        rows[0].set(v[0], v[1], v[2], v[3]); // [CHOSEN, not recovered] copy row by row through set
+        rows[1].set(v[4], v[5], v[6], v[7]); // [CHOSEN, not recovered] copy row by row through set
+        rows[2].set(v[8], v[9], v[10], v[11]); // [CHOSEN, not recovered] copy row by row through set
+        rows[3].set(v[12], v[13], v[14], v[15]); // [CHOSEN, not recovered] copy row by row through set
+    } // [CHOSEN, not recovered] copy constructor form guessed
+}; // [CHOSEN, not recovered] invented stand-in for Mat4 constructors
 }
 
 void CollisionManager::rotateObjectAroundVector(IObject* object, const Vec3& axis, float degrees)
-/* RECON: different 33:64368 */ {
-    RowMatrix transformation;
-    transformation = reinterpret_cast<const RowMatrix&>(object->getAbsoluteTransformation());
-    if (std::fabs(degrees) > FLT_EPSILON)
+{
+    BF_ASSERT(object); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    RowMatrix transformation(reinterpret_cast<const RowMatrix&>(object->getAbsoluteTransformation())); // [CHOSEN, not recovered] local matrix type and cast, name guessed
+    if (std::fabs(degrees) > FLT_EPSILON) // [CHOSEN, not recovered] FLT_EPSILON spelling of the tolerance
     {
-        RowMatrix rotation;
-        rotation.rows[0].x = 1.0f;
-        rotation.rows[1].y = 1.0f;
-        rotation.rows[2].z = 1.0f;
-        rotation.rows[3].w = 1.0f;
-        setRotateAboutLine(reinterpret_cast<Mat4&>(rotation), degrees, axis);
-        RowMatrix original;
-        original = transformation;
-        reinterpret_cast<Mat4&>(transformation).rotMult(reinterpret_cast<const Mat4&>(original),
-                                                        reinterpret_cast<const Mat4&>(rotation));
+        RowMatrix rotation; // [CHOSEN, not recovered] local matrix type, name guessed
+        rotation.rows[0].e[0] = rotation.rows[1].e[1] = rotation.rows[2].e[2] = rotation.rows[3].e[3] = 1.0f; // [CHOSEN, not recovered] chained form for store order
+        setRotateAboutLine(reinterpret_cast<Mat4&>(rotation), degrees, axis); // [CHOSEN, not recovered] cast from local matrix type
+        const RowMatrix original(transformation); // [CHOSEN, not recovered] named copy, could be a temporary
+        reinterpret_cast<Mat4&>(transformation).rotMult(reinterpret_cast<const Mat4&>(original), // [CHOSEN, not recovered] cast from local matrix type
+                                                        reinterpret_cast<const Mat4&>(rotation)); // [CHOSEN, not recovered] cast from local matrix type
     }
-     
-    object->setAbsoluteTransformation(reinterpret_cast<const Mat4&>(transformation));
+
+    object->setAbsoluteTransformation(reinterpret_cast<const Mat4&>(transformation)); // [CHOSEN, not recovered] cast from local matrix type
 }
 
  

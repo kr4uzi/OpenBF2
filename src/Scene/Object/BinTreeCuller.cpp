@@ -275,47 +275,54 @@ void BinTreeCuller::removeNode(Node* node)
     node->parent = 0;
 }
 
+static inline bool vec3Different(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] local comparison helper and parameter names
+/* RECON: unverified */ { // [CHOSEN, not recovered] chosen vector difference helper
+    const int equal = std::fabs(a.x - b.x) <= FLT_EPSILON // [CHOSEN, not recovered] local name and inferred tolerance
+                    && std::fabs(a.y - b.y) <= FLT_EPSILON // [CHOSEN, not recovered] comparison spelling and inferred tolerance
+                    && std::fabs(a.z - b.z) <= FLT_EPSILON; // [CHOSEN, not recovered] comparison spelling and inferred tolerance
+    const bool different = !equal; // [CHOSEN, not recovered] named boolean for negated result
+    return different; // [CHOSEN, not recovered] return via named boolean
+} // [CHOSEN, not recovered] chosen vector difference helper
+
 bool BinTreeCuller::Node::updateNodePosAndRadius()
 /* RECON: different 33:60151 */ {
-    const Vec3 delta = vec3Difference(right->position, left->position);
-    const float distanceSq = vec3LengthSquared(delta);
-    const float radiusDifference = right->radius - left->radius;
+    const Vec3 delta = vec3Difference(right->position, left->position); // [CHOSEN, not recovered] local name and subtraction helper
+    const float distanceSq = vec3LengthSquared(delta); // [CHOSEN, not recovered] local name and length helper
+    const float radiusDifference = right->radius - left->radius; // [CHOSEN, not recovered] name for signed radius difference
+    const float radiusDifferenceSq = radiusDifference * radiusDifference; // [CHOSEN, not recovered] separate squared difference and name
 
-    const Vec3 oldPosition = vec3Copy(position);
-    const float oldRadius = radius;
+    Vec3& center = position; // [CHOSEN, not recovered] reference name for position updates
+    const Vec3 oldPosition(position.x, position.y, position.z); // [CHOSEN, not recovered] local name and copy syntax
+    const float oldRadius = radius; // [CHOSEN, not recovered] name for saved radius
 
-    if (radiusDifference * radiusDifference > distanceSq)
+    if (radiusDifferenceSq > distanceSq) // [CHOSEN, not recovered] containment test spelling and names
     {
-        if (radiusDifference < 0.0f)
+        if (radiusDifference < 0.0f) // [CHOSEN, not recovered] sign test spelling and name
         {
-            vec3Assign(position, left->position);
-            radius = left->radius;
+            center.set(left->position.x, left->position.y, left->position.z); // [CHOSEN, not recovered] three argument vector setter
+            radius = left->radius; // [CHOSEN, not recovered] direct member assignment form
         }
-        else
+        else // [CHOSEN, not recovered] nested branch form chosen
         {
-            vec3Assign(position, right->position);
-            radius = right->radius;
+            center.set(right->position.x, right->position.y, right->position.z); // [CHOSEN, not recovered] three argument vector setter
+            radius = right->radius; // [CHOSEN, not recovered] direct member assignment form
         }
     }
-    else if (distanceSq < 1.4210855e-14f)
+    else if (distanceSq < FLT_EPSILON * FLT_EPSILON) // [CHOSEN, not recovered] squared tolerance inferred from existing literal
     {
-        vec3Assign(position, left->position);
-        radius = left->radius > right->radius ? left->radius : right->radius;
+        center.set(left->position.x, left->position.y, left->position.z); // [CHOSEN, not recovered] three argument vector setter
+        radius = right->radius < left->radius ? left->radius : right->radius; // [CHOSEN, not recovered] maximum expressed using conditional operator
     }
-    else
+    else // [CHOSEN, not recovered] final branch form chosen
     {
-        const float distance = static_cast<float>(std::sqrt(distanceSq));
-        const float factor = radiusDifference / distance;
-        vec3Assign(position,
-                   vec3Scaled(vec3Sum(vec3Sum(left->position, right->position),
-                                      vec3Scaled(delta, factor)), 0.5f));
-        radius = (distance + right->radius + left->radius) * 0.5f;
+        const float distance = std::sqrt(distanceSq); // [CHOSEN, not recovered] local name and square root spelling
+        const float factor = radiusDifference / distance; // [CHOSEN, not recovered] name for scale factor
+        const Vec3 newPosition = vec3Sum(left->position, right->position).plus(delta.scaledBy(factor)).scaledBy(0.5f); // [CHOSEN, not recovered] local name operations and inferred half scale
+        position.set(newPosition.x, newPosition.y, newPosition.z); // [CHOSEN, not recovered] three argument vector setter
+        radius = (distance + right->radius + left->radius) * 0.5f; // [CHOSEN, not recovered] radius expression and inferred half scale
     }
 
-    return oldRadius != radius
-        || !(std::fabs(oldPosition.x - position.x) <= FLT_EPSILON
-          && std::fabs(oldPosition.y - position.y) <= FLT_EPSILON
-          && std::fabs(oldPosition.z - position.z) <= FLT_EPSILON);
+    return oldRadius != radius || vec3Different(oldPosition, position); // [CHOSEN, not recovered] short circuit and chosen comparison helper
 }
 
 void BinTreeCuller::updateNodePosAndRadius(Node* node)

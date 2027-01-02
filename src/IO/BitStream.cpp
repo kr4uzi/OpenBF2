@@ -565,62 +565,40 @@ Vec3 BitStream::readHighCompressedVector(const Vec3& ref, float scale)
     return readCompressedVectorWithTable(ref, scale, m_highCompressionVectorBitTable);
 }
 
-Vec3 BitStream::readCompressedVector2(const Vec3& ref, float scale)
-/* RECON: different 33:53433 */ {
-    Vec3 out;
-    out.x = 0.0f; out.y = 0.0f; out.z = 0.0f;
+namespace { // [CHOSEN, not recovered] file-local place of the helpers
 
-    unsigned int selector = 0;
-    readBits(&selector, 3);
+inline Vec3 readRawVector(BitStream& stream) // [CHOSEN, not recovered] helper name and signature guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] helper body form guessed
+    Vec3 value; // [CHOSEN, not recovered] local name and form guessed
+    stream.readBits(&value.x, 32); // [CHOSEN, not recovered] statement form inside helper guessed
+    stream.readBits(&value.y, 32); // [CHOSEN, not recovered] statement form inside helper guessed
+    stream.readBits(&value.z, 32); // [CHOSEN, not recovered] statement form inside helper guessed
+    return value; // [CHOSEN, not recovered] return form inside helper guessed
+} // [CHOSEN, not recovered] helper body form guessed
 
-     
-     
-    if (selector == 7)
-    {
-        out = ref;
-        return out;
-    }
+inline void readSignedBits(BitStream& stream, float& value, unsigned int bits) // [CHOSEN, not recovered] helper name and signature guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] helper body form guessed
+    const int integer = stream.readUnsigned(1) == 1 ? -static_cast<int>(stream.readUnsigned(bits - 1)) // [CHOSEN, not recovered] form follows header readSigned
+                                                    : static_cast<int>(stream.readUnsigned(bits - 1)); // [CHOSEN, not recovered] form follows header readSigned
+    value = (float)integer; // [CHOSEN, not recovered] statement form inside helper guessed
+} // [CHOSEN, not recovered] helper body form guessed
 
-    if (selector == 0)
-    {
-        readBits(&out.x, 32);
-        readBits(&out.y, 32);
-        readBits(&out.z, 32);
-        return out;
-    }
+} // [CHOSEN, not recovered] file-local place of the helpers
 
-    const unsigned int width = m_compressionVectorBitTable2[selector];
 
-    float q[3];
-    for (int i = 0; i < 3; ++i)
-    {
-        unsigned int sign = 0;
-        readBits(&sign, 1);
-        int mag = 0;
-        readBits(&mag, width - 1);
-        q[i] = (float)(sign ? -mag : mag);
-    }
-
-    out.x = q[0] * scale + ref.x;
-    out.y = q[1] * scale + ref.y;
-    out.z = q[2] * scale + ref.z;
-    return out;
-}
-
- 
 
 void BitStream::writeNormalVector(const Vec3& v, int nbits)
 /* RECON: different 33:65765 */ {
     const float azimuth = atan2f(v.y, v.x);
 
-     
-     
+
+
     float z = v.z;
     if (z >  1.0f) z =  1.0f;
     if (z < -1.0f) z = -1.0f;
     const float elevation = acosf(z);
 
-     
+
     if (fabsf(azimuth) > 3.1415927410125732f || fabsf(elevation) > 3.1415927410125732f)
     {
         m_error     = true;
@@ -830,6 +808,31 @@ cosf
 #endif
     return out;
 #endif
+}
+
+Vec3 BitStream::readCompressedVector2(const Vec3& ref, float scale) // [CHOSEN, not recovered] place in file chosen for registers
+/* RECON: different 33:53433 */ {
+    const unsigned int selector = readUnsigned(3); // [CHOSEN, not recovered] local name and const guessed
+    Vec3 delta; // [CHOSEN, not recovered] local name guessed
+
+    if (selector != 0) // [CHOSEN, not recovered] nested form guessed from registers
+    { // [CHOSEN, not recovered] nested form guessed from registers
+        if (selector == 7) // [CHOSEN, not recovered] early return form guessed
+            return ref;
+
+        const unsigned int width = m_compressionVectorBitTable2[selector]; // [CHOSEN, not recovered] local name and const guessed
+        readSignedBits(*this, delta.x, width); // [CHOSEN, not recovered] call of invented helper
+        readSignedBits(*this, delta.y, width); // [CHOSEN, not recovered] call of invented helper
+        readSignedBits(*this, delta.z, width); // [CHOSEN, not recovered] call of invented helper
+
+        float* component = &delta.x; // [CHOSEN, not recovered] pointer access guessed from store order
+        component[0] = scale * component[0] + ref.x; // [CHOSEN, not recovered] statement form guessed
+        component[1] = scale * component[1] + ref.y; // [CHOSEN, not recovered] statement form guessed
+        component[2] = scale * component[2] + ref.z; // [CHOSEN, not recovered] statement form guessed
+        return delta;
+    } // [CHOSEN, not recovered] nested form guessed from registers
+
+    return readRawVector(*this); // [CHOSEN, not recovered] call of invented helper
 }
 
 float BitStream::readNormalAngle(int nbits)

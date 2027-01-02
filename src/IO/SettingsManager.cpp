@@ -144,6 +144,71 @@ bool SettingsManagerBase::save(const std::string& file, VariableSet set)
 
 
 
+static inline bool isRegisteredFloat(const std::string& name) // [CHOSEN, not recovered] helper placement, form and names inferred
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of inferred helper body
+    SettingsManagerBase* sm = settingsManager; // [CHOSEN, not recovered] local pointer and name inferred
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() // [CHOSEN, not recovered] conditional return form inferred
+        ? settings->floatExists(name) : false; // [CHOSEN, not recovered] conditional expression for Boolean result
+} // [CHOSEN, not recovered] end of inferred helper body
+
+static inline bool isRegisteredInt(const std::string& name) // [CHOSEN, not recovered] helper placement, form and names inferred
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of inferred helper body
+    SettingsManagerBase* sm = settingsManager; // [CHOSEN, not recovered] local pointer and name inferred
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() // [CHOSEN, not recovered] conditional return form inferred
+        ? settings->intExists(name) : false; // [CHOSEN, not recovered] conditional expression for Boolean result
+} // [CHOSEN, not recovered] end of inferred helper body
+
+static inline bool isRegisteredU32(const std::string& name) // [CHOSEN, not recovered] helper placement, form and names inferred
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of inferred helper body
+    SettingsManagerBase* sm = settingsManager; // [CHOSEN, not recovered] local pointer and name inferred
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() // [CHOSEN, not recovered] conditional return form inferred
+        ? settings->U32Exists(name) : false; // [CHOSEN, not recovered] conditional expression for Boolean result
+} // [CHOSEN, not recovered] end of inferred helper body
+
+static inline bool isRegisteredString(const std::string& name) // [CHOSEN, not recovered] helper placement, form and names inferred
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of inferred helper body
+    SettingsManagerBase* sm = settingsManager; // [CHOSEN, not recovered] local pointer and name inferred
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() // [CHOSEN, not recovered] conditional return form inferred
+        ? settings->stringExists(name) : false; // [CHOSEN, not recovered] conditional expression for Boolean result
+} // [CHOSEN, not recovered] end of inferred helper body
+
+static inline bool isRegisteredVec3(const std::string& name) // [CHOSEN, not recovered] helper placement, form and names inferred
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of inferred helper body
+    SettingsManagerBase* sm = settingsManager; // [CHOSEN, not recovered] local pointer and name inferred
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() // [CHOSEN, not recovered] conditional return form inferred
+        ? settings->Vec3Exists(name) : false; // [CHOSEN, not recovered] conditional expression for Boolean result
+} // [CHOSEN, not recovered] end of inferred helper body
+
+static inline bool isRegisteredBool(const std::string& name) // [CHOSEN, not recovered] helper placement, form and names inferred
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of inferred helper body
+    SettingsManagerBase* sm = settingsManager; // [CHOSEN, not recovered] local pointer and name inferred
+    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() // [CHOSEN, not recovered] conditional return form inferred
+        ? settings->boolExists(name) : false; // [CHOSEN, not recovered] conditional expression for Boolean result
+} // [CHOSEN, not recovered] end of inferred helper body
+
+std::string getType(const std::string& name) // [CHOSEN, not recovered] parameter name guessed, moved for register state
+/* RECON: different 33:11758 */ {
+    if (isRegisteredFloat(name)) // [CHOSEN, not recovered] test via inferred helper
+        return "float"; // [CHOSEN, not recovered] early return form inferred
+
+    if (isRegisteredInt(name)) // [CHOSEN, not recovered] test via inferred helper
+        return "int"; // [CHOSEN, not recovered] early return form inferred
+
+    if (isRegisteredU32(name)) // [CHOSEN, not recovered] test via inferred helper
+        return "U32"; // [CHOSEN, not recovered] early return form inferred
+
+    if (isRegisteredString(name)) // [CHOSEN, not recovered] test via inferred helper
+        return "string"; // [CHOSEN, not recovered] early return form inferred
+
+    if (isRegisteredVec3(name)) // [CHOSEN, not recovered] test via inferred helper
+        return "Vec3"; // [CHOSEN, not recovered] early return form inferred
+
+    if (isRegisteredBool(name)) // [CHOSEN, not recovered] test via inferred helper
+        return "bool"; // [CHOSEN, not recovered] early return form inferred
+
+    return ""; // [CHOSEN, not recovered] empty literal and return form inferred
+}
+
 bool SettingsManagerBase::registerUserVar(const std::string& name, bool save, VariableSet set)
 /* RECON: different 33:62164 */ {
     BF_ASSERT(m_registeredVars.find(name) == m_registeredVars.end()); // [CHOSEN, not recovered] removed diagnostic, text guessed
@@ -181,65 +246,6 @@ bool SettingsManagerBase::registerDevVar(const std::string&, bool, VariableSet)
 
  
  
-static inline bool isRegisteredFloat(const std::string& name)
-/* RECON: unverified */ {
-    SettingsManagerBase* sm = settingsManager;
-    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->floatExists(name);
-}
-
-static inline bool isRegisteredInt(const std::string& name)
-/* RECON: unverified */ {
-    SettingsManagerBase* sm = settingsManager;
-    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->intExists(name);
-}
-
-static inline bool isRegisteredU32(const std::string& name)
-/* RECON: unverified */ {
-    SettingsManagerBase* sm = settingsManager;
-    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->U32Exists(name);
-}
-
-static inline bool isRegisteredString(const std::string& name)
-/* RECON: unverified */ {
-    SettingsManagerBase* sm = settingsManager;
-    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->stringExists(name);
-}
-
-static inline bool isRegisteredVec3(const std::string& name)
-/* RECON: unverified */ {
-    SettingsManagerBase* sm = settingsManager;
-    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->Vec3Exists(name);
-}
-
-static inline bool isRegisteredBool(const std::string& name)
-/* RECON: unverified */ {
-    SettingsManagerBase* sm = settingsManager;
-    return sm->m_registeredVars.find(name) != sm->m_registeredVars.end() && settings->boolExists(name);
-}
-
-std::string getType(const std::string& name)
-/* RECON: different 33:11758 */ {
-    if (isRegisteredFloat(name))
-        return "float";
-
-    if (isRegisteredInt(name))
-        return "int";
-
-    if (isRegisteredU32(name))
-        return "U32";
-
-    if (isRegisteredString(name))
-        return "string";
-
-    if (isRegisteredVec3(name))
-        return "Vec3";
-
-    if (isRegisteredBool(name))
-        return "bool";
-
-    return "";
-}
-
  
 std::string SettingsManagerBase::listKeys()
 {

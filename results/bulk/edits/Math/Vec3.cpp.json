@@ -243,6 +243,114 @@
     {
       "new": "    out.y = in.x;\n    out.z = in.y;\n    return out;\n}\n\n",
       "old": "    out.y = in.x;\n    out.z = in.y;\n}\n\n"
+    },
+    {
+      "new": "    float collapsedY = 0.0f; // [CHOSEN, not recovered] local name guessed\n    float collapsedX = 0.0f; // [CHOSEN, not recovered] local name guessed\n    bool collapse; // [CHOSEN, not recovered] name and missing initialiser guessed\n    if (b.x < d.x) // [CHOSEN, not recovered] operand order chosen by load order\n",
+      "old": "    float collapsed = 0.0f;\n    bool collapse = false;\n    if (d.x > b.x)\n"
+    },
+    {
+      "new": "        if (b.x < c.x) // [CHOSEN, not recovered] operand order chosen by load order\n",
+      "old": "        if (c.x > b.x)\n"
+    },
+    {
+      "new": "        else if (b.x == c.x) // [CHOSEN, not recovered] else-if chain form guessed\n        {\n",
+      "old": "        maximum = b.x;\n        if (b.x == c.x || c.x > a.x)\n"
+    },
+    {
+      "new": "            minimum = c.x;\n            maximum = b.x;\n            collapse = false;\n        }\n        else if (a.x < c.x) // [CHOSEN, not recovered] operand order chosen by load order\n        {\n            minimum = c.x;\n            maximum = b.x;\n            collapse = false;\n        }\n        else\n",
+      "old": "            minimum = c.x;\n        else\n"
+    },
+    {
+      "new": "            minimum = a.x;\n            maximum = b.x;\n            collapse = true;\n",
+      "old": "            minimum = a.x;\n            collapse = true;\n"
+    },
+    {
+      "new": "            collapsedY = d.y < b.y ? d.y : c.y; // [CHOSEN, not recovered] conditional expression form guessed\n",
+      "old": "            collapsed = b.y > d.y ? d.y : c.y;\n"
+    },
+    {
+      "new": "        if (a.x < c.x) // [CHOSEN, not recovered] operand order chosen by load order\n        {\n            minimum = c.x;\n            maximum = d.x;\n            collapse = false;\n        }\n        else\n        {\n            minimum = a.x;\n            maximum = d.x;\n            collapse = false;\n        }\n",
+      "old": "        minimum = c.x > a.x ? c.x : a.x;\n        maximum = d.x;\n"
+    },
+    {
+      "new": "        if (d.x < a.x) // [CHOSEN, not recovered] operand order chosen by load order\n",
+      "old": "        if (a.x > d.x)\n"
+    },
+    {
+      "new": "        else if (a.x == d.x) // [CHOSEN, not recovered] else-if chain form guessed\n        {\n",
+      "old": "        maximum = d.x;\n        if (a.x == d.x || !(c.x > a.x))\n"
+    },
+    {
+      "new": "            minimum = a.x;\n            maximum = d.x;\n            collapse = false;\n        }\n        else if (a.x < c.x) // [CHOSEN, not recovered] operand order chosen by load order\n        {\n            minimum = c.x;\n            maximum = d.x;\n            collapse = true;\n            collapsedY = b.y < d.y ? b.y : a.y; // [CHOSEN, not recovered] conditional expression form guessed\n        }\n        else\n",
+      "old": "            minimum = a.x;\n        else\n"
+    },
+    {
+      "new": "            minimum = a.x;\n            maximum = d.x;\n            collapse = false;\n",
+      "old": "            minimum = c.x;\n            collapse = true;\n            collapsed = d.y > b.y ? b.y : a.y;\n"
+    },
+    {
+      "new": "        outMinimum.y = collapsedY;\n        outMaximum.y = collapsedY;\n",
+      "old": "        outMinimum.y = collapsed;\n        outMaximum.y = collapsed;\n"
+    },
+    {
+      "new": "    bool collapseX; // [CHOSEN, not recovered] second flag chosen for register use\n    if (b.y < d.y) // [CHOSEN, not recovered] operand order chosen by load order\n",
+      "old": "    if (d.y > b.y)\n"
+    },
+    {
+      "new": "        if (b.y < c.y) // [CHOSEN, not recovered] operand order chosen by load order\n",
+      "old": "        if (c.y > b.y)\n"
+    },
+    {
+      "new": "        else if (b.y == c.y) // [CHOSEN, not recovered] else-if chain form guessed\n        {\n",
+      "old": "        maximum = b.y;\n        if (b.y == c.y || c.y > a.y)\n"
+    },
+    {
+      "new": "            minimum = c.y;\n            maximum = b.y;\n            collapseX = false;\n        }\n        else if (a.y < c.y) // [CHOSEN, not recovered] operand order chosen by load order\n        {\n            minimum = c.y;\n            maximum = b.y;\n            collapseX = false;\n        }\n        else\n",
+      "old": "            minimum = c.y;\n        else\n"
+    },
+    {
+      "new": "            maximum = b.y;\n            collapseX = true;\n            collapsedX = d.x < b.x ? d.x : c.x; // [CHOSEN, not recovered] conditional expression form guessed\n",
+      "old": "            collapse = true;\n            collapsed = b.x > d.x ? d.x : c.x;\n"
+    },
+    {
+      "new": "        if (a.y < c.y) // [CHOSEN, not recovered] operand order chosen by load order\n        {\n            minimum = c.y;\n            maximum = d.y;\n            collapseX = false;\n        }\n        else\n        {\n            minimum = a.y;\n            maximum = d.y;\n            collapseX = false;\n        }\n",
+      "old": "        minimum = c.y > a.y ? c.y : a.y;\n        maximum = d.y;\n"
+    },
+    {
+      "new": "        if (d.y < a.y) // [CHOSEN, not recovered] operand order chosen by load order\n",
+      "old": "        if (a.y > d.y)\n"
+    },
+    {
+      "new": "        else if (a.y == d.y) // [CHOSEN, not recovered] else-if chain form guessed\n        {\n",
+      "old": "        maximum = d.y;\n        if (a.y == d.y || !(c.y > a.y))\n"
+    },
+    {
+      "new": "            minimum = a.y;\n            maximum = d.y;\n            collapseX = false;\n        }\n        else if (a.y < c.y) // [CHOSEN, not recovered] operand order chosen by load order\n        {\n            minimum = c.y;\n            maximum = d.y;\n            collapseX = true;\n            collapsedX = b.x < d.x ? b.x : a.x; // [CHOSEN, not recovered] conditional expression form guessed\n        }\n        else\n",
+      "old": "            minimum = a.y;\n        else\n"
+    },
+    {
+      "new": "            minimum = a.y;\n            maximum = d.y;\n            collapseX = false;\n",
+      "old": "            minimum = c.y;\n            collapse = true;\n            collapsed = d.x > b.x ? b.x : a.x;\n"
+    },
+    {
+      "new": "    outMaximum.y = maximum;\n    if (collapseX)\n    {\n",
+      "old": "    outMaximum.y = maximum;\n    if (collapse)\n    {\n"
+    },
+    {
+      "new": "        outMinimum.x = collapsedX;\n        outMaximum.x = collapsedX;\n        return true; // [CHOSEN, not recovered] separate return chosen from early load\n",
+      "old": "        outMinimum.x = collapsed;\n        outMaximum.x = collapsed;\n"
+    },
+    {
+      "new": "        outMinimum.y = collapsedY; // [CHOSEN, not recovered] local names guessed\n        outMaximum.y = collapsedY; // [CHOSEN, not recovered] local names guessed\n",
+      "old": "        outMinimum.y = collapsedY;\n        outMaximum.y = collapsedY;\n"
+    },
+    {
+      "new": "    if (collapseX) // [CHOSEN, not recovered] local names guessed\n",
+      "old": "    if (collapseX)\n"
+    },
+    {
+      "new": "        outMinimum.x = collapsedX; // [CHOSEN, not recovered] local names guessed\n        outMaximum.x = collapsedX; // [CHOSEN, not recovered] local names guessed\n",
+      "old": "        outMinimum.x = collapsedX;\n        outMaximum.x = collapsedX;\n"
     }
   ],
   "version": 1

@@ -371,14 +371,6 @@ int BFCollisionHandler::handleIndirectProjectileHit(world::IPlayer* player, IAIO
 }
 
  
-void BFCollisionHandler::handleExplosionDamage(world::IObject* target, float amount, int type,
-                                               unsigned int id, Vec3 at)
-/* RECON: different 33:41500 */ {
-    BFCollisionHandler::handleProjectileDamage(target, amount, type, id, at);
-}
-
- 
- 
 void BFCollisionHandler::handleProjectileDamage(world::IObject* target, float  , int type,
                                                 unsigned int id, Vec3  )
 /* RECON: different 33:29585 */ {
@@ -426,6 +418,61 @@ void BFCollisionHandler::handleProjectileDamage(world::IObject* target, float  ,
     const int strength = weapon->m_strengths[physical->getStrType()];                           
     checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler))
         ->handleProjectileDamage(shooter, victim, strength, weaponIndex);                        
+}
+
+ 
+ 
+void BFCollisionHandler::handleExplosionDamage(world::IObject* target, float amount, int type, // [CHOSEN, not recovered] parameter names and placement follow header
+                                               unsigned int id, Vec3 at) // [CHOSEN, not recovered] parameter names follow the declaration
+/* RECON: different 33:41500 */ {
+    world::SimpleObjectTemplate* simple; // [CHOSEN, not recovered] local name follows projectile handler
+    if (id != static_cast<unsigned int>(-1)) // [CHOSEN, not recovered] guard both template lookups
+    { // [CHOSEN, not recovered] scope for valid template ID
+        world::IObjectTemplate* const objectTemplate = world::objectTemplateManager->getTemplate(id); // [CHOSEN, not recovered] local name and const qualification
+        if (objectTemplate) // [CHOSEN, not recovered] positive guard for implementation lookup
+        { // [CHOSEN, not recovered] scope for implementation lookup
+            simple = static_cast<world::SimpleObjectTemplate*>( // [CHOSEN, not recovered] assignment and cast form
+                objectTemplate->queryImplementation(world::CID_SimpleObjectTemplate)); // [CHOSEN, not recovered] call through named template local
+            if (simple) // [CHOSEN, not recovered] positive test before common return
+                goto templateFound; // [CHOSEN, not recovered] model forward branch over return
+        } // [CHOSEN, not recovered] scope for implementation lookup
+    } // [CHOSEN, not recovered] scope for valid template ID
+    return; // [CHOSEN, not recovered] single return for template failures
+
+templateFound: // [CHOSEN, not recovered] label for successful template lookup
+    WeaponTemplate* const weapon = WeaponTemplateManager::m_instance->getTemplate( // [CHOSEN, not recovered] local name and const qualification
+        std::string(simple->m_aiTemplate)); // [CHOSEN, not recovered] pass copied string as temporary
+    if (!weapon) // [CHOSEN, not recovered] null test spelling follows sibling
+        return; // [CHOSEN, not recovered] early return follows projectile handler
+
+    world::IPlayer* const player = world::playerManager->getPlayerFromId(type); // [CHOSEN, not recovered] local name and const qualification
+    if (!player) // [CHOSEN, not recovered] null test spelling follows sibling
+        return; // [CHOSEN, not recovered] early return follows projectile handler
+    world::IObject* const vehicle = player->getVehicle(); // [CHOSEN, not recovered] local name and const qualification
+    if (!vehicle) // [CHOSEN, not recovered] null test spelling follows sibling
+        return; // [CHOSEN, not recovered] early return follows projectile handler
+    IAIObject* const shooter = static_cast<IAIObject*>( // [CHOSEN, not recovered] local name and cast form
+        world::object_detail::LayoutAccess::aiObject(vehicle)); // [CHOSEN, not recovered] accessor follows projectile handler
+    if (!shooter) // [CHOSEN, not recovered] null test spelling follows sibling
+        return; // [CHOSEN, not recovered] early return follows projectile handler
+    IAIObjectArmament* const armament = shooter->getArmament(); // [CHOSEN, not recovered] local name and const qualification
+    if (!armament) // [CHOSEN, not recovered] null test spelling follows sibling
+        return; // [CHOSEN, not recovered] early return follows projectile handler
+    IAIObject* const victim = static_cast<IAIObject*>( // [CHOSEN, not recovered] local name and cast form
+        world::object_detail::LayoutAccess::aiObject(target)); // [CHOSEN, not recovered] accessor follows projectile handler
+    if (!victim) // [CHOSEN, not recovered] null test spelling follows sibling
+        return; // [CHOSEN, not recovered] early return follows projectile handler
+    IAIObjectPhysical* const physical = victim->getPhysical(); // [CHOSEN, not recovered] local name and const qualification
+    if (!physical) // [CHOSEN, not recovered] null test spelling follows sibling
+        return; // [CHOSEN, not recovered] early return follows projectile handler
+    const int fire = weapon->m_weaponFire; // [CHOSEN, not recovered] name the first loaded input
+    const int activation = weapon->m_weaponActivate; // [CHOSEN, not recovered] name the second loaded input
+    const int weaponIndex = armament->getWeaponIdFromActivationId(activation, fire); // [CHOSEN, not recovered] local name and separate arguments
+    if (weaponIndex == -1) // [CHOSEN, not recovered] equality test spelling follows sibling
+        return; // [CHOSEN, not recovered] early return follows projectile handler
+    const int strength = weapon->m_strengths[physical->getStrType()]; // [CHOSEN, not recovered] local name and subscript expression
+    checkPointer(static_cast<IAICollisionHandler*>(CommonSingletonServer::m_iAICollisionHandler)) // [CHOSEN, not recovered] cast placement follows projectile handler
+        ->handleProjectileDamage(shooter, victim, strength, weaponIndex); // [CHOSEN, not recovered] chained call follows projectile handler
 }
 
  

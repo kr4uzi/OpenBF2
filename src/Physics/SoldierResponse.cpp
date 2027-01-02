@@ -439,124 +439,18 @@ void SoldierResponsePhysics::checkObjectVsObject(IObject* soldier, IObject* othe
 
  
  
+ 
+
 void SoldierResponsePhysics::checkVsTerrain(float dt)
 {
     internal_checkVsTerrain(dt, 1.0f);
 }
 
- 
 void SoldierResponsePhysics::impulseOn(const Vec3&, const Vec3& b, const Vec3& c, float f, int i, int j)
 {
     if (!m_enabled)
         return;
     internalImpulseOn(b, c, f, i, j, false);
-}
-
-
-
-void SoldierResponsePhysics::internalImpulseOn(const Vec3& speed, const Vec3& normal, float depth,
-                                               int ownMaterial, int otherMaterial, bool  )
-/* RECON: different 33:46594 */ {
-    if (!m_enabled)
-        return;
-
-    MaterialManager* const materials = static_cast<MaterialManager*>(materialManager);
-
-    const float negX = -speed.x;
-    const float negY = -speed.y;
-    const float negZ = -speed.z;
-
-     
-    Vec3 speedAdjust;
-#if DEDICATED && !defined(_MSC_VER)
-    speedAdjust=soldier_arithmetic::impulseProjection(speed,normal);
-#else
-    const float nn = normal.y * normal.y + normal.x * normal.x + normal.z * normal.z;
-    if (fabsf(nn) > FLT_EPSILON)
-    {
-        const float k = (negY * normal.y + negX * normal.x + negZ * normal.z) / nn;
-        speedAdjust.x = normal.x * k;
-        speedAdjust.y = normal.y * k;
-        speedAdjust.z = k * normal.z;
-    }
-    else
-    {
-        speedAdjust.x = speedAdjust.y = speedAdjust.z = 0.0f;
-    }
-#endif
-
-    Vec3 positionalAdjust;
-    positionalAdjust.x = normal.x * -depth;
-    positionalAdjust.y = normal.y * -depth;
-    positionalAdjust.z = normal.z * -depth;
-
-    setAdjustVector(&m_positionalAdjusts1, &positionalAdjust);
-    setAdjustVector(&m_positionalAdjusts2, &speedAdjust);
-    addAdjustVector(&m_positionalAdjusts3, &speed, m_contactCount);
-#if DEDICATED && !defined(_MSC_VER)
-    const unsigned int nextCount=static_cast<unsigned int>(m_contactCount)+1u;
-    std::memcpy(&m_contactCount,&nextCount,sizeof(nextCount));
-#else
-    ++m_contactCount;
-#endif
-
-#if DEDICATED && !defined(_MSC_VER)
-     
-    const unsigned char grip=getPermanentGrip();
-    m_frictionFlags=static_cast<unsigned char>(grip|(m_frictionFlags&0x40));
-#else
-    m_frictionFlags = static_cast<unsigned char>(getPermanentGrip() | (m_frictionFlags & 0x40));
-#endif
-
-    if (ownMaterial)
-    {
-        if (otherMaterial == 7001)
-        {
-            m_averageFriction = 0.0f;                     
-        }
-        else
-        {
-            const float f0 =
-#if DEDICATED && !defined(_MSC_VER)
-                static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(static_cast<unsigned int>(ownMaterial));
-#else
-                materials->getFrictionForMaterial(static_cast<unsigned int>(ownMaterial));      
-#endif
-            m_averageFriction =
-#if DEDICATED && !defined(_MSC_VER)
-                soldier_arithmetic::materialMean(f0,
-                    static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(static_cast<unsigned int>(otherMaterial)));
-#else
-                (materials->getFrictionForMaterial(static_cast<unsigned int>(otherMaterial)) + f0) * 0.5f;
-#endif
-        }
-        const float e0 =
-#if DEDICATED && !defined(_MSC_VER)
-            static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(static_cast<unsigned int>(ownMaterial));
-#else
-            materials->getElasticityForMaterial(static_cast<unsigned int>(ownMaterial));        
-#endif
-        m_averageElasticity =
-#if DEDICATED && !defined(_MSC_VER)
-            soldier_arithmetic::materialMean(e0,
-                static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(static_cast<unsigned int>(otherMaterial)));
-#else
-            (materials->getElasticityForMaterial(static_cast<unsigned int>(otherMaterial)) + e0) * 0.5f;
-#endif
-        const float r0 =
-#if DEDICATED && !defined(_MSC_VER)
-            static_cast<MaterialManager*>(materialManager)->getResistanceForMaterial(static_cast<unsigned int>(ownMaterial));
-#else
-            materials->getResistanceForMaterial(static_cast<unsigned int>(ownMaterial));        
-#endif
-        m_averageResistance =
-#if DEDICATED && !defined(_MSC_VER)
-            soldier_arithmetic::materialMean(r0,
-                static_cast<MaterialManager*>(materialManager)->getResistanceForMaterial(static_cast<unsigned int>(otherMaterial)));
-#else
-            (materials->getResistanceForMaterial(static_cast<unsigned int>(otherMaterial)) + r0) * 0.5f;
-#endif
-    }
 }
 
 void SoldierResponsePhysics::setCollisionChecked(unsigned int v)     { m_collisionChecked2 = v; }
@@ -1670,6 +1564,118 @@ void SoldierResponsePhysics::addFriction(IPhysicsNode* node)  // [CHOSEN, not re
     soldierVecStore(m_surfacePositionalSpeed, 0.0f, 0.0f, 0.0f);  // [CHOSEN, not recovered] call to invented helper
     m_contactCount = 0;
     soldierVecStore(m_positionalAdjusts3, 0.0f, 0.0f, 0.0f);  // [CHOSEN, not recovered] call to invented helper
+}
+
+void SoldierResponsePhysics::internalImpulseOn(const Vec3& speed, const Vec3& normal, float depth,  // [CHOSEN, not recovered] place in file chosen for register state
+                                               int ownMaterial, int otherMaterial, bool  )
+{
+    if (!m_enabled)
+        return;
+
+    MaterialManager* const materials = static_cast<MaterialManager*>(materialManager); // [CHOSEN, not recovered] form chosen, listing does not prove
+
+#if DEDICATED && !defined(_MSC_VER)
+    Vec3 unusedVector;  // [CHOSEN, not recovered] zeroed but unused, name guessed
+    Vec3 speedAdjust;  // [CHOSEN, not recovered] default construction before assignment chosen
+    Vec3 positionalAdjust;  // [CHOSEN, not recovered] local name and separate declaration chosen
+    const float* const s = &speed.x;  // [CHOSEN, not recovered] float pointer read chosen for load order
+    soldierVecAssign(speedAdjust, Vec3(-s[0], -s[1], -s[2]));  // [CHOSEN, not recovered] call to invented helper
+    const float* const n = &normal.x;  // [CHOSEN, not recovered] float pointer read chosen for load order
+    const float x = n[0];  // [CHOSEN, not recovered] named component chosen for register copies
+    const float y = n[1];  // [CHOSEN, not recovered] named component chosen for register copies
+    const float z = n[2];  // [CHOSEN, not recovered] named component chosen for register copies
+    const float lengthSq = x * x + y * y + z * z;  // [CHOSEN, not recovered] local name and sum form
+    if (fabsf(lengthSq) <= FLT_EPSILON)  // [CHOSEN, not recovered] epsilon name and value not confirmed
+    {
+        speedAdjust.set(0.0f, 0.0f, 0.0f);  // [CHOSEN, not recovered] existing member chosen for zero
+    }
+    else
+    {
+        const float k = (speedAdjust.x * x + speedAdjust.y * y + speedAdjust.z * z) / lengthSq;  // [CHOSEN, not recovered] local name and sum form
+        soldierVecAssign(speedAdjust, Vec3(x * k, y * k, z * k));  // [CHOSEN, not recovered] call to invented helper, scaling form
+    }
+    soldierVecAssign(positionalAdjust, normal.scaledBy(-depth));  // [CHOSEN, not recovered] call to invented helper, scaling form
+#else
+    const float negX = -speed.x;
+    const float negY = -speed.y;
+    const float negZ = -speed.z;
+
+    Vec3 speedAdjust;
+    const float nn = normal.y * normal.y + normal.x * normal.x + normal.z * normal.z;
+    if (fabsf(nn) > FLT_EPSILON)
+    {
+        const float k = (negY * normal.y + negX * normal.x + negZ * normal.z) / nn;
+        speedAdjust.x = normal.x * k;
+        speedAdjust.y = normal.y * k;
+        speedAdjust.z = k * normal.z;
+    }
+    else
+    {
+        speedAdjust.x = speedAdjust.y = speedAdjust.z = 0.0f;
+    }
+
+    Vec3 positionalAdjust;
+    positionalAdjust.x = normal.x * -depth;
+    positionalAdjust.y = normal.y * -depth;
+    positionalAdjust.z = normal.z * -depth;
+#endif
+
+    Vec3& positionalAdjusts = m_positionalAdjusts1;  // [CHOSEN, not recovered] named reference chosen for address register
+    setAdjustVector(&positionalAdjusts, &positionalAdjust);  // [CHOSEN, not recovered] named reference chosen for address register
+    setAdjustVector(&m_positionalAdjusts2, &speedAdjust);
+    addAdjustVector(&m_positionalAdjusts3, &speed, m_contactCount);
+#if DEDICATED && !defined(_MSC_VER)
+    const unsigned int nextCount=static_cast<unsigned int>(m_contactCount)+1u; // [CHOSEN, not recovered] form chosen, listing does not prove
+    std::memcpy(&m_contactCount,&nextCount,sizeof(nextCount)); // [CHOSEN, not recovered] form chosen, listing does not prove
+#else
+    ++m_contactCount;
+#endif
+
+#if DEDICATED && !defined(_MSC_VER)
+
+    const unsigned char grip=getPermanentGrip(); // [CHOSEN, not recovered] form chosen, listing does not prove
+    m_frictionFlags=static_cast<unsigned char>(grip|(m_frictionFlags&0x40)); // [CHOSEN, not recovered] form chosen, listing does not prove
+#else
+    m_frictionFlags = static_cast<unsigned char>(getPermanentGrip() | (m_frictionFlags & 0x40));
+#endif
+
+    if (ownMaterial)
+    {
+        if (otherMaterial == 7001)
+        {
+            m_averageFriction = 0.0f;
+        }
+        else
+        {
+#if DEDICATED && !defined(_MSC_VER)
+            m_averageFriction =
+                (static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(ownMaterial)  // [CHOSEN, not recovered] single expression for mean
+                 + static_cast<MaterialManager*>(materialManager)->getFrictionForMaterial(otherMaterial)) * 0.5f;  // [CHOSEN, not recovered] single expression for mean
+#else
+            const float f0 =
+                materials->getFrictionForMaterial(static_cast<unsigned int>(ownMaterial));
+            m_averageFriction =
+                (materials->getFrictionForMaterial(static_cast<unsigned int>(otherMaterial)) + f0) * 0.5f;
+#endif
+        }
+#if DEDICATED && !defined(_MSC_VER)
+        m_averageElasticity =
+            (static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(ownMaterial)  // [CHOSEN, not recovered] single expression for mean
+             + static_cast<MaterialManager*>(materialManager)->getElasticityForMaterial(otherMaterial)) * 0.5f;  // [CHOSEN, not recovered] single expression for mean
+        m_averageResistance =
+            (static_cast<MaterialManager*>(materialManager)->getResistanceForMaterial(ownMaterial)  // [CHOSEN, not recovered] single expression for mean
+             + static_cast<MaterialManager*>(materialManager)->getResistanceForMaterial(otherMaterial)) * 0.5f;  // [CHOSEN, not recovered] single expression for mean
+#else
+        const float e0 =
+            materials->getElasticityForMaterial(static_cast<unsigned int>(ownMaterial));
+        m_averageElasticity =
+            (materials->getElasticityForMaterial(static_cast<unsigned int>(otherMaterial)) + e0) * 0.5f;
+        const float r0 =
+            materials->getResistanceForMaterial(static_cast<unsigned int>(ownMaterial));
+        m_averageResistance =
+            (materials->getResistanceForMaterial(static_cast<unsigned int>(otherMaterial)) + r0) * 0.5f;
+#endif
+    }
 }
 
 void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)

@@ -2095,152 +2095,93 @@ bool io::NetworkManager::getBaseLine(io::BaseLineData& baseLine,
  
  
  
-bool io::NetworkManager::getNetUpdateDelta(io::BitStream& stream,
-                                           io::NetworkableDescriptor* descriptor,
-                                           io::BaseLineData& baseLine,
-                                           io::NetworkableStateMask* mask, int precision,
-                                           bool ghostTier, bool resetBaseLineCursor)
+bool io::NetworkManager::getNetUpdateDelta(io::BitStream& stream,  // [CHOSEN, not recovered] stream parameter name retained
+                                           io::NetworkableDescriptor* descriptor,  // [CHOSEN, not recovered] descriptor parameter name retained
+                                           io::BaseLineData& baseLine,  // [CHOSEN, not recovered] baseline parameter name retained
+                                           io::NetworkableStateMask* mask, int precision,  // [CHOSEN, not recovered] mask and precision names retained
+                                           bool ghostTier, bool resetBaseLineCursor)  // [CHOSEN, not recovered] flag parameter names retained
 /* RECON: different 33:67100 */ {
-    if (!descriptor)
+    if (!descriptor)  // [CHOSEN, not recovered] early null guard as in getBaseLine
         return false;
 
-     
-    unsigned int remaining;
-    if (stream.m_readWriteSwitch == 1)
-    {
-        remaining = stream.m_highWaterBits - stream.m_readBitPos;
-    }
-    else if (stream.m_bitLimit)
-    {
-        remaining = stream.m_bitLimit - stream.m_bitPos;  
-    }
+    const unsigned int minimum = descriptor->minimumBitSize;  // [CHOSEN, not recovered] local chosen for early unsigned load
+    unsigned int remaining;  // [CHOSEN, not recovered] local name and form retained
+    if (stream.m_readWriteSwitch == 1)  // [CHOSEN, not recovered] direct mode test retained
+        remaining = stream.m_highWaterBits - stream.m_readBitPos;  // [CHOSEN, not recovered] direct read capacity expression retained
+    else if (stream.m_bitLimit)  // [CHOSEN, not recovered] explicit limit branch retained
+        remaining = stream.m_bitLimit - stream.m_bitPos;  // [CHOSEN, not recovered] direct write capacity expression retained
     else
+        remaining = 8 * stream.getSizeBytes() - stream.m_bitPos;  // [CHOSEN, not recovered] byte count accessor and multiplication form
+    if (minimum > remaining)  // [CHOSEN, not recovered] unsigned comparison through named locals
+        return false;
+
+    if (resetBaseLineCursor)  // [CHOSEN, not recovered] flag name and guard form retained
+        baseLine.m_cursor = 0;  // [CHOSEN, not recovered] direct cursor assignment retained
+
+    typedef std::vector<UniqueNetProperty>::iterator PropIter;  // [CHOSEN, not recovered] iterator type and alias from getBaseLine
+    PropIter it;  // [CHOSEN, not recovered] shared iterator and name inferred
+
+    if (mask)  // [CHOSEN, not recovered] nested mask test form retained
     {
-        remaining = 8 * stream.getSizeBytes() - stream.m_bitPos;
-    }
-    if (static_cast<unsigned int>(descriptor->minimumBitSize) > remaining)
-        return false;                                     
-
-    if (resetBaseLineCursor)
-        baseLine.m_cursor = 0;                            
-
-    typedef std::vector<UniqueNetProperty>::iterator PropIter;
-    const PropIter end = descriptor->properties.end();
-
-    if (mask)
-    {
-        if (ghostTier)
+        int slot = 0;  // [CHOSEN, not recovered] shared index name and signedness chosen
+        if (ghostTier)  // [CHOSEN, not recovered] nested ghost test form retained
         {
-            PropIter it = descriptor->properties.begin();
-            int slot = 0;
-            if (it != end)
+            for (it = descriptor->properties.begin(); it != descriptor->properties.end(); ++it, ++slot)  // [CHOSEN, not recovered] loop form adapted from getBaseLine
             {
-                for (;;)
+                if (it->networkables.empty())  // [CHOSEN, not recovered] empty test as in getBaseLine
+                    return false;
+                INetworkable* const networkable = it->networkables[0];  // [CHOSEN, not recovered] first element access and name retained
+                if (networkable)  // [CHOSEN, not recovered] nested null check retained
                 {
-                    UniqueNetProperty& property = *it;
-                    if (property.networkables.empty())
+                    const unsigned int ghostMask = networkable->getGhostStateMask();  // [CHOSEN, not recovered] ghost mask local and name retained
+                    const unsigned int stateMask = mask->m_opaque[slot] & ghostMask;  // [CHOSEN, not recovered] combined mask local and name chosen
+                    if (!networkable->getNetUpdate(stream, &baseLine, stateMask, precision))  // [CHOSEN, not recovered] direct call test as in getBaseLine
                         return false;
-                    INetworkable* const networkable = property.networkables[0];
-                    if (networkable)
-                    {
-                        const unsigned int ghostMask = networkable->getGhostStateMask();
-                        const bool walkOk = networkable->getNetUpdate(stream, &baseLine,
-                                mask->m_opaque[slot] & ghostMask, precision);
-                        if (!walkOk)
-                        {
-                            ++m_ghostNetworkableUpdatesMissing;
-                            return false;
-                        }
-                    }
-                    ++it;
-                    ++slot;                               
-                    if (it == end)
-                        return true;
                 }
             }
         }
         else
         {
-            PropIter it = descriptor->properties.begin();
-            int slot = 0;
-            if (it != end)
+            for (it = descriptor->properties.begin(); it != descriptor->properties.end(); ++it, ++slot)  // [CHOSEN, not recovered] loop form adapted from getBaseLine
             {
-                for (;;)
+                if (it->networkables.empty())  // [CHOSEN, not recovered] empty test as in getBaseLine
+                    return false;
+                INetworkable* const networkable = it->networkables[0];  // [CHOSEN, not recovered] first element access and name retained
+                if (networkable)  // [CHOSEN, not recovered] nested null check retained
                 {
-                    UniqueNetProperty& property = *it;
-                    if (property.networkables.empty())
+                    if (!networkable->getNetUpdate(stream, &baseLine, mask->m_opaque[slot], io::StatePrecisionFull))  // [CHOSEN, not recovered] indexed mask and direct call form
                         return false;
-                    INetworkable* const networkable = property.networkables[0];
-                    if (networkable)
-                    {
-                        const bool walkOk = networkable->getNetUpdate(stream, &baseLine,
-                               mask->m_opaque[slot], io::StatePrecisionFull);
-                        if (!walkOk)
-                        {
-                            ++m_ghostNetworkableUpdatesMissing;
-                            return false;
-                        }
-                    }
-                    ++it;
-                    ++slot;
-                    if (it == end)
-                        return true;
                 }
             }
         }
     }
-    else if (ghostTier)
+    else if (ghostTier)  // [CHOSEN, not recovered] else if branch form retained
     {
-        PropIter it = descriptor->properties.begin();
-        if (it != end)
+        for (it = descriptor->properties.begin(); it != descriptor->properties.end(); ++it)  // [CHOSEN, not recovered] loop form taken from getBaseLine
         {
-            for (;;)
+            if (it->networkables.empty())  // [CHOSEN, not recovered] empty test as in getBaseLine
+                return false;
+            INetworkable* const networkable = it->networkables[0];  // [CHOSEN, not recovered] first element access and name retained
+            if (networkable)  // [CHOSEN, not recovered] nested null check retained
             {
-                UniqueNetProperty& property = *it;
-                if (property.networkables.empty())
+                const unsigned int ghostMask = networkable->getGhostStateMask();  // [CHOSEN, not recovered] ghost mask local and name retained
+                if (!networkable->getNetUpdate(stream, &baseLine, ghostMask, precision))  // [CHOSEN, not recovered] direct call test as in getBaseLine
                     return false;
-                INetworkable* const networkable = property.networkables[0];
-                if (networkable)
-                {
-                    const unsigned int ghostMask = networkable->getGhostStateMask();
-                    const bool walkOk = networkable->getNetUpdate(stream, &baseLine,
-                                                                  ghostMask, precision);
-                    if (!walkOk)
-                    {
-                        ++m_ghostNetworkableUpdatesMissing;
-                        return false;
-                    }
-                }
-                ++it;
-                if (it == end)
-                    return true;
             }
         }
     }
     else
     {
-        PropIter it = descriptor->properties.begin();
-        if (it != end)
+        const int fullPrecision = io::StatePrecisionFull;  // [CHOSEN, not recovered] local name and precision snapshot inferred
+        for (it = descriptor->properties.begin(); it != descriptor->properties.end(); ++it)  // [CHOSEN, not recovered] loop form taken from getBaseLine
         {
-            for (;;)
+            if (it->networkables.empty())  // [CHOSEN, not recovered] empty test as in getBaseLine
+                return false;
+            INetworkable* const networkable = it->networkables[0];  // [CHOSEN, not recovered] first element access and name retained
+            if (networkable)  // [CHOSEN, not recovered] nested null check retained
             {
-                UniqueNetProperty& property = *it;
-                if (property.networkables.empty())
+                if (!networkable->getNetUpdate(stream, &baseLine, 0xFFFFFFFFu, fullPrecision))  // [CHOSEN, not recovered] all bits literal and direct call form
                     return false;
-                INetworkable* const networkable = property.networkables[0];
-                if (networkable)
-                {
-                    const bool walkOk = networkable->getNetUpdate(stream, &baseLine,
-                           0xFFFFFFFFu, io::StatePrecisionFull);
-                    if (!walkOk)
-                    {
-                        ++m_ghostNetworkableUpdatesMissing;
-                        return false;
-                    }
-                }
-                ++it;
-                if (it == end)
-                    return true;
             }
         }
     }

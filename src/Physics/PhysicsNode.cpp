@@ -1753,36 +1753,36 @@ void PhysicsNode::updatePositionalDragAdvanced(float areaZ, float areaY, float a
 #endif
 }
 
- 
- 
- 
- 
+static inline float boxSizeX(LocalBoundingBox* box) /* RECON: unverified */ { if (box->m_derivedDataDirty) box->calcRadius(); return box->m_size.x; } // [CHOSEN, not recovered] invented helper, direct member load in listing
+static inline float boxSizeY(LocalBoundingBox* box) /* RECON: unverified */ { if (box->m_derivedDataDirty) box->calcRadius(); return box->m_size.y; } // [CHOSEN, not recovered] invented helper, direct member load in listing
+static inline float boxSizeZ(LocalBoundingBox* box) /* RECON: unverified */ { if (box->m_derivedDataDirty) box->calcRadius(); return box->m_size.z; } // [CHOSEN, not recovered] invented helper, direct member load in listing
+static inline void setElements(Vec3& out, float x, float y, float z) /* RECON: unverified */ { float* dst = &out.x; dst[0] = x; dst[1] = y; dst[2] = z; } // [CHOSEN, not recovered] invented helper, stores in listing order
 const Vec3& PhysicsNode::getInverseInertia() // [CHOSEN, not recovered] place in file, for register state only
-/* RECON: different 33:36826 */ {
-    if (m_inverseInertiaValid)
-        return m_inverseInertia;
+{
+    if (!m_inverseInertiaValid)
+    {
 
     ICollisionMesh* mesh = static_cast<ICollisionMesh*>(L::collisionMesh(m_object));
+    if (mesh && !m_object->hasCollisionLod(1))
+    {
+        Debug(DEBUGTYPE_6, "Physics/PhysicsNode.cpp", 970, "")
+            << "When calculation inertia there is no collision mesh for object "
+            << L::objectTemplate(getObject())->getName();
+    }
+
     if (mesh)
     {
-        if (!m_object->hasCollisionLod(1))
-        {
-            Debug(DEBUGTYPE_6, "Physics/PhysicsNode.cpp", 970, "")
-                << "When calculation inertia there is no collision mesh for object "
-                << L::objectTemplate(getObject())->getName();
-        }
-
 
 
 
         LocalBoundingBox* box = const_cast<LocalBoundingBox*>(
             static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(1)));
-        const float sx = box->getSize().x;
-        const float sy = box->getSize().y;
-        const float sz = box->getSize().z;
+        float sx = boxSizeX(box); // [CHOSEN, not recovered] call of an invented helper
+        float sy = boxSizeY(box); // [CHOSEN, not recovered] call of an invented helper
+        float sz = boxSizeZ(box); // [CHOSEN, not recovered] call of an invented helper
 #if DEDICATED && !defined(_MSC_VER)
-
-        m_inverseInertia=moment_arithmetic::inverseInertia(sx,sy,sz);
+        sx *= sx; sy *= sy; sz *= sz; // [CHOSEN, not recovered] squares kept in same locals
+        setElements(m_inverseInertia, 3.0f / (sy + sz), 3.0f / (sx + sz), 3.0f / (sx + sy)); // [CHOSEN, not recovered] invented helper call, operand order guessed
 #else
         const float zz = sz * sz;
         const float xx = sx * sx;
@@ -1793,9 +1793,9 @@ const Vec3& PhysicsNode::getInverseInertia() // [CHOSEN, not recovered] place in
 #endif
         m_inverseInertiaValid = true;
     }
+    }
     return m_inverseInertia;
 }
-
 
 
 void PhysicsNode::updateRotationalDragAdvanced(float areaZ, float areaY, float areaX,

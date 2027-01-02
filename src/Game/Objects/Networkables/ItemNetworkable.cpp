@@ -26,6 +26,13 @@ inline const Mat4& itemTransformation(const world::IObject* object)
     return object->getAbsoluteTransformation();
 }
 
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] split follows the existing caller
+inline bool itemPositionChanged(const Vec3& current, const Vec3& previous) // [CHOSEN, not recovered] invented helper, name and signature guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of invented helper
+    return !object_network_arithmetic::unchanged(current, previous); // [CHOSEN, not recovered] negated bool result, form guessed
+} // [CHOSEN, not recovered] body of invented helper
+#endif // [CHOSEN, not recovered] split follows the existing caller
+
 Vec3 itemStatsColour()
 /* RECON: unverified */ {
     Vec3 colour; colour.x = 140.0f; colour.y = 140.0f; colour.z = 190.0f;
@@ -72,6 +79,7 @@ ItemNetworkable::ItemNetworkable()
 }
 
 
+
  
 ItemNetworkable::~ItemNetworkable()
 {
@@ -105,41 +113,6 @@ void* ItemNetworkable::queryInterface(unsigned int iid) const
  
 
  
-void ItemNetworkable::updateStateMask(unsigned int* stateMask)
-/* RECON: different 33:21143 */ {
-    m_prev = m_head;
-    m_head = (m_head + 1) & 3;
-    m_next = m_head;
-    const Mat4& transform = m_object->getParent() ? m_object->getRelativeTransformation()
-                                                  : m_object->getAbsoluteTransformation();
-    m_records[m_next].position.x = transform.m[12];
-    m_records[m_next].position.y = transform.m[13];
-    m_records[m_next].position.z = transform.m[14];
-    const Vec3& next = m_records[m_next].position;
-    const Vec3& prev = m_records[m_prev].position;
-    const float eps = 1.1920929e-7f;
-#if DEDICATED && !defined(_MSC_VER)
-    if (!object_network_arithmetic::unchanged(next,prev))
-#else
-    if (!(std::fabs(next.x - prev.x) <= eps
-       && std::fabs(next.y - prev.y) <= eps
-       && std::fabs(next.z - prev.z) <= eps))
-#endif
-        *stateMask |= 0x01;
-    m_records[m_next].ownerId = static_cast<world::Item*>(m_object)->getOwnerId();
-    if (m_records[m_next].ownerId != m_records[m_prev].ownerId)
-        *stateMask |= 0x02;
-    m_records[m_next].itemType = static_cast<world::Item*>(m_object)->getItemType();
-    if (m_records[m_next].itemType != m_records[m_prev].itemType)
-        *stateMask |= 0x04;
-    m_records[m_next].enabled = static_cast<world::Item*>(m_object)->isEnabled();
-    if (m_records[m_next].enabled != m_records[m_prev].enabled)
-        *stateMask |= 0x08;
-    m_records[m_next].team = static_cast<world::Item*>(m_object)->getTeam();
-    if (m_records[m_next].team != m_records[m_prev].team)
-        *stateMask |= 0x10;
-}
-
  
  
 bool ItemNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
@@ -179,6 +152,39 @@ bool ItemNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData*  ,
     }
     m_stats.m_writeBits += static_cast<int>(stream.getBitPosition() - m_updateStartBitPos);
     return true;
+}
+
+void ItemNetworkable::updateStateMask(unsigned int* stateMask) // [CHOSEN, not recovered] function moved here for register state
+{
+    m_prev = m_head;
+    m_head = (m_head + 1) & 3;
+    m_next = m_head;
+    Vec3& position = m_records[m_next].position; // [CHOSEN, not recovered] local name, form as in init
+    const Mat4& transform = itemTransformation(m_object); // [CHOSEN, not recovered] helper and name as in init
+    position.set(transform.m[12], transform.m[13], transform.m[14]); // [CHOSEN, not recovered] set form as in init
+    const Vec3& next = m_records[m_next].position; // [CHOSEN, not recovered] local reference and its name
+    const Vec3& prev = m_records[m_prev].position; // [CHOSEN, not recovered] local reference and its name
+    const float eps = 1.1920929e-7f; // [CHOSEN, not recovered] used only by the other branch
+#if DEDICATED && !defined(_MSC_VER)
+    if (itemPositionChanged(next, prev)) // [CHOSEN, not recovered] call of invented negating helper
+#else
+    if (!(std::fabs(next.x - prev.x) <= eps
+       && std::fabs(next.y - prev.y) <= eps
+       && std::fabs(next.z - prev.z) <= eps))
+#endif
+        *stateMask |= 0x01;
+    m_records[m_next].ownerId = static_cast<world::Item*>(m_object)->getOwnerId();
+    if (m_records[m_next].ownerId != m_records[m_prev].ownerId)
+        *stateMask |= 0x02;
+    m_records[m_next].itemType = static_cast<world::Item*>(m_object)->getItemType();
+    if (m_records[m_next].itemType != m_records[m_prev].itemType)
+        *stateMask |= 0x04;
+    m_records[m_next].enabled = static_cast<world::Item*>(m_object)->isEnabled();
+    if (m_records[m_next].enabled != m_records[m_prev].enabled)
+        *stateMask |= 0x08;
+    m_records[m_next].team = static_cast<world::Item*>(m_object)->getTeam();
+    if (m_records[m_next].team != m_records[m_prev].team)
+        *stateMask |= 0x10;
 }
 
  
@@ -272,6 +278,7 @@ bool ItemNetworkable::init(void* object)
     m_records[m_next].team = static_cast<world::Item*>(m_object)->getTeam();
     return m_records != 0;
 }
+
 
 
 #if defined(_WIN64) || defined(__LP64__)
