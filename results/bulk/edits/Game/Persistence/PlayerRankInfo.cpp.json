@@ -51,6 +51,38 @@
     {
       "new": "",
       "old": "void PlayerRankInfo::onGetComplete(const std::string& response)\n{\n    HTTPRequest::onGetComplete(response);\n    if (m_notification) return;\n     \n     \n    SimpleTokenizer tokens(response, \"\\t\\n\");\n    std::string token;\n    tokens.next(token);\n    if (token != \"O\") return;\n    bool hasData = false;\n    for (;;)\n    {\n        if (!tokens.next(token)) return;\n        if (token == \"H\") break;\n        if (token == \"$\") return;\n    }\n    KeyMap map;\n    m_parser.addKeyMap(map);\n    while (tokens.next(token))\n    {\n        if (token == \"D\")\n        {\n            hasData = true;\n            unsigned int index = 0;\n            while (tokens.next(token))\n            {\n                if (token == \"D\")\n                {\n                    KeyMap next;\n                    KeyMap* first = getKeyMap(0);\n                    for (unsigned int i = 0; i < first->getNumKeys(); ++i)\n                    {\n                        KeyMap::Key key;\n                        key.key = first->getKey(i)->key;\n                        key.value = \"\";\n                        next.addKey(key);\n                    }\n                    m_parser.addKeyMap(next);\n                    index = 0;\n                }\n                else\n                {\n                    if (token == \"$\") return;\n                    KeyMap::Key* key = m_parser.getKeyMap(m_parser.getNumKeyMaps() - 1)->getKey(index);\n                    if (key) { ++index; key->value = token; }\n                }\n            }\n        }\n        else if (token == \"$\")\n        {\n            if (!hasData) m_parser.clear();\n            return;\n        }\n        else\n        {\n            KeyMap::Key key;\n            key.key = token.c_str();\n            key.value = \"\";\n            m_parser.getKeyMap(m_parser.getNumKeyMaps() - 1)->addKey(key);\n        }\n    }\n}\n \n"
+    },
+    {
+      "new": "#include \"PlayerRankInfo.h\" // [CHOSEN, not recovered] existing class header retained\n",
+      "old": "#include \"PlayerRankInfo.h\"\n"
+    },
+    {
+      "new": "#include \"../../Core/StringUtil.h\" // [CHOSEN, not recovered] existing formatString header retained\n",
+      "old": "#include \"../../Core/StringUtil.h\"\n"
+    },
+    {
+      "new": "#include <cstdlib> // [CHOSEN, not recovered] existing atoi header retained\n#include <ctime> // [CHOSEN, not recovered] existing time header retained\n",
+      "old": "#include <cstdlib>\n#include <ctime>\n"
+    },
+    {
+      "new": "bool PlayerRankInfo::getRankInfo(int profileId, RankInfo& info) // [CHOSEN, not recovered] parameter names and position retained\n",
+      "old": "bool PlayerRankInfo::getRankInfo(int profileId, RankInfo& info)\n"
+    },
+    {
+      "new": "{\n    if (!profileId) return false; // [CHOSEN, not recovered] zero test spelling retained\n    if (isUpdating()) cancel();\n    m_notification = false;\n",
+      "old": "{\n    if (!profileId) return false;\n    if (isUpdating()) cancel();\n    m_notification = false;\n"
+    },
+    {
+      "new": "    std::string url = getGameSpyUrl() + \"getrankinfo.aspx?pid=\"; // [CHOSEN, not recovered] URL name and construction syntax retained\n    url += formatString(\"%d\", profileId); // [CHOSEN, not recovered] append operator spelling retained\n    if (!get(url, false) || !getNumKeyMaps()) // [CHOSEN, not recovered] shared failure branch inferred from cleanup\n    {\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Failed to get rank info \" << url; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        return false;\n    }\n#ifdef _WIN32 // [CHOSEN, not recovered] platform split retained from reconstruction\n    info.timestamp = static_cast<int32_t>(_time32(0)); // [CHOSEN, not recovered] Windows timestamp assignment retained unverified\n",
+      "old": "    std::string url = getGameSpyUrl() + \"getrankinfo.aspx?pid=\";\n    url += formatString(\"%d\", profileId);\n    if (!get(url, false) || !getNumKeyMaps()) return false;\n#ifdef _WIN32\n    info.timestamp = static_cast<int32_t>(_time32(0));\n"
+    },
+    {
+      "new": "    std::time(reinterpret_cast<std::time_t*>(&info.timestamp)); // [CHOSEN, not recovered] cast adapts existing 32-bit field\n",
+      "old": "    info.timestamp = static_cast<int32_t>(std::time(0));\n"
+    },
+    {
+      "new": "    info.rank = std::atoi(getKeyValue(0, \"rank\").c_str()); // [CHOSEN, not recovered] namespace and conversion syntax retained\n    info.change = std::atoi(getKeyValue(0, \"chng\").c_str()); // [CHOSEN, not recovered] namespace and conversion syntax retained\n    info.decrease = std::atoi(getKeyValue(0, \"decr\").c_str()); // [CHOSEN, not recovered] namespace and conversion syntax retained\n",
+      "old": "    info.rank = std::atoi(getKeyValue(0, \"rank\").c_str());\n    info.change = std::atoi(getKeyValue(0, \"chng\").c_str());\n    info.decrease = std::atoi(getKeyValue(0, \"decr\").c_str());\n"
     }
   ],
   "version": 1

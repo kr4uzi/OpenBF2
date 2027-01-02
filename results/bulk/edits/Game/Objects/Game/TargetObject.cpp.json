@@ -75,6 +75,54 @@
     {
       "new": "    return true;\n",
       "old": "    else\n    {\n        io::INetworkable* rootNetworkable = getRootParent(this)->getNetworkable();\n        if (rootNetworkable)\n            m_targetObjectId = rootNetworkable->m_networkableId;\n    }\n\n    if (m_targetObjectId != -1)\n        return true;\n\n    m_targetObjectId = static_cast<GameLogic*>(gameLogic)->m_targetObjectIdCounter++ - 10000;\n    if (m_targetObjectId != -1)\n        return true;\n\n    if (0)\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/TargetObject.cpp\", 110) << \"Failed to create target id\";\n    return false;\n"
+    },
+    {
+      "new": "#include \"../ObjectTickArithmetic.h\" // [CHOSEN, not recovered] include kept, its helpers now unused\n",
+      "old": "#include \"../ObjectTickArithmetic.h\"\n"
+    },
+    {
+      "new": "static inline IArmorGLComp* findTargetArmor(IObject* object) // [CHOSEN, not recovered] inlined helper, name and form guessed\n",
+      "old": "static inline IArmorGLComp* findTargetArmor(IObject* object)\n"
+    },
+    {
+      "new": "    while (object) // [CHOSEN, not recovered] inlined helper body as found\n",
+      "old": "    while (object)\n"
+    },
+    {
+      "new": "        IObjectComponent* component = object->getArmorComponent(); // [CHOSEN, not recovered] inlined helper body as found\n        if (component) // [CHOSEN, not recovered] inlined helper body as found\n            return static_cast<IArmorGLComp*>(component); // [CHOSEN, not recovered] inlined helper body as found\n        object = object->getParent(); // [CHOSEN, not recovered] inlined helper body as found\n",
+      "old": "        IObjectComponent* component = object->getArmorComponent();\n        if (component)\n            return static_cast<IArmorGLComp*>(component);\n        object = object->getParent();\n"
+    },
+    {
+      "new": "    return 0; // [CHOSEN, not recovered] inlined helper body as found\n",
+      "old": "    return 0;\n"
+    },
+    {
+      "new": "        IArmorGLComp* armor = findTargetArmor(this); // [CHOSEN, not recovered] call of the guessed helper\n",
+      "old": "        IArmorGLComp* armor = findTargetArmor(this);\n"
+    },
+    {
+      "new": "        std::map<int, IPlayerControlObject*>::iterator it = pcos.begin();\n        if (it != pcos.end()) // [CHOSEN, not recovered] no increment in listing, plain if chosen\n",
+      "old": "        for (std::map<int, IPlayerControlObject*>::iterator it = pcos.begin();\n             it != pcos.end(); it++)\n"
+    },
+    {
+      "new": "",
+      "old": "                break;\n"
+    },
+    {
+      "new": "        if (!pcos.empty() && !occupied)\n",
+      "old": "        if (pcos.empty() || occupied)\n"
+    },
+    {
+      "new": "            if (!m_targetActive)\n            {\n                active = false;\n            }\n            else\n            {\n                if (!m_emptySinceTick)\n                    m_emptySinceTick = WorldPref::getTickCount();\n                float delay = m_template->disableWhenEmptyVehicleDelay;\n                if (IPlayer* local = playerManager->getLocalHumanPlayer())\n                    if (local->getTeam() == m_occupantTeam)\n                        delay = -1.0f;\n#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] platform split kept as found\n                if (!(static_cast<unsigned int>(m_emptySinceTick) + delay * 30.0f // [CHOSEN, not recovered] negated form kept for the split\n                        < static_cast<unsigned int>(WorldPref::getTickCount()))) // [CHOSEN, not recovered] negated form kept for the split\n#else\n                const float deadline = delay * 30.0f + static_cast<float>(m_emptySinceTick); // [CHOSEN, not recovered] other platform, kept as found\n                if (static_cast<float>(WorldPref::getTickCount()) <= deadline) // [CHOSEN, not recovered] other platform, kept as found\n#endif\n                {\n                    active = m_targetActive;\n                    objectManager->postMessage(this, static_cast<TemplateMessage>(31), 2.0f);\n                }\n                else\n                    active = false;\n            }\n",
+      "old": "            m_emptySinceTick = 0;                                                     \n        }\n        else if (!m_targetActive)\n        {\n            active = false;\n"
+    },
+    {
+      "new": "            m_emptySinceTick = 0;\n",
+      "old": "            if (!m_emptySinceTick)\n                m_emptySinceTick = WorldPref::getTickCount();\n            float delay = m_template->disableWhenEmptyVehicleDelay;                   \n            if (IPlayer* local = playerManager->getLocalHumanPlayer())               \n                if (local->getTeam() == m_occupantTeam)\n                    delay = -1.0f;\n#if DEDICATED && !defined(_MSC_VER)\n            const float deadline = object_tick_arithmetic::targetDeadline(delay,\n                static_cast<unsigned int>(m_emptySinceTick));\n            if (!object_tick_arithmetic::targetExpired(\n                    static_cast<unsigned int>(WorldPref::getTickCount()),deadline))\n#else\n            const float deadline = delay * 30.0f + static_cast<float>(m_emptySinceTick);\n            if (static_cast<float>(WorldPref::getTickCount()) <= deadline)\n#endif\n            {\n                active = m_targetActive;\n                objectManager->postMessage(this, static_cast<TemplateMessage>(31), 2.0f);    \n            }\n            else\n                active = false;\n"
+    },
+    {
+      "new": "    if (active != m_targetActive && (m_targetActive || !m_notifyOnDeactivate))\n",
+      "old": "    if (m_targetActive != active && (m_targetActive || !m_notifyOnDeactivate))\n"
     }
   ],
   "version": 1

@@ -1016,77 +1016,89 @@ void ServerGameLogic::uEndGame(float deltaTime)
  
  
  
-void ServerGameLogic::createObject(std::string name)
-/* RECON: different 33:35862 */ {
-    world::IObjectTemplate* const objectTemplate = world::objectTemplateManager->getTemplate(name);
-    if (!objectTemplate)
-        return;
+static inline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] helper groups four matrix loads
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of chosen row helper
+    row[0] = x; // [CHOSEN, not recovered] row helper writes first component
+    row[1] = y; // [CHOSEN, not recovered] row helper writes second component
+    row[2] = z; // [CHOSEN, not recovered] row helper writes third component
+    row[3] = w; // [CHOSEN, not recovered] row helper writes fourth component
+} // [CHOSEN, not recovered] end of chosen row helper
 
-    world::IPlayer* player = world::playerManager->getLocalHumanPlayer();
-    if (!player)
+static inline bool queryProjectile(world::IObject* object, world::IProjectileObject*& projectile) // [CHOSEN, not recovered] helper returns query success separately
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of chosen query helper
+    projectile = static_cast<world::IProjectileObject*>(object->queryInterface(world::IID_IProjectileObject)); // [CHOSEN, not recovered] typed output for query helper
+    return projectile != 0; // [CHOSEN, not recovered] return success from query helper
+} // [CHOSEN, not recovered] end of chosen query helper
+
+void ServerGameLogic::createObject(std::string name)
+{
+    world::IObjectTemplate* const objectTemplate = world::objectTemplateManager->getTemplate(name); // [CHOSEN, not recovered] local name and const qualifier
+    if (!objectTemplate) // [CHOSEN, not recovered] early return for failed lookup
     {
-         
-        if (world::playerManager->getNumberOfPlayers() != 1)
-            return;
-        const std::list<world::IPlayer*>& players = world::playerManager->getPlayers();
-        player = players.empty() ? 0 : players.front();
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Unknown object template " << name; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        return;
     }
 
-    if (player && !player->getVehicle())
+    world::IPlayer* player = world::playerManager->getLocalHumanPlayer(); // [CHOSEN, not recovered] local name retained for player
+    if (!player) // [CHOSEN, not recovered] nested fallback for missing player
+    {
+        if (world::playerManager->getNumberOfPlayers() != 1) // [CHOSEN, not recovered] early return for other counts
+            return;
+        player = world::playerManager->getPlayers().front(); // [CHOSEN, not recovered] front chosen for first node
+    }
+
+    if (player && !player->getVehicle()) // [CHOSEN, not recovered] combined test for vehicle requirement
         return;
 
-     
-    Mat4 transform = Mat4::getIdentity();
+    Mat4 transform; // [CHOSEN, not recovered] local matrix name retained
+    Vec4* rows = reinterpret_cast<Vec4*>(transform.m); // [CHOSEN, not recovered] view matrix as four rows
+    Vec4* row = rows; // [CHOSEN, not recovered] pointer advances during identity loop
+    for (int i = 4; i-- != 0; ++row) // [CHOSEN, not recovered] count down four matrix rows
+        setRow(&row->x, 0.0f, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] clear rows with chosen helper
+    transform.m[0] = transform.m[5] = transform.m[10] = transform.m[15] = 1.0f; // [CHOSEN, not recovered] chained stores for identity diagonal
     if (player)
     {
-        world::IObject* const source = player->getFreeCameraEnabled()
-            ? player->getFreeCamera()
-            : player->getVehicle();
-        transform = source->getAbsoluteTransformation();
+        const Mat4& source = player->getFreeCameraEnabled() // [CHOSEN, not recovered] conditional selects the source transform
+            ? player->getFreeCamera()->getAbsoluteTransformation() // [CHOSEN, not recovered] fetch transform within camera arm
+            : player->getVehicle()->getAbsoluteTransformation(); // [CHOSEN, not recovered] fetch transform within vehicle arm
+        const float* m = source.m; // [CHOSEN, not recovered] read rows via matrix data
+        setRow(&rows[0].x, m[0], m[1], m[2], m[3]); // [CHOSEN, not recovered] row helper for grouped copy
+        setRow(&rows[1].x, m[4], m[5], m[6], m[7]); // [CHOSEN, not recovered] row helper for grouped copy
+        setRow(&rows[2].x, m[8], m[9], m[10], m[11]); // [CHOSEN, not recovered] row helper for grouped copy
+        setRow(&rows[3].x, m[12], m[13], m[14], m[15]); // [CHOSEN, not recovered] row helper for grouped copy
     }
 
-    float zDegrees = 0.0f, xDegrees = 0.0f, yDegrees = 0.0f;
+    float zDegrees, xDegrees, yDegrees; // [CHOSEN, not recovered] angle names and declaration order
     getRotationZXY(transform, zDegrees, xDegrees, yDegrees);
+    const Vec3 rotation(-yDegrees, -xDegrees, -zDegrees); // [CHOSEN, not recovered] constructor for negated angles
 
-    Vec3 rotation;
-    rotation.x = -yDegrees;
-    rotation.y = -xDegrees;
-    rotation.z = -zDegrees;
+    float scale = 10.0f; // [CHOSEN, not recovered] non-soldier distance from existing source
+    if (objectTemplate->getClassID() == world::CID_SoldierTemplate) // [CHOSEN, not recovered] separate override for soldier template
+        scale = 1.0f;
+    const Vec3& forward = *reinterpret_cast<const Vec3*>(&transform.m[8]); // [CHOSEN, not recovered] row cast follows spawnPlayer
+    const Vec3 position = forward.scaledBy(scale).plus(transform.getTranslation()); // [CHOSEN, not recovered] vector operations for translated position
 
-    const float scale = (objectTemplate->getClassID() == world::CID_SoldierTemplate) ? 1.0f : 10.0f;
+    world::IObject* const object = game->createObjectOnAllClients(objectTemplate, position, rotation, true, 0, 0); // [CHOSEN, not recovered] local name and const qualifier
+    BF_ASSERT(object); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    world::objectManager->setActiveObject(object);
 
-    Vec3 position;
-    position.x = scale * transform.m[8] + transform.m[12];
-    position.y = scale * transform.m[9] + transform.m[13];
-    position.z = scale * transform.m[10] + transform.m[14];
+    world::IProjectileObject* projectile; // [CHOSEN, not recovered] typed output for interface query
+    if (queryProjectile(object, projectile)) // [CHOSEN, not recovered] query helper supplies interface and test
+        projectile->activate();
 
-    world::IObject* const object = game->createObjectOnAllClients(objectTemplate, position, rotation,
-                                                                  true, 0, 0);
-    world::objectManager->setActiveObject(object);                                     
-
-    if (object->queryInterface(world::IID_IProjectileObject))
-        static_cast<world::GenericProjectile*>(object)->activate();
-
-     
-     
-    const float spawnScale = m_spawnObjectSpeed;
-    if (spawnScale > 0.0f)
+    if (m_spawnObjectSpeed > 0.0f)
     {
-        if (void* const physics = world::object_detail::LayoutAccess::physicsNode(object))
-        {
-            world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(physics);
-            const Mat4& objectTransform = object->getAbsoluteTransformation();
-            Vec3 speed;
-            speed.x = spawnScale * objectTransform.m[8];
-            speed.y = spawnScale * objectTransform.m[9];
-            speed.z = spawnScale * objectTransform.m[10];
-            node->setPositionalSpeed(speed);
+        world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(world::object_detail::LayoutAccess::physicsNode(object)); // [CHOSEN, not recovered] typed local via existing accessor
+        if (!node) // [CHOSEN, not recovered] return when physics node missing
+            return;
 
-            Vec3 zero;
-            zero.x = zero.y = zero.z = 0.0f;
-            node->setPositionalAcceleration(zero);
-            node->setRotationalSpeed(zero);
-        }
+        const Mat4& objectTransform = object->getAbsoluteTransformation(); // [CHOSEN, not recovered] reference for object transform
+        const Vec3& direction = *reinterpret_cast<const Vec3*>(&objectTransform.m[8]); // [CHOSEN, not recovered] row cast follows spawnPlayer
+        node->setPositionalSpeed(Vec3(direction.x * m_spawnObjectSpeed, // [CHOSEN, not recovered] grouped products for speed constructor
+                                      direction.y * m_spawnObjectSpeed,
+                                      direction.z * m_spawnObjectSpeed));
+        node->setPositionalAcceleration(Vec3()); // [CHOSEN, not recovered] separate default constructed zero vector
+        node->setRotationalSpeed(Vec3()); // [CHOSEN, not recovered] separate default constructed zero vector
     }
 }
 

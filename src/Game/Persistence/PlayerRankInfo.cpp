@@ -1,13 +1,13 @@
 /* RECON: partial 33:2888 */ #line 1 "Game/Persistence/PlayerRankInfo.cpp"
  
-#include "PlayerRankInfo.h"
+#include "PlayerRankInfo.h" // [CHOSEN, not recovered] existing class header retained
 #include "SimpleTokenizer.h"
 #include "../../Core/Debug.h" // [CHOSEN, not recovered] header for inferred diagnostic
 #include "../../Core/Ids.h"
-#include "../../Core/StringUtil.h"
+#include "../../Core/StringUtil.h" // [CHOSEN, not recovered] existing formatString header retained
 #include <cstdio> // [CHOSEN, not recovered] only for the invented dead block
-#include <cstdlib>
-#include <ctime>
+#include <cstdlib> // [CHOSEN, not recovered] existing atoi header retained
+#include <ctime> // [CHOSEN, not recovered] existing time header retained
 namespace dice { namespace hfe {
 PlayerRankInfo::PlayerRankInfo() : m_refCount(1) {}
 PlayerRankInfo::~PlayerRankInfo() {}
@@ -110,24 +110,28 @@ void* PlayerRankInfo::queryInterface(unsigned int iid) const
     if (iid == IID_IBase) return result;
     return iid == IID_IPlayerRankInfo ? result : 0;
 }
-bool PlayerRankInfo::getRankInfo(int profileId, RankInfo& info)
+bool PlayerRankInfo::getRankInfo(int profileId, RankInfo& info) // [CHOSEN, not recovered] parameter names and position retained
 /* RECON: different 33:34146 */ {
-    if (!profileId) return false;
+    if (!profileId) return false; // [CHOSEN, not recovered] zero test spelling retained
     if (isUpdating()) cancel();
     m_notification = false;
     m_parser.clear();
-    std::string url = getGameSpyUrl() + "getrankinfo.aspx?pid=";
-    url += formatString("%d", profileId);
-    if (!get(url, false) || !getNumKeyMaps()) return false;
-#ifdef _WIN32
-    info.timestamp = static_cast<int32_t>(_time32(0));
+    std::string url = getGameSpyUrl() + "getrankinfo.aspx?pid="; // [CHOSEN, not recovered] URL name and construction syntax retained
+    url += formatString("%d", profileId); // [CHOSEN, not recovered] append operator spelling retained
+    if (!get(url, false) || !getNumKeyMaps()) // [CHOSEN, not recovered] shared failure branch inferred from cleanup
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Failed to get rank info " << url; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        return false;
+    }
+#ifdef _WIN32 // [CHOSEN, not recovered] platform split retained from reconstruction
+    info.timestamp = static_cast<int32_t>(_time32(0)); // [CHOSEN, not recovered] Windows timestamp assignment retained unverified
 #else
-    info.timestamp = static_cast<int32_t>(std::time(0));
+    std::time(reinterpret_cast<std::time_t*>(&info.timestamp)); // [CHOSEN, not recovered] cast adapts existing 32-bit field
 #endif
     info.profileId = profileId;
-    info.rank = std::atoi(getKeyValue(0, "rank").c_str());
-    info.change = std::atoi(getKeyValue(0, "chng").c_str());
-    info.decrease = std::atoi(getKeyValue(0, "decr").c_str());
+    info.rank = std::atoi(getKeyValue(0, "rank").c_str()); // [CHOSEN, not recovered] namespace and conversion syntax retained
+    info.change = std::atoi(getKeyValue(0, "chng").c_str()); // [CHOSEN, not recovered] namespace and conversion syntax retained
+    info.decrease = std::atoi(getKeyValue(0, "decr").c_str()); // [CHOSEN, not recovered] namespace and conversion syntax retained
     return true;
 }
 bool PlayerRankInfo::clearRankNotification(int profileId)

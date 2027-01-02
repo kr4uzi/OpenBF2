@@ -411,6 +411,82 @@
     {
       "new": "        if (!box->intersectSphere(local, *rd_completeCollRadius))\n            *it = 0;\n    }\n",
       "old": "        if (!box->intersectSphere(local, *rd_completeCollRadius))\n            m_objects[i] = 0;\n    }\n"
+    },
+    {
+      "new": "    typedef hfe::world::object_detail::LayoutAccess L; // [CHOSEN, not recovered] existing accessor for protected node field\n",
+      "old": "    typedef hfe::world::object_detail::LayoutAccess L;\n    char text[300];  // [CHOSEN, not recovered] unused buffer for stack size\n"
+    },
+    {
+      "new": "    float step = *rd_dT; // [CHOSEN, not recovered] global and local names kept\n",
+      "old": "    float step = *rd_dT;\n"
+    },
+    {
+      "new": "        step = *rd_dT * 1.5f; // [CHOSEN, not recovered] constant kept, operand not named\n    dt *= *rd_slowMotion; // [CHOSEN, not recovered] global name kept\n",
+      "old": "        step = *rd_dT * 1.5f;\n    dt *= *rd_slowMotion;\n"
+    },
+    {
+      "new": "",
+      "old": "        return m_position;\n\n    if (dt < 0.0f || m_exited)\n"
+    },
+    {
+      "new": "    {\n        using namespace hfe; // [CHOSEN, not recovered] scope for the disabled log\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Rag doll without distance constraints \" << m_updateMode; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        return m_position;\n",
+      "old": "    {\n        m_position = getCenter().m_position;\n        return m_position;\n"
+    },
+    {
+      "new": "    if (dt < 0.0f || m_exited || (m_isClient && m_firstNetState)) // [CHOSEN, not recovered] one test for the shared exit\n",
+      "old": "    bool awake;\n    if (!m_isClient)\n"
+    },
+    {
+      "new": "    {\n        m_position.set(&getCenter().m_position.x); // [CHOSEN, not recovered] set gives loads before stores\n        return m_position;\n    }\n\n    if (m_isClient && m_awake && m_clientTimer > 0.0f) // [CHOSEN, not recovered] repeated client test form guessed\n    {\n",
+      "old": "    {\n        awake = m_awake;\n    }\n    else\n    {\n"
+    },
+    {
+      "new": "        m_clientTimer -= dt;\n        if (m_clientTimer <= 0.0f)\n        {\n",
+      "old": "        if (m_firstNetState)\n        {\n"
+    },
+    {
+      "new": "            m_clientTimer = 0.0f;\n            setIsClient(false);\n",
+      "old": "            m_position = getCenter().m_position;\n            return m_position;\n        }\n        awake = m_awake;\n        if (awake && m_clientTimer > 0.0f)\n        {\n            m_clientTimer -= dt;\n            if (m_clientTimer <= 0.0f)\n            {\n                m_clientTimer = 0.0f;\n                setIsClient(false);\n                awake = m_awake;\n            }\n"
+    },
+    {
+      "new": "    if (m_awake) // [CHOSEN, not recovered] member test instead of a local\n",
+      "old": "    if (awake)\n"
+    },
+    {
+      "new": "            const int n = static_cast<int>(m_stepAccumulator / step); // [CHOSEN, not recovered] local name and cast form kept\n            m_stepAccumulator -= static_cast<float>(n) * step; // [CHOSEN, not recovered] cast form kept\n            for (int i = 0; i < n; ++i) // [CHOSEN, not recovered] loop form kept\n",
+      "old": "            const int n = static_cast<int>(m_stepAccumulator / step);\n            m_stepAccumulator -= static_cast<float>(n) * step;\n            for (int i = 0; i < n; ++i)\n"
+    },
+    {
+      "new": "        const Vec3 centre = getCenter().m_position; // [CHOSEN, not recovered] local name kept\n        if (*rd_sleep > 0.0f) // [CHOSEN, not recovered] global name kept\n",
+      "old": "        const Vec3 centre = getCenter().m_position;\n        if (*rd_sleep > 0.0f)\n"
+    },
+    {
+      "new": "            const Vec3 delta = vecDelta(centre, m_position); // [CHOSEN, not recovered] existing invented difference helper\n            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > // [CHOSEN, not recovered] written out square length\n                *rd_sleepDelta * *rd_sleepDelta) // [CHOSEN, not recovered] global name kept, no local\n",
+      "old": "            const Vec3 delta(centre.x - m_position.x,\n                             centre.y - m_position.y,\n                             centre.z - m_position.z);\n            const float limit = *rd_sleepDelta;\n            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z >\n                limit * limit)\n"
+    },
+    {
+      "new": "        m_position.set(&centre.x); // [CHOSEN, not recovered] set gives loads before stores\n",
+      "old": "        m_position = centre;\n"
+    },
+    {
+      "new": "        if (m_stepAccumulator >= 0.033333335f) // [CHOSEN, not recovered] constant kept, operand not named\n",
+      "old": "        if (m_stepAccumulator >= 0.033333335f)\n"
+    },
+    {
+      "new": "            for (std::vector<hfe::world::IObject*>::iterator it = m_objects.begin(); // [CHOSEN, not recovered] iterator loop form kept\n",
+      "old": "            for (std::vector<hfe::world::IObject*>::iterator it = m_objects.begin();\n"
+    },
+    {
+      "new": "                hfe::world::IObject* const object = *it; // [CHOSEN, not recovered] local name kept\n",
+      "old": "                hfe::world::IObject* const object = *it;\n"
+    },
+    {
+      "new": "                    static_cast<hfe::world::IPhysicsNode*>(L::physicsNode(object)); // [CHOSEN, not recovered] existing accessor for offset 0x44\n",
+      "old": "                    static_cast<hfe::world::IPhysicsNode*>(L::physicsNode(object));       \n"
+    },
+    {
+      "new": "                const Vec3 speed = node->getPositionalSpeed(); // [CHOSEN, not recovered] local name kept\n                if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.001f) // [CHOSEN, not recovered] constant kept, operand not named\n",
+      "old": "                const Vec3 speed = node->getPositionalSpeed();\n                if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.001f)\n"
     }
   ],
   "version": 1

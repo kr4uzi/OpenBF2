@@ -900,70 +900,70 @@ void Skeleton::transform(const hfe::Mat4* parent, int maxDepth) // [CHOSEN, not 
     }
 }
 
-static inline void copyMatrixRows(hfe::Mat4& destination, const hfe::Mat4& source)
-/* RECON: unverified */ {
-    MatrixRow* to = reinterpret_cast<MatrixRow*>(destination.m);
-    const MatrixRow* from = reinterpret_cast<const MatrixRow*>(source.m);
+static inline void copyMatrixRows(hfe::Mat4& destination, const hfe::Mat4& source) // [CHOSEN, not recovered] retained row helper name and parameters
+/* RECON: unverified */ { // [CHOSEN, not recovered] begin inferred row copy helper
+    MatrixRow* to = reinterpret_cast<MatrixRow*>(destination.m); // [CHOSEN, not recovered] row view follows Skeleton transform
 
-    to[0] = from[0];
-    to[1] = from[1];
-    to[2] = from[2];
-    to[3] = from[3];
-}
+    to[0].set(source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] row setter groups four component loads
+    to[1].set(source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] row setter groups four component loads
+    to[2].set(source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] row setter groups four component loads
+    to[3].set(source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] row setter groups four component loads
+} // [CHOSEN, not recovered] end inferred row copy helper
 
-static inline void constructMatrixCopy(hfe::Mat4& destination, const hfe::Mat4& source)
-/* RECON: unverified */ {
-    new (destination.m) MatrixRow[4];
-    copyMatrixRows(destination, source);
-}
+static inline void constructMatrixCopy(hfe::Mat4& destination, const hfe::Mat4& source) // [CHOSEN, not recovered] retained construction helper name and parameters
+/* RECON: unverified */ { // [CHOSEN, not recovered] begin inferred matrix construction helper
+    new (destination.m) MatrixRow[4]; // [CHOSEN, not recovered] placement construction models four zeroed rows
+    copyMatrixRows(destination, source); // [CHOSEN, not recovered] retained helper for grouped row copies
+} // [CHOSEN, not recovered] end inferred matrix construction helper
 
-static inline void invertMatrix(hfe::Mat4& matrix)
-/* RECON: unverified */ {
-    hfe::Mat4 source;
-    constructMatrixCopy(source, matrix);
-    matrix.setInverse(source);
-}
+static inline void invertMatrix(hfe::Mat4& matrix) // [CHOSEN, not recovered] retained inversion helper and argument name
+/* RECON: unverified */ { // [CHOSEN, not recovered] begin inferred inversion helper
+    hfe::Mat4 source; // [CHOSEN, not recovered] temporary name and scope retained
+    constructMatrixCopy(source, matrix); // [CHOSEN, not recovered] retained helper for inverse input copy
+    matrix.setInverse(source); // [CHOSEN, not recovered] retained names for inverse operands
+} // [CHOSEN, not recovered] end inferred inversion helper
 
-static inline const hfe::Mat4& selectTransform(const hfe::Mat4* transforms, int index)
-/* RECON: unverified */ {
-    if (index < 0)
-        return hfe::Mat4::getIdentity();
-    return transforms[index];
-}
+static inline const hfe::Mat4& selectTransform(const hfe::Mat4* transforms, int index) // [CHOSEN, not recovered] retained pointer overload and parameter names
+/* RECON: unverified */ { // [CHOSEN, not recovered] begin inferred transform lookup helper
+    if (index < 0) // [CHOSEN, not recovered] signed fallback test in lookup helper
+        return hfe::Mat4::getIdentity(); // [CHOSEN, not recovered] fallback return inside lookup helper
+    return transforms[index]; // [CHOSEN, not recovered] indexed reference in lookup helper
+} // [CHOSEN, not recovered] end inferred transform lookup helper
 
-void Skeleton::calculateRelativeTransforms(const hfe::Mat4& transformation)
-/* RECON: different 33:20955 */ {
-    if (m_boneCount == 0)
-        return;
+void Skeleton::calculateRelativeTransforms(const hfe::Mat4& transformation) // [CHOSEN, not recovered] retained parameter name and function placement
+{
+    if (m_boneCount == 0) // [CHOSEN, not recovered] explicit comparison for empty skeleton
+        return; // [CHOSEN, not recovered] early return form retained
 
-    removeAllPostAbsoluteBoneTransforms();
+    removeAllPostAbsoluteBoneTransforms(); // [CHOSEN, not recovered] implicit receiver for cleanup call
 
-    for (int i = 0; i < m_boneCount; ++i)
+    for (int i = 0; i < m_boneCount; ++i) // [CHOSEN, not recovered] loop variable name and increment form
     {
-        Bone& bone = m_bones[i];
-        const hfe::Mat4& absoluteTransform = m_transforms[i];
-        const short parentIndex = m_boneTemplates[i].m_parentIndex;
+        Bone& bone = m_bones[i]; // [CHOSEN, not recovered] local bone reference and name
+        const hfe::Mat4& absoluteTransform = m_transforms[i]; // [CHOSEN, not recovered] retained name and const reference
+        const BoneTemplate& tmpl = m_boneTemplates[i]; // [CHOSEN, not recovered] template reference follows Skeleton transform
 
-        if (parentIndex < 0)
+        if (tmpl.m_parentIndex < 0) // [CHOSEN, not recovered] root branch first in source
         {
-            copyMatrixRows(bone.m_transform, absoluteTransform);
+            copyMatrixRows(bone.m_transform, absoluteTransform); // [CHOSEN, not recovered] retained helper for root assignment
         }
-        else
+        else // [CHOSEN, not recovered] child branch after root assignment
         {
-            hfe::Mat4 inverseParent;
-            constructMatrixCopy(inverseParent, selectTransform(m_transforms, parentIndex));
-            invertMatrix(inverseParent);
-            bone.m_transform.mult(absoluteTransform, inverseParent);
+            hfe::Mat4 inverseParent; // [CHOSEN, not recovered] retained temporary name and scope
+            constructMatrixCopy(inverseParent, selectTransform(m_transforms, tmpl.m_parentIndex)); // [CHOSEN, not recovered] nested construction and lookup helpers
+            invertMatrix(inverseParent); // [CHOSEN, not recovered] retained helper for parent inversion
+            bone.m_transform.mult(absoluteTransform, inverseParent); // [CHOSEN, not recovered] retained local names for matrix operands
         }
     }
 
-    for (int i = 0; i < m_boneCount; ++i)
+    for (int i = 0; i < m_boneCount; ++i) // [CHOSEN, not recovered] separate loop variable and prefix increment
     {
-        if (m_boneTemplates[i].m_parentIndex < 0)
+        if (m_boneTemplates[i].m_parentIndex < 0) // [CHOSEN, not recovered] direct parent test in nested branch
         {
-            hfe::Mat4 oldTransform;
-            constructMatrixCopy(oldTransform, m_bones[i].m_transform);
-            m_bones[i].m_transform.mult(oldTransform, transformation);
+            hfe::Mat4& root = m_bones[i].m_transform; // [CHOSEN, not recovered] reference shares root address across calls
+            hfe::Mat4 oldTransform; // [CHOSEN, not recovered] retained temporary name and scope
+            constructMatrixCopy(oldTransform, root); // [CHOSEN, not recovered] retained helper for root input copy
+            root.mult(oldTransform, transformation); // [CHOSEN, not recovered] root reference and operand names
         }
     }
 }

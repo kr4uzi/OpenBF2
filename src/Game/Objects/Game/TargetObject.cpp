@@ -2,7 +2,7 @@
  
 #include <iostream>
 #include "TargetObject.h"
-#include "../ObjectTickArithmetic.h"
+#include "../ObjectTickArithmetic.h" // [CHOSEN, not recovered] include kept, its helpers now unused
 
 #include "../../../Core/Ids.h"
 #include "../../../Core/Debug.h"
@@ -167,20 +167,20 @@ void TargetObject::setTargetPlayerId(int playerId) /* RECON: unverified */ { m_t
  
 void findPlayerControlObjects(IObject* root, std::map<int, IPlayerControlObject*>& out);
 
-static inline IArmorGLComp* findTargetArmor(IObject* object)
+static inline IArmorGLComp* findTargetArmor(IObject* object) // [CHOSEN, not recovered] inlined helper, name and form guessed
 /* RECON: unverified */ {
-    while (object)
+    while (object) // [CHOSEN, not recovered] inlined helper body as found
     {
-        IObjectComponent* component = object->getArmorComponent();
-        if (component)
-            return static_cast<IArmorGLComp*>(component);
-        object = object->getParent();
+        IObjectComponent* component = object->getArmorComponent(); // [CHOSEN, not recovered] inlined helper body as found
+        if (component) // [CHOSEN, not recovered] inlined helper body as found
+            return static_cast<IArmorGLComp*>(component); // [CHOSEN, not recovered] inlined helper body as found
+        object = object->getParent(); // [CHOSEN, not recovered] inlined helper body as found
     }
-    return 0;
+    return 0; // [CHOSEN, not recovered] inlined helper body as found
 }
 
 void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
-/* RECON: different 33:18398 */ {
+{
     if (!gameLogic->isServer())
     {
         if (!getTemplate()->getNetworkableInfo().empty())
@@ -193,7 +193,7 @@ void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
     IObject* root = getRootParent(this);
     if (m_template->disableWhenWreck)
     {
-        IArmorGLComp* armor = findTargetArmor(this);
+        IArmorGLComp* armor = findTargetArmor(this); // [CHOSEN, not recovered] call of the guessed helper
         if (armor && armor->getStatus() == 1)
             active = false;
     }
@@ -202,8 +202,8 @@ void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
         std::map<int, IPlayerControlObject*> pcos;
         findPlayerControlObjects(root, pcos);
         bool occupied = false;
-        for (std::map<int, IPlayerControlObject*>::iterator it = pcos.begin();
-             it != pcos.end(); it++)
+        std::map<int, IPlayerControlObject*>::iterator it = pcos.begin();
+        if (it != pcos.end()) // [CHOSEN, not recovered] no increment in listing, plain if chosen
         {
             if (it->second->getOccupingPlayer()
                 && (m != 3 || it->second->getOccupingPlayer() != player))
@@ -211,43 +211,43 @@ void TargetObject::updateActiveStatus(TemplateMessage message, IPlayer* player)
                 occupied = true;
                 if (player)
                     m_occupantTeam = player->getTeam();
-                break;
             }
         }
-        if (pcos.empty() || occupied)
+        if (!pcos.empty() && !occupied)
         {
-            m_emptySinceTick = 0;                                                     
-        }
-        else if (!m_targetActive)
-        {
-            active = false;
+            if (!m_targetActive)
+            {
+                active = false;
+            }
+            else
+            {
+                if (!m_emptySinceTick)
+                    m_emptySinceTick = WorldPref::getTickCount();
+                float delay = m_template->disableWhenEmptyVehicleDelay;
+                if (IPlayer* local = playerManager->getLocalHumanPlayer())
+                    if (local->getTeam() == m_occupantTeam)
+                        delay = -1.0f;
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] platform split kept as found
+                if (!(static_cast<unsigned int>(m_emptySinceTick) + delay * 30.0f // [CHOSEN, not recovered] negated form kept for the split
+                        < static_cast<unsigned int>(WorldPref::getTickCount()))) // [CHOSEN, not recovered] negated form kept for the split
+#else
+                const float deadline = delay * 30.0f + static_cast<float>(m_emptySinceTick); // [CHOSEN, not recovered] other platform, kept as found
+                if (static_cast<float>(WorldPref::getTickCount()) <= deadline) // [CHOSEN, not recovered] other platform, kept as found
+#endif
+                {
+                    active = m_targetActive;
+                    objectManager->postMessage(this, static_cast<TemplateMessage>(31), 2.0f);
+                }
+                else
+                    active = false;
+            }
         }
         else
         {
-            if (!m_emptySinceTick)
-                m_emptySinceTick = WorldPref::getTickCount();
-            float delay = m_template->disableWhenEmptyVehicleDelay;                   
-            if (IPlayer* local = playerManager->getLocalHumanPlayer())               
-                if (local->getTeam() == m_occupantTeam)
-                    delay = -1.0f;
-#if DEDICATED && !defined(_MSC_VER)
-            const float deadline = object_tick_arithmetic::targetDeadline(delay,
-                static_cast<unsigned int>(m_emptySinceTick));
-            if (!object_tick_arithmetic::targetExpired(
-                    static_cast<unsigned int>(WorldPref::getTickCount()),deadline))
-#else
-            const float deadline = delay * 30.0f + static_cast<float>(m_emptySinceTick);
-            if (static_cast<float>(WorldPref::getTickCount()) <= deadline)
-#endif
-            {
-                active = m_targetActive;
-                objectManager->postMessage(this, static_cast<TemplateMessage>(31), 2.0f);    
-            }
-            else
-                active = false;
+            m_emptySinceTick = 0;
         }
     }
-    if (m_targetActive != active && (m_targetActive || !m_notifyOnDeactivate))
+    if (active != m_targetActive && (m_targetActive || !m_notifyOnDeactivate))
         setTargetActive(active, false);
 }
 

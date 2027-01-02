@@ -1517,57 +1517,45 @@ void RagDoll::reset(const Mat4& transform, const Vec3& velocity)
 
 const Vec3& RagDoll::update(float dt)
 /* RECON: different 33:36301 */ {
-    typedef hfe::world::object_detail::LayoutAccess L;
-    char text[300];  // [CHOSEN, not recovered] unused buffer for stack size
+    typedef hfe::world::object_detail::LayoutAccess L; // [CHOSEN, not recovered] existing accessor for protected node field
 
-    float step = *rd_dT;
+    float step = *rd_dT; // [CHOSEN, not recovered] global and local names kept
     if (m_updateMode > 0)
-        step = *rd_dT * 1.5f;
-    dt *= *rd_slowMotion;
+        step = *rd_dT * 1.5f; // [CHOSEN, not recovered] constant kept, operand not named
+    dt *= *rd_slowMotion; // [CHOSEN, not recovered] global name kept
 
     if (m_template->m_distanceConstraints.empty())
-        return m_position;
-
-    if (dt < 0.0f || m_exited)
     {
-        m_position = getCenter().m_position;
+        using namespace hfe; // [CHOSEN, not recovered] scope for the disabled log
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Rag doll without distance constraints " << m_updateMode; // [CHOSEN, not recovered] removed diagnostic, text guessed
         return m_position;
     }
 
-    bool awake;
-    if (!m_isClient)
+    if (dt < 0.0f || m_exited || (m_isClient && m_firstNetState)) // [CHOSEN, not recovered] one test for the shared exit
     {
-        awake = m_awake;
+        m_position.set(&getCenter().m_position.x); // [CHOSEN, not recovered] set gives loads before stores
+        return m_position;
     }
-    else
+
+    if (m_isClient && m_awake && m_clientTimer > 0.0f) // [CHOSEN, not recovered] repeated client test form guessed
     {
-        if (m_firstNetState)
+        m_clientTimer -= dt;
+        if (m_clientTimer <= 0.0f)
         {
-            m_position = getCenter().m_position;
-            return m_position;
-        }
-        awake = m_awake;
-        if (awake && m_clientTimer > 0.0f)
-        {
-            m_clientTimer -= dt;
-            if (m_clientTimer <= 0.0f)
-            {
-                m_clientTimer = 0.0f;
-                setIsClient(false);
-                awake = m_awake;
-            }
+            m_clientTimer = 0.0f;
+            setIsClient(false);
         }
     }
 
-    if (awake)
+    if (m_awake) // [CHOSEN, not recovered] member test instead of a local
     {
         m_stepAccumulator += dt;
         m_collisionTimer += dt;
         if (m_stepAccumulator >= step)
         {
-            const int n = static_cast<int>(m_stepAccumulator / step);
-            m_stepAccumulator -= static_cast<float>(n) * step;
-            for (int i = 0; i < n; ++i)
+            const int n = static_cast<int>(m_stepAccumulator / step); // [CHOSEN, not recovered] local name and cast form kept
+            m_stepAccumulator -= static_cast<float>(n) * step; // [CHOSEN, not recovered] cast form kept
+            for (int i = 0; i < n; ++i) // [CHOSEN, not recovered] loop form kept
             {
                 if (m_gravityOverTime > 0.0f)
                 {
@@ -1581,15 +1569,12 @@ const Vec3& RagDoll::update(float dt)
             }
         }
 
-        const Vec3 centre = getCenter().m_position;
-        if (*rd_sleep > 0.0f)
+        const Vec3 centre = getCenter().m_position; // [CHOSEN, not recovered] local name kept
+        if (*rd_sleep > 0.0f) // [CHOSEN, not recovered] global name kept
         {
-            const Vec3 delta(centre.x - m_position.x,
-                             centre.y - m_position.y,
-                             centre.z - m_position.z);
-            const float limit = *rd_sleepDelta;
-            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z >
-                limit * limit)
+            const Vec3 delta = vecDelta(centre, m_position); // [CHOSEN, not recovered] existing invented difference helper
+            if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > // [CHOSEN, not recovered] written out square length
+                *rd_sleepDelta * *rd_sleepDelta) // [CHOSEN, not recovered] global name kept, no local
             {
                 wakeUp();
             }
@@ -1608,33 +1593,33 @@ const Vec3& RagDoll::update(float dt)
         {
             m_awake = true;
         }
-        m_position = centre;
+        m_position.set(&centre.x); // [CHOSEN, not recovered] set gives loads before stores
     }
     else
     {
         m_stepAccumulator += dt;
-        if (m_stepAccumulator >= 0.033333335f)
+        if (m_stepAccumulator >= 0.033333335f) // [CHOSEN, not recovered] constant kept, operand not named
         {
             m_stepAccumulator = 0.0f;
             getCollidingObjects();
-            for (std::vector<hfe::world::IObject*>::iterator it = m_objects.begin();
+            for (std::vector<hfe::world::IObject*>::iterator it = m_objects.begin(); // [CHOSEN, not recovered] iterator loop form kept
                  it != m_objects.end(); ++it)
             {
-                hfe::world::IObject* const object = *it;
+                hfe::world::IObject* const object = *it; // [CHOSEN, not recovered] local name kept
                 if (!object)
                     continue;
                 if (object->getTemplate()->getClassID() == hfe::world::CID_TriggerableTargetTemplate)
                     wakeUp();
                 hfe::world::IPhysicsNode* const node =
-                    static_cast<hfe::world::IPhysicsNode*>(L::physicsNode(object));       
+                    static_cast<hfe::world::IPhysicsNode*>(L::physicsNode(object)); // [CHOSEN, not recovered] existing accessor for offset 0x44
                 if (!node)
                     continue;
                 if (node->getIsSleeping())
                     continue;
                 if (!node->getIsMobile())
                     continue;
-                const Vec3 speed = node->getPositionalSpeed();
-                if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.001f)
+                const Vec3 speed = node->getPositionalSpeed(); // [CHOSEN, not recovered] local name kept
+                if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.001f) // [CHOSEN, not recovered] constant kept, operand not named
                     continue;
                 wakeUp();
             }

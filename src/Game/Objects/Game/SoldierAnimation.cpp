@@ -1183,35 +1183,52 @@ void Soldier::updateThirdPersonAnimations(float dt, bool updateGeometry)
 
  
  
-bool Soldier::applyCameraAnimation(const Mat4& input, Mat4& output)
+static inline void copyCameraMatrix(anim::MatrixRow* rows, const Mat4& source) // [CHOSEN, not recovered] share the three grouped matrix copies
+/* RECON: unverified */ { // [CHOSEN, not recovered] start local matrix copy helper
+    rows[0].set(source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] use existing four-value row setter
+    rows[1].set(source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] use existing four-value row setter
+    rows[2].set(source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] use existing four-value row setter
+    rows[3].set(source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] use existing four-value row setter
+} // [CHOSEN, not recovered] end local matrix copy helper
+
+bool Soldier::applyCameraAnimation(const Mat4& input, Mat4& output) // [CHOSEN, not recovered] retained local parameter names
 /* RECON: different 33:28074 */ {
-    if (!*anim_playCameraAnimations || (m_characterMode == 1 && !m_ragDoll))
+    if (!*anim_playCameraAnimations || (m_characterMode == 1 && !m_ragDoll)) // [CHOSEN, not recovered] combine animation and mode guards
         return false;
 
-    if (!m_ragDoll)
+    anim::Skeleton* const skeleton = *reinterpret_cast<anim::Skeleton**>( // [CHOSEN, not recovered] retain indexed skeleton pointer access
+        reinterpret_cast<unsigned char*>(&m_animSkeleton) // [CHOSEN, not recovered] express skeleton base in bytes
+        + 2 * sizeof(void*) * m_characterMode); // [CHOSEN, not recovered] express observed stride in pointers
+    if (!m_ragDoll) // [CHOSEN, not recovered] put skeletal path first
     {
-        anim::Skeleton* const skeleton = *reinterpret_cast<anim::Skeleton**>(
-            reinterpret_cast<unsigned char*>(&m_animSkeleton)
-            + 2 * sizeof(void*) * m_characterMode);
-        Mat4 root;
-        root = skeleton->m_bones[0].m_transform;
-        Mat4 animatedRoot;
-        animatedRoot.m[0] = animatedRoot.m[5] = animatedRoot.m[10] = animatedRoot.m[15] = 1.0f;
+        const Mat4& bone = skeleton->m_bones[0].m_transform; // [CHOSEN, not recovered] retain reference to first bone
+        Mat4 root; // [CHOSEN, not recovered] name first matrix local
+        anim::MatrixRow* rootRows = new (root.m) anim::MatrixRow[4]; // [CHOSEN, not recovered] reuse skeleton row initialization
+        copyCameraMatrix(rootRows, bone); // [CHOSEN, not recovered] copy bone in four rows
+
+        Mat4 animatedRoot; // [CHOSEN, not recovered] name product matrix local
+        anim::MatrixRow* rows = new (animatedRoot.m) anim::MatrixRow[4]; // [CHOSEN, not recovered] reuse skeleton row initialization
+        rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; // [CHOSEN, not recovered] chain diagonal writes like IkHandle
         animatedRoot.mult(root, m_soldierTemplate->m_bone0InverseTransform);
         output.mult(animatedRoot, input);
-        m_mat33C = input;
+
+        copyCameraMatrix(reinterpret_cast<anim::MatrixRow*>(m_mat33C.m), input); // [CHOSEN, not recovered] save input in four rows
     }
     else
     {
-        Mat4 rotation;
-        rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f;
-        setRotationZXY(rotation, -m_float328[1], -m_float328[0], -m_float324);
-        Mat4 previous;
-        previous = output;
+        Mat4 rotation; // [CHOSEN, not recovered] name rotation matrix local
+        anim::MatrixRow* rows = new (rotation.m) anim::MatrixRow[4]; // [CHOSEN, not recovered] reuse skeleton row initialization
+        rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; // [CHOSEN, not recovered] chain diagonal writes like IkHandle
+        const float y = -m_float324; // [CHOSEN, not recovered] name negated Y angle
+        const float x = -m_float328[0]; // [CHOSEN, not recovered] name negated X angle
+        const float z = -m_float328[1]; // [CHOSEN, not recovered] name negated Z angle
+        setRotationZXY(rotation, z, x, y); // [CHOSEN, not recovered] pass the named angles
+
+        Mat4 previous; // [CHOSEN, not recovered] name output snapshot local
+        anim::MatrixRow* previousRows = new (previous.m) anim::MatrixRow[4]; // [CHOSEN, not recovered] reuse skeleton row initialization
+        copyCameraMatrix(previousRows, output); // [CHOSEN, not recovered] copy output in four rows
         output.rotMult(previous, rotation);
-        output.m[12] = m_float318;
-        output.m[13] = m_float31C[0];
-        output.m[14] = m_float31C[1];
+        reinterpret_cast<Vec3*>(&output.m[12])->set(m_float318, m_float31C[0], m_float31C[1]); // [CHOSEN, not recovered] use Vec3 setter for translation
     }
     return true;
 }

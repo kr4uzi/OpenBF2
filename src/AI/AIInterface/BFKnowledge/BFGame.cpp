@@ -127,50 +127,49 @@ int BFGame::getMaxNumberOfPlayers() const
  
  
  
-int BFGame::getAISettingsFromGame(int& a, bool& b, float& c) const
+int BFGame::getAISettingsFromGame(int& a, bool& b, float& c) const // [CHOSEN, not recovered] existing output parameter names retained
 /* RECON: different 33:24018 */ {
-    IBase* general = classManager->getSingleton(std::string("GeneralSettings"));
-     
-     
-    if (general)
+    IGeneralSettings* generalSettings = static_cast<IGeneralSettings*>( // [CHOSEN, not recovered] cast at lookup chosen
+        classManager->getSingleton("GeneralSettings")); // [CHOSEN, not recovered] implicit temporary string chosen
+    if (generalSettings) // [CHOSEN, not recovered] profile check before server fallback
     {
-        IGeneralSettings* generalSettings = static_cast<IGeneralSettings*>(general);
-        ILocalProfileManager* profiles = static_cast<ILocalProfileManager*>(
-            classManager->getSingleton(std::string("LocalProfileManager")));
-        if (!profiles || !profiles->getCurrentProfile())                             
-            return 0;
-        const std::string gameMode(settings->stringGet(std::string("GSGameMode"),     
-                                                       std::string("gpm_cq")));
-        if (compareIgnoreCase(gameMode, std::string("sp1")) == 0)
+        ILocalProfileManager* profiles = static_cast<ILocalProfileManager*>( // [CHOSEN, not recovered] typed profile local retained
+            classManager->getSingleton("LocalProfileManager")); // [CHOSEN, not recovered] implicit temporary string chosen
+        if (!profiles) // [CHOSEN, not recovered] separate manager check chosen
+            return 0; // [CHOSEN, not recovered] separate manager failure return
+        if (!profiles->getCurrentProfile()) // [CHOSEN, not recovered] separate profile check chosen
+            return 0; // [CHOSEN, not recovered] separate profile failure return
+    }
+    else // [CHOSEN, not recovered] fallback before game mode lookup
+    {
+        if (!serverSettings) // [CHOSEN, not recovered] error first in fallback
         {
-            int count = 16;
-            const IAISettings* aiSettings =
-                static_cast<const IAISettings*>(CommonSingletonServer::m_iaiSettings);
-            if (aiSettings && aiSettings->overrideMenuSettings())                     
-                count = aiSettings->getMaxNBots();                                     
-            generalSettings->setMaxBots(count);                                        
+            Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/BFGame.cpp", 104).getStream() // [CHOSEN, not recovered] explicit stream accessor chosen
+                << "GeneralSettings are not available, no settings importade from menu.";
+            return 0; // [CHOSEN, not recovered] separate failure return after logging
         }
-        a = generalSettings->getMaxBots();                                             
-        b = generalSettings->getMaxBotsIncludeHumans();                                
-        c = generalSettings->getBotSkill();                                            
-        return 1;
+        a = serverSettings->getCoopBotCount();
+        b = false;
+        c = serverSettings->getCoopBotDifficulty() * 0.01f; // [CHOSEN, not recovered] percentage scale inferred from existing source
+        return 1; // [CHOSEN, not recovered] separate server success return
     }
 
-     
-     
-    if (!serverSettings)
+    const std::string gameMode(settings->stringGet("GSGameMode", // [CHOSEN, not recovered] const local and direct initialization retained
+                                                   "gpm_cq")); // [CHOSEN, not recovered] implicit temporary string chosen
+    if (compareIgnoreCase(gameMode, "sp1") == 0) // [CHOSEN, not recovered] implicit string and explicit equality chosen
     {
-        Debug(DebugTypeError, "AI/AIInterface/BFKnowledge/BFGame.cpp", 104)
-            << "GeneralSettings are not available, no settings importade from menu.";
-        return 0;
+        int count = 16; // [CHOSEN, not recovered] default count local retained
+        if (const IAISettings* aiSettings = static_cast<const IAISettings*>(CommonSingletonServer::m_iaiSettings)) // [CHOSEN, not recovered] typed local in condition
+        {
+            if (aiSettings->overrideMenuSettings()) // [CHOSEN, not recovered] nested override guard chosen
+                count = static_cast<const IAISettings*>(CommonSingletonServer::m_iaiSettings)->getMaxNBots(); // [CHOSEN, not recovered] cast reloaded pointer at use
+        }
+        generalSettings->setMaxBots(count);
     }
-
-    a = serverSettings->getCoopBotCount();
-    b = false;
-     
-     
-    c = serverSettings->getCoopBotDifficulty() * 0.0099999998f;
-    return 1;
+    a = generalSettings->getMaxBots();
+    b = generalSettings->getMaxBotsIncludeHumans();
+    c = generalSettings->getBotSkill();
+    return 1; // [CHOSEN, not recovered] separate menu success return
 }
 
  

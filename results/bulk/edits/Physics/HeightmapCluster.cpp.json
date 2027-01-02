@@ -163,6 +163,50 @@
     {
       "new": "        Vec3(747.994f, 61.0f, -492.89f), Vec3(747.994f, 61.0f, -492.89f), // [CHOSEN, not recovered] constant -492.89f not visible in listing\n",
       "old": "        Vec3(747.994f, 61.0f, -492.89f), Vec3(747.994f, 61.0f, -492.89f),\n"
+    },
+    {
+      "new": "#include \"HeightmapCluster.h\" // [CHOSEN, not recovered] retained cluster declaration include\n",
+      "old": "#include \"HeightmapCluster.h\"\n"
+    },
+    {
+      "new": "#include <string> // [CHOSEN, not recovered] retained standard string include\n",
+      "old": "#include <string>\n"
+    },
+    {
+      "new": "#include \"../Core/ClassManager.h\" // [CHOSEN, not recovered] retained factory declaration include\n#include \"../Core/Debug.h\" // [CHOSEN, not recovered] assumed assertion header location\n",
+      "old": "#include \"../Core/ClassManager.h\"\n"
+    },
+    {
+      "new": "#include \"../Core/Ids.h\" // [CHOSEN, not recovered] retained interface identifier include\n",
+      "old": "#include \"../Core/Ids.h\"\n"
+    },
+    {
+      "new": "void HeightmapCluster::addHeightmap(const std::string& name, int sectorX, int sectorZ) // [CHOSEN, not recovered] retained parameter names and definition position\n",
+      "old": "void HeightmapCluster::addHeightmap(const std::string& name, int sectorX, int sectorZ)\n"
+    },
+    {
+      "new": "    BF_ASSERT(m_heightmaps != 0); // [CHOSEN, not recovered] removed diagnostic, text guessed\n    IHeightmap** slot = &m_heightmaps[getGridIndex(sectorX, sectorZ)]; // [CHOSEN, not recovered] slot pointer form and name\n",
+      "old": "    IHeightmap** slot = &m_heightmaps[getGridIndex(sectorX, sectorZ)];\n"
+    },
+    {
+      "new": "    std::string base; // [CHOSEN, not recovered] retained local string name\n    base.assign(name.substr(0, name.rfind(\"Editable\"))); // [CHOSEN, not recovered] retained substring and assignment spelling\n#if defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR // [CHOSEN, not recovered] retained editor guard outside dedicated build\n",
+      "old": "    std::string base;\n    base.assign(name.substr(0, name.rfind(\"Editable\")));                  \n#if defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR\n"
+    },
+    {
+      "new": "    base += \"Editable\"; // [CHOSEN, not recovered] retained editor suffix outside dedicated build\n#endif // [CHOSEN, not recovered] retained end of editor guard\n",
+      "old": "    base += \"Editable\";\n#endif\n"
+    },
+    {
+      "new": "    std::string className = \"dice.hfe.world.\" + base; // [CHOSEN, not recovered] retained local name and initialization form\n    IHeightmap* heightmap = static_cast<IHeightmap*>( // [CHOSEN, not recovered] retained local name and cast form\n        classManager->createInstance(className, IID_IHeightmap, 0)); // [CHOSEN, not recovered] retained explicit null outer argument\n",
+      "old": "    std::string className = \"dice.hfe.world.\" + base;\n    IHeightmap* heightmap = static_cast<IHeightmap*>(\n        classManager->createInstance(className, IID_IHeightmap, 0));\n"
+    },
+    {
+      "new": "    *slot              = heightmap; // [CHOSEN, not recovered] retained separate slot assignment\n    m_activeHeightmap  = heightmap; // [CHOSEN, not recovered] retained separate active assignment\n    if (sectorX == 0 && sectorZ == 0) // [CHOSEN, not recovered] retained combined origin test\n        m_primaryHeightmap = heightmap; // [CHOSEN, not recovered] retained direct primary assignment\n",
+      "old": "    *slot              = heightmap;\n    m_activeHeightmap  = heightmap;\n    if (sectorX == 0 && sectorZ == 0)\n        m_primaryHeightmap = heightmap;\n"
+    },
+    {
+      "new": "    BF_ASSERT(heightmap != 0); // [CHOSEN, not recovered] removed diagnostic, text guessed\n    heightmap->setPos(static_cast<int>(sectorX * m_heightmapSize), // [CHOSEN, not recovered] retained explicit coordinate cast spelling\n                      static_cast<int>(sectorZ * m_heightmapSize)); // [CHOSEN, not recovered] retained explicit coordinate cast spelling\n",
+      "old": "     \n     \n    heightmap->setPos(static_cast<int>(sectorX * m_heightmapSize),\n                      static_cast<int>(sectorZ * m_heightmapSize));\n"
     }
   ],
   "version": 1

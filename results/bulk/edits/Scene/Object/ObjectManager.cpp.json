@@ -755,6 +755,30 @@
     {
       "new": "        else\n            radius = 0.0f; // [CHOSEN, not recovered] explicit zero speed fallback\n        radius *= LatencyCompensation::getMaxLatency(); // [CHOSEN, not recovered] compound assignment mirrors updateObjectInCuller\n        radius = object->getPhysicBoundingRadius() + radius + 0.5f; // [CHOSEN, not recovered] radius bias follows updateObjectInCuller\n        object->setLatencyCullerObject(m_latencyCompensationCuller->createObject( // [CHOSEN, not recovered] nested call and member name retained\n            object->getAbsoluteTransformation().getTranslation(), radius, object)); // [CHOSEN, not recovered] translation accessor inferred from offset\n",
       "old": "        const float latencyDistance = LatencyCompensation::getMaxLatency() * speed;\n        const float radius = object->getPhysicBoundingRadius() + latencyDistance + 0.5f;\n        const Vec3& latencyPosition =\n            *reinterpret_cast<const Vec3*>(&object->getAbsoluteTransformation().m[12]);\n        object->setLatencyCullerObject(\n            m_latencyCompensationCuller->createObject(latencyPosition, radius, object));\n"
+    },
+    {
+      "new": "void ObjectManager::getObjectsFromGridWithLatency(const Vec3& from, const Vec3& direction, // [CHOSEN, not recovered] vector parameter names retained\n                                                  std::vector<IObject*>& out, // [CHOSEN, not recovered] output parameter name retained\n                                                  ObjectPredicator* predicator) // [CHOSEN, not recovered] predicator parameter name retained\n",
+      "old": "void ObjectManager::getObjectsFromGridWithLatency(const Vec3& from, const Vec3& direction,\n                                                  std::vector<IObject*>& out,\n                                                  ObjectPredicator* predicator)\n"
+    },
+    {
+      "new": "    if (!LatencyCompensation::m_isEnabled) // [CHOSEN, not recovered] negative test form retained\n",
+      "old": "    if (!LatencyCompensation::m_isEnabled)\n"
+    },
+    {
+      "new": "#if defined(_WIN32) // [CHOSEN, not recovered] existing platform split retained\n        __debugbreak(); // [CHOSEN, not recovered] existing Windows behavior retained\n#else // [CHOSEN, not recovered] existing non-Windows branch retained\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"latency compensation enabled: \" << LatencyCompensation::m_isEnabled; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        std::abort(); // [CHOSEN, not recovered] existing namespace qualification retained\n#endif // [CHOSEN, not recovered] existing platform split retained\n",
+      "old": "         \n#if defined(_WIN32)\n        __debugbreak();\n#else\n        std::abort();\n#endif\n"
+    },
+    {
+      "new": "    m_lineCandidates.resize(0); // [CHOSEN, not recovered] resize inferred from vector calls\n    m_gridCuller->getObjects(from, direction, m_lineCandidates); // [CHOSEN, not recovered] existing names for offsets 0x10 and 0x5c\n    m_latencyCompensationCuller->getObjects(from, direction, m_lineCandidates); // [CHOSEN, not recovered] existing names for offsets 0x1c and 0x5c\n    out.resize(0); // [CHOSEN, not recovered] resize inferred from vector calls\n    for (std::vector<std::pair<float, IObject*> >::const_iterator it = m_lineCandidates.begin(); // [CHOSEN, not recovered] iterator type and name retained\n         it != m_lineCandidates.end(); ++it) // [CHOSEN, not recovered] prefix increment form retained\n",
+      "old": "    m_lineCandidates.resize(0);\n    m_gridCuller->getObjects(from, direction, m_lineCandidates);\n    m_latencyCompensationCuller->getObjects(from, direction, m_lineCandidates);\n\n    out.resize(0);\n    for (std::vector<std::pair<float, IObject*> >::const_iterator it = m_lineCandidates.begin();\n         it != m_lineCandidates.end(); ++it)\n"
+    },
+    {
+      "new": "        IObject* const object = it->second; // [CHOSEN, not recovered] local name and constness retained\n        if (predicator && !predicator->predicate(object)) // [CHOSEN, not recovered] rejection test follows adjacent overload\n            continue; // [CHOSEN, not recovered] early continue follows adjacent overload\n        out.push_back(object); // [CHOSEN, not recovered] append inferred from insertion path\n",
+      "old": "        IObject* const object = it->second;\n        if (!predicator || predicator->predicate(object))\n            out.push_back(object);\n"
+    },
+    {
+      "new": "    }\n    m_lineCandidates.resize(0); // [CHOSEN, not recovered] final resize matches initial cleanup\n}\n",
+      "old": "    }\n    m_lineCandidates.resize(0);\n}\n"
     }
   ],
   "version": 1

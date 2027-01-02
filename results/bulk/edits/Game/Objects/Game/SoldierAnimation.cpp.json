@@ -67,6 +67,34 @@
     {
       "new": "    if (!m_ragDoll)\n    {\n        anim::Skeleton* const skeleton = *reinterpret_cast<anim::Skeleton**>(\n            reinterpret_cast<unsigned char*>(&m_animSkeleton)\n            + 2 * sizeof(void*) * m_characterMode);\n        Mat4 root;\n        root = skeleton->m_bones[0].m_transform;\n        Mat4 animatedRoot;\n        animatedRoot.m[0] = animatedRoot.m[5] = animatedRoot.m[10] = animatedRoot.m[15] = 1.0f;\n        animatedRoot.mult(root, m_soldierTemplate->m_bone0InverseTransform);\n        output.mult(animatedRoot, input);\n        m_mat33C = input;\n    }\n    else\n    {\n        Mat4 rotation;\n        rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f;\n        setRotationZXY(rotation, -m_float328[1], -m_float328[0], -m_float324);\n        Mat4 previous;\n        previous = output;\n        output.rotMult(previous, rotation);\n        output.m[12] = m_float318;\n        output.m[13] = m_float31C[0];\n        output.m[14] = m_float31C[1];\n    }\n    return true;\n",
       "old": "    if (m_ragDoll)\n    {\n        Mat4 rotation = Mat4::getIdentity();\n        setRotationZXY(rotation, -m_float328[1], -m_float328[0], -m_float324);\n        const Mat4 previous = output;\n        output.rotMult(previous, rotation);\n        output.m[12] = m_float318;\n        output.m[13] = m_float31C[0];\n        output.m[14] = m_float31C[1];\n    }\n    else\n    {\n        anim::Skeleton* const skeleton = *reinterpret_cast<anim::Skeleton**>(\n            reinterpret_cast<unsigned char*>(&m_animSkeleton)\n            + 2 * sizeof(void*) * m_characterMode);\n        const Mat4 root = skeleton->m_bones[0].m_transform;\n        Mat4 animatedRoot = Mat4::getIdentity();\n        animatedRoot.mult(root, m_soldierTemplate->m_bone0InverseTransform);\n        output.mult(animatedRoot, input);\n        m_mat33C = input;\n    }\n    return true;\n"
+    },
+    {
+      "new": "static inline void copyCameraMatrix(anim::MatrixRow* rows, const Mat4& source) // [CHOSEN, not recovered] share the three grouped matrix copies\n{ // [CHOSEN, not recovered] start local matrix copy helper\n    rows[0].set(source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] use existing four-value row setter\n    rows[1].set(source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] use existing four-value row setter\n    rows[2].set(source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] use existing four-value row setter\n    rows[3].set(source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] use existing four-value row setter\n} // [CHOSEN, not recovered] end local matrix copy helper\n\nbool Soldier::applyCameraAnimation(const Mat4& input, Mat4& output) // [CHOSEN, not recovered] retained local parameter names\n",
+      "old": "bool Soldier::applyCameraAnimation(const Mat4& input, Mat4& output)\n"
+    },
+    {
+      "new": "    if (!*anim_playCameraAnimations || (m_characterMode == 1 && !m_ragDoll)) // [CHOSEN, not recovered] combine animation and mode guards\n",
+      "old": "    if (!*anim_playCameraAnimations || (m_characterMode == 1 && !m_ragDoll))\n"
+    },
+    {
+      "new": "        return false;\n\n    anim::Skeleton* const skeleton = *reinterpret_cast<anim::Skeleton**>( // [CHOSEN, not recovered] retain indexed skeleton pointer access\n        reinterpret_cast<unsigned char*>(&m_animSkeleton) // [CHOSEN, not recovered] express skeleton base in bytes\n        + 2 * sizeof(void*) * m_characterMode); // [CHOSEN, not recovered] express observed stride in pointers\n    if (!m_ragDoll) // [CHOSEN, not recovered] put skeletal path first\n    {\n",
+      "old": "        return false;\n\n    if (!m_ragDoll)\n    {\n"
+    },
+    {
+      "new": "        const Mat4& bone = skeleton->m_bones[0].m_transform; // [CHOSEN, not recovered] retain reference to first bone\n        Mat4 root; // [CHOSEN, not recovered] name first matrix local\n        anim::MatrixRow* rootRows = new (root.m) anim::MatrixRow[4]; // [CHOSEN, not recovered] reuse skeleton row initialization\n        copyCameraMatrix(rootRows, bone); // [CHOSEN, not recovered] copy bone in four rows\n\n        Mat4 animatedRoot; // [CHOSEN, not recovered] name product matrix local\n        anim::MatrixRow* rows = new (animatedRoot.m) anim::MatrixRow[4]; // [CHOSEN, not recovered] reuse skeleton row initialization\n        rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; // [CHOSEN, not recovered] chain diagonal writes like IkHandle\n",
+      "old": "        anim::Skeleton* const skeleton = *reinterpret_cast<anim::Skeleton**>(\n            reinterpret_cast<unsigned char*>(&m_animSkeleton)\n            + 2 * sizeof(void*) * m_characterMode);\n        Mat4 root;\n        root = skeleton->m_bones[0].m_transform;\n        Mat4 animatedRoot;\n        animatedRoot.m[0] = animatedRoot.m[5] = animatedRoot.m[10] = animatedRoot.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "\n        copyCameraMatrix(reinterpret_cast<anim::MatrixRow*>(m_mat33C.m), input); // [CHOSEN, not recovered] save input in four rows\n",
+      "old": "        m_mat33C = input;\n"
+    },
+    {
+      "new": "        Mat4 rotation; // [CHOSEN, not recovered] name rotation matrix local\n        anim::MatrixRow* rows = new (rotation.m) anim::MatrixRow[4]; // [CHOSEN, not recovered] reuse skeleton row initialization\n        rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; // [CHOSEN, not recovered] chain diagonal writes like IkHandle\n        const float y = -m_float324; // [CHOSEN, not recovered] name negated Y angle\n        const float x = -m_float328[0]; // [CHOSEN, not recovered] name negated X angle\n        const float z = -m_float328[1]; // [CHOSEN, not recovered] name negated Z angle\n        setRotationZXY(rotation, z, x, y); // [CHOSEN, not recovered] pass the named angles\n\n        Mat4 previous; // [CHOSEN, not recovered] name output snapshot local\n        anim::MatrixRow* previousRows = new (previous.m) anim::MatrixRow[4]; // [CHOSEN, not recovered] reuse skeleton row initialization\n        copyCameraMatrix(previousRows, output); // [CHOSEN, not recovered] copy output in four rows\n",
+      "old": "        Mat4 rotation;\n        rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f;\n        setRotationZXY(rotation, -m_float328[1], -m_float328[0], -m_float324);\n        Mat4 previous;\n        previous = output;\n"
+    },
+    {
+      "new": "        reinterpret_cast<Vec3*>(&output.m[12])->set(m_float318, m_float31C[0], m_float31C[1]); // [CHOSEN, not recovered] use Vec3 setter for translation\n",
+      "old": "        output.m[12] = m_float318;\n        output.m[13] = m_float31C[0];\n        output.m[14] = m_float31C[1];\n"
     }
   ],
   "version": 1

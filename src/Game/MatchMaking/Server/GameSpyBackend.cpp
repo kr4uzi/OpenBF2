@@ -119,8 +119,106 @@ void qr2_player_team_key_callback(int keyid, int index, qr2_buffer_t outbuf, voi
         qr2_buffer_addA(outbuf, "");
 }
 
-void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void*  )
-/* RECON: different 33:30239 */ {
+void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  ) // [CHOSEN, not recovered] position in file chosen by register state
+/* RECON: different 33:59242 */ {
+    const char* value = 0;
+    ServerQueryCache* cache = serverQueryCache;
+    switch (keyid)
+    {
+    case 2: value = gamespy::g_gameName; break;
+    case 1: value = cache->getServerKey(SQK_serverName); break;
+    case 3: value = cache->getServerKey(SQK_buildNr); break;
+    case 5: value = cache->getServerKey(SQK_currentMapId); break;
+    case 7: value = cache->getServerKey(SQK_modName); break;
+    case 6: value = cache->getServerKey(SQK_currentMapGameMode); break;
+    case 8: value = cache->getServerKey(SQK_numberOfAllClients); break;
+    case 10: value = cache->getServerKey(SQK_maxPlayers); break;
+    case 11:
+        value = (gameLogic->getGameStatus() == 3) ? "openwaiting" : "openplaying";
+        break;
+    case 19: value = cache->getServerKey(SQK_hasPassword); break;
+    case 16: value = cache->getServerKey(SQK_timeLimit); break;
+    case 17: value = cache->getServerKey(SQK_roundsPerMap); break;
+    case 4: value = cache->getServerKey(SQK_serverPort); break;
+    case 51: value = cache->getServerKey(SQK_hardcoded1); break;
+    case 52: value = cache->getServerKey(SQK_isRanked); break;
+    case 53: value = cache->getServerKey(SQK_hasPunkbuster); break;
+    case 54: value = cache->getServerKey(SQK_os); break;
+    case 55: value = cache->getServerKey(SQK_autoRecording); break;
+    case 56: value = cache->getServerKey(SQK_demoIndexURL); break;
+    case 57: value = cache->getServerKey(SQK_demoDownloadURL); break;
+    case 58: value = cache->getServerKey(SQK_hasVoipServerInfo); break;
+    case 59: value = cache->getServerKey(SQK_autoBalance); break;
+    case 60: value = cache->getServerKey(SQK_friendlyFireEnabled); break;
+    case 61: value = cache->getServerKey(SQK_punish); break;
+    case 62: value = cache->getServerKey(SQK_startDelay); break;
+    case 63: value = cache->getServerKey(SQK_spawnTime); break;
+    case 64: value = cache->getServerKey(SQK_sponsorText); break;
+    case 65: value = cache->getServerKey(SQK_sponsorLogoURL); break;
+    case 76: value = cache->getServerKey(SQK_communityLogoURL); break;
+    case 66: value = cache->getServerKey(SQK_scoreLimit); break;
+    case 67: value = cache->getServerKey(SQK_ticketRatio); break;
+    case 68: value = cache->getServerKey(SQK_teamRatioPercent); break;
+    case 69: value = cache->getServerKey(SQK_teamName1); break;
+    case 70: value = cache->getServerKey(SQK_teamName2); break;
+    case 71: value = cache->getServerKey(SQK_hasBots); break;
+    case 72: value = cache->getServerKey(SQK_useContentChecking); break;
+    case 73: value = cache->getServerKey(SQK_currentMapSize); break;
+    case 74: value = cache->getServerKey(SQK_useGlobalUnlocks); break;
+    case 75:
+
+
+        value = formatString("%f", bf2Engine->getAverageFPS()).c_str();
+        break;
+    case 77: value = cache->getServerKey(SQK_usesPlasma); break;
+    case 78: value = cache->getServerKey(SQK_numReservedSlots); break;
+    case 79: value = cache->getServerKey(SQK_coopBotRatio); break;
+    case 80: value = cache->getServerKey(SQK_coopBotCount); break;
+    case 81: value = cache->getServerKey(SQK_coopBotDifficulty); break;
+    case 82: value = cache->getServerKey(SQK_noVehicles); break;
+    default:
+        BF_ASSERT(false);
+        break;
+    }
+    if (value)
+        qr2_buffer_addA(outbuf, value);
+    else
+        qr2_buffer_addA(outbuf, "");
+}
+
+int qr2_count_callback(qr2_key_type keytype, void*  )
+{
+    unsigned char scratch[336];
+    ServerQueryCache* cache = serverQueryCache;
+    switch (keytype)
+    {
+    case key_player:
+        return cache->getNumPlayers();
+    case key_team:
+        return 2;
+    default:
+        return -1;
+    }
+}
+
+void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )
+{
+    BF_ASSERT(error != e_qrnoerror);
+    if (error == e_qrconnerror)
+    {
+        Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 196).getStream()
+            << "GameSpy query failed: Please check your firewall configuration.";
+    }
+    else
+    {
+        Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 201).getStream()
+            << "dep: gamespy QR2 failed: add_error_cb: " << static_cast<int>(error)
+            << ": " << (errmsg ? errmsg : "(unknown)");
+    }
+}
+
+void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void*  ) // [CHOSEN, not recovered] position in file chosen by register state
+{
     if (keytype == key_server)
     {
         qr2_keybuffer_add(keybuffer, 1);
@@ -169,7 +267,7 @@ void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void
         qr2_keybuffer_add(keybuffer, 81);
         qr2_keybuffer_add(keybuffer, 82);
     }
-    else if (keytype == key_player)
+    if (keytype == key_player)
     {
         qr2_keybuffer_add(keybuffer, 21);
         qr2_keybuffer_add(keybuffer, 22);
@@ -180,108 +278,10 @@ void qr2_key_list_callback(qr2_key_type keytype, qr2_keybuffer_t keybuffer, void
         qr2_keybuffer_add(keybuffer, 23);
         qr2_keybuffer_add(keybuffer, 30);
     }
-    else if (keytype == key_team)
+    if (keytype == key_team)
     {
         qr2_keybuffer_add(keybuffer, 28);
         qr2_keybuffer_add(keybuffer, 29);
-    }
-}
-
-void qr2_server_key_callback(int keyid, qr2_buffer_t outbuf, void*  ) // [CHOSEN, not recovered] position in file chosen by register state
-/* RECON: different 33:59242 */ {
-    const char* value = 0;
-    ServerQueryCache* cache = serverQueryCache;
-    switch (keyid)
-    {
-    case 2: value = gamespy::g_gameName; break;
-    case 1: value = cache->getServerKey(SQK_serverName); break;
-    case 3: value = cache->getServerKey(SQK_buildNr); break;
-    case 5: value = cache->getServerKey(SQK_currentMapId); break;
-    case 7: value = cache->getServerKey(SQK_modName); break;
-    case 6: value = cache->getServerKey(SQK_currentMapGameMode); break;
-    case 8: value = cache->getServerKey(SQK_numberOfAllClients); break;
-    case 10: value = cache->getServerKey(SQK_maxPlayers); break;
-    case 11:
-        value = (gameLogic->getGameStatus() == 3) ? "openwaiting" : "openplaying";
-        break;
-    case 19: value = cache->getServerKey(SQK_hasPassword); break;
-    case 16: value = cache->getServerKey(SQK_timeLimit); break;
-    case 17: value = cache->getServerKey(SQK_roundsPerMap); break;
-    case 4: value = cache->getServerKey(SQK_serverPort); break;
-    case 51: value = cache->getServerKey(SQK_hardcoded1); break;
-    case 52: value = cache->getServerKey(SQK_isRanked); break;
-    case 53: value = cache->getServerKey(SQK_hasPunkbuster); break;
-    case 54: value = cache->getServerKey(SQK_os); break;
-    case 55: value = cache->getServerKey(SQK_autoRecording); break;
-    case 56: value = cache->getServerKey(SQK_demoIndexURL); break;
-    case 57: value = cache->getServerKey(SQK_demoDownloadURL); break;
-    case 58: value = cache->getServerKey(SQK_hasVoipServerInfo); break;
-    case 59: value = cache->getServerKey(SQK_autoBalance); break;
-    case 60: value = cache->getServerKey(SQK_friendlyFireEnabled); break;
-    case 61: value = cache->getServerKey(SQK_punish); break;
-    case 62: value = cache->getServerKey(SQK_startDelay); break;
-    case 63: value = cache->getServerKey(SQK_spawnTime); break;
-    case 64: value = cache->getServerKey(SQK_sponsorText); break;
-    case 65: value = cache->getServerKey(SQK_sponsorLogoURL); break;
-    case 76: value = cache->getServerKey(SQK_communityLogoURL); break;
-    case 66: value = cache->getServerKey(SQK_scoreLimit); break;
-    case 67: value = cache->getServerKey(SQK_ticketRatio); break;
-    case 68: value = cache->getServerKey(SQK_teamRatioPercent); break;
-    case 69: value = cache->getServerKey(SQK_teamName1); break;
-    case 70: value = cache->getServerKey(SQK_teamName2); break;
-    case 71: value = cache->getServerKey(SQK_hasBots); break;
-    case 72: value = cache->getServerKey(SQK_useContentChecking); break;
-    case 73: value = cache->getServerKey(SQK_currentMapSize); break;
-    case 74: value = cache->getServerKey(SQK_useGlobalUnlocks); break;
-    case 75:
-         
-         
-        value = formatString("%f", bf2Engine->getAverageFPS()).c_str();
-        break;
-    case 77: value = cache->getServerKey(SQK_usesPlasma); break;
-    case 78: value = cache->getServerKey(SQK_numReservedSlots); break;
-    case 79: value = cache->getServerKey(SQK_coopBotRatio); break;
-    case 80: value = cache->getServerKey(SQK_coopBotCount); break;
-    case 81: value = cache->getServerKey(SQK_coopBotDifficulty); break;
-    case 82: value = cache->getServerKey(SQK_noVehicles); break;
-    default:
-        BF_ASSERT(false);
-        break;
-    }
-    if (value)
-        qr2_buffer_addA(outbuf, value);
-    else
-        qr2_buffer_addA(outbuf, "");
-}
-
-int qr2_count_callback(qr2_key_type keytype, void*  )
-{
-    unsigned char scratch[336];
-    ServerQueryCache* cache = serverQueryCache;
-    switch (keytype)
-    {
-    case key_player:
-        return cache->getNumPlayers();
-    case key_team:
-        return 2;
-    default:
-        return -1;
-    }
-}
-
-void qr2_add_error_callback(qr2_error_t error, gsi_char* errmsg, void*  )
-{
-    BF_ASSERT(error != e_qrnoerror);
-    if (error == e_qrconnerror)
-    {
-        Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 196).getStream()
-            << "GameSpy query failed: Please check your firewall configuration.";
-    }
-    else
-    {
-        Debug(DEBUGTYPE_8, "Game/MatchMaking/Server/GameSpyBackend.cpp", 201).getStream()
-            << "dep: gamespy QR2 failed: add_error_cb: " << static_cast<int>(error)
-            << ": " << (errmsg ? errmsg : "(unknown)");
     }
 }
 

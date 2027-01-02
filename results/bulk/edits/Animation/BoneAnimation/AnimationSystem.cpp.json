@@ -275,6 +275,14 @@
     {
       "new": "\n    if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed\n        hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", __LINE__)\n",
       "old": "\n    if (false)\n        hfe::Debug(hfe::DEBUGTYPE_6, \"Animation/BoneAnimation/AnimationSystem.cpp\", __LINE__)\n"
+    },
+    {
+      "new": "    if (getPath().empty())\n        wasUnregistered = true;\n",
+      "old": "    if (getPath().empty())\n    {\n        wasUnregistered = true;\n"
+    },
+    {
+      "new": "\n    animationSystemTemplateManager->setActive(this);\n",
+      "old": "        animationSystemTemplateManager->setActive(this);\n    }\n"
     }
   ],
   "version": 1

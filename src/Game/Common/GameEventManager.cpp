@@ -271,41 +271,6 @@ unsigned int GameEventManager::transmit(io::BitStream* stream, PacketStatus& sta
  
  
  
-void GameEventManager::handlePacketStatus(PacketStatus&  , bool& delivered)
-/* RECON: different 33:27383 */ {
-    std::list<SmartPtr<GameEvent> > events;              
-
-    if (m_inFlightBlocks.empty())
-        return;
-
-    const int blockIndex = m_inFlightBlocks.front().blockIndex;
-    events = m_inFlightBlocks.front().events;
-
-    if (delivered)
-    {
-        std::list<SmartPtr<GameEvent> >* const confirmed =
-            new std::list<SmartPtr<GameEvent> >();       
-
-        for (std::list<SmartPtr<GameEvent> >::iterator it = events.begin();
-             it != events.end(); ++it)
-            confirmed->insert(confirmed->end(), *it);
-
-        m_sentBlocks[blockIndex] = confirmed;            
-
-        while (advanceLastConfirmedBlockIndex())
-            ;                                            
-    }
-    else if (!events.empty())                            
-    {
-        EventSaveQueueEntry entry;
-        entry.blockIndex = blockIndex;
-        entry.events     = events;
-        m_resendBlocks.push(entry);
-    }
-
-    m_inFlightBlocks.pop();
-}
-
 SmartPtr<GameEvent> GameEventManager::getNextRcvdEvent()
 {
     if (m_recvEvents.size() != 0)
@@ -532,6 +497,35 @@ void GameEventManager::setStreamManagerId(int id)
  
  
  
+void GameEventManager::handlePacketStatus(PacketStatus& status, bool& delivered) // [CHOSEN, not recovered] placement for register state, status from header
+/* RECON: different 33:27383 */ {
+    EventSaveQueueEntry entry; // [CHOSEN, not recovered] single local inferred from shared offsets
+
+    if (m_inFlightBlocks.empty()) // [CHOSEN, not recovered] early exit form for empty queue
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "No event block pending for block " << status.m_blockIndex; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        return; // [CHOSEN, not recovered] early exit shares entry cleanup
+    }
+
+    if (delivered)
+    {
+        entry = m_inFlightBlocks.front(); // [CHOSEN, not recovered] whole entry assignment fits both copies
+        m_sentBlocks[entry.blockIndex] = new std::list<SmartPtr<GameEvent> >(entry.events); // [CHOSEN, not recovered] direct assignment evaluates index before allocation
+
+        while (advanceLastConfirmedBlockIndex()) // [CHOSEN, not recovered] empty loop for repeated advance calls
+        {
+        }
+    }
+    else
+    {
+        entry = m_inFlightBlocks.front(); // [CHOSEN, not recovered] whole entry assignment fits both copies
+        if (!entry.events.empty()) // [CHOSEN, not recovered] nested test before resend queue push
+            m_resendBlocks.push(entry);
+    }
+
+    m_inFlightBlocks.pop();
+}
+
 bool GameEventManager::advanceLastConfirmedBlockIndex()
 /* RECON: different 33:65304 */ {
     const int next = (m_lastConfirmedBlockIndex + 1) & 31;

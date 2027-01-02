@@ -358,7 +358,7 @@ void AnimationSystemTemplate::save(const std::string& path)
  
 
 bool AnimationSystemTemplate::loadScript(const std::string& path)
-/* RECON: different 33:33953 */ {
+{
     if (m_bundleManager)
         return false;                          
 
@@ -375,10 +375,9 @@ bool AnimationSystemTemplate::loadScript(const std::string& path)
      
     bool wasUnregistered = false;
     if (getPath().empty())
-    {
         wasUnregistered = true;
-        animationSystemTemplateManager->setActive(this);
-    }
+
+    animationSystemTemplateManager->setActive(this);
 
     const bool ok = hfe::io::mainConsole->run(path, "", "", "", "", "", "", "",
                                               "", hfe::io::Console::ignoredString_);

@@ -1,17 +1,18 @@
 /* RECON: partial 33:3673 */ #line 1 "Physics/HeightmapCluster.cpp"
  
 
-#include "HeightmapCluster.h"
+#include "HeightmapCluster.h" // [CHOSEN, not recovered] retained cluster declaration include
 #include "../Platform/X87Compat.h"
 
 #include <cmath>
 #include <iostream>      
-#include <string>
+#include <string> // [CHOSEN, not recovered] retained standard string include
 #include <vector>
 
-#include "../Core/ClassManager.h"
+#include "../Core/ClassManager.h" // [CHOSEN, not recovered] retained factory declaration include
+#include "../Core/Debug.h" // [CHOSEN, not recovered] assumed assertion header location
 #include "../Core/EventManager.h"
-#include "../Core/Ids.h"
+#include "../Core/Ids.h" // [CHOSEN, not recovered] retained interface identifier include
 #include "../Game/Objects/IObject.h"
 #include "../Game/Objects/IPlayer.h"
 #include "../Game/Objects/ICameraObject.h"
@@ -226,34 +227,34 @@ int HeightmapCluster::getWorldSize() const
 
  
  
-void HeightmapCluster::addHeightmap(const std::string& name, int sectorX, int sectorZ)
-/* RECON: different 33:35160 */ {
-    IHeightmap** slot = &m_heightmaps[getGridIndex(sectorX, sectorZ)];
+void HeightmapCluster::addHeightmap(const std::string& name, int sectorX, int sectorZ) // [CHOSEN, not recovered] retained parameter names and definition position
+{
+    BF_ASSERT(m_heightmaps != 0); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    IHeightmap** slot = &m_heightmaps[getGridIndex(sectorX, sectorZ)]; // [CHOSEN, not recovered] slot pointer form and name
 
-    std::string base;
-    base.assign(name.substr(0, name.rfind("Editable")));                  
-#if defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR
+    std::string base; // [CHOSEN, not recovered] retained local string name
+    base.assign(name.substr(0, name.rfind("Editable"))); // [CHOSEN, not recovered] retained substring and assignment spelling
+#if defined(BF2_IMAGE_EDITOR) && BF2_IMAGE_EDITOR // [CHOSEN, not recovered] retained editor guard outside dedicated build
      
      
      
      
      
-    base += "Editable";
-#endif
+    base += "Editable"; // [CHOSEN, not recovered] retained editor suffix outside dedicated build
+#endif // [CHOSEN, not recovered] retained end of editor guard
 
-    std::string className = "dice.hfe.world." + base;
-    IHeightmap* heightmap = static_cast<IHeightmap*>(
-        classManager->createInstance(className, IID_IHeightmap, 0));
+    std::string className = "dice.hfe.world." + base; // [CHOSEN, not recovered] retained local name and initialization form
+    IHeightmap* heightmap = static_cast<IHeightmap*>( // [CHOSEN, not recovered] retained local name and cast form
+        classManager->createInstance(className, IID_IHeightmap, 0)); // [CHOSEN, not recovered] retained explicit null outer argument
 
-    *slot              = heightmap;
-    m_activeHeightmap  = heightmap;
-    if (sectorX == 0 && sectorZ == 0)
-        m_primaryHeightmap = heightmap;
+    *slot              = heightmap; // [CHOSEN, not recovered] retained separate slot assignment
+    m_activeHeightmap  = heightmap; // [CHOSEN, not recovered] retained separate active assignment
+    if (sectorX == 0 && sectorZ == 0) // [CHOSEN, not recovered] retained combined origin test
+        m_primaryHeightmap = heightmap; // [CHOSEN, not recovered] retained direct primary assignment
 
-     
-     
-    heightmap->setPos(static_cast<int>(sectorX * m_heightmapSize),
-                      static_cast<int>(sectorZ * m_heightmapSize));
+    BF_ASSERT(heightmap != 0); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    heightmap->setPos(static_cast<int>(sectorX * m_heightmapSize), // [CHOSEN, not recovered] retained explicit coordinate cast spelling
+                      static_cast<int>(sectorZ * m_heightmapSize)); // [CHOSEN, not recovered] retained explicit coordinate cast spelling
 }
 
 
