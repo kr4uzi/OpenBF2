@@ -911,8 +911,8 @@ class Settings(RootCase):
                  ('text', 'environment', ['A=B'], 'environment: expected unique variable names'),
                  ('text', 'environment', [1], 'environment: expected unique variable names'),
                  ('text', 'environment', [f'V{n}' for n in range(65)], 'environment: expected unique variable names'),
-                 ('text', 'parallel', 0, r'text.parallel: set an integer in 1\.\.12 in the local file only'),
-                 ('text', 'parallel', 13, 'parallel: set an integer'), ('text', 'parallel', True, 'parallel: set an integer'),
+                 ('text', 'parallel', 0, r'text.parallel: set an integer in 1\.\.16 in the local file only'),
+                 ('text', 'parallel', 17, 'parallel: set an integer'), ('text', 'parallel', True, 'parallel: set an integer'),
                  ('text', 'parallel', 5, 'parallel: set an integer'),
                  ('text', 'daily_requests', 0, r'daily_requests: set an integer in 1\.\.100000 in the local file only'),
                  ('text', 'daily_requests', 100001, 'daily_requests: set an integer'),
@@ -921,7 +921,7 @@ class Settings(RootCase):
                  ('text', 'batch_price', .5, 'text: chat keys on command model'),
                  ('first', 'answer_key', 'result', 'first: chat transport keys on command model'),
                  ('first', 'tokens_keys', ['a'], 'chat transport keys on command model'),
-                 ('first', 'parallel', 2, r'first.parallel: set an integer in 1\.\.12 in the local file only'),
+                 ('first', 'parallel', 2, r'first.parallel: set an integer in 1\.\.16 in the local file only'),
                  ('first', 'daily_requests', 2, r'first.daily_requests: set an integer in 1\.\.100000 in the local'),
                  ('first', 'environment', ['TMPDIR'], 'first.environment: expected unique variable names')]
         for name, field, value, message in cases:

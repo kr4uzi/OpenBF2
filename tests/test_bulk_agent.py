@@ -90,7 +90,7 @@ class Settings(RootCase):
         c = self.fixture()
         models = copy.deepcopy(c.data['models'])
         models['third']['parallel'] = 3
-        with self.assertRaisesRegex(ReconError, r'third.parallel: set an integer in 1\.\.12 in the local file only'):
+        with self.assertRaisesRegex(ReconError, r'third.parallel: set an integer in 1\.\.16 in the local file only'):
             w.validate(models, c.data['tiers'], c.local)
 
 

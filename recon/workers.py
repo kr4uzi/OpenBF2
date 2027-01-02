@@ -40,7 +40,7 @@ MAX_TMP_CLEANUP_DEPTH = 512
 MAX_PATTERN_BYTES = 1024
 # Members of a JSON answer, and the two local bounds of a command text route.
 JSON_KEYS = {'answer_key', 'error_key', 'tokens_keys'}
-ROUTE_BOUNDS = dict(parallel=12, daily_requests=100000)
+ROUTE_BOUNDS = dict(parallel=16, daily_requests=100000)
 # The relative cost of a million input and output tokens of an entry without prices, for the measured yield of
 # the bulk stage. Local only.
 WEIGHT_KEYS = ('weight_input', 'weight_output')

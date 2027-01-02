@@ -467,7 +467,7 @@ models = ["chat-json-medium"]
 `model`, `effort`, `parallel` and `daily_requests` are local values. The
 committed table refuses all four.
 
-- `parallel`, 1 through 12, bounds the open requests of the entry in one
+- `parallel`, 1 through 16, bounds the open requests of the entry in one
   coordinator. It applies in addition to `run.parallel_jobs` and the six open
   requests of a bulk pass. A request waits for a free place.
 - `daily_requests`, 1 through 100000, bounds the requests started per UTC day.
