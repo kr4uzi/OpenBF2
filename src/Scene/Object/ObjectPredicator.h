@@ -98,13 +98,17 @@ class ObjectInterfacePredicator : public ObjectFlagPredicator
 {
 public:
      
-    ObjectInterfacePredicator(unsigned int flags, unsigned int iid)
-        : ObjectFlagPredicator(flags), m_iid(iid) /* RECON: unverified */ {}
+    ObjectInterfacePredicator(unsigned int flags, unsigned int iid); // [CHOSEN, not recovered] separate declaration for observed constructor call
     virtual bool predicate(IObject* object);
 
     unsigned int _unused08;                                          
     unsigned int m_iid;                                              
 };
+
+#ifndef OBJECT_INTERFACE_PREDICATOR_DEFER_INLINE // [CHOSEN, not recovered] preserve inlining for existing callers
+inline ObjectInterfacePredicator::ObjectInterfacePredicator(unsigned int flags, unsigned int iid) // [CHOSEN, not recovered] definition moved outside class
+    : ObjectFlagPredicator(flags), m_iid(iid) /* RECON: unverified */ {} // [CHOSEN, not recovered] existing constructor body retained
+#endif // [CHOSEN, not recovered] preserve inlining for existing callers
 
  
  

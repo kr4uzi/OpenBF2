@@ -302,56 +302,6 @@ const RagDoll::ParticleCollision* RagDoll::getParticleCollision()
     return &m_particleCollision;
 }
 
-
- 
- 
-
-void RagDoll::verlet(float dt)
-/* RECON: different 33:40642 */ {
-    for (size_t i = 0; i < m_particles.size(); ++i)
-    {
-        Particle& p = m_particles[i];
-        if (m_isClient && p.m_netControlled)
-        {
-            const Vec3 cur = p.m_position;
-            const float k = *rd_netInterpolate;
-#if DEDICATED && !defined(_MSC_VER)
-            p.m_position.x=simulation_arithmetic::interpolate(cur.x,p.m_netPosition.x,k,true);
-            p.m_position.y=simulation_arithmetic::interpolate(cur.y,p.m_netPosition.y,k,false);
-            p.m_position.z=simulation_arithmetic::interpolate(cur.z,p.m_netPosition.z,k,false);
-#else
-            p.m_position.x = (p.m_netPosition.x - cur.x) * k + cur.x;
-            p.m_position.y = (p.m_netPosition.y - cur.y) * k + cur.y;
-            p.m_position.z = (p.m_netPosition.z - cur.z) * k + cur.z;
-#endif
-            p.m_oldPosition = cur;
-        }
-        else
-        {
-            const Vec3 cur = p.m_position;
-            Vec3 d;
-#if DEDICATED && !defined(_MSC_VER)
-            p.m_position.x=simulation_arithmetic::integrate(cur.x,p.m_oldPosition.x,p.m_acceleration.x,dt,p.m_lastMove.x,d.x,true);
-            p.m_position.y=simulation_arithmetic::integrate(cur.y,p.m_oldPosition.y,p.m_acceleration.y,dt,p.m_lastMove.y,d.y,false);
-            p.m_position.z=simulation_arithmetic::integrate(cur.z,p.m_oldPosition.z,p.m_acceleration.z,dt,p.m_lastMove.z,d.z,false);
-#else
-            d.x = cur.x - p.m_oldPosition.x + p.m_acceleration.x * dt * dt;
-            d.y = cur.y - p.m_oldPosition.y + p.m_acceleration.y * dt * dt;
-            d.z = cur.z - p.m_oldPosition.z + p.m_acceleration.z * dt * dt;
-            p.m_position.x = cur.x + (d.x + p.m_lastMove.x) * 0.5f;
-            p.m_position.y = cur.y + (d.y + p.m_lastMove.y) * 0.5f;
-            p.m_position.z = cur.z + (d.z + p.m_lastMove.z) * 0.5f;
-#endif
-            p.m_oldPosition = cur;
-            p.m_lastMove = d;
-        }
-        setVec(p.m_acceleration, 0.0f, 0.0f, 0.0f);
-        setVec(p.m_force, 0.0f, 0.0f, 0.0f);
-    }
-}
-
- 
- 
 void RagDoll::accumulateForces()
 {
     float gravityFraction = 1.0f;
@@ -422,6 +372,56 @@ void RagDoll::checkCapsuleConstraints()
 
  
  
+
+void RagDoll::verlet(float dt) // [CHOSEN, not recovered] placement for scratch registers, parameter name kept
+/* RECON: different 33:40642 */ {
+    for (size_t i = 0; i < m_particles.size(); ++i) // [CHOSEN, not recovered] existing unsigned loop form kept
+    {
+        BF_ASSERT(i < m_particles.size()); // [CHOSEN, not recovered] removed diagnostic, text guessed
+        Particle& p = m_particles[i]; // [CHOSEN, not recovered] named reference for particle address
+        if (m_isClient && p.m_netControlled) // [CHOSEN, not recovered] combine the two flag tests
+        {
+            const Vec3 cur = p.m_position; // [CHOSEN, not recovered] copy constructor for saved position
+            const Vec3& net = p.m_netPosition; // [CHOSEN, not recovered] reference before interpolation factor load
+            const float k = *rd_netInterpolate; // [CHOSEN, not recovered] existing global and local names
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retain existing platform split
+            setComponents(&p.m_position.x, cur.x, cur.y, cur.z); // [CHOSEN, not recovered] existing helper for three position stores
+            addComponents(&p.m_position.x, vecDelta(net, p.m_position).scaledBy(k)); // [CHOSEN, not recovered] existing helpers and vector scale method
+#else // [CHOSEN, not recovered] retain alternate build calculations
+            p.m_position.x = (net.x - cur.x) * k + cur.x; // [CHOSEN, not recovered] preserve untested alternate calculation
+            p.m_position.y = (net.y - cur.y) * k + cur.y; // [CHOSEN, not recovered] preserve untested alternate calculation
+            p.m_position.z = (net.z - cur.z) * k + cur.z; // [CHOSEN, not recovered] preserve untested alternate calculation
+#endif // [CHOSEN, not recovered] retain existing platform split
+            setComponents(&p.m_oldPosition.x, cur.x, cur.y, cur.z); // [CHOSEN, not recovered] existing helper for ordered position stores
+        }
+        else
+        {
+            const Vec3 cur = p.m_position; // [CHOSEN, not recovered] copy constructor for saved position
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retain existing platform split
+            const float* pos = &p.m_position.x; // [CHOSEN, not recovered] component access for observed subtracts
+            const float* old = &p.m_oldPosition.x; // [CHOSEN, not recovered] component access for grouped loads
+            const float* acc = &p.m_acceleration.x; // [CHOSEN, not recovered] component access for grouped loads
+            const Vec3 d = Vec3(pos[0] - old[0], pos[1] - old[1], pos[2] - old[2]).plus( // [CHOSEN, not recovered] construct differences before vector addition
+                Vec3(acc[0] * dt, acc[1] * dt, acc[2] * dt).scaledBy(dt)); // [CHOSEN, not recovered] constructor and scale for successive products
+            const float* last = &p.m_lastMove.x; // [CHOSEN, not recovered] component access for grouped loads
+            addComponents(&p.m_position.x, // [CHOSEN, not recovered] existing helper for component additions
+                          vecTimes(Vec3(last[0] + d.x, last[1] + d.y, last[2] + d.z), 0.5f)); // [CHOSEN, not recovered] existing helper and presumed half scale
+#else // [CHOSEN, not recovered] retain alternate build calculations
+            Vec3 d; // [CHOSEN, not recovered] keep alternate displacement local
+            d.x = cur.x - p.m_oldPosition.x + p.m_acceleration.x * dt * dt; // [CHOSEN, not recovered] preserve untested alternate calculation
+            d.y = cur.y - p.m_oldPosition.y + p.m_acceleration.y * dt * dt; // [CHOSEN, not recovered] preserve untested alternate calculation
+            d.z = cur.z - p.m_oldPosition.z + p.m_acceleration.z * dt * dt; // [CHOSEN, not recovered] preserve untested alternate calculation
+            p.m_position.x = cur.x + (d.x + p.m_lastMove.x) * 0.5f; // [CHOSEN, not recovered] keep alternate calculation and half scale
+            p.m_position.y = cur.y + (d.y + p.m_lastMove.y) * 0.5f; // [CHOSEN, not recovered] keep alternate calculation and half scale
+            p.m_position.z = cur.z + (d.z + p.m_lastMove.z) * 0.5f; // [CHOSEN, not recovered] keep alternate calculation and half scale
+#endif // [CHOSEN, not recovered] retain existing platform split
+            setComponents(&p.m_oldPosition.x, cur.x, cur.y, cur.z); // [CHOSEN, not recovered] existing helper for ordered position stores
+            setComponents(&p.m_lastMove.x, d.x, d.y, d.z); // [CHOSEN, not recovered] existing helper for ordered displacement stores
+        }
+        setComponents(&m_particles[i].m_acceleration.x, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] existing helper for indexed clear
+        setComponents(&m_particles[i].m_force.x, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] existing helper for indexed clear
+    }
+}
 
 void RagDoll::getCollidingObjects()
 /* RECON: different 33:35088 */ {

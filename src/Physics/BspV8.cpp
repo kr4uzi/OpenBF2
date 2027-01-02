@@ -36,6 +36,10 @@ inline void copyCoordinates(float* out, const Vec3& in)
     out[1] = y;
     out[2] = z;
 }
+inline const float& component(const float* v, int axis) // [CHOSEN, not recovered] invented helper, name and signature guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented helper body
+    return v[axis]; // [CHOSEN, not recovered] invented helper body
+} // [CHOSEN, not recovered] invented helper body
 int g_displayStats = Vars::getInt("phy-bsp-stats", 0);
 #if DEDICATED && !defined(_MSC_VER)
 float queryRoot(float value)
@@ -273,89 +277,6 @@ bool BspV8::getCollidingFaces(std::vector<const BspNode::Face*>& out, const Vec3
  
  
  
-void BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const
-/* RECON: different 33:46650 */ {
-    const unsigned int flags = node.flags;
-    const int axis = static_cast<int>(flags & 3);
-
-    const float start = tMin - ctx->epsilon;
-    const float t0 = start > 0.0f ? start : 0.0f;
-    const float end = ctx->epsilon + tMax;
-    const float t1 = end > 1.0f ? 1.0f : end;
-    if (t0 >= t1)
-        return;
-
-    const float* dir = &ctx->dir.x;
-    const float* org = &ctx->origin.x;
-    const Vec3 point = vec3Sum(ctx->origin, vec3Scaled(ctx->dir, t0));
-    const Vec3 segment = vec3Scaled(ctx->dir, t1 - t0);
-    const float* p = &point.x;
-    const float* seg = &segment.x;
-    const float split = node.split;
-    const unsigned int near = (p[axis] >= split) ? 1u : 0u;
-
-     
-    if (flags & (4u << near))
-    {
-        if (!ctx->collectAll)
-            findClosestFace(node, near, ctx, node.child[near],
-                            (flags >> (8 * near + 16)) & 0xFF);
-        else
-            copyCollidingFaces(ctx, node.child[near],
-                               (flags >> (8 * near + 16)) & 0xFF);
-    }
-    else
-    {
-        getCollidingFaces(m_nodes[node.child[near]], tMin, tMax, ctx);
-    }
-
-    if (ctx->done)
-        return;
-
-     
-    float tSplit = tMin;
-    if (near == 0)
-    {
-        const float plane = node.split - ctx->radius;
-        if (plane > p[axis])
-        {
-            if (0.0f >= dir[axis])
-                return;
-            if (plane - p[axis] > seg[axis])
-                return;
-            tSplit = (plane - org[axis]) / dir[axis];
-        }
-    }
-    else
-    {
-        const float plane = node.split + ctx->radius;
-        if (p[axis] >= plane)
-        {
-            if (dir[axis] >= 0.0f)
-                return;
-            if (seg[axis] >= plane - p[axis])
-                return;
-            tSplit = (plane - org[axis]) / dir[axis];
-        }
-    }
-
-    const unsigned int far = 1u - near;
-    if (node.flags & (4u << far))
-    {
-        if (!ctx->collectAll)
-            findClosestFace(node, far, ctx, node.child[far],
-                            (node.flags >> (8 * far + 16)) & 0xFF);
-        else
-            copyCollidingFaces(ctx, node.child[far],
-                               (node.flags >> (8 * far + 16)) & 0xFF);
-    }
-    else
-    {
-        getCollidingFaces(m_nodes[node.child[far]], tSplit, tMax, ctx);
-    }
-}
-
- 
 bool BspV8::getSphereCollidingFaces(const Node& node, SearchContext* ctx) const
 /* RECON: different 33:58283 */ {
     bool result = false;
@@ -371,9 +292,9 @@ bool BspV8::getSphereCollidingFaces(const Node& node, SearchContext* ctx) const
         result = getSphereCollidingFaces(m_nodes[node.child[near]], ctx);
 
 #if DEDICATED && !defined(_MSC_VER)
-     
-     
-    
+
+
+
     const bool overlapsFar=near ? !(((c))>((((ctx->radius))+((node.split)))))
                                : !(((((node.split))-((ctx->radius))))>((c)));
 #else
@@ -390,19 +311,19 @@ bool BspV8::getSphereCollidingFaces(const Node& node, SearchContext* ctx) const
     return result;
 }
 
- 
- 
+
+
 bool BspV8::copyCollidingFaces(SearchContext* ctx, unsigned int start, unsigned int count) const
 /* RECON: different 33:14869 */ {
     bool pushed = false;
     for (unsigned int i = start; i < start + count; ++i)
     {
-        BspNode::Face& f = m_faces[m_faceIndices[i]];              
+        BspNode::Face& f = m_faces[m_faceIndices[i]];
         if (f.lastQueryStamp == m_queryCounter)
             continue;
 #if DEDICATED && !defined(_MSC_VER)
-         
-        
+
+
         const bool facing=ctx->noFacingFilter || ((((((((((ctx->dir.x))*((f.normal.x))))+((((ctx->dir.y))*((f.normal.y))))))+((((ctx->dir.z))*((f.normal.z))))))>=((0)))==ctx->backFaces);
         if (facing)
 #else
@@ -419,7 +340,7 @@ bool BspV8::copyCollidingFaces(SearchContext* ctx, unsigned int start, unsigned 
     return pushed;
 }
 
- 
+
 const BspNode::Face* BspV8::getClosestFace(Vec3* outPoint, float* outT, float* outPlaneDist,
                                            const Vec3& p0, const Vec3& dir,
                                            bool noFacingFilter, bool backFaces, bool firstHit) const
@@ -443,8 +364,8 @@ const BspNode::Face* BspV8::getClosestFace(Vec3* outPoint, float* outT, float* o
     ctx.closestPlaneDist = 0.0f;
 
 #if DEDICATED && !defined(_MSC_VER)
-     
-    
+
+
     const float len2=(((((((dir.x))*((dir.x))))+((((dir.y))*((dir.y))))))+((((dir.z))*((dir.z)))));
     if (((len2)<=((1.4210855e-14f)))) return 0;
     ctx.epsilon=((float)((((0.000099999997f))/(queryRoot(len2)))));
@@ -463,7 +384,7 @@ const BspNode::Face* BspV8::getClosestFace(Vec3* outPoint, float* outT, float* o
 #endif
     if (intersects)
     {
-         
+
 #if DEDICATED && !defined(_MSC_VER)
         float a=tMin;
         if (0.0f>a) a=0.0f; else if (a>1.0f) a=1.0f;
@@ -485,6 +406,92 @@ const BspNode::Face* BspV8::getClosestFace(Vec3* outPoint, float* outT, float* o
     return ctx.closestFace;
 }
 
+void BspV8::getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const // [CHOSEN, not recovered] function moved here for register state
+/* RECON: different 33:46650 */ {
+    const unsigned int flags = node.flags;
+    const int axis = static_cast<int>(flags & 3);
+
+    float t0 = tMin - ctx->epsilon; // [CHOSEN, not recovered] mutable local for clamped start
+    if (!(t0 > 0.0f)) // [CHOSEN, not recovered] negated form of lower clamp
+        t0 = 0.0f; // [CHOSEN, not recovered] if form of lower clamp
+    const float end = tMax + ctx->epsilon; // [CHOSEN, not recovered] local for unclamped end
+    const float t1 = end > 1.0f ? 1.0f : end; // [CHOSEN, not recovered] conditional form of upper clamp
+    if (t0 >= t1)
+        return;
+
+    const float* org = &ctx->origin.x; // [CHOSEN, not recovered] pointer local, order from address stores
+    const float* dir = &ctx->dir.x; // [CHOSEN, not recovered] pointer local, order from address stores
+    const Vec3 point(dir[0] * t0 + org[0], dir[1] * t0 + org[1], dir[2] * t0 + org[2]); // [CHOSEN, not recovered] component form of point sum
+    const float span = t1 - t0; // [CHOSEN, not recovered] local for parameter difference
+    const Vec3 segment(dir[0] * span, dir[1] * span, dir[2] * span); // [CHOSEN, not recovered] component form of scaling
+    const float* p = &point.x; // [CHOSEN, not recovered] pointer local for axis indexing
+    const float* seg = &segment.x; // [CHOSEN, not recovered] pointer local for axis indexing
+    const float split = node.split;
+    const unsigned int near = (p[axis] >= split) ? 1u : 0u;
+
+     
+    if (!(flags & (4u << near))) // [CHOSEN, not recovered] recursion first, from reused node register
+    {
+        getCollidingFaces(m_nodes[node.child[near]], tMin, tMax, ctx);
+    }
+    else
+    {
+        if (!ctx->collectAll)
+            findClosestFace(node, near, ctx, node.child[near],
+                            (flags >> (8 * near + 16)) & 0xFF);
+        else
+            copyCollidingFaces(ctx, node.child[near],
+                               (flags >> (8 * near + 16)) & 0xFF);
+    }
+
+    if (ctx->done)
+        return;
+
+     
+    float tSplit = tMin;
+    if (near == 0)
+    {
+        const float plane = node.split - ctx->radius;
+        if (component(p, axis) < plane) // [CHOSEN, not recovered] helper call for shared axis offset
+        {
+            if (component(dir, axis) <= 0.0f) // [CHOSEN, not recovered] helper call for shared axis offset
+                return;
+            if (plane - component(p, axis) > component(seg, axis)) // [CHOSEN, not recovered] helper call for shared axis offset
+                return;
+            tSplit = (plane - component(org, axis)) / component(dir, axis); // [CHOSEN, not recovered] helper call for shared axis offset
+        }
+    }
+    else
+    {
+        const float plane = node.split + ctx->radius;
+        if (component(p, axis) >= plane) // [CHOSEN, not recovered] helper call for shared axis offset
+        {
+            if (component(dir, axis) >= 0.0f) // [CHOSEN, not recovered] helper call for shared axis offset
+                return;
+            if (component(seg, axis) >= plane - component(p, axis)) // [CHOSEN, not recovered] helper call for shared axis offset
+                return;
+            tSplit = (plane - component(org, axis)) / component(dir, axis); // [CHOSEN, not recovered] helper call for shared axis offset
+        }
+    }
+
+    const unsigned int far = 1u - near;
+    if (!(node.flags & (4u << far))) // [CHOSEN, not recovered] recursion first, from reused node register
+    {
+        getCollidingFaces(m_nodes[node.child[far]], tSplit, tMax, ctx);
+    }
+    else
+    {
+        if (!ctx->collectAll)
+            findClosestFace(node, far, ctx, node.child[far],
+                            (node.flags >> (8 * far + 16)) & 0xFF);
+        else
+            copyCollidingFaces(ctx, node.child[far],
+                               (node.flags >> (8 * far + 16)) & 0xFF);
+    }
+}
+
+ 
+ 
  
  
  

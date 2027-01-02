@@ -207,45 +207,46 @@ const Mat4& Mat4::getZero()
 
  
  
-Mat4 Mat4::operator*(const Mat4& rhs) const
-/* RECON: different 33:40758 */ {
-    Mat4 result;
-#if DEDICATED && !defined(_MSC_VER)
-    const MatrixRow row0(
-        m[0] * rhs.m[0] + m[1] * rhs.m[4] + m[2] * rhs.m[8] + m[3] * rhs.m[12],
-        m[4] * rhs.m[0] + m[5] * rhs.m[4] + m[6] * rhs.m[8] + m[7] * rhs.m[12],
-        m[8] * rhs.m[0] + m[9] * rhs.m[4] + m[10] * rhs.m[8] + m[11] * rhs.m[12],
-        m[12] * rhs.m[0] + m[13] * rhs.m[4] + m[14] * rhs.m[8] + m[15] * rhs.m[12]);
-    const MatrixRow row1(
-        m[0] * rhs.m[1] + m[1] * rhs.m[5] + m[2] * rhs.m[9] + m[3] * rhs.m[13],
-        m[4] * rhs.m[1] + m[5] * rhs.m[5] + m[6] * rhs.m[9] + m[7] * rhs.m[13],
-        m[8] * rhs.m[1] + m[9] * rhs.m[5] + m[10] * rhs.m[9] + m[11] * rhs.m[13],
-        m[12] * rhs.m[1] + m[13] * rhs.m[5] + m[14] * rhs.m[9] + m[15] * rhs.m[13]);
-             
-            
-    const MatrixRow row2(
-        m[0] * rhs.m[2] + m[1] * rhs.m[6] + m[2] * rhs.m[10] + m[3] * rhs.m[14],
-        m[4] * rhs.m[2] + m[5] * rhs.m[6] + m[6] * rhs.m[10] + m[7] * rhs.m[14],
-        m[8] * rhs.m[2] + m[9] * rhs.m[6] + m[10] * rhs.m[10] + m[11] * rhs.m[14],
-        m[12] * rhs.m[2] + m[13] * rhs.m[6] + m[14] * rhs.m[10] + m[15] * rhs.m[14]);
-    const MatrixRow row3(
-        m[0] * rhs.m[3] + m[1] * rhs.m[7] + m[2] * rhs.m[11] + m[3] * rhs.m[15],
-        m[4] * rhs.m[3] + m[5] * rhs.m[7] + m[6] * rhs.m[11] + m[7] * rhs.m[15],
-        m[8] * rhs.m[3] + m[9] * rhs.m[7] + m[10] * rhs.m[11] + m[11] * rhs.m[15],
-        m[12] * rhs.m[3] + m[13] * rhs.m[7] + m[14] * rhs.m[11] + m[15] * rhs.m[15]);
+Mat4 Mat4::operator*(const Mat4& rhs) const // [CHOSEN, not recovered] retain original parameter name and placement
+{
+    Mat4 result; // [CHOSEN, not recovered] named result for hidden return storage
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retain existing platform split
+    const Vec4 row0( // [CHOSEN, not recovered] use vector for four product components
+        m[0] * rhs.m[0] + m[1] * rhs.m[4] + m[2] * rhs.m[8] + m[3] * rhs.m[12], // [CHOSEN, not recovered] retain existing dot product expression
+        m[4] * rhs.m[0] + m[5] * rhs.m[4] + m[6] * rhs.m[8] + m[7] * rhs.m[12], // [CHOSEN, not recovered] retain existing dot product expression
+        m[8] * rhs.m[0] + m[9] * rhs.m[4] + m[10] * rhs.m[8] + m[11] * rhs.m[12], // [CHOSEN, not recovered] retain existing dot product expression
+        m[12] * rhs.m[0] + m[13] * rhs.m[4] + m[14] * rhs.m[8] + m[15] * rhs.m[12]); // [CHOSEN, not recovered] retain existing dot product expression
+    const Vec4 row1( // [CHOSEN, not recovered] use vector for four product components
+        m[0] * rhs.m[1] + m[1] * rhs.m[5] + m[2] * rhs.m[9] + m[3] * rhs.m[13], // [CHOSEN, not recovered] retain existing dot product expression
+        m[4] * rhs.m[1] + m[5] * rhs.m[5] + m[6] * rhs.m[9] + m[7] * rhs.m[13], // [CHOSEN, not recovered] retain existing dot product expression
+        m[8] * rhs.m[1] + m[9] * rhs.m[5] + m[10] * rhs.m[9] + m[11] * rhs.m[13], // [CHOSEN, not recovered] retain existing dot product expression
+        m[12] * rhs.m[1] + m[13] * rhs.m[5] + m[14] * rhs.m[9] + m[15] * rhs.m[13]); // [CHOSEN, not recovered] retain existing dot product expression
+    const Vec4 row2( // [CHOSEN, not recovered] use vector for four product components
+        m[0] * rhs.m[2] + m[1] * rhs.m[6] + m[2] * rhs.m[10] + m[3] * rhs.m[14], // [CHOSEN, not recovered] retain existing dot product expression
+        m[4] * rhs.m[2] + m[5] * rhs.m[6] + m[6] * rhs.m[10] + m[7] * rhs.m[14], // [CHOSEN, not recovered] retain existing dot product expression
+        m[8] * rhs.m[2] + m[9] * rhs.m[6] + m[10] * rhs.m[10] + m[11] * rhs.m[14], // [CHOSEN, not recovered] retain existing dot product expression
+        m[12] * rhs.m[2] + m[13] * rhs.m[6] + m[14] * rhs.m[10] + m[15] * rhs.m[14]); // [CHOSEN, not recovered] retain existing dot product expression
+    const Vec4 row3( // [CHOSEN, not recovered] use vector for four product components
+        m[0] * rhs.m[3] + m[1] * rhs.m[7] + m[2] * rhs.m[11] + m[3] * rhs.m[15], // [CHOSEN, not recovered] retain existing dot product expression
+        m[4] * rhs.m[3] + m[5] * rhs.m[7] + m[6] * rhs.m[11] + m[7] * rhs.m[15], // [CHOSEN, not recovered] retain existing dot product expression
+        m[8] * rhs.m[3] + m[9] * rhs.m[7] + m[10] * rhs.m[11] + m[11] * rhs.m[15], // [CHOSEN, not recovered] retain existing dot product expression
+        m[12] * rhs.m[3] + m[13] * rhs.m[7] + m[14] * rhs.m[11] + m[15] * rhs.m[15]); // [CHOSEN, not recovered] retain existing dot product expression
 
-    MatrixRow* row = reinterpret_cast<MatrixRow*>(result.m);
-    for (int i = 3; i != -1; --i, ++row)
-        row->set(0.0f, 0.0f, 0.0f, 0.0f);
-    MatrixRowData* rows = reinterpret_cast<MatrixRowData*>(result.m);
-    rows[0] = reinterpret_cast<const MatrixRowData&>(row0);
-    rows[1] = reinterpret_cast<const MatrixRowData&>(row1);
-    rows[2] = reinterpret_cast<const MatrixRowData&>(row2);
-    rows[3] = reinterpret_cast<const MatrixRowData&>(row3);
-#else
-    matrixarith::returned4(result.m, m, rhs.m);
-#endif
-    return result;
+    const float* const r0 = &row0.x; // [CHOSEN, not recovered] keep addresses for grouped component loads
+    const float* const r1 = &row1.x; // [CHOSEN, not recovered] keep addresses for grouped component loads
+    const float* const r2 = &row2.x; // [CHOSEN, not recovered] keep addresses for grouped component loads
+    const float* const r3 = &row3.x; // [CHOSEN, not recovered] keep addresses for grouped component loads
+    MatrixRow* row = reinterpret_cast<MatrixRow*>(result.m); // [CHOSEN, not recovered] retain existing row clearing loop
+    for (int i = 3; i != -1; --i, ++row) // [CHOSEN, not recovered] retain existing row clearing loop
+        row->set(0.0f, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] retain existing row clearing loop
+    setMatrixRow(&result.m[0], r0[0], r0[1], r0[2], r0[3]); // [CHOSEN, not recovered] use existing setter for grouped stores
+    setMatrixRow(&result.m[4], r1[0], r1[1], r1[2], r1[3]); // [CHOSEN, not recovered] use existing setter for grouped stores
+    setMatrixRow(&result.m[8], r2[0], r2[1], r2[2], r2[3]); // [CHOSEN, not recovered] use existing setter for grouped stores
+    setMatrixRow(&result.m[12], r3[0], r3[1], r3[2], r3[3]); // [CHOSEN, not recovered] use existing setter for grouped stores
+#else // [CHOSEN, not recovered] retain existing alternate build path
+    matrixarith::returned4(result.m, m, rhs.m); // [CHOSEN, not recovered] retain existing alternate build path
+#endif // [CHOSEN, not recovered] retain existing alternate build path
+    return result; // [CHOSEN, not recovered] return the named matrix by value
 }
 
  

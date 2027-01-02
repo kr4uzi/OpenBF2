@@ -83,14 +83,14 @@ const float& s_chaseAccelerationScale = 0.0f;
  
 const float& s_insideSurfaceClearance = 0.09f;
 
-inline float cameraLengthSquared(const Vec3& v)
+inline float cameraLengthSquared(const Vec3& v) // [CHOSEN, not recovered] invented helper
 /* RECON: unverified */ {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-inline Vec3 cameraFrameDifference(Vec3 a, Vec3 b)
+inline Vec3 cameraFrameDirection(Vec3 from, Vec3 to) // [CHOSEN, not recovered] helper name and argument order guessed
 /* RECON: unverified */ {
-    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+    return Vec3(to.x - from.x, to.y - from.y, to.z - from.z); // [CHOSEN, not recovered] part of guessed helper
 }
 
 inline Vec3 cameraVectorDifference(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] invented helper, vector minus operator
@@ -121,19 +121,19 @@ inline void cameraAddVector(Vec3& v, const Vec3& offset) // [CHOSEN, not recover
     to[2] += from[2]; // [CHOSEN, not recovered] part of invented helper
 }
 
-inline Vec3 cameraScaledVector(const Vec3& v, float scale)
+inline Vec3 cameraScaledVector(const Vec3& v, float scale) // [CHOSEN, not recovered] invented helper
 /* RECON: unverified */ {
     return Vec3(v.x * scale, v.y * scale, v.z * scale);
 }
 
-inline void cameraScaleVector(Vec3& v, float scale)
+inline void cameraScaleVector(Vec3& v, float scale) // [CHOSEN, not recovered] invented helper
 /* RECON: unverified */ {
     v.x *= scale;
     v.y *= scale;
     v.z *= scale;
 }
 
-inline void cameraSetVectorLength(Vec3& v, float length)
+inline void cameraSetVectorLength(Vec3& v, float length) // [CHOSEN, not recovered] invented helper
 /* RECON: unverified */ {
     cameraScaleVector(v, length / sqrtf(cameraLengthSquared(v)));
 }
@@ -1651,22 +1651,21 @@ Vec3 Camera::readFrame()
  
  
 void Camera::viewFrame()
-/* RECON: different 33:45147 */ {
+{
     Vec3 framePosition;
     Vec3 currentPosition;
     Vec3 direction;
 
     framePosition = readFrame();
-    currentPosition = getAbsolutePosition();
+    currentPosition.set(&getAbsolutePosition().x); // [CHOSEN, not recovered] set call stands for an assignment
 
     if (m_viewMode == 3 || m_viewMode == 4)
     {
-        const float radius = getRootParent(this)->getPhysicBoundingRadius() * 1.2f;
-        direction = cameraFrameDifference(framePosition, currentPosition);
+        const float radius = getRootParent(this)->getPhysicBoundingRadius() * 1.2f; // [CHOSEN, not recovered] factor value kept unproven
+        const Vec3& offset = cameraFrameDirection(currentPosition, framePosition); // [CHOSEN, not recovered] named reference, guessed helper
+        direction.set(&offset.x); // [CHOSEN, not recovered] set call stands for an assignment
         const float length = sqrtf(cameraLengthSquared(direction));
-         
-         
-        if (length > 0.01)
+        if (length > 0.01) // [CHOSEN, not recovered] limit value kept unproven
         {
             cameraSetVectorLength(direction, radius);
         }
@@ -1675,23 +1674,27 @@ void Camera::viewFrame()
             const Mat4& transformation = getAbsoluteTransformation();
             const Vec3& forward =
                 *reinterpret_cast<const Vec3*>(&transformation.m[8]);
-            direction = cameraScaledVector(
+            const Vec3& backward = cameraScaledVector( // [CHOSEN, not recovered] named reference is guessed
                 Vec3(-forward.x, -forward.y, -forward.z), radius);
+            direction.set(&backward.x); // [CHOSEN, not recovered] set call stands for an assignment
         }
-        framePosition = Vec3(
+        const Vec3& moved = Vec3( // [CHOSEN, not recovered] named reference is guessed
             currentPosition.x + direction.x,
             currentPosition.y + direction.y,
             currentPosition.z + direction.z);
+        framePosition.set(&moved.x); // [CHOSEN, not recovered] set call stands for an assignment
     }
     else
     {
-        direction = cameraFrameDifference(framePosition, currentPosition);
+        const Vec3& offset = cameraFrameDirection(currentPosition, framePosition); // [CHOSEN, not recovered] named reference, guessed helper
+        direction.set(&offset.x); // [CHOSEN, not recovered] set call stands for an assignment
     }
 
-    cameraScaleVector(direction, -1.0f);
-    calcLookAtMatrix(m_defaultTransformation, Vec3(0.0f, 0.0f, 0.0f),
+    cameraScaleVector(direction, -1.0f); // [CHOSEN, not recovered] factor value kept unproven
+    calcLookAtMatrix(m_defaultTransformation, Vec3(0.0f, 0.0f, 0.0f), // [CHOSEN, not recovered] constants zero and one kept
                      direction, Vec3(0.0f, 1.0f, 0.0f));
-    *reinterpret_cast<Vec3*>(&m_defaultTransformation.m[12]) = framePosition;
+    Vec3& translation = *reinterpret_cast<Vec3*>(&m_defaultTransformation.m[12]); // [CHOSEN, not recovered] named reference is guessed
+    translation = framePosition;
 }
 
 float Camera::getActiveFOV() const

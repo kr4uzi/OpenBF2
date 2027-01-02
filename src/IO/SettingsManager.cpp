@@ -144,23 +144,6 @@ bool SettingsManagerBase::save(const std::string& file, VariableSet set)
 
 
 
-bool SettingsManagerBase::load(const std::string& file) // [CHOSEN, not recovered] placed after save for register state only
-/* RECON: different 33:34656 */ {
-    const int savedAccess = mainConsole->getAccess();
-    mainConsole->setAccess(1);
-
-
-    std::string consoleOutput;
-    const std::string a1, a2, a3, a4, a5, a6, a7, a8;
-
-    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, consoleOutput);
-
-    mainConsole->setAccess(savedAccess);
-    return ok;
-}
-
-
-
 bool SettingsManagerBase::registerUserVar(const std::string& name, bool save, VariableSet set)
 /* RECON: different 33:62164 */ {
     BF_ASSERT(m_registeredVars.find(name) == m_registeredVars.end()); // [CHOSEN, not recovered] removed diagnostic, text guessed
@@ -288,7 +271,20 @@ void shutdownSettingsManager()
      
     delete settingsManager;
 
-     
+
+}
+
+bool SettingsManagerBase::load(const std::string& file) // [CHOSEN, not recovered] placed at file end for register state only
+/* RECON: different 33:34656 */ {
+    const int savedAccess = mainConsole->getAccess();
+    mainConsole->setAccess(1);
+
+
+    const bool ok = mainConsole->run(file, "", "", "", "", "", "", "", "", Console::ignoredString_);
+
+    BF_ASSERT(mainConsole); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    mainConsole->setAccess(savedAccess);
+    return ok;
 }
 
 }  

@@ -2682,34 +2682,43 @@ void PythonHost::updateTriggersFromObject(world::IObject* object)
             continue;
 
         const Vec3& sourcePosition = source->getAbsolutePosition();
-        const float dx = objectPosition.x - sourcePosition.x;
-        const float dy = objectPosition.y - sourcePosition.y;
-        const float dz = objectPosition.z - sourcePosition.z;
-        const float distanceSquared = dx * dx + dy * dy + dz * dz;
+        Vec3 delta; // [CHOSEN, not recovered] local name chosen
+        {  // [CHOSEN, not recovered] inner block form, original may be inlined operator
+            const Vec3 from(sourcePosition);  // [CHOSEN, not recovered] copy proven, local and name guessed
+            const Vec3 to(objectPosition);  // [CHOSEN, not recovered] copy proven, local and name guessed
+            delta.x = to.x - from.x;  // [CHOSEN, not recovered] statement form guessed
+            delta.y = to.y - from.y;  // [CHOSEN, not recovered] statement form guessed
+            delta.z = to.z - from.z;  // [CHOSEN, not recovered] statement form guessed
+        }
+        const float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
 
-        if (distanceSquared >= trigger.m_radius * trigger.m_radius)
+        if (distanceSquared < trigger.m_radius * trigger.m_radius)
         {
-            std::set<WeakPtr<world::IObject> >::iterator inside =
+            if (trigger.m_cullBehind)
+            {
+                const Mat4& transform = source->getAbsoluteTransformation();
+                const Vec3& axis = *reinterpret_cast<const Vec3*>(&transform.m[4]);  // [CHOSEN, not recovered] row reference form and name guessed
+                if (axis.x * delta.x + axis.y * delta.y + axis.z * delta.z < 0.0f) // [CHOSEN, not recovered] factor order chosen, function not exact
+                    continue;
+            }
+
+            std::set<WeakPtr<world::IObject> >::iterator inside = // [CHOSEN, not recovered] local name chosen
+                trigger.m_inside.find(object->getWeakPtr());
+            if (inside == trigger.m_inside.end())
+            {
+                trigger.m_inside.insert(object->getWeakPtr());
+                fireTriggerEvent(trigger, static_cast<TriggerMode>(0), object);
+            }
+        }
+        else
+        {
+            std::set<WeakPtr<world::IObject> >::iterator inside = // [CHOSEN, not recovered] local name chosen
                 trigger.m_inside.find(object->getWeakPtr());
             if (inside != trigger.m_inside.end())
             {
                 trigger.m_inside.erase(inside);
                 fireTriggerEvent(trigger, static_cast<TriggerMode>(1), object);
             }
-            continue;
-        }
-
-        if (trigger.m_cullBehind)
-        {
-            const Mat4& transform = source->getAbsoluteTransformation();
-            if (dx * transform.m[4] + dy * transform.m[5] + dz * transform.m[6] < 0.0f)
-                continue;
-        }
-
-        if (trigger.m_inside.find(object->getWeakPtr()) == trigger.m_inside.end())
-        {
-            trigger.m_inside.insert(object->getWeakPtr());
-            fireTriggerEvent(trigger, static_cast<TriggerMode>(0), object);
         }
     }
 }

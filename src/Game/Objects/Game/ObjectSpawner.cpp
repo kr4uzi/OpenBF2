@@ -807,37 +807,24 @@ bool ObjectSpawner::getSnappedPosition(Vec3& out)
  
  
  
-void ObjectSpawner::playEffectOnObjectSpawner()    // [CHOSEN, not recovered] moved only for register state
-/* RECON: different 33:58511 */ {
-    if (!m_effectOnSpawnTemplate)
-        return;
-    const Vec3 up = V3(0.0f, 1.0f, 0.0f);
-    gameLogic->playEffect(getAbsolutePosition(), m_effectOnSpawnTemplate, up);
-}
-
-bool ObjectSpawner::snapSpawnedObject(IObject* object)
-/* RECON: different 33:62449 */ {
-    if (!object)
+bool ObjectSpawner::snapSpawnedObject(IObject* object)    // [CHOSEN, not recovered] placement chosen for register allocation
+{
+    if (!object)    // [CHOSEN, not recovered] separate guard for null object
         return false;
-    if (!object_detail::LayoutAccess::collisionMesh(object))
+    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(object));    // [CHOSEN, not recovered] typed local for mesh at 0x40
+    if (!mesh)    // [CHOSEN, not recovered] separate guard for missing mesh
         return false;
 
-    const SpawnMatrix& absolute =
-        reinterpret_cast<const SpawnMatrix&>(object->getAbsoluteTransformation());
-    SpawnMatrix transform;
-    transform.row[0] = absolute.row[0];
-    transform.row[1] = absolute.row[1];
-    transform.row[2] = absolute.row[2];
-    transform.row[3] = absolute.row[3];
-
-    const LocalBoundingBox* box = object->getFullBoundingBox();
-    const Vec3 top(transform.row[1].x * box->m_max.y,
-                   transform.row[1].y * box->m_max.y,
-                   transform.row[1].z * box->m_max.y);
-    box = object->getFullBoundingBox();
-    const Vec3 bottom(transform.row[1].x * box->m_min.y,
-                      transform.row[1].y * box->m_min.y,
-                      transform.row[1].z * box->m_min.y);
+    SpawnTransform transform(object->getAbsoluteTransformation());    // [CHOSEN, not recovered] sibling constructor models matrix row copies
+    Vec3& position = transform.row[3];    // [CHOSEN, not recovered] shared reference to matrix translation
+    const LocalBoundingBox* box = object->getFullBoundingBox();    // [CHOSEN, not recovered] local pointer for first box
+    const Vec3 top(transform.row[1].x * box->m_max.y,    // [CHOSEN, not recovered] explicit products for upper extent
+                   transform.row[1].y * box->m_max.y,    // [CHOSEN, not recovered] up vector via sibling matrix row
+                   transform.row[1].z * box->m_max.y);    // [CHOSEN, not recovered] up vector via sibling matrix row
+    box = object->getFullBoundingBox();    // [CHOSEN, not recovered] reuse pointer for second box
+    const Vec3 bottom(transform.row[1].x * box->m_min.y,    // [CHOSEN, not recovered] explicit products for lower extent
+                      transform.row[1].y * box->m_min.y,    // [CHOSEN, not recovered] up vector via sibling matrix row
+                      transform.row[1].z * box->m_min.y);    // [CHOSEN, not recovered] up vector via sibling matrix row
 
     ObjectIgnorePredicator predicator(0x100u, object);
     IObject* hitObject = 0;
@@ -845,30 +832,38 @@ bool ObjectSpawner::snapSpawnedObject(IObject* object)
     Vec3 hitNormal;
     int hitPart;
     objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
-                                 Vec3(top.x + transform.row[3].x,
-                                      top.y + transform.row[3].y,
-                                      top.z + transform.row[3].z),
-                                 Vec3(bottom.x - top.x,
+                                 Vec3(top.x + position.x,    // [CHOSEN, not recovered] temporary constructor for ray origin
+                                      top.y + position.y,    // [CHOSEN, not recovered] translation via shared row reference
+                                      top.z + position.z),    // [CHOSEN, not recovered] translation via shared row reference
+                                 Vec3(bottom.x - top.x,    // [CHOSEN, not recovered] temporary constructor for ray direction
                                       bottom.y - top.y,
                                       bottom.z - top.z),
                                  &predicator, true, false, false, true, 0);
     if (hitObject)
     {
-        object->setAbsolutePosition(Vec3(hitPoint.x - bottom.x,
+        object->setAbsolutePosition(Vec3(hitPoint.x - bottom.x,    // [CHOSEN, not recovered] temporary constructor for hit position
                                          hitPoint.y - bottom.y,
                                          hitPoint.z - bottom.z));
         return true;
     }
 
-    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
-                             ->getHeightInWorldCoords(transform.row[3].x, transform.row[3].z);
-    if (-bottom.y > transform.row[3].y - height)
+    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)    // [CHOSEN, not recovered] existing cast for terrain interface
+                             ->getHeightInWorldCoords(position.x, position.z);
+    if (-bottom.y > position.y - height)
     {
-        transform.row[3].y = height - bottom.y;
-        object->setAbsolutePosition(transform.row[3]);
+        position.y = height - bottom.y;
+        object->setAbsolutePosition(position);
         return true;
     }
     return false;
+}
+
+void ObjectSpawner::playEffectOnObjectSpawner()    // [CHOSEN, not recovered] moved only for register state
+/* RECON: different 33:58511 */ {
+    if (!m_effectOnSpawnTemplate)
+        return;
+    const Vec3 up = V3(0.0f, 1.0f, 0.0f);
+    gameLogic->playEffect(getAbsolutePosition(), m_effectOnSpawnTemplate, up);
 }
 
  

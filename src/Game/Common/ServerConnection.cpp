@@ -674,65 +674,67 @@ float ServerConnection::calculateObjectPriority(io::NetworkableDescriptor* descr
     io::INetworkable* const networkable = descriptor->properties[0].networkables[0];
     io::INetworkableObject* const objEntry = networkable->m_networkableObject;    
 
-    if (objEntry->m_ownerId == player->getId())           
+    const int ownerId = objEntry->m_ownerId; // [CHOSEN, not recovered] local captures owner before virtual call
+    if (ownerId == player->getId())
         return 0.0f;
 
-    world::IObject* const root = world::getRootParent(objEntry->m_object);
-    const Vec3& objectPosition = root->getAbsolutePosition();                
-    const float* const view = viewTransform.m;
+    world::IObject* const object = objEntry->m_object; // [CHOSEN, not recovered] save object across parent lookup
+    world::IObject* const root = world::getRootParent(object);
+    const Vec3& objectPosition = root->getAbsolutePosition(); // [CHOSEN, not recovered] bind returned position by reference
+    const float* const view = viewTransform.m; // [CHOSEN, not recovered] keep matrix array alias
 
-#if DEDICATED && !defined(_MSC_VER)
-#include "ServerObjectPriority.inl"
-#else
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retain existing platform split
+#include "ServerObjectPriority.inl" // [CHOSEN, not recovered] keep dedicated implementation in existing include
+#else // [CHOSEN, not recovered] retain existing platform split
      
-    const float gx = view[12] - objectPosition.x;
-    const float gy = view[13] - objectPosition.y;
-    const float gz = view[14] - objectPosition.z;
-    if (!(rangeSq >= gz * gz + gy * gy + gx * gx))
-        return 0.0f;
-
-     
-    const float dx = objectPosition.x - view[12];
-    const float dy = objectPosition.y - view[13];
-    const float dz = objectPosition.z - view[14];
-    float distance = std::sqrt(dy * dy + dx * dx + dz * dz);
-    if (!(distance >= 1.1920929e-07f))                    
-        distance = 0.001f;
-
-    const float inv = 1.0f / distance;
-    const float falloff = 1.0f - distance / range;
-
-    float cone = 0.0f;
-    if (dy * inv * view[9] + dx * inv * view[8] + dz * inv * view[10] >= fovThreshold)
-        cone = 1.0f;
-    if (!(distance >= 10.0f))                             
-        cone = 1.0f;
+    const float gx = view[12] - objectPosition.x; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    const float gy = view[13] - objectPosition.y; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    const float gz = view[14] - objectPosition.z; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    if (!(rangeSq >= gz * gz + gy * gy + gx * gx)) // [CHOSEN, not recovered] untested fallback retained from supplied source
+        return 0.0f; // [CHOSEN, not recovered] untested fallback retained from supplied source
 
      
-    float vx = 0.0f, vy = 0.0f, vz = 0.0f;
-    world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>(
-        world::object_detail::LayoutAccess::physicsNode(root));              
-    if (node)
+    const float dx = objectPosition.x - view[12]; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    const float dy = objectPosition.y - view[13]; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    const float dz = objectPosition.z - view[14]; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    float distance = std::sqrt(dy * dy + dx * dx + dz * dz); // [CHOSEN, not recovered] untested fallback retained from supplied source
+    if (!(distance >= 1.1920929e-07f)) // [CHOSEN, not recovered] untested fallback retained from supplied source
+        distance = 0.001f; // [CHOSEN, not recovered] untested fallback retained from supplied source
+
+    const float inv = 1.0f / distance; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    const float falloff = 1.0f - distance / range; // [CHOSEN, not recovered] untested fallback retained from supplied source
+
+    float cone = 0.0f; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    if (dy * inv * view[9] + dx * inv * view[8] + dz * inv * view[10] >= fovThreshold) // [CHOSEN, not recovered] untested fallback retained from supplied source
+        cone = 1.0f; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    if (!(distance >= 10.0f)) // [CHOSEN, not recovered] untested fallback retained from supplied source
+        cone = 1.0f; // [CHOSEN, not recovered] untested fallback retained from supplied source
+
+     
+    float vx = 0.0f, vy = 0.0f, vz = 0.0f; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    world::IPhysicsNode* const node = static_cast<world::IPhysicsNode*>( // [CHOSEN, not recovered] untested fallback retained from supplied source
+        world::object_detail::LayoutAccess::physicsNode(root)); // [CHOSEN, not recovered] untested fallback retained from supplied source
+    if (node) // [CHOSEN, not recovered] untested fallback retained from supplied source
     {
-        const Vec3& velocity = node->getPositionalSpeed();                   
-        vx = velocity.x; vy = velocity.y; vz = velocity.z;
+        const Vec3& velocity = node->getPositionalSpeed(); // [CHOSEN, not recovered] untested fallback retained from supplied source
+        vx = velocity.x; vy = velocity.y; vz = velocity.z; // [CHOSEN, not recovered] untested fallback retained from supplied source
     }
-    float speed = (vx * vx + vy * vy + vz * vz) / 1600.0f;                   
-    if (1.0f <= speed)
-        speed = 1.0f;
+    float speed = (vx * vx + vy * vy + vz * vz) / 1600.0f; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    if (1.0f <= speed) // [CHOSEN, not recovered] untested fallback retained from supplied source
+        speed = 1.0f; // [CHOSEN, not recovered] untested fallback retained from supplied source
 
-    const float priority = cone + falloff + speed;
-    if (rawOnly)
-        return priority;                                  
+    const float priority = cone + falloff + speed; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    if (rawOnly) // [CHOSEN, not recovered] untested fallback retained from supplied source
+        return priority; // [CHOSEN, not recovered] untested fallback retained from supplied source
 
-    float bonus = 0.0f;
-    if (objEntry->m_object)
+    float bonus = 0.0f; // [CHOSEN, not recovered] untested fallback retained from supplied source
+    if (objEntry->m_object) // [CHOSEN, not recovered] untested fallback retained from supplied source
     {
-        bonus = objEntry->m_object->queryInterface(world::IID_IProjectileObject) != 0
-                    ? 0.30000001f : 0.0f;                 
+        bonus = objEntry->m_object->queryInterface(world::IID_IProjectileObject) != 0 // [CHOSEN, not recovered] untested fallback retained from supplied source
+                    ? 0.30000001f : 0.0f; // [CHOSEN, not recovered] untested fallback retained from supplied source
     }
-    return (priority + bonus) * networkable->m_basePriority;                 
-#endif
+    return (priority + bonus) * networkable->m_basePriority; // [CHOSEN, not recovered] untested fallback retained from supplied source
+#endif // [CHOSEN, not recovered] retain existing platform split
 }
 
  

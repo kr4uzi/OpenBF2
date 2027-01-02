@@ -7,6 +7,10 @@
     {
       "new": "     \n    volatile int m_refCount;\n",
       "old": "     \n    int m_refCount;\n"
+    },
+    {
+      "new": "private:\n    friend class ReplenishingAmmoComp; // [CHOSEN, not recovered] allows direct read of m_abilityRadius\n\n    volatile int m_refCount;\n",
+      "old": "private:\n     \n     \n    volatile int m_refCount;\n"
     }
   ],
   "version": 1

@@ -356,8 +356,8 @@ void ReplenishingAmmoComp::updateAbilityObjectAim()
 
 void ReplenishingAmmoComp::updateAbilityObjectRadius()
 /* RECON: different 33:13472 */ {
-    m_abilityObjects.clear();
-    firearm()->getPlayer();  
+    m_abilityObjects.resize(0);
+    firearm()->getPlayer();
 
     IObject* const root = getRootParent(firearm());
     AbilityPredicator predicator(
@@ -369,22 +369,24 @@ void ReplenishingAmmoComp::updateAbilityObjectRadius()
     static std::vector<IObject*> abilityObjectVec;
     objectManager->getObjectsFromGrid(
         root->getAbsolutePosition(),
-        m_replenishingTemplate->getAbilityRadius(),
+        m_replenishingTemplate->m_abilityRadius, // [CHOSEN, not recovered] direct member read, only late load proven
         abilityObjectVec,
         &predicator);
 
     for (std::size_t i = 0; i < abilityObjectVec.size(); ++i)
     {
-        IObject* candidate = abilityObjectVec[i];
-        if (candidate->getTemplate()->getClassID() == CID_ParachuteTemplate)
+        if (abilityObjectVec[i]->getTemplate()->getClassID() == CID_ParachuteTemplate)
         {
             IPlayerControlObject* const pco = static_cast<IPlayerControlObject*>(
-                candidate->queryInterface(IID_IPlayerControlObject));
-            candidate = pco->getOccupingObject();  
+                abilityObjectVec[i]->queryInterface(IID_IPlayerControlObject));
+            IObject* const occupant = pco->getOccupingObject(); // [CHOSEN, not recovered] local name chosen
+            if (occupant && isAbilityWorkPossible(occupant))
+                m_abilityObjects.push_back(occupant->getWeakPtr());
         }
-
-        if (candidate && isAbilityWorkPossible(candidate))
-            m_abilityObjects.push_back(candidate->getWeakPtr());
+        else if (isAbilityWorkPossible(abilityObjectVec[i]))
+        {
+            m_abilityObjects.push_back(abilityObjectVec[i]->getWeakPtr());
+        }
     }
 }
 

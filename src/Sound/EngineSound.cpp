@@ -137,23 +137,33 @@ const Mat4& EngineSound::getTransform()          { return m_root->getAbsoluteTra
 const Vec3* EngineSound::getVelocity()     { return &m_velocity; }
 
  
-void EngineSound::resetAudioRpm()
+void EngineSound::initTemplates(world::EngineTemplate* t) // [CHOSEN, not recovered] parameter t, placement for register allocation
 {
-    m_load = 0.0f;
-    m_audioRpm = 0.0f;
-    m_noiseCountdown = 0;
-    m_noiseRpm = 0.0f;
-    m_float88 = 0.0f;
-    m_swayTime = 0.0f;
-    m_lastGear = 0;
-    m_audioVelocity = 0.0f;
+    SoundObjectTemplate* s = static_cast<SoundObjectTemplate*>(t->addSoundTemplate("Idle")); // [CHOSEN, not recovered] local s, static cast, implicit string
+    s->impl()->setIs3dSound(true); // [CHOSEN, not recovered] call through local s
+    s->impl()->setMinDistance(3.0f); // [CHOSEN, not recovered] call through local s
+    s->impl()->setLoopCount(0); // [CHOSEN, not recovered] call through local s
+    s->impl()->setStopType(2); // [CHOSEN, not recovered] call through local s
+
+    s = static_cast<SoundObjectTemplate*>(t->addSoundTemplate("Rpm1")); // [CHOSEN, not recovered] reuse s, static cast, implicit string
+    s->impl()->setIs3dSound(true); // [CHOSEN, not recovered] call through local s
+    s->impl()->setMinDistance(3.0f); // [CHOSEN, not recovered] call through local s
+    s->impl()->setLoopCount(0); // [CHOSEN, not recovered] call through local s
+    s->impl()->setStopType(0); // [CHOSEN, not recovered] call through local s
+
+    s = static_cast<SoundObjectTemplate*>(t->addSoundTemplate("Rpm2")); // [CHOSEN, not recovered] reuse s, static cast, implicit string
+    s->impl()->setIs3dSound(true); // [CHOSEN, not recovered] call through local s
+    s->impl()->setMinDistance(3.0f); // [CHOSEN, not recovered] call through local s
+    s->impl()->setLoopCount(0); // [CHOSEN, not recovered] call through local s
+    s->impl()->setStopType(0); // [CHOSEN, not recovered] call through local s
+
+    s = static_cast<SoundObjectTemplate*>(t->addSoundTemplate("Load")); // [CHOSEN, not recovered] reuse s, static cast, implicit string
+    s->impl()->setIs3dSound(true); // [CHOSEN, not recovered] call through local s
+    s->impl()->setMinDistance(1.0f); // [CHOSEN, not recovered] call through local s
+    s->impl()->setLoopCount(1); // [CHOSEN, not recovered] call through local s
+    s->impl()->setStopType(1); // [CHOSEN, not recovered] call through local s
 }
 
-
- 
- 
-
- 
 void EngineSound::setIsRunning(bool running, bool forceStop, bool notLocal)
 /* RECON: different 33:21583 */ {
     static const float zero = 0.0f;                                                    
@@ -391,28 +401,16 @@ void EngineSound::playGearShift()
         m_sounds[3]->play();
 }
 
-
- 
-
-void EngineSound::initTemplates(world::EngineTemplate* t)
-/* RECON: different 33:59642 */ {
-    struct Spec { const char* name; float minDistance; int loopCount; int stopType; };
-    static const Spec s_specs[4] =
-    {
-        { "Idle", 3.0f, 0, 2 },
-        { "Rpm1", 3.0f, 0, 0 },
-        { "Rpm2", 3.0f, 0, 0 },
-        { "Load", 1.0f, 1, 1 },
-    };
-    for (int i = 0; i < 4; ++i)
-    {
-        SoundObjectTemplate* s =
-            static_cast<SoundObjectTemplate*>(t->addSoundTemplate(s_specs[i].name));
-        s->impl()->setIs3dSound(true);                         
-        s->impl()->setMinDistance(s_specs[i].minDistance);      
-        s->impl()->setLoopCount(s_specs[i].loopCount);          
-        s->impl()->setStopType(s_specs[i].stopType);            
-    }
+void EngineSound::resetAudioRpm() // [CHOSEN, not recovered] moved intact to preserve serializer registers
+{
+    m_load = 0.0f;
+    m_audioRpm = 0.0f;
+    m_noiseCountdown = 0;
+    m_noiseRpm = 0.0f;
+    m_float88 = 0.0f;
+    m_swayTime = 0.0f;
+    m_lastGear = 0;
+    m_audioVelocity = 0.0f;
 }
 
 }  

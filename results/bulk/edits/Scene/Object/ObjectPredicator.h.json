@@ -15,6 +15,14 @@
     {
       "new": "#ifdef OBJECT_FLAG_PREDICATOR_OUT_OF_LINE\n    explicit ObjectFlagPredicator(unsigned int flags);\n#else\n    explicit ObjectFlagPredicator(unsigned int flags) : m_flags(flags) {}\n#endif\n",
       "old": "    explicit ObjectFlagPredicator(unsigned int flags) : m_flags(flags) {}\n"
+    },
+    {
+      "new": "    ObjectInterfacePredicator(unsigned int flags, unsigned int iid); // [CHOSEN, not recovered] separate declaration for observed constructor call\n",
+      "old": "    ObjectInterfacePredicator(unsigned int flags, unsigned int iid)\n        : ObjectFlagPredicator(flags), m_iid(iid) {}\n"
+    },
+    {
+      "new": "    unsigned int m_iid;                                              \n};\n\n#ifndef OBJECT_INTERFACE_PREDICATOR_DEFER_INLINE // [CHOSEN, not recovered] preserve inlining for existing callers\ninline ObjectInterfacePredicator::ObjectInterfacePredicator(unsigned int flags, unsigned int iid) // [CHOSEN, not recovered] definition moved outside class\n    : ObjectFlagPredicator(flags), m_iid(iid) {} // [CHOSEN, not recovered] existing constructor body retained\n#endif // [CHOSEN, not recovered] preserve inlining for existing callers\n\n \n",
+      "old": "    unsigned int m_iid;                                              \n};\n\n \n"
     }
   ],
   "version": 1

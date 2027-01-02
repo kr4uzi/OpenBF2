@@ -121,8 +121,8 @@ public:
     bool getOnlyActiveWhileFiring() const /* RECON: unverified */ { return m_onlyActiveWhileFiring; }
 
 private:
-     
-     
+    friend class ReplenishingAmmoComp; // [CHOSEN, not recovered] allows direct read of m_abilityRadius
+
     volatile int m_refCount;
     float m_abilityDrain;
     float m_abilityDrainPerTick;

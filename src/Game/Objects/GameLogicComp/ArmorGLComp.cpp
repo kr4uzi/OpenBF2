@@ -25,9 +25,11 @@
 #include "../../../Game/Utility/Vars.h"
 #include "../../../Physics/HeightmapCluster.h"           
 #include "../../../Physics/IPhysicsNode.h"               
-#include "../../../Physics/PhysicsUtil.h"                
+#define OBJECT_INTERFACE_PREDICATOR_DEFER_INLINE // [CHOSEN, not recovered] defer definition past the observed call
+#include "../../../Physics/PhysicsUtil.h" // [CHOSEN, not recovered] includes the predicator header indirectly
 #include "../../../Scene/Object/ObjectManager.h"         
-#include "../../../Scene/Object/ObjectPredicator.h"      
+#include "../../../Scene/Object/ObjectPredicator.h" // [CHOSEN, not recovered] retain explicit predicator dependency
+#undef OBJECT_INTERFACE_PREDICATOR_DEFER_INLINE // [CHOSEN, not recovered] limit deferral to predicator include
 #include "../../../Scene/Object/PlayerManager.h"         
 #include "../../../Scene/Object/GroundContactArithmetic.h"
 #include "../../../Scene/Object/ObjectTypes/Game/IPlayerControlObject.h"
@@ -921,66 +923,62 @@ void ArmorGLComp::setUseDestroyedLodRecursive(IObject* object, bool useDestroyed
  
  
  
+class CollisionFaceInfo // [CHOSEN, not recovered] complete forward declaration for mesh output
+{ // [CHOSEN, not recovered] layout inferred from stack interval
+public: // [CHOSEN, not recovered] access level not visible
+    CollisionFaceInfo() : face(0) /* RECON: unverified */ {} // [CHOSEN, not recovered] first word zeroed before query
+    const void* face; // [CHOSEN, not recovered] first word interpreted as pointer
+    unsigned int unknown[3]; // [CHOSEN, not recovered] remainder of sixteen byte stack slot
+}; // [CHOSEN, not recovered] extent includes possible alignment padding
+
 void ArmorGLComp::setUseDestroyedCollision(IObject* object, bool useDestroyed)
-/* RECON: different 33:61538 */ {
-    if (!object)
+{
+    if (!object) // [CHOSEN, not recovered] early return matches null branch
         return;
 
-    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(object));    
-    if (mesh)
+    ICollisionMesh* mesh = static_cast<ICollisionMesh*>(object_detail::LayoutAccess::collisionMesh(object)); // [CHOSEN, not recovered] existing accessor for offset 0x40
+    if (mesh) // [CHOSEN, not recovered] nesting preserves recursion without mesh
     {
-        if (mesh->setGeometry(useDestroyed))                                  
-            object->updateFlags(0x100, 0);
+        if (mesh->setGeometry(useDestroyed)) // [CHOSEN, not recovered] success first matches fallthrough
+            object->updateFlags(IObject::OFHasCollision, 0); // [CHOSEN, not recovered] flag name inferred from 0x100
         else
-            object->updateFlags(0, 0x100);
+            object->updateFlags(0, IObject::OFHasCollision); // [CHOSEN, not recovered] flag name inferred from 0x100
 
-        const bool destroyable = object->getTemplate()->getClassID() == CID_DestroyableObjectTemplate;
-        if ((m_template->m_canBeRepairedWhenWreck && (object_detail::LayoutAccess::flags(m_object) & 8u) == 0)
-            || destroyable)
+        const bool destroyable = object->getTemplate()->getClassID() == CID_DestroyableObjectTemplate; // [CHOSEN, not recovered] local inferred from saved comparison
+        if ((m_template->m_canBeRepairedWhenWreck && (object_detail::LayoutAccess::flags(m_object) & IObject::OFHasMobilePhysics) == 0) // [CHOSEN, not recovered] accessor and flag name inferred
+            || destroyable) // [CHOSEN, not recovered] combined test follows branch destinations
         {
-            ObjectInterfacePredicator predicator(0x100u, IID_ISoldier);
-            std::vector<IObject*> soldiers;
-            const float radius = object->getPhysicBoundingRadius();
-            objectManager->getObjectsFromGrid(object->getAbsolutePosition(), radius, soldiers, &predicator);
-            for (unsigned int i = 0; i < soldiers.size(); ++i)
+            ObjectInterfacePredicator predicator(IObject::OFHasCollision, IID_ISoldier); // [CHOSEN, not recovered] flag name and deferred constructor definition
+            std::vector<IObject*> soldiers; // [CHOSEN, not recovered] local inferred from grid output
+            const float radius = object->getPhysicBoundingRadius(); // [CHOSEN, not recovered] local inferred from saved float
+            objectManager->getObjectsFromGrid(object->getAbsolutePosition(), radius, soldiers, &predicator); // [CHOSEN, not recovered] inline position argument follows call order
+            for (int i = 0; i < static_cast<int>(soldiers.size()); ++i) // [CHOSEN, not recovered] cast and increment spelling inferred
             {
-                IObject* const soldier = soldiers[i];
-                const Vec3& soldierPosition = soldier->getAbsolutePosition();           
+                IObject* const soldier = soldiers[i]; // [CHOSEN, not recovered] local inferred from preserved soldier pointer
+                const Vec3& soldierPosition = soldier->getAbsolutePosition(); // [CHOSEN, not recovered] reference inferred from direct loads
 
-                Vec3 offset;  offset.x = 0.0f; offset.y =  1.0f; offset.z = 0.0f;
-                Vec3 from;
-                from.x = soldierPosition.x + offset.x;
-                from.y = offset.y + soldierPosition.y;
-                from.z = soldierPosition.z + offset.z;
-                 
-                Vec3 delta;   delta.x  = 0.0f; delta.y  = -2.0f; delta.z  = 0.0f;
-
-                Vec3 hitNormal;   hitNormal.x = 0.0f;   hitNormal.y = 0.0f;   hitNormal.z = 0.0f;
-                Vec3 hitPosition; hitPosition.x = 0.0f; hitPosition.y = 0.0f; hitPosition.z = 0.0f;
-                float planeDist;                      
+                Vec3 from = soldierPosition.plus(Vec3(0.0f, 1.0f, 0.0f)); // [CHOSEN, not recovered] plus and temporary match vector stores
+                Vec3 delta(0.0f, -2.0f, 0.0f); // [CHOSEN, not recovered] constructor inferred from three stores
+                Vec3 hitNormal; // [CHOSEN, not recovered] default construction accounts for zeros
+                Vec3 hitPosition; // [CHOSEN, not recovered] default construction accounts for zeros
+                float planeDist;
                 float along;
-                int   material = 1;                   
+                int material = 1; // [CHOSEN, not recovered] declaration order inferred from register use
+                CollisionFaceInfo faceInfo; // [CHOSEN, not recovered] reconstructed output type at minus 0x88
 
-                 
-                 
-                if (mesh->getDistancePeek(2, false,
-                                          object->getAbsoluteTransformation(),       
-                                          object->getInvAbsoluteTransformation(),    
+                if (mesh->getDistancePeek(2, false, // [CHOSEN, not recovered] direct condition follows return test
+                                          object->getAbsoluteTransformation(), // [CHOSEN, not recovered] inline arguments match reverse call order
+                                          object->getInvAbsoluteTransformation(), // [CHOSEN, not recovered] inline arguments match reverse call order
                                           from, delta, hitNormal, hitPosition,
-                                          planeDist, along, &material, 0,
-                                          true, false))                              
+                                          planeDist, along, &material, &faceInfo, // [CHOSEN, not recovered] address of reconstructed face record
+                                          true, false))
                 {
-                    Vec3 lift;  lift.x = 0.0f; lift.y = 1.0f; lift.z = 0.0f;
-                    Vec3 pushed;
-                    pushed.x = hitPosition.x + lift.x;
-                    pushed.y = lift.y + hitPosition.y;
-                    pushed.z = hitPosition.z + lift.z;
-                    soldier->setAbsolutePosition(pushed);                             
+                    soldier->setAbsolutePosition(hitPosition.plus(Vec3(0.0f, 1.0f, 0.0f))); // [CHOSEN, not recovered] plus and temporary match vector stores
 
-                    IPhysicsNode* const node = static_cast<IPhysicsNode*>(
-                        object_detail::LayoutAccess::physicsNode(soldier));            
-                    if (node)
-                        node->reset(true);                                             
+                    IPhysicsNode* const node = static_cast<IPhysicsNode*>( // [CHOSEN, not recovered] typed local for physics node
+                        object_detail::LayoutAccess::physicsNode(soldier)); // [CHOSEN, not recovered] existing accessor for offset 0x44
+                    if (node) // [CHOSEN, not recovered] nested test matches null branch
+                        node->reset(true);
                 }
             }
         }
@@ -989,6 +987,9 @@ void ArmorGLComp::setUseDestroyedCollision(IObject* object, bool useDestroyed)
     setUseDestroyedCollision(object->getChild(), useDestroyed);
     setUseDestroyedCollision(object->getSibling(), useDestroyed);
 }
+
+inline ObjectInterfacePredicator::ObjectInterfacePredicator(unsigned int flags, unsigned int iid) // [CHOSEN, not recovered] identical inline definition after caller
+    : ObjectFlagPredicator(flags), m_iid(iid) /* RECON: different 33:13842 */ {} // [CHOSEN, not recovered] existing constructor body retained
 
  
  

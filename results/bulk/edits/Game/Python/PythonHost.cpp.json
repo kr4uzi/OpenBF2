@@ -511,6 +511,34 @@
     {
       "new": "    BF_ASSERT(!gameMode.empty()); // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
       "old": "    BF_ASSERT(isInitialized());  // [CHOSEN, not recovered] assertion condition guessed\n"
+    },
+    {
+      "new": "        Vec3 delta;\n        {  // [CHOSEN, not recovered] inner block form, original may be inlined operator\n            const Vec3 from(sourcePosition);  // [CHOSEN, not recovered] copy proven, local and name guessed\n            const Vec3 to(objectPosition);  // [CHOSEN, not recovered] copy proven, local and name guessed\n            delta.x = to.x - from.x;  // [CHOSEN, not recovered] statement form guessed\n            delta.y = to.y - from.y;  // [CHOSEN, not recovered] statement form guessed\n            delta.z = to.z - from.z;  // [CHOSEN, not recovered] statement form guessed\n        }\n        const float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;\n",
+      "old": "        const float dx = objectPosition.x - sourcePosition.x;\n        const float dy = objectPosition.y - sourcePosition.y;\n        const float dz = objectPosition.z - sourcePosition.z;\n        const float distanceSquared = dx * dx + dy * dy + dz * dz;\n"
+    },
+    {
+      "new": "        if (distanceSquared < trigger.m_radius * trigger.m_radius)\n        {\n            if (trigger.m_cullBehind)\n            {\n                const Mat4& transform = source->getAbsoluteTransformation();\n                const Vec3& axis = *reinterpret_cast<const Vec3*>(&transform.m[4]);  // [CHOSEN, not recovered] row reference form and name guessed\n                if (axis.x * delta.x + axis.y * delta.y + axis.z * delta.z < 0.0f)\n                    continue;\n            }\n\n            std::set<WeakPtr<world::IObject> >::iterator inside =\n                trigger.m_inside.find(object->getWeakPtr());\n            if (inside == trigger.m_inside.end())\n            {\n                trigger.m_inside.insert(object->getWeakPtr());\n                fireTriggerEvent(trigger, static_cast<TriggerMode>(0), object);\n            }\n        }\n        else\n",
+      "old": "        if (distanceSquared >= trigger.m_radius * trigger.m_radius)\n"
+    },
+    {
+      "new": "",
+      "old": "            continue;\n        }\n\n        if (trigger.m_cullBehind)\n        {\n            const Mat4& transform = source->getAbsoluteTransformation();\n            if (dx * transform.m[4] + dy * transform.m[5] + dz * transform.m[6] < 0.0f)\n                continue;\n        }\n\n        if (trigger.m_inside.find(object->getWeakPtr()) == trigger.m_inside.end())\n        {\n            trigger.m_inside.insert(object->getWeakPtr());\n            fireTriggerEvent(trigger, static_cast<TriggerMode>(0), object);\n"
+    },
+    {
+      "new": "        Vec3 delta; // [CHOSEN, not recovered] local name chosen\n",
+      "old": "        Vec3 delta;\n"
+    },
+    {
+      "new": "                if (axis.x * delta.x + axis.y * delta.y + axis.z * delta.z < 0.0f) // [CHOSEN, not recovered] factor order chosen, function not exact\n",
+      "old": "                if (axis.x * delta.x + axis.y * delta.y + axis.z * delta.z < 0.0f)\n"
+    },
+    {
+      "new": "            }\n\n            std::set<WeakPtr<world::IObject> >::iterator inside = // [CHOSEN, not recovered] local name chosen\n                trigger.m_inside.find(object->getWeakPtr());\n            if (inside == trigger.m_inside.end())\n",
+      "old": "            }\n\n            std::set<WeakPtr<world::IObject> >::iterator inside =\n                trigger.m_inside.find(object->getWeakPtr());\n            if (inside == trigger.m_inside.end())\n"
+    },
+    {
+      "new": "        {\n            std::set<WeakPtr<world::IObject> >::iterator inside = // [CHOSEN, not recovered] local name chosen\n                trigger.m_inside.find(object->getWeakPtr());\n",
+      "old": "        {\n            std::set<WeakPtr<world::IObject> >::iterator inside =\n                trigger.m_inside.find(object->getWeakPtr());\n"
     }
   ],
   "version": 1

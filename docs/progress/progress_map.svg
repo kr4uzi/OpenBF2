@@ -47,8 +47,8 @@
 <rect x="310.838" y="191" width="1.37292" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 31,028 bytes</title></rect>
 <rect x="312.211" y="191" width="0.594159" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 13,428 bytes</title></rect>
 <rect x="312.805" y="191" width="0.101062" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,284 bytes</title></rect>
-<rect x="312.906" y="191" width="1.11283" height="17" rx="0" fill="#53dfb6"><title>Exact source · 25,150 bytes</title></rect>
-<rect x="314.019" y="191" width="1.58801" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 35,889 bytes</title></rect>
+<rect x="312.906" y="191" width="1.1469" height="17" rx="0" fill="#53dfb6"><title>Exact source · 25,920 bytes</title></rect>
+<rect x="314.053" y="191" width="1.55394" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 35,119 bytes</title></rect>
 <rect x="315.607" y="191" width="0.209646" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 4,738 bytes</title></rect>
 <rect x="315.817" y="191" width="0.0660619" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,493 bytes</title></rect>
 <rect x="315.883" y="191" width="0.548938" height="17" rx="0" fill="#53dfb6"><title>Exact source · 12,406 bytes</title></rect>
@@ -107,8 +107,8 @@
 <rect x="354.668" y="191" width="0.0647787" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 1,464 bytes</title></rect>
 <rect x="354.733" y="191" width="2.67088" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 60,362 bytes</title></rect>
 <rect x="357.404" y="191" width="0.150885" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,410 bytes</title></rect>
-<rect x="357.555" y="191" width="1.03823" height="17" rx="0" fill="#53dfb6"><title>Exact source · 23,464 bytes</title></rect>
-<rect x="358.593" y="191" width="0.587079" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 13,268 bytes</title></rect>
+<rect x="357.555" y="191" width="1.0731" height="17" rx="0" fill="#53dfb6"><title>Exact source · 24,252 bytes</title></rect>
+<rect x="358.628" y="191" width="0.552212" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 12,480 bytes</title></rect>
 <rect x="359.18" y="191" width="1.21177" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 27,386 bytes</title></rect>
 <rect x="360.392" y="191" width="0.139469" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,152 bytes</title></rect>
 <rect x="360.531" y="191" width="0.113142" height="17" rx="0" fill="#53dfb6"><title>Exact source · 2,557 bytes</title></rect>
@@ -139,8 +139,8 @@
 <rect x="378.592" y="191" width="0.0726991" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 1,643 bytes</title></rect>
 <rect x="378.664" y="191" width="2.59765" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 58,707 bytes</title></rect>
 <rect x="381.262" y="191" width="0.105354" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,381 bytes</title></rect>
-<rect x="381.367" y="191" width="0.583982" height="17" rx="0" fill="#53dfb6"><title>Exact source · 13,198 bytes</title></rect>
-<rect x="381.951" y="191" width="0.497389" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 11,241 bytes</title></rect>
+<rect x="381.367" y="191" width="0.621637" height="17" rx="0" fill="#53dfb6"><title>Exact source · 14,049 bytes</title></rect>
+<rect x="381.989" y="191" width="0.459734" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 10,390 bytes</title></rect>
 <rect x="382.449" y="191" width="1.72411" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 38,965 bytes</title></rect>
 <rect x="384.173" y="191" width="0.171062" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,866 bytes</title></rect>
 <rect x="384.344" y="191" width="1.9008" height="17" rx="0" fill="#53dfb6"><title>Exact source · 42,958 bytes</title></rect>
@@ -155,8 +155,8 @@
 <rect x="390.834" y="191" width="1.44836" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 32,733 bytes</title></rect>
 <rect x="392.282" y="191" width="0.940575" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 21,257 bytes</title></rect>
 <rect x="393.223" y="191" width="0.0507079" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,146 bytes</title></rect>
-<rect x="393.273" y="191" width="0.724513" height="17" rx="0" fill="#53dfb6"><title>Exact source · 16,374 bytes</title></rect>
-<rect x="393.998" y="191" width="0.709026" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 16,024 bytes</title></rect>
+<rect x="393.273" y="191" width="0.758318" height="17" rx="0" fill="#53dfb6"><title>Exact source · 17,138 bytes</title></rect>
+<rect x="394.032" y="191" width="0.675221" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 15,260 bytes</title></rect>
 <rect x="394.707" y="191" width="1.37473" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 31,069 bytes</title></rect>
 <rect x="396.082" y="191" width="0.168274" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,803 bytes</title></rect>
 <rect x="396.25" y="191" width="1.25796" height="17" rx="0" fill="#53dfb6"><title>Exact source · 28,430 bytes</title></rect>
@@ -210,8 +210,8 @@
 <rect x="435.985" y="191" width="0.737256" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 16,662 bytes</title></rect>
 <rect x="436.723" y="191" width="1.10664" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 25,010 bytes</title></rect>
 <rect x="437.829" y="191" width="0.0927433" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,096 bytes</title></rect>
-<rect x="437.922" y="191" width="0.31615" height="17" rx="0" fill="#53dfb6"><title>Exact source · 7,145 bytes</title></rect>
-<rect x="438.238" y="191" width="2.35301" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 53,178 bytes</title></rect>
+<rect x="437.922" y="191" width="0.351372" height="17" rx="0" fill="#53dfb6"><title>Exact source · 7,941 bytes</title></rect>
+<rect x="438.273" y="191" width="2.31779" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 52,382 bytes</title></rect>
 <rect x="440.591" y="191" width="0.260929" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 5,897 bytes</title></rect>
 <rect x="440.852" y="191" width="0.0465044" height="17" rx="0" fill="#e58890"><title>Outside functions · 1,051 bytes</title></rect>
 <rect x="440.898" y="191" width="0.75584" height="17" rx="0" fill="#53dfb6"><title>Exact source · 17,082 bytes</title></rect>
@@ -249,8 +249,8 @@
 <rect x="464.908" y="191" width="0.927256" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 20,956 bytes</title></rect>
 <rect x="465.836" y="191" width="1.69841" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 38,384 bytes</title></rect>
 <rect x="467.534" y="191" width="0.153407" height="17" rx="0" fill="#e58890"><title>Outside functions · 3,467 bytes</title></rect>
-<rect x="467.688" y="191" width="0.495398" height="17" rx="0" fill="#53dfb6"><title>Exact source · 11,196 bytes</title></rect>
-<rect x="468.183" y="191" width="0.390619" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 8,828 bytes</title></rect>
+<rect x="467.688" y="191" width="0.53115" height="17" rx="0" fill="#53dfb6"><title>Exact source · 12,004 bytes</title></rect>
+<rect x="468.219" y="191" width="0.354867" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 8,020 bytes</title></rect>
 <rect x="468.574" y="191" width="1.95814" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 44,254 bytes</title></rect>
 <rect x="470.532" y="191" width="0.132389" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,992 bytes</title></rect>
 <rect x="470.664" y="191" width="1.03823" height="17" rx="0" fill="#53dfb6"><title>Exact source · 23,464 bytes</title></rect>
@@ -520,8 +520,8 @@
 <rect x="679.593" y="191" width="0.330088" height="17" rx="0" fill="#ffbf69"><title>Inexact source · 7,460 bytes</title></rect>
 <rect x="679.924" y="191" width="1.95535" height="17" rx="0" fill="#4f88bc"><title>Unmatched functions · 44,191 bytes</title></rect>
 <rect x="681.879" y="191" width="0.121062" height="17" rx="0" fill="#e58890"><title>Outside functions · 2,736 bytes</title></rect>
-<text x="926" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">22,903</text>
-<text x="1040" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">31.27%</text>
+<text x="926" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">22,909</text>
+<text x="1040" y="205" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16" font-weight="500" fill="#f1f6fa" text-anchor="end" letter-spacing="0">31.32%</text>
 <rect x="40" y="220" width="1000" height="1" rx="0" fill="#2b4052"/>
 <text x="40" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="19" font-weight="650" fill="#74bafc" text-anchor="start" letter-spacing="0">Windows IA-32</text>
 <text x="805" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#abc0cf" text-anchor="end" letter-spacing="0">Code bytes</text>

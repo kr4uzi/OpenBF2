@@ -611,6 +611,62 @@
     {
       "new": "        findInverseKinamaticObject();\n",
       "old": "        findInverseKinamaticObject();                                    \n"
+    },
+    {
+      "new": "    IObject* const object = weapon; // [CHOSEN, not recovered] local copy of argument, name guessed\n    void* weaponInterface = 0; // [CHOSEN, not recovered] separate untyped local, name guessed\n    if (object) // [CHOSEN, not recovered] tests the local copy\n        weaponInterface = object->queryInterface(IID_IWeaponObject); // [CHOSEN, not recovered] separate untyped local, name guessed\n    IWeaponObject* const weaponObject = static_cast<IWeaponObject*>(weaponInterface); // [CHOSEN, not recovered] cast in its own statement\n",
+      "old": "    IWeaponObject* const weaponObject = weapon\n        ? static_cast<IWeaponObject*>(weapon->queryInterface(IID_IWeaponObject)) : 0;\n"
+    },
+    {
+      "new": "    if (weaponObject->getFireInput() == io::PIFire)\n",
+      "old": "\n     \n     \n    if (weaponObjectGetFireInput(weaponObject) == io::PIFire)          \n"
+    },
+    {
+      "new": "        if (m_kitBeingPickedUp)\n",
+      "old": "        if (!m_kitBeingPickedUp)                                      \n            return;\n        if (!getOccupingPlayer())\n"
+    },
+    {
+      "new": "            if (getOccupingPlayer())\n            {\n                const int kit  = getOccupingPlayer()->getKit();\n                const int team = getOccupingPlayer()->getTeam();\n                const KitTemplate* const kitTemplate = // [CHOSEN, not recovered] cast at the declaration\n                    static_cast<const KitTemplate*>(gameLogic->getKitTemplate(team, kit)); // [CHOSEN, not recovered] cast at the declaration\n                IItemTemplate* const itemTemplate = static_cast<IItemTemplate*>(\n                    weapon->getTemplate()->queryInterface(IID_IItemTemplate));\n                if (kitTemplate\n                    && itemTemplate->getItemIndex() == kitTemplate->m_defaultWeaponIndex)\n                    m_weapon2 = weapon;\n            }\n            else\n                m_weapon2 = weapon;\n",
+      "old": "            m_weapon2 = weapon;\n            return;\n"
+    },
+    {
+      "new": "",
+      "old": "        IPlayer* const player = getOccupingPlayer();\n        const int kit  = player->getKit();                            \n        const int team = getOccupingPlayer()->getTeam();              \n        IObjectTemplate* const kitTemplate = gameLogic->getKitTemplate(team, kit);    \n        IItemTemplate* const itemTemplate = static_cast<IItemTemplate*>(\n            weapon->getTemplate()->queryInterface(IID_IItemTemplate));\n        if (kitTemplate\n            && itemTemplate->getItemIndex()                           \n                   == static_cast<const KitTemplate*>(kitTemplate)->m_defaultWeaponIndex)\n            m_weapon2 = weapon;\n        return;\n"
+    },
+    {
+      "new": "    else if (weaponObject->getFireInput() == io::PIAltFire)\n",
+      "old": "    if (weaponObjectGetFireInput(weaponObject) == io::PIAltFire)      \n    {\n"
+    },
+    {
+      "new": "    else if (weaponObject->getFireInput() == io::PIFlareFire)\n",
+      "old": "        return;\n    }\n    if (weaponObjectGetFireInput(weaponObject) == io::PIFlareFire)    \n    {\n"
+    },
+    {
+      "new": "    else\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 3323)\n            << \"Unknown weapon fire button for weapon, button : \"\n            << weaponObject->getFireInput();\n\n\n\n\n\n",
+      "old": "        return;\n    }\n    Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 3323)\n        << \"Unknown weapon fire button for weapon, button : \"\n        << weaponObjectGetFireInput(weaponObject);\n"
+    },
+    {
+      "new": "    if (weaponObject->getFireInput() == io::PIFire) // [CHOSEN, not recovered] if else form chosen, same listing\n",
+      "old": "    if (weaponObject->getFireInput() == io::PIFire)\n"
+    },
+    {
+      "new": "                const int kit  = getOccupingPlayer()->getKit(); // [CHOSEN, not recovered] local name chosen\n                const int team = getOccupingPlayer()->getTeam(); // [CHOSEN, not recovered] local name chosen\n",
+      "old": "                const int kit  = getOccupingPlayer()->getKit();\n                const int team = getOccupingPlayer()->getTeam();\n"
+    },
+    {
+      "new": "                IItemTemplate* const itemTemplate = static_cast<IItemTemplate*>( // [CHOSEN, not recovered] local name chosen\n",
+      "old": "                IItemTemplate* const itemTemplate = static_cast<IItemTemplate*>(\n"
+    },
+    {
+      "new": "    else if (weaponObject->getFireInput() == io::PIAltFire) // [CHOSEN, not recovered] if else form chosen, same listing\n",
+      "old": "    else if (weaponObject->getFireInput() == io::PIAltFire)\n"
+    },
+    {
+      "new": "    else if (weaponObject->getFireInput() == io::PIFlareFire) // [CHOSEN, not recovered] if else form chosen, same listing\n",
+      "old": "    else if (weaponObject->getFireInput() == io::PIFlareFire)\n"
+    },
+    {
+      "new": "        m_weapons[2].push_back(weapon);\n    else // [CHOSEN, not recovered] if else form chosen, same listing\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 3323)\n",
+      "old": "        m_weapons[2].push_back(weapon);\n    else\n        Debug(DEBUGTYPE_6, \"Game/Objects/Game/Soldier.cpp\", 3323)\n"
     }
   ],
   "version": 1

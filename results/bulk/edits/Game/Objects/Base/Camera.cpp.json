@@ -455,6 +455,74 @@
     {
       "new": "    m_chaseDistance = 0.0f;                       \n    assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation()); // [CHOSEN, not recovered] call of invented helper\n    setCameraVector(m_traceOrigin, m_defaultTransformation.m[12], // [CHOSEN, not recovered] helper stands for a set call\n",
       "old": "    m_chaseDistance = 0.0f;                       \n    assignCameraMatrix(m_defaultTransformation, getAbsoluteTransformation());\n    setCameraVector(m_traceOrigin, m_defaultTransformation.m[12], // [CHOSEN, not recovered] helper stands for a set call\n"
+    },
+    {
+      "new": "inline Vec3 cameraFrameDirection(Vec3 from, Vec3 to) // [CHOSEN, not recovered] helper name and argument order guessed\n",
+      "old": "inline Vec3 cameraFrameDifference(Vec3 a, Vec3 b)\n"
+    },
+    {
+      "new": "    return Vec3(to.x - from.x, to.y - from.y, to.z - from.z); // [CHOSEN, not recovered] part of guessed helper\n",
+      "old": "    return Vec3(a.x - b.x, a.y - b.y, a.z - b.z);\n"
+    },
+    {
+      "new": "    currentPosition.set(&getAbsolutePosition().x); // [CHOSEN, not recovered] set call stands for an assignment\n",
+      "old": "    currentPosition = getAbsolutePosition();\n"
+    },
+    {
+      "new": "        const float radius = getRootParent(this)->getPhysicBoundingRadius() * 1.2f; // [CHOSEN, not recovered] factor value kept unproven\n        const Vec3& offset = cameraFrameDirection(currentPosition, framePosition); // [CHOSEN, not recovered] named reference, guessed helper\n        direction.set(&offset.x); // [CHOSEN, not recovered] set call stands for an assignment\n",
+      "old": "        const float radius = getRootParent(this)->getPhysicBoundingRadius() * 1.2f;\n        direction = cameraFrameDifference(framePosition, currentPosition);\n"
+    },
+    {
+      "new": "        if (length > 0.01) // [CHOSEN, not recovered] limit value kept unproven\n",
+      "old": "         \n         \n        if (length > 0.01)\n"
+    },
+    {
+      "new": "            const Vec3& backward = cameraScaledVector( // [CHOSEN, not recovered] named reference is guessed\n",
+      "old": "            direction = cameraScaledVector(\n"
+    },
+    {
+      "new": "                Vec3(-forward.x, -forward.y, -forward.z), radius);\n            direction.set(&backward.x); // [CHOSEN, not recovered] set call stands for an assignment\n        }\n",
+      "old": "                Vec3(-forward.x, -forward.y, -forward.z), radius);\n        }\n"
+    },
+    {
+      "new": "        const Vec3& moved = Vec3( // [CHOSEN, not recovered] named reference is guessed\n",
+      "old": "        framePosition = Vec3(\n"
+    },
+    {
+      "new": "            currentPosition.z + direction.z);\n        framePosition.set(&moved.x); // [CHOSEN, not recovered] set call stands for an assignment\n    }\n",
+      "old": "            currentPosition.z + direction.z);\n    }\n"
+    },
+    {
+      "new": "    {\n        const Vec3& offset = cameraFrameDirection(currentPosition, framePosition); // [CHOSEN, not recovered] named reference, guessed helper\n        direction.set(&offset.x); // [CHOSEN, not recovered] set call stands for an assignment\n    }\n",
+      "old": "    {\n        direction = cameraFrameDifference(framePosition, currentPosition);\n    }\n"
+    },
+    {
+      "new": "    cameraScaleVector(direction, -1.0f); // [CHOSEN, not recovered] factor value kept unproven\n",
+      "old": "    cameraScaleVector(direction, -1.0f);\n"
+    },
+    {
+      "new": "    Vec3& translation = *reinterpret_cast<Vec3*>(&m_defaultTransformation.m[12]); // [CHOSEN, not recovered] named reference is guessed\n    translation = framePosition;\n",
+      "old": "    *reinterpret_cast<Vec3*>(&m_defaultTransformation.m[12]) = framePosition;\n"
+    },
+    {
+      "new": "inline float cameraLengthSquared(const Vec3& v) // [CHOSEN, not recovered] invented helper\n",
+      "old": "inline float cameraLengthSquared(const Vec3& v)\n"
+    },
+    {
+      "new": "inline Vec3 cameraScaledVector(const Vec3& v, float scale) // [CHOSEN, not recovered] invented helper\n",
+      "old": "inline Vec3 cameraScaledVector(const Vec3& v, float scale)\n"
+    },
+    {
+      "new": "inline void cameraScaleVector(Vec3& v, float scale) // [CHOSEN, not recovered] invented helper\n",
+      "old": "inline void cameraScaleVector(Vec3& v, float scale)\n"
+    },
+    {
+      "new": "inline void cameraSetVectorLength(Vec3& v, float length) // [CHOSEN, not recovered] invented helper\n",
+      "old": "inline void cameraSetVectorLength(Vec3& v, float length)\n"
+    },
+    {
+      "new": "    calcLookAtMatrix(m_defaultTransformation, Vec3(0.0f, 0.0f, 0.0f), // [CHOSEN, not recovered] constants zero and one kept\n",
+      "old": "    calcLookAtMatrix(m_defaultTransformation, Vec3(0.0f, 0.0f, 0.0f),\n"
     }
   ],
   "version": 1

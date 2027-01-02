@@ -1182,75 +1182,6 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
  
  
  
-bool GhostManager::writeData(io::BitStream& stream, GhostAction action, GhostObject* ghost, bool flag)
-/* RECON: different 33:57927 */ {
-    if (!ghost)
-        return false;
-
-    const unsigned int actionBits = static_cast<unsigned int>(action);
-    stream.writeBits(&actionBits, 2);
-    const unsigned short netId = ghost->m_networkableId;
-    stream.writeBits(&netId, 16);
-
-    if (action == 1)
-    {
-        const unsigned int flagBit = flag ? 1u : 0u;
-        stream.writeBits(&flagBit, 1);
-
-
-        io::BSPosition mark;
-        if (stream.m_readWriteSwitch == 1)
-        {
-            mark.m_readWriteSwitch = 1;
-            mark.m_position        = stream.m_readBitPos;
-        }
-        else
-        {
-            mark.m_readWriteSwitch = stream.m_readWriteSwitch;
-            mark.m_position        = stream.m_bitPos;
-        }
-        stream.skipBits(m_updateLengthBits);
-
-        const unsigned int payloadStart =
-            (stream.m_readWriteSwitch == 1) ? stream.m_readBitPos : stream.m_bitPos;
-
-
-
-        if (!io::networkManager->getNetUpdate(stream, ghost->m_descriptor,
-                                             reinterpret_cast<io::NetworkableStateMask*>(ghost->m_stateMask),
-                                             io::StatePrecisionGhost, true))
-            return false;
-
-        const unsigned int payloadEnd =
-            (stream.m_readWriteSwitch == 1) ? stream.m_readBitPos : stream.m_bitPos;
-        const unsigned int payloadBits = payloadEnd - payloadStart;
-
-
-        stream.setWritePosition(mark);
-        stream.writeBits(&payloadBits, m_updateLengthBits);
-
-        if (stream.m_canResetWritePosition)
-        {
-            stream.m_canResetWritePosition = false;
-            stream.setPosition(*reinterpret_cast<io::BSPosition*>(&stream.m_dword24));
-        }
-        else
-        {
-
-            Debug(DEBUGTYPE_6, "IO/BitStream.inl", 341)
-                << "Call to resetWritePosition without prior call to setPosition";
-        }
-    }
-
-    if (stream.m_error)
-    {
-        stream.m_errorCode = 0;
-        stream.m_error     = false;
-        return false;
-    }
-    return true;
-}
-
 bool GhostManager::processReceivedPacket(io::BitStream* stream)  // [CHOSEN, not recovered] position in file chosen by register state
 /* RECON: different 33:16474 */ {
     BF_ASSERT(stream != 0);
@@ -1751,6 +1682,63 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)  // [CHOSEN, no
     io::BSPosition endMark = startMark;
     endMark.m_position = startMark.m_position + size;
     stream->setPosition(endMark);
+    return true;
+}
+
+bool GhostManager::writeData(io::BitStream& stream, GhostAction action, GhostObject* ghost, bool flag)  // [CHOSEN, not recovered] position in file chosen by register state
+{
+    if (!ghost)
+        return false;
+
+    stream.writeBits(&action, 2);
+    stream.writeUnsigned(ghost->m_networkableId, 16);  // [CHOSEN, not recovered] inline accessor chosen for the call
+
+    if (action == 1)
+    {
+        stream.writeBool(flag);  // [CHOSEN, not recovered] inline accessor chosen for the call
+
+        io::BSPosition mark;
+        if (stream.m_readWriteSwitch == 1)
+            mark.set(stream.m_readBitPos, 1);  // [CHOSEN, not recovered] setter form as in setNetUpdate
+        else
+            mark.set(stream.m_bitPos, stream.m_readWriteSwitch);  // [CHOSEN, not recovered] setter form as in setNetUpdate
+        stream.skipBits(m_updateLengthBits);
+
+        const unsigned int payloadStart = stream.getBitPosition();  // [CHOSEN, not recovered] inline accessor and name chosen
+
+        if (!io::networkManager->getNetUpdate(stream, ghost->m_descriptor,
+                                             reinterpret_cast<io::NetworkableStateMask*>(ghost->m_stateMask),
+                                             io::StatePrecisionGhost, true))
+            return false;
+
+        const unsigned int payloadBits = stream.getBitPosition() - payloadStart;  // [CHOSEN, not recovered] inline accessor and name chosen
+
+        stream.setWritePosition(mark);
+        stream.writeUnsigned(payloadBits, m_updateLengthBits);  // [CHOSEN, not recovered] inline accessor chosen for the call
+
+        if (!stream.m_canResetWritePosition)
+        {
+            const std::string text = formatString("Call to resetWritePosition without prior call to setPosition");  // [CHOSEN, not recovered] local's name and constness guessed
+            Debug(DEBUGTYPE_6, "IO/BitStream.inl", 341).getStream() << text;  // [CHOSEN, not recovered] getStream form chosen
+        }
+        else
+        {
+            stream.m_canResetWritePosition = false;
+            stream.setPosition(*reinterpret_cast<io::BSPosition*>(&stream.m_dword24));  // [CHOSEN, not recovered] cast of the saved position kept
+        }
+
+        if (stream.hasError())  // [CHOSEN, not recovered] second test proven by listing, form chosen
+        {
+            stream.clearError();  // [CHOSEN, not recovered] inline accessor chosen for the stores
+            return false;  // [CHOSEN, not recovered] return inferred from the shared clearing block
+        }
+    }
+
+    if (stream.hasError())  // [CHOSEN, not recovered] inline accessor chosen for the test
+    {
+        stream.clearError();  // [CHOSEN, not recovered] inline accessor chosen for the stores
+        return false;
+    }
     return true;
 }
 

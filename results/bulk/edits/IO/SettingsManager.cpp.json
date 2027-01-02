@@ -139,6 +139,14 @@
     {
       "new": "    BF_ASSERT(m_registeredVars.find(name) == m_registeredVars.end()); // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
       "old": "    BF_ASSERT(!name.empty()); // [CHOSEN, not recovered] frame shows compiled-out Debug, condition guessed\n"
+    },
+    {
+      "new": "",
+      "old": "bool SettingsManagerBase::load(const std::string& file) // [CHOSEN, not recovered] placed after save for register state only\n{\n    const int savedAccess = mainConsole->getAccess();\n    mainConsole->setAccess(1);\n\n\n    std::string consoleOutput;\n    const std::string a1, a2, a3, a4, a5, a6, a7, a8;\n\n    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, consoleOutput);\n\n    mainConsole->setAccess(savedAccess);\n    return ok;\n}\n\n\n\n"
+    },
+    {
+      "new": "    delete settingsManager;\n\n\n}\n\nbool SettingsManagerBase::load(const std::string& file) // [CHOSEN, not recovered] placed at file end for register state only\n{\n    const int savedAccess = mainConsole->getAccess();\n    mainConsole->setAccess(1);\n\n\n    const bool ok = mainConsole->run(file, \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", Console::ignoredString_);\n\n    BF_ASSERT(mainConsole); // [CHOSEN, not recovered] removed diagnostic, text guessed\n    mainConsole->setAccess(savedAccess);\n    return ok;\n}\n\n",
+      "old": "    delete settingsManager;\n\n     \n}\n\n"
     }
   ],
   "version": 1

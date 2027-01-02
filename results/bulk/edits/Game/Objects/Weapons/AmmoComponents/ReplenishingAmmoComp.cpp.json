@@ -79,6 +79,30 @@
     {
       "new": "        if (difference > 0)\n        {\n            while (difference > 0)\n            {\n                m_magazines.push_back(m_replenishingTemplate->getMagSize());\n                --difference;\n            }\n        }\n        else if (difference < 0)\n        {\n            for (int i = 0; i < std::abs(difference); ++i)\n                m_magazines.erase(m_magazines.end() - 1);\n        }\n",
       "old": "        if (difference < 0)\n        {\n            for (int i = 0; i < -difference; ++i)\n                m_magazines.pop_back();\n        }\n        else\n        {\n            while (difference > 0)\n            {\n                m_magazines.push_back(m_replenishingTemplate->getMagSize());\n                --difference;\n            }\n        }\n"
+    },
+    {
+      "new": "    m_abilityObjects.resize(0);\n    firearm()->getPlayer();\n",
+      "old": "    m_abilityObjects.clear();\n    firearm()->getPlayer();  \n"
+    },
+    {
+      "new": "        m_replenishingTemplate->m_abilityRadius, // [CHOSEN, not recovered] direct member read, only late load proven\n",
+      "old": "        m_replenishingTemplate->getAbilityRadius(),\n"
+    },
+    {
+      "new": "        if (abilityObjectVec[i]->getTemplate()->getClassID() == CID_ParachuteTemplate)\n",
+      "old": "        IObject* candidate = abilityObjectVec[i];\n        if (candidate->getTemplate()->getClassID() == CID_ParachuteTemplate)\n"
+    },
+    {
+      "new": "                abilityObjectVec[i]->queryInterface(IID_IPlayerControlObject));\n            IObject* const occupant = pco->getOccupingObject();\n            if (occupant && isAbilityWorkPossible(occupant))\n                m_abilityObjects.push_back(occupant->getWeakPtr());\n",
+      "old": "                candidate->queryInterface(IID_IPlayerControlObject));\n            candidate = pco->getOccupingObject();  \n"
+    },
+    {
+      "new": "        else if (isAbilityWorkPossible(abilityObjectVec[i]))\n        {\n            m_abilityObjects.push_back(abilityObjectVec[i]->getWeakPtr());\n        }\n",
+      "old": "\n        if (candidate && isAbilityWorkPossible(candidate))\n            m_abilityObjects.push_back(candidate->getWeakPtr());\n"
+    },
+    {
+      "new": "            IObject* const occupant = pco->getOccupingObject(); // [CHOSEN, not recovered] local name chosen\n",
+      "old": "            IObject* const occupant = pco->getOccupingObject();\n"
     }
   ],
   "version": 1

@@ -2938,51 +2938,50 @@ bool Soldier::pickupKit(IPlayer* player, IObject* kit)
  
  
 void Soldier::addWeapon(IObject* weapon)
-/* RECON: different 33:67529 */ {
+{
     m_weaponVec.push_back(weapon);                                    
 
-    IWeaponObject* const weaponObject = weapon
-        ? static_cast<IWeaponObject*>(weapon->queryInterface(IID_IWeaponObject)) : 0;
+    IObject* const object = weapon; // [CHOSEN, not recovered] local copy of argument, name guessed
+    void* weaponInterface = 0; // [CHOSEN, not recovered] separate untyped local, name guessed
+    if (object) // [CHOSEN, not recovered] tests the local copy
+        weaponInterface = object->queryInterface(IID_IWeaponObject); // [CHOSEN, not recovered] separate untyped local, name guessed
+    IWeaponObject* const weaponObject = static_cast<IWeaponObject*>(weaponInterface); // [CHOSEN, not recovered] cast in its own statement
     if (!weaponObject)
         return;
-
-     
-     
-    if (weaponObjectGetFireInput(weaponObject) == io::PIFire)          
+    if (weaponObject->getFireInput() == io::PIFire) // [CHOSEN, not recovered] if else form chosen, same listing
     {
         m_weapons[0].push_back(weapon);
-        if (!m_kitBeingPickedUp)                                      
-            return;
-        if (!getOccupingPlayer())
+        if (m_kitBeingPickedUp)
         {
-            m_weapon2 = weapon;
-            return;
+            if (getOccupingPlayer())
+            {
+                const int kit  = getOccupingPlayer()->getKit(); // [CHOSEN, not recovered] local name chosen
+                const int team = getOccupingPlayer()->getTeam(); // [CHOSEN, not recovered] local name chosen
+                const KitTemplate* const kitTemplate = // [CHOSEN, not recovered] cast at the declaration
+                    static_cast<const KitTemplate*>(gameLogic->getKitTemplate(team, kit)); // [CHOSEN, not recovered] cast at the declaration
+                IItemTemplate* const itemTemplate = static_cast<IItemTemplate*>( // [CHOSEN, not recovered] local name chosen
+                    weapon->getTemplate()->queryInterface(IID_IItemTemplate));
+                if (kitTemplate
+                    && itemTemplate->getItemIndex() == kitTemplate->m_defaultWeaponIndex)
+                    m_weapon2 = weapon;
+            }
+            else
+                m_weapon2 = weapon;
         }
-        IPlayer* const player = getOccupingPlayer();
-        const int kit  = player->getKit();                            
-        const int team = getOccupingPlayer()->getTeam();              
-        IObjectTemplate* const kitTemplate = gameLogic->getKitTemplate(team, kit);    
-        IItemTemplate* const itemTemplate = static_cast<IItemTemplate*>(
-            weapon->getTemplate()->queryInterface(IID_IItemTemplate));
-        if (kitTemplate
-            && itemTemplate->getItemIndex()                           
-                   == static_cast<const KitTemplate*>(kitTemplate)->m_defaultWeaponIndex)
-            m_weapon2 = weapon;
-        return;
     }
-    if (weaponObjectGetFireInput(weaponObject) == io::PIAltFire)      
-    {
+    else if (weaponObject->getFireInput() == io::PIAltFire) // [CHOSEN, not recovered] if else form chosen, same listing
         m_weapons[1].push_back(weapon);
-        return;
-    }
-    if (weaponObjectGetFireInput(weaponObject) == io::PIFlareFire)    
-    {
+    else if (weaponObject->getFireInput() == io::PIFlareFire) // [CHOSEN, not recovered] if else form chosen, same listing
         m_weapons[2].push_back(weapon);
-        return;
-    }
-    Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 3323)
-        << "Unknown weapon fire button for weapon, button : "
-        << weaponObjectGetFireInput(weaponObject);
+    else // [CHOSEN, not recovered] if else form chosen, same listing
+        Debug(DEBUGTYPE_6, "Game/Objects/Game/Soldier.cpp", 3323)
+            << "Unknown weapon fire button for weapon, button : "
+            << weaponObject->getFireInput();
+
+
+
+
+
 }
 
 void Soldier::removeWeapon(IObject* weapon)
