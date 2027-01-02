@@ -291,6 +291,18 @@
     {
       "new": "",
       "old": "std::string ClassManager::getPrintableSingletonList() const\n{\n    std::stringstream ss;\n\n    ss << \"\\nSimple Singletons:\\n------------------\\n\";\n    for (std::map<std::string, void*>::const_iterator it = m_simpleSingletons.begin();\n         it != m_simpleSingletons.end(); ++it)\n        ss << it->first << \"\\n\";\n\n    ss << \"\\nNormal Singletons:\\n------------------\\n\";\n    for (std::map<std::string, SingletonInfo>::const_iterator it = m_normalSingletons.begin();\n         it != m_normalSingletons.end(); ++it)\n        ss << it->first << \"\\n\";\n\n    return ss.str();\n}\n\n"
+    },
+    {
+      "new": "    {  // [CHOSEN, not recovered] scope frees the stack area before si\n        char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size\n    }  // [CHOSEN, not recovered] scope frees the stack area before si\n",
+      "old": "    char buffer[256];  // [CHOSEN, not recovered] unused buffer for stack size\n\n\n"
+    },
+    {
+      "new": "    if (!getClassName(si.classId, className))\n    {\n        className = formatString(\"Unknown ID %d\", si.classId);\n",
+      "old": "    if (!getClassName(si.classId, className))\n        className = formatString(\"Unknown ID %d\", si.classId);\n"
+    },
+    {
+      "new": "        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Unknown class id \" << si.classId;  // [CHOSEN, not recovered] removed diagnostic, text guessed\n    }\n}\n\nvoid ClassManager::setDefaultClass(unsigned int iid, unsigned int classId)\n",
+      "old": "}\n\nvoid ClassManager::setDefaultClass(unsigned int iid, unsigned int classId)\n"
     }
   ],
   "version": 1

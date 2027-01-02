@@ -30,6 +30,33 @@ namespace {
     /* RECON: unverified */ {
         return value < low ? low : (value > high ? high : value);
     }
+
+    inline float vectorLength(const dice::hfe::Vec3& v) // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ {
+        return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); // [CHOSEN, not recovered] inlined length, statement form guessed
+    }
+
+    inline float randomUnit(dice::hfe::Random& random) // [CHOSEN, not recovered] inlined generator, name and signature guessed
+    /* RECON: unverified */ {
+        int seed = static_cast<int>(random.m_seed); // [CHOSEN, not recovered] local form guessed
+        int low = (seed & 65535) * 24112; // [CHOSEN, not recovered] statement form guessed
+        int high = (seed >> 16) * 24112 + (low >> 16); // [CHOSEN, not recovered] statement form guessed
+        seed = ((low & 65535) - 2147483647) + ((high & 32767) << 16) + (high >> 15); // [CHOSEN, not recovered] statement form guessed
+        if (seed < 0) // [CHOSEN, not recovered] statement form guessed
+            seed += 2147483647; // [CHOSEN, not recovered] statement form guessed
+        low = (seed & 65535) * 26143; // [CHOSEN, not recovered] statement form guessed
+        high = (seed >> 16) * 26143 + (low >> 16); // [CHOSEN, not recovered] statement form guessed
+        seed = ((low & 65535) - 2147483647) + ((high & 32767) << 16) + (high >> 15); // [CHOSEN, not recovered] statement form guessed
+        if (seed < 0) // [CHOSEN, not recovered] statement form guessed
+            seed += 2147483647; // [CHOSEN, not recovered] statement form guessed
+        random.m_seed = seed; // [CHOSEN, not recovered] statement form guessed
+        return ((seed >> 7 | 1) + 1) / 16777216.0f; // [CHOSEN, not recovered] division form of scale guessed
+    }
+
+    inline float randomRange(dice::hfe::Random& random, float minimum, float maximum) // [CHOSEN, not recovered] helper name and signature guessed
+    /* RECON: unverified */ {
+        return minimum + randomUnit(random) * (maximum - minimum); // [CHOSEN, not recovered] statement form guessed
+    }
 }
 
 namespace dice {
@@ -218,18 +245,15 @@ float EngineSound::updateAudioRpm(bool engineOn, float input, int material)
     else if (m_noiseCountdown <= 0)
     {
 #if DEDICATED && !defined(_MSC_VER)
-         
-         
-        const __typeof__(engine_sway_arithmetic::noiseParameters(rpm,
-            m_template->m_materialTweak, *g_wheelRotationFactor, m_velocity)) parameters = engine_sway_arithmetic::noiseParameters(rpm,
-            m_template->m_materialTweak, *g_wheelRotationFactor, m_velocity);
-        const float noiseDraw = static_cast<float>(((Rand.getRaw() >> 7) | 1u) + 1u);
-        m_noiseRpm = engine_sway_arithmetic::noise(parameters, noiseDraw);  
-        const float delayDraw = static_cast<float>(((Rand.getRaw() >> 7) | 1u) + 1u);
-         
-        m_noiseCountdown = engine_sway_arithmetic::countdown(parameters, delayDraw);
-        if (material < 0 && material != -2)
-            m_noiseRpm = ((float)((((0.30000001f))+((m_noiseRpm)))));  
+        const float minNoise = *g_wheelRotationFactor * (0.1f * m_template->m_materialTweak) // [CHOSEN, not recovered] local name, limit written out
+                             * (6.5f / (rpm * 5.0f + 1.0f)) * -0.30000001f; // [CHOSEN, not recovered] factor order
+        const float maxNoise = *g_wheelRotationFactor * (0.1f * m_template->m_materialTweak) // [CHOSEN, not recovered] local name, limit written out
+                             * (6.5f / (rpm * 5.0f + 1.0f)); // [CHOSEN, not recovered] factor order
+        const float maxDelay = vectorLength(m_velocity) / 30.0f * 23.0f + 2.0f; // [CHOSEN, not recovered] local name and helper call
+        m_noiseRpm = randomRange(Rand, minNoise, maxNoise); // [CHOSEN, not recovered] helper call
+        m_noiseCountdown = static_cast<int>(randomRange(Rand, 0.0f, maxDelay)); // [CHOSEN, not recovered] helper call
+        if (material < 0 && engineOn && material != -2) // [CHOSEN, not recovered] noise logic guessed, function not exact
+            m_noiseRpm += 0.30000001f; // [CHOSEN, not recovered] noise logic guessed, function not exact
 #else
         const float amount = (0.1f * m_template->m_materialTweak)
                            * (6.5f / (rpm * 5.0f + 1.0f)) * *g_wheelRotationFactor;
@@ -248,7 +272,7 @@ float EngineSound::updateAudioRpm(bool engineOn, float input, int material)
 #endif
     }
 #if DEDICATED && !defined(_MSC_VER)
-    m_noiseCountdown = ((int)(static_cast<int64_t>(m_noiseCountdown) - 1));
+    --m_noiseCountdown; // [CHOSEN, not recovered] noise logic guessed, function not exact
 #else
     --m_noiseCountdown;
 #endif

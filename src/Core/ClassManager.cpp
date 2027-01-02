@@ -63,9 +63,9 @@ void ClassManager::createSingleton(const std::string& name, SingletonInfo& info)
 
 void ClassManager::registerSingleton(const SingletonRegInfo& info)
 /* RECON: different 33:46050 */ {
-    char buffer[256];  // [CHOSEN, not recovered] unused buffer for stack size
-
-
+    {  // [CHOSEN, not recovered] scope frees the stack area before si
+        char buffer[320];  // [CHOSEN, not recovered] unused buffer for stack size
+    }  // [CHOSEN, not recovered] scope frees the stack area before si
 
     SingletonInfo si;
     si.instance = info.instance;
@@ -85,7 +85,10 @@ void ClassManager::registerSingleton(const SingletonRegInfo& info)
 
     std::string className;
     if (!getClassName(si.classId, className))
+    {
         className = formatString("Unknown ID %d", si.classId);
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Unknown class id " << si.classId;  // [CHOSEN, not recovered] removed diagnostic, text guessed
+    }
 }
 
 void ClassManager::setDefaultClass(unsigned int iid, unsigned int classId)

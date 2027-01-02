@@ -983,21 +983,18 @@ std::string Profiler::generateReport(float totalTime, unsigned int depth, bool x
 
  
 bool Profiler::reportFile(float totalTime, unsigned int depth, bool showAll)
-/* RECON: different 33:41184 */ {
+{
     std::string fileName;
     int fps = 0;
-    if (m_rootTimer->m_field08 || m_rootTimer->m_field0C) {
-        const double seconds = ((static_cast<double>(profilerValue(m_rootTimer->m_field08, m_rootTimer->m_field0C)) /
+    if (*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08) > 0) {  // [CHOSEN, not recovered] cast; member probably 64-bit in header
+        const double seconds = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header
                                  static_cast<double>(g_system->m_cpuTicksPerSecond)) * 1000.0) / 1000.0;
         fps = static_cast<int>(static_cast<double>(m_field1114) / seconds);
     }
     std::string date = systemInfo()->getDateTimeString();
-    for (;;) {
-        const std::string::size_type pos = date.find_first_not_of("0123456789");
-        if (pos == std::string::npos)
-            break;
-        date.replace(pos, 1, "", 0);
-    }
+    std::string::size_type pos; // [CHOSEN, not recovered] digit filter loop form chosen
+    while ((pos = date.find_first_not_of("0123456789")) != std::string::npos) // [CHOSEN, not recovered] digit filter loop form chosen
+        date.erase(pos, 1); // [CHOSEN, not recovered] digit filter loop form chosen
     int index = 0;
     do {
         if (index == 0)

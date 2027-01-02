@@ -3491,65 +3491,64 @@ bool GameLogic::heal(world::IObject* object, float amount, world::IPlayer* playe
  
  
  
+static inline void queryWeaponObject(world::IObject* object, world::IWeaponObject*& weapon) // [CHOSEN, not recovered] invented helper name and signature
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented helper scope
+    weapon = static_cast<world::IWeaponObject*>(object->queryInterface(world::IID_IWeaponObject)); // [CHOSEN, not recovered] invented helper body
+} // [CHOSEN, not recovered] end of invented helper
+
 bool GameLogic::replenishAmmo(world::IObject* object, float amount, world::IPlayer* player,
                               int materialA, int materialB, float* outAmount, bool queryOnly)
-/* RECON: different 33:57195 */ {
+{
     if (!isServer() && !queryOnly)                                        
     {
-        Debug(DEBUGTYPE_6, "Game/GameLogic/GameLogic.cpp", 2918, __FILE__)
+        Debug(DEBUGTYPE_6, "Game/GameLogic/GameLogic.cpp", 2918).getStream() // [CHOSEN, not recovered] getStream form instead of operator
             << "Can't repl from client!";
         return false;
     }
-    if (!object || m_gameStatus != 1)                                     
+    if (!object) // [CHOSEN, not recovered] object and status tested separately
+        return false;
+    if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x34) != 1) // [CHOSEN, not recovered] raw access follows getGameStatus
         return false;
 
-    float replenish =
+    const float maxReplenish = 100.0f; // [CHOSEN, not recovered] named limit set before the call
+    const float wanted = // [CHOSEN, not recovered] separate local for unclamped amount
         static_cast<world::MaterialManager*>(world::materialManager)
             ->getDamageMod(static_cast<unsigned int>(materialA),
-                           static_cast<unsigned int>(materialB)) * amount;    
-    if (replenish > 100.0f)
-        replenish = 100.0f;
+                           static_cast<unsigned int>(materialB)) * amount;
+    const float replenish = wanted > maxReplenish ? maxReplenish : wanted; // [CHOSEN, not recovered] conditional form of the clamp
     if (replenish <= 0.0f)
         return false;
 
-    world::IPlayerControlObject* pco = 0;
-    for (world::IObject* o = object; o; o = world::object_detail::LayoutAccess::parent(o))
-    {
-        pco = static_cast<world::IPlayerControlObject*>(
-            o->queryInterface(world::IID_IPlayerControlObject));            
-        if (pco)
-            break;
-    }
+    bool anyTaken = false;
+    world::IPlayerControlObject* const pco = owningPlayerControlObject(object); // [CHOSEN, not recovered] existing helper matches parent walk
+    bool someoneElse = false;
 
     if (queryOnly)
     {
-        if (!pco)
-            return false;
-        return pco->getAmmoStatus() <= 14;                                  
+        if (pco && pco->getAmmoStatus() <= 14) // [CHOSEN, not recovered] ammo status test form unproven
+            return true; // [CHOSEN, not recovered] ammo status test form unproven
+        return false; // [CHOSEN, not recovered] ammo status test form unproven
     }
 
-    bool anyTaken = false;
-    bool someoneElse = false;
     if (pco)
     {
-        std::map<int, world::IPlayerControlObject*>* const pcos = pco->getPcos();    
-        for (std::map<int, world::IPlayerControlObject*>::iterator it = pcos->begin();
-             it != pcos->end(); ++it)
+        typedef std::map<int, world::IPlayerControlObject*> PcoMap; // [CHOSEN, not recovered] local typedef name
+        const PcoMap* const pcos = pco->getPcos(); // [CHOSEN, not recovered] const map keeps end in register
+        PcoMap::const_iterator it(0); // [CHOSEN, not recovered] null start follows findBestTargetObject
+        for (it = pcos->begin(); it != pcos->end(); ++it) // [CHOSEN, not recovered] statement form chosen, not recovered
         {
-            world::IPlayerControlObject* const seat = it->second;
-            if (seat->getOccupingPlayer() != player)                        
+            if (it->second->getOccupingPlayer() != player) // [CHOSEN, not recovered] statement form chosen, not recovered
                 someoneElse = true;
-            std::vector<world::IObject*>* const weapons =
-                static_cast<std::vector<world::IObject*>*>(seat->getWeapons());    
-            for (std::vector<world::IObject*>::iterator w = weapons->begin(); w != weapons->end(); ++w)
+            const std::vector<world::IObject*>* const weapons = // [CHOSEN, not recovered] const vector like the const map
+                static_cast<const std::vector<world::IObject*>*>(it->second->getWeapons()); // [CHOSEN, not recovered] const vector like the const map
+            for (std::vector<world::IObject*>::const_iterator w = weapons->begin(); w != weapons->end(); ++w) // [CHOSEN, not recovered] const iterator over const vector
             {
-                world::IWeaponObject* const weapon = static_cast<world::IWeaponObject*>(
-                    (*w)->queryInterface(world::IID_IWeaponObject));
+                world::IWeaponObject* weapon; // [CHOSEN, not recovered] filled through helper reference
+                queryWeaponObject(*w, weapon); // [CHOSEN, not recovered] invented helper, null branch order only
                 if (!weapon)
                     continue;
-                const float left = weapon->reloadAmmoPercent(replenish, queryOnly);    
-                if (!anyTaken)
-                    anyTaken = replenish - left > 0.0f;
+                const float taken = replenish - weapon->reloadAmmoPercent(replenish, queryOnly); // [CHOSEN, not recovered] local name for the difference
+                anyTaken = anyTaken || taken > 0.0f; // [CHOSEN, not recovered] statement form chosen, not recovered
             }
         }
     }
@@ -3561,7 +3560,9 @@ bool GameLogic::replenishAmmo(world::IObject* object, float amount, world::IPlay
         else
             *outAmount = 0.0f;
     }
-    return anyTaken;
+    if (anyTaken) // [CHOSEN, not recovered] result returned through a test
+        return true; // [CHOSEN, not recovered] result returned through a test
+    return false; // [CHOSEN, not recovered] result returned through a test
 }
 
  

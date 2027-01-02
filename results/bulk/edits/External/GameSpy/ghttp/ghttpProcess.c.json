@@ -79,6 +79,150 @@
     {
       "new": "\t\tconnection->state = (GHTTPState)8; // [CHOSEN, not recovered] cast form, header enum numbers differ\n",
       "old": "\t\tconnection->state = GHTTPReceivingFile;\n"
+    },
+    {
+      "new": "",
+      "old": "/****************\n** HOST LOOKUP **\n****************/\nvoid ghiDoHostLookup\n(\n\tGHIConnection * connection\n)\n{\n\tHOSTENT * host = NULL;\n\tconst char * server = NULL;\n\n#if !defined(GSI_NO_THREADS)\n\t// Check to see if asynch lookup is taking place\n    ////////////////////////////////////////////////\n\tif (connection->handle)\n\t{\n\t\tGSI_UNUSED(host);\n\t\tGSI_UNUSED(server);\n\t\t\n\t\t// Lookup incomplete - set to lookupPending state\n        /////////////////////////////////////////////////\n\t\tconnection->state = GHTTPLookupPending;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t\treturn;\n\t}\n#endif\n\n\tgsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, \"Host Lookup\\n\");\n\n\n\t// Check for using a proxy.\n\t///////////////////////////\n\tif (connection->proxyOverrideServer) // request specific proxy\n\t\tserver = connection->proxyOverrideServer;\n\telse if(ghiProxyAddress)\n\t\tserver = ghiProxyAddress;\n\telse\n\t\tserver = connection->serverAddress;\n\n\t// Try resolving the address as an IP a.b.c.d number.\n\t/////////////////////////////////////////////////////\n\tconnection->serverIP = inet_addr(server);\n\tif(connection->serverIP == INADDR_NONE)\n\t{\n\t\t// Try resolving with DNS - asynchronously if possible\n\t\t//////////////////////////\n\n#if defined(GSI_NO_THREADS)\n\t\t//blocking version - no threads\n\t\thost = gsiGetHostByName(server); // [CHOSEN, not recovered] OpenBF2 resolver seam\n\n\t\tif(host == NULL)\n\t\t{\n\t\t\tgsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_HotError, \n\t\t\t\t\"Host Lookup failed\\n\");\n\t\t\tconnection->completed = GHTTPTrue;\n\t\t\tconnection->result = GHTTPHostLookupFailed;\n\t\t\treturn;\n\t\t}\n\n\t\t// Get the IP.\n\t\t//////////////\n\t\tconnection->serverIP = *(unsigned int *)host->h_addr_list[0];\n#else\n\t\t\n\t\t//threaded version\n\t\tif (gsiStartResolvingHostname(server, &(connection->handle)) == -1)\n\t\t{\n\t\t\tgsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_HotError, \n\t\t\t\t\"Thread Creation Failed\\n\");\n\n\t\t\t//make sure to set it back to NULL\n\t\t\tconnection->handle = NULL;\n\n\t\t\t//exit with Host Lookup Failed error message\n\t\t\tconnection->completed = GHTTPTrue;\n\t\t\tconnection->result = GHTTPHostLookupFailed;\n\t\t\treturn;\n\t\t}\n\t\telse\n\t\t{\n\t\t\t//thread created properly - continue into lookupPending state\n\t\t\tGSI_UNUSED(host);\n\t\t}\n#endif\n\t}\n\n\t// Progress.\n\t////////////\n\n\t//check to see if lookup is complete\n\tif (connection->serverIP == INADDR_NONE)\n\t{\n\t\t//lookup incomplete - set to lookupPending state\n\t\tconnection->state = GHTTPLookupPending;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n\telse\n\t{\n\t\t//lookup complete - proceed with connection stage\n\t\tconnection->state = GHTTPConnecting;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n}\n\n"
+    },
+    {
+      "new": "",
+      "old": "/***************\n** CONNECTING **\n***************/\n// [CHOSEN, not recovered] OpenBF2 local change (LOCAL_CHANGES.md): a connect gives up after this\n// many milliseconds with GHTTPConnectFailed. The SDK waits for the operating system's TCP timeout\n// (75 s on macOS, about 21 s on Windows) when a host name resolves to an address that never\n// answers; BF2 sends most of its stats requests blocking, so the menu is frozen meanwhile.\n#define GHI_CONNECT_TIMEOUT 5000\n\nvoid ghiDoConnecting\n(\n\tGHIConnection * connection\n)\n{\n\tint rcode;\n\tSOCKADDR_IN address;\n\tint writeFlag;\n\tint exceptFlag;\n\n\tgsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, \"Connecting\\n\");\n\n\t// If we don't have a socket yet, set it up.\n\t////////////////////////////////////////////\n\tif(connection->socket == INVALID_SOCKET)\n\t{\n\t\t// Create the socket.\n\t\t/////////////////////\n\t\tconnection->socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);\n\t\tif(connection->socket == INVALID_SOCKET)\n\t\t{\n\t\t\tconnection->completed = GHTTPTrue;\n\t\t\tconnection->result = GHTTPSocketFailed;\n\t\t\tconnection->socketError = GOAGetLastError(connection->socket);\n\t\t\treturn;\n\t\t}\n\n\t\t// Set the socket to non-blocking.\n\t\t//////////////////////////////////\n\t\tif(!SetSockBlocking(connection->socket, 0))\n\t\t{\n\t\t\tconnection->completed = GHTTPTrue;\n\t\t\tconnection->result = GHTTPSocketFailed;\n\t\t\tconnection->socketError = GOAGetLastError(connection->socket);\n\t\t\treturn;\n\t\t}\n\n\t\t// If throttling, use a small receive buffer.\n\t\t/////////////////////////////////////////////\n\t\tif(connection->throttle)\n\t\t\tSetReceiveBufferSize(connection->socket, ghiThrottleBufferSize);\n\n\t\t// Setup the server address.\n\t\t////////////////////////////\n\t\tmemset(&address, 0, sizeof(SOCKADDR_IN));\n\t\taddress.sin_family = AF_INET;\n\t\tif (connection->proxyOverrideServer)\n\t\t\taddress.sin_port = htons(connection->proxyOverridePort);\n\t\telse if(ghiProxyAddress)\n\t\t\taddress.sin_port = htons(ghiProxyPort);\n\t\telse\n\t\t\taddress.sin_port = htons(connection->serverPort);\n\t\taddress.sin_addr.s_addr = connection->serverIP;\n\n\t\t// Start the connect.\n\t\t/////////////////////\n\t\trcode = connect(connection->socket, (SOCKADDR *)&address, sizeof(address));\n\t\tif(gsiSocketIsError(rcode))\n\t\t{\n\t\t\tint socketError = GOAGetLastError(connection->socket);\n\t\t\tif((socketError != WSAEWOULDBLOCK) && (socketError != WSAEINPROGRESS) && (socketError != WSAETIMEDOUT))\n\t\t\t{\n\t\t\t\tconnection->completed = GHTTPTrue;\n\t\t\t\tconnection->result = GHTTPConnectFailed;\n\t\t\t\tconnection->socketError = socketError;\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\t}\n\n\t// Check if the connect has completed.\n\t//////////////////////////////////////\n\trcode = GSISocketSelect(connection->socket, NULL, &writeFlag, &exceptFlag);\n\tif((gsiSocketIsError(rcode)) || ((rcode == 1) && exceptFlag))\n\t{\n\t\tconnection->completed = GHTTPTrue;\n\t\tconnection->result = GHTTPConnectFailed;\n\t\tif(gsiSocketIsError(rcode))\n\t\t\tconnection->socketError = GOAGetLastError(connection->socket);\n\t\telse\n\t\t\tconnection->socketError = 0;\n\t\treturn;\n\t}\n\n\t// Check if we're connected.\n\t////////////////////////////\n\tif((rcode == 1) && writeFlag)\n\t{\n\t\t// Progress.\n\t\t////////////\n\t\tif (connection->encryptor.mEngine == GHTTPEncryptionEngine_None)\n\t\t\tconnection->state = (GHTTPState)3;\n\t\telse\n\t\t\tconnection->state = (GHTTPState)2;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n}\n\n"
+    },
+    {
+      "new": "void ghiDoSecuringSession // [CHOSEN, not recovered] placement for request register allocation\n",
+      "old": "void ghiDoSecuringSession\n"
+    },
+    {
+      "new": "\n/********************\n",
+      "old": "\n\n/********************\n"
+    },
+    {
+      "new": "void ghiDoSendingRequest // [CHOSEN, not recovered] placement and formatting for assertion line\n",
+      "old": "void ghiDoSendingRequest\n"
+    },
+    {
+      "new": "\tchar * requestType; // [CHOSEN, not recovered] retained request pointer declaration form\n\tint oldPos; // [CHOSEN, not recovered] retained position for optional request logging\n",
+      "old": "\tchar * requestType;\n\tint oldPos;\n"
+    },
+    {
+      "new": "\tgsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, \"Sending Request\\n\"); // [CHOSEN, not recovered] retained SDK debug call and text\n\n",
+      "old": "\tgsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, \"Sending Request\\n\");\n\t\n"
+    },
+    {
+      "new": "\tif(!connection->sendBuffer.len) // [CHOSEN, not recovered] retained outer buffer guard form\n",
+      "old": "\tif(!connection->sendBuffer.len)\n"
+    },
+    {
+      "new": "\t\tGHIBuffer* writeBuffer = NULL; // [CHOSEN, not recovered] retained redundant pointer initialization\n\t\tif (connection->encryptor.mEngine == GHTTPEncryptionEngine_None) // [CHOSEN, not recovered] conditional move leaves branch form uncertain\n",
+      "old": "\t\tGHIBuffer* writeBuffer = NULL;\n\t\tif (connection->encryptor.mEngine == GHTTPEncryptionEngine_None ||\n\t\t\tconnection->encryptor.mEncryptOnBuffer == GHTTPFalse)\n"
+    },
+    {
+      "new": "\t\t\twriteBuffer = &connection->sendBuffer; // [CHOSEN, not recovered] retained direct buffer assignment form\n",
+      "old": "\t\t\twriteBuffer = &connection->sendBuffer;\n"
+    },
+    {
+      "new": "\t\t}\n\t\telse // [CHOSEN, not recovered] retained alternative buffer branch form\n\t\t{\n\t\t\t// write to temp buffer so it can be encrypted before sending\n",
+      "old": "\t\t}\n\t\telse\n\t\t{\n\t\t\t// write to temp buffer so it can be encrypted before sending\n"
+    },
+    {
+      "new": "\t\t\twriteBuffer = &connection->encodeBuffer; // [CHOSEN, not recovered] retained encoding buffer assignment form\n",
+      "old": "\t\t\twriteBuffer = &connection->encodeBuffer;\n"
+    },
+    {
+      "new": "\t\tif(connection->post) // [CHOSEN, not recovered] retained method selection branch form\n\t\t{\n\t\t\trequestType = \"POST \"; // [CHOSEN, not recovered] retained method assignment through local\n\t\t}\n\t\telse if(connection->type == GHIHEAD) // [CHOSEN, not recovered] conditional move leaves branch form uncertain\n\t\t{\n\t\t\trequestType = \"HEAD \"; // [CHOSEN, not recovered] retained method assignment through local\n\t\t}\n\t\telse // [CHOSEN, not recovered] retained fallback method branch form\n\t\t{\n\t\t\trequestType = \"GET \"; // [CHOSEN, not recovered] retained method assignment through local\n\t\t}\n",
+      "old": "\t\tif(connection->post && !connection->postingState.completed)\n\t\t\trequestType = \"POST \";\n\t\telse if(connection->type == GHIHEAD)\n\t\t\trequestType = \"HEAD \";\n\t\telse\n\t\t\trequestType = \"GET \";\n"
+    },
+    {
+      "new": "\t\tif (connection->proxyOverrideServer || ghiProxyAddress) // [CHOSEN, not recovered] retained short circuit proxy test\n\t\t{\n",
+      "old": "\t\tif (connection->proxyOverrideServer || ghiProxyAddress)\n"
+    },
+    {
+      "new": "\t\t\tghiAppendDataToBuffer(writeBuffer, connection->URL, 0);\n\t\t}\n\t\telse // [CHOSEN, not recovered] retained path fallback branch form\n\t\t{\n\t\t\tghiAppendDataToBuffer(writeBuffer, connection->requestPath, 0);\n",
+      "old": "\t\t\tghiAppendDataToBuffer(writeBuffer, connection->URL, 0);\n\t\telse\n\t\t\tghiAppendDataToBuffer(writeBuffer, connection->requestPath, 0);\n"
+    },
+    {
+      "new": "\t\t}\n\t\tghiAppendDataToBuffer(writeBuffer, \" HTTP/1.1\" CRLF, 0); // [CHOSEN, not recovered] version and line ending unresolved\n",
+      "old": "\t\tghiAppendDataToBuffer(writeBuffer, \" HTTP/1.1\" CRLF, 0);\n"
+    },
+    {
+      "new": "\t\tif(connection->serverPort == GHI_DEFAULT_PORT) // [CHOSEN, not recovered] retained default port comparison form\n",
+      "old": "\t\tif(connection->serverPort == GHI_DEFAULT_PORT)\n"
+    },
+    {
+      "new": "\t\t\tghiAppendHeaderToBuffer(writeBuffer, \"Host\", connection->serverAddress);\n\t\t}\n\t\telse // [CHOSEN, not recovered] retained explicit port branch form\n\t\t{\n\t\t\tghiAppendDataToBuffer(writeBuffer, \"Host: \", 0);\n",
+      "old": "\t\t\tghiAppendHeaderToBuffer(writeBuffer, \"Host\", connection->serverAddress);\n\t\t}\n\t\telse\n\t\t{\n\t\t\tghiAppendDataToBuffer(writeBuffer, \"Host: \", 0);\n"
+    },
+    {
+      "new": "\t\t\tghiAppendDataToBuffer(writeBuffer, CRLF, 2); // [CHOSEN, not recovered] line ending address unresolved\n",
+      "old": "\t\t\tghiAppendDataToBuffer(writeBuffer, CRLF, 2);\n"
+    },
+    {
+      "new": "\t\tif (connection->sendHeaders == NULL || // [CHOSEN, not recovered] retained short circuit header test\n\t\t\tstrstr(connection->sendHeaders, \"User-Agent\") == NULL) // [CHOSEN, not recovered] retained null comparison form\n\t\t{\n",
+      "old": "\t\tif (connection->sendHeaders == NULL || strstr(connection->sendHeaders, \"User-Agent\")==NULL)\n"
+    },
+    {
+      "new": "\t\t}\n\n\t\t// Check for persistent connections.\n",
+      "old": "\t\t\n\t\t// Check for persistant connections.\n"
+    },
+    {
+      "new": "\t\tif (connection->persistConnection) // [CHOSEN, not recovered] retained separate connection header branches\n\t\t\tghiAppendHeaderToBuffer(writeBuffer, \"Connection\", \"Keep-Alive\"); // [CHOSEN, not recovered] retained separate keep alive call\n\t\telse // [CHOSEN, not recovered] retained close header branch form\n\t\t\tghiAppendHeaderToBuffer(writeBuffer, \"Connection\", \"close\"); // [CHOSEN, not recovered] retained separate close header call\n",
+      "old": "\t\tif (connection->persistConnection)\n\t\t\tghiAppendHeaderToBuffer(writeBuffer, \"Connection\", \"Keep-Alive\");\n\t\telse\n\t\t\tghiAppendHeaderToBuffer(writeBuffer, \"Connection\", \"close\");\n"
+    },
+    {
+      "new": "\t\t////////////////////////////\n\t\tif(connection->post) // [CHOSEN, not recovered] retained post header guard form\n\t\t{\n",
+      "old": "\t\t////////////////////////////\n\t\tif(connection->post && !connection->postingState.completed)\n\t\t{\n"
+    },
+    {
+      "new": "\t\t\tchar buf[16]; // [CHOSEN, not recovered] retained size fits stack offsets\n",
+      "old": "\t\t\tchar buf[16];\n"
+    },
+    {
+      "new": "\t\t\tghiAppendHeaderToBuffer(writeBuffer, \"Content-Type\", ghiPostGetContentType(connection)); // [CHOSEN, not recovered] retained nested content type call\n",
+      "old": "\t\t\tghiAppendHeaderToBuffer(writeBuffer, \"Content-Type\", ghiPostGetContentType(connection));\n"
+    },
+    {
+      "new": "\t\tif(connection->sendHeaders) // [CHOSEN, not recovered] retained optional header guard form\n",
+      "old": "\t\tif(connection->sendHeaders)\n"
+    },
+    {
+      "new": "\t\t///////////////////////////////////////\n\t\tghiAppendDataToBuffer(writeBuffer, CRLF, 2); // [CHOSEN, not recovered] line ending address unresolved\n\n",
+      "old": "\t\t///////////////////////////////////////\n\t\tghiAppendDataToBuffer(writeBuffer, CRLF, 2);\n\n"
+    },
+    {
+      "new": "\t\t// Encrypt it, if necessary.  This copy is unfortunate since matrixSsl can't encrypt in place\n\t\tif (connection->encryptor.mEngine != GHTTPEncryptionEngine_None) // [CHOSEN, not recovered] retained nonzero engine test form\n\t\t{\n",
+      "old": "\t\t// Encrypt it, if necessary.  This copy is unfortunate since matrixSsl can't encrypt in place\n\t\tif (connection->encryptor.mEngine != GHTTPEncryptionEngine_None &&\n\t\t\tconnection->encryptor.mEncryptOnBuffer == GHTTPTrue)\n\t\t{\n"
+    },
+    {
+      "new": "\t\t\tassert(writeBuffer != &connection->sendBuffer);\n\t\t\tghiEncryptDataToBuffer(&connection->sendBuffer, writeBuffer->data, writeBuffer->len);\n",
+      "old": "\t\t\tGS_ASSERT(writeBuffer == &connection->encodeBuffer);\n\t\t\tif (!ghiEncryptDataToBuffer(&connection->sendBuffer, writeBuffer->data, writeBuffer->len))\n\t\t\t{\n\t\t\t\tconnection->completed = GHTTPTrue;\n\t\t\t\tconnection->result = GHTTPEncryptionError;\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tghiResetBuffer(writeBuffer);\n"
+    },
+    {
+      "new": "\toldPos = connection->sendBuffer.pos; // [CHOSEN, not recovered] retained position for optional request logging\n",
+      "old": "\n\t// Store the old position.\n\t//////////////////////////\n\toldPos = connection->sendBuffer.pos;\n"
+    },
+    {
+      "new": "\tif(!ghiSendBufferedData(connection)) // [CHOSEN, not recovered] retained early return on send failure\n\t\treturn; // [CHOSEN, not recovered] retained early return on send failure\n",
+      "old": "\tif(!ghiSendBufferedData(connection))\n\t\treturn;\n\t\n"
+    },
+    {
+      "new": "\t#ifdef HTTP_LOG // [CHOSEN, not recovered] retained optional request logging guard\n\tif(connection->sendBuffer.pos != oldPos) // [CHOSEN, not recovered] retained optional request logging test\n\t\tghiLogRequest(connection->sendBuffer.data + oldPos, connection->sendBuffer.pos - oldPos); // [CHOSEN, not recovered] retained optional request logging call\n\t#endif // [CHOSEN, not recovered] retained optional request logging guard\n",
+      "old": "\t#ifdef HTTP_LOG\n\tif(connection->sendBuffer.pos != oldPos)\n\t\tghiLogRequest(connection->sendBuffer.data + oldPos, connection->sendBuffer.pos - oldPos);\n\t#endif\n"
+    },
+    {
+      "new": "\tif(connection->sendBuffer.pos < connection->sendBuffer.len) // [CHOSEN, not recovered] retained early return for partial send\n\t\treturn; // [CHOSEN, not recovered] retained early return for partial send\n",
+      "old": "\tif(connection->sendBuffer.pos < connection->sendBuffer.len)\n\t\treturn;\n"
+    },
+    {
+      "new": "\tif(connection->post) // [CHOSEN, not recovered] retained state selection branch form\n\t\tconnection->state = (GHTTPState)4; // [CHOSEN, not recovered] cast form, header enum numbers differ\n\telse // [CHOSEN, not recovered] retained waiting state branch form\n\t\tconnection->state = (GHTTPState)5; // [CHOSEN, not recovered] cast form, header enum numbers differ\n\tghiCallProgressCallback(connection, NULL, 0); // [CHOSEN, not recovered] retained null pointer argument spelling\n\n\tGSI_UNUSED(oldPos); // [CHOSEN, not recovered] retained SDK unused argument macro\n}\n\n/****************\n** HOST LOOKUP **\n****************/\nvoid ghiDoHostLookup // [CHOSEN, not recovered] placement for request register allocation\n(\n\tGHIConnection * connection\n)\n{\n\tHOSTENT * host = NULL;\n\tconst char * server = NULL;\n\n#if !defined(GSI_NO_THREADS)\n\t// Check to see if asynch lookup is taking place\n    ////////////////////////////////////////////////\n\tif (connection->handle)\n\t{\n\t\tGSI_UNUSED(host);\n\t\tGSI_UNUSED(server);\n\t\t\n\t\t// Lookup incomplete - set to lookupPending state\n        /////////////////////////////////////////////////\n\t\tconnection->state = GHTTPLookupPending;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t\treturn;\n\t}\n#endif\n\n\tgsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, \"Host Lookup\\n\");\n\n\n\t// Check for using a proxy.\n\t///////////////////////////\n\tif (connection->proxyOverrideServer) // request specific proxy\n\t\tserver = connection->proxyOverrideServer;\n\telse if(ghiProxyAddress)\n\t\tserver = ghiProxyAddress;\n",
+      "old": "\tif(connection->post && !connection->postingState.completed)\n\t\tconnection->state = GHTTPPosting;\n"
+    },
+    {
+      "new": "\t\tserver = connection->serverAddress;\n",
+      "old": "\t\tconnection->state = GHTTPWaiting;\n\tghiCallProgressCallback(connection, NULL, 0);\n"
+    },
+    {
+      "new": "\t// Try resolving the address as an IP a.b.c.d number.\n\t/////////////////////////////////////////////////////\n\tconnection->serverIP = inet_addr(server);\n\tif(connection->serverIP == INADDR_NONE)\n\t{\n\t\t// Try resolving with DNS - asynchronously if possible\n\t\t//////////////////////////\n\n#if defined(GSI_NO_THREADS)\n\t\t//blocking version - no threads\n\t\thost = gsiGetHostByName(server); // [CHOSEN, not recovered] OpenBF2 resolver seam\n\n\t\tif(host == NULL)\n\t\t{\n\t\t\tgsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_HotError, \n\t\t\t\t\"Host Lookup failed\\n\");\n\t\t\tconnection->completed = GHTTPTrue;\n\t\t\tconnection->result = GHTTPHostLookupFailed;\n\t\t\treturn;\n\t\t}\n\n\t\t// Get the IP.\n\t\t//////////////\n\t\tconnection->serverIP = *(unsigned int *)host->h_addr_list[0];\n#else\n\t\t\n\t\t//threaded version\n\t\tif (gsiStartResolvingHostname(server, &(connection->handle)) == -1)\n\t\t{\n\t\t\tgsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_HotError, \n\t\t\t\t\"Thread Creation Failed\\n\");\n\n\t\t\t//make sure to set it back to NULL\n\t\t\tconnection->handle = NULL;\n\n\t\t\t//exit with Host Lookup Failed error message\n\t\t\tconnection->completed = GHTTPTrue;\n\t\t\tconnection->result = GHTTPHostLookupFailed;\n\t\t\treturn;\n\t\t}\n\t\telse\n\t\t{\n\t\t\t//thread created properly - continue into lookupPending state\n\t\t\tGSI_UNUSED(host);\n\t\t}\n#endif\n\t}\n\n\t// Progress.\n\t////////////\n\n\t//check to see if lookup is complete\n\tif (connection->serverIP == INADDR_NONE)\n\t{\n\t\t//lookup incomplete - set to lookupPending state\n\t\tconnection->state = GHTTPLookupPending;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n\telse\n\t{\n\t\t//lookup complete - proceed with connection stage\n\t\tconnection->state = GHTTPConnecting;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n}\n\n/***************\n** CONNECTING **\n***************/\n// [CHOSEN, not recovered] OpenBF2 local change (LOCAL_CHANGES.md): a connect gives up after this\n// many milliseconds with GHTTPConnectFailed. The SDK waits for the operating system's TCP timeout\n// (75 s on macOS, about 21 s on Windows) when a host name resolves to an address that never\n// answers; BF2 sends most of its stats requests blocking, so the menu is frozen meanwhile.\n#define GHI_CONNECT_TIMEOUT 5000\n\nvoid ghiDoConnecting\n(\n\tGHIConnection * connection\n)\n{\n\tint rcode;\n\tSOCKADDR_IN address;\n\tint writeFlag;\n\tint exceptFlag;\n\n\tgsDebugFormat(GSIDebugCat_HTTP, GSIDebugType_State, GSIDebugLevel_Comment, \"Connecting\\n\");\n\n\t// If we don't have a socket yet, set it up.\n\t////////////////////////////////////////////\n\tif(connection->socket == INVALID_SOCKET)\n\t{\n\t\t// Create the socket.\n\t\t/////////////////////\n\t\tconnection->socket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);\n\t\tif(connection->socket == INVALID_SOCKET)\n\t\t{\n\t\t\tconnection->completed = GHTTPTrue;\n\t\t\tconnection->result = GHTTPSocketFailed;\n\t\t\tconnection->socketError = GOAGetLastError(connection->socket);\n\t\t\treturn;\n\t\t}\n\n\t\t// Set the socket to non-blocking.\n\t\t//////////////////////////////////\n\t\tif(!SetSockBlocking(connection->socket, 0))\n\t\t{\n\t\t\tconnection->completed = GHTTPTrue;\n\t\t\tconnection->result = GHTTPSocketFailed;\n\t\t\tconnection->socketError = GOAGetLastError(connection->socket);\n\t\t\treturn;\n\t\t}\n\n\t\t// If throttling, use a small receive buffer.\n\t\t/////////////////////////////////////////////\n\t\tif(connection->throttle)\n\t\t\tSetReceiveBufferSize(connection->socket, ghiThrottleBufferSize);\n\n\t\t// Setup the server address.\n\t\t////////////////////////////\n\t\tmemset(&address, 0, sizeof(SOCKADDR_IN));\n\t\taddress.sin_family = AF_INET;\n\t\tif (connection->proxyOverrideServer)\n\t\t\taddress.sin_port = htons(connection->proxyOverridePort);\n\t\telse if(ghiProxyAddress)\n\t\t\taddress.sin_port = htons(ghiProxyPort);\n\t\telse\n\t\t\taddress.sin_port = htons(connection->serverPort);\n\t\taddress.sin_addr.s_addr = connection->serverIP;\n\n\t\t// Start the connect.\n\t\t/////////////////////\n\t\trcode = connect(connection->socket, (SOCKADDR *)&address, sizeof(address));\n\t\tif(gsiSocketIsError(rcode))\n\t\t{\n\t\t\tint socketError = GOAGetLastError(connection->socket);\n\t\t\tif((socketError != WSAEWOULDBLOCK) && (socketError != WSAEINPROGRESS) && (socketError != WSAETIMEDOUT))\n\t\t\t{\n\t\t\t\tconnection->completed = GHTTPTrue;\n\t\t\t\tconnection->result = GHTTPConnectFailed;\n\t\t\t\tconnection->socketError = socketError;\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\t}\n\n\t// Check if the connect has completed.\n\t//////////////////////////////////////\n\trcode = GSISocketSelect(connection->socket, NULL, &writeFlag, &exceptFlag);\n\tif((gsiSocketIsError(rcode)) || ((rcode == 1) && exceptFlag))\n\t{\n\t\tconnection->completed = GHTTPTrue;\n\t\tconnection->result = GHTTPConnectFailed;\n\t\tif(gsiSocketIsError(rcode))\n\t\t\tconnection->socketError = GOAGetLastError(connection->socket);\n\t\telse\n\t\t\tconnection->socketError = 0;\n\t\treturn;\n\t}\n\n\t// Check if we're connected.\n\t////////////////////////////\n\tif((rcode == 1) && writeFlag)\n\t{\n\t\t// Progress.\n\t\t////////////\n\t\tif (connection->encryptor.mEngine == GHTTPEncryptionEngine_None)\n\t\t\tconnection->state = (GHTTPState)3;\n\t\telse\n\t\t\tconnection->state = (GHTTPState)2;\n\t\tghiCallProgressCallback(connection, NULL, 0);\n\t}\n",
+      "old": "\tGSI_UNUSED(oldPos);\n"
     }
   ],
   "version": 1

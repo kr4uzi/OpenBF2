@@ -148,16 +148,16 @@ public:
 struct Edge
 {
     int first, second, index;
+    Edge(int a, int b, int i)  // [CHOSEN, not recovered] constructor inferred from single temporary, names chosen
+        : first(b < a ? b : a), second(b < a ? a : b), index(i) /* RECON: unverified */ {}  // [CHOSEN, not recovered] comparison spelling chosen by operand order
     bool operator<(const Edge& other) const
     /* RECON: unverified */ {
         return first == other.first ? second < other.second : first < other.first;
     }
 };
 
- 
- 
- 
- 
+
+
 IAIObject* getIAIObject(world::IObject* object)
 {
     IAIObject* aiObject = static_cast<IAIObject*>(object->getAIComponent());    
@@ -1487,12 +1487,21 @@ void BFObjectEnvironment::damageSeverelyDamagedVehicles()
  
 void BFObjectEnvironment::createMeshFromObject(world::ICollisionMesh* collision, int lod,
                                                const Mat4& transform, Mesh& mesh) const
-/* RECON: different 33:30279 */ {
+{
     const Vec3* const vertices = static_cast<const Vec3*>(collision->getVertexVector(lod));
     const int vertexCount = static_cast<int>(collision->getVertexCount(lod));
     mesh.vertices.reserve(static_cast<unsigned int>(vertexCount));
     for (int i = 0; i < vertexCount; ++i)
-        mesh.vertices.push_back(transformPoint(vertices[i], transform));
+    {
+        const Vec3& v = vertices[i];  // [CHOSEN, not recovered] local reference, name chosen
+        const float x = v.x;  // [CHOSEN, not recovered] coordinate local, load order shown
+        const float y = v.y;  // [CHOSEN, not recovered] coordinate local, load order shown
+        const float z = v.z;  // [CHOSEN, not recovered] coordinate local, load order shown
+        mesh.vertices.push_back(Vec3(  // [CHOSEN, not recovered] transformation written out, original form unknown
+            transform.m[0] * x + transform.m[4] * y + transform.m[8] * z + transform.m[12],  // [CHOSEN, not recovered] operand order chosen
+            transform.m[1] * x + transform.m[5] * y + transform.m[9] * z + transform.m[13],  // [CHOSEN, not recovered] operand order chosen
+            transform.m[2] * x + transform.m[6] * y + transform.m[10] * z + transform.m[14]));  // [CHOSEN, not recovered] operand order chosen
+    }
 
     std::set<Edge> uniqueEdges;
     const int faceCount = collision->getFaceCount(lod);
@@ -1506,10 +1515,8 @@ void BFObjectEnvironment::createMeshFromObject(world::ICollisionMesh* collision,
         for (int j = 0; j <= 2; ++j)
         {
             const int current = faces[i].indices[j];
-            const Edge edge = {previous < current ? previous : current,
-                               current < previous ? previous : current,
-                               static_cast<int>(mesh.edges.size())};
-            const std::pair<std::set<Edge>::iterator, bool> inserted = uniqueEdges.insert(edge);
+            const std::pair<std::set<Edge>::iterator, bool> inserted =  // [CHOSEN, not recovered] local name and constness kept
+                uniqueEdges.insert(Edge(previous, current, static_cast<int>(mesh.edges.size())));  // [CHOSEN, not recovered] unnamed temporary chosen
             if (inserted.second)
                 mesh.edges.push_back(std::make_pair(inserted.first->first, inserted.first->second));
             insert_in_triple(triangle, 2 - j, inserted.first->index);

@@ -451,6 +451,66 @@
     {
       "new": "            {\n                ++collision; // [CHOSEN, not recovered] prefix increment form unproven\n            }\n",
       "old": "                ++collision;\n"
+    },
+    {
+      "new": "namespace world { extern IBase* scoreManager; }          \nextern bool g_godMode; // [CHOSEN, not recovered] bool inferred from byte test\n\n",
+      "old": "namespace world { extern IBase* scoreManager; }          \n\n"
+    },
+    {
+      "new": "\n",
+      "old": "    const bool g_damageDebugLocalPlayer = false;\n"
+    },
+    {
+      "new": "    if (amount == 0.0f) // [CHOSEN, not recovered] separate early returns inferred from branches\n",
+      "old": "    if (amount == 0.0f)\n"
+    },
+    {
+      "new": "    if (m_hitPoints <= -m_template->m_wreckHitPoints) // [CHOSEN, not recovered] guard form inferred from unordered comparison\n",
+      "old": "    if (!(-m_template->m_wreckHitPoints < m_hitPoints))\n"
+    },
+    {
+      "new": "    if (isInvunerable()) // [CHOSEN, not recovered] virtual call identified by slot\n        return;\n    if (!gameLogic->isServer()) // [CHOSEN, not recovered] virtual call identified by slot\n        return;\n\n",
+      "old": "    if (isInvunerable())\n        return;\n    if (!gameLogic->isServer())\n        return;\n\n"
+    },
+    {
+      "new": "    const float hitPoints = m_hitPoints; // [CHOSEN, not recovered] local inferred from retained value\n    if (hitPoints > 0.0f && amount > hitPoints) // [CHOSEN, not recovered] combined condition follows two comparisons\n",
+      "old": "    const float hitPoints = m_hitPoints;\n    IObject* obj = m_object;\n    if (!(hitPoints <= 0.0f || amount <= hitPoints))\n"
+    },
+    {
+      "new": "        const bool stationary = (m_object->getFlags() & IObject::OFHasMobilePhysics) == 0; // [CHOSEN, not recovered] accessor and flag name inferred\n        float scale = stationary ? 0.5f : 0.1f; // [CHOSEN, not recovered] ternary and nonmobile factor inferred\n        float limit = stationary ? 0.8f : 0.1f; // [CHOSEN, not recovered] ternary and nonmobile limit inferred\n",
+      "old": "        float a = 0.1f, b = 0.1f;\n        if ((object_detail::LayoutAccess::flags(obj) & 8) == 0)\n        {\n            a = 0.5f;\n            b = 0.8f;\n        }\n"
+    },
+    {
+      "new": "            scale = 0.9f; // [CHOSEN, not recovered] unconfirmed override retained from reconstruction\n            limit = 0.9f; // [CHOSEN, not recovered] unconfirmed override retained from reconstruction\n",
+      "old": "            a = 0.9f;\n            b = 0.9f;\n"
+    },
+    {
+      "new": "        const float difference = hitPoints - amount; // [CHOSEN, not recovered] local inferred from early subtraction\n        const float maxOver = m_template->m_wreckHitPoints * limit; // [CHOSEN, not recovered] local and product order inferred\n        float over = fabsf(difference) * scale; // [CHOSEN, not recovered] absolute value and product form inferred\n        if (over > maxOver) // [CHOSEN, not recovered] clamp form inferred from conditional move\n",
+      "old": "        const float maxOver = b * m_template->m_wreckHitPoints;\n        float over = a * fabsf(hitPoints - amount);\n        if (over > maxOver)\n"
+    },
+    {
+      "new": "        amount = hitPoints + over; // [CHOSEN, not recovered] sum operand order inferred\n",
+      "old": "        amount = hitPoints + over;\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] same copy path as UpdateUpSideDownDamage\n    TransformCopy transform(m_object->getAbsoluteTransformation()); // [CHOSEN, not recovered] existing helper matches row initialization\n    Mat4& rotation = *reinterpret_cast<Mat4*>(&transform); // [CHOSEN, not recovered] view four rows as Mat4\n    { // [CHOSEN, not recovered] temporary lifetime inferred from stack reuse\n        const TransformCopy source(rotation); // [CHOSEN, not recovered] existing helper for second row copy\n        rotation.setTranspose(*reinterpret_cast<const Mat4*>(&source)); // [CHOSEN, not recovered] view copied rows as Mat4\n    }\n#else // [CHOSEN, not recovered] other builds lack TransformCopy\n    Mat4 rotation = m_object->getAbsoluteTransformation(); // [CHOSEN, not recovered] equivalent copy for other builds\n    rotation.setTranspose(Mat4(rotation)); // [CHOSEN, not recovered] equivalent transpose for other builds\n#endif // [CHOSEN, not recovered] matches existing helper guard\n    const float x = m_lastHitPlace.x, y = m_lastHitPlace.y, z = m_lastHitPlace.z; // [CHOSEN, not recovered] locals inferred from initial loads\n    const float lx = rotation.m[0] * x + rotation.m[4] * y + rotation.m[8] * z; // [CHOSEN, not recovered] local and operand order inferred\n    const float ly = rotation.m[1] * x + rotation.m[5] * y + rotation.m[9] * z; // [CHOSEN, not recovered] local and operand order inferred\n    const float lz = rotation.m[2] * x + rotation.m[6] * y + rotation.m[10] * z; // [CHOSEN, not recovered] local and operand order inferred\n    m_lastHitPlace.set(lx, ly, lz); // [CHOSEN, not recovered] setter inferred from three stores\n    const Vec3 hit = m_lastHitPlace; // [CHOSEN, not recovered] copy form inferred from stack stores\n    if (hit.z > 1.0f) // [CHOSEN, not recovered] nested tests inferred from branch destinations\n",
+      "old": "     \n    const Mat4& t = obj->getAbsoluteTransformation();                           \n    Mat4 copy = t;\n    Mat4 transposed;\n    transposed.m[0] = copy.m[0];  transposed.m[1] = copy.m[4];  transposed.m[2] = copy.m[8];   transposed.m[3] = copy.m[12];\n    transposed.m[4] = copy.m[1];  transposed.m[5] = copy.m[5];  transposed.m[6] = copy.m[9];   transposed.m[7] = copy.m[13];\n    transposed.m[8] = copy.m[2];  transposed.m[9] = copy.m[6];  transposed.m[10] = copy.m[10]; transposed.m[11] = copy.m[14];\n    transposed.m[12] = copy.m[3]; transposed.m[13] = copy.m[7]; transposed.m[14] = copy.m[11]; transposed.m[15] = copy.m[15];\n    const float px = m_lastHitPlace.x, py = m_lastHitPlace.y, pz = m_lastHitPlace.z;\n    const float lx = transposed.m[4] * py + transposed.m[0] * px + transposed.m[8] * pz;\n    const float ly = transposed.m[5] * py + transposed.m[1] * px + transposed.m[9] * pz;\n    const float lz = py * transposed.m[6] + px * transposed.m[2] + pz * transposed.m[10];\n    m_lastHitPlace.x = lx;\n    m_lastHitPlace.y = ly;\n    m_lastHitPlace.z = lz;\n    if (lz > 1.0f)\n"
+    },
+    {
+      "new": "        if (hit.x > 0.0f) // [CHOSEN, not recovered] positive side first for fallthrough\n            m_dword230 = amount + m_dword230; // [CHOSEN, not recovered] sum order follows amount load\n",
+      "old": "        if (lx <= 0.0f)\n            m_dword22C = amount + m_dword22C;\n"
+    },
+    {
+      "new": "            m_dword22C = amount + m_dword22C; // [CHOSEN, not recovered] sum order follows amount load\n",
+      "old": "            m_dword230 = amount + m_dword230;\n"
+    },
+    {
+      "new": "    m_healAccumulated = 0.0f;\n    bool spectacular = false; // [CHOSEN, not recovered] local inferred from shared boolean store\n    if (perpetrator) // [CHOSEN, not recovered] conditional assignment form retained\n        spectacular = checkIfSpectacularHit(amount); // [CHOSEN, not recovered] local holds return before store\n    m_byte238 = spectacular; // [CHOSEN, not recovered] local inferred from shared boolean store\n    if (perpetrator && g_godMode) // [CHOSEN, not recovered] combined condition inferred from successive tests\n",
+      "old": "    m_healAccumulated = 0;\n    bool spectacular = false;\n    if (perpetrator)\n        spectacular = checkIfSpectacularHit(amount);\n    m_byte238 = spectacular;\n    if (perpetrator && g_damageDebugLocalPlayer)\n"
+    },
+    {
+      "new": "    _setHitPoints(m_hitPoints - amount);\n    m_healAccumulated = 0.0f; // [CHOSEN, not recovered] reset guessed, function not exact\n    bool spectacular = false; // [CHOSEN, not recovered] local inferred from shared boolean store\n",
+      "old": "    _setHitPoints(m_hitPoints - amount);\n    m_healAccumulated = 0.0f;\n    bool spectacular = false; // [CHOSEN, not recovered] local inferred from shared boolean store\n"
     }
   ],
   "version": 1

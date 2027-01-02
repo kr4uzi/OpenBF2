@@ -6,8 +6,8 @@
 
 | Production measure | Exact | Inexact | Library | Remaining | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Unique function bytes | 2,688,626 | 2,204,507 | 0 | 3,387,980 | 8,281,113 |
-| Function symbols | 22,898 | 4,745 | 2 | 21,089 | 48,734 |
+| Unique function bytes | 2,692,449 | 2,200,684 | 0 | 3,387,980 | 8,281,113 |
+| Function symbols | 22,903 | 4,740 | 2 | 21,089 | 48,734 |
 
 **Joint check** · Partial with 226 uncovered units.
 

@@ -307,6 +307,46 @@
     {
       "new": "    }\n#endif // [CHOSEN, not recovered] retained alternate build outside this listing\n    return m; // [CHOSEN, not recovered] follow reference return of rotation functions\n}\n",
       "old": "    }\n#endif\n}\n"
+    },
+    {
+      "new": "namespace hfe {\n\nstatic inline void setMatrixRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] moved existing setter before constructor calls\n{ // [CHOSEN, not recovered] pointer stores preserve identity row order\n    row[0] = x; // [CHOSEN, not recovered] pointer stores preserve identity row order\n    row[1] = y; // [CHOSEN, not recovered] pointer stores preserve identity row order\n    row[2] = z; // [CHOSEN, not recovered] pointer stores preserve identity row order\n    row[3] = w; // [CHOSEN, not recovered] pointer stores preserve identity row order\n} // [CHOSEN, not recovered] pointer stores preserve identity row order\n\n",
+      "old": "namespace hfe {\n\n"
+    },
+    {
+      "new": "        copyMatrixRow(value, 3, row3);\n    }\n\n    MatrixValue(const Vec3& right, const Vec3& up, const Vec3& line) // [CHOSEN, not recovered] model zeroing and loading the basis rows\n    { // [CHOSEN, not recovered] model zeroing and loading the basis rows\n        MatrixRow* row = reinterpret_cast<MatrixRow*>(value.m); // [CHOSEN, not recovered] model zeroing and loading the basis rows\n        for (int i = 3; i != -1; --i, ++row) // [CHOSEN, not recovered] model zeroing and loading the basis rows\n            row->set(0.0f, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] model zeroing and loading the basis rows\n        const float* v = &right.x; // [CHOSEN, not recovered] model zeroing and loading the basis rows\n        setMatrixRow(&value.m[0], v[0], v[1], v[2], 0.0f); // [CHOSEN, not recovered] model zeroing and loading the basis rows\n        v = &up.x; // [CHOSEN, not recovered] model zeroing and loading the basis rows\n        setMatrixRow(&value.m[4], v[0], v[1], v[2], 0.0f); // [CHOSEN, not recovered] model zeroing and loading the basis rows\n        v = &line.x; // [CHOSEN, not recovered] model zeroing and loading the basis rows\n        setMatrixRow(&value.m[8], v[0], v[1], v[2], 0.0f); // [CHOSEN, not recovered] model zeroing and loading the basis rows\n        setMatrixRow(&value.m[12], 0.0f, 0.0f, 0.0f, 1.0f); // [CHOSEN, not recovered] model zeroing and loading the basis rows\n    } // [CHOSEN, not recovered] model zeroing and loading the basis rows\n\n    explicit MatrixValue(const Mat4& source) // [CHOSEN, not recovered] model zeroing then copying each row\n    { // [CHOSEN, not recovered] model zeroing then copying each row\n        MatrixRow* row = reinterpret_cast<MatrixRow*>(value.m); // [CHOSEN, not recovered] model zeroing then copying each row\n        for (int i = 3; i != -1; --i, ++row) // [CHOSEN, not recovered] model zeroing then copying each row\n            row->set(0.0f, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] model zeroing then copying each row\n        setMatrixRow(&value.m[0], source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] model zeroing then copying each row\n        setMatrixRow(&value.m[4], source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] model zeroing then copying each row\n        setMatrixRow(&value.m[8], source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] model zeroing then copying each row\n        setMatrixRow(&value.m[12], source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] model zeroing then copying each row\n    } // [CHOSEN, not recovered] model zeroing then copying each row\n};\n\n",
+      "old": "        copyMatrixRow(value, 3, row3);\n    }\n};\n\n"
+    },
+    {
+      "new": "void setRotateAboutLine(Mat4& m, float degrees, const Vec3& axis) // [CHOSEN, not recovered] retain declared void return type\n",
+      "old": "void setRotateAboutLine(Mat4& m, float degrees, const Vec3& axis)\n"
+    },
+    {
+      "new": "    Vec3 up(0.0f, 0.0f, 1.0f); // [CHOSEN, not recovered] construct initial up vector directly\n    Vec3 line = axis; // [CHOSEN, not recovered] copy constructor fits three component loads\n    if (fabsf(line.x) < 0.1f && fabsf(line.y) < 0.1f) // [CHOSEN, not recovered] retain existing tolerance for both comparisons\n",
+      "old": "     \n    Vec3 up;\n    up.x = 0.0f; up.y = 0.0f; up.z = 1.0f;\n\n    Vec3 line = axis;\n    if (fabsf(line.x) < 0.1f && fabsf(line.y) < 0.1f)\n"
+    },
+    {
+      "new": "        up.y = 1.0f; // [CHOSEN, not recovered] retain separate fallback component stores\n        up.z = 0.0f; // [CHOSEN, not recovered] retain separate fallback component stores\n",
+      "old": "         \n        up.y = 1.0f;\n        up.z = 0.0f;\n"
+    },
+    {
+      "new": "    Vec3 right; // [CHOSEN, not recovered] constructor supplies all three zero stores\n    Vec3& forward = line; // [CHOSEN, not recovered] use line as mutable forward vector\n    right.makeOrthonormalBasis(forward, up); // [CHOSEN, not recovered] use line as mutable forward vector\n",
+      "old": "    Vec3 right;\n    right.x = 0.0f; right.y = 0.0f; right.z = 0.0f;\n    right.makeOrthonormalBasis(line, up);             \n"
+    },
+    {
+      "new": "    MatrixValue basis(right, up, forward); // [CHOSEN, not recovered] local constructor for three basis vectors\n    m.setInverse(basis.value); // [CHOSEN, not recovered] use matrix inside basis wrapper\n",
+      "old": "     \n    Mat4 basis;\n    for (int i = 0; i < 16; ++i) basis.m[i] = 0.0f;\n    basis.m[0] = right.x; basis.m[1] = right.y; basis.m[2]  = right.z; basis.m[3]  = 0.0f;\n    basis.m[4] = up.x;    basis.m[5] = up.y;    basis.m[6]  = up.z;    basis.m[7]  = 0.0f;\n    basis.m[8] = line.x;  basis.m[9] = line.y;  basis.m[10] = line.z;\n    basis.m[11] = basis.m[12] = basis.m[13] = basis.m[14] = 0.0f;\n    basis.m[15] = 1.0f;\n"
+    },
+    {
+      "new": "    Mat4 rotation; // [CHOSEN, not recovered] local matrix for Z rotation\n    MatrixRow* row = reinterpret_cast<MatrixRow*>(rotation.m); // [CHOSEN, not recovered] follow operator multiply row initialization\n    for (int i = 3; i != -1; --i, ++row) // [CHOSEN, not recovered] follow operator multiply row initialization\n        row->set(0.0f, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] follow operator multiply row initialization\n    rotation.m[0] = rotation.m[5] = rotation.m[10] = rotation.m[15] = 1.0f; // [CHOSEN, not recovered] chained assignment for descending diagonal stores\n",
+      "old": "    m.setInverse(basis);\n\n    Mat4 rotation = Mat4::getIdentity();\n"
+    },
+    {
+      "new": "    m.rotMult(MatrixValue(m).value, rotation); // [CHOSEN, not recovered] copy matrix before rotation multiply\n    m.mult(MatrixValue(m).value, basis.value); // [CHOSEN, not recovered] copy matrix before affine multiply\n",
+      "old": "    Mat4 scratch = m;\n    m.rotMult(scratch, rotation);\n\n    scratch = m;\n    m.mult(scratch, basis);\n"
+    },
+    {
+      "new": "",
+      "old": "static inline void setMatrixRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] pointer stores preserve identity row order\n{ // [CHOSEN, not recovered] pointer stores preserve identity row order\n    row[0] = x; // [CHOSEN, not recovered] pointer stores preserve identity row order\n    row[1] = y; // [CHOSEN, not recovered] pointer stores preserve identity row order\n    row[2] = z; // [CHOSEN, not recovered] pointer stores preserve identity row order\n    row[3] = w; // [CHOSEN, not recovered] pointer stores preserve identity row order\n} // [CHOSEN, not recovered] pointer stores preserve identity row order\n\n"
     }
   ],
   "version": 1

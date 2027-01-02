@@ -65,6 +65,7 @@ namespace hfe {
 
 namespace world { extern IBase* heightmapCluster; }      
 namespace world { extern IBase* scoreManager; }          
+extern bool g_godMode; // [CHOSEN, not recovered] bool inferred from byte test
 
 namespace world {
 
@@ -1109,7 +1110,7 @@ namespace {
     float* const g_armorMaxSoldierWreckTime       = hfe::Vars::getFloat("armor-max-soldier-wrecktime", 60.0f);         
 
      
-    const bool g_damageDebugLocalPlayer = false;
+
 
      
      
@@ -1201,67 +1202,66 @@ DamageFromPlayer::DamageFromPlayer(IPlayer* p, float a, double t)
  
 void ArmorGLComp::damage(float amount, IPlayer* perpetrator)
 /* RECON: different 33:10831 */ {
-    if (amount == 0.0f)
+    if (amount == 0.0f) // [CHOSEN, not recovered] separate early returns inferred from branches
         return;
-    if (!(-m_template->m_wreckHitPoints < m_hitPoints))
+    if (m_hitPoints <= -m_template->m_wreckHitPoints) // [CHOSEN, not recovered] guard form inferred from unordered comparison
         return;
-    if (isInvunerable())
+    if (isInvunerable()) // [CHOSEN, not recovered] virtual call identified by slot
         return;
-    if (!gameLogic->isServer())
+    if (!gameLogic->isServer()) // [CHOSEN, not recovered] virtual call identified by slot
         return;
 
-    const float hitPoints = m_hitPoints;
-    IObject* obj = m_object;
-    if (!(hitPoints <= 0.0f || amount <= hitPoints))
+    const float hitPoints = m_hitPoints; // [CHOSEN, not recovered] local inferred from retained value
+    if (hitPoints > 0.0f && amount > hitPoints) // [CHOSEN, not recovered] combined condition follows two comparisons
     {
-        float a = 0.1f, b = 0.1f;
-        if ((object_detail::LayoutAccess::flags(obj) & 8) == 0)
-        {
-            a = 0.5f;
-            b = 0.8f;
-        }
+        const bool stationary = (m_object->getFlags() & IObject::OFHasMobilePhysics) == 0; // [CHOSEN, not recovered] accessor and flag name inferred
+        float scale = stationary ? 0.5f : 0.1f; // [CHOSEN, not recovered] ternary and nonmobile factor inferred
+        float limit = stationary ? 0.8f : 0.1f; // [CHOSEN, not recovered] ternary and nonmobile limit inferred
         if (!m_template->m_canBeDestroyed)
         {
-            a = 0.9f;
-            b = 0.9f;
+            scale = 0.9f; // [CHOSEN, not recovered] unconfirmed override retained from reconstruction
+            limit = 0.9f; // [CHOSEN, not recovered] unconfirmed override retained from reconstruction
         }
-        const float maxOver = b * m_template->m_wreckHitPoints;
-        float over = a * fabsf(hitPoints - amount);
-        if (over > maxOver)
+        const float difference = hitPoints - amount; // [CHOSEN, not recovered] local inferred from early subtraction
+        const float maxOver = m_template->m_wreckHitPoints * limit; // [CHOSEN, not recovered] local and product order inferred
+        float over = fabsf(difference) * scale; // [CHOSEN, not recovered] absolute value and product form inferred
+        if (over > maxOver) // [CHOSEN, not recovered] clamp form inferred from conditional move
             over = maxOver;
-        amount = hitPoints + over;
+        amount = hitPoints + over; // [CHOSEN, not recovered] sum operand order inferred
     }
 
-     
-    const Mat4& t = obj->getAbsoluteTransformation();                           
-    Mat4 copy = t;
-    Mat4 transposed;
-    transposed.m[0] = copy.m[0];  transposed.m[1] = copy.m[4];  transposed.m[2] = copy.m[8];   transposed.m[3] = copy.m[12];
-    transposed.m[4] = copy.m[1];  transposed.m[5] = copy.m[5];  transposed.m[6] = copy.m[9];   transposed.m[7] = copy.m[13];
-    transposed.m[8] = copy.m[2];  transposed.m[9] = copy.m[6];  transposed.m[10] = copy.m[10]; transposed.m[11] = copy.m[14];
-    transposed.m[12] = copy.m[3]; transposed.m[13] = copy.m[7]; transposed.m[14] = copy.m[11]; transposed.m[15] = copy.m[15];
-    const float px = m_lastHitPlace.x, py = m_lastHitPlace.y, pz = m_lastHitPlace.z;
-    const float lx = transposed.m[4] * py + transposed.m[0] * px + transposed.m[8] * pz;
-    const float ly = transposed.m[5] * py + transposed.m[1] * px + transposed.m[9] * pz;
-    const float lz = py * transposed.m[6] + px * transposed.m[2] + pz * transposed.m[10];
-    m_lastHitPlace.x = lx;
-    m_lastHitPlace.y = ly;
-    m_lastHitPlace.z = lz;
-    if (lz > 1.0f)
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] same copy path as UpdateUpSideDownDamage
+    TransformCopy transform(m_object->getAbsoluteTransformation()); // [CHOSEN, not recovered] existing helper matches row initialization
+    Mat4& rotation = *reinterpret_cast<Mat4*>(&transform); // [CHOSEN, not recovered] view four rows as Mat4
+    { // [CHOSEN, not recovered] temporary lifetime inferred from stack reuse
+        const TransformCopy source(rotation); // [CHOSEN, not recovered] existing helper for second row copy
+        rotation.setTranspose(*reinterpret_cast<const Mat4*>(&source)); // [CHOSEN, not recovered] view copied rows as Mat4
+    }
+#else // [CHOSEN, not recovered] other builds lack TransformCopy
+    Mat4 rotation = m_object->getAbsoluteTransformation(); // [CHOSEN, not recovered] equivalent copy for other builds
+    rotation.setTranspose(Mat4(rotation)); // [CHOSEN, not recovered] equivalent transpose for other builds
+#endif // [CHOSEN, not recovered] matches existing helper guard
+    const float x = m_lastHitPlace.x, y = m_lastHitPlace.y, z = m_lastHitPlace.z; // [CHOSEN, not recovered] locals inferred from initial loads
+    const float lx = rotation.m[0] * x + rotation.m[4] * y + rotation.m[8] * z; // [CHOSEN, not recovered] local and operand order inferred
+    const float ly = rotation.m[1] * x + rotation.m[5] * y + rotation.m[9] * z; // [CHOSEN, not recovered] local and operand order inferred
+    const float lz = rotation.m[2] * x + rotation.m[6] * y + rotation.m[10] * z; // [CHOSEN, not recovered] local and operand order inferred
+    m_lastHitPlace.set(lx, ly, lz); // [CHOSEN, not recovered] setter inferred from three stores
+    const Vec3 hit = m_lastHitPlace; // [CHOSEN, not recovered] copy form inferred from stack stores
+    if (hit.z > 1.0f) // [CHOSEN, not recovered] nested tests inferred from branch destinations
     {
-        if (lx <= 0.0f)
-            m_dword22C = amount + m_dword22C;
+        if (hit.x > 0.0f) // [CHOSEN, not recovered] positive side first for fallthrough
+            m_dword230 = amount + m_dword230; // [CHOSEN, not recovered] sum order follows amount load
         else
-            m_dword230 = amount + m_dword230;
+            m_dword22C = amount + m_dword22C; // [CHOSEN, not recovered] sum order follows amount load
     }
 
     _setHitPoints(m_hitPoints - amount);
-    m_healAccumulated = 0;
-    bool spectacular = false;
-    if (perpetrator)
-        spectacular = checkIfSpectacularHit(amount);
-    m_byte238 = spectacular;
-    if (perpetrator && g_damageDebugLocalPlayer)
+    m_healAccumulated = 0.0f; // [CHOSEN, not recovered] reset guessed, function not exact
+    bool spectacular = false; // [CHOSEN, not recovered] local inferred from shared boolean store
+    if (perpetrator) // [CHOSEN, not recovered] conditional assignment form retained
+        spectacular = checkIfSpectacularHit(amount); // [CHOSEN, not recovered] local holds return before store
+    m_byte238 = spectacular; // [CHOSEN, not recovered] local inferred from shared boolean store
+    if (perpetrator && g_godMode) // [CHOSEN, not recovered] combined condition inferred from successive tests
         m_byte238 = true;
     damageCheckPerputrator(perpetrator, amount);
 }

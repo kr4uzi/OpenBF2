@@ -671,6 +671,78 @@
     {
       "new": "            world::IObject* root = world::getRootParent(left->second);\n            if (world::object_detail::LayoutAccess::createdOnLoad(root))\n                continue; // [CHOSEN, not recovered] statement form fits the branch layout\n            if (root->getFlags() & 0x20)\n                continue; // [CHOSEN, not recovered] statement form fits the branch layout\n\n            const std::string& name = root->getTemplate()->getName();\n            Debug(DEBUGTYPE_7, \"Game/GameLogic/GameLogic.cpp\", 970).getStream() // [CHOSEN, not recovered] getStream form chosen for register state\n                << \"leaked object during reset (possible hierarchy change during destroy):\" << name;\n",
       "old": "            world::IObject* root = world::getRootParent(it->second);\n            if (!world::object_detail::LayoutAccess::createdOnLoad(root) && (root->getFlags() & 0x20) == 0)\n            {\n                const std::string& name = root->getTemplate()->getName();       \n                Debug(DEBUGTYPE_7, \"Game/GameLogic/GameLogic.cpp\", 970)    \n                    << \"leaked object during reset (possible hierarchy change during destroy):\" << name;\n            }\n"
+    },
+    {
+      "new": " \nstatic inline void queryWeaponObject(world::IObject* object, world::IWeaponObject*& weapon) // [CHOSEN, not recovered] invented helper name and signature\n{ // [CHOSEN, not recovered] invented helper scope\n    weapon = static_cast<world::IWeaponObject*>(object->queryInterface(world::IID_IWeaponObject)); // [CHOSEN, not recovered] invented helper body\n} // [CHOSEN, not recovered] end of invented helper\n\nbool GameLogic::replenishAmmo(world::IObject* object, float amount, world::IPlayer* player,\n",
+      "old": " \nbool GameLogic::replenishAmmo(world::IObject* object, float amount, world::IPlayer* player,\n"
+    },
+    {
+      "new": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/GameLogic.cpp\", 2918).getStream() // [CHOSEN, not recovered] getStream form instead of operator\n",
+      "old": "        Debug(DEBUGTYPE_6, \"Game/GameLogic/GameLogic.cpp\", 2918, __FILE__)\n"
+    },
+    {
+      "new": "            << \"Can't repl from client!\";\n        return false;\n    }\n    if (!object) // [CHOSEN, not recovered] object and status tested separately\n        return false;\n    if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x34) != 1) // [CHOSEN, not recovered] raw access follows getGameStatus\n        return false;\n\n",
+      "old": "            << \"Can't repl from client!\";\n        return false;\n    }\n    if (!object || m_gameStatus != 1)                                     \n        return false;\n\n"
+    },
+    {
+      "new": "    const float maxReplenish = 100.0f; // [CHOSEN, not recovered] named limit set before the call\n    const float wanted = // [CHOSEN, not recovered] separate local for unclamped amount\n",
+      "old": "    float replenish =\n"
+    },
+    {
+      "new": "                           static_cast<unsigned int>(materialB)) * amount;\n    const float replenish = wanted > maxReplenish ? maxReplenish : wanted; // [CHOSEN, not recovered] conditional form of the clamp\n",
+      "old": "                           static_cast<unsigned int>(materialB)) * amount;    \n    if (replenish > 100.0f)\n        replenish = 100.0f;\n"
+    },
+    {
+      "new": "    bool anyTaken = false;\n    world::IPlayerControlObject* const pco = owningPlayerControlObject(object); // [CHOSEN, not recovered] existing helper matches parent walk\n    bool someoneElse = false;\n",
+      "old": "    world::IPlayerControlObject* pco = 0;\n    for (world::IObject* o = object; o; o = world::object_detail::LayoutAccess::parent(o))\n    {\n        pco = static_cast<world::IPlayerControlObject*>(\n            o->queryInterface(world::IID_IPlayerControlObject));            \n        if (pco)\n            break;\n    }\n"
+    },
+    {
+      "new": "        if (pco && pco->getAmmoStatus() <= 14)\n            return true;\n        return false;\n",
+      "old": "        if (!pco)\n            return false;\n        return pco->getAmmoStatus() <= 14;                                  \n"
+    },
+    {
+      "new": "",
+      "old": "    bool anyTaken = false;\n    bool someoneElse = false;\n"
+    },
+    {
+      "new": "        typedef std::map<int, world::IPlayerControlObject*> PcoMap; // [CHOSEN, not recovered] local typedef name\n        const PcoMap* const pcos = pco->getPcos(); // [CHOSEN, not recovered] const map keeps end in register\n        PcoMap::const_iterator it(0); // [CHOSEN, not recovered] null start follows findBestTargetObject\n        for (it = pcos->begin(); it != pcos->end(); ++it)\n",
+      "old": "        std::map<int, world::IPlayerControlObject*>* const pcos = pco->getPcos();    \n        for (std::map<int, world::IPlayerControlObject*>::iterator it = pcos->begin();\n             it != pcos->end(); ++it)\n"
+    },
+    {
+      "new": "            if (it->second->getOccupingPlayer() != player)\n",
+      "old": "            world::IPlayerControlObject* const seat = it->second;\n            if (seat->getOccupingPlayer() != player)                        \n"
+    },
+    {
+      "new": "            const std::vector<world::IObject*>* const weapons = // [CHOSEN, not recovered] const vector like the const map\n                static_cast<const std::vector<world::IObject*>*>(it->second->getWeapons()); // [CHOSEN, not recovered] const vector like the const map\n            for (std::vector<world::IObject*>::const_iterator w = weapons->begin(); w != weapons->end(); ++w) // [CHOSEN, not recovered] const iterator over const vector\n",
+      "old": "            std::vector<world::IObject*>* const weapons =\n                static_cast<std::vector<world::IObject*>*>(seat->getWeapons());    \n            for (std::vector<world::IObject*>::iterator w = weapons->begin(); w != weapons->end(); ++w)\n"
+    },
+    {
+      "new": "                world::IWeaponObject* weapon; // [CHOSEN, not recovered] filled through helper reference\n                queryWeaponObject(*w, weapon); // [CHOSEN, not recovered] invented helper, null branch order only\n",
+      "old": "                world::IWeaponObject* const weapon = static_cast<world::IWeaponObject*>(\n                    (*w)->queryInterface(world::IID_IWeaponObject));\n"
+    },
+    {
+      "new": "                const float taken = replenish - weapon->reloadAmmoPercent(replenish, queryOnly); // [CHOSEN, not recovered] local name for the difference\n                anyTaken = anyTaken || taken > 0.0f;\n",
+      "old": "                const float left = weapon->reloadAmmoPercent(replenish, queryOnly);    \n                if (!anyTaken)\n                    anyTaken = replenish - left > 0.0f;\n"
+    },
+    {
+      "new": "    if (anyTaken) // [CHOSEN, not recovered] result returned through a test\n        return true; // [CHOSEN, not recovered] result returned through a test\n    return false; // [CHOSEN, not recovered] result returned through a test\n",
+      "old": "    return anyTaken;\n"
+    },
+    {
+      "new": "        if (pco && pco->getAmmoStatus() <= 14) // [CHOSEN, not recovered] ammo status test form unproven\n            return true; // [CHOSEN, not recovered] ammo status test form unproven\n        return false; // [CHOSEN, not recovered] ammo status test form unproven\n",
+      "old": "        if (pco && pco->getAmmoStatus() <= 14)\n            return true;\n        return false;\n"
+    },
+    {
+      "new": "        for (it = pcos->begin(); it != pcos->end(); ++it) // [CHOSEN, not recovered] statement form chosen, not recovered\n",
+      "old": "        for (it = pcos->begin(); it != pcos->end(); ++it)\n"
+    },
+    {
+      "new": "            if (it->second->getOccupingPlayer() != player) // [CHOSEN, not recovered] statement form chosen, not recovered\n",
+      "old": "            if (it->second->getOccupingPlayer() != player)\n"
+    },
+    {
+      "new": "                anyTaken = anyTaken || taken > 0.0f; // [CHOSEN, not recovered] statement form chosen, not recovered\n",
+      "old": "                anyTaken = anyTaken || taken > 0.0f;\n"
     }
   ],
   "version": 1

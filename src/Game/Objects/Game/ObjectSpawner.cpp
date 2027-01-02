@@ -735,13 +735,6 @@ int ObjectSpawner::spawnObject()
 
  
  
-void ObjectSpawner::playEffectOnObjectSpawner()
-/* RECON: different 33:58511 */ {
-    if (!m_effectOnSpawnTemplate)                                 
-        return;
-    const Vec3 up = V3(0.0f, 1.0f, 0.0f);
-    gameLogic->playEffect(getAbsolutePosition(), m_effectOnSpawnTemplate, up);    
-}
 
  
  
@@ -751,34 +744,21 @@ void ObjectSpawner::playEffectOnObjectSpawner()
  
 bool ObjectSpawner::getSnappedPosition(Vec3& out)
 /* RECON: different 33:56072 */ {
-    Mat4 transform;
-    const Mat4& absolute = getAbsoluteTransformation();
-    for (int i = 0; i < 4; ++i)
-    {
-        transform.m[i * 4] = 0.0f;
-        transform.m[i * 4 + 1] = 0.0f;
-        transform.m[i * 4 + 2] = 0.0f;
-        transform.m[i * 4 + 3] = 0.0f;
-    }
-    copySpawnerRow(transform.m, absolute.m);
-    copySpawnerRow(transform.m + 4, absolute.m + 4);
-    copySpawnerRow(transform.m + 8, absolute.m + 8);
-    copySpawnerRow(transform.m + 12, absolute.m + 12);
-
-    transform.m[12] = m_spawnOffset.x + transform.m[12];
-    transform.m[13] = m_spawnOffset.y + transform.m[13];
-    transform.m[14] = m_spawnOffset.z + transform.m[14];
+    SpawnTransform transform(getAbsoluteTransformation());    // [CHOSEN, not recovered] local type stands for the matrix
+    addSpawnOffset(transform.row[3], m_spawnOffset);    // [CHOSEN, not recovered] stands for a vector += operator
     ICollisionMesh* mesh = getCollisionMesh(m_team);
     if (!mesh)
         return false;
 
-    const LocalBoundingBox* box = static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(1));    
-    const Vec3 top(transform.m[4] * box->m_max.y,
-                   transform.m[5] * box->m_max.y,
-                   transform.m[6] * box->m_max.y);
-    const Vec3 bottom(transform.m[4] * box->m_min.y,
-                      transform.m[5] * box->m_min.y,
-                      transform.m[6] * box->m_min.y);
+    const LocalBoundingBox* box = static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(1));
+    const float topY = transform.row[1].y * box->m_max.y;    // [CHOSEN, not recovered] float local gives product order
+    const float topX = transform.row[1].x * box->m_max.y;    // [CHOSEN, not recovered] float local gives product order
+    const float topZ = transform.row[1].z * box->m_max.y;    // [CHOSEN, not recovered] float local gives product order
+    const Vec3 top(topX, topY, topZ);    // [CHOSEN, not recovered] float locals give product order
+    const float bottomY = transform.row[1].y * box->m_min.y;    // [CHOSEN, not recovered] float local gives product order
+    const float bottomX = transform.row[1].x * box->m_min.y;    // [CHOSEN, not recovered] float local gives product order
+    const float bottomZ = transform.row[1].z * box->m_min.y;    // [CHOSEN, not recovered] float local gives product order
+    const Vec3 bottom(bottomX, bottomY, bottomZ);    // [CHOSEN, not recovered] float locals give product order
 
     ObjectFlagPredicatorEx predicator(0x1000100u, 8u);
     IObject* hitObject = 0;
@@ -786,38 +766,40 @@ bool ObjectSpawner::getSnappedPosition(Vec3& out)
     Vec3 hitNormal;
     int hitPart;
     objectManager->intersectLine(hitObject, hitPoint, hitNormal, hitPart,
-                                 Vec3(top.x + transform.m[12],
-                                      top.y + transform.m[13],
-                                      top.z + transform.m[14]),
+                                 Vec3(top.x + transform.row[3].x,
+                                      top.y + transform.row[3].y,
+                                      top.z + transform.row[3].z),
                                  Vec3(bottom.x - top.x,
                                       bottom.y - top.y,
                                       bottom.z - top.z),
-                                 &predicator, true, false, false, true, 0);    
+                                 &predicator, true, false, false, true, 0);
     if (hitObject)
     {
-        out = Vec3(hitPoint.x - bottom.x,
-                   hitPoint.y - bottom.y,
-                   hitPoint.z - bottom.z);
+        const Vec3 position(hitPoint.x - bottom.x,    // [CHOSEN, not recovered] name and split into local guessed
+                            hitPoint.y - bottom.y,
+                            hitPoint.z - bottom.z);
+        out.set(position.x, position.y, position.z);    // [CHOSEN, not recovered] float copy form, call is guessed
         return true;
     }
 #if DEDICATED && !defined(_MSC_VER)
-     
+
     const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
-                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);
-    if (!(((-bottom.y))>((((transform.m[13]))-(height)))))
+                             ->getHeightInWorldCoords(transform.row[3].x, transform.row[3].z);
+    if (!(((-bottom.y))>((((transform.row[3].y))-(height)))))
 #else
     const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)
-                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);    
-    if (-bottom.y <= transform.m[13] - height)
+                             ->getHeightInWorldCoords(transform.row[3].x, transform.row[3].z);
+    if (-bottom.y <= transform.row[3].y - height)
 #endif
         return false;
-    out.x = transform.m[12];
 #if DEDICATED && !defined(_MSC_VER)
-    out.y = ((float)(((height)-((bottom.y)))));  
+    const float* base = &transform.row[3].x;    // [CHOSEN, not recovered] float pointer form gives load order
+    out.set(base[0], height - bottom.y, transform.row[3].z);    // [CHOSEN, not recovered] set call chosen by trial
 #else
+    out.x = transform.row[3].x;
     out.y = height - bottom.y;
+    out.z = transform.row[3].z;
 #endif
-    out.z = transform.m[14];
     return true;
 }
 
@@ -825,6 +807,14 @@ bool ObjectSpawner::getSnappedPosition(Vec3& out)
  
  
  
+void ObjectSpawner::playEffectOnObjectSpawner()    // [CHOSEN, not recovered] moved only for register state
+/* RECON: different 33:58511 */ {
+    if (!m_effectOnSpawnTemplate)
+        return;
+    const Vec3 up = V3(0.0f, 1.0f, 0.0f);
+    gameLogic->playEffect(getAbsolutePosition(), m_effectOnSpawnTemplate, up);
+}
+
 bool ObjectSpawner::snapSpawnedObject(IObject* object)
 /* RECON: different 33:62449 */ {
     if (!object)

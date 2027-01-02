@@ -295,6 +295,18 @@
     {
       "new": "            *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08));  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n",
       "old": "            *reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08));\n"
+    },
+    {
+      "new": "    if (*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08) > 0) {  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n        const double seconds = ((static_cast<double>(*reinterpret_cast<const unsigned long long*>(&m_rootTimer->m_field08)) /  // [CHOSEN, not recovered] cast; member probably 64-bit in header\n",
+      "old": "    if (m_rootTimer->m_field08 || m_rootTimer->m_field0C) {\n        const double seconds = ((static_cast<double>(profilerValue(m_rootTimer->m_field08, m_rootTimer->m_field0C)) /\n"
+    },
+    {
+      "new": "    std::string::size_type pos;\n    while ((pos = date.find_first_not_of(\"0123456789\")) != std::string::npos)\n        date.erase(pos, 1);\n",
+      "old": "    for (;;) {\n        const std::string::size_type pos = date.find_first_not_of(\"0123456789\");\n        if (pos == std::string::npos)\n            break;\n        date.replace(pos, 1, \"\", 0);\n    }\n"
+    },
+    {
+      "new": "    std::string::size_type pos; // [CHOSEN, not recovered] digit filter loop form chosen\n    while ((pos = date.find_first_not_of(\"0123456789\")) != std::string::npos) // [CHOSEN, not recovered] digit filter loop form chosen\n        date.erase(pos, 1); // [CHOSEN, not recovered] digit filter loop form chosen\n",
+      "old": "    std::string::size_type pos;\n    while ((pos = date.find_first_not_of(\"0123456789\")) != std::string::npos)\n        date.erase(pos, 1);\n"
     }
   ],
   "version": 1

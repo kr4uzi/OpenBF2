@@ -423,27 +423,14 @@ void ObjectTemplateAdm::forceStop(world::IObject* object)
 
  
  
-std::string ObjectTemplateAdm::getObjectInfo(const world::IObject* object)
-/* RECON: different 33:33845 */ {
-    std::ostringstream out;
-    if (object)
-    {
-        const std::string& name = object->getName();
-        if (!name.empty())
-            out << "\"" << name << "\"";
-        else
-            out << "\"Untitled\"";
-        out << " with ID " << object->getObjectId()
-            << " of template " << getObjectTemplateInfo(object->getTemplate());
-    }
-    else
-        out << "No object";
-    return out.str();
+ 
+ 
+void ObjectTemplateAdm::setActiveObject(world::IObject* object)  // [CHOSEN, not recovered] position in file chosen by register state
+{
+    activateObject(object, false);
 }
 
- 
- 
- 
+
 std::string ObjectTemplateAdm::mActiveLayer = "None";
 int ObjectTemplateAdm::mActiveLayerId = -1;
 std::string ObjectTemplateAdm::mDefaultSaveObjectFile = "level/Objects.con";
@@ -507,9 +494,21 @@ std::string ObjectTemplateAdm::listObjects()
 }
 
 
-void ObjectTemplateAdm::setActiveObject(world::IObject* object)
+std::string ObjectTemplateAdm::getObjectInfo(const world::IObject* object)  // [CHOSEN, not recovered] placed before getObjectTemplateInfo, its address follows
 {
-    activateObject(object, false);
+    std::stringstream out;
+    if (object)
+    {
+        if (object->getName().empty())
+            out << "\"Untitled\"";
+        else
+            out << "\"" << object->getName() << "\"";
+        out << " with ID " << object->getObjectId()
+            << " of template " << getObjectTemplateInfo(object->getTemplate());
+    }
+    else
+        out << "No object";
+    return out.str();
 }
 
 

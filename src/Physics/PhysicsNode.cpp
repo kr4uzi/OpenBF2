@@ -602,40 +602,70 @@ void PhysicsNode::addRelativeImpulse(const Vec3& relativePosition, const Vec3& i
 
  
  
+static inline Vec3 vecFilled(float x, float y, float z) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of an invented helper
+    Vec3 result(x, y, z); // [CHOSEN, not recovered] body of an invented helper
+    float* dst = &result.x; // [CHOSEN, not recovered] body of an invented helper
+    dst[0] = x; // [CHOSEN, not recovered] body of an invented helper
+    dst[1] = y; // [CHOSEN, not recovered] body of an invented helper
+    dst[2] = z; // [CHOSEN, not recovered] body of an invented helper
+    return result; // [CHOSEN, not recovered] body of an invented helper
+} // [CHOSEN, not recovered] body of an invented helper
+
+static inline Vec3 vecProduct(const Vec3& v, float s) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of an invented helper
+    const float* src = &v.x; // [CHOSEN, not recovered] body of an invented helper
+    return vecFilled(src[0] * s, src[1] * s, src[2] * s); // [CHOSEN, not recovered] body of an invented helper
+} // [CHOSEN, not recovered] body of an invented helper
+
+static inline Vec3 vecTotal(const Vec3& a, const Vec3& b) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of an invented helper
+    const float* lhs = &a.x; // [CHOSEN, not recovered] body of an invented helper
+    const float* rhs = &b.x; // [CHOSEN, not recovered] body of an invented helper
+    return vecFilled(lhs[0] + rhs[0], lhs[1] + rhs[1], lhs[2] + rhs[2]); // [CHOSEN, not recovered] body of an invented helper
+} // [CHOSEN, not recovered] body of an invented helper
+
+static inline void vecStore(Vec3& v, const Vec3& from) // [CHOSEN, not recovered] helper and its name invented
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of an invented helper
+    float* dst = &v.x; // [CHOSEN, not recovered] body of an invented helper
+    const float* src = &from.x; // [CHOSEN, not recovered] body of an invented helper
+    dst[0] = src[0]; // [CHOSEN, not recovered] body of an invented helper
+    dst[1] = src[1]; // [CHOSEN, not recovered] body of an invented helper
+    dst[2] = src[2]; // [CHOSEN, not recovered] body of an invented helper
+} // [CHOSEN, not recovered] body of an invented helper
+
 void PhysicsNode::addFrictionAtAbsolutePosition(const Vec3& absolutePosition, const Vec3& friction)
 /* RECON: different 33:47904 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
     if (!m_enabled) return;
     if (getParent() && m_fixToParent) {
-        Debug(DEBUGTYPE_6,"Physics/PhysicsNode.cpp",451) << "addFriction only works on rootParents.";
+        Debug(DEBUGTYPE_6,"Physics/PhysicsNode.cpp",451).getStream() << "addFriction only works on rootParents.";
         return;
     }
     {
-        const Vec3 weighted = vec3Scaled(m_positionalFriction, static_cast<float>(m_dwordF4));
-        const Vec3 sum = vec3Sum(weighted, friction);
-        const float inverse = 1.0f / static_cast<float>(m_dwordF4 + 1);
-        const Vec3 average = vec3Scaled(sum, inverse);
-        m_positionalFriction.x = average.x;
-        m_positionalFriction.y = average.y;
-        m_positionalFriction.z = average.z;
+        const Vec3 average = vecProduct(vecTotal(vecProduct(m_positionalFriction, static_cast<float>(m_dwordF4)), friction), // [CHOSEN, not recovered] calls of invented helpers
+                                        1.0f / static_cast<float>(m_dwordF4 + 1)); // [CHOSEN, not recovered] calls of invented helpers
+        vecStore(m_positionalFriction, average); // [CHOSEN, not recovered] call of an invented helper
     }
-    const Vec3& origin = getAbsolutePosition();
-    Vec3 radius;
-    radius.x = absolutePosition.x - origin.x;
-    radius.y = absolutePosition.y - origin.y;
-    radius.z = absolutePosition.z - origin.z;
-    const Vec3 moment(radius.y * friction.z - radius.z * friction.y,
-                      radius.z * friction.x - radius.x * friction.z,
-                      radius.x * friction.y - radius.y * friction.x);
+    const Vec3& origin = getAbsolutePosition(); // [CHOSEN, not recovered] name guessed
+    Vec3 radius; // [CHOSEN, not recovered] name guessed
     {
-        const Vec3 weighted = vec3Scaled(m_rotationalFriction, static_cast<float>(m_dwordF4));
-        const Vec3 sum = vec3Sum(weighted, moment);
-        const float inverse = 1.0f / static_cast<float>(m_dwordF4 + 1);
-        const Vec3 average = vec3Scaled(sum, inverse);
-        m_rotationalFriction.x = average.x;
-        m_rotationalFriction.y = average.y;
-        m_rotationalFriction.z = average.z;
+        const Vec3 position(origin); // [CHOSEN, not recovered] copy and name guessed from load order
+        const Vec3 point(absolutePosition); // [CHOSEN, not recovered] copy and name guessed from load order
+        radius.x = point.x - position.x; // [CHOSEN, not recovered] statement form guessed
+        radius.y = point.y - position.y; // [CHOSEN, not recovered] statement form guessed
+        radius.z = point.z - position.z; // [CHOSEN, not recovered] statement form guessed
+    }
+    Vec3 moment; // [CHOSEN, not recovered] name guessed
+    moment.x = radius.y * friction.z - radius.z * friction.y; // [CHOSEN, not recovered] statement form guessed
+    moment.y = radius.z * friction.x - radius.x * friction.z; // [CHOSEN, not recovered] statement form guessed
+    moment.z = radius.x * friction.y - radius.y * friction.x; // [CHOSEN, not recovered] statement form guessed
+    {
+        float scale; // [CHOSEN, not recovered] shared variable and name guessed
+        const Vec3 average = vecProduct(vecTotal(vecProduct(m_rotationalFriction, scale = static_cast<float>(m_dwordF4)), moment), // [CHOSEN, not recovered] calls of invented helpers
+                                        scale = 1.0f / static_cast<float>(m_dwordF4 + 1)); // [CHOSEN, not recovered] assignment in the argument guessed
+        vecStore(m_rotationalFriction, average); // [CHOSEN, not recovered] call of an invented helper
     }
     ++m_dwordF4;
 #else

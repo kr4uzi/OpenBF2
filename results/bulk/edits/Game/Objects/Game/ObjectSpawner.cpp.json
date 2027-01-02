@@ -275,6 +275,62 @@
     {
       "new": "                if (!engine || !(fabsf(static_cast<EngineBase*>(engine)->m_input) < 0.1f)) // [CHOSEN, not recovered] constant value not visible in listing\n",
       "old": "                if (!engine || !(fabsf(static_cast<EngineBase*>(engine)->m_input) < 0.1f))\n"
+    },
+    {
+      "new": "",
+      "old": "void ObjectSpawner::playEffectOnObjectSpawner()\n{\n    if (!m_effectOnSpawnTemplate)                                 \n        return;\n    const Vec3 up = V3(0.0f, 1.0f, 0.0f);\n    gameLogic->playEffect(getAbsolutePosition(), m_effectOnSpawnTemplate, up);    \n}\n"
+    },
+    {
+      "new": "    SpawnTransform transform(getAbsoluteTransformation());    // [CHOSEN, not recovered] local type stands for the matrix\n    addSpawnOffset(transform.row[3], m_spawnOffset);    // [CHOSEN, not recovered] stands for a vector += operator\n",
+      "old": "    Mat4 transform;\n    const Mat4& absolute = getAbsoluteTransformation();\n    for (int i = 0; i < 4; ++i)\n    {\n        transform.m[i * 4] = 0.0f;\n        transform.m[i * 4 + 1] = 0.0f;\n        transform.m[i * 4 + 2] = 0.0f;\n        transform.m[i * 4 + 3] = 0.0f;\n    }\n    copySpawnerRow(transform.m, absolute.m);\n    copySpawnerRow(transform.m + 4, absolute.m + 4);\n    copySpawnerRow(transform.m + 8, absolute.m + 8);\n    copySpawnerRow(transform.m + 12, absolute.m + 12);\n\n    transform.m[12] = m_spawnOffset.x + transform.m[12];\n    transform.m[13] = m_spawnOffset.y + transform.m[13];\n    transform.m[14] = m_spawnOffset.z + transform.m[14];\n"
+    },
+    {
+      "new": "    const LocalBoundingBox* box = static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(1));\n    const float topY = transform.row[1].y * box->m_max.y;    // [CHOSEN, not recovered] float local gives product order\n    const float topX = transform.row[1].x * box->m_max.y;    // [CHOSEN, not recovered] float local gives product order\n    const float topZ = transform.row[1].z * box->m_max.y;    // [CHOSEN, not recovered] float local gives product order\n    const Vec3 top(topX, topY, topZ);    // [CHOSEN, not recovered] float locals give product order\n    const float bottomY = transform.row[1].y * box->m_min.y;    // [CHOSEN, not recovered] float local gives product order\n    const float bottomX = transform.row[1].x * box->m_min.y;    // [CHOSEN, not recovered] float local gives product order\n    const float bottomZ = transform.row[1].z * box->m_min.y;    // [CHOSEN, not recovered] float local gives product order\n    const Vec3 bottom(bottomX, bottomY, bottomZ);    // [CHOSEN, not recovered] float locals give product order\n",
+      "old": "    const LocalBoundingBox* box = static_cast<const LocalBoundingBox*>(mesh->getBoundingBox(1));    \n    const Vec3 top(transform.m[4] * box->m_max.y,\n                   transform.m[5] * box->m_max.y,\n                   transform.m[6] * box->m_max.y);\n    const Vec3 bottom(transform.m[4] * box->m_min.y,\n                      transform.m[5] * box->m_min.y,\n                      transform.m[6] * box->m_min.y);\n"
+    },
+    {
+      "new": "                                 Vec3(top.x + transform.row[3].x,\n                                      top.y + transform.row[3].y,\n                                      top.z + transform.row[3].z),\n",
+      "old": "                                 Vec3(top.x + transform.m[12],\n                                      top.y + transform.m[13],\n                                      top.z + transform.m[14]),\n"
+    },
+    {
+      "new": "                                 &predicator, true, false, false, true, 0);\n",
+      "old": "                                 &predicator, true, false, false, true, 0);    \n"
+    },
+    {
+      "new": "        const Vec3 position(hitPoint.x - bottom.x,    // [CHOSEN, not recovered] name and split into local guessed\n                            hitPoint.y - bottom.y,\n                            hitPoint.z - bottom.z);\n        out.set(position.x, position.y, position.z);    // [CHOSEN, not recovered] float copy form, call is guessed\n",
+      "old": "        out = Vec3(hitPoint.x - bottom.x,\n                   hitPoint.y - bottom.y,\n                   hitPoint.z - bottom.z);\n"
+    },
+    {
+      "new": "#if DEDICATED && !defined(_MSC_VER)\n\n    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n",
+      "old": "#if DEDICATED && !defined(_MSC_VER)\n     \n    const float height = reinterpret_cast<IHeightmapCluster*>(heightmapCluster)\n"
+    },
+    {
+      "new": "                             ->getHeightInWorldCoords(transform.row[3].x, transform.row[3].z);\n    if (!(((-bottom.y))>((((transform.row[3].y))-(height)))))\n",
+      "old": "                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);\n    if (!(((-bottom.y))>((((transform.m[13]))-(height)))))\n"
+    },
+    {
+      "new": "                             ->getHeightInWorldCoords(transform.row[3].x, transform.row[3].z);\n    if (-bottom.y <= transform.row[3].y - height)\n",
+      "old": "                             ->getHeightInWorldCoords(transform.m[12], transform.m[14]);    \n    if (-bottom.y <= transform.m[13] - height)\n"
+    },
+    {
+      "new": "",
+      "old": "    out.x = transform.m[12];\n"
+    },
+    {
+      "new": "    const float* base = &transform.row[3].x;    // [CHOSEN, not recovered] float pointer form gives load order\n    out.set(base[0], height - bottom.y, transform.row[3].z);    // [CHOSEN, not recovered] set call chosen by trial\n",
+      "old": "    out.y = ((float)(((height)-((bottom.y)))));  \n"
+    },
+    {
+      "new": "#else\n    out.x = transform.row[3].x;\n    out.y = height - bottom.y;\n    out.z = transform.row[3].z;\n#endif\n",
+      "old": "#else\n    out.y = height - bottom.y;\n#endif\n"
+    },
+    {
+      "new": "",
+      "old": "    out.z = transform.m[14];\n"
+    },
+    {
+      "new": " \nvoid ObjectSpawner::playEffectOnObjectSpawner()    // [CHOSEN, not recovered] moved only for register state\n{\n    if (!m_effectOnSpawnTemplate)\n        return;\n    const Vec3 up = V3(0.0f, 1.0f, 0.0f);\n    gameLogic->playEffect(getAbsolutePosition(), m_effectOnSpawnTemplate, up);\n}\n\nbool ObjectSpawner::snapSpawnedObject(IObject* object)\n",
+      "old": " \nbool ObjectSpawner::snapSpawnedObject(IObject* object)\n"
     }
   ],
   "version": 1
