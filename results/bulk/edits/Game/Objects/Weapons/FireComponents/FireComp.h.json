@@ -27,6 +27,14 @@
     {
       "new": "    virtual int getBurstSize() const;\n    virtual std::vector<IObject*>* getFiredProjectiles();\n    virtual void fireComplete(unsigned int);\n    virtual int getDummyShotsFired() const;\n",
       "old": "    virtual int getBurstSize() const;\n    virtual std::vector<IObject*>* getFiredProjectiles();\n    virtual int getDummyShotsFired() const;\n"
+    },
+    {
+      "new": "    virtual IObject* createProjectile(const IObjectTemplate*, const Mat4&); // [CHOSEN, not recovered] moved here, keeps the other slots\n",
+      "old": "    virtual const Mat4& getProjectileOrigin() const;\n"
+    },
+    {
+      "new": "    virtual const Mat4& getProjectileOrigin() const; // [CHOSEN, not recovered] slot 0x128 proven, access and neighbours guessed\n",
+      "old": "    virtual IObject* createProjectile(const IObjectTemplate*, const Mat4&);\n"
     }
   ],
   "version": 1

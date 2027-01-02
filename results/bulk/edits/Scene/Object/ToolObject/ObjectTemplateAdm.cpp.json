@@ -611,6 +611,22 @@
     {
       "new": "    std::string name = objectTemplate->getName();  // [CHOSEN, not recovered] copy syntax and local name inferred\n    if (objectTemplate->getFlags() & 1)  // [CHOSEN, not recovered] positive guard follows saveTemplateToFile\n    {\n        const std::string& key = objectTemplate->getName();  // [CHOSEN, not recovered] local name follows sibling functions\n        const unsigned int bucket = saved.bucketOf(key);  // [CHOSEN, not recovered] local and inline helper names inferred\n        if (!saved.exists(key, bucket))  // [CHOSEN, not recovered] nested check follows saveTemplateToFile\n        {\n            saved.add(key, bucket);  // [CHOSEN, not recovered] name of inline insertion helper inferred\n            io::File file;  // [CHOSEN, not recovered] local name follows saveVehicleTemplate\n            if (!file.open(\"Objects/Assembly/\" + objectTemplate->getName() + \"/Temporary.txt\",  // [CHOSEN, not recovered] negated open follows sibling functions\n                           static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))  // [CHOSEN, not recovered] enum cast syntax follows sibling functions\n                return false;\n            saveVehiclesTemplateHierarchy(file.getStream(), objectTemplate, saved);  // [CHOSEN, not recovered] inline stream argument follows saveVehicleTemplate\n            return true;\n        }\n    }\n    return false;  // [CHOSEN, not recovered] shared failure return follows saveTemplateToFile\n",
       "old": "    std::string name = objectTemplate->getName();\n    if (!(objectTemplate->getFlags() & 1))\n        return false;\n    const std::string& key = objectTemplate->getName();\n    const unsigned int bucket = saved.bucketOf(key);\n    if (saved.exists(key, bucket))\n        return false;\n    saved.add(key, bucket);  // [CHOSEN, not recovered] same insertion as matching sibling functions\n    io::File file;\n    if (file.open(\"Objects/Assembly/\" + objectTemplate->getName() + \"/Temporary.txt\",\n                  static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)\n        return false;\n    saveVehiclesTemplateHierarchy(file.getStream(), objectTemplate, saved);\n    return true;\n"
+    },
+    {
+      "new": "        return false;\n    const world::IObjectTemplate* objectTemplate;  // [CHOSEN, not recovered] declared here for stack slot order\n    world::ObjectTemplateManager* manager = world::objectTemplateManager;  // [CHOSEN, not recovered] local name not known\n    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)\n",
+      "old": "        return false;\n    world::ObjectTemplateManager* manager = world::objectTemplateManager;\n    for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)\n"
+    },
+    {
+      "new": "        objectTemplate = *it;\n        const std::string& key = objectTemplate->getName();  // [CHOSEN, not recovered] local name not known\n        const unsigned int bucket = saved.bucketOf(key);  // [CHOSEN, not recovered] local and inline helper names inferred\n",
+      "old": "        const world::IObjectTemplate* objectTemplate = *it;\n        const std::string& key = objectTemplate->getName();\n        const unsigned int bucket = saved.bucketOf(key);\n"
+    },
+    {
+      "new": "        {\n            saved.add(key, bucket);  // [CHOSEN, not recovered] name of inline helper unknown\n            if ((spawnPoints && isSpawnPointTemplate(objectTemplate)) ||\n",
+      "old": "        {\n            saved.add(key, bucket);\n            if ((spawnPoints && isSpawnPointTemplate(objectTemplate)) ||\n"
+    },
+    {
+      "new": "        objectTemplate = *it; // [CHOSEN, not recovered] statement form chosen\n",
+      "old": "        objectTemplate = *it;\n"
     }
   ],
   "version": 1

@@ -221,36 +221,45 @@ void AutoRecorder::roundStarted()
 }
 
  
+class AutoRecorderLock // [CHOSEN, not recovered] existing guard moved before first use
+{ // [CHOSEN, not recovered] existing guard moved before first use
+public: // [CHOSEN, not recovered] existing guard moved before first use
+    explicit AutoRecorderLock(Mutex& mutex) : m_mutex(mutex) /* RECON: unverified */ { m_mutex.lock(); } // [CHOSEN, not recovered] existing guard moved before first use
+    ~AutoRecorderLock() /* RECON: unverified */ { m_mutex.unlock(); } // [CHOSEN, not recovered] existing guard moved before first use
+
+private: // [CHOSEN, not recovered] existing guard moved before first use
+    Mutex& m_mutex; // [CHOSEN, not recovered] existing guard moved before first use
+}; // [CHOSEN, not recovered] existing guard moved before first use
+
 void AutoRecorder::roundFinished()
 /* RECON: different 33:68316 */ {
-    m_mutex.lock();
+    AutoRecorderLock lock(m_mutex); // [CHOSEN, not recovered] reuse update's guard for saved mutex
 
-    if (m_recording)
+    if (m_recording) // [CHOSEN, not recovered] retain nested recording test
     {
         m_demo->stop(m_gameServer);
 
-        const int hookState = m_hookThread.m_state;
-        if (hookState != 0)
+        AutoRecorderHookThread& hookThread = m_hookThread; // [CHOSEN, not recovered] reference for saved hook address
+        const int hookState = hookThread.m_state; // [CHOSEN, not recovered] named local for shared state read
+        if (hookState != 0) // [CHOSEN, not recovered] retain nested state tests
         {
-            if (hookState == 2)
+            if (hookState == 2) // [CHOSEN, not recovered] retain busy branch first
             {
-                Debug(DEBUGTYPE_8, "Game/GameServer/AutoRecorder.cpp", 136, __FUNCTION__)
-                    << "dep: cannot call auto-recording hook for " << m_demoFile
-                    << ", last file (" << m_lastFile << ") is still processing";
+                Debug(DEBUGTYPE_8, "Game/GameServer/AutoRecorder.cpp", 136).getStream() // [CHOSEN, not recovered] enum alias and default function argument
+                    << "dep: cannot call auto-recording hook for " << m_demoFile // [CHOSEN, not recovered] retain chained stream insertions
+                    << ", last file (" << m_lastFile << ") is still processing"; // [CHOSEN, not recovered] retain chained stream insertions
             }
-            else
+            else // [CHOSEN, not recovered] retain upload as alternative
             {
-                Debug(DEBUGTYPE_1, "Game/GameServer/AutoRecorder.cpp", 139, __FUNCTION__)
-                    << "Uploading demo file " << m_demoFile << " ...";
-                m_lastFile = m_demoFile;
-                m_demoFile.erase();                            
-                m_hookThread.processFile(m_lastFile);
+                Debug(DEBUGTYPE_1, "Game/GameServer/AutoRecorder.cpp", 139).getStream() // [CHOSEN, not recovered] enum alias and default function argument
+                    << "Uploading demo file " << m_demoFile << " ..."; // [CHOSEN, not recovered] retain chained stream insertions
+                m_lastFile = m_demoFile; // [CHOSEN, not recovered] assignment spelling for string assign
+                m_demoFile.clear(); // [CHOSEN, not recovered] clear inferred from full string mutation
+                hookThread.processFile(m_lastFile); // [CHOSEN, not recovered] call through saved hook reference
             }
         }
         m_recording = false;
     }
-
-    m_mutex.unlock();
 }
 
 
@@ -272,16 +281,6 @@ std::string AutoRecorder::makeFilename()
 
 
 
-
-class AutoRecorderLock
-{
-public:
-    explicit AutoRecorderLock(Mutex& mutex) : m_mutex(mutex) /* RECON: unverified */ { m_mutex.lock(); }
-    ~AutoRecorderLock() /* RECON: unverified */ { m_mutex.unlock(); }
-
-private:
-    Mutex& m_mutex;
-};
 
 void AutoRecorder::update()
 /* RECON: different 33:33076 */ {

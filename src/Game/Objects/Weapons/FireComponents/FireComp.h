@@ -332,7 +332,7 @@ public:
     virtual unsigned int getSignalCompleteAtTick();
     virtual void setMaxShots(int, int);
     virtual void setAllowEffects(bool);
-    virtual const Mat4& getProjectileOrigin() const;
+    virtual IObject* createProjectile(const IObjectTemplate*, const Mat4&); // [CHOSEN, not recovered] moved here, keeps the other slots
     virtual FireRate getFireRate() const;
     virtual void setFireRate(FireRate);
     virtual void setFireAtTick(unsigned int);
@@ -361,7 +361,7 @@ protected:
     IObject* setupProjectile(const Mat4&, Vec3&);
     bool getUseLocalPrediction(dice::hfe::world::IObjectTemplate const*);
     bool ignoreNetworkedProjectileOnClient(dice::hfe::world::IObjectTemplate const*);
-    virtual IObject* createProjectile(const IObjectTemplate*, const Mat4&);
+    virtual const Mat4& getProjectileOrigin() const; // [CHOSEN, not recovered] slot 0x128 proven, access and neighbours guessed
     void setProjectileParameters(IProjectileObject*, IPlayerControlObject*);
 
     std::list<WeakPtr<IObject> > m_projectiles;

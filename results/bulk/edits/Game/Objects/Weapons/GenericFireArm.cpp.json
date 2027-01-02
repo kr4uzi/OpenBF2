@@ -555,6 +555,10 @@
     {
       "new": "        fireCount = 1; // [CHOSEN, not recovered] overwriting the parameter is chosen form\n",
       "old": "        fireCount = 1;\n"
+    },
+    {
+      "new": "\n    m_fireComp = 0;\n    m_dword170 = 0;\n    m_zoomComp = 0;\n    m_soundComp = 0;\n    m_ammoComp = 0;\n    m_recoilComp = 0;\n    m_targetComp = 0;\n    m_deviationComp = 0;\n    m_animationComp = 0;\n    m_defaultSoundComp = 0;\n    m_defaultAnimationComp = 0;\n\n\n    if (ObjectTemplate::getIsPreCaching())\n",
+      "old": "\n     \n    if (ObjectTemplate::getIsPreCaching())\n"
     }
   ],
   "version": 1

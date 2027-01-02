@@ -2271,7 +2271,9 @@ void GameLogic::reset()
 }
 
 
+
 namespace {
+
 
  
  
@@ -2284,6 +2286,7 @@ void dropVehicleAttach(world::IObjectTemplate* dropVehicleTemplate, world::IObje
 }
 
 }  
+
 
  
  
@@ -2382,6 +2385,7 @@ GameLogic::GameLogic()
     new CombatAreaManager();
 }
 
+
  
  
  
@@ -2434,6 +2438,7 @@ GameLogic::~GameLogic()
     if (m_voiceMessages)                                                 
         delete m_voiceMessages;
 }
+
 
  
  
@@ -2576,6 +2581,7 @@ void GameLogic::handleEvent(EventCategory category, unsigned int id, EventNode* 
     }
 }
 
+
  
  
  
@@ -2584,6 +2590,7 @@ void GameLogic::setTeamName(int team, const std::string& name)
     m_teamNameMap[name] = team;
     m_teamNames[team] = name;
 }
+
 
 const std::string& GameLogic::getTeamName(int team)
 /* RECON: different 33:15905 */ {
@@ -2597,12 +2604,14 @@ const std::string& GameLogic::getTeamName(int team)
     return it->second;
 }
 
+
 int GameLogic::getTeamFromName(const std::string& name)
 /* RECON: different 33:40109 */ {
     typedef std::map<std::string, int, NoCaseStringCompare> TeamNameMap;
     TeamNameMap* teamNameMap = reinterpret_cast<TeamNameMap*>(reinterpret_cast<char*>(this) + 0x3c);
     return teamNameMap->find(name)->second;
 }
+
 
  
  
@@ -2611,6 +2620,7 @@ void GameLogic::endLoadStats()
     loadStat->unregisterLoadCallback();
     eventManager->postEvent(ECHud, 8, 0, 0.0f);                          
 }
+
 
  
  
@@ -2642,6 +2652,7 @@ void GameLogic::createPreStoredObjects()
     m_preStoredObjects.clear();
 }
 
+
  
  
  
@@ -2651,10 +2662,12 @@ unsigned int GameLogic::getStartPreStoredNetID() const
     return m_startPreStoredNetID;                                        
 }
 
+
 unsigned int GameLogic::getEndPreStoredNetID() const
 {
     return m_endPreStoredNetID;                                          
 }
+
 
  
  
@@ -2691,12 +2704,15 @@ bool GameLogic::becomeSquadLeader(bool become)
 }
 
 
+
 namespace {
+
  
 inline bool weaponObjectIsSelectable(IBase* w)    /* RECON: unverified */ { return static_cast<world::IWeaponObject*>(w)->isSelectable(); }
 inline bool weaponObjectIsUnselectable(IBase* w)  /* RECON: unverified */ { return static_cast<world::IWeaponObject*>(w)->isUnselectable(); }
 inline bool weaponObjectGetWorksInWater(IBase* w) /* RECON: unverified */ { return static_cast<world::IWeaponObject*>(w)->getWorksInWater(); }
 inline int  weaponObjectGetItemIndex(IBase* w)    /* RECON: unverified */ { return static_cast<world::IWeaponObject*>(w)->getItemIndex(); }
+
 
  
 inline int itemObjectGetItemIndex(IBase* i)       /* RECON: unverified */ { return static_cast<world::IItemObject*>(i)->getItemIndex(); }
@@ -2704,6 +2720,7 @@ inline int itemObjectGetItemIndex(IBase* i)       /* RECON: unverified */ { retu
  
  
 }
+
 
  
  
@@ -2731,6 +2748,7 @@ bool GameLogic::getIsSprintRequested(io::PlayerInput input, world::IObject* vehi
     return sprint;
 }
 
+
  
 void sendFireMessages(unsigned int fireMask,
                       world::IPlayer* player,
@@ -2755,7 +2773,9 @@ void sendFireMessages(unsigned int fireMask,
 }
 
 
+
 namespace {
+
 
  
  
@@ -2764,6 +2784,7 @@ inline unsigned long long inputMask(const io::PlayerInput& input)
 /* RECON: unverified */ {
     return input.mappingFlags;
 }
+
 
  
  
@@ -2775,12 +2796,14 @@ inline bool fireRateTraceArmed()
     return armed != 0;
 }
 
+
 inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
 /* RECON: unverified */ {
     if (!(inputMask(input) & (1ULL << index)))
         return false;
     return input.inputs[index] > 0.5f;
 }
+
 
 world::IPlayerControlObject* controlObjectAtOrAbove(world::IObject* object)
 /* RECON: unverified */ {
@@ -2794,6 +2817,7 @@ world::IPlayerControlObject* controlObjectAtOrAbove(world::IObject* object)
     return 0;
 }
 
+
 world::IObject* effectiveControlObject(world::IPlayer* player)
 /* RECON: unverified */ {
     world::IObject* object = player->getVehicle();                              
@@ -2806,6 +2830,7 @@ world::IObject* effectiveControlObject(world::IPlayer* player)
     }
     return object;
 }
+
 
  
  
@@ -2823,6 +2848,7 @@ bool playerHoldsSelectableWeapon(world::IObject* object)
         return false;
     return !weaponObjectIsUnselectable(weaponObject);                           
 }
+
 
  
 bool itemIndexSort(world::IObject* a, world::IObject* b)
@@ -2843,52 +2869,6 @@ bool itemIndexSort(world::IObject* a, world::IObject* b)
  
  
  
-bool GameLogic::switchToWeaponFromIndex(world::IPlayerControlObject* pco, world::IPlayer* player,
-                                        world::IObject* vehicle, bool flag, int itemIndex)
-/* RECON: different 33:33851 */ {
-    bool switched = false;
-
-    for (int slot = 0; slot <= 2; ++slot)
-    {
-        std::vector<world::IObject*>* weapons =
-            static_cast<std::vector<world::IObject*>*>(pco->getWeapons(slot));      
-
-        for (std::vector<world::IObject*>::iterator it = weapons->begin();
-             it != weapons->end(); ++it)
-        {
-            world::IObject* weapon = *it;
-
-            IBase* itemObject = 0;
-            if (weapon)
-                itemObject = static_cast<IBase*>(weapon->queryInterface(world::IID_IItemObject));
-
-            IBase* weaponObject = 0;
-            if (*it)                                        
-                weaponObject = static_cast<IBase*>((*it)->queryInterface(world::IID_IWeaponObject));
-
-            if (!itemObject || itemObjectGetItemIndex(itemObject) != itemIndex)     
-                continue;
-            if (!weaponObject || !weaponObjectIsSelectable(weaponObject))           
-                continue;
-            if (pco->getIsUnderwater() &&                                           
-                !weaponObjectGetWorksInWater(weaponObject) &&                       
-                itemIndex != 1)
-                continue;
-
-            if (pco->getActiveWeapon(slot) == *it)                                  
-            {
-                vehicle->handleMessage(static_cast<world::TemplateMessage>(11), player, flag);
-            }
-            else
-            {
-                pco->setActiveWeapon(*it, slot);                                    
-                switched = true;
-            }
-        }
-    }
-
-    return switched;
-}
 
  
  
@@ -3129,6 +3109,7 @@ void GameLogic::selectWeapon(world::IPlayer* player, world::IObject* vehicle,
 }
 
 
+
  
  
 void GameLogic::setKit(int team, int kit,
@@ -3150,6 +3131,7 @@ void GameLogic::setKit(int team, int kit,
     else
         k->second.assign(soldierTemplate);
 }
+
 
  
  
@@ -3173,6 +3155,7 @@ world::IObjectTemplate* GameLogic::getKitTemplate(int team, int kit)
     return const_cast<world::IObjectTemplate*>(t);
 }
 
+
  
  
 std::string GameLogic::getKitTemplateString(int team, int kit)
@@ -3183,6 +3166,7 @@ std::string GameLogic::getKitTemplateString(int team, int kit)
     return std::string("");
 }
 
+
  
 std::string GameLogic::getSoldierSkin(int team, int kit)
 {
@@ -3192,6 +3176,7 @@ std::string GameLogic::getSoldierSkin(int team, int kit)
     return std::string("");
 }
 
+
  
  
  
@@ -3199,6 +3184,7 @@ void* GameLogic::getKits() const
 {
     return const_cast<char*>(reinterpret_cast<const char*>(this)) + 0x1c;
 }
+
 
 
  
@@ -3210,19 +3196,25 @@ namespace {
 int g_debugReplenish = 0;                                    
 }  
 
+
  
  
  
 void GameLogic::playEffect(Vec3, const world::IObjectTemplate*, Vec3) /* RECON: different 33:64105 */ {}
+
  
  
 
  
 int GameLogic::reportMapEntitlement(const char*, const char*, int) /* RECON: different 33:10511 */ { return 0; }
 
+
+
 world::IObject* GameLogic::spawnObject(const std::string&, Vec3, Vec3) { return 0; }
 int GameLogic::handleGameEventManagerEvent(world::IPlayer*, GameEvent*) { return 0; }
 void GameLogic::checkPlayerTriggers(world::IPlayer*, world::IObject*, io::PlayerInput, bool) {}
+
+
 
  
 world::IObject* GameLogic::spawnObject(const world::IObjectTemplate* objectTemplate,
@@ -3234,12 +3226,16 @@ world::IObject* GameLogic::spawnObject(const world::IObjectTemplate* objectTempl
                                           true, 0, 0);
 }
 
+
+
 void GameLogic::handleDrop(world::IObject*, world::IPlayer*, world::IObject*, bool) {}
 void GameLogic::handlePickup(world::IObject*, world::IPlayer*, world::IObject*, bool) {}
 void GameLogic::restartDemoPlayback()                       {}
 void GameLogic::setHitIndicationThreshold(float)            {}
 void GameLogic::suicide()                                   {}
 void GameLogic::triggerSpecialGameEvent(SpecialGameEventType, void*) {}
+
+
 
  
  
@@ -3256,6 +3252,8 @@ void GameLogic::handleExplosion(Vec3 position, float radius, int material, float
                                                canTK, includeSource);
 }
 
+
+
  
  
  
@@ -3263,6 +3261,8 @@ static bool finishKillPlayer(world::IPlayer*)
 /* RECON: unverified */ {
     return true;
 }
+
+
 
  
  
@@ -3369,6 +3369,53 @@ bool GameLogic::selectTeam(world::IPlayer*, int)            { return false; }
  
  
  
+bool GameLogic::switchToWeaponFromIndex(world::IPlayerControlObject* pco, world::IPlayer* player, // [CHOSEN, not recovered] placement with selection methods for register state
+                                        world::IObject* vehicle, bool flag, int itemIndex)
+/* RECON: different 33:33851 */ {
+    bool switched = false;
+
+    for (int slot = 0; slot <= 2; ++slot)
+    {
+        std::vector<world::IObject*>* weapons =
+            static_cast<std::vector<world::IObject*>*>(pco->getWeapons(slot));      
+
+        for (std::vector<world::IObject*>::iterator it = weapons->begin();
+             it != weapons->end(); ++it)
+        {
+            world::IObject* weapon = *it;
+
+            IBase* itemObject = 0;
+            if (weapon)
+                itemObject = static_cast<IBase*>(weapon->queryInterface(world::IID_IItemObject));
+
+            IBase* weaponObject = 0;
+            if (*it)                                        
+                weaponObject = static_cast<IBase*>((*it)->queryInterface(world::IID_IWeaponObject));
+
+            if (!itemObject || itemObjectGetItemIndex(itemObject) != itemIndex)     
+                continue;
+            if (!weaponObject || !weaponObjectIsSelectable(weaponObject))           
+                continue;
+            if (pco->getIsUnderwater() &&                                           
+                !weaponObjectGetWorksInWater(weaponObject) &&                       
+                itemIndex != 1)
+                continue;
+
+            if (pco->getActiveWeapon(slot) == *it)                                  
+            {
+                vehicle->handleMessage(static_cast<world::TemplateMessage>(11), player, flag);
+            }
+            else
+            {
+                pco->setActiveWeapon(*it, slot);                                    
+                switched = true;
+            }
+        }
+    }
+
+    return switched;
+}
+
 void GameLogic::startupVoipClient()
 /* RECON: different 33:35012 */ {
 #if !DEDICATED
@@ -3428,63 +3475,57 @@ void GameLogic::setDebugReplenish(int value)                /* RECON: different 
  
  
  
-bool GameLogic::heal(world::IObject* object, float amount, world::IPlayer* player,
-                     int materialA, int materialB, float* outAmount, bool applyIt,
-                     bool allowOwnVehicle)
-/* RECON: different 33:48192 */ {
-    typedef world::object_detail::LayoutAccess L;
-
-    if (!isServer() && !applyIt)                                          
+bool GameLogic::heal(world::IObject* object, float amount, world::IPlayer* player, // [CHOSEN, not recovered] parameter names and placement for register state
+                     int materialA, int materialB, float* outAmount, bool queryOnly, // [CHOSEN, not recovered] argument names follow replenishAmmo
+                     bool allowOwnVehicle) // [CHOSEN, not recovered] retained name for vehicle exception
+{
+    if (!isServer() && !queryOnly) // [CHOSEN, not recovered] combined guard follows replenishAmmo
     {
-        Debug(DEBUGTYPE_6, "Game/GameLogic/GameLogic.cpp", 2864, __FILE__)
+        Debug(DEBUGTYPE_6, "Game/GameLogic/GameLogic.cpp", 2864).getStream() // [CHOSEN, not recovered] default function and stream follow replenishAmmo
             << "Can't heal from client!";
         return false;
     }
-    if (!object || m_gameStatus != 1)                                     
+    if (!object) // [CHOSEN, not recovered] separate guard follows replenishAmmo
+        return false;
+    if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x34) != GameStatus_Playing) // [CHOSEN, not recovered] getGameStatus access and symbolic status
         return false;
 
-    world::IArmorGLComp* armor = 0;
-    for (world::IObject* o = object; o; o = L::parent(o))                 
-    {
-        if (L::armorComponent(o))
-        {
-            armor = static_cast<world::IArmorGLComp*>(L::armorComponent(o));
-            break;
-        }
-    }
+    world::IArmorGLComp* const armor = findVehicleArmor(object); // [CHOSEN, not recovered] local name and existing traversal helper
     if (!armor)
         return false;
 
-    const world::IObjectTemplate* const templ = L::objectTemplate(object);    
-    if (!const_cast<world::IObjectTemplate*>(templ)->queryImplementation(world::CID_SimpleObjectTemplate))    
+    if (!const_cast<world::IObjectTemplate*>(object->getTemplate())->queryImplementation(world::CID_SimpleObjectTemplate)) // [CHOSEN, not recovered] inline accessor and const cast
         return false;
 
-    const float healAmount =
-        static_cast<world::MaterialManager*>(world::materialManager)
-            ->getDamageMod(static_cast<unsigned int>(materialA),
-                           static_cast<unsigned int>(materialB)) * amount;    
+    const float healAmount = // [CHOSEN, not recovered] named local for scaled amount
+        static_cast<world::MaterialManager*>(world::materialManager) // [CHOSEN, not recovered] manager cast follows replenishAmmo
+            ->getDamageMod(static_cast<unsigned int>(materialA), // [CHOSEN, not recovered] explicit material conversion follows replenishAmmo
+                           static_cast<unsigned int>(materialB)) * amount; // [CHOSEN, not recovered] conversion and multiply order follow replenishAmmo
     if (healAmount <= 0.0f)
         return false;
 
-    if (!(allowOwnVehicle || !player
-          || world::getRootParent(player->getVehicle()) != object             
-          || templ->getClassID() == world::CID_SoldierTemplate))
+    if (!allowOwnVehicle && player // [CHOSEN, not recovered] combined guard for vehicle exclusion
+        && world::getRootParent(player->getVehicle()) == object // [CHOSEN, not recovered] root check within vehicle guard
+        && object->getTemplate()->getClassID() != world::CID_SoldierTemplate) // [CHOSEN, not recovered] reloaded template through inline accessor
         return false;
 
-    if (!applyIt)
+    if (!queryOnly) // [CHOSEN, not recovered] output path as early return
     {
         if (outAmount)
             *outAmount = healAmount;
         return true;
     }
 
-    world::ArmorGLCompTemplate* const armorTemplate = static_cast<world::ArmorGLCompTemplate*>(
-        templ->getComponentFromClassID(world::CID_ArmorGLCompTemplate));      
+    world::ArmorGLCompTemplate* const armorTemplate = static_cast<world::ArmorGLCompTemplate*>( // [CHOSEN, not recovered] local name and component downcast
+        object->getTemplate()->getComponentFromClassID(world::CID_ArmorGLCompTemplate)); // [CHOSEN, not recovered] reloaded template through inline accessor
     if (!armorTemplate)
         return false;
-    if (armor->getHitPoints() > 0.0f || armorTemplate->getCanBeRepairedWhenWreck())    
-        return armor->getMaxHitPoints() > armor->getHitPoints();              
-    return false;
+    if (armor->getHitPoints() > 0.0f || armorTemplate->getCanBeRepairedWhenWreck()) // [CHOSEN, not recovered] combined health and wreck condition
+    {
+        if (armor->getHitPoints() < armor->getMaxHitPoints()) // [CHOSEN, not recovered] nested comparison follows call order
+            return true; // [CHOSEN, not recovered] separate return for damaged armor
+    }
+    return false; // [CHOSEN, not recovered] shared failure for repair checks
 }
 
  

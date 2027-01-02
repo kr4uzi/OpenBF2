@@ -201,6 +201,11 @@ IPlayerControlObject* findPlayerControlObject(IObject* object)
     return 0;
 }
 
+inline void queryProjectileObject(IObject* object, IProjectileObject*& projectileFace) // [CHOSEN, not recovered] invented helper, name and signature guessed
+/* RECON: unverified */ { // [CHOSEN, not recovered] body of invented helper
+    projectileFace = static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject)); // [CHOSEN, not recovered] body of invented helper
+} // [CHOSEN, not recovered] body of invented helper
+
 void normalizeAxis(float& x, float& y, float& z)
 /* RECON: unverified */ {
 #if DEDICATED
@@ -489,6 +494,76 @@ void FireComp::fireComplete(unsigned int)
     m_fireStartDelay = false;
     m_signalComplete = true;
     m_signalCompleteAtTick = static_cast<unsigned int>(WorldPref::getTickCount());
+}
+
+bool FireComp::launchProjectile(int index) // [CHOSEN, not recovered] position in file chosen by register state
+{
+    (void)index;
+
+    Vec3 position; // [CHOSEN, not recovered] unused zeroed vector in listing, name guessed
+    Vec3 velocity;
+
+    IPlayer* const player = firearm()->getPlayerByForce();
+    const Mat4& origin = getProjectileOrigin();
+    const Vec3& forward = *reinterpret_cast<const Vec3*>(&origin.m[8]); // [CHOSEN, not recovered] row access form and name guessed
+    velocity.set(&forward.scaledBy(firearm()->getVelocity()).x); // [CHOSEN, not recovered] float copy of temporary, form guessed
+
+    IObject* const root = getRootParent(firearm());
+    IPhysicsNode* const rootNode = static_cast<IPhysicsNode*>(
+        object_detail::LayoutAccess::physicsNode(root));
+    if (rootNode)
+    {
+        const Vec3& inherited = rootNode->getAbsolutePositionalSpeed();
+        velocity.x += inherited.x;
+        velocity.y += inherited.y;
+        velocity.z += inherited.z;
+    }
+
+    bool launched = false;
+    m_dummyShotsFired = 0;
+    for (int shot = 0; shot < m_template->getBatchSize(); ++shot)
+    {
+        IObjectTemplate* const objectTemplate = firearm()->getProjectileTemplate();
+        if (ignoreNetworkedProjectileOnClient(objectTemplate))
+        {
+            m_firedProjectiles.push_back(0);
+        }
+        else
+        {
+            IObject* const object = setupProjectile(origin, velocity);
+            if (!object)
+                continue;
+
+            IProjectileObject* projectileFace; // [CHOSEN, not recovered] filled by invented helper
+            queryProjectileObject(object, projectileFace); // [CHOSEN, not recovered] call of invented helper
+            if (projectileFace && projectileFace->getLocalPredict())
+            {
+                m_currentProjectile = static_cast<unsigned int>(WorldPref::getTickCount());
+            }
+
+            if (object->queryInterface(IID_IPlayerControlObject) && gameLogic->isServer())
+            {
+                void* const aiObject = object_detail::LayoutAccess::aiObject(object);
+                if (aiObject)
+                    eventManager->postEvent(ECAI, 19, aiObject, 0.0f);
+                game->enterVehicle(player, object, false);
+            }
+        }
+        launched = true;
+    }
+
+    if (m_allowEffects)
+    {
+        for (IObject* child = firearm()->getChild(); child; child = child->getSibling())
+            child->handleMessage(static_cast<TemplateMessage>(0), player, false);
+    }
+
+    if (!launched) // [CHOSEN, not recovered] return form chosen, same listing
+        return false; // [CHOSEN, not recovered] return form chosen, same listing
+
+    if (m_template->getBatchSize() > 0) // [CHOSEN, not recovered] return form chosen, same listing
+        m_dummyShotsFired = m_template->getBatchSize() - 1;
+    return true; // [CHOSEN, not recovered] return form chosen, same listing
 }
 
 void FireComp::setFirebuttonLastHeldAtTick(io::PlayerInputMap input, unsigned int tick)
@@ -1037,74 +1112,6 @@ int FireComp::getFireStartDelayInTicks()
 
  
  
-bool FireComp::launchProjectile(int index)
-/* RECON: different 33:10970 */ {
-    (void)index;
-
-    IPlayer* const player = firearm()->getPlayerByForce();
-    const Mat4& origin = getProjectileOrigin();
-    const float muzzleVelocity = firearm()->getVelocity();
-    Vec3 velocity(
-        origin.m[8] * muzzleVelocity,
-        origin.m[9] * muzzleVelocity,
-        origin.m[10] * muzzleVelocity
-    );
-
-    IObject* const root = getRootParent(firearm());
-    IPhysicsNode* const rootNode = static_cast<IPhysicsNode*>(
-        object_detail::LayoutAccess::physicsNode(root));
-    if (rootNode)
-    {
-        const Vec3& inherited = rootNode->getAbsolutePositionalSpeed();
-        velocity.x += inherited.x;
-        velocity.y += inherited.y;
-        velocity.z += inherited.z;
-    }
-
-    bool launched = false;
-    m_dummyShotsFired = 0;
-    for (int shot = 0; shot < m_template->getBatchSize(); ++shot)
-    {
-        IObjectTemplate* const objectTemplate = firearm()->getProjectileTemplate();
-        if (ignoreNetworkedProjectileOnClient(objectTemplate))
-        {
-            m_firedProjectiles.push_back(0);
-        }
-        else
-        {
-            IObject* const object = setupProjectile(origin, velocity);
-            if (!object)
-                continue;
-
-            IProjectileObject* const projectileFace = static_cast<IProjectileObject*>(
-                object->queryInterface(IID_IProjectileObject));
-            if (projectileFace
-                && static_cast<GenericProjectile*>(projectileFace)->getLocalPredict())
-            {
-                m_currentProjectile = static_cast<unsigned int>(WorldPref::getTickCount());
-            }
-
-            if (object->queryInterface(IID_IPlayerControlObject) && gameLogic->isServer())
-            {
-                void* const aiObject = object_detail::LayoutAccess::aiObject(object);
-                if (aiObject)
-                    eventManager->postEvent(ECAI, 19, aiObject, 0.0f);
-                game->enterVehicle(player, object, false);
-            }
-        }
-        launched = true;
-    }
-
-    if (m_allowEffects)
-    {
-        for (IObject* child = firearm()->getChild(); child; child = child->getSibling())
-            child->handleMessage(static_cast<TemplateMessage>(0), player, false);
-    }
-
-    if (launched && m_template->getBatchSize() > 0)
-        m_dummyShotsFired = m_template->getBatchSize() - 1;
-    return launched;
-}
 
  
  

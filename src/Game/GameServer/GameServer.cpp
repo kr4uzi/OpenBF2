@@ -4602,6 +4602,20 @@ bool GameServer::sayTeam(int team, const std::string& text)
 }
 
  
+std::string GameServer::getServerAddress() const  // [CHOSEN, not recovered] function moved here for register allocation
+{
+    if (!m_netServer)
+        return std::string("");
+    return m_netServer->getServerAddress();
+}
+
+std::string GameServer::getName() const  // [CHOSEN, not recovered] function moved here for register allocation
+{
+    if (!m_netServer)
+        return std::string("");
+    return m_netServer->getName();
+}
+
 bool GameServer::say(const std::string& text, TargetChannel channel, ChannelMessageType type,
                      unsigned int targetId, unsigned int flags)
 /* RECON: different 33:23770 */ {
@@ -4632,27 +4646,6 @@ bool GameServer::isClientReady(int connectionId)
 
  
  
-bool GameServer::changePlayerName(int playerId, const std::string& name)
-/* RECON: different 33:20453 */ {
-    bool changed = false;
-    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
-    if (player && name != player->getName())
-    {
-        const std::string baseName(name, 0, kMaxPlayerNameLength);
-        const std::string oldName(player->getName());
-        player->setName(baseName);
-        int suffix = 0;
-        while (player->getName() == oldName)
-        {
-            player->setName(baseName + formatString("_%d", suffix));
-            ++suffix;
-        }
-        sendGameEventToAllConnected(new ChangePlayerNameEvent(player));
-        changed = true;
-    }
-    return changed;
-}
-
 bool GameServer::getConnectionStatus(int connectionId, io::ConnectionStatus& out)
 {
     return m_netServer ? m_netServer->getConnectionStatus(connectionId, out) : false;
@@ -4741,21 +4734,7 @@ bool GameServer::getConnectionIpAndPort(int playerId, std::string& out)
  
 
  
-std::string GameServer::getServerAddress() const
-{
-    if (!m_netServer)
-        return std::string("");
-    return m_netServer->getServerAddress();
-}
-
  
-std::string GameServer::getName() const
-{
-    if (!m_netServer)
-        return std::string("");
-    return m_netServer->getName();
-}
-
  
 void GameServer::sendUDPPacket(const char* address, unsigned short port, void* data, int size)
 {
@@ -4812,6 +4791,27 @@ bool GameServer::removePersistenceConnection(HTTPRequest* request)
 
  
  
+bool GameServer::changePlayerName(int playerId, const std::string& name)  // [CHOSEN, not recovered] existing parameter names, moved for register allocation
+{
+    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);  // [CHOSEN, not recovered] local name, const and slot identification
+    if (!player)  // [CHOSEN, not recovered] separate null guard spelling
+        return false;  // [CHOSEN, not recovered] separate early return form
+    if (name == player->getName())  // [CHOSEN, not recovered] equality guard using existing accessor
+        return false;  // [CHOSEN, not recovered] separate early return form
+
+    const std::string baseName(name, 0, kMaxPlayerNameLength);  // [CHOSEN, not recovered] local name, const and existing limit symbol
+    const std::string oldName(player->getName());  // [CHOSEN, not recovered] local name, const and accessor spelling
+    player->setName(baseName);  // [CHOSEN, not recovered] setter identified by virtual slot
+    int suffix = 0;  // [CHOSEN, not recovered] counter name and signedness
+    while (player->getName() == oldName)  // [CHOSEN, not recovered] top test expressed as while
+    {
+        player->setName(baseName + formatString("_%d", suffix));  // [CHOSEN, not recovered] inline concatenation with existing local names
+        ++suffix;  // [CHOSEN, not recovered] prefix increment spelling retained
+    }
+    sendGameEventToAllConnected(new ChangePlayerNameEvent(player));  // [CHOSEN, not recovered] inline allocation and broadcast slot identification
+    return true;  // [CHOSEN, not recovered] direct success return form
+}
+
 IPlayerUnlockInfo* GameServer::getPlayerUnlockInfo()
 {
     if (!m_playerUnlockInfo)

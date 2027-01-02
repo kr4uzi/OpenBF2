@@ -1183,57 +1183,53 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
  
  
 bool GhostManager::processReceivedPacket(io::BitStream* stream)  // [CHOSEN, not recovered] position in file chosen by register state
-/* RECON: different 33:16474 */ {
-    BF_ASSERT(stream != 0);
+{
+    BF_ASSERT(stream != 0); // [CHOSEN, not recovered] assert kept, emits no code
 
-    const unsigned int startPos = (stream->m_readWriteSwitch == 1)
-                                ? stream->m_readBitPos : stream->m_bitPos;
+    const unsigned int startPos = stream->getBitPosition();  // [CHOSEN, not recovered] accessor form inferred from single store
 
-    if (!stream->readBool())
-        return true;
-
-    const unsigned int tick = stream->readUnsigned(32);
-    unsigned int count = stream->readUnsigned(8);
-    const bool hasControlState = stream->readBool();
-
-    if (stream->m_error)
+    if (stream->readUnsigned(1) == 1)  // [CHOSEN, not recovered] nested direct test inferred from register weights
     {
-        stream->clearError();
-        m_error = 2;
-        return false;
-    }
+        const unsigned int tick = stream->readUnsigned(32);
+        unsigned int count = stream->readUnsigned(8);
+        const bool hasControlState = stream->readBool();
 
-    m_tickCount   = tick;
-    m_timeSeconds = tick / 30.0;
-    stream->resetCompressionVector();
-    if (hasControlState)
-    {
-        readControlObjectState(stream);
-        if (stream->m_error)
+        if (stream->hasError())  // [CHOSEN, not recovered] accessor form chosen
         {
             stream->clearError();
             m_error = 2;
             return false;
         }
-    }
 
-    while (count)
-    {
-        --count;
-        if (!readData(*stream))
+        m_tickCount   = tick;
+        m_timeSeconds = tick / 30.0;
+        stream->resetCompressionVector();
+        if (hasControlState)
         {
-
-            Debug(DEBUGTYPE_7, "Game/Common/GhostManager.cpp", 1658)
-                << "Failed to receive ghostmanager";
-            m_error = 2;
-            return false;
+            readControlObjectState(stream);
+            if (stream->hasError())  // [CHOSEN, not recovered] accessor form chosen
+            {
+                stream->clearError();
+                m_error = 2;
+                return false;
+            }
         }
-    }
 
-    stream->resetCompressionVector();
-    const unsigned int endPos = (stream->m_readWriteSwitch == 1)
-                              ? stream->m_readBitPos : stream->m_bitPos;
-    m_readBits = endPos - startPos;
+        while (count)
+        {
+            --count;
+            if (!readData(*stream))
+            {
+                Debug(DEBUGTYPE_7, "Game/Common/GhostManager.cpp", 1658)
+                    << "Failed to receive ghostmanager";
+                m_error = 2;
+                return false;
+            }
+        }
+
+        stream->resetCompressionVector();
+        m_readBits = stream->getBitPosition() - startPos;  // [CHOSEN, not recovered] accessor form chosen
+    }
     return true;
 }
 

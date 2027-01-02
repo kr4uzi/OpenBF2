@@ -286,7 +286,7 @@ private:
         return (&m_animationSystem1P)[mode * 2];
     }
 
-      void*  m_occupyingPlayerWeak;        
+      WeakPtr<IPlayer> m_occupyingPlayerWeak; // [CHOSEN, not recovered] one pointer releases after player control map
       std::map<int, IPlayerControlObject*> m_playerControlObjects;    
       std::vector<IObject*> m_weaponVec;              
       std::vector<IObject*> m_weapons[3];             

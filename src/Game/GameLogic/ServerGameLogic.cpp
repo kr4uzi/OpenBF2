@@ -3486,90 +3486,97 @@ bool ServerGameLogic::handleCollisionForReplenisher(bool isHeal, world::IObject*
  
  
  
-bool ServerGameLogic::handleCollisionForResurrecter(world::IObject* projectile,
-                                                     world::IObject* hitObject,
-                                                     float resurrectDamage, float restoreHP,
-                                                     const Vec3& velocity, const Vec3& normal,
-                                                     const Vec3& collisionOffset, int materialA,
-                                                     int materialB)
-/* RECON: different 33:63397 */ {
-    world::IObject* const projectileRoot = world::getRootParent(projectile);
-    (void)world::getRootParent(hitObject);  
-    world::IProjectileObject* proj = 0;
-    if (projectileRoot)
-        proj = static_cast<world::IProjectileObject*>(
-            projectileRoot->queryInterface(world::IID_IProjectileObject));
-    if (!proj)
-        return false;
+static inline world::IProjectileObject* queryProjectileObject(world::IObject* object) // [CHOSEN, not recovered] inline projectile lookup from earlier proposal
+/* RECON: unverified */ { // [CHOSEN, not recovered] begin chosen projectile helper
+    world::IProjectileObject* projectile = 0; // [CHOSEN, not recovered] named result initially null
+    if (object) // [CHOSEN, not recovered] check root within lookup helper
+        projectile = static_cast<world::IProjectileObject*>( // [CHOSEN, not recovered] cast query result to projectile interface
+            object->queryInterface(world::IID_IProjectileObject)); // [CHOSEN, not recovered] query through helper parameter
+    return projectile; // [CHOSEN, not recovered] return interface through common exit
+} // [CHOSEN, not recovered] end chosen projectile helper
 
-    world::IPlayer* const owner = proj->getPlayer();
-    if (!owner)
-        return false;
+static inline world::IPlayerControlObject* findPlayerControlObject(world::IObject* object) // [CHOSEN, not recovered] inline parent search from earlier proposal
+/* RECON: unverified */ { // [CHOSEN, not recovered] begin chosen search helper
+    for (; object; object = object->getParent()) // [CHOSEN, not recovered] advance parameter with parent accessor
+    { // [CHOSEN, not recovered] begin parent search loop
+        world::IPlayerControlObject* const playerControl = // [CHOSEN, not recovered] local name and const qualifier
+            static_cast<world::IPlayerControlObject*>( // [CHOSEN, not recovered] cast result to control interface
+                object->queryInterface(world::IID_IPlayerControlObject)); // [CHOSEN, not recovered] use parameter for interface query
+        if (playerControl) // [CHOSEN, not recovered] positive test for first match
+            return playerControl; // [CHOSEN, not recovered] early return from search helper
+    } // [CHOSEN, not recovered] end parent search loop
+    return 0; // [CHOSEN, not recovered] separate return for exhausted search
+} // [CHOSEN, not recovered] end chosen search helper
 
-    world::ISoldier* soldier = 0;
-    if (hitObject)
+bool ServerGameLogic::handleCollisionForResurrecter(world::IObject* projectile, // [CHOSEN, not recovered] original parameter names unknown
+                                                     world::IObject* hitObject, // [CHOSEN, not recovered] name follows sibling collision handlers
+                                                     float resurrectDamage, float restoreHP, // [CHOSEN, not recovered] retained names for forwarded floats
+                                                     const Vec3& velocity, const Vec3& normal, // [CHOSEN, not recovered] vector names follow sibling handlers
+                                                     const Vec3& collisionOffset, int materialA, // [CHOSEN, not recovered] parameter names follow sibling handlers
+                                                     int materialB) // [CHOSEN, not recovered] name for replaceable material
+{
+    world::IObject* const projectileRoot = world::getRootParent(projectile); // [CHOSEN, not recovered] local name and const qualifier
+    (void)world::getRootParent(hitObject); // [CHOSEN, not recovered] explicit cast for unused result
+    world::IProjectileObject* const proj = queryProjectileObject(projectileRoot); // [CHOSEN, not recovered] call chosen pointer returning helper
+
+    if (proj) // [CHOSEN, not recovered] nest success under projectile check
     {
-        world::IPlayerControlObject* playerControl = 0;
-        for (world::IObject* object = hitObject; object; object = object->getParent())
+        world::IPlayer* const owner = proj->getPlayer(); // [CHOSEN, not recovered] local name and const qualifier
+        if (owner) // [CHOSEN, not recovered] share failure return for missing owner
         {
-            playerControl = static_cast<world::IPlayerControlObject*>(
-                object->queryInterface(world::IID_IPlayerControlObject));
-            if (playerControl)
-                break;
-        }
-
-        if (playerControl)
-            soldier = static_cast<world::ISoldier*>(
-                playerControl->queryInterface(world::IID_ISoldier));
-    }
-
-    if (!soldier && owner && owner->getIsAIPlayer())
-    {
-        world::IObject* const aiTarget = static_cast<ai::IAIPlayerCourier*>(
-            ai::BFSingletonServer::m_iaiPlayerCourier)->getResurrectTarget(owner->getId());
-        if (!aiTarget)
-            return false;
-
-        world::IObject* const aiTargetRoot = world::getRootParent(aiTarget);
-        soldier = static_cast<world::ISoldier*>(aiTargetRoot->queryInterface(world::IID_ISoldier));
-        if (!soldier)
-            return false;
-
-        hitObject = aiTarget;
-        world::IArmorGLComp* const targetArmor = static_cast<world::IArmorGLComp*>(
-            world::object_detail::LayoutAccess::armorComponent(aiTarget));
-        materialB = targetArmor->getDefaultMaterial();
-    }
-
-    if (!soldier)
-        return false;
-
-    world::IPlayer* const victim = soldier->getOccupingPlayer();
-    if (!victim)
-        return false;
-
-     
-     
-    if ((victim->getTeam() == owner->getTeam() && victim->getIsManDown()) ||
-        (victim->getTeam() != owner->getTeam() && !victim->getIsManDown()))
-    {
-        if (world::GameLogicCollision::serverHandleCollisionForResurrecter(
-                projectile, hitObject, resurrectDamage, restoreHP, velocity, normal,
-                collisionOffset, materialA, materialB))
-        {
-
-            triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), owner);
-            world::IObject* const weapon = proj->getLauncherWeapon();
-            if (proj->getPlayer() && weapon)
+            world::ISoldier* soldier = 0; // [CHOSEN, not recovered] common local for both soldier queries
+            if (hitObject) // [CHOSEN, not recovered] guard parent search separately
             {
-                world::PlayerScoreData* const score = proj->getPlayer()->getScoreData();
-                if (score)
-                    score->addBulletsGivingDamage(weapon->getTemplate()->getId(), 1, projectile);
+                world::IPlayerControlObject* const playerControl = findPlayerControlObject(hitObject); // [CHOSEN, not recovered] call chosen inline parent search
+                if (playerControl) // [CHOSEN, not recovered] nested check for search result
+                    soldier = static_cast<world::ISoldier*>( // [CHOSEN, not recovered] typed interface cast as in siblings
+                        playerControl->queryInterface(world::IID_ISoldier)); // [CHOSEN, not recovered] query through named control object
             }
-            return true;
+
+            if (!soldier && owner && owner->getIsAIPlayer()) // [CHOSEN, not recovered] group fallback tests with short circuit
+            {
+                world::IObject* const aiTarget = static_cast<ai::IAIPlayerCourier*>( // [CHOSEN, not recovered] typed courier cast and named result
+                    ai::BFSingletonServer::m_iaiPlayerCourier)->getResurrectTarget(owner->getId()); // [CHOSEN, not recovered] pass owner ID directly
+                if (aiTarget) // [CHOSEN, not recovered] missing target rejoins soldier check
+                {
+                    world::IObject* const aiTargetRoot = world::getRootParent(aiTarget); // [CHOSEN, not recovered] local name and const qualifier
+                    soldier = static_cast<world::ISoldier*>(aiTargetRoot->queryInterface(world::IID_ISoldier)); // [CHOSEN, not recovered] typed cast from named root
+                    if (soldier) // [CHOSEN, not recovered] only substitute a valid fallback soldier
+                    {
+                        hitObject = aiTarget; // [CHOSEN, not recovered] reassign parameter for collision call
+                        world::IArmorGLComp* const targetArmor = static_cast<world::IArmorGLComp*>( // [CHOSEN, not recovered] separate typed armor local
+                            world::object_detail::LayoutAccess::armorComponent(aiTarget)); // [CHOSEN, not recovered] existing accessor for offset 0x3c
+                        materialB = targetArmor->getDefaultMaterial(); // [CHOSEN, not recovered] reassign material through armor local
+                    }
+                }
+            }
+
+            if (soldier) // [CHOSEN, not recovered] share failure return after both queries
+            {
+                world::IPlayer* const victim = soldier->getOccupingPlayer(); // [CHOSEN, not recovered] local name and const qualifier
+                if (victim && // [CHOSEN, not recovered] combine occupant and team checks
+                    ((victim->getTeam() == owner->getTeam() && victim->getIsManDown()) || // [CHOSEN, not recovered] group same team and down checks
+                     (victim->getTeam() != owner->getTeam() && !victim->getIsManDown()))) // [CHOSEN, not recovered] group opposing team and standing checks
+                {
+                    if (world::GameLogicCollision::serverHandleCollisionForResurrecter( // [CHOSEN, not recovered] nested collision success test
+                            projectile, hitObject, resurrectDamage, restoreHP, velocity, normal, // [CHOSEN, not recovered] forward parameters by retained names
+                            collisionOffset, materialA, materialB)) // [CHOSEN, not recovered] use updated material parameter directly
+                    {
+                        triggerSpecialGameEvent(static_cast<SpecialGameEventType>(1), owner); // [CHOSEN, not recovered] event cast follows sibling handlers
+                        world::IObject* const weapon = proj->getLauncherWeapon(); // [CHOSEN, not recovered] local name and const qualifier
+                        if (proj->getPlayer() && weapon) // [CHOSEN, not recovered] group player and weapon checks
+                        {
+                            world::PlayerScoreData* const score = proj->getPlayer()->getScoreData(); // [CHOSEN, not recovered] local name and const qualifier
+                            if (score) // [CHOSEN, not recovered] guard scoring with positive test
+                                score->addBulletsGivingDamage(weapon->getTemplate()->getId(), 1, projectile); // [CHOSEN, not recovered] inline template ID lookup like siblings
+                        }
+                        return true; // [CHOSEN, not recovered] direct return after optional scoring
+                    }
+                }
+            }
         }
     }
-    return false;
+    return false; // [CHOSEN, not recovered] shared failure return after nested checks
 }
 
 bool ServerGameLogic::giveDamage(world::IObject* object, float damage, world::IPlayer* player,

@@ -927,7 +927,7 @@ bool isObjectSpawnerTemplate(const world::IObjectTemplate* objectTemplate);  // 
 
 bool ObjectTemplateAdm::saveAllSpawnTemplates(const std::string& path, bool spawnPoints,  // [CHOSEN, not recovered] body and position not checked against listing
                                               bool objectSpawners, bool controlPoints)
-/* RECON: different 33:46029 */ {
+{
     std::list<world::IObjectTemplate*>::iterator it;
     StringHash<std::string> saved;
     std::string filename;
@@ -935,15 +935,16 @@ bool ObjectTemplateAdm::saveAllSpawnTemplates(const std::string& path, bool spaw
     io::File file;
     if (!file.open(filename, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))
         return false;
-    world::ObjectTemplateManager* manager = world::objectTemplateManager;
+    const world::IObjectTemplate* objectTemplate;  // [CHOSEN, not recovered] declared here for stack slot order
+    world::ObjectTemplateManager* manager = world::objectTemplateManager;  // [CHOSEN, not recovered] local name not known
     for (it = manager->m_globalTemplateList.begin(); it != manager->m_globalTemplateList.end(); it++)
     {
-        const world::IObjectTemplate* objectTemplate = *it;
-        const std::string& key = objectTemplate->getName();
-        const unsigned int bucket = saved.bucketOf(key);
+        objectTemplate = *it; // [CHOSEN, not recovered] statement form chosen
+        const std::string& key = objectTemplate->getName();  // [CHOSEN, not recovered] local name not known
+        const unsigned int bucket = saved.bucketOf(key);  // [CHOSEN, not recovered] local and inline helper names inferred
         if (!saved.exists(key, bucket))
         {
-            saved.add(key, bucket);
+            saved.add(key, bucket);  // [CHOSEN, not recovered] name of inline helper unknown
             if ((spawnPoints && isSpawnPointTemplate(objectTemplate)) ||
                 (objectSpawners && isObjectSpawnerTemplate(objectTemplate)) ||
                 (controlPoints && isControlPointTemplate(objectTemplate)))

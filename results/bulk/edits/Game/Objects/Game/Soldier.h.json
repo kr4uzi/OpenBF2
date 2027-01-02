@@ -15,6 +15,10 @@
     {
       "new": "    void setOccupyingPlayerWeak(void* block);\n     \n    anim::IAnimationSystem* getAnimationSystem(int mode) const\n    {\n        return (&m_animationSystem1P)[mode * 2];\n    }\n",
       "old": "    void setOccupyingPlayerWeak(void* block);\n"
+    },
+    {
+      "new": "      WeakPtr<IPlayer> m_occupyingPlayerWeak; // [CHOSEN, not recovered] one pointer releases after player control map\n",
+      "old": "      void*  m_occupyingPlayerWeak;        \n"
     }
   ],
   "version": 1

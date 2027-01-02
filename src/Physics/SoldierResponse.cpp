@@ -119,6 +119,7 @@ using namespace dice::hfe;
 using namespace dice::hfe::world;
 float* const g_soldierCrouchHeight = Vars::getFloat("coll-soldier-crouch-height", 1.39999998f);
 float* const g_soldierProneHeight  = Vars::getFloat("coll-soldier-prone-height", 0.80000001f);
+float* g_soldierPivotHeight = Vars::getFloat("coll-soldier-pivot-height", 1.0f);  // [CHOSEN, not recovered] retained mutable pointer, key and default
 }
 
 namespace dice {
@@ -127,7 +128,6 @@ namespace world {
 
 static float* const& g_crouchHeight = g_soldierCrouchHeight;
 static float* const& g_proneHeight  = g_soldierProneHeight;
-static float* g_pivotHeight = Vars::getFloat("coll-soldier-pivot-height", 1.0f);  // [CHOSEN, not recovered] mutable pointer, retained name, key and default
 }
 }
 }
@@ -587,74 +587,6 @@ const Vec3& SoldierResponsePhysics::getPositionalAdjusts() const     { return m_
  
  
  
-bool SoldierResponsePhysics::poseChangeTest(IObject* soldierObject, IObject* otherObject, float dt)
-/* RECON: different 33:58054 */ {
-    if (!m_enabled)
-        return true;
-
-    Soldier* const soldier = static_cast<Soldier*>(soldierObject);
-    SoldierPose pose = soldier->getPose();
-    if (pose == SoldierPose_Swim)
-        return false;
-
-    Soldier* const responseSoldier = static_cast<Soldier*>(m_object);
-    const float radius = responseSoldier->getSoldierRadius();
-    const float standingHeight = responseSoldier->getStandingHeight();
-    const float pivotHeight = *g_pivotHeight;
-    const SoldierPose requestedPose = soldier->getRequestedPose();
-
-    if (requestedPose == SoldierPose_Crouch)
-    {
-        if (pose != SoldierPose_Stand)
-        {
-            Vec3 bottom = soldierObject->getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-             
-            const __typeof__((((bottom.y))-((pivotHeight)))) y = (((bottom.y))-((pivotHeight)));
-            bottom.y=((float)(y));
-            Vec3 top=bottom;
-            top.y=((float)(((((y)+((*g_crouchHeight))))-((radius)))));
-#else
-            bottom.y -= pivotHeight;
-            Vec3 top = bottom;
-            top.y += *g_crouchHeight - radius;
-#endif
-            if (!expandSoldierCollision(bottom, top, radius, otherObject, dt))
-                return pose == requestedPose;
-        }
-        pose = SoldierPose_Crouch;
-    }
-    else if (requestedPose == SoldierPose_Stand)
-    {
-        Vec3 bottom = soldierObject->getAbsolutePosition();
-#if DEDICATED && !defined(_MSC_VER)
-         
-        const __typeof__((((bottom.y))-((pivotHeight)))) y = (((bottom.y))-((pivotHeight)));
-        bottom.y=((float)(y));
-        Vec3 top=bottom;
-        top.y=((float)((((((standingHeight))+(y)))-((radius)))));
-#else
-        bottom.y -= pivotHeight;
-        Vec3 top = bottom;
-        top.y += standingHeight - radius;
-#endif
-        if (!expandSoldierCollision(bottom, top, radius, otherObject, dt))
-            return pose == requestedPose;
-        pose = SoldierPose_Stand;
-    }
-    else if (requestedPose == SoldierPose_Prone)
-    {
-        pose = SoldierPose_Prone;
-    }
-    else
-    {
-        Debug(DEBUGTYPE_6, "Physics/SoldierResponse.cpp", 1585)
-            << "Requested pose does not exist";
-        return pose == requestedPose;
-    }
-
-    return pose == requestedPose;
-}
 
  
  
@@ -703,7 +635,7 @@ bool SoldierResponsePhysics::testIfValidTransformation(const Mat4& transformatio
                     float sampleStep = 0.0f;
                     getSoldierHeight(&sampleCount, &sampleStep);             
                     soldier->getPose();                                     
-                    const float baseOffset = radius - *g_pivotHeight;
+                    const float baseOffset = radius - *g_soldierPivotHeight;  // [CHOSEN, not recovered] retained offset local with renamed pivot
 
                     for (int i = 0; i < sampleCount; ++i)
                     {
@@ -730,6 +662,69 @@ bool SoldierResponsePhysics::testIfValidTransformation(const Mat4& transformatio
 }
 
  
+bool SoldierResponsePhysics::poseChangeTest(IObject* soldierObject, IObject* otherObject, float dt)  // [CHOSEN, not recovered] parameter names and placement chosen by trial
+/* RECON: different 33:58054 */ {
+    if (!m_enabled)  // [CHOSEN, not recovered] retained early exit for disabled response
+        return true;
+
+    Soldier* const soldier = static_cast<Soldier*>(soldierObject);  // [CHOSEN, not recovered] retained cast and named soldier pointer
+    SoldierPose pose = soldier->getPose();  // [CHOSEN, not recovered] retained enum local for current pose
+    if (pose == SoldierPose_Swim)  // [CHOSEN, not recovered] retained early exit for swimming
+        return false;
+
+    const float radius = static_cast<Soldier*>(m_object)->getSoldierRadius();  // [CHOSEN, not recovered] inline cast for first object read
+    const float standingHeight = static_cast<Soldier*>(m_object)->getStandingHeight();  // [CHOSEN, not recovered] repeated cast for second object read
+    const float pivotHeight = *g_soldierPivotHeight;  // [CHOSEN, not recovered] named pivot local for both cases
+    const SoldierPose requestedPose = soldier->getRequestedPose();  // [CHOSEN, not recovered] retained enum local for request
+
+    switch (requestedPose)  // [CHOSEN, not recovered] switch inferred from three way dispatch
+    {
+    case SoldierPose_Stand:  // [CHOSEN, not recovered] standing case first for vector lifetimes
+    {
+        Vec3 bottom = soldierObject->getAbsolutePosition();  // [CHOSEN, not recovered] position copied with Vec3 constructor
+#if DEDICATED && !defined(_MSC_VER)  // [CHOSEN, not recovered] existing platform split retained
+        Vec3 top = bottom;  // [CHOSEN, not recovered] copy position before adjusting either height
+        top.y = standingHeight + (top.y - pivotHeight) - radius;  // [CHOSEN, not recovered] add standing height before adjusting bottom
+        bottom.y -= pivotHeight;  // [CHOSEN, not recovered] adjust bottom separately after top
+#else  // [CHOSEN, not recovered] retained alternate build outside listing
+        bottom.y -= pivotHeight;  // [CHOSEN, not recovered] retained alternate build outside listing
+        Vec3 top = bottom;  // [CHOSEN, not recovered] retained alternate build outside listing
+        top.y += standingHeight - radius;  // [CHOSEN, not recovered] retained alternate build outside listing
+#endif  // [CHOSEN, not recovered] existing platform split retained
+        if (expandSoldierCollision(bottom, top, radius, otherObject, dt))  // [CHOSEN, not recovered] positive test before changing pose
+            pose = SoldierPose_Stand;  // [CHOSEN, not recovered] assign enum before shared comparison
+        break;  // [CHOSEN, not recovered] share final comparison across cases
+    }
+    case SoldierPose_Crouch:  // [CHOSEN, not recovered] crouching case second for vector lifetimes
+        if (pose == SoldierPose_Stand)  // [CHOSEN, not recovered] handle standing to crouching directly
+            pose = SoldierPose_Crouch;  // [CHOSEN, not recovered] separate assignment for standing soldier
+        else  // [CHOSEN, not recovered] isolate crouching expansion in else
+        {
+            Vec3 bottom = soldierObject->getAbsolutePosition();  // [CHOSEN, not recovered] position copied with Vec3 constructor
+#if DEDICATED && !defined(_MSC_VER)  // [CHOSEN, not recovered] existing platform split retained
+            Vec3 top = bottom;  // [CHOSEN, not recovered] copy position before adjusting either height
+            top.y = top.y - pivotHeight + *g_soldierCrouchHeight - radius;  // [CHOSEN, not recovered] compute crouching top before adjusting bottom
+            bottom.y -= pivotHeight;  // [CHOSEN, not recovered] adjust bottom separately after top
+#else  // [CHOSEN, not recovered] retained alternate build outside listing
+            bottom.y -= pivotHeight;  // [CHOSEN, not recovered] retained alternate build outside listing
+            Vec3 top = bottom;  // [CHOSEN, not recovered] retained alternate build outside listing
+            top.y += *g_crouchHeight - radius;  // [CHOSEN, not recovered] retained alternate build and crouch alias
+#endif  // [CHOSEN, not recovered] existing platform split retained
+            if (expandSoldierCollision(bottom, top, radius, otherObject, dt))  // [CHOSEN, not recovered] positive test before changing pose
+                pose = SoldierPose_Crouch;  // [CHOSEN, not recovered] assign enum before shared comparison
+        }
+        break;  // [CHOSEN, not recovered] share final comparison across cases
+    case SoldierPose_Prone:  // [CHOSEN, not recovered] prone before default in source
+        pose = SoldierPose_Prone;  // [CHOSEN, not recovered] assign enum before shared comparison
+        break;  // [CHOSEN, not recovered] share final comparison across cases
+    default:  // [CHOSEN, not recovered] default case for unsupported request
+        Debug(DEBUGTYPE_6, "Physics/SoldierResponse.cpp", 1585).getStream()  // [CHOSEN, not recovered] explicit stream accessor and retained type
+            << "Requested pose does not exist";  // [CHOSEN, not recovered] stream insertion for recovered message
+    }
+
+    return pose == requestedPose;  // [CHOSEN, not recovered] single return for shared comparison
+}
+
 bool SoldierResponsePhysics::expandSoldierCollision(const Vec3& a, const Vec3& b, float f,
                                                     IObject* other, float g)
 {
@@ -870,12 +865,12 @@ void SoldierResponsePhysics::checkSoldierVsSoldier(IObject* firstObject, IObject
     const Mat4& secondMatrix = secondObject->getAbsoluteTransformation();  // [CHOSEN, not recovered] named matrix reference for translation
     Vec3 second(secondMatrix.m[12], secondMatrix.m[13], secondMatrix.m[14]);  // [CHOSEN, not recovered] direct constructor for translated position
 
-    const float firstBottom = -*g_pivotHeight;  // [CHOSEN, not recovered] existing pivot name and offset local
+    const float firstBottom = -*g_soldierPivotHeight;  // [CHOSEN, not recovered] retained offset local with renamed pivot
     const float firstHeight = firstResponse->getSoldierHeight(0, 0);  // [CHOSEN, not recovered] separate height before subtracting pivot
-    const float firstTop = firstHeight - *g_pivotHeight;  // [CHOSEN, not recovered] existing pivot name and offset local
-    const float secondBottom = -*g_pivotHeight;  // [CHOSEN, not recovered] existing pivot name and offset local
+    const float firstTop = firstHeight - *g_soldierPivotHeight;  // [CHOSEN, not recovered] retained offset local with renamed pivot
+    const float secondBottom = -*g_soldierPivotHeight;  // [CHOSEN, not recovered] retained offset local with renamed pivot
     const float secondHeight = secondResponse->getSoldierHeight(0, 0);  // [CHOSEN, not recovered] separate height before subtracting pivot
-    const float secondTop = secondHeight - *g_pivotHeight;  // [CHOSEN, not recovered] existing pivot name and offset local
+    const float secondTop = secondHeight - *g_soldierPivotHeight;  // [CHOSEN, not recovered] retained offset local with renamed pivot
     if (firstBottom + first.y > secondTop + second.y  // [CHOSEN, not recovered] combined rejection using offset first
         || first.y + firstTop < second.y + secondBottom)  // [CHOSEN, not recovered] position first in second comparison
         return;
@@ -910,7 +905,7 @@ void SoldierResponsePhysics::checkSoldierVsSoldier(IObject* firstObject, IObject
 #else  // [CHOSEN, not recovered] retained alternate build outside listing
     const Mat4& firstTransformation = firstObject->getAbsoluteTransformation();  // [CHOSEN, not recovered] retained alternate build outside listing
     const Mat4& secondTransformation = secondObject->getAbsoluteTransformation();  // [CHOSEN, not recovered] retained alternate build outside listing
-    const float pivotHeight = *g_pivotHeight;  // [CHOSEN, not recovered] retained alternate build outside listing
+    const float pivotHeight = *g_soldierPivotHeight;  // [CHOSEN, not recovered] retained offset local with renamed pivot
 
     const float firstMin = firstTransformation.m[13] - pivotHeight;  // [CHOSEN, not recovered] retained alternate build outside listing
     const float firstMax = firstTransformation.m[13]  // [CHOSEN, not recovered] retained alternate build outside listing
@@ -1050,7 +1045,7 @@ float SoldierResponsePhysics::checkSoldierVsMesh(IObject* soldierObject, IObject
     getSoldierHeight(&sampleCount, &sampleStep);                               
     static_cast<Soldier*>(soldierObject)->getPose();                           
     const float radius = static_cast<Soldier*>(m_object)->getSoldierRadius();
-    const float baseVerticalOffset = radius - *g_pivotHeight;
+    const float baseVerticalOffset = radius - *g_soldierPivotHeight;  // [CHOSEN, not recovered] retained offset local with renamed pivot
 
 #if DEDICATED && !defined(_MSC_VER)
     Vec3 travelDirection = soldierVecCopy(relativeTravel);
@@ -1945,7 +1940,7 @@ void SoldierResponsePhysics::checkIfCrushedByVehicle()
                 int count = 0;
                 getSoldierHeight(&count, &step);                             
                 soldier->getPose();                                          
-                const float base = soldierRadius - *g_pivotHeight;
+                const float base = soldierRadius - *g_soldierPivotHeight;  // [CHOSEN, not recovered] retained offset local with renamed pivot
 
                 for (int i = 0; i < count; ++i)
                 {

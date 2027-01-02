@@ -335,27 +335,56 @@ void Parachute::handleMessage(TemplateMessage message, IPlayer* player, bool rem
 
  
  
+static inline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] Mat4 lacks a row setter
+/* RECON: unverified */ { // [CHOSEN, not recovered] local row setter body
+    row[0] = x; // [CHOSEN, not recovered] write row through float pointer
+    row[1] = y; // [CHOSEN, not recovered] write row through float pointer
+    row[2] = z; // [CHOSEN, not recovered] write row through float pointer
+    row[3] = w; // [CHOSEN, not recovered] write row through float pointer
+} // [CHOSEN, not recovered] end local row setter
+
+static inline void clearRows(Mat4& matrix) // [CHOSEN, not recovered] Mat4 lacks row initialization
+/* RECON: unverified */ { // [CHOSEN, not recovered] local row initialization body
+    float* row = matrix.m; // [CHOSEN, not recovered] advance through matrix by row
+    for (int i = 4; i--; row += 4) // [CHOSEN, not recovered] countdown loop over four rows
+        setRow(row, 0.0f, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] emulate default row construction
+} // [CHOSEN, not recovered] end local row initialization
+
+static inline void copyMatrix(Mat4& matrix, const Mat4& source) // [CHOSEN, not recovered] Mat4 lacks row copy constructor
+/* RECON: unverified */ { // [CHOSEN, not recovered] local matrix copy body
+    clearRows(matrix); // [CHOSEN, not recovered] initialize rows before copying
+    const float* m = source.m; // [CHOSEN, not recovered] read matrix through float pointer
+    setRow(matrix.m, m[0], m[1], m[2], m[3]); // [CHOSEN, not recovered] copy four values together
+    setRow(matrix.m + 4, m[4], m[5], m[6], m[7]); // [CHOSEN, not recovered] copy four values together
+    setRow(matrix.m + 8, m[8], m[9], m[10], m[11]); // [CHOSEN, not recovered] copy four values together
+    setRow(matrix.m + 12, m[12], m[13], m[14], m[15]); // [CHOSEN, not recovered] copy four values together
+} // [CHOSEN, not recovered] end local matrix copy
+
 bool Parachute::enter(IPlayer* player)
-/* RECON: different 33:25194 */ {
+{
     if (!PlayerControlObject::enter(player))
         return false;
 
     setTeam(player->getTeam());
 
-    float zDegrees;
-    float xDegrees;
-    float yDegrees;
+    float zDegrees; // [CHOSEN, not recovered] local name follows rotation declaration
+    float xDegrees; // [CHOSEN, not recovered] local name follows rotation declaration
+    float yDegrees; // [CHOSEN, not recovered] local name follows rotation declaration
     getRotationZXY(getAbsoluteTransformation(), zDegrees, xDegrees, yDegrees);
+    const Vec3 rotation(-yDegrees, -xDegrees, -zDegrees); // [CHOSEN, not recovered] group three negations in Vec3
 
-    Mat4 transform = Mat4::getIdentity();
-    const Vec3& absolutePosition = getAbsolutePosition();
-    transform.m[12] = absolutePosition.x;
-    transform.m[13] = absolutePosition.y;
-    transform.m[14] = absolutePosition.z;
+    Mat4 transform; // [CHOSEN, not recovered] separate matrix and row initialization
+    copyMatrix(transform, Mat4::getIdentity()); // [CHOSEN, not recovered] emulate row copying constructor
+    const Vec3& absolutePosition = getAbsolutePosition(); // [CHOSEN, not recovered] name position reference for translation
+    reinterpret_cast<Vec3*>(transform.m + 12)->set(&absolutePosition.x); // [CHOSEN, not recovered] mirror Mat4 translation accessor
 
-    Mat4 yaw = Mat4::getIdentity();
-    setRotateYDeg(yaw, -yDegrees);
-    const Mat4 beforeYaw = transform;
+    const float yawDegrees = rotation.x; // [CHOSEN, not recovered] save yaw before initializing matrix
+    Mat4 yaw; // [CHOSEN, not recovered] separate matrix and row initialization
+    clearRows(yaw); // [CHOSEN, not recovered] emulate default matrix construction
+    yaw.m[0] = yaw.m[5] = yaw.m[10] = yaw.m[15] = 1.0f; // [CHOSEN, not recovered] chained assignment for descending diagonal stores
+    setRotateYDeg(yaw, yawDegrees); // [CHOSEN, not recovered] pass saved yaw angle
+    Mat4 beforeYaw; // [CHOSEN, not recovered] name matrix copy before rotation
+    copyMatrix(beforeYaw, transform); // [CHOSEN, not recovered] emulate row copying constructor
     transform.rotMult(beforeYaw, yaw);
     setAbsoluteTransformation(transform);
     return true;

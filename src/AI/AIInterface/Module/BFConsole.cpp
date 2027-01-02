@@ -911,36 +911,36 @@ void BFConsole::clearSingletons()
     AIInstanceServer::updateInstance();
 }
 
- 
- 
- 
 void BFConsole::aiMainInit()
-/* RECON: different 33:38569 */ {
-     
+{
     if (!CommonSingletonServer::m_iaiTerrain)
-        checkPointer(new BFTerrain());
+    {
+        BFTerrain* const newTerrain = new BFTerrain(); // [CHOSEN, not recovered] local and its name guessed
+        if (!newTerrain) // [CHOSEN, not recovered] checkPointer written out for its stream form
+            Debug(DebugTypeError, "AI/AIDLL/AI/AIUtils/checkPointer.h", 46, "").getStream() << "AI::Allocation failed"; // [CHOSEN, not recovered] stands for checkPointer, header file and line literal
+    }
+    IBFCollisionHandler* collisionHandler = static_cast<IBFCollisionHandler*>(CommonSingletonServer::m_iBFCollisionHandler); // [CHOSEN, not recovered] tested local as in reset, name guessed
+    if (!collisionHandler) // [CHOSEN, not recovered] test through local removes alignment padding
+    {
+        BFCollisionHandler* const newHandler = new BFCollisionHandler(); // [CHOSEN, not recovered] local and its name guessed
+        if (!newHandler) // [CHOSEN, not recovered] checkPointer written out for its stream form
+            Debug(DebugTypeError, "AI/AIDLL/AI/AIUtils/checkPointer.h", 46, "").getStream() << "AI::Allocation failed"; // [CHOSEN, not recovered] stands for checkPointer, header file and line literal
+    }
 
-    if (!CommonSingletonServer::m_iBFCollisionHandler)
-        checkPointer(new BFCollisionHandler());
+    IAITerrain* const terrain = static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain); // [CHOSEN, not recovered] local name and cast spelling guessed
+    const float worldSizeX = static_cast<float>(terrain->getWorldSizeX()); // [CHOSEN, not recovered] local name guessed
+    const float worldSizeZ = static_cast<float>(terrain->getWorldSizeZ()); // [CHOSEN, not recovered] local name guessed
 
-    IAITerrain* const terrain = static_cast<IAITerrain*>(CommonSingletonServer::m_iaiTerrain);
-    const float worldSizeX = static_cast<float>(terrain->getWorldSizeX());
-    const float worldSizeZ = static_cast<float>(terrain->getWorldSizeZ());
-
-     
-    const double log2SizeX = std::log(static_cast<double>(worldSizeX)) / std::log(2.0);
-    const double log2SizeZ = std::log(static_cast<double>(worldSizeZ)) / std::log(2.0);
-    (void)log2SizeX;
-    (void)log2SizeZ;
+    const double log2SizeX = std::log(static_cast<double>(worldSizeX)) / std::log(2.0); // [CHOSEN, not recovered] unused result, division and name guessed
+    const double log2SizeZ = std::log(static_cast<double>(worldSizeZ)) / std::log(2.0); // [CHOSEN, not recovered] unused result, division and name guessed
+    (void)log2SizeX; // [CHOSEN, not recovered] silences the unused local
+    (void)log2SizeZ; // [CHOSEN, not recovered] silences the unused local
 
     AIInstanceServer::updateInstance();
 
-     
     AITemplateManager::m_instance->createWreckTemplates();
 }
 
- 
- 
 void BFConsole::reset()
 /* RECON: different 33:45423 */ {
     IBFCollisionHandler* collisionHandler = static_cast<IBFCollisionHandler*>(CommonSingletonServer::m_iBFCollisionHandler);

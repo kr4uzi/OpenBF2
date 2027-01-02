@@ -907,6 +907,26 @@
     {
       "new": "    io::networkManager->addNetworkable(player->getNetworkable(),  // [CHOSEN, not recovered] accessor name from slot 0x190\n                                      static_cast<unsigned short>(player->getId() + 1));  // [CHOSEN, not recovered] accessor from slot 0x54 and cast spelling\n    return player;  // [CHOSEN, not recovered] local name follows existing return\n",
       "old": "    io::networkManager->addNetworkable(player->getNetworkable(),\n                                      static_cast<unsigned short>(player->getId() + 1));\n    return player;\n"
+    },
+    {
+      "new": " \nstd::string GameServer::getServerAddress() const  // [CHOSEN, not recovered] function moved here for register allocation\n{\n    if (!m_netServer)\n        return std::string(\"\");\n    return m_netServer->getServerAddress();\n}\n\nstd::string GameServer::getName() const  // [CHOSEN, not recovered] function moved here for register allocation\n{\n    if (!m_netServer)\n        return std::string(\"\");\n    return m_netServer->getName();\n}\n\nbool GameServer::say(const std::string& text, TargetChannel channel, ChannelMessageType type,\n",
+      "old": " \nbool GameServer::say(const std::string& text, TargetChannel channel, ChannelMessageType type,\n"
+    },
+    {
+      "new": "",
+      "old": "bool GameServer::changePlayerName(int playerId, const std::string& name)\n{\n    bool changed = false;\n    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);\n    if (player && name != player->getName())\n    {\n        const std::string baseName(name, 0, kMaxPlayerNameLength);\n        const std::string oldName(player->getName());\n        player->setName(baseName);\n        int suffix = 0;\n        while (player->getName() == oldName)\n        {\n            player->setName(baseName + formatString(\"_%d\", suffix));\n            ++suffix;\n        }\n        sendGameEventToAllConnected(new ChangePlayerNameEvent(player));\n        changed = true;\n    }\n    return changed;\n}\n\n"
+    },
+    {
+      "new": "",
+      "old": "std::string GameServer::getServerAddress() const\n{\n    if (!m_netServer)\n        return std::string(\"\");\n    return m_netServer->getServerAddress();\n}\n\n"
+    },
+    {
+      "new": "",
+      "old": "std::string GameServer::getName() const\n{\n    if (!m_netServer)\n        return std::string(\"\");\n    return m_netServer->getName();\n}\n\n"
+    },
+    {
+      "new": " \nbool GameServer::changePlayerName(int playerId, const std::string& name)  // [CHOSEN, not recovered] existing parameter names, moved for register allocation\n{\n    world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);  // [CHOSEN, not recovered] local name, const and slot identification\n    if (!player)  // [CHOSEN, not recovered] separate null guard spelling\n        return false;  // [CHOSEN, not recovered] separate early return form\n    if (name == player->getName())  // [CHOSEN, not recovered] equality guard using existing accessor\n        return false;  // [CHOSEN, not recovered] separate early return form\n\n    const std::string baseName(name, 0, kMaxPlayerNameLength);  // [CHOSEN, not recovered] local name, const and existing limit symbol\n    const std::string oldName(player->getName());  // [CHOSEN, not recovered] local name, const and accessor spelling\n    player->setName(baseName);  // [CHOSEN, not recovered] setter identified by virtual slot\n    int suffix = 0;  // [CHOSEN, not recovered] counter name and signedness\n    while (player->getName() == oldName)  // [CHOSEN, not recovered] top test expressed as while\n    {\n        player->setName(baseName + formatString(\"_%d\", suffix));  // [CHOSEN, not recovered] inline concatenation with existing local names\n        ++suffix;  // [CHOSEN, not recovered] prefix increment spelling retained\n    }\n    sendGameEventToAllConnected(new ChangePlayerNameEvent(player));  // [CHOSEN, not recovered] inline allocation and broadcast slot identification\n    return true;  // [CHOSEN, not recovered] direct success return form\n}\n\nIPlayerUnlockInfo* GameServer::getPlayerUnlockInfo()\n",
+      "old": " \nIPlayerUnlockInfo* GameServer::getPlayerUnlockInfo()\n"
     }
   ],
   "version": 1

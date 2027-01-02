@@ -115,6 +115,46 @@
     {
       "new": "        unsigned int showAt = m_explosivesReloadAtTick;\n        showAt += m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks();\n        if (showAt < static_cast<unsigned int>(WorldPref::getTickCount()))\n",
       "old": "        if (m_explosivesTemplate->getShowWeaponAfterReloadDelayInTicks()\n                + m_explosivesReloadAtTick\n            < static_cast<unsigned int>(WorldPref::getTickCount()))\n"
+    },
+    {
+      "new": "    std::set<IObject*>::iterator it;\n    for (it = m_plantedProjectiles.begin(); it != m_plantedProjectiles.end(); ++it)\n",
+      "old": "    for (std::set<IObject*>::iterator it = m_plantedProjectiles.begin();\n         it != m_plantedProjectiles.end(); ++it)\n"
+    },
+    {
+      "new": "        IProjectileObject* const projectile = object // [CHOSEN, not recovered] conditional form of the query\n            ? static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject))\n",
+      "old": "        void* const projectileInterface = object\n            ? object->queryInterface(IID_IProjectileObject)\n"
+    },
+    {
+      "new": "        if (projectile)\n",
+      "old": "        if (projectileInterface)\n"
+    },
+    {
+      "new": "",
+      "old": "             \n            GenericProjectile* const projectile = static_cast<GenericProjectile*>(\n                static_cast<IProjectileObject*>(projectileInterface));\n\n"
+    },
+    {
+      "new": "            IPlayer* const previousPlayer = projectile->getPlayer();\n            WeakPtr<IPlayer> assistPlayer;\n            if (previousPlayer)\n",
+      "old": "            IPlayer* const previousPlayer = projectile->getPlayer();\n            if (previousPlayer)\n"
+    },
+    {
+      "new": "                assistPlayer = previousPlayer->getWeakPtr();\n            assists.push_back(assistPlayer);\n",
+      "old": "                assists.push_back(previousPlayer->getWeakPtr());\n"
+    },
+    {
+      "new": "    std::set<IObject*>::iterator it; // [CHOSEN, not recovered] local name and form chosen\n    for (it = m_plantedProjectiles.begin(); it != m_plantedProjectiles.end(); ++it) // [CHOSEN, not recovered] local name and form chosen\n",
+      "old": "    std::set<IObject*>::iterator it;\n    for (it = m_plantedProjectiles.begin(); it != m_plantedProjectiles.end(); ++it)\n"
+    },
+    {
+      "new": "        IObject* const object = *it; // [CHOSEN, not recovered] local name and form chosen\n",
+      "old": "        IObject* const object = *it;\n"
+    },
+    {
+      "new": "            ? static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject)) // [CHOSEN, not recovered] local name and form chosen\n            : 0; // [CHOSEN, not recovered] local name and form chosen\n",
+      "old": "            ? static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject))\n            : 0;\n"
+    },
+    {
+      "new": "            std::list<WeakPtr<IPlayer> > assists; // [CHOSEN, not recovered] local name and form chosen\n            IPlayer* const previousPlayer = projectile->getPlayer(); // [CHOSEN, not recovered] local name and form chosen\n            WeakPtr<IPlayer> assistPlayer; // [CHOSEN, not recovered] local name and form chosen\n",
+      "old": "            std::list<WeakPtr<IPlayer> > assists;\n            IPlayer* const previousPlayer = projectile->getPlayer();\n            WeakPtr<IPlayer> assistPlayer;\n"
     }
   ],
   "version": 1

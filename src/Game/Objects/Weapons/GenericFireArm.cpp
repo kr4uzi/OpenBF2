@@ -117,12 +117,24 @@ GenericFireArm::GenericFireArm(const GenericFireArmTemplate* objectTemplate)
     , m_byte208(false)
     , m_enableTick(0)
     , m_byte210(false)
-/* RECON: different 33:36577 33:53759 */ {
+{
      
      
     updateFlags(0x802, 0);
 
-     
+    m_fireComp = 0;
+    m_dword170 = 0;
+    m_zoomComp = 0;
+    m_soundComp = 0;
+    m_ammoComp = 0;
+    m_recoilComp = 0;
+    m_targetComp = 0;
+    m_deviationComp = 0;
+    m_animationComp = 0;
+    m_defaultSoundComp = 0;
+    m_defaultAnimationComp = 0;
+
+
     if (ObjectTemplate::getIsPreCaching())
         m_template->preCache();                        
 }

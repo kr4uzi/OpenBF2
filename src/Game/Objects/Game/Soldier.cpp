@@ -16,6 +16,7 @@
 #include "../GeometryPartAccess.h"    
 
 #include <cmath>
+#include <new> // [CHOSEN, not recovered] placement construction in existing storage
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -508,7 +509,7 @@ Soldier::Soldier(const SoldierTemplate* objectTemplate)
     : Bundle(reinterpret_cast<const BundleTemplate*>(objectTemplate))
     , m_refCount(1)
     , m_soldierTemplate(objectTemplate)
-    , m_occupyingPlayerWeak(0)
+    , m_occupyingPlayerWeak() // [CHOSEN, not recovered] default constructor clears the same pointer
     , m_weapon1(0)
     , m_weapon2(0)
     , m_isOccupied(false)
@@ -562,9 +563,6 @@ Soldier::Soldier(const SoldierTemplate* objectTemplate)
     , m_currentAbility(0.0f)
     , m_dword2D0(0)
     , m_dword2D4(0)
-    , m_dword2D8(0)
-    , m_dword2DC(0)
-    , m_dword2E0(0)
     , m_ladderId(0)
     , m_ziplineId(0)
     , m_grapplingHookId(0)
@@ -588,6 +586,7 @@ Soldier::Soldier(const SoldierTemplate* objectTemplate)
     , m_fireDelayAfterJump(0.0f)
     , m_float3B4(0.0f)
 /* RECON: different 33:25404 33:29155 */ {
+    new (&m_dword2D8) std::vector<Vec3>(); // [CHOSEN, not recovered] three words used as vector storage
     m_activeWeapons[0] = 0;
     m_activeWeapons[1] = 0;
     m_activeWeapons[2] = 0;
@@ -1094,7 +1093,7 @@ void Soldier::stopDrowningSound()
  
 IPlayer* Soldier::getOccupingPlayer() const
 {
-    const WeakPtr<IPlayer>::Ctrl* block = static_cast<const WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayerWeak);
+    const WeakPtr<IPlayer>::Ctrl* block = m_occupyingPlayerWeak.m_ctrl; // [CHOSEN, not recovered] read the same control pointer
     if (!block)
         return 0;
     return block->target;
@@ -1713,34 +1712,6 @@ void Soldier::triggerFootStepEffect(int material, int footMaterial)
 }
 
  
-Soldier::~Soldier()
-/* RECON: different 33:15116 33:30422 33:50333 */ {
-    dropKit();
-    releaseAnimation();
-    m_soldierSound->stopDrowningSound();
-
-    if (m_soldierSound)
-        delete m_soldierSound;
-
-    if (m_refBlock1D8)
-    {
-        int* count = static_cast<int*>(m_refBlock1D8);
-        if ((*count)-- == 1)
-            operator delete(m_refBlock1D8);
-    }
-    if (m_usedVehicleWeak)
-    {
-        int* count = static_cast<int*>(m_usedVehicleWeak);
-        if ((*count)-- == 1)
-            operator delete(m_usedVehicleWeak);
-    }
-    if (m_occupyingPlayerWeak)
-    {
-        int* count = static_cast<int*>(m_occupyingPlayerWeak);
-        if ((*count)-- == 1)
-            operator delete(m_occupyingPlayerWeak);
-    }
-}
 void Soldier::resetInstance()
 /* RECON: different 33:24262 */ {
     m_float274 = -1.0f;
@@ -1757,13 +1728,13 @@ void Soldier::resetInstance()
     }
     m_refBlock1D8 = 0;
 
-    if (m_occupyingPlayerWeak)
+    if (m_occupyingPlayerWeak.m_ctrl) // [CHOSEN, not recovered] check the same control pointer
     {
-        int* count = static_cast<int*>(m_occupyingPlayerWeak);
+        int* count = &m_occupyingPlayerWeak.m_ctrl->refCount; // [CHOSEN, not recovered] access the same control count
         if ((*count)-- == 1)
-            operator delete(m_occupyingPlayerWeak);
+            operator delete(m_occupyingPlayerWeak.m_ctrl); // [CHOSEN, not recovered] delete the same control block
     }
-    m_occupyingPlayerWeak = 0;
+    m_occupyingPlayerWeak.m_ctrl = 0; // [CHOSEN, not recovered] clear the same control pointer
 
     m_isOccupied = false;
     m_pose = 0;
@@ -1923,6 +1894,20 @@ void SoldierTemplate::initAnimation()
 
  
  
+Soldier::~Soldier() // [CHOSEN, not recovered] position chosen for register allocation
+{
+    dropKit();
+    releaseAnimation();
+    m_soldierSound->stopDrowningSound(); // [CHOSEN, not recovered] direct call through existing sound pointer
+
+    reinterpret_cast<std::vector<Vec3>*>(&m_dword2D8)->~vector(); // [CHOSEN, not recovered] twelve byte elements assumed Vec3
+    if (m_soldierSound) // [CHOSEN, not recovered] explicit guard retained for virtual deletion
+        delete m_soldierSound; // [CHOSEN, not recovered] retained explicit sound ownership
+
+    releaseWeakBlock(m_refBlock1D8); // [CHOSEN, not recovered] existing helper matches counted release
+    releaseWeakBlock(m_usedVehicleWeak); // [CHOSEN, not recovered] existing helper matches counted release
+}
+
 void SoldierTemplate::releaseAnimation()
 /* RECON: different 33:15351 */ {
     if (m_skeleton1P)
@@ -3493,13 +3478,13 @@ void Soldier::setOccupyingPlayerWeak(void* block)
     if (block)
         ++*static_cast<int*>(block);
 
-    if (m_occupyingPlayerWeak)
+    if (m_occupyingPlayerWeak.m_ctrl) // [CHOSEN, not recovered] check the same control pointer
     {
-        int* count = static_cast<int*>(m_occupyingPlayerWeak);
+        int* count = &m_occupyingPlayerWeak.m_ctrl->refCount; // [CHOSEN, not recovered] access the same control count
         if ((*count)-- == 1)
-            operator delete(m_occupyingPlayerWeak);
+            operator delete(m_occupyingPlayerWeak.m_ctrl); // [CHOSEN, not recovered] delete the same control block
     }
-    m_occupyingPlayerWeak = block;
+    m_occupyingPlayerWeak.m_ctrl = static_cast<WeakPtr<IPlayer>::Ctrl*>(block); // [CHOSEN, not recovered] store the same control pointer
 }
 
  

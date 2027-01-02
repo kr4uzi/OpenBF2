@@ -87,6 +87,42 @@
     {
       "new": "    return \"dep: autodemo hook program failed w/ non-zero exit code\";\n#endif // [CHOSEN, not recovered] existing platform split retained\n}\n",
       "old": "    return \"dep: autodemo hook program failed w/ non-zero exit code\";\n#endif\n}\n"
+    },
+    {
+      "new": " \nclass AutoRecorderLock // [CHOSEN, not recovered] existing guard moved before first use\n{ // [CHOSEN, not recovered] existing guard moved before first use\npublic: // [CHOSEN, not recovered] existing guard moved before first use\n    explicit AutoRecorderLock(Mutex& mutex) : m_mutex(mutex) { m_mutex.lock(); } // [CHOSEN, not recovered] existing guard moved before first use\n    ~AutoRecorderLock() { m_mutex.unlock(); } // [CHOSEN, not recovered] existing guard moved before first use\n\nprivate: // [CHOSEN, not recovered] existing guard moved before first use\n    Mutex& m_mutex; // [CHOSEN, not recovered] existing guard moved before first use\n}; // [CHOSEN, not recovered] existing guard moved before first use\n\nvoid AutoRecorder::roundFinished()\n{\n    AutoRecorderLock lock(m_mutex); // [CHOSEN, not recovered] reuse update's guard for saved mutex\n\n",
+      "old": " \nvoid AutoRecorder::roundFinished()\n{\n    m_mutex.lock();\n\n"
+    },
+    {
+      "new": "    if (m_recording) // [CHOSEN, not recovered] retain nested recording test\n",
+      "old": "    if (m_recording)\n"
+    },
+    {
+      "new": "        AutoRecorderHookThread& hookThread = m_hookThread; // [CHOSEN, not recovered] reference for saved hook address\n        const int hookState = hookThread.m_state; // [CHOSEN, not recovered] named local for shared state read\n        if (hookState != 0) // [CHOSEN, not recovered] retain nested state tests\n",
+      "old": "        const int hookState = m_hookThread.m_state;\n        if (hookState != 0)\n"
+    },
+    {
+      "new": "            if (hookState == 2) // [CHOSEN, not recovered] retain busy branch first\n",
+      "old": "            if (hookState == 2)\n"
+    },
+    {
+      "new": "                Debug(DEBUGTYPE_8, \"Game/GameServer/AutoRecorder.cpp\", 136).getStream() // [CHOSEN, not recovered] enum alias and default function argument\n                    << \"dep: cannot call auto-recording hook for \" << m_demoFile // [CHOSEN, not recovered] retain chained stream insertions\n                    << \", last file (\" << m_lastFile << \") is still processing\"; // [CHOSEN, not recovered] retain chained stream insertions\n",
+      "old": "                Debug(DEBUGTYPE_8, \"Game/GameServer/AutoRecorder.cpp\", 136, __FUNCTION__)\n                    << \"dep: cannot call auto-recording hook for \" << m_demoFile\n                    << \", last file (\" << m_lastFile << \") is still processing\";\n"
+    },
+    {
+      "new": "            else // [CHOSEN, not recovered] retain upload as alternative\n",
+      "old": "            else\n"
+    },
+    {
+      "new": "                Debug(DEBUGTYPE_1, \"Game/GameServer/AutoRecorder.cpp\", 139).getStream() // [CHOSEN, not recovered] enum alias and default function argument\n                    << \"Uploading demo file \" << m_demoFile << \" ...\"; // [CHOSEN, not recovered] retain chained stream insertions\n                m_lastFile = m_demoFile; // [CHOSEN, not recovered] assignment spelling for string assign\n                m_demoFile.clear(); // [CHOSEN, not recovered] clear inferred from full string mutation\n                hookThread.processFile(m_lastFile); // [CHOSEN, not recovered] call through saved hook reference\n",
+      "old": "                Debug(DEBUGTYPE_1, \"Game/GameServer/AutoRecorder.cpp\", 139, __FUNCTION__)\n                    << \"Uploading demo file \" << m_demoFile << \" ...\";\n                m_lastFile = m_demoFile;\n                m_demoFile.erase();                            \n                m_hookThread.processFile(m_lastFile);\n"
+    },
+    {
+      "new": "        m_recording = false;\n    }\n}\n\n",
+      "old": "        m_recording = false;\n    }\n\n    m_mutex.unlock();\n}\n\n"
+    },
+    {
+      "new": "",
+      "old": "\nclass AutoRecorderLock\n{\npublic:\n    explicit AutoRecorderLock(Mutex& mutex) : m_mutex(mutex) { m_mutex.lock(); }\n    ~AutoRecorderLock() { m_mutex.unlock(); }\n\nprivate:\n    Mutex& m_mutex;\n};\n"
     }
   ],
   "version": 1

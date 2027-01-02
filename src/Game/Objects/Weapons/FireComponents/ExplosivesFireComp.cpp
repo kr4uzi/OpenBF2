@@ -191,27 +191,25 @@ void ExplosivesFireComp::showDetonator(bool show)
 }
 
 void ExplosivesFireComp::pickup()
-/* RECON: different 33:27412 */ {
+{
     IPlayer* const player = firearm()->getPlayerByForce();
     m_fireStartDelay = false;
 
-    for (std::set<IObject*>::iterator it = m_plantedProjectiles.begin();
-         it != m_plantedProjectiles.end(); ++it)
+    std::set<IObject*>::iterator it; // [CHOSEN, not recovered] local name and form chosen
+    for (it = m_plantedProjectiles.begin(); it != m_plantedProjectiles.end(); ++it) // [CHOSEN, not recovered] local name and form chosen
     {
-        IObject* const object = *it;
-        void* const projectileInterface = object
-            ? object->queryInterface(IID_IProjectileObject)
-            : 0;
-        if (projectileInterface)
+        IObject* const object = *it; // [CHOSEN, not recovered] local name and form chosen
+        IProjectileObject* const projectile = object // [CHOSEN, not recovered] conditional form of the query
+            ? static_cast<IProjectileObject*>(object->queryInterface(IID_IProjectileObject)) // [CHOSEN, not recovered] local name and form chosen
+            : 0; // [CHOSEN, not recovered] local name and form chosen
+        if (projectile)
         {
-             
-            GenericProjectile* const projectile = static_cast<GenericProjectile*>(
-                static_cast<IProjectileObject*>(projectileInterface));
-
-            std::list<WeakPtr<IPlayer> > assists;
-            IPlayer* const previousPlayer = projectile->getPlayer();
+            std::list<WeakPtr<IPlayer> > assists; // [CHOSEN, not recovered] local name and form chosen
+            IPlayer* const previousPlayer = projectile->getPlayer(); // [CHOSEN, not recovered] local name and form chosen
+            WeakPtr<IPlayer> assistPlayer; // [CHOSEN, not recovered] local name and form chosen
             if (previousPlayer)
-                assists.push_back(previousPlayer->getWeakPtr());
+                assistPlayer = previousPlayer->getWeakPtr();
+            assists.push_back(assistPlayer);
             projectile->setAssistPlayers(assists);
             projectile->setPlayer(player);
             projectile->setTeam(player ? player->getTeam() : 0);

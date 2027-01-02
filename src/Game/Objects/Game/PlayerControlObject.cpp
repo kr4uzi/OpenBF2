@@ -672,84 +672,6 @@ void PlayerControlObject::removeExternalCamera(ICameraObject* camera)
  
  
  
-void PlayerControlObject::handleMessage(TemplateMessage message, IPlayer* player, bool remote)
-/* RECON: different 33:15286 */ {
-    bool forwarded = false;
-
-     
-    IObject* occupant = getOccupingObject();                                      
-    if (occupant && m_ownCameras.empty())                                         
-    {
-        occupant->handleMessage(message, player, remote);                         
-        forwarded = true;
-    }
-
-     
-    if (m_isDucking && m_template->m_disableInputWhileDucking
-        && message == static_cast<TemplateMessage>(6))
-        return;
-
-     
-    if (message > static_cast<TemplateMessage>(42))
-    {
-        if (message == static_cast<TemplateMessage>(70))
-            snapWheel(this);
-    }
-    else if (message >= static_cast<TemplateMessage>(41))
-    {
-        if (!remote)
-            m_sprintState.handleTMSprint(message == static_cast<TemplateMessage>(41));
-        forwarded = true;                                                         
-    }
-    else
-    {
-        if (message == static_cast<TemplateMessage>(6))
-        {
-            for (int i = 0; i <= 2; ++i)
-                if (getActiveWeapon(i))
-                    getActiveWeapon(i)->handleMessage(static_cast<TemplateMessage>(6),
-                                                      player, remote);
-            return;                                                               
-        }
-        if (message == static_cast<TemplateMessage>(29))
-        {
-            updateTimeToLiveUnused();                                             
-            return;                                                               
-        }
-    }
-
-     
-    if (player && player->getInputId() != getPcoId())                             
-    {
-        if (message != static_cast<TemplateMessage>(24))
-            return;
-        disableWeapons();
-        if (getOccupingObject() && gameLogic->isServer())
-        {
-            IObject* victim = getOccupingObject();
-            exit();                                                               
-            game->destroyObject(victim);                                          
-        }
-        Bundle::handleMessage(message, player, remote);
-        return;
-    }
-
-     
-    if (message == static_cast<TemplateMessage>(24))
-    {
-        disableWeapons();
-        if (getOccupingObject() && gameLogic->isServer())
-        {
-            IObject* victim = getOccupingObject();
-            exit();
-            game->destroyObject(victim);
-        }
-    }
-
-    if (!forwarded)
-        Bundle::handleMessage(message, player, remote);
-}
-
  
 bool PlayerControlObject::handleCollision(IObject* other, const Vec3& position, const Vec3& normal,
                                           const Vec3& velocity, int material, int otherMaterial,
@@ -910,6 +832,84 @@ void PlayerControlObject::setActiveWeapon(IObject* newWeapon, int slot)
 
  
  
+void PlayerControlObject::handleMessage(TemplateMessage message, IPlayer* player, bool remote)  // [CHOSEN, not recovered] parameter names retained, placement for register state
+{
+    bool forwarded = false;  // [CHOSEN, not recovered] flag name and declaration inferred
+
+    IObject* const firstOccupant = m_occupyingObject  // [CHOSEN, not recovered] named target follows nextCamera
+        ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;  // [CHOSEN, not recovered] control block access follows nextCamera
+    if (firstOccupant && m_ownCameras.empty())  // [CHOSEN, not recovered] camera count test follows nextCamera
+    {
+        IObject* const occupant = m_occupyingObject  // [CHOSEN, not recovered] second local follows nextCamera
+            ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;  // [CHOSEN, not recovered] control block access follows nextCamera
+        occupant->handleMessage(message, player, remote);  // [CHOSEN, not recovered] local and argument names inferred
+        forwarded = true;  // [CHOSEN, not recovered] flag name from existing source
+    }
+
+    if (m_isDucking && m_template->m_disableInputWhileDucking  // [CHOSEN, not recovered] member names and combined test inferred
+        && message == static_cast<TemplateMessage>(6))  // [CHOSEN, not recovered] numeric cast for unnamed message
+        return;  // [CHOSEN, not recovered] early return form inferred
+
+    switch (message)  // [CHOSEN, not recovered] switch inferred from comparison tree
+    {
+    case static_cast<TemplateMessage>(6):  // [CHOSEN, not recovered] numeric cast for unnamed message
+        for (int i = 0; i <= 2; ++i)  // [CHOSEN, not recovered] loop syntax and index name inferred
+            if (getActiveWeapon(i))  // [CHOSEN, not recovered] virtual method inferred from slot
+                getActiveWeapon(i)->handleMessage(message, player, remote);  // [CHOSEN, not recovered] method and argument names inferred
+        return;  // [CHOSEN, not recovered] early return form inferred
+
+    case static_cast<TemplateMessage>(29):  // [CHOSEN, not recovered] numeric cast for unnamed message
+        updateTimeToLiveUnused();
+        return;  // [CHOSEN, not recovered] tail call expressed as return
+
+    case static_cast<TemplateMessage>(41):  // [CHOSEN, not recovered] numeric cast for unnamed message
+    case static_cast<TemplateMessage>(42):  // [CHOSEN, not recovered] shared case labels inferred
+        if (!remote)  // [CHOSEN, not recovered] parameter name from existing source
+            m_sprintState.handleTMSprint(message == static_cast<TemplateMessage>(41));  // [CHOSEN, not recovered] member name and cast inferred
+        forwarded = true;  // [CHOSEN, not recovered] flag name from existing source
+        break;  // [CHOSEN, not recovered] switch exit form inferred
+
+    case static_cast<TemplateMessage>(70):  // [CHOSEN, not recovered] numeric cast for unnamed message
+        snapWheel(this);
+        break;  // [CHOSEN, not recovered] switch exit form inferred
+    }
+
+    if (!player || player->getInputId() == getPcoId())  // [CHOSEN, not recovered] test polarity and virtual names inferred
+    {
+        if (message == static_cast<TemplateMessage>(24))  // [CHOSEN, not recovered] numeric cast for unnamed message
+        {
+            disableWeapons();
+            IObject* const occupying = m_occupyingObject  // [CHOSEN, not recovered] named target follows nextCamera
+                ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;  // [CHOSEN, not recovered] control block access follows nextCamera
+            if (occupying && gameLogic->isServer())  // [CHOSEN, not recovered] server test and local name inferred
+            {
+                IObject* const victim = m_occupyingObject  // [CHOSEN, not recovered] local name from existing source
+                    ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;  // [CHOSEN, not recovered] control block access follows nextCamera
+                exit();  // [CHOSEN, not recovered] virtual method inferred from slot
+                game->destroyObject(victim);  // [CHOSEN, not recovered] virtual method and local name inferred
+            }
+        }
+
+        if (!forwarded)  // [CHOSEN, not recovered] flag name from existing source
+            Bundle::handleMessage(message, player, remote);  // [CHOSEN, not recovered] parameter names from existing source
+    }
+    else if (message == static_cast<TemplateMessage>(24))  // [CHOSEN, not recovered] alternate path and cast inferred
+    {
+        disableWeapons();
+        IObject* const occupying = m_occupyingObject  // [CHOSEN, not recovered] named target follows nextCamera
+            ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;  // [CHOSEN, not recovered] control block access follows nextCamera
+        if (occupying && gameLogic->isServer())  // [CHOSEN, not recovered] server test and local name inferred
+        {
+            IObject* const victim = m_occupyingObject  // [CHOSEN, not recovered] local name from existing source
+                ? reinterpret_cast<WeakPtr<IObject>::Ctrl*>(m_occupyingObject)->target : 0;  // [CHOSEN, not recovered] control block access follows nextCamera
+            exit();  // [CHOSEN, not recovered] virtual method inferred from slot
+            game->destroyObject(victim);  // [CHOSEN, not recovered] virtual method and local name inferred
+        }
+
+        Bundle::handleMessage(message, player, remote);  // [CHOSEN, not recovered] parameter names from existing source
+    }
+}
+
 void PlayerControlObject::disableWeapons()
 /* RECON: different 33:46774 */ {
     for (std::vector<IObject*>::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it)
