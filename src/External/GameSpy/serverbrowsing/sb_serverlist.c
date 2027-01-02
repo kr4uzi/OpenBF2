@@ -312,7 +312,7 @@ const char *SBRefStr(SBServerList *slist, const char *str)
 }
 
 void SBReleaseStr(SBServerList *slist, const char *str)
-/* RECON: different 33:29621 */ {
+{
 	SBRefString ref, *val;
 	ref.str = str;
 	val = (SBRefString *)TableLookup(SBRefStrHash(slist), &ref);
@@ -355,7 +355,7 @@ int NTSLengthSB(char *buf, int len)
 
 
 void SBServerListInit(SBServerList *slist, const char *queryForGamename, const char *queryFromGamename, const char *queryFromKey, int queryFromVersion, SBBool lanBrowse, SBListCallBackFn callback, void *instance)
-/* RECON: different 33:64410 */ {
+{
 	assert(slist != NULL);
 	// 11-03-2004 : Added by Saad Nader
 	// fix for LANs and unnecessary availability check
@@ -605,7 +605,7 @@ Log Alternate Source IP
 #define ALTERNATE_SOURCE_IP 8
 
 SBError SBServerListConnectAndQuery(SBServerList *slist, const char *fieldList, const char *serverFilter, int options, int maxServers)
-/* RECON: different 33:51398 */ {
+{
 	SBError err;
 	int ret;
 	int requestLen;
@@ -1783,7 +1783,7 @@ static SBError ProcessLanData(SBServerList *slist)
 }
 
 SBError SBListThink(SBServerList *slist)
-/* RECON: different 33:65704 */ {
+{
 	SBFreeDeadList(slist); //free any pending deleted servers
 	switch (slist->state)
 	{

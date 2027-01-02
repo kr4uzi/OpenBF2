@@ -41,7 +41,7 @@ strzcpy(
   const char * src,
   size_t len
 )
-/* RECON: different 33:66407 */ {
+{
 	assert(dest != NULL);
 	assert(src != NULL);
 
@@ -298,7 +298,7 @@ gpiReadKeyAndValue(
   char key[512],
   char value[512]
 )
-/* RECON: different 33:58221 */ {
+{
 	int c;
 	int i;
 	char * start;

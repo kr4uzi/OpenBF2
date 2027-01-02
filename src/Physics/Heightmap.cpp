@@ -359,59 +359,59 @@ TerrainContactHeight Heightmap::getWorldScaledHeightInWorldCoords(const Vec3& p)
  
  
 void Heightmap::getNormalInLocalCoords(float x, float z, Vec3& normal) const
-/* RECON: different 33:59649 */ {
+{
 #if DEDICATED && !defined(_MSC_VER)
-     
-     
-    
-    const float gx=((float)((((m_invScale.x))*((x)))));
-    const float gz=((float)((((m_invScale.z))*((z)))));
-    const int ix=((int)(::floorf(gx))),iz=((int)(::floorf(gz)));
-    const float fx=((float)((((gx))-((static_cast<float>(ix))))));
-    const float fz=((float)((((gz))-((static_cast<float>(iz))))));
-    const float h10=static_cast<float>(getHeightFromGrid(ix+1,iz));
-    const float h01=static_cast<float>(getHeightFromGrid(ix,iz+1));
-    const float slope=((float)((((m_invScale.x))*((m_scale.y)))));
-    if ((((1))>((((fx))+((fz)))))) {
-        const float base=static_cast<float>(getHeightFromGrid(ix,iz));
-        normal.y=1;
-        normal.x=((float)(-(((((h10))-((base))))*((slope)))));
-        normal.z=((float)(-(((((h01))-((base))))*((slope)))));
+    const float gx = m_invScale.x * x, gz = m_invScale.z * z; // [CHOSEN, not recovered] grid local form follows nearby queries
+    const int ix = static_cast<int>(floorf(gx)), iz = static_cast<int>(floorf(gz)); // [CHOSEN, not recovered] cast spelling and local names
+    const float fx = gx - static_cast<float>(ix), fz = gz - static_cast<float>(iz); // [CHOSEN, not recovered] fraction locals, guessed names
+    const float h10 = static_cast<float>(getHeightFromGrid(ix + 1, iz)); // [CHOSEN, not recovered] guessed local name
+    const float h01 = static_cast<float>(getHeightFromGrid(ix, iz + 1)); // [CHOSEN, not recovered] guessed local name
+    const float slope = m_scale.y * m_invScale.x; // [CHOSEN, not recovered] guessed local name, operand order by trial
+    if (1.0f > fx + fz) { // [CHOSEN, not recovered] test spelling
+        const float h00 = static_cast<float>(getHeightFromGrid(ix, iz)); // [CHOSEN, not recovered] guessed local name
+        const float dx = (h10 - h00) * slope, dz = (h01 - h00) * slope; // [CHOSEN, not recovered] products held in named locals
+        normal.x = -dx; // [CHOSEN, not recovered] negation at the store
+        normal.y = 1.0f; // [CHOSEN, not recovered] statement position between x and z
+        normal.z = -dz; // [CHOSEN, not recovered] negation at the store
     } else {
-        const float base=static_cast<float>(getHeightFromGrid(ix+1,iz+1));
-        normal.y=1;
-        normal.z=((float)((((((h10))-((base))))*((slope)))));
-        normal.x=((float)((((((h01))-((base))))*((slope)))));
+        const float h11 = static_cast<float>(getHeightFromGrid(ix + 1, iz + 1)); // [CHOSEN, not recovered] guessed local name
+        const float dz = (h10 - h11) * slope, dx = (h01 - h11) * slope; // [CHOSEN, not recovered] products held in named locals
+        normal.y = 1.0f; // [CHOSEN, not recovered] statement position before z and x
+        normal.z = dz; // [CHOSEN, not recovered] component store order by listing, form chosen
+        normal.x = dx; // [CHOSEN, not recovered] component store order by listing, form chosen
     }
-    const float nx=(normal.x),ny=(normal.y),nz=(normal.z);
-    const float square=((((((nx)*(nx)))+(((ny)*(ny)))))+(((nz)*(nz))));
-    if (((fabsf((((float)(((square)-((1))))))))<((FLT_EPSILON)))) return;
-    if (((fabsf(square))<((FLT_EPSILON)))) { normal=Vec3(0,0,0); return; }
-    float root=sqrtf(square);
-    if (((root)!=(root))) root=(::sqrtf(((float)(square))));
-    const float inverse=(((1))/(root));
-    normal=Vec3(((float)(((nx)*(inverse)))),((float)(((ny)*(inverse)))),((float)(((nz)*(inverse)))));
-#else
-    const float gx = x * m_invScale.x, gz = z * m_invScale.z;
-    const int ix = static_cast<int>(floorf(gx)), iz = static_cast<int>(floorf(gz));
-    const float fx = gx - static_cast<float>(ix), fz = gz - static_cast<float>(iz);
-    const float h10 = static_cast<float>(getHeightFromGrid(ix + 1, iz));
-    const float h01 = static_cast<float>(getHeightFromGrid(ix, iz + 1));
-    const float slopeScale = m_invScale.x * m_scale.y;
-    if (fx + fz < 1.0f)
+    const float lengthSq = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z; // [CHOSEN, not recovered] local form follows internalPhongGetNormal
+    if (fabsf(lengthSq - 1.0f) < FLT_EPSILON) return; // [CHOSEN, not recovered] tolerance follows internalPhongGetNormal
+    if (fabsf(lengthSq) < FLT_EPSILON) { // [CHOSEN, not recovered] tolerance follows internalPhongGetNormal
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Degenerate heightmap normal, squared length " << lengthSq; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        normal.set(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] setter form follows internalPhongGetNormal
+        return;
+    }
+    const float inverseLength = 1.0f / sqrtf(lengthSq); // [CHOSEN, not recovered] reciprocal local follows internalPhongGetNormal
+    normal.x *= inverseLength; // [CHOSEN, not recovered] compound assignment follows internalPhongGetNormal
+    normal.y *= inverseLength; // [CHOSEN, not recovered] compound assignment follows internalPhongGetNormal
+    normal.z *= inverseLength; // [CHOSEN, not recovered] compound assignment follows internalPhongGetNormal
+#else // [CHOSEN, not recovered] existing platform split retained
+    const float gx = x * m_invScale.x, gz = z * m_invScale.z; // [CHOSEN, not recovered] alternate platform branch, grid locals guessed
+    const int ix = static_cast<int>(floorf(gx)), iz = static_cast<int>(floorf(gz)); // [CHOSEN, not recovered] alternate platform branch, cast spelling guessed
+    const float fx = gx - static_cast<float>(ix), fz = gz - static_cast<float>(iz); // [CHOSEN, not recovered] alternate platform branch, fraction locals guessed
+    const float h10 = static_cast<float>(getHeightFromGrid(ix + 1, iz)); // [CHOSEN, not recovered] alternate platform branch, local name guessed
+    const float h01 = static_cast<float>(getHeightFromGrid(ix, iz + 1)); // [CHOSEN, not recovered] alternate platform branch, local name guessed
+    const float slopeScale = m_invScale.x * m_scale.y; // [CHOSEN, not recovered] alternate platform branch, operand order guessed
+    if (fx + fz < 1.0f) // [CHOSEN, not recovered] alternate platform branch, test spelling guessed
     {
-        const float h00 = static_cast<float>(getHeightFromGrid(ix, iz));
-        normal.x = -((h10 - h00) * slopeScale);
-        normal.z = -((h01 - h00) * slopeScale);
+        const float h00 = static_cast<float>(getHeightFromGrid(ix, iz)); // [CHOSEN, not recovered] alternate platform branch, local name guessed
+        normal.x = -((h10 - h00) * slopeScale); // [CHOSEN, not recovered] alternate platform branch, store form guessed
+        normal.z = -((h01 - h00) * slopeScale); // [CHOSEN, not recovered] alternate platform branch, store form guessed
     }
     else
     {
-        const float h11 = static_cast<float>(getHeightFromGrid(ix + 1, iz + 1));
-        normal.x = (h01 - h11) * slopeScale;
-        normal.z = (h10 - h11) * slopeScale;
+        const float h11 = static_cast<float>(getHeightFromGrid(ix + 1, iz + 1)); // [CHOSEN, not recovered] alternate platform branch, local name guessed
+        normal.x = (h01 - h11) * slopeScale; // [CHOSEN, not recovered] alternate platform branch, store form guessed
+        normal.z = (h10 - h11) * slopeScale; // [CHOSEN, not recovered] alternate platform branch, store form guessed
     }
-    normal.y = 1.0f;
-    normalizeHeightmapQueryNormal(normal);
+    normal.y = 1.0f; // [CHOSEN, not recovered] alternate platform branch, statement position guessed
+    normalizeHeightmapQueryNormal(normal); // [CHOSEN, not recovered] alternate platform branch, helper name guessed
 #endif
 }
 

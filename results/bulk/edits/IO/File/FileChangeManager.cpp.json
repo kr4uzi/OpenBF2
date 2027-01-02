@@ -87,6 +87,66 @@
     {
       "new": "\n    while (false) { char text[288]; char part[32]; sprintf(text, \"%s(%d): %s %s\", __FILE__, __LINE__, part, \"dir\"); } // [CHOSEN, not recovered] stands for compiled-out assert, 320 stack bytes\n\n    std::vector<File>& files = m_files[dir];\n",
       "old": "\n     \n     \n    std::vector<File>& files = m_files[dir];\n"
+    },
+    {
+      "new": "{\n    while (false) { char text[288]; char part[32]; sprintf(text, \"%s(%d): %s %s\", __FILE__, __LINE__, part, \"listener\"); } // [CHOSEN, not recovered] removed diagnostic, text guessed\n    if (fileName.empty())\n",
+      "old": "{\n    if (fileName.empty())\n"
+    },
+    {
+      "new": "            std::vector<File>::iterator f = d->second.begin();\n            while (f != d->second.end())\n",
+      "old": "             \n            bool rescan = true;\n            while (rescan)\n"
+    },
+    {
+      "new": "                if (listener == f->listener)\n",
+      "old": "                rescan = false;\n                std::vector<File>& files = d->second;\n\n                for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)\n"
+    },
+    {
+      "new": "",
+      "old": "                    if (f->listener != listener)\n                        continue;\n\n"
+    },
+    {
+      "new": "                        static_cast<IBase*>(base->queryInterface(IID_IDirectoryChangeNotifier))); // [CHOSEN, not recovered] cast through IBase gives branch layout\n",
+      "old": "                        base->queryInterface(IID_IDirectoryChangeNotifier));\n"
+    },
+    {
+      "new": "                    d->second.erase(f);\n                    f = d->second.begin(); // [CHOSEN, not recovered] restart form guessed, loop shape fits\n",
+      "old": "                    files.erase(f);\n                    rescan = true;\n                    break;\n"
+    },
+    {
+      "new": "                }\n                else\n                    ++f;\n            }\n",
+      "old": "                }\n            }\n"
+    },
+    {
+      "new": "        return true;\n",
+      "old": "        return true;             \n"
+    },
+    {
+      "new": "    if (d == m_files.end())\n    {\n        while (false) { char text[272]; char part[32]; sprintf(text, \"%s(%d): %s %s\", __FILE__, __LINE__, part, \"d != m_files.end()\"); } // [CHOSEN, not recovered] removed diagnostic, text and buffer sizes guessed\n        return false;\n",
+      "old": "    if (d == m_files.end())\n        return false;\n"
+    },
+    {
+      "new": "    }\n\n    bool removed = false;\n\n    for (std::vector<File>::iterator f = d->second.begin(); f != d->second.end(); ++f)\n    {\n",
+      "old": "\n    bool removed = false;\n    std::vector<File>& files = d->second;\n\n    for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)\n    {\n"
+    },
+    {
+      "new": "        if (listener != f->listener)\n            continue;\n",
+      "old": "        if (f->listener != listener)\n            continue;\n"
+    },
+    {
+      "new": "\n\n        if (!fileName.empty() && !equalsIgnoreCase(extractFileName(fileName), f->name))\n",
+      "old": "\n         \n        if (!fileName.empty() && !equalsIgnoreCase(extractFileName(fileName), f->name))\n"
+    },
+    {
+      "new": "        f->listener->release();\n        d->second.erase(f);\n        m_dirty = true;\n",
+      "old": "        f->listener->release();\n        files.erase(f);\n        m_dirty = true;\n"
+    },
+    {
+      "new": "            while (f != d->second.end()) // [CHOSEN, not recovered] while form of loop inferred\n",
+      "old": "            while (f != d->second.end())\n"
+    },
+    {
+      "new": "                if (listener == f->listener) // [CHOSEN, not recovered] positive test and operand order inferred\n",
+      "old": "                if (listener == f->listener)\n"
     }
   ],
   "version": 1

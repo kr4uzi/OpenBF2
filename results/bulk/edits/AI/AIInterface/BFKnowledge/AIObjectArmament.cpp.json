@@ -75,6 +75,50 @@
     {
       "new": "    Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/AIObjectArmament.cpp\", 410, \"\").getStream()\n",
       "old": "    Debug(DebugTypeError, \"AI/AIInterface/BFKnowledge/AIObjectArmament.cpp\", 410, \"\")\n"
+    },
+    {
+      "new": "    if (!object->queryInterface(world::IID_IObject)) // [CHOSEN, not recovered] early return form of interface test\n",
+      "old": "    if (!object->queryInterface(world::IID_IObject))\n"
+    },
+    {
+      "new": "    std::vector<IWeapon*> previous(m_weapons); // [CHOSEN, not recovered] direct construction of local copy\n",
+      "old": "    std::vector<IWeapon*> previous(m_weapons);\n"
+    },
+    {
+      "new": "    world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>( // [CHOSEN, not recovered] local pointer and cast form\n",
+      "old": "    world::IPlayerControlObject* const pco = static_cast<world::IPlayerControlObject*>(\n"
+    },
+    {
+      "new": "    BF_ASSERT(pco); // [CHOSEN, not recovered] removed diagnostic, text guessed\n\n    const std::vector<world::IObject*>& allWeapons = // [CHOSEN, not recovered] local const reference to weapon list\n        *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons()); // [CHOSEN, not recovered] cast from untyped list pointer\n    const std::vector<world::IObject*>& firstSlotWeapons = // [CHOSEN, not recovered] local const reference to fallback list\n        *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(0)); // [CHOSEN, not recovered] cast from untyped list pointer\n    IWeapon* weapon; // [CHOSEN, not recovered] reuse weapon pointer across three loops\n    if (allWeapons.size()) // [CHOSEN, not recovered] size test expressed as truth value\n",
+      "old": "     \n    const std::vector<world::IObject*>& allWeapons =\n        *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons());\n    const std::vector<world::IObject*>& firstSlotWeapons =\n        *static_cast<const std::vector<world::IObject*>*>(pco->getWeapons(0));\n    if (allWeapons.size())\n"
+    },
+    {
+      "new": "        for (std::vector<world::IObject*>::const_iterator it = allWeapons.begin(); // [CHOSEN, not recovered] iterator type and declaration form\n             it != allWeapons.end(); it++) // [CHOSEN, not recovered] postfix iterator increment\n",
+      "old": "        for (std::vector<world::IObject*>::const_iterator it = allWeapons.begin();\n             it != allWeapons.end(); it++)\n"
+    },
+    {
+      "new": "        {\n            weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon)); // [CHOSEN, not recovered] downcast before testing shared pointer\n            if (weapon) // [CHOSEN, not recovered] guard assignment with positive test\n                m_weapons[getWeaponIdFromActivationId(weapon->getWeaponActivate(), weapon->getWeaponFire())] = weapon; // [CHOSEN, not recovered] index computed in assignment\n        }\n    }\n    else\n",
+      "old": "        {\n            IWeapon* const weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n            if (weapon)\n                m_weapons[getWeaponIdFromActivationId(weapon->getWeaponActivate(), weapon->getWeaponFire())] =\n                    weapon;\n        }\n    }\n    else\n"
+    },
+    {
+      "new": "        for (std::vector<world::IObject*>::const_iterator it = firstSlotWeapons.begin(); // [CHOSEN, not recovered] iterator type and declaration form\n             it != firstSlotWeapons.end(); it++) // [CHOSEN, not recovered] postfix iterator increment\n",
+      "old": "        for (std::vector<world::IObject*>::const_iterator it = firstSlotWeapons.begin();\n             it != firstSlotWeapons.end(); it++)\n"
+    },
+    {
+      "new": "        {\n            weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon)); // [CHOSEN, not recovered] downcast before testing shared pointer\n            if (weapon) // [CHOSEN, not recovered] guard assignment with positive test\n                m_weapons[getWeaponIdFromActivationId(weapon->getWeaponActivate(), weapon->getWeaponFire())] = weapon; // [CHOSEN, not recovered] index computed in assignment\n        }\n    }\n\n",
+      "old": "        {\n            IWeapon* const weapon = static_cast<IWeapon*>((*it)->queryComponent(IID_IWeapon, IID_IWeapon));\n            if (weapon)\n                m_weapons[getWeaponIdFromActivationId(weapon->getWeaponActivate(), weapon->getWeaponFire())] =\n                    weapon;\n        }\n    }\n\n"
+    },
+    {
+      "new": "    const std::vector<IWeapon*>& table = getWeapons(); // [CHOSEN, not recovered] local const reference to table\n    for (int i = 0; i < static_cast<int>(table.size()); ++i) // [CHOSEN, not recovered] explicit signed cast and prefix increment\n",
+      "old": "    const std::vector<IWeapon*>& table = getWeapons();\n    for (int i = 0; i < static_cast<int>(table.size()); ++i)\n"
+    },
+    {
+      "new": "        weapon = table[i]; // [CHOSEN, not recovered] reuse pointer for table entry\n        if (weapon) // [CHOSEN, not recovered] guard update with positive test\n            weapon->update();\n",
+      "old": "        if (table[i])\n            table[i]->update();                                                      \n"
+    },
+    {
+      "new": "            weapon->update(); // [CHOSEN, not recovered] call through reused weapon pointer\n",
+      "old": "            weapon->update();\n"
     }
   ],
   "version": 1

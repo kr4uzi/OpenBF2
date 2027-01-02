@@ -196,66 +196,52 @@ namespace dice {
 namespace hfe {
 namespace io {
 
-void removeBf2ContentPart(std::string& path)
-/* RECON: different 33:10633 */ {
-    std::string::size_type p = 0;
-    p = getLowerCase(path).find("bf2/content/", p);
-    if (p == std::string::npos)
-        return;
+void FileManager::getWritePath(const std::string& name, std::string& out)  // [CHOSEN, not recovered] parameter names retained, placement for scratch registers
+{
+    std::string path = name;  // [CHOSEN, not recovered] copy syntax follows readFile
+    fixPathDelimiters(path, '/');
 
-    Debug(DEBUGTYPE_6, "IO/File/FileManager.cpp", 70)
-        << "should not use paths including bf2/content anymore, please fix file:" << path;
+    const std::string& writePath = m_pathList.front();  // [CHOSEN, not recovered] front accessor for first list node
+    const std::string rootPrefix("@ROOT@");  // [CHOSEN, not recovered] const local form retained
+    const std::string homePrefix("@HOME@");  // [CHOSEN, not recovered] const local form retained
 
-    path.erase(p, 12);                                      
-}
-
-
- 
- 
-void FileManager::getWritePath(const std::string& name, std::string& out)
-/* RECON: different 33:32491 */ {
-    std::string path = name;
-    fixPathDelimiters(path, '/');                    
-
-    const std::string& writePath = m_pathList.front();
-    const std::string rootPrefix("@ROOT@");
-    const std::string homePrefix("@HOME@");
-
-     
-    if ((!writePath.empty() && compareIgnoreCase(writePath, path,
-                                                 static_cast<int>(writePath.size())) == 0)
-        || isPathAbsolute(path))
+    if ((!writePath.empty() && compareIgnoreCase(writePath, path,  // [CHOSEN, not recovered] retain combined short circuit test
+                                                 static_cast<int>(writePath.size())) == 0)  // [CHOSEN, not recovered] explicit conversion follows findMergeDir
+        || isPathAbsolute(path))  // [CHOSEN, not recovered] share return for both tests
     {
-        out.assign(path);
-        return;
+        out.assign(path);  // [CHOSEN, not recovered] explicit assign follows expandPath
+        return;  // [CHOSEN, not recovered] early return for separate cleanup
     }
 
-     
-    if (path.find(rootPrefix) == 0)
-        out = m_fileSystem->getRootSubstitution() + path.substr(rootPrefix.size());
-     
-#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED
-     
-     
-    else if (path.find(homePrefix) == 0)
+    if (path.find(rootPrefix) == 0)  // [CHOSEN, not recovered] prefix test follows expandPath
     {
-        std::string tail = path.substr(homePrefix.size());
-        goUpInPath(tail);
-        out = m_fileSystem->getHomeSubstitution() + "/" + tail;
-        return;
+        BF_ASSERT(m_fileSystem != 0);  // [CHOSEN, not recovered] removed diagnostic, text guessed
+        out = m_fileSystem->getRootSubstitution() + path.substr(rootPrefix.size());  // [CHOSEN, not recovered] retain assignment and implicit substring length
+        goUpInPath(out);  // [CHOSEN, not recovered] normalize in each substitution branch
+    }
+#if (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED  // [CHOSEN, not recovered] keep existing client path handling
+    else if (path.find(homePrefix) == 0)  // [CHOSEN, not recovered] client branch absent from listing
+    {
+        std::string tail = path.substr(homePrefix.size());  // [CHOSEN, not recovered] retain client substring handling
+        goUpInPath(tail);  // [CHOSEN, not recovered] retain client tail normalization
+        out = m_fileSystem->getHomeSubstitution() + "/" + tail;  // [CHOSEN, not recovered] retain client separator and concatenation
+        return;  // [CHOSEN, not recovered] retain client early return
     }
 #else
-    else if (path.find(homePrefix) == 0)
-        out = m_fileSystem->getHomeSubstitution() + path.substr(homePrefix.size());
+    else if (path.find(homePrefix) == 0)  // [CHOSEN, not recovered] prefix test follows expandPath
+    {
+        BF_ASSERT(m_fileSystem != 0);  // [CHOSEN, not recovered] removed diagnostic, text guessed
+        out = m_fileSystem->getHomeSubstitution() + path.substr(homePrefix.size());  // [CHOSEN, not recovered] retain assignment and implicit substring length
+        goUpInPath(out);  // [CHOSEN, not recovered] normalize in each substitution branch
+    }
 #endif
-     
-    else
-        out = writePath + path;
-
-    goUpInPath(out);
+    else  // [CHOSEN, not recovered] retain fallback as final else
+    {
+        out = writePath + path;  // [CHOSEN, not recovered] operator assignment for concatenated result
+        goUpInPath(out);  // [CHOSEN, not recovered] separate normalization after fallback assignment
+    }
 }
 
- 
 std::string FileManager::stripModPath(const std::string& path)
 /* RECON: different 33:66144 */ {
     std::string::size_type s = 0;
@@ -273,9 +259,6 @@ std::string FileManager::stripModPath(const std::string& path)
     return out;
 }
 
- 
- 
- 
 std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
 {
 
@@ -303,6 +286,19 @@ std::vector<IArchive*>* FileManager::findArchives(const std::string& dir)
         return 0;
 
     return found;
+}
+
+void removeBf2ContentPart(std::string& path)  // [CHOSEN, not recovered] placement chosen for scratch registers
+/* RECON: different 33:10633 */ {
+    std::string::size_type p = 0;
+    p = getLowerCase(path).find("bf2/content/", p);
+    if (p == std::string::npos)
+        return;
+
+    Debug(DEBUGTYPE_6, "IO/File/FileManager.cpp", 70)
+        << "should not use paths including bf2/content anymore, please fix file:" << path;
+
+    path.erase(p, 12);                                      
 }
 
 

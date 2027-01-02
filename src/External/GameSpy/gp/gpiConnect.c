@@ -797,7 +797,7 @@ GPResult
 gpiCheckConnect(
   GPConnection * connection
 )
-/* RECON: different 33:37885 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int state;
 	

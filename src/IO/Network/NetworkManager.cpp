@@ -76,15 +76,18 @@ NetworkManager::~NetworkManager()
 
 
 void NetworkManager::clear()
-/* RECON: different 33:64841 */ {
-    if (!m_networkableObjects.empty())
+{
+    if (!m_networkableObjects.empty()) // [CHOSEN, not recovered] empty spelling for nonzero count test
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Networkable objects remaining at clear: " << m_networkableObjects.size(); // [CHOSEN, not recovered] removed diagnostic, text guessed
         std::abort();
+    }
     m_networkableObjects.clear();
     m_descriptorHash.clear();
-    std::map<unsigned short, NetworkableDescriptor*>::iterator it;
-    for (it = m_descriptors.begin(); it != m_descriptors.end(); ++it)
+    std::map<unsigned short, NetworkableDescriptor*>::iterator it; // [CHOSEN, not recovered] iterator name and declaration scope
+    for (it = m_descriptors.begin(); it != m_descriptors.end(); ++it) // [CHOSEN, not recovered] for loop and prefix increment
     {
-        if (it->second)
+        if (it->second) // [CHOSEN, not recovered] explicit guard may be implicit
             delete it->second;
     }
     m_descriptors.clear();
@@ -93,7 +96,8 @@ void NetworkManager::clear()
     m_staticDescriptors.clear();
     m_networkedTemplates.clear();
     m_scopableRootDescriptors.clear();
-    m_networkableStateMasks.clear();
+    m_networkableStateMasks.clear(); // [CHOSEN, not recovered] clear inferred from full range erase
+    BF_ASSERT(m_networkableObjects.empty()); // [CHOSEN, not recovered] removed diagnostic, text guessed
     m_word12 = 1;
     m_idCounter = 642;
     m_byte5C = false;

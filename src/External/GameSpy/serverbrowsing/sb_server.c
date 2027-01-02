@@ -144,7 +144,7 @@ void SBServerEnumKeys(SBServer server, SBServerKeyEnumFn KeyFn, void *instance)
 
 
 const char *SBServerGetStringValueA(SBServer server, const char *keyname, const char *def)
-/* RECON: different 33:31376 */ {
+{
 	SBKeyValuePair kv, *ptr;
 	
 	// 11-03-2004 : Saad Nader

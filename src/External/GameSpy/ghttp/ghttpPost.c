@@ -446,7 +446,7 @@ const char * ghiPostGetContentType
 (
 	struct GHIConnection * connection
 )
-/* RECON: different 33:18351 */ {
+{
 	GHIPost * post = connection->post;
 
 	assert(post);
@@ -679,7 +679,7 @@ static void ghiPostStateCleanup
 (
 	GHIPostState * state
 )
-/* RECON: different 33:5076 */ {
+{
 	GHIPostDataType type;
 
 	// The type.

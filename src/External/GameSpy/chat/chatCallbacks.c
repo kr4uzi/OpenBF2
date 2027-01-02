@@ -164,7 +164,7 @@ static void ciCallbacksArrayElementFreeFn(void * elem)
  * ciCallbacksArrayElementFreeFn frees the separate channel copy.
  */
 static void ciFreeCallbackData(ciCallbackData * data)
-/* RECON: different 33:4747 */ {
+{
 	ASSERT_DATA(data);
 
 	// Find which type of callback it is.
@@ -499,7 +499,7 @@ CHATBool ciInitCallbacks(ciConnection * connection)
 }
 
 void ciCleanupCallbacks(CHAT chat)
-/* RECON: different 33:26384 */ {
+{
 	CONNECTION;
 
 	// Cleanup.
@@ -533,7 +533,7 @@ void ciCleanupCallbacks(CHAT chat)
 }
 
 CHATBool ciAddCallback_(CHAT chat, int type, void * callback, void * callbackParams, void * param, int ID, const char * channel, size_t callbackParamsSize)
-/* RECON: different 33:29971 */ {
+{
 	ciCallbackData data;
 	int len;
 	int i;
@@ -1523,7 +1523,7 @@ static void ciCallCallback(CHAT chat, ciCallbackData * data)
 
 #line 1523
 void ciCallCallbacks(CHAT chat, int ID)
-/* RECON: different 33:57032 */ {
+{
 	ciCallbackData * data;
 	ciCallbackData dataCopy;
 	int skip;
@@ -1617,7 +1617,7 @@ static int ciGetCallbackIndexByID(CHAT chat, int ID)
 }
 
 CHATBool ciCheckCallbacksForID(CHAT chat, int ID)
-/* RECON: different 33:55220 */ {
+{
 	if(ciGetCallbackIndexByID(chat, ID) == -1)
 		return CHATFalse;
 

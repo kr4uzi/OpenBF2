@@ -1144,7 +1144,7 @@ static void ghiAppendToChunkHeaderBuffer
 	char * data,
 	int len
 )
-/* RECON: different 33:5090 */ {
+{
 	assert(connection);
 	assert(data);
 	assert(len >= 0);
@@ -1187,7 +1187,7 @@ static GHTTPBool ghiProcessIncomingFileData
 	char * data,
 	int len
 )
-/* RECON: different 33:5093 */ {
+{
 	assert(connection);
 	assert(data);
 	assert(len > 0);

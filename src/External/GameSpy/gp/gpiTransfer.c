@@ -202,7 +202,7 @@ void gpiFreeTransfer
   GPConnection * connection,
   GPITransfer * transfer
 )
-/* RECON: different 33:64576 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	int pos;
 
@@ -269,7 +269,7 @@ GPIFile * gpiAddFileToTransfer
   const char * path,
   const char * name
 )
-/* RECON: different 33:18065 */ {
+{
 	GPIFile file;
 	char * str;
 
@@ -421,7 +421,7 @@ int gpiGetTransferLocalIDByIndex
   GPConnection * connection,
   int index
 )
-/* RECON: different 33:65996 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPITransfer * transfer;
 	int num;
@@ -1834,7 +1834,7 @@ void gpiTransfersHandlePong
   GPProfile profile,
   GPIPeer * peer
 )
-/* RECON: different 33:20264 */ {
+{
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 	GPITransfer * transfer;
 	int i;
@@ -1929,7 +1929,7 @@ void gpiHandleTransferMessage
   const char * buffer,
   int len
 )
-/* RECON: different 33:47931 */ {
+{
 	char value[64];
 	GPITransferID transferID;
 #ifndef NOFILE

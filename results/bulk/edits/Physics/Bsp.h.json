@@ -15,6 +15,10 @@
     {
       "new": "    void getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const;\n",
       "old": "    bool getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const;\n"
+    },
+    {
+      "new": "    void findClosestFace(const Node& node, unsigned int side, SearchContext* ctx, // [CHOSEN, not recovered] void inferred from unset return register\n                         unsigned int start, unsigned int count) const; // [CHOSEN, not recovered] continuation of inferred void declaration\n",
+      "old": "    bool findClosestFace(const Node& node, unsigned int side, SearchContext* ctx,\n                         unsigned int start, unsigned int count) const;\n"
     }
   ],
   "version": 1

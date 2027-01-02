@@ -69,7 +69,7 @@ static QR2KeyList qr2_internal_key_list = { NULL };
 
 #line 65
 void qr2_internal_key_list_append(char* theKey)
-/* RECON: different 33:24563 */ {
+{
 	QR2KeyListNode* aNewNode;
 
 	assert(theKey != NULL);

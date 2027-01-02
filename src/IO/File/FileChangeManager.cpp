@@ -79,37 +79,32 @@ std::string FileChangeManager::addListener(IFileChangeListener* listener,
 
 
 bool FileChangeManager::removeListener(IFileChangeListener* listener, const std::string& fileName)
-/* RECON: different 33:10656 */ {
+{
+    while (false) { char text[288]; char part[32]; sprintf(text, "%s(%d): %s %s", __FILE__, __LINE__, part, "listener"); } // [CHOSEN, not recovered] removed diagnostic, text guessed
     if (fileName.empty())
     {
         for (Files::iterator d = m_files.begin(); d != m_files.end(); ++d)
         {
-             
-            bool rescan = true;
-            while (rescan)
+            std::vector<File>::iterator f = d->second.begin();
+            while (f != d->second.end()) // [CHOSEN, not recovered] while form of loop inferred
             {
-                rescan = false;
-                std::vector<File>& files = d->second;
-
-                for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)
+                if (listener == f->listener) // [CHOSEN, not recovered] positive test and operand order inferred
                 {
-                    if (f->listener != listener)
-                        continue;
-
                     IFileSystem* base = fileManager->getBaseSystem();
                     IDirectoryChangeNotifier* notifier = static_cast<IDirectoryChangeNotifier*>(
-                        base->queryInterface(IID_IDirectoryChangeNotifier));
+                        static_cast<IBase*>(base->queryInterface(IID_IDirectoryChangeNotifier))); // [CHOSEN, not recovered] cast through IBase gives branch layout
                     if (notifier)
                         notifier->removeListener(this);
 
                     f->listener->release();
-                    files.erase(f);
-                    rescan = true;
-                    break;
+                    d->second.erase(f);
+                    f = d->second.begin(); // [CHOSEN, not recovered] restart form guessed, loop shape fits
                 }
+                else
+                    ++f;
             }
         }
-        return true;             
+        return true;
     }
 
      
@@ -119,22 +114,24 @@ bool FileChangeManager::removeListener(IFileChangeListener* listener, const std:
 
     Files::iterator d = m_files.find(dir);
     if (d == m_files.end())
+    {
+        while (false) { char text[272]; char part[32]; sprintf(text, "%s(%d): %s %s", __FILE__, __LINE__, part, "d != m_files.end()"); } // [CHOSEN, not recovered] removed diagnostic, text and buffer sizes guessed
         return false;
+    }
 
     bool removed = false;
-    std::vector<File>& files = d->second;
 
-    for (std::vector<File>::iterator f = files.begin(); f != files.end(); ++f)
+    for (std::vector<File>::iterator f = d->second.begin(); f != d->second.end(); ++f)
     {
-        if (f->listener != listener)
+        if (listener != f->listener)
             continue;
 
-         
+
         if (!fileName.empty() && !equalsIgnoreCase(extractFileName(fileName), f->name))
             continue;
 
         f->listener->release();
-        files.erase(f);
+        d->second.erase(f);
         m_dirty = true;
         removed = true;
         break;                   

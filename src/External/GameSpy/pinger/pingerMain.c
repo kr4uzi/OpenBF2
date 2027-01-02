@@ -207,7 +207,7 @@ static void piPingToBytes(piUDPPing * udpPing, unsigned char * buffer)
 
 #line 207
 static PINGERBool piSendPing(SOCKADDR_IN * to, uint16 trip, uint16 ID_A, uint16 ID_B, const char * data)
-/* RECON: different 33:5106 */ {
+{
 	unsigned char buffer[PINGER_UDP_PING_SIZE];
 	piUDPPing udpPing;
 	int rcode;
@@ -345,7 +345,7 @@ static void piQueueCallback
 	void * param,
 	pingerGotPing callbackFunc
 )
-/* RECON: different 33:5114 */ {
+{
 	piQueuedCallback callback;
 
 	assert(callbackFunc);
@@ -381,7 +381,7 @@ static void piQueueCallback
 }
 
 static void piCallCallbacks(void)
-/* RECON: different 33:5111 */ {
+{
 	piQueuedCallback * callback;
 	piQueuedCallback callbackCopy;
 
@@ -420,7 +420,7 @@ PINGERBool pingerInit(const char * localAddress,
 					  void * pingedParam,
 					  pingerSetData setData,
 					  void * setDataParam)
-/* RECON: different 33:12291 */ {
+{
 	// Check if we're already initialized.
 	//////////////////////////////////////
 	assert(!piInitialized);
@@ -540,7 +540,7 @@ void pingerShutdown(void)
 
 #line 536
 static int GS_STATIC_CALLBACK piFindActivePingCompareFn(const void *elem1, const void *elem2)
-/* RECON: different 33:5104 */ {
+{
 	piActivePing * activePing1 = (piActivePing *)elem1;
 	piActivePing * activePing2 = (piActivePing *)elem2;
 	assert(activePing1 != NULL);
@@ -907,7 +907,7 @@ static void piCheckTimeouts(void)
 }
 
 void pingerThink(void)
-/* RECON: different 33:67470 */ {
+{
 	// If not initialized, don't do anything.
 	/////////////////////////////////////////
 	if(!piInitialized)
@@ -938,7 +938,7 @@ void pingerPing(unsigned int IP,
 				void * replyParam,
 				PINGERBool blocking,
 				gsi_time timeout)
-/* RECON: different 33:48856 */ {
+{
 	SOCKADDR_IN to;
 	uint16 ID;
 

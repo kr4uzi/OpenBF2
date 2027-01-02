@@ -34,7 +34,7 @@ extern "C" {
 //		For example, the UTF-8 byte :1000 0000, would convert to a UCS2 NULL character
 //		If this appeared in the middle of a stream, it could cause undesired operation
 int _ReadUCS2CharFromUTF8String(const UTF8String theUTF8String,  UCS2Char* theUnicodeChar, int theMaxLength)
-/* RECON: different 33:29826 */ {
+{
 #ifndef _PS2
 	assert(theUnicodeChar != NULL);
 #endif
@@ -105,7 +105,7 @@ int _ReadUCS2CharFromUTF8String(const UTF8String theUTF8String,  UCS2Char* theUn
 //		theUTF8String is NOT NULL terminated, 
 #line 105
 int _UCS2CharToUTF8String(UCS2Char theUCS2Char, UTF8String theUTF8String)
-/* RECON: different 33:48916 */ {
+{
 #ifndef _PS2
 	assert(theUTF8String != NULL);
 #endif
@@ -323,7 +323,7 @@ int UTF8ToUCS2String(const UTF8String theUTF8String, UCS2String theUCS2String)
 //		Unvalid UTF8 characters are treated as 1 byte
 #line 331
 int _UTF8ToUCS2ConversionLengthOnly(const UTF8String theUTF8String)
-/* RECON: different 33:49151 */ {
+{
 	int length = 0;
 	const UTF8String theReadPos = theUTF8String;
 
@@ -369,7 +369,7 @@ int _UTF8ToUCS2ConversionLengthOnly(const UTF8String theUTF8String)
 //	  Remarks:
 //		Unvalid UTF8 characters are treated as 1 byte
 int _UCS2ToUTF8ConversionLengthOnly(const UCS2String theUCS2String)
-/* RECON: different 33:51249 */ {
+{
 	int length = 0;
 	const UCS2String theReadPos = theUCS2String;
 	assert(theUCS2String != NULL);
@@ -531,7 +531,7 @@ UTF8String* UCS2ToUTF8StringArrayAlloc(const UCS2String* theUCS2StringArray, int
 //		Invalid ASCII characters are truncated
 //		The ASCII buffer must be at least 1/2 the size of the UCS2String
 int UCS2ToAsciiString(const UCS2String theUCS2String, char* theAsciiString)
-/* RECON: different 33:22657 */ {
+{
 	int length = 0;
 	const UCS2String aReadPos = theUCS2String;
 	char* aWritePos = theAsciiString;
@@ -573,7 +573,7 @@ int UCS2ToAsciiString(const UCS2String theUCS2String, char* theAsciiString)
 //		The callee is responsible for allocating memory for theUCS2String
 //		the size returned should always be 2x the size passed in
 int AsciiToUCS2String(const char* theAsciiString, UCS2String theUCS2String)
-/* RECON: different 33:29795 */ {
+{
 	int length = 0;
 	const char* aReadPos = theAsciiString;
 	UCS2String aWritePos = theUCS2String;

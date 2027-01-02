@@ -282,7 +282,7 @@ void gcd_authenticate_user(int gameid, int localid, unsigned int userip, const c
 }
 
 void gcd_process_reauth(int gameid, int localid, int skey, const char *response)
-/* RECON: different 33:45465 */ {
+{
 	// find the pending reauth attempt
 	gsnode_t *clientnode;
 	gsnode_t *reauthnode;
@@ -346,7 +346,7 @@ static void free_client_node(gsnode_t *node)
 }
 
 void gcd_disconnect_user(int gameid, int localid)
-/* RECON: different 33:46265 */ {
+{
 	gsnode_t *node;
 	gsproduct_t *prod = find_product(gameid);
 
@@ -374,7 +374,7 @@ void gcd_disconnect_user(int gameid, int localid)
 }
 
 void gcd_disconnect_all(int gameid)
-/* RECON: different 33:31199 */ {
+{
 	gsnode_t *node;
 
 	gsproduct_t *prod = find_product(gameid);
@@ -396,7 +396,7 @@ void gcd_disconnect_all(int gameid)
 }
 
 char *gcd_getkeyhash(int gameid, int localid)
-/* RECON: different 33:15564 */ {
+{
 
 	gsproduct_t *prod = find_product(gameid);
 	gsnode_t *node;
@@ -600,7 +600,7 @@ static int init_incoming_socket()
 }
 
 static int gcd_init_common(int gameid)
-/* RECON: different 33:5021 */ {
+{
 	gsproduct_t *prod;
 	gassert(numproducts < MAX_PRODUCTS);
 	if (numproducts >= MAX_PRODUCTS)

@@ -2649,6 +2649,115 @@ void Player::resetStats()
  
  
  
+static inline void normalizeHitVector(Vec3& v, float epsilon = FLT_EPSILON) // [CHOSEN, not recovered] placement chosen for register state
+/* RECON: unverified */ {
+    const float lengthSquared = v.x * v.x + v.y * v.y + v.z * v.z;
+
+    if (std::fabs(lengthSquared - 1.0f) < epsilon)
+        return;
+
+    if (std::fabs(lengthSquared) < epsilon)
+    {
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = 0.0f;
+        return;
+    }
+
+    const float inverseLength = 1.0f / std::sqrt(lengthSquared);
+    v.x *= inverseLength;
+    v.y *= inverseLength;
+    v.z *= inverseLength;
+}
+
+float Player::updateHitFromDirection(const Vec3& direction) // [CHOSEN, not recovered] placement chosen for register state
+/* RECON: different 33:20698 */ {
+    const float x = direction.x;
+    const float z = direction.z;
+    Vec3 horizontal(x, 0.0f, z);
+    normalizeHitVector(horizontal);
+
+    const float angle = std::fmod(std::atan2(horizontal.x, horizontal.z), 6.2831855f);
+    m_hitFromDirection = angle;
+    m_someHitCounter = 2;
+    return angle;
+}
+
+ 
+float Player::getHitFromDirection() const // [CHOSEN, not recovered] placement chosen for register state
+{
+    return m_hitFromDirection;                                           
+}
+
+ 
+ 
+void Player::resetTickCounter()    { m_tickCount = 0; } // [CHOSEN, not recovered] placement chosen for register state
+
+namespace {
+inline void setRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] helper for grouped matrix stores
+/* RECON: unverified */ { // [CHOSEN, not recovered] helper for grouped matrix stores
+    row[0] = x; row[1] = y; // [CHOSEN, not recovered] helper for grouped matrix stores
+    row[2] = z; row[3] = w; // [CHOSEN, not recovered] helper for grouped matrix stores
+} // [CHOSEN, not recovered] helper for grouped matrix stores
+struct CameraMatrix // [CHOSEN, not recovered] model missing matrix copy constructor
+{ // [CHOSEN, not recovered] model missing matrix copy constructor
+    Vec4 rows[4]; // [CHOSEN, not recovered] model four default constructed matrix rows
+    explicit CameraMatrix(const Mat4& source) // [CHOSEN, not recovered] model missing matrix copy constructor
+    /* RECON: unverified */ { // [CHOSEN, not recovered] model missing matrix copy constructor
+        const float* m = source.m; // [CHOSEN, not recovered] local pointer for row reads
+        setRow(&rows[0].x, m[0], m[1], m[2], m[3]); // [CHOSEN, not recovered] helper for grouped matrix stores
+        setRow(&rows[1].x, m[4], m[5], m[6], m[7]); // [CHOSEN, not recovered] helper for grouped matrix stores
+        setRow(&rows[2].x, m[8], m[9], m[10], m[11]); // [CHOSEN, not recovered] helper for grouped matrix stores
+        setRow(&rows[3].x, m[12], m[13], m[14], m[15]); // [CHOSEN, not recovered] helper for grouped matrix stores
+    } // [CHOSEN, not recovered] model missing matrix copy constructor
+}; // [CHOSEN, not recovered] model missing matrix copy constructor
+}
+
+void Player::allocateFreeCamera() // [CHOSEN, not recovered] placement chosen for register state
+{
+    if (m_playerId == -1) // [CHOSEN, not recovered] early exit for invalid id
+        return;
+    world::IObject* existing = m_freeCameraWeak // [CHOSEN, not recovered] local name and conditional form
+        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target : 0; // [CHOSEN, not recovered] explicit cast for weak target
+    if (existing) // [CHOSEN, not recovered] early exit for existing camera
+        return;
+    world::IObjectTemplate* tmpl = // [CHOSEN, not recovered] template pointer name and type
+        world::objectTemplateManager->getTemplate(std::string("MultiPlayerFreeCamera")); // [CHOSEN, not recovered] explicit temporary string construction
+    if (!tmpl) // [CHOSEN, not recovered] early exit for missing template
+        return;
+    CameraMatrix matrix(Mat4::getIdentity()); // [CHOSEN, not recovered] model missing matrix copy constructor
+    Mat4& xf = *reinterpret_cast<Mat4*>(matrix.rows); // [CHOSEN, not recovered] view four rows as matrix
+    { // [CHOSEN, not recovered] scope for reused vector storage
+        const Vec3 dir = gameLogic->getBeforeSpawnCameraDirection(); // [CHOSEN, not recovered] named direction temporary
+        const float x = -dir.x, y = -dir.y, z = -dir.z; // [CHOSEN, not recovered] evaluate angles before rotation call
+        setRotationZXY(xf, z, y, x); // [CHOSEN, not recovered] use named angle components
+    }
+    { // [CHOSEN, not recovered] scope for reused vector storage
+        const Vec3 pos = gameLogic->getBeforeSpawnCameraPosition(); // [CHOSEN, not recovered] named position temporary
+        xf.m[12] = pos.x; // [CHOSEN, not recovered] direct translation component assignment
+        xf.m[13] = pos.y; // [CHOSEN, not recovered] direct translation component assignment
+        xf.m[14] = pos.z; // [CHOSEN, not recovered] direct translation component assignment
+    }
+    world::IObject* camera = static_cast<world::FreeCameraTemplate*>(tmpl)->createObject(); // [CHOSEN, not recovered] local name and template downcast
+    camera->setAbsoluteTransformation(xf); // [CHOSEN, not recovered] local object and matrix names
+    camera->init(); // [CHOSEN, not recovered] local object name inferred
+    std::string cameraName = getName() + "_Camera"; // [CHOSEN, not recovered] named string and concatenation form
+    camera->setName(cameraName); // [CHOSEN, not recovered] local object and string names
+    *reinterpret_cast<WeakPtr<world::IObject>*>(&m_freeCameraWeak) = camera->getWeakPtr(); // [CHOSEN, not recovered] cast for weak pointer assignment
+    world::IObject* target = m_freeCameraWeak // [CHOSEN, not recovered] local name and conditional form
+        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target : 0; // [CHOSEN, not recovered] explicit cast for weak target
+    BF_ASSERT(target); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    io::INetworkable* networkable = target->getNetworkable(); // [CHOSEN, not recovered] local networkable name inferred
+    const unsigned short netId = static_cast<unsigned short>(getId() + 257); // [CHOSEN, not recovered] explicit narrowing and decimal spelling
+    io::networkManager->addNetworkable(networkable, netId); // [CHOSEN, not recovered] local names for network arguments
+    game->confirmGhost(getId(), netId); // [CHOSEN, not recovered] reuse named network id
+    world::IObject* vehicle = m_vehicleWeak // [CHOSEN, not recovered] local name and conditional form
+        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target : 0; // [CHOSEN, not recovered] explicit cast for weak target
+    if (!vehicle) // [CHOSEN, not recovered] test through local vehicle pointer
+        _setVehicle(0, 0); // [CHOSEN, not recovered] literal null and seat spelling
+}
+
+
 void Player::reset()
 {
     m_firePressCount = 0;                                                 
@@ -2747,71 +2856,6 @@ Player::~Player()
     releasePlayerWeakBlock(m_vehicleWeak);                                
 }
 
-namespace {
-
-
-}  
-
- 
- 
-void Player::allocateFreeCamera()
-/* RECON: different 33:39423 */ {
-    if (m_playerId == -1)                
-        return;
-
-    world::IObject* existing = m_freeCameraWeak
-        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target : 0;
-    if (existing)
-        return;                          
-
-    world::IObjectTemplate* tmpl =
-        world::objectTemplateManager->getTemplate(std::string("MultiPlayerFreeCamera"));
-    if (!tmpl)
-        return;                          
-
-    const Mat4& identity = Mat4::getIdentity();
-    Mat4 xf;
-    xf = identity;
-
-    {
-        const Vec3 dir = gameLogic->getBeforeSpawnCameraDirection();
-        setRotationZXY(xf, -dir.z, -dir.y, -dir.x);
-    }
-
-    {
-        const Vec3 pos = gameLogic->getBeforeSpawnCameraPosition();
-        xf.m[12] = pos.x;
-        xf.m[13] = pos.y;
-        xf.m[14] = pos.z;
-    }
-
-    world::IObject* camera =
-        static_cast<world::FreeCameraTemplate*>(tmpl)->createObject();    
-    camera->setAbsoluteTransformation(xf);
-    camera->init();                                                       
-    std::string cameraName = getName() + "_Camera";
-    camera->setName(cameraName);
-
-    *reinterpret_cast<WeakPtr<world::IObject>*>(&m_freeCameraWeak) =
-        camera->getWeakPtr();
-
-    world::IObject* target = m_freeCameraWeak
-        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target : 0;
-
-    io::INetworkable* networkable = target->getNetworkable();
-    const unsigned short netId = static_cast<unsigned short>(getId() + 257);
-    io::networkManager->addNetworkable(networkable, netId);
-    game->confirmGhost(getId(), netId);
-
-     
-    world::IObject* vehicle = m_vehicleWeak
-        ? static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target : 0;
-    if (!vehicle)
-        _setVehicle(0, 0);
-}
-
- 
- 
 const std::string& Player::getName() const
 {
     return m_playerName;
@@ -3026,8 +3070,6 @@ ActionBuffer* Player::getActionBuffer()
 int  Player::getTickCount() const  { return m_tickCount; }    
 void Player::addTick()             { ++m_tickCount; }          
 void Player::subTick()             { --m_tickCount; }          
-void Player::resetTickCounter()    { m_tickCount = 0; }        
-
  
 void Player::setInterpolationTime(unsigned int time)
 {
@@ -3187,48 +3229,6 @@ bool Player::getHitIndicator() const
 }
 
  
- 
- 
-static inline void normalizeHitVector(Vec3& v, float epsilon = FLT_EPSILON)
-/* RECON: unverified */ {
-    const float lengthSquared = v.x * v.x + v.y * v.y + v.z * v.z;
-
-    if (std::fabs(lengthSquared - 1.0f) < epsilon)
-        return;
-
-    if (std::fabs(lengthSquared) < epsilon)
-    {
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 0.0f;
-        return;
-    }
-
-    const float inverseLength = 1.0f / std::sqrt(lengthSquared);
-    v.x *= inverseLength;
-    v.y *= inverseLength;
-    v.z *= inverseLength;
-}
-
-float Player::updateHitFromDirection(const Vec3& direction)
-/* RECON: different 33:20698 */ {
-    const float x = direction.x;
-    const float z = direction.z;
-    Vec3 horizontal(x, 0.0f, z);
-    normalizeHitVector(horizontal);
-
-    const float angle = std::fmod(std::atan2(horizontal.x, horizontal.z), 6.2831855f);
-    m_hitFromDirection = angle;
-    m_someHitCounter = 2;
-    return angle;
-}
-
- 
-float Player::getHitFromDirection() const
-{
-    return m_hitFromDirection;                                           
-}
-
  
  
 void Player::updateCameraShake(float amount)

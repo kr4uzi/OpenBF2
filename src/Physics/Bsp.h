@@ -252,8 +252,8 @@ private:
     void getCollidingFaces(const Node& node, float tMin, float tMax, SearchContext* ctx) const;
     bool getSphereCollidingFaces(const Node& node, SearchContext* ctx) const;
     bool copyCollidingFaces(SearchContext* ctx, unsigned int start, unsigned int count) const;
-    bool findClosestFace(const Node& node, unsigned int side, SearchContext* ctx,
-                         unsigned int start, unsigned int count) const;
+    void findClosestFace(const Node& node, unsigned int side, SearchContext* ctx, // [CHOSEN, not recovered] void inferred from unset return register
+                         unsigned int start, unsigned int count) const; // [CHOSEN, not recovered] continuation of inferred void declaration
 
     mutable std::vector<BspNode::Face> m_faces;   
     Vec3                         m_min;           

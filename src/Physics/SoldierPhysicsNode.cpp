@@ -9,6 +9,7 @@
 #include <iostream>
 
 #include "BasicPhysicsSystem.h"
+#include "../Core/Debug.h"  // [CHOSEN, not recovered] header of the removed diagnostic
 #include "../Core/Ids.h"
 #include "../Game/Utility/Vars.h"           
 #include "../Game/Objects/IObject.h"
@@ -429,12 +430,10 @@ static inline float soldierLengthSquared(const Vec3& v)
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-static inline void assignPositionalVector(Vec3& self, const Vec3& value)
-/* RECON: unverified */ {
-    self.x = value.x;
-    self.y = value.y;
-    self.z = value.z;
-}
+static inline void assignPositionalVector(Vec3& self, const Vec3& value)  // [CHOSEN, not recovered] invented helper function, name guessed
+/* RECON: unverified */ {  // [CHOSEN, not recovered] invented helper function, name guessed
+    setFloats(&self.x, value.x, value.y, value.z);  // [CHOSEN, not recovered] component access through pointer inferred
+}  // [CHOSEN, not recovered] invented helper function, name guessed
 
 void SoldierPhysicsNode::updatePositionalPhysics(float dt)
 /* RECON: different 33:20322 */ {
@@ -443,32 +442,39 @@ void SoldierPhysicsNode::updatePositionalPhysics(float dt)
     if (!m_enabled)
         return;
 
-    const float accelerationSq = soldierLengthSquared(m_positionalAcceleration);
-    if (accelerationSq > 1000000.0f)
-        scalePositionalVector(m_positionalAcceleration, 1000.0f / sqrtf(accelerationSq));
+    const float accelerationSq = soldierLengthSquared(m_positionalAcceleration);  // [CHOSEN, not recovered] helper and local name guessed
+    if (accelerationSq > 1000000.0f)  // [CHOSEN, not recovered] limit constant and test form inferred
+        scalePositionalVector(m_positionalAcceleration, 1000.0f / sqrtf(accelerationSq));  // [CHOSEN, not recovered] helper name and constant form inferred
 
-    if (soldierLengthSquared(m_positionalFriction) > 62500.0f)
+    if (soldierLengthSquared(m_positionalFriction) > 62500.0f)  // [CHOSEN, not recovered] helper name and limit constant inferred
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Too high friction: " << m_positionalFriction;  // [CHOSEN, not recovered] removed diagnostic, text guessed
         m_positionalFriction.set(0.0f, 0.0f, 0.0f);
+    }
     if (*g_printDebug!=-1) printDebug();
     addPositionalSpeed(m_localLinearSpeed);
-    const Vec3 before(m_positionalSpeed.x, m_positionalSpeed.y, m_positionalSpeed.z);
-    addPositionalSpeed(componentScaled(
-        componentSum(m_positionalAcceleration, m_positionalFriction), dt));
+    const Vec3 before(m_positionalSpeed.x, m_positionalSpeed.y, m_positionalSpeed.z);  // [CHOSEN, not recovered] local name inferred, member reads from listing
+    addPositionalSpeed(componentScaled(  // [CHOSEN, not recovered] helper name and call nesting guessed
+        componentSum(m_positionalAcceleration, m_positionalFriction), dt));  // [CHOSEN, not recovered] helper name and operand order guessed
     float water = 1.0f > m_underWater ? m_underWater : 1.0f;
     if (water > 0.050000001f)
-        water = 0.5f > water ? 0.5f : water;
+        water = 0.5f > water ? 0.5f : water;  // [CHOSEN, not recovered] constant and conditional form inferred
 
     const float damping = (1.0f - water) * *g_globalPositionalDamping
                         + water * *g_globalPositionalDampingUnderWater;
-    scalePositionalVector(m_positionalSpeed, damping);
-    assignPositionalVector(m_linearIntegrationVelocity,
-        componentScaled(componentSum(m_positionalSpeed, before), 0.5f));
-    const Vec3& here = getAbsolutePosition();
-    setAbsolutePosition(componentSum(here, componentScaled(m_linearIntegrationVelocity, dt)));
+    float* speed = &m_positionalSpeed.x;  // [CHOSEN, not recovered] inferred in-place component scaling
+    speed[0] *= damping;  // [CHOSEN, not recovered] inferred in-place component scaling
+    speed[1] *= damping;  // [CHOSEN, not recovered] inferred in-place component scaling
+    speed[2] *= damping;  // [CHOSEN, not recovered] inferred in-place component scaling
+    assignPositionalVector(m_linearIntegrationVelocity,  // [CHOSEN, not recovered] existing helper, assignment form inferred
+        scaledFloats(summedFloats(before, m_positionalSpeed), 0.5f));  // [CHOSEN, not recovered] existing helpers, operand order inferred
+    Vec3 position(getAbsolutePosition());  // [CHOSEN, not recovered] local name and copy inferred
+    vec3Add(position, scaledFloats(m_linearIntegrationVelocity, dt));  // [CHOSEN, not recovered] existing helpers, in-place sum inferred
+    setAbsolutePosition(position);  // [CHOSEN, not recovered] call through inferred local copy
 
-    m_positionalAcceleration.set(0.0f, 0.0f, 0.0f);
-    m_positionalFriction.set(0.0f, 0.0f, 0.0f);
-    m_localLinearSpeed.set(0.0f, 0.0f, 0.0f);
+    setFloats(&m_positionalAcceleration.x, 0.0f, 0.0f, 0.0f);  // [CHOSEN, not recovered] existing helper, store form inferred
+    setFloats(&m_positionalFriction.x, 0.0f, 0.0f, 0.0f);  // [CHOSEN, not recovered] existing helper, store form inferred
+    setFloats(&m_localLinearSpeed.x, 0.0f, 0.0f, 0.0f);  // [CHOSEN, not recovered] existing helper, store form inferred
 #else
     if (!m_enabled)
         return;
@@ -476,9 +482,9 @@ void SoldierPhysicsNode::updatePositionalPhysics(float dt)
     const float accelerationSq = m_positionalAcceleration.x * m_positionalAcceleration.x
                                + m_positionalAcceleration.y * m_positionalAcceleration.y
                                + m_positionalAcceleration.z * m_positionalAcceleration.z;
-    if (accelerationSq > 1000000.0f)                              
+    if (accelerationSq > 1000000.0f)                                // [CHOSEN, not recovered] alternate platform branch, limit constant inferred
     {
-        const float scale = 1000.0f / sqrtf(accelerationSq);
+        const float scale = 1000.0f / sqrtf(accelerationSq);  // [CHOSEN, not recovered] alternate platform branch, constant form inferred
         m_positionalAcceleration.x *= scale;
         m_positionalAcceleration.y *= scale;
         m_positionalAcceleration.z *= scale;
@@ -486,7 +492,7 @@ void SoldierPhysicsNode::updatePositionalPhysics(float dt)
 
     if (m_positionalFriction.x * m_positionalFriction.x
         + m_positionalFriction.y * m_positionalFriction.y
-        + m_positionalFriction.z * m_positionalFriction.z > 62500.0f)    
+        + m_positionalFriction.z * m_positionalFriction.z > 62500.0f)      // [CHOSEN, not recovered] alternate platform branch, limit constant inferred
     {
         m_positionalFriction.x = 0.0f;                             
         m_positionalFriction.y = 0.0f;
@@ -509,17 +515,17 @@ void SoldierPhysicsNode::updatePositionalPhysics(float dt)
     float underWater = m_underWater;
     if (underWater >= 1.0f)
         underWater = 1.0f;
-    if (underWater > 0.050000001f && underWater < 0.5f)
-        underWater = 0.5f;                                         
+    if (underWater > 0.050000001f && underWater < 0.5f)  // [CHOSEN, not recovered] alternate platform branch, test form inferred
+        underWater = 0.5f;                                           // [CHOSEN, not recovered] alternate platform branch, constant inferred
     const float damping = (1.0f - underWater) * *g_globalPositionalDamping
                         + underWater * *g_globalPositionalDampingUnderWater;
     m_positionalSpeed.x *= damping;
     m_positionalSpeed.y *= damping;
     m_positionalSpeed.z *= damping;
 
-    m_linearIntegrationVelocity.x = (m_positionalSpeed.x + speedBefore.x) * 0.5f;
-    m_linearIntegrationVelocity.y = (m_positionalSpeed.y + speedBefore.y) * 0.5f;
-    m_linearIntegrationVelocity.z = (m_positionalSpeed.z + speedBefore.z) * 0.5f;
+    m_linearIntegrationVelocity.x = (m_positionalSpeed.x + speedBefore.x) * 0.5f;  // [CHOSEN, not recovered] alternate platform branch, averaging form inferred
+    m_linearIntegrationVelocity.y = (m_positionalSpeed.y + speedBefore.y) * 0.5f;  // [CHOSEN, not recovered] alternate platform branch, averaging form inferred
+    m_linearIntegrationVelocity.z = (m_positionalSpeed.z + speedBefore.z) * 0.5f;  // [CHOSEN, not recovered] alternate platform branch, averaging form inferred
 
     const Vec3& here = getAbsolutePosition();                      
     Vec3 there;

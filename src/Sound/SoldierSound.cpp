@@ -1,29 +1,29 @@
 /* RECON: partial 33:4117 */ #line 1 "Sound/SoldierSound.cpp"
  
 #include <iostream>
-#include "SoldierSound.h"
-#include "SoundTickArithmetic.h"
-
+#include "SoldierSound.h" // [CHOSEN, not recovered] existing class header retained for update
+#include "SoundTickArithmetic.h" // [CHOSEN, not recovered] existing dedicated arithmetic header retained
+#include "../Core/Debug.h" // [CHOSEN, not recovered] diagnostic header path inferred
 #include <string>
 #include <cstdio>                                     
 #include <cstdlib>
-#include <cfloat>
-#include <cmath>
+#include <cfloat> // [CHOSEN, not recovered] existing epsilon header retained
+#include <cmath> // [CHOSEN, not recovered] existing square root header retained
 
-#include "BfSound.h"                                   
-#include "NullSound.h"                                 
+#include "BfSound.h" // [CHOSEN, not recovered] existing wind interface header retained
+#include "NullSound.h" // [CHOSEN, not recovered] existing sound interface header retained
 #include "SoundObjectTemplate.h"
-#include "../Core/Ids.h"
+#include "../Core/Ids.h" // [CHOSEN, not recovered] existing identifier header retained
 #include "../Math/Mat4.h"
-#include "../Math/Vec3.h"
-#include "../Physics/IPhysicsNode.h"
+#include "../Math/Vec3.h" // [CHOSEN, not recovered] existing stroke vector header retained
+#include "../Physics/IPhysicsNode.h" // [CHOSEN, not recovered] existing speed interface header retained
 #include "../Physics/MaterialManager.h"
-#include "../Physics/SoldierResponse.h"
-#include "../Game/Objects/Game/Soldier.h"
-#include "../Game/Objects/IPlayer.h"
-#include "../Game/Objects/IObjectTemplate.h"
-#include "../Game/Objects/IPlayerControlObjectTemplate.h"
-#include "../Game/Objects/ObjectLayoutAccess.h"
+#include "../Physics/SoldierResponse.h" // [CHOSEN, not recovered] existing response type header retained
+#include "../Game/Objects/Game/Soldier.h" // [CHOSEN, not recovered] existing soldier interface header retained
+#include "../Game/Objects/IPlayer.h" // [CHOSEN, not recovered] existing player interface header retained
+#include "../Game/Objects/IObjectTemplate.h" // [CHOSEN, not recovered] existing object template header retained
+#include "../Game/Objects/IPlayerControlObjectTemplate.h" // [CHOSEN, not recovered] existing control template header retained
+#include "../Game/Objects/ObjectLayoutAccess.h" // [CHOSEN, not recovered] existing physics accessor header retained
 #include "../Game/Objects/Base/SimpleObjectTemplate.h"
 
 namespace dice {
@@ -128,6 +128,137 @@ void SoldierSound::initTemplates(world::SimpleObjectTemplate* objectTemplate)
 
  
  
+void SoldierSound::update(float  , int* outMaterial) // [CHOSEN, not recovered] unused parameter and file position chosen
+{
+    float animationLength = 0.0f; // [CHOSEN, not recovered] local name inferred from phase calculation
+    float animationTime = 0.0f; // [CHOSEN, not recovered] local name inferred from phase calculation
+    if (outMaterial)
+        *outMaterial = -1;
+
+    world::IPlayer* player = m_soldier->getOccupingPlayer(); // [CHOSEN, not recovered] existing player local and nesting retained
+    if (player)
+    {
+        world::IObject* vehicle = player->getVehicle(); // [CHOSEN, not recovered] existing vehicle local and nesting retained
+        if (vehicle)
+        {
+            const world::IObjectTemplate* objectTemplate = vehicle->getTemplate(); // [CHOSEN, not recovered] existing template local and nesting retained
+            if (objectTemplate)
+            {
+                world::IPlayerControlObjectTemplate* pcoTemplate = // [CHOSEN, not recovered] existing interface local retained
+                    static_cast<world::IPlayerControlObjectTemplate*>( // [CHOSEN, not recovered] source cast form not visible
+                        objectTemplate->queryInterface( // [CHOSEN, not recovered] existing query expression retained
+                            world::IID_IPlayerControlObjectTemplate)); // [CHOSEN, not recovered] interface identifier retained from existing source
+                if (pcoTemplate)
+                {
+                    const float obstruction = pcoTemplate->getListenerObstruction(); // [CHOSEN, not recovered] existing obstruction local retained
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] existing platform split not visible
+                    if (sound_tick_arithmetic::startWind(obstruction)) // [CHOSEN, not recovered] existing helper and epsilon retained
+#else
+                    if (!(obstruction > FLT_EPSILON)) // [CHOSEN, not recovered] alternate epsilon test not compiled here
+#endif
+                        g_bfSound->startWind();
+                }
+                else if (vehicle->getTemplate()->getClassID() == world::CID_SoldierTemplate) // [CHOSEN, not recovered] existing template reload expression retained
+                {
+                    g_bfSound->startWind();
+                }
+            }
+        }
+    }
+
+    if (!allowMovementSounds()) // [CHOSEN, not recovered] early return form retained
+        return;
+
+    m_soldier->getPlayingAnimationInfo(animationLength, animationTime);
+
+    world::IPhysicsNode* physicsNode = static_cast<world::IPhysicsNode*>( // [CHOSEN, not recovered] existing pointer cast retained
+        world::object_detail::LayoutAccess::physicsNode(m_soldier)); // [CHOSEN, not recovered] accessor spelling inferred from offset
+    if (!physicsNode) // [CHOSEN, not recovered] early return form retained
+        return;
+    const Vec3& speed = physicsNode->getAbsolutePositionalSpeed(); // [CHOSEN, not recovered] existing reference form retained
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] existing platform split not visible
+    m_movementSpeedEvaluator=sound_tick_arithmetic::speed(speed); // [CHOSEN, not recovered] existing speed helper retained
+#else
+    m_movementSpeedEvaluator = std::sqrt( // [CHOSEN, not recovered] alternate root expression not compiled here
+        speed.x * speed.x + speed.y * speed.y + speed.z * speed.z); // [CHOSEN, not recovered] alternate sum not compiled here
+#endif
+
+    world::SoldierResponsePhysics* response = static_cast<world::SoldierResponsePhysics*>( // [CHOSEN, not recovered] existing pointer cast retained
+        world::object_detail::LayoutAccess::responsePhysics(m_soldier)); // [CHOSEN, not recovered] accessor spelling inferred from offset
+    if (!response) // [CHOSEN, not recovered] early return form retained
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Missing response physics for soldier " << m_soldier; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        return;
+    }
+
+    const world::SoldierPose pose = m_soldier->getPose(); // [CHOSEN, not recovered] existing pose local retained
+    const bool swimming = pose == world::SoldierPose_Swim; // [CHOSEN, not recovered] name inferred from saved pose comparison
+    const bool onLadder = m_soldier->getLadderId() != 0; // [CHOSEN, not recovered] existing nonzero test form retained
+    if (!swimming && !response->m_byteFA && !onLadder) // [CHOSEN, not recovered] combined return inferred from branch order
+        return;
+
+    const int material = onLadder ? 6600 : m_soldier->getLastContactMaterial(); // [CHOSEN, not recovered] ternary inferred from shared ladder path
+
+    updateContactMaterial(material);
+
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] existing platform split not visible
+    const bool phase = sound_tick_arithmetic::phase(animationLength, animationTime); // [CHOSEN, not recovered] existing helper and half multiplier retained
+    if (m_movementSpeedEvaluator < 0.1f) // [CHOSEN, not recovered] existing speed threshold retained
+#else
+    const bool phase = 0.5f * animationLength > animationTime; // [CHOSEN, not recovered] alternate phase expression retained
+    if (!(m_movementSpeedEvaluator >= 0.1f)) // [CHOSEN, not recovered] preserve alternate unordered comparison behavior
+#endif
+    {
+        if (swimming && phase != m_phaseLatch && m_sounds[8]) // [CHOSEN, not recovered] combined tests follow branch order
+        {
+            const Vec3 position = getSwimStrokePos(m_phaseLatch); // [CHOSEN, not recovered] named stroke vector form retained
+            m_sounds[8]->playAt(position);
+        }
+    }
+    else
+    {
+        if (phase != m_phaseLatch)
+        {
+            if (outMaterial)
+                *outMaterial = material;
+
+            int soundIndex; // [CHOSEN, not recovered] index local spelling retained
+            switch (pose) // [CHOSEN, not recovered] switch inferred from pose comparisons
+            {
+            case world::SoldierPose_Stand:
+                soundIndex = m_soldier->getIsSprinting() ? 3 : 0; // [CHOSEN, not recovered] conditional expression inferred from scaling
+                break;
+            case world::SoldierPose_Crouch:
+                soundIndex = 1;
+                break;
+            case world::SoldierPose_Prone:
+                soundIndex = 2;
+                break;
+            case world::SoldierPose_Swim:
+                soundIndex = m_soldier->getIsSprinting() ? 7 : 6; // [CHOSEN, not recovered] conditional expression inferred from addition
+                break;
+            default: // [CHOSEN, not recovered] unknown pose exit inferred from branches
+                return; // [CHOSEN, not recovered] existing default return retained
+            }
+
+            if (swimming) // [CHOSEN, not recovered] reuse cached swimming test
+            {
+                if (m_sounds[soundIndex])
+                {
+                    const Vec3 position = getSwimStrokePos(m_phaseLatch); // [CHOSEN, not recovered] named stroke vector form retained
+                    m_sounds[soundIndex]->playAt(position);
+                }
+            }
+            else if (m_sounds[soundIndex]) // [CHOSEN, not recovered] existing nested sound check retained
+            {
+                m_sounds[soundIndex]->play();
+            }
+        }
+    }
+
+    m_phaseLatch = phase; // [CHOSEN, not recovered] common latch assignment form retained
+}
+
 void SoldierSound::jump()             { playJumpSample(); }
 
  
@@ -217,139 +348,6 @@ bool SoldierSound::allowMovementSounds() const
  
  
  
-
-void SoldierSound::update(float  , int* outMaterial)
-/* RECON: different 33:55154 */ {
-    float animationLength = 0.0f;
-    float animationTime = 0.0f;
-    if (outMaterial)
-        *outMaterial = -1;
-
-    world::IPlayer* player = m_soldier->getOccupingPlayer();
-    if (player)
-    {
-        world::IObject* vehicle = player->getVehicle();
-        if (vehicle)
-        {
-            const world::IObjectTemplate* objectTemplate = vehicle->getTemplate();
-            if (objectTemplate)
-            {
-                world::IPlayerControlObjectTemplate* pcoTemplate =
-                    static_cast<world::IPlayerControlObjectTemplate*>(
-                        objectTemplate->queryInterface(
-                            world::IID_IPlayerControlObjectTemplate));
-                if (pcoTemplate)
-                {
-                    const float obstruction = pcoTemplate->getListenerObstruction();
-#if DEDICATED && !defined(_MSC_VER)
-                    if (sound_tick_arithmetic::startWind(obstruction))
-#else
-                    if (!(obstruction > FLT_EPSILON))
-#endif
-                        g_bfSound->startWind();
-                }
-                else if (vehicle->getTemplate()->getClassID() == world::CID_SoldierTemplate)
-                {
-                    g_bfSound->startWind();
-                }
-            }
-        }
-    }
-
-    if (!allowMovementSounds())
-        return;
-
-    m_soldier->getPlayingAnimationInfo(animationLength, animationTime);
-
-    world::IPhysicsNode* physicsNode = static_cast<world::IPhysicsNode*>(
-        world::object_detail::LayoutAccess::physicsNode(m_soldier));
-    if (!physicsNode)
-        return;
-    const Vec3& speed = physicsNode->getAbsolutePositionalSpeed();
-#if DEDICATED && !defined(_MSC_VER)
-    m_movementSpeedEvaluator=sound_tick_arithmetic::speed(speed);
-#else
-    m_movementSpeedEvaluator = std::sqrt(
-        speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
-#endif
-
-    world::SoldierResponsePhysics* response = static_cast<world::SoldierResponsePhysics*>(
-        world::object_detail::LayoutAccess::responsePhysics(m_soldier));
-    if (!response)
-        return;
-
-    const world::SoldierPose pose = m_soldier->getPose();
-    const bool onLadder = m_soldier->getLadderId() != 0;
-    int material;
-    if (pose == world::SoldierPose_Swim || response->m_byteFA)
-    {
-        material = onLadder ? 6600 : m_soldier->getLastContactMaterial();
-    }
-    else
-    {
-        if (!onLadder)
-            return;
-        material = 6600;
-    }
-
-    updateContactMaterial(material);
-
-#if DEDICATED && !defined(_MSC_VER)
-    const bool phase=sound_tick_arithmetic::phase(animationLength,animationTime);
-    if (sound_tick_arithmetic::movementArm(m_movementSpeedEvaluator))
-#else
-    const bool phase = 0.5f * animationLength > animationTime;
-    if (m_movementSpeedEvaluator >= 0.1f)
-#endif
-    {
-        if (phase != m_phaseLatch)
-        {
-            if (outMaterial)
-                *outMaterial = material;
-
-            int soundIndex;
-            switch (pose)
-            {
-            case world::SoldierPose_Stand:
-                soundIndex = m_soldier->getIsSprinting() ? 3 : 0;
-                break;
-            case world::SoldierPose_Crouch:
-                soundIndex = 1;
-                break;
-            case world::SoldierPose_Prone:
-                soundIndex = 2;
-                break;
-            case world::SoldierPose_Swim:
-                soundIndex = m_soldier->getIsSprinting() ? 7 : 6;
-                break;
-            default:
-                return;
-            }
-
-            if (pose == world::SoldierPose_Swim)
-            {
-                if (m_sounds[soundIndex])
-                {
-                    const Vec3 position = getSwimStrokePos(m_phaseLatch);
-                    m_sounds[soundIndex]->playAt(position);
-                }
-            }
-            else if (m_sounds[soundIndex])
-            {
-                m_sounds[soundIndex]->play();
-            }
-        }
-    }
-    else if (pose == world::SoldierPose_Swim
-             && phase != m_phaseLatch
-             && m_sounds[8])
-    {
-        const Vec3 position = getSwimStrokePos(m_phaseLatch);
-        m_sounds[8]->playAt(position);
-    }
-
-    m_phaseLatch = phase;
-}
 
  
  

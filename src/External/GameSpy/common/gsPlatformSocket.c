@@ -221,7 +221,7 @@ int DisableNagle(SOCKET sock)
 #if !defined(_NITRO) && !defined(INSOCK) && !defined(_REVOLUTION)
 #line 195
 	int GSISocketSelect(SOCKET theSocket, int* theReadFlag, int* theWriteFlag, int* theExceptFlag)
-	/* RECON: different 33:15957 */ {
+	{
 		fd_set aReadSet;
 		fd_set aWriteSet;
 		fd_set aExceptSet;

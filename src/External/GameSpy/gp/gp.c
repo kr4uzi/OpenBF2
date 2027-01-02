@@ -1598,7 +1598,7 @@ GPResult gpGetBuddyStatus(
   int index, 
   GPBuddyStatus * status
 )
-/* RECON: different 33:22633 */ {
+{
 	GPIConnection * iconnection;
 	int num;
 	GPIProfile * profile;

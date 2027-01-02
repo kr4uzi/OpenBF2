@@ -493,7 +493,7 @@ static GHTTPBool ghiParseProxyServer
 	char ** proxyAddress,       // [out] the proxy address
 	unsigned short * proxyPort  // [out] the proxy port
 )
-/* RECON: different 33:5043 */ {
+{
 	char * strPort;
 
 	// Make sure each pointer is valid as well as what it points to

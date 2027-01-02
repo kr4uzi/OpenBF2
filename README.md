@@ -7,20 +7,20 @@ original machine code byte for byte. `PLAN.md` describes the method, the tools a
 <!-- progress:start -->
 ## Reconstruction progress
 
-As of 2027-01-02, the matcher has verified **3.49%** of the executable bytes across **43 binaries** (2,568,840 of 73,524,203). Source matches account for 2,568,840 bytes and verified libraries for 0 bytes.
+As of 2027-01-02, the matcher has verified **3.63%** of the executable bytes across **43 binaries** (2,669,742 of 73,524,203). Source matches account for 2,669,742 bytes and verified libraries for 0 bytes.
 
-Function measurements cover **1 of 43 binaries**. **22,618 of 48,734 measured function symbols** match exactly. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
+Function measurements cover **1 of 43 binaries**. **22,874 of 48,734 measured function symbols** match exactly. The remaining 64,913,599 executable bytes are unmeasured. The percentage is a lower bound. Each target counts separately, including shared code.
 
 | Target set | Binaries measured | Verified bytes | Executable bytes | Verified share | Windows object estimate |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Retail | 1 / 23 | 2,568,840 | 39,588,246 | 6.49% | 3,607 |
+| Retail | 1 / 23 | 2,669,742 | 39,588,246 | 6.74% | 3,607 |
 | Editor and plugins | 0 / 20 | 0 | 33,935,957 | 0.00% | 4,050 |
 
 The `_r` reference builds contribute no targets, bytes or objects to these totals.
 
 [![Verified rebuild and source coverage](docs/progress/progress.svg)](docs/progress/README.md)
 
-**Complete translation units** · 8 of 1,269 known file scopes. The project-wide translation unit total is unknown.
+**Complete translation units** · 9 of 1,269 known file scopes. The project-wide translation unit total is unknown.
 
 **Measured partial units** · 543. A partial unit has at least one exact function from mapped production source. Partial units receive no completion credit.
 

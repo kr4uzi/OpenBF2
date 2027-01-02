@@ -105,7 +105,7 @@ static CHATBool ciCheckForID(CHAT chat, int ID)
 
 #line 109
 void ciHandleDisconnect(CHAT chat, const char * reason)
-/* RECON: different 33:65864 */ {
+{
 	CHATBool connecting;
 	CONNECTION;
 
@@ -145,7 +145,7 @@ void ciHandleDisconnect(CHAT chat, const char * reason)
 }
 
 static void ciThink(CHAT chat, int ID)
-/* RECON: different 33:4909 */ {
+{
 	CONNECTION;
 	ciServerMessage * message;
 
@@ -253,7 +253,7 @@ void ciSendNick(CHAT chat)
 }
 
 void ciSendUser(CHAT chat)
-/* RECON: different 33:41735 */ {
+{
 	CONNECTION;
 
 	// Send the user.
@@ -272,7 +272,7 @@ void ciSendNickAndUser(CHAT chat)
 }
 
 void ciSendLogin(CHAT chat)
-/* RECON: different 33:40814 */ {
+{
 	char passwordHash[33];
 	CONNECTION;
 
@@ -337,7 +337,7 @@ static CHAT chatConnectDoit(CILoginType loginType,
                  chatConnectCallback connectCallback,
                  void * param,
                  CHATBool blocking)
-/* RECON: different 33:4955 */ {
+{
 	ciConnection * connection;
 	const char * socketNick = "";
 	
@@ -894,7 +894,7 @@ CHAT chatConnectPreAuthW(const unsigned short * serverAddress,
 
 void chatRetryWithNickA(CHAT chat,
 					   const char * nick)
-/* RECON: different 33:22260 */ {
+{
 	int validateNick;
 	CONNECTION;
 	
@@ -951,7 +951,7 @@ void chatRegisterUniqueNickA(CHAT chat,
 							int namespaceID,
 							const char * uniquenick,
 							const char * cdkey)
-/* RECON: different 33:18649 */ {
+{
 	CONNECTION;
 
 	// Are we already connected?
@@ -1001,7 +1001,7 @@ void chatRegisterUniqueNickW(CHAT chat,
 #endif
 
 void chatDisconnect(CHAT chat)
-/* RECON: different 33:22271 */ {
+{
 	CONNECTION;
 
 	// Cleanup all the filters first.
@@ -1053,7 +1053,7 @@ void chatThink(CHAT chat)
 
 void chatSendRawA(CHAT chat,
 				 const char * command)
-/* RECON: different 33:22552 */ {
+{
 	CONNECTION;
 	if(!connection || (!connection->connected && !connection->connecting))
 		return;
@@ -1075,7 +1075,7 @@ void chatChangeNickA(CHAT chat,
 					chatChangeNickCallback callback,
 					void * param,
 					CHATBool blocking)
-/* RECON: different 33:36066 */ {
+{
 	int ID;
 	CHATBool success = CHATTrue;
 	
@@ -1152,7 +1152,7 @@ void chatChangeNickW(CHAT chat,
 #endif
 
 const char * chatGetNickA(CHAT chat)
-/* RECON: different 33:37825 */ {
+{
 	CONNECTION;
 
 	if(!connection->connected) 
@@ -1174,7 +1174,7 @@ const unsigned short * chatGetNickW(CHAT chat)
 
 void chatFixNickA(char * newNick,
 				 const char * oldNick)
-/* RECON: different 33:14226 */ {
+{
 	int c;
 	char oldNickCopy[MAX_CHAT_NICK];
 	char *pOldNick = oldNickCopy;
@@ -1218,7 +1218,7 @@ void chatFixNickW(unsigned short* newNick,
 
 const char * chatTranslateNickA(char * nick,
 								const char * extension)
-/* RECON: different 33:29009 */ {
+{
 	int nickLen;
 	int extensionLen;
 
@@ -1265,14 +1265,14 @@ const unsigned short * chatTranslateNickW(unsigned short * nick,
 
 #line 1265
 int chatGetUserID(CHAT chat)
-/* RECON: different 33:57613 */ {
+{
 	CONNECTION;
 
 	return connection->userID;
 }
 
 int chatGetProfileID(CHAT chat)
-/* RECON: different 33:19038 */ {
+{
 	CONNECTION;
 
 	return connection->profileID;
@@ -1304,7 +1304,7 @@ static void ciSetQuietModeEnumJoinedChannelsW(CHAT chat,
 
 void chatSetQuietMode(CHAT chat,
 					  CHATBool quiet)
-/* RECON: different 33:35526 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -1347,7 +1347,7 @@ void chatAuthenticateCDKeyA(CHAT chat,
 						   chatAuthenticateCDKeyCallback callback,
 						   void * param,
 						   CHATBool blocking)
-/* RECON: different 33:48617 */ {
+{
 	int ID;
 	CHATBool success = CHATTrue;
 
@@ -1417,7 +1417,7 @@ void chatEnumChannelsA(CHAT chat,
 					  chatEnumChannelsCallbackAll callbackAll,
 					  void * param,
 					  CHATBool blocking)
-/* RECON: different 33:38444 */ {
+{
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -1454,7 +1454,7 @@ void chatEnterChannelA(CHAT chat,
 					  chatEnterChannelCallback callback,
 					  void * param,
 					  CHATBool blocking)
-/* RECON: different 33:51728 */ {
+{
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -1495,7 +1495,7 @@ void chatEnterChannelW(CHAT chat,
 void chatLeaveChannelA(CHAT chat,
 					  const char * channel,
 					  const char * reason)
-/* RECON: different 33:51862 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -1528,7 +1528,7 @@ void chatSendChannelMessageA(CHAT chat,
 							const char * channel,
 							const char * message,
 							int type)
-/* RECON: different 33:40600 */ {
+{
 	chatChannelCallbacks * callbacks;
 	CONNECTION;
 	CONNECTED;
@@ -1582,7 +1582,7 @@ void chatSendChannelMessageW(CHAT chat,
 void chatSetChannelTopicA(CHAT chat,
 						 const char * channel,
 						 const char * topic)
-/* RECON: different 33:52268 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -1611,7 +1611,7 @@ void chatGetChannelTopicA(CHAT chat,
 						 chatGetChannelTopicCallback callback,
 						 void * param,
 						 CHATBool blocking)
-/* RECON: different 33:40136 */ {
+{
 	int ID;
 	const char * topic;
 	CONNECTION;
@@ -1659,7 +1659,7 @@ void chatGetChannelTopicW(CHAT chat,
 void chatSetChannelModeA(CHAT chat,
 						const char * channel,
 						CHATChannelMode * mode)
-/* RECON: different 33:12241 */ {
+{
 	char buffer[64];
 
 	CONNECTION;
@@ -1727,7 +1727,7 @@ void chatGetChannelModeA(CHAT chat,
 						chatGetChannelModeCallback callback,
 						void * param,
 						CHATBool blocking)
-/* RECON: different 33:36755 */ {
+{
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -1787,7 +1787,7 @@ void chatSetChannelPasswordA(CHAT chat,
 							const char * channel,
 							CHATBool enable,
 							const char * password)
-/* RECON: different 33:14330 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -1818,7 +1818,7 @@ void chatGetChannelPasswordA(CHAT chat,
 							chatGetChannelPasswordCallback callback,
 							void * param,
 							CHATBool blocking)
-/* RECON: different 33:25743 */ {
+{
 	ciCallbackGetChannelPasswordParams params;
 	const char * password;
 	int ID;
@@ -1868,7 +1868,7 @@ void chatGetChannelPasswordW(CHAT chat,
 void chatSetChannelLimitA(CHAT chat,
 						 const char * channel,
 						 int limit)
-/* RECON: different 33:11699 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -1896,7 +1896,7 @@ void chatEnumChannelBansA(CHAT chat,
 						 chatEnumChannelBansCallback callback,
 						 void * param,
 						 CHATBool blocking)
-/* RECON: different 33:34450 */ {
+{
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -1926,7 +1926,7 @@ void chatEnumChannelBansW(CHAT chat,
 void chatAddChannelBanA(CHAT chat,
 					   const char * channel,
 					   const char * ban)
-/* RECON: different 33:26354 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -1951,7 +1951,7 @@ void chatAddChannelBanW(CHAT chat,
 void chatRemoveChannelBanA(CHAT chat,
 						  const char * channel,
 						  const char * ban)
-/* RECON: different 33:56471 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -1976,7 +1976,7 @@ void chatRemoveChannelBanW(CHAT chat,
 void chatSetChannelGroupA(CHAT chat,
 						 const char * channel,
 						 const char * group)
-/* RECON: different 33:28089 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -2004,7 +2004,7 @@ void chatSetChannelGroupW(CHAT chat,
 
 int chatGetChannelNumUsersA(CHAT chat,
 						   const char * channel)
-/* RECON: different 33:34607 */ {
+{
 	CONNECTION;
 	if(!connection->connected)
 		return -1;
@@ -2034,7 +2034,7 @@ int chatGetChannelNumUsersW(CHAT chat,
 CHATBool chatInChannelA(CHAT chat,
 					   const char * channel)
 
-/* RECON: different 33:51769 */ {
+{
 	CONNECTION;
 	if(!connection->connected)
 		return CHATFalse;
@@ -2063,7 +2063,7 @@ CHATBool chatInChannelW(CHAT chat,
 ** USERS **
 **********/
 static void ciEnumUsersCallback(CHAT chat, const char * channel, int numUsers, const char ** users, int * modes, void * param)
-/* RECON: different 33:4895 */ {
+{
 	ciEnumUsersData * data;
 	CONNECTION;
 
@@ -2115,7 +2115,7 @@ void chatEnumUsersA(CHAT chat,
 				   chatEnumUsersCallback callback,
 				   void * param,
 				   CHATBool blocking)
-/* RECON: different 33:31371 */ {
+{
 	int ID;
 	ciEnumUsersData data;
 	CONNECTION;
@@ -2184,7 +2184,7 @@ void chatSendUserMessageA(CHAT chat,
 						 const char * user,
 						 const char * message,
 						 int type)
-/* RECON: different 33:35242 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -2224,7 +2224,7 @@ void chatGetUserInfoA(CHAT chat,
 					 chatGetUserInfoCallback callback,
 					 void * param,
 					 CHATBool blocking)
-/* RECON: different 33:39249 */ {
+{
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -2256,7 +2256,7 @@ void chatGetBasicUserInfoA(CHAT chat,
 						  chatGetBasicUserInfoCallback callback,
 						  void * param,
 						  CHATBool blocking)
-/* RECON: different 33:30367 */ {
+{
 	int ID;
 	const char * user;
 	const char * address;
@@ -2307,7 +2307,7 @@ CHATBool chatGetBasicUserInfoNoWaitA(CHAT chat,
 									const char * nick,
 									const char ** user,
 									const char ** address)
-/* RECON: different 33:19808 */ {
+{
 	CONNECTION;
 	// 2002.Feb.28.JED - added additional check, was blowing up in GSA
 	if(!connection)
@@ -2346,7 +2346,7 @@ void chatGetChannelBasicUserInfoA(CHAT chat,
 								 chatGetChannelBasicUserInfoCallback callback,
 								 void * param,
 								 CHATBool blocking)
-/* RECON: different 33:55769 */ {
+{
 	int ID;
 	CONNECTION;
 	CONNECTED;
@@ -2377,7 +2377,7 @@ void chatGetChannelBasicUserInfoW(CHAT chat,
 void chatInviteUserA(CHAT chat,
 					const char * channel,
 					const char * user)
-/* RECON: different 33:29110 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -2404,7 +2404,7 @@ void chatKickUserA(CHAT chat,
 				  const char * channel,
 				  const char * user,
 				  const char * reason)
-/* RECON: different 33:27109 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -2435,7 +2435,7 @@ void chatKickUserW(CHAT chat,
 void chatBanUserA(CHAT chat,
 				 const char * channel,
 				 const char * user)
-/* RECON: different 33:30220 */ {
+{
 	CONNECTION;
 	CONNECTED;
 
@@ -2464,7 +2464,7 @@ void chatSetUserModeA(CHAT chat,
 					 const char * channel,
 					 const char * user,
 					 int mode)
-/* RECON: different 33:61026 */ {
+{
 	int sign;
 
 	CONNECTION;
@@ -2500,7 +2500,7 @@ void chatGetUserModeA(CHAT chat,
 					 chatGetUserModeCallback callback,
 					 void * param,
 					 CHATBool blocking)
-/* RECON: different 33:34366 */ {
+{
 	int ID;
 	int mode;
 	CONNECTION;
@@ -2553,7 +2553,7 @@ CHATBool chatGetUserModeNoWaitA(CHAT chat,
 							   const char * channel,
 							   const char * user,
 							   int * mode)
-/* RECON: different 33:31604 */ {
+{
 	CONNECTION;
 	if(!connection->connected)
 		return CHATFalse;
@@ -2590,7 +2590,7 @@ void chatSetGlobalKeysA(CHAT chat,
 					   int num,
 					   const char ** keys,
 					   const char ** values)
-/* RECON: different 33:39589 */ {
+{
 	char buffer[512];
 	const char * key;
 	const char * value;
@@ -2708,7 +2708,7 @@ void chatGetGlobalKeysA(CHAT chat,
 					   chatGetGlobalKeysCallback callback,
 					   void * param,
 					   CHATBool blocking)
-/* RECON: different 33:45792 */ {
+{
 	char * cookie;
 	const char * channel;
 	int ID;
@@ -2775,7 +2775,7 @@ void chatSetChannelKeysA(CHAT chat,
 						int num,
 						const char ** keys,
 						const char ** values)
-/* RECON: different 33:13159 */ {
+{
 	char buffer[512];
 	const char * value;
 	int i;
@@ -3025,7 +3025,7 @@ int ciNickIsValid(const char* nick)
 ****************/
 #line 3013
 void ciNickError(CHAT chat, int type, const char * nick, int numSuggestedNicks, char ** suggestedNicks)
-/* RECON: different 33:23986 */ {
+{
 	CONNECTION;
 
 	// Check if there's a nick-in-use callback.

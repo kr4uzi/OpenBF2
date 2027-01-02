@@ -1057,7 +1057,7 @@ gpiSetInfod(
   int month,
   int year
 )
-/* RECON: different 33:47003 */ {
+{
 	int date;
 	char intValue[16];
 

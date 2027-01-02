@@ -1294,7 +1294,7 @@ void ghttpPostSetAutoFree
 	GHTTPPost post,
 	GHTTPBool autoFree
 )
-/* RECON: different 33:38517 */ {
+{
 	assert(post);
 	if(!post)
 		return;
@@ -1306,7 +1306,7 @@ void ghttpFreePost
 (
 	GHTTPPost post
 )
-/* RECON: different 33:24068 */ {
+{
 	assert(post);
 	if(!post)
 		return;
@@ -1321,7 +1321,7 @@ GHTTPBool ghttpPostAddStringA
 	const char * name,
 	const char * string
 )
-/* RECON: different 33:58811 */ {
+{
 #line 1288
 	assert(post);
 	assert(name && name[0]);
@@ -1361,7 +1361,7 @@ GHTTPBool ghttpPostAddFileFromDiskA
 	const char * reportFilename,
 	const char * contentType
 )
-/* RECON: different 33:34418 */ {
+{
 	assert(post);
 	assert(name && name[0]);
 	assert(filename && filename[0]);
@@ -1410,7 +1410,7 @@ GHTTPBool ghttpPostAddFileFromMemoryA
 	const char * reportFilename,
 	const char * contentType
 )
-/* RECON: different 33:43440 */ {
+{
 	assert(post);
 	assert(name && name[0]);
 	assert(bufferLen >= 0);
@@ -1481,7 +1481,7 @@ void ghttpPostSetCallback
 	ghttpPostCallback callback,
 	void * param
 )
-/* RECON: different 33:56931 */ {
+{
 	assert(post);
 
 	if(!post)

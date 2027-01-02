@@ -139,6 +139,26 @@
     {
       "new": "        Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 512).getStream()\n",
       "old": "        Debug(DEBUGTYPE_6, \"IO/Network/NetworkManager.cpp\", 512)\n"
+    },
+    {
+      "new": "    if (!m_networkableObjects.empty()) // [CHOSEN, not recovered] empty spelling for nonzero count test\n    {\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Networkable objects remaining at clear: \" << m_networkableObjects.size(); // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
+      "old": "    if (!m_networkableObjects.empty())\n"
+    },
+    {
+      "new": "        std::abort();\n    }\n    m_networkableObjects.clear();\n",
+      "old": "        std::abort();\n    m_networkableObjects.clear();\n"
+    },
+    {
+      "new": "    std::map<unsigned short, NetworkableDescriptor*>::iterator it; // [CHOSEN, not recovered] iterator name and declaration scope\n    for (it = m_descriptors.begin(); it != m_descriptors.end(); ++it) // [CHOSEN, not recovered] for loop and prefix increment\n",
+      "old": "    std::map<unsigned short, NetworkableDescriptor*>::iterator it;\n    for (it = m_descriptors.begin(); it != m_descriptors.end(); ++it)\n"
+    },
+    {
+      "new": "        if (it->second) // [CHOSEN, not recovered] explicit guard may be implicit\n",
+      "old": "        if (it->second)\n"
+    },
+    {
+      "new": "    m_scopableRootDescriptors.clear();\n    m_networkableStateMasks.clear(); // [CHOSEN, not recovered] clear inferred from full range erase\n    BF_ASSERT(m_networkableObjects.empty()); // [CHOSEN, not recovered] removed diagnostic, text guessed\n    m_word12 = 1;\n",
+      "old": "    m_scopableRootDescriptors.clear();\n    m_networkableStateMasks.clear();\n    m_word12 = 1;\n"
     }
   ],
   "version": 1

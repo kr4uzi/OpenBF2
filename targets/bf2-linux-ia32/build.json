@@ -2747,6 +2747,12 @@
       "option_set": "c",
       "source": "src/External/GameSpy/ghttp/ghttpBuffer.c"
     },
+    "33:5038": {
+      "kind": "source",
+      "name": "ghttpCallbacks.c",
+      "option_set": "c",
+      "source": "src/External/GameSpy/ghttp/ghttpCallbacks.c"
+    },
     "33:5042": {
       "kind": "source",
       "name": "ghttpCommon.c",

@@ -26,7 +26,7 @@ gpiCallErrorCallback(
   GPResult result,
   GPEnum fatal
 )
-/* RECON: different 33:40272 */ {
+{
 	GPICallback callback;
 	GPIConnection * iconnection = (GPIConnection*)*connection;
 
@@ -104,7 +104,7 @@ gpiCallCallback(
   GPConnection * connection,
   GPICallbackData * data
 )
-/* RECON: different 33:5303 */ {
+{
 	// Call the callback.
 	/////////////////////
 	assert(data->callback.callback != NULL);

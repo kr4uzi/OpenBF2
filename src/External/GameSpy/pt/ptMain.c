@@ -82,7 +82,7 @@ static int ptaFillLine
 (
 	const char * buffer
 )
-/* RECON: different 33:5143 */ {
+{
 	char * str = Line;
 	int i;
 
@@ -605,7 +605,7 @@ PTBool ptLookupFilePlanetInfo
 	PTBool blocking,
 	void * param
 )
-/* RECON: different 33:30025 */ {
+{
 	char aURL[256];
 	ptaFilePlanetInfoData * data;
 

@@ -72,7 +72,7 @@ bucketset_t g_buckets;
 /****************************************************************************/
 #line 77
 bucketset_t NewBucketSet(void)
-/* RECON: different 33:44189 */ {
+{
 	bucketset_t set;
 
 	set = (bucketset_t)gsimalloc(sizeof (struct bucketset_s));
@@ -84,7 +84,7 @@ bucketset_t NewBucketSet(void)
 }
 
 void FreeBucketSet(bucketset_t set)
-/* RECON: different 33:26040 */ {
+{
 	assert(set);
 	assert(set->buckets);
 	TableFree(set->buckets);
@@ -92,7 +92,7 @@ void FreeBucketSet(bucketset_t set)
 }
 
 char *DumpBucketSet(bucketset_t set)
-/* RECON: different 33:41066 */ {
+{
 	dumpdata_t data;
 	if (set == NULL)
 		set = g_buckets;
@@ -106,7 +106,7 @@ char *DumpBucketSet(bucketset_t set)
 }
 
 void *BucketNew(bucketset_t set, char *name, BucketType type, void *initialvalue)
-/* RECON: different 33:13149 */ {
+{
 	bucket_t bucket;
 
 	if (set == NULL)
@@ -194,7 +194,7 @@ void *BucketDiv(bucketset_t set, char *name, void *value)
 }
 
 void *BucketConcat(bucketset_t set, char *name, void *value)
-/* RECON: different 33:39127 */ {
+{
 	bucket_t *pbucket = DoFind(set, name);	
 	char *temp, *s;
 	if (!pbucket)
@@ -325,7 +325,7 @@ static void *DoGet(bucket_t *pbucket)
 }
 
 static bucket_t *DoFind(bucketset_t set, char *name)
-/* RECON: different 33:5162 */ {
+{
 	bucket_t tbucket;
 
 	if (set == NULL)

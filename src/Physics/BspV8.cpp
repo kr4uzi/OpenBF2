@@ -15,6 +15,7 @@
 #include "CollisionGeometry.h"
 #include "GeomUtil.h"
 #include "../Platform/X87Compat.h"
+#include "../Core/Debug.h" // [CHOSEN, not recovered] inferred header for removed diagnostic
 
 namespace dice {
 namespace hfe {
@@ -487,77 +488,74 @@ const BspNode::Face* BspV8::getClosestFace(Vec3* outPoint, float* outT, float* o
  
  
  
-bool BspV8::findClosestFace(const Node& node, unsigned int side, SearchContext* ctx,
-                            unsigned int start, unsigned int count) const
+void BspV8::findClosestFace(const Node& node, unsigned int side, SearchContext* ctx, // [CHOSEN, not recovered] void inferred from unset return register
+                            unsigned int start, unsigned int count) const // [CHOSEN, not recovered] continuation of inferred void definition
 /* RECON: different 33:63066 */ {
-    bool result = false;
-    const int axis = static_cast<int>(node.flags & 3);
-    Vec3 end;
-    end.x = ctx->origin.x + ctx->dir.x;
-    end.y = ctx->origin.y + ctx->dir.y;
-    end.z = ctx->origin.z + ctx->dir.z;
-    Vec3 hit;
-    hit.x = hit.y = hit.z = 0.0f;
-    const Vec3* verts = m_vertices->empty() ? 0 : &(*m_vertices)[0];
+    const unsigned short* index = &m_faceIndices[start]; // [CHOSEN, not recovered] pointer form for two byte stride
+    const unsigned short* last = index + count; // [CHOSEN, not recovered] end pointer spelling inferred
+    const int axis = static_cast<int>(node.flags & 3); // [CHOSEN, not recovered] signedness of masked axis uncertain
+    BF_ASSERT(ctx); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    const Vec3& origin = ctx->origin; // [CHOSEN, not recovered] reference for saved origin address
+    const Vec3 end = ctx->origin.plus(ctx->dir); // [CHOSEN, not recovered] member sum for endpoint components
+    Vec3 hit; // [CHOSEN, not recovered] default constructor supplies three zeros
+    float along, planeDist; // [CHOSEN, not recovered] declaration order from output addresses
 
-    for (unsigned int i = start; i < start + count; ++i)
+    while (index < last) // [CHOSEN, not recovered] while form for unsigned comparison
     {
-        const BspNode::Face& f = m_faces[m_faceIndices[i]];
-#if DEDICATED && !defined(_MSC_VER)
-         
-         
-        
-        const float facing=(((((((f.normal.x))*((ctx->dir.x))))+((((f.normal.y))*((ctx->dir.y))))))+((((f.normal.z))*((ctx->dir.z)))));
-        if (!ctx->noFacingFilter && ctx->backFaces!=((facing)>=((0))))
-            continue;
-#else
-        if (!ctx->noFacingFilter)
+        const BspNode::Face& f = m_faces[*index++]; // [CHOSEN, not recovered] postincrement matches early cursor advance
+        const Vec3& normal = f.normal; // [CHOSEN, not recovered] reference for normal address calculation
+        const float nx = normal.x, ny = normal.y; // [CHOSEN, not recovered] component locals shared with negation
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] preserved original platform split
+        const Vec3& dir = ctx->dir; // [CHOSEN, not recovered] reference for direction in dot product
+        const float xy = nx * dir.x + ny * dir.y; // [CHOSEN, not recovered] first two terms grouped before Z
+        const float nz = normal.z; // [CHOSEN, not recovered] later load for third component
+        const float facing = xy + nz * dir.z; // [CHOSEN, not recovered] finish dot product with Z
+        if (!ctx->noFacingFilter && (facing >= 0.0f) != ctx->backFaces) // [CHOSEN, not recovered] combined test follows filter branches
+            continue; // [CHOSEN, not recovered] early skip for rejected face
+#else // [CHOSEN, not recovered] retained alternate platform behavior
+        const float nz = normal.z; // [CHOSEN, not recovered] third component for alternate normal
+        if (!ctx->noFacingFilter) // [CHOSEN, not recovered] retained alternate platform test
         {
-            const float dot = f.normal.y * ctx->dir.y + ctx->dir.x * f.normal.x + f.normal.z * ctx->dir.z;
-            if (ctx->backFaces != (dot >= 0.0f))
-                continue;
+            const float dot = f.normal.y * ctx->dir.y + ctx->dir.x * f.normal.x + f.normal.z * ctx->dir.z; // [CHOSEN, not recovered] retained alternate dot product order
+            if (ctx->backFaces != (dot >= 0.0f)) // [CHOSEN, not recovered] retained alternate platform comparison
+                continue; // [CHOSEN, not recovered] retained alternate platform skip
         }
-#endif
-        Vec3 n = f.normal;
-        if (ctx->backFaces) { n.x = -n.x; n.y = -n.y; n.z = -n.z; }
+#endif // [CHOSEN, not recovered] preserved original platform split
+        const Vec3 n = ctx->backFaces ? Vec3(-nx, -ny, -nz) : f.normal; // [CHOSEN, not recovered] conditional construction for two normal paths
+        if (!checkFaceAndEdgeCollision((*m_vertices)[f.v0], (*m_vertices)[f.v1], (*m_vertices)[f.v2], n, // [CHOSEN, not recovered] direct indexing matches per-face vertex loads
+                                       origin, end, hit, planeDist, along, // [CHOSEN, not recovered] names chosen for reference arguments
+                                       ctx->noFacingFilter, 0.0f)) // [CHOSEN, not recovered] inline test of collision result
+            continue; // [CHOSEN, not recovered] early skip for collision miss
+        if (!(ctx->closestT > along)) // [CHOSEN, not recovered] negated comparison matches unordered rejection
+            continue; // [CHOSEN, not recovered] early skip for farther hit
 
-        float along = 0.0f, planeDist = 0.0f;
-        result = checkFaceAndEdgeCollision(verts[f.v0], verts[f.v1], verts[f.v2], n,
-                                           ctx->origin, end, hit, planeDist, along,
-                                           ctx->noFacingFilter, 0.0f);
-        if (!result)
-            continue;
-        if (!(ctx->closestT > along))
-            continue;
-
-         
-#if DEDICATED && !defined(_MSC_VER)
-         
-         
-        const float h = (&hit.x)[axis];
-        const float split = node.split;
-        const double epsilon = 0.0001;
-        const bool onSide=side ? ((h)>(((split)-(epsilon))))
-                              : ((((split)+(epsilon)))>(h));
-#else
-        const double h = (&hit.x)[axis];
-        const bool onSide = side ? (h > static_cast<double>(node.split) - 0.0001)
-                                 : (static_cast<double>(node.split) + 0.0001 > h);
-#endif
-        if (!onSide)
-            continue;
-
-        ctx->closestFace      = &f;
-        ctx->closestT         = along;
-        ctx->closestPlaneDist = planeDist;
-        ctx->closestPoint     = hit;
-        if (ctx->firstHit)
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] preserved original platform split
+        const double epsilon = 0.0001; // [CHOSEN, not recovered] retained tolerance value not visible
+        if (side == 0) // [CHOSEN, not recovered] zero side falls through first
         {
-            ctx->done = true;
-            return result;
+            if (!((&hit.x)[axis] < node.split + epsilon)) // [CHOSEN, not recovered] separate test mirrors addition branch
+                continue; // [CHOSEN, not recovered] early skip for wrong side
+        }
+        else if (!((&hit.x)[axis] > node.split - epsilon)) // [CHOSEN, not recovered] separate test mirrors subtraction branch
+            continue; // [CHOSEN, not recovered] early skip for wrong side
+#else // [CHOSEN, not recovered] retained alternate platform behavior
+        const double h = (&hit.x)[axis]; // [CHOSEN, not recovered] retained alternate platform double conversion
+        const bool onSide = side ? (h > static_cast<double>(node.split) - 0.0001) // [CHOSEN, not recovered] retained alternate tolerance and comparison
+                                 : (static_cast<double>(node.split) + 0.0001 > h); // [CHOSEN, not recovered] retained alternate tolerance and comparison
+        if (!onSide) // [CHOSEN, not recovered] retained alternate side test
+            continue; // [CHOSEN, not recovered] retained alternate platform skip
+#endif // [CHOSEN, not recovered] preserved original platform split
+
+        ctx->closestFace      = &f; // [CHOSEN, not recovered] reference spelling for face pointer
+        ctx->closestT         = along; // [CHOSEN, not recovered] local name follows collision declaration
+        ctx->closestPlaneDist = planeDist; // [CHOSEN, not recovered] local name follows collision declaration
+        ctx->closestPoint.set(&hit.x); // [CHOSEN, not recovered] Vec3 setter for component stores
+        if (ctx->firstHit) // [CHOSEN, not recovered] retained early termination form
+        {
+            ctx->done = true; // [CHOSEN, not recovered] Boolean spelling of byte store
+            return; // [CHOSEN, not recovered] return inferred from shared epilogue
         }
     }
-    return result;
 }
 
 }  

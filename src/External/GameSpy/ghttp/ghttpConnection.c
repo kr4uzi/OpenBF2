@@ -177,7 +177,7 @@ GHTTPBool ghiFreeConnection
 (
 	GHIConnection * connection
 )
-/* RECON: different 33:52089 */ {
+{
 	assert(connection);
 	assert(connection->request >= 0);
 	assert(connection->request < ghiConnectionsLen);
@@ -255,7 +255,7 @@ GHIConnection * ghiRequestToConnection
 (
 	GHTTPRequest request
 )
-/* RECON: different 33:51376 */ {
+{
 	GHIConnection * connection;
 
 	assert(request >= 0);
