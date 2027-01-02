@@ -7,7 +7,8 @@
 
 #include "WeaponTemplate.h"
 
-#include "../../../IO/Console/Console.h"      
+#include "../../../Core/Debug.h"  // [CHOSEN, not recovered] header for the removed diagnostic
+#include "../../../IO/Console/Console.h"
 
 namespace dice {
 namespace hfe {
@@ -36,10 +37,11 @@ WeaponTemplateManager::~WeaponTemplateManager()
 
  
 std::string WeaponTemplateManager::create(std::string name)
-/* RECON: different 33:36983 */ {
+{
     if (m_byName.find(name) != m_byName.end())
     {
         m_active = 0;
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Template already exists: " << name;  // [CHOSEN, not recovered] removed diagnostic, text guessed
         return "Error: Template '" + name + "' already exists";
     }
 

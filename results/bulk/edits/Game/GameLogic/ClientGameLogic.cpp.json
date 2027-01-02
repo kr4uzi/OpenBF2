@@ -43,6 +43,42 @@
     {
       "new": "namespace world {\nconst Vec3 zeroVec(0.0f, 0.0f, 0.0f);\n}\n\nnamespace {\n\ninline unsigned long long inputMask(const io::PlayerInput& input)\n",
       "old": "namespace {\n\ninline unsigned long long inputMask(const io::PlayerInput& input)\n"
+    },
+    {
+      "new": "inline bool isInputMapped(const io::PlayerInput& input, io::PlayerInputMap index) // [CHOSEN, not recovered] invented helper, probably an Input member\n{ // [CHOSEN, not recovered] invented helper body\n    if ((input.mappingFlags >> index) & 1) // [CHOSEN, not recovered] return form guessed from listing\n        return true; // [CHOSEN, not recovered] return form guessed from listing\n    return false; // [CHOSEN, not recovered] return form guessed from listing\n} // [CHOSEN, not recovered] invented helper body\n",
+      "old": "inline unsigned long long inputMask(const io::PlayerInput& input)\n{\n    return input.mappingFlags;                              \n}\n"
+    },
+    {
+      "new": "inline bool isInputPressed(const io::PlayerInput& input, io::PlayerInputMap index) // [CHOSEN, not recovered] invented helper, probably an Input member\n{ // [CHOSEN, not recovered] invented helper body\n    if (isInputMapped(input, index)) // [CHOSEN, not recovered] calls the invented helper\n        return input.inputs[index] > 0.5f; // [CHOSEN, not recovered] return form and threshold guessed\n    return false; // [CHOSEN, not recovered] return form guessed from listing\n} // [CHOSEN, not recovered] invented helper body\n",
+      "old": "inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)\n{\n    if (!(inputMask(input) & (1ULL << index)))\n        return false;\n    return input.inputs[index] > 0.5f;\n}\n"
+    },
+    {
+      "new": "\n\n\nworld::IArmorGLComp* findArmor(world::IObject* start)\n",
+      "old": "\n \n \nworld::IArmorGLComp* findArmor(world::IObject* start)\n"
+    },
+    {
+      "new": "    if (vehicle && player->getSprintState())\n    {\n        if (!wasSprinting)\n            vehicle->handleMessage(static_cast<world::TemplateMessage>(42), player, flag);\n        else\n            vehicle->handleMessage(static_cast<world::TemplateMessage>(41), player, flag);\n    }\n",
+      "old": "    if (vehicle && player->getSprintState())                              \n        vehicle->handleMessage(static_cast<world::TemplateMessage>(wasSprinting ? 41 : 42), player, flag);    \n"
+    },
+    {
+      "new": "    unsigned int fireMask = isInputPressed(input, io::PIFire) ? 1u : 0u; // [CHOSEN, not recovered] calls the invented helper\n    if (isInputPressed(input, io::PIAltFire)) // [CHOSEN, not recovered] calls the invented helper\n        fireMask |= 2u;\n    if (isInputPressed(input, io::PIFlareFire)) // [CHOSEN, not recovered] calls the invented helper\n        fireMask |= 4u;\n",
+      "old": "    unsigned int fireMask = 0;\n    if (inputPressed(input, io::PIFire))      fireMask |= 1u;             \n    if (inputPressed(input, io::PIAltFire))   fireMask |= 2u;             \n    if (inputPressed(input, io::PIFlareFire)) fireMask |= 4u;             \n"
+    },
+    {
+      "new": "        if (isInputPressed(input, io::PIReload) && vehicle) // [CHOSEN, not recovered] calls the invented helper\n",
+      "old": "        if (inputPressed(input, io::PIReload) && vehicle)                 \n"
+    },
+    {
+      "new": "    if (isInputPressed(input, io::PIUse)) // [CHOSEN, not recovered] calls the invented helper\n",
+      "old": "    if (inputPressed(input, io::PIUse))                                   \n"
+    },
+    {
+      "new": "            world::IPlayerControlObject* pco = static_cast<world::IPlayerControlObject*>(static_cast<IBase*>( // [CHOSEN, not recovered] cast through IBase for branch order\n                player->getVehicle()->queryInterface(world::IID_IPlayerControlObject)));\n            if (!pco || pco->isAllowedToExit())\n",
+      "old": "            world::IObject* const current = player->getVehicle();\n            world::IPlayerControlObject* const pco =\n                static_cast<world::IPlayerControlObject*>(current->queryInterface(world::IID_IPlayerControlObject));\n            if (!pco || pco->isAllowedToExit())                           \n"
+    },
+    {
+      "new": "                if (m_exitKeyDownTick > m_lastExitClearedTick + 15.0f) // [CHOSEN, not recovered] float or double constant not visible\n",
+      "old": "                if (static_cast<double>(m_exitKeyDownTick) > m_lastExitClearedTick + 15.0)    \n"
     }
   ],
   "version": 1

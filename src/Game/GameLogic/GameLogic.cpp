@@ -2156,78 +2156,72 @@ void GameLogic::resetAllPlayers()
  
  
 void GameLogic::resetAllObjects()
-/* RECON: different 33:21611 */ {
+{
+    const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();
+    std::map<unsigned int, world::IObject*>::const_iterator it(0);
+    for (it = objects.begin(); it != objects.end(); ++it)
     {
-        const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();
-        for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)
+        world::IObject* object = it->second;
+        if (object->isObjectDestroyed())
+            continue;
+
+        world::ISoldier* soldier =
+            static_cast<world::ISoldier*>(object->queryInterface(world::IID_ISoldier));
+        if (soldier)
         {
-            world::IObject* object = it->second;
-            if (object->isObjectDestroyed())                                    
-                continue;
-
-            world::ISoldier* soldier =
-                static_cast<world::ISoldier*>(object->queryInterface(world::IID_ISoldier));
-            if (soldier)
+            if (soldier->getUsedVehicle() || soldier->getOccupingPlayer())
             {
-                if (soldier->getUsedVehicle() || soldier->getOccupingPlayer())   
+                while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "soldier is still in use during reset"; // [CHOSEN, not recovered] removed diagnostic, text guessed
+                abort();
+            }
+            if (soldier->getKit())
+                abort();
+        }
+        else if (object->getTemplate()->getClassID() == world::CID_PlayerControlObjectTemplate)
+        {
+            world::IPlayerControlObject* pco = owningPlayerControlObject(object); // [CHOSEN, not recovered] helper name; listing shows inlined copy
+            if (pco)
+            {
+                if (pco->getOccupingPlayer())
                     abort();
-                if (soldier->getKit())                                          
+                if (pco->isOccupied())
                     abort();
             }
-            else if (object->getTemplate()->getClassID() == world::CID_PlayerControlObjectTemplate)
-            {
-                world::IPlayerControlObject* pco = 0;
-                for (world::IObject* o = object; o; o = o->getParent())         
-                {
-                    pco = static_cast<world::IPlayerControlObject*>(o->queryInterface(world::IID_IPlayerControlObject));
-                    if (pco)
-                        break;
-                }
-                if (pco)
-                {
-                    if (pco->getOccupingPlayer())                               
-                        abort();
-                    if (pco->isOccupied())                                      
-                        abort();
-                }
-            }
+        }
 
-            const bool isRoot = (object->getFlags() & 0x01000000u) != 0;       
-            if ((isRoot || object->queryInterface(world::IID_IProjectileObject))
-                && !world::object_detail::LayoutAccess::createdOnLoad(object))     
-            {
-                if (object->getObjectCacheID())                                 
-                    game->destroyObject(object);                                
-                else
-                    object->forceDestroy();                                     
-            }
+        if (((object->getFlags() & 0x01000000u) || object->queryInterface(world::IID_IProjectileObject))
+            && !world::object_detail::LayoutAccess::createdOnLoad(object))
+        {
+            if (object->getObjectCacheID())
+                game->destroyObject(object);
+            else
+                object->forceDestroy();
         }
     }
 
-    for (std::map<unsigned int, world::IObject*>::iterator it = m_controlPointMap.begin();
-         it != m_controlPointMap.end(); ++it)
-        static_cast<world::ControlPoint*>(it->second)->reset();                 
-    for (std::map<unsigned int, world::IObject*>::iterator it = m_supplyDepotMap.begin();
-         it != m_supplyDepotMap.end(); ++it)
-         
-        static_cast<world::SupplyDepot*>(it->second)->reset();                  
-    for (std::map<unsigned int, world::IObject*>::iterator it = m_objectSpawnerMap.begin();
-         it != m_objectSpawnerMap.end(); ++it)
+    for (it = m_controlPointMap.begin(); it != m_controlPointMap.end(); ++it)
+        static_cast<world::ControlPoint*>(it->second)->reset();
+    for (it = m_supplyDepotMap.begin(); it != m_supplyDepotMap.end(); ++it)
+        static_cast<world::SupplyDepot*>(it->second)->reset();
+    for (it = m_objectSpawnerMap.begin(); it != m_objectSpawnerMap.end(); ++it)
         static_cast<world::ObjectSpawner*>(it->second)->reset();
 
-    world::objectManager->destroyObjects();                                     
+    world::objectManager->destroyObjects();
 
     {
-        const std::map<unsigned int, world::IObject*>& objects = world::objectManager->getAllRegisteredObjects();
-        for (std::map<unsigned int, world::IObject*>::const_iterator it = objects.begin(); it != objects.end(); ++it)
+        const std::map<unsigned int, world::IObject*>& remaining = world::objectManager->getAllRegisteredObjects(); // [CHOSEN, not recovered] name of the local guessed
+        std::map<unsigned int, world::IObject*>::const_iterator left(0); // [CHOSEN, not recovered] name of the local guessed
+        for (left = remaining.begin(); left != remaining.end(); ++left)
         {
-            world::IObject* root = world::getRootParent(it->second);
-            if (!world::object_detail::LayoutAccess::createdOnLoad(root) && (root->getFlags() & 0x20) == 0)
-            {
-                const std::string& name = root->getTemplate()->getName();       
-                Debug(DEBUGTYPE_7, "Game/GameLogic/GameLogic.cpp", 970)    
-                    << "leaked object during reset (possible hierarchy change during destroy):" << name;
-            }
+            world::IObject* root = world::getRootParent(left->second);
+            if (world::object_detail::LayoutAccess::createdOnLoad(root))
+                continue; // [CHOSEN, not recovered] statement form fits the branch layout
+            if (root->getFlags() & 0x20)
+                continue; // [CHOSEN, not recovered] statement form fits the branch layout
+
+            const std::string& name = root->getTemplate()->getName();
+            Debug(DEBUGTYPE_7, "Game/GameLogic/GameLogic.cpp", 970).getStream() // [CHOSEN, not recovered] getStream form chosen for register state
+                << "leaked object during reset (possible hierarchy change during destroy):" << name;
         }
     }
 }

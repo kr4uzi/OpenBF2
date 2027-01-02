@@ -387,78 +387,42 @@ bool FileManager::addMergeDirectory(const std::string&, const std::string&)
 }
 
 
-IStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode mode,
-                              IFileSystem::FileAccess access, unsigned int a6)
+IStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode mode,  // [CHOSEN, not recovered] names follow open, placement for scratch registers
+                              IFileSystem::FileAccess access, unsigned int a6)  // [CHOSEN, not recovered] parameter names and qualification follow open
 /* RECON: different 33:59721 */ {
-    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)
+    BF_ASSERT(m_fileSystem != 0);  // [CHOSEN, not recovered] removed diagnostic, text guessed
+    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)  // [CHOSEN, not recovered] combined condition and spelling follow open
     {
-        std::string wp;
-        getWritePath(name, wp);
+        std::string wp;  // [CHOSEN, not recovered] local name follows open
+        getWritePath(name, wp);  // [CHOSEN, not recovered] implicit receiver follows open
         loadStat->incLoadCounter(1);
-        return m_fileSystem->open(wp, mode, access, a6);
+        IFileSystem* fs = m_fileSystem;  // [CHOSEN, not recovered] local pointer form follows open
+        return fs->open(wp, mode, access, a6);  // [CHOSEN, not recovered] direct return follows open
     }
 
-    for (std::list<std::string>::const_iterator it = m_pathList.begin();
-         it != m_pathList.end(); ++it)
+    std::string p = name;  // [CHOSEN, not recovered] copy syntax and name follow open
+    std::list<std::string>::const_iterator it(0);  // [CHOSEN, not recovered] iterator declaration follows open
+    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)  // [CHOSEN, not recovered] loop form and prefix increment follow open
     {
-        std::string full;
-        std::string p = name;
-        expandPath(p, *it, &full, m_fileSystem);
+        const std::string& base = *it;  // [CHOSEN, not recovered] named reference follows open
+        std::string full;  // [CHOSEN, not recovered] local name follows open
+        IFileSystem* baseSystem = m_fileSystem;  // [CHOSEN, not recovered] local pointer form follows open
+        expandPath(p, base, &full, baseSystem);  // [CHOSEN, not recovered] named arguments follow open
 
         m_isLastFileOpenedFromArchive = false;
-        IStream* f = m_fileSystem->open(full, IFileSystem::FILEMODE_READ, access, a6);
-        if (f)
+        IFileSystem* fs = m_fileSystem;  // [CHOSEN, not recovered] local pointer form follows open
+        IStream* f = fs->open(full, mode, access, a6);  // [CHOSEN, not recovered] result declaration follows open
+        if (f)  // [CHOSEN, not recovered] pointer test spelling follows open
         {
-            loadStat->setCurrentFile(name);
+            loadStat->setCurrentFile(full);  // [CHOSEN, not recovered] local name follows open
             loadStat->incLoadCounter(1);
-            return f;
+            return f;  // [CHOSEN, not recovered] early return follows open
         }
     }
-    return 0;
+    return 0;  // [CHOSEN, not recovered] null spelling follows open
 }
 
 
-IArchive* FileManager::openArchive(const std::string& file, int, bool flag)
-/* RECON: unverified */ {
-    const std::string fileExt = getUpperCase(extractFileExt(file));
-
-    for (std::vector<IArchiveHandler*>::const_iterator it = m_archiveHandlers.begin();
-         it != m_archiveHandlers.end(); ++it)
-    {
-        const std::string handlerExts = getUpperCase((*it)->getExtensions());
-
-        if (handlerExts.find_first_of(fileExt) != std::string::npos)
-        {
-            IArchive* archive = (*it)->open(file, m_fileSystem, flag);
-            if (archive)
-                return archive;
-        }
-    }
-    return 0;
-}
-
-
-bool FileManager::removePathOverload(const std::string& from, const std::string& to)
-{
-    typedef std::multimap<std::string, std::string, NoCaseStringCompare> PathOverloads;
-    std::string fixedFrom = getFixPath(from, '/');
-    if (fixedFrom.compare("/") == 0)
-        fixedFrom.assign(kRootOverloadReplacement);
-    const std::string fixedTo = getFixPath(to, '/');
-    PathOverloads::iterator i(0);
-    for (i = m_pathOverloads.begin(); i != m_pathOverloads.end(); i++)
-    {
-        if (equalsIgnoreCase(i->first, fixedFrom) && equalsIgnoreCase(i->second, fixedTo))
-        {
-            m_pathOverloads.erase(i);
-            return true;
-        }
-    }
-    return false;
-}
-
- 
- 
 IArchive* FileManager::mountArchive(const std::string& archiveName,
                                     const std::string& mountPath,
                                     bool contentCheck)
@@ -710,6 +674,46 @@ bool FileManager::fileExists(const std::string& name)
     if (path.empty())
         return false;
     return true;
+}
+
+
+IArchive* FileManager::openArchive(const std::string& file, int, bool flag)  // [CHOSEN, not recovered] placement chosen for scratch registers
+/* RECON: unverified */ {
+    const std::string fileExt = getUpperCase(extractFileExt(file));
+
+    for (std::vector<IArchiveHandler*>::const_iterator it = m_archiveHandlers.begin();
+         it != m_archiveHandlers.end(); ++it)
+    {
+        const std::string handlerExts = getUpperCase((*it)->getExtensions());
+
+        if (handlerExts.find_first_of(fileExt) != std::string::npos)
+        {
+            IArchive* archive = (*it)->open(file, m_fileSystem, flag);
+            if (archive)
+                return archive;
+        }
+    }
+    return 0;
+}
+
+
+bool FileManager::removePathOverload(const std::string& from, const std::string& to)  // [CHOSEN, not recovered] placement chosen for scratch registers
+{
+    typedef std::multimap<std::string, std::string, NoCaseStringCompare> PathOverloads;
+    std::string fixedFrom = getFixPath(from, '/');
+    if (fixedFrom.compare("/") == 0)
+        fixedFrom.assign(kRootOverloadReplacement);
+    const std::string fixedTo = getFixPath(to, '/');
+    PathOverloads::iterator i(0);
+    for (i = m_pathOverloads.begin(); i != m_pathOverloads.end(); i++)
+    {
+        if (equalsIgnoreCase(i->first, fixedFrom) && equalsIgnoreCase(i->second, fixedTo))
+        {
+            m_pathOverloads.erase(i);
+            return true;
+        }
+    }
+    return false;
 }
 
  

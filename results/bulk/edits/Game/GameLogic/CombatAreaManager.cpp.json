@@ -123,6 +123,54 @@
     {
       "new": "    world::VehicleCategory category;\n    if (!pcoTemplate)\n        category = static_cast<world::VehicleCategory>(4);\n    else\n        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());\n\n    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleTimers.find(category);\n",
       "old": "    world::VehicleCategory category = static_cast<world::VehicleCategory>(4);\n    if (pcoTemplate)\n        category = static_cast<world::VehicleCategory>(pcoTemplate->getVehicleCategory());\n\n    std::map<world::VehicleCategory, float>::iterator entry = m_vehicleTimers.find(category);\n"
+    },
+    {
+      "new": "#include \"../../Physics/Heightmap.h\"           \n#include \"../../Core/Debug.h\" // [CHOSEN, not recovered] declaration for guessed diagnostic\nnamespace dice {\n",
+      "old": "#include \"../../Physics/Heightmap.h\"           \n\nnamespace dice {\n"
+    },
+    {
+      "new": "    if (!player) // [CHOSEN, not recovered] separate guard for null player\n",
+      "old": "    if (!player)\n"
+    },
+    {
+      "new": "    if (!player->getVehicle()) // [CHOSEN, not recovered] separate guard for missing vehicle\n",
+      "old": "    if (!player->getVehicle())\n"
+    },
+    {
+      "new": "    if (!player->getVehicle()->queryInterface(world::IID_IPlayerControlObject)) // [CHOSEN, not recovered] test query result directly\n    {\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Vehicle has no player control interface for player \" << player; // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
+      "old": "    if (!player->getVehicle()->queryInterface(world::IID_IPlayerControlObject))\n"
+    },
+    {
+      "new": "",
+      "old": "\n    const Vec3 position = player->getVehicle()->getAbsolutePosition();    \n\n     \n    bool inside = false;\n    bool anyApplies = false;\n    for (size_t i = 0; i < m_areas.size(); ++i)\n    {\n        CombatArea* area = m_areas[i];\n        if (!area->m_isExclusion && area->checkIfActiveToPlayer(player))\n            anyApplies = true;\n"
+    },
+    {
+      "new": "    const Vec3 position = player->getVehicle()->getAbsolutePosition(); // [CHOSEN, not recovered] copy initialization of local position\n    bool inside = false; // [CHOSEN, not recovered] local name for result flag\n    bool anyApplies = false; // [CHOSEN, not recovered] local name for inclusion flag\n    for (size_t i = 0; i < m_areas.size(); ++i) // [CHOSEN, not recovered] unsigned index type and preincrement\n",
+      "old": "    if (!m_useCombatAreas || !anyApplies)\n"
+    },
+    {
+      "new": "        CombatArea* area = m_areas[i]; // [CHOSEN, not recovered] name for indexed area pointer\n        if (!area->m_isExclusion) // [CHOSEN, not recovered] nested tests preserve separate reloads\n        {\n            if (area->checkIfActiveToPlayer(player)) // [CHOSEN, not recovered] nested activity test form\n                anyApplies = true;\n        }\n    }\n\n    if (!m_useCombatAreas || !anyApplies) // [CHOSEN, not recovered] combined heightmap fallback condition\n    {\n        world::IHeightmap* heightmap = // [CHOSEN, not recovered] local for primary heightmap\n            static_cast<world::IHeightmapCluster*>(world::heightmapCluster)->getPrimaryHeightmap(); // [CHOSEN, not recovered] cluster cast follows AI sibling\n        int dimX, dimZ; // [CHOSEN, not recovered] names for heightmap dimensions\n",
+      "old": "        world::IHeightmap* heightmap =\n            static_cast<world::IHeightmapCluster*>(world::heightmapCluster)->getPrimaryHeightmap();\n        int dimX, dimZ;\n"
+    },
+    {
+      "new": "        if (position.x < -dimX || position.z < -dimZ || // [CHOSEN, not recovered] combined bounds test form\n            position.x > dimX || position.z > dimZ) // [CHOSEN, not recovered] upper bounds share same return\n",
+      "old": "        if (position.x < -dimX || position.z < -dimZ ||\n            position.x > dimX || position.z > dimZ)\n"
+    },
+    {
+      "new": "        return true;\n    }\n\n    for (unsigned int i = 0; i < m_areas.size(); ++i) // [CHOSEN, not recovered] unsigned index type and preincrement\n    {\n",
+      "old": "        return true;\n    }\n\n         \n    for (unsigned int i = 0; i < m_areas.size(); ++i)\n    {\n"
+    },
+    {
+      "new": "        CombatArea* area = m_areas[i]; // [CHOSEN, not recovered] name for indexed area pointer\n        if (!area->m_isExclusion) // [CHOSEN, not recovered] nested tests preserve separate reloads\n        {\n            if (area->checkIfActiveToPlayer(player)) // [CHOSEN, not recovered] nested activity test form\n            {\n                const Vec3& pos = position; // [CHOSEN, not recovered] share position address before shape test\n                const int hit = static_cast<unsigned char>(area->m_isPolygon) // [CHOSEN, not recovered] byte cast follows AI sibling\n                    ? area->checkPositionPolygon(pos) : area->checkPositionRect(pos); // [CHOSEN, not recovered] conditional expression follows AI sibling\n                if (static_cast<unsigned char>(hit)) // [CHOSEN, not recovered] byte test follows AI sibling\n                    inside = true;\n            }\n        }\n    }\n\n    for (unsigned int i = 0; i < m_areas.size(); ++i) // [CHOSEN, not recovered] unsigned index type and preincrement\n    {\n",
+      "old": "        CombatArea* area = m_areas[i];\n        if (area->m_isExclusion || !area->checkIfActiveToPlayer(player))\n            continue;\n        const int hit = static_cast<unsigned char>(area->m_isPolygon)\n            ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n        if (static_cast<unsigned char>(hit))\n            inside = true;\n    }\n\n         \n    for (unsigned int i = 0; i < m_areas.size(); ++i)\n    {\n"
+    },
+    {
+      "new": "        CombatArea* area = m_areas[i]; // [CHOSEN, not recovered] name for indexed area pointer\n        if (area->m_isExclusion) // [CHOSEN, not recovered] nested tests preserve separate reloads\n        {\n            if (area->checkIfActiveToPlayer(player)) // [CHOSEN, not recovered] nested activity test form\n            {\n                const Vec3& pos = position; // [CHOSEN, not recovered] share position address before shape test\n                const int hit = static_cast<unsigned char>(area->m_isPolygon) // [CHOSEN, not recovered] byte cast follows AI sibling\n                    ? area->checkPositionPolygon(pos) : area->checkPositionRect(pos); // [CHOSEN, not recovered] conditional expression follows AI sibling\n                if (static_cast<unsigned char>(hit)) // [CHOSEN, not recovered] byte test follows AI sibling\n                    inside = false;\n            }\n        }\n",
+      "old": "        CombatArea* area = m_areas[i];\n        if (!area->m_isExclusion || !area->checkIfActiveToPlayer(player))\n            continue;\n        const int hit = static_cast<unsigned char>(area->m_isPolygon)\n            ? area->checkPositionPolygon(position) : area->checkPositionRect(position);\n        if (static_cast<unsigned char>(hit))\n            inside = false;\n"
+    },
+    {
+      "new": "    return inside;\n}\n",
+      "old": "    return inside;\n\n     \n}\n"
     }
   ],
   "version": 1

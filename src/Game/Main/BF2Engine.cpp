@@ -1132,6 +1132,90 @@ bool BF2Engine::shutdown()
     return true;
 }
 
+namespace
+{
+// Same layout as the BF2Engine members byte78 to dwordA0, which the original clears through one base pointer.
+struct PerformanceCounters // [CHOSEN, not recovered] invented helper type, base pointer proven
+{
+    void reset() // [CHOSEN, not recovered] invented helper name, store order proven
+    /* RECON: unverified */ {
+        flag00 = false; // [CHOSEN, not recovered] guessed member name, store proven
+        double04 = -1.0; // [CHOSEN, not recovered] guessed member name, store proven
+        dword0C = 0; // [CHOSEN, not recovered] guessed member name, store proven
+        dword10 = 0; // [CHOSEN, not recovered] guessed member name, store proven
+        dword14 = 0; // [CHOSEN, not recovered] guessed member name, store proven
+        dword18 = 0; // [CHOSEN, not recovered] guessed member name, store proven
+        qword1C = 0; // [CHOSEN, not recovered] guessed member name, store proven
+        dword24 = 0; // [CHOSEN, not recovered] guessed member name, store proven
+        dword28 = 0; // [CHOSEN, not recovered] guessed member name, store proven
+    }
+
+    bool               flag00; // [CHOSEN, not recovered] type taken from byte78
+    double             double04; // [CHOSEN, not recovered] type taken from double7C
+    int                dword0C; // [CHOSEN, not recovered] type taken from dword84
+    int                dword10; // [CHOSEN, not recovered] type taken from dword88
+    int                dword14; // [CHOSEN, not recovered] type taken from dword8C
+    int                dword18; // [CHOSEN, not recovered] type taken from dword90
+    unsigned long long qword1C; // [CHOSEN, not recovered] type taken from qword94
+    int                dword24; // [CHOSEN, not recovered] type taken from dword9C
+    int                dword28; // [CHOSEN, not recovered] type taken from dwordA0
+};
+}
+
+void BF2Engine::shutdownGame(bool activateMenuAfter) // [CHOSEN, not recovered] place in the file, for register state
+/* RECON: different 33:15993 */ {
+    if (!game)
+        return;
+
+    if (performanceLogging)
+    {
+        delete performanceLogging;
+        performanceLogging = 0;
+
+        reinterpret_cast<PerformanceCounters*>(&byte78)->reset(); // [CHOSEN, not recovered] stands for a nested member's reset
+    }
+
+    g_system->setSimulationRate(100);
+
+    if (demo)
+        demo->stop(game);
+
+    eventManager->postEvent((EventCategory)5, 6, 0, 0.0f);
+
+    if (quitNextFrameFlag)
+        deactivateMenu();
+
+    if (game)
+    {
+        game->shutdown();
+        BF_ASSERT(classManager); // [CHOSEN, not recovered] removed diagnostic, text guessed
+        classManager->unregisterSingleton("Game");
+        game = 0;
+    }
+
+    if (gameLogic)
+    {
+        gameLogic->release();
+        gameLogic = 0;
+    }
+
+    const char* levelSingletons[] = { "Terrain", "HeightMap", 0 };
+    for (const char* const* name = levelSingletons; *name; ++name)
+    {
+        BF_ASSERT(classManager); // [CHOSEN, not recovered] removed diagnostic, text guessed
+        if (classManager->getSingleton(*name))
+            classManager->unregisterSingleton(*name);
+    }
+
+#if !DEDICATED
+    settings->boolSet("MNCommandLine", false);
+    mapList->clear(false);
+    mapList->save();
+    if (activateMenuAfter && !quitNextFrameFlag && !byte51)
+        activateMenu(0);
+#endif
+}
+
  
  
 namespace io {
@@ -1199,7 +1283,7 @@ inline void SettingsManagerBase::registerVar(const std::string& name, const std:
 }
 
 void BF2Engine::initDefaultSettings()
-/* RECON: different 33:10675 */ {
+{
                                                           
                                                           
     settings->boolSet("GSMenu", false);                     
@@ -1663,80 +1747,6 @@ bool BF2Engine::parseParameters(const std::string& commandLine)
 
  
  
-void BF2Engine::shutdownGame(bool activateMenuAfter)    
-                                                        
-/* RECON: different 33:15993 */ {
-    if (!game)                                   
-        return;
-
-    if (performanceLogging)                      
-    {
-         
-         
-        delete performanceLogging;
-        performanceLogging = 0;
-
-         
-         
-        byte78 = false;
-        double7C = -1.0;
-        dword84 = 0;
-        dword88 = 0;
-        dword8C = 0;
-        dword90 = 0;
-        qword94 = 0;
-        dword9C = 0;
-        dwordA0 = 0;
-    }
-
-    g_system->setSimulationRate(100);            
-                                                 
-
-    if (demo)                                    
-        demo->stop(game);                        
-
-     
-     
-     
-    eventManager->postEvent((EventCategory)5, 6, 0, 0.0f);
-
-    if (quitNextFrameFlag)                       
-        deactivateMenu();                        
-
-    if (game)                                    
-    {
-        game->shutdown();                                    
-        classManager->unregisterSingleton("Game");            
-        game = 0;
-    }
-
-    if (gameLogic)                               
-    {
-        gameLogic->release();                                 
-        gameLogic = 0;
-    }
-
-     
-     
-     
-     
-    const char* levelSingletons[] = { "Terrain", "HeightMap", 0 };
-    for (const char* const* name = levelSingletons; *name; ++name)
-    {
-        if (classManager->getSingleton(*name))           
-            classManager->unregisterSingleton(*name);    
-    }
-
-#if !DEDICATED
-     
-    settings->boolSet("MNCommandLine", false);                        
-    mapList->clear(false);
-    mapList->save();
-    if (activateMenuAfter && !quitNextFrameFlag && !byte51)
-        activateMenu(0);
-#endif
-}
-
 namespace
 {
 // Same layout as SingletonRegInfo, which has no constructor in its shared header.
@@ -2014,8 +2024,8 @@ bool BF2Engine::startGame(bool noAutoJoin, bool startFromMenu)
     }
 
     if (!ok)
-        shutdownGame(false);                             
-    return ok;                                           
+        shutdownGame(false);
+    return ok;
 }
 
  
@@ -3328,7 +3338,7 @@ bool BF2Engine::loadAI()
 
 void BF2Engine::shutdownAI()
 {
-    bf2EngineSetup->shutdownAI();                            
+    bf2EngineSetup->shutdownAI();
 }
 
  

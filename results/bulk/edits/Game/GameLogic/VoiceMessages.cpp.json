@@ -175,6 +175,34 @@
     {
       "new": "    for (int team = 0; team < 2; ++team)\n        m_radioSamples[team].clear();\n",
       "old": "    m_radioSamples[0].clear();\n    m_radioSamples[1].clear();\n"
+    },
+    {
+      "new": "#include \"VoiceMessages.h\"\n#include \"../../Core/Debug.h\"  // [CHOSEN, not recovered] assumed header for removed log\n#include \"../../Core/StringUtil.h\"       \n",
+      "old": "#include \"VoiceMessages.h\"\n#include \"../../Core/StringUtil.h\"       \n"
+    },
+    {
+      "new": "    const int speechId = getSpeechId(message, voice);  // [CHOSEN, not recovered] retained local name and const\n    if (speechId < 0)  // [CHOSEN, not recovered] retained early return form\n    {\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Invalid speech id for message \" << message;  // [CHOSEN, not recovered] removed diagnostic, text guessed\n        return -1;\n    }\n\n    const int teamIndex = teamToIndex(soldier->getTeam());  // [CHOSEN, not recovered] retained local name and const\n    int fileCount = 0;  // [CHOSEN, not recovered] count variable name retained\n    const char** const files =  // [CHOSEN, not recovered] retained local name and const\n        m_localVOSound[teamIndex][0]->getTemplate()->getFilenames(&fileCount);  // [CHOSEN, not recovered] retained chained call form\n    if (!files)  // [CHOSEN, not recovered] retained separate null checks\n        return -1;\n    if (!files[speechId])  // [CHOSEN, not recovered] retained separate null checks\n",
+      "old": "    const int speechId = getSpeechId(message, voice);\n    if (speechId < 0)\n"
+    },
+    {
+      "new": "    const int flags = m_localVO[0][speechId].second;  // [CHOSEN, not recovered] retained local name and const\n    if (!(flags & 1) && soldier->getTeam() != team)  // [CHOSEN, not recovered] retained combined guard form\n",
+      "old": "    const int teamIndex = teamToIndex(soldier->getTeam());                 \n    int fileCount = 0;                                                      \n    const char** const files =\n        m_localVOSound[teamIndex][0]->getTemplate()->getFilenames(&fileCount);    \n    if (!files)\n"
+    },
+    {
+      "new": "    if (!(flags & 2))  // [CHOSEN, not recovered] retained nested range check\n",
+      "old": "    if (!files[speechId])\n        return -1;\n\n    const int flags = m_localVO[0][speechId].second;\n    if (!(flags & 1) && soldier->getTeam() != team)                         \n        return -1;\n    if (!(flags & 2))\n"
+    },
+    {
+      "new": "        const Vec3& position = soldier->getAbsolutePosition();  // [CHOSEN, not recovered] retained named position reference\n        const Vec3 delta(position.x - listener.x, position.y - listener.y,  // [CHOSEN, not recovered] constructor form follows sibling\n                         position.z - listener.z);  // [CHOSEN, not recovered] constructor form follows sibling\n        if (std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) > m_voRange)  // [CHOSEN, not recovered] direct sum follows sibling\n",
+      "old": "        const Vec3& position = soldier->getAbsolutePosition();             \n        const float dx = position.x - listener.x;\n        const float dy = position.y - listener.y;\n        const float dz = position.z - listener.z;\n        if (std::sqrt(dz * dz + (dy * dy + dx * dx)) > m_voRange)           \n"
+    },
+    {
+      "new": "    soldier->say(0, 0);  // [CHOSEN, not recovered] retained literal null pointer\n    const int slot = getFreeVOSoundIndex(listener, soldier);  // [CHOSEN, not recovered] retained local name and const\n    if (slot < 0)  // [CHOSEN, not recovered] retained early return form\n",
+      "old": "    soldier->say(0, 0);\n    const int slot = getFreeVOSoundIndex(listener, soldier);\n    if (slot < 0)\n"
+    },
+    {
+      "new": "    m_voSpeaker[slot] = soldier->getWeakPtr();  // [CHOSEN, not recovered] retained direct temporary assignment\n    soldier->say(m_localVOSound[teamIndex][slot], speechId);  // [CHOSEN, not recovered] retained inline sound lookup\n",
+      "old": "    m_voSpeaker[slot] = soldier->getWeakPtr();                              \n    soldier->say(m_localVOSound[teamIndex][slot], speechId);\n"
     }
   ],
   "version": 1

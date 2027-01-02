@@ -252,7 +252,7 @@ public:
      
      
      
-    intptr_t createWaterQuadTree();               
+    void createWaterQuadTree(); // [CHOSEN, not recovered] void inferred from missing result setup
                                                       
     bool intersectRay(int level, int cellX, int cellZ,
                       float fromX, float fromY, float fromZ,

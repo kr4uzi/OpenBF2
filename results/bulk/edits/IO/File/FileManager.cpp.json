@@ -499,6 +499,42 @@
     {
       "new": "    return found;\n}\n\nvoid removeBf2ContentPart(std::string& path)  // [CHOSEN, not recovered] placement chosen for scratch registers\n{\n    std::string::size_type p = 0;\n    p = getLowerCase(path).find(\"bf2/content/\", p);\n    if (p == std::string::npos)\n        return;\n\n    Debug(DEBUGTYPE_6, \"IO/File/FileManager.cpp\", 70)\n        << \"should not use paths including bf2/content anymore, please fix file:\" << path;\n\n    path.erase(p, 12);                                      \n}\n",
       "old": "    return found;\n}\n"
+    },
+    {
+      "new": "IStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode mode,  // [CHOSEN, not recovered] names follow open, placement for scratch registers\n                              IFileSystem::FileAccess access, unsigned int a6)  // [CHOSEN, not recovered] parameter names and qualification follow open\n",
+      "old": "IStream* FileManager::openwin32(const std::string& name, IFileSystem::FileMode mode,\n                              IFileSystem::FileAccess access, unsigned int a6)\n"
+    },
+    {
+      "new": "{\n    BF_ASSERT(m_fileSystem != 0);  // [CHOSEN, not recovered] removed diagnostic, text guessed\n    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)  // [CHOSEN, not recovered] combined condition and spelling follow open\n    {\n        std::string wp;  // [CHOSEN, not recovered] local name follows open\n        getWritePath(name, wp);  // [CHOSEN, not recovered] implicit receiver follows open\n        loadStat->incLoadCounter(1);\n",
+      "old": "{\n    if (mode != IFileSystem::FILEMODE_READ || access == 2 || access == 1)\n    {\n        std::string wp;\n        getWritePath(name, wp);\n        loadStat->incLoadCounter(1);\n"
+    },
+    {
+      "new": "        IFileSystem* fs = m_fileSystem;  // [CHOSEN, not recovered] local pointer form follows open\n        return fs->open(wp, mode, access, a6);  // [CHOSEN, not recovered] direct return follows open\n",
+      "old": "        return m_fileSystem->open(wp, mode, access, a6);\n"
+    },
+    {
+      "new": "    }\n\n    std::string p = name;  // [CHOSEN, not recovered] copy syntax and name follow open\n    std::list<std::string>::const_iterator it(0);  // [CHOSEN, not recovered] iterator declaration follows open\n    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)  // [CHOSEN, not recovered] loop form and prefix increment follow open\n    {\n",
+      "old": "    }\n\n    for (std::list<std::string>::const_iterator it = m_pathList.begin();\n         it != m_pathList.end(); ++it)\n    {\n"
+    },
+    {
+      "new": "        const std::string& base = *it;  // [CHOSEN, not recovered] named reference follows open\n        std::string full;  // [CHOSEN, not recovered] local name follows open\n        IFileSystem* baseSystem = m_fileSystem;  // [CHOSEN, not recovered] local pointer form follows open\n        expandPath(p, base, &full, baseSystem);  // [CHOSEN, not recovered] named arguments follow open\n",
+      "old": "        std::string full;\n        std::string p = name;\n        expandPath(p, *it, &full, m_fileSystem);\n"
+    },
+    {
+      "new": "        IFileSystem* fs = m_fileSystem;  // [CHOSEN, not recovered] local pointer form follows open\n        IStream* f = fs->open(full, mode, access, a6);  // [CHOSEN, not recovered] result declaration follows open\n        if (f)  // [CHOSEN, not recovered] pointer test spelling follows open\n",
+      "old": "        IStream* f = m_fileSystem->open(full, IFileSystem::FILEMODE_READ, access, a6);\n        if (f)\n"
+    },
+    {
+      "new": "            loadStat->setCurrentFile(full);  // [CHOSEN, not recovered] local name follows open\n            loadStat->incLoadCounter(1);\n            return f;  // [CHOSEN, not recovered] early return follows open\n        }\n    }\n    return 0;  // [CHOSEN, not recovered] null spelling follows open\n}\n\n\n",
+      "old": "            loadStat->setCurrentFile(name);\n            loadStat->incLoadCounter(1);\n            return f;\n        }\n    }\n    return 0;\n}\n\n\n"
+    },
+    {
+      "new": "",
+      "old": "IArchive* FileManager::openArchive(const std::string& file, int, bool flag)\n{\n    const std::string fileExt = getUpperCase(extractFileExt(file));\n\n    for (std::vector<IArchiveHandler*>::const_iterator it = m_archiveHandlers.begin();\n         it != m_archiveHandlers.end(); ++it)\n    {\n        const std::string handlerExts = getUpperCase((*it)->getExtensions());\n\n        if (handlerExts.find_first_of(fileExt) != std::string::npos)\n        {\n            IArchive* archive = (*it)->open(file, m_fileSystem, flag);\n            if (archive)\n                return archive;\n        }\n    }\n    return 0;\n}\n\n\nbool FileManager::removePathOverload(const std::string& from, const std::string& to)\n{\n    typedef std::multimap<std::string, std::string, NoCaseStringCompare> PathOverloads;\n    std::string fixedFrom = getFixPath(from, '/');\n    if (fixedFrom.compare(\"/\") == 0)\n        fixedFrom.assign(kRootOverloadReplacement);\n    const std::string fixedTo = getFixPath(to, '/');\n    PathOverloads::iterator i(0);\n    for (i = m_pathOverloads.begin(); i != m_pathOverloads.end(); i++)\n    {\n        if (equalsIgnoreCase(i->first, fixedFrom) && equalsIgnoreCase(i->second, fixedTo))\n        {\n            m_pathOverloads.erase(i);\n            return true;\n        }\n    }\n    return false;\n}\n\n \n \n"
+    },
+    {
+      "new": "        return false;\n    return true;\n}\n\n\nIArchive* FileManager::openArchive(const std::string& file, int, bool flag)  // [CHOSEN, not recovered] placement chosen for scratch registers\n{\n    const std::string fileExt = getUpperCase(extractFileExt(file));\n\n    for (std::vector<IArchiveHandler*>::const_iterator it = m_archiveHandlers.begin();\n         it != m_archiveHandlers.end(); ++it)\n    {\n        const std::string handlerExts = getUpperCase((*it)->getExtensions());\n\n        if (handlerExts.find_first_of(fileExt) != std::string::npos)\n        {\n            IArchive* archive = (*it)->open(file, m_fileSystem, flag);\n            if (archive)\n                return archive;\n        }\n    }\n    return 0;\n}\n\n\nbool FileManager::removePathOverload(const std::string& from, const std::string& to)  // [CHOSEN, not recovered] placement chosen for scratch registers\n{\n    typedef std::multimap<std::string, std::string, NoCaseStringCompare> PathOverloads;\n    std::string fixedFrom = getFixPath(from, '/');\n    if (fixedFrom.compare(\"/\") == 0)\n        fixedFrom.assign(kRootOverloadReplacement);\n    const std::string fixedTo = getFixPath(to, '/');\n    PathOverloads::iterator i(0);\n    for (i = m_pathOverloads.begin(); i != m_pathOverloads.end(); i++)\n    {\n        if (equalsIgnoreCase(i->first, fixedFrom) && equalsIgnoreCase(i->second, fixedTo))\n        {\n            m_pathOverloads.erase(i);\n            return true;\n        }\n    }\n    return false;\n}\n\n",
+      "old": "        return false;\n    return true;\n}\n\n"
     }
   ],
   "version": 1

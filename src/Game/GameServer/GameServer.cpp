@@ -328,45 +328,45 @@ extern IBase* spawnManager;
  
  
  
-static const std::string::size_type kMaxPlayerNameLength = 23;
+static const std::string::size_type kMaxPlayerNameLength = 23;  // [CHOSEN, not recovered] existing constant name and storage type
 
  
  
  
  
-world::IPlayer* GameServer::createPlayerWithValidName(const std::string& name, int id)
-/* RECON: different 33:64589 */ {
-     
-    if (m_numPlayers >= settings->intGet("GSMaxNrOfPlayers", 64))
-        return 0;
+world::IPlayer* GameServer::createPlayerWithValidName(const std::string& name, int id)  // [CHOSEN, not recovered] parameter names follow existing declaration
+{
+    if (m_numPlayers >= settings->intGet("GSMaxNrOfPlayers", 64))  // [CHOSEN, not recovered] member and method follow offset and slot
+        return 0;  // [CHOSEN, not recovered] null spelling follows existing return
 
-    std::string::size_type keep = kMaxPlayerNameLength;
-    if (name.size() < kMaxPlayerNameLength)
-        keep = name.size();
-    const std::string base(name, 0, keep);
-
-    world::IPlayer* player = world::playerManager->createPlayer(world::CID_Player, base, id);
-    if (!player)
+    const int length = static_cast<int>(name.size());  // [CHOSEN, not recovered] local name and explicit signed conversion
+    int keep = kMaxPlayerNameLength;  // [CHOSEN, not recovered] local name and initial assignment
+    if (keep > length)  // [CHOSEN, not recovered] signed minimum expressed as conditional
+        keep = length;  // [CHOSEN, not recovered] separate assignment to length limit
+    const std::string base(name, 0, keep);  // [CHOSEN, not recovered] local name and const qualification
+    world::IPlayer* player = world::playerManager->createPlayer(world::CID_Player, base, id);  // [CHOSEN, not recovered] local name and method from slot
+    if (!player)  // [CHOSEN, not recovered] nested retry form retained
     {
-        player = world::playerManager->createPlayer(world::CID_Player,
-                                                    base + formatString("_%d", id), id);
-        if (!player)
+        player = world::playerManager->createPlayer(world::CID_Player,  // [CHOSEN, not recovered] method name from slot 0x74
+                                                    base + formatString("_%d", id), id);  // [CHOSEN, not recovered] inline expression uses existing local names
+        if (!player)  // [CHOSEN, not recovered] nested retry form retained
         {
-             
-            int n = 0;
-            do
+            int n = 0;  // [CHOSEN, not recovered] suffix counter name and signedness
+            do  // [CHOSEN, not recovered] loop form follows bottom test
             {
-                player = world::playerManager->createPlayer(world::CID_Player,
-                                                            base + formatString("_%d", n), id);
-                ++n;
+                player = world::playerManager->createPlayer(world::CID_Player,  // [CHOSEN, not recovered] method name from slot 0x74
+                                                            base + formatString("_%d", n), id);  // [CHOSEN, not recovered] inline expression uses existing local names
+                ++n;  // [CHOSEN, not recovered] prefix increment spelling retained
             }
-            while (!player);
+            while (!player);  // [CHOSEN, not recovered] loop form follows bottom test
         }
+
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Player name already taken: " << base;  // [CHOSEN, not recovered] removed diagnostic, text guessed
     }
 
-    io::networkManager->addNetworkable(player->getNetworkable(),
-                                      static_cast<unsigned short>(player->getId() + 1));
-    return player;
+    io::networkManager->addNetworkable(player->getNetworkable(),  // [CHOSEN, not recovered] accessor name from slot 0x190
+                                      static_cast<unsigned short>(player->getId() + 1));  // [CHOSEN, not recovered] accessor from slot 0x54 and cast spelling
+    return player;  // [CHOSEN, not recovered] local name follows existing return
 }
 
  

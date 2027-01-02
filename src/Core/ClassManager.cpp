@@ -197,6 +197,23 @@ void ClassManager::initSingletons()
  
  
  
+std::string ClassManager::getPrintableSingletonList() const  // [CHOSEN, not recovered] placement to match stream cleanup registers
+/* RECON: different 33:55210 */ {
+    std::stringstream ss;  // [CHOSEN, not recovered] existing stream variable name retained
+
+    std::map<std::string, void*>::const_iterator simple;  // [CHOSEN, not recovered] local name for first iterator
+    ss << "\nSimple Singletons:\n------------------\n";
+    for (simple = m_simpleSingletons.begin(); simple != m_simpleSingletons.end(); simple++)  // [CHOSEN, not recovered] loop form and postfix like initSingletons
+        ss << simple->first << "\n";  // [CHOSEN, not recovered] chained insertion with chosen local name
+
+    ss << "\nNormal Singletons:\n------------------\n";
+    std::map<std::string, SingletonInfo>::const_iterator normal;  // [CHOSEN, not recovered] local name for second iterator
+    for (normal = m_normalSingletons.begin(); normal != m_normalSingletons.end(); normal++)  // [CHOSEN, not recovered] loop form and postfix like initSingletons
+        ss << normal->first << "\n";  // [CHOSEN, not recovered] chained insertion with chosen local name
+
+    return ss.str();
+}
+
 IBase* ClassManager::createInstance(unsigned int cid, unsigned int iid, IBase* outer)
 {
     ClassInfo info;
@@ -469,23 +486,6 @@ void* ClassManager::getSimpleSingleton(const std::string& name) const
 
  
  
-std::string ClassManager::getPrintableSingletonList() const
-/* RECON: different 33:55210 */ {
-    std::stringstream ss;
-
-    ss << "\nSimple Singletons:\n------------------\n";
-    for (std::map<std::string, void*>::const_iterator it = m_simpleSingletons.begin();
-         it != m_simpleSingletons.end(); ++it)
-        ss << it->first << "\n";
-
-    ss << "\nNormal Singletons:\n------------------\n";
-    for (std::map<std::string, SingletonInfo>::const_iterator it = m_normalSingletons.begin();
-         it != m_normalSingletons.end(); ++it)
-        ss << it->first << "\n";
-
-    return ss.str();
-}
-
  
  
 void ClassManager::getAllClassIncludingSubstring(const std::string& sub,

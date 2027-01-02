@@ -1,4 +1,4 @@
-#line 1 "Game/Common/ClientConnection.h"
+/* RECON: partial */ #line 1 "Game/Common/ClientConnection.h"
  
  
  
@@ -43,14 +43,20 @@ enum ConnectionDemoMode
  
 struct PacketStatus
 {
-     
-     
-    unsigned char m_opaque00[16];         
+    PacketStatus() // [CHOSEN, not recovered] group the five initial zero stores
+        : m_dword0C(0), m_eventCount(0), m_blockIndex(0), // [CHOSEN, not recovered] constructor form for consecutive zero stores
+          m_dword18(0), m_streamManagerMask(0) /* RECON: unverified */ {} // [CHOSEN, not recovered] constructor form for remaining zero stores
+
+    int           m_packetId; // [CHOSEN, not recovered] sequence name and signedness inferred
+    double        m_sendTime; // [CHOSEN, not recovered] name inferred from exact time store
+    unsigned int  m_dword0C; // [CHOSEN, not recovered] unsigned word for first zero
     unsigned int  m_eventCount;           
     unsigned int  m_blockIndex;           
-    unsigned char m_opaque18[4];          
+    unsigned int  m_dword18; // [CHOSEN, not recovered] unsigned word for fourth zero
     unsigned int  m_streamManagerMask;    
-    unsigned char m_opaque20[16];         
+    unsigned char m_opaque20[8]; // [CHOSEN, not recovered] unknown words retained as byte array
+    int           m_dword28; // [CHOSEN, not recovered] second sequence store signedness inferred
+    unsigned char m_byte2C; // [CHOSEN, not recovered] trailing byte name and signedness inferred
 };
 
  

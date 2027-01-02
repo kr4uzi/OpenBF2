@@ -4,6 +4,7 @@
  
 #include <iostream>
 #include "VoiceMessages.h"
+#include "../../Core/Debug.h"  // [CHOSEN, not recovered] assumed header for removed log
 #include "../../Core/StringUtil.h"       
 #include "../../Sound/BfSound.h"         
 #include "../../Sound/NullSound.h"       
@@ -402,39 +403,41 @@ int VoiceMessages::playRadioMessage(int team, const std::string& message,
  
 int VoiceMessages::playSoldierVO(int team, int message, int voice, const Vec3& listener,
                                  world::Soldier* soldier)
-/* RECON: different 33:12344 */ {
-    const int speechId = getSpeechId(message, voice);
-    if (speechId < 0)
-        return -1;
-
-    const int teamIndex = teamToIndex(soldier->getTeam());                 
-    int fileCount = 0;                                                      
-    const char** const files =
-        m_localVOSound[teamIndex][0]->getTemplate()->getFilenames(&fileCount);    
-    if (!files)
-        return -1;
-    if (!files[speechId])
-        return -1;
-
-    const int flags = m_localVO[0][speechId].second;
-    if (!(flags & 1) && soldier->getTeam() != team)                         
-        return -1;
-    if (!(flags & 2))
+{
+    const int speechId = getSpeechId(message, voice);  // [CHOSEN, not recovered] retained local name and const
+    if (speechId < 0)  // [CHOSEN, not recovered] retained early return form
     {
-        const Vec3& position = soldier->getAbsolutePosition();             
-        const float dx = position.x - listener.x;
-        const float dy = position.y - listener.y;
-        const float dz = position.z - listener.z;
-        if (std::sqrt(dz * dz + (dy * dy + dx * dx)) > m_voRange)           
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Invalid speech id for message " << message;  // [CHOSEN, not recovered] removed diagnostic, text guessed
+        return -1;
+    }
+
+    const int teamIndex = teamToIndex(soldier->getTeam());  // [CHOSEN, not recovered] retained local name and const
+    int fileCount = 0;  // [CHOSEN, not recovered] count variable name retained
+    const char** const files =  // [CHOSEN, not recovered] retained local name and const
+        m_localVOSound[teamIndex][0]->getTemplate()->getFilenames(&fileCount);  // [CHOSEN, not recovered] retained chained call form
+    if (!files)  // [CHOSEN, not recovered] retained separate null checks
+        return -1;
+    if (!files[speechId])  // [CHOSEN, not recovered] retained separate null checks
+        return -1;
+
+    const int flags = m_localVO[0][speechId].second;  // [CHOSEN, not recovered] retained local name and const
+    if (!(flags & 1) && soldier->getTeam() != team)  // [CHOSEN, not recovered] retained combined guard form
+        return -1;
+    if (!(flags & 2))  // [CHOSEN, not recovered] retained nested range check
+    {
+        const Vec3& position = soldier->getAbsolutePosition();  // [CHOSEN, not recovered] retained named position reference
+        const Vec3 delta(position.x - listener.x, position.y - listener.y,  // [CHOSEN, not recovered] constructor form follows sibling
+                         position.z - listener.z);  // [CHOSEN, not recovered] constructor form follows sibling
+        if (std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) > m_voRange)  // [CHOSEN, not recovered] direct sum follows sibling
             return -1;
     }
 
-    soldier->say(0, 0);
-    const int slot = getFreeVOSoundIndex(listener, soldier);
-    if (slot < 0)
+    soldier->say(0, 0);  // [CHOSEN, not recovered] retained literal null pointer
+    const int slot = getFreeVOSoundIndex(listener, soldier);  // [CHOSEN, not recovered] retained local name and const
+    if (slot < 0)  // [CHOSEN, not recovered] retained early return form
         return -1;
-    m_voSpeaker[slot] = soldier->getWeakPtr();                              
-    soldier->say(m_localVOSound[teamIndex][slot], speechId);
+    m_voSpeaker[slot] = soldier->getWeakPtr();  // [CHOSEN, not recovered] retained direct temporary assignment
+    soldier->say(m_localVOSound[teamIndex][slot], speechId);  // [CHOSEN, not recovered] retained inline sound lookup
     return speechId;
 }
 

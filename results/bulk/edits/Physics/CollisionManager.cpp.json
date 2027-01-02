@@ -339,6 +339,26 @@
     {
       "new": "        }\n}\n\nvoid debugWater(std::vector<Vec3>& out, int extent) // [CHOSEN, not recovered] placement for register choice, parameter names retained\n{\n    IBase* const base = classManager->getSingleton(std::string(\"PlayerManager\")); // [CHOSEN, not recovered] base pointer and explicit string temporary\n    if (!base) // [CHOSEN, not recovered] null check as early exit\n        return; // [CHOSEN, not recovered] early return for missing manager\n    PlayerManager* const manager = static_cast<PlayerManager*>(static_cast<void*>(base)); // [CHOSEN, not recovered] typed manager cast through void pointer\n    IPlayer* const player = manager->getLocalHumanPlayer(); // [CHOSEN, not recovered] named player pointer as before\n    if (!player) // [CHOSEN, not recovered] null check as early exit\n        return; // [CHOSEN, not recovered] early return for missing player\n    ICameraObject* const camera = player->getCamera(); // [CHOSEN, not recovered] named camera pointer as before\n    if (!camera) // [CHOSEN, not recovered] null check as early exit\n        return; // [CHOSEN, not recovered] early return for missing camera\n\n    const Mat4& transform = camera->getTransformation(0.0f); // [CHOSEN, not recovered] bind transform to local reference\n    Vec3 centre(transform.m[12], transform.m[13], transform.m[14]); // [CHOSEN, not recovered] construct directly from translation components\n    centre.y = static_cast<IHeightmapCluster*>(heightmapCluster) // [CHOSEN, not recovered] retain existing cluster cast\n                   ->getWaterLevelInWorldCoords(centre); // [CHOSEN, not recovered] direct assignment to centre height\n    const float distance = static_cast<float>(extent); // [CHOSEN, not recovered] named float for converted extent\n\n    out.push_back(centre.plus(Vec3(-distance, 0.0f, -distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n    out.push_back(centre.plus(Vec3( distance, 0.0f, -distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n    out.push_back(centre.plus(Vec3(-distance, 0.0f,  distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n    out.push_back(centre.plus(Vec3( distance, 0.0f, -distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n    out.push_back(centre.plus(Vec3(-distance, 0.0f,  distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n    out.push_back(centre.plus(Vec3( distance, 0.0f,  distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n}\n \n \nvoid CollisionManager::addToPostFrameUpdate(ICollisionMesh* mesh)\n",
       "old": "        }\n}\n\n \n \nvoid CollisionManager::addToPostFrameUpdate(ICollisionMesh* mesh)\n"
+    },
+    {
+      "new": "    }\n}\n\n\n",
+      "old": "    }\n}\n\n \n\n"
+    },
+    {
+      "new": "ICollisionManager::~ICollisionManager() {}\n",
+      "old": " \n \nICollisionManager::~ICollisionManager() {}\n"
+    },
+    {
+      "new": "    eventManager->unregisterEvent(ECPhysics, 0); // [CHOSEN, not recovered] retain event category spelling\n    eventManager->unregisterEventHandler(ECPhysics, this); // [CHOSEN, not recovered] retain implicit listener conversion\n    eventManager->unregisterEventHandler(ECCore, this); // [CHOSEN, not recovered] retain implicit listener conversion\n",
+      "old": "    eventManager->unregisterEvent(ECPhysics, 0);\n    eventManager->unregisterEventHandler(ECPhysics, this);\n    eventManager->unregisterEventHandler(ECCore, this);\n"
+    },
+    {
+      "new": "    for (std::map<std::string, std::vector<CollisionMeshTemplate*>, // [CHOSEN, not recovered] retain explicit map type\n                  NoCaseStringCompare>::iterator it = m_collisionMeshTemplates.begin(); // [CHOSEN, not recovered] keep iterator declaration in loop\n         it != m_collisionMeshTemplates.end(); ++it) // [CHOSEN, not recovered] retain prefix iterator increment\n",
+      "old": "\n    for (std::map<std::string, std::vector<CollisionMeshTemplate*>,\n                  NoCaseStringCompare>::iterator it = m_collisionMeshTemplates.begin();\n         it != m_collisionMeshTemplates.end(); ++it)\n"
+    },
+    {
+      "new": "        const int count = static_cast<int>(it->second.size()); // [CHOSEN, not recovered] separate signed count like deleteCollisionMesh\n        for (int i = 0; i < count; ++i) // [CHOSEN, not recovered] keep index name and prefix increment\n        {\n            BF_ASSERT(i < static_cast<int>(it->second.size())); // [CHOSEN, not recovered] removed diagnostic, text guessed\n            delete it->second[i]; // [CHOSEN, not recovered] retain direct indexed delete\n        }\n",
+      "old": "        for (int i = 0, count = static_cast<int>(it->second.size()); i < count; ++i)\n            delete it->second[i];                                    \n"
     }
   ],
   "version": 1

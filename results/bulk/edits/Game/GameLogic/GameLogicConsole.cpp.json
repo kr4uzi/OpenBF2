@@ -63,6 +63,22 @@
     {
       "new": "\nvoid gameLogicSetTeamFlag(int team, const std::string& flagTemplate)\n",
       "old": "\n \n \n \nvoid gameLogicSetTeamFlag(int team, const std::string& flagTemplate)\n"
+    },
+    {
+      "new": "    std::string token;\n",
+      "old": "    std::string token = \"\";\n"
+    },
+    {
+      "new": "        type = static_cast<KitType>(13);\n    else if (false) // [CHOSEN, not recovered] removed diagnostic, text guessed\n    { // [CHOSEN, not recovered] removed diagnostic, text guessed\n        std::ostringstream error; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        error << \"Unknown kit type \" << token; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        char message[64]; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        snprintf(message, sizeof(message), \"%s(%d): %s\", __FILE__, __LINE__, error.str().c_str()); // [CHOSEN, not recovered] removed diagnostic, text guessed\n    } // [CHOSEN, not recovered] removed diagnostic, text guessed\n    else\n",
+      "old": "        type = static_cast<KitType>(13);\n    else\n"
+    },
+    {
+      "new": "\nvoid gameLogicCreateObject(std::string name)\n",
+      "old": "\n \n \n \n \n \n \nvoid gameLogicCreateObject(std::string name)\n"
+    },
+    {
+      "new": "\n\n\n\nServerGameLogic* serverGameLogic()\n",
+      "old": "\n \n \n \n \nServerGameLogic* serverGameLogic()\n"
     }
   ],
   "version": 1

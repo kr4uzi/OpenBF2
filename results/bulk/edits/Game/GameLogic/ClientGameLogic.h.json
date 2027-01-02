@@ -15,6 +15,10 @@
     {
       "new": "    Vec3          m_vector1F0;\n    Vec3          m_vector1FC;\n",
       "old": "    int           m_dword1F0;                  \n    int           m_dword1F4;                  \n    int           m_dword1F8;                  \n    int           m_dword1FC;                  \n    int           m_dword200;                  \n    int           m_dword204;                  \n"
+    },
+    {
+      "new": "    unsigned int  m_exitKeyDownTick; // [CHOSEN, not recovered] int changed to unsigned, listing zero-extends\n    unsigned int  m_lastExitClearedTick; // [CHOSEN, not recovered] int changed to unsigned, listing zero-extends\n",
+      "old": "    int           m_exitKeyDownTick;           \n    int           m_lastExitClearedTick;       \n"
     }
   ],
   "version": 1

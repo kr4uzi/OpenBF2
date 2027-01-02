@@ -955,6 +955,94 @@
     {
       "new": "",
       "old": " \n \nstatic inline void normalizeHitVector(Vec3& v, float epsilon = FLT_EPSILON)\n{\n    const float lengthSquared = v.x * v.x + v.y * v.y + v.z * v.z;\n\n    if (std::fabs(lengthSquared - 1.0f) < epsilon)\n        return;\n\n    if (std::fabs(lengthSquared) < epsilon)\n    {\n        v.x = 0.0f;\n        v.y = 0.0f;\n        v.z = 0.0f;\n        return;\n    }\n\n    const float inverseLength = 1.0f / std::sqrt(lengthSquared);\n    v.x *= inverseLength;\n    v.y *= inverseLength;\n    v.z *= inverseLength;\n}\n\nfloat Player::updateHitFromDirection(const Vec3& direction)\n{\n    const float x = direction.x;\n    const float z = direction.z;\n    Vec3 horizontal(x, 0.0f, z);\n    normalizeHitVector(horizontal);\n\n    const float angle = std::fmod(std::atan2(horizontal.x, horizontal.z), 6.2831855f);\n    m_hitFromDirection = angle;\n    m_someHitCounter = 2;\n    return angle;\n}\n\n \nfloat Player::getHitFromDirection() const\n{\n    return m_hitFromDirection;                                           \n}\n\n"
+    },
+    {
+      "new": "void Player::getAutoInput(io::PlayerInput& input, bool remote) // [CHOSEN, not recovered] parameter names from existing reconstruction\n",
+      "old": "void Player::getAutoInput(io::PlayerInput& input, bool remote)\n"
+    },
+    {
+      "new": "    if (!remote && m_autoReload) // [CHOSEN, not recovered] grouped local reload tests\n",
+      "old": "    if (!remote)\n"
+    },
+    {
+      "new": "        const bool hasVehicle = getWeakObjectTarget(m_vehicleWeak) != 0; // [CHOSEN, not recovered] named result for weak pointer test\n        if (hasVehicle) // [CHOSEN, not recovered] branch through named result\n",
+      "old": "        if (m_autoReload && getWeakObjectTarget(m_vehicleWeak))\n"
+    },
+    {
+      "new": "            world::IObject* const vehicle = getWeakObjectTarget(m_vehicleWeak); // [CHOSEN, not recovered] helper for second weak pointer read\n            world::IPlayerControlObject* const control = static_cast<world::IPlayerControlObject*>( // [CHOSEN, not recovered] local name and cast form\n                vehicle->queryInterface(world::IID_IPlayerControlObject)); // [CHOSEN, not recovered] query through named vehicle\n            if (control) // [CHOSEN, not recovered] nested control pointer check\n",
+      "old": "            world::IObject* const vehicle = getWeakObjectTarget(m_vehicleWeak);\n            world::IPlayerControlObject* const control = static_cast<world::IPlayerControlObject*>(\n                vehicle->queryInterface(world::IID_IPlayerControlObject));\n            if (control)\n"
+    },
+    {
+      "new": "                for (int slot = 0; slot < 3; ++slot) // [CHOSEN, not recovered] index name and loop spelling\n",
+      "old": "                for (int slot = 0; slot < 3; ++slot)\n"
+    },
+    {
+      "new": "                    world::IObject* const object = control->getActiveWeapon(slot); // [CHOSEN, not recovered] local weapon object name\n                    if (object) // [CHOSEN, not recovered] nested object pointer check\n",
+      "old": "                    world::IObject* const object = control->getActiveWeapon(slot);\n                    if (object)\n"
+    },
+    {
+      "new": "                        world::IWeaponObject* const weapon = static_cast<world::IWeaponObject*>( // [CHOSEN, not recovered] local name and cast form\n                            object->queryInterface(world::IID_IWeaponObject)); // [CHOSEN, not recovered] query through named object\n                        if (weapon) // [CHOSEN, not recovered] separate weapon pointer test\n                        {\n                            if (weapon->shouldReload()) // [CHOSEN, not recovered] test first available weapon for reload\n                            {\n                                if (!input.isMapped(io::PIReload)) // [CHOSEN, not recovered] inline mapping check like releaseMappedInput\n                                {\n                                    while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"input is not mapped: \" << static_cast<int>(io::PIReload); // [CHOSEN, not recovered] removed diagnostic, text guessed\n                                    break; // [CHOSEN, not recovered] finish search on unmapped input\n                                }\n                                input.inputs[io::PIReload] = 1.0f; // [CHOSEN, not recovered] explicit store for inlined setInput\n                            }\n                            break; // [CHOSEN, not recovered] stop at first available weapon\n                        }\n",
+      "old": "                        world::IWeaponObject* const weapon = static_cast<world::IWeaponObject*>(\n                            object->queryInterface(world::IID_IWeaponObject));\n                        if (weapon && weapon->shouldReload())\n                            input.setInput(io::PIReload, true);\n"
+    },
+    {
+      "new": "",
+      "old": "         \n        if (!gameLogic->isServer() && static_cast<ClientGameLogic*>(gameLogic)->getHasPendingExit())\n        {\n            input.setInput(io::PIFire, false);\n            input.setInput(io::PIAltFire, false);\n            input.setInput(io::PIFlareFire, false);\n        }\n"
+    },
+    {
+      "new": "    if (!remote && !gameLogic->isServer() && static_cast<ClientGameLogic*>(gameLogic)->getHasPendingExit()) // [CHOSEN, not recovered] combined local check and client downcast\n",
+      "old": "    if (remote && getVehicle() && (getInputValue(input, io::PIFire) != 0.0f ||\n                                   getInputValue(input, io::PIAltFire) != 0.0f ||\n                                   getInputValue(input, io::PIFlareFire) != 0.0f))\n"
+    },
+    {
+      "new": "        input.setInput(io::PIFire, false);\n        input.setInput(io::PIAltFire, false);\n        input.setInput(io::PIFlareFire, false);\n    }\n\n    if (getVehicle() && (getInputValue(input, io::PIFire) != 0.0f || // [CHOSEN, not recovered] shared firing path and input helper\n                         getInputValue(input, io::PIAltFire) != 0.0f || // [CHOSEN, not recovered] existing helper for mapped input\n                         getInputValue(input, io::PIFlareFire) != 0.0f)) // [CHOSEN, not recovered] existing helper for mapped input\n    {\n        world::IPlayerControlObject* const control = static_cast<world::IPlayerControlObject*>( // [CHOSEN, not recovered] local name and cast form\n            getVehicle()->queryInterface(world::IID_IPlayerControlObject));\n        for (int slot = 0; slot < 3; ++slot) // [CHOSEN, not recovered] index name and loop spelling\n",
+      "old": "        world::IPlayerControlObject* const control = static_cast<world::IPlayerControlObject*>(\n            getVehicle()->queryInterface(world::IID_IPlayerControlObject));  \n        for (int slot = 0; slot < 3; ++slot)\n"
+    },
+    {
+      "new": "            world::IObject* const object = control->getActiveWeapon(slot); // [CHOSEN, not recovered] local weapon object name\n            if (object) // [CHOSEN, not recovered] nested object pointer check\n",
+      "old": "            world::IObject* const object = control->getActiveWeapon(slot);\n            if (object)\n"
+    },
+    {
+      "new": "                world::IWeaponObject* const weapon = static_cast<world::IWeaponObject*>( // [CHOSEN, not recovered] local name and cast form\n                    object->queryInterface(world::IID_IWeaponObject)); // [CHOSEN, not recovered] query through named object\n                if ((remote && weapon->needsReload()) || weapon->getHasHeat() || // [CHOSEN, not recovered] grouping of weapon state tests\n                    weapon->isReloading() || (!remote && weapon->isWaitingForMissileConfirm())) // [CHOSEN, not recovered] retain repeated remote test and grouping\n",
+      "old": "                world::IWeaponObject* const weapon = static_cast<world::IWeaponObject*>(\n                    object->queryInterface(world::IID_IWeaponObject));  \n                if ((remote && weapon->needsReload()) || weapon->getHasHeat() ||\n                    weapon->isReloading() || (!remote && weapon->isWaitingForMissileConfirm()))\n"
+    },
+    {
+      "new": "                    const io::PlayerInputMap fire = weapon->getFireInput(); // [CHOSEN, not recovered] local fire input name\n                    const io::PlayerInputMap& altFire = weapon->getAltFireInput(); // [CHOSEN, not recovered] reference inferred from early stack slot\n                    if (fire != io::PINone && weapon->launchesProjectile(0)) // [CHOSEN, not recovered] named sentinel and combined test\n                        input.setInput(fire, false); // [CHOSEN, not recovered] local fire input name\n                    if (altFire != io::PINone && weapon->launchesProjectile(1)) // [CHOSEN, not recovered] named sentinel and combined test\n                        input.setInput(altFire, false); // [CHOSEN, not recovered] local alternate fire input name\n",
+      "old": "                    const io::PlayerInputMap fire = weapon->getFireInput();\n                    const io::PlayerInputMap altFire = weapon->getAltFireInput();\n                    if (fire != static_cast<io::PlayerInputMap>(64) && weapon->launchesProjectile(0))\n                        input.setInput(fire, false);\n                    if (altFire != static_cast<io::PlayerInputMap>(64) && weapon->launchesProjectile(1))\n                        input.setInput(altFire, false);\n"
+    },
+    {
+      "new": "bool Player::_setVehicle(world::IObject* vehicle, int seat) // [CHOSEN, not recovered] parameter names from existing reconstruction\n",
+      "old": "bool Player::_setVehicle(world::IObject* vehicle, int seat)\n"
+    },
+    {
+      "new": "    world::IObject* const oldVehicle = weakObject(m_vehicleWeak); // [CHOSEN, not recovered] existing helper and local name\n\n    if (!vehicle) // [CHOSEN, not recovered] null branch first for temporary order\n    {\n",
+      "old": "    world::IObject* oldVehicle = 0;\n    if (m_vehicleWeak)\n        oldVehicle = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;\n\n    if (vehicle)\n    {\n"
+    },
+    {
+      "new": "        world::IObject* const freeCamera = weakObject(m_freeCameraWeak); // [CHOSEN, not recovered] existing helper and local name\n        if (oldVehicle && oldVehicle->getTemplate()->getClassID() == world::CID_FreeCameraTemplate) // [CHOSEN, not recovered] combined test and local name\n            return true; // [CHOSEN, not recovered] early return shares success exit\n",
+      "old": "         \n        world::IPlayerControlObject* pco = 0;\n        for (world::IObject* node = vehicle; node; node = world::object_detail::LayoutAccess::parent(node))\n        {\n            pco = static_cast<world::IPlayerControlObject*>(\n                      node->queryInterface(world::IID_IPlayerControlObject));\n            if (pco)\n                break;\n        }\n"
+    },
+    {
+      "new": "        if (oldVehicle == getDefaultVehicle()) // [CHOSEN, not recovered] local name for saved vehicle\n            setDefaultVehicle(0); // [CHOSEN, not recovered] null pointer literal spelling\n",
+      "old": "        m_inputId = seat;                                              \n"
+    },
+    {
+      "new": "        *reinterpret_cast<WeakPtr<world::IObject>*>(&m_vehicleWeak) = WeakPtr<world::IObject>(); // [CHOSEN, not recovered] weak storage cast and empty temporary\n        m_camera = 0; // [CHOSEN, not recovered] null pointer literal spelling\n",
+      "old": "        WeakPtr<world::IObject> handle = vehicle->getWeakPtr();        \n        void* block = handle.m_ctrl;\n        handle.m_ctrl = 0;\n        if (block)\n            ++(*reinterpret_cast<int*>(block));\n        if (m_vehicleWeak)\n        {\n            int* old = reinterpret_cast<int*>(m_vehicleWeak);\n            if ((*old)-- == 1)\n                ::operator delete(m_vehicleWeak);\n        }\n        m_vehicleWeak = block;\n        if (block)\n        {\n            int* n = reinterpret_cast<int*>(block);\n            if ((*n)-- == 1)\n                ::operator delete(block);\n        }\n"
+    },
+    {
+      "new": "        if (freeCamera && !freeCamera->isObjectDestroyed()) // [CHOSEN, not recovered] combined test and local name\n            game->enterVehicle(this, weakObject(m_freeCameraWeak), false); // [CHOSEN, not recovered] existing helper for repeated camera read\n    }\n    else // [CHOSEN, not recovered] separate assignment paths share return\n    {\n        world::IPlayerControlObject* const pco = playerControlObjectFrom(vehicle); // [CHOSEN, not recovered] existing helper for parent traversal\n        BF_ASSERT(pco); // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
+      "old": "         \n        world::IObject* now = 0;\n        if (m_vehicleWeak)\n            now = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;\n        now->handleMessage(static_cast<world::TemplateMessage>(2), this, false);    \n"
+    },
+    {
+      "new": "        m_inputId = seat; // [CHOSEN, not recovered] seat parameter name retained\n        *reinterpret_cast<WeakPtr<world::IObject>*>(&m_vehicleWeak) = vehicle->getWeakPtr(); // [CHOSEN, not recovered] cast for weak pointer assignment\n        weakObject(m_vehicleWeak)->handleMessage(static_cast<world::TemplateMessage>(2), this, false); // [CHOSEN, not recovered] existing helper and message cast spelling\n        weakObject(m_vehicleWeak)->handleMessage(static_cast<world::TemplateMessage>(4), this, false); // [CHOSEN, not recovered] existing helper and message cast spelling\n",
+      "old": "        now = 0;\n        if (m_vehicleWeak)\n            now = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;\n        now->handleMessage(static_cast<world::TemplateMessage>(4), this, false);\n"
+    },
+    {
+      "new": "        m_camera = pco->getActiveCamera(); // [CHOSEN, not recovered] local control pointer name inferred\n        if (m_camera) // [CHOSEN, not recovered] implicit camera pointer test\n            m_camera->resetCameraView(true); // [CHOSEN, not recovered] boolean argument spelling inferred\n",
+      "old": "        m_camera = static_cast<world::ICameraObject*>(pco->getActiveCamera());       \n        if (m_camera)\n            m_camera->resetCameraView(true);                            \n        return true;\n"
+    },
+    {
+      "new": "    return true; // [CHOSEN, not recovered] shared success return spelling\n",
+      "old": "     \n    world::IObject* freeCamera = 0;\n    if (m_freeCameraWeak)\n        freeCamera = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;\n\n    if (oldVehicle &&\n        oldVehicle->getTemplate()->getClassID() == world::CID_FreeCameraTemplate)\n        return true;                                                   \n\n    if (oldVehicle == getDefaultVehicle())                             \n        setDefaultVehicle(0);                                          \n\n    if (m_vehicleWeak)\n    {\n        int* old = reinterpret_cast<int*>(m_vehicleWeak);\n        if ((*old)-- == 1)\n            ::operator delete(m_vehicleWeak);\n    }\n    m_vehicleWeak = 0;\n    m_camera = 0;                                                      \n\n    if (freeCamera && !freeCamera->isObjectDestroyed())                 \n    {\n         \n         \n        world::IObject* currentFreeCamera = 0;\n        if (m_freeCameraWeak)\n            currentFreeCamera = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;\n        game->enterVehicle(this, currentFreeCamera, false);             \n    }\n\n    return true;     \n"
     }
   ],
   "version": 1

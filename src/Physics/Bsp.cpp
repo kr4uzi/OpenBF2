@@ -591,6 +591,91 @@ bool Bsp::build(const std::vector<Vec3>* vertices, const std::vector<CollisionFa
 }
 
 
+namespace {
+inline Vec3 vectorNegated(const Vec3& v) // [CHOSEN, not recovered] invented helper, name and signature guessed
+/* RECON: unverified */ {
+    return Vec3(-v.x, -v.y, -v.z); // [CHOSEN, not recovered] body of the invented helper
+}
+
+inline void assignVector(Vec3& self, const Vec3& rhs) // [CHOSEN, not recovered] invented helper, mirrors vec4Assign
+/* RECON: unverified */ {
+    self.x = rhs.x; // [CHOSEN, not recovered] body of the invented helper
+    self.y = rhs.y; // [CHOSEN, not recovered] body of the invented helper
+    self.z = rhs.z; // [CHOSEN, not recovered] body of the invented helper
+}
+
+inline bool isInsideBounds(const LocalBoundingBox& bounds, const Vec3& point) // [CHOSEN, not recovered] invented helper, name and signature guessed
+/* RECON: unverified */ {
+    return point.x >= bounds.m_min.x && point.y >= bounds.m_min.y && point.z >= bounds.m_min.z // [CHOSEN, not recovered] body of the invented helper
+        && point.x <= bounds.m_max.x && point.y <= bounds.m_max.y && point.z <= bounds.m_max.z; // [CHOSEN, not recovered] body of the invented helper
+}
+}
+
+
+const BspNode::Face* BspNode::getClosestFace(Context& context, const LocalBoundingBox& bounds) const // [CHOSEN, not recovered] place in file chosen for register state
+/* RECON: different 33:39385 */ {
+    if (!rayIntersectsBoundingBox(context.origin, context.inverseDirection, bounds)) return 0;
+    if (!faceCount)
+    {
+        LocalBoundingBox boxes[2];
+#if DEDICATED && !defined(_MSC_VER)
+
+
+        const Vec3 offset = vectorDifference(context.origin, planePoint);
+        const float* normal = &planeNormal.x; // [CHOSEN, not recovered] pointer access form chosen by trial
+        const float side = offset.x * normal[0] + offset.y * normal[1] + offset.z * normal[2]; // [CHOSEN, not recovered] pointer access form chosen by trial
+#else
+        const Vec3 offset(context.origin.x - planePoint.x, context.origin.y - planePoint.y,
+                              context.origin.z - planePoint.z);
+        const float side = offset.z * planeNormal.z + offset.x * planeNormal.x + offset.y * planeNormal.y;
+#endif
+        const BspNode* children[2];
+        if (side >= 0.0f)
+        {
+            children[0] = childNode2; children[1] = childNode1;
+            splitBoundingBox(&boxes[1], &boxes[0], bounds, *reinterpret_cast<const SplitPlane*>(&planePoint));
+        }
+        else
+        {
+            children[0] = childNode1; children[1] = childNode2;
+            splitBoundingBox(&boxes[0], &boxes[1], bounds, *reinterpret_cast<const SplitPlane*>(&planePoint));
+        }
+        for (int i = 0; i < 2; ++i)
+            if (children[i])
+            {
+                const Face* face = children[i]->getClosestFace(context, boxes[i]);
+                if (face) return face;
+            }
+        return 0;
+    }
+    context.closestAlong = FLT_MAX;
+    const Face* closest = 0;
+    for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
+    {
+        const Face* face = faces[i];
+        BF_ASSERT(face); // [CHOSEN, not recovered] removed diagnostic, text guessed
+        Vec3 hit(0.0f, 0.0f, 0.0f);
+        const Vec3 normal = context.backFaces
+            ? vectorNegated(face->normal) // [CHOSEN, not recovered] call of an invented helper
+            : Vec3(face->normal.x, face->normal.y, face->normal.z); // [CHOSEN, not recovered] statement form chosen by trial
+        float planeDistance, along;
+        const std::vector<Vec3>& vertices = *context.vertices;
+        if (checkFaceAndEdgeCollision(vertices[face->v0], vertices[face->v1], vertices[face->v2],
+            normal, context.origin, context.end, hit, planeDistance, along, context.noFacingFilter, 0.0f)
+            && along < context.closestAlong
+            && isInsideBounds(bounds, hit)) // [CHOSEN, not recovered] call of an invented helper
+        {
+            closest = face;
+            context.closestAlong = along;
+            context.closestPlaneDistance = planeDistance;
+            assignVector(context.closestPoint, hit); // [CHOSEN, not recovered] call of an invented helper
+            if (context.firstHit) break; // [CHOSEN, not recovered] break instead of return closest guessed
+        }
+    }
+    return closest;
+}
+
+
 void BspNode::printInfo(int depth)
 /* RECON: different 33:61224 */ {
     static char str[2048];
@@ -690,68 +775,6 @@ bool rayIntersectsBoundingBox(const Vec3& origin, const Vec3& inverseDirection,
     if (low > minimum) minimum = low;
     if (high < maximum) maximum = high;
     return minimum <= 1.0f && maximum >= 0.0f;
-}
-
- 
-const BspNode::Face* BspNode::getClosestFace(Context& context, const LocalBoundingBox& bounds) const
-/* RECON: different 33:39385 */ {
-    if (!rayIntersectsBoundingBox(context.origin, context.inverseDirection, bounds)) return 0;
-    if (!faceCount)
-    {
-        LocalBoundingBox boxes[2];
-#if DEDICATED && !defined(_MSC_VER)
-         
-        
-        const float side=(((((((((context.origin.x))-((planePoint.x))))*((planeNormal.x))))+((((((context.origin.y))-((planePoint.y))))*((planeNormal.y))))))+((((((context.origin.z))-((planePoint.z))))*((planeNormal.z)))));
-#else
-        const Vec3 offset(context.origin.x - planePoint.x, context.origin.y - planePoint.y,
-                              context.origin.z - planePoint.z);
-        const float side = offset.z * planeNormal.z + offset.x * planeNormal.x + offset.y * planeNormal.y;
-#endif
-        const BspNode* children[2];
-        const SplitPlane plane = {planePoint, planeNormal};
-        if (!(side >= 0.0f))
-        {
-            children[0] = childNode1; children[1] = childNode2;
-            splitBoundingBox(&boxes[0], &boxes[1], bounds, plane);
-        }
-        else
-        {
-            children[0] = childNode2; children[1] = childNode1;
-            splitBoundingBox(&boxes[1], &boxes[0], bounds, plane);
-        }
-        for (int i = 0; i < 2; ++i)
-            if (children[i])
-            {
-                const Face* face = children[i]->getClosestFace(context, boxes[i]);
-                if (face) return face;
-            }
-        return 0;
-    }
-    context.closestAlong = FLT_MAX;
-    const Face* closest = 0;
-    for (unsigned int i = 0; i < static_cast<unsigned int>(faceCount); ++i)
-    {
-        const Face* face = faces[i];
-        Vec3 hit(0.0f, 0.0f, 0.0f);
-        const Vec3 normal = context.backFaces
-            ? Vec3(-face->normal.x, -face->normal.y, -face->normal.z) : face->normal;
-        float planeDistance, along;
-        const std::vector<Vec3>& vertices = *context.vertices;
-        if (checkFaceAndEdgeCollision(vertices[face->v0], vertices[face->v1], vertices[face->v2],
-            normal, context.origin, context.end, hit, planeDistance, along, context.noFacingFilter, 0.0f)
-            && along < context.closestAlong
-            && hit.x >= bounds.m_min.x && hit.y >= bounds.m_min.y && hit.z >= bounds.m_min.z
-            && hit.x <= bounds.m_max.x && hit.y <= bounds.m_max.y && hit.z <= bounds.m_max.z)
-        {
-            context.closestAlong = along;
-            context.closestPoint = hit;
-            context.closestPlaneDistance = planeDistance;
-            closest = face;
-            if (context.firstHit) return face;
-        }
-    }
-    return closest;
 }
 
 

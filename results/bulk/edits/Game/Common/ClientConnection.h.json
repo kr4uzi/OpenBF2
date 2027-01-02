@@ -11,6 +11,18 @@
     {
       "new": "      int                  m_dword10;\n      world::IPlayer*      m_player;\n",
       "old": "      world::IPlayer*      m_player;\n      int                  m_dword10;\n"
+    },
+    {
+      "new": "    PacketStatus() // [CHOSEN, not recovered] group the five initial zero stores\n        : m_dword0C(0), m_eventCount(0), m_blockIndex(0), // [CHOSEN, not recovered] constructor form for consecutive zero stores\n          m_dword18(0), m_streamManagerMask(0) {} // [CHOSEN, not recovered] constructor form for remaining zero stores\n\n    int           m_packetId; // [CHOSEN, not recovered] sequence name and signedness inferred\n    double        m_sendTime; // [CHOSEN, not recovered] name inferred from exact time store\n    unsigned int  m_dword0C; // [CHOSEN, not recovered] unsigned word for first zero\n",
+      "old": "     \n     \n    unsigned char m_opaque00[16];         \n"
+    },
+    {
+      "new": "    unsigned int  m_dword18; // [CHOSEN, not recovered] unsigned word for fourth zero\n",
+      "old": "    unsigned char m_opaque18[4];          \n"
+    },
+    {
+      "new": "    unsigned char m_opaque20[8]; // [CHOSEN, not recovered] unknown words retained as byte array\n    int           m_dword28; // [CHOSEN, not recovered] second sequence store signedness inferred\n    unsigned char m_byte2C; // [CHOSEN, not recovered] trailing byte name and signedness inferred\n",
+      "old": "    unsigned char m_opaque20[16];         \n"
     }
   ],
   "version": 1

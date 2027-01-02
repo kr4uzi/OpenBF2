@@ -220,6 +220,75 @@ void ObjectTemplateAdm::deleteObject(world::IObject* object)
  
  
 
+inline void clearMatrixRows(Mat4& matrix)  // [CHOSEN, not recovered] move existing helper for inlining
+/* RECON: unverified */ {  // [CHOSEN, not recovered] existing helper moved before first use
+    float* row = matrix.m;  // [CHOSEN, not recovered] existing helper moved before first use
+    for (int i = 3; i != -1; --i, row += 4)  // [CHOSEN, not recovered] existing helper moved before first use
+    {  // [CHOSEN, not recovered] existing helper moved before first use
+        row[0] = 0.0f;  // [CHOSEN, not recovered] existing helper moved before first use
+        row[1] = 0.0f;  // [CHOSEN, not recovered] existing helper moved before first use
+        row[2] = 0.0f;  // [CHOSEN, not recovered] existing helper moved before first use
+        row[3] = 0.0f;  // [CHOSEN, not recovered] existing helper moved before first use
+    }  // [CHOSEN, not recovered] existing helper moved before first use
+}  // [CHOSEN, not recovered] existing helper moved before first use
+
+inline void setMatrixRow(float* row, float x, float y, float z, float w)  // [CHOSEN, not recovered] overload for explicit row destinations
+/* RECON: unverified */ {  // [CHOSEN, not recovered] local row assignment helper
+    row[0] = x;  // [CHOSEN, not recovered] local row assignment helper
+    row[1] = y;  // [CHOSEN, not recovered] local row assignment helper
+    row[2] = z;  // [CHOSEN, not recovered] local row assignment helper
+    row[3] = w;  // [CHOSEN, not recovered] local row assignment helper
+}  // [CHOSEN, not recovered] local row assignment helper
+
+world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate,  // [CHOSEN, not recovered] placement chosen for scratch registers
+                                                const Vec3& position, const Vec3& rotation)
+/* RECON: different 33:28567 */ {
+    std::string unused;  // [CHOSEN, not recovered] original string purpose unknown
+    Vec3 objectPosition;  // [CHOSEN, not recovered] first zeroed triple suggests position
+    Vec3 objectRotation;  // [CHOSEN, not recovered] second zeroed triple suggests rotation
+    world::IObject* object = 0;  // [CHOSEN, not recovered] initial pointer value unobservable
+    if (!objectTemplate)  // [CHOSEN, not recovered] handle null template on entry
+    {
+        activateObject(0, false);  // [CHOSEN, not recovered] first null activation on missing template
+        return 0;  // [CHOSEN, not recovered] return immediately for missing template
+    }
+    world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);
+    if (!world::objectTemplateManager->getActiveObjectTemplate())  // [CHOSEN, not recovered] exit early for missing active template
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Could not activate template " << objectTemplate->getName();  // [CHOSEN, not recovered] removed diagnostic, text guessed
+        activateObject(0, false);  // [CHOSEN, not recovered] separate activation on failed selection
+        return 0;  // [CHOSEN, not recovered] separate return on failed selection
+    }
+    object = world::objectTemplateManager->getActiveObjectTemplate()->createObject();
+    if (object)
+    {
+        object->setAbsolutePosition(position);
+        const Mat4& transform = object->getParent() ? object->getRelativeTransformation()  // [CHOSEN, not recovered] bind selected transform by reference
+                                                     : object->getAbsoluteTransformation();  // [CHOSEN, not recovered] conditional source selection form
+        Mat4 m;
+        float* rows = m.m;  // [CHOSEN, not recovered] keep destination across initialization loop
+        clearMatrixRows(m);  // [CHOSEN, not recovered] use same file's clearing loop
+        const float* row = transform.m;  // [CHOSEN, not recovered] access four rows through pointer
+        setMatrixRow(rows, row[0], row[1], row[2], row[3]);  // [CHOSEN, not recovered] local overload for first row
+        setMatrixRow(rows + 4, row[4], row[5], row[6], row[7]);  // [CHOSEN, not recovered] local overload for second row
+        setMatrixRow(rows + 8, row[8], row[9], row[10], row[11]);  // [CHOSEN, not recovered] local overload for third row
+        setMatrixRow(rows + 12, row[12], row[13], row[14], row[15]);  // [CHOSEN, not recovered] local overload for last row
+        const float x = -rotation.x;  // [CHOSEN, not recovered] read negated angles in vector order
+        const float y = -rotation.y;  // [CHOSEN, not recovered] read negated angles in vector order
+        const float z = -rotation.z;  // [CHOSEN, not recovered] read negated angles in vector order
+        setRotationZXY(m, z, y, x);  // [CHOSEN, not recovered] pass named negated angles
+        if (object->getParent())
+            object->setRelativeTransformation(m);
+        else
+            object->setAbsoluteTransformation(m);
+        object->updateFlags(0x20000u, 0u);
+        object->init();
+    }
+    activateObject(object, false);  // [CHOSEN, not recovered] activation shared after creation attempt
+    return object;  // [CHOSEN, not recovered] share return for creation result
+}
+
+
 world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate)
 {
     Vec3 rotation;
@@ -242,41 +311,6 @@ world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* ob
     rotation.y = 0.0f;
     rotation.z = 0.0f;
     return createObject(objectTemplate, position, rotation);
-}
-
-
-world::IObject* ObjectTemplateAdm::createObject(const world::IObjectTemplate* objectTemplate,
-                                                const Vec3& position, const Vec3& rotation)
-/* RECON: different 33:28567 */ {
-    std::string unused;                               
-    world::IObject* object = 0;
-    if (objectTemplate)
-    {
-        world::objectTemplateManager->setActiveObjectTemplate(objectTemplate);            
-        if (world::objectTemplateManager->getActiveObjectTemplate())                      
-        {
-            object = world::objectTemplateManager->getActiveObjectTemplate()->createObject();    
-            if (object)
-            {
-                object->setAbsolutePosition(position);                                     
-                Mat4 m = object->getParent() ? object->getRelativeTransformation()         
-                                             : object->getAbsoluteTransformation();        
-                 
-                 
-                setRotationZXY(m, -rotation.z, -rotation.y, -rotation.x);
-                if (object->getParent())
-                    object->setRelativeTransformation(m);                                  
-                else
-                    object->setAbsoluteTransformation(m);                                  
-                object->updateFlags(0x20000u, 0u);                                         
-                object->init();                                                            
-            }
-            activateObject(object, false);
-            return object;
-        }
-    }
-    activateObject(0, false);
-    return 0;
 }
 
 
@@ -1590,18 +1624,6 @@ void ObjectTemplateAdm::saveSpawners(bool spawnPoints, bool objectSpawners, bool
     }
 }
 
-
-inline void clearMatrixRows(Mat4& matrix)
-/* RECON: unverified */ {
-    float* row = matrix.m;
-    for (int i = 3; i != -1; --i, row += 4)
-    {
-        row[0] = 0.0f;
-        row[1] = 0.0f;
-        row[2] = 0.0f;
-        row[3] = 0.0f;
-    }
-}
 
 inline void setMatrixRow(Mat4& matrix, int index, float x, float y, float z, float w)
 /* RECON: unverified */ {

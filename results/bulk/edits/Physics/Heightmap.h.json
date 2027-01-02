@@ -3,6 +3,10 @@
     {
       "new": "    virtual ~IHeightmap();                                               \n",
       "old": "    virtual ~IHeightmap() {}                                               \n"
+    },
+    {
+      "new": "    void createWaterQuadTree(); // [CHOSEN, not recovered] void inferred from missing result setup\n",
+      "old": "    intptr_t createWaterQuadTree();               \n"
     }
   ],
   "version": 1

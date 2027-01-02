@@ -11,6 +11,46 @@
     {
       "new": "    }\n#endif\n    return 0;\n}\n\n}  \n}  \n",
       "old": "    }\n#endif\n}\n\n}  \n}  \n"
+    },
+    {
+      "new": "#include \"../../Core/SettingsRepostitory.h\"\n#include \"../../Core/Debug.h\" // [CHOSEN, not recovered] include for inferred error logging\n#include \"CommandLineJoin.h\"                          \n",
+      "old": "#include \"../../Core/SettingsRepostitory.h\"\n#include \"CommandLineJoin.h\"                          \n"
+    },
+    {
+      "new": "bool BF2::init(const std::string& commandLine) // [CHOSEN, not recovered] retained command line parameter name\n",
+      "old": "bool BF2::init(const std::string& commandLine)\n"
+    },
+    {
+      "new": "    m_engine = new BF2Engine(this); // [CHOSEN, not recovered] retained member name at offset zero\n    if (!m_engine) // [CHOSEN, not recovered] retained allocation failure guard\n        return false; // [CHOSEN, not recovered] retained early failure return\n",
+      "old": "    m_engine = new BF2Engine(this);                  \n    if (!m_engine)\n        return false;\n"
+    },
+    {
+      "new": "    if (!m_engine->init(commandLine)) // [CHOSEN, not recovered] retained initialization failure guard\n        return false; // [CHOSEN, not recovered] retained early failure return\n",
+      "old": "    if (!m_engine->init(commandLine))\n        return false;\n"
+    },
+    {
+      "new": "#if defined(_WIN32) && !DEDICATED // [CHOSEN, not recovered] retained Windows client guard\n    EnumerateLoadedModules(GetCurrentProcess(), lockLoadedModule, 0); // [CHOSEN, not recovered] retained Windows client module handling\n    trimOtherProcessesAndFileCache(); // [CHOSEN, not recovered] retained Windows client cache handling\n#endif // [CHOSEN, not recovered] retained Windows client guard\n    memory::memory_update_modules(); // [CHOSEN, not recovered] implicit null argument retained\n",
+      "old": "#if defined(_WIN32) && !DEDICATED\n     \n     \n     \n    EnumerateLoadedModules(GetCurrentProcess(), lockLoadedModule, 0);\n    trimOtherProcessesAndFileCache();\n#endif\n    memory::memory_update_modules();\n"
+    },
+    {
+      "new": "    const bool hasLevel = !settings->stringGet(\"GSLoadLevel\", \"\").empty(); // [CHOSEN, not recovered] empty literal and named emptiness test\n    const bool hasJoin = !settings->stringGet(\"GSJoinAddress\", \"\").empty(); // [CHOSEN, not recovered] empty literal and named emptiness test\n    const bool playNow = settings->intGet(\"playNow\", 0) == 1; // [CHOSEN, not recovered] retained named integer comparison\n",
+      "old": "     \n    const bool hasLevel  = !settings->stringGet(\"GSLoadLevel\",   std::string()).empty();\n    const bool hasJoin   = !settings->stringGet(\"GSJoinAddress\", std::string()).empty();\n    const bool playNow   =  settings->intGet(\"playNow\", 0) == 1;\n"
+    },
+    {
+      "new": "    m_engine->getMenuActive(); // [CHOSEN, not recovered] retained discarded menu result\n",
+      "old": "    m_engine->getMenuActive();                       \n                                                     \n                                                     \n                                                     \n                                                     \n"
+    },
+    {
+      "new": "    if (settings->boolGet(\"GSDedicated\", false) || hasLevel || hasJoin || playNow) // [CHOSEN, not recovered] retained short circuit expression\n",
+      "old": "    bool startImmediately = false;\n     \n     \n     \n    if (settings->boolGet(\"GSDedicated\", false) || hasLevel || hasJoin || playNow)\n        startImmediately = true;\n\n    if (startImmediately)\n"
+    },
+    {
+      "new": "        BF_ASSERT(m_engine); // [CHOSEN, not recovered] removed diagnostic, text guessed\n        const bool started = m_engine->startGame(false, true); // [CHOSEN, not recovered] retained named game start result\n#if defined(__APPLE__) && !DEDICATED // [CHOSEN, not recovered] retained Apple client guard\n        bf2warmup::startResult(started); // [CHOSEN, not recovered] retained Apple client warmup callback\n#else // [CHOSEN, not recovered] retained other platform handling\n        (void)started; // [CHOSEN, not recovered] retained unused result cast\n#endif // [CHOSEN, not recovered] retained Apple client guard\n",
+      "old": "        const bool started = m_engine->startGame(false, true);    \n                                                     \n#if defined(__APPLE__) && !DEDICATED\n        bf2warmup::startResult(started);             \n#else\n        (void)started;\n#endif\n"
+    },
+    {
+      "new": "#if defined(_WIN32) && !DEDICATED // [CHOSEN, not recovered] retained Windows client guard\n    if (Window* window = m_engine->getWindow()) // [CHOSEN, not recovered] retained Windows client window check\n        window->addMessageHandler(bf2MessageHandler); // [CHOSEN, not recovered] retained Windows client message handler\n#elif (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED // [CHOSEN, not recovered] retained Apple and Linux client guard\n    if (Window* window = m_engine->getWindow()) // [CHOSEN, not recovered] retained native client window check\n        window->addMessageHandler(bf2MessageHandler); // [CHOSEN, not recovered] retained native client message handler\n#endif // [CHOSEN, not recovered] retained client window guards\n",
+      "old": "#if defined(_WIN32) && !DEDICATED\n     \n     \n    if (Window* window = m_engine->getWindow())\n        window->addMessageHandler(bf2MessageHandler);\n#elif (defined(__APPLE__) || defined(BF2_LINUX_CLIENT)) && !DEDICATED\n     \n    if (Window* window = m_engine->getWindow())\n        window->addMessageHandler(bf2MessageHandler);\n#endif\n"
     }
   ],
   "version": 1

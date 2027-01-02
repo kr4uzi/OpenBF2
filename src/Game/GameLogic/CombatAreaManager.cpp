@@ -11,7 +11,7 @@
 #include "../../Core/StringUtil.h"           
 #include "../../Physics/HeightmapCluster.h"    
 #include "../../Physics/Heightmap.h"           
-
+#include "../../Core/Debug.h" // [CHOSEN, not recovered] declaration for guessed diagnostic
 namespace dice {
 namespace hfe {
 
@@ -160,66 +160,76 @@ std::string CombatAreaManager::getActiveCombatAreaName()
  
  
 bool CombatAreaManager::isPlayerInside(world::IPlayer* player)
-/* RECON: different 33:33559 */ {
-    if (!player)
+{
+    if (!player) // [CHOSEN, not recovered] separate guard for null player
         return false;
 
-    if (!player->getVehicle())
+    if (!player->getVehicle()) // [CHOSEN, not recovered] separate guard for missing vehicle
         return false;
-    if (!player->getVehicle()->queryInterface(world::IID_IPlayerControlObject))
-        return false;
-
-    const Vec3 position = player->getVehicle()->getAbsolutePosition();    
-
-     
-    bool inside = false;
-    bool anyApplies = false;
-    for (size_t i = 0; i < m_areas.size(); ++i)
+    if (!player->getVehicle()->queryInterface(world::IID_IPlayerControlObject)) // [CHOSEN, not recovered] test query result directly
     {
-        CombatArea* area = m_areas[i];
-        if (!area->m_isExclusion && area->checkIfActiveToPlayer(player))
-            anyApplies = true;
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Vehicle has no player control interface for player " << player; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        return false;
     }
 
-    if (!m_useCombatAreas || !anyApplies)
+    const Vec3 position = player->getVehicle()->getAbsolutePosition(); // [CHOSEN, not recovered] copy initialization of local position
+    bool inside = false; // [CHOSEN, not recovered] local name for result flag
+    bool anyApplies = false; // [CHOSEN, not recovered] local name for inclusion flag
+    for (size_t i = 0; i < m_areas.size(); ++i) // [CHOSEN, not recovered] unsigned index type and preincrement
     {
-        world::IHeightmap* heightmap =
-            static_cast<world::IHeightmapCluster*>(world::heightmapCluster)->getPrimaryHeightmap();
-        int dimX, dimZ;
+        CombatArea* area = m_areas[i]; // [CHOSEN, not recovered] name for indexed area pointer
+        if (!area->m_isExclusion) // [CHOSEN, not recovered] nested tests preserve separate reloads
+        {
+            if (area->checkIfActiveToPlayer(player)) // [CHOSEN, not recovered] nested activity test form
+                anyApplies = true;
+        }
+    }
+
+    if (!m_useCombatAreas || !anyApplies) // [CHOSEN, not recovered] combined heightmap fallback condition
+    {
+        world::IHeightmap* heightmap = // [CHOSEN, not recovered] local for primary heightmap
+            static_cast<world::IHeightmapCluster*>(world::heightmapCluster)->getPrimaryHeightmap(); // [CHOSEN, not recovered] cluster cast follows AI sibling
+        int dimX, dimZ; // [CHOSEN, not recovered] names for heightmap dimensions
         heightmap->getSize(dimX, dimZ);
 
-        if (position.x < -dimX || position.z < -dimZ ||
-            position.x > dimX || position.z > dimZ)
+        if (position.x < -dimX || position.z < -dimZ || // [CHOSEN, not recovered] combined bounds test form
+            position.x > dimX || position.z > dimZ) // [CHOSEN, not recovered] upper bounds share same return
             return false;
         return true;
     }
 
-         
-    for (unsigned int i = 0; i < m_areas.size(); ++i)
+    for (unsigned int i = 0; i < m_areas.size(); ++i) // [CHOSEN, not recovered] unsigned index type and preincrement
     {
-        CombatArea* area = m_areas[i];
-        if (area->m_isExclusion || !area->checkIfActiveToPlayer(player))
-            continue;
-        const int hit = static_cast<unsigned char>(area->m_isPolygon)
-            ? area->checkPositionPolygon(position) : area->checkPositionRect(position);
-        if (static_cast<unsigned char>(hit))
-            inside = true;
+        CombatArea* area = m_areas[i]; // [CHOSEN, not recovered] name for indexed area pointer
+        if (!area->m_isExclusion) // [CHOSEN, not recovered] nested tests preserve separate reloads
+        {
+            if (area->checkIfActiveToPlayer(player)) // [CHOSEN, not recovered] nested activity test form
+            {
+                const Vec3& pos = position; // [CHOSEN, not recovered] share position address before shape test
+                const int hit = static_cast<unsigned char>(area->m_isPolygon) // [CHOSEN, not recovered] byte cast follows AI sibling
+                    ? area->checkPositionPolygon(pos) : area->checkPositionRect(pos); // [CHOSEN, not recovered] conditional expression follows AI sibling
+                if (static_cast<unsigned char>(hit)) // [CHOSEN, not recovered] byte test follows AI sibling
+                    inside = true;
+            }
+        }
     }
 
-         
-    for (unsigned int i = 0; i < m_areas.size(); ++i)
+    for (unsigned int i = 0; i < m_areas.size(); ++i) // [CHOSEN, not recovered] unsigned index type and preincrement
     {
-        CombatArea* area = m_areas[i];
-        if (!area->m_isExclusion || !area->checkIfActiveToPlayer(player))
-            continue;
-        const int hit = static_cast<unsigned char>(area->m_isPolygon)
-            ? area->checkPositionPolygon(position) : area->checkPositionRect(position);
-        if (static_cast<unsigned char>(hit))
-            inside = false;
+        CombatArea* area = m_areas[i]; // [CHOSEN, not recovered] name for indexed area pointer
+        if (area->m_isExclusion) // [CHOSEN, not recovered] nested tests preserve separate reloads
+        {
+            if (area->checkIfActiveToPlayer(player)) // [CHOSEN, not recovered] nested activity test form
+            {
+                const Vec3& pos = position; // [CHOSEN, not recovered] share position address before shape test
+                const int hit = static_cast<unsigned char>(area->m_isPolygon) // [CHOSEN, not recovered] byte cast follows AI sibling
+                    ? area->checkPositionPolygon(pos) : area->checkPositionRect(pos); // [CHOSEN, not recovered] conditional expression follows AI sibling
+                if (static_cast<unsigned char>(hit)) // [CHOSEN, not recovered] byte test follows AI sibling
+                    inside = false;
+            }
+        }
     }
     return inside;
-
-     
 }
 
  

@@ -2173,6 +2173,74 @@ TerrainContactHeight Heightmap::getHeightInLocalCoords(float x, float z) const
 
  
  
+template <class T> // [CHOSEN, not recovered] by-value helper template inferred
+static inline T waterMaximum(T a, T b) // [CHOSEN, not recovered] helper name and parameters guessed
+/* RECON: unverified */ { return a > b ? a : b; } // [CHOSEN, not recovered] comparison form for inlined maximum
+
+template <class T> // [CHOSEN, not recovered] by-value helper template inferred
+static inline T waterMinimum(T a, T b) // [CHOSEN, not recovered] helper name and parameters guessed
+/* RECON: unverified */ { return a < b ? a : b; } // [CHOSEN, not recovered] comparison form for inlined minimum
+
+void Heightmap::createWaterQuadTree() // [CHOSEN, not recovered] void inferred, placement before grid getter guessed
+/* RECON: different 33:14901 */ {
+    const int levels = m_quadTreeLevels - 1; // [CHOSEN, not recovered] name for decremented level count
+    if (!m_waterQuadTree)
+    {
+        m_waterQuadTree = new unsigned char*[levels];
+        BF_ASSERT(m_waterQuadTree); // [CHOSEN, not recovered] removed diagnostic, text guessed
+        for (int i = 0; i < levels; ++i) // [CHOSEN, not recovered] counted loop syntax inferred
+            m_waterQuadTree[i] = 0;
+    }
+
+    for (int level = levels - 1; level >= 0; --level) // [CHOSEN, not recovered] countdown loop syntax inferred
+    {
+        const int dim = 1 << level; // [CHOSEN, not recovered] local name for shifted dimension
+        if (!m_waterQuadTree[level])
+            m_waterQuadTree[level] = new unsigned char[dim * dim];
+        for (int cz = 0; cz < dim; ++cz) // [CHOSEN, not recovered] row loop syntax inferred
+        {
+            for (int cx = 0; cx < dim; ++cx) // [CHOSEN, not recovered] column loop syntax inferred
+            {
+                if (level == levels - 1) // [CHOSEN, not recovered] first level comparison expression inferred
+                {
+                    float best = 0.0f; // [CHOSEN, not recovered] local name for floating maximum
+                    for (int m = 0; m < 4; ++m) // [CHOSEN, not recovered] four samples, loop syntax inferred
+                    {
+                        const int x = m % 2 + 2 * cx - m_halfSizeX / 2; // [CHOSEN, not recovered] local follows horizontal calculation order
+                        const int z = m / 2 + 2 * cz - m_halfSizeZ / 2; // [CHOSEN, not recovered] local follows vertical calculation order
+                        const float w = getWaterLevelFromGrid(x, z); // [CHOSEN, not recovered] temporary for returned sample
+                        if (!(w < best)) // [CHOSEN, not recovered] unordered comparison follows floating select
+                            best = w;
+                    }
+#if DEDICATED && !defined(_MSC_VER)
+                    int q=((int)(((float)((((best))*((m_invScale.y))))))); // [CHOSEN, not recovered] retained dedicated cast spelling
+#else
+                    int q = static_cast<int>(best * m_invScale.y); // [CHOSEN, not recovered] other platform conversion retained
+#endif
+                    q = waterMaximum(0, q); // [CHOSEN, not recovered] inferred lower clamp helper call
+                    q = waterMinimum(q, 65280); // [CHOSEN, not recovered] inferred upper clamp helper call
+                    if (q & 255) // [CHOSEN, not recovered] low byte test form inferred
+                        q += 256;
+                    q >>= 8; // [CHOSEN, not recovered] in-place signed shift inferred
+                    m_waterQuadTree[level][cz * dim + cx] = static_cast<unsigned char>(q); // [CHOSEN, not recovered] separate leaf store inferred
+                }
+                else
+                {
+                    unsigned char best = 0; // [CHOSEN, not recovered] local name for child maximum
+                    for (int m = 0; m < 4; ++m) // [CHOSEN, not recovered] four children, loop syntax inferred
+                    {
+                        const int x = 2 * cx + m % 2; // [CHOSEN, not recovered] child column local inferred
+                        const int z = m / 2 + 2 * cz; // [CHOSEN, not recovered] child row local inferred
+                        const unsigned char h = m_waterQuadTree[level + 1][x + z * dim * 2]; // [CHOSEN, not recovered] child sample and multiplication grouping inferred
+                        best = waterMaximum(best, h); // [CHOSEN, not recovered] inferred by-value maximum call
+                    }
+                    m_waterQuadTree[level][cz * dim + cx] = best; // [CHOSEN, not recovered] separate parent store inferred
+                }
+            }
+        }
+    }
+}
+
 TerrainContactHeight Heightmap::getHeightInWorldCoords(float x, float z) const
 {
     return getHeightInLocalCoords(x - static_cast<float>(m_posX),
@@ -2436,70 +2504,6 @@ void Heightmap::compileWaterMeshesIntoHeightmap(std::vector<IObject*>& waterObje
  
  
  
-intptr_t Heightmap::createWaterQuadTree()
-/* RECON: different 33:14901 */ {
-    const int levels = m_quadTreeLevels - 1;
-    if (!m_waterQuadTree)
-    {
-        m_waterQuadTree = new unsigned char*[levels];
-        for (int i = 0; i < levels; ++i)
-            m_waterQuadTree[i] = 0;
-    }
-    intptr_t result = reinterpret_cast<intptr_t>(m_waterQuadTree);
-    const int finest = levels - 1;
-    for (int level = levels - 1; level >= 0; --level)
-    {
-        const int dim = 1 << level;
-        if (!m_waterQuadTree[level])
-            m_waterQuadTree[level] = new unsigned char[dim * dim];
-        for (int cz = 0; cz < dim; ++cz)
-        {
-            for (int cx = 0; cx < dim; ++cx)
-            {
-                unsigned char cell;
-                if (level == finest)
-                {
-                    float best = 0.0f;
-                    for (int m = 0; m <= 3; ++m)
-                    {
-                        const float w = getWaterLevelFromGrid(2 * cx + m % 2 - m_halfSizeX / 2,
-                                                              2 * cz + m / 2 - m_halfSizeZ / 2);
-                        if (!(best > w))
-                            best = w;
-                    }
-#if DEDICATED && !defined(_MSC_VER)
-                     
-                     
-                     
-                    int q=((int)(((float)((((best))*((m_invScale.y)))))));
-#else
-                    int q = static_cast<int>(best * m_invScale.y);
-#endif
-                    if (q < 0) q = 0;
-                    if (q > 65280) q = 65280;
-                    const int rounded = (q & 255) ? q + 256 : q;
-                    cell = static_cast<unsigned char>(rounded >> 8);
-                }
-                else
-                {
-                    unsigned char best = 0;
-                    for (int m = 0; m <= 3; ++m)
-                    {
-                        const unsigned char h =
-                            m_waterQuadTree[level + 1][2 * cx + m % 2 + 2 * dim * (2 * cz + m / 2)];
-                        if (h >= best)
-                            best = h;
-                    }
-                    cell = best;
-                }
-                m_waterQuadTree[level][cz * dim + cx] = cell;
-                result = cz * dim + cx;
-            }
-        }
-    }
-    return result;
-}
-
 }  
 }  
 }  

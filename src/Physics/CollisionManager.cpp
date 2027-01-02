@@ -106,24 +106,24 @@ CollisionManager::CollisionManager()
     }
 }
 
- 
 
- 
- 
 ICollisionManager::~ICollisionManager() {}
 CollisionManager::~CollisionManager()
-/* RECON: different 33:13349 33:15309 33:58612 */ {
-    eventManager->unregisterEvent(ECPhysics, 0);
-    eventManager->unregisterEventHandler(ECPhysics, this);
-    eventManager->unregisterEventHandler(ECCore, this);
+{
+    eventManager->unregisterEvent(ECPhysics, 0); // [CHOSEN, not recovered] retain event category spelling
+    eventManager->unregisterEventHandler(ECPhysics, this); // [CHOSEN, not recovered] retain implicit listener conversion
+    eventManager->unregisterEventHandler(ECCore, this); // [CHOSEN, not recovered] retain implicit listener conversion
 
-
-    for (std::map<std::string, std::vector<CollisionMeshTemplate*>,
-                  NoCaseStringCompare>::iterator it = m_collisionMeshTemplates.begin();
-         it != m_collisionMeshTemplates.end(); ++it)
+    for (std::map<std::string, std::vector<CollisionMeshTemplate*>, // [CHOSEN, not recovered] retain explicit map type
+                  NoCaseStringCompare>::iterator it = m_collisionMeshTemplates.begin(); // [CHOSEN, not recovered] keep iterator declaration in loop
+         it != m_collisionMeshTemplates.end(); ++it) // [CHOSEN, not recovered] retain prefix iterator increment
     {
-        for (int i = 0, count = static_cast<int>(it->second.size()); i < count; ++i)
-            delete it->second[i];                                    
+        const int count = static_cast<int>(it->second.size()); // [CHOSEN, not recovered] separate signed count like deleteCollisionMesh
+        for (int i = 0; i < count; ++i) // [CHOSEN, not recovered] keep index name and prefix increment
+        {
+            BF_ASSERT(i < static_cast<int>(it->second.size())); // [CHOSEN, not recovered] removed diagnostic, text guessed
+            delete it->second[i]; // [CHOSEN, not recovered] retain direct indexed delete
+        }
     }
 }
 

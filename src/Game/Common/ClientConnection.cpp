@@ -290,6 +290,23 @@ void ClientConnection::debugShowActiveGhosts()
 }
 
  
+void ClientConnection::outputStreamManagerStats() // [CHOSEN, not recovered] placed here for register state only
+/* RECON: different 33:59068 */ {
+    unsigned int i; // [CHOSEN, not recovered] one counter for both loops, same register
+    for (i = 0; i < m_streamManagerStats.size(); ++i)
+    {
+        BF_ASSERT(i < m_streamManagerStats.size()); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    }
+    for (i = 0; i < m_streamManagerStats.size(); ++i)
+    {
+        std::ostringstream text;
+        text.precision(2);
+        text << std::fixed;
+        text << static_cast<int>(m_streamManagerStats[i].m_opaque[1]) / (1024.0 * 1024.0); // [CHOSEN, not recovered] factor 2^-20 proven, written form chosen
+        BF_ASSERT(i < m_streamManagerStats.size()); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    }
+}
+
 void ClientConnection::setConnectionId(int connectionId)
 {
     m_connectionId = connectionId;                        
@@ -314,68 +331,55 @@ void ClientConnection::newPacket(int sizeBytes)
  
  
 bool ClientConnection::transmitMsgs()
-/* RECON: different 33:34916 */ {
-    if (m_sentData)                               
+{
+    if (m_sentData) // [CHOSEN, not recovered] early return for sent flag
         return true;
 
-     
-    if (m_player && !m_player->getIsRemote())     
+    if (m_player && !m_player->getIsRemote()) // [CHOSEN, not recovered] two tests joined by short circuit
     {
-        const int interpTime = io::networkManager->getInterpolationTime();            
-        const float latency = world::LatencyCompensation::getLocalLatency(m_player);  
-        m_playerActionManager->m_playerInterpolationTime =                            
-            static_cast<int>(latency * 1000.0f) + interpTime;                         
+        m_playerActionManager->m_playerInterpolationTime = // [CHOSEN, not recovered] single expression captures destination before call
+            io::networkManager->getInterpolationTime() + // [CHOSEN, not recovered] accessor for interpolation field load
+            static_cast<unsigned int>(world::LatencyCompensation::getLocalLatency(m_player) * 1000.0f); // [CHOSEN, not recovered] unsigned conversion and millisecond scale inferred
     }
 
-     
-     
-     
-    PacketStatus status;
-    unsigned int* const s = reinterpret_cast<unsigned int*>(&status);
-    s[3] = 0;                                     
-    s[4] = 0;                                     
-    s[5] = 0;                                     
-    s[6] = 0;                                     
-    s[7] = 0;                                     
+    PacketStatus status; // [CHOSEN, not recovered] default constructor for five zero stores
+    newPacket(m_packetSizeOverride);
 
-    newPacket(m_packetSizeOverride);              
+    status.m_packetId = m_dword78; // [CHOSEN, not recovered] inferred name for first sequence copy
+    status.m_dword28 = m_dword78; // [CHOSEN, not recovered] inferred name for second sequence copy
 
-    s[0]  = static_cast<unsigned int>(m_dword78);    
-    s[10] = static_cast<unsigned int>(m_dword78);    
+    m_dataBlockManager->update();
+    m_stringManager->update();
 
-    m_dataBlockManager->update();                 
-    m_stringManager->update();                    
-
-    const unsigned int count = static_cast<unsigned int>(m_streamManagers.size());    
-    const unsigned int reserved = m_bitStream->m_bitLimit - count;    
-    for (unsigned int i = 0; i < count; ++i)
+    unsigned int reserved = m_bitStream->m_bitLimit; // [CHOSEN, not recovered] separate local for initial limit load
+    reserved -= m_streamManagers.size(); // [CHOSEN, not recovered] subtraction written as compound assignment
+    for (unsigned int i = 0; i < m_streamManagers.size(); ++i) // [CHOSEN, not recovered] indexed loop with prefix increment
     {
-        m_bitStream->m_bitLimit = reserved + i;                        
-        IStreamManager* const mgr = m_streamManagers[i];
-        const unsigned int bits = mgr->transmit(m_bitStream, status, 0);     
-        if (mgr->getError())                                                
-            return false;                         
-        const unsigned int bytes = bits >> 3;
-        m_streamManagerStats[mgr->getStreamManagerId()].m_opaque[0]  = bytes;    
-        m_streamManagerStats[mgr->getStreamManagerId()].m_opaque[1] += bytes;    
+        m_bitStream->m_bitLimit = reserved + i; // [CHOSEN, not recovered] direct assignment to bit limit
+        const unsigned int bits = m_streamManagers[i]->transmit(m_bitStream, status, 0); // [CHOSEN, not recovered] local for returned bit count
+        if (m_streamManagers[i]->getError()) // [CHOSEN, not recovered] direct test and early return
+            return false;
+        const unsigned int bytes = bits >> 3; // [CHOSEN, not recovered] shifted byte count kept in local
+        m_streamManagerStats[m_streamManagers[i]->getStreamManagerId()].m_opaque[0] = bytes; // [CHOSEN, not recovered] nested indexing for current count
+        m_streamManagerStats[m_streamManagers[i]->getStreamManagerId()].m_opaque[1] += bytes; // [CHOSEN, not recovered] nested indexing for cumulative count
     }
 
-    if (m_bitStream->hasError())                  
+    if (m_bitStream->hasError()) // [CHOSEN, not recovered] inline accessor for error flag
     {
-        m_bitStream->clearError();                
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Bit stream error " << m_bitStream->getErrorStatus(); // [CHOSEN, not recovered] removed diagnostic, text guessed
+        m_bitStream->clearError(); // [CHOSEN, not recovered] existing accessor clears both error fields
         return false;
     }
 
-    if (status.m_streamManagerMask)               
+    if (status.m_streamManagerMask) // [CHOSEN, not recovered] implicit nonzero test on stream mask
     {
-         
-        *reinterpret_cast<double*>(&status.m_opaque00[4]) = g_system->getExactTime();    
-        m_packetStatuses.push_back(status);       
-        ++m_dword78;                              
+        status.m_sendTime = g_system->getExactTime(); // [CHOSEN, not recovered] inferred name for timestamp field
+        m_packetStatuses.push_back(status);
+        ++m_dword78; // [CHOSEN, not recovered] prefix increment for packet sequence
     }
     else
     {
-        newPacket(m_packetSizeOverride);          
+        newPacket(m_packetSizeOverride);
     }
     return true;
 }
@@ -392,6 +396,7 @@ void ClientConnection::resetStreamManagerStats()
         stats.m_opaque[3] = 0;
     }
 }
+
 
  
  
@@ -557,22 +562,6 @@ bool ClientConnection::handlePacketStatusNotification(bool& delivered)
 
  
  
-void ClientConnection::outputStreamManagerStats()
-/* RECON: different 33:59068 */ {
-    for (unsigned int i = 0; i < m_streamManagerStats.size(); ++i)
-    {
-         
-    }
-    for (unsigned int i = 0; i < m_streamManagerStats.size(); ++i)
-    {
-        std::ostringstream text;
-        text.precision(2);
-        text << std::fixed
-             << static_cast<double>(m_streamManagerStats[i].m_opaque[1]) * 0.00000095367432;    
-         
-    }
 }
-
-}  
-}  
+}
 static int stub_end(int*) /* RECON: stub 33:584 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; stub_end(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_end(a); } return x+y+z; }

@@ -49,20 +49,22 @@ const Vec3 zeroVec(0.0f, 0.0f, 0.0f);
 
 namespace {
 
-inline unsigned long long inputMask(const io::PlayerInput& input)
-/* RECON: unverified */ {
-    return input.mappingFlags;                              
-}
+inline bool isInputMapped(const io::PlayerInput& input, io::PlayerInputMap index) // [CHOSEN, not recovered] invented helper, probably an Input member
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented helper body
+    if ((input.mappingFlags >> index) & 1) // [CHOSEN, not recovered] return form guessed from listing
+        return true; // [CHOSEN, not recovered] return form guessed from listing
+    return false; // [CHOSEN, not recovered] return form guessed from listing
+} // [CHOSEN, not recovered] invented helper body
 
-inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
-/* RECON: unverified */ {
-    if (!(inputMask(input) & (1ULL << index)))
-        return false;
-    return input.inputs[index] > 0.5f;
-}
+inline bool isInputPressed(const io::PlayerInput& input, io::PlayerInputMap index) // [CHOSEN, not recovered] invented helper, probably an Input member
+/* RECON: unverified */ { // [CHOSEN, not recovered] invented helper body
+    if (isInputMapped(input, index)) // [CHOSEN, not recovered] calls the invented helper
+        return input.inputs[index] > 0.5f; // [CHOSEN, not recovered] return form and threshold guessed
+    return false; // [CHOSEN, not recovered] return form guessed from listing
+} // [CHOSEN, not recovered] invented helper body
 
- 
- 
+
+
 world::IArmorGLComp* findArmor(world::IObject* start)
 /* RECON: unverified */ {
     for (world::IObject* o = start; o; o = o->getParent())
@@ -506,13 +508,19 @@ void ClientGameLogic::checkPlayerTriggers(world::IPlayer* player, world::IObject
     const bool wantsSprint  = GameLogic::getIsSprintRequested(input, vehicle);    
     player->setSprintStateLastTick(player->getSprintState());             
     player->setSprintState(wantsSprint);                                  
-    if (vehicle && player->getSprintState())                              
-        vehicle->handleMessage(static_cast<world::TemplateMessage>(wasSprinting ? 41 : 42), player, flag);    
+    if (vehicle && player->getSprintState())
+    {
+        if (!wasSprinting)
+            vehicle->handleMessage(static_cast<world::TemplateMessage>(42), player, flag);
+        else
+            vehicle->handleMessage(static_cast<world::TemplateMessage>(41), player, flag);
+    }
 
-    unsigned int fireMask = 0;
-    if (inputPressed(input, io::PIFire))      fireMask |= 1u;             
-    if (inputPressed(input, io::PIAltFire))   fireMask |= 2u;             
-    if (inputPressed(input, io::PIFlareFire)) fireMask |= 4u;             
+    unsigned int fireMask = isInputPressed(input, io::PIFire) ? 1u : 0u; // [CHOSEN, not recovered] calls the invented helper
+    if (isInputPressed(input, io::PIAltFire)) // [CHOSEN, not recovered] calls the invented helper
+        fireMask |= 2u;
+    if (isInputPressed(input, io::PIFlareFire)) // [CHOSEN, not recovered] calls the invented helper
+        fireMask |= 4u;
     if (vehicle && fireMask)
         sendFireMessages(fireMask, player, vehicle, flag);
 
@@ -520,22 +528,21 @@ void ClientGameLogic::checkPlayerTriggers(world::IPlayer* player, world::IObject
 
     if (!flag)
     {
-        if (inputPressed(input, io::PIReload) && vehicle)                 
+        if (isInputPressed(input, io::PIReload) && vehicle) // [CHOSEN, not recovered] calls the invented helper
             vehicle->handleMessage(static_cast<world::TemplateMessage>(10), player, flag);
     }
 
-    if (inputPressed(input, io::PIUse))                                   
+    if (isInputPressed(input, io::PIUse)) // [CHOSEN, not recovered] calls the invented helper
     {
         if (!m_exitKeyDownTick)
             m_exitKeyDownTick = WorldPref::getTickCount();
         if (player->getVehicle() != player->getDefaultVehicle())          
         {
-            world::IObject* const current = player->getVehicle();
-            world::IPlayerControlObject* const pco =
-                static_cast<world::IPlayerControlObject*>(current->queryInterface(world::IID_IPlayerControlObject));
-            if (!pco || pco->isAllowedToExit())                           
+            world::IPlayerControlObject* pco = static_cast<world::IPlayerControlObject*>(static_cast<IBase*>( // [CHOSEN, not recovered] cast through IBase for branch order
+                player->getVehicle()->queryInterface(world::IID_IPlayerControlObject)));
+            if (!pco || pco->isAllowedToExit())
             {
-                if (static_cast<double>(m_exitKeyDownTick) > m_lastExitClearedTick + 15.0)    
+                if (m_exitKeyDownTick > m_lastExitClearedTick + 15.0f) // [CHOSEN, not recovered] float or double constant not visible
                     m_pendingExitTick = WorldPref::getTickCount();
             }
             else

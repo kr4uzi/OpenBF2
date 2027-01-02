@@ -124,8 +124,8 @@ private:
     TicketHistory m_ticketHistory;             
     unsigned int  m_pendingExitTick;           
                                                
-    int           m_exitKeyDownTick;           
-    int           m_lastExitClearedTick;       
+    unsigned int  m_exitKeyDownTick; // [CHOSEN, not recovered] int changed to unsigned, listing zero-extends
+    unsigned int  m_lastExitClearedTick; // [CHOSEN, not recovered] int changed to unsigned, listing zero-extends
 };
 
 }  

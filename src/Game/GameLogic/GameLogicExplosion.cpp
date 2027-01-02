@@ -187,6 +187,72 @@ inline GenericProjectile* projectileFromObject(IObject* object)
 
 }  
 
+static bool isObjectWithinCone(IObject* object, IObject* sourceProjectile) // [CHOSEN, not recovered] position in file chosen for register state
+{
+    BF_ASSERT(sourceProjectile); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    IProjectileObject* const projectile = static_cast<IProjectileObject*>( // [CHOSEN, not recovered] cast follows serverUpdateExplosionDamage
+        static_cast<IBase*>(sourceProjectile->queryInterface(IID_IProjectileObject))); // [CHOSEN, not recovered] intermediate base cast follows sibling
+    const float angle = projectile ? projectile->getExplosionConeAngle() : 0.0f; // [CHOSEN, not recovered] conditional angle with zero fallback
+    if (angle <= 0.0f) // [CHOSEN, not recovered] early return for unrestricted cone
+        return true;
+
+    Vec3 objectPosition = object->getAbsolutePosition(); // [CHOSEN, not recovered] mutable copy for in-place transform
+    Vec3(sourceProjectile->getAbsolutePosition()); // [CHOSEN, not recovered] temporary for unused position copy
+    const Mat4& inverse = sourceProjectile->getInvAbsoluteTransformation(); // [CHOSEN, not recovered] named reference to returned matrix
+#if DEDICATED
+    Vec3& localPosition = objectPosition; // [CHOSEN, not recovered] alias for transformed coordinates
+    const float* const m = inverse.m; // [CHOSEN, not recovered] local pointer to matrix entries
+    localPosition.set(m[0] * objectPosition.x + m[4] * objectPosition.y + m[8] * objectPosition.z + m[12], // [CHOSEN, not recovered] set evaluates before overwriting coordinates
+                      m[1] * objectPosition.x + m[5] * objectPosition.y + m[9] * objectPosition.z + m[13], // [CHOSEN, not recovered] equivalent ordering of matrix products
+                      m[2] * objectPosition.x + m[6] * objectPosition.y + m[10] * objectPosition.z + m[14]); // [CHOSEN, not recovered] equivalent ordering of matrix products
+#else
+    const Vec3 localPosition = transformPoint(inverse, objectPosition); // [CHOSEN, not recovered] retained alternate build transform
+#endif
+
+    if (!object->hasCollisionLod(1)) // [CHOSEN, not recovered] separate rejection before mesh access
+        return false;
+    ICollisionMesh* const mesh = collisionMesh(object); // [CHOSEN, not recovered] accessor for shared mesh pointer
+    if (localPosition.z < 0.0f) // [CHOSEN, not recovered] separate rejection behind projectile
+        return false;
+
+    const float depth = fabsf(localPosition.z); // [CHOSEN, not recovered] named depth before angle conversion
+    const float radians = angle * 0.017453292f; // [CHOSEN, not recovered] retained unconfirmed degrees conversion factor
+#if DEDICATED && !defined(_MSC_VER)
+    const float coneRadius = depth * tanf(radians); // [CHOSEN, not recovered] absolute depth before tangent call
+#else
+    const float coneRadius = tanf(radians) * depth; // [CHOSEN, not recovered] retained alternate build expression
+#endif
+    const float x = fabsf(localPosition.x); // [CHOSEN, not recovered] named magnitude before box lookup
+    LocalBoundingBox* const firstBox = const_cast<LocalBoundingBox*>( // [CHOSEN, not recovered] retained cast for mutable getSize
+        mesh->getBoundingBox(1)); // [CHOSEN, not recovered] lookup via saved mesh
+    const Vec3& firstSize = firstBox->getSize(); // [CHOSEN, not recovered] named reference for horizontal size
+#if DEDICATED
+    if (x - firstSize.x * 0.5f > coneRadius) // [CHOSEN, not recovered] half width inferred from height
+#else
+    if (fabsf(localPosition.x) - firstSize.x * 0.5f > coneRadius) // [CHOSEN, not recovered] retained alternate half width test
+#endif
+        return false;
+
+#if DEDICATED && !defined(_MSC_VER)
+    const float secondConeRadius = (float)fabsf(tanf(radians) * localPosition.z); // [CHOSEN, not recovered] retained cast around vertical radius
+#else
+    const float secondConeRadius = fabsf(tanf(radians) * localPosition.z); // [CHOSEN, not recovered] retained alternate build expression
+#endif
+    const float y = fabsf(localPosition.y); // [CHOSEN, not recovered] named magnitude before box lookup
+    LocalBoundingBox* const secondBox = const_cast<LocalBoundingBox*>( // [CHOSEN, not recovered] retained cast for mutable getSize
+        mesh->getBoundingBox(1)); // [CHOSEN, not recovered] lookup via saved mesh
+    const Vec3& secondSize = secondBox->getSize(); // [CHOSEN, not recovered] named reference for vertical size
+
+#if DEDICATED
+    if (y - 0.5f * secondSize.y > secondConeRadius) // [CHOSEN, not recovered] rejection followed by success return
+        return false; // [CHOSEN, not recovered] explicit vertical rejection
+    return true; // [CHOSEN, not recovered] explicit success after both tests
+#else
+    return !(fabsf(localPosition.y) - secondSize.y * 0.5f > secondConeRadius); // [CHOSEN, not recovered] retained alternate build return form
+#endif
+}
+
+
  
  
  
@@ -297,69 +363,6 @@ void GameLogicExplosion::handleExplosion(const Vec3& position, float radius, int
         g_bfSound->startTinnitus();
         eventManager->postEvent(ECGameLogic, 13, g_bfSound->getTinnitusSetup(), 0.0f);
     }
-}
-
-
-static bool isObjectWithinCone(IObject* object, IObject* sourceProjectile) // [CHOSEN, not recovered] position in file chosen for register state
-/* RECON: different 33:826 */ {
-    IProjectileObject* const projectile = static_cast<IProjectileObject*>(
-        sourceProjectile->queryInterface(IID_IProjectileObject));
-    const float angle = projectile ? projectile->getExplosionConeAngle() : 0.0f;
-    if (angle <= 0.0f)
-        return true;
-
-    const Vec3 objectPosition = object->getAbsolutePosition();
-    sourceProjectile->getAbsolutePosition();
-    const Mat4& inverse = sourceProjectile->getInvAbsoluteTransformation();
-#if DEDICATED
-
-    Vec3 localPosition;
-
-
-    float* components[] = {&localPosition.x, &localPosition.y, &localPosition.z};
-    for (int component = 0; component < 3; ++component)
-        *components[component] = ((float)((((((((((inverse.m[component + 4]))*((objectPosition.y))))+((((inverse.m[component]))*((objectPosition.x))))))+((((inverse.m[component + 8]))*((objectPosition.z))))))+((inverse.m[component + 12])))));
-#else
-    const Vec3 localPosition = transformPoint(inverse, objectPosition);
-#endif
-
-    if (!object->hasCollisionLod(1) || localPosition.z < 0.0f)
-        return false;
-
-    const float radians = angle * 0.017453292f;
-#if DEDICATED && !defined(_MSC_VER)
-
-    const float coneRadius = ((float)(((tanf(radians))*((fabsf(localPosition.z))))));
-#else
-    const float coneRadius = tanf(radians) * fabsf(localPosition.z);
-#endif
-    LocalBoundingBox* const firstBox = const_cast<LocalBoundingBox*>(
-        collisionMesh(object)->getBoundingBox(1));
-    const Vec3& firstSize = firstBox->getSize();
-#if DEDICATED
-
-
-    if ((((((fabsf(localPosition.x)))-((((firstSize.x))*((0.5f))))))>((coneRadius))))
-#else
-    if (fabsf(localPosition.x) - firstSize.x * 0.5f > coneRadius)
-#endif
-        return false;
-
-#if DEDICATED && !defined(_MSC_VER)
-
-    const float secondConeRadius = ((float)(fabsf(((tanf(radians))*((localPosition.z))))));
-#else
-    const float secondConeRadius = fabsf(tanf(radians) * localPosition.z);
-#endif
-    LocalBoundingBox* const secondBox = const_cast<LocalBoundingBox*>(
-        collisionMesh(object)->getBoundingBox(1));
-    const Vec3& secondSize = secondBox->getSize();
-
-#if DEDICATED
-    return !(((((fabsf(localPosition.y)))-((((0.5f))*((secondSize.y))))))>((secondConeRadius)));
-#else
-    return !(fabsf(localPosition.y) - secondSize.y * 0.5f > secondConeRadius);
-#endif
 }
 
  

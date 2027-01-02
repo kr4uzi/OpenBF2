@@ -43,6 +43,14 @@
     {
       "new": "    char buffer[300];  // [CHOSEN, not recovered] unused buffer for stack size\n",
       "old": "    char buffer[300];\n"
+    },
+    {
+      "new": "#include \"../../../Core/Debug.h\"  // [CHOSEN, not recovered] header for the removed diagnostic\n#include \"../../../IO/Console/Console.h\"\n",
+      "old": "#include \"../../../IO/Console/Console.h\"      \n"
+    },
+    {
+      "new": "        m_active = 0;\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Template already exists: \" << name;  // [CHOSEN, not recovered] removed diagnostic, text guessed\n        return \"Error: Template '\" + name + \"' already exists\";\n",
+      "old": "        m_active = 0;\n        return \"Error: Template '\" + name + \"' already exists\";\n"
     }
   ],
   "version": 1

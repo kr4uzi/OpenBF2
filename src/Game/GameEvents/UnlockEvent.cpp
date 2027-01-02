@@ -1,12 +1,13 @@
 /* RECON: partial 33:528 */ #line 1 "Game/GameEvents/UnlockEvent.cpp"
 #include <iostream>
 #line 1
-#include "UnlockEvent.h"
+#include "UnlockEvent.h" // [CHOSEN, not recovered] retained event declaration include
 
-#include "../Objects/IPlayer.h"                   
-#include "../../Core/EventManager.h"              
+#include "../Objects/IPlayer.h" // [CHOSEN, not recovered] retained player interface include
+#include "../../Core/Debug.h" // [CHOSEN, not recovered] guessed engine assertion header
+#include "../../Core/EventManager.h" // [CHOSEN, not recovered] retained event manager include
 #include "../../IO/BitStream.h"                   
-#include "../../Scene/Object/PlayerManager.h"     
+#include "../../Scene/Object/PlayerManager.h" // [CHOSEN, not recovered] retained player manager include
 
 namespace dice {
 namespace hfe {
@@ -16,11 +17,11 @@ namespace {
 const int GEUnlock = 42;
 
  
-const unsigned int NOTIFY_UNLOCK = 0x1Fu;
+const unsigned int NOTIFY_UNLOCK = 0x1Fu; // [CHOSEN, not recovered] event value known, name retained
 
  
-const int UNLOCK_SLOTS = 2;
-const int UNLOCK_KITS  = 7;
+const int UNLOCK_SLOTS = 2; // [CHOSEN, not recovered] slot count known, name retained
+const int UNLOCK_KITS  = 7; // [CHOSEN, not recovered] kit count known, name retained
 
  
  
@@ -65,18 +66,19 @@ int UnlockEvent::getType() const
 
  
  
-void UnlockEvent::executeClient()
+void UnlockEvent::executeClient() // [CHOSEN, not recovered] shared interface currently requires void
 /* RECON: different 33:27090 */ {
-    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId);    
+    world::IPlayer* player = world::playerManager->getPlayerFromId(m_playerId); // [CHOSEN, not recovered] retained local name and initialization
+    BF_ASSERT(player); // [CHOSEN, not recovered] removed diagnostic, text guessed
 
-    std::map<int, int> unlocks[UNLOCK_SLOTS];
-    for (int slot = 0; slot < UNLOCK_SLOTS; ++slot)
-        for (int kit = 0; kit < UNLOCK_KITS; ++kit)
-            unlocks[slot][kit] = m_unlocks[slot][kit];
+    std::map<int, int> unlocks[UNLOCK_SLOTS]; // [CHOSEN, not recovered] retained array name and bound spelling
+    for (int slot = 0; slot < UNLOCK_SLOTS; ++slot) // [CHOSEN, not recovered] retained outer loop form and name
+        for (int kit = 0; kit < UNLOCK_KITS; ++kit) // [CHOSEN, not recovered] retained inner loop form and name
+            unlocks[slot][kit] = m_unlocks[slot][kit]; // [CHOSEN, not recovered] retained subscript assignment form
 
-    player->setUnlocks(unlocks);                                                   
+    player->setUnlocks(unlocks); // [CHOSEN, not recovered] retained local names at call
 
-    eventManager->postEvent(ECHud, NOTIFY_UNLOCK, 0, 0.0f);                        
+    eventManager->postEvent(ECHud, NOTIFY_UNLOCK, 0, 0.0f); // [CHOSEN, not recovered] retained argument spellings for known values
 }
 
  

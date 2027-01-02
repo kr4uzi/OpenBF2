@@ -24,7 +24,8 @@
 #include "../../Game/Objects/GeometryPartAccess.h"
 #include "../../Game/Objects/ObjectLayoutAccess.h"  
 #include "../../Scene/Object/ObjectManager.h"       
-#include "../../Scene/Object/ObjectPredicator.h"    
+#include "../../Scene/Object/ObjectPredicator.h" // [CHOSEN, not recovered] retain existing predicator include
+#include "../../Core/Debug.h" // [CHOSEN, not recovered] header for the disabled log
 #include "../../Physics/ICollisionMesh.h"
 #include "../../Physics/IPhysicsNode.h"
 #include "../../Physics/IResponsePhysics.h"
@@ -424,51 +425,56 @@ void RagDoll::checkCapsuleConstraints()
 
 void RagDoll::getCollidingObjects()
 /* RECON: different 33:35088 */ {
-    typedef hfe::world::object_detail::LayoutAccess L;
+    typedef hfe::world::object_detail::LayoutAccess L; // [CHOSEN, not recovered] existing accessor for protected mesh field
 
-    m_objects.clear();
+    m_objects.resize(0); // [CHOSEN, not recovered] resize matches both vector paths
 
-    const int centreIndex = m_template->findParticleIndex(6);
+    const int centreIndex = m_template->findParticleIndex(6); // [CHOSEN, not recovered] local follows getCenter lookup
     if (centreIndex == -1)
+    {
+        using namespace hfe; // [CHOSEN, not recovered] scope for the disabled log
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Missing rag doll centre particle " << centreIndex; // [CHOSEN, not recovered] removed diagnostic, text guessed
         std::abort();
-    const Vec3& centre = m_particles[centreIndex].m_position;
+    }
+    const Vec3& centre = m_particles[centreIndex].m_position; // [CHOSEN, not recovered] reference for reused particle position
 
-    RagDollObjectPredicator predicator(0x100u);
+    RagDollObjectPredicator predicator(0x100u); // [CHOSEN, not recovered] named local for observed vtable
     hfe::world::objectManager->getObjectsFromGrid(centre, *rd_completeCollRadius, m_objects, &predicator);
 
-    for (size_t i = 0; i < m_objects.size(); ++i)
+    for (std::vector<hfe::world::IObject*>::iterator it = m_objects.begin(); it != m_objects.end(); ++it) // [CHOSEN, not recovered] iterator spelling follows update
     {
-        hfe::world::IObject* const object = m_objects[i];
-        if (!object->hasCollisionLod(2))
+        hfe::world::IObject* const object = *it; // [CHOSEN, not recovered] named object as in update
+        if (!object->hasCollisionLod(2)) // [CHOSEN, not recovered] early rejection shares null store
         {
-            m_objects[i] = 0;
-            continue;
+            *it = 0;
+            continue; // [CHOSEN, not recovered] resume at iterator increment
         }
-        hfe::world::ICollisionMesh* const mesh =
-            static_cast<hfe::world::ICollisionMesh*>(L::collisionMesh(object));        
-        const hfe::LocalBoundingBox* const box =
-            static_cast<const hfe::LocalBoundingBox*>(mesh->getBoundingBox(2));
-        const Mat4& abs = object->getAbsoluteTransformation();
-        const Mat4& inv = object->getInvAbsoluteTransformation();
-#if DEDICATED && !defined(_MSC_VER)
-         
-        using namespace hfe::world::response_arithmetic;
-        const Vector delta = difference(centre,*reinterpret_cast<const Vec3*>(&abs.m[12]));
-        stored(delta);
-        Vec3 local;
-        for (int lane=0;lane<3;++lane)
-            (&local.x)[lane]=((float)((((((((inv.m[4+lane]))*(delta.y)))+((((inv.m[lane]))*(delta.x)))))+((((inv.m[8+lane]))*(delta.z))))));
-#else
-        const float dy = centre.y - abs.m[13];
-        const float dx = centre.x - abs.m[12];
-        const float dz = centre.z - abs.m[14];
-        Vec3 local;
-        local.x = inv.m[4] * dy + inv.m[0] * dx + inv.m[8] * dz;
-        local.y = inv.m[5] * dy + inv.m[1] * dx + inv.m[9] * dz;
-        local.z = dy * inv.m[6] + dx * inv.m[2] + dz * inv.m[10];
-#endif
+        hfe::world::ICollisionMesh* const mesh = static_cast<hfe::world::ICollisionMesh*>(L::collisionMesh(object)); // [CHOSEN, not recovered] existing accessor for offset 0x40
+        const hfe::LocalBoundingBox* const box = mesh->getBoundingBox(2); // [CHOSEN, not recovered] named pointer for saved box
+        const Mat4& abs = object->getAbsoluteTransformation(); // [CHOSEN, not recovered] named reference to first transform
+        const Mat4& inv = object->getInvAbsoluteTransformation(); // [CHOSEN, not recovered] named reference to second transform
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retain existing platform split
+        Vec3 local; // [CHOSEN, not recovered] default construction for three zero stores
+        const float* pos = &abs.getTranslation().x; // [CHOSEN, not recovered] component access for observed load order
+        const float* point = &centre.x; // [CHOSEN, not recovered] parallel access to particle components
+        const float dy = point[1] - pos[1]; // [CHOSEN, not recovered] local follows first translation load
+        const float dz = point[2] - pos[2]; // [CHOSEN, not recovered] local follows second translation load
+        const float dx = point[0] - pos[0]; // [CHOSEN, not recovered] local follows third translation load
+        const Vec3 delta(dx, dy, dz); // [CHOSEN, not recovered] constructor for the three differences
+        local.set(inv.m[0] * delta.x + inv.m[4] * delta.y + inv.m[8] * delta.z, // [CHOSEN, not recovered] set groups the three sums
+                  inv.m[1] * delta.x + inv.m[5] * delta.y + inv.m[9] * delta.z, // [CHOSEN, not recovered] product order inferred from loads
+                  inv.m[2] * delta.x + inv.m[6] * delta.y + inv.m[10] * delta.z); // [CHOSEN, not recovered] product order inferred from loads
+#else // [CHOSEN, not recovered] retain existing alternate calculation
+        const float dy = centre.y - abs.m[13]; // [CHOSEN, not recovered] preserve untested alternate build
+        const float dx = centre.x - abs.m[12]; // [CHOSEN, not recovered] preserve untested alternate build
+        const float dz = centre.z - abs.m[14]; // [CHOSEN, not recovered] preserve untested alternate build
+        Vec3 local; // [CHOSEN, not recovered] preserve untested alternate build
+        local.x = inv.m[4] * dy + inv.m[0] * dx + inv.m[8] * dz; // [CHOSEN, not recovered] preserve untested alternate build
+        local.y = inv.m[5] * dy + inv.m[1] * dx + inv.m[9] * dz; // [CHOSEN, not recovered] preserve untested alternate build
+        local.z = dy * inv.m[6] + dx * inv.m[2] + dz * inv.m[10]; // [CHOSEN, not recovered] preserve untested alternate build
+#endif // [CHOSEN, not recovered] retain existing platform split
         if (!box->intersectSphere(local, *rd_completeCollRadius))
-            m_objects[i] = 0;
+            *it = 0;
     }
 }
 

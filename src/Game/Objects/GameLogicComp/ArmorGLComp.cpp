@@ -696,10 +696,10 @@ void ArmorGLComp::UpdateWaterDamage(float deltaTime)
         if (m_waterDamageTimer < 0.0f)
 #endif
         {
-            Vec3 position(0.0f, 0.0f, 0.0f);
-            Vec3 direction = m_lastHitDirection;
             gameLogic->giveDamage(m_object, m_template->m_hpLostWhileInWater, 0, 0, 0, -1, 0, 0,
-                                  position, direction, -1, false, true, false);
+                                  Vec3(0.0f, 0.0f, 0.0f), // [CHOSEN, not recovered] temporary like UpdateUpSideDownDamage, for register state
+                                  Vec3(m_lastHitDirection.x, m_lastHitDirection.y, m_lastHitDirection.z), // [CHOSEN, not recovered] temporary like UpdateUpSideDownDamage, for register state
+                                  -1, false, true, false);
             m_waterDamageTimer = 1.0f;
         }
     }
@@ -717,10 +717,10 @@ void ArmorGLComp::UpdateWaterDamage(float deltaTime)
         if (m_deepWaterDamageTimer >= 0.0f)
 #endif
             return;
-        Vec3 position(0.0f, 0.0f, 0.0f);
-        Vec3 direction = m_lastHitDirection;
         gameLogic->giveDamage(m_object, m_template->m_hpLostWhileInDeepWater, 0, 0, 0, -1, 0, 0,
-                              position, direction, -1, false, true, false);
+                              Vec3(0.0f, 0.0f, 0.0f), // [CHOSEN, not recovered] temporary like UpdateUpSideDownDamage, for register state
+                              Vec3(m_lastHitDirection.x, m_lastHitDirection.y, m_lastHitDirection.z), // [CHOSEN, not recovered] temporary like UpdateUpSideDownDamage, for register state
+                              -1, false, true, false);
         m_deepWaterDamageTimer = 1.0f;
     }
     else
@@ -736,10 +736,32 @@ void ArmorGLComp::UpdateWaterDamage(float deltaTime)
  
  
  
+#if DEDICATED && !defined(_MSC_VER)
+namespace {
+struct TransformRow // [CHOSEN, not recovered] invented row type, name guessed
+{ // [CHOSEN, not recovered] invented row type
+    float x, y, z, w; // [CHOSEN, not recovered] invented row type, names guessed
+    TransformRow(float x_ = 0.0f, float y_ = 0.0f, float z_ = 0.0f, float w_ = 0.0f) : x(x_), y(y_), z(z_), w(w_) /* RECON: unverified */ {} // [CHOSEN, not recovered] zero fill of rows, form guessed
+    void set(float x_, float y_, float z_, float w_) /* RECON: unverified */ { float* v = &x; v[0] = x_; v[1] = y_; v[2] = z_; v[3] = w_; } // [CHOSEN, not recovered] pointer writes keep the store order
+}; // [CHOSEN, not recovered] invented row type
+struct TransformCopy // [CHOSEN, not recovered] invented row-wise matrix copy, name guessed
+{ // [CHOSEN, not recovered] invented matrix copy type
+    TransformRow rows[4]; // [CHOSEN, not recovered] rows zeroed before the copy
+    TransformCopy(const Mat4& source) // [CHOSEN, not recovered] signature guessed
+    /* RECON: unverified */ { // [CHOSEN, not recovered] invented matrix copy body
+        rows[0].set(source.m[0], source.m[1], source.m[2], source.m[3]); // [CHOSEN, not recovered] row copy form guessed
+        rows[1].set(source.m[4], source.m[5], source.m[6], source.m[7]); // [CHOSEN, not recovered] row copy form guessed
+        rows[2].set(source.m[8], source.m[9], source.m[10], source.m[11]); // [CHOSEN, not recovered] row copy form guessed
+        rows[3].set(source.m[12], source.m[13], source.m[14], source.m[15]); // [CHOSEN, not recovered] row copy form guessed
+    } // [CHOSEN, not recovered] invented matrix copy body
+}; // [CHOSEN, not recovered] invented matrix copy type
+}
+#endif
+
 void ArmorGLComp::UpdateUpSideDownDamage(float deltaTime)
 /* RECON: different 33:28344 */ {
 #if DEDICATED && !defined(_MSC_VER)
-    if (((active_object_arithmetic::decay(m_upSideDownTimer,deltaTime))>=((0))))
+    if (((active_object_arithmetic::decay(m_upSideDownTimer,deltaTime))>=((0)))) // [CHOSEN, not recovered] existing decay helper kept, form unproven
 #else
     m_upSideDownTimer -= deltaTime;
     if (m_upSideDownTimer >= 0.0f)
@@ -747,21 +769,23 @@ void ArmorGLComp::UpdateUpSideDownDamage(float deltaTime)
         return;
     m_upSideDownTimer = 1.0f;
 
-    const ArmorGLCompTemplate* t = m_template;
 #if DEDICATED && !defined(_MSC_VER)
-    if (!active_object_arithmetic::upsideDamage(t->m_hpLostWhileUpSideDown))
+    if (m_template->m_hpLostWhileUpSideDown <= 0.0099999998f) // [CHOSEN, not recovered] constant value and spelling not confirmed
+        return;
+
+    BF_ASSERT(m_object); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    Vec3 normal(0.0f, 0.0f, 0.0f);
+    const TransformCopy transform(m_object->getAbsoluteTransformation()); // [CHOSEN, not recovered] invented row-wise matrix copy
+    if (isCloseToGround(normal)
+        && normal.x * transform.rows[1].x + normal.y * transform.rows[1].y + normal.z * transform.rows[1].z < 0.30000001f) // [CHOSEN, not recovered] rows member of invented type
 #else
-    if (!(t->m_hpLostWhileUpSideDown > 0.0099999998f))                         
-#endif
+    if (!(m_template->m_hpLostWhileUpSideDown > 0.0099999998f)) // [CHOSEN, not recovered] constant value and spelling not confirmed
         return;
 
     Vec3 normal; normal.x = normal.y = normal.z = 0.0f;
-    const Mat4 transform = m_object->getAbsoluteTransformation();             
-#if DEDICATED && !defined(_MSC_VER)
-    if (isCloseToGround(normal) && active_object_arithmetic::upsideDown(Vec3(transform.m[4],transform.m[5],transform.m[6]),normal))
-#else
+    const Mat4 transform = m_object->getAbsoluteTransformation();
     if (isCloseToGround(normal)
-        && transform.m[5] * normal.y + transform.m[4] * normal.x + transform.m[6] * normal.z < 0.30000001f)
+        && transform.m[5] * normal.y + transform.m[4] * normal.x + transform.m[6] * normal.z < 0.30000001f) // [CHOSEN, not recovered] constant value and spelling not confirmed
 #endif
     {
         if (m_upSideDownLatch)
@@ -774,10 +798,10 @@ void ArmorGLComp::UpdateUpSideDownDamage(float deltaTime)
                 static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(getRootParent(m_object)));
             if (node)
                 node->setSleepiness(40);
-            Vec3 direction = m_lastHitDirection;
-            Vec3 position; position.x = position.y = position.z = 0.0f;
-            gameLogic->giveDamage(m_object, t->m_hpLostWhileUpSideDown, 0, 0, 0, -1, 0, 0,
-                                  position, direction, -1, false, true, false);
+            gameLogic->giveDamage(m_object, m_template->m_hpLostWhileUpSideDown, 0, 0, 0, -1, 0, 0,
+                                  Vec3(0.0f, 0.0f, 0.0f),
+                                  Vec3(m_lastHitDirection.x, m_lastHitDirection.y, m_lastHitDirection.z), // [CHOSEN, not recovered] member-wise temporary, form guessed
+                                  -1, false, true, false);
         }
     }
     else
