@@ -266,35 +266,42 @@ void ArmorGLCompTemplate::addEffect(std::string name, Vec3 position, Vec3 direct
 
  
  
-void ArmorGLCompTemplate::addWreckEffect(std::string name, Vec3 vec, int damageState)
-/* RECON: different 33:49331 */ {
-    if (compareIgnoreCase("none", name.c_str()) == 0)
+void ArmorGLCompTemplate::addWreckEffect(std::string name, Vec3 vec, int damageState) // [CHOSEN, not recovered] retained parameter names and function placement
+{
+    std::map<int, DamageEffects*>::iterator it = NULL; // [CHOSEN, not recovered] iterator name and null spelling follow addEffect
+
+    if (compareIgnoreCase("none", name.c_str()) == 0) // [CHOSEN, not recovered] retained explicit comparison with zero
     {
-        m_wreckDamageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0)));
-        return;
+        m_wreckDamageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0))); // [CHOSEN, not recovered] retained map name and null cast
+        return; // [CHOSEN, not recovered] early return follows addEffect
     }
 
-    const IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
-    if (!effectTemplate)
-        return;
+    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name); // [CHOSEN, not recovered] mutable pointer inferred from conversion temporary
+    if (!effectTemplate) // [CHOSEN, not recovered] retained negated pointer test
+        return; // [CHOSEN, not recovered] early return follows addEffect
 
-    DamageEffects* effects = 0;
-    std::map<int, DamageEffects*>::iterator it = m_wreckDamageEffects.find(damageState);
-    if (it == m_wreckDamageEffects.end())
+    DamageEffects* effects = 0; // [CHOSEN, not recovered] retained local name and initial zero
+    if ((it = m_wreckDamageEffects.find(damageState)) == m_wreckDamageEffects.end()) // [CHOSEN, not recovered] combined assignment and test follow addEffect
     {
-        effects = new DamageEffects();
-        if (!effects)
-            Debug(DEBUGTYPE_6, __FILE__, 401, "") << "Unable to allocate memory!";
-        m_wreckDamageEffects.insert(std::make_pair(damageState, effects));
+        effects = new DamageEffects(); // [CHOSEN, not recovered] retained parenthesized allocation form
+        if (!effects) // [CHOSEN, not recovered] retained negated allocation test
+            Debug(DebugTypeError, __FILE__, 401).getStream() << "Unable to allocate memory!"; // [CHOSEN, not recovered] enum and stream access follow addEffect
+        m_wreckDamageEffects.insert(std::make_pair(damageState, effects)); // [CHOSEN, not recovered] retained map name and pair construction
     }
-    else
+    else // [CHOSEN, not recovered] retained separate existing entry path
     {
-        effects = it->second;
+        effects = it->second; // [CHOSEN, not recovered] retained mapped pointer local
     }
 
-    effects->m_effects.push_back(effectTemplate);
-    effects->m_positions.push_back(vec);
-    effects->m_directions.push_back(vec);           
+    effects->m_effects.push_back(effectTemplate); // [CHOSEN, not recovered] retained list name and push_back
+    { // [CHOSEN, not recovered] scope position copy to its insertion
+        const Vec3 value(vec); // [CHOSEN, not recovered] named const copy follows addEffect
+        effects->m_positions.push_back(value); // [CHOSEN, not recovered] retained list name and push_back
+    }
+    { // [CHOSEN, not recovered] scope direction copy to its insertion
+        const Vec3 value(vec); // [CHOSEN, not recovered] named const copy follows addEffect
+        effects->m_directions.push_back(value); // [CHOSEN, not recovered] retained list name and push_back
+    }
 }
 
  

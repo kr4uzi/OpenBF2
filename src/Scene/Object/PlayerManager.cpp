@@ -770,6 +770,75 @@ bool PlayerManager::reactivatePlayer(int id)
 }
 
  
+int PlayerManager::getTeamToAddPlayer(float team1Weight, float team2Weight) // [CHOSEN, not recovered] placement inferred from scratch registers
+/* RECON: different 33:61103 */ {
+    int team1Count = 0;
+    int team2Count = 0;
+    int team1BotCount = 0;
+    for (std::list<IPlayer*>::const_iterator it = m_players.begin(); it != m_players.end(); ++it) { // [CHOSEN, not recovered] const iterator like other player counts
+        IPlayer* player = *it; // [CHOSEN, not recovered] name for reused player pointer
+        if (player->getTeam() == 1) {
+            ++team1Count; // [CHOSEN, not recovered] prefix form of counter update
+            if (player->getIsAIPlayer())
+                ++team1BotCount; // [CHOSEN, not recovered] prefix form of counter update
+        } else if (player->getTeam() == 2) {
+            ++team2Count; // [CHOSEN, not recovered] prefix form of counter update
+            player->getIsAIPlayer();
+        }
+    }
+
+    float fraction1 = static_cast<float>(team1Count) / (team1Count + team2Count); // [CHOSEN, not recovered] float quotient with explicit numerator cast
+    float fraction2 = static_cast<float>(team2Count) / (team1Count + team2Count); // [CHOSEN, not recovered] float quotient with explicit numerator cast
+    const float weightSum = team1Weight + team2Weight; // [CHOSEN, not recovered] named sum shared by both weights
+    float difference1 = fraction1 - team1Weight / weightSum; // [CHOSEN, not recovered] separate difference for each team
+    float difference2 = fraction2 - team2Weight / weightSum; // [CHOSEN, not recovered] separate difference for each team
+
+    std::string gameMode;
+    if (game)
+        gameMode = game->getCurrentMapGameMode();
+    if (compareIgnoreCase(gameMode, std::string("gpm_coop")) == 0) { // [CHOSEN, not recovered] explicit temporary for string comparison
+        if (serverSettings) { // [CHOSEN, not recovered] nested guard for settings access
+            const float desiredBotRatio = serverSettings->getCoopBotRatio(); // [CHOSEN, not recovered] local for ratio across call
+            const int configuredBotCount = serverSettings->getCoopBotCount(); // [CHOSEN, not recovered] local name for returned count
+            const float actualBotRatio = static_cast<float>(team1BotCount) / // [CHOSEN, not recovered] float cast before percentage calculation
+                configuredBotCount * 100.0f; // [CHOSEN, not recovered] percentage scale inferred from ratio
+
+            if (!(actualBotRatio >= desiredBotRatio)) // [CHOSEN, not recovered] negated comparison preserves unordered case
+                return 1;
+            return 2;
+        }
+    }
+
+    if (difference1 > difference2) // [CHOSEN, not recovered] separate tests for both directions
+        return 2;
+    if (difference2 > difference1) // [CHOSEN, not recovered] separate tests for both directions
+        return 1;
+
+    ++team1Count; // [CHOSEN, not recovered] prefix form of counter update
+    float total = static_cast<float>(team1Count + team2Count); // [CHOSEN, not recovered] common denominator for player fractions
+    fraction1 = team1Count / total; // [CHOSEN, not recovered] implicit float conversion of count
+    fraction2 = team2Count / total; // [CHOSEN, not recovered] implicit float conversion of count
+    total = team1Weight + team2Weight; // [CHOSEN, not recovered] reuse denominator for weight fractions
+    difference1 = fraction1 - team1Weight / total; // [CHOSEN, not recovered] reuse each team difference
+    difference2 = fraction2 - team2Weight / total; // [CHOSEN, not recovered] reuse each team difference
+    const float placement1 = ::fabs(difference1 - difference2); // [CHOSEN, not recovered] global fabs with float result
+
+    --team1Count; // [CHOSEN, not recovered] prefix form of counter update
+    ++team2Count; // [CHOSEN, not recovered] prefix form of counter update
+    total = static_cast<float>(team1Count + team2Count); // [CHOSEN, not recovered] common denominator for player fractions
+    fraction1 = team1Count / total; // [CHOSEN, not recovered] implicit float conversion of count
+    fraction2 = team2Count / total; // [CHOSEN, not recovered] implicit float conversion of count
+    total = team1Weight + team2Weight; // [CHOSEN, not recovered] reuse denominator for weight fractions
+    difference1 = fraction1 - team1Weight / total; // [CHOSEN, not recovered] reuse each team difference
+    difference2 = fraction2 - team2Weight / total; // [CHOSEN, not recovered] reuse each team difference
+    const float placement2 = ::fabs(difference1 - difference2); // [CHOSEN, not recovered] global fabs with float result
+    if (placement1 > placement2) // [CHOSEN, not recovered] separate tests for both directions
+        return 2;
+    if (placement2 > placement1) // [CHOSEN, not recovered] separate tests for both directions
+        return 1;
+    return (bf2crt::rand() & 1) + 1; // [CHOSEN, not recovered] existing wrapper for library rand
+}
+
 bool PlayerManager::renamePlayer(IPlayer* player, std::string name)
 /* RECON: different 33:22095 */ {
     if (getPlayerFromName(name))
@@ -847,72 +916,6 @@ IPlayer* PlayerManager::getPlayerFromIdString(const std::string& id)
  
  
  
-int PlayerManager::getTeamToAddPlayer(float team1Weight, float team2Weight)
-/* RECON: different 33:61103 */ {
-    int team1Count = 0;
-    int team2Count = 0;
-    int team1BotCount = 0;
-    std::list<IPlayer*>::iterator it;
-    for (it = m_players.begin(); it != m_players.end(); ++it) {
-        IPlayer* player = *it;
-        if (player->getTeam() == 1) {
-            ++team1Count;
-            if (player->getIsAIPlayer())
-                ++team1BotCount;
-        } else if (player->getTeam() == 2) {
-            ++team2Count;
-            player->getIsAIPlayer();  
-        }
-    }
-
-    float fraction1 = static_cast<float>(team1Count) / (team1Count + team2Count);
-    float fraction2 = static_cast<float>(team2Count) / (team1Count + team2Count);
-    float weightSum = team1Weight + team2Weight;
-    fraction1 -= team1Weight / weightSum;
-    fraction2 -= team2Weight / weightSum;
-
-    std::string gameMode;
-    if (game)
-        gameMode = game->getCurrentMapGameMode();
-    if (compareIgnoreCase(gameMode, std::string("gpm_coop")) == 0) {
-        if (serverSettings) {
-            const float desiredBotRatio = serverSettings->getCoopBotRatio();
-            const int configuredBotCount = serverSettings->getCoopBotCount();
-            const float actualBotRatio = static_cast<float>(team1BotCount) /
-                configuredBotCount * 100.0f;
-
-            if (!(actualBotRatio >= desiredBotRatio))
-                return 1;
-            return 2;
-        }
-    }
-
-    if (fraction1 > fraction2)
-        return 2;
-    if (fraction2 > fraction1)
-        return 1;
-
-    ++team1Count;
-    fraction1 = static_cast<float>(team1Count) / (team1Count + team2Count);
-    fraction2 = static_cast<float>(team2Count) / (team1Count + team2Count);
-    const float placement1 = ::fabs(
-        (fraction1 - team1Weight / weightSum) -
-        (fraction2 - team2Weight / weightSum));
-
-    --team1Count;
-    ++team2Count;
-    fraction1 = static_cast<float>(team1Count) / (team1Count + team2Count);
-    fraction2 = static_cast<float>(team2Count) / (team1Count + team2Count);
-    const float placement2 = ::fabs(
-        (fraction1 - team1Weight / weightSum) -
-        (fraction2 - team2Weight / weightSum));
-    if (placement1 > placement2)
-        return 2;
-    if (placement2 > placement1)
-        return 1;
-    return (bf2crt::rand() & 1) + 1;
-}
-
  
 IPlayer* PlayerManager::setLocalHumanPlayer(IPlayer* player)
 {

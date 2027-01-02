@@ -23,6 +23,10 @@
     {
       "new": "    Mat4& rotMult(const Mat4& lhs, const Mat4& rhs);\n",
       "old": "    void rotMult(const Mat4& lhs, const Mat4& rhs);\n"
+    },
+    {
+      "new": "Mat4& calcLookAtMatrix(Mat4& m, const Vec3& eye, const Vec3& target, const Vec3& up); // [CHOSEN, not recovered] matrix address returned like rotation functions\n",
+      "old": "void calcLookAtMatrix(Mat4& m, const Vec3& eye, const Vec3& target, const Vec3& up);\n"
     }
   ],
   "version": 1

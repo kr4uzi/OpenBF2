@@ -325,10 +325,10 @@ void ArmorGLComp::handleUpdate(float deltaTime)
 
     if (m_destroyed)
     {
-        if (m_hitPoints <= 0.0f)
+        if (m_hitPoints <= 0.0f) // [CHOSEN, not recovered] nested test retained from reconstruction
         {
-            const ArmorGLCompTemplate* t = m_template;
-            if (t->m_canBeDestroyed && t->m_timeToStayAsWreck != -1.0f)
+            const ArmorGLCompTemplate* t = m_template; // [CHOSEN, not recovered] local template pointer form unproven
+            if (t->m_canBeDestroyed && t->m_timeToStayAsWreck != -1.0f) // [CHOSEN, not recovered] combined test and wreck sentinel inferred
                 updateDestroy();
         }
     }
@@ -337,63 +337,61 @@ void ArmorGLComp::handleUpdate(float deltaTime)
         m_criticalDamageTimer += deltaTime;
         if (m_criticalDamageTimer >= 1.0f)
         {
-            const ArmorGLCompTemplate* t = m_template;
-            if (t->m_criticalDamage >= m_hitPoints && t->m_hpLostWhileCriticalDamage != 0.0f)
+            const ArmorGLCompTemplate* t = m_template; // [CHOSEN, not recovered] local template pointer form unproven
+            if (t->m_criticalDamage >= m_hitPoints && t->m_hpLostWhileCriticalDamage != 0.0f) // [CHOSEN, not recovered] combined critical damage tests inferred
             {
-                Vec3 direction = m_lastHitDirection;
-                Vec3 position; position.x = position.y = position.z = 0.0f;
-                const float amount = m_criticalDamageTimer * t->m_hpLostWhileCriticalDamage;
-                gameLogic->giveDamage(m_object, amount, 0, 0, 0, -1, 0, 0,
-                                      position, direction, -1, false, true, false);
+                gameLogic->giveDamage(m_object, t->m_hpLostWhileCriticalDamage * m_criticalDamageTimer, // [CHOSEN, not recovered] inline product and operand order inferred
+                                      0, 0, 0, -1, 0, 0,
+                                      Vec3(0.0f, 0.0f, 0.0f), // [CHOSEN, not recovered] temporary as in UpdateWaterDamage
+                                      Vec3(m_lastHitDirection.x, m_lastHitDirection.y, m_lastHitDirection.z), // [CHOSEN, not recovered] member-wise temporary as in UpdateWaterDamage
+                                      -1, false, true, false);
             }
             m_criticalDamageTimer = 0.0f;
         }
+
         UpdateUpSideDownDamage(deltaTime);
         UpdateWaterDamage(deltaTime);
     }
 
-     
-    float remaining = deltaTime;
-    if (m_colHead != m_colTail)
+    float remaining = deltaTime; // [CHOSEN, not recovered] local for time carried between entries
+    while (m_colHead != m_colTail) // [CHOSEN, not recovered] loop form inferred from tail comparison
     {
-        for (;;)
+        m_colValues[m_colHead] -= remaining; // [CHOSEN, not recovered] in-place subtraction form inferred
+        if (m_colValues[m_colHead] < 0.0f) // [CHOSEN, not recovered] negative case first for loop exit
         {
-            const float value = m_colValues[m_colHead] - remaining;
-            m_colValues[m_colHead] = value;
-            if (!(0.0f > value))
-                break;
+            remaining = -m_colValues[m_colHead];
             m_colHead = (m_colHead + 1) & 0xF;
-            if (m_colHead == m_colTail)
-                break;
-            remaining = -value;                           
+        }
+        else
+        {
+            break;
         }
     }
 
-     
-    if (!m_byte57 && m_object->getAbsolutePosition().y > m_lastCollisionHeight)
+    if (!m_byte57 && m_object->getAbsolutePosition().y > m_lastCollisionHeight) // [CHOSEN, not recovered] combined collision and height tests inferred
+    {
         m_lastCollisionHeight = m_object->getAbsolutePosition().y;
+    }
     m_byte57 = false;
 
-     
     m_lastHitTimeout -= deltaTime;
     if (m_lastHitTimeout < 0.0f)
     {
         m_lastHitTimeout = 0.0f;
-        m_lastHitPlayer = WeakPtr<IPlayer>();
+        m_lastHitPlayer = WeakPtr<IPlayer>(); // [CHOSEN, not recovered] temporary inferred from two control releases
         m_lastHitCanTK = true;
     }
 
     m_byte238 = false;
 
-     
-    std::map<int, std::vector<HandledCollision*>*>::iterator it;
-    for (it = m_handledCollisions.begin();
-         it != m_handledCollisions.end(); ++it)
+    std::map<int, std::vector<HandledCollision*>*>::iterator it; // [CHOSEN, not recovered] separate declaration inferred from zero store
+    for (it = m_handledCollisions.begin(); // [CHOSEN, not recovered] map loop form inferred from stores
+         it != m_handledCollisions.end(); it++) // [CHOSEN, not recovered] postincrement inferred from saved iterator
     {
-        std::vector<HandledCollision*>::iterator collision = it->second->begin();
-        while (collision != it->second->end())
+        std::vector<HandledCollision*>::iterator collision = it->second->begin(); // [CHOSEN, not recovered] iterator declaration form unproven
+        while (collision != it->second->end()) // [CHOSEN, not recovered] loop form inferred from end check
         {
-            HandledCollision* hc = *collision;
+            HandledCollision* hc = *collision; // [CHOSEN, not recovered] local inferred from preserved record pointer
             hc->timer -= deltaTime;
             if (hc->timer < 0.0f)
             {
@@ -401,7 +399,9 @@ void ArmorGLComp::handleUpdate(float deltaTime)
                 delete hc;
             }
             else
-                ++collision;
+            {
+                ++collision; // [CHOSEN, not recovered] prefix increment form unproven
+            }
         }
     }
 }

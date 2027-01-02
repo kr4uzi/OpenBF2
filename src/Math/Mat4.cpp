@@ -939,139 +939,165 @@ std::ostream& operator<<(std::ostream& out, const Mat4& m)
 
  
  
-void calcLookAtMatrix(Mat4& m, const Vec3& eye, const Vec3& target, const Vec3& up)
-/* RECON: different 33:19670 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    
-    m=Mat4::getIdentity();
-    const float fy=(((target.y))-((eye.y))),fz=(((target.z))-((eye.z))),fx=(((target.x))-((eye.x)));
-    ((float)(fx)); ((float)(fy)); ((float)(fz));
-    m.m[8]=((float)(fx)); m.m[9]=((float)(fy)); m.m[10]=((float)(fz));
-    const float square=((((fz)*(fz)))+(((((fy)*(fy)))+(((fx)*(fx))))));
-    
-    const float length=sqrtf(square),epsilon=(FLT_EPSILON);
-    if (((epsilon)>(length))) { m=Mat4::getIdentity(); return; }
-    const float inverse=(((1))/(length));
-    float forwardX=(((m.m[8]))*(inverse));
-    const float forwardY=(((m.m[9]))*(inverse)),forwardZ=((inverse)*((m.m[10])));
-    m.m[8]=((float)(forwardX)); m.m[9]=((float)(forwardY)); m.m[10]=((float)(forwardZ));
-    const float dot=((((((forwardY)*((up.y))))+(((forwardX)*((up.x))))))+(((forwardZ)*((up.z)))));
-    if (((epsilon)>(fabsf(((dot)-((1)))))) ||
-        ((epsilon)>(fabsf(((dot)+((1))))))) return;
-    const float rx=(((((up.y))*(forwardZ)))-((((up.z))*(forwardY))));
-    m.m[0]=((float)(rx));
-    const float ry=(((((up.z))*(forwardX)))-(((forwardZ)*((up.x)))));
-    m.m[1]=((float)(ry));
-    const float rz=((((forwardY)*((up.x))))-((((up.y))*(forwardX))));
-    m.m[2]=((float)(rz));
-    const float rightSquare=((((((ry)*(ry)))+(((rx)*(rx)))))+(((rz)*(rz))));
-    if (!((epsilon)>(fabsf(((rightSquare)-((1))))))) {
-        if (((epsilon)>(fabsf(rightSquare)))) m.m[0]=m.m[1]=m.m[2]=0;
-        else {
-            float denominator=sqrtf(rightSquare);
-            if (((denominator)!=(denominator))) {
-                forwardX=(m.m[8]);
-                denominator=(::sqrtf(((float)(rightSquare))));
-            }
-            const float k=(((1))/(denominator));
-            m.m[0]=((float)((((m.m[0]))*(k))));
-            m.m[1]=((float)((((m.m[1]))*(k)))); m.m[2]=((float)(((k)*((m.m[2])))));
-        }
-    }
-    const float ux=(((((m.m[9]))*((m.m[2]))))-((((m.m[1]))*((m.m[10])))));
-    const float uy=(((((m.m[0]))*((m.m[10]))))-((((m.m[2]))*(forwardX))));
-    m.m[4]=((float)(ux)); m.m[5]=((float)(uy));
-    const float uz=((((forwardX)*((m.m[1]))))-((((m.m[9]))*((m.m[0])))));
-    m.m[6]=((float)(uz));
-    const float upSquare=((((((ux)*(ux)))+(((uy)*(uy)))))+(((uz)*(uz))));
-#if defined(BF2_IMAGE_AIDLL)
-     
-    const float difference=((upSquare)-((1)));
-    const float magnitude=(((float)(upSquare)));
-#else
-     
-    const float difference=(((float)(((upSquare)-((1))))));
-    const float magnitude=upSquare;
-#endif
-    if (!((epsilon)>(fabsf(difference)))) {
-        if (((epsilon)>(fabsf(magnitude)))) m.m[4]=m.m[5]=m.m[6]=0;
-        else {
-            const float k=(((1))/(sqrtf(upSquare)));
-            m.m[4]=((float)((((m.m[4]))*(k))));
-            m.m[5]=((float)((((m.m[5]))*(k)))); m.m[6]=((float)(((k)*((m.m[6])))));
-        }
-    }
-    m.m[12]=eye.x; m.m[13]=eye.y; m.m[14]=eye.z;
-#else
-    float* f = m.m;
-    for (int i = 0; i < 16; ++i)
-        f[i] = 0.0f;
-    f[0] = 1.0f; f[5] = 1.0f; f[10] = 1.0f; f[15] = 1.0f;
+static inline void setMatrixRow(float* row, float x, float y, float z, float w) // [CHOSEN, not recovered] pointer stores preserve identity row order
+/* RECON: unverified */ { // [CHOSEN, not recovered] pointer stores preserve identity row order
+    row[0] = x; // [CHOSEN, not recovered] pointer stores preserve identity row order
+    row[1] = y; // [CHOSEN, not recovered] pointer stores preserve identity row order
+    row[2] = z; // [CHOSEN, not recovered] pointer stores preserve identity row order
+    row[3] = w; // [CHOSEN, not recovered] pointer stores preserve identity row order
+} // [CHOSEN, not recovered] pointer stores preserve identity row order
 
-    const float fy = target.y - eye.y;
-    const float fz = target.z - eye.z;
-    const float fx = target.x - eye.x;
-    f[8] = fx; f[9] = fy; f[10] = fz;
-    const float len = sqrtf(fz * fz + fy * fy + fx * fx);
-    if (len >= FLT_EPSILON)
+Mat4& calcLookAtMatrix(Mat4& m, const Vec3& eye, const Vec3& target, const Vec3& up) // [CHOSEN, not recovered] matrix address returned like rotation functions
+/* RECON: different 33:19670 */ {
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retained existing platform split
+    setMatrixRow(&m.m[0], 1.0f, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] row helper with inferred identity values
+    setMatrixRow(&m.m[4], 0.0f, 1.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] row helper with inferred identity values
+    setMatrixRow(&m.m[8], 0.0f, 0.0f, 1.0f, 0.0f); // [CHOSEN, not recovered] row helper with inferred identity values
+    setMatrixRow(&m.m[12], 0.0f, 0.0f, 0.0f, 1.0f); // [CHOSEN, not recovered] row helper with inferred identity values
+
+    const float* from = &eye.x; // [CHOSEN, not recovered] component pointers model direction temporary
+    const float* to = &target.x; // [CHOSEN, not recovered] component pointers model direction temporary
+    const Vec3 direction(to[0] - from[0], to[1] - from[1], to[2] - from[2]); // [CHOSEN, not recovered] component pointers model direction temporary
+    float* const row = &m.m[8]; // [CHOSEN, not recovered] model temporary and three component stores
+    const float* delta = &direction.x; // [CHOSEN, not recovered] copy all three coordinates before scaling
+    const float x = delta[0], y = delta[1], z = delta[2]; // [CHOSEN, not recovered] copy all three coordinates before scaling
+    row[0] = x; // [CHOSEN, not recovered] copy all three coordinates before scaling
+    row[1] = y; // [CHOSEN, not recovered] copy all three coordinates before scaling
+    row[2] = z; // [CHOSEN, not recovered] copy all three coordinates before scaling
+    const float length = sqrtf(row[0] * row[0] + row[1] * row[1] + row[2] * row[2]); // [CHOSEN, not recovered] chosen component order for squared length
+    if (length < FLT_EPSILON) // [CHOSEN, not recovered] tolerance follows nearby matrix tests
     {
-        const float inv = 1.0f / len;
-        f[8] = f[8] * inv;
-        f[9] = f[9] * inv;
-        f[10] = inv * f[10];
-        const float d = f[9] * up.y + f[8] * up.x + f[10] * up.z;
-        if (fabsf(d - 1.0f) >= FLT_EPSILON && fabsf(d + 1.0f) >= FLT_EPSILON)
+        setMatrixRow(&m.m[0], 1.0f, 0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] row helper with inferred identity values
+        setMatrixRow(&m.m[4], 0.0f, 1.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] row helper with inferred identity values
+        setMatrixRow(&m.m[8], 0.0f, 0.0f, 1.0f, 0.0f); // [CHOSEN, not recovered] row helper with inferred identity values
+        setMatrixRow(&m.m[12], 0.0f, 0.0f, 0.0f, 1.0f); // [CHOSEN, not recovered] row helper with inferred identity values
+        return m; // [CHOSEN, not recovered] early return for short direction
+    }
+
+    const float inverse = 1.0f / length; // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+    Vec3& forward = *reinterpret_cast<Vec3*>(&m.m[8]); // [CHOSEN, not recovered] row reference form follows getTranslation
+    forward.x *= inverse; // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+    forward.y *= inverse; // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+    forward.z *= inverse; // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+
+    const float* upAxis = &up.x; // [CHOSEN, not recovered] component pointer for successive up loads
+    const float dot = forward.x * upAxis[0] + forward.y * upAxis[1] + forward.z * upAxis[2]; // [CHOSEN, not recovered] chosen operand order for dot product
+    if (fabsf(dot - 1.0f) < FLT_EPSILON || fabsf(dot + 1.0f) < FLT_EPSILON) // [CHOSEN, not recovered] assume unit parallel tests and tolerance
+        return m; // [CHOSEN, not recovered] assume unit parallel tests and tolerance
+
+    float* const right = &m.m[0]; // [CHOSEN, not recovered] use first row for right axis
+    right[0] = upAxis[1] * forward.z - upAxis[2] * forward.y; // [CHOSEN, not recovered] component order follows cross product stores
+    right[1] = upAxis[2] * forward.x - upAxis[0] * forward.z; // [CHOSEN, not recovered] component order follows cross product stores
+    right[2] = upAxis[0] * forward.y - upAxis[1] * forward.x; // [CHOSEN, not recovered] component order follows cross product stores
+    const float rightSquare = right[0] * right[0] + right[1] * right[1] + right[2] * right[2]; // [CHOSEN, not recovered] chosen component order for squared length
+    if (!(fabsf(rightSquare - 1.0f) < FLT_EPSILON)) // [CHOSEN, not recovered] assume unit and zero tests with tolerance
+    {
+        if (fabsf(rightSquare) < FLT_EPSILON) // [CHOSEN, not recovered] assume unit and zero tests with tolerance
+            reinterpret_cast<Vec3*>(right)->set(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] set matches three ordered zero stores
+        else // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+        {
+            const float k = 1.0f / sqrtf(rightSquare); // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+            right[0] *= k; // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+            right[1] *= k; // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+            right[2] *= k; // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+        }
+    }
+
+    float* const actualUp = &m.m[4]; // [CHOSEN, not recovered] address axes for second cross product
+    actualUp[0] = forward.y * right[2] - forward.z * right[1]; // [CHOSEN, not recovered] component order follows cross product stores
+    actualUp[1] = forward.z * right[0] - forward.x * right[2]; // [CHOSEN, not recovered] component order follows cross product stores
+    actualUp[2] = forward.x * right[1] - forward.y * right[0]; // [CHOSEN, not recovered] component order follows cross product stores
+    const float upSquare = actualUp[0] * actualUp[0] + actualUp[1] * actualUp[1] + actualUp[2] * actualUp[2]; // [CHOSEN, not recovered] chosen component order for squared length
+#if defined(BF2_IMAGE_AIDLL) // [CHOSEN, not recovered] retain existing image-specific unit comparison
+    const float difference = upSquare - 1.0f; // [CHOSEN, not recovered] retain existing image-specific unit comparison
+    const float magnitude = float(upSquare); // [CHOSEN, not recovered] retain existing image-specific unit comparison
+#else // [CHOSEN, not recovered] retain existing image-specific unit comparison
+    const float difference = float(upSquare - 1.0f); // [CHOSEN, not recovered] retain existing image-specific unit comparison
+    const float magnitude = upSquare; // [CHOSEN, not recovered] retain existing image-specific unit comparison
+#endif // [CHOSEN, not recovered] retain existing image-specific unit comparison
+    if (!(fabsf(difference) < FLT_EPSILON)) // [CHOSEN, not recovered] assume unit and zero tests with tolerance
+    {
+        if (fabsf(magnitude) < FLT_EPSILON) // [CHOSEN, not recovered] assume unit and zero tests with tolerance
+            reinterpret_cast<Vec3*>(&m.m[4])->set(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] set matches three ordered zero stores
+        else // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+        {
+            const float k = 1.0f / sqrtf(upSquare); // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+            actualUp[0] *= k; // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+            actualUp[1] *= k; // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+            actualUp[2] *= k; // [CHOSEN, not recovered] assume reciprocal and in-place scaling
+        }
+    }
+
+    reinterpret_cast<Vec3*>(&m.m[12])->set(&eye.x); // [CHOSEN, not recovered] load all coordinates before copying
+#else // [CHOSEN, not recovered] retained alternate build outside this listing
+    float* f = m.m; // [CHOSEN, not recovered] retained alternate build outside this listing
+    for (int i = 0; i < 16; ++i) // [CHOSEN, not recovered] retained alternate build outside this listing
+        f[i] = 0.0f; // [CHOSEN, not recovered] retained alternate build outside this listing
+    f[0] = 1.0f; f[5] = 1.0f; f[10] = 1.0f; f[15] = 1.0f; // [CHOSEN, not recovered] retained alternate build outside this listing
+
+    const float fy = target.y - eye.y; // [CHOSEN, not recovered] retained alternate build outside this listing
+    const float fz = target.z - eye.z; // [CHOSEN, not recovered] retained alternate build outside this listing
+    const float fx = target.x - eye.x; // [CHOSEN, not recovered] retained alternate build outside this listing
+    f[8] = fx; f[9] = fy; f[10] = fz; // [CHOSEN, not recovered] retained alternate build outside this listing
+    const float len = sqrtf(fz * fz + fy * fy + fx * fx); // [CHOSEN, not recovered] retained alternate build outside this listing
+    if (len >= FLT_EPSILON) // [CHOSEN, not recovered] retained alternate build outside this listing
+    {
+        const float inv = 1.0f / len; // [CHOSEN, not recovered] retained alternate build outside this listing
+        f[8] = f[8] * inv; // [CHOSEN, not recovered] retained alternate build outside this listing
+        f[9] = f[9] * inv; // [CHOSEN, not recovered] retained alternate build outside this listing
+        f[10] = inv * f[10]; // [CHOSEN, not recovered] retained alternate build outside this listing
+        const float d = f[9] * up.y + f[8] * up.x + f[10] * up.z; // [CHOSEN, not recovered] retained alternate build outside this listing
+        if (fabsf(d - 1.0f) >= FLT_EPSILON && fabsf(d + 1.0f) >= FLT_EPSILON) // [CHOSEN, not recovered] retained alternate build outside this listing
         {
              
-            f[0] = up.y * f[10] - up.z * f[9];
-            f[1] = up.z * f[8] - f[10] * up.x;
-            f[2] = f[9] * up.x - up.y * f[8];
-            float lenSq = f[1] * f[1] + f[0] * f[0] + f[2] * f[2];
-            if (fabsf(lenSq - 1.0f) >= FLT_EPSILON)
+            f[0] = up.y * f[10] - up.z * f[9]; // [CHOSEN, not recovered] retained alternate build outside this listing
+            f[1] = up.z * f[8] - f[10] * up.x; // [CHOSEN, not recovered] retained alternate build outside this listing
+            f[2] = f[9] * up.x - up.y * f[8]; // [CHOSEN, not recovered] retained alternate build outside this listing
+            float lenSq = f[1] * f[1] + f[0] * f[0] + f[2] * f[2]; // [CHOSEN, not recovered] retained alternate build outside this listing
+            if (fabsf(lenSq - 1.0f) >= FLT_EPSILON) // [CHOSEN, not recovered] retained alternate build outside this listing
             {
-                if (fabsf(lenSq) >= FLT_EPSILON)
+                if (fabsf(lenSq) >= FLT_EPSILON) // [CHOSEN, not recovered] retained alternate build outside this listing
                 {
-                    const float k = 1.0f / sqrtf(lenSq);
-                    f[0] = f[0] * k;
-                    f[1] = f[1] * k;
-                    f[2] = k * f[2];
+                    const float k = 1.0f / sqrtf(lenSq); // [CHOSEN, not recovered] retained alternate build outside this listing
+                    f[0] = f[0] * k; // [CHOSEN, not recovered] retained alternate build outside this listing
+                    f[1] = f[1] * k; // [CHOSEN, not recovered] retained alternate build outside this listing
+                    f[2] = k * f[2]; // [CHOSEN, not recovered] retained alternate build outside this listing
                 }
-                else
+                else // [CHOSEN, not recovered] retained alternate build outside this listing
                 {
-                    f[0] = 0.0f; f[1] = 0.0f; f[2] = 0.0f;
+                    f[0] = 0.0f; f[1] = 0.0f; f[2] = 0.0f; // [CHOSEN, not recovered] retained alternate build outside this listing
                 }
             }
              
-            f[4] = f[9] * f[2] - f[1] * f[10];
-            f[5] = f[0] * f[10] - f[2] * f[8];
-            f[6] = f[8] * f[1] - f[9] * f[0];
-            lenSq = f[4] * f[4] + f[5] * f[5] + f[6] * f[6];
-            if (fabsf(lenSq - 1.0f) >= FLT_EPSILON)
+            f[4] = f[9] * f[2] - f[1] * f[10]; // [CHOSEN, not recovered] retained alternate build outside this listing
+            f[5] = f[0] * f[10] - f[2] * f[8]; // [CHOSEN, not recovered] retained alternate build outside this listing
+            f[6] = f[8] * f[1] - f[9] * f[0]; // [CHOSEN, not recovered] retained alternate build outside this listing
+            lenSq = f[4] * f[4] + f[5] * f[5] + f[6] * f[6]; // [CHOSEN, not recovered] retained alternate build outside this listing
+            if (fabsf(lenSq - 1.0f) >= FLT_EPSILON) // [CHOSEN, not recovered] retained alternate build outside this listing
             {
-                if (fabsf(lenSq) >= FLT_EPSILON)
+                if (fabsf(lenSq) >= FLT_EPSILON) // [CHOSEN, not recovered] retained alternate build outside this listing
                 {
-                    const float k = 1.0f / sqrtf(lenSq);
-                    f[4] = f[4] * k;
-                    f[5] = f[5] * k;
-                    f[6] = k * f[6];
+                    const float k = 1.0f / sqrtf(lenSq); // [CHOSEN, not recovered] retained alternate build outside this listing
+                    f[4] = f[4] * k; // [CHOSEN, not recovered] retained alternate build outside this listing
+                    f[5] = f[5] * k; // [CHOSEN, not recovered] retained alternate build outside this listing
+                    f[6] = k * f[6]; // [CHOSEN, not recovered] retained alternate build outside this listing
                 }
-                else
+                else // [CHOSEN, not recovered] retained alternate build outside this listing
                 {
-                    f[4] = 0.0f; f[5] = 0.0f; f[6] = 0.0f;
+                    f[4] = 0.0f; f[5] = 0.0f; f[6] = 0.0f; // [CHOSEN, not recovered] retained alternate build outside this listing
                 }
             }
-            f[12] = eye.x; f[13] = eye.y; f[14] = eye.z;
+            f[12] = eye.x; f[13] = eye.y; f[14] = eye.z; // [CHOSEN, not recovered] retained alternate build outside this listing
         }
     }
-    else
+    else // [CHOSEN, not recovered] retained alternate build outside this listing
     {
-        for (int i = 0; i < 16; ++i)
-            f[i] = 0.0f;
-        f[0] = 1.0f; f[5] = 1.0f; f[10] = 1.0f; f[15] = 1.0f;
+        for (int i = 0; i < 16; ++i) // [CHOSEN, not recovered] retained alternate build outside this listing
+            f[i] = 0.0f; // [CHOSEN, not recovered] retained alternate build outside this listing
+        f[0] = 1.0f; f[5] = 1.0f; f[10] = 1.0f; f[15] = 1.0f; // [CHOSEN, not recovered] retained alternate build outside this listing
     }
-#endif
+#endif // [CHOSEN, not recovered] retained alternate build outside this listing
+    return m; // [CHOSEN, not recovered] follow reference return of rotation functions
 }
 
 }  

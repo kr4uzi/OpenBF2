@@ -1043,6 +1043,18 @@
     {
       "new": "    return true; // [CHOSEN, not recovered] shared success return spelling\n",
       "old": "     \n    world::IObject* freeCamera = 0;\n    if (m_freeCameraWeak)\n        freeCamera = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;\n\n    if (oldVehicle &&\n        oldVehicle->getTemplate()->getClassID() == world::CID_FreeCameraTemplate)\n        return true;                                                   \n\n    if (oldVehicle == getDefaultVehicle())                             \n        setDefaultVehicle(0);                                          \n\n    if (m_vehicleWeak)\n    {\n        int* old = reinterpret_cast<int*>(m_vehicleWeak);\n        if ((*old)-- == 1)\n            ::operator delete(m_vehicleWeak);\n    }\n    m_vehicleWeak = 0;\n    m_camera = 0;                                                      \n\n    if (freeCamera && !freeCamera->isObjectDestroyed())                 \n    {\n         \n         \n        world::IObject* currentFreeCamera = 0;\n        if (m_freeCameraWeak)\n            currentFreeCamera = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;\n        game->enterVehicle(this, currentFreeCamera, false);             \n    }\n\n    return true;     \n"
+    },
+    {
+      "new": "static float MAX_MASK_TIMEOUT_OFF_TIME = 0.95f; // [CHOSEN, not recovered] static linkage and value not shown\nstatic float MAX_MASK_TIMEOUT_ON_TIME  = 0.95f; // [CHOSEN, not recovered] static linkage and value not shown\n",
+      "old": "float MAX_MASK_TIMEOUT_OFF_TIME = 0.95f;\nfloat MAX_MASK_TIMEOUT_ON_TIME  = 0.95f;\n"
+    },
+    {
+      "new": "            {\n                const float factor = soldier->m_soldierTemplate->m_gasMaskSprintFactor; // [CHOSEN, not recovered] named local, fits register order\n                soldier->setSprintStaminaDissipationFactor(factor); // [CHOSEN, not recovered] passes the chosen named local\n            }\n",
+      "old": "                soldier->setSprintStaminaDissipationFactor(soldier->m_soldierTemplate->m_gasMaskSprintFactor);\n"
+    },
+    {
+      "new": "}\nvoid Player::handleGasClouds(float deltaTime)\n",
+      "old": "}\n\n \n \nvoid Player::handleGasClouds(float deltaTime)\n"
     }
   ],
   "version": 1

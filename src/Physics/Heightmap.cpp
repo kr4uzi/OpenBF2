@@ -2084,91 +2084,103 @@ static inline int next(int value)
     int result; std::memcpy(&result,&word,sizeof(result)); return result;
 }
 
-TerrainContactHeight Heightmap::getHeightInLocalCoords(float x, float z) const
-/* RECON: different 33:64812 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-    
-    const float gx=((float)((((m_invScale.x))*((x)))));
-    const float gz=((float)((((m_invScale.z))*((z)))));
-    const int ix=((int)((::floorf(gx))));
-    const int iz=((int)((::floorf(gz))));
-    const float fx=((float)((((gx))-((static_cast<float>(ix))))));
-    const float fz=((float)((((gz))-((static_cast<float>(iz))))));
-    float base;
-    float blend;
-    if (!(((fx))>((0)))) {
-        base=static_cast<float>(getHeightFromGrid(ix,iz));
-        blend=(((fz))>((0)))
-            ? (((((static_cast<float>(getHeightFromGrid(ix,next(iz)))))-((base))))*((fz)))
-            : (0);
-    } else if (!(((fz))>((0)))) {
-        base=static_cast<float>(getHeightFromGrid(ix,iz));
-        blend=(((((static_cast<float>(getHeightFromGrid(next(ix),iz))))-((base))))*((fx)));
-    } else {
-        const float inverseX=((float)((((1))-((fx)))));
-        if ((((inverseX))>((fz)))) {
-            base=static_cast<float>(getHeightFromGrid(ix,iz));
-            const float first=((float)((((((static_cast<float>(getHeightFromGrid(ix,next(iz)))))-((base))))*((fz)))));
-            blend=(((((((static_cast<float>(getHeightFromGrid(next(ix),iz))))-((base))))*((fx))))+((first)));
-        } else {
-            base=static_cast<float>(getHeightFromGrid(next(ix),next(iz)));
-            const float inverseZ=((float)((((1))-((fz)))));
-            const float first=((float)((((((static_cast<float>(getHeightFromGrid(next(ix),iz))))-((base))))*((inverseZ)))));
-            blend=(((((((static_cast<float>(getHeightFromGrid(ix,next(iz)))))-((base))))*((inverseX))))+((first)));
-        }
-    }
-    const float sum=((blend)+((base)));
-    ((float)(sum));
-    const float height=((sum)*((m_scale.y)));
-    ((float)(height));
-    return height;
-#else
-    const float gx = m_invScale.x * x;
-    const float gz = m_invScale.z * z;
-    const int ix = static_cast<int>(floorf(gx));
-    const int iz = static_cast<int>(floorf(gz));
-    const float fx = gx - static_cast<float>(ix);
-    const float fz = gz - static_cast<float>(iz);
+TerrainContactHeight Heightmap::getHeightInLocalCoords(float x, float z) const // [CHOSEN, not recovered] existing return alias and parameter names
+{
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] existing platform split retained
+    float fx = m_invScale.x * x; // [CHOSEN, not recovered] mutable coordinates follow getPhongInterpolation
+    float fz = m_invScale.z * z; // [CHOSEN, not recovered] mutable coordinates follow getPhongInterpolation
+    const int ix = static_cast<int>(floorf(fx)); // [CHOSEN, not recovered] cast spelling and index name
+    const int iz = static_cast<int>(floorf(fz)); // [CHOSEN, not recovered] cast spelling and index name
+    fx -= static_cast<float>(ix); // [CHOSEN, not recovered] compound assignment follows getPhongInterpolation
+    fz -= static_cast<float>(iz); // [CHOSEN, not recovered] compound assignment follows getPhongInterpolation
 
-    float base, blend;
-    if (fx <= 0.0f)
+    float height; // [CHOSEN, not recovered] shared height local inferred from stores
+    float blend = 0.0f; // [CHOSEN, not recovered] initialization before fraction tests inferred
+    BF_ASSERT(fx >= 0.0f && fz >= 0.0f); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    if (fx > 0.0f) // [CHOSEN, not recovered] positive test nesting inferred
     {
-        if (fz <= 0.0f)
+        if (fz > 0.0f) // [CHOSEN, not recovered] positive test nesting inferred
         {
-            base = static_cast<float>(getHeightFromGrid(ix, iz));
-            blend = 0.0f;
+            const float inverseX = 1.0f - fx; // [CHOSEN, not recovered] complement held in named local
+            if (inverseX > fz) // [CHOSEN, not recovered] comparison spelling follows nearby triangle test
+            {
+                height = static_cast<float>(getHeightFromGrid(ix, iz)); // [CHOSEN, not recovered] base assignment and cast spelling
+                const float first = (static_cast<float>(getHeightFromGrid(ix, iz + 1)) - height) * fz; // [CHOSEN, not recovered] direct increment and named product inferred
+                blend = (static_cast<float>(getHeightFromGrid(ix + 1, iz)) - height) * fx + first; // [CHOSEN, not recovered] direct increment and product grouping inferred
+            }
+            else // [CHOSEN, not recovered] opposite triangle branch form inferred
+            {
+                height = static_cast<float>(getHeightFromGrid(ix + 1, iz + 1)); // [CHOSEN, not recovered] direct increments follow nearby grid queries
+                const float inverseZ = 1.0f - fz; // [CHOSEN, not recovered] complement held in named local
+                const float first = (static_cast<float>(getHeightFromGrid(ix + 1, iz)) - height) * inverseZ; // [CHOSEN, not recovered] direct increment and named product inferred
+                blend = (static_cast<float>(getHeightFromGrid(ix, iz + 1)) - height) * inverseX + first; // [CHOSEN, not recovered] direct increment and product grouping inferred
+            }
         }
-        else
+        else // [CHOSEN, not recovered] horizontal edge branch form inferred
         {
-            base = static_cast<float>(getHeightFromGrid(ix, iz));
-            blend = (static_cast<float>(getHeightFromGrid(ix, iz + 1)) - base) * fz;
+            height = static_cast<float>(getHeightFromGrid(ix, iz)); // [CHOSEN, not recovered] base assignment and cast spelling
+            blend = (static_cast<float>(getHeightFromGrid(ix + 1, iz)) - height) * fx; // [CHOSEN, not recovered] direct increment and product grouping inferred
         }
     }
-    else if (fz <= 0.0f)
+    else if (fz > 0.0f) // [CHOSEN, not recovered] vertical edge branch form inferred
     {
-        base = static_cast<float>(getHeightFromGrid(ix, iz));
-        blend = (static_cast<float>(getHeightFromGrid(ix + 1, iz)) - base) * fx;
+        height = static_cast<float>(getHeightFromGrid(ix, iz)); // [CHOSEN, not recovered] base assignment and cast spelling
+        blend = (static_cast<float>(getHeightFromGrid(ix, iz + 1)) - height) * fz; // [CHOSEN, not recovered] direct increment and product grouping inferred
     }
-    else
+    else // [CHOSEN, not recovered] separate grid vertex branch inferred
     {
-        const float gxInv = 1.0f - fx;
-        if (gxInv <= fz)
+        height = static_cast<float>(getHeightFromGrid(ix, iz)); // [CHOSEN, not recovered] base assignment and cast spelling
+    }
+
+    height = static_cast<float>(blend + height); // [CHOSEN, not recovered] sum cast folded into height assignment
+    height = static_cast<float>(height * m_scale.y); // [CHOSEN, not recovered] scale cast folded into height assignment
+    return height; // [CHOSEN, not recovered] return through shared height local
+#else // [CHOSEN, not recovered] existing alternate platform form retained
+    const float gx = m_invScale.x * x; // [CHOSEN, not recovered] existing alternate platform form retained
+    const float gz = m_invScale.z * z; // [CHOSEN, not recovered] existing alternate platform form retained
+    const int ix = static_cast<int>(floorf(gx)); // [CHOSEN, not recovered] existing alternate platform form retained
+    const int iz = static_cast<int>(floorf(gz)); // [CHOSEN, not recovered] existing alternate platform form retained
+    const float fx = gx - static_cast<float>(ix); // [CHOSEN, not recovered] existing alternate platform form retained
+    const float fz = gz - static_cast<float>(iz); // [CHOSEN, not recovered] existing alternate platform form retained
+
+    float base, blend; // [CHOSEN, not recovered] existing alternate platform form retained
+    if (fx <= 0.0f) // [CHOSEN, not recovered] existing alternate platform form retained
+    {
+        if (fz <= 0.0f) // [CHOSEN, not recovered] existing alternate platform form retained
         {
-            const float fzInv = 1.0f - fz;
-            base = static_cast<float>(getHeightFromGrid(ix + 1, iz + 1));
-            blend = (static_cast<float>(getHeightFromGrid(ix + 1, iz)) - base) * fzInv
-                  + (static_cast<float>(getHeightFromGrid(ix, iz + 1)) - base) * gxInv;
+            base = static_cast<float>(getHeightFromGrid(ix, iz)); // [CHOSEN, not recovered] existing alternate platform form retained
+            blend = 0.0f; // [CHOSEN, not recovered] existing alternate platform form retained
         }
-        else
+        else // [CHOSEN, not recovered] existing alternate platform form retained
         {
-            base = static_cast<float>(getHeightFromGrid(ix, iz));
-            blend = (static_cast<float>(getHeightFromGrid(ix, iz + 1)) - base) * fz
-                  + (static_cast<float>(getHeightFromGrid(ix + 1, iz)) - base) * fx;
+            base = static_cast<float>(getHeightFromGrid(ix, iz)); // [CHOSEN, not recovered] existing alternate platform form retained
+            blend = (static_cast<float>(getHeightFromGrid(ix, iz + 1)) - base) * fz; // [CHOSEN, not recovered] existing alternate platform form retained
         }
     }
-    return (blend + base) * m_scale.y;
-#endif
+    else if (fz <= 0.0f) // [CHOSEN, not recovered] existing alternate platform form retained
+    {
+        base = static_cast<float>(getHeightFromGrid(ix, iz)); // [CHOSEN, not recovered] existing alternate platform form retained
+        blend = (static_cast<float>(getHeightFromGrid(ix + 1, iz)) - base) * fx; // [CHOSEN, not recovered] existing alternate platform form retained
+    }
+    else // [CHOSEN, not recovered] existing alternate platform form retained
+    {
+        const float gxInv = 1.0f - fx; // [CHOSEN, not recovered] existing alternate platform form retained
+        if (gxInv <= fz) // [CHOSEN, not recovered] existing alternate platform form retained
+        {
+            const float fzInv = 1.0f - fz; // [CHOSEN, not recovered] existing alternate platform form retained
+            base = static_cast<float>(getHeightFromGrid(ix + 1, iz + 1)); // [CHOSEN, not recovered] existing alternate platform form retained
+            blend = (static_cast<float>(getHeightFromGrid(ix + 1, iz)) - base) * fzInv // [CHOSEN, not recovered] existing alternate platform form retained
+                  + (static_cast<float>(getHeightFromGrid(ix, iz + 1)) - base) * gxInv; // [CHOSEN, not recovered] existing alternate platform form retained
+        }
+        else // [CHOSEN, not recovered] existing alternate platform form retained
+        {
+            base = static_cast<float>(getHeightFromGrid(ix, iz)); // [CHOSEN, not recovered] existing alternate platform form retained
+            blend = (static_cast<float>(getHeightFromGrid(ix, iz + 1)) - base) * fz // [CHOSEN, not recovered] existing alternate platform form retained
+                  + (static_cast<float>(getHeightFromGrid(ix + 1, iz)) - base) * fx; // [CHOSEN, not recovered] existing alternate platform form retained
+        }
+    }
+    return (blend + base) * m_scale.y; // [CHOSEN, not recovered] existing alternate platform form retained
+#endif // [CHOSEN, not recovered] existing alternate platform form retained
 }
 
  

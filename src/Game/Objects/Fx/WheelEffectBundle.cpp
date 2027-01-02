@@ -132,13 +132,14 @@ void WheelEffectBundle::updateEffectProperties()
     IObject* root = getRootParent(this);
     if (root && root != this)
     {
-        if (L::physicsNode(root))
+        IPhysicsNode* const node = static_cast<IPhysicsNode*>(L::physicsNode(root)); // [CHOSEN, not recovered] named local for tested pointer
+        if (node)
         {
             const Vec3& tangentSpeed =
                 static_cast<IPhysicsNode*>(L::physicsNode(root))->getTangentSpeed(getAbsolutePosition());
             speed.set(tangentSpeed.x, tangentSpeed.y, tangentSpeed.z);
             const Mat4& transform = root->getAbsoluteTransformation();
-            const Vec3& dof = *reinterpret_cast<const Vec3*>(&transform.m[8]);
+            const Vec3& dof = *reinterpret_cast<const Vec3*>(&transform.m[8]); // [CHOSEN, not recovered] row access form is guessed
             forward = dof.x * speed.x;
             forward = dof.y * speed.y + forward;
             forward = dof.z * speed.z + forward;
@@ -155,28 +156,31 @@ void WheelEffectBundle::updateEffectProperties()
     m_currentEffect->setEmitDirectionScaleFactorForAllEffects(Vec3(1, 1, direction));
     EffectBundle* effect = m_currentEffect;
     effect->m_hasSpeed = true;
-    effect->m_speed = speed;
-    WheelEffectBundleTemplate& t = *const_cast<WheelEffectBundleTemplate*>(
+    effect->m_speed.set(&speed.x); // [CHOSEN, not recovered] pointer set chosen for load order
+    WheelEffectBundleTemplate& t = *const_cast<WheelEffectBundleTemplate*>( // [CHOSEN, not recovered] template reached by cast, unproven
         static_cast<const WheelEffectBundleTemplate*>(L::objectTemplate(this)));
-    EffectProperties& properties = t;
     for (unsigned int i = 0; i < 6; ++i)
     {
         float speedFactor = 1, forwardFactor = 1;
         bool used = false;
-        if (properties.m_property[i][EA_Speed].x != 0 || properties.m_property[i][EA_Speed].y != 0)
+        EffectProperties& properties = t; // [CHOSEN, not recovered] base reference alias for member access
+        const Vec2& speedRange = properties.m_property[i][EA_Speed]; // [CHOSEN, not recovered] reference used for x only
+        if (speedRange.x != 0 || properties.m_property[i][EA_Speed].y != 0) // [CHOSEN, not recovered] mixed access form for addresses
         {
             speedFactor = t.updateVar(magnitude,
                 t.getProperty(static_cast<EffectProperty>(i), EA_Speed));
             used = true;
         }
-        if (properties.m_property[i][EA_SpeedInDof].x != 0 || properties.m_property[i][EA_SpeedInDof].y != 0)
+        const Vec2& dofRange = properties.m_property[i][EA_SpeedInDof]; // [CHOSEN, not recovered] reference used for x only
+        if (dofRange.x != 0 || properties.m_property[i][EA_SpeedInDof].y != 0) // [CHOSEN, not recovered] mixed access form for addresses
         {
             if (forward < 0) forward = 0;
             forwardFactor = t.updateVar(forward,
                 t.getProperty(static_cast<EffectProperty>(i), EA_SpeedInDof));
             used = true;
         }
-        const float value = (t.m_range[i].y - t.m_range[i].x) * speedFactor * forwardFactor + t.m_range[i].x;
+        const Vec2& range = t.m_range[i]; // [CHOSEN, not recovered] reference local for shared address
+        const float value = (range.y - range.x) * speedFactor * forwardFactor + range.x;
         if (used)
             switch (i)
             {

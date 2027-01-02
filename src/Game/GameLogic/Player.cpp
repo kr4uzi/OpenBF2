@@ -179,8 +179,8 @@ void setNightVisionGaugeShown(bool shown)
 
  
  
-float MAX_MASK_TIMEOUT_OFF_TIME = 0.95f;
-float MAX_MASK_TIMEOUT_ON_TIME  = 0.95f;
+static float MAX_MASK_TIMEOUT_OFF_TIME = 0.95f; // [CHOSEN, not recovered] static linkage and value not shown
+static float MAX_MASK_TIMEOUT_ON_TIME  = 0.95f; // [CHOSEN, not recovered] static linkage and value not shown
 
 #if !DEDICATED
 namespace {
@@ -5409,7 +5409,7 @@ void Player::handleInput(io::PlayerInput& input, float dt, unsigned int flags)
  
  
 void Player::setIsGasMaskOn(bool enabled, bool force) // [CHOSEN, not recovered] placed after handleInput to keep matches
-/* RECON: different 33:61516 */ {
+{
     if (force
         || !(m_playerGasMaskChangeTimer > 0.0f)
         || (this != world::playerManager->getLocalHumanPlayer() && !gameLogic->isServer()))
@@ -5461,7 +5461,10 @@ void Player::setIsGasMaskOn(bool enabled, bool force) // [CHOSEN, not recovered]
         {
             world::Soldier* const soldier = static_cast<world::Soldier*>(defaultVehicle);
             if (enabled)
-                soldier->setSprintStaminaDissipationFactor(soldier->m_soldierTemplate->m_gasMaskSprintFactor);
+            {
+                const float factor = soldier->m_soldierTemplate->m_gasMaskSprintFactor; // [CHOSEN, not recovered] named local, fits register order
+                soldier->setSprintStaminaDissipationFactor(factor); // [CHOSEN, not recovered] passes the chosen named local
+            }
             else
                 soldier->setSprintStaminaDissipationFactor(1.0f);
         }
@@ -5469,9 +5472,6 @@ void Player::setIsGasMaskOn(bool enabled, bool force) // [CHOSEN, not recovered]
         setGasMaskHudItem(enabled);
     }
 }
-
- 
- 
 void Player::handleGasClouds(float deltaTime)
 {
     handleBlurryVision(deltaTime);

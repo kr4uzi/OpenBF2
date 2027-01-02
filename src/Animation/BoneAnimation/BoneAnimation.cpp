@@ -1,10 +1,10 @@
 /* RECON: partial 33:3169 */ #line 1 "Animation/BoneAnimation/BoneAnimation.cpp"
  
 #include <iostream>
-#include "BoneAnimation.h"
+#include "BoneAnimation.h" // [CHOSEN, not recovered] existing include supplies class declaration
 #include "AnimationSampleArithmetic.h"
 #include "AnimationManager.h"
-#include "Skeleton.h"
+#include "Skeleton.h" // [CHOSEN, not recovered] existing include supplies skeleton declaration
 #include <sstream>
 
 #include "../../Core/Debug.h"
@@ -12,11 +12,11 @@
 #include "../../IO/Stream/IStream.h"
 
 #include <cstring>                     
-#include <cmath>                       
-#include <cfloat>                      
+#include <cmath> // [CHOSEN, not recovered] existing include for math calls
+#include <cfloat> // [CHOSEN, not recovered] existing include for candidate tolerance
 #include <cstdlib>                     
-#include "../../Math/Quat.h"           
-#include "../../Math/Vec3.h"
+#include "../../Math/Quat.h" // [CHOSEN, not recovered] existing include supplies quaternion definition
+#include "../../Math/Vec3.h" // [CHOSEN, not recovered] existing include supplies vector definition
 #include "../../Platform/MsvcRand.h"   
 #include "../../Platform/X87Compat.h"
 
@@ -113,6 +113,98 @@ bool BoneAnimation::reload(const std::string& path)
     m_loaded = false;
     load(path);                             
     return true;
+}
+
+
+ 
+
+static inline bool operator==(const hfe::Vec3& a, const hfe::Vec3& b) // [CHOSEN, not recovered] file local vector comparison inferred
+/* RECON: unverified */ { // [CHOSEN, not recovered] equality helper scope inferred
+    const float xDifference = static_cast<float>(a.x - b.x); // [CHOSEN, not recovered] first difference rounded through local
+    return std::fabs(xDifference) <= FLT_EPSILON // [CHOSEN, not recovered] absolute value form and epsilon inferred
+        && fabsf(a.y - b.y) <= FLT_EPSILON // [CHOSEN, not recovered] absolute value form and epsilon inferred
+        && fabsf(a.z - b.z) <= FLT_EPSILON; // [CHOSEN, not recovered] absolute value form and epsilon inferred
+} // [CHOSEN, not recovered] equality helper scope inferred
+
+static inline bool operator!=(const hfe::Vec3& a, const hfe::Vec3& b) // [CHOSEN, not recovered] file local inequality operator inferred
+/* RECON: unverified */ { // [CHOSEN, not recovered] inequality helper scope inferred
+    return !(a == b); // [CHOSEN, not recovered] negate inferred equality operator
+} // [CHOSEN, not recovered] inequality helper scope inferred
+
+int BoneAnimation::applyOnSkeletonBone(Skeleton& skeleton, int bone, // [CHOSEN, not recovered] parameter names and placement for registers
+                                      float time, float weight, int) // [CHOSEN, not recovered] last argument left unnamed
+{
+    if (!m_loaded) // [CHOSEN, not recovered] early exit spelling inferred
+        return 0; // [CHOSEN, not recovered] shared zero return written separately
+
+    if (time != m_lastTime) // [CHOSEN, not recovered] cache update written inline
+    {
+        const int frameCount = m_compressed.frameCount; // [CHOSEN, not recovered] frame count local inferred
+        const bool loops = looping; // [CHOSEN, not recovered] flag cached in local
+        m_lastTime = time;
+        const float normalized = time * m_invLength; // [CHOSEN, not recovered] phase named for clarity
+        const int span = loops ? frameCount : frameCount - 1; // [CHOSEN, not recovered] conditional move expressed as ternary
+        m_frameA = -1;
+        if (!loops) // [CHOSEN, not recovered] range checks grouped under loop flag
+        {
+            if (normalized >= 1.0f)
+            {
+                m_frameFraction = 1.0f;
+                m_frameA = span - 1;
+                m_frameB = span;
+            }
+            else if (normalized <= 0.0f) // [CHOSEN, not recovered] lower clamp written as alternative
+            {
+                m_frameFraction = 0.0f;
+                m_frameA = 0;
+                m_frameB = 1;
+            }
+        }
+        if (m_frameA == -1)
+        {
+            float integral; // [CHOSEN, not recovered] integral reused by both calls
+            float fraction = modff(normalized, &integral); // [CHOSEN, not recovered] fraction kept in local
+            if (fraction < 0.0f)
+                fraction += 1.0f; // [CHOSEN, not recovered] unit wrap inferred from phase
+            m_frameFraction = modff(fraction * span, &integral); // [CHOSEN, not recovered] pass scaled phase directly
+            m_frameA = static_cast<int>(integral); // [CHOSEN, not recovered] conversion expressed as explicit cast
+            if (m_frameA >= frameCount) m_frameA = 0; // [CHOSEN, not recovered] wrap written as single statement
+            m_frameB = m_frameA + 1;
+            if (m_frameB >= frameCount) m_frameB = 0; // [CHOSEN, not recovered] wrap written as single statement
+        }
+    }
+    if (bone > m_maxBoneId) // [CHOSEN, not recovered] bounds check as early exit
+        return 0; // [CHOSEN, not recovered] shared zero return written separately
+
+    const int index = m_boneIdToIndex[bone]; // [CHOSEN, not recovered] index widened to local integer
+    if (index == 0xFFFF) // [CHOSEN, not recovered] sentinel check as separate exit
+        return 0; // [CHOSEN, not recovered] shared zero return written separately
+    hfe::Quat a; // [CHOSEN, not recovered] name for first quaternion
+    a.w = 1.0f; a.x = 0.0f; a.y = 0.0f; a.z = 0.0f; // [CHOSEN, not recovered] explicit identity stores in listing order
+    m_compressed.GetQuat(index, m_frameA, a);
+    hfe::Quat b; // [CHOSEN, not recovered] name for second quaternion
+    b.w = 1.0f; b.x = 0.0f; b.y = 0.0f; b.z = 0.0f; // [CHOSEN, not recovered] explicit identity stores in listing order
+    m_compressed.GetQuat(index, m_frameB, b);
+    hfe::Quat rotation; // [CHOSEN, not recovered] name for blended quaternion
+    rotation.w = 1.0f; rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f; // [CHOSEN, not recovered] explicit identity stores in listing order
+    rotation.slerp(a, b, m_frameFraction);
+
+    hfe::Vec3 ta; // [CHOSEN, not recovered] default constructor supplies zeros
+    m_compressed.GetTrans(index, m_frameA, ta);
+    hfe::Vec3 tb; // [CHOSEN, not recovered] default constructor supplies zeros
+    m_compressed.GetTrans(index, m_frameB, tb);
+    if (ta != tb) // [CHOSEN, not recovered] call inferred vector inequality operator
+    {
+        const float fraction = m_frameFraction; // [CHOSEN, not recovered] read fraction before vector construction
+        const float dz = tb.z - ta.z; // [CHOSEN, not recovered] component local and evaluation order inferred
+        const float dy = tb.y - ta.y; // [CHOSEN, not recovered] component local and evaluation order inferred
+        const float dx = tb.x - ta.x; // [CHOSEN, not recovered] component local and evaluation order inferred
+        const hfe::Vec3 position = ta.plus(hfe::Vec3(dx, dy, dz).scaledBy(fraction)); // [CHOSEN, not recovered] compose existing vector operations
+        skeleton.setRelativeBoneTransform(bone, rotation, &position, weight);
+    }
+    else // [CHOSEN, not recovered] shared call written in both arms
+        skeleton.setRelativeBoneTransform(bone, rotation, &ta, weight);
+    return 0;
 }
 
 
@@ -224,91 +316,6 @@ bool BoneAnimation::load(const std::string& path)
 
  
 void BoneAnimation::applyOnSkeleton(Skeleton&  , float, float, int) /* RECON: different 33:15408 */ { }
-
- 
-int BoneAnimation::applyOnSkeletonBone(Skeleton& skeleton, int bone,
-                                      float time, float weight, int)
-/* RECON: different 33:63924 */ {
-    if (!m_loaded)
-        return 0;
-
-    if (time != m_lastTime)
-    {
-        const int frameCount = m_compressed.frameCount;
-        const bool loops = looping;
-        m_lastTime = time;
-        const float normalized = time * m_invLength;
-        const int span = loops ? frameCount : frameCount - 1;
-        m_frameA = -1;
-        if (!loops)
-        {
-            if (normalized >= 1.0f)
-            {
-                m_frameFraction = 1.0f;
-                m_frameA = span - 1;
-                m_frameB = span;
-            }
-            else if (normalized <= 0.0f)
-            {
-                m_frameFraction = 0.0f;
-                m_frameA = 0;
-                m_frameB = 1;
-            }
-        }
-        if (m_frameA == -1)
-        {
-            float integral;
-            float fraction = modff(normalized, &integral);
-            if (fraction < 0.0f)
-                fraction += 1.0f;
-            const float scaled = fraction * static_cast<float>(span);
-            m_frameFraction = modff(scaled, &integral);
-            m_frameA = static_cast<int>(integral);
-            if (m_frameA >= frameCount) m_frameA = 0;
-            m_frameB = m_frameA + 1;
-            if (m_frameB >= frameCount) m_frameB = 0;
-        }
-    }
-    if (bone > m_maxBoneId)
-        return 0;
-
-    const int index = m_boneIdToIndex[bone];
-    if (index == 0xFFFF)
-        return 0;
-    hfe::Quat a;
-    a.x = 0.0f; a.y = 0.0f; a.z = 0.0f; a.w = 1.0f;
-    m_compressed.GetQuat(index, m_frameA, a);
-    hfe::Quat b;
-    b.x = 0.0f; b.y = 0.0f; b.z = 0.0f; b.w = 1.0f;
-    m_compressed.GetQuat(index, m_frameB, b);
-    hfe::Quat rotation;
-    rotation.x = 0.0f; rotation.y = 0.0f; rotation.z = 0.0f; rotation.w = 1.0f;
-    rotation.slerp(a, b, m_frameFraction);
-
-    hfe::Vec3 ta(0.0f, 0.0f, 0.0f);
-    m_compressed.GetTrans(index, m_frameA, ta);
-    hfe::Vec3 tb(0.0f, 0.0f, 0.0f);
-    m_compressed.GetTrans(index, m_frameB, tb);
-    const float xDifference = static_cast<float>(ta.x - tb.x);
-    const bool same = std::fabs(xDifference) <= FLT_EPSILON
-                   && fabsf(ta.y - tb.y) <= FLT_EPSILON
-                   && fabsf(ta.z - tb.z) <= FLT_EPSILON;
-    if (!same)
-    {
-        const float fraction = m_frameFraction;
-        const hfe::Vec3 position = hfe::vec3Sum(
-            ta, hfe::vec3Scaled(
-                hfe::Vec3(tb.x - ta.x, tb.y - ta.y, tb.z - ta.z),
-                fraction));
-        skeleton.setRelativeBoneTransform(bone, rotation, &position, weight);
-    }
-    else
-        skeleton.setRelativeBoneTransform(bone, rotation, &ta, weight);
-    return 0;
-}
-
-
- 
 
 void BoneAnimation::updateFrameCache(float time)
 /* RECON: unverified */ {

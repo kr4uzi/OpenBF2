@@ -139,6 +139,38 @@
     {
       "new": "}\n\nint WheelEffectBundle::getMaterial() const\n",
       "old": "}\n \nint WheelEffectBundle::getMaterial() const\n"
+    },
+    {
+      "new": "        IPhysicsNode* const node = static_cast<IPhysicsNode*>(L::physicsNode(root)); // [CHOSEN, not recovered] named local for tested pointer\n        if (node)\n",
+      "old": "        if (L::physicsNode(root))\n"
+    },
+    {
+      "new": "            const Vec3& dof = *reinterpret_cast<const Vec3*>(&transform.m[8]); // [CHOSEN, not recovered] row access form is guessed\n",
+      "old": "            const Vec3& dof = *reinterpret_cast<const Vec3*>(&transform.m[8]);\n"
+    },
+    {
+      "new": "    effect->m_speed.set(&speed.x); // [CHOSEN, not recovered] pointer set chosen for load order\n",
+      "old": "    effect->m_speed = speed;\n"
+    },
+    {
+      "new": "",
+      "old": "    EffectProperties& properties = t;\n"
+    },
+    {
+      "new": "        EffectProperties& properties = t; // [CHOSEN, not recovered] base reference alias for member access\n        const Vec2& speedRange = properties.m_property[i][EA_Speed]; // [CHOSEN, not recovered] reference used for x only\n        if (speedRange.x != 0 || properties.m_property[i][EA_Speed].y != 0) // [CHOSEN, not recovered] mixed access form for addresses\n",
+      "old": "        if (properties.m_property[i][EA_Speed].x != 0 || properties.m_property[i][EA_Speed].y != 0)\n"
+    },
+    {
+      "new": "        const Vec2& dofRange = properties.m_property[i][EA_SpeedInDof]; // [CHOSEN, not recovered] reference used for x only\n        if (dofRange.x != 0 || properties.m_property[i][EA_SpeedInDof].y != 0) // [CHOSEN, not recovered] mixed access form for addresses\n",
+      "old": "        if (properties.m_property[i][EA_SpeedInDof].x != 0 || properties.m_property[i][EA_SpeedInDof].y != 0)\n"
+    },
+    {
+      "new": "        const Vec2& range = t.m_range[i]; // [CHOSEN, not recovered] reference local for shared address\n        const float value = (range.y - range.x) * speedFactor * forwardFactor + range.x;\n",
+      "old": "        const float value = (t.m_range[i].y - t.m_range[i].x) * speedFactor * forwardFactor + t.m_range[i].x;\n"
+    },
+    {
+      "new": "    WheelEffectBundleTemplate& t = *const_cast<WheelEffectBundleTemplate*>( // [CHOSEN, not recovered] template reached by cast, unproven\n",
+      "old": "    WheelEffectBundleTemplate& t = *const_cast<WheelEffectBundleTemplate*>(\n"
     }
   ],
   "version": 1

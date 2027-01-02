@@ -135,6 +135,42 @@
     {
       "new": "    return new ArmorGLComp(this); // [CHOSEN, not recovered] retained direct return of allocation\n",
       "old": "    return new ArmorGLComp(this);                   \n"
+    },
+    {
+      "new": "void ArmorGLCompTemplate::addWreckEffect(std::string name, Vec3 vec, int damageState) // [CHOSEN, not recovered] retained parameter names and function placement\n",
+      "old": "void ArmorGLCompTemplate::addWreckEffect(std::string name, Vec3 vec, int damageState)\n"
+    },
+    {
+      "new": "    std::map<int, DamageEffects*>::iterator it = NULL; // [CHOSEN, not recovered] iterator name and null spelling follow addEffect\n\n    if (compareIgnoreCase(\"none\", name.c_str()) == 0) // [CHOSEN, not recovered] retained explicit comparison with zero\n",
+      "old": "    if (compareIgnoreCase(\"none\", name.c_str()) == 0)\n"
+    },
+    {
+      "new": "        m_wreckDamageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0))); // [CHOSEN, not recovered] retained map name and null cast\n        return; // [CHOSEN, not recovered] early return follows addEffect\n",
+      "old": "        m_wreckDamageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0)));\n        return;\n"
+    },
+    {
+      "new": "    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name); // [CHOSEN, not recovered] mutable pointer inferred from conversion temporary\n    if (!effectTemplate) // [CHOSEN, not recovered] retained negated pointer test\n        return; // [CHOSEN, not recovered] early return follows addEffect\n",
+      "old": "    const IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);\n    if (!effectTemplate)\n        return;\n"
+    },
+    {
+      "new": "    DamageEffects* effects = 0; // [CHOSEN, not recovered] retained local name and initial zero\n    if ((it = m_wreckDamageEffects.find(damageState)) == m_wreckDamageEffects.end()) // [CHOSEN, not recovered] combined assignment and test follow addEffect\n",
+      "old": "    DamageEffects* effects = 0;\n    std::map<int, DamageEffects*>::iterator it = m_wreckDamageEffects.find(damageState);\n    if (it == m_wreckDamageEffects.end())\n"
+    },
+    {
+      "new": "        effects = new DamageEffects(); // [CHOSEN, not recovered] retained parenthesized allocation form\n        if (!effects) // [CHOSEN, not recovered] retained negated allocation test\n            Debug(DebugTypeError, __FILE__, 401).getStream() << \"Unable to allocate memory!\"; // [CHOSEN, not recovered] enum and stream access follow addEffect\n        m_wreckDamageEffects.insert(std::make_pair(damageState, effects)); // [CHOSEN, not recovered] retained map name and pair construction\n",
+      "old": "        effects = new DamageEffects();\n        if (!effects)\n            Debug(DEBUGTYPE_6, __FILE__, 401, \"\") << \"Unable to allocate memory!\";\n        m_wreckDamageEffects.insert(std::make_pair(damageState, effects));\n"
+    },
+    {
+      "new": "    }\n    else // [CHOSEN, not recovered] retained separate existing entry path\n    {\n",
+      "old": "    }\n    else\n    {\n"
+    },
+    {
+      "new": "        effects = it->second; // [CHOSEN, not recovered] retained mapped pointer local\n",
+      "old": "        effects = it->second;\n"
+    },
+    {
+      "new": "    effects->m_effects.push_back(effectTemplate); // [CHOSEN, not recovered] retained list name and push_back\n    { // [CHOSEN, not recovered] scope position copy to its insertion\n        const Vec3 value(vec); // [CHOSEN, not recovered] named const copy follows addEffect\n        effects->m_positions.push_back(value); // [CHOSEN, not recovered] retained list name and push_back\n    }\n    { // [CHOSEN, not recovered] scope direction copy to its insertion\n        const Vec3 value(vec); // [CHOSEN, not recovered] named const copy follows addEffect\n        effects->m_directions.push_back(value); // [CHOSEN, not recovered] retained list name and push_back\n    }\n",
+      "old": "    effects->m_effects.push_back(effectTemplate);\n    effects->m_positions.push_back(vec);\n    effects->m_directions.push_back(vec);           \n"
     }
   ],
   "version": 1

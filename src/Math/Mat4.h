@@ -87,7 +87,7 @@ void setRotateAboutLine(Mat4& m, float degrees, const Vec3& axis);
 
  
 
-void calcLookAtMatrix(Mat4& m, const Vec3& eye, const Vec3& target, const Vec3& up);
+Mat4& calcLookAtMatrix(Mat4& m, const Vec3& eye, const Vec3& target, const Vec3& up); // [CHOSEN, not recovered] matrix address returned like rotation functions
 
  
  

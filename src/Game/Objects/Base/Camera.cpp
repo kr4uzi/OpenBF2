@@ -1464,7 +1464,7 @@ const Mat4& Camera::getTransformationCVMChase(float deltaTime, bool frontChase)
  
  
 const Mat4& Camera::getTransformationCVMTrace(float)
-/* RECON: different 33:42050 */ {
+{
     IPlayerControlObject* pco = findPlayerControlObject(this); // [CHOSEN, not recovered] helper call form chosen
     IPlayer* occupant = 0;
     if (pco) // [CHOSEN, not recovered] form of occupant test chosen

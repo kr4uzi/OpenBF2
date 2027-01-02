@@ -21,6 +21,15 @@ namespace anim {
 
 namespace {
  
+inline float clampValue(float value, float minimum, float maximum) // [CHOSEN, not recovered] local clamp from earlier listing comparison
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of chosen clamp helper
+    if (value < minimum) // [CHOSEN, not recovered] lower limit tested first
+        return minimum; // [CHOSEN, not recovered] early return for lower limit
+    if (value > maximum) // [CHOSEN, not recovered] upper limit tested second
+        return maximum; // [CHOSEN, not recovered] early return for upper limit
+    return value; // [CHOSEN, not recovered] pass through value within range
+} // [CHOSEN, not recovered] end of chosen clamp helper
+
 float* const anim_offsetBackwardTime = dice::hfe::Vars::getFloat("anim_offsetBackwardTime", 0.5f);
 }
 
@@ -146,154 +155,127 @@ bool BundlePlayer::isFadingOut() const
  
 
 bool BundlePlayer::update(hfe::world::IObject* object, float dt)
-/* RECON: different 33:37677 */ {
-    Bundle* bundle = m_bundle;
-
-     
-    for (Bundle::EventList::iterator it = m_eventIt; it != bundle->m_events.end(); it = m_eventIt)
+{
+    for (; m_eventIt != m_bundle->m_events.end(); ++m_eventIt) // [CHOSEN, not recovered] loop form uses member iterator
     {
-        if (it->first > m_time)
+        const Bundle::EventList::value_type& event = *m_eventIt; // [CHOSEN, not recovered] pair reference for shared event address
+        if (event.first > m_time)
             break;
         if (object)
         {
-            const Bundle::BundleEvent& event = it->second;
-            if (event.m_type == 1)
-                object->handleMessage(static_cast<hfe::world::TemplateMessage>(event.m_id + 54), 0, false);
-            else if (event.m_type == 2)
-                object->handleMessage(static_cast<hfe::world::TemplateMessage>(event.m_id + 44), 0, false);
-            bundle = m_bundle;
+            if (event.second.m_type == 1) // [CHOSEN, not recovered] paired tests for event types
+            {
+                const int message = event.second.m_id + 54; // [CHOSEN, not recovered] local message before first call
+                object->handleMessage(static_cast<hfe::world::TemplateMessage>(message), 0, false); // [CHOSEN, not recovered] cast message at first call
+            }
+            else if (event.second.m_type == 2) // [CHOSEN, not recovered] paired tests for event types
+            {
+                const int message = event.second.m_id + 44; // [CHOSEN, not recovered] local message before second call
+                object->handleMessage(static_cast<hfe::world::TemplateMessage>(message), 0, false); // [CHOSEN, not recovered] cast message at second call
+            }
         }
-        ++m_eventIt;
     }
 
-     
-    bool pastEndHandled = false;                  
-    if (bundle->useSpeedAsTime)
+    if (m_bundle->useSpeedAsTime)
     {
-        float clamped;
-        if (m_speed < 0.0f)
-            clamped = 0.0f;
-        else
-        {
-            clamped = 1.0f;
-            if (m_speed <= 1.0f)
-                clamped = m_speed;
-        }
-        const float scaled = clamped * bundle->length;
-        m_time = scaled;
-        if (0.0f <= scaled)
-        {
-            float t = scaled;
-            if (t > bundle->length)
-                t = bundle->length;
-            m_time = t;
-        }
-        else
-            m_time = 0.0f;
+        m_time = clampValue(m_speed, 0.0f, 1.0f) * m_bundle->length; // [CHOSEN, not recovered] local helper for speed clamp
+        m_time = clampValue(m_time, 0.0f, m_bundle->length); // [CHOSEN, not recovered] local helper for time clamp
     }
     else
     {
-        m_time = dt * m_speed + m_time;
-        if (m_time > bundle->length)
+        m_time += dt * m_speed; // [CHOSEN, not recovered] compound assignment for time advance
+        if (m_time > m_bundle->length)
         {
-            if (bundle->isLooping)
+            if (m_bundle->isLooping)
             {
-                m_time = m_time - bundle->length;
-                m_eventIt = bundle->m_events.begin();
+                m_time -= m_bundle->length; // [CHOSEN, not recovered] compound assignment for forward wrap
+                m_eventIt = m_bundle->m_events.begin();
             }
-            else if (!bundle->playForever)
+            else if (m_bundle->playForever)
+                m_time = m_bundle->length;
+            else
             {
                 m_isPlaying = false;
                 m_fadeWeight = 0.0f;
                 m_fade = 0.0f;
                 return false;
             }
+        }
+        else if (m_time < 0.0f)
+        {
+            if (m_bundle->isLooping)
+                m_time += m_bundle->length; // [CHOSEN, not recovered] compound assignment for backward wrap
             else
-                m_time = bundle->length;
-            pastEndHandled = true;
-        }
-        else if (m_time >= 0.0f)
-            pastEndHandled = true;
-        else if (bundle->isLooping)
-        {
-            m_time = bundle->length + m_time;
-            pastEndHandled = true;
-        }
-        else
-        {
-            m_time = 0.0f;
-            m_isPlaying = false;
-            m_fadeWeight = 0.0f;
-            m_fade = 0.0f;
-            return false;
-        }
-    }
-
-     
-    if (pastEndHandled && bundle->m_hasLoopingAnimation)
-    {
-        if (m_isPlaying)
-        {
-            for (Bundle::AnimationList::iterator it = m_animIt; it != bundle->m_animations.end(); ++it)
             {
-                BoneAnimation* const animation = it->second;
-                if (animation->looping)
-                {
-                    const float now = m_time;
-                    const float end = it->first + animation->length;
-                    if (now > end)
-                        m_time = it->first + now - end;
-                }
+                m_time = 0.0f;
+                m_isPlaying = false;
+                m_fadeWeight = 0.0f;
+                m_fade = 0.0f;
+                return false;
             }
         }
-        else if (bundle->abruptPlayback)
+
+        if (m_bundle->m_hasLoopingAnimation)
         {
-             
-            for (Bundle::AnimationList::reverse_iterator it = bundle->m_animations.rbegin();
-                 it != bundle->m_animations.rend(); ++it)
+            if (m_isPlaying)
             {
-                BoneAnimation* const animation = it->second;
-                if (animation->looping)
+                for (Bundle::AnimationList::const_iterator it = m_animIt; // [CHOSEN, not recovered] const iterator like applyAnimations
+                     it != m_bundle->m_animations.end(); ++it) // [CHOSEN, not recovered] prefix increment on local iterator
                 {
-                    const float end = it->first + animation->length;
-                    const float now = m_time;
-                    if (end > now)
+                    BoneAnimation* const animation = it->second; // [CHOSEN, not recovered] local for repeated animation reads
+                    if (!animation->looping) // [CHOSEN, not recovered] skip nonlooping entries with continue
+                        continue;
+                    const float end = it->first + animation->length; // [CHOSEN, not recovered] local for shared end time
+                    if (m_time > end)
+                        m_time = it->first + (m_time - end); // [CHOSEN, not recovered] start first in final addition
+                }
+            }
+            else if (m_bundle->abruptPlayback)
+            {
+                for (Bundle::AnimationList::reverse_iterator it = m_bundle->m_animations.rbegin(); // [CHOSEN, not recovered] reverse iterator declared in loop
+                     it != m_bundle->m_animations.rend(); ++it) // [CHOSEN, not recovered] prefix increment on reverse iterator
+                {
+                    BoneAnimation* const animation = it->second; // [CHOSEN, not recovered] local for repeated animation reads
+                    if (animation->looping)
                     {
-                        m_time = end;
-                        m_timeOffset = end - now;
+                        const float end = animation->length + it->first; // [CHOSEN, not recovered] length first in reverse sum
+                        const float now = m_time; // [CHOSEN, not recovered] local saves time before jump
+                        if (end > now)
+                        {
+                            m_time = end;
+                            m_timeOffset = end - now;
+                        }
+                        break;
                     }
-                    break;
                 }
             }
         }
     }
 
-     
-    bool fadingOut;
-    if (bundle->useSpeedAsTime || bundle->isLooping)
-        fadingOut = !m_isPlaying;
-    else if (m_speed < 0.0f)
-        fadingOut = bundle->fadeOutTime > m_time;
-    else
-        fadingOut = m_time > bundle->length - bundle->fadeOutTime;
-
-    if (fadingOut)
+    bool fadingOut = false; // [CHOSEN, not recovered] local flag combines fade tests
+    if (!m_bundle->useSpeedAsTime && !m_bundle->isLooping) // [CHOSEN, not recovered] combined guard for timed fading
     {
-        if (m_fadeWeight > 0.0f)
+        if (m_speed >= 0.0f)
         {
-            const float fadeOutTime = bundle->fadeOutTime;
-            if (fadeOutTime > 0.0f)
+            if (m_time > m_bundle->length - m_bundle->fadeOutTime)
+                fadingOut = true; // [CHOSEN, not recovered] flag for forward fade
+        }
+        else if (m_time < m_bundle->fadeOutTime)
+            fadingOut = true; // [CHOSEN, not recovered] flag for backward fade
+    }
+    else if (!m_isPlaying)
+        fadingOut = true; // [CHOSEN, not recovered] flag for stopped player
+
+    if (fadingOut) // [CHOSEN, not recovered] branch on local fade flag
+    {
+        if (m_fadeWeight > 0.0f && m_bundle->fadeOutTime > 0.0f) // [CHOSEN, not recovered] combined guard for fade decrement
+        {
+            m_fade = m_fade - dt / m_bundle->fadeOutTime; // [CHOSEN, not recovered] explicit subtraction for fade decrease
+            if (!(m_fade <= 0.0f)) // [CHOSEN, not recovered] negated comparison preserves unordered case
             {
-                m_fade = m_fade - dt / fadeOutTime;
-                if (0.0f < m_fade)
-                {
-                    float fade = m_fade;
-                    if (fade > 1.0f)
-                        fade = 1.0f;
-                    m_fade = fade;
-                    m_fadeWeight = fade * fade;
-                    return true;
-                }
+                m_fade = m_fade > 1.0f ? 1.0f : m_fade; // [CHOSEN, not recovered] conditional form of upper limit
+                m_fadeWeight = m_fade * m_fade;
+                return true; // [CHOSEN, not recovered] separate successful fade out return
             }
         }
         m_isPlaying = false;
@@ -302,43 +284,23 @@ bool BundlePlayer::update(hfe::world::IObject* object, float dt)
         return false;
     }
 
-     
-    if (bundle->fadeInTime > 0.0f)
+    if (m_bundle->fadeInTime > 0.0f && m_blendTransition < 1.0f) // [CHOSEN, not recovered] combined transition increment guard
     {
-        if (m_blendTransition < 1.0f)
-        {
-            float transition = m_blendTransition + dt / bundle->fadeInTime;
-            if (0.0f <= transition)
-            {
-                if (transition > 1.0f)
-                    transition = 1.0f;
-            }
-            else
-                transition = 0.0f;
-            m_blendTransition = transition;
-        }
+        m_blendTransition += dt / m_bundle->fadeInTime; // [CHOSEN, not recovered] compound assignment for transition increase
+        m_blendTransition = clampValue(m_blendTransition, 0.0f, 1.0f); // [CHOSEN, not recovered] local helper for transition clamp
     }
 
-    if (bundle->fadeInTime <= 0.0f || 1.0f <= m_fadeWeight)
+    if (m_bundle->fadeInTime > 0.0f && m_fadeWeight < 1.0f) // [CHOSEN, not recovered] combined fade increment guard
+    {
+        m_fade += dt / m_bundle->fadeInTime; // [CHOSEN, not recovered] compound assignment for fade increase
+        m_fade = clampValue(m_fade, 0.0f, 1.0f); // [CHOSEN, not recovered] local helper for fade clamp
+        m_fadeWeight = m_fade * m_fade; // [CHOSEN, not recovered] square directly after clamping
+    }
+    else
     {
         m_fade = 1.0f;
-        m_fadeWeight = 1.0f;
-        return true;
+        m_fadeWeight = 1.0f; // [CHOSEN, not recovered] full weight without squaring
     }
-
-    m_fade = dt / bundle->fadeInTime + m_fade;
-    if (0.0f > m_fade)
-    {
-        m_fade = 0.0f;
-        m_fadeWeight = 0.0f;
-        return true;
-    }
-
-    float fade = m_fade;
-    if (fade > 1.0f)
-        fade = 1.0f;
-    m_fade = fade;
-    m_fadeWeight = fade * fade;
     return true;
 }
 

@@ -383,6 +383,74 @@
     {
       "new": "        && transform.m[5] * normal.y + transform.m[4] * normal.x + transform.m[6] * normal.z < 0.30000001f) // [CHOSEN, not recovered] constant value and spelling not confirmed\n",
       "old": "        && transform.m[5] * normal.y + transform.m[4] * normal.x + transform.m[6] * normal.z < 0.30000001f)\n"
+    },
+    {
+      "new": "        if (m_hitPoints <= 0.0f) // [CHOSEN, not recovered] nested test retained from reconstruction\n",
+      "old": "        if (m_hitPoints <= 0.0f)\n"
+    },
+    {
+      "new": "            const ArmorGLCompTemplate* t = m_template; // [CHOSEN, not recovered] local template pointer form unproven\n            if (t->m_canBeDestroyed && t->m_timeToStayAsWreck != -1.0f) // [CHOSEN, not recovered] combined test and wreck sentinel inferred\n",
+      "old": "            const ArmorGLCompTemplate* t = m_template;\n            if (t->m_canBeDestroyed && t->m_timeToStayAsWreck != -1.0f)\n"
+    },
+    {
+      "new": "            const ArmorGLCompTemplate* t = m_template; // [CHOSEN, not recovered] local template pointer form unproven\n            if (t->m_criticalDamage >= m_hitPoints && t->m_hpLostWhileCriticalDamage != 0.0f) // [CHOSEN, not recovered] combined critical damage tests inferred\n",
+      "old": "            const ArmorGLCompTemplate* t = m_template;\n            if (t->m_criticalDamage >= m_hitPoints && t->m_hpLostWhileCriticalDamage != 0.0f)\n"
+    },
+    {
+      "new": "                gameLogic->giveDamage(m_object, t->m_hpLostWhileCriticalDamage * m_criticalDamageTimer, // [CHOSEN, not recovered] inline product and operand order inferred\n                                      0, 0, 0, -1, 0, 0,\n                                      Vec3(0.0f, 0.0f, 0.0f), // [CHOSEN, not recovered] temporary as in UpdateWaterDamage\n                                      Vec3(m_lastHitDirection.x, m_lastHitDirection.y, m_lastHitDirection.z), // [CHOSEN, not recovered] member-wise temporary as in UpdateWaterDamage\n                                      -1, false, true, false);\n",
+      "old": "                Vec3 direction = m_lastHitDirection;\n                Vec3 position; position.x = position.y = position.z = 0.0f;\n                const float amount = m_criticalDamageTimer * t->m_hpLostWhileCriticalDamage;\n                gameLogic->giveDamage(m_object, amount, 0, 0, 0, -1, 0, 0,\n                                      position, direction, -1, false, true, false);\n"
+    },
+    {
+      "new": "        }\n\n        UpdateUpSideDownDamage(deltaTime);\n",
+      "old": "        }\n        UpdateUpSideDownDamage(deltaTime);\n"
+    },
+    {
+      "new": "    float remaining = deltaTime; // [CHOSEN, not recovered] local for time carried between entries\n    while (m_colHead != m_colTail) // [CHOSEN, not recovered] loop form inferred from tail comparison\n",
+      "old": "     \n    float remaining = deltaTime;\n    if (m_colHead != m_colTail)\n"
+    },
+    {
+      "new": "        m_colValues[m_colHead] -= remaining; // [CHOSEN, not recovered] in-place subtraction form inferred\n        if (m_colValues[m_colHead] < 0.0f) // [CHOSEN, not recovered] negative case first for loop exit\n",
+      "old": "        for (;;)\n"
+    },
+    {
+      "new": "            remaining = -m_colValues[m_colHead];\n",
+      "old": "            const float value = m_colValues[m_colHead] - remaining;\n            m_colValues[m_colHead] = value;\n            if (!(0.0f > value))\n                break;\n"
+    },
+    {
+      "new": "        }\n        else\n        {\n            break;\n",
+      "old": "            if (m_colHead == m_colTail)\n                break;\n            remaining = -value;                           \n"
+    },
+    {
+      "new": "    if (!m_byte57 && m_object->getAbsolutePosition().y > m_lastCollisionHeight) // [CHOSEN, not recovered] combined collision and height tests inferred\n    {\n",
+      "old": "     \n    if (!m_byte57 && m_object->getAbsolutePosition().y > m_lastCollisionHeight)\n"
+    },
+    {
+      "new": "        m_lastCollisionHeight = m_object->getAbsolutePosition().y;\n    }\n    m_byte57 = false;\n",
+      "old": "        m_lastCollisionHeight = m_object->getAbsolutePosition().y;\n    m_byte57 = false;\n"
+    },
+    {
+      "new": "\n    m_lastHitTimeout -= deltaTime;\n",
+      "old": "\n     \n    m_lastHitTimeout -= deltaTime;\n"
+    },
+    {
+      "new": "        m_lastHitTimeout = 0.0f;\n        m_lastHitPlayer = WeakPtr<IPlayer>(); // [CHOSEN, not recovered] temporary inferred from two control releases\n        m_lastHitCanTK = true;\n",
+      "old": "        m_lastHitTimeout = 0.0f;\n        m_lastHitPlayer = WeakPtr<IPlayer>();\n        m_lastHitCanTK = true;\n"
+    },
+    {
+      "new": "    std::map<int, std::vector<HandledCollision*>*>::iterator it; // [CHOSEN, not recovered] separate declaration inferred from zero store\n    for (it = m_handledCollisions.begin(); // [CHOSEN, not recovered] map loop form inferred from stores\n         it != m_handledCollisions.end(); it++) // [CHOSEN, not recovered] postincrement inferred from saved iterator\n",
+      "old": "     \n    std::map<int, std::vector<HandledCollision*>*>::iterator it;\n    for (it = m_handledCollisions.begin();\n         it != m_handledCollisions.end(); ++it)\n"
+    },
+    {
+      "new": "        std::vector<HandledCollision*>::iterator collision = it->second->begin(); // [CHOSEN, not recovered] iterator declaration form unproven\n        while (collision != it->second->end()) // [CHOSEN, not recovered] loop form inferred from end check\n",
+      "old": "        std::vector<HandledCollision*>::iterator collision = it->second->begin();\n        while (collision != it->second->end())\n"
+    },
+    {
+      "new": "            HandledCollision* hc = *collision; // [CHOSEN, not recovered] local inferred from preserved record pointer\n",
+      "old": "            HandledCollision* hc = *collision;\n"
+    },
+    {
+      "new": "            {\n                ++collision; // [CHOSEN, not recovered] prefix increment form unproven\n            }\n",
+      "old": "                ++collision;\n"
     }
   ],
   "version": 1
