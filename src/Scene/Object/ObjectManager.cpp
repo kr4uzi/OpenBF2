@@ -315,21 +315,35 @@ inline float objectSpeed(IObject* object)
     return static_cast<float>(std::sqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z));
 }
 
-inline bool hasNonIdentityScale(IObject* object)
-/* RECON: unverified */ {
-    IBase* geometry = static_cast<IBase*>(object_detail::LayoutAccess::geometry(object));
-    if (!geometry || !geometryTemplate(geometry)->isLoaded())
-        return false;
-    geom::IScaleable* scaleable = static_cast<geom::IScaleable*>(geometry->queryInterface(geom::IID_IScaleable));
-    if (!scaleable)
-        return false;
-     
-    const Vec3& scale = scaleable->getScale();
-    const Vec3 identity(1.0f, 1.0f, 1.0f);
-    return !(std::fabs(scale.x - identity.x) <= 0.00000011920929f
-        && std::fabs(scale.y - identity.y) <= 0.00000011920929f
-        && std::fabs(scale.z - identity.z) <= 0.00000011920929f);
-}
+struct CullerGeometry : public IBase // [CHOSEN, not recovered] local view for geometry virtual dispatch
+{ // [CHOSEN, not recovered] begin inferred geometry interface
+#if defined(BF2_STATIC_PLUGINS) // [CHOSEN, not recovered] retain native plugin slot mapping
+    geom::IGeometryTemplate* getTemplate() // [CHOSEN, not recovered] forward to native slot accessor
+    /* RECON: unverified */ { // [CHOSEN, not recovered] begin native geometry accessor
+        return geometryTemplate(this); // [CHOSEN, not recovered] reuse plugin aware template lookup
+    } // [CHOSEN, not recovered] end native geometry accessor
+#else // [CHOSEN, not recovered] virtual interface for dynamic geometry
+    virtual void setFov(float) = 0; // [CHOSEN, not recovered] signature taken from GeometryPartAccess
+    virtual float getFov() = 0; // [CHOSEN, not recovered] signature taken from GeometryPartAccess
+    virtual void slot_0x18() = 0; // [CHOSEN, not recovered] unknown geometry entry before getTemplate
+    virtual void slot_0x1C() = 0; // [CHOSEN, not recovered] unknown geometry entry before getTemplate
+    virtual void slot_0x20() = 0; // [CHOSEN, not recovered] unknown geometry entry before getTemplate
+    virtual void slot_0x24() = 0; // [CHOSEN, not recovered] unknown geometry entry before getTemplate
+    virtual void* getShadowRecord() = 0; // [CHOSEN, not recovered] signature taken from GeometryPartAccess
+    virtual void slot_0x2C() = 0; // [CHOSEN, not recovered] unknown geometry entry before getTemplate
+    virtual void slot_0x30() = 0; // [CHOSEN, not recovered] unknown geometry entry before getTemplate
+    virtual ~CullerGeometry() = 0; // [CHOSEN, not recovered] inferred from platform slot difference
+    virtual geom::IGeometryTemplate* getTemplate() = 0; // [CHOSEN, not recovered] virtual interface name and signature inferred
+#endif // [CHOSEN, not recovered] end geometry dispatch selection
+}; // [CHOSEN, not recovered] end inferred geometry interface
+
+inline bool isSameScale(const Vec3& value, const Vec3& identity) // [CHOSEN, not recovered] inferred inline vector equality helper
+/* RECON: unverified */ { // [CHOSEN, not recovered] start of inferred comparison helper
+    const float* scale = &value.x; // [CHOSEN, not recovered] component access through float pointer
+    return std::fabs(scale[0] - identity.x) <= FLT_EPSILON // [CHOSEN, not recovered] component comparison and tolerance inferred
+        && std::fabs(scale[1] - identity.y) <= FLT_EPSILON // [CHOSEN, not recovered] component comparison and tolerance inferred
+        && std::fabs(scale[2] - identity.z) <= FLT_EPSILON; // [CHOSEN, not recovered] component comparison and tolerance inferred
+} // [CHOSEN, not recovered] end of inferred comparison helper
 
  
  
@@ -2215,40 +2229,56 @@ bool intersectPillWithObject(std::vector<Vec3>& hitPoints, std::vector<Vec3>& hi
 bool ObjectManager::intersectPill(std::vector<Vec3>& hitPoints, std::vector<Vec3>& hitNormals,
                                   const Vec3& from, const Vec3& direction, float radius,
                                   ObjectPredicator* predicator, bool includeDynamic)
-/* RECON: different 33:17694 */ {
+{
     if (!predicator)
         return false;
-    const float length = queryStore(querySqrt(queryLengthSquared(direction)));
+
+    Vec3 normalizedDirection( direction.x, direction.y, direction.z ); // [CHOSEN, not recovered] copy form and name follow intersectLine
+    const float length = std::sqrt(normalizedDirection.x * normalizedDirection.x
+                                 + normalizedDirection.y * normalizedDirection.y
+                                 + normalizedDirection.z * normalizedDirection.z);
     if (length == 0.0f)
         return false;
-    const QueryReal inverseLength = queryWide(1.0f) / queryWide(length);
-    const Vec3 unit( queryStore(queryWide(direction.x) * inverseLength),
-                        queryStore(queryWide(direction.y) * inverseLength),
-                        queryStore(queryWide(direction.z) * inverseLength) );
+
+    const float inverseLength = 1.0f / length;
+    normalizedDirection.x *= inverseLength;
+    normalizedDirection.y *= inverseLength;
+    normalizedDirection.z *= inverseLength;
+
     m_lineCandidates.resize(0);
     m_gridCuller->getObjects(from, direction, m_lineCandidates);
     if (includeDynamic)
         m_quadTreeCuller->getObjects(from, direction, m_lineCandidates);
+
     if (m_lineCandidates.empty())
         return false;
 
-    const bool includeChildren = (predicator->getFlags() & 0x01000000u) == 0;
+    const bool expandChildren = (predicator->getFlags() & 0x01000000u) == 0;
     m_objectTempVector.resize(0);
-    const __typeof__(m_lineCandidates.end()) end = m_lineCandidates.end();
-    for (__typeof__(m_lineCandidates.begin()) it = m_lineCandidates.begin(); it != end; ++it)
+    std::vector<std::pair<float, IObject*> >::iterator candidate = m_lineCandidates.begin(); // [CHOSEN, not recovered] iterator form follows intersectLine
+    const std::vector<std::pair<float, IObject*> >::iterator candidatesEnd = // [CHOSEN, not recovered] end local form follows intersectLine
+        m_lineCandidates.end();
+    for (; candidate != candidatesEnd; ++candidate)
     {
-        IObject* const object = it->second;
+        IObject* object = candidate->second;
         if (object)
         {
             m_objectTempVector.push_back(object);
-            if (includeChildren)
+            if (expandChildren)
                 _getChildren(object, predicator->getFlags(), m_objectTempVector);
         }
     }
-    const __typeof__(m_objectTempVector.end()) objectsEnd = m_objectTempVector.end();
-    for (__typeof__(m_objectTempVector.begin()) it = m_objectTempVector.begin(); it != objectsEnd; ++it)
-        intersectPillWithObject(hitPoints, hitNormals, *it, from, unit, radius, length,
-                                predicator, m_overrideLineTestLod);
+
+    std::vector<IObject*>::iterator it = m_objectTempVector.begin(); // [CHOSEN, not recovered] begin before end by load order
+    const std::vector<IObject*>::iterator objectsEnd = m_objectTempVector.end(); // [CHOSEN, not recovered] end local form follows intersectLine
+    for (; it != objectsEnd; ++it)
+    {
+        Vec3 objectNormal( 0.0f, 0.0f, 0.0f ); // [CHOSEN, not recovered] unused zeroed vector, name guessed
+        Vec3 objectPoint( 0.0f, 0.0f, 0.0f ); // [CHOSEN, not recovered] unused zeroed vector, name guessed
+        intersectPillWithObject(hitPoints, hitNormals, *it, from, normalizedDirection, radius,
+                                length, predicator, m_overrideLineTestLod);
+    }
+
     m_lineCandidates.resize(0);
     return true;
 }
@@ -3081,75 +3111,85 @@ void ObjectManager::drawStats()
     }
 }
  
-void ObjectManager::addObjectToCuller(IObject* object)
+void ObjectManager::addObjectToCuller(IObject* object) // [CHOSEN, not recovered] parameter name retained from reconstruction
 /* RECON: different 33:21788 */ {
-    if (object->getGridCullerObject())
+    CullerObject* cullerObject = object->getGridCullerObject(); // [CHOSEN, not recovered] reuse handle as in updateObjectInCuller
+    if (cullerObject) // [CHOSEN, not recovered] local for duplicate handle check
     {
 #if defined(_MSC_VER)
-        __debugbreak();  
+        __debugbreak(); // [CHOSEN, not recovered] existing Windows behavior retained
 #else
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "object already in culler: " << object; // [CHOSEN, not recovered] removed diagnostic, text guessed
         std::abort();
 #endif
     }
-    if (object->isObjectDestroyed())
+    if (object->isObjectDestroyed()) // [CHOSEN, not recovered] early return form retained
         return;
 
-    const unsigned int flags = object->getFlags();
-    ICuller* culler = 0;
-    if ((flags & 0x100u) == 0)
+    const unsigned int flags = object->getFlags(); // [CHOSEN, not recovered] named flags local retained
+    ICuller* culler; // [CHOSEN, not recovered] assigned on all four paths
+    CullerGeometry* geometry; // [CHOSEN, not recovered] one geometry local for both grids
+    if ((flags & 0x100u) == 0) // [CHOSEN, not recovered] negative collision test form retained
     {
-        if (!m_gridCullerOptimized && (flags & 8u) == 0)
+        if (m_gridCullerOptimized || (flags & 8u) != 0) // [CHOSEN, not recovered] quadtree case written first
         {
-            culler = m_noCollisionGridCuller;
-            if (hasNonIdentityScale(object))
-                object->updateFlags(0x40000u, 0);
+            culler = m_noCollisionQuadTreeCuller; // [CHOSEN, not recovered] existing name for offset 0x18
         }
         else
         {
-            culler = m_noCollisionQuadTreeCuller;
+            culler = m_noCollisionGridCuller; // [CHOSEN, not recovered] existing name for offset 0x14
+            geometry = static_cast<CullerGeometry*>(object_detail::LayoutAccess::geometry(object)); // [CHOSEN, not recovered] access and type for offset 0x38
+            if (geometry && geometry->getTemplate()->isLoaded()) // [CHOSEN, not recovered] call through inferred geometry interface
+            {
+                geom::IScaleable* scaleable = static_cast<geom::IScaleable*>(geometry->queryInterface(geom::IID_IScaleable)); // [CHOSEN, not recovered] interface query on inferred geometry view
+                if (scaleable && isSameScale(scaleable->getScale(), Vec3(1.0f, 1.0f, 1.0f)) != true) // [CHOSEN, not recovered] inferred equality helper and temporary
+                    object->updateFlags(0x40000u, 0);
+            }
         }
     }
     else
     {
-        if (!m_gridCullerOptimized && (flags & 8u) == 0)
+        if (m_gridCullerOptimized || (flags & 8u) != 0) // [CHOSEN, not recovered] quadtree case written first
         {
-            culler = m_gridCuller;
-            if (hasNonIdentityScale(object))
-                setBoundRadiusIsDirty(object);
+            culler = m_quadTreeCuller; // [CHOSEN, not recovered] existing name for offset 0x08
         }
         else
         {
-            culler = m_quadTreeCuller;
+            culler = m_gridCuller; // [CHOSEN, not recovered] existing name for offset 0x10
+            geometry = static_cast<CullerGeometry*>(object_detail::LayoutAccess::geometry(object)); // [CHOSEN, not recovered] access and type for offset 0x38
+            if (geometry && geometry->getTemplate()->isLoaded()) // [CHOSEN, not recovered] call through inferred geometry interface
+            {
+                geom::IScaleable* scaleable = static_cast<geom::IScaleable*>(geometry->queryInterface(geom::IID_IScaleable)); // [CHOSEN, not recovered] interface query on inferred geometry view
+                if (scaleable && isSameScale(scaleable->getScale(), Vec3(1.0f, 1.0f, 1.0f)) != true) // [CHOSEN, not recovered] inferred equality helper and temporary
+                    setBoundRadiusIsDirty(object);
+            }
         }
     }
 
-    const float visualRadius = object->getVisualBoundingRadius();
-    const Vec3& position =
-        *reinterpret_cast<const Vec3*>(&object->getAbsoluteTransformation().m[12]);
-    object->setGridCullerObject(culler->createObject(position, visualRadius, object));
+    const float visualRadius = object->getVisualBoundingRadius(); // [CHOSEN, not recovered] local mirrors updateObjectInCuller
+    cullerObject = culler->createObject(object->getAbsoluteTransformation().getTranslation(), visualRadius, object); // [CHOSEN, not recovered] handle reuse and translation accessor inferred
+    object->setGridCullerObject(cullerObject); // [CHOSEN, not recovered] separate setter as in updateObjectInCuller
 
-    if (!LatencyCompensation::m_isEnabled)
+    if (!LatencyCompensation::m_isEnabled) // [CHOSEN, not recovered] early return form retained
         return;
 
-    IPhysicsNode* node =
-        static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object));
-    if (culler == m_quadTreeCuller
-        && (object->getNetworkable()
-            || object->queryInterface(IID_IPlayerControlObject)))
+    IPhysicsNode* node = static_cast<IPhysicsNode*>(object_detail::LayoutAccess::physicsNode(object)); // [CHOSEN, not recovered] access and type for offset 0x44
+    if (culler == m_quadTreeCuller // [CHOSEN, not recovered] grouped latency eligibility test retained
+        && (object->getNetworkable() // [CHOSEN, not recovered] short circuit expression retained
+            || object->queryInterface(IID_IPlayerControlObject))) // [CHOSEN, not recovered] short circuit expression retained
     {
-        float speed = 0.0f;
-        if (node)
+        float radius; // [CHOSEN, not recovered] single local mirrors updateObjectInCuller
+        if (node) // [CHOSEN, not recovered] explicit speed branches chosen
         {
-            const Vec3& velocity = node->getPositionalSpeed();
-            speed = static_cast<float>(std::sqrt(
-                velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z));
+            const Vec3& velocity = node->getPositionalSpeed(); // [CHOSEN, not recovered] named velocity reference retained
+            radius = std::sqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z); // [CHOSEN, not recovered] vector length expression inferred
         }
-        const float latencyDistance = LatencyCompensation::getMaxLatency() * speed;
-        const float radius = object->getPhysicBoundingRadius() + latencyDistance + 0.5f;
-        const Vec3& latencyPosition =
-            *reinterpret_cast<const Vec3*>(&object->getAbsoluteTransformation().m[12]);
-        object->setLatencyCullerObject(
-            m_latencyCompensationCuller->createObject(latencyPosition, radius, object));
+        else
+            radius = 0.0f; // [CHOSEN, not recovered] explicit zero speed fallback
+        radius *= LatencyCompensation::getMaxLatency(); // [CHOSEN, not recovered] compound assignment mirrors updateObjectInCuller
+        radius = object->getPhysicBoundingRadius() + radius + 0.5f; // [CHOSEN, not recovered] radius bias follows updateObjectInCuller
+        object->setLatencyCullerObject(m_latencyCompensationCuller->createObject( // [CHOSEN, not recovered] nested call and member name retained
+            object->getAbsoluteTransformation().getTranslation(), radius, object)); // [CHOSEN, not recovered] translation accessor inferred from offset
     }
 }
 

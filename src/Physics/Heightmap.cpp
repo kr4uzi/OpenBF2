@@ -435,110 +435,84 @@ void Heightmap::getNormalInWorldCoords(const Vec3& p, Vec3& normal) const
  
  
 void Heightmap::getTriangleAndNormalAndMaterialInLocalCoords(
-        float x, float z, Vec3& normal, Vec3& v0, Vec3& v1, Vec3& v2,
-        unsigned char& material) const
-/* RECON: different 33:23974 */ {
-#if DEDICATED && !defined(_MSC_VER)
-     
-     
-    
-    const float gx=((float)((((m_invScale.x))*((x)))));
-    const float gz=((float)((((m_invScale.z))*((z)))));
-    const float bx=::floorf(gx),bz=::floorf(gz);
-    const int ix=((int)(bx)),iz=((int)(bz));
-    material=getMaterialFromGrid(ix,iz);
-    if ((((((1))-((((gx))-((bx))))))>((((gz))-((bz)))))) {
-        const float px0=((float)(((bx)*((m_scale.x)))));
-        const float h0=static_cast<float>(getHeightFromGrid(ix,iz));
-        const float pz0=bz;
-        v0.x=px0;
-        v0.y=((float)((((h0))*((m_scale.y)))));
-        v0.z=((float)(((pz0)*((m_scale.z)))));
-        const float cx1=(((1))+((bx)));
-        const float px1=((float)(((cx1)*((m_scale.x)))));
-        const float h1=static_cast<float>(getHeightFromGrid(ix+1,iz));
-        const float pz1=bz;
-        v1.x=px1;
-        v1.y=((float)((((h1))*((m_scale.y)))));
-        v1.z=((float)(((pz1)*((m_scale.z)))));
-        const float px2=((float)(((bx)*((m_scale.x)))));
-        const float h2=static_cast<float>(getHeightFromGrid(ix,iz+1));
-        const float pz2=(((bz))+((1)));
-        v2.x=px2;
-        v2.y=((float)((((h2))*((m_scale.y)))));
-        v2.z=((float)(((pz2)*((m_scale.z)))));
-    } else {
-        const float px0=((float)(((bx)*((m_scale.x)))));
-        const float h0=static_cast<float>(getHeightFromGrid(ix,iz+1));
-        const float pz0=(((bz))+((1)));
-        const float savedZ=((float)(pz0));
-        v0.x=px0;
-        v0.y=((float)((((h0))*((m_scale.y)))));
-        v0.z=((float)(((pz0)*((m_scale.z)))));
-        const float nextX=(((1))+((bx)));
-        const float savedX=((float)(nextX));
-        const float px1=((float)(((nextX)*((m_scale.x)))));
-        const float h1=static_cast<float>(getHeightFromGrid(ix+1,iz));
-        const float pz1=bz;
-        v1.x=px1;
-        v1.y=((float)((((h1))*((m_scale.y)))));
-        v1.z=((float)(((pz1)*((m_scale.z)))));
-        const float px2=((float)(((savedX)*((m_scale.x)))));
-        const float h2=static_cast<float>(getHeightFromGrid(ix+1,iz+1));
-        const float pz2=savedZ;
-        v2.x=px2;
-        v2.y=((float)((((h2))*((m_scale.y)))));
-        v2.z=((float)(((pz2)*((m_scale.z)))));
-    }
-    float e1[3],e2[3];
-    for (int i=0;i<3;++i) {
-        e2[i]=((((&v2.x)[i]))-(((&v0.x)[i])));
-        e1[i]=((((&v1.x)[i]))-(((&v0.x)[i])));
-    }
-    const float nx=((((e2[1])*(e1[2])))-(((e2[2])*(e1[1]))));
-    const float ny=((((e2[2])*(e1[0])))-(((e2[0])*(e1[2]))));
-    const float nz=((((e2[0])*(e1[1])))-(((e2[1])*(e1[0]))));
-    normal=Vec3(((float)(nx)),((float)(ny)),((float)(nz)));
-    const float square=((((((nx)*(nx)))+(((ny)*(ny)))))+(((nz)*(nz))));
-    if (((fabsf((((float)(((square)-((1))))))))<((FLT_EPSILON)))) return;
-    if (((fabsf(square))<((FLT_EPSILON)))) { normal=Vec3(0,0,0); return; }
-    float root=sqrtf(square);
-    if (((root)!=(root))) root=(::sqrtf(((float)(square))));
-    const float inverse=(((1))/(root));
-    normal.x=((float)((((normal.x))*(inverse))));
-    normal.y=((float)((((normal.y))*(inverse))));
-    normal.z=((float)((((normal.z))*(inverse))));
-#else
-    const float gx = x * m_invScale.x, gz = z * m_invScale.z;
-    const float bx = floorf(gx), bz = floorf(gz);
-    const int ix = static_cast<int>(bx), iz = static_cast<int>(bz);
+        float x, float z, Vec3& normal, Vec3& v0, Vec3& v1, Vec3& v2, // [CHOSEN, not recovered] parameter names retained from reconstruction
+        unsigned char& material) const // [CHOSEN, not recovered] parameter names retained from reconstruction
+{
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] existing platform split retained
+    const float gx = m_invScale.x * x; // [CHOSEN, not recovered] grid local form follows nearby queries
+    const float gz = m_invScale.z * z; // [CHOSEN, not recovered] grid local form follows nearby queries
+    const float bx = floorf(gx); // [CHOSEN, not recovered] floor result kept in named local
+    const float bz = floorf(gz); // [CHOSEN, not recovered] floor result kept in named local
+    const int ix = static_cast<int>(bx); // [CHOSEN, not recovered] cast spelling and local name
+    const int iz = static_cast<int>(bz); // [CHOSEN, not recovered] cast spelling and local name
     material = getMaterialFromGrid(ix, iz);
-    if (1.0f - (gx - bx) > gz - bz)
+    if (1.0f - (gx - bx) > gz - bz) // [CHOSEN, not recovered] test form follows getSquareInLocalCoords
     {
-        v0 = Vec3{bx * m_scale.x, static_cast<float>(getHeightFromGrid(ix, iz)) * m_scale.y,
-                  bz * m_scale.z};
-        v1 = Vec3{(bx + 1.0f) * m_scale.x, static_cast<float>(getHeightFromGrid(ix + 1, iz)) * m_scale.y,
-                  bz * m_scale.z};
-        v2 = Vec3{bx * m_scale.x, static_cast<float>(getHeightFromGrid(ix, iz + 1)) * m_scale.y,
-                  (bz + 1.0f) * m_scale.z};
+        v0.set(bx * m_scale.x, static_cast<float>(getHeightFromGrid(ix, iz)) * m_scale.y, bz * m_scale.z); // [CHOSEN, not recovered] setter form follows square query
+        v1.set((bx + 1.0f) * m_scale.x, static_cast<float>(getHeightFromGrid(ix + 1, iz)) * m_scale.y, bz * m_scale.z); // [CHOSEN, not recovered] setter form follows square query
+        v2.set(bx * m_scale.x, static_cast<float>(getHeightFromGrid(ix, iz + 1)) * m_scale.y, (bz + 1.0f) * m_scale.z); // [CHOSEN, not recovered] setter form follows square query
     }
     else
     {
-        v0 = Vec3{bx * m_scale.x, static_cast<float>(getHeightFromGrid(ix, iz + 1)) * m_scale.y,
-                  (bz + 1.0f) * m_scale.z};
-        v1 = Vec3{(bx + 1.0f) * m_scale.x, static_cast<float>(getHeightFromGrid(ix + 1, iz)) * m_scale.y,
-                  bz * m_scale.z};
-        v2 = Vec3{(bx + 1.0f) * m_scale.x,
-                  static_cast<float>(getHeightFromGrid(ix + 1, iz + 1)) * m_scale.y,
-                  (bz + 1.0f) * m_scale.z};
+        v0.set(bx * m_scale.x, static_cast<float>(getHeightFromGrid(ix, iz + 1)) * m_scale.y, (bz + 1.0f) * m_scale.z); // [CHOSEN, not recovered] setter form follows square query
+        v1.set((bx + 1.0f) * m_scale.x, static_cast<float>(getHeightFromGrid(ix + 1, iz)) * m_scale.y, bz * m_scale.z); // [CHOSEN, not recovered] setter form follows square query
+        v2.set((bx + 1.0f) * m_scale.x, static_cast<float>(getHeightFromGrid(ix + 1, iz + 1)) * m_scale.y, (bz + 1.0f) * m_scale.z); // [CHOSEN, not recovered] setter form follows square query
     }
-    const Vec3 edge1(v1.x - v0.x, v1.y - v0.y, v1.z - v0.z);
-    const Vec3 edge2(v2.x - v0.x, v2.y - v0.y, v2.z - v0.z);
-    normal.x = edge2.y * edge1.z - edge2.z * edge1.y;
-    normal.y = edge2.z * edge1.x - edge2.x * edge1.z;
-    normal.z = edge2.x * edge1.y - edge2.y * edge1.x;
-    normalizeHeightmapQueryNormal(normal);
-#endif
+
+    { // [CHOSEN, not recovered] limit edge lifetime to cross product
+        const float* p0 = &v0.x; // [CHOSEN, not recovered] component access for edge load order
+        const float* p2 = &v2.x; // [CHOSEN, not recovered] component access for edge load order
+        const float* p1 = &v1.x; // [CHOSEN, not recovered] component access for edge load order
+        const Vec3 edge2(p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]); // [CHOSEN, not recovered] construct edge from contiguous components
+        const Vec3 edge1(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]); // [CHOSEN, not recovered] construct edge from contiguous components
+        normal.x = edge2.y * edge1.z - edge2.z * edge1.y; // [CHOSEN, not recovered] component form follows internalPhongGetNormal
+        normal.y = edge2.z * edge1.x - edge2.x * edge1.z; // [CHOSEN, not recovered] component form follows internalPhongGetNormal
+        normal.z = edge2.x * edge1.y - edge2.y * edge1.x; // [CHOSEN, not recovered] component form follows internalPhongGetNormal
+    } // [CHOSEN, not recovered] end of chosen edge scope
+    const float lengthSq = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z; // [CHOSEN, not recovered] local form follows internalPhongGetNormal
+    if (fabsf(lengthSq - 1.0f) < FLT_EPSILON) // [CHOSEN, not recovered] tolerance follows internalPhongGetNormal
+        return;
+    if (fabsf(lengthSq) < FLT_EPSILON) // [CHOSEN, not recovered] tolerance follows internalPhongGetNormal
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Degenerate heightmap triangle, squared normal length " << lengthSq; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        normal.set(0.0f, 0.0f, 0.0f); // [CHOSEN, not recovered] setter form follows internalPhongGetNormal
+        return;
+    }
+    const float inverseLength = 1.0f / sqrtf(lengthSq); // [CHOSEN, not recovered] reciprocal local follows internalPhongGetNormal
+    normal.x *= inverseLength; // [CHOSEN, not recovered] compound assignment follows internalPhongGetNormal
+    normal.y *= inverseLength; // [CHOSEN, not recovered] compound assignment follows internalPhongGetNormal
+    normal.z *= inverseLength; // [CHOSEN, not recovered] compound assignment follows internalPhongGetNormal
+#else // [CHOSEN, not recovered] existing platform split retained
+    const float gx = x * m_invScale.x, gz = z * m_invScale.z; // [CHOSEN, not recovered] existing alternate source form retained
+    const float bx = floorf(gx), bz = floorf(gz); // [CHOSEN, not recovered] existing alternate source form retained
+    const int ix = static_cast<int>(bx), iz = static_cast<int>(bz); // [CHOSEN, not recovered] existing alternate source form retained
+    material = getMaterialFromGrid(ix, iz); // [CHOSEN, not recovered] existing alternate source form retained
+    if (1.0f - (gx - bx) > gz - bz) // [CHOSEN, not recovered] existing alternate source form retained
+    {
+        v0 = Vec3{bx * m_scale.x, static_cast<float>(getHeightFromGrid(ix, iz)) * m_scale.y, // [CHOSEN, not recovered] existing alternate source form retained
+                  bz * m_scale.z}; // [CHOSEN, not recovered] existing alternate source form retained
+        v1 = Vec3{(bx + 1.0f) * m_scale.x, static_cast<float>(getHeightFromGrid(ix + 1, iz)) * m_scale.y, // [CHOSEN, not recovered] existing alternate source form retained
+                  bz * m_scale.z}; // [CHOSEN, not recovered] existing alternate source form retained
+        v2 = Vec3{bx * m_scale.x, static_cast<float>(getHeightFromGrid(ix, iz + 1)) * m_scale.y, // [CHOSEN, not recovered] existing alternate source form retained
+                  (bz + 1.0f) * m_scale.z}; // [CHOSEN, not recovered] existing alternate source form retained
+    }
+    else // [CHOSEN, not recovered] existing alternate source form retained
+    {
+        v0 = Vec3{bx * m_scale.x, static_cast<float>(getHeightFromGrid(ix, iz + 1)) * m_scale.y, // [CHOSEN, not recovered] existing alternate source form retained
+                  (bz + 1.0f) * m_scale.z}; // [CHOSEN, not recovered] existing alternate source form retained
+        v1 = Vec3{(bx + 1.0f) * m_scale.x, static_cast<float>(getHeightFromGrid(ix + 1, iz)) * m_scale.y, // [CHOSEN, not recovered] existing alternate source form retained
+                  bz * m_scale.z}; // [CHOSEN, not recovered] existing alternate source form retained
+        v2 = Vec3{(bx + 1.0f) * m_scale.x, // [CHOSEN, not recovered] existing alternate source form retained
+                  static_cast<float>(getHeightFromGrid(ix + 1, iz + 1)) * m_scale.y, // [CHOSEN, not recovered] existing alternate source form retained
+                  (bz + 1.0f) * m_scale.z}; // [CHOSEN, not recovered] existing alternate source form retained
+    }
+    const Vec3 edge1(v1.x - v0.x, v1.y - v0.y, v1.z - v0.z); // [CHOSEN, not recovered] existing alternate source form retained
+    const Vec3 edge2(v2.x - v0.x, v2.y - v0.y, v2.z - v0.z); // [CHOSEN, not recovered] existing alternate source form retained
+    normal.x = edge2.y * edge1.z - edge2.z * edge1.y; // [CHOSEN, not recovered] existing alternate source form retained
+    normal.y = edge2.z * edge1.x - edge2.x * edge1.z; // [CHOSEN, not recovered] existing alternate source form retained
+    normal.z = edge2.x * edge1.y - edge2.y * edge1.x; // [CHOSEN, not recovered] existing alternate source form retained
+    normalizeHeightmapQueryNormal(normal); // [CHOSEN, not recovered] fallback helper and epsilon retained
+#endif // [CHOSEN, not recovered] existing platform split retained
 }
 
  
@@ -2347,14 +2321,13 @@ inline void fetchInterface(const IBase* object, unsigned int iid, T*& result) //
 void Heightmap::compileWaterMeshesIntoHeightmap(std::vector<IObject*>& waterObjects)
 /* RECON: different 33:51849 */ {
     const int n = m_sizeX - 1;
-    BF_ASSERT(m_sizeX == m_sizeZ); // [CHOSEN, not recovered] compiled-out check for frame, condition guessed
     std::vector<IObject*> objects;
-    BF_ASSERT(n > 0); // [CHOSEN, not recovered] compiled-out check for frame, condition guessed
     float minHeight = 0.0f; // [CHOSEN, not recovered] zero set outside the loops, name guessed
     float maxHeight = 65280.0f * m_scale.y;
     const int waterCells = n * (n / 2) / 2;
     if (!m_waterData)
         m_waterData = new float[waterCells];
+    BF_ASSERT(m_waterData); // [CHOSEN, not recovered] removed diagnostic, text guessed
     for (int i = 0; i < waterCells; ++i)
         m_waterData[i] = m_seaWaterLevel;
 
@@ -2368,6 +2341,7 @@ void Heightmap::compileWaterMeshesIntoHeightmap(std::vector<IObject*>& waterObje
 
             objects.resize(0);
             ObjectFlagPredicator predicator(0x1000100u);
+            BF_ASSERT(objectManager); // [CHOSEN, not recovered] removed diagnostic, text guessed
             objectManager->getObjectsFromGrid(start, dir, objects, &predicator, false, 0, false);
 
             const int numObjects = objects.size();

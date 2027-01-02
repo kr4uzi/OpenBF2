@@ -855,6 +855,90 @@
     {
       "new": "    return negative ? -static_cast<int>(scratch) : static_cast<int>(scratch);\n}\n\n}  \n\nbool Player::init(void*)  // [CHOSEN, not recovered] after network helpers for register state\n{\n    NetUpdateSlot* buffer = new NetUpdateSlot[kNetUpdateSlots];  // [CHOSEN, not recovered] local buffer name inferred\n    NetUpdateSlot* slot = buffer;  // [CHOSEN, not recovered] cursor for the construction loop\n    for (int i = kNetUpdateSlots; i--; ++slot)  // [CHOSEN, not recovered] explicit countdown models array construction\n    {\n        *reinterpret_cast<float*>(&slot->someVal) = 0.0f;  // [CHOSEN, not recovered] time type from setNetUpdate\n        slot->unk04 = 0;  // [CHOSEN, not recovered] explicit store through construction cursor\n    }\n\n    m_netUpdateBuffer = buffer;  // [CHOSEN, not recovered] local buffer name inferred\n    if (!buffer)  // [CHOSEN, not recovered] local buffer name inferred\n        return false;\n\n    m_next = m_head;\n\n#define NET_STATE(index) (reinterpret_cast<NetUpdateState*>(m_netUpdateBuffer)[index])  // [CHOSEN, not recovered] slot view from updateStateMask\n    for (unsigned int idx = 0; idx < kNetUpdateSlots; ++idx)  // [CHOSEN, not recovered] local index name inferred\n    {\n        m_next = idx;  // [CHOSEN, not recovered] local index name inferred\n\n        NET_STATE(m_next).spawnGroup = getSpawnGroup();  // [CHOSEN, not recovered] slot view from updateStateMask\n        if (getSpawnGroup() < 0 || getSpawnGroup() > 255)\n            NET_STATE(m_next).spawnGroup = 0;  // [CHOSEN, not recovered] slot view from updateStateMask\n\n        NET_STATE(m_next).flagHolder = m_flagHolder;  // [CHOSEN, not recovered] slot view from updateStateMask\n\n        NET_STATE(m_next).score = m_scoreData->m_score;  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).score14 = m_scoreData->m_field14;  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).score04 = m_scoreData->m_field04;  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).score10 = m_scoreData->m_field10;  // [CHOSEN, not recovered] slot view from updateStateMask\n\n        NET_STATE(m_next).callForMedic = m_field160[7];  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).firePressCount = m_firePressCount;  // [CHOSEN, not recovered] slot view from updateStateMask\n\n        bool firing[3] = { m_field160[0], m_field160[1], m_field160[2] };  // [CHOSEN, not recovered] local firing array name inferred\n        for (int w = 0; w < 3; ++w)  // [CHOSEN, not recovered] weapon index name inferred\n        {\n            NET_STATE(m_next).fire[w].firing = firing[w];  // [CHOSEN, not recovered] slot view from updateStateMask\n            NET_STATE(m_next).fire[w].ammo = 0;  // [CHOSEN, not recovered] slot view from updateStateMask\n            NET_STATE(m_next).fire[w].magazines = 0;  // [CHOSEN, not recovered] slot view from updateStateMask\n            NET_STATE(m_next).fire[w].flag = 0;  // [CHOSEN, not recovered] slot view from updateStateMask\n            NET_STATE(m_next).fire[w].heat = 0.0f;  // [CHOSEN, not recovered] heat type from updateStateMask\n            NET_STATE(m_next).fire[w].value = 0;  // [CHOSEN, not recovered] slot view from updateStateMask\n        }\n\n        NET_STATE(m_next).sprint = m_field160[3];  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).sprintLastTick = m_field160[4];  // [CHOSEN, not recovered] slot view from updateStateMask\n\n        NET_STATE(m_next).team = m_team;  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).ping = static_cast<unsigned short>(m_ping);  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).spawnAtTick = m_spawnAtTick;  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).isManDown = m_isManDown;  // [CHOSEN, not recovered] slot view from updateStateMask\n\n        if (getCamera())\n        {\n            NET_STATE(m_next).viewMode = static_cast<int>(getCamera()->getViewMode());  // [CHOSEN, not recovered] slot view from updateStateMask\n            NET_STATE(m_next).viewModeFlag = false;  // [CHOSEN, not recovered] separate flag store per camera path\n        }\n        else\n        {\n            NET_STATE(m_next).viewMode = 0;  // [CHOSEN, not recovered] slot view from updateStateMask\n            NET_STATE(m_next).viewModeFlag = false;  // [CHOSEN, not recovered] separate flag store per camera path\n        }\n\n        NET_STATE(m_next).timeOutSideWorld =  // [CHOSEN, not recovered] slot view from updateStateMask\n            static_cast<unsigned char>(static_cast<int>(static_cast<float>(::floor(static_cast<double>(m_timeOutSideWorld)))));\n\n        NET_STATE(m_next).field54 = m_scoreData->m_field54;  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).field58 = m_scoreData->m_field58;  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).field5C = m_scoreData->m_field5C;  // [CHOSEN, not recovered] slot view from updateStateMask\n\n        NET_STATE(m_next).kitAndUnlockLevel = getKitAndUnlockLevelNetworkValue();  // [CHOSEN, not recovered] slot view from updateStateMask\n\n        NET_STATE(m_next).isSquadLeader = m_isSquadLeader;  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).isCommander = m_isCommander;  // [CHOSEN, not recovered] slot view from updateStateMask\n\n        NET_STATE(m_next).tracePlayerId = m_tracePlayerId;  // [CHOSEN, not recovered] slot view from updateStateMask\n        NET_STATE(m_next).maskSetting = getMaskSetting();  // [CHOSEN, not recovered] slot view from updateStateMask\n    }\n#undef NET_STATE  // [CHOSEN, not recovered] limit slot view to init\n\n    std::memset(m_ghostFire20C, 0, sizeof m_ghostFire20C);  // [CHOSEN, not recovered] memset inferred from bulk clear\n    std::memset(m_ghostFire218, 0, sizeof m_ghostFire218);  // [CHOSEN, not recovered] memset inferred from bulk clear\n    std::memset(m_ghostFire224, 0, sizeof m_ghostFire224);  // [CHOSEN, not recovered] memset inferred from three cleared bytes\n    std::memset(m_ghostFire228, 0, sizeof m_ghostFire228);  // [CHOSEN, not recovered] memset inferred from bulk clear\n    std::memset(m_ghostFire234, 0, sizeof m_ghostFire234);  // [CHOSEN, not recovered] memset inferred from bulk clear\n\n    m_next = m_head;\n    return true;\n}\n\n \n \n \n",
       "old": "    return negative ? -static_cast<int>(scratch) : static_cast<int>(scratch);\n}\n\n}  \n\n \n \n \n"
+    },
+    {
+      "new": "\ninline int inputPressed(const io::PlayerInput& input, io::PlayerInputMap index) // [CHOSEN, not recovered] name guessed, int result from zero extension\n",
+      "old": " \ninline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)\n"
+    },
+    {
+      "new": "    return input.isMapped(index) // [CHOSEN, not recovered] conditional form guessed from zero store\n        ? input.inputs[index] > 0.5f // [CHOSEN, not recovered] threshold value not shown by listing\n        : 0; // [CHOSEN, not recovered] conditional form guessed from zero store\n",
+      "old": "    if (!(input.mappingFlags & (1ULL << index)))    \n        return false;\n    return input.inputs[index] > 0.5f;\n"
+    },
+    {
+      "new": "\nfloat Player::getViewDistance() const\n",
+      "old": "\n \nfloat Player::getViewDistance() const\n"
+    },
+    {
+      "new": "}\n\n \n \nvoid Player::doAddTouchItem(world::IPlayer* other)\n",
+      "old": "}\n\n \nvoid Player::doAddTouchItem(world::IPlayer* other)\n"
+    },
+    {
+      "new": "",
+      "old": "}\n\nvoid Player::pickup(std::string templateName)\n{\n    if (!game->queryInterface(IID_IGameServer))\n        return;\n    if (getWeakObject(m_vehicleWeak)\n        && getWeakObject(m_vehicleWeak)->getTemplate()->getClassID() == world::CID_SoldierTemplate)\n    {\n        int slot = -1;\n        world::Soldier* soldier =\n            static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak));\n        soldier->addItem(templateName, slot);\n    }\n}\n\n \nstd::string Player::moveTo(const Vec3& position)\n{\n    if (!gameLogic->isServer())\n        return \"Cannot move player from client.\";\n    world::IObject* const root = world::getRootParent(getVehicle());\n    if (!root)\n        return \"Player has no vehicle.\";\n    root->setAbsolutePosition(position);\n    return \"\";\n"
+    },
+    {
+      "new": " \nvoid Player::pickup(std::string templateName) // [CHOSEN, not recovered] position in file chosen by register state\n{\n    if (!game->queryInterface(IID_IGameServer))\n        return;\n    if (getWeakObject(m_vehicleWeak)\n        && getWeakObject(m_vehicleWeak)->getTemplate()->getClassID() == world::CID_SoldierTemplate)\n    {\n        int slot = -1;\n        world::Soldier* soldier =\n            static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak));\n        soldier->addItem(templateName, slot);\n    }\n}\n\n\nstd::string Player::moveTo(const Vec3& position) // [CHOSEN, not recovered] position in file chosen by register state\n{\n    if (!gameLogic->isServer())\n        return \"Cannot move player from client.\";\n    world::IObject* const root = world::getRootParent(getVehicle());\n    if (!root)\n        return \"Player has no vehicle.\";\n    root->setAbsolutePosition(position);\n    return \"\";\n}\n\nstatic inline void releaseMappedInput(io::PlayerInput& input, io::PlayerInputMap index) // [CHOSEN, not recovered] stands for setInput expanded inline\n{\n    if (!input.isMapped(index)) // [CHOSEN, not recovered] stands for setInput expanded inline\n    {\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"input is not mapped: \" << static_cast<int>(index); // [CHOSEN, not recovered] removed diagnostic, text guessed\n        return; // [CHOSEN, not recovered] stands for setInput expanded inline\n    }\n    input.inputs[index] = 0.0f; // [CHOSEN, not recovered] stands for setInput expanded inline\n}\n\nvoid Player::handleInput(io::PlayerInput& input, float dt, unsigned int flags)\n",
+      "old": " \nvoid Player::handleInput(io::PlayerInput& input, float dt, unsigned int flags)\n"
+    },
+    {
+      "new": "    world::IObject* vehicle = getWeakObjectTarget(m_vehicleWeak);\n",
+      "old": "    world::IObject* vehicle = 0;\n    if (m_vehicleWeak)\n        vehicle = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;               \n"
+    },
+    {
+      "new": "    memcpy(&m_playerInput, &input, 0x111); // [CHOSEN, not recovered] assignment in original, header has padding members\n",
+      "old": "    m_playerInput = input;                                                  \n"
+    },
+    {
+      "new": "\n    if (m_overheadCameraEnabled)\n",
+      "old": "     \n    if (m_overheadCameraEnabled)                                            \n"
+    },
+    {
+      "new": "            static_cast<ISquadManager*>(squadManager)->getCommanderCam(getTeam()));\n",
+      "old": "            static_cast<ISquadManager*>(squadManager)->getCommanderCam(getTeam()));  \n"
+    },
+    {
+      "new": "            commanderCam->handlePlayerInput(this, input, dt, flags);\n\n            for (unsigned int i = 0; i < 64; ++i)\n",
+      "old": "            commanderCam->handlePlayerInput(this, input, dt, flags);        \n             \n            for (int i = 0; i <= 63; ++i)\n"
+    },
+    {
+      "new": "        world::IObject* freeCamera = getWeakObjectTarget(m_freeCameraWeak);\n\n        if (static_cast<unsigned char>(inputPressed(input, io::PIMouseLook))) // [CHOSEN, not recovered] byte conversion guessed from byte test\n        {\n",
+      "old": "        world::IObject* freeCamera = 0;\n        if (m_freeCameraWeak)\n            freeCamera = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;     \n\n        if (inputPressed(input, io::PIMouseLook))\n        {\n"
+    },
+    {
+      "new": "\n            if (vehicle)\n",
+      "old": "             \n            if (vehicle)\n"
+    },
+    {
+      "new": "            if (static_cast<unsigned char>(inputPressed(input, io::PIWeaponSelect8))) // [CHOSEN, not recovered] byte conversion guessed from byte test\n",
+      "old": "            if (inputPressed(input, io::PIWeaponSelect8))\n"
+    },
+    {
+      "new": "    if (vehicle != getWeakObjectTarget(m_defaultVehicleWeak))\n    {\n        world::ICameraObject* camera = m_camera; // [CHOSEN, not recovered] named local for the camera guessed\n        if (camera && camera->getToggleMouseLook() == true)\n        {\n            io::PlayerInput filtered;\n            memcpy(&filtered, &input, 0x111); // [CHOSEN, not recovered] copy in original, header has padding members\n",
+      "old": "    world::IObject* defaultVehicle = 0;\n    if (m_defaultVehicleWeak)\n        defaultVehicle = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_defaultVehicleWeak)->target;    \n"
+    },
+    {
+      "new": "            if (static_cast<unsigned char>(inputPressed(input, io::PIMouseLook))) // [CHOSEN, not recovered] byte conversion guessed from byte test\n            {\n                float released = 0.0f; // [CHOSEN, not recovered] named local for the shared zero\n                releaseMappedInput(filtered, io::PIPitch); // [CHOSEN, not recovered] stands for setInput expanded inline\n                filtered.setInput(io::PIRoll,  released);\n                filtered.setInput(io::PIYaw,   released);\n            }\n            else\n            {\n                filtered.setInput(io::PIMouseLookX, 0.0f);\n                filtered.setInput(io::PIMouseLookY, 0.0f);\n            }\n            vehicle->handlePlayerInput(this, filtered, dt, flags);\n            return;\n",
+      "old": "    if (vehicle != defaultVehicle &&\n        m_camera && m_camera->getToggleMouseLook())                         \n    {\n        io::PlayerInput filtered = input;\n         \n        if (inputPressed(input, io::PIMouseLook))\n        {\n            filtered.setInput(io::PIPitch, 0.0f);    \n            filtered.setInput(io::PIRoll,  0.0f);\n            filtered.setInput(io::PIYaw,   0.0f);\n"
+    },
+    {
+      "new": "",
+      "old": "        else\n        {\n            filtered.setInput(io::PIMouseLookX, 0.0f);\n            filtered.setInput(io::PIMouseLookY, 0.0f);\n        }\n        vehicle->handlePlayerInput(this, filtered, dt, flags);\n        return;\n"
+    },
+    {
+      "new": "    world::IObject* vehicle = getWeakObjectTarget(m_vehicleWeak); // [CHOSEN, not recovered] helper for weak pointer read guessed\n",
+      "old": "    world::IObject* vehicle = getWeakObjectTarget(m_vehicleWeak);\n"
+    },
+    {
+      "new": "        world::IObject* freeCamera = getWeakObjectTarget(m_freeCameraWeak); // [CHOSEN, not recovered] helper for weak pointer read guessed\n",
+      "old": "        world::IObject* freeCamera = getWeakObjectTarget(m_freeCameraWeak);\n"
+    },
+    {
+      "new": "    if (vehicle != getWeakObjectTarget(m_defaultVehicleWeak)) // [CHOSEN, not recovered] helper for weak pointer read guessed\n",
+      "old": "    if (vehicle != getWeakObjectTarget(m_defaultVehicleWeak))\n"
+    },
+    {
+      "new": "        if (camera && camera->getToggleMouseLook() == true) // [CHOSEN, not recovered] comparison with true guessed\n",
+      "old": "        if (camera && camera->getToggleMouseLook() == true)\n"
     }
   ],
   "version": 1

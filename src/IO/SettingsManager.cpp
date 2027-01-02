@@ -163,7 +163,7 @@ bool SettingsManagerBase::load(const std::string& file) // [CHOSEN, not recovere
 
 bool SettingsManagerBase::registerUserVar(const std::string& name, bool save, VariableSet set)
 /* RECON: different 33:62164 */ {
-    BF_ASSERT(!name.empty()); // [CHOSEN, not recovered] frame shows compiled-out Debug, condition guessed
+    BF_ASSERT(m_registeredVars.find(name) == m_registeredVars.end()); // [CHOSEN, not recovered] removed diagnostic, text guessed
 
     if (m_registeredVars.find(name) != m_registeredVars.end())
     {

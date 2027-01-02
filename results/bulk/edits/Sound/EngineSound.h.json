@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "      unsigned char  m_newStyleAudio; // [CHOSEN, not recovered] match template byte without bool conversion\n",
+      "old": "      bool           m_newStyleAudio;\n"
+    }
+  ],
+  "version": 1
+}

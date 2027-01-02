@@ -101,27 +101,27 @@ std::ostream& operator<<(std::ostream& stream, KitType type)
     return stream;
 }
 
- 
- 
- 
-std::istream& operator>>(std::istream& stream, KitType& type)
-/* RECON: different 33:36525 */ {
-    std::string value;
-    stream >> value;
-    if (value == "KTSpecops" || value == "Specops" || value == "0") type = static_cast<KitType>(0);
-    else if (value == "KTSniper" || value == "Sniper" || value == "1") type = static_cast<KitType>(1);
-    else if (value == "KTAssault" || value == "Assault" || value == "2") type = static_cast<KitType>(2);
-    else if (value == "KTSupport" || value == "Support" || value == "3") type = static_cast<KitType>(3);
-    else if (value == "KTEngineer" || value == "Engineer" || value == "4") type = static_cast<KitType>(4);
-    else if (value == "KTMedic" || value == "Medic" || value == "5") type = static_cast<KitType>(5);
-    else if (value == "KTAT" || value == "AT" || value == "6") type = static_cast<KitType>(6);
-    else if (value == "KTExtended1" || value == "Extended1" || value == "7") type = static_cast<KitType>(7);
-    else if (value == "KTExtended2" || value == "Extended2" || value == "8") type = static_cast<KitType>(8);
-    else if (value == "KTExtended3" || value == "Extended3" || value == "9") type = static_cast<KitType>(9);
-    else if (value == "KTExtended4" || value == "Extended4" || value == "10") type = static_cast<KitType>(10);
-    else if (value == "KTExtended5" || value == "Extended5" || value == "11") type = static_cast<KitType>(11);
-    else if (value == "KTExtended6" || value == "Extended6" || value == "12") type = static_cast<KitType>(12);
-    else type = static_cast<KitType>(13);
+std::istream& operator>>(std::istream& stream, KitType& type) // [CHOSEN, not recovered] parameter names retained from reconstruction
+{
+    std::string value; // [CHOSEN, not recovered] local name retained from reconstruction
+    stream >> value; // [CHOSEN, not recovered] retained standalone extraction form
+    if (value == "KTSpecops" || value == "Specops" || value == "0") type = static_cast<KitType>(0); // [CHOSEN, not recovered] retained comparison and cast spelling
+    else if (value == "KTSniper" || value == "Sniper" || value == "1") type = static_cast<KitType>(1); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTAssault" || value == "Assault" || value == "2") type = static_cast<KitType>(2); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTSupport" || value == "Support" || value == "3") type = static_cast<KitType>(3); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTEngineer" || value == "Engineer" || value == "4") type = static_cast<KitType>(4); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTMedic" || value == "Medic" || value == "5") type = static_cast<KitType>(5); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTAT" || value == "AT" || value == "6") type = static_cast<KitType>(6); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTExtended1" || value == "Extended1" || value == "7") type = static_cast<KitType>(7); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTExtended2" || value == "Extended2" || value == "8") type = static_cast<KitType>(8); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTExtended3" || value == "Extended3" || value == "9") type = static_cast<KitType>(9); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTExtended4" || value == "Extended4" || value == "10") type = static_cast<KitType>(10); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTExtended5" || value == "Extended5" || value == "11") type = static_cast<KitType>(11); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else if (value == "KTExtended6" || value == "Extended6" || value == "12") type = static_cast<KitType>(12); // [CHOSEN, not recovered] alias tests and casts from reconstruction
+    else { // [CHOSEN, not recovered] retained unknown kit fallback branch
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Unknown kit type " << value; // [CHOSEN, not recovered] removed diagnostic, text guessed
+        type = static_cast<KitType>(13); // [CHOSEN, not recovered] fallback number and cast from reconstruction
+    }
     return stream;
 }
 

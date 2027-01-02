@@ -72,10 +72,16 @@
 #include "../../../AI/AIInterface/BFKnowledge/IAIObject.h"    
 #include "RotationalBundle.h"                        
 
+namespace dice { namespace hfe { namespace world { namespace {  // [CHOSEN, not recovered] preserve scope and settings initialization order
+    int* const pcoMinimumPlayingTicks = Vars::getInt("pco-min-playing-ticks", 20);  // [CHOSEN, not recovered] moved to preserve settings initialization order
+} } } }  // [CHOSEN, not recovered] end original settings scope
+namespace {  // [CHOSEN, not recovered] global scope inferred from internal symbols
+    float* const g_randomInputTime = dice::hfe::Vars::getFloat("pco-unmanned-random-input-time", 10.0f);  // [CHOSEN, not recovered] retained setting key and default
+    float* const g_randomInputMinorMax = dice::hfe::Vars::getFloat("pco-unmanned-max-minor-axis", 0.4f);  // [CHOSEN, not recovered] retained setting key and default
+    float* const g_randomInputMajorMin = dice::hfe::Vars::getFloat("pco-unmanned-min-major-axis", 0.6f);  // [CHOSEN, not recovered] retained setting key and default
+}  // [CHOSEN, not recovered] end global settings group
 namespace dice {
 namespace hfe {
-
- 
 FireButtonState::FireButtonState()
 {
     reset();
@@ -130,19 +136,13 @@ void SprintState::setConstants(float a, float b, float c)
     m_constant0 = a; m_constant1 = b; m_constant2 = c;
 }
 
- 
- 
 class ISpawnPoint;
 ISpawnPoint* getSpawnPoint(world::IObject* object);
-
 extern IBase* spawnManager;                       
-
 namespace world {
 extern IBase* materialManager;  
-
 extern IBase* heightmapCluster;                   
 
- 
 static inline void clearAltExitPosition(float* position)  // [CHOSEN, not recovered] helper name and signature inferred
 /* RECON: unverified */ {  // [CHOSEN, not recovered] inferred helper for position initialization
     position[0] = 0.0f;  // [CHOSEN, not recovered] component access through array inferred
@@ -337,194 +337,6 @@ void* PlayerControlObject::queryInterface(unsigned int iid) const
     return 0;
 }
 
-void PlayerControlObject::init()
-/* RECON: different 33:24972 */ {
-    aiObjectCreate();                                             
-     
-    hfe::ai::IAIObject* const aiObject =
-        static_cast<hfe::ai::IAIObject*>(object_detail::LayoutAccess::aiObject(this));
-    if (aiObject)
-        aiObject->lockInit();
-
-    Bundle::init();
-
-    if (!getParent())
-    {
-        postInitPcoId(this);
-        postInitCameras(this);
-        findPlayerControlObjects(this, m_pcos);
-        findSpawnPoints(this, m_spawnPoints);
-        if (!m_spawnPoints.empty())
-        {
-             
-            m_spawnGroupId = static_cast<SpawnManager*>(spawnManager)->createDynamicSpawnGroup();
-            if (m_spawnGroupId != -1)
-            {
-                ISpawnGroup* group =
-                    static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(m_spawnGroupId);
-                if (group)
-                {
-                    group->setActive(true);
-
-                    for (unsigned int i = 0; i < m_spawnPoints.size(); ++i)
-                        static_cast<SpawnManager*>(spawnManager)->addSpawnPoint(
-                            getSpawnPoint(m_spawnPoints[i]), m_spawnGroupId);
-                }
-            }
-            setTeam(m_team);                                      
-        }
-    }
-
-    collectWeapons(static_cast<IPlayerControlObject*>(this));
-    findPlayerInputObjects(this, m_playerInputObjects, true);
-    for (std::list<IObject*>::iterator it = m_playerInputObjects.begin();
-         it != m_playerInputObjects.end(); ++it)
-    {
-        const unsigned int id = (*it)->getObjectId();            
-        m_playerInputIds.insert(m_playerInputIds.end(), id);
-    }
-
-    if (!m_template->m_seatParent.seatInformation.empty())
-    {
-        IObjectTemplate* seatTemplate = objectTemplateManager->getTemplate(
-            m_template->m_seatParent.seatInformation);
-        if (seatTemplate)
-            m_seatParentObject = findObjectHavingTemplateId(this, seatTemplate->getId());
-    }
-
-     
-     
-    if (m_template->getClassID() == CID_LadderContainerTemplate)
-    {
-        LadderContainer* ladderContainer = static_cast<LadderContainer*>(this);
-        if (ladderContainer->m_ladder)
-        {
-            anim::IAnimationSystemTemplate* animationTemplate =
-                ladderContainer->m_ladder->m_template->m_seatAnimationSystem;
-            if (animationTemplate)
-                m_activeAnimationSystem = animationTemplate->makeInstance();
-        }
-    }
-
-    if (m_template->getClassID() == CID_GrapplingHookRopeContainerTemplate)
-    {
-        GrapplingHookRopeContainer* ropeContainer =
-            static_cast<GrapplingHookRopeContainer*>(this);
-        if (ropeContainer->m_rope)
-        {
-            anim::IAnimationSystemTemplate* animationTemplate =
-                ropeContainer->m_rope->m_ropeTemplate->m_seatAnimationSystem;
-            if (animationTemplate)
-                m_activeAnimationSystem = animationTemplate->makeInstance();
-        }
-    }
-
-    if (!m_activeAnimationSystem)
-    {
-        anim::IAnimationSystemTemplate* animationTemplate =
-            m_template->m_seatParent.seatAnimationSystem;
-        if (animationTemplate)
-            m_activeAnimationSystem = animationTemplate->makeInstance();
-    }
-
-    if (aiObject)
-    {
-        aiObject->unlockInit();                                    
-        aiObject->init();                                          
-    }
-
-    m_ambientSoundFromTemplate = const_cast<SimpleObjectTemplate*>(
-        static_cast<const SimpleObjectTemplate*>(m_template))
-            ->createSoundFromTemplate(std::string("Ambient"), this);
-    m_ambientDamagedSoundFromTemplate = const_cast<SimpleObjectTemplate*>(
-        static_cast<const SimpleObjectTemplate*>(m_template))
-            ->createSoundFromTemplate(std::string("AmbientDamaged"), this);
-    m_ambientSoundFromTemplate2 = m_ambientSoundFromTemplate;
-
-    if (!getParent())
-        gameLogic->addPco(this);                                  
-#if !DEDICATED
-     
-    if (!object_detail::LayoutAccess::parent(this) && !isDedicated()
-        && m_template->m_groundContactVolume > FLT_EPSILON)
-    {
-        m_groundContactSound = new GroundContactSound(this, m_template->m_groundContactVolume);
-        findDriveWheels(&m_driveWheelFirst, &m_driveWheelSecond, this);
-    }
-#endif
-    setSleepTimeoutRecursive(this, 90);
-}
-
- 
- 
- 
- 
- 
- 
- 
-void PlayerControlObject::reset()
-/* RECON: different 33:12515 */ {
-    if (!getParent())
-        gameLogic->removePco(this);                               
-
-    disableWeapons();
-
-    if (m_pcoId == 0 && getParent())
-    {
-        IObject* walk = const_cast<IObject*>(getParent());
-        IPlayerControlObject* pcoInterface = 0;
-        while (walk)
-        {
-            pcoInterface = static_cast<IPlayerControlObject*>(walk->queryInterface(world::IID_IPlayerControlObject));
-            if (pcoInterface)
-                break;
-            walk = const_cast<IObject*>(walk->getParent());
-        }
-        if (pcoInterface)
-            pcoInterface->exit();                                     
-    }
-
-    if (m_activeAnimationSystem)
-        m_activeAnimationSystem->reset();
-
-    m_objectSpawnerHolding = false;
-    m_timeToLiveUnused = -1.0f;
-    m_timeToLiveUnusedReset = -1.0f;
-    m_handleUpdateTimeout = -1.0f;
-    m_timeSpawned = -1.0f;
-    m_unresolved291 = 0;                          
-    m_team = 0;
-    m_unmannedInputTick = 0;                           
-    m_objectSpawnerId = -1;
-    _byte3B9 = false;
-    m_isDucking = false;
-    m_firstGhost = true;
-    m_ammoStatus = 15;                                
-    m_entered = false;
-    m_defaultTeam = 0;
-    m_giveUnmannedInput = false;
-
-    if (m_occupyingObject && --*m_occupyingObject == 0)
-        ::operator delete(m_occupyingObject);
-    m_occupyingObject = 0;
-}
-
- 
- 
-void PlayerControlObject::disableCachedObject()
-/* RECON: different 33:10815 */ {
-    if (m_entered)                                                
-        std::abort();
-    if (m_occupyingPlayer && reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target)
-        std::abort();
-
-    reset();
-    if (m_spawnGroupId != -1)                                     
-        static_cast<SpawnManager*>(spawnManager)->removeGroup(m_spawnGroupId);    
-    SimpleObject::disableCachedObject();
-}
-
- 
 static int stub_18(int*) /* RECON: stub 33:10815 */ { int a[40]; stub_18(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_18(a); } return x+y+z; }  
 void PlayerControlObject::enableCachedObject()
 {
@@ -561,6 +373,194 @@ void PlayerControlObject::enableCachedObject()
 }
 
  
+void PlayerControlObject::init()  // [CHOSEN, not recovered] placed after enableCachedObject for register state only
+{
+    aiObjectCreate();
+
+    hfe::ai::IAIObject* const aiObject =
+        static_cast<hfe::ai::IAIObject*>(object_detail::LayoutAccess::aiObject(this));
+    if (aiObject)
+        aiObject->lockInit();
+
+    Bundle::init();
+
+    if (!getParent())
+    {
+        postInitPcoId(this);
+        postInitCameras(this);
+        findPlayerControlObjects(this, m_pcos);
+        findSpawnPoints(this, m_spawnPoints);
+        if (m_spawnPoints.size() > 0)
+        {
+
+            m_spawnGroupId = static_cast<SpawnManager*>(spawnManager)->createDynamicSpawnGroup();
+            if (m_spawnGroupId != -1)
+            {
+                ISpawnGroup* group =
+                    static_cast<SpawnManager*>(spawnManager)->getSpawnGroup(m_spawnGroupId);
+                if (group)
+                {
+                    group->setActive(true);
+
+                    for (int i = 0; i < static_cast<int>(m_spawnPoints.size()); ++i)  // [CHOSEN, not recovered] signed loop counter and cast guessed
+                        static_cast<SpawnManager*>(spawnManager)->addSpawnPoint(
+                            getSpawnPoint(m_spawnPoints[i]), m_spawnGroupId);
+                }
+            }
+            setTeam(m_team);
+        }
+    }
+
+    collectWeapons(static_cast<IPlayerControlObject*>(this));
+    findPlayerInputObjects(this, m_playerInputObjects, true);
+    std::list<IObject*>::iterator it = 0;  // [CHOSEN, not recovered] zero store proven, initialiser form inferred
+    for (it = m_playerInputObjects.begin(); it != m_playerInputObjects.end(); ++it)
+    {
+
+        m_playerInputIds.push_back((*it)->getObjectId());  // [CHOSEN, not recovered] push_back inferred from inlined insert
+    }
+
+    if (!m_template->m_seatParent.seatInformation.empty())
+    {
+        IObjectTemplate* seatTemplate = objectTemplateManager->getTemplate(
+            m_template->m_seatParent.seatInformation);
+        BF_ASSERT(seatTemplate);  // [CHOSEN, not recovered] removed diagnostic, text guessed
+        m_seatParentObject = findObjectHavingTemplateId(this, seatTemplate->getId());
+    }
+
+
+
+    if (m_template->getClassID() == CID_LadderContainerTemplate)
+    {
+        LadderContainer* ladderContainer = static_cast<LadderContainer*>(this);
+        if (ladderContainer->m_ladder)
+        {
+            anim::IAnimationSystemTemplate* animationTemplate =
+                ladderContainer->m_ladder->m_template->m_seatAnimationSystem;
+            if (animationTemplate)
+                m_activeAnimationSystem = animationTemplate->makeInstance();
+        }
+    }
+
+    if (m_template->getClassID() == CID_GrapplingHookRopeContainerTemplate)
+    {
+        GrapplingHookRopeContainer* ropeContainer =
+            static_cast<GrapplingHookRopeContainer*>(this);
+        if (ropeContainer->m_rope)
+        {
+            anim::IAnimationSystemTemplate* animationTemplate =
+                ropeContainer->m_rope->m_ropeTemplate->m_seatAnimationSystem;
+            if (animationTemplate)
+                m_activeAnimationSystem = animationTemplate->makeInstance();
+        }
+    }
+
+    if (!m_activeAnimationSystem)
+    {
+
+        if (m_template->m_seatParent.seatAnimationSystem)  // [CHOSEN, not recovered] direct member test inferred from layout
+            m_activeAnimationSystem =
+                m_template->m_seatParent.seatAnimationSystem->makeInstance();  // [CHOSEN, not recovered] direct member use inferred
+    }
+
+    if (aiObject)
+    {
+        aiObject->unlockInit();
+        aiObject->init();
+    }
+
+    m_ambientSoundFromTemplate = m_template->createSoundFromTemplate(std::string("Ambient"), 0);  // [CHOSEN, not recovered] sound owner argument 0 guessed
+    if (m_ambientSoundFromTemplate)
+        static_cast<ISound*>(m_ambientSoundFromTemplate)->setVolumeEvaluator(0, &m_listener3DObstruction);  // [CHOSEN, not recovered] call and its arguments guessed
+    m_ambientDamagedSoundFromTemplate = m_template->createSoundFromTemplate(std::string("AmbientDamaged"), 0);  // [CHOSEN, not recovered] sound owner argument 0 guessed
+    if (m_ambientDamagedSoundFromTemplate)
+        static_cast<ISound*>(m_ambientDamagedSoundFromTemplate)->setVolumeEvaluator(0, &m_listener3DObstruction);  // [CHOSEN, not recovered] call and its arguments guessed
+    m_ambientSoundFromTemplate2 = m_ambientSoundFromTemplate;
+
+    if (!getParent())
+        gameLogic->addPco(this);
+#if !DEDICATED
+
+    if (!object_detail::LayoutAccess::parent(this) && !isDedicated()
+        && m_template->m_groundContactVolume > FLT_EPSILON)
+    {
+        m_groundContactSound = new GroundContactSound(this, m_template->m_groundContactVolume);
+        findDriveWheels(&m_driveWheelFirst, &m_driveWheelSecond, this);
+    }
+#endif
+    setSleepTimeoutRecursive(this, 90);
+}
+
+
+
+
+
+
+
+
+void PlayerControlObject::reset()  // [CHOSEN, not recovered] moved along with init for register state only
+/* RECON: different 33:12515 */ {
+    if (!getParent())
+        gameLogic->removePco(this);
+
+    disableWeapons();
+
+    if (m_pcoId == 0 && getParent())
+    {
+        IObject* walk = const_cast<IObject*>(getParent());
+        IPlayerControlObject* pcoInterface = 0;
+        while (walk)
+        {
+            pcoInterface = static_cast<IPlayerControlObject*>(walk->queryInterface(world::IID_IPlayerControlObject));
+            if (pcoInterface)
+                break;
+            walk = const_cast<IObject*>(walk->getParent());
+        }
+        if (pcoInterface)
+            pcoInterface->exit();
+    }
+
+    if (m_activeAnimationSystem)
+        m_activeAnimationSystem->reset();
+
+    m_objectSpawnerHolding = false;
+    m_timeToLiveUnused = -1.0f;
+    m_timeToLiveUnusedReset = -1.0f;
+    m_handleUpdateTimeout = -1.0f;
+    m_timeSpawned = -1.0f;
+    m_unresolved291 = 0;
+    m_team = 0;
+    m_unmannedInputTick = 0;
+    m_objectSpawnerId = -1;
+    _byte3B9 = false;
+    m_isDucking = false;
+    m_firstGhost = true;
+    m_ammoStatus = 15;
+    m_entered = false;
+    m_defaultTeam = 0;
+    m_giveUnmannedInput = false;
+
+    if (m_occupyingObject && --*m_occupyingObject == 0)
+        ::operator delete(m_occupyingObject);
+    m_occupyingObject = 0;
+}
+
+
+
+void PlayerControlObject::disableCachedObject()  // [CHOSEN, not recovered] moved along with init for register state only
+/* RECON: different 33:10815 */ {
+    if (m_entered)
+        std::abort();
+    if (m_occupyingPlayer && reinterpret_cast<WeakPtr<IPlayer>::Ctrl*>(m_occupyingPlayer)->target)
+        std::abort();
+
+    reset();
+    if (m_spawnGroupId != -1)
+        static_cast<SpawnManager*>(spawnManager)->removeGroup(m_spawnGroupId);
+    SimpleObject::disableCachedObject();
+}
+
+
 namespace {
 
 inline void weaponObjectSetPlayer(void* w, IPlayer* player) /* RECON: unverified */ { static_cast<IWeaponObject*>(w)->setPlayer(player); }
@@ -1239,15 +1239,15 @@ void PlayerControlObject::removeChildVehicle(IObject* object)
  
  
 namespace {
-     
-     
-     
-     
-     
-    int* const pcoMinimumPlayingTicks = Vars::getInt("pco-min-playing-ticks", 20);
-    float* const pcoUnmannedInputTime = Vars::getFloat("pco-unmanned-random-input-time", 10.0f);
-    float* const pcoUnmannedMaxMinorAxis = Vars::getFloat("pco-unmanned-max-minor-axis", 0.4f);
-    float* const pcoUnmannedMinMajorAxis = Vars::getFloat("pco-unmanned-min-major-axis", 0.6f);
+
+
+
+
+
+
+
+
+
     int* const pcoExitPositionTestLod = Vars::getInt("pco-exitpos-testlod", 2);  // [CHOSEN, not recovered] variable name differs from the listing
     bool pcoRegulationDebug = false;                                              
     int  pcoRegulationTick = 0;                                                   
@@ -3122,62 +3122,99 @@ void PlayerControlObject::snapWheel(IObject* object)
  
  
  
-static inline float randomInteger()
-/* RECON: unverified */ {
-    return static_cast<float>((static_cast<int>(Rand.getRaw()) >> 7 | 1) + 1);
-}
+#if DEDICATED  // [CHOSEN, not recovered] separate player mapping for dedicated builds
+}  // [CHOSEN, not recovered] leave world for input specialization
+namespace io {  // [CHOSEN, not recovered] specialize within input template namespace
+template<>  // [CHOSEN, not recovered] out-of-line specialization for direct call
+void Input<PlayerInputMap, 64>::setInputIsMapped(PlayerInputMap index, bool mapped)  // [CHOSEN, not recovered] specialize existing setter with unchanged behavior
+/* RECON: different 33:38333 */ {  // [CHOSEN, not recovered] use existing input template logic
+    const unsigned int shift = static_cast<unsigned int>(index) & 0x3Fu;  // [CHOSEN, not recovered] shift mask retained from Input header
+    if (mapped)  // [CHOSEN, not recovered] retain template mapping condition
+        mappingFlags |= (1ULL << shift);  // [CHOSEN, not recovered] retain template bit setting
+    else  // [CHOSEN, not recovered] retain template clearing branch
+        mappingFlags &= ~(1ULL << shift);  // [CHOSEN, not recovered] retain template bit clearing
+}  // [CHOSEN, not recovered] end inferred setter specialization
+}  // [CHOSEN, not recovered] close input namespace after specialization
+namespace world {  // [CHOSEN, not recovered] restore object implementation namespace
+#endif  // [CHOSEN, not recovered] retain other builds unchanged
 
-void PlayerControlObject::getUnmannedInput(io::PlayerInput& input)
+static inline float randomInteger()  // [CHOSEN, not recovered] existing helper name and signature retained
+/* RECON: unverified */ {  // [CHOSEN, not recovered] inferred integer draw helper
+#if DEDICATED && !defined(_MSC_VER)  // [CHOSEN, not recovered] preserve other builds using getRaw
+    int seed = static_cast<int>(Rand.m_seed);  // [CHOSEN, not recovered] signed local for arithmetic shifts
+    int low = (seed & 0xffff) * 0x5e30;  // [CHOSEN, not recovered] low product local inferred
+    int high = (seed >> 16) * 0x5e30 + (low >> 16);  // [CHOSEN, not recovered] high product local inferred
+    seed = (low & 0xffff) - 0x7fffffff + ((high & 0x7fff) << 16) + (high >> 15);  // [CHOSEN, not recovered] signed reduction grouping inferred
+    if (seed < 0)  // [CHOSEN, not recovered] conditional move expressed as branch
+        seed += 0x7fffffff;  // [CHOSEN, not recovered] signed reduction form inferred
+
+    low = (seed & 0xffff) * 0x661f;  // [CHOSEN, not recovered] reuse low product local
+    high = (seed >> 16) * 0x661f + (low >> 16);  // [CHOSEN, not recovered] reuse high product local
+    seed = (low & 0xffff) - 0x7fffffff + ((high & 0x7fff) << 16) + (high >> 15);  // [CHOSEN, not recovered] signed reduction grouping inferred
+    if (seed < 0)  // [CHOSEN, not recovered] conditional move expressed as branch
+        seed += 0x7fffffff;  // [CHOSEN, not recovered] signed reduction form inferred
+    Rand.m_seed = seed;  // [CHOSEN, not recovered] direct seed write for inline draw
+    return static_cast<float>(((seed >> 7) | 1) + 1);  // [CHOSEN, not recovered] helper return and cast form inferred
+#else  // [CHOSEN, not recovered] retain original platform fallback
+    return static_cast<float>((static_cast<int>(Rand.getRaw()) >> 7 | 1) + 1);  // [CHOSEN, not recovered] retain original platform fallback
+#endif  // [CHOSEN, not recovered] platform split for inline draw
+}  // [CHOSEN, not recovered] end inferred integer draw helper
+
+void PlayerControlObject::getUnmannedInput(io::PlayerInput& input)  // [CHOSEN, not recovered] parameter name and placement retained
 /* RECON: different 33:48647 */ {
-    if (m_unmannedInputTick > static_cast<unsigned int>(WorldPref::getTickCount()))
-        return;
-#if defined(_WIN32)
-     
-    m_unmannedInputTick = static_cast<unsigned int>(WorldPref::getTickCount())
-        - static_cast<int>(-30.0f * *pcoUnmannedInputTime);
-#elif DEDICATED && !defined(_MSC_VER)
-    m_unmannedInputTick=soldier_input_arithmetic::deadline(
-        static_cast<unsigned>(WorldPref::getTickCount()),*pcoUnmannedInputTime);
-#else
-    m_unmannedInputTick = static_cast<unsigned int>(WorldPref::getTickCount())
-        + static_cast<int>(30.0f * *pcoUnmannedInputTime);
-#endif
-    const float inverseRange = 0.000000059604645f;
-#if DEDICATED && !defined(_MSC_VER)
-    const int majorAxis=soldier_input_arithmetic::majorAxis(randomInteger());
-#else
-    const int majorAxis = static_cast<int>(std::ceil(randomInteger() * (2.0f * inverseRange)));
-#endif
-    const float direction = randomInteger() * inverseRange > 0.5f ? -1.0f : 1.0f;
-    for (int i = 0; i <= 2; ++i)
+    if (m_unmannedInputTick > static_cast<unsigned int>(WorldPref::getTickCount()))  // [CHOSEN, not recovered] unsigned test expressed as early return
+        return;  // [CHOSEN, not recovered] early return form inferred
+#if defined(_WIN32)  // [CHOSEN, not recovered] existing Windows path retained
+    m_unmannedInputTick = static_cast<unsigned int>(WorldPref::getTickCount())  // [CHOSEN, not recovered] existing Windows tick expression retained
+        - static_cast<int>(-30.0f * *g_randomInputTime);  // [CHOSEN, not recovered] existing Windows rate and rounding retained
+#elif DEDICATED && !defined(_MSC_VER)  // [CHOSEN, not recovered] existing dedicated split retained
+    m_unmannedInputTick = soldier_input_arithmetic::deadline(  // [CHOSEN, not recovered] existing deadline helper assumes thirty hertz
+        static_cast<unsigned>(WorldPref::getTickCount()), *g_randomInputTime);  // [CHOSEN, not recovered] unsigned tick cast retained
+#else  // [CHOSEN, not recovered] retain platform fallback
+    m_unmannedInputTick = static_cast<unsigned int>(WorldPref::getTickCount())  // [CHOSEN, not recovered] existing tick expression retained
+        + static_cast<int>(30.0f * *g_randomInputTime);  // [CHOSEN, not recovered] existing rate and rounding retained
+#endif  // [CHOSEN, not recovered] existing platform split retained
+
+    const float inverseRange = 0.000000059604645f;  // [CHOSEN, not recovered] retained scale for twenty four bits
+#if DEDICATED && !defined(_MSC_VER)  // [CHOSEN, not recovered] existing dedicated split retained
+    const int& majorAxis = soldier_input_arithmetic::majorAxis(randomInteger());  // [CHOSEN, not recovered] reference and scaled ceiling helper inferred
+#else  // [CHOSEN, not recovered] retain platform fallback
+    const int majorAxis = static_cast<int>(std::ceil(randomInteger() * (2.0f * inverseRange)));  // [CHOSEN, not recovered] existing fallback draw and scaling retained
+#endif  // [CHOSEN, not recovered] existing platform split retained
+    const bool reverse = 0.0f + randomInteger() * inverseRange > 0.5f;  // [CHOSEN, not recovered] draw helper and threshold retained
+    const float& direction = !reverse ? 1.0f : -1.0f;  // [CHOSEN, not recovered] local reference and negative value inferred
+
+    for (int i = 0; i <= 2; ++i)  // [CHOSEN, not recovered] loop form and index name inferred
     {
-        const io::PlayerInputMap axis = static_cast<io::PlayerInputMap>(i);
-        input.setInputIsMapped(axis, true);
-        float value;
-        if (i == majorAxis)
+        const io::PlayerInputMap axis = static_cast<io::PlayerInputMap>(i);  // [CHOSEN, not recovered] local enum cast retained
+        input.mappingFlags |= 1ULL << i;  // [CHOSEN, not recovered] direct shift for bounded input indices
+        float value;  // [CHOSEN, not recovered] shared axis value local inferred
+        if (i == majorAxis)  // [CHOSEN, not recovered] equality branch form retained
         {
-            const float minimum = *pcoUnmannedMinMajorAxis;
-#if DEDICATED && !defined(_MSC_VER)
-            value=soldier_input_arithmetic::unmannedAxis(randomInteger(),minimum,direction,true);
-#else
-            value = (randomInteger() * (1.0f - minimum) * inverseRange + minimum) * direction;
-#endif
+            BF_ASSERT(g_randomInputMajorMin);  // [CHOSEN, not recovered] removed diagnostic, text guessed
+            const float minimum = *g_randomInputMajorMin;  // [CHOSEN, not recovered] local bound name retained
+#if DEDICATED && !defined(_MSC_VER)  // [CHOSEN, not recovered] existing dedicated split retained
+            value = (randomInteger() * inverseRange * (1.0f - minimum) + minimum) * direction;  // [CHOSEN, not recovered] major draw expressed in multiplication order
+#else  // [CHOSEN, not recovered] retain platform fallback
+            value = (randomInteger() * (1.0f - minimum) * inverseRange + minimum) * direction;  // [CHOSEN, not recovered] existing fallback draw and arithmetic retained
+#endif  // [CHOSEN, not recovered] existing platform split retained
         }
-        else
+        else  // [CHOSEN, not recovered] minor axis branch form retained
         {
-            const float maximum = *pcoUnmannedMaxMinorAxis;
-#if DEDICATED && !defined(_MSC_VER)
-            value=soldier_input_arithmetic::unmannedAxis(randomInteger(),maximum,direction,false);
-#else
-            const float minimum = -maximum;
-            value = randomInteger() * (maximum - minimum) * inverseRange + minimum;
-#endif
+            const float maximum = *g_randomInputMinorMax;  // [CHOSEN, not recovered] local bound name retained
+#if DEDICATED && !defined(_MSC_VER)  // [CHOSEN, not recovered] existing dedicated split retained
+            const float minimum = -maximum;  // [CHOSEN, not recovered] symmetric bound local inferred
+            value = randomInteger() * inverseRange * (maximum - minimum) + minimum;  // [CHOSEN, not recovered] minor draw expressed in multiplication order
+#else  // [CHOSEN, not recovered] retain platform fallback
+            const float minimum = -maximum;  // [CHOSEN, not recovered] existing fallback local retained
+            value = randomInteger() * (maximum - minimum) * inverseRange + minimum;  // [CHOSEN, not recovered] existing fallback draw and arithmetic retained
+#endif  // [CHOSEN, not recovered] existing platform split retained
         }
-        input.setInput(axis, value);
+        input.setInput(axis, value);  // [CHOSEN, not recovered] common setter after both branches
     }
-    input.setInput(static_cast<io::PlayerInputMap>(0), direction);
-    input.setInputIsMapped(static_cast<io::PlayerInputMap>(3), true);
-    input.setInput(static_cast<io::PlayerInputMap>(3), 1.0f);
+    input.setInput(io::PIYaw, direction);  // [CHOSEN, not recovered] enum spelling for input zero
+    input.setInputIsMapped(io::PIThrottle, true);  // [CHOSEN, not recovered] specialized mapping call and enum inferred
+    input.setInput(io::PIThrottle, 1.0f);  // [CHOSEN, not recovered] enum spelling for input three
 }
 
 

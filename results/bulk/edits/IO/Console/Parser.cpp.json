@@ -455,6 +455,50 @@
     {
       "new": "    g_ignoredString.clear();\n",
       "old": "    io::Console::ignoredString_.clear();\n"
+    },
+    {
+      "new": "int Parser::getArgs(std::istringstream& in, std::string* expanded, std::string* raw,  // [CHOSEN, not recovered] parameter names follow existing declaration\n                    int maxArgs, std::string& error, int expandFrom)  // [CHOSEN, not recovered] parameter names follow existing declaration\n",
+      "old": "int Parser::getArgs(std::istringstream& in, std::string* expanded, std::string* raw,\n                    int maxArgs, std::string& error, int expandFrom)\n"
+    },
+    {
+      "new": "    int count;  // [CHOSEN, not recovered] local name and declaration placement\n    for (count = 0; count < maxArgs; ++count)  // [CHOSEN, not recovered] for loop expresses observed counter updates\n",
+      "old": "    int count = 0;\n    while (count < maxArgs)\n"
+    },
+    {
+      "new": "        while (!in.eof() && std::isspace(in.peek()))  // [CHOSEN, not recovered] combined condition and isspace qualification\n",
+      "old": "        while (!in.eof() && std::isspace(in.peek()))\n"
+    },
+    {
+      "new": "        if (in.eof())  // [CHOSEN, not recovered] separate test after skipping whitespace\n            return count;  // [CHOSEN, not recovered] early return shares count exit\n        if (in.peek() == '\"')  // [CHOSEN, not recovered] quoted branch written first\n",
+      "old": "        if (in.eof())\n            return count;\n        if (in.peek() == '\"')\n"
+    },
+    {
+      "new": "            char c;  // [CHOSEN, not recovered] local name and declaration placement\n            while (!in.eof() && (c = static_cast<char>(in.get())) != '\"')  // [CHOSEN, not recovered] read and test within loop condition\n                raw[count] += c;  // [CHOSEN, not recovered] operator spelling for single character append\n            if (in.eof())  // [CHOSEN, not recovered] separate error test after loop\n",
+      "old": "            for (;;)\n"
+    },
+    {
+      "new": "                error = \"no closing '\\\"'!\";  // [CHOSEN, not recovered] assignment spelling for literal error\n",
+      "old": "                if (in.eof())\n                    break;\n                const char c = static_cast<char>(in.get());\n                if (c == '\"')\n                    break;\n                raw[count].append(1, c);\n            }\n            if (in.eof())\n            {\n                error.assign(\"no closing '\\\"'!\");\n"
+    },
+    {
+      "new": "            raw[count] = expanded[count];  // [CHOSEN, not recovered] assignment spelling, direction follows call operands\n            if (count < expandFrom)  // [CHOSEN, not recovered] error branch written as direct test\n",
+      "old": "            raw[count].assign(expanded[count]);\n            if (count < expandFrom)\n"
+    },
+    {
+      "new": "                std::stringstream message;  // [CHOSEN, not recovered] stream name and declaration placement\n                message << \"'\\\"' not allowed in arg \" << count << \"!\";  // [CHOSEN, not recovered] retained message text and insertion chain\n                error = message.str();  // [CHOSEN, not recovered] assignment spelling for formatted error\n",
+      "old": "                std::stringstream message;\n                message << \"'\\\"' not allowed in arg \" << count << \"!\";\n                error.assign(message.str());\n"
+    },
+    {
+      "new": "        }\n        else  // [CHOSEN, not recovered] unquoted branch written second\n        {\n",
+      "old": "        }\n        else\n        {\n"
+    },
+    {
+      "new": "            expanded[count] = raw[count];  // [CHOSEN, not recovered] assignment spelling for extracted argument\n            if (count >= expandFrom && !exchangeVarsAndConsts(raw[count], expanded[count], error))  // [CHOSEN, not recovered] combined threshold and exchange tests\n",
+      "old": "            expanded[count].assign(raw[count]);\n            if (count >= expandFrom && !exchangeVarsAndConsts(raw[count], expanded[count], error))\n"
+    },
+    {
+      "new": "",
+      "old": "        ++count;\n"
     }
   ],
   "version": 1

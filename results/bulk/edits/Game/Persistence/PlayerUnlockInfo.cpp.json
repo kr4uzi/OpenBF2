@@ -55,6 +55,10 @@
     {
       "new": "    BF_ASSERT(!url.empty());  // [CHOSEN, not recovered] assertion condition is guessed\n",
       "old": "    BF_ASSERT(!url.empty());\n"
+    },
+    {
+      "new": "    if (!get(url, false))\n    {\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Could not request \" << url; // [CHOSEN, not recovered] removed diagnostic, text guessed\n        return false;\n    }\n",
+      "old": "    BF_ASSERT(!url.empty());  // [CHOSEN, not recovered] assertion condition is guessed\n    if (!get(url, false)) return false;\n"
     }
   ],
   "version": 1

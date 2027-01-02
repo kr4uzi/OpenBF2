@@ -295,6 +295,50 @@
     {
       "new": "void CollisionManager::postFrameUpdate()  // [CHOSEN, not recovered] position in file chosen by register state\n",
       "old": "void CollisionManager::postFrameUpdate()\n"
+    },
+    {
+      "new": "",
+      "old": "void debugWater(std::vector<Vec3>& out, int extent)\n{\n    IBase* const base = classManager->getSingleton(std::string(\"PlayerManager\"));\n    if (!base)\n        return;\n"
+    },
+    {
+      "new": "",
+      "old": "    PlayerManager* const manager =\n        static_cast<PlayerManager*>(static_cast<void*>(base));\n    IPlayer* const player = manager->getLocalHumanPlayer();\n    if (!player)\n        return;\n"
+    },
+    {
+      "new": "",
+      "old": "    ICameraObject* const camera = player->getCamera();\n    if (!camera)\n        return;\n"
+    },
+    {
+      "new": "",
+      "old": "    const Mat4& transform = camera->getTransformation(0.0f);\n    Vec3 centre( transform.m[12], transform.m[13], transform.m[14] );\n    centre.y = static_cast<IHeightmapCluster*>(heightmapCluster)\n                   ->getWaterLevelInWorldCoords(centre);\n#if DEDICATED && !defined(_MSC_VER)\n"
+    },
+    {
+      "new": "",
+      "old": "    centre.y=((float)((((centre.y))+((0)))));\n#endif\n"
+    },
+    {
+      "new": "",
+      "old": "    const float distance = static_cast<float>(extent);\n    const float minX = centre.x - distance;\n    const float maxX = centre.x + distance;\n    const float minZ = centre.z - distance;\n    const float maxZ = centre.z + distance;\n"
+    },
+    {
+      "new": "",
+      "old": "    const Vec3 minMin( minX, centre.y, minZ );\n    const Vec3 maxMin( maxX, centre.y, minZ );\n    const Vec3 minMax( minX, centre.y, maxZ );\n    const Vec3 maxMax( maxX, centre.y, maxZ );\n"
+    },
+    {
+      "new": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+      "old": "    out.push_back(minMin);\n    out.push_back(maxMin);\n    out.push_back(minMax);\n    out.push_back(maxMin);\n    out.push_back(minMax);\n    out.push_back(maxMax);\n}\n"
+    },
+    {
+      "new": "\nnamespace {\n",
+      "old": "\n \n \n \n \nnamespace {\n"
+    },
+    {
+      "new": "}\n\n \nvoid CollisionManager::drawForce(const Vec3& origin, const Vec3& force, unsigned int color)\n",
+      "old": "}\n\n \n \n\n\n\n\n\n\n\n \n\n \n \n\n\n\n\n\n\n\n\n \n \nvoid CollisionManager::drawForce(const Vec3& origin, const Vec3& force, unsigned int color)\n"
+    },
+    {
+      "new": "        }\n}\n\nvoid debugWater(std::vector<Vec3>& out, int extent) // [CHOSEN, not recovered] placement for register choice, parameter names retained\n{\n    IBase* const base = classManager->getSingleton(std::string(\"PlayerManager\")); // [CHOSEN, not recovered] base pointer and explicit string temporary\n    if (!base) // [CHOSEN, not recovered] null check as early exit\n        return; // [CHOSEN, not recovered] early return for missing manager\n    PlayerManager* const manager = static_cast<PlayerManager*>(static_cast<void*>(base)); // [CHOSEN, not recovered] typed manager cast through void pointer\n    IPlayer* const player = manager->getLocalHumanPlayer(); // [CHOSEN, not recovered] named player pointer as before\n    if (!player) // [CHOSEN, not recovered] null check as early exit\n        return; // [CHOSEN, not recovered] early return for missing player\n    ICameraObject* const camera = player->getCamera(); // [CHOSEN, not recovered] named camera pointer as before\n    if (!camera) // [CHOSEN, not recovered] null check as early exit\n        return; // [CHOSEN, not recovered] early return for missing camera\n\n    const Mat4& transform = camera->getTransformation(0.0f); // [CHOSEN, not recovered] bind transform to local reference\n    Vec3 centre(transform.m[12], transform.m[13], transform.m[14]); // [CHOSEN, not recovered] construct directly from translation components\n    centre.y = static_cast<IHeightmapCluster*>(heightmapCluster) // [CHOSEN, not recovered] retain existing cluster cast\n                   ->getWaterLevelInWorldCoords(centre); // [CHOSEN, not recovered] direct assignment to centre height\n    const float distance = static_cast<float>(extent); // [CHOSEN, not recovered] named float for converted extent\n\n    out.push_back(centre.plus(Vec3(-distance, 0.0f, -distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n    out.push_back(centre.plus(Vec3( distance, 0.0f, -distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n    out.push_back(centre.plus(Vec3(-distance, 0.0f,  distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n    out.push_back(centre.plus(Vec3( distance, 0.0f, -distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n    out.push_back(centre.plus(Vec3(-distance, 0.0f,  distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n    out.push_back(centre.plus(Vec3( distance, 0.0f,  distance))); // [CHOSEN, not recovered] append temporary using Vec3 plus\n}\n \n \nvoid CollisionManager::addToPostFrameUpdate(ICollisionMesh* mesh)\n",
+      "old": "        }\n}\n\n \n \nvoid CollisionManager::addToPostFrameUpdate(ICollisionMesh* mesh)\n"
     }
   ],
   "version": 1

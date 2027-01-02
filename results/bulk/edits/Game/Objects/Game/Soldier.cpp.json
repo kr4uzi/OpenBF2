@@ -523,6 +523,94 @@
     {
       "new": "float* const g_manDownHeadInterpolateSpeed = dice::hfe::Vars::getFloat(\"soldier-mandown-speed\", 3.0f); // [CHOSEN, not recovered] variable name and default not proven\nfloat* const g_manDownRotInterpolateSpeed = dice::hfe::Vars::getFloat(\"soldier-mandown-rotspeed\", 1.4f); // [CHOSEN, not recovered] variable name and default not proven\n",
       "old": "float* const g_manDownHeadInterpolateSpeed = dice::hfe::Vars::getFloat(\"soldier-mandown-speed\", 3.0f);\nfloat* const g_manDownRotInterpolateSpeed = dice::hfe::Vars::getFloat(\"soldier-mandown-rotspeed\", 1.4f);\n"
+    },
+    {
+      "new": "void Soldier::onEnter(IObject* entering)\n{\n    typedef object_detail::LayoutAccess L; // [CHOSEN, not recovered] accessor spelling follows onExit\n\n    if (!entering)\n",
+      "old": "void Soldier::onEnter(IObject* entering)\n{\n    typedef object_detail::LayoutAccess L;\n\n    if (!entering)\n"
+    },
+    {
+      "new": "    if (getUsedVehicle())\n    {\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Soldier already in a vehicle, cannot enter \" << entering; // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
+      "old": "     \n    if (getUsedVehicle())                                               \n"
+    },
+    {
+      "new": "    }\n    if (entering == static_cast<IObject*>(this)) // [CHOSEN, not recovered] base pointer cast kept explicit\n",
+      "old": "    if (entering == static_cast<IObject*>(this))\n"
+    },
+    {
+      "new": "    if (L::objectTemplate(entering)->getClassID() == CID_SoldierTemplate) // [CHOSEN, not recovered] template access follows onExit\n",
+      "old": "    if (L::objectTemplate(entering)->getClassID() == CID_SoldierTemplate)    \n"
+    },
+    {
+      "new": "    reinterpret_cast<WeakPtr<IObject>&>(m_usedVehicleWeak) = // [CHOSEN, not recovered] weak pointer view of control field\n        entering ? entering->getWeakPtr() : WeakPtr<IObject>(); // [CHOSEN, not recovered] conditional temporary matches null path\n\n    IPlayerControlObject* const seat = findPcoInParents(entering); // [CHOSEN, not recovered] existing helper matches seat traversal\n\n#if !DEDICATED // [CHOSEN, not recovered] client code absent from dedicated listing\n\n    IPlayer* const local = playerManager->getLocalHumanPlayer(); // [CHOSEN, not recovered] client code absent from dedicated listing\n    if (!isDedicated() && L::abilityGLComponent(entering) && local) // [CHOSEN, not recovered] client code absent from dedicated listing\n",
+      "old": "     \n     \n     \n    void* incoming = 0;\n"
+    },
+    {
+      "new": "        const int team = getTeam(); // [CHOSEN, not recovered] client code absent from dedicated listing\n        if (team == local->getTeam() && seat) // [CHOSEN, not recovered] client code absent from dedicated listing\n",
+      "old": "        WeakPtr<IObject> handle = entering->getWeakPtr();               \n        incoming = handle.m_ctrl;\n        handle.m_ctrl = 0;                                              \n        if (incoming)\n            ++(*reinterpret_cast<int*>(incoming));\n    }\n    if (m_usedVehicleWeak)\n    {\n        int* const old = reinterpret_cast<int*>(m_usedVehicleWeak);\n        if (--(*old) == 0)\n            ::operator delete(m_usedVehicleWeak);\n    }\n    m_usedVehicleWeak = incoming;\n    if (incoming)\n    {\n        int* const temp = reinterpret_cast<int*>(incoming);\n        if (--(*temp) == 0)\n            ::operator delete(incoming);\n    }\n\n     \n     \n    IPlayerControlObject* seat = 0;\n    for (IObject* node = entering; node; node = L::parent(node))\n    {\n        seat = static_cast<IPlayerControlObject*>(\n                   node->queryInterface(IID_IPlayerControlObject));     \n        if (seat)\n            break;\n    }\n\n#if !DEDICATED\n     \n     \n    IPlayer* const local = playerManager->getLocalHumanPlayer();\n    if (!isDedicated() && L::abilityGLComponent(entering) && local)\n    {\n        const int team = getTeam();\n        if (team == local->getTeam() && seat)\n"
+    },
+    {
+      "new": "            const std::map<int, IPlayerControlObject*> pcos(*seat->getPcos()); // [CHOSEN, not recovered] client code absent from dedicated listing\n            hudManager->getMap()->addVehicleRadar(entering); // [CHOSEN, not recovered] client code absent from dedicated listing\n        }\n    }\n#endif // [CHOSEN, not recovered] client code absent from dedicated listing\n\n",
+      "old": "            const std::map<int, IPlayerControlObject*> pcos(*seat->getPcos());\n            hudManager->getMap()->addVehicleRadar(entering);\n        }\n    }\n#endif\n\n"
+    },
+    {
+      "new": "    if (seat && !seat->getCameras()->empty()) // [CHOSEN, not recovered] camera count tested via empty\n",
+      "old": "    if (seat && !seat->getCameras()->empty())                           \n"
+    },
+    {
+      "new": "        if (m_activeItemIndex != -1)\n",
+      "old": "        if (m_activeItemIndex != -1)                                    \n"
+    },
+    {
+      "new": "            IObject* const item = getItem(m_activeItemIndex); // [CHOSEN, not recovered] item lookup local form retained\n            IItemObject* active = 0; // [CHOSEN, not recovered] null initialization form retained\n            if (item) // [CHOSEN, not recovered] conditional query form retained\n                active = static_cast<IItemObject*>( // [CHOSEN, not recovered] conditional query form retained\n                             item->queryInterface(IID_IItemObject)); // [CHOSEN, not recovered] conditional query form retained\n            active->disableItem();\n",
+      "old": "            IObject* const item = getItem(m_activeItemIndex);           \n            IItemObject* active = 0;\n            if (item)\n                active = static_cast<IItemObject*>(\n                             item->queryInterface(IID_IItemObject));    \n            active->disableItem();                                      \n"
+    },
+    {
+      "new": "        m_byte38D = true;\n",
+      "old": "        m_byte38D = true;                                               \n"
+    },
+    {
+      "new": "            m_kit->updateFlags(1, 0);\n",
+      "old": "            m_kit->updateFlags(1, 0);                                   \n"
+    },
+    {
+      "new": "    m_lookLeftRightAngle = 0.0f;\n    m_lookUpDownAngle    = 0.0f;\n    m_facingDegrees      = 0.0f;\n    m_pose = m_requestedPose = SoldierPose_Stand; // [CHOSEN, not recovered] grouped pose reset after angles\n    updateSoldierSpawnPoint(SoldierPose_Stand); // [CHOSEN, not recovered] stand pose named by enum\n    const Vec3 delta; // [CHOSEN, not recovered] local vector for three zeroes\n    float* const angles = &m_yawDeltaThisTick; // [CHOSEN, not recovered] three adjacent words viewed as vector\n    angles[0] = delta.x; // [CHOSEN, not recovered] pointer access chosen for store order\n    angles[1] = delta.y; // [CHOSEN, not recovered] pointer access chosen for store order\n    angles[2] = delta.z; // [CHOSEN, not recovered] pointer access chosen for store order\n",
+      "old": "     \n    m_pose              = 0;                                             \n    m_lookLeftRightAngle = 0.0f;                                         \n    m_lookUpDownAngle    = 0.0f;                                         \n    m_facingDegrees      = 0.0f;                                         \n    m_requestedPose      = 0;                                            \n    updateSoldierSpawnPoint(static_cast<SoldierPose>(0));\n     \n     \n    m_yawDeltaThisTick   = 0.0f;                                         \n    m_pitchDeltaThisTick = 0.0f;                                         \n    m_dword29C           = 0;                                            \n"
+    },
+    {
+      "new": "    updateCameraTransformation();\n\n    if (m_kit)\n    {\n",
+      "old": "    updateCameraTransformation();\n\n     \n    if (m_kit)\n    {\n"
+    },
+    {
+      "new": "",
+      "old": "         \n        const std::string& rootName = L::objectTemplate(root)->getName();    \n"
+    },
+    {
+      "new": "        const std::string& rootName = L::objectTemplate(root)->getName(); // [CHOSEN, not recovered] template access follows onExit\n\n        IPlayerControlObject* const rootPco = findPcoInParents(root); // [CHOSEN, not recovered] existing helper matches root traversal\n",
+      "old": "        IPlayerControlObject* rootPco = 0;\n        for (IObject* node = root; node; node = L::parent(node))             \n        {\n            rootPco = static_cast<IPlayerControlObject*>(\n                          node->queryInterface(IID_IPlayerControlObject));\n            if (rootPco)\n                break;\n        }\n"
+    },
+    {
+      "new": "            m_kit->getKitVehicleMods();\n        for (unsigned int i = 0; i < mods->size(); ++i) // [CHOSEN, not recovered] loop increment form follows onExit\n        {\n",
+      "old": "            m_kit->getKitVehicleMods();\n        for (unsigned int i = 0; i < mods->size(); ++i)\n        {\n"
+    },
+    {
+      "new": "            if ((*mods)[i].first == rootName) // [CHOSEN, not recovered] string comparison form follows onExit\n                rootPco->addVehicleMod((*mods)[i].second);\n",
+      "old": "            if ((*mods)[i].first.compare(rootName) == 0)\n                rootPco->addVehicleMod((*mods)[i].second);                   \n"
+    },
+    {
+      "new": "#if !DEDICATED // [CHOSEN, not recovered] client code absent from dedicated listing\n\n        if (getOccupingPlayer() && getOccupingPlayer() == playerManager->getLocalHumanPlayer()) // [CHOSEN, not recovered] client code absent from dedicated listing\n",
+      "old": "#if !DEDICATED\n         \n         \n         \n         \n        if (getOccupingPlayer() && getOccupingPlayer() == playerManager->getLocalHumanPlayer())\n"
+    },
+    {
+      "new": "            IPlayerControlObjectTemplate* const entered = static_cast<PlayerControlObjectTemplate*>( // [CHOSEN, not recovered] client code absent from dedicated listing\n                const_cast<IObjectTemplate*>(L::objectTemplate(entering))); // [CHOSEN, not recovered] client code absent from dedicated listing\n            IPlayerControlObjectTemplate* const rootTemplate = static_cast<PlayerControlObjectTemplate*>( // [CHOSEN, not recovered] client code absent from dedicated listing\n                const_cast<IObjectTemplate*>(L::objectTemplate(root))); // [CHOSEN, not recovered] client code absent from dedicated listing\n            applyHapticProfile(static_cast<IHapticSettings*>(g_hapticSettings), // [CHOSEN, not recovered] client code absent from dedicated listing\n                               hapticProfileForEntered(entered, rootTemplate)); // [CHOSEN, not recovered] client code absent from dedicated listing\n        }\n#endif // [CHOSEN, not recovered] client code absent from dedicated listing\n    }\n\n",
+      "old": "            IPlayerControlObjectTemplate* const entered = static_cast<PlayerControlObjectTemplate*>(\n                const_cast<IObjectTemplate*>(L::objectTemplate(entering)));\n            IPlayerControlObjectTemplate* const rootTemplate = static_cast<PlayerControlObjectTemplate*>(\n                const_cast<IObjectTemplate*>(L::objectTemplate(root)));\n            applyHapticProfile(static_cast<IHapticSettings*>(g_hapticSettings),\n                               hapticProfileForEntered(entered, rootTemplate));\n        }\n#endif\n    }\n\n"
+    },
+    {
+      "new": "    m_isSwimming = false;\n",
+      "old": "     \n    m_isSwimming = false;                                                \n"
+    },
+    {
+      "new": "        findInverseKinamaticObject();\n",
+      "old": "        findInverseKinamaticObject();                                    \n"
     }
   ],
   "version": 1

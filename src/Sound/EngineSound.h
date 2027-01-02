@@ -60,7 +60,7 @@ private:
       Vec3           m_velocity;
       world::EngineBase* m_engine;
       world::IObject* m_root;
-      bool           m_newStyleAudio;
+      unsigned char  m_newStyleAudio; // [CHOSEN, not recovered] match template byte without bool conversion
       float          m_load;
       int            m_noiseCountdown;   
       float          m_noiseRpm;

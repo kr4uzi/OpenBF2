@@ -1518,12 +1518,12 @@ namespace {
 
  
  
- 
-inline bool inputPressed(const io::PlayerInput& input, io::PlayerInputMap index)
+
+inline int inputPressed(const io::PlayerInput& input, io::PlayerInputMap index) // [CHOSEN, not recovered] name guessed, int result from zero extension
 /* RECON: unverified */ {
-    if (!(input.mappingFlags & (1ULL << index)))    
-        return false;
-    return input.inputs[index] > 0.5f;
+    return input.isMapped(index) // [CHOSEN, not recovered] conditional form guessed from zero store
+        ? input.inputs[index] > 0.5f // [CHOSEN, not recovered] threshold value not shown by listing
+        : 0; // [CHOSEN, not recovered] conditional form guessed from zero store
 }
 
  
@@ -4149,12 +4149,12 @@ void Player::setViewDistance(float)
     Debug(DEBUGTYPE_6, "Game/GameLogic/Player.cpp", 2394, "") << message;
 }
 
- 
 float Player::getViewDistance() const
 {
     return static_cast<float>(settings->intGet("GSViewDistance", 500));
 }
 
+ 
  
 void Player::doAddTouchItem(world::IPlayer* other)
 /* RECON: different 33:57620 */ {
@@ -4169,32 +4169,6 @@ static inline world::IObject* getWeakObject(const void* weak)
     const WeakPtr<world::IObject>::Ctrl* const control =
         static_cast<const WeakPtr<world::IObject>::Ctrl*>(weak);
     return control ? control->target : 0;
-}
-
-void Player::pickup(std::string templateName)
-/* RECON: different 33:25771 */ {
-    if (!game->queryInterface(IID_IGameServer))
-        return;
-    if (getWeakObject(m_vehicleWeak)
-        && getWeakObject(m_vehicleWeak)->getTemplate()->getClassID() == world::CID_SoldierTemplate)
-    {
-        int slot = -1;
-        world::Soldier* soldier =
-            static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak));
-        soldier->addItem(templateName, slot);
-    }
-}
-
- 
-std::string Player::moveTo(const Vec3& position)
-/* RECON: different 33:52277 */ {
-    if (!gameLogic->isServer())
-        return "Cannot move player from client.";
-    world::IObject* const root = world::getRootParent(getVehicle());
-    if (!root)
-        return "Player has no vehicle.";
-    root->setAbsolutePosition(position);
-    return "";
 }
 
  
@@ -5361,24 +5335,58 @@ void Player::setReloadState()                        { m_reloadState = true; }
  
  
  
+void Player::pickup(std::string templateName) // [CHOSEN, not recovered] position in file chosen by register state
+/* RECON: different 33:25771 */ {
+    if (!game->queryInterface(IID_IGameServer))
+        return;
+    if (getWeakObject(m_vehicleWeak)
+        && getWeakObject(m_vehicleWeak)->getTemplate()->getClassID() == world::CID_SoldierTemplate)
+    {
+        int slot = -1;
+        world::Soldier* soldier =
+            static_cast<world::Soldier*>(getWeakObject(m_vehicleWeak));
+        soldier->addItem(templateName, slot);
+    }
+}
+
+
+std::string Player::moveTo(const Vec3& position) // [CHOSEN, not recovered] position in file chosen by register state
+/* RECON: different 33:52277 */ {
+    if (!gameLogic->isServer())
+        return "Cannot move player from client.";
+    world::IObject* const root = world::getRootParent(getVehicle());
+    if (!root)
+        return "Player has no vehicle.";
+    root->setAbsolutePosition(position);
+    return "";
+}
+
+static inline void releaseMappedInput(io::PlayerInput& input, io::PlayerInputMap index) // [CHOSEN, not recovered] stands for setInput expanded inline
+/* RECON: unverified */ {
+    if (!input.isMapped(index)) // [CHOSEN, not recovered] stands for setInput expanded inline
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "input is not mapped: " << static_cast<int>(index); // [CHOSEN, not recovered] removed diagnostic, text guessed
+        return; // [CHOSEN, not recovered] stands for setInput expanded inline
+    }
+    input.inputs[index] = 0.0f; // [CHOSEN, not recovered] stands for setInput expanded inline
+}
+
 void Player::handleInput(io::PlayerInput& input, float dt, unsigned int flags)
 /* RECON: different 33:55540 */ {
-    world::IObject* vehicle = 0;
-    if (m_vehicleWeak)
-        vehicle = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_vehicleWeak)->target;               
+    world::IObject* vehicle = getWeakObjectTarget(m_vehicleWeak); // [CHOSEN, not recovered] helper for weak pointer read guessed
 
-    m_playerInput = input;                                                  
+    memcpy(&m_playerInput, &input, 0x111); // [CHOSEN, not recovered] assignment in original, header has padding members
 
-     
-    if (m_overheadCameraEnabled)                                            
+
+    if (m_overheadCameraEnabled)
     {
         world::IObject* commanderCam = static_cast<world::IObject*>(
-            static_cast<ISquadManager*>(squadManager)->getCommanderCam(getTeam()));  
+            static_cast<ISquadManager*>(squadManager)->getCommanderCam(getTeam()));
         if (commanderCam)
         {
-            commanderCam->handlePlayerInput(this, input, dt, flags);        
-             
-            for (int i = 0; i <= 63; ++i)
+            commanderCam->handlePlayerInput(this, input, dt, flags);
+
+            for (unsigned int i = 0; i < 64; ++i)
                 input.inputs[i] = 0.0f;
         }
     }
@@ -5386,13 +5394,11 @@ void Player::handleInput(io::PlayerInput& input, float dt, unsigned int flags)
      
     if (m_freeCameraEnabled)                                                
     {
-        world::IObject* freeCamera = 0;
-        if (m_freeCameraWeak)
-            freeCamera = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_freeCameraWeak)->target;     
+        world::IObject* freeCamera = getWeakObjectTarget(m_freeCameraWeak); // [CHOSEN, not recovered] helper for weak pointer read guessed
 
-        if (inputPressed(input, io::PIMouseLook))
+        if (static_cast<unsigned char>(inputPressed(input, io::PIMouseLook))) // [CHOSEN, not recovered] byte conversion guessed from byte test
         {
-             
+
             if (vehicle)
                 vehicle->handlePlayerInput(this, input, dt, flags);
             return;
@@ -5401,7 +5407,7 @@ void Player::handleInput(io::PlayerInput& input, float dt, unsigned int flags)
         if (freeCamera)
         {
             freeCamera->handlePlayerInput(this, input, dt, flags);
-            if (inputPressed(input, io::PIWeaponSelect8))
+            if (static_cast<unsigned char>(inputPressed(input, io::PIWeaponSelect8))) // [CHOSEN, not recovered] byte conversion guessed from byte test
                 gameLogic->killPlayer(this, true, false);                   
         }
         return;
@@ -5411,28 +5417,29 @@ void Player::handleInput(io::PlayerInput& input, float dt, unsigned int flags)
     if (!vehicle)
         return;
 
-    world::IObject* defaultVehicle = 0;
-    if (m_defaultVehicleWeak)
-        defaultVehicle = static_cast<WeakPtr<world::IObject>::Ctrl*>(m_defaultVehicleWeak)->target;    
-
-    if (vehicle != defaultVehicle &&
-        m_camera && m_camera->getToggleMouseLook())                         
+    if (vehicle != getWeakObjectTarget(m_defaultVehicleWeak)) // [CHOSEN, not recovered] helper for weak pointer read guessed
     {
-        io::PlayerInput filtered = input;
-         
-        if (inputPressed(input, io::PIMouseLook))
+        world::ICameraObject* camera = m_camera; // [CHOSEN, not recovered] named local for the camera guessed
+        if (camera && camera->getToggleMouseLook() == true) // [CHOSEN, not recovered] comparison with true guessed
         {
-            filtered.setInput(io::PIPitch, 0.0f);    
-            filtered.setInput(io::PIRoll,  0.0f);
-            filtered.setInput(io::PIYaw,   0.0f);
+            io::PlayerInput filtered;
+            memcpy(&filtered, &input, 0x111); // [CHOSEN, not recovered] copy in original, header has padding members
+
+            if (static_cast<unsigned char>(inputPressed(input, io::PIMouseLook))) // [CHOSEN, not recovered] byte conversion guessed from byte test
+            {
+                float released = 0.0f; // [CHOSEN, not recovered] named local for the shared zero
+                releaseMappedInput(filtered, io::PIPitch); // [CHOSEN, not recovered] stands for setInput expanded inline
+                filtered.setInput(io::PIRoll,  released);
+                filtered.setInput(io::PIYaw,   released);
+            }
+            else
+            {
+                filtered.setInput(io::PIMouseLookX, 0.0f);
+                filtered.setInput(io::PIMouseLookY, 0.0f);
+            }
+            vehicle->handlePlayerInput(this, filtered, dt, flags);
+            return;
         }
-        else
-        {
-            filtered.setInput(io::PIMouseLookX, 0.0f);
-            filtered.setInput(io::PIMouseLookY, 0.0f);
-        }
-        vehicle->handlePlayerInput(this, filtered, dt, flags);
-        return;
     }
 
     vehicle->handlePlayerInput(this, input, dt, flags);

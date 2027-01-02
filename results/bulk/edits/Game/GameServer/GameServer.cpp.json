@@ -871,6 +871,18 @@
     {
       "new": "}\n\n\n",
       "old": "}\n\n\n\n\n"
+    },
+    {
+      "new": "                while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Fingerprint \" << ordinal << \" \" << hash; // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
+      "old": "                BF_ASSERT(!hash.empty());  // [CHOSEN, not recovered] compiled-out assert, frame shows second Debug slot\n"
+    },
+    {
+      "new": "                std::set<HTTPRequest*>::iterator found = m_httpRequests.find(request);  // [CHOSEN, not recovered] iterator and set names inferred\n                BF_ASSERT(found != m_httpRequests.end()); // [CHOSEN, not recovered] removed diagnostic, text guessed\n                if (found != m_httpRequests.end())\n",
+      "old": "                std::set<HTTPRequest*>::iterator found = m_httpRequests.find(request);  // [CHOSEN, not recovered] iterator and set names inferred\n                if (found != m_httpRequests.end())\n"
+    },
+    {
+      "new": "",
+      "old": "            BF_ASSERT(m_httpRequestsToRemove.empty());  // [CHOSEN, not recovered] removed diagnostic, text guessed\n"
     }
   ],
   "version": 1

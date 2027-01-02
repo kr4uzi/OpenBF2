@@ -182,12 +182,12 @@ bool FixedTargetCompTemplate::makeScript(io::IStream* stream)
 }
 
 std::istream& operator>>(std::istream& stream, TargetType& type)
-/* RECON: different 33:30570 */ {
-    std::string token;
+{
+    std::string token; // [CHOSEN, not recovered] local name guessed
     stream >> token;
+    std::ostringstream normalized; // [CHOSEN, not recovered] local name guessed
     if (token.length() == 1)
     {
-        std::ostringstream normalized;
         normalized << static_cast<TargetType>(std::atoi(token.c_str()));
         token = normalized.str();
     }
@@ -200,6 +200,8 @@ std::istream& operator>>(std::istream& stream, TargetType& type)
         type = static_cast<TargetType>(1);
     else if (equalsIgnoreCase(token, "TTUnique"))
         type = static_cast<TargetType>(3);
+    else // [CHOSEN, not recovered] removed diagnostic, text guessed
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Unknown target type: " << token; // [CHOSEN, not recovered] removed diagnostic, text guessed
     return stream;
 }
 

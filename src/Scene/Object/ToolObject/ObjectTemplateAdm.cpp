@@ -681,7 +681,7 @@ bool ObjectTemplateAdm::saveVehicleTemplate(const world::IObjectTemplate* object
     const unsigned int bucket = saved.bucketOf(key);
     if (saved.exists(key, bucket))
         return false;
-    saved.insert(key, std::string(), bucket);
+    saved.add(key, bucket);  // [CHOSEN, not recovered] same insertion as matching sibling functions
     io::File file;
     if (file.open("Objects/Vehicles/Assembly/" + objectTemplate->getName() + "/Objects.con",
                   static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
@@ -704,7 +704,7 @@ bool ObjectTemplateAdm::saveTemporaryVehicleTemplate(const world::IObjectTemplat
     const unsigned int bucket = saved.bucketOf(key);
     if (saved.exists(key, bucket))
         return false;
-    saved.insert(key, std::string(), bucket);
+    saved.add(key, bucket);  // [CHOSEN, not recovered] same insertion as matching sibling functions
     io::File file;
     if (file.open("Objects/Assembly/" + objectTemplate->getName() + "/Temporary.txt",
                   static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0) != true)
@@ -716,7 +716,7 @@ bool ObjectTemplateAdm::saveTemporaryVehicleTemplate(const world::IObjectTemplat
  
 void ObjectTemplateAdm::saveTemplateHierarchy(io::IStream* stream,
     const world::IObjectTemplate* objectTemplate, StringHash<std::string>& saved)
-/* RECON: different 33:59528 */ {
+{
     if (!(objectTemplate->getFlags() & 0x10))
     {
         std::ostringstream out;
@@ -726,19 +726,19 @@ void ObjectTemplateAdm::saveTemplateHierarchy(io::IStream* stream,
         makeConsoleScript(objectTemplate, stream);
     }
     std::string name;
-    __typeof__(static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate))) bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));
+    world::IBundleTemplate* bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));  // [CHOSEN, not recovered] local name and cast spelling
     if (bundle)
     {
-        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)
+        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)  // [CHOSEN, not recovered] index name and loop syntax
         {
             const world::IObjectTemplate* child = getTemplateFromName(name);
             if (child && !(child->getFlags() & 1))
             {
                 const std::string& key = child->getName();
-                const unsigned int bucket = saved.bucketOf(key);
+                const unsigned int bucket = saved.bucketOf(key);  // [CHOSEN, not recovered] local and inline helper names inferred
                 if (!saved.exists(key, bucket))
                 {
-                    saved.insert(key, std::string(), bucket);
+                    saved.add(key, bucket);  // [CHOSEN, not recovered] name of inline helper unknown
                     saveTemplateHierarchy(stream, child, saved);
                 }
             }

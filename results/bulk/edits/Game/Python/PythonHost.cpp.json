@@ -503,6 +503,14 @@
     {
       "new": "        PyErr_Clear();\n}\n\nbool PythonHost::initializeAdminMod(const std::string& moduleName)  // [CHOSEN, not recovered] place in the file chosen by registers\n{\n    PyAutoRef module(PyImport_ImportModule(const_cast<char*>(moduleName.c_str())), false);  // [CHOSEN, not recovered] holder class name is a guess\n    if (!module)  // [CHOSEN, not recovered] holder operator inferred from branch layout\n    {\n        std::string exceptionText = getExceptionText();\n        Debug(DEBUGTYPE_8, \"Game/Python/PythonHost.cpp\", 302)\n            << \"admin: failed to import \" << moduleName << \": \" << exceptionText;\n        return false;\n    }\n    PyObject* dict = PyModule_GetDict(module.get());\n    PyRef init(PyDict_GetItemString(dict, const_cast<char*>(\"init\")));\n    PyRef shutdown(PyDict_GetItemString(dict, const_cast<char*>(\"shutdown\")));\n    PyRef update(PyDict_GetItemString(dict, const_cast<char*>(\"update\")));\n    if (!init || !shutdown || !update || !PyCallable_Check(init)\n        || !PyCallable_Check(shutdown) || !PyCallable_Check(update))\n    {\n        Debug(DEBUGTYPE_8, \"Game/Python/PythonHost.cpp\", 314)\n            << \"admin: \" << moduleName\n            << \": you must provide the functions init, shutdown and update -- can't enable admin\";\n        return false;\n    }\n    PyAutoRef result(PyObject_CallFunction(init, 0), false);  // [CHOSEN, not recovered] flag argument inferred from register choice\n    if (!result)  // [CHOSEN, not recovered] holder operator inferred from branch layout\n    {\n        std::string exceptionText = getExceptionText();\n        Debug(DEBUGTYPE_8, \"Game/Python/PythonHost.cpp\", 320)\n            << \"admin: \" << moduleName << \": init function failed: \" << exceptionText;\n        return false;\n    }\n    m_data->adminUpdate() = update;  // [CHOSEN, not recovered] inline accessor inferred from load order\n    m_data->adminShutdown() = shutdown;  // [CHOSEN, not recovered] inline accessor inferred from load order\n    return true;\n}\n",
       "old": "        PyErr_Clear();\n}\n"
+    },
+    {
+      "new": "            BF_ASSERT(source); // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
+      "old": "            BF_ASSERT(trigger.m_callback.isValid());  // [CHOSEN, not recovered] assertion condition guessed from frame space\n"
+    },
+    {
+      "new": "    BF_ASSERT(!gameMode.empty()); // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
+      "old": "    BF_ASSERT(isInitialized());  // [CHOSEN, not recovered] assertion condition guessed\n"
     }
   ],
   "version": 1

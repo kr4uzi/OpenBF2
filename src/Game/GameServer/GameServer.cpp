@@ -1896,7 +1896,7 @@ bool GameServer::loadStdArchiveFingerprints(const std::string& name,  // [CHOSEN
             in >> ordinal >> hash;
             if (in.good())
             {
-                BF_ASSERT(!hash.empty());  // [CHOSEN, not recovered] compiled-out assert, frame shows second Debug slot
+                while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Fingerprint " << ordinal << " " << hash; // [CHOSEN, not recovered] removed diagnostic, text guessed
                 fingerprints[ordinal] = hash;
             }
         }
@@ -2631,6 +2631,7 @@ bool GameServer::update(int steps, float dt)  // [CHOSEN, not recovered] paramet
             {
                 HTTPRequest* request = *it;  // [CHOSEN, not recovered] local name from request type
                 std::set<HTTPRequest*>::iterator found = m_httpRequests.find(request);  // [CHOSEN, not recovered] iterator and set names inferred
+                BF_ASSERT(found != m_httpRequests.end()); // [CHOSEN, not recovered] removed diagnostic, text guessed
                 if (found != m_httpRequests.end())
                 {
                     delete request;
@@ -2638,7 +2639,6 @@ bool GameServer::update(int steps, float dt)  // [CHOSEN, not recovered] paramet
                 }
             }
             m_httpRequestsToRemove.clear();
-            BF_ASSERT(m_httpRequestsToRemove.empty());  // [CHOSEN, not recovered] removed diagnostic, text guessed
         }
         std::set<HTTPRequest*>::iterator it = 0;  // [CHOSEN, not recovered] iterator name follows nearby loops
         for (it = m_httpRequests.begin(); it != m_httpRequests.end(); it++)  // [CHOSEN, not recovered] postincrement follows nearby iterator loops

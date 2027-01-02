@@ -43,6 +43,26 @@
     {
       "new": "        type = static_cast<TargetType>(3);\n    return stream;\n}\n\nstd::ostream& operator<<(std::ostream& stream, TargetType type)\n{\n    switch (static_cast<int>(type))\n    {\n    case 0: stream << \"TTNone\";   break;\n    case 1: stream << \"TTLaser\";  break;\n    case 2: stream << \"TTHeat\";   break;\n    case 3: stream << \"TTUnique\"; break;\n    default:                       break;\n    }\n    return stream;\n",
       "old": "        type = static_cast<TargetType>(3);\n    return stream;\n"
+    },
+    {
+      "new": "    stream >> token;\n    std::ostringstream normalized;\n    if (token.length() == 1)\n",
+      "old": "    stream >> token;\n    if (token.length() == 1)\n"
+    },
+    {
+      "new": "",
+      "old": "        std::ostringstream normalized;\n"
+    },
+    {
+      "new": "        type = static_cast<TargetType>(3);\n    else // [CHOSEN, not recovered] removed diagnostic, text guessed\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"Unknown target type: \" << token; // [CHOSEN, not recovered] removed diagnostic, text guessed\n    return stream;\n",
+      "old": "        type = static_cast<TargetType>(3);\n    return stream;\n"
+    },
+    {
+      "new": "    std::string token; // [CHOSEN, not recovered] local name guessed\n",
+      "old": "    std::string token;\n"
+    },
+    {
+      "new": "    std::ostringstream normalized; // [CHOSEN, not recovered] local name guessed\n",
+      "old": "    std::ostringstream normalized;\n"
     }
   ],
   "version": 1

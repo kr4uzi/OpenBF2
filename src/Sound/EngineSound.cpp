@@ -16,12 +16,13 @@
 #include "../Game/Objects/IObject.h"                      
 #include "../Game/Objects/Game/EngineBase.h"              
 #include "../Game/Utility/Vars.h"
+#include "../Core/Debug.h" // [CHOSEN, not recovered] assumed header for BF_ASSERT
 #include "../Core/Random.h"
 #include "../Core/System.h"
 #include "../Math/Math.h"
 
 namespace {
-    const float g_zero = 0.0f;
+    const float g_zero = 0.0f; // [CHOSEN, not recovered] fallback value inferred from symbol name
     const dice::hfe::Vec3 g_zeroVec(0.0f, 0.0f, 0.0f);
     float* const g_smoothTime = dice::hfe::Vars::getFloat("engine-sound-smooth-time", 0.1f);
 
@@ -52,43 +53,48 @@ float ScaleEvaluator::getValue(float value, int sample)
 
  
 
-EngineSound::EngineSound(const world::EngineTemplate* engineTemplate, world::EngineBase* engine,
-                         world::IObject* root, const EngineSoundTemplate* soundTemplate,
-                         const float* rpmSource)
-    : m_template(soundTemplate)
+EngineSound::EngineSound(const world::EngineTemplate* engineTemplate, world::EngineBase* engine, // [CHOSEN, not recovered] retained descriptive parameter names
+                         world::IObject* root, const EngineSoundTemplate* soundTemplate, // [CHOSEN, not recovered] retained descriptive parameter names
+                         const float* rpmSource) // [CHOSEN, not recovered] retained descriptive parameter name
+    : m_template(soundTemplate) // [CHOSEN, not recovered] retain initial template member initializer
 /* RECON: different 33:34345 33:37180 */ {
-    m_velocity.x = m_velocity.y = m_velocity.z = 0.0f;                                 
-    m_engine = engine;                                                                 
-    m_root = root;                                                                     
-    m_load = 0.0f;                                                                     
+    float* velocity = &m_velocity.x; // [CHOSEN, not recovered] address components as in TemplateVec3
+    velocity[0] = 0.0f; // [CHOSEN, not recovered] component writes in listing order
+    velocity[1] = 0.0f; // [CHOSEN, not recovered] component writes in listing order
+    velocity[2] = 0.0f; // [CHOSEN, not recovered] component writes in listing order
+    m_engine = engine; // [CHOSEN, not recovered] retain assignment after velocity initialization
+    m_root = root; // [CHOSEN, not recovered] retain assignment after engine store
+    m_load = 0.0f; // [CHOSEN, not recovered] retain assignment before reset
     resetAudioRpm();
-    const float* source = rpmSource ? rpmSource : &g_zero;
-    m_velocity.x = m_velocity.y = m_velocity.z = 0.0f;                                 
-    m_rpmSource = source;                                                              
-    m_values[1] = m_values[2] = m_values[0] = 0.0f;                                    
-    m_values[3] = 0.0f;                                                                
-    m_rpm = *source;                                                                   
-    m_newStyleAudio = engineTemplate->m_engineSound.m_byte00;                          
-    m_sounds[0] = static_cast<ISound*>(engineTemplate->createSoundFromTemplate(std::string("Idle"), engine));
-    m_sounds[1] = static_cast<ISound*>(engineTemplate->createSoundFromTemplate(std::string("Rpm1"), engine));
-    m_sounds[2] = static_cast<ISound*>(engineTemplate->createSoundFromTemplate(std::string("Rpm2"), engine));
-    m_sounds[3] = static_cast<ISound*>(engineTemplate->createSoundFromTemplate(std::string("Load"), engine));
-    if (m_sounds[1])
-        m_sounds[1]->getTemplate()->setStopType(0);                                    
-    if (m_sounds[2])
+    m_rpmSource = rpmSource ? rpmSource : &g_zero; // [CHOSEN, not recovered] conditional expression for fallback selection
+    velocity[0] = 0.0f; // [CHOSEN, not recovered] reuse velocity pointer after reset
+    velocity[1] = 0.0f; // [CHOSEN, not recovered] reuse velocity pointer after reset
+    velocity[2] = 0.0f; // [CHOSEN, not recovered] reuse velocity pointer after reset
+    m_values[0] = m_values[2] = m_values[1] = 0.0f; // [CHOSEN, not recovered] chain follows update and store order
+    m_rpm = *m_rpmSource; // [CHOSEN, not recovered] read through stored source pointer
+    BF_ASSERT(engineTemplate); // [CHOSEN, not recovered] removed diagnostic, text guessed
+    m_newStyleAudio = engineTemplate->m_engineSound.m_byte00;
+    m_sounds[0] = static_cast<ISound*>(engineTemplate->createSoundFromTemplate("Idle", engine)); // [CHOSEN, not recovered] implicit string construction and static cast
+    m_sounds[1] = static_cast<ISound*>(engineTemplate->createSoundFromTemplate("Rpm1", engine)); // [CHOSEN, not recovered] implicit string construction and static cast
+    m_sounds[2] = static_cast<ISound*>(engineTemplate->createSoundFromTemplate("Rpm2", engine)); // [CHOSEN, not recovered] implicit string construction and static cast
+    m_sounds[3] = static_cast<ISound*>(engineTemplate->createSoundFromTemplate("Load", engine)); // [CHOSEN, not recovered] implicit string construction and static cast
+    if (m_sounds[1]) // [CHOSEN, not recovered] use implicit pointer test
+        m_sounds[1]->getTemplate()->setStopType(0);
+    if (m_sounds[2]) // [CHOSEN, not recovered] use implicit pointer test
         m_sounds[2]->getTemplate()->setStopType(0);
-    for (int i = 0; i <= 3; ++i)
+    for (int i = 0; i <= 3; ++i) // [CHOSEN, not recovered] loop form follows destructor
     {
-        if (!m_sounds[i])
-            continue;
-        if (i != 3)
+        if (m_sounds[i]) // [CHOSEN, not recovered] nest setup under positive sound test
         {
-            m_evaluators[i].m_sound = m_sounds[i];
-            m_evaluators[i].m_scale = 1.0f;
-            m_sounds[i]->setVolumeEvaluator(&m_evaluators[i], &m_values[i]);           
-            m_sounds[i]->setPitchEvaluator(0, &m_values[i]);                           
+            if (i != 3) // [CHOSEN, not recovered] skip evaluator setup for Load
+            {
+                m_evaluators[i].m_sound = m_sounds[i];
+                m_evaluators[i].m_scale = 1.0f;
+                m_sounds[i]->setVolumeEvaluator(&m_evaluators[i], &m_values[i]);
+                m_sounds[i]->setPitchEvaluator(0, &m_values[i]);
+            }
+            m_sounds[i]->setParent(this);
         }
-        m_sounds[i]->setParent(this);                                                  
     }
 }
 

@@ -369,61 +369,6 @@ bool FileManager::removeMergeDirectory(const std::string& path)
 }
 
  
- 
-std::string FileManager::fileExistsEx2(const std::string& name)
-/* RECON: different 33:52836 */ {
-    std::string path = name;
-    removeBf2ContentPart(path);
-    if (path.empty())
-        return getEmptyString();
-#if defined(_WIN32)
-    char currentDirectory[260];
-    GetCurrentDirectoryA(260, currentDirectory);
-#else
-    char currentDirectory[4097];
-    getcwd(currentDirectory, 4097);
-#endif
-    loadStat->incExistsCounter();
-    std::string stripped = path;
-    goUpInPath(stripped);
-    const std::string directory = getFixPath(extractFilePath(stripped, '/'), '/');
-    std::vector<IArchive*>* archives = findArchives(directory);
-    if (archives)
-    {
-        for (ArcIter it = archives->begin(); it != archives->end(); ++it)
-            if ((*it)->fileExists(stripped))
-                return stripped;
-    }
-    for (std::list<std::string>::const_iterator it = m_pathList.begin();
-         it != m_pathList.end(); ++it)
-    {
-        std::string full;
-        std::string copy = path;
-        expandPath(copy, *it, &full, m_fileSystem);
-        goUpInExpandedPath(full);
-        if (m_fileSystem->fileExists(full))
-            return full;
-    }
-    return getEmptyString();
-}
-
- 
-IBase* FileManager::create(unsigned int iid, IBase* outer)
-{
-    if (outer)                                   
-        return 0;
-
-    FileManager* p = new FileManager;            
-
-    IBase* result = (IBase*)p->queryInterface(iid);
-    if (!result)
-        p->release();
-
-    return result;
-}
-
- 
- 
 
 static int stub_19(int*) /* RECON: stub 33:60550 */ { int a[40]; a[0] = 0; a[1] = 0; a[2] = 0; a[3] = 0; a[4] = 0; a[5] = 0; a[6] = 0; a[7] = 0; stub_19(a); int b = a[0], c = a[1], d = a[2], x = a[3], y = a[4], z = a[5]; if (a[6]) { a[7] = b; a[8] = c; a[9] = d; stub_19(a); } return x+y+z; }  
 bool FileManager::addPathOverload(const std::string& from, const std::string& to)
@@ -704,6 +649,65 @@ std::string FileManager::fileExistsEx(const std::string& name, bool skipArchives
 
  
  
+IBase* FileManager::create(unsigned int iid, IBase* outer)  // [CHOSEN, not recovered] placement chosen for scratch registers
+{
+    if (outer)                                   
+        return 0;
+
+    FileManager* p = new FileManager;            
+
+    IBase* result = (IBase*)p->queryInterface(iid);
+    if (!result)
+        p->release();
+
+    return result;
+}
+
+
+std::string FileManager::fileExistsEx2(const std::string& name)  // [CHOSEN, not recovered] placement chosen for scratch registers
+{
+    BF_ASSERT(m_fileSystem != 0);  // [CHOSEN, not recovered] removed diagnostic, text guessed
+    std::string path = name;  // [CHOSEN, not recovered] copy syntax follows fileExistsEx
+    removeBf2ContentPart(path);
+    if (path.empty())  // [CHOSEN, not recovered] empty test spelling follows fileExistsEx
+        return getEmptyString();
+
+#if defined(_WIN32)  // [CHOSEN, not recovered] retain existing Windows platform split
+    char currentDirectory[260];  // [CHOSEN, not recovered] Windows buffer size absent from listing
+    GetCurrentDirectoryA(260, currentDirectory);  // [CHOSEN, not recovered] existing Windows call and length retained
+#else
+    char currentDirectory[4097];  // [CHOSEN, not recovered] buffer sized to getcwd argument
+    getcwd(currentDirectory, 4097);
+#endif
+    loadStat->incExistsCounter();
+
+    std::string stripped = path;  // [CHOSEN, not recovered] copy syntax follows path initialization
+    goUpInPath(stripped);
+    const std::string directory = getFixPath(extractFilePath(stripped, '/'), '/');  // [CHOSEN, not recovered] const local follows fileExistsEx
+    std::vector<IArchive*>* archives = findArchives(directory);
+    if (archives)  // [CHOSEN, not recovered] pointer test spelling follows fileExistsEx
+    {
+        for (ArcIter it = archives->begin(); it != archives->end(); ++it)  // [CHOSEN, not recovered] iterator form follows fileExistsEx
+            if ((*it)->fileExists(stripped))
+                return stripped;
+    }
+
+    std::list<std::string>::const_iterator it(0);  // [CHOSEN, not recovered] iterator declaration follows fileExistsEx
+    for (it = m_pathList.begin(); it != m_pathList.end(); ++it)  // [CHOSEN, not recovered] prefix increment follows fileExistsEx
+    {
+        std::string full;
+        IFileSystem* baseSystem = m_fileSystem;  // [CHOSEN, not recovered] local name follows fileExistsEx
+        expandPath(path, *it, &full, baseSystem);
+        goUpInExpandedPath(full);  // [CHOSEN, not recovered] retain wrapper for client paths
+
+        IFileSystem* fs = m_fileSystem;  // [CHOSEN, not recovered] local name follows fileExistsEx
+        if (fs->fileExists(full))
+            return full;
+    }
+    return getEmptyString();
+}
+
+
 bool FileManager::fileExists(const std::string& name)
 {
     std::string path = fileExistsEx(name, false);

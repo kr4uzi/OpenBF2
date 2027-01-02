@@ -559,6 +559,30 @@
     {
       "new": "                    saved.add(key, bucket);  // [CHOSEN, not recovered] name of inline helper unknown\n                    saveTemplateHierarchy2(objects, physics, weapons, child, saved);\n",
       "old": "                    saved.insert(key, std::string(), bucket);\n                    saveTemplateHierarchy2(objects, physics, weapons, child, saved);\n"
+    },
+    {
+      "new": "    if (saved.exists(key, bucket))\n        return false;\n    saved.add(key, bucket);  // [CHOSEN, not recovered] same insertion as matching sibling functions\n    io::File file;\n    if (file.open(\"Objects/Vehicles/Assembly/\" + objectTemplate->getName() + \"/Objects.con\",\n",
+      "old": "    if (saved.exists(key, bucket))\n        return false;\n    saved.insert(key, std::string(), bucket);\n    io::File file;\n    if (file.open(\"Objects/Vehicles/Assembly/\" + objectTemplate->getName() + \"/Objects.con\",\n"
+    },
+    {
+      "new": "    if (saved.exists(key, bucket))\n        return false;\n    saved.add(key, bucket);  // [CHOSEN, not recovered] same insertion as matching sibling functions\n    io::File file;\n    if (file.open(\"Objects/Assembly/\" + objectTemplate->getName() + \"/Temporary.txt\",\n",
+      "old": "    if (saved.exists(key, bucket))\n        return false;\n    saved.insert(key, std::string(), bucket);\n    io::File file;\n    if (file.open(\"Objects/Assembly/\" + objectTemplate->getName() + \"/Temporary.txt\",\n"
+    },
+    {
+      "new": "    }\n    std::string name;\n    world::IBundleTemplate* bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));  // [CHOSEN, not recovered] local name and cast spelling\n    if (bundle)\n    {\n",
+      "old": "    }\n    std::string name;\n    __typeof__(static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate))) bundle = static_cast<world::IBundleTemplate*>(objectTemplate->queryInterface(world::IID_IBundleTemplate));\n    if (bundle)\n    {\n"
+    },
+    {
+      "new": "        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)  // [CHOSEN, not recovered] index name and loop syntax\n        {\n            const world::IObjectTemplate* child = getTemplateFromName(name);\n            if (child && !(child->getFlags() & 1))\n",
+      "old": "        for (int index = 0; !(name = bundle->getTemplate(index)).empty(); ++index)\n        {\n            const world::IObjectTemplate* child = getTemplateFromName(name);\n            if (child && !(child->getFlags() & 1))\n"
+    },
+    {
+      "new": "                const unsigned int bucket = saved.bucketOf(key);  // [CHOSEN, not recovered] local and inline helper names inferred\n",
+      "old": "                const unsigned int bucket = saved.bucketOf(key);\n"
+    },
+    {
+      "new": "                    saved.add(key, bucket);  // [CHOSEN, not recovered] name of inline helper unknown\n",
+      "old": "                    saved.insert(key, std::string(), bucket);\n"
     }
   ],
   "version": 1

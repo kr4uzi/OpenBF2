@@ -2,18 +2,18 @@
  
  
 #include <iostream>
-#include "Networkables.h"
-#include "../../../Physics/SoldierNetworkArithmetic.h"
+#include "Networkables.h" // [CHOSEN, not recovered] retained existing class declaration include
+#include "../../../Physics/SoldierNetworkArithmetic.h" // [CHOSEN, not recovered] retained existing arithmetic helper include
 
-#include <cmath>
+#include <cmath> // [CHOSEN, not recovered] retained existing comparison math include
 
-#include "../IObject.h"
-#include "../Game/Triggerable.h"
-#include "../../../Core/Debug.h"
+#include "../IObject.h" // [CHOSEN, not recovered] retained existing object interface include
+#include "../Game/Triggerable.h" // [CHOSEN, not recovered] retained existing target declaration include
+#include "../../../Core/Debug.h" // [CHOSEN, not recovered] retained existing diagnostic include
 #include "../../../Core/Ids.h"
 #include "../../../Core/StringUtil.h"
 #include "../../../IO/BitStream.h"
-#include "../../../Math/Mat4.h"
+#include "../../../Math/Mat4.h" // [CHOSEN, not recovered] retained existing transform helper include
 
 namespace dice {
 namespace hfe {
@@ -125,112 +125,6 @@ IBase* TriggerableTargetNetworkable::create(unsigned int iid,IBase* outer)
 
  
  
-void TriggerableTargetNetworkable::updateStateMask(unsigned int* stateMask)
-/* RECON: different 33:55606 */ {
-    const world::TriggerableTarget* const target = static_cast<const world::TriggerableTarget*>(m_object);
-
-    m_prev = m_head;
-    m_head = (m_head + 1) & 3;
-    m_next = m_head;
-
-    Record* const next = getUpdateAndMarkUsed(static_cast<unsigned int>(m_next));
-    Record* const prev = getUpdate(static_cast<unsigned int>(m_prev));
-
-    const float eps = 1.1920929e-7f;
-
-     
-    const Mat4& forPosition = m_object->getParent() ? m_object->getRelativeTransformation()
-                                                    : m_object->getAbsoluteTransformation();
-    const float live[3] = { forPosition.m[12], forPosition.m[13], forPosition.m[14] };
-
-    const float* source = live;
-    if (prev->used
-#if DEDICATED && !defined(_MSC_VER)
-        && soldier_network_arithmetic::unchanged(
-            Vec3(prev->position[0],prev->position[1],prev->position[2]),Vec3(live[0],live[1],live[2])))
-#else
-        && std::fabs(prev->position[0] - live[0]) <= eps
-        && std::fabs(prev->position[1] - live[1]) <= eps
-        && std::fabs(prev->position[2] - live[2]) <= eps)
-#endif
-    {
-        source = prev->position;                      
-    }
-    else
-    {
-        *stateMask |= 0x01;
-    }
-    next->position[0] = source[0];
-    next->position[1] = source[1];
-    next->position[2] = source[2];
-
-     
-    const Mat4& forRotation = m_object->getParent() ? m_object->getRelativeTransformation()
-                                                    : m_object->getAbsoluteTransformation();
-    float zDegrees = 0.0f, xDegrees = 0.0f, yDegrees = 0.0f;
-    getRotationZXY(forRotation, zDegrees, xDegrees, yDegrees);
-
-     
-    const float liveRotation[3] = { -yDegrees, -xDegrees, -zDegrees };
-
-    source = liveRotation;
-    if (prev->used
-#if DEDICATED && !defined(_MSC_VER)
-         
-        && (((eps))>=(fabsf((((prev->rotation[0]))-((liveRotation[0]))))))
-        && (((eps))>=(fabsf((((prev->rotation[1]))-((liveRotation[1]))))))
-        && (((eps))>=(fabsf((((prev->rotation[2]))-((liveRotation[2])))))))
-#else
-        && std::fabs(prev->rotation[0] - liveRotation[0]) <= eps
-        && std::fabs(prev->rotation[1] - liveRotation[1]) <= eps
-        && std::fabs(prev->rotation[2] - liveRotation[2]) <= eps)
-#endif
-    {
-        source = prev->rotation;
-    }
-    else
-    {
-        *stateMask |= 0x02;
-    }
-    next->rotation[0] = source[0];
-    next->rotation[1] = source[1];
-    next->rotation[2] = source[2];
-
-     
-    const int live14C = target->m_state;
-    if (prev->used && prev->field14C == live14C)
-        next->field14C = prev->field14C;
-    else
-    {
-        *stateMask |= 0x04;
-        next->field14C = live14C;
-    }
-
-    const int live154 = target->m_cyclesRemaining;
-    if (prev->used && prev->field154 == live154)
-        next->field154 = prev->field154;
-    else
-    {
-        *stateMask |= 0x08;
-        next->field154 = live154;
-    }
-}
-
-bool TriggerableTargetNetworkable::getNetUpdate(io::BitStream& stream,io::BaseLineData*,
-                                               unsigned int stateMask,int)
-/* RECON: different 33:24156 */ {
-    m_updateStartBitPos=stream.getBitPosition();
-    m_next=m_head;
-    Record* record=getUpdate(static_cast<unsigned int>(m_head));
-    stream.writeBits(&stateMask,4);
-    if (stateMask&1) writeTriggerVector(stream,record->position);
-    if (stateMask&2) writeTriggerVector(stream,record->rotation);
-    if (stateMask&4) writeTriggerInteger(stream,m_records[m_next].field14C);
-    if (stateMask&8) writeTriggerInteger(stream,m_records[m_next].field154);
-    if (stream.hasError()) { stream.clearError(); return false; }
-    m_stats.m_writeBits+=stream.getBitPosition()-m_updateStartBitPos;
-    return true;
-}
 void TriggerableTargetNetworkable::setNetUpdate(io::BitStream& stream,float updateTime,
                                                bool ghostActive,io::BaseLineData*,int)
 /* RECON: different 33:44987 */ {
@@ -276,6 +170,136 @@ void TriggerableTargetNetworkable::setNetUpdate(io::BitStream& stream,float upda
         target->m_state=m_records[m_next].field14C;
     if ((stateMask&8) && target && m_records[m_next].field154!=-1)
         target->m_cyclesRemaining=m_records[m_next].field154;
+}
+
+void TriggerableTargetNetworkable::updateStateMask(unsigned int* stateMask) // [CHOSEN, not recovered] between reader and writer for register selection
+/* RECON: different 33:55606 */ {
+    const world::TriggerableTarget* const target = static_cast<const world::TriggerableTarget*>(m_object); // [CHOSEN, not recovered] retained cast for target fields
+
+    m_prev = m_head;
+    m_head = (m_head + 1) & 3;
+    m_next = m_head;
+
+    Record* const next = getUpdateAndMarkUsed(static_cast<unsigned int>(m_next)); // [CHOSEN, not recovered] retained explicit unsigned conversion
+    Record* const prev = getUpdate(static_cast<unsigned int>(m_prev)); // [CHOSEN, not recovered] retained explicit unsigned conversion
+    BF_ASSERT(next && prev); // [CHOSEN, not recovered] removed diagnostic, text guessed
+
+    struct UpdateContext // [CHOSEN, not recovered] group three saved pointers
+    { // [CHOSEN, not recovered] local context layout inferred
+        unsigned int* mask; // [CHOSEN, not recovered] inferred first saved pointer
+        Record* destination; // [CHOSEN, not recovered] inferred second saved pointer
+        const Record* previous; // [CHOSEN, not recovered] inferred third saved pointer
+
+        bool positionDiffers(const Vec3& oldValue, const Vec3& value) const // [CHOSEN, not recovered] inline inverted position comparison
+        { // [CHOSEN, not recovered] inferred comparison method body
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retained platform arithmetic split
+            return !soldier_network_arithmetic::unchanged(oldValue, value); // [CHOSEN, not recovered] retained comparator and its tolerance
+#else // [CHOSEN, not recovered] retained alternate comparison path
+            const float eps = 1.1920929e-7f; // [CHOSEN, not recovered] retained tolerance literal not visible
+            const bool same = std::fabs(oldValue.x - value.x) <= eps // [CHOSEN, not recovered] retained alternate component comparison
+                           && std::fabs(oldValue.y - value.y) <= eps // [CHOSEN, not recovered] retained alternate component comparison
+                           && std::fabs(oldValue.z - value.z) <= eps; // [CHOSEN, not recovered] retained alternate component comparison
+            return !same; // [CHOSEN, not recovered] invert materialized comparison result
+#endif // [CHOSEN, not recovered] retained platform arithmetic split
+        } // [CHOSEN, not recovered] inferred comparison method body
+
+        bool sameRotation(const Vec3& oldValue, const Vec3& value) const // [CHOSEN, not recovered] inline rotation equality test
+        { // [CHOSEN, not recovered] inferred comparison method body
+            const float eps = 1.1920929e-7f; // [CHOSEN, not recovered] retained tolerance literal not visible
+#if DEDICATED && !defined(_MSC_VER) // [CHOSEN, not recovered] retained platform arithmetic split
+            return eps >= fabsf(oldValue.x - value.x) // [CHOSEN, not recovered] retained dedicated component comparison
+                && eps >= fabsf(oldValue.y - value.y) // [CHOSEN, not recovered] retained dedicated component comparison
+                && eps >= fabsf(oldValue.z - value.z); // [CHOSEN, not recovered] retained dedicated component comparison
+#else // [CHOSEN, not recovered] retained alternate comparison path
+            return std::fabs(oldValue.x - value.x) <= eps // [CHOSEN, not recovered] retained alternate component comparison
+                && std::fabs(oldValue.y - value.y) <= eps // [CHOSEN, not recovered] retained alternate component comparison
+                && std::fabs(oldValue.z - value.z) <= eps; // [CHOSEN, not recovered] retained alternate component comparison
+#endif // [CHOSEN, not recovered] retained platform arithmetic split
+        } // [CHOSEN, not recovered] inferred comparison method body
+
+        bool rotationDiffers(const Vec3& oldValue, const Vec3& value) const // [CHOSEN, not recovered] inline inverted rotation comparison
+        { // [CHOSEN, not recovered] inferred comparison method body
+            return !sameRotation(oldValue, value); // [CHOSEN, not recovered] invert rotation equality result
+        } // [CHOSEN, not recovered] inferred comparison method body
+
+        Vec3 getRotation(const Mat4& transform) const // [CHOSEN, not recovered] group angle extraction and negation
+        { // [CHOSEN, not recovered] inferred rotation method body
+            float zDegrees, xDegrees, yDegrees; // [CHOSEN, not recovered] output locals in rotation method
+            getRotationZXY(transform, zDegrees, xDegrees, yDegrees); // [CHOSEN, not recovered] call inside inferred rotation method
+            return Vec3(-yDegrees, -xDegrees, -zDegrees); // [CHOSEN, not recovered] return vector of negated angles
+        } // [CHOSEN, not recovered] inferred rotation method body
+    } update = { stateMask, next, prev }; // [CHOSEN, not recovered] aggregate form for saved pointers
+
+    Record& destination = *update.destination; // [CHOSEN, not recovered] keep destination across transform calls
+    Vec3& newPosition = *reinterpret_cast<Vec3*>(destination.position); // [CHOSEN, not recovered] view record floats as vector
+    const Vec3& oldPosition = *reinterpret_cast<const Vec3*>(prev->position); // [CHOSEN, not recovered] view record floats as vector
+    const Mat4& forPosition = m_object->getParent() ? m_object->getRelativeTransformation() // [CHOSEN, not recovered] retained parent conditional expression
+                                                    : m_object->getAbsoluteTransformation(); // [CHOSEN, not recovered] retained absolute transform alternative
+    const Vec3& live = forPosition.getTranslation(); // [CHOSEN, not recovered] use existing translation accessor
+    const Vec3* position; // [CHOSEN, not recovered] selected source expressed as pointer
+    if (!update.previous->used || update.positionDiffers(oldPosition, live)) // [CHOSEN, not recovered] short circuit before inverted comparison
+    {
+        *update.mask |= 0x01; // [CHOSEN, not recovered] access through inferred context
+        position = &live; // [CHOSEN, not recovered] selected source expressed as pointer
+    }
+    else // [CHOSEN, not recovered] select unchanged field separately
+        position = &oldPosition; // [CHOSEN, not recovered] selected source expressed as pointer
+    newPosition.set(&position->x); // [CHOSEN, not recovered] vector setter loads before storing
+
+    Vec3& newRotation = *reinterpret_cast<Vec3*>(destination.rotation); // [CHOSEN, not recovered] view record floats as vector
+    const Vec3& oldRotation = *reinterpret_cast<const Vec3*>(prev->rotation); // [CHOSEN, not recovered] view record floats as vector
+    const Mat4& forRotation = m_object->getParent() ? m_object->getRelativeTransformation() // [CHOSEN, not recovered] retained parent conditional expression
+                                                    : m_object->getAbsoluteTransformation(); // [CHOSEN, not recovered] retained absolute transform alternative
+    const Vec3& liveRotation = update.getRotation(forRotation); // [CHOSEN, not recovered] bind result of rotation method
+    const Vec3* rotation; // [CHOSEN, not recovered] selected source expressed as pointer
+    if (!update.previous->used || update.rotationDiffers(oldRotation, liveRotation)) // [CHOSEN, not recovered] short circuit before inverted comparison
+    {
+        *update.mask |= 0x02; // [CHOSEN, not recovered] access through inferred context
+        rotation = &liveRotation; // [CHOSEN, not recovered] selected source expressed as pointer
+    }
+    else // [CHOSEN, not recovered] select unchanged field separately
+        rotation = &oldRotation; // [CHOSEN, not recovered] selected source expressed as pointer
+    newRotation.set(&rotation->x); // [CHOSEN, not recovered] vector setter loads before storing
+
+    const int& oldValue14C = prev->field14C; // [CHOSEN, not recovered] name previous field before comparison
+    const int live14C = target->m_state;
+    const int* state; // [CHOSEN, not recovered] selected source expressed as pointer
+    if (!update.previous->used || oldValue14C != live14C) // [CHOSEN, not recovered] short circuit on unused record
+    {
+        *update.mask |= 0x04; // [CHOSEN, not recovered] access through inferred context
+        state = &live14C; // [CHOSEN, not recovered] selected source expressed as pointer
+    }
+    else // [CHOSEN, not recovered] select unchanged field separately
+        state = &oldValue14C; // [CHOSEN, not recovered] selected source expressed as pointer
+    destination.field14C = *state; // [CHOSEN, not recovered] copy selected value through context
+
+    const int& oldValue154 = prev->field154; // [CHOSEN, not recovered] name previous field before comparison
+    const int live154 = target->m_cyclesRemaining;
+    const int* cycles; // [CHOSEN, not recovered] selected source expressed as pointer
+    if (!update.previous->used || oldValue154 != live154) // [CHOSEN, not recovered] short circuit on unused record
+    {
+        *update.mask |= 0x08; // [CHOSEN, not recovered] access through inferred context
+        cycles = &live154; // [CHOSEN, not recovered] selected source expressed as pointer
+    }
+    else // [CHOSEN, not recovered] select unchanged field separately
+        cycles = &oldValue154; // [CHOSEN, not recovered] selected source expressed as pointer
+    destination.field154 = *cycles; // [CHOSEN, not recovered] copy selected value through context
+}
+
+bool TriggerableTargetNetworkable::getNetUpdate(io::BitStream& stream,io::BaseLineData*, // [CHOSEN, not recovered] writer placement for register selection
+                                               unsigned int stateMask,int)
+/* RECON: different 33:24156 */ {
+    m_updateStartBitPos=stream.getBitPosition();
+    m_next=m_head;
+    Record* record=getUpdate(static_cast<unsigned int>(m_head));
+    stream.writeBits(&stateMask,4);
+    if (stateMask&1) writeTriggerVector(stream,record->position);
+    if (stateMask&2) writeTriggerVector(stream,record->rotation);
+    if (stateMask&4) writeTriggerInteger(stream,m_records[m_next].field14C);
+    if (stateMask&8) writeTriggerInteger(stream,m_records[m_next].field154);
+    if (stream.hasError()) { stream.clearError(); return false; }
+    m_stats.m_writeBits+=stream.getBitPosition()-m_updateStartBitPos;
+    return true;
 }
 
 }  

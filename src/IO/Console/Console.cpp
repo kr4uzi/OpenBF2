@@ -1940,7 +1940,7 @@ bool OldConsole::run(const std::string& filePath,  // [CHOSEN, not recovered] po
         text[bytesRead]     = '\n';
         text[bytesRead + 1] = '\0';
 
-        BF_ASSERT(m_depth >= 0);  // [CHOSEN, not recovered] assertion condition guessed
+        BF_ASSERT(text); // [CHOSEN, not recovered] removed diagnostic, text guessed
 
         const int savedDepth = m_depth;
         incDepth();

@@ -547,6 +547,10 @@
     {
       "new": "",
       "old": "bool addConstantToAllConsoles(const std::string& name, const std::string& value)\n{\n    if (compareIgnoreCase(name.c_str(), \"c_\", 2) != 0)\n        return false;\n    return mainConsole->addConstant(name, value);\n}\n"
+    },
+    {
+      "new": "        BF_ASSERT(text); // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
+      "old": "        BF_ASSERT(m_depth >= 0);  // [CHOSEN, not recovered] assertion condition guessed\n"
     }
   ],
   "version": 1

@@ -135,6 +135,10 @@
     {
       "new": "        group = m_variableSets.find(set);\n        group->second.insert(name);\n",
       "old": "        m_variableSets.find(set)->second.insert(name);\n"
+    },
+    {
+      "new": "    BF_ASSERT(m_registeredVars.find(name) == m_registeredVars.end()); // [CHOSEN, not recovered] removed diagnostic, text guessed\n",
+      "old": "    BF_ASSERT(!name.empty()); // [CHOSEN, not recovered] frame shows compiled-out Debug, condition guessed\n"
     }
   ],
   "version": 1

@@ -2806,7 +2806,7 @@ void PythonHost::updateTriggers()  // [CHOSEN, not recovered] place in the file 
             templatePredicator.m_objectTemplate = trigger.m_objectTemplate;
 
             world::IObject* source = trigger.m_source.get();
-            BF_ASSERT(trigger.m_callback.isValid());  // [CHOSEN, not recovered] assertion condition guessed from frame space
+            BF_ASSERT(source); // [CHOSEN, not recovered] removed diagnostic, text guessed
             if (!source)
             {
                 triggersOf(m_data).erase(m_data->m_triggerCursor++);  // [CHOSEN, not recovered] inline accessor inferred from argument order
@@ -2915,7 +2915,7 @@ void PythonHost::updateTriggers()  // [CHOSEN, not recovered] place in the file 
 
 bool PythonHost::initializeGameMode(const std::string& gameMode)
 /* RECON: different 33:20042 */ {
-    BF_ASSERT(isInitialized());  // [CHOSEN, not recovered] assertion condition guessed
+    BF_ASSERT(!gameMode.empty()); // [CHOSEN, not recovered] removed diagnostic, text guessed
 
     if (gameMode.empty())
         return false;

@@ -1,20 +1,20 @@
 /* RECON: partial 33:2032 */ #line 1 "Game/Objects/GameLogicComp/ArmorGLCompTemplate.cpp"
  
  
-#include <iostream>
-#include "ArmorGLCompTemplate.h"
+#include <iostream> // [CHOSEN, not recovered] retained existing stream include
+#include "ArmorGLCompTemplate.h" // [CHOSEN, not recovered] retained template header path
 
-#include "../../../Core/Ids.h"
-#include "../../../Core/Debug.h"
-#include "../../../IO/Stream/IStream.h"
-#include <sstream>
-#include "../../../Core/StringUtil.h"                   
-#include "../IObjectTemplate.h"
-#include "../ObjectTemplate.h"
-#include "ArmorGLComp.h"                              
+#include "../../../Core/Ids.h" // [CHOSEN, not recovered] retained existing identifiers include
+#include "../../../Core/Debug.h" // [CHOSEN, not recovered] retained diagnostic header path
+#include "../../../IO/Stream/IStream.h" // [CHOSEN, not recovered] retained existing stream interface include
+#include <sstream> // [CHOSEN, not recovered] retained existing string stream include
+#include "../../../Core/StringUtil.h" // [CHOSEN, not recovered] retained existing string utility include
+#include "../IObjectTemplate.h" // [CHOSEN, not recovered] retained existing template interface include
+#include "../ObjectTemplate.h" // [CHOSEN, not recovered] retained existing object template include
+#include "ArmorGLComp.h" // [CHOSEN, not recovered] retained component header path
 
-#include "../../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h"
-#include "../../../Scene/Object/ObjectUtil.h"           
+#include "../../../Scene/Object/ObjectTypes/Base/ObjectTemplateManager.h" // [CHOSEN, not recovered] retained existing template manager include
+#include "../../../Scene/Object/ObjectUtil.h" // [CHOSEN, not recovered] retained existing object utility include
 
 namespace dice {
 namespace hfe {
@@ -112,27 +112,30 @@ void ArmorGLCompTemplate::preCache()
 
     ObjectTemplate::setIsPreCaching(wasPreCaching);
 }
-IObjectComponent* ArmorGLCompTemplate::createComponent()
-/* RECON: different 33:22515 */ {
-    if (m_needsBuild)
+IObjectComponent* ArmorGLCompTemplate::createComponent() // [CHOSEN, not recovered] retained placement after preCache
+{
+    if (m_needsBuild) // [CHOSEN, not recovered] retained flag name and positive test
     {
-        if (m_hitPoints > m_maxHitPoints)
-            m_hitPoints = m_maxHitPoints;
-        if (m_wreckHitPoints > m_maxWreckHitPoints)
-            m_wreckHitPoints = m_maxWreckHitPoints;
+        if (m_hitPoints > m_maxHitPoints) // [CHOSEN, not recovered] retained field names and comparison spelling
+        { // [CHOSEN, not recovered] group diagnostic with existing clamp
+            while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Hit points exceed maximum: " << m_hitPoints; // [CHOSEN, not recovered] removed diagnostic, text guessed
+            m_hitPoints = m_maxHitPoints; // [CHOSEN, not recovered] retained direct hit point assignment
+        }
+        if (m_wreckHitPoints > m_maxWreckHitPoints) // [CHOSEN, not recovered] retained wreck names and comparison spelling
+            m_wreckHitPoints = m_maxWreckHitPoints; // [CHOSEN, not recovered] retained direct wreck point assignment
 
-        for (unsigned int i = 0; i < m_queuedEffectNames.size(); ++i)
-            addEffect(m_queuedEffectNames[i], m_queuedEffectPos[i], m_queuedEffectDir[i],
-                      m_queuedEffectStates[i], m_queuedEffectFlags[i]);
+        for (unsigned int i = 0; i < m_queuedEffectNames.size(); ++i) // [CHOSEN, not recovered] retained unsigned index and prefix increment
+            addEffect(m_queuedEffectNames[i], m_queuedEffectPos[i], m_queuedEffectDir[i], // [CHOSEN, not recovered] retained queue names and direct indexing
+                      m_queuedEffectStates[i], m_queuedEffectFlags[i]); // [CHOSEN, not recovered] retained state and flag queue names
 
-        for (unsigned int i = 0; i < m_queuedWreckNames.size(); ++i)
-            addWreckEffect(m_queuedWreckNames[i], m_queuedWreckVecs[i], m_queuedWreckValues[i]);
+        for (unsigned int i = 0; i < m_queuedWreckNames.size(); ++i) // [CHOSEN, not recovered] retained separate index and prefix increment
+            addWreckEffect(m_queuedWreckNames[i], m_queuedWreckVecs[i], m_queuedWreckValues[i]); // [CHOSEN, not recovered] retained wreck queue names and indexing
 
-        preCache();
-        m_needsBuild = false;
+        preCache(); // [CHOSEN, not recovered] retained implicit receiver spelling
+        m_needsBuild = false; // [CHOSEN, not recovered] retained flag name and false literal
     }
 
-    return new ArmorGLComp(this);                   
+    return new ArmorGLComp(this); // [CHOSEN, not recovered] retained direct return of allocation
 }
 
 void ArmorGLCompTemplate::objectCreated(IObject*)          {}
@@ -207,44 +210,57 @@ bool ArmorGLCompTemplate::makeScript(io::IStream* stream)
     const std::string text = out.str();
     return stream->write(text.c_str(), static_cast<unsigned int>(text.size())) == text.size();
 }
-void ArmorGLCompTemplate::addEffect(std::string name, Vec3 position, Vec3 direction,
-                                    int damageState, bool spectacular)
-/* RECON: different 33:46341 */ {
-    if (compareIgnoreCase("none", name.c_str()) == 0)
+void ArmorGLCompTemplate::addEffect(std::string name, Vec3 position, Vec3 direction, // [CHOSEN, not recovered] retained parameter names and function placement
+                                    int damageState, bool spectacular) // [CHOSEN, not recovered] retained state and flag names
+{
+    std::map<int, DamageEffects*>::iterator it = NULL; // [CHOSEN, not recovered] iterator name and null spelling inferred
+
+    if (compareIgnoreCase("none", name.c_str()) == 0) // [CHOSEN, not recovered] retained explicit equality test
     {
-        m_damageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0)));
-        return;
+        m_damageEffects.insert(std::make_pair(damageState, static_cast<DamageEffects*>(0))); // [CHOSEN, not recovered] retained map name and null cast
+        return; // [CHOSEN, not recovered] early return follows sibling
     }
 
-    const IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name);
-    if (!effectTemplate)
-        return;
+    IObjectTemplate* effectTemplate = objectTemplateManager->getTemplate(name); // [CHOSEN, not recovered] mutable pointer inferred from conversion temporaries
+    if (!effectTemplate) // [CHOSEN, not recovered] retained negated pointer test
+        return; // [CHOSEN, not recovered] early return follows sibling
 
-    DamageEffects* effects = 0;
-    std::map<int, DamageEffects*>::iterator it = m_damageEffects.find(damageState);
-    if (it == m_damageEffects.end())
+    DamageEffects* effects = 0; // [CHOSEN, not recovered] retained local name and initial zero
+    if ((it = m_damageEffects.find(damageState)) == m_damageEffects.end()) // [CHOSEN, not recovered] combined test keeps both iterator temporaries
     {
-        effects = new DamageEffects();
-        if (!effects)
-            Debug(DEBUGTYPE_6, __FILE__, 358, "") << "Unable to allocate memory!";
-        m_damageEffects.insert(std::make_pair(damageState, effects));
+        effects = new DamageEffects(); // [CHOSEN, not recovered] retained parenthesized allocation form
+        if (!effects) // [CHOSEN, not recovered] retained negated allocation test
+            Debug(DebugTypeError, __FILE__, 358).getStream() << "Unable to allocate memory!"; // [CHOSEN, not recovered] inferred enum name and stream access
+        m_damageEffects.insert(std::make_pair(damageState, effects)); // [CHOSEN, not recovered] retained pair construction and map name
     }
-    else
+    else // [CHOSEN, not recovered] retained separate existing entry path
     {
-        effects = it->second;
+        effects = it->second; // [CHOSEN, not recovered] retained mapped pointer local
     }
 
-    if (spectacular)
+    if (!spectacular) // [CHOSEN, not recovered] negation puts ordinary list first
     {
-        effects->m_spectacularEffects.push_back(effectTemplate);
-        effects->m_spectacularPositions.push_back(position);
-        effects->m_spectacularDirections.push_back(direction);
+        effects->m_effects.push_back(effectTemplate); // [CHOSEN, not recovered] retained list name and push_back
+        { // [CHOSEN, not recovered] limit copy to one insertion
+            const Vec3 value(position); // [CHOSEN, not recovered] named copy of position argument
+            effects->m_positions.push_back(value); // [CHOSEN, not recovered] retained list name and push_back
+        }
+        { // [CHOSEN, not recovered] limit copy to one insertion
+            const Vec3 value(direction); // [CHOSEN, not recovered] named copy of direction argument
+            effects->m_directions.push_back(value); // [CHOSEN, not recovered] retained list name and push_back
+        }
     }
-    else
+    else // [CHOSEN, not recovered] spectacular branch placed second
     {
-        effects->m_effects.push_back(effectTemplate);
-        effects->m_positions.push_back(position);
-        effects->m_directions.push_back(direction);
+        effects->m_spectacularEffects.push_back(effectTemplate); // [CHOSEN, not recovered] retained list name and push_back
+        { // [CHOSEN, not recovered] limit copy to one insertion
+            const Vec3 value(position); // [CHOSEN, not recovered] named copy of position argument
+            effects->m_spectacularPositions.push_back(value); // [CHOSEN, not recovered] retained list name and push_back
+        }
+        { // [CHOSEN, not recovered] limit copy to one insertion
+            const Vec3 value(direction); // [CHOSEN, not recovered] named copy of direction argument
+            effects->m_spectacularDirections.push_back(value); // [CHOSEN, not recovered] retained list name and push_back
+        }
     }
 }
 

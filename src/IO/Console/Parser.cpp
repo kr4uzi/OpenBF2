@@ -221,50 +221,43 @@ bool Parser::addConstant(const std::string& name, const std::string& value)
 }
 
  
-int Parser::getArgs(std::istringstream& in, std::string* expanded, std::string* raw,
-                    int maxArgs, std::string& error, int expandFrom)
-/* RECON: different 33:61387 */ {
-    int count = 0;
-    while (count < maxArgs)
+int Parser::getArgs(std::istringstream& in, std::string* expanded, std::string* raw,  // [CHOSEN, not recovered] parameter names follow existing declaration
+                    int maxArgs, std::string& error, int expandFrom)  // [CHOSEN, not recovered] parameter names follow existing declaration
+{
+    int count;  // [CHOSEN, not recovered] local name and declaration placement
+    for (count = 0; count < maxArgs; ++count)  // [CHOSEN, not recovered] for loop expresses observed counter updates
     {
-        while (!in.eof() && std::isspace(in.peek()))
+        while (!in.eof() && std::isspace(in.peek()))  // [CHOSEN, not recovered] combined condition and isspace qualification
             in.get();
-        if (in.eof())
-            return count;
-        if (in.peek() == '"')
+        if (in.eof())  // [CHOSEN, not recovered] separate test after skipping whitespace
+            return count;  // [CHOSEN, not recovered] early return shares count exit
+        if (in.peek() == '"')  // [CHOSEN, not recovered] quoted branch written first
         {
             in.get();
-            for (;;)
+            char c;  // [CHOSEN, not recovered] local name and declaration placement
+            while (!in.eof() && (c = static_cast<char>(in.get())) != '"')  // [CHOSEN, not recovered] read and test within loop condition
+                raw[count] += c;  // [CHOSEN, not recovered] operator spelling for single character append
+            if (in.eof())  // [CHOSEN, not recovered] separate error test after loop
             {
-                if (in.eof())
-                    break;
-                const char c = static_cast<char>(in.get());
-                if (c == '"')
-                    break;
-                raw[count].append(1, c);
-            }
-            if (in.eof())
-            {
-                error.assign("no closing '\"'!");
+                error = "no closing '\"'!";  // [CHOSEN, not recovered] assignment spelling for literal error
                 return -1;
             }
-            raw[count].assign(expanded[count]);
-            if (count < expandFrom)
+            raw[count] = expanded[count];  // [CHOSEN, not recovered] assignment spelling, direction follows call operands
+            if (count < expandFrom)  // [CHOSEN, not recovered] error branch written as direct test
             {
-                std::stringstream message;
-                message << "'\"' not allowed in arg " << count << "!";
-                error.assign(message.str());
+                std::stringstream message;  // [CHOSEN, not recovered] stream name and declaration placement
+                message << "'\"' not allowed in arg " << count << "!";  // [CHOSEN, not recovered] retained message text and insertion chain
+                error = message.str();  // [CHOSEN, not recovered] assignment spelling for formatted error
                 return -1;
             }
         }
-        else
+        else  // [CHOSEN, not recovered] unquoted branch written second
         {
             in >> raw[count];
-            expanded[count].assign(raw[count]);
-            if (count >= expandFrom && !exchangeVarsAndConsts(raw[count], expanded[count], error))
+            expanded[count] = raw[count];  // [CHOSEN, not recovered] assignment spelling for extracted argument
+            if (count >= expandFrom && !exchangeVarsAndConsts(raw[count], expanded[count], error))  // [CHOSEN, not recovered] combined threshold and exchange tests
                 return -1;
         }
-        ++count;
     }
     return count;
 }

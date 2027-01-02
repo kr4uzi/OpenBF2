@@ -176,9 +176,9 @@ GhostManager::~GhostManager()
 
     m_ghostPrioHeap.resize(0);
 
-    BF_ASSERT(m_ghostPrioHeap.empty());  // [CHOSEN, not recovered] compiled-out check, condition guessed, explains frame
     while (!m_allSaveBuffers.empty())
     {
+        BF_ASSERT(m_allSaveBuffers.front()); // [CHOSEN, not recovered] removed diagnostic, text guessed
         delete m_allSaveBuffers.front();
         m_allSaveBuffers.erase(m_allSaveBuffers.begin());
     }
@@ -877,11 +877,11 @@ bool GhostManager::writeControlObjectState(io::BitStream* stream)
     return true;
 }
 
- 
- 
- 
- 
- 
+
+
+
+
+
 
  
  
@@ -1009,8 +1009,8 @@ GhostManager::allocGhostSaveBuffer(int entries)
 
 void GhostManager::freeGhostSaveBuffer(std::vector<GhostManager::GhostSaveBufferEntry>* buffer)
 {
-    buffer->resize(0);                                    
-    m_saveBufferPool.push_back(buffer);                   
+    buffer->resize(0);
+    m_saveBufferPool.push_back(buffer);
 }
 
  
@@ -1182,90 +1182,22 @@ unsigned int GhostManager::transmit(io::BitStream* stream, PacketStatus& status,
  
  
  
-bool GhostManager::sendData(io::BitStream& stream, GhostAction action, GhostObject* ghost,
-                            bool flag, SaveListEntry& entry)
-/* RECON: different 33:37179 */ {
-     
-    world::IObject* const object = io::networkManager->getObject(ghost->m_networkableId);
-    if (object && (object->getFlags() & 0x20))
-        return true;
-
-     
-    stream.m_byte38 = true;
-    if (stream.m_readWriteSwitch == 1)
-    {
-        stream.m_positionCache  = stream.m_readBitPos;
-        stream.m_rwSwitchCache  = 1;                      
-    }
-    else
-    {
-        stream.m_positionCache  = stream.m_bitPos;
-        stream.m_rwSwitchCache  = stream.m_readWriteSwitch;
-    }
-    stream.m_lengthCache = stream.m_highWaterBits;
-
-    if (!writeData(stream, action, ghost, flag))
-    {
-        if (world::tv_missile_trace::armed() && action == 1)
-            world::tv_missile_trace::log(object, "ghost_rejected",
-                "connection=%d stream=%p packet_tick=%u priority=%.9g accumulated=%.9g "
-                "bit_start=%u bit_limit=%u",
-                m_connectionId, static_cast<void*>(&stream), m_tickCount,
-                ghost->m_priority, ghost->m_accumulatedPriority,
-                stream.m_positionCache, stream.m_bitLimit);
-         
-        stream.setPosition(*reinterpret_cast<io::BSPosition*>(&stream.m_dword3C));
-        stream.m_byte38        = false;
-        stream.m_errorCode     = 0;
-        stream.m_error         = false;
-        stream.m_highWaterBits = stream.m_lengthCache;
-        return false;
-    }
-    stream.m_byte38 = false;
-
-     
-    GhostSaveBufferEntry saved;
-    saved.m_action        = static_cast<int>(action);
-    saved.m_ghostId       = ghost->m_ghostId;
-    saved.m_networkableId = ghost->m_networkableId;
-    for (int i = 0; i < 12; ++i)
-        saved.m_state[i] = ghost->m_stateMask[i];
-    entry.m_buffer->push_back(saved);
-
-     
-    for (int i = 0; i < 12; ++i)
-        ghost->m_stateMask[i] = 0;
-
-    ++m_ghostsThisPacket;                                 
-    if (world::tv_missile_trace::armed() && action == 1)
-        world::tv_missile_trace::log(object, "ghost_selected",
-            "connection=%d stream=%p packet_tick=%u priority=%.9g accumulated=%.9g "
-            "bit_start=%u bit_end=%u bit_limit=%u",
-            m_connectionId, static_cast<void*>(&stream), m_tickCount,
-            ghost->m_priority, ghost->m_accumulatedPriority,
-            stream.m_positionCache, stream.getBitPosition(), stream.m_bitLimit);
-    return true;
-}
-
- 
- 
- 
 bool GhostManager::writeData(io::BitStream& stream, GhostAction action, GhostObject* ghost, bool flag)
 /* RECON: different 33:57927 */ {
     if (!ghost)
-        return false;                                     
+        return false;
 
     const unsigned int actionBits = static_cast<unsigned int>(action);
-    stream.writeBits(&actionBits, 2);                     
+    stream.writeBits(&actionBits, 2);
     const unsigned short netId = ghost->m_networkableId;
-    stream.writeBits(&netId, 16);                         
+    stream.writeBits(&netId, 16);
 
-    if (action == 1)                                      
+    if (action == 1)
     {
         const unsigned int flagBit = flag ? 1u : 0u;
         stream.writeBits(&flagBit, 1);
 
-         
+
         io::BSPosition mark;
         if (stream.m_readWriteSwitch == 1)
         {
@@ -1282,18 +1214,18 @@ bool GhostManager::writeData(io::BitStream& stream, GhostAction action, GhostObj
         const unsigned int payloadStart =
             (stream.m_readWriteSwitch == 1) ? stream.m_readBitPos : stream.m_bitPos;
 
-         
-         
+
+
         if (!io::networkManager->getNetUpdate(stream, ghost->m_descriptor,
                                              reinterpret_cast<io::NetworkableStateMask*>(ghost->m_stateMask),
                                              io::StatePrecisionGhost, true))
-            return false;                                 
+            return false;
 
         const unsigned int payloadEnd =
             (stream.m_readWriteSwitch == 1) ? stream.m_readBitPos : stream.m_bitPos;
         const unsigned int payloadBits = payloadEnd - payloadStart;
 
-         
+
         stream.setWritePosition(mark);
         stream.writeBits(&payloadBits, m_updateLengthBits);
 
@@ -1304,13 +1236,13 @@ bool GhostManager::writeData(io::BitStream& stream, GhostAction action, GhostObj
         }
         else
         {
-             
+
             Debug(DEBUGTYPE_6, "IO/BitStream.inl", 341)
                 << "Call to resetWritePosition without prior call to setPosition";
         }
     }
 
-    if (stream.m_error)                                   
+    if (stream.m_error)
     {
         stream.m_errorCode = 0;
         stream.m_error     = false;
@@ -1319,25 +1251,137 @@ bool GhostManager::writeData(io::BitStream& stream, GhostAction action, GhostObj
     return true;
 }
 
- 
- 
- 
- 
+bool GhostManager::processReceivedPacket(io::BitStream* stream)  // [CHOSEN, not recovered] position in file chosen by register state
+/* RECON: different 33:16474 */ {
+    BF_ASSERT(stream != 0);
 
- 
- 
- 
- 
-void GhostManager::handlePacketStatus(PacketStatus& status, bool& delivered)
+    const unsigned int startPos = (stream->m_readWriteSwitch == 1)
+                                ? stream->m_readBitPos : stream->m_bitPos;
+
+    if (!stream->readBool())
+        return true;
+
+    const unsigned int tick = stream->readUnsigned(32);
+    unsigned int count = stream->readUnsigned(8);
+    const bool hasControlState = stream->readBool();
+
+    if (stream->m_error)
+    {
+        stream->clearError();
+        m_error = 2;
+        return false;
+    }
+
+    m_tickCount   = tick;
+    m_timeSeconds = tick / 30.0;
+    stream->resetCompressionVector();
+    if (hasControlState)
+    {
+        readControlObjectState(stream);
+        if (stream->m_error)
+        {
+            stream->clearError();
+            m_error = 2;
+            return false;
+        }
+    }
+
+    while (count)
+    {
+        --count;
+        if (!readData(*stream))
+        {
+
+            Debug(DEBUGTYPE_7, "Game/Common/GhostManager.cpp", 1658)
+                << "Failed to receive ghostmanager";
+            m_error = 2;
+            return false;
+        }
+    }
+
+    stream->resetCompressionVector();
+    const unsigned int endPos = (stream->m_readWriteSwitch == 1)
+                              ? stream->m_readBitPos : stream->m_bitPos;
+    m_readBits = endPos - startPos;
+    return true;
+}
+
+void GhostManager::handlePacketStatus(PacketStatus& status, bool& delivered)  // [CHOSEN, not recovered] position in file chosen by register state
 /* RECON: different 33:66032 */ {
     (void)status;
 
     if (m_saveList.empty())
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Packet status without saved ghosts, connection: " << m_connectionId;  // [CHOSEN, not recovered] removed diagnostic, text guessed
         return;
+    }
 
-    SaveListEntry& front = m_saveList.front();
+    SaveListEntry& front = m_saveList.front();  // [CHOSEN, not recovered] local reference and its name guessed
 
-    if (delivered)
+    if (!delivered)  // [CHOSEN, not recovered] branch order inferred from block layout
+    {
+        std::memset(m_networkableStateMasks, 0, sizeof(m_networkableStateMasks));
+
+        std::vector<GhostSaveBufferEntry>& frontBuffer = *front.m_buffer;  // [CHOSEN, not recovered] local reference and its name guessed
+        std::vector<GhostSaveBufferEntry>::iterator it = frontBuffer.begin();  // [CHOSEN, not recovered] iterator shared by both loops inferred
+        std::vector<GhostSaveBufferEntry>::iterator frontEnd = frontBuffer.end();  // [CHOSEN, not recovered] local and its name guessed
+        for (; it != frontEnd; ++it)
+        {
+            GhostSaveBufferEntry& saved = *it;  // [CHOSEN, not recovered] local reference and its name guessed
+            if (saved.m_action == 1)
+            {
+                m_networkableStateMasks[saved.m_ghostId] =
+                    reinterpret_cast<io::NetworkableStateMask*>(saved.m_state);
+            }
+            else if (saved.m_action == 3)
+            {
+                const unsigned short networkableId = saved.m_networkableId;  // [CHOSEN, not recovered] local guessed, early load is proven
+                ResendQueueEntry lost;
+                lost.m_ghostableState = 3;
+                lost.m_networkableId  = networkableId;
+                m_resendQueue.push_back(lost);
+            }
+        }
+
+        std::deque<SaveListEntry>::iterator later = m_saveList.begin();  // [CHOSEN, not recovered] local and its name guessed
+        std::deque<SaveListEntry>::iterator last = m_saveList.end();  // [CHOSEN, not recovered] local and its name guessed
+        if (later != last)  // [CHOSEN, not recovered] form of the first step guessed
+            ++later;
+        for (; later != last; ++later)  // [CHOSEN, not recovered] loop form after first step guessed
+        {
+            std::vector<GhostSaveBufferEntry>& buffer = *later->m_buffer;
+            it = buffer.begin();  // [CHOSEN, not recovered] iterator shared by both loops inferred
+            std::vector<GhostSaveBufferEntry>::iterator end = buffer.end();
+            for (; it != end; ++it)
+            {
+                GhostSaveBufferEntry& saved = *it;  // [CHOSEN, not recovered] local reference and its name guessed
+                if (saved.m_action == 1)
+                {
+                    io::NetworkableStateMask* const scratch = m_networkableStateMasks[saved.m_ghostId];  // [CHOSEN, not recovered] local and its name guessed
+                    if (scratch)
+                    {
+                        scratch->doOperation(*reinterpret_cast<io::NetworkableStateMask*>(saved.m_state),
+                                             static_cast<io::StateMaskOp>(2));
+                    }
+                }
+            }
+        }
+
+        for (int ghostId = 0; ghostId <= 1023; ++ghostId)
+        {
+            if (m_networkableStateMasks[ghostId])
+            {
+                GhostObject* const ghost = m_ghostObjects[ghostId];
+                if (ghost)
+                {
+                    reinterpret_cast<io::NetworkableStateMask*>(ghost->m_stateMask)
+                        ->doOperation(*m_networkableStateMasks[ghostId], static_cast<io::StateMaskOp>(1));
+                    ghost->m_priority = 10000.0f;
+                }
+            }
+        }
+    }
+    else
     {
         if (front.m_baseLineIndex != -1 &&
             front.m_controlObjNetId == m_controlObjectNetworkableId)
@@ -1345,66 +1389,23 @@ void GhostManager::handlePacketStatus(PacketStatus& status, bool& delivered)
             m_baseLineIndex = front.m_baseLineIndex;
         }
     }
-    else
-    {
-        std::memset(m_networkableStateMasks, 0, sizeof(m_networkableStateMasks));
 
-        {
-            std::vector<GhostSaveBufferEntry>& buffer = *front.m_buffer;
-            for (std::vector<GhostSaveBufferEntry>::iterator it = buffer.begin();
-                 it != buffer.end(); ++it)
-            {
-                if (it->m_action == 1)
-                {
-                    m_networkableStateMasks[it->m_ghostId] =
-                        reinterpret_cast<io::NetworkableStateMask*>(it->m_state);
-                }
-                else if (it->m_action == 3)
-                {
-                    ResendQueueEntry lost;
-                    lost.m_ghostableState = 3;
-                    lost.m_networkableId  = it->m_networkableId;
-                    m_resendQueue.push_back(lost);
-                }
-            }
-        }
-
-        for (std::deque<SaveListEntry>::iterator later = m_saveList.begin() + 1;
-             later != m_saveList.end(); ++later)
-        {
-            std::vector<GhostSaveBufferEntry>& buffer = *later->m_buffer;
-            for (std::vector<GhostSaveBufferEntry>::iterator it = buffer.begin();
-                 it != buffer.end(); ++it)
-            {
-                if (it->m_action != 1)
-                    continue;
-                io::NetworkableStateMask* const scratch = m_networkableStateMasks[it->m_ghostId];
-                if (scratch)
-                {
-                    scratch->doOperation(*reinterpret_cast<io::NetworkableStateMask*>(it->m_state),
-                                         static_cast<io::StateMaskOp>(2));
-                }
-            }
-        }
-
-        for (int ghostId = 0; ghostId <= 1023; ++ghostId)
-        {
-            io::NetworkableStateMask* const scratch = m_networkableStateMasks[ghostId];
-            if (!scratch)
-                continue;
-            GhostObject* const ghost = m_ghostObjects[ghostId];
-            if (!ghost)
-                continue;
-            reinterpret_cast<io::NetworkableStateMask*>(ghost->m_stateMask)
-                ->doOperation(*scratch, static_cast<io::StateMaskOp>(1));
-            ghost->m_priority = 10000.0f;
-        }
-    }
-
-    freeGhostSaveBuffer(front.m_buffer);
+    freeGhostSaveBuffer(m_saveList.front().m_buffer);  // [CHOSEN, not recovered] second front() call inferred from reload
     m_saveList.pop_front();
 }
 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
 // Soldier::getKit stands at this index of the primary vtable of Soldier.
 static inline world::IObject* getSoldierKit(world::IObject* soldier)
 /* RECON: unverified */ {
@@ -1645,103 +1646,42 @@ bool GhostManager::readControlObjectState(io::BitStream* stream)  // [CHOSEN, no
     return true;
 }
 
-bool GhostManager::processReceivedPacket(io::BitStream* stream)
-/* RECON: different 33:16474 */ {
-    BF_ASSERT(stream != 0);
-
-    const unsigned int startPos = (stream->m_readWriteSwitch == 1)
-                                ? stream->m_readBitPos : stream->m_bitPos;
-
-    if (!stream->readBool())
-        return true;                                      
-
-    const unsigned int tick = stream->readUnsigned(32);
-    unsigned int count = stream->readUnsigned(8);         
-    const bool hasControlState = stream->readBool();
-
-    if (stream->m_error)
-    {
-        stream->clearError();
-        m_error = 2;
-        return false;
-    }
-
-    m_tickCount   = tick;                             
-    m_timeSeconds = tick / 30.0;
-    stream->resetCompressionVector();
-    if (hasControlState)
-    {
-        readControlObjectState(stream);               
-        if (stream->m_error)
-        {
-            stream->clearError();
-            m_error = 2;
-            return false;
-        }
-    }
-
-    while (count)
-    {
-        --count;
-        if (!readData(*stream))
-        {
-             
-            Debug(DEBUGTYPE_7, "Game/Common/GhostManager.cpp", 1658)
-                << "Failed to receive ghostmanager";
-            m_error = 2;
-            return false;
-        }
-    }
-
-    stream->resetCompressionVector();
-    const unsigned int endPos = (stream->m_readWriteSwitch == 1)
-                              ? stream->m_readBitPos : stream->m_bitPos;
-    m_readBits = endPos - startPos;           
-    return true;
-}
-
- 
- 
- 
- 
- 
- 
-bool GhostManager::readData(io::BitStream& stream)
+bool GhostManager::readData(io::BitStream& stream)  // [CHOSEN, not recovered] position in file chosen by register state
 /* RECON: different 33:64196 */ {
     unsigned int action = 0;
-    stream.readBits(&action, 2);                          
+    stream.readBits(&action, 2);
     unsigned short netId = 0;
     stream.readBits(&netId, 16);
 
     if (action != 1)
     {
         if (action <= 1)
-            return true;                                  
+            return true;
 
         if (action != 2)
         {
             if (action != 3)
-                return true;                              
+                return true;
 
-             
+
             io::NetworkableDescriptor* const desc = io::networkManager->getDescriptor(netId);
             if (!desc)
-                return true;                              
+                return true;
 
             io::INetworkable* networkable = desc->properties[0].networkables[0];
             world::IObject* const object = io::networkManager->getObject(desc->descId);
 
-             
-            if (object && !(networkable->m_basePriority < 0.0f))    
+
+            if (object && !(networkable->m_basePriority < 0.0f))
             {
                 io::INetworkableObject* const objEntry = networkable->m_networkableObject;
                 bool disable = true;
 
-                 
+
                 if (objEntry && static_cast<short>(objEntry->m_ownerId) >= 0)
                 {
-                     
-                     
+
+
                     const short playerId = static_cast<short>(objEntry->m_ownerId);
                     world::IPlayer* const player = world::playerManager->getPlayerFromId(playerId);
                     if (!player || !player->getIsRemote() || object->getParent())
@@ -1753,7 +1693,7 @@ bool GhostManager::readData(io::BitStream& stream)
                 }
                 else
                 {
-                     
+
                     world::IPlayer* const local = world::playerManager->getLocalHumanPlayer();
                     world::IObject* const vehicle = local ? local->getVehicle() : 0;
                     if (!vehicle || object == world::getRootParent(vehicle))
@@ -1764,85 +1704,156 @@ bool GhostManager::readData(io::BitStream& stream)
                     disableObject(object);
             }
 
-            networkable = desc->properties[0].networkables[0];     
+            networkable = desc->properties[0].networkables[0];
             networkable->setGhostActive(false);
             io::networkManager->removeActiveDescriptor(desc);
             return true;
         }
 
-         
+
         m_error = 2;
         return false;
     }
 
-     
+
     unsigned int flag = 0;
     stream.readBits(&flag, 1);
     bool ghostActive = (flag == 1);
 
     unsigned int bits = 0;
-    stream.readBits(&bits, m_updateLengthBits);           
+    stream.readBits(&bits, m_updateLengthBits);
     if (stream.m_error)
     {
         stream.m_errorCode = 0;
         stream.m_error     = false;
-        return false;                                     
+        return false;
     }
 
     io::NetworkableDescriptor* desc = io::networkManager->getDescriptor(netId);
 
-     
+
     {
         io::INetworkable* const n = desc ? desc->properties[0].networkables[0] : 0;
         if (n && n->m_networkableObject)
         {
-             
-             
+
+
             const world::IObject* const info = n->m_networkableObject->m_object;
             if (info && (static_cast<unsigned char>(info->getFlags()) & 0x20))
-                desc = 0;                                 
+                desc = 0;
         }
     }
 
     if (!desc)
     {
-         
+
         if (stream.skipBits(bits))
             return true;
-        m_error = 2;                                      
+        m_error = 2;
         return false;
     }
 
     if (!desc->properties[0].networkables[0]->m_ghostActive)
     {
-         
+
         world::IObject* const object = io::networkManager->getObject(netId);
         if (object)
             enableObject(object);
         desc->properties[0].networkables[0]->setGhostActive(true);
         io::networkManager->addActiveDescriptor(desc);
-        ghostActive = true;                               
+        ghostActive = true;
     }
 
     const unsigned int before =
         (stream.m_readWriteSwitch == 1) ? stream.m_readBitPos : stream.m_bitPos;
 
-     
+
     const float timeMs = 1000.0f * static_cast<float>(m_timeSeconds);
     if (!io::networkManager->setNetUpdate(stream, desc, timeMs, ghostActive,
                                           io::StatePrecisionGhost))
-        return false;                                     
+        return false;
 
     const unsigned int after =
         (stream.m_readWriteSwitch == 1) ? stream.m_readBitPos : stream.m_bitPos;
 
-    if (after - before == bits)                           
+    if (after - before == bits)
         return true;
 
-    m_error = 2;                                          
+    m_error = 2;
     return false;
 }
 
+bool GhostManager::sendData(io::BitStream& stream, GhostAction action, GhostObject* ghost,  // [CHOSEN, not recovered] position in file chosen by register state
+                            bool flag, SaveListEntry& entry)
+/* RECON: different 33:37179 */ {
+
+    world::IObject* const object = io::networkManager->getObject(ghost->m_networkableId);
+    if (object && (object->getFlags() & 0x20))
+        return true;
+
+
+    stream.m_byte38 = true;
+    if (stream.m_readWriteSwitch == 1)
+    {
+        stream.m_positionCache  = stream.m_readBitPos;
+        stream.m_rwSwitchCache  = 1;
+    }
+    else
+    {
+        stream.m_positionCache  = stream.m_bitPos;
+        stream.m_rwSwitchCache  = stream.m_readWriteSwitch;
+    }
+    stream.m_lengthCache = stream.m_highWaterBits;
+
+    if (!writeData(stream, action, ghost, flag))
+    {
+        if (world::tv_missile_trace::armed() && action == 1)
+            world::tv_missile_trace::log(object, "ghost_rejected",
+                "connection=%d stream=%p packet_tick=%u priority=%.9g accumulated=%.9g "
+                "bit_start=%u bit_limit=%u",
+                m_connectionId, static_cast<void*>(&stream), m_tickCount,
+                ghost->m_priority, ghost->m_accumulatedPriority,
+                stream.m_positionCache, stream.m_bitLimit);
+
+        stream.setPosition(*reinterpret_cast<io::BSPosition*>(&stream.m_dword3C));
+        stream.m_byte38        = false;
+        stream.m_errorCode     = 0;
+        stream.m_error         = false;
+        stream.m_highWaterBits = stream.m_lengthCache;
+        return false;
+    }
+    stream.m_byte38 = false;
+
+
+    GhostSaveBufferEntry saved;
+    saved.m_action        = static_cast<int>(action);
+    saved.m_ghostId       = ghost->m_ghostId;
+    saved.m_networkableId = ghost->m_networkableId;
+    for (int i = 0; i < 12; ++i)
+        saved.m_state[i] = ghost->m_stateMask[i];
+    entry.m_buffer->push_back(saved);
+
+
+    for (int i = 0; i < 12; ++i)
+        ghost->m_stateMask[i] = 0;
+
+    ++m_ghostsThisPacket;
+    if (world::tv_missile_trace::armed() && action == 1)
+        world::tv_missile_trace::log(object, "ghost_selected",
+            "connection=%d stream=%p packet_tick=%u priority=%.9g accumulated=%.9g "
+            "bit_start=%u bit_end=%u bit_limit=%u",
+            m_connectionId, static_cast<void*>(&stream), m_tickCount,
+            ghost->m_priority, ghost->m_accumulatedPriority,
+            stream.m_positionCache, stream.getBitPosition(), stream.m_bitLimit);
+    return true;
+}
+
+ 
+ 
+ 
+ 
+ 
+ 
  
  
 void io::NetworkableStateMask::doOperation(const io::NetworkableStateMask& other, io::StateMaskOp op)
