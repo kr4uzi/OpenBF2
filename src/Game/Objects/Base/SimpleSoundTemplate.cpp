@@ -22,9 +22,9 @@ bool SimpleSoundTemplate::getAttachToListener() const /* RECON: unverified */ { 
 
  
 bool SimpleSoundTemplate::makeScript(io::IStream* stream, const std::string& templateName)
-/* RECON: different 33:46369 */ {
+{
     std::ostringstream out;
-    std::list<std::string>::const_iterator it = m_soundScripts.begin();
+    std::list<std::string>::iterator it = m_soundScripts.begin();
     const std::string& file = objectTemplateManager->getWorkingFolderAndFile(templateName);
     const std::string directory(file, 0, file.find_last_of("/", file.size()) + 1);
     if (m_attachToListener && it != m_soundScripts.end())
@@ -32,8 +32,7 @@ bool SimpleSoundTemplate::makeScript(io::IStream* stream, const std::string& tem
     while (it != m_soundScripts.end())
     {
         const std::string script(*it);
-        if (directory.size() <= script.size())
-            out << "ObjectTemplate.loadSoundScript " << script.substr(directory.size(), script.size()) << std::endl;
+        out << "ObjectTemplate.loadSoundScript " << script.substr(directory.size(), script.size()) << std::endl;
         it++;
     }
     const std::string text = out.str();

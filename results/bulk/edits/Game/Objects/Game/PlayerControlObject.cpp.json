@@ -583,6 +583,10 @@
     {
       "new": "        objectManager->setOverrideLineTestLod(*pcoExitPositionTestLod); // [CHOSEN, not recovered] variable name differs from the listing\n",
       "old": "        objectManager->setOverrideLineTestLod(*pcoExitPositionTestLod);\n"
+    },
+    {
+      "new": " \nFireButtonState::FireButtonState()\n{\n    reset();\n}\n\nint FireButtonState::translateMessage(world::TemplateMessage message)\n{\n    if (message != 6)\n        return message;\n    const int wasFiring = m_count > 0;\n    m_count = 2;\n    return wasFiring + 7;\n}\n\nint FireButtonState::handleUpdate()\n{\n    return (--m_count == 0) ? 9 : 71;\n}\n\nvoid FireButtonState::reset()\n{\n    m_count = 0;\n}\n\nSprintState::SprintState()\n",
+      "old": " \nSprintState::SprintState()\n"
     }
   ],
   "version": 1

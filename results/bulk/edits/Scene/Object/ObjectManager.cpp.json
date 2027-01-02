@@ -555,6 +555,18 @@
     {
       "new": "    if (projectedStart - object->getPhysicBoundingRadius() > nearestDistance) // [CHOSEN, not recovered] form of the early exit unproven\n",
       "old": "    if (projectedStart - object->getPhysicBoundingRadius() > nearestDistance)\n"
+    },
+    {
+      "new": "    if (!m_allRegisteredObjects.empty())\n    {\n        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << \"objects still registered: \" << m_allRegisteredObjects.size(); // [CHOSEN, not recovered] removed diagnostic, text guessed\n        std::abort();\n    }\n    if (m_quadTreeCuller->getNumberOfObjects())\n        std::abort();\n    if (m_noCollisionGridCuller->getNumberOfObjects())\n        std::abort();\n    if (m_noCollisionQuadTreeCuller->getNumberOfObjects())\n        std::abort();\n    if (m_latencyCompensationCuller->getNumberOfObjects())\n",
+      "old": "    if (!m_allRegisteredObjects.empty()\n        || m_quadTreeCuller->getNumberOfObjects()\n        || m_noCollisionGridCuller->getNumberOfObjects()\n        || m_noCollisionQuadTreeCuller->getNumberOfObjects()\n        || m_latencyCompensationCuller->getNumberOfObjects())\n"
+    },
+    {
+      "new": "        ObjectCache* objectCache = m_objectCache; // [CHOSEN, not recovered] local stands for an inline cache destructor\n        objectCache->deleteAll();\n        delete objectCache;\n",
+      "old": "        m_objectCache->deleteAll();                     \n        delete m_objectCache;\n        m_objectCache = 0;\n"
+    },
+    {
+      "new": "    if (m_gridCuller && m_gridCuller->release() != 0)\n        std::abort();\n    if (m_quadTreeCuller && m_quadTreeCuller->release() != 0)\n        std::abort();\n    if (m_noCollisionGridCuller && m_noCollisionGridCuller->release() != 0)\n        std::abort();\n    if (m_noCollisionQuadTreeCuller && m_noCollisionQuadTreeCuller->release() != 0)\n        std::abort();\n    if (m_latencyCompensationCuller && m_latencyCompensationCuller->release() != 0)\n",
+      "old": "    if ((m_gridCuller && m_gridCuller->release() != 0)\n        || (m_quadTreeCuller && m_quadTreeCuller->release() != 0)\n        || (m_noCollisionGridCuller && m_noCollisionGridCuller->release() != 0)\n        || (m_noCollisionQuadTreeCuller && m_noCollisionQuadTreeCuller->release() != 0)\n        || (m_latencyCompensationCuller && m_latencyCompensationCuller->release() != 0))\n"
     }
   ],
   "version": 1

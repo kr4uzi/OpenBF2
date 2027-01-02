@@ -76,6 +76,30 @@ namespace dice {
 namespace hfe {
 
  
+FireButtonState::FireButtonState()
+{
+    reset();
+}
+
+int FireButtonState::translateMessage(world::TemplateMessage message)
+{
+    if (message != 6)
+        return message;
+    const int wasFiring = m_count > 0;
+    m_count = 2;
+    return wasFiring + 7;
+}
+
+int FireButtonState::handleUpdate()
+{
+    return (--m_count == 0) ? 9 : 71;
+}
+
+void FireButtonState::reset()
+{
+    m_count = 0;
+}
+
 SprintState::SprintState()
 {
     m_constant0 = 0.0f;

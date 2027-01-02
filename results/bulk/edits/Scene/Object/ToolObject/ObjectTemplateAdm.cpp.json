@@ -527,6 +527,22 @@
     {
       "new": "    if (objectTemplate->getFlags() & 1)\n    {\n        if (saved.addUnique(objectTemplate->getName()))  // [CHOSEN, not recovered] name of the inline helper not known\n        {\n            io::File file;\n            std::string::size_type separator = path.rfind('\\\\');\n            if (separator == std::string::npos)\n                separator = path.rfind('/');\n            std::string directory = path.substr(0, separator + 1);\n            makeDirectory(directory);\n            if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))\n                return false;\n            saveTemplateHierarchy(file.getStream(), objectTemplate, saved);\n            return true;\n        }\n    }\n    return false;\n",
       "old": "    if (!(objectTemplate->getFlags() & 1))\n        return false;\n    const std::string& key = objectTemplate->getName();\n    const unsigned int bucket = saved.bucketOf(key);\n    if (saved.exists(key, bucket))\n        return false;\n    saved.insert(key, std::string(), bucket);\n    io::File file;\n    __typeof__(path.rfind('\\\\')) separator = path.rfind('\\\\');\n    if (separator == std::string::npos)\n        separator = path.rfind('/');\n    std::string directory = path.substr(0, separator + 1);\n    makeDirectory(directory);\n    if (!file.open(path, static_cast<io::FileMode>(0), static_cast<io::FileAccess>(2), 0))\n        return false;\n    saveTemplateHierarchy(file.getStream(), objectTemplate, saved);\n    return true;\n"
+    },
+    {
+      "new": "    if (!source.open(path, static_cast<io::FileMode>(2), static_cast<io::FileAccess>(0), 0))\n    {\n        while (false)  // [CHOSEN, not recovered] removed diagnostic, text guessed\n            Debug(DebugTypeError, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] removed diagnostic, type guessed\n                << \"Could not open \" << path;  // [CHOSEN, not recovered] removed diagnostic, text guessed\n        return;\n",
+      "old": "    if (!source.open(path, static_cast<io::FileMode>(2), static_cast<io::FileAccess>(0), 0))\n        return;\n"
+    },
+    {
+      "new": "    }\n    __typeof__(path.rfind('\\\\')) separator = path.rfind('\\\\');\n",
+      "old": "    __typeof__(path.rfind('\\\\')) separator = path.rfind('\\\\');\n"
+    },
+    {
+      "new": "            if (failures++ > 3)\n            {\n                while (false)  // [CHOSEN, not recovered] removed diagnostic, text guessed\n                    Debug(DebugTypeError, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] removed diagnostic, type guessed\n                        << \"Could not read \" << path;  // [CHOSEN, not recovered] removed diagnostic, text guessed\n                break;\n",
+      "old": "            if (failures++ > 3)\n                break;\n"
+    },
+    {
+      "new": "            }\n            continue;\n        }\n",
+      "old": "            continue;\n        }\n"
     }
   ],
   "version": 1

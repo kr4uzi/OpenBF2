@@ -1,4 +1,4 @@
-/* RECON: partial */ #line 1 "Game/Objects/Game/PlayerControlObject.h"
+#line 1 "Game/Objects/Game/PlayerControlObject.h"
  
  
 
@@ -23,25 +23,13 @@ namespace hfe {
  
 struct FireButtonState
 {
-    FireButtonState() /* RECON: unverified */ { reset(); }
+    FireButtonState();
 
-    void reset() /* RECON: unverified */ { m_count = 0; }
+    void reset();
 
-     
-    int translateMessage(int message)
-    /* RECON: unverified */ {
-        if (message != 6)
-            return message;
-        const bool wasFiring = m_count > 0;
-        m_count = 2;
-        return wasFiring ? 8 : 7;
-    }
+    int translateMessage(world::TemplateMessage message);
 
-     
-    int handleUpdate()
-    /* RECON: unverified */ {
-        return (m_count-- == 1) ? 9 : 71;
-    }
+    int handleUpdate();
 
       int m_count;                          
 };

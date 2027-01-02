@@ -11,6 +11,14 @@
     {
       "new": "        if (directory.size() <= script.size())\n            out << \"ObjectTemplate.loadSoundScript \" << script.substr(directory.size(), script.size()) << std::endl;\n        it++;\n",
       "old": "        {\n            const std::string relative(script, directory.size(), script.size());\n            out << \"ObjectTemplate.loadSoundScript \" << relative << std::endl;\n        }\n        ++it;\n"
+    },
+    {
+      "new": "    std::list<std::string>::iterator it = m_soundScripts.begin();\n",
+      "old": "    std::list<std::string>::const_iterator it = m_soundScripts.begin();\n"
+    },
+    {
+      "new": "        out << \"ObjectTemplate.loadSoundScript \" << script.substr(directory.size(), script.size()) << std::endl;\n",
+      "old": "        if (directory.size() <= script.size())\n            out << \"ObjectTemplate.loadSoundScript \" << script.substr(directory.size(), script.size()) << std::endl;\n"
     }
   ],
   "version": 1

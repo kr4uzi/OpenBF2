@@ -91,9 +91,16 @@ public:
             m_buckets[i] = 0;
     }
 
-     
- 
- 
+    Hash(unsigned int maxSize, const HashFunc& hashFunc)  // [CHOSEN, not recovered] separate overload, original may use defaults
+    /* RECON: unverified */ {
+        m_maxSize = maxSize;
+        m_hashFunc = &hashFunc;
+
+        m_buckets = new Node*[m_maxSize];
+        for (unsigned int i = 0; i < m_maxSize; ++i)
+            m_buckets[i] = 0;
+    }
+
     ~Hash()
     /* RECON: unverified */ {
         clear();

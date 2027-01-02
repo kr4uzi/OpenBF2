@@ -716,69 +716,6 @@ void GameServer::handleHudEvent(unsigned int id, EventNode* node, void* data)
 
  
  
-void GameServer::handleEvent(EventCategory category, unsigned int id, EventNode* node, void* data)
-/* RECON: different 33:35035 */ {
-    switch (category)
-    {
-    case ECHud:
-        handleHudEvent(id, node, data);
-        break;
-
-    case ECNetwork:
-        handleNetworkEvent(id, node, data);
-        break;
-
-    case ECCore:
-        switch (id)
-        {
-        case 1:
-        {
-             
-             
-            if (*static_cast<const int*>(data) == 1007
-                && world::playerManager->getLocalHumanPlayer())           
-            {
-                const std::string& name =
-                    settings->stringGet(std::string("GSPlayerName"), std::string("Player"));
-                world::IPlayer* local = world::playerManager->getLocalHumanPlayer();   
-                changePlayerName(local->getId(), name);                   
-            }
-            break;
-        }
-
-        case 9:
-        {
-             
-             
-             
-            typedef std::vector<std::pair<std::string, std::string> > InfoRows;
-            InfoRows& rows = *static_cast<InfoRows*>(data);
-
-            rows.push_back(std::make_pair(std::string("- GameServer -"), std::string("")));
-            rows.push_back(std::make_pair(std::string("# Connected Clients"),
-                                          formatString("%d", getNumberOfConnectedClients())));
-            rows.push_back(std::make_pair(std::string("# Active Ghosts"),
-                                          formatString("%d", getTotalActiveGhosts())));
-            break;
-        }
-
-        case 14:
-             
-             
-             
-             
-            m_abortLoadingLevel = true;                      
-            break;
-
-        default:
-            break;                                           
-        }
-        break;
-
-    default:
-        break;                                               
-    }
-}
 
  
  
@@ -1047,6 +984,63 @@ bool GameServer::isPythonValid()
 void GameServer::setPythonValid(int which, bool valid)
 {
     m_pythonValid[which] = valid;
+}
+
+void GameServer::handleEvent(EventCategory category, unsigned int id, EventNode* node, void* data)  // [CHOSEN, not recovered] function moved here only for register state
+{
+    switch (category)
+    {
+    case ECGameLogic:  // [CHOSEN, not recovered] empty case below 2 proven, value guessed
+        break;
+
+    case ECNetwork:
+        handleNetworkEvent(id, node, data);
+        break;
+
+    case ECCore:
+        switch (id)
+        {
+        case 1:
+        {
+            if (*static_cast<const int*>(data) == 1007
+                && world::playerManager->getLocalHumanPlayer())
+            {
+                changePlayerName(world::playerManager->getLocalHumanPlayer()->getId(),
+                                 settings->stringGet(std::string("GSPlayerName"),
+                                                     std::string("Player")));
+            }
+            break;
+        }
+
+        case 9:
+        {
+            typedef std::vector<std::pair<std::string, std::string> > InfoRows;
+            InfoRows& rows = *static_cast<InfoRows*>(data);
+
+            rows.push_back(std::make_pair(std::string("- GameServer -"), std::string("")));
+            rows.push_back(std::make_pair(std::string("# Connected Clients"),
+                                          formatString("%d", getNumberOfConnectedClients())));
+            rows.push_back(std::make_pair(std::string("# Active Ghosts"),
+                                          formatString("%d", getTotalActiveGhosts())));
+            break;
+        }
+
+        case 14:
+            m_abortLoadingLevel = true;
+            break;
+
+        default:
+            break;
+        }
+        break;
+
+    case ECHud:
+        handleHudEvent(id, node, data);
+        break;
+
+    default:
+        break;
+    }
 }
 
  

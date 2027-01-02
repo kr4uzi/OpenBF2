@@ -1558,6 +1558,118 @@ static void applyAccumulatedImpulse(IPhysicsNode* node, const Vec3& at, const Ve
  
  
  
+static inline Vec3 soldierVecNegate(const Vec3& v)  // [CHOSEN, not recovered] invented helper and name
+/* RECON: unverified */ {
+    return Vec3(-v.x, -v.y, -v.z);
+}
+
+static inline void soldierVecMultiply(Vec3& v, float scale)  // [CHOSEN, not recovered] invented helper and name
+/* RECON: unverified */ {
+    v.x *= scale;
+    v.y *= scale;
+    v.z *= scale;
+}
+
+static inline void soldierVecProject(Vec3& v, const Vec3& normal)  // [CHOSEN, not recovered] invented helper and name
+/* RECON: unverified */ {
+    const float* const n = &normal.x;  // [CHOSEN, not recovered] float pointer read chosen for load order
+    float x = n[0];  // [CHOSEN, not recovered] local reused for product by trial
+    const float lengthSq = x * x + n[1] * n[1] + n[2] * n[2];
+    if (fabsf(lengthSq) <= FLT_EPSILON)
+    {
+        v.set(0.0f, 0.0f, 0.0f);
+    }
+    else
+    {
+        Vec3 scaled(normal);  // [CHOSEN, not recovered] copy then scale chosen by trial
+        x *= v.x;  // [CHOSEN, not recovered] local reused for product by trial
+        const float dot = x + v.y * n[1] + v.z * n[2];
+        soldierVecMultiply(scaled, dot / lengthSq);  // [CHOSEN, not recovered] call to invented helper
+        soldierVecAssign(v, scaled);  // [CHOSEN, not recovered] call to invented helper
+    }
+}
+
+static inline Vec3 soldierVecMinus(const Vec3& left, const Vec3& right)  // [CHOSEN, not recovered] invented helper and name
+/* RECON: unverified */ {
+    const float* const a = &left.x;  // [CHOSEN, not recovered] float pointer read chosen for load order
+    const float* const b = &right.x;  // [CHOSEN, not recovered] float pointer read chosen for load order
+    return Vec3(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+static inline int soldierVecLimit(Vec3& v, float maxLength)  // [CHOSEN, not recovered] invented helper and name
+/* RECON: unverified */ {
+    const float lengthSq = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (lengthSq > maxLength * maxLength && lengthSq > 0.0000010000001f)  // [CHOSEN, not recovered] threshold constant not proven by listing
+    {
+        const float length = sqrtf(lengthSq);
+        soldierVecMultiply(v, fabsf(maxLength) / length);  // [CHOSEN, not recovered] call to invented helper
+        return 1;
+    }
+    return 0;
+}
+
+void SoldierResponsePhysics::addFriction(IPhysicsNode* node)  // [CHOSEN, not recovered] place in file chosen for register state
+{
+    if (!m_enabled)
+        return;
+
+    if (!((m_byteFA && getPermanentGrip()) || m_isFloating))
+    {
+        m_frictionFlags = 1;
+        return;
+    }
+
+    Vec3 tangential;
+    Vec3 demand;
+    Vec3 work;
+    Vec3 speed;
+    const Vec3& normal = m_feetContactNormal;  // [CHOSEN, not recovered] named reference chosen for early address
+
+    const float n = (&m_feetContactNormal.x)[1];  // [CHOSEN, not recovered] float pointer read chosen for load order
+    const float n5 = n * (n * n * (n * n));
+    const float staticCap = m_averageFriction * 7.1999998f * 9.8199997f * n5 / 30.0f;  // [CHOSEN, not recovered] friction constants not proven by listing
+    const float kineticCap = m_averageFriction * 4.8000002f * 9.8199997f * n5 / 30.0f;  // [CHOSEN, not recovered] friction constants not proven by listing
+
+    soldierVecAssign(speed, soldierVecMinus(m_positionalAdjusts3, m_surfacePositionalSpeed));  // [CHOSEN, not recovered] calls to invented helpers
+    speed.y += static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity() / 30.0f;
+
+    soldierVecAssign(work, speed);  // [CHOSEN, not recovered] call to invented helper
+    soldierVecProject(speed, normal);  // [CHOSEN, not recovered] call to invented helper
+    soldierVecAssign(tangential, soldierVecMinus(work, speed));  // [CHOSEN, not recovered] calls to invented helpers
+
+    if (m_averageResistance > 0.0f)
+        node->addAccelerationAtRelativePosition(
+            Vec3::getZero(), soldierVecNegate(tangential).scaledBy(m_averageResistance));  // [CHOSEN, not recovered] call to invented helper
+
+    if (m_frictionFlags & 0x40)
+    {
+        soldierVecAssign(demand, soldierVecNegate(tangential));  // [CHOSEN, not recovered] calls to invented helpers
+        const bool clipped = soldierVecLimit(demand, staticCap) != 0;  // [CHOSEN, not recovered] named result, call to invented helper
+        if (clipped == true)  // [CHOSEN, not recovered] comparison form chosen for branch layout
+        {
+            m_frictionFlags &= ~0x40;
+            soldierVecAssign(work, demand);  // [CHOSEN, not recovered] call to invented helper
+            soldierVecLimit(work, kineticCap);  // [CHOSEN, not recovered] call to invented helper
+            soldierVecAssign(demand, work);  // [CHOSEN, not recovered] call to invented helper
+        }
+    }
+    else
+    {
+        soldierVecAssign(demand, soldierVecNegate(tangential));  // [CHOSEN, not recovered] calls to invented helpers
+        if (!soldierVecLimit(demand, kineticCap))  // [CHOSEN, not recovered] call to invented helper
+            m_frictionFlags |= 0x40;
+    }
+
+    soldierVecMultiply(demand, 30.0f);  // [CHOSEN, not recovered] call to invented helper
+
+    soldierVecSet(work, node->getAbsolutePosition());  // [CHOSEN, not recovered] call to invented helper
+    node->addFrictionAtAbsolutePosition(work, demand);
+
+    soldierVecStore(m_surfacePositionalSpeed, 0.0f, 0.0f, 0.0f);  // [CHOSEN, not recovered] call to invented helper
+    m_contactCount = 0;
+    soldierVecStore(m_positionalAdjusts3, 0.0f, 0.0f, 0.0f);  // [CHOSEN, not recovered] call to invented helper
+}
+
 void SoldierResponsePhysics::solveImpulse(IPhysicsNode* node)
 /* RECON: different 33:40603 */ {
     if (!m_enabled)
@@ -1901,160 +2013,6 @@ void SoldierResponsePhysics::checkIfCrushedByVehicle()
  
  
  
-void SoldierResponsePhysics::addFriction(IPhysicsNode* node)
-/* RECON: different 33:52606 */ {
-    if (!m_enabled)
-        return;
-
-    if (!((m_byteFA && getPermanentGrip()) || m_isFloating))                
-    {
-        m_frictionFlags = 1;
-        return;
-    }
-
-    const float friction = m_averageFriction;
-#if DEDICATED && !defined(_MSC_VER)
-    
-    const float staticCap=soldier_arithmetic::frictionCap(friction,m_feetContactNormal.y,false);
-    const float kineticCap=soldier_arithmetic::frictionCap(friction,m_feetContactNormal.y,true);
-    Vec3 relative(((float)((((m_positionalAdjusts3.x))-((m_surfacePositionalSpeed.x))))),
-        ((float)((((m_positionalAdjusts3.y))-((m_surfacePositionalSpeed.y))))),
-        ((float)((((m_positionalAdjusts3.z))-((m_surfacePositionalSpeed.z))))));
-    const float gravity=(static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity());
-    const float liveY=((((gravity)/((30))))+((relative.y)));
-    relative.y=((float)(liveY));
-    const float nx=(m_feetContactNormal.x),ny=(m_feetContactNormal.y),nz=(m_feetContactNormal.z);
-    const float nn=((((((ny)*(ny)))+(((nx)*(nx)))))+(((nz)*(nz))));
-    Vec3 alongNormal(0,0,0);
-    if (!(((FLT_EPSILON))>=(fabsf(nn)))) {
-        const float dot=((((((liveY)*(ny)))+(((nx)*((relative.x))))))+((((relative.z))*(nz))));
-        const float k=((dot)/(nn));
-        alongNormal=Vec3(((float)(((nx)*(k)))),((float)(((ny)*(k)))),((float)(((nz)*(k)))));
-    }
-    const float tx=(((relative.x))-((alongNormal.x))),ty=(((relative.y))-((alongNormal.y))),tz=(((relative.z))-((alongNormal.z)));
-    const Vec3 tangential(((float)(tx)),((float)(ty)),((float)(tz)));
-    if (m_averageResistance>0) {
-        const Vec3 resistance(((float)(((-tx)*((m_averageResistance))))),((float)(((-ty)*((m_averageResistance))))),
-            ((float)((((m_averageResistance))*(-tz)))));
-        node->addAccelerationAtRelativePosition(Vec3::getZero(),resistance);
-    }
-    Vec3 demand(-tangential.x,-tangential.y,-tangential.z);
-    if (m_frictionFlags&0x40) {
-        if (soldier_arithmetic::clipFriction(demand,staticCap)) {
-            m_frictionFlags=static_cast<unsigned char>(m_frictionFlags&~0x40u);
-            soldier_arithmetic::clipFriction(demand,kineticCap);
-        }
-    } else if (!soldier_arithmetic::clipFriction(demand,kineticCap)) {
-        m_frictionFlags=static_cast<unsigned char>(m_frictionFlags|0x40u);
-    }
-    demand.x=((float)((((demand.x))*((30))))); demand.y=((float)((((demand.y))*((30)))));
-    demand.z=((float)((((30))*((demand.z)))));
-#else
-    const float n = m_feetContactNormal.y;
-    const float n5 = n * (n * n * (n * n));
-    const float staticCap  = friction * 7.1999998f * 9.8199997f * n5 / 30.0f;
-    const float kineticCap = friction * 4.8000002f * 9.8199997f * n5 / 30.0f;
-
-    Vec3 relative;
-    relative.x = m_positionalAdjusts3.x - m_surfacePositionalSpeed.x;
-    relative.y = m_positionalAdjusts3.y - m_surfacePositionalSpeed.y;
-    relative.z = m_positionalAdjusts3.z - m_surfacePositionalSpeed.z;
-    relative.y += static_cast<IPhysicsSystem*>(basicPhysicsSystem)->getGravity() / 30.0f;    
-
-     
-    Vec3 alongNormal;
-    const float nn = m_feetContactNormal.y * m_feetContactNormal.y
-                   + m_feetContactNormal.x * m_feetContactNormal.x
-                   + m_feetContactNormal.z * m_feetContactNormal.z;
-    if (fabsf(nn) > FLT_EPSILON)
-    {
-        const float k = (relative.y * m_feetContactNormal.y
-                         + m_feetContactNormal.x * relative.x
-                         + relative.z * m_feetContactNormal.z) / nn;
-        alongNormal.x = m_feetContactNormal.x * k;
-        alongNormal.y = m_feetContactNormal.y * k;
-        alongNormal.z = m_feetContactNormal.z * k;
-    }
-    else
-    {
-        alongNormal.x = alongNormal.y = alongNormal.z = 0.0f;
-    }
-
-    Vec3 tangential;
-    tangential.x = relative.x - alongNormal.x;
-    tangential.y = relative.y - alongNormal.y;
-    tangential.z = relative.z - alongNormal.z;
-
-    if (m_averageResistance > 0.0f)
-    {
-        Vec3 resistance;
-        resistance.x = -tangential.x * m_averageResistance;
-        resistance.y = -tangential.y * m_averageResistance;
-        resistance.z = m_averageResistance * -tangential.z;
-        node->addAccelerationAtRelativePosition(Vec3::getZero(), resistance);    
-    }
-
-    Vec3 demand;
-    demand.x = -tangential.x;
-    demand.y = -tangential.y;
-    demand.z = -tangential.z;
-
-    if ((m_frictionFlags & 0x40) != 0)
-    {
-         
-        const float sq = demand.z * demand.z + demand.y * demand.y + demand.x * demand.x;
-        bool broke = false;
-        if (sq > staticCap * staticCap && sq > 0.0000010000001f)
-        {
-            broke = true;
-            const float s = fabsf(staticCap) / sqrtf(sq);
-            demand.x = demand.x * s;
-            demand.y = demand.y * s;
-            demand.z = s * demand.z;
-        }
-        if (broke)
-        {
-            m_frictionFlags = static_cast<unsigned char>(m_frictionFlags & ~0x40u);
-            const float sq2 = demand.z * demand.z + demand.y * demand.y + demand.x * demand.x;
-            if (sq2 > kineticCap * kineticCap && sq2 > 0.0000010000001f)
-            {
-                const float s = fabsf(kineticCap) / sqrtf(sq2);
-                demand.x = demand.x * s;
-                demand.y = demand.y * s;
-                demand.z = s * demand.z;
-            }
-        }
-    }
-    else
-    {
-         
-        const float sq = demand.z * demand.z + demand.y * demand.y + demand.x * demand.x;
-        if (sq <= kineticCap * kineticCap || sq <= 0.0000010000001f)
-        {
-            m_frictionFlags = static_cast<unsigned char>(m_frictionFlags | 0x40u);
-        }
-        else
-        {
-            const float s = fabsf(kineticCap) / sqrtf(sq);
-            demand.x = demand.x * s;
-            demand.y = demand.y * s;
-            demand.z = s * demand.z;
-        }
-    }
-
-    demand.x = demand.x * 30.0f;
-    demand.y = demand.y * 30.0f;
-    demand.z = 30.0f * demand.z;
-#endif
-
-    Vec3 at = node->getAbsolutePosition();                                 
-    node->addFrictionAtAbsolutePosition(at, demand);                       
-
-    zero(m_surfacePositionalSpeed);
-    m_contactCount = 0;
-    zero(m_positionalAdjusts3);
 }
-
-}  
-}  
-}  
+}
+}

@@ -207,10 +207,10 @@ float* const g_soldierRadiusVar =
     Vars::getFloat("coll-soldier-radius", 0.25f);
  
  
-float* const g_soldierManDownSpeedVar =
-    Vars::getFloat("soldier-mandown-speed", 3.0f);
-float* const g_soldierManDownRotSpeedVar =
-    Vars::getFloat("soldier-mandown-rotspeed", 1.4f);                        
+} } } } namespace {
+float* const g_manDownHeadInterpolateSpeed = dice::hfe::Vars::getFloat("soldier-mandown-speed", 3.0f); // [CHOSEN, not recovered] variable name and default not proven
+float* const g_manDownRotInterpolateSpeed = dice::hfe::Vars::getFloat("soldier-mandown-rotspeed", 1.4f); // [CHOSEN, not recovered] variable name and default not proven
+} namespace dice { namespace hfe { namespace world { namespace {
 
  
 float g_poseTransitionTableStorage[49];               
@@ -1961,19 +1961,81 @@ void Soldier::releaseAnimation()
 
  
  
+namespace {
+class FrameMatrix // [CHOSEN, not recovered] helper class and its names invented
+{
+public:
+    FrameMatrix() /* RECON: unverified */ {} // [CHOSEN, not recovered] zeroed rows are proven, form guessed
+
+    void setIdentity() // [CHOSEN, not recovered] helper name guessed
+    /* RECON: unverified */ {
+        m_row[0].x = 1.0f; m_row[0].y = 0.0f; m_row[0].z = 0.0f; m_row[0].w = 0.0f;
+        m_row[1].x = 0.0f; m_row[1].y = 1.0f; m_row[1].z = 0.0f; m_row[1].w = 0.0f;
+        m_row[2].x = 0.0f; m_row[2].y = 0.0f; m_row[2].z = 1.0f; m_row[2].w = 0.0f;
+        m_row[3].x = 0.0f; m_row[3].y = 0.0f; m_row[3].z = 0.0f; m_row[3].w = 1.0f;
+    }
+
+    void setPosition(float x, float y, float z) // [CHOSEN, not recovered] helper name and arguments guessed
+    /* RECON: unverified */ {
+        m_row[3].x = x;
+        m_row[3].y = y;
+        m_row[3].z = z;
+    }
+
+    void transformPoint(Vec3& point) const // [CHOSEN, not recovered] helper name guessed
+    /* RECON: unverified */ {
+        const float x = m_row[0].x * point.x + m_row[1].x * point.y + m_row[2].x * point.z + m_row[3].x;
+        const float y = m_row[0].y * point.x + m_row[1].y * point.y + m_row[2].y * point.z + m_row[3].y;
+        const float z = m_row[0].z * point.x + m_row[1].z * point.y + m_row[2].z * point.z + m_row[3].z;
+        point.x = x;
+        point.y = y;
+        point.z = z;
+    }
+
+    const Mat4& matrix() const /* RECON: unverified */ { return reinterpret_cast<const Mat4&>(*this); } // [CHOSEN, not recovered] helper invented
+
+protected:
+    anim::MatrixRow m_row[4]; // [CHOSEN, not recovered] row type borrowed from Skeleton.h
+};
+
+class IdentityFrameMatrix : public FrameMatrix // [CHOSEN, not recovered] helper class and its name invented
+{
+public:
+    IdentityFrameMatrix() /* RECON: unverified */ { m_row[0].x = m_row[1].y = m_row[2].z = m_row[3].w = 1.0f; } // [CHOSEN, not recovered] second constructor form guessed
+};
+
+inline Vec3 difference(const Vec3& a, Vec3& b) // [CHOSEN, not recovered] helper name and non-const operand guessed
+/* RECON: unverified */ {
+    float* const values = &b.x; // [CHOSEN, not recovered] pointer access chosen for load order
+    return Vec3(a.x - values[0], a.y - values[1], a.z - values[2]); // [CHOSEN, not recovered] pointer access chosen for load order
+}
+
+inline Vec3 scaled(const Vec3& v, float scale) // [CHOSEN, not recovered] helper name guessed
+/* RECON: unverified */ {
+    return Vec3(v.x * scale, v.y * scale, v.z * scale);
+}
+
+inline void addTo(Vec3& v, const Vec3& delta) // [CHOSEN, not recovered] helper name guessed
+/* RECON: unverified */ {
+    float* const values = &v.x; // [CHOSEN, not recovered] pointer access chosen for store order
+    values[0] += delta.x; // [CHOSEN, not recovered] pointer access chosen for store order
+    values[1] += delta.y; // [CHOSEN, not recovered] pointer access chosen for store order
+    values[2] += delta.z; // [CHOSEN, not recovered] pointer access chosen for store order
+}
+}
+
 void Soldier::handleFrameUpdate(float deltaTime)
-/* RECON: different 33:40013 */ {
+/* RECON: unverified 33:40013 */ {
     typedef object_detail::LayoutAccess L;
 
     if (m_ragDoll)
     {
-        Mat4 transformation = Mat4::getIdentity();
-        transformation.m[12] = m_ragDoll->m_position.x;
-        transformation.m[13] = m_ragDoll->m_position.y;
-        transformation.m[14] = m_ragDoll->m_position.z;
-        setAbsoluteTransformation(transformation);
+        FrameMatrix transformation; // [CHOSEN, not recovered] invented helper type
+        transformation.setIdentity(); // [CHOSEN, not recovered] invented helper call
+        transformation.setPosition(m_ragDoll->m_position.x, m_ragDoll->m_position.y, m_ragDoll->m_position.z); // [CHOSEN, not recovered] invented helper call
+        setAbsoluteTransformation(transformation.matrix()); // [CHOSEN, not recovered] invented helper call
 
-         
+
         L::interpolationTransformation(this) = 0;
         if (m_ragDoll->m_awake)
             updateGeometry();
@@ -1984,54 +2046,24 @@ void Soldier::handleFrameUpdate(float deltaTime)
             static_cast<anim::Skeleton*>(*reinterpret_cast<void**>(
                 reinterpret_cast<unsigned char*>(&m_animSkeleton)
                 + 2 * sizeof(void*) * m_characterMode));
-        const Vec3 local(
-            skeleton->m_transforms[47].m[12],
-            skeleton->m_transforms[47].m[13],
-            skeleton->m_transforms[47].m[14]
-        );
+        IdentityFrameMatrix frame; // [CHOSEN, not recovered] invented helper type
+        const Mat4& head = skeleton->m_transforms[47];
+        Vec3 position(head.m[12], head.m[13], head.m[14]);
         const Mat4& absolute = getAbsoluteTransformation();
-#if DEDICATED && !defined(_MSC_VER)
-         
-         
-        Mat4 frame=Mat4::getIdentity();
-        frame.m[12]=absolute.m[12]; frame.m[13]=absolute.m[13]; frame.m[14]=absolute.m[14];
-        const __typeof__(soldier_contact_arithmetic::transformed(frame.m,local)) world = soldier_contact_arithmetic::transformed(frame.m,local);
-#else
-        Vec3 world;
-        world.x = local.z * absolute.m[8]  + local.y * absolute.m[4]
-                + local.x * absolute.m[0]  + absolute.m[12];
-        world.y = local.z * absolute.m[9]  + local.y * absolute.m[5]
-                + local.x * absolute.m[1]  + absolute.m[13];
-        world.z = local.z * absolute.m[10] + local.y * absolute.m[6]
-                + local.x * absolute.m[2]  + absolute.m[14];
-#endif
+        frame.setPosition(absolute.m[12], absolute.m[13], absolute.m[14]); // [CHOSEN, not recovered] invented helper call
+        frame.transformPoint(position); // [CHOSEN, not recovered] invented helper call
 
         if (m_ragDoll->m_awake)
         {
-#if DEDICATED && !defined(_MSC_VER)
-            const __typeof__((((deltaTime))*((*g_soldierManDownSpeedVar)))) factor = (((deltaTime))*((*g_soldierManDownSpeedVar)));
-            m_float318=soldier_animation_arithmetic::blend(world.x,m_float318,factor);
-            m_float31C[0]=soldier_animation_arithmetic::blend(world.y,m_float31C[0],factor);
-            m_float31C[1]=soldier_animation_arithmetic::blend(world.z,m_float31C[1],factor);
-#else
-            const float factor = deltaTime * *g_soldierManDownSpeedVar;
-            m_float318     = (world.x - m_float318)     * factor + m_float318;
-            m_float31C[0] = (world.y - m_float31C[0]) * factor + m_float31C[0];
-            m_float31C[1] = (world.z - m_float31C[1]) * factor + m_float31C[1];
-#endif
+            Vec3& current = reinterpret_cast<Vec3&>(m_float318); // [CHOSEN, not recovered] three floats viewed as vector
+            const float factor = deltaTime * *g_manDownHeadInterpolateSpeed;
+            addTo(current, scaled(difference(position, current), factor)); // [CHOSEN, not recovered] invented helper calls
         }
 
-#if DEDICATED && !defined(_MSC_VER)
-        const __typeof__((((deltaTime))*((*g_soldierManDownRotSpeedVar)))) rotationFactor = (((deltaTime))*((*g_soldierManDownRotSpeedVar)));
-        m_float324=soldier_animation_arithmetic::blend((m_float330),m_float324,rotationFactor);
-        m_float328[0]=soldier_animation_arithmetic::blend((m_float334[0]),m_float328[0],rotationFactor);
-        m_float328[1]=soldier_animation_arithmetic::blend((m_float334[1]),m_float328[1],rotationFactor);
-#else
-        const float rotationFactor = deltaTime * *g_soldierManDownRotSpeedVar;
-        m_float324     = (m_float330     - m_float324)     * rotationFactor + m_float324;
-        m_float328[0] = (m_float334[0] - m_float328[0]) * rotationFactor + m_float328[0];
-        m_float328[1] = (m_float334[1] - m_float328[1]) * rotationFactor + m_float328[1];
-#endif
+        Vec3& rotation = reinterpret_cast<Vec3&>(m_float324); // [CHOSEN, not recovered] three floats viewed as vector
+        const Vec3& wanted = reinterpret_cast<const Vec3&>(m_float330); // [CHOSEN, not recovered] three floats viewed as vector
+        const float rotationFactor = deltaTime * *g_manDownRotInterpolateSpeed;
+        addTo(rotation, scaled(difference(wanted, rotation), rotationFactor)); // [CHOSEN, not recovered] invented helper calls
 
         if (m_ragDoll->m_settled && m_dword224 == 0)
             m_dword224 = WorldPref::getTickCount();
@@ -2047,21 +2079,12 @@ void Soldier::handleFrameUpdate(float deltaTime)
         }
         else
         {
-            const bool gasMaskOn = getOccupingPlayer()->getIsGasMaskOn();
-            getOccupingPlayer()->setGasMaskHudItem(gasMaskOn);
-            const bool nightVisionOn = getOccupingPlayer()->getNightVision();
-            getOccupingPlayer()->setVisualNightVision(nightVisionOn);
+            getOccupingPlayer()->setGasMaskHudItem(getOccupingPlayer()->getIsGasMaskOn());
+            getOccupingPlayer()->setVisualNightVision(getOccupingPlayer()->getNightVision());
             m_deployAnimationActive = false;
             m_byte384 = false;
 
-            IPlayerControlObject* pco = 0;
-            for (IObject* node = this; node; node = node->getParent())
-            {
-                pco = static_cast<IPlayerControlObject*>(
-                    node->queryInterface(IID_IPlayerControlObject));
-                if (pco)
-                    break;
-            }
+            IPlayerControlObject* const pco = findPcoInParents(this);
             if (pco)
             {
                 IObject* const weapon = pco->getActiveWeapon(0);

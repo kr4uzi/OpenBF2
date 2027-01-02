@@ -163,10 +163,12 @@ bool SettingsManagerBase::load(const std::string& file) // [CHOSEN, not recovere
 
 bool SettingsManagerBase::registerUserVar(const std::string& name, bool save, VariableSet set)
 /* RECON: different 33:62164 */ {
+    BF_ASSERT(!name.empty()); // [CHOSEN, not recovered] frame shows compiled-out Debug, condition guessed
+
     if (m_registeredVars.find(name) != m_registeredVars.end())
     {
         Debug(DEBUGTYPE_6, "IO/SettingsManager.cpp", 115)
-            << "Var " << name << " is already registred";             
+            << "Var " << name << " is already registred";
         return false;
     }
 
@@ -174,10 +176,15 @@ bool SettingsManagerBase::registerUserVar(const std::string& name, bool save, Va
 
     if (save)
     {
-        if (m_variableSets.find(set) == m_variableSets.end())
-            m_variableSets.insert(std::make_pair(set, std::set<std::string>()));
+        std::map<VariableSet, std::set<std::string> >::iterator group = m_variableSets.find(set);
+        if (group == m_variableSets.end())
+        {
+            std::set<std::string> names;
+            m_variableSets.insert(std::make_pair(set, names));
+        }
 
-        m_variableSets.find(set)->second.insert(name);
+        group = m_variableSets.find(set);
+        group->second.insert(name);
     }
 
     return true;

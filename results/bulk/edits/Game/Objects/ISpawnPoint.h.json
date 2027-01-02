@@ -3,6 +3,10 @@
     {
       "new": "",
       "old": "protected:\n    ~ISpawnPoint() {}\n"
+    },
+    {
+      "new": "    virtual Vec3  getSpawnRotation() = 0;                             \n",
+      "old": "    virtual const Vec3& getSpawnRotation() = 0;                       \n"
     }
   ],
   "version": 1

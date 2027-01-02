@@ -142,15 +142,15 @@ typedef Vec4 Vec4;
  
  
 
-void vec3ToVec2XZ(const Vec3& in, Vec2& out);
-void vec2ToVec3XZ(const Vec2& in, Vec3& out);
+Vec2& vec3ToVec2XZ(const Vec3& in, Vec2& out);
+Vec3& vec2ToVec3XZ(const Vec2& in, Vec3& out);
  
  
  
-void vec3ToVec2XY(const Vec3& in, Vec2& out);
-void vec2ToVec3XY(const Vec2& in, Vec3& out);
-void vec3ToVec2YZ(const Vec3& in, Vec2& out);
-void vec2ToVec3YZ(const Vec2& in, Vec3& out);
+Vec2& vec3ToVec2XY(const Vec3& in, Vec2& out);
+Vec3& vec2ToVec3XY(const Vec2& in, Vec3& out);
+Vec2& vec3ToVec2YZ(const Vec3& in, Vec2& out);
+Vec3& vec2ToVec3YZ(const Vec2& in, Vec3& out);
  
 void addVec3ToVec2XZ(const Vec3& in, Vec2& out);
  

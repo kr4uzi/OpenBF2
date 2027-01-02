@@ -29,6 +29,11 @@
 #include "../Platform/X87Compat.h"
 #include "ResponseArithmetic.h"
 
+namespace {
+float  s_edgeCollisionLimitValue = 0.866f; // [CHOSEN, not recovered] name and value of the limit guessed
+float* g_edgeCollisionLimit = &s_edgeCollisionLimitValue; // [CHOSEN, not recovered] pointer proven, its initialiser guessed
+}
+
 namespace dice {
 namespace hfe {
 extern ClassManager* classManager;
@@ -47,8 +52,7 @@ bool  s_sphereExpandedEdges   = true;
 bool  s_sphereFacePass        = true;
 bool  s_debugDrawHitFace      = false;
 float s_sphereStationarySpeed = 0.01f;
-float s_edgeMaxNormalY        = 0.86602539f;
-}  
+}
 std::vector<const BspNode::Face*> CollisionMeshTemplate::m_temporaryFaces;
 
  
@@ -117,7 +121,7 @@ void CollisionMeshTemplate::createMaterialMapping(const IObjectTemplate* objectT
         m_materialIndex[i] = static_cast<unsigned short>((*materials)[i].second);
 }
 
- 
+
 const CollisionLod* CollisionMeshTemplate::getValidLod(int geom, int lod) const
 /* RECON: different 33:13861 */ {
     const CollisionGeom& g = m_lods[geom];
@@ -130,8 +134,89 @@ const CollisionLod* CollisionMeshTemplate::getValidLod(int geom, int lod) const
     return g.lods[slot];
 }
 
- 
- 
+void CollisionMeshTemplate::buildEdgeInfo() // [CHOSEN, not recovered] exact place before isGeomValid guessed
+/* RECON: different 33:59254 */ {
+    for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
+    {
+        if (!isGeomValid(geom))
+            continue;
+
+        for (unsigned int lod = 1; lod < 2; ++lod)
+        {
+            if (!isLodValid(geom, lod))
+                continue;
+            getValidLod(geom, lod);
+            bool degenerateSeen = false;
+            const CollisionFace* faces = getFaceVector(geom, lod);
+            const Vec3* verts = getVertexVector(geom, lod);
+            const unsigned int faceCount = getFaceCount(geom, lod);
+            for (unsigned int j = 0; j < faceCount; ++j)
+            {
+                int idx[3];
+                Vec3 v[3];
+                for (int i = 0; i < 3; ++i)
+                {
+                    idx[i] = reinterpret_cast<const unsigned short*>(&faces[j])[i];
+                    v[i].set(&verts[idx[i]].x);
+                }
+
+                const Vec3 e1(v[1].x - v[0].x, v[1].y - v[0].y, v[1].z - v[0].z);
+                const float len1 = sqrtf(e1.x * e1.x + e1.y * e1.y + e1.z * e1.z);
+                const Vec3 e2(v[2].x - v[0].x, v[2].y - v[0].y, v[2].z - v[0].z);
+                const float len2 = sqrtf(e2.x * e2.x + e2.y * e2.y + e2.z * e2.z);
+
+                Vec3 normal;
+                if (len1 <= 0.0001f || len2 <= 0.0001f) // [CHOSEN, not recovered] threshold value not proven by listing
+                {
+                    if (!degenerateSeen)
+                    {
+                        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "Degenerated face in collision mesh, face " << j; // [CHOSEN, not recovered] removed diagnostic, text guessed
+                        degenerateSeen = true;
+                    }
+                    normal.set(0.0f, 1.0f, 0.0f);
+                }
+                else
+                {
+                    normal.x = e1.y * e2.z - e1.z * e2.y;
+                    normal.y = e1.z * e2.x - e1.x * e2.z;
+                    normal.z = e1.x * e2.y - e1.y * e2.x;
+                    const float lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+                    if (!(fabsf(lengthSquared - 1.0f) < FLT_EPSILON)) // [CHOSEN, not recovered] epsilon value not proven by listing
+                    {
+                        if (fabsf(lengthSquared) < FLT_EPSILON) // [CHOSEN, not recovered] epsilon value not proven by listing
+                        {
+                            normal.set(0.0f, 0.0f, 0.0f);
+                        }
+                        else
+                        {
+                            const float inverse = 1.0f / sqrtf(lengthSquared);
+                            normal.x *= inverse;
+                            normal.y *= inverse;
+                            normal.z *= inverse;
+                        }
+                    }
+                }
+
+                if (lod == 1)
+                {
+                    if (fabsf(normal.y) <= *g_edgeCollisionLimit)
+                    {
+                        addEdgeIndex(geom, 1, idx[0]);
+                        addEdgeIndex(geom, 1, idx[1]);
+                        addEdgeIndex(geom, 1, idx[1]);
+                        addEdgeIndex(geom, 1, idx[2]);
+                        addEdgeIndex(geom, 1, idx[2]);
+                        addEdgeIndex(geom, 1, idx[0]);
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+
+
  
  
  
@@ -874,119 +959,7 @@ void CollisionMeshTemplate::destroyDebugMeshes(bool)
     }
 }
 
- 
- 
- 
-void CollisionMeshTemplate::buildEdgeInfo()
-/* RECON: different 33:59254 */ {
-    for (unsigned int geom = 0; geom < m_lods.size(); ++geom)
-    {
-        if (!isGeomValid(static_cast<int>(geom)))
-            continue;
-         
-         
-        for (int lod = 1; lod <= 1; ++lod)
-        {
-            if (!isLodValid(static_cast<int>(geom), lod))
-                continue;
-            (void)getValidLod(static_cast<int>(geom), lod);
-            bool degenerateSeen = false;
-            const CollisionFace* faces = getFaceVector(static_cast<int>(geom), lod);
-            const Vec3* verts = getVertexVector(static_cast<int>(geom), lod);
-            const unsigned int faceCount = static_cast<unsigned int>(getFaceCount(static_cast<int>(geom), lod));
-            for (unsigned int j = 0; j < faceCount; ++j)
-            {
-                const CollisionFace& f = faces[j];
-#if DEDICATED && !defined(_MSC_VER)
-                const int idx[3]={static_cast<unsigned short>(f.v0),static_cast<unsigned short>(f.v1),static_cast<unsigned short>(f.v2)};  
-                const Vec3 p0=verts[idx[0]],p1=verts[idx[1]],p2=verts[idx[2]];  
-#else
-                const int idx[3] = { f.v0, f.v1, f.v2 };
-                const Vec3& p0 = verts[idx[0]];
-                const Vec3& p1 = verts[idx[1]];
-                const Vec3& p2 = verts[idx[2]];
-#endif
-#if DEDICATED && !defined(_MSC_VER)
-                 
-                 
-                
-                const float dx=(((p1.x))-((p0.x))),dy=(((p1.y))-((p0.y))),dz=(((p1.z))-((p0.z)));
-                const Vec3 e1(((float)(dx)),((float)(dy)),((float)(dz)));
-                const float sq1=((((dz)*(dz)))+(((((dy)*(dy)))+(((dx)*(dx))))));
-                float len1=sqrtf(sq1);
-                if (((len1)!=(len1))) len1=(::sqrtf(((float)(sq1))));
-                const float ex=(((p2.x))-((p0.x))),ey=(((p2.y))-((p0.y))),ez=(((p2.z))-((p0.z)));
-                const Vec3 e2(((float)(ex)),((float)(ey)),((float)(ez)));
-                const float sq2=((((((ey)*(ey)))+(((ex)*(ex)))))+(((ez)*(ez))));
-                float len2=sqrtf(sq2);
-                if (((len2)!=(len2))) { len1=(((float)(len1))); len2=(::sqrtf(((float)(sq2)))); }
-                float ny;
-                if (!(((0.000099999997f))>=(len1)) && !(((0.000099999997f))>=(len2))) {
-                    const float nx=(((((e1.y))*((e2.z))))-((((e1.z))*((e2.y)))));
-                    const float cy=(((((e1.z))*((e2.x))))-((((e2.z))*((e1.x)))));
-                    const float nz=(((((e2.y))*((e1.x))))-((((e2.x))*((e1.y)))));
-                    const Vec3 normal(((float)(nx)),((float)(cy)),((float)(nz)));
-                    const float l2=((((nz)*(nz)))+(((((cy)*(cy)))+(((nx)*(nx))))));
-                    ny=normal.y;
-                    if (!(((FLT_EPSILON))>((std::fabs(((float)(((l2)-((1)))))))))) {
-                        if ((((FLT_EPSILON))>(fabsf(l2)))) ny=0;
-                        else {
-                            float root=sqrtf(l2);
-                            if (((root)!=(root))) root=(::sqrtf(((float)(l2))));
-                            const float inverse=(((1))/(root));
-                            ((float)((((normal.x))*(inverse))));
-                            ny=((float)((((normal.y))*(inverse))));
-                            ((float)(((inverse)*((normal.z)))));
-                        }
-                    }
-                } else { if (!degenerateSeen) degenerateSeen=true; ny=1; }
-#else
-                const float e1x = p1.x - p0.x, e1y = p1.y - p0.y, e1z = p1.z - p0.z;
-                const float e2x = p2.x - p0.x, e2y = p2.y - p0.y, e2z = p2.z - p0.z;
-                const float len1 = sqrtf(e1z * e1z + e1y * e1y + e1x * e1x);
-                const float len2 = sqrtf(e2y * e2y + e2x * e2x + e2z * e2z);
-                float ny;
-                if (len1 > 0.000099999997f && len2 > 0.000099999997f)
-                {
-                    const float nx = e1y * e2z - e1z * e2y;
-                    ny = e1z * e2x - e2z * e1x;
-                    const float nz = e2y * e1x - e2x * e1y;
-                    const float l2 = nz * nz + ny * ny + nx * nx;
-                    if (fabsf(l2 - 1.0f) >= 1.1920929e-7f)
-                    {
-                        if (fabsf(l2) >= 1.1920929e-7f)
-                            ny = ny * (1.0f / sqrtf(l2));
-                        else
-                            ny = 0.0f;
-                    }
-                }
-                else
-                {
-                    if (!degenerateSeen) degenerateSeen = true;
-                    ny = 1.0f;
-                }
-#endif
-#if DEDICATED && !defined(_MSC_VER)
-                 
-                 
-                if(lod==1 && (((.866f))>=(fabsf((ny)))))
-#else
-                if (lod == 1 && s_edgeMaxNormalY >= fabsf(ny))
-#endif
-                {
-                    addEdgeIndex(static_cast<int>(geom), 1, idx[0]);
-                    addEdgeIndex(static_cast<int>(geom), 1, idx[1]);
-                    addEdgeIndex(static_cast<int>(geom), 1, idx[1]);
-                    addEdgeIndex(static_cast<int>(geom), 1, idx[2]);
-                    addEdgeIndex(static_cast<int>(geom), 1, idx[2]);
-                    addEdgeIndex(static_cast<int>(geom), 1, idx[0]);
-                }
-            }
-        }
-    }
-}
 
- 
 unsigned int CollisionMeshTemplate::getVertexCount(int geom, int lod) const
 {
     return static_cast<unsigned int>(getValidLod(geom, lod)->vertices.size());

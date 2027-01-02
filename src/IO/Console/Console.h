@@ -15,6 +15,7 @@
  
  
 #include "../File/IFileSystem.h"
+#include "../../Core/Hash.h"
 
 namespace dice {
 namespace hfe {
@@ -326,31 +327,7 @@ public:
     };
 
 private:
-    struct BucketHash  // [CHOSEN, not recovered] invented helper struct, name guessed
-    {
-        BucketHash() /* RECON: unverified */ {}
-    };
-
-    struct BucketTable
-    {
-        BucketTable(unsigned int count = 3011, const BucketHash& hash = BucketHash())
-            : m_bucketCount(count)
-            , m_hash(hash)
-        /* RECON: unverified */ {
-            m_buckets = new void*[m_bucketCount];
-            for (unsigned int i = 0; i < m_bucketCount; ++i)
-                m_buckets[i] = 0;
-        }
-
-        ~BucketTable()
-        /* RECON: unverified */ {
-            delete[] m_buckets;
-        }
-
-        void** m_buckets;
-        unsigned int m_bucketCount;
-        const BucketHash& m_hash;
-    };
+    typedef Hash<std::string, bool, StringHashNoCaseHashFunc> BucketTable;  // [CHOSEN, not recovered] typedef name guessed, type from listing
 
       ConsoleCompiler* m_consoleCompiler;
       BucketTable      m_commandBuckets;

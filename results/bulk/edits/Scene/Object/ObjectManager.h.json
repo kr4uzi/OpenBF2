@@ -95,6 +95,58 @@
     {
       "new": "    char         m_unknownBeforeRendVisibleObjects[0xc]; // [CHOSEN, not recovered] keeps the offsets of the members below\n\n\n",
       "old": "    std::vector<std::pair<float, IObject*> > m_lineCandidates;\n     \n     \n"
+    },
+    {
+      "new": "    char         m_unknownBeforeNameHashes[4]; // [CHOSEN, not recovered] gap before the hash, meaning unknown\n    Hash<std::string, IObject*, StringHashNoCaseHashFunc> m_nameHashes;\n    bool         m_isUpdatingObjects;\n    std::vector<IObject*> m_removeFromUpdateList;\n    bool         m_deletingAllObjects; // [CHOSEN, not recovered] position in this gap guessed\n",
+      "old": "    Hash<std::string, IObject*, StringHashNoCaseHashFunc> m_nameHashes;    \n    char         m_unknownAfterNameHashes[0x14];\n"
+    },
+    {
+      "new": "",
+      "old": "    char         m_unknownAfterUpdateObjects[\n        0xc - sizeof(std::map<unsigned int, IObject*>)];\n     \n     \n    bool         m_deletingAllObjects;                          \n"
+    },
+    {
+      "new": "    std::vector<IObject*> m_frameUpdateAddList;\n    std::vector<IObject*> m_frameUpdateRemoveList;\n    std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;\n    int          m_drawStats; // [CHOSEN, not recovered] position in this gap guessed\n",
+      "old": "    std::vector<IObject*> m_frameUpdateAddList;                 \n    std::vector<IObject*> m_frameUpdateRemoveList;              \n    std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;     \n    char         m_unknownBeforeCurrentDestroyList[4];\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IObject*> m_allRegisteredGamePlayObjects;\n",
+      "old": "    char         m_unknownBeforeCurrentDestroyListEnd[\n        0x18 - sizeof(std::map<unsigned int, IObject*>)];\n"
+    },
+    {
+      "new": "    std::vector<IObject*> m_destroyLists[2];\n    int          m_destroyListIndex;\n",
+      "old": "    char         m_unknownBeforeObjectTempVector[0x1c];\n"
+    },
+    {
+      "new": "    IObject*     m_activeObject; // [CHOSEN, not recovered] position in this gap guessed\n",
+      "old": "    char m_unknownBeforeMessageTime[\n        0x10 - sizeof(std::map<unsigned int, IObject*>)];\n"
+    },
+    {
+      "new": "",
+      "old": "    char m_unknownAfterObjectTempVector[\n        0x20 - sizeof(double) - sizeof(std::list<Message>)];\n    int          m_drawStats;                                   \n\n     \n    IObject*     m_activeObject;                                \n    float        m_distanceCullConst;                           \n    float        m_distanceCullConstPCO;                        \n    float        m_minCullDistance;                             \n    char         m_unknownAfterMinCullDistance[4]; // [CHOSEN, not recovered] gap before the override lod, meaning unknown\n    unsigned int m_newId;\n    int          m_overrideLineTestLod;\n    char         m_unknownRegisteredObjectsSlot[\n        sizeof(std::map<unsigned int, IObject*>) - sizeof(int)];\n                                                                \n                                                                \n    std::map<unsigned int, IObject*> m_allRegisteredGamePlayObjects;   \n                                                                \n    char         m_unknownObjectsFromGridSlot[\n        sizeof(std::map<unsigned int, IObject*>)];\n                                                                \n                                                                \n    char         m_unknownUpdateObjectsSlot[\n        sizeof(std::map<unsigned int, IObject*>)];\n    bool                  m_isUpdatingObjects;                  \n    std::vector<IObject*> m_removeFromUpdateList;               \n     \n     \n     \n    std::vector<IObject*> m_destroyLists[2];                    \n    char                  m_unknownCurrentDestroyListSlot[4];\n    int                   m_destroyListIndex;                   \n     \n     \n     \n    char m_unknownMessageSlot[sizeof(double) + sizeof(std::list<Message>)];\n    unsigned int          m_clientUpdateTick;                   \n    ObjectCache*          m_objectCache;                        \n    char                  m_unknownObjectTempVectorSlot[12];\n     \n     \n     \n    char         m_unknownBeforeRendVisibleObjects[0xc]; // [CHOSEN, not recovered] keeps the offsets of the members below\n\n\n"
+    },
+    {
+      "new": "    std::vector<IObject*> m_rendAllVisibleObjects;\n    unsigned int m_clientUpdateTick;\n    float        m_distanceCullConst;\n    float        m_distanceCullConstPCO;\n    float        m_minCullDistance;\n    unsigned int m_newId; // [CHOSEN, not recovered] position in this gap guessed\n    ObjectCache* m_objectCache;\n    int          m_overrideLineTestLod;\n};\n",
+      "old": "    std::vector<IObject*> m_rendAllVisibleObjects;\n     \n};\n"
+    },
+    {
+      "new": "    std::map<unsigned int, IObject*> m_allRegisteredGamePlayObjects; // [CHOSEN, not recovered] position in class layout guessed\n",
+      "old": "    std::map<unsigned int, IObject*> m_allRegisteredGamePlayObjects;\n"
+    },
+    {
+      "new": "    int          m_destroyListIndex; // [CHOSEN, not recovered] position in class layout guessed\n",
+      "old": "    int          m_destroyListIndex;\n"
+    },
+    {
+      "new": "    std::vector<IObject*> m_rendVisibleObjects; // [CHOSEN, not recovered] position in class layout guessed\n",
+      "old": "    std::vector<IObject*> m_rendVisibleObjects;\n"
+    },
+    {
+      "new": "    float        m_distanceCullConst; // [CHOSEN, not recovered] position in class layout guessed\n    float        m_distanceCullConstPCO; // [CHOSEN, not recovered] position in class layout guessed\n    float        m_minCullDistance; // [CHOSEN, not recovered] position in class layout guessed\n",
+      "old": "    float        m_distanceCullConst;\n    float        m_distanceCullConstPCO;\n    float        m_minCullDistance;\n"
+    },
+    {
+      "new": "    int          m_overrideLineTestLod; // [CHOSEN, not recovered] position in class layout guessed\n",
+      "old": "    int          m_overrideLineTestLod;\n"
     }
   ],
   "version": 1

@@ -147,6 +147,14 @@
     {
       "new": "inline float pairLength(const Plane3& p, const Plane3& q) // [CHOSEN, not recovered] invented helper function\n",
       "old": "inline float pairLength(const Plane3& p, const Plane3& q)\n"
+    },
+    {
+      "new": "    {\n        m_planes[i].transform(m_planes[i], m);\n         \n",
+      "old": "    {\n        m_planes[i] = Plane3::transform(m_planes[i], m);\n         \n"
+    },
+    {
+      "new": "    for (int i = 0; i < 6; ++i) {\n        m_planes[i].transform(m_planes[i], m);\n        unsigned int bits[3];\n",
+      "old": "    for (int i = 0; i < 6; ++i) {\n        m_planes[i] = Plane3::transform(m_planes[i], m);\n        unsigned int bits[3];\n"
     }
   ],
   "version": 1

@@ -357,7 +357,6 @@ gpiSendLogin(
 	GPIProfile * profile;
 	char * passphrase;
 	char userBuffer[GP_NICK_LEN + GP_EMAIL_LEN];
-	char partnerBuffer[11];
 	char * user;
 
 	// Construct the user challenge.
@@ -374,26 +373,13 @@ gpiSendLogin(
 
 	// Construct the user.
 	//////////////////////
-	if(iconnection->partnerID != GP_PARTNERID_GAMESPY)
-	{
-		sprintf(partnerBuffer, "%d@", iconnection->partnerID);
-	}
-	else
-	{
-		// GS ID's do not stash the partner ID in the auth challenge to support legacy clients.
-		strcpy(partnerBuffer, "");
-	}
-
 	if(data->authtoken[0])
 		user = data->authtoken;
 	else if(iconnection->uniquenick[0])
-	{
-		sprintf(userBuffer, "%s%s", partnerBuffer, iconnection->uniquenick);
-		user = userBuffer;
-	}
+		user = iconnection->uniquenick;
 	else
 	{
-		sprintf(userBuffer, "%s%s@%s", partnerBuffer, iconnection->nick, iconnection->email);
+		sprintf(userBuffer, "%s@%s", iconnection->nick, iconnection->email);
 		user = userBuffer;
 	}
 
@@ -454,24 +440,20 @@ gpiSendLogin(
 		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\profileid\\");
 		gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->profileid);
 	}
-	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\partnerid\\");
-	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->partnerID);
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\response\\");
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, response);
 	if(iconnection->firewall == GP_FIREWALL)
 		gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\firewall\\1");
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\port\\");
-	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->peerPort);
+	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, (short)ntohs(iconnection->peerPort));
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\productid\\");
-	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->productID);
+	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->productID); // [CHOSEN, not recovered] shared layout places productID four bytes late
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\gamename\\");
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, __GSIACGamename);
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\namespaceid\\");
-	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->namespaceID);
+	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->namespaceID); // [CHOSEN, not recovered] shared layout places namespaceID four bytes late
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\sdkrevision\\");
-	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, GPI_SDKREV);
-	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\quiet\\");
-	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->quietModeFlags);
+	gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, GPI_NEW_AUTH_NOTIFICATION | GPI_NEW_REVOKE_NOTIFICATION); // [CHOSEN, not recovered] revision 3 expressed using SDK flags
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\id\\1");
 	gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, "\\final\\");
 

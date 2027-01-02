@@ -265,47 +265,80 @@ bool FreeCameraNetworkable::getNetUpdate(io::BitStream& stream, io::BaseLineData
  
  
  
+namespace {
+struct CameraTransform // [CHOSEN, not recovered] helper name; zeroed rows, then unit diagonal
+{
+    Vec4 rows[4]; // [CHOSEN, not recovered] member name; row zeroing loop proven
+    CameraTransform() /* RECON: unverified */ { rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; } // [CHOSEN, not recovered] form fits the store order
+};
+
+inline Vec3& asVector(float* v) /* RECON: unverified */ { return *reinterpret_cast<Vec3*>(v); } // [CHOSEN, not recovered] helper for float[3] record members
+
+inline Vec3 positionOf(const FreeCameraNetworkable::Record& record) /* RECON: unverified */ { return Vec3(record.position[0], record.position[1], record.position[2]); } // [CHOSEN, not recovered] helper; member-wise copy proven
+
+inline void assignVector(Vec3& to, const Vec3& from) /* RECON: unverified */ { to.set(&from.x); } // [CHOSEN, not recovered] helper for member-wise vector assignment
+
+inline void setComponents(float* to, float x, float y, float z) /* RECON: unverified */ { to[0] = x; to[1] = y; to[2] = z; } // [CHOSEN, not recovered] helper; stores in order are proven
+
+inline void assignComponents(float* to, const Vec3& from) /* RECON: unverified */ { const float* v = &from.x; setComponents(to, v[0], v[1], v[2]); } // [CHOSEN, not recovered] helper; loads before stores are proven
+
+inline void assignRotation(Quat& to, const Quat& from) // [CHOSEN, not recovered] helper name; stands for a Quat assignment
+/* RECON: unverified */ {
+    assignComponents(&to.x, reinterpret_cast<const Vec3&>(from)); // [CHOSEN, not recovered] vector part first fits load order
+    to.w = from.w; // [CHOSEN, not recovered] separate last member fits load order
+}
+
+inline void applyCameraTransform(world::IObject* object, const Quat& rotation, Vec3 position) // [CHOSEN, not recovered] helper name, by-value position
+/* RECON: unverified */ {
+    CameraTransform transform; // [CHOSEN, not recovered] stands for a Mat4 constructor
+    rotation.toMat(reinterpret_cast<Mat4&>(transform)); // [CHOSEN, not recovered] cast of the invented type
+    assignVector(reinterpret_cast<Vec3&>(transform.rows[3]), position); // [CHOSEN, not recovered] call of the invented helper
+    if (object->getParent())
+        object->setRelativeTransformation(reinterpret_cast<Mat4&>(transform)); // [CHOSEN, not recovered] cast of the invented type
+    else
+        object->setAbsoluteTransformation(reinterpret_cast<Mat4&>(transform)); // [CHOSEN, not recovered] cast of the invented type
+}
+}
+
 void FreeCameraNetworkable::setNetUpdate(io::BitStream& stream, float updateTime,
                                          bool ghostActive, io::BaseLineData*  ,
                                          int  )
-/* RECON: different 33:47534 */ {
+{
     m_updateStartBitPos = stream.getBitPosition();
-    const bool roomForNextUpdate = makeRoomForNextUpdate(ghostActive);
+
+    Vec3 position; // [CHOSEN, not recovered] name; zeroed and never used in original
+    Quat rotation; // [CHOSEN, not recovered] name; set to unit, never used
+    rotation.w = 1.0f; // [CHOSEN, not recovered] stands for a Quat constructor
+    rotation.x = 0.0f; // [CHOSEN, not recovered] stands for a Quat constructor
+    rotation.y = 0.0f; // [CHOSEN, not recovered] stands for a Quat constructor
+    rotation.z = 0.0f; // [CHOSEN, not recovered] stands for a Quat constructor
+    unsigned int stateMask = 0;
+    CameraTransform transform; // [CHOSEN, not recovered] invented type and name; original never uses it
+
+    ghostActive = makeRoomForNextUpdate(ghostActive);
 
     if (m_prev != m_next)
         std::memcpy(&m_records[m_next], &m_records[m_prev], sizeof(Record));
-    Record& record = m_records[m_next];
-    record.time = updateTime;
+    m_records[m_next].time = updateTime;
 
-    unsigned int stateMask = 0;
     stream.readBits(&stateMask, 3);
 
     if (stateMask & 0x02)
-    {
-        const Vec3 position =
-            stream.readCompressedVector2(stream.getCompressionVector(), 0.001f);
-        record.position[0] = position.x;
-        record.position[1] = position.y;
-        record.position[2] = position.z;
-    }
+        assignComponents(m_records[m_next].position, // [CHOSEN, not recovered] call of the invented helper
+                         stream.readCompressedVector2(
+                             *reinterpret_cast<const Vec3*>(stream.m_compressionVector), 0.001f));
 
     if (stateMask & 0x01)
-        record.rotation = stream.readUnitQuaternion(16);
+        assignRotation(m_records[m_next].rotation, stream.readUnitQuaternion(16)); // [CHOSEN, not recovered] call of the invented helper
 
     if (stateMask & 0x04)
-    {
-        unsigned int sign = 0;
-        stream.readBits(&sign, 1);
-        unsigned int magnitude = 0;
-        stream.readBits(&magnitude, 8);
-        record.followedPlayerId = (sign == 1) ? -static_cast<int>(magnitude)
-                                               : static_cast<int>(magnitude);
-    }
+        m_records[m_next].followedPlayerId = stream.readUnsigned(1) == 1
+                                                 ? -static_cast<int>(stream.readUnsigned(8))
+                                                 : static_cast<int>(stream.readUnsigned(8));
 
     if (stream.hasError())
     {
-        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/FreeCameraNetworkable.cpp", 180,
-              __FUNCTION__)
+        Debug(DEBUGTYPE_6, "Game/Objects/Networkables/FreeCameraNetworkable.cpp", 180).getStream()
             << formatString("error reading data");
         stream.clearError();
         return;
@@ -313,22 +346,12 @@ void FreeCameraNetworkable::setNetUpdate(io::BitStream& stream, float updateTime
 
     m_stats.m_readBits += static_cast<int>(stream.getBitPosition() - m_updateStartBitPos);
 
-    if (roomForNextUpdate)
-    {
-        Mat4 transform = Mat4::getIdentity();
-        record.rotation.toMat(transform);
-        transform.m[12] = record.position[0];
-        transform.m[13] = record.position[1];
-        transform.m[14] = record.position[2];
-
-        if (m_object->getParent())
-            m_object->setRelativeTransformation(transform);
-        else
-            m_object->setAbsoluteTransformation(transform);
-    }
+    if (ghostActive)
+        applyCameraTransform(m_object, m_records[m_next].rotation, positionOf(m_records[m_next])); // [CHOSEN, not recovered] calls of the invented helpers
 
     if (stateMask & 0x04)
-        static_cast<world::FreeCamera*>(m_object)->m_followedPlayerId = record.followedPlayerId;
+        static_cast<world::FreeCamera*>(m_object)->m_followedPlayerId =
+            m_records[m_next].followedPlayerId;
 }
 
  
@@ -358,32 +381,9 @@ bool FreeCameraNetworkable::findEmbracingIndices(float time, unsigned int* lo,
  
 #if DEDICATED && !defined(_MSC_VER)
 namespace {
-struct CameraTransform // [CHOSEN, not recovered] helper name; zeroed rows, then unit diagonal
-{
-    Vec4 rows[4]; // [CHOSEN, not recovered] member name; row zeroing loop proven
-    CameraTransform() /* RECON: unverified */ { rows[0].x = rows[1].y = rows[2].z = rows[3].w = 1.0f; } // [CHOSEN, not recovered] form fits the store order
-};
-
-inline Vec3& asVector(float* v) /* RECON: unverified */ { return *reinterpret_cast<Vec3*>(v); } // [CHOSEN, not recovered] helper for float[3] record members
-
-inline Vec3 positionOf(const FreeCameraNetworkable::Record& record) /* RECON: unverified */ { return Vec3(record.position[0], record.position[1], record.position[2]); } // [CHOSEN, not recovered] helper; member-wise copy proven
-
-inline void assignVector(Vec3& to, const Vec3& from) /* RECON: unverified */ { to.set(&from.x); } // [CHOSEN, not recovered] helper for member-wise vector assignment
-
 inline Vec3 difference(const Vec3& a, const Vec3& b) /* RECON: unverified */ { return Vec3(a.x - b.x, a.y - b.y, a.z - b.z); } // [CHOSEN, not recovered] helper name, vector subtraction
 inline Vec3 product(const Vec3& a, float scale) /* RECON: unverified */ { return Vec3(a.x * scale, a.y * scale, a.z * scale); } // [CHOSEN, not recovered] helper name, vector scaling
 inline Vec3 sum(const float* a, const Vec3& b) /* RECON: unverified */ { return Vec3(b.x + a[0], b.y + a[1], b.z + a[2]); } // [CHOSEN, not recovered] helper name, vector addition
-
-inline void applyCameraTransform(world::IObject* object, const Quat& rotation, Vec3 position) // [CHOSEN, not recovered] helper name, by-value position
-/* RECON: unverified */ {
-    CameraTransform transform; // [CHOSEN, not recovered] stands for a Mat4 constructor
-    rotation.toMat(reinterpret_cast<Mat4&>(transform)); // [CHOSEN, not recovered] cast of the invented type
-    assignVector(reinterpret_cast<Vec3&>(transform.rows[3]), position); // [CHOSEN, not recovered] call of the invented helper
-    if (object->getParent())
-        object->setRelativeTransformation(reinterpret_cast<Mat4&>(transform)); // [CHOSEN, not recovered] cast of the invented type
-    else
-        object->setAbsoluteTransformation(reinterpret_cast<Mat4&>(transform)); // [CHOSEN, not recovered] cast of the invented type
-}
 }
 #endif
 

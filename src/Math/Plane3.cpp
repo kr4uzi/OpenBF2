@@ -25,7 +25,7 @@ static inline float vec3Dot(const Vec3& n, const Vec3& v)
  
  
  
-Plane3 Plane3::transform(const Plane3& plane, const Mat4& m)
+void Plane3::transform(const Plane3& plane, const Mat4& m)
 /* RECON: different 33:46768 */ {
 #if DEDICATED && !defined(_MSC_VER)
      
@@ -33,27 +33,23 @@ Plane3 Plane3::transform(const Plane3& plane, const Mat4& m)
     const float distance=(plane.d);
     const Vec3 point(((float)(((-(plane.normal.x))*(distance)))),
         ((float)(((-(plane.normal.y))*(distance)))),((float)(((-(plane.normal.z))*(distance)))));
-    Plane3 result;
-    result.normal=stored(rotate(m,plane.normal));
+    normal=stored(rotate(m,plane.normal));
     const Vector transformed=world::response_arithmetic::transform(m,point);
 #if defined(BF2X87_NATIVE_EXTENDED)
-    volatile float offset=-dot(transformed,load(result.normal));
+    volatile float offset=-dot(transformed,load(normal));
 #else
-    const float offset=-dot(transformed,load(result.normal));
+    const float offset=-dot(transformed,load(normal));
 #endif
-    result.d=((float)(offset));
-    return result;
+    d=((float)(offset));
 #else
     const float nx = plane.normal.x, ny = plane.normal.y, nz = plane.normal.z;
     const float px = -nx * plane.d, py = -ny * plane.d, pz = -nz * plane.d;    
-    Plane3 r;
-    r.normal.x = m.m[4] * ny + m.m[0] * nx + m.m[8] * nz;
-    r.normal.y = m.m[9] * nz + (m.m[5] * ny + m.m[1] * nx);
-    r.normal.z = nz * m.m[10] + (ny * m.m[6] + nx * m.m[2]);
-    r.d = -((pz * m.m[10] + py * m.m[6] + px * m.m[2] + m.m[14]) * r.normal.z
-          + (m.m[9] * pz + m.m[5] * py + m.m[1] * px + m.m[13]) * r.normal.y
-          + (m.m[4] * py + m.m[0] * px + m.m[8] * pz + m.m[12]) * r.normal.x);
-    return r;
+    normal.x = m.m[4] * ny + m.m[0] * nx + m.m[8] * nz;
+    normal.y = m.m[9] * nz + (m.m[5] * ny + m.m[1] * nx);
+    normal.z = nz * m.m[10] + (ny * m.m[6] + nx * m.m[2]);
+    d = -((pz * m.m[10] + py * m.m[6] + px * m.m[2] + m.m[14]) * normal.z
+          + (m.m[9] * pz + m.m[5] * py + m.m[1] * px + m.m[13]) * normal.y
+          + (m.m[4] * py + m.m[0] * px + m.m[8] * pz + m.m[12]) * normal.x);
 #endif
 }
 

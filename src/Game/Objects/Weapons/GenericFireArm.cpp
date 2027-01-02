@@ -482,7 +482,7 @@ inline IPlayerControlObject* findParentPlayerControlObject(IObject* object)
 }
 
 void GenericFireArm::handleUpdate(float deltaTime, unsigned int flags)
-/* RECON: different 33:47144 */ {
+{
     if (flags & 4u)
     {
         if (m_recoilComp)
@@ -806,13 +806,13 @@ void GenericFireArm::handleMessage(TemplateMessage message, IPlayer*, bool remot
         switch (player->getCurrentFiringButton())
         {
         case io::PIFire:
-            message = static_cast<TemplateMessage>(m_fireButtons[0].translateMessage(6));
+            message = static_cast<TemplateMessage>(m_fireButtons[0].translateMessage(static_cast<TemplateMessage>(6)));
             break;
         case io::PIAltFire:
-            message = static_cast<TemplateMessage>(m_fireButtons[1].translateMessage(6));
+            message = static_cast<TemplateMessage>(m_fireButtons[1].translateMessage(static_cast<TemplateMessage>(6)));
             break;
         case io::PIFlareFire:
-            message = static_cast<TemplateMessage>(m_fireButtons[2].translateMessage(6));
+            message = static_cast<TemplateMessage>(m_fireButtons[2].translateMessage(static_cast<TemplateMessage>(6)));
             break;
         default:
             break;
@@ -1765,7 +1765,7 @@ void GenericFireArm::disableWeapon()
  
  
 int GenericFireArm::getMaxProjectilesToFire(int fireCount)
-{
+/* RECON: different 33:66260 */ {
     if (false)  // [CHOSEN, not recovered] dead block, compiled-out statement guessed
         Debug(DEBUGTYPE_6, "Game/Objects/Weapons/GenericFireArm.cpp", __LINE__)
             << "getMaxProjectilesToFire";

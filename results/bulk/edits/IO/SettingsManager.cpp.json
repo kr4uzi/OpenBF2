@@ -119,6 +119,22 @@
     {
       "new": "\n\n\n\nbool SettingsManagerBase::load(const std::string& file) // [CHOSEN, not recovered] placed after save for register state only\n{\n    const int savedAccess = mainConsole->getAccess();\n    mainConsole->setAccess(1);\n\n\n    std::string consoleOutput;\n    const std::string a1, a2, a3, a4, a5, a6, a7, a8;\n\n    const bool ok = mainConsole->run(file, a1, a2, a3, a4, a5, a6, a7, a8, consoleOutput);\n\n    mainConsole->setAccess(savedAccess);\n    return ok;\n}\n\n\n\nbool SettingsManagerBase::registerUserVar(const std::string& name, bool save, VariableSet set)\n",
       "old": "\n \n \nbool SettingsManagerBase::registerUserVar(const std::string& name, bool save, VariableSet set)\n"
+    },
+    {
+      "new": "{\n    BF_ASSERT(!name.empty()); // [CHOSEN, not recovered] frame shows compiled-out Debug, condition guessed\n\n    if (m_registeredVars.find(name) != m_registeredVars.end())\n",
+      "old": "{\n    if (m_registeredVars.find(name) != m_registeredVars.end())\n"
+    },
+    {
+      "new": "            << \"Var \" << name << \" is already registred\";\n",
+      "old": "            << \"Var \" << name << \" is already registred\";             \n"
+    },
+    {
+      "new": "        std::map<VariableSet, std::set<std::string> >::iterator group = m_variableSets.find(set);\n        if (group == m_variableSets.end())\n        {\n            std::set<std::string> names;\n            m_variableSets.insert(std::make_pair(set, names));\n        }\n",
+      "old": "        if (m_variableSets.find(set) == m_variableSets.end())\n            m_variableSets.insert(std::make_pair(set, std::set<std::string>()));\n"
+    },
+    {
+      "new": "        group = m_variableSets.find(set);\n        group->second.insert(name);\n",
+      "old": "        m_variableSets.find(set)->second.insert(name);\n"
     }
   ],
   "version": 1

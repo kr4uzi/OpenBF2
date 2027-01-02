@@ -177,6 +177,7 @@ void OldConsole::Level::reset()
  
 OldConsole::OldConsole()
     : m_consoleCompiler(0)
+    , m_commandBuckets(3011, StringHashNoCaseHashFunc())  // [CHOSEN, not recovered] arguments may be constructor defaults
     , m_maxHistorySize(1024)
     , m_linesWritten(0)
     , m_maxCommandHistorySize(30)
@@ -202,6 +203,7 @@ OldConsole::OldConsole()
     , m_depth(0)
     , m_fromArchive(false)
     , m_unknown438(0)
+    , m_aliasBuckets(3011, StringHashNoCaseHashFunc())  // [CHOSEN, not recovered] arguments may be constructor defaults
     , m_handleCommandHook(0)
 {
      
@@ -216,7 +218,7 @@ OldConsole::OldConsole()
  
  
 OldConsole::~OldConsole()
-/* RECON: different 33:21432 33:30377 33:56469 */ {
+{
 }
 
  
@@ -416,62 +418,67 @@ bool OldConsole::setVariable(const std::string& name, const std::string& value)
  
 int OldConsole::getArgs(std::istringstream& in, std::string* out, std::string* raw,
                         int maxArgs, std::string& error, int expandFrom)
-/* RECON: different 33:59467 */ {
+{
     int count = 0;
-
-    while (!in.eof() && count < maxArgs)
+    if (!in.eof() && count < maxArgs) // [CHOSEN, not recovered] initial test separated from loop
     {
-        bool inQuotes = false;
-        std::string token("_");
-
-        in >> std::ws;                                   
-
-        while (!in.eof())
+        std::string* arg = raw; // [CHOSEN, not recovered] separate pointer inferred from edi
+        do // [CHOSEN, not recovered] initial test separated from loop
         {
-            int c = in.get();
-            if (c == EOF)
-                break;
-            if (!inQuotes && (c == ' ' || c == '\t'))    
+            bool inQuotes = false;
+            std::string token("_");
+            in >> std::ws;
+
+            while (!in.eof())
+            {
+                int c = in.get();
+                if (c == EOF)
+                    break;
+                if (!inQuotes && (c == ' ' || c == '\t'))
+                    break;
+
+                if (c == '"')
+                {
+                    if (inQuotes)
+                        break;
+                    inQuotes = true;
+                }
+                else if (!inQuotes && (c == ' ' || c == '\t'))
+                    break;
+                else
+                {
+                    token[0] = static_cast<char>(c);
+                    arg->append(token); // [CHOSEN, not recovered] inferred pointer for current argument
+                }
+            }
+
+            if (!inQuotes && raw[count].empty())
                 break;
 
-            if (c == '"')
+            if (in.eof() && inQuotes)
+            {
+                error = "no closing '\"'!";
+                return -1;
+            }
+
+            out[count].assign(*arg); // [CHOSEN, not recovered] inferred pointer for current argument
+
+            if (count < expandFrom)
             {
                 if (inQuotes)
-                    break;                               
-                inQuotes = true;                         
+                {
+                    std::stringstream os;
+                    os << "'\"' not allowed in arg " << count << "!";
+                    error = os.str();
+                    return -1;
+                }
             }
-            else
-            {
-                raw[count] += static_cast<char>(c);
-            }
-        }
-
-        if (raw[count].empty())
-            break;
-
-        if (in.eof() && inQuotes)
-        {
-            error = "Quoted argument is unfinished";
-            return -1;
-        }
-
-         
-        out[count] = raw[count];
-
-        if (count >= expandFrom)
-        {
-            if (!exchangeVarsAndConsts(raw[count], out[count], error))
+            else if (!exchangeVarsAndConsts(raw[count], out[count], error))
                 return -1;
-        }
-        else if (inQuotes)
-        {
-            std::stringstream os;
-            os << "'\"' not allowed in arg " << count << "!";
-            error = os.str();
-            return -1;
-        }
 
-        ++count;
+            ++count;
+            ++arg; // [CHOSEN, not recovered] advance inferred argument pointer
+        } while (!in.eof() && count < maxArgs); // [CHOSEN, not recovered] initial test separated from loop
     }
 
     return count;
@@ -2241,6 +2248,5 @@ void OldConsole::getLines(int rows, std::vector<std::string>& out) const
 }  
 /* RECON: missing 33:15182 std::list::insert */
 /* RECON: missing 33:20156 std::list::operator= */
-/* RECON: missing 33:35893 dice::hfe::Hash::clear */
 /* RECON: missing 33:38221 dice::hfe::Hash::clear */
 /* RECON: missing 33:66884 std::_List_base::__clear */

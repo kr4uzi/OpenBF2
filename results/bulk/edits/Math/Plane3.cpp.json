@@ -15,6 +15,30 @@
     {
       "new": "    const Vec3 point(-d * normal.x, -d * normal.y, -d * normal.z);\n    const float denominator = vec3Dot(normal, vec3Diff(b, a));\n    if (denominator == 0.0f)\n        return false;\n\n    const float amount = vec3Dot(normal, vec3Diff(point, a)) / denominator;\n    insideSegment = amount >= 0.0f && amount <= 1.0f;\n\n    out = vec3Sum(a, vec3Scaled(vec3Diff(b, a), amount));\n    return true;\n",
       "old": "    const Vec3 point(-d * normal.x, -d * normal.y, -d * normal.z);\n    const Vec3 delta(b.x - a.x, b.y - a.y, b.z - a.z);\n    const float denominator = normal.y * delta.y + normal.x * delta.x\n                            + normal.z * delta.z;\n    if (denominator == 0.0f)\n        return false;\n\n    const Vec3 offset(point.x - a.x, point.y - a.y, point.z - a.z);\n    const float amount = (normal.y * offset.y + normal.x * offset.x\n                        + normal.z * offset.z) / denominator;\n    insideSegment = amount >= 0.0f && amount <= 1.0f;\n\n    const Vec3 direction(b.x - a.x, b.y - a.y, b.z - a.z);\n    const Vec3 step(direction.x * amount, direction.y * amount,\n                    direction.z * amount);\n    const Vec3 result(a.x + step.x, a.y + step.y, a.z + step.z);\n    out = result;\n    return true;\n"
+    },
+    {
+      "new": "void Plane3::transform(const Plane3& plane, const Mat4& m)\n",
+      "old": "Plane3 Plane3::transform(const Plane3& plane, const Mat4& m)\n"
+    },
+    {
+      "new": "    normal=stored(rotate(m,plane.normal));\n",
+      "old": "    Plane3 result;\n    result.normal=stored(rotate(m,plane.normal));\n"
+    },
+    {
+      "new": "    volatile float offset=-dot(transformed,load(normal));\n",
+      "old": "    volatile float offset=-dot(transformed,load(result.normal));\n"
+    },
+    {
+      "new": "    const float offset=-dot(transformed,load(normal));\n",
+      "old": "    const float offset=-dot(transformed,load(result.normal));\n"
+    },
+    {
+      "new": "    d=((float)(offset));\n",
+      "old": "    result.d=((float)(offset));\n    return result;\n"
+    },
+    {
+      "new": "    normal.x = m.m[4] * ny + m.m[0] * nx + m.m[8] * nz;\n    normal.y = m.m[9] * nz + (m.m[5] * ny + m.m[1] * nx);\n    normal.z = nz * m.m[10] + (ny * m.m[6] + nx * m.m[2]);\n    d = -((pz * m.m[10] + py * m.m[6] + px * m.m[2] + m.m[14]) * normal.z\n          + (m.m[9] * pz + m.m[5] * py + m.m[1] * px + m.m[13]) * normal.y\n          + (m.m[4] * py + m.m[0] * px + m.m[8] * pz + m.m[12]) * normal.x);\n",
+      "old": "    Plane3 r;\n    r.normal.x = m.m[4] * ny + m.m[0] * nx + m.m[8] * nz;\n    r.normal.y = m.m[9] * nz + (m.m[5] * ny + m.m[1] * nx);\n    r.normal.z = nz * m.m[10] + (ny * m.m[6] + nx * m.m[2]);\n    r.d = -((pz * m.m[10] + py * m.m[6] + px * m.m[2] + m.m[14]) * r.normal.z\n          + (m.m[9] * pz + m.m[5] * py + m.m[1] * px + m.m[13]) * r.normal.y\n          + (m.m[4] * py + m.m[0] * px + m.m[8] * pz + m.m[12]) * r.normal.x);\n    return r;\n"
     }
   ],
   "version": 1

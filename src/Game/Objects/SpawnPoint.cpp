@@ -572,9 +572,9 @@ bool SpawnPoint::findValidSpawnPos(const Vec3& base, Vec3& candidate)
 
  
  
-const Vec3& SpawnPoint::getSpawnRotation()
+Vec3 SpawnPoint::getSpawnRotation()
 /* RECON: different 33:31159 */ {
-    static Vec3 result;       
+    Vec3 result;       
 
      
     if (!m_spawnTemplate->m_scatterSpawnPositions || getEnterOnSpawn())       

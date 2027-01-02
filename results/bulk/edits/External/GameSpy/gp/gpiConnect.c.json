@@ -19,6 +19,38 @@
     {
       "new": "#line 721\nGPResult\ngpiCheckConnect(\n",
       "old": "GPResult\ngpiCheckConnect(\n"
+    },
+    {
+      "new": "\tchar * passphrase;\n\tchar userBuffer[GP_NICK_LEN + GP_EMAIL_LEN];\n\tchar * user;\n\n",
+      "old": "\tchar * passphrase;\n\tchar userBuffer[GP_NICK_LEN + GP_EMAIL_LEN];\n\tchar partnerBuffer[11];\n\tchar * user;\n\n"
+    },
+    {
+      "new": "",
+      "old": "\tif(iconnection->partnerID != GP_PARTNERID_GAMESPY)\n\t{\n\t\tsprintf(partnerBuffer, \"%d@\", iconnection->partnerID);\n\t}\n\telse\n\t{\n\t\t// GS ID's do not stash the partner ID in the auth challenge to support legacy clients.\n\t\tstrcpy(partnerBuffer, \"\");\n\t}\n\n"
+    },
+    {
+      "new": "\t\tuser = iconnection->uniquenick;\n",
+      "old": "\t{\n\t\tsprintf(userBuffer, \"%s%s\", partnerBuffer, iconnection->uniquenick);\n\t\tuser = userBuffer;\n\t}\n"
+    },
+    {
+      "new": "\t{\n\t\tsprintf(userBuffer, \"%s@%s\", iconnection->nick, iconnection->email);\n\t\tuser = userBuffer;\n",
+      "old": "\t{\n\t\tsprintf(userBuffer, \"%s%s@%s\", partnerBuffer, iconnection->nick, iconnection->email);\n\t\tuser = userBuffer;\n"
+    },
+    {
+      "new": "\t}\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\response\\\\\");\n",
+      "old": "\t}\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\partnerid\\\\\");\n\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->partnerID);\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\response\\\\\");\n"
+    },
+    {
+      "new": "\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, (short)ntohs(iconnection->peerPort));\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\productid\\\\\");\n\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->productID); // [CHOSEN, not recovered] shared layout places productID four bytes late\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\gamename\\\\\");\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, __GSIACGamename);\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\namespaceid\\\\\");\n",
+      "old": "\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->peerPort);\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\productid\\\\\");\n\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->productID);\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\gamename\\\\\");\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, __GSIACGamename);\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\namespaceid\\\\\");\n"
+    },
+    {
+      "new": "\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->namespaceID); // [CHOSEN, not recovered] shared layout places namespaceID four bytes late\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\sdkrevision\\\\\");\n",
+      "old": "\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->namespaceID);\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\sdkrevision\\\\\");\n"
+    },
+    {
+      "new": "\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, GPI_NEW_AUTH_NOTIFICATION | GPI_NEW_REVOKE_NOTIFICATION); // [CHOSEN, not recovered] revision 3 expressed using SDK flags\n",
+      "old": "\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, GPI_SDKREV);\n\tgpiAppendStringToBuffer(connection, &iconnection->outputBuffer, \"\\\\quiet\\\\\");\n\tgpiAppendIntToBuffer(connection, &iconnection->outputBuffer, iconnection->quietModeFlags);\n"
     }
   ],
   "version": 1

@@ -27,6 +27,14 @@
     {
       "new": "    void set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; } void set(const float* v) { set(v[0], v[1], v[2]); } // [CHOSEN, not recovered] mirrors the recovered Vec2 form\n",
       "old": "    void set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }\n"
+    },
+    {
+      "new": "Vec2& vec3ToVec2XZ(const Vec3& in, Vec2& out);\nVec3& vec2ToVec3XZ(const Vec2& in, Vec3& out);\n",
+      "old": "void vec3ToVec2XZ(const Vec3& in, Vec2& out);\nvoid vec2ToVec3XZ(const Vec2& in, Vec3& out);\n"
+    },
+    {
+      "new": "Vec2& vec3ToVec2XY(const Vec3& in, Vec2& out);\nVec3& vec2ToVec3XY(const Vec2& in, Vec3& out);\nVec2& vec3ToVec2YZ(const Vec3& in, Vec2& out);\nVec3& vec2ToVec3YZ(const Vec2& in, Vec3& out);\n",
+      "old": "void vec3ToVec2XY(const Vec3& in, Vec2& out);\nvoid vec2ToVec3XY(const Vec2& in, Vec3& out);\nvoid vec3ToVec2YZ(const Vec3& in, Vec2& out);\nvoid vec2ToVec3YZ(const Vec2& in, Vec3& out);\n"
     }
   ],
   "version": 1

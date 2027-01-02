@@ -195,6 +195,54 @@
     {
       "new": "void addVec2ToPos3XZ(const Vec2& in, Vec3& out)\n{\n    out.x += in.x;\n    out.z += in.y;\n}\n\n \nvoid subVec2ToPos3XZ(const Vec2& in, Vec3& out)\n{\n    out.x = out.x - in.x;\n    out.z = out.z - in.y;\n}\n\n \nvoid getVectorToXZ(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.x - from.x;\n    out.y = to.z - from.z;\n}\n\n \nvoid getVectorToXY(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.x - from.x;\n    out.y = to.y - from.y;\n}\n\n \nvoid getVectorToYZ(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.y - from.y;\n    out.y = to.z - from.z;\n}\n\n \nvoid flipVec3XZ(Vec3& value)\n{\n    const float x = value.x;\n    const float z = value.z;\n    value.z = x;\n    value.x = z;\n}\n\n \nCoordinateScalar getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)\n{\n    return getSignedDiffAngleToDir(Vec2(a.x, a.z), Vec2(b.x, b.z));\n}\n\n \nCoordinateScalar getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)\n{\n    return getSignedDiffAngleToDir(Vec2(a.y, a.z), Vec2(b.y, b.z));\n",
       "old": "CoordinateScalar getSignedDiffAngleToDirXZ(const Vec3& a, const Vec3& b)\n{\n    return getSignedDiffAngleToDir(Vec2(a.x, a.z), Vec2(b.x, b.z));\n}\n\n \nCoordinateScalar getSignedDiffAngleToDirYZ(const Vec3& a, const Vec3& b)\n{\n    return getSignedDiffAngleToDir(Vec2(a.y, a.z), Vec2(b.y, b.z));\n}\n\n \nvoid addVec2ToPos3XZ(const Vec2& in, Vec3& out)\n{\n    out.x += in.x;\n    out.z += in.y;\n}\n\n \nvoid subVec2ToPos3XZ(const Vec2& in, Vec3& out)\n{\n    out.x = out.x - in.x;\n    out.z = out.z - in.y;\n}\n\n \nvoid getVectorToXZ(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.x - from.x;\n    out.y = to.z - from.z;\n}\n\n \nvoid getVectorToXY(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.x - from.x;\n    out.y = to.y - from.y;\n}\n\n \nvoid getVectorToYZ(const Vec3& from, const Vec3& to, Vec2& out)\n{\n    out.x = to.y - from.y;\n    out.y = to.z - from.z;\n}\n\n \nvoid flipVec3XZ(Vec3& value)\n{\n    const float x = value.x;\n    const float z = value.z;\n    value.z = x;\n    value.x = z;\n"
+    },
+    {
+      "new": "Vec2& vec3ToVec2XY(const Vec3& in, Vec2& out)\n",
+      "old": "void vec3ToVec2XY(const Vec3& in, Vec2& out)\n"
+    },
+    {
+      "new": "    out.y = in.y;\n    return out;\n}\n",
+      "old": "    out.y = in.y;\n}\n"
+    },
+    {
+      "new": "Vec3& vec2ToVec3XY(const Vec2& in, Vec3& out)\n",
+      "old": "void vec2ToVec3XY(const Vec2& in, Vec3& out)\n"
+    },
+    {
+      "new": "    out.z = 0.0f;\n    return out;\n}\n",
+      "old": "    out.z = 0.0f;\n}\n"
+    },
+    {
+      "new": "Vec2& vec3ToVec2XZ(const Vec3& in, Vec2& out)\n",
+      "old": "void vec3ToVec2XZ(const Vec3& in, Vec2& out)\n"
+    },
+    {
+      "new": "    out.x = in.x;\n    out.y = in.z;\n    return out;\n}\n\n",
+      "old": "    out.x = in.x;\n    out.y = in.z;\n}\n\n"
+    },
+    {
+      "new": "Vec3& vec2ToVec3XZ(const Vec2& in, Vec3& out)\n",
+      "old": "void vec2ToVec3XZ(const Vec2& in, Vec3& out)\n"
+    },
+    {
+      "new": "    out.y = 0.0f;\n    out.z = in.y;\n    return out;\n}\n\n",
+      "old": "    out.y = 0.0f;\n    out.z = in.y;\n}\n\n"
+    },
+    {
+      "new": "Vec2& vec3ToVec2YZ(const Vec3& in, Vec2& out)\n",
+      "old": "void vec3ToVec2YZ(const Vec3& in, Vec2& out)\n"
+    },
+    {
+      "new": "    out.x = in.y;\n    out.y = in.z;\n    return out;\n}\n\n",
+      "old": "    out.x = in.y;\n    out.y = in.z;\n}\n\n"
+    },
+    {
+      "new": "Vec3& vec2ToVec3YZ(const Vec2& in, Vec3& out)\n",
+      "old": "void vec2ToVec3YZ(const Vec2& in, Vec3& out)\n"
+    },
+    {
+      "new": "    out.y = in.x;\n    out.z = in.y;\n    return out;\n}\n\n",
+      "old": "    out.y = in.x;\n    out.z = in.y;\n}\n\n"
     }
   ],
   "version": 1

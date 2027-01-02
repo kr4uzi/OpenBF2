@@ -95,6 +95,14 @@
     {
       "new": "    struct BucketHash  // [CHOSEN, not recovered] invented helper struct, name guessed\n",
       "old": "    struct BucketHash\n"
+    },
+    {
+      "new": "#include \"../File/IFileSystem.h\"\n#include \"../../Core/Hash.h\"\n\n",
+      "old": "#include \"../File/IFileSystem.h\"\n\n"
+    },
+    {
+      "new": "    typedef Hash<std::string, bool, StringHashNoCaseHashFunc> BucketTable;  // [CHOSEN, not recovered] typedef name guessed, type from listing\n",
+      "old": "    struct BucketHash  // [CHOSEN, not recovered] invented helper struct, name guessed\n    {\n        BucketHash() {}\n    };\n\n    struct BucketTable\n    {\n        BucketTable(unsigned int count = 3011, const BucketHash& hash = BucketHash())\n            : m_bucketCount(count)\n            , m_hash(hash)\n        {\n            m_buckets = new void*[m_bucketCount];\n            for (unsigned int i = 0; i < m_bucketCount; ++i)\n                m_buckets[i] = 0;\n        }\n\n        ~BucketTable()\n        {\n            delete[] m_buckets;\n        }\n\n        void** m_buckets;\n        unsigned int m_bucketCount;\n        const BucketHash& m_hash;\n    };\n"
     }
   ],
   "version": 1

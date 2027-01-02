@@ -18,7 +18,7 @@ struct Plane3
     float d;                                                    
 
      
-    static Plane3 transform(const Plane3& plane, const Mat4& m);
+    void transform(const Plane3& plane, const Mat4& m);
      
      
     void projectVector(const Vec3& v, Vec3& out);

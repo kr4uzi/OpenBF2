@@ -91,6 +91,14 @@
     {
       "new": "bool SpawnPoint::getActive(bool isAI, int team)  // [CHOSEN, not recovered] body form chosen for neighbour's register state\n",
       "old": "bool SpawnPoint::getActive(bool isAI, int team)\n"
+    },
+    {
+      "new": "Vec3 SpawnPoint::getSpawnRotation()\n",
+      "old": "const Vec3& SpawnPoint::getSpawnRotation()\n"
+    },
+    {
+      "new": "    Vec3 result;       \n",
+      "old": "    static Vec3 result;       \n"
     }
   ],
   "version": 1

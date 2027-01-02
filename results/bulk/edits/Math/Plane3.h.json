@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "new": "    void transform(const Plane3& plane, const Mat4& m);\n",
+      "old": "    static Plane3 transform(const Plane3& plane, const Mat4& m);\n"
+    }
+  ],
+  "version": 1
+}

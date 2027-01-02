@@ -406,30 +406,27 @@ private:
     ICuller*     m_noCollisionQuadTreeCuller;                   
     ICuller*     m_latencyCompensationCuller;                   
      
-    Hash<std::string, IObject*, StringHashNoCaseHashFunc> m_nameHashes;    
-    char         m_unknownAfterNameHashes[0x14];
+    char         m_unknownBeforeNameHashes[4]; // [CHOSEN, not recovered] gap before the hash, meaning unknown
+    Hash<std::string, IObject*, StringHashNoCaseHashFunc> m_nameHashes;
+    bool         m_isUpdatingObjects;
+    std::vector<IObject*> m_removeFromUpdateList;
+    bool         m_deletingAllObjects; // [CHOSEN, not recovered] position in this gap guessed
     std::map<unsigned int, IObject*> m_updateObjects;
-    char         m_unknownAfterUpdateObjects[
-        0xc - sizeof(std::map<unsigned int, IObject*>)];
-     
-     
-    bool         m_deletingAllObjects;                          
     std::map<unsigned int, IObject*> m_frameUpdateObjects;
     std::vector<std::pair<float, IObject*> > m_lineCandidates;
     bool         m_inFrameUpdate;
-    std::vector<IObject*> m_frameUpdateAddList;                 
-    std::vector<IObject*> m_frameUpdateRemoveList;              
-    std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;     
-    char         m_unknownBeforeCurrentDestroyList[4];
+    std::vector<IObject*> m_frameUpdateAddList;
+    std::vector<IObject*> m_frameUpdateRemoveList;
+    std::vector<WeakPtr<IObject> > m_objectsToUpdateInGrid;
+    int          m_drawStats; // [CHOSEN, not recovered] position in this gap guessed
     std::map<unsigned int, IObject*> m_allRegisteredObjects;
-    char         m_unknownBeforeCurrentDestroyListEnd[
-        0x18 - sizeof(std::map<unsigned int, IObject*>)];
+    std::map<unsigned int, IObject*> m_allRegisteredGamePlayObjects; // [CHOSEN, not recovered] position in class layout guessed
     std::vector<IObject*>* m_currentDestroyList;
-    char         m_unknownBeforeObjectTempVector[0x1c];
+    std::vector<IObject*> m_destroyLists[2];
+    int          m_destroyListIndex; // [CHOSEN, not recovered] position in class layout guessed
     std::vector<IObject*> m_objectTempVector;
     std::map<unsigned int, IObject*> m_objectsFromGrid;
-    char m_unknownBeforeMessageTime[
-        0x10 - sizeof(std::map<unsigned int, IObject*>)];
+    IObject*     m_activeObject; // [CHOSEN, not recovered] position in this gap guessed
 
     struct Message
     {
@@ -439,54 +436,15 @@ private:
     };
     double m_lastMessageCheckTime;
     std::list<Message> m_messages;
-    char m_unknownAfterObjectTempVector[
-        0x20 - sizeof(double) - sizeof(std::list<Message>)];
-    int          m_drawStats;                                   
-
-     
-    IObject*     m_activeObject;                                
-    float        m_distanceCullConst;                           
-    float        m_distanceCullConstPCO;                        
-    float        m_minCullDistance;                             
-    char         m_unknownAfterMinCullDistance[4]; // [CHOSEN, not recovered] gap before the override lod, meaning unknown
-    unsigned int m_newId;
-    int          m_overrideLineTestLod;
-    char         m_unknownRegisteredObjectsSlot[
-        sizeof(std::map<unsigned int, IObject*>) - sizeof(int)];
-                                                                
-                                                                
-    std::map<unsigned int, IObject*> m_allRegisteredGamePlayObjects;   
-                                                                
-    char         m_unknownObjectsFromGridSlot[
-        sizeof(std::map<unsigned int, IObject*>)];
-                                                                
-                                                                
-    char         m_unknownUpdateObjectsSlot[
-        sizeof(std::map<unsigned int, IObject*>)];
-    bool                  m_isUpdatingObjects;                  
-    std::vector<IObject*> m_removeFromUpdateList;               
-     
-     
-     
-    std::vector<IObject*> m_destroyLists[2];                    
-    char                  m_unknownCurrentDestroyListSlot[4];
-    int                   m_destroyListIndex;                   
-     
-     
-     
-    char m_unknownMessageSlot[sizeof(double) + sizeof(std::list<Message>)];
-    unsigned int          m_clientUpdateTick;                   
-    ObjectCache*          m_objectCache;                        
-    char                  m_unknownObjectTempVectorSlot[12];
-     
-     
-     
-    char         m_unknownBeforeRendVisibleObjects[0xc]; // [CHOSEN, not recovered] keeps the offsets of the members below
-
-
-    std::vector<IObject*> m_rendVisibleObjects;
+    std::vector<IObject*> m_rendVisibleObjects; // [CHOSEN, not recovered] position in class layout guessed
     std::vector<IObject*> m_rendAllVisibleObjects;
-     
+    unsigned int m_clientUpdateTick;
+    float        m_distanceCullConst; // [CHOSEN, not recovered] position in class layout guessed
+    float        m_distanceCullConstPCO; // [CHOSEN, not recovered] position in class layout guessed
+    float        m_minCullDistance; // [CHOSEN, not recovered] position in class layout guessed
+    unsigned int m_newId; // [CHOSEN, not recovered] position in this gap guessed
+    ObjectCache* m_objectCache;
+    int          m_overrideLineTestLod; // [CHOSEN, not recovered] position in class layout guessed
 };
 
  

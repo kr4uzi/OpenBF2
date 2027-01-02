@@ -11,6 +11,22 @@
     {
       "new": "int   _dword21C;\n      int   m_vehicleMods[8];\n",
       "old": "int   m_vehicleMods[9];               \n"
+    },
+    {
+      "new": "    FireButtonState();\n",
+      "old": "    FireButtonState() { reset(); }\n"
+    },
+    {
+      "new": "    void reset();\n",
+      "old": "    void reset() { m_count = 0; }\n"
+    },
+    {
+      "new": "    int translateMessage(world::TemplateMessage message);\n",
+      "old": "     \n    int translateMessage(int message)\n    {\n        if (message != 6)\n            return message;\n        const bool wasFiring = m_count > 0;\n        m_count = 2;\n        return wasFiring ? 8 : 7;\n    }\n"
+    },
+    {
+      "new": "    int handleUpdate();\n",
+      "old": "     \n    int handleUpdate()\n    {\n        return (m_count-- == 1) ? 9 : 71;\n    }\n"
     }
   ],
   "version": 1

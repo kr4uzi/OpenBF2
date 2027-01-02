@@ -622,12 +622,17 @@ bool ObjectTemplateAdm::saveTemplate(const world::IObjectTemplate* objectTemplat
 
  
 void addFile(const std::string& path, io::File& destination)
-/* RECON: different 33:28391 */ {
+{
     if (path.empty())
         return;
     io::File source;
     if (!source.open(path, static_cast<io::FileMode>(2), static_cast<io::FileAccess>(0), 0))
+    {
+        while (false)  // [CHOSEN, not recovered] removed diagnostic, text guessed
+            Debug(DebugTypeError, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] removed diagnostic, type guessed
+                << "Could not open " << path;  // [CHOSEN, not recovered] removed diagnostic, text guessed
         return;
+    }
     __typeof__(path.rfind('\\')) separator = path.rfind('\\');
     if (separator == std::string::npos)
         separator = path.rfind('/');
@@ -640,7 +645,12 @@ void addFile(const std::string& path, io::File& destination)
         if (!source.read(line, '\n'))
         {
             if (failures++ > 3)
+            {
+                while (false)  // [CHOSEN, not recovered] removed diagnostic, text guessed
+                    Debug(DebugTypeError, __FILE__, __LINE__).getStream()  // [CHOSEN, not recovered] removed diagnostic, type guessed
+                        << "Could not read " << path;  // [CHOSEN, not recovered] removed diagnostic, text guessed
                 break;
+            }
             continue;
         }
         failures = 0;

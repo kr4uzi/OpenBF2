@@ -247,8 +247,8 @@ Mat4& Mat4::fullMult(const Mat4& lhs, const Mat4& rhs)
 
  
  
-void Mat4::mult(const Mat4& lhs, const Mat4& rhs)
-/* RECON: different 33:49212 */ {
+Mat4& Mat4::mult(const Mat4& lhs, const Mat4& rhs)
+{
 #if DEDICATED && !defined(_MSC_VER)
      
     
@@ -271,6 +271,7 @@ void Mat4::mult(const Mat4& lhs, const Mat4& rhs)
 #else
     matrixarith::affine4(m, lhs.m, rhs.m, false);
 #endif
+    return *this;
 }
 
  
@@ -834,8 +835,8 @@ Mat4& setRotateZDeg(Mat4& m, float degrees)
  
  
  
-void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
-/* RECON: different 33:23473 */ {
+Mat4& Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
+{
     m[0] = lhs.m[0] * rhs.m[0] + lhs.m[1] * rhs.m[4] + lhs.m[2] * rhs.m[8];
     m[4] = lhs.m[4] * rhs.m[0] + lhs.m[5] * rhs.m[4] + lhs.m[6] * rhs.m[8];
     m[8] = lhs.m[8] * rhs.m[0] + lhs.m[9] * rhs.m[4] + lhs.m[10] * rhs.m[8];
@@ -845,6 +846,7 @@ void Mat4::rotMult(const Mat4& lhs, const Mat4& rhs)
     m[2] = lhs.m[0] * rhs.m[2] + lhs.m[1] * rhs.m[6] + lhs.m[2] * rhs.m[10];
     m[6] = lhs.m[4] * rhs.m[2] + lhs.m[5] * rhs.m[6] + lhs.m[6] * rhs.m[10];
     m[10] = lhs.m[8] * rhs.m[2] + lhs.m[9] * rhs.m[6] + lhs.m[10] * rhs.m[10];
+    return *this;
 }
 
  

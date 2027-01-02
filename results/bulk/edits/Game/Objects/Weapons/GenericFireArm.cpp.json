@@ -399,6 +399,18 @@
     {
       "new": "void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplayMode mode) // [CHOSEN, not recovered] position in file chosen by register state\n",
       "old": "void GenericFireArm::setAlternateDisplayObject(IObject* object, AlternateDisplayMode mode)\n"
+    },
+    {
+      "new": "            message = static_cast<TemplateMessage>(m_fireButtons[0].translateMessage(static_cast<TemplateMessage>(6)));\n",
+      "old": "            message = static_cast<TemplateMessage>(m_fireButtons[0].translateMessage(6));\n"
+    },
+    {
+      "new": "            message = static_cast<TemplateMessage>(m_fireButtons[1].translateMessage(static_cast<TemplateMessage>(6)));\n",
+      "old": "            message = static_cast<TemplateMessage>(m_fireButtons[1].translateMessage(6));\n"
+    },
+    {
+      "new": "            message = static_cast<TemplateMessage>(m_fireButtons[2].translateMessage(static_cast<TemplateMessage>(6)));\n",
+      "old": "            message = static_cast<TemplateMessage>(m_fireButtons[2].translateMessage(6));\n"
     }
   ],
   "version": 1

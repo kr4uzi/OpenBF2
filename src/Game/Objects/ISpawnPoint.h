@@ -27,7 +27,7 @@ public:
     virtual int   getSpawnGroupId() = 0;                              
      
     virtual bool  getSpawnPosition(Vec3& out, bool checkAI) = 0;      
-    virtual const Vec3& getSpawnRotation() = 0;                       
+    virtual Vec3  getSpawnRotation() = 0;                             
     virtual void  setOverrideEnterOnSpawn(bool) = 0;                  
     virtual bool  getOverrideEnterOnSpawn() = 0;                      
     virtual void  setProneOnSpawn(bool) = 0;                          

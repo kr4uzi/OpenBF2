@@ -34,7 +34,7 @@ struct Mat4
     void transformPoint(Vec3& point) const;
 #endif
     void transformPoint(const Vec3& point, Vec3& out) const;
-    void mult(const Mat4& lhs, const Mat4& rhs);
+    Mat4& mult(const Mat4& lhs, const Mat4& rhs);
 
      
     Mat4& fullMult(const Mat4& lhs, const Mat4& rhs);
@@ -49,7 +49,7 @@ struct Mat4
     Mat4& setTranspose(const Mat4& source);
 
      
-    void rotMult(const Mat4& lhs, const Mat4& rhs);
+    Mat4& rotMult(const Mat4& lhs, const Mat4& rhs);
 };
 
 

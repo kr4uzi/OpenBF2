@@ -120,7 +120,7 @@ static inline void copyWingPlacement(Mat4& destination, const Mat4& source) // [
 }
 
 void Wing::handleUpdate(float deltaTime, unsigned int)
-/* RECON: different 33:67638 */ {
+{
     Mat4 rotation;
     Mat4 combined;
     clearWingMatrix(rotation.m); // [CHOSEN, not recovered] call of invented helper

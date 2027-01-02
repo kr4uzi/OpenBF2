@@ -164,7 +164,7 @@ void Frustum::setPerspective(float fov, float aspect, float nearDist, float farD
      
     for (int i = 0; i < 6; ++i)
     {
-        m_planes[i] = Plane3::transform(m_planes[i], m);
+        m_planes[i].transform(m_planes[i], m);
          
          
         unsigned int bits[3];
@@ -210,7 +210,7 @@ void Frustum::setOrtho(float width, float height, float nearDist, float farDist,
     m_planes[5].normal.x = 0.0f; m_planes[5].normal.y = 0.0f; m_planes[5].normal.z = 1.0f;
     m_planes[5].d = -(0.0f + farDist);
     for (int i = 0; i < 6; ++i) {
-        m_planes[i] = Plane3::transform(m_planes[i], m);
+        m_planes[i].transform(m_planes[i], m);
         unsigned int bits[3];
         std::memcpy(bits, &m_planes[i].normal, sizeof(bits));
         m_planeOutcodes[i] = static_cast<int>((bits[0] >> 31)

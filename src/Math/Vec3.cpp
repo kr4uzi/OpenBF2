@@ -424,50 +424,56 @@ std::ostream& operator<<(std::ostream& out, const Vec4& v)
 
  
 
-void vec3ToVec2XY(const Vec3& in, Vec2& out)
-/* RECON: different 33:20424 */ {
+Vec2& vec3ToVec2XY(const Vec3& in, Vec2& out)
+{
     out.x = in.x;
     out.y = in.y;
+    return out;
 }
 
 
  
 
-void vec2ToVec3XY(const Vec2& in, Vec3& out)
-/* RECON: different 33:47411 */ {
+Vec3& vec2ToVec3XY(const Vec2& in, Vec3& out)
+{
     out.x = in.x;
     out.y = in.y;
     out.z = 0.0f;
+    return out;
 }
 
  
-void vec3ToVec2XZ(const Vec3& in, Vec2& out)
-/* RECON: different 33:43327 */ {
+Vec2& vec3ToVec2XZ(const Vec3& in, Vec2& out)
+{
     out.x = in.x;
     out.y = in.z;
+    return out;
 }
 
  
-void vec2ToVec3XZ(const Vec2& in, Vec3& out)
-/* RECON: different 33:37891 */ {
+Vec3& vec2ToVec3XZ(const Vec2& in, Vec3& out)
+{
     out.x = in.x;
     out.y = 0.0f;
     out.z = in.y;
+    return out;
 }
 
  
-void vec3ToVec2YZ(const Vec3& in, Vec2& out)
-/* RECON: different 33:34357 */ {
+Vec2& vec3ToVec2YZ(const Vec3& in, Vec2& out)
+{
     out.x = in.y;
     out.y = in.z;
+    return out;
 }
 
  
-void vec2ToVec3YZ(const Vec2& in, Vec3& out)
-/* RECON: different 33:13530 */ {
+Vec3& vec2ToVec3YZ(const Vec2& in, Vec3& out)
+{
     out.x = 0.0f;
     out.y = in.x;
     out.z = in.y;
+    return out;
 }
 
  
@@ -727,7 +733,7 @@ bool lineSegmentIntersect(const Vec3& a, const Vec3& b, const Vec3& c, const Vec
  
  
 bool pointWithinPolygon2d(const Vec3& point, Vec3* polygon, int count)
-/* RECON: different 33:41424 */ {
+{
     for (int i = 0; i < count; i++)
     {
         Vec2 a( 0.0f, 0.0f );

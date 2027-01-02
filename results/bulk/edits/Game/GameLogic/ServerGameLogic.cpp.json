@@ -711,6 +711,10 @@
     {
       "new": "        getRotationZXY(localCamera->getAbsoluteTransformation(), zDeg, xDeg, yDeg);\n        {  // [CHOSEN, not recovered] inner block around cameraRot chosen\n            const Vec3 cameraRot(-yDeg, -xDeg, -zDeg);\n",
       "old": "        getRotationZXY(localCamera->getAbsoluteTransformation(), zDeg, xDeg, yDeg);\n        {\n            const Vec3 cameraRot(-yDeg, -xDeg, -zDeg);\n"
+    },
+    {
+      "new": "        rotation = point->getSpawnRotation();\n",
+      "old": "        rotation = point->getSpawnRotation();  // [CHOSEN, not recovered] original call returns Vec3 by value\n"
     }
   ],
   "version": 1

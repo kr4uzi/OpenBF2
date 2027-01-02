@@ -2251,7 +2251,7 @@ bool ServerGameLogic::spawnPlayer(world::IPlayer* playerArg, std::pair<Vec3, Vec
         const Vec3 invalidPosition(-4000.0f, -4000.0f, -4000.0f);  // [CHOSEN, not recovered] local proven by its slot, name guessed
         if (vec3NearlyEqual(position, invalidPosition))                   { player->setSpawnGroup(0); return false; }
 
-        rotation = point->getSpawnRotation();  // [CHOSEN, not recovered] original call returns Vec3 by value
+        rotation = point->getSpawnRotation();
 
         world::IObject* root = world::getRootParent(spawnObject);
         if (root)

@@ -50,7 +50,7 @@ public:
      
     virtual bool  getSpawnPosition(Vec3& out, bool checkAI);  
      
-    virtual const Vec3& getSpawnRotation();           
+    virtual Vec3  getSpawnRotation();           
                                                       
     virtual void  setOverrideEnterOnSpawn(bool);      
     virtual bool  getOverrideEnterOnSpawn();          

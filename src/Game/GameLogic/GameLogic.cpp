@@ -1513,14 +1513,15 @@ void GameLogic::addPreStoredTemplate(unsigned int templateId, unsigned int count
  
  
 bool GameLogic::preCacheSpawnedTemplates()
-/* RECON: different 33:14337 */ {
+{
     std::set<const world::IObjectTemplate*> templates;
 
     for (std::map<int, std::string>::const_iterator it = m_kits.begin(); it != m_kits.end(); ++it)
     {
-        if (m_byte1B0)
+        if (*(reinterpret_cast<const bool*>(this) + 0x1b0)) // [CHOSEN, not recovered] raw offset, header member offset is wrong
             return false;
         const world::IObjectTemplate* t = world::objectTemplateManager->getTemplate(it->second);
+        BF_ASSERT(t); // [CHOSEN, not recovered] removed diagnostic, text guessed
         if (t)
         {
             templates.insert(t);
@@ -1530,7 +1531,7 @@ bool GameLogic::preCacheSpawnedTemplates()
     for (std::map<int, std::string>::const_iterator it = m_soldierSkins.begin();
          it != m_soldierSkins.end(); ++it)
     {
-        if (m_byte1B0)
+        if (*(reinterpret_cast<const bool*>(this) + 0x1b0)) // [CHOSEN, not recovered] raw offset, header member offset is wrong
             return false;
         const world::IObjectTemplate* t = world::objectTemplateManager->getTemplate(it->second);
         if (t)
@@ -1556,9 +1557,9 @@ bool GameLogic::preCacheSpawnedTemplates()
     for (std::set<const world::IObjectTemplate*>::const_iterator it = templates.begin();
          it != templates.end(); ++it)
     {
-        if (m_byte1B0)
+        if (*(reinterpret_cast<const bool*>(this) + 0x1b0)) // [CHOSEN, not recovered] raw offset, header member offset is wrong
             return false;
-        (*it)->preCache();                                          
+        (*it)->preCache();
     }
     return true;
 }

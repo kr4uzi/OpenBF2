@@ -593,7 +593,7 @@ const std::map<unsigned int, IObject*>& ObjectManager::getAllRegisteredObjects()
 { return m_allRegisteredObjects; }
 
 const std::map<unsigned int, IObject*>& ObjectManager::getAllRegisteredGamePlayObjects() const
-/* RECON: different 33:17348 */ { return m_allRegisteredGamePlayObjects; }
+{ return m_allRegisteredGamePlayObjects; }
 
  
  
@@ -603,7 +603,7 @@ void ObjectManager::registerObject(IObject* object)
 }
 
 void ObjectManager::unregisterObject(IObject* object)
-/* RECON: different 33:19938 */ {
+{
     removeObjectFromCuller(object);
     m_frameUpdateObjects.erase(object_detail::LayoutAccess::objectId(object));  
     m_allRegisteredObjects.erase(object_detail::LayoutAccess::objectId(object));  
@@ -2661,7 +2661,7 @@ void ObjectManager::getCameraInfo(Mat4* transform, float* farPlane, float* viewD
  
  
 void ObjectManager::addObjectToUpdate(IObject* object)
-/* RECON: different 33:35553 */ {
+{
     m_updateObjects[object->getObjectId()] = object;              
 }
 
@@ -3184,26 +3184,37 @@ void ObjectManager::removeObjectFromCuller(IObject* object)
  
  
 ObjectManager::~ObjectManager()
-/* RECON: different 33:16901 33:43590 33:58663 */ {
-    if (!m_allRegisteredObjects.empty()
-        || m_quadTreeCuller->getNumberOfObjects()
-        || m_noCollisionGridCuller->getNumberOfObjects()
-        || m_noCollisionQuadTreeCuller->getNumberOfObjects()
-        || m_latencyCompensationCuller->getNumberOfObjects())
+/* RECON: different 33:43590 */ {
+    if (!m_allRegisteredObjects.empty())
+    {
+        while (false) Debug(DebugTypeError, __FILE__, __LINE__).getStream() << "objects still registered: " << m_allRegisteredObjects.size(); // [CHOSEN, not recovered] removed diagnostic, text guessed
+        std::abort();
+    }
+    if (m_quadTreeCuller->getNumberOfObjects())
+        std::abort();
+    if (m_noCollisionGridCuller->getNumberOfObjects())
+        std::abort();
+    if (m_noCollisionQuadTreeCuller->getNumberOfObjects())
+        std::abort();
+    if (m_latencyCompensationCuller->getNumberOfObjects())
         std::abort();
 
     if (m_objectCache)
     {
-        m_objectCache->deleteAll();                     
-        delete m_objectCache;
-        m_objectCache = 0;
+        ObjectCache* objectCache = m_objectCache; // [CHOSEN, not recovered] local stands for an inline cache destructor
+        objectCache->deleteAll();
+        delete objectCache;
     }
 
-    if ((m_gridCuller && m_gridCuller->release() != 0)
-        || (m_quadTreeCuller && m_quadTreeCuller->release() != 0)
-        || (m_noCollisionGridCuller && m_noCollisionGridCuller->release() != 0)
-        || (m_noCollisionQuadTreeCuller && m_noCollisionQuadTreeCuller->release() != 0)
-        || (m_latencyCompensationCuller && m_latencyCompensationCuller->release() != 0))
+    if (m_gridCuller && m_gridCuller->release() != 0)
+        std::abort();
+    if (m_quadTreeCuller && m_quadTreeCuller->release() != 0)
+        std::abort();
+    if (m_noCollisionGridCuller && m_noCollisionGridCuller->release() != 0)
+        std::abort();
+    if (m_noCollisionQuadTreeCuller && m_noCollisionQuadTreeCuller->release() != 0)
+        std::abort();
+    if (m_latencyCompensationCuller && m_latencyCompensationCuller->release() != 0)
         std::abort();
 }
 

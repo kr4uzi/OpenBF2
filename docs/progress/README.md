@@ -4,7 +4,7 @@
 
 | Target set | Binaries measured | Verified bytes | Executable bytes | Verified share | Windows object estimate |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Retail | 1 / 23 | 2,519,393 | 39,588,246 | 6.36% | 3,607 |
+| Retail | 1 / 23 | 2,534,666 | 39,588,246 | 6.40% | 3,607 |
 | Editor and plugins | 0 / 20 | 0 | 33,935,957 | 0.00% | 4,050 |
 
 The `_r` reference builds contribute no targets, bytes or objects to these totals.
@@ -28,7 +28,7 @@ The [`_r` builds](../../targets/editor-units.json) provide reference evidence fo
 | Binary | File bytes | Executable bytes | Exact function symbols | Exact function bytes | Translation units | Raw image agreement |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [libaidll.so](aidll-linux-ia32.md) | 6,461,321 | 3,293,388 | — | — | 483 scopes, unmeasured | — |
-| [bf2](bf2-linux-ia32.md) | 16,042,193 | 8,610,604 | 22,565 / 48,734 | 2,519,393 / 8,281,113 (30.42%) | 8 / 786 complete, 543 partial | — |
+| [bf2](bf2-linux-ia32.md) | 16,042,193 | 8,610,604 | 22,580 / 48,734 | 2,534,666 / 8,281,113 (30.61%) | 8 / 786 complete, 543 partial | — |
 
 ## Windows IA-32
 
