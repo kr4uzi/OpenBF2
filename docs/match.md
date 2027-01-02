@@ -99,6 +99,20 @@ Section-symbol targets establish identity before comparing content:
   offset into that symbol. Equal bytes at another address cannot replace this
   check. A pointer one past the last sized object at the section end uses that
   identity and offset.
+- The compiler numbers the local object `__PRETTY_FUNCTION__.<n>` of a C function
+  in each translation unit, so its name alone does not identify it. The number is
+  ignored, and the string identifies the object: the program symbol must have a
+  name of the same form in the same file scope, and the same size and bytes
+  through the full size. Both objects must be read-only data of the file without
+  a relocated field, with one NUL as the last byte. Without an equal string the
+  target is `different`. With equal strings at two addresses it is `unverified`.
+  The original target must still equal the address of that symbol plus the
+  candidate offset. This holds for direct symbol targets too. Other local names
+  with a number keep the rule of the exact name. Each accepted reference whose
+  number differs is listed in `by_string` with both names, the program address,
+  the size and the string: in the function result, and in the unit check's data
+  rows. An exact function with such a list is exact only through this rule. The
+  unit check pairs these objects in the same way.
 - Content alone identifies a target only when it cannot be a position relative
   to a named object. For an uncovered offset, find the nearest preceding named
   sized symbol ending at `e` and the next symbol start `n` (or section end).

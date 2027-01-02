@@ -116,6 +116,11 @@ as exact if the unit judge finds it exact against the same original function.
 These are the function rows which the measurement of installed source counts.
 
 `results/bulk/functions.csv` has one row for each exact original address.
+Its last column `by_string` is empty unless the function is exact only because
+the judge identifies `__PRETTY_FUNCTION__.<n>` by the bytes of its string, see
+[function matching](match.md). It then holds these strings, separated by spaces.
+`functions_exact_by_string` and `code_bytes_exact_by_string` in the summary
+count these rows.
 Landed source is preferred over the reference, and the reference over generated
 code. `results/bulk/summary.json` holds the totals. Both are rewritten from
 measurements in each pass. `functions_total` and `code_bytes_total` count the

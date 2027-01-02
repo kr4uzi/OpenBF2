@@ -30,7 +30,7 @@ PROGRAM = 'bf2-linux-ia32'
 PROFILE = 'targets/'+PROGRAM+'/bulk.json'
 RESULTS = 'results/bulk'
 STATE = 'state/bulk'
-FIELDS = ('name', 'address', 'size', 'unit', 'source', 'object_sha256')
+FIELDS = ('name', 'address', 'size', 'unit', 'source', 'object_sha256', 'by_string')
 SUFFIXES = ('.h', '.hpp', '.inl', '.cpp', '.c')
 _INCLUDE = re.compile(r'^\s*(?:/\*[^\n]*?\*/\s*)*#\s*include\s*["<]([^">]+)[">]', re.M)
 _LANDED = ('Platform/X87Compat.h',)
@@ -707,8 +707,30 @@ def ledger(corpus, units, builds, scores):
     return sorted(result, key=lambda r: r['address'])
 
 
+def by_string(config, units, builds, rows):
+    """Fill by_string of the ledger rows which are exact only because the judge pairs numbered strings by their
+    bytes (match.function.same_strings): the strings, separated by spaces. Other rows stay without it."""
+    from match.function import Judge
+    original, wanted = None, {}
+    for row in rows:
+        wanted.setdefault((row['source'].split(':')[0], row['unit'], row['object_sha256']), []).append(row)
+    for key, build_row in builds.items():
+        mine = wanted.get((units[key]['origin'], units[key]['record'], build_row.get('object_sha256')))
+        data = (build_row['folder']/'unit.o').read_bytes() if mine else b''
+        if b'__PRETTY_FUNCTION__.' not in data:
+            continue
+        original = original or ELF.read(config.original(PROGRAM))
+        judge = Judge(original, ELF(data), int(units[key]['record'].split(':')[1]))
+        for row in mine:
+            strings = [s['string'] for s in judge.compare(row['name']).get('by_string', ())]
+            if strings:
+                row['by_string'] = ' '.join(strings)
+
+
 def publish(corpus, units, builds, scores):
     rows = ledger(corpus, units, builds, scores)
+    by_string(corpus.config, units, builds, rows)
+    marked = [r['size'] for r in rows if r.get('by_string')]
     stream = io.StringIO(newline='')
     writer = csv.DictWriter(stream, FIELDS, lineterminator='\n')
     writer.writeheader()
@@ -727,6 +749,7 @@ def publish(corpus, units, builds, scores):
                    judge_sha256=build.judge_hash(), profile_sha256=digest(corpus.profile),
                    functions_exact=len(rows), functions_total=total,
                    code_bytes_exact=sum(r['size'] for r in rows), code_bytes_total=size,
+                   functions_exact_by_string=len(marked), code_bytes_exact_by_string=sum(marked),
                    functions_emitted=len(seen), code_bytes_emitted=sum(w for _, w in seen.values()),
                    functions_near=len(near), code_bytes_near=sum(near),
                    functions_equal_unverified=len(waiting), code_bytes_equal_unverified=sum(waiting.values()),

@@ -1,6 +1,7 @@
 """Function equality by plain bytes and relocation targets, without disassembly."""
 from bisect import bisect_right
 from collections import Counter
+import re
 from .elf import Unusable
 
 KINDS = {1: 'R_386_32', 2: 'R_386_PC32', 3: 'R_386_GOT32', 4: 'R_386_PLT32',
@@ -9,6 +10,8 @@ PIC = {3, 4, 9, 10}
 MAX_DEPTH = 8
 MAX_DATA_BYTES = 16*1024*1024
 MAX_FIELDS = 200000
+# The compiler numbers this object of a C function in each translation unit. Its string tells it apart.
+NUMBERED_STRING = re.compile(r'__PRETTY_FUNCTION__\.[0-9]+')
 
 
 class Unsupported(Unusable):
@@ -17,6 +20,45 @@ class Unsupported(Unusable):
 
 def _file_names(image):
     return tuple(s.name for s in image.symtab if s.kind == 4)
+
+
+def numbered_string(sym):
+    return not sym.binding and bool(sym.section) and NUMBERED_STRING.fullmatch(sym.name) is not None
+
+
+def string_bytes(image, sym):
+    """The bytes of the object which a local symbol names, through its whole size, if they are one plain string:
+    read-only data of the file without a relocated field, whose only NUL is the last byte. Otherwise None."""
+    if sym.binding or sym.kind != 1 or not sym.size or not 0 < sym.section < len(image.sections):
+        return None
+    section = image.section(sym.section)
+    if section.kind != 1 or section.flags & 7 != 2:
+        return None
+    offset = sym.value-(0 if image.kind == 1 else section.address)
+    if (image.relocations_at(sym.section, offset-3, offset+sym.size) if image.kind == 1 else
+            image.relocated(sym.value, sym.size)):
+        return None
+    data = image.bytes(sym.section, offset, sym.size)
+    return data if data.find(b'\0') == len(data)-1 else None
+
+
+def _numbered_strings(image):
+    table = {}
+    for s in image.symtab:
+        if numbered_string(s):
+            table.setdefault((s.scope, string_bytes(image, s)), []).append(s)
+    return table
+
+
+def same_strings(program, candidate, sym, scope):
+    """The numbered strings of a file scope of the program whose bytes equal those of the candidate's sym."""
+    data = string_bytes(candidate, sym)
+    return [] if data is None or scope is None else program.lookup(_numbered_strings).get((scope, data), [])
+
+
+def string_record(candidate, sym, original):
+    return dict(name=sym.name, original=original.name, address=original.value, size=original.size,
+                string=string_bytes(candidate, sym)[:-1].decode('utf-8', 'backslashreplace'))
 
 
 class Judge:
@@ -74,11 +116,23 @@ class Judge:
             scope = self.program_scope(file)
             if scope is None:
                 return None
-            matches = [s for s in matches if s.binding == 0 and s.scope == scope]
+            matches = (same_strings(self.program, self.candidate, sym, scope) if numbered_string(sym) else
+                       [s for s in matches if s.binding == 0 and s.scope == scope])
         else:
             matches = [s for s in matches if s.binding in (1, 2)]
         addresses = {s.value for s in matches}
         return addresses if len(addresses) <= 1 else None
+
+    def note_string(self, sym):
+        """List an accepted reference to a numbered string which has another number in the program: the name
+        alone does not establish it."""
+        if not numbered_string(sym):
+            return
+        matches = same_strings(self.program, self.candidate, sym, self.program_scope(sym.file))
+        if matches and all(s.name != sym.name for s in matches):
+            found, entry = self.result.setdefault('by_string', []), string_record(self.candidate, sym, matches[0])
+            if entry not in found:
+                found.append(entry)
 
     def program_scope(self, file):
         if self.file_record is not None:
@@ -329,6 +383,8 @@ class Judge:
             equal = address in addresses or (sym.binding in (1, 2) and
                 self.program.plt.get(address) == sym.name)
             row['state'] = 'equal' if equal else 'different'
+            if equal:
+                self.note_string(sym)
             original_bss = any(s.value == address and 0 < s.section < len(self.program.sections) and
                 self.program.section(s.section).kind == 8 for s in self.by_name.get(sym.name, []))
             candidate_bss = (0 < sym.section < len(self.candidate.sections) and
@@ -419,6 +475,7 @@ class Judge:
                 expected_base = (address-(offset-sym.value)) & 0xffffffff
                 if addresses is None or expected_base not in addresses:
                     return 'unresolved', 'object-relative target has no established identity'
+                self.note_string(sym)
         if covering:
             for sym in covering:
                 addresses = self.named(sym)
@@ -427,6 +484,7 @@ class Judge:
                 expected_base = (address-(offset-sym.value)) & 0xffffffff
                 if expected_base not in addresses:
                     return 'different', 'covered target symbol or offset differs'
+                self.note_string(sym)
             original_bss = any(ps.value == ((address-offset+sym.value) & 0xffffffff) and
                 0 < ps.section < len(self.program.sections) and self.program.section(ps.section).kind == 8
                 for sym in covering for ps in self.by_name.get(sym.name, []))

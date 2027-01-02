@@ -113,7 +113,8 @@ class Updates(RootCase):
         corpus = SimpleNamespace(root=self.tree, config=view, profile=dict(sets=sets), stale={},
                                  closure=lambda name: [name, HEADER])
         units = dict(one=dict(record='1:1', name=SOURCE, path=SOURCE, origin='reference', set='cpp'))
-        builds = dict(one=dict(status='ok', folder=self.root, object_sha256='a'*64))
+        self.write('state/bulk/objects/one/unit.o', '')
+        builds = dict(one=dict(status='ok', folder=self.root/'state/bulk/objects/one', object_sha256='a'*64))
         scores = dict(one=[['symbol', a, 4, 'exact', 100] for a in self.addresses])
         snapshot = SimpleNamespace(corpus=corpus, units=units, scores=scores, builds=builds, exact=bulk.exact(scores))
         return snapshot, bulk.publish(corpus, units, builds, scores)

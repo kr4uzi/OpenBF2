@@ -8,7 +8,7 @@ import re
 import hashlib
 
 from .elf import Unusable, keyed
-from .function import Judge, MAX_DATA_BYTES, MAX_FIELDS
+from .function import Judge, MAX_DATA_BYTES, MAX_FIELDS, numbered_string, same_strings, string_record
 from .layout import derive, derive_objects
 from .linker import linker_sections, appended_symbols, localized_symbols, symbol_basis, report_appended
 from .padding import filler_only
@@ -294,9 +294,9 @@ class Unit:
         self.judge.candidate_function = None
 
     def named_storage(self):
-        """The references of the last data comparison which the judge established by name, for its row."""
-        named = self.judge.result.get('by_name')
-        return dict(by_name=list(named)) if named else {}
+        """The references of the last data comparison which the judge established by name or by the bytes of a
+        numbered string, for its row."""
+        return {k: list(self.judge.result[k]) for k in ('by_name', 'by_string') if self.judge.result.get(k)}
 
     def charge(self):
         self.used_bytes += self.judge.data_bytes
@@ -307,9 +307,11 @@ class Unit:
     def resolve_object(self, s):
         if s.index in self.localized:
             return self.localized[s.index]
-        matches = [p for p in defined_named(self.p, 1, s.name) if
-                   (p.binding == 0 and p.scope == self.key if s.binding == 0 else p.binding in (1, 2))]
-        if not matches:
+        numbered = numbered_string(s)
+        matches = same_strings(self.p, self.o, s, self.key) if numbered else [
+            p for p in defined_named(self.p, 1, s.name) if
+            (p.binding == 0 and p.scope == self.key if s.binding == 0 else p.binding in (1, 2))]
+        if not matches and not numbered:
             matches = [p for p in defined_named(self.p, 1, s.name) if
                        (p.binding != 0 or p.scope == self.key)]
         unique = {(p.section, p.value, p.size): p for p in matches}
@@ -322,7 +324,8 @@ class Unit:
             p = self.resolve_object(s)
             check = 'types' if s.name.startswith(TYPE_DATA) else 'bss' if s.section == 0xfff2 or self.o.section(s.section).kind == 8 else 'data'
             if p is None:
-                ambiguous = any((p.binding == 0 and p.scope == self.key if s.binding == 0 else p.binding in (1, 2)) for p in defined_named(self.p, 1, s.name))
+                ambiguous = bool(same_strings(self.p, self.o, s, self.key)) if numbered_string(s) else \
+                    any((p.binding == 0 and p.scope == self.key if s.binding == 0 else p.binding in (1, 2)) for p in defined_named(self.p, 1, s.name))
                 state = 'unverified' if ambiguous or s.binding == 2 else 'extra'
                 self.add(check, s.name, state, 'no unique program object')
                 self.account(s)
@@ -384,6 +387,8 @@ class Unit:
                     state, reason = 'unverified', str(error)
                 self.charge()
                 ranges, named = self.judge.result['data_ranges'], self.named_storage()
+                if numbered_string(s) and p.name != s.name:
+                    named['by_string'] = [string_record(self.o, s, p)]
             if foreign:
                 self.foreign_objects.add(s.index)
             self.kept_weak(s, p, state)
